@@ -21,6 +21,16 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 - Still missing, but only older scripts use them: `repo/fefw-editor` (`fefw_core`, `fefw_save`, `fefw_layer`), `lord195`, `save143`, `work160`, `animtool`, `asf`, `work155`, `sync193`, `work68`.
 - Build: `cd /home/claude/p1rec && bash package.sh release`. Check that `grep -c "problems \[\] 0"` on the log prints 4 and that the log ends with `exit 0`. Zips go to `/home/claude/deliver195/`.
 
+## Git / GitHub / cloud sessions
+
+- The project is the private repo **strawpedro/tinkys-fw-overhaul-dev** (baseline pushed on 2026-12-03). It must stay **private**: it contains game data and code (`main.mem`, `gd/x`, the arcs).
+- Ignored by `.gitignore`: the build outputs (`deliver195/`, `excl/`, `nodiff/`), caches, and `repo/fefw-editor/.git_upstream/` (that folder's upstream clone history, kept on disk only).
+- On this PC, git and gh run in WSL. gh is logged in as strawpedro; the token is stored in plain text in WSL `~/.config/gh/hosts.yml`. Commits use the GitHub noreply address.
+- In a **cloud session**: run `bash cloud_setup.sh` from the repo root. It links `/home/claude` to the checkout and installs numpy, zstandard, capstone and zip. Then build with `package.sh` as usual.
+  - Not in the repo: the full game dump (`/mnt/user-data/uploads/131072`). Scripts that read the update romfs directly fail without it: `iconjob/`, the sound-file checks, and the Layout/Msg sources of some older scripts. `gd/x/GameData` covers the vanilla tables.
+- Work done in the cloud reaches this PC only through git: push there, then `git pull` here (in WSL, from `/home/claude`).
+- One commit per fix. Keep CHANGES.md in the same commit as the change it logs.
+
 ## Owner's standing rules (always follow)
 
 - Don't give wrong information, and don't infer. Say what was checked, and label anything that wasn't verified.
