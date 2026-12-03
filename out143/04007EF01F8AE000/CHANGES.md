@@ -6485,3 +6485,24 @@ Found by comparing every hub table and message file against the game's regular r
   only at hub load); how the exam screen shows "Lv 1"; licenses are still needed (the vendor's Intermediate row is from
   chapter 6, Advanced from chapter 10, Master in NG+ from the start, master_cert_ng.py).
 - Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
+
+## More catch-up EXP for low-level units (owner 2026-12-03, chose "Both curves"; untested)
+- Found (code + data): the EXP routine 0x8050D0 multiplies each EXP event by two Growth.bin 経験補正 curves, looked up by
+  name (registered at 0x7EA100; curve lookup 0x7E0280 = last row whose 値 <= x, column by difficulty; x below the first
+  row gives 0):
+  - 通常攻撃_レベル差補正 -> EID_レベル差補正 at x = opponent level - unit level (0x805160 / 0x7E0264);
+  - 通常攻撃_自レベル補正 -> EID_自レベル補正 at x = unit level, clamped 1-99 (0x7E0510, in the base-EXP function 0x7E0430).
+  Each is capped at 500 in 0x8050D0 (0x8051B0, 0x805168). The 補助魔法 / 補助スキル curve names (EID_補正無し /
+  EID_自レベル補正) are registered but no reader of their globals was found apart from the registration.
+  Mod = vanilla before this change.
+- p1rec/catchup_exp.py (backup p1rec/Growth.before_catchup.bin; in place, values only):
+  - EID_レベル差補正 rows +1..+20: 100 + 20 per level (was +10 per level): 120 % at +1 .. 500 % at +20 and above
+    (was 300 % at +20). Rows -5..0 unchanged (1 / 20 / 30 / 40 / 50 / 100).
+  - EID_自レベル補正 rows Lv 1-21: 300 % at Lv 1, -10 per level, 100 % at Lv 21 (was 150 % at Lv 1 .. 100 % at Lv 11-12,
+    95 % at Lv 21). Rows Lv 22-99 unchanged.
+  - All three difficulty columns the same, as before; Growth.bin is shared by all four packs.
+- Checks: decoded diff against the backup: same size, pointers and labels; only those rows' value cells differ (123 cells);
+  second run byte-identical; package.sh release 4 x "problems [] 0", exit 0; all four zips carry the new Growth.bin.
+- Not verified in game: the EXP numbers shown after a fight. The other EXP factors (経験_通常補正率 etc., boss / damage
+  rates, the 控え補正 for reserves) are unchanged.
+- Order: re-run after any script that rewrites Growth.bin from an older backup (solel_herald_learn.py, add_tier_rows.py...).
