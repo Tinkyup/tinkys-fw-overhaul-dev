@@ -6625,3 +6625,23 @@ Found by comparing every hub table and message file against the game's regular r
   'Original Difficulty', listed after Clear Data Carry-Over (recruit rows follow unchanged, 86-114). Switch ON =
   因果報酬_レベル_N >= 1 and 因果報酬_状態_N != 1. Achievement.msbt USen / CNzh names and help (3 lines, <= 55 / 24).
   Every other Reward row unchanged. The hooks that read the switches follow in the next steps; until then the rows do nothing.
+
+## One pack with switches, step 2: Original Difficulty selects the no-difficulty maps; Hard +10 follows it (owner 2026-12-03; untested)
+- p1rec/fwsw.py: shared switch reader for the hooks (boon ON = 因果報酬_レベル_<key> >= 1 and 因果報酬_状態_<key> != 1;
+  result in w16, every other register kept).
+- p1rec/pack_switch_dispos_code.py (base IPS, in place, 114 words, records p1rec/bak_pswdispos/written.json, IPS backup
+  base.ips). Checked in code: the map-file loader 0x6BAFE0 (callers 0x7266AC, 0x865B90, 0x16DA000) builds
+  'GameData/Dispos/' (0x1B080A2) + name + '.bin' and loads it with 0x66CC80 (empty result list = not found).
+  - 0x6BB14C -> DA: Original Difficulty ON -> prefix 'GameData/DispoN/' (data in a padding gap, 0x15D4564).
+  - 0x6BB24C -> DB: if the result is empty and byte 15 of the path is 'N', it becomes 's' and the load runs again, so
+    maps without a DispoN file load the normal file. No Dispos _P0 / _2nd variant files exist (vanilla or mod).
+  - Hard +10 (was the option folder): 0x6D8544 / 0x6D93E4 -> +5 on the Hard level bonus only while Original Difficulty is
+    OFF, i.e. Hard is +10 levels by default now (owner: tied to the Difficulty switch). Folder 'Hard Enemies +10 Levels'
+    removed from the tree (it patched the same two words).
+  - x16 unused in 0x6BAFE0; at the +10 return points the code calls 0x6D8F40 at once. Stub words disassembled; IPS diff 114
+    new words, nothing else; only overlap was the removed folder; second run identical.
+- p1rec/pack_switch_dispos_data.py <with-diff tree> <no-diff tree>: romfs GameData/DispoN/ = 105 changed files (no-difficulty
+  version) + 17 files make_nodiff.py drops (base copies from gd/x) = 122 files, 2.6 MB; the 41 identical files are not
+  copied (fallback). Generated from the current nodiff/w tree; package.sh will regenerate it (step 7e).
+- Not verified in game: the redirect and fallback (also suspended maps, battle hint preview), that the switch is readable at
+  map load. README still describes the old folder and packs (rewritten in the packaging step).
