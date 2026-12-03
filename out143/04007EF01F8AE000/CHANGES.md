@@ -6555,3 +6555,18 @@ Found by comparing every hub table and message file against the game's regular r
   open candidates are the map script (vanilla Script/bmap not in the repo), the link-unit group code (0xE8EA74-0xE8EA98
   forces current to the group's stored count) and spawn paths other than 0x6D7A80. Side finding: ADDSK calls 0x8535A0
   directly, so the +0x550 cached masks (+0x5A0/+0x5A4/+0x5A8) are not refreshed; the game's own 0x6CC220 does that.
+
+## NG+ switch FW_周回 is saved now (owner 2026-12-03, chose "Make FW_周回 saved"; untested)
+- Cause (entry above): FW_周回 was in Variable.bin section MS限定, which the save does not keep, so after a load the vendor's
+  NG+ rows (restock 0x8B1DA0 at chapter change, stock check 0x8A9F20) saw 0 until the hub stub ran again.
+- p1rec/var_ng_saved.py (backup p1rec/Variable.before_ngsaved.bin; based on var_ms_fix.py): FW_周回 moved into section 状況
+  (where the saved 兵種_許可_最上 is), behind 進行_容姿変化_同期_イシュマールがフードの姿 (1733) with the unused number 1734;
+  checked: every game row same order, number and section as in the game's file; numbers rising and unique; highest number
+  unchanged; row content unchanged; second run "already in 状況". Code finds it by name hash (hub stub, shop rows, hub rows).
+- FW_非周回, FW_オルフェウス電子 and the later FW_ rows stay in MS限定 (not saved, rewritten by the hub stub / per map).
+  Noted, not changed: FW_マーズ竜化 / 竜化済 / 誘引I / 誘引T have numbers 2754-2757, above every game row (2753), the state
+  var_ms_fix.py fixed for the first three FW_ rows.
+- Existing saves have no FW_周回 stored (= 0) until the first hub stub run after updating; from then on it is kept.
+- Not verified in game: that a chapter save now restores FW_周回 (based on the section statistics of the user's 72 saves,
+  not on the save writer, whose section filter 0x83BFE0 was not traced). Order: re-run after any script that rewrites
+  Variable.bin from an older backup (var_ms_fix.py, var_id_fix.py, mars_dragon_data.py, ...).
