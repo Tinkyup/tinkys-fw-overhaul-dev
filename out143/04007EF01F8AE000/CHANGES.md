@@ -6519,3 +6519,14 @@ Found by comparing every hub table and message file against the game's regular r
 - The N章以前 keys are the game's own (main.mem strings 0章以前-13章以前; vanilla Item.bin shop rows use 5章以前 / 9章以前 /
   10章以前). 3章以前 is in that list but not used by any vanilla table.
 - Not verified in game: the vendor in NG+ chapters 1-9 (FW_周回 is written at hub load, orpheus_roam_code.py).
+
+## NG+ chapter 5: vendor sells only Beginner Licenses (user report via owner 2026-12-03; investigation only, no change)
+- The baseline / v1.6 Item.bin (commit b86c544) already has the NG+ Master License row ['1部','FW_周回','9章以前'];
+  Intermediate is ['1部','6章以降'] and Advanced ['1部','10章以降'] there (NG+ rows for those only since 54f1424).
+  So at chapter 5 a v1.6 player gets Beginner only, plus Master only when FW_周回 = 1.
+- Shop conditions, checked in code (0x8B1DA0, per item's rows): each atom is looked up in the variable store
+  (0x65CD00, the same store where 0x82C690 registers 1部 / N章以前 / N章以降 as computed entries) and its getter is
+  called; an atom with no variable counts as true. Evaluated when the function runs, not cached in the data.
+- FW_周回 is written by the hub placement stub (orpheus_roam_code.py) = Elite Enemies boon owned and on AND Clear Data
+  Carry-Over boon owned and on AND a non-empty route-clear roster (slots 1-9). With FW_周回 = 0 the user sees exactly
+  the report. Not checked: the user's save (boons, roster, FW_周回), the user's build. Asked for the save.
