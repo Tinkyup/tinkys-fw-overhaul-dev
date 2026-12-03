@@ -15,3 +15,4 @@ desktop.ini
 # upstream clone metadata of repo/fefw-editor (kept on disk, not uploaded)
 .git_upstream/
 /onepack/
+.claude/settings.local.json
