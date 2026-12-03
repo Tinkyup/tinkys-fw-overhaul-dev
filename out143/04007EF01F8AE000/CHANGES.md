@@ -6583,3 +6583,20 @@ Found by comparing every hub table and message file against the game's regular r
   other record changed; no overlap with the other 39 IPS files; second run byte-identical; package.sh release 4 x
   "problems [] 0", exit 0; all four zips carry the new Variable.bin and base IPS.
 - Not verified in game. Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
+
+## NG+ Part 1: master / divine exams no longer locked to Part 3 (owner 2026-12-03 screenshot; untested)
+- Owner (NG+ Part 1, Dietrich Lv 65, Master Exam): the panel shows "Ideal Lv 1" (exam level change working) but
+  "Salvation Arc" in red, the exams are still gated, and the model preview is empty on the exam and reclass screens.
+  The Master License vendor fix works (Master License 5/1).
+- Found (code): the class status function 0x96A7C0 (about 30 callers in the exam / reclass menus, e.g. 0x16E98B0, 0x16ED440,
+  0x16EE230) sets status bit 4 (locked) for rank 4 / 5 classes (Job +0x31 & 0xFE == 4) whenever Part ([[0x220AB10]+0x3C])
+  != 3 (0x96A954 / 0x96A958); only in Part 3 does it read the permission variable (table 0x1B70CD4, registry 0x21 / 0x22 =
+  兵種_許可_最上 / 神将, which the NG+ stub sets) and lock when it is 0. class_perm_part_code.py (12-02) had removed the same
+  Part test only in the highest-rank function 0x96C4D0.
+- p1rec/class_perm_part_code.py (previous class_perm_part_code.before_lockflag.py; base IPS, now 3 records):
+  0x96A958 'b.eq 0x96A964' -> 'b 0x96A964': the permission variable decides in every Part. Outside NG+ both variables are
+  0 in Parts 1-2, so those classes stay locked there as in the game. IPS diff: 1 added word, nothing else; no overlap with the
+  option-folder IPS files. package.sh release 4 x "problems [] 0", exit 0.
+- Model preview: the reclass item refresh already sends rank 4 / 5 to the Part 3 preview builder 0x15BA6C0 in every Part
+  (classchange_preview_code.py); no bit-4 test was found in the menu code 0x16E8000-0x16F2000. Whether the preview needed
+  the lock bit cleared is NOT verified; if it is still empty in game, the next step is to trace 0x15BA6C0 / 0x15BA580.
