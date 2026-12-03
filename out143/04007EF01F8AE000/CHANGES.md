@@ -6668,3 +6668,21 @@ Found by comparing every hub table and message file against the game's regular r
   script now runs skill_tiers_fix.py and check_class_abilities.py itself: the new row is row 3696 / number 3865, the pad
   row 3697 / 3866; no other row's number or cells changed (checked against the backup). The code finds the row by name, so
   the index change needs no code change. package.sh release: 4 x "problems [] 0", exit 0.
+
+## One pack with switches, step 4: Original Outfits (code + package-time merge script) (owner 2026-12-03; untested)
+- p1rec/pack_switch_outfit_code.py (base IPS, in place, 228 words, records p1rec/bak_pswoutc/written.json):
+  - Look keys: 0x7F0E08 (last 'bl 0x7F7860' of the global key builder 0x7F0920) -> KS: runs that call, then adds the key FWSW
+    while Original Outfits is OFF and FWTS while it is OFF or Part == 3, with the game's insertion sequence (0x7F0980-0x7F0A20).
+  - デフォルト衣装: 0x7F01A4 in the person look keys 0x7EFCC4 -> DF: while the switch is ON (and the vector is not the Part > 3
+    one) the base-game class list stored after a sentinel in the raw Person list decides, testing each class and its linked
+    class [job+0x58] as the loader 0x687740 does; else the game's code (the 137-class lists, as now).
+  - Checks: words disassembled (KS / AK / DF paths, hashes FWSW 0xEDC12D7E457A0B42, FWTS 0xEDC1267E4579FF63); IPS diff 228 new
+    words only; no overlap; second run identical. On the current (unmerged) tables both hooks change nothing.
+- p1rec/pack_switch_outfit_data.py <W tree> <N tree> <out tree> (run at package time; out143 stays the with-outfits source):
+  merged AssetTable from the no-outfits table: 5953 equal rows; 234 rows only 条件 differ and 3部 -> FWTS / !3部 -> !FWTS
+  reproduces both packs; 6 rows (Maria 2227 / 2228 / 2230, Castor 2245 / 2246 / 2248; 0-based) get a W copy with FWSW right
+  after the N row with !FWSW (6 new rows, new ids); N's 4 extra rows get !FWSW; the 4 name-only Castor rows (3727, 5554,
+  5639, 5893 incl. the cutscene look CS_カストール) keep the with-outfits armour in both modes. 6207 rows; the script checks
+  every row against W (switch off) and N (switch on). Person: 1050 lists = mod list + sentinel + base list (decoded back).
+- Class-change list: the 137-class lists stay, so every class stays selectable in both modes (owner's choice).
+- package.sh release (4 packs, unchanged packaging): 4 x "problems [] 0", exit 0. Single-pack packaging follows (7e).
