@@ -6757,3 +6757,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified in game: the cycle, the looks per value (Part 3 per-character class rows keyed by 3部 are unchanged and can
   still win in Part 3 over value 3), what 0x96BE30 (writes 衣装 = 0; callers 0x717EB0, 0x8BFFB8, ...) resets, the event flag
   in cutscenes, the button label (shows the game's text).
+
+## Per-unit outfit choice: value 5 = the owner's alternate look for 17 characters (owner 2026-12-03; untested)
+- Owner's picks (design/alt_looks_candidates_en.md): Dietrich no cloak, Theodora one arm, Leda dressed up, Orchel disguise,
+  Eshmel hood, Lyrah Raksha, Maria Martilla, Castor knight, Gladius Gurjin, Benditz no eyepatch, Olympia / Sirocco /
+  Buccaneer / Mu dressed up, Tahounia body double, Fiana Fatima, Majide with cloak; Cai none (red eyes is a story flag).
+  Eishet 'Iliana' not built: AID_イリアナ is only an extra alternative of her normal look row 2223 (same model).
+- p1rec/outfit_alt_data.py (package-time, after pack_switch_outfit_data.py; package.sh updated): every alternative holding
+  the picked variant tag gets a copy with the tag -> FWALT and the character's own AID present (added for Theodora's 3 weapon
+  rows; Lyrah's copies of the story Raksha rows 2214-2216 use AID_FW_ライラー). 41 rows, 41 alternatives, no new rows;
+  existing alternatives unchanged (checked).
+- p1rec/outfit_cycle_code.py (previous outfit_cycle_code.before_alt.py; now 362 words): value 5 takes the own-outfit path,
+  adds the per-person key FWALT (not during events: values 3-5 count as 2 there), timeskip key by the normal rule; button
+  4 -> 5 only for the 17 main PIDs (衣装_<PID suffix> hash compared), else 4 -> 1; 5 -> 1. No record outside its own changed;
+  second run identical. package.sh release: 4 x "problems [] 0", exit 0.
+- Not verified in game: each alternate look (some variants only change one part, e.g. a body or a head); the variant rows'
+  other condition keys still apply (Eshmel's hood rows need the male head keys as in the game).

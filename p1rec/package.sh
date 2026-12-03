@@ -23,6 +23,7 @@ P=$ONE/04007EF01F8AE000
 rm -rf "$P/Timeskip looks in Part 1" "$P/Hard Enemies +10 Levels"
 python3 /home/claude/p1rec/pack_switch_dispos_data.py $P $ND/w/04007EF01F8AE000
 python3 /home/claude/p1rec/pack_switch_outfit_data.py $SRC /home/claude/excl/04007EF01F8AE000 $P | tail -3
+python3 /home/claude/p1rec/outfit_alt_data.py $P
 python3 /home/claude/p1rec/check_class_abilities.py $P/Mods/romfs
 python3 /home/claude/p1rec/format_check.py $P
 V=$(grep -m1 -o 'Version: [0-9.]*' $SRC/README.md | cut -d' ' -f2)

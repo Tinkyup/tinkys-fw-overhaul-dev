@@ -15,6 +15,11 @@ the game's looks, build the cycle now, alternate looks later from the owner's li
     toggle's gate) no longer need the availability bits (avail & 3 != 0, avail & 0xC == 0): a person with a 衣装 variable
     is enough. 0x149D858 (after 'value == 1 -> write 2'): 2 -> 3, 3 -> 4, 4 -> 1, other values keep the game's first step
     (0x149D868: 1 or 2 from the availability bit).
+Owner 2026-12-03 (alternate looks): value 5 = the character's picked alternate look (outfit_alt_data.py adds the row
+alternatives keyed by the per-person key FWALT): MV maps 5 to the value-2 path too; FT adds FWALT when v == 5 (not during
+events: v 3-5 count as 2 there); the button goes 4 -> 5 only for the persons in outfit_alt_data.PIDS (their 衣装 hash
+compared at [person ext]+0x570; name = 衣装_ + the PID after its first '_', as the Person loader builds it), else 4 -> 1;
+5 -> 1. x19 = the person row there (0x149D7F8). Previous version outfit_cycle_code.before_alt.py.
 Registers: MV uses w8 only. FT runs where x0-x18 are dead (0x7F0164 reloads w8, 0x7F016C reloads x9 from x21 (the 0x220A000
 page, set at 0x7EFF70)); it keeps x19-x28 and its own frame. The UI stubs use x8 / x9 / w1 as the replaced code does.
 Base IPS, in place, records in p1rec/bak_ocycle/written.json (first-run IPS backup base.ips)."""
@@ -37,6 +42,7 @@ def wr(rs):
 wr(RECS)
 sys.path.insert(0, '/home/claude/p1rec')
 from fwsw import sw_sub, OUTFIT, fnv, mov64, make_gaps2
+from outfit_alt_data import PIDS
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
 import gapasm
 from gapasm import *
@@ -63,7 +69,7 @@ AK = [('L', 'AK'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'AKe'), 'mov x0,x19', 'mov x1,x20', 'bl @0x7f7d00', 'ldr x8,[x19,#0x18]', 'str x0,[x8,x22,lsl #3]',
       'str w22,[sp,#0x30]', 'add x0,x19,#0x30', 'add x1,sp,#0x30', 'bl @0x7da440',
       ('L', 'AKd'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
-MV = [('L', 'MV'), 'ldrb w8,[x0,#0x20]', 'cmp w8,#3', 'b.lo {MVo}', 'cmp w8,#4', 'b.hi {MVo}', 'mov w8,#2', ('L', 'MVo'), 'b @0x7effbc']
+MV = [('L', 'MV'), 'ldrb w8,[x0,#0x20]', 'cmp w8,#3', 'b.lo {MVo}', 'cmp w8,#5', 'b.hi {MVo}', 'mov w8,#2', ('L', 'MVo'), 'b @0x7effbc']
 FT = [('L', 'FT'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str wzr,[sp,#0x10]',
       'ldr x10,[x19,#0x18]', 'ldr x11,[x10,#0x570]', 'cbz x11,{FTv}',
       'mov w0,#0x28', 'bl @0x9b0840', 'mov x1,x0', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{FTv}', 'ldr x0,[x8,#0x30]',
@@ -72,13 +78,16 @@ FT = [('L', 'FT'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str wzr,[sp,#0x10]
       'add x1,x10,#0x570', 'bl @0x65cd00', 'cbz x0,{FTv}', 'ldrb w9,[x0,#0x20]', 'str w9,[sp,#0x10]',
       ('L', 'FTv'), 'adrp x8,0x2273000', 'ldr x8,[x8,#0x900]', 'cbz x8,{FTd}', 'ldr w9,[sp,#0x10]', 'cmp w9,#3', 'b.lo {FTd}',
       'mov w9,#2', 'str w9,[sp,#0x10]',
-      ('L', 'FTd'), 'ldr w9,[sp,#0x10]', 'cmp w9,#4', 'b.eq {FTa}', 'cmp w9,#3', 'b.eq {FTo}',
+      ('L', 'FTd'), 'ldr w9,[sp,#0x10]', 'cmp w9,#5', 'b.ne {FTe}'] + mov64(1, fnv('FWALT')) + ['bl {AK}',
+      ('L', 'FTe'), 'ldr w9,[sp,#0x10]', 'cmp w9,#4', 'b.eq {FTa}', 'cmp w9,#3', 'b.eq {FTo}',
       'bl {SWO}', 'cbz w16,{FTa}', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{FTo}', 'ldr w9,[x8,#0x3c]', 'cmp w9,#3',
       'b.ne {FTo}',
       ('L', 'FTa')] + mov64(1, fnv('FWT3')) + ['bl {AK}',
       ('L', 'FTo'), 'ldp x29,x30,[sp],#0x20', 'ldr w8,[x22,#0xe2c]', 'b @0x7f0168']
 UI = [('L', 'UG'), 'ldr x9,[x8,#0x570]', 'cbz x9,{UGn}', 'b @0x149d82c', ('L', 'UGn'), 'b @0x149d88c',
-      ('L', 'UC'), 'cmp w8,#2', 'b.eq {UC3}', 'cmp w8,#3', 'b.eq {UC4}', 'cmp w8,#4', 'b.ne {UCa}', 'mov w1,#1', 'b @0x149d874',
+      ('L', 'UC'), 'cmp w8,#2', 'b.eq {UC3}', 'cmp w8,#3', 'b.eq {UC4}', 'cmp w8,#5', 'b.eq {UC1}', 'cmp w8,#4', 'b.ne {UCa}',
+      'ldr x9,[x19,#0x18]', 'ldr x9,[x9,#0x570]'] + sum([mov64(10, fnv('衣装_' + pid.split('_', 1)[1])) + ['cmp x9,x10', 'b.eq {UC5}'] for pid in PIDS], []) + [
+      ('L', 'UC1'), 'mov w1,#1', 'b @0x149d874', ('L', 'UC5'), 'mov w1,#5', 'b @0x149d874',
       ('L', 'UC3'), 'mov w1,#3', 'b @0x149d874', ('L', 'UC4'), 'mov w1,#4', 'b @0x149d874', ('L', 'UCa'), 'b @0x149d868']
 G = make_gaps2(gapasm)(0x1300000, 0x1400000)
 labels, code = G.assemble(MV + FT + AK + UI + sw_sub('SWO', OUTFIT))
