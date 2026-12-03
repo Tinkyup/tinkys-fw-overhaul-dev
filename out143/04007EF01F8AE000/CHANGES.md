@@ -6647,8 +6647,8 @@ Found by comparing every hub table and message file against the game's regular r
   map load. README still describes the old folder and packs (rewritten in the packaging step).
 
 ## One pack with switches, step 3: Original Difficulty and the Hard buff / enemy class skills (owner 2026-12-03; untested)
-- p1rec/pack_switch_hard_data.py (backups p1rec/bak_pswhard/): Skill.bin new row SID_FW_難易度_強化 (row 3697, index
-  +0x10 = 3697) = the mod's Hard buff (HP x1.5, Str / Mag / Def / Res x1.25, Dex / Spd x1.2, no learn-with skill);
+- p1rec/pack_switch_hard_data.py (backups p1rec/bak_pswhard/): Skill.bin new row SID_FW_難易度_強化 (row 3696, skill
+  number 3865, before the pad row; see the correction below) = the mod's Hard buff (HP x1.5, Str / Mag / Def / Res x1.25, Dex / Spd x1.2, no learn-with skill);
   SID_難易度_強化 back to the base game's values (x1.0, 同時習得 SID_内部命中＋３０; equal to the vanilla and no-difficulty
   rows). Job.bin 敵軍スキル: the SID_難易度_強化 entry in all 137 lists -> SID_FW_難易度_強化; every other cell unchanged.
 - Checked in code: the Job row builder 0x677F8C makes the class skill sets at [job+0x18]: +0x0 = 所持 + 属性 skills,
@@ -6659,7 +6659,12 @@ Found by comparing every hub table and message file against the game's regular r
   - the Hard grant 0x6D85D8 gives SID_FW_難易度_強化 (found by name hash in the Skill table, as elite_code.py does) while it
     is off, the game's SID_難易度_強化 (now base values) while it is on.
   - Checks: x16 free at every site, next instruction flag-independent; stubs disassembled; IPS diff 169 new words only; no
-    overlap; second run identical; package.sh 4 x "problems [] 0", exit 0.
+    overlap; second run identical.
 - p1rec/fwsw.py: make_gaps2() places code in the 5- and 6-word padding gaps too (only about 59 free 7-word gaps were left).
 - Effect with the switch off is unchanged from before (same multipliers, same lists, the skill row renamed). Not verified in
   game. Order: run pack_switch_hard_data.py again after any script that rewrites Skill.bin / Job.bin from an older backup.
+- Correction (same day): the first commit of this step (a4220b9) failed the package build: check_class_abilities.py needs
+  the pad row SID_[e]FW_zz_exclpad last with the highest skill number, and the new row had been appended behind it. The data
+  script now runs skill_tiers_fix.py and check_class_abilities.py itself: the new row is row 3696 / number 3865, the pad
+  row 3697 / 3866; no other row's number or cells changed (checked against the backup). The code finds the row by name, so
+  the index change needs no code change. package.sh release: 4 x "problems [] 0", exit 0.

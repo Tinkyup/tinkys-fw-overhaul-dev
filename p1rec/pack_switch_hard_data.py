@@ -5,7 +5,8 @@ Difficulty switch.
   SID_内部命中＋３０; checked equal to the no-difficulty pack's row). Only those cells differ from the base row.
 - Job.bin 敵軍スキル: every SID_難易度_強化 entry -> SID_FW_難易度_強化 (the other entries unchanged).
 Code (pack_switch_hard_code.py): the Hard grant gives SID_FW_難易度_強化 unless Original Difficulty is on; enemies use the
-class set without 敵軍スキル while it is on. Backups p1rec/bak_pswhard/ (first run). Idempotent (rebuilds from the backups)."""
+class set without 敵軍スキル while it is on. Backups p1rec/bak_pswhard/ (first run). Idempotent (rebuilds from the backups).
+Then runs skill_tiers_fix.py (pad row last) and check_class_abilities.py."""
 import sys, os, shutil, struct
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p)
 from sk import SK
@@ -42,3 +43,9 @@ for r in [r for r in J0.rows if r]:
         a, b = J0.get(r, i), J2.get(r, i)
         assert a == b or (i == k and [NEW if x == OLD else x for x in a] == b), (r, J0.F[i][0])
 print('Skill rows', len(S2.rows), 'new', NEW, 'base cells restored', [S.F[j][0] for j in diff], '| Job 敵軍スキル rows renamed', n)
+# the pad row SID_[e]FW_zz_exclpad must stay last with the highest skill number (check_class_abilities.py): the game's tier
+# order fix moves it back behind the new row (only the pad's number and the new row's change)
+import subprocess
+r = subprocess.run(['python3', '/home/claude/p1rec/skill_tiers_fix.py'], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-500:]
+r = subprocess.run(['python3', '/home/claude/p1rec/check_class_abilities.py'], capture_output=True, text=True)
+assert r.returncode == 0 and 'problems []' in r.stdout, (r.stdout[-300:], r.stderr[-300:]); print(r.stdout.strip().split('\n')[-1])
