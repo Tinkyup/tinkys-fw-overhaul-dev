@@ -6819,3 +6819,9 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified in game: Lyrah's class outfits (generic female class body rows exist for 84 classes; her 体格 2 with them),
   Raksha's head / hair in class change screens, the button order for her.
 - package.sh release: 4 x "problems [] 0", exit 0 ("part 3 looks: persons 50", "alternate looks: rows 38 ... characters 16"); Lyrah rows checked in the built AssetTable (2214-2222).
+
+## Outfit button: Credna's mask as her alternate look (owner 2026-12-03; untested)
+- p1rec/outfit_alt_data.py: PICKS + ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール'). Row 2195 (mask accessory
+  AC_StemMask, head / hair null) gets an alternative AID_クレール + FWALT. 17 characters, 39 rows / alternatives.
+- p1rec/outfit_cycle_code.py re-run (PIDS now 17; 500 words). package.sh release: 4 x "problems [] 0", exit 0.
+- Not verified in game: the mask with her class outfits.

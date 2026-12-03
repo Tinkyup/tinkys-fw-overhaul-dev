@@ -34,7 +34,8 @@ PICKS = [('AID_ディートリヒマント無し', 'AID_ディートリヒ', 'AI
          ('AID_バッカニアおめかし', 'AID_バッカニア', 'AID_バッカニア', 'PID_バッカニア'),
          ('AID_ファティマ', 'AID_フィアナ', 'AID_フィアナ', 'PID_フィアナ'),
          ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ'),
-         ('AID_ムウおめかし', 'AID_ムウ', 'AID_ムウ', 'PID_ムウ')]
+         ('AID_ムウおめかし', 'AID_ムウ', 'AID_ムウ', 'PID_ムウ'),
+         ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール')]   # owner 2026-12-03: Credna's mask (row 2195)
 PIDS = [p[3] for p in PICKS]
 # Owner 2026-12-03 (button order class -> P1-2 -> P3 (skip if none) -> alternate): the main PIDs (no '_' after PID_) whose
 # Person AID (field 137) appears with FWT3 in a 条件 alternative of the merged AssetTable, i.e. the unit has a Part 3-only
