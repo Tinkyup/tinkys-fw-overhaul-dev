@@ -6600,3 +6600,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Model preview: the reclass item refresh already sends rank 4 / 5 to the Part 3 preview builder 0x15BA6C0 in every Part
   (classchange_preview_code.py); no bit-4 test was found in the menu code 0x16E8000-0x16F2000. Whether the preview needed
   the lock bit cleared is NOT verified; if it is still empty in game, the next step is to trace 0x15BA6C0 / 0x15BA580.
+
+## NG+ Part 1: exam panel no longer shows "Salvation Arc" for unlocked master / divine classes (owner 2026-12-03; untested)
+- Owner screenshot after the 0x96A958 fix: the master exam is unlocked (Battlemaster selectable, 100 %), but the panel still
+  shows "Ideal Lv 1  Salvation Arc" in red.
+- Code 0x16F0CD0-0x16F0D60 (the 'level' part of the exam / class info panel; this is the "Level text check 0x16F0D08
+  (LvOn / LvOnPart1_2)" left unchanged on 12-01): Part 3 -> animation LvOff (0x1B1D2D8); other Parts with rank 4 / 5
+  (+0x60 & 0xFE == 4) -> LvOnPart1_2 (0x1B02118, the part-requirement label); other ranks -> 0x16F0DA0 (LvOn + a lookup).
+- p1rec/exam_partlabel_code.py (base IPS, in place, 25 words, records p1rec/bak_partlabel/written.json, IPS backup base.ips):
+  0x16F0D30 -> stub 0x18DA464: reads the rank's permission variable as 0x96A964-0x96A9A8 does (table 0x1B70CD4 -> 0x9B0840
+  -> 0x65CD00, value +0x20); set (NG+: 兵種_許可_最上 / 神将) -> LvOff as in Part 3; not set -> LvOnPart1_2 (the game's).
+  Registers after the return point 0x16F0D38: only x19-x21 / x0-x1 / x8-x10 (x10 written first) and the epilogue, so
+  the stub's calls are safe. IPS diff: 25 new words, nothing else; no overlap; second run identical; package.sh 4 x
+  "problems [] 0", exit 0.
+- Not verified in game: what LvOff shows in Part 1 (in Part 3 it is the panel without the part label).
