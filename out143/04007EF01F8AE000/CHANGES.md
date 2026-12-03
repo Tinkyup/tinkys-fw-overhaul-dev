@@ -6733,3 +6733,27 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: that byte 0x121 means 'drawn' (inferred from its readers) and that the normal model build then works for
   master classes in Parts 1-2. Classes of other ranks never took this hide path; if they are also empty in game, that has
   another cause.
+
+## Per-unit outfit choice: class / own / own Part 1-2 / own Part 3 (owner 2026-12-03; untested)
+- Owner: each unit picks its look among class outfit, default outfit Part 1-2, default outfit Part 3, and any model of that
+  unit; choose on the class / exam screen; cutscenes keep the game's looks; build the cycle now, alternate looks later from
+  the owner's list. Design: design/outfit_toggle_design.md (read-only trace).
+- Found (code): the game saves a per-person variable 衣装_<name> (hash at person ext+0x570, Person loader 0x687A30): 0 auto,
+  1 class outfit (key 兵種優先, no デフォルト衣装), 2 own outfit (固有優先 + デフォルト衣装) (0x7EFF6C-0x7F0160); its button is
+  in ProcClassExaminerScene (class change and exam): enable query 0x14962C0, toggle 0x149D7BC-0x149D888 (1 <-> 2), both
+  behind availability bits from 0xA10B50.
+- p1rec/outfit_cycle_code.py (base IPS, in place, 220 words, records p1rec/bak_ocycle/written.json):
+  - values 3 (own outfit, Part 1-2 look) and 4 (own outfit, Part 3 look) take the value-2 path (0x7EFFB8);
+  - 0x7F0164: per-person key FWT3 = v == 4, or v != 3 and (Original Outfits OFF or Part == 3); v counts as 0 without the
+    variable or with 衣装_着せ替え無効 set (as the game's block); while an event runs ([0x2273900], the game's test before
+    adding デモ) v 3 / 4 count as 2, so cutscenes keep the game's looks (inferred that 3D cutscenes set it);
+  - button: enabled for every person with a 衣装 variable (0x14962F4, 0x149D828 no longer need the availability bits);
+    cycle 1 -> 2 -> 3 -> 4 -> 1 (0x149D858); 0 keeps the game's first step.
+  - Checks: words disassembled; IPS diff 220 new words only; no overlap; second run identical.
+- p1rec/pack_switch_outfit_data.py (previous pack_switch_outfit_data.before_fwt3.py): the 234 converted rows test FWT3 instead
+  of FWTS (the global key KS still adds FWTS, now unused). Values 0-2 behave as before (same rule); checks pass.
+- design/alt_looks_candidates.md: 132 existing look variants for 68 characters, for the owner to pick (values 5+ not built).
+- package.sh release: 4 x "problems [] 0", exit 0.
+- Not verified in game: the cycle, the looks per value (Part 3 per-character class rows keyed by 3部 are unchanged and can
+  still win in Part 3 over value 3), what 0x96BE30 (writes 衣装 = 0; callers 0x717EB0, 0x8BFFB8, ...) resets, the event flag
+  in cutscenes, the button label (shows the game's text).

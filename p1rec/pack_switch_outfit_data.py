@@ -2,12 +2,13 @@
 with-outfits (W) and no-outfits (N, make_exclude.py) looks into one tree, read by pack_switch_outfit_code.py:
   usage: pack_switch_outfit_data.py <W tree> <N tree> <out tree>   (trees = .../04007EF01F8AE000; writes AssetTable.bin and
   Person.bin into <out tree>/Mods/romfs/GameData/; out may be W itself)
-Keys from the code: FWSW present while Original Outfits is OFF (mod looks); FWTS present while it is OFF or Part == 3.
+Keys from the code: FWSW present while Original Outfits is OFF (mod looks); FWT3 (a per-person key, outfit_cycle_code.py; until
+2026-12-03 the global key FWTS) present while it is OFF or Part == 3, or forced per unit by the outfit choice (values 3 / 4).
 AssetTable, built from N's file (rows 0..len(W)-1 align one to one with W; N has extra rows at the end):
 - equal rows: kept.
-- rows whose only difference is 条件 and where N's 条件 with '3部' -> 'FWTS' / '!3部' -> '!FWTS' behaves like W when FWTS is
-  present (alternatives with !FWTS dropped, FWTS removed, alternatives holding AID_無効_三部化 never match; compared as sets of
-  token sets) -> the converted 条件 (FWTS is exactly 3部 while the switch is ON, so the row behaves as N).
+- rows whose only difference is 条件 and where N's 条件 with '3部' -> 'FWT3' / '!3部' -> '!FWT3' behaves like W when FWT3 is
+  present (alternatives with !FWT3 dropped, FWT3 removed, alternatives holding AID_無効_三部化 never match; compared as sets of
+  token sets) -> the converted 条件 (FWT3 is exactly 3部 while the switch is ON, so the row behaves as N).
 - any other differing row with a 条件: N's row gets !FWSW in every alternative and W's row is inserted right after it with
   FWSW in every alternative (only one of the two can match; same table position). New rows get new ids (+0x16 = max + 1..).
 - rows with no 条件 in either table (used by name only): W's version (logged; cannot be switched by data).
@@ -39,16 +40,16 @@ def norm(cond, fwts):
         if DEAD in alt: continue
         a = list(alt)
         if fwts is True:
-            if '!FWTS' in a: continue
-            a = [t for t in a if t != 'FWTS']
+            if '!FWT3' in a: continue
+            a = [t for t in a if t != 'FWT3']
         out.add(frozenset(a))
     return out
-conv = lambda cond: [[{'3部': 'FWTS', '!3部': '!FWTS'}.get(t, t) for t in alt] for alt in (cond or [])]
+conv = lambda cond: [[{'3部': 'FWT3', '!3部': '!FWT3'}.get(t, t) for t in alt] for alt in (cond or [])]
 addtok = lambda cond, tok: [list(alt) + [tok] for alt in cond]
 kinds = {}; stats = {'same': 0, 'fwts': 0, 'dup': 0, 'nameonly': 0}
 for r in range(nW):
     w, n = rw(AW, r), rw(AN, r)
-    assert 'FWTS' not in str(n[0]) + str(w[0]) and 'FWSW' not in str(n[0]) + str(w[0])
+    assert 'FWT3' not in str(n[0]) + str(w[0]) and 'FWSW' not in str(n[0]) + str(w[0])
     if w == n: kinds[r] = ('same',); stats['same'] += 1; continue
     if not n[0] and not w[0]: kinds[r] = ('nameonly',); stats['nameonly'] += 1; continue
     if w[1:] == n[1:] and norm(conv(n[0]), True) == norm(w[0], None):
@@ -95,16 +96,16 @@ os.makedirs(GD(O), exist_ok=True)
 open(GD(O) + 'AssetTable.bin', 'wb').write(D.encode())
 # ---------------- verify AssetTable
 X = SK(GD(O) + 'AssetTable.bin'); assert X.i['count'] == nN + stats['dup']
-def ev(cond, fwsw, fwts):   # -> set of matchable alternatives (token sets) with FWSW / FWTS evaluated (fwts None = 3部 itself)
+def ev(cond, fwsw, fwts):   # -> set of matchable alternatives (token sets) with FWSW / FWT3 evaluated (fwts None = 3部 itself)
     out = set()
     for alt in (cond or []):
         a = list(alt)
         if ('FWSW' in a and not fwsw) or ('!FWSW' in a and fwsw): continue
         a = [t for t in a if t not in ('FWSW', '!FWSW')]
-        a = [{'FWTS': '3部', '!FWTS': '!3部'}.get(t, t) for t in a] if fwts is None else a
+        a = [{'FWT3': '3部', '!FWT3': '!3部'}.get(t, t) for t in a] if fwts is None else a
         if fwts is True:
-            if '!FWTS' in a: continue
-            a = [t for t in a if t != 'FWTS']
+            if '!FWT3' in a: continue
+            a = [t for t in a if t != 'FWT3']
         if DEAD in a: continue
         out.add(frozenset(a))
     return out
