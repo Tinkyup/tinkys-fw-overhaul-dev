@@ -6355,3 +6355,51 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified in game: the help cursor still links Person00 -> Person01 -> Person02 -> Job00 by pane name; whether it skips a
   hidden row or stops on it is not known.
 - Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
+
+## Orpheus: normal talk portrait in data form; AssetTable look cache (owner 2026-12-03; untested)
+- Owner report: in Dagsion he has the data-form model but the normal portrait (orpheus_portrait.py's 容姿 = オルフェウス通信
+  on row 6195 is in the built zips).
+- Traced in code:
+  - Talk face: 0x114DE20 reads the line's speaker (attribute 3, 0xA62E30) and face (attribute 5, 0xA631B0) and calls
+    0x114DAA0. A face named in attribute 5 is used directly. Otherwise the keys are those of the person's unit (0x7EC460)
+    when the unit pool holds one in any force (0x6EC700: force at +0x1B8 != 9), else the person's (0x7EE420), plus デモ (when
+    [0x2273900] is set) and 拠点 / ダンジョン (0x11B68C0 returns 1 / 2; 0 in some states, then neither). 0x7ECE40 resolves
+    them; the face is the 容姿情報 row it returns (result +0x150), field +0x20. Orpheus's Scout / GiftReaction / Meal / Serve
+    lines name him in attribute 3 and leave attribute 5 empty, so his talk face comes from the AssetTable.
+  - Hub model: 0xCC79A0 builds its keys the same way (unit keys when the pool has his unit, else person keys; plus 拠点 /
+    ダンジョン / ダンジョンプレイヤー and the placement's asset flags) and uses the same resolver.
+  - Map / battle portraits were not traced separately. Units go through 0x7EC460 (unit keys, including the army key:
+    赤軍 / 黄軍 / 緑軍 for forces 1 / 2 / 3, 青軍 for any other force, 0x7F0580).
+  - A row's 容姿 replaces the earlier one only when the row has one (0x7F1DBC-0x7F1DC8), so the last matching row with a
+    容姿 wins, as orpheus_portrait.py assumed.
+  - Cache: 0x7ECE40 hashes the sorted key list (FNV-1 64, 0x7ED3CC-0x7ED53C) and keeps the list of matched rows per hash
+    (map at 0x2219E30). On a hit (0x7EE078) it re-applies the cached rows without testing their conditions. Conditions,
+    including variables such as FW_オルフェウス電子, are tested only when an entry is built (indirect call 0x7ED758). The
+    cache is emptied when the game mode changes (0x719020, block 0x7191C8-0x719314), by 0x7ECE40 itself once it holds
+    0x1000 entries (0x7ED950 -> 0x7EDAA8), and by the AssetTableFile vtable methods 0x7EA740 / 0x7EBE60 (that these run
+    on load is not verified).
+  - The hub stub wrote FW_オルフェウス電子 with a plain store. The variable is not saved, so it is 0 after loading a save. A
+    look of his resolved before the stub's first write stays cached under that key set until the next mode change, while a
+    key set first resolved after the write (the model) gets the data form. This fits the report but is not proven; there
+    was no runtime check.
+- Change: p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_cacheclr.py; in place; records in
+  p1rec/bak_orproam/written.json, now 295 words, stub still at 0x1706EA4).
+  - The FW_オルフェウス電子 write (WV, 0x17791B0) now reads the old value and, when the value changes, calls CLR (0x178C62C).
+  - CLR repeats 0x719020's prologue, sets w20 = 0 and branches to 0x7191C8, the game's own clear block. It returns through
+    0x719020's epilogue (0x71904C, retab).
+  - This happens only on a change: the first hub load after loading a save, and the first hub load after he joins.
+- Checks:
+  - The 279 earlier words are at the same addresses, plus 16 new ones, and every other IPS record is byte-identical.
+  - No overlap with any of the 40 IPS files under out143. The patched disassembly was read back.
+  - The clear block uses no stack slot or argument register and reads w20 only at its end (0x719318).
+  - AssetTable is unchanged. FW_オルフェウス電子 is the only stub-written variable used in any AssetTable 条件 (both files).
+  - Independent static review (separate agent): entry at 0x7191C8 safe (every register it reads is set in the block,
+    except w20; all paths with w20 = 0 reach 0x71904C; pacibsp / retab at the same SP); WV correct; the cache claims
+    confirmed, plus the 0x1000-entry clear above. Its inferred hazards: the stub must not run from inside 0x7ECE40 (it runs
+    from hub placement); a change made elsewhere (e.g. a save load setting the variable back to 0) clears nothing unless the
+    mode changes.
+- Not verified in game:
+  - That the cache was the cause.
+  - His portrait in battle / on the map while he hasn't joined.
+  - After he joins, the data form stays until the next hub load (the stub writes 0 then, and the change clears the cache).
+- Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.

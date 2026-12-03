@@ -17,7 +17,9 @@ It also sets 兵種_表示_最上 / 兵種_表示_神将 to 1: the class-change 
 兵種_表示_* that is set (0x96C600; ClassChangeJobMenu 0x16E8914, tab test 0x16EA8B0).
 Owner 2026-12-02 "you can make him roam": Orpheus is no longer blocked; the branch only writes FW_オルフェウス電子 and then
 runs the roam-gate stub (his recruit boon + Grand Festival), and his fixed hub row is off (orpheus_hubrow_off.py).
-Orpheus branch also writes FW_オルフェウス電子 = 1 / 0 (not / on the player side) for the AssetTable keyword rows."""
+Orpheus branch also writes FW_オルフェウス電子 = 1 / 0 (not / on the player side) for the AssetTable keyword rows.
+Owner 2026-12-03 (data-form model, normal talk portrait): when that write changes the value, the stub also clears the AssetTable
+resolver's result cache (the game's own clear block in 0x719020), so no look resolved with the old value is reused."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_orproam/'; os.makedirs(BK, exist_ok=True)
@@ -94,8 +96,17 @@ NG = [('L', 'NG'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl {E}', 'cbz w0,{
 # owner 2026-12-02: FW_オルフェウス電子 = 1 while Orpheus is not on the player side (AssetTable keyword rows, orpheus_keyword.py)
 WV = [('L', 'WV'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w0,[sp,#0x18]',
       'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{WVo}'] + mov64(9, fnv('FW_オルフェウス電子')) + ['str x9,[sp,#0x10]',
-      'ldr x0,[x8,#0x30]', 'add x1,sp,#0x10', 'bl @0x65cd00', 'cbz x0,{WVo}', 'ldr w8,[sp,#0x18]', 'str w8,[x0,#0x20]',
+      'ldr x0,[x8,#0x30]', 'add x1,sp,#0x10', 'bl @0x65cd00', 'cbz x0,{WVo}', 'ldr w8,[sp,#0x18]',
+      'ldr w9,[x0,#0x20]', 'str w8,[x0,#0x20]', 'cmp w8,w9', 'b.eq {WVo}', 'bl {CLR}',
       ('L', 'WVo'), 'ldp x29,x30,[sp],#0x20', 'ret']
+# owner 2026-12-03 (data-form model but normal talk portrait): the AssetTable resolver 0x7ECE40 caches the matched row list per
+# key set (FNV-1 of the sorted keys, map 0x2219E30); variable conditions are only tested when an entry is built. The game
+# clears that cache in 0x719020 (game-mode change, block 0x7191C8-0x719314) and on AssetTable load. CLR = that block, entered
+# with 0x719020's own frame (same prologue) and w20 = 0, so it returns through 0x719020's epilogue (0x71904C) to the caller.
+assert [(lambda i: (i.mnemonic + ' ' + i.op_str).strip())(next(md.disasm(bytes(mem[a:a + 4]), a))) for a in (0x719020, 0x7191c8, 0x71904c, 0x719060, 0x719314)] == \
+    ['pacibsp', 'adrp x21, #0x2219000', 'ldp x20, x19, [sp, #0x40]', 'retab', 'str xzr, [x21, #0xe48]']
+CLR = [('L', 'CLR'), 'pacibsp', 'stp x29,x30,[sp,#-0x50]!', 'str x25,[sp,#0x10]', 'stp x24,x23,[sp,#0x20]', 'stp x22,x21,[sp,#0x30]',
+       'stp x20,x19,[sp,#0x40]', 'mov x29,sp', 'mov w20,#0', 'b @0x7191c8']
 # owner 2026-12-02: Solel / Lyrah are not placed by the random free-roam placement unless FW_周回 is set (or they are in the army)
 SL = [('L', 'slq')] + mov64(9, fnv('PID_ソレル')) + ['cmp x0,x9', 'b.eq {slc}'] + mov64(9, fnv('PID_FW_ライラー')) + ['cmp x0,x9', 'b.ne {go}',
       ('L', 'slc'), 'mov w8,#0xf1', 'str w8,[sp,#0x40]', 'add x0,sp,#0x18', 'add x1,sp,#0x40', 'bl @0x6ec820', 'cbnz x0,{go}',
@@ -107,7 +118,7 @@ WN = [('L', 'WN'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w0,[sp,#0x18]'
       'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{WNo}',
       'ldr x0,[x8,#0x30]', 'add x1,sp,#0x10', 'bl @0x65cd00', 'cbz x0,{WNo}', 'ldr w8,[sp,#0x18]', 'str w8,[x0,#0x20]',
       ('L', 'WNo'), 'ldp x29,x30,[sp],#0x20', 'ret']
-items = items + NG + E + C + WV + SL + WN
+items = items + NG + E + C + WV + CLR + SL + WN
 labels, code = G.assemble(items)
 w = b(HOOK, labels['S'], True)
 RECS[ra][HOOK + 0x100 - ra:HOOK + 0x104 - ra] = struct.pack('<I', w)
