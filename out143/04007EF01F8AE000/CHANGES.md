@@ -6168,3 +6168,21 @@ Found by comparing every hub table and message file against the game's regular r
   6195 (オルフェウス通信); without either flag only 2331.
 - Note: FW_オルフェウス電子 is 1 after any hub visit until he is recruited, so story scenes in that window would also show this
   portrait, like his model.
+## Lyrah's defeat / retreat line showed Raksha's portrait (owner 2026-12-03; untested)
+- Cause: the recruit PID_FW_ライラー's voice resolves to Lyr0 (容姿情報 FID_ライラー), so the defeat code (0x98AF70 ->
+  0x98B220) uses the game's own entries MID_DIE_Lyr0_01 and MID_RETREAT_Lyr0_01 in Msg/<lang>/Die.msbt.zst. Their
+  speaker (attribute 3, "PID") was 'ライラー', which is PID_ライラー, the story Raksha (PRF_ライラー, Raksha's look by
+  AID_ラクシャ). The talk code reads that attribute and resolves 'PID_' + value (0xA62E30 -> 0x114DAA0). The earlier
+  lyrah_speaker.py run skipped entries that match the game's own, so these two were left as they were.
+- p1rec/lyrah_speaker.py: new FORCE list (Die.msbt.zst: MID_DIE_Lyr0_01, MID_RETREAT_Lyr0_01) switches attribute 3 to
+  'FW_ライラー' in USen and CNzh. Texts are unchanged. New NEVER list keeps MID_EV_DIE_SC00_14_Lyr_001 (story event line)
+  as 'ライラー' even when msg_in is missing. Backups p1rec/bak_lyrspk/USen_Die.msbt.zst and CNzh_Die.msbt.zst (first
+  written 2026-12-03, state before this change).
+- Checked: a decoded comparison with the backup shows exactly 2 entries per language differ, only in attribute 3. ATR1
+  entry size 74, 966 records and 17 string fields are unchanged. No other Msg file changed (hash snapshot). A dry run
+  showed a full re-run selects nothing outside Die (the other 149 lines per language stay as they are), and a second
+  run changed 0 entries. The all-recruit voice check (every roster / PID_FW_ / mod-only Person, resolved through
+  AssetTable 容姿 -> ボイス) shows PID_FW_ライラー OK; no other added unit's defeat line names another character.
+- Not verified: the story PID_ライラー also has voice Lyr0. If she could be defeated or retreat on a map, these two lines
+  would now show Lyrah's name and look. She has 通し番号 0, 死亡台詞 0 and no support link; compressed map scripts were not
+  searched.
