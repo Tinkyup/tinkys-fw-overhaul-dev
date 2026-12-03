@@ -24,3 +24,52 @@ def sw_sub(label, key):
             look('因果報酬_状態_' + key, L('y')) + ['cbz x0,{%s}' % L('y'), 'ldr w9,[x0,#0x20]', 'cmp w9,#1', 'b.eq {%s}' % L('n'),
              ('L', L('y')), 'mov w16,#1', 'b {%s}' % L('o'), ('L', L('n')), 'mov w16,#0', ('L', L('o'))] +
             ['ldp %s,%s,[sp,#%#x]' % s for s in SV] + ['ldp x29,x30,[sp],#0xb0', 'ret'])
+
+# ---- Gaps2: like gapasm.Gaps, but also uses the 5- and 6-word padding gaps (gaps_free.json; free in every IPS under out143
+# (gapasm's used()); preceded by ret / retab / b / br, so never executed). Each gap holds len-1 instructions + a chain 'b'.
+# Keep a stub inside one 1 MB window (lo, hi) so conditional branches (+-1 MB) reach.
+def make_gaps2(gapasm_mod):
+    import json, re, struct
+    G0 = gapasm_mod.Gaps
+    class Gaps2(G0):
+        def __init__(s, lo, hi):
+            U = gapasm_mod.used(); md, mem = gapasm_mod.md, gapasm_mod.mem
+            s.G = []; s.cap = {}
+            for a, l in json.load(open('/home/claude/exefs/gaps_free.json')):
+                if l >= 5 and lo < a < hi and not any((a + k) in U for k in range(4 * l)) and \
+                   next(md.disasm(bytes(mem[a - 4:a]), a - 4)).mnemonic in ('ret', 'retab', 'b', 'br'):
+                    s.G.append(a); s.cap[a] = l
+            s.G.sort(); s.i = 0
+        def assemble(s, items):
+            mem, b, adrp, cbz, bcond, asm = gapasm_mod.mem, gapasm_mod.b, gapasm_mod.adrp, gapasm_mod.cbz, gapasm_mod.bcond, gapasm_mod.asm
+            COND = gapasm_mod.COND
+            seq = []; labels = {}; pend = []; g = None; k = 0; capg = 0
+            for it in items:
+                if isinstance(it, tuple): pend.append(it[1]); continue
+                if g is None or k == capg - 1:
+                    ng = s.G[s.i]; s.i += 1
+                    if g is not None: seq.append((g + 4 * k, 'b @%#x' % ng))
+                    g = ng; k = 0; capg = s.cap[ng]
+                a = g + 4 * k; k += 1
+                for p_ in pend: labels[p_] = a
+                pend = []; seq.append((a, it))
+            assert not pend
+            out = {}
+            for a, t in seq:
+                t = re.sub(r'\{(\w+)\}', lambda m: '@%#x' % labels[m.group(1)], t)
+                m = re.match(r'(bl?) @(0x[0-9a-f]+)$', t)
+                if m: out[a] = b(a, int(m.group(2), 16), m.group(1) == 'bl'); continue
+                m = re.match(r'adrp x(\d+),(0x[0-9a-f]+)$', t)
+                if m: out[a] = adrp(a, int(m.group(2), 16), int(m.group(1))); continue
+                m = re.match(r'(cbz|cbnz) ([wx])(\d+),@(0x[0-9a-f]+)$', t)
+                if m:
+                    d = int(m.group(4), 16); assert abs(d - a) < 0xff000, (hex(a), t)
+                    out[a] = cbz(a, d, int(m.group(3)), m.group(2) == 'x') | (0x01000000 if m.group(1) == 'cbnz' else 0); continue
+                m = re.match(r'b\.(\w\w) @(0x[0-9a-f]+)$', t)
+                if m:
+                    d = int(m.group(2), 16); assert abs(d - a) < 0xff000, (hex(a), t)
+                    out[a] = bcond(a, d, COND[m.group(1)]); continue
+                out[a] = asm(t)
+            for a in out: assert struct.unpack_from('<I', mem, a)[0] == 0, hex(a)
+            return labels, out
+    return Gaps2
