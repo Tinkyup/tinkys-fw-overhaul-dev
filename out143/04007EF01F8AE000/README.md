@@ -20,7 +20,11 @@ The title ID folder is `04007EF01F8AE000`.
    - The two **required code patches** are `Enemy Levels Whole Army` and `Enemy Copies Not Deployable`. Keep them on to get the behavior described in this file.
 4. Code patches only work with the game build matching the `.ips` file name (`DB93B0125F48…`).
 
-**Four versions:** `with outfits` has timeskip looks in Part 1 and every unit in its own outfit in every class; `no outfits` has neither: vanilla Part 1 looks and normal class outfits. Each also comes as `no difficulty changes`, which leaves enemies and difficulty as in the base game. Everything else is the same. Install only one.
+**Switches (Boons of Salvation):** one version for everything. Two free switches sit in the Boons of Salvation menu at the Obelisk, right after Clear Data Carry-Over. Get each once (0 karma shards), then turn it on or off whenever you like. Changes apply from the next map or scene.
+- **Original Outfits:** the base game's looks: vanilla Part 1 looks (timeskip looks only in Part 3) and normal class outfits. Off (default): timeskip looks in Part 1 and every unit in its own outfit in every class. Every class stays selectable either way.
+- **Original Difficulty:** enemies as in the base game: no Hard stat bonuses, no enemy class skills, no extra skill for Hard bosses, Hard +5 levels instead of +10, base-size skirmish forces and maps, and none of the enemy AI changes below. Enemy and unit growth rates stay the mod's. Off (default): everything under *Enemies and difficulty*.
+
+If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard Enemies +10 Levels` folders.
 
 **Saves:** a separate save pack has a Lv 50 army in every chapter-start save and the clear data. You don't need it to play the mod.
 
@@ -30,7 +34,7 @@ The title ID folder is `04007EF01F8AE000`.
 
 - **Dismounted classes** have the same growth rates as their mounted versions.
 - **Charioteer** growths are raised to 80. **Priest's** growth total is lowered to 60.
-- **Every class is a default class** for every unit. Units keep their default outfit in every class *(with-outfits version only)*.
+- **Every class is a default class** for every unit. Units keep their default outfit in every class *(unless Original Outfits is on)*.
 - **Class abilities:** every unit has its own unique class ability, shown under the class category, for its signature class (the class it has in the save pack). Each combines two mechanics picked for that character, e.g. Halvin as Battlemaster *Tumbler's Exit* (move 3 after combat; a kill grants Crit+20 for the next combat), Fortuna as The Apsara *Time Slip* (attacks first on enemy phase; follows up before the counter), Anatolia as Awakened *Meridian Flame* (extra Blaze Gauge when attacking; Avo aura). It stops working if the unit changes class *(untested)*.
 - **White magic** can be used by Caladrius, Badhbh Cath, Blacksmith and The Cavalier. **Dancer** can use black magic. Badhbh Cath can also use gauntlets and Valkyrium swords.
 - **Mounted gauntlets:** a mounted Badhbh Cath can only equip ranged gauntlets (Qiankun Circle, Windfire Rings, Salamander, Cerberus) and attacks with the pegasus throw (rings) or the infantry gun-shooting motion spliced onto the pegasus rider (Salamander, Cerberus, Breidablik; the Salamander/Breidablik crit has her leap off the saddle and flip) *(untested)*.
@@ -155,7 +159,7 @@ The title ID folder is `04007EF01F8AE000`.
 - **Captains carry potions** *(untested)*: every General, Commander and boss carries one healing item that scales with the story (Vulnerary early in Part 1, Concoction later in Part 1 and in Part 2, Elixir late in Part 3; Commanders one step up) and drinks it at 74% HP or less. It is not dropped.
 - **Hard bosses:** every chapter boss gets one extra skill on Hard that fits their class (e.g. Relentless Pursuit for swordsmen, Great Sniper Evasion for archers) *(untested)*.
 - **Hard difficulty:**
-  - enemies get HP ×1.5, Str/Mag/Def/Res ×1.25, Dex/Spd ×1.2; the level bonus is the game's +5, or +10 with the optional `Hard Enemies +10 Levels` code patch;
+  - enemies get HP ×1.5, Str/Mag/Def/Res ×1.25, Dex/Spd ×1.2; the level bonus is +10 (the game's +5 plus 5);
   - the hidden Hit +30 is removed.
 - **Strongman duels and side stories** scale with your army too.
 
@@ -191,7 +195,6 @@ Each of these is a separate folder. Turn each one on or off independently.
 | `Blaze Never Banned` | Blaze is never banned. |
 | `Gentler Burst for Normal Units` | Units that can't Overblaze lose 20/40/60% max HP from Burst instead of 30/60/90%. |
 | `Outfit Unlock` | Unlocks outfit changes (data patch). |
-| `Hard Enemies +10 Levels` | Hard enemies are +10 levels instead of the game's +5 (code patch). |
 | `World Map Move 5` | Base world-map movement is 5 per turn instead of 3 (code patch). |
 | `Bladering Power Boost` | Blade power pool raised to 200 and recharge raised to 25 per turn (one code patch; replaces the two separate Blade Power folders from 1.1). |
 | `More Idle Events` | World-map idle events happen 40% of the time instead of 15% (code patch). |
@@ -220,7 +223,6 @@ Each of these is a separate folder. Turn each one on or off independently.
 | `Screen Space Reflections Max Quality` | Optional, use with `Screen Space Reflections`. Reflections render at 100% of the screen (the game's highest step; default is 50%) and with 64 rays per pixel instead of 32. Heavier. Untested. |
 | `Dining Invite Anyone` | The dining menu also lists army units the game normally leaves out because they are in its separate "away" group (code patch, experimental). |
 | `Supports x2` | Supports build twice as fast: every support gain is doubled (code patch; losses are not doubled). |
-| `Timeskip looks in Part 1` | Characters use their timeskip looks in Part 1 (data patch; with-outfits version only). |
 | `FixedGrowths` | Every level-up uses fixed growth instead of random growth (see its own README). |
 
 **Stats page, fourth class ability row (experimental):** `Mods` now also contains `exefs` (a code patch) and `romfs/Layout/Common.arc.zst`. The two belong together: they add a fourth row under Class Abilities on the Stats page so a unit's unique class ability no longer covers an equipped ability. Keep both or remove both.

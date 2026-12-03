@@ -6706,3 +6706,16 @@ Found by comparing every hub table and message file against the game's regular r
   (inferred from the in-place loader); the three other Gmap list readers (0x135B720, 0x135C758, 0x135D1D8) are not clamped
   (the extra entries only repeat persons already in each list). Units' skills in Original Difficulty follow the base game
   (abilities change only in that mode, as the owner's switch asks).
+
+## One pack with switches, step 6: single-pack packaging and README (owner 2026-12-03; untested in game)
+- p1rec/package.sh (previous package.before_onepack.sh, the 4-zip build): builds the no-outfits and no-difficulty trees as
+  inputs only, then /home/claude/onepack/ = source tree without the folders 'Timeskip looks in Part 1' and 'Hard Enemies +10
+  Levels' + GameData/DispoN (pack_switch_dispos_data.py) + merged AssetTable.bin / Person.bin (pack_switch_outfit_data.py,
+  checked row by row against both outfit packs), class-ability and format checks on it, and zips one file
+  'Tinkys FW Overhaul v1.6.zip'. GameData/DispoN is no longer kept in the source tree (generated). .gitignore: /onepack/.
+- Result: 4 x "problems [] 0" (source, no-outfits, no-difficulty, single pack), exit 0; zip 603 entries, 38 option folders,
+  DispoN 122 files; AssetTable 6207 rows, Person 1050 lists with the base list.
+- README: 'Four versions' replaced by the two switches (where they are, what each turns off, growth rates stay the mod's,
+  delete the old two folders); Hard level bonus +10 by default; the two folders removed from the optional-patch table.
+- HANDOFF.md build section updated. Growth rates are not switched (owner's choice).
+- Not verified in game: everything in steps 1-6 (switch toggling and persistence, look keys, map redirect, gates).

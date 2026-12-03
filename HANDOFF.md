@@ -35,7 +35,7 @@ Every script uses absolute paths under `/home/claude/`. Either recreate that lay
 | `/home/claude/exefs/` | Code tools: `main.mem` (game code image), `adrp.npz`, `disasm.py`, `callers.py`, `sref.py`, `gapasm.py`, `ctx.py` (`fstart`) |
 | `/home/claude/*.py`, `gd/`, `work72/` | Shared libraries: `isfile.py` (IsFile container), `isschema.py` (Schema), `gd/dump.py` (`cell`, `key`), `work72/sk.py`… |
 | `/home/claude/iconjob/` | Class-icon (Icon_Job.arc / BNTX) tools |
-| `/home/claude/excl/`, `/home/claude/nodiff/`, `/home/claude/deliver195/` | Created by `package.sh`: no-outfits tree, no-difficulty trees, output zips |
+| `/home/claude/excl/`, `/home/claude/nodiff/`, `/home/claude/onepack/`, `/home/claude/deliver195/` | Created by `package.sh`: no-outfits and no-difficulty reference trees, the single-pack tree, the output zip |
 | `/mnt/user-data/uploads/131072/` | The owner's game dump (romfs + exefs). On the owner's PC: `C:\Switch\Fire Emblem Fortune's Weave\updates\131072` (2nd PC: `C:\Fortune's Weave\updates\131072`) |
 
 **Dev kit zip** (sent with this file) contains `p1rec/` (save backups excluded), `exefs/` (tools, `main.mem`, `adrp.npz`), the
@@ -60,18 +60,17 @@ grep -c "problems \[\] 0" /tmp/pkg.log   # must print 4
 tail -1 /tmp/pkg.log                       # must print "exit 0"
 ```
 
-`package.sh` runs these steps:
-1. `check_class_abilities.py` and `format_check.py`.
-2. `make_exclude.py`, which builds the no-outfits tree.
-3. `make_nodiff.py`, which builds the no-difficulty trees.
-4. Zips all four:
+`package.sh` runs these steps (single pack since 2026-12-03; the 4-zip version is `package.before_onepack.sh`):
+1. `check_class_abilities.py` and `format_check.py` on the source (`out143`, the with-outfits tree).
+2. `make_exclude.py` (no-outfits tree, `/home/claude/excl/`) and `make_nodiff.py` (no-difficulty tree, `/home/claude/nodiff/w/`):
+   built only as inputs / references, not shipped.
+3. `/home/claude/onepack/` = copy of the source without the `Timeskip looks in Part 1` / `Hard Enemies +10 Levels` folders, plus
+   `pack_switch_dispos_data.py` (GameData/DispoN from the no-difficulty tree) and `pack_switch_outfit_data.py` (merged
+   AssetTable.bin / Person.bin from the two outfit trees, checked row by row), then the two checks again.
+4. Zips it: `Tinkys FW Overhaul v1.6.zip`.
 
-```
-Tinkys FW Overhaul v1.6 with outfits.zip
-Tinkys FW Overhaul v1.6 no outfits.zip
-Tinkys FW Overhaul v1.6 with outfits no difficulty changes.zip
-Tinkys FW Overhaul v1.6 no outfits no difficulty changes.zip
-```
+The in-game switches are the boons Original Outfits (kind 65) / Original Difficulty (kind 66): `switch_boons.py`, reader
+`fwsw.py`, hooks `pack_switch_*_code.py`; design notes in `design/pack_switch_design.md`.
 
 The version comes from `README.md` (`Version: x.y`).
 
