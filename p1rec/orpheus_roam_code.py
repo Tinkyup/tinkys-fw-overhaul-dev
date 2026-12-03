@@ -83,10 +83,31 @@ C = [('L', 'C'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp',
      'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]'] + mov64(9, CST) + ['str x9,[sp,#0x10]',
      'ldr x0,[x8,#0x30]', 'add x1,sp,#0x10', 'bl @0x65cd00', 'cbz x0,{Cyes}', 'ldr w8,[x0,#0x20]', 'cmp w8,#1', 'b.eq {Cno}',
      ('L', 'Cyes'), 'mov w0,#1', 'b {Cout}', ('L', 'Cno'), 'mov w0,#0', ('L', 'Cout'), 'ldp x29,x30,[sp],#0x20', 'ret']
+def _lv_defaults():
+    from isfile import IsFile
+    from isschema import Schema
+    from dump import cell
+    K = IsFile(open('/home/claude/out143/04007EF01F8AE000/Mods/romfs/GameData/Variable.bin', 'rb').read()); Sc = Schema(K)
+    i = [x for x in Sc.inst if x['name'] == '変数'][0]; tt = Sc.types[i['type']]; Fd = tt['fields']
+    assert [f[0] for f in Fd[:2]] == ['変数名', '初期値']
+    v = {cell(K, i['rows'] + tt['rs'] * r, Fd[0]): cell(K, i['rows'] + tt['rs'] * r, Fd[1]) for r in range(i['count'])}
+    out = [(n, v[n]) for n in ('兵種_レベル_下級', '兵種_レベル_中級', '兵種_レベル_上級', '兵種_レベル_最上', '兵種_レベル_神将')]
+    assert all(0 <= d < 0x10000 for n, d in out), out
+    return out
+for _p in ('/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/work33'):
+    if _p not in sys.path: sys.path.append(_p)
+LV = _lv_defaults(); print('level defaults', LV)
+# the rank table the readers use: rank 1..5 -> registry 0x23..0x27, whose names are these variables (0x9B0C6C-0x9B0CE4)
+assert struct.unpack_from('<5I', mem, 0x1b70cc0) == (0x23, 0x24, 0x25, 0x26, 0x27)
 NG = [('L', 'NG'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl {E}', 'cbz w0,{NGs}', 'bl {C}', ('L', 'NGs'), 'str w0,[sp,#0x18]',
       'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{NGo}'] + mov64(9, fnv('FW_周回')) + ['str x9,[sp,#0x10]',
       'ldr x0,[x8,#0x30]', 'add x1,sp,#0x10', 'bl @0x65cd00', 'cbz x0,{NGo}', 'ldr w8,[sp,#0x18]', 'str w8,[x0,#0x20]',
       ('L', 'NGo'), 'ldr w0,[sp,#0x18]', 'eor w0,w0,#1'] + mov64(1, fnv('FW_非周回')) + ['bl {WN}',
+      # owner 2026-12-03 "In NG+, remove the level requirements for all class certification exams": every reader of the
+      # exam / class level requirement takes the value of 兵種_レベル_下級..神将 (rank table 0x1B70CC0 -> registry 0x9B0840 ->
+      # variable +0x20; 0x676B50, 0x6E68A0, 0x15BBBF4). NG+ -> 1, otherwise the Variable.bin 初期値, written at every hub load.
+      ] + sum([['ldr w8,[sp,#0x18]', 'mov w0,#%d' % d, 'mov w9,#%d' % min(d, 1), 'cmp w8,#0', 'csel w0,w0,w9,eq'] + mov64(1, fnv(n)) + ['bl {WN}']
+               for n, d in LV], []) + [
       # owner 2026-12-02: with NG+ active, master and divine classes open in Part 1: 兵種_許可_最上 / 兵種_許可_神将 = 1
       # (the game's own permission variables; 兵種_表示_最上 / 神将 follow them through their Variable.bin 条件). Never cleared.
       'ldr w0,[sp,#0x18]', 'cbz w0,{NGr}', 'mov w0,#1'] + mov64(1, fnv('兵種_許可_最上')) + ['bl {WN}', 'mov w0,#1'] + mov64(1, fnv('兵種_許可_神将')) + ['bl {WN}',

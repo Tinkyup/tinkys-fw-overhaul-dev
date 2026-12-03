@@ -6464,3 +6464,24 @@ Found by comparing every hub table and message file against the game's regular r
   without SID_歩兵 but on foot (if any is open to her) now loses her own set as the lord rows do.
 - Order: in-place script. Re-run after any script that rebuilds the base IPS from an older backup (roam_switch_code.py,
   cd_equip_code.py, eshmel_look_code.py...), with the other in-place code scripts.
+
+## NG+: no level requirement for class certification exams (owner 2026-12-03; untested)
+- Found (code): every reader of the exam / class level requirement takes the class rank byte (job +0x31), looks up the rank
+  table 0x1B70CC0 (rank 1-5 -> registry 0x23-0x27) and reads the variable's current value (+0x20) through 0x9B0840 /
+  0x65CD00: 0x676B50 (used by the exam rate 0x96A5EC: rate from required level - unit level through 試験_不足レベル減衰),
+  0x6E68A0 (class list builder; callers 0x6D30CC, 0x6D7C44, 0x6D8BF8, 0x6D8E0C, 0x6D9D20, 0x6DA024, 0x6DA330) and 0x15BBBF4
+  (UI). The registry names (0x9B0C6C-0x9B0CE4) are 兵種_レベル_下級 / 中級 / 上級 / 最上 / 神将, Variable.bin 初期値
+  5 / 20 / 35 / 45 / 0 (mod = vanilla).
+- p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_examlv.py; in place; records in bak_orproam/written.json,
+  now 353 words): at every hub load the NG+ part of the stub writes the five variables: NG+ active (FW_周回 test) -> 1
+  (神将 stays 0), otherwise the Variable.bin 初期値 (read by the script), so a save that leaves NG+ gets the normal levels
+  back at its next hub load. The script asserts the rank table 0x1B70CC0 = 0x23..0x27.
+- Checks: stub words disassembled (5 writes, hashes = FNV-1 64 of the names, through the stub's raw writer WN); IPS diff
+  against the previous build: only bak_orproam records changed / added (198 moved by the re-layout, 58 new), no other
+  record touched, no overlap with the other 39 IPS files, second run byte-identical. package.sh release: 4 x
+  "problems [] 0", exit 0.
+- The same variables are the level requirement the class list uses for class changes (0x6E68A0), so in NG+ that requirement
+  goes too. Not verified: whether the game also reads them before the first hub load of a chapter (the values are written
+  only at hub load); how the exam screen shows "Lv 1"; licenses are still needed (the vendor's Intermediate row is from
+  chapter 6, Advanced from chapter 10, Master in NG+ from the start, master_cert_ng.py).
+- Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
