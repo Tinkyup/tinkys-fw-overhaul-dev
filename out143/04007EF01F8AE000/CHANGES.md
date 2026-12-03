@@ -6403,3 +6403,30 @@ Found by comparing every hub table and message file against the game's regular r
   - His portrait in battle / on the map while he hasn't joined.
   - After he joins, the data form stays until the next hub load (the stub writes 0 then, and the change clears the cache).
 - Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
+
+## Eishet riding pose: Iliana entries checked; no clean fix without a new row (owner 2026-12-03; investigation only)
+- Owner: don't insert an AssetTable row; look at "Iliana" (イリアナ) entries for a way to split or gate her look / animation.
+- Found (both GameData copies; vanilla and mod agree):
+  - Variable.bin AID_イリアナ is a story variable: 初期値 0, 更新 3, 変化 2, 条件 [同期_日付_イシエトがイリアナを名乗り始めた].
+    Profile.bin row 241 (条件 [AID_イリアナ]) switches her profile once it is set. Correction to mount_gate_fix.py's note
+    ("leftover dev alias, used by no Person"): no Person has it, but it is a live story variable. Her row's 2nd group
+    [AID_イシエト, AID_イリアナ] still never changes the match (it needs AID_イシエト, which the 1st group already matches).
+  - 容姿情報 FID_イリアナ is her portrait / voice entry (row 2223's 容姿).
+  - Named AssetTable rows with no 条件: イリアナ (3719), イベント：イリアナ-髪ジョイント (3856), イリアナ-斧 (5542), ルック確認_イリアナ
+    (5749), plus CS_イリアナ / CS_イリアナ(オットーちゃん). Code (load loop at 0x7EA920) puts only rows that have 条件 into the
+    match lists, so these are used by name only (events, look check) and never join a unit's match.
+  - Her other conditional rows: 2224 [AID_イシエト_オットー有] (holds Otto, event set AE_103F), 2225 [AID_イシエト_霊体] (spirit
+    colours, no 容姿), 2226 dragon form. None carries her normal look without the battle set, so none can supply her look
+    on a mount if 2223 is gated.
+  - AnimSet.bin: battle set イリアナ女斧 (row 379) and event set イリアナ人形有 (row 38). The battle sets are keyed by names
+    such as 汎用女歩兵槍; their clips are '&' in 549 of 553 rows (generic rows included), so '&' is not a "personal set may
+    override" marker. No AssetTable / Job / Person entry names an AnimSet row. No lever there.
+- Conclusion: row 2223 carries both her look (body, hair, colours, 容姿) and AB_103FA_W#, and no existing row can take
+  either part, so a data-only split needs a new row. Not changed.
+- Options for the owner:
+  1. Code, no new row: when the resolver applies a row whose アニメ is exactly [AB_103FA_W#] (0x7F1AC0), skip only the
+     animation list unless the keys have SID_歩兵 and lack 重装移動 / 資格試験 (the game's lord-row test). Keys are part of
+     the cache hash, so this is cache-safe. Where 0x7F1AC0 appends the アニメ list is not traced yet.
+  2. Insert one row after 2223 holding AB_103FA_W# with the lord-row test (already rejected; needs row-number updates in
+     make_exclude.py and the scripts with fixed row numbers).
+  3. Leave it.
