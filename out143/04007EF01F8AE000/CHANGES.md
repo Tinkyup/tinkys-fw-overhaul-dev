@@ -6719,3 +6719,17 @@ Found by comparing every hub table and message file against the game's regular r
   delete the old two folders); Hard level bonus +10 by default; the two folders removed from the optional-patch table.
 - HANDOFF.md build section updated. Growth rates are not switched (owner's choice).
 - Not verified in game: everything in steps 1-6 (switch toggling and persistence, look keys, map redirect, gates).
+
+## Class change / exam screens: 3D preview model for master / divine classes in Parts 1-2 (owner 2026-12-03; untested)
+- Owner: in Parts 1-2 the preview model is missing on the class change and exam screens.
+- Found (read-only trace, re-checked): the four 12-01 nops (classchange_preview_code.py) only changed the 2D panel
+  (0x15BA6C0 / 0x15BC850 / 0x15BC580 fill the layout: L_JobIcon, L_Class, stats, skills). The 3D model is shown by the
+  ClassExaminer scene (used by ClassChangeJobMenu and ProcClassTrialJobMenu): 0x149BF30 sets the character object's visible
+  byte ([x19+8]+0x121) to 0 when the status (0x96A7C0) gives (flags & 0xBC1) == 0x100, and to 0 for rank 4 / 5 classes
+  unless Part == 3 (0x149C0BC 'b.ne 0x149C084'); else 1.
+- p1rec/classchange_preview_code.py (previous classchange_preview_code.before_model.py; base IPS, in place, now 5 records):
+  0x149C0BC -> nop: ranks 4 / 5 get 1 in every Part, as in Part 3. The status hide case is unchanged. IPS diff: 1 added word;
+  no overlap. package.sh release: 4 x "problems [] 0", exit 0.
+- Not verified: that byte 0x121 means 'drawn' (inferred from its readers) and that the normal model build then works for
+  master classes in Parts 1-2. Classes of other ranks never took this hide path; if they are also empty in game, that has
+  another cause.

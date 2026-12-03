@@ -8,6 +8,13 @@ i.e. rank 4 master / 5 divine) and then require the Part ([0x220AB10]+0x3C) to b
             then 0x15BA6C0).
 Each 'b.ne' (taken when the Part is not 3) becomes 'nop', so ranks 4-5 are handled as in Part 3 in every Part. The level
 text check at 0x16F0D08 (LvOn / LvOnPart1_2) is left as it is. Records set in the current base IPS (idempotent).
+Owner 2026-12-03 (preview model still empty in Parts 1-2 on the reclass and exam screens): those four only change the 2D
+panel (0x15BA6C0 / 0x15BC850 / 0x15BC580 fill the layout). The 3D model is shown by the ClassExaminer scene: 0x149BF30
+(examiner, job; reached from the scene callbacks 0x149A1B4, 0x149F1A0, 0x149F4A4, 0x149F7A4; both menus use
+ClassExaminerUtil) writes the character object's visible byte [x19+8]+0x121: 0 when the status (0x96A7C0) gives
+(flags & 0xBC1) == 0x100, else 1, except rank 4 / 5 classes, which get 0 unless Part == 3 (0x149C0B4 / 0x149C0B8 /
+0x149C0BC 'b.ne 0x149C084'). Fifth record: 0x149C0BC -> nop, so ranks 4 / 5 get 1 in every Part as in Part 3 (the status
+hide case stays). Found by a read-only trace, re-checked here.
 Backup before the first run: p1rec/bak_ccpreview/base.ips."""
 import os, sys, struct, shutil
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
@@ -20,7 +27,10 @@ if not os.path.exists(BK + 'base.ips'): shutil.copy(P, BK + 'base.ips')
 cur = open(P, 'rb').read(); recs = {}; p = 5
 while cur[p:p + 4] != b'EEOF':
     a, n = struct.unpack_from('>IH', cur, p); p += 6; recs[a] = cur[p:p + n]; p += n
-SITES = {0x16e99f8: 'b.ne #0x16e9ae0', 0x16e9e64: 'b.ne #0x16e9cd4', 0x16ea024: 'b.ne #0x16e9f30', 0x16eae18: 'b.ne #0x16eaf8c'}
+SITES = {0x16e99f8: 'b.ne #0x16e9ae0', 0x16e9e64: 'b.ne #0x16e9cd4', 0x16ea024: 'b.ne #0x16e9f30', 0x16eae18: 'b.ne #0x16eaf8c',
+         0x149c0bc: 'b.ne #0x149c084'}
+chk(0x149c098, 'ldrb w8, [x20, #0x31]'); chk(0x149c0a0, 'cmp w8, #4'); chk(0x149c0b4, 'ldr w8, [x8, #0x3c]')
+chk(0x149c0c0, 'b #0x149c0e0'); chk(0x149c0e8, 'mov w9, #1'); chk(0x149c0ec, 'strb w9, [x8, #0x121]'); chk(0x149c08c, 'mov w9, wzr')
 for a, t in SITES.items():
     chk(a, t); chk(a - 4, 'cmp w8, #3')
 code = {a: asm('nop') for a in SITES}
