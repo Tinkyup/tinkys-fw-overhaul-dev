@@ -19,9 +19,20 @@ Status: **design only. Nothing has been changed in the game data.** Abilities an
 - Ganshin, Furnace Heart: redesigned (row 85).
 - Solel: Herald back to personal, one personal to learned (row 78, pick pending).
 
+## Superseding (owner: yes; traced 2026-12-03)
+- Families: the skill loader (0x6ff7c0) walks Skill.bin in row order. Consecutive rows with a non-zero, rising 習得優先 are
+  linked as one family (number at ext+0x468); 0 or a drop starts a new one. So a family is row position + 習得優先, not
+  the name. Examples in the data: 殺意 (1) -> 殺意＋＋ (2) (殺意＋ = 0, outside); 弓姫 1-2-3; 預兆 1-2.
+- Adding a skill to a unit (0x8535ac): if the unit already has one of the same family, the entry is overwritten in place
+  by the new skill (0x8536f8), or the new one is skipped when the owned tier is >= it (with flag w2; meaning of w2 not
+  traced). So the lower tier is replaced, not hidden, and family members never stack.
+- Build rule: each prestige row goes right after the unit's top tier in Skill.bin with 習得優先 = top + 1. Bases at 0
+  (e.g. Brio: 活発 / 活発＋ both 0, no family today) get 1 and the prestige row 2, adjacent; otherwise they would stack.
+- Not traced: the functor at [0x220a4e0] that 0x70b6b0 calls with the lower tier; how equip slots show it.
+
 ## Before building
 1. **Lv 100 needs the No Level Cap boon** (the normal cap is 99). Without it, nobody reaches the prestige abilities. Options: keep Lv 100, or use Lv 99 instead.
-2. **Upgrade or extra?** The prestige ability could replace the base or "++" version (as the "+" tiers do now), or come as an extra ability.
+2. **Upgrade or extra?** Owner: supersede (see above).
 3. **Equip slots.** If learned abilities must be equipped, the prestige version uses a slot.
 
 ## The list
