@@ -6798,3 +6798,24 @@ Found by comparing every hub table and message file against the game's regular r
 - README version 1.7 -> 1.7.1, previous release 1.7. Pack: Tinkys FW Overhaul v1.7.1.zip (package.sh release: 4 x
   "problems [] 0", exit 0).
 - 1.7.1 = 1.7 plus "Outfit button order" above. Player changelog: release/changelog_1.7.1.md.
+
+## Outfit switch removed; playable Lyrah: class outfit -> Raksha -> Lyrah (owner 2026-12-03; untested)
+- Owner: the outfit button replaces the Original Outfits switch; Lyrah = class outfit -> Raksha (CD_102, head / hair null)
+  -> Lyrah (CD_012 / HD_012 / HR_012).
+- Row order traced in game code: 0x7ece40 walks the candidate row list first to last; each row whose 条件 matches (virtual
+  test 0x7ed758) is applied by 0x7f1ac0 (call 0x7ed774). 0x7f1ac0 per field: filled -> overwrites the earlier value,
+  absent -> keeps it, a string starting with "null" (0x221a020 = 0x6c6c756e, set 0x7f2e20) -> writes 0. So a later matching
+  row wins field by field. Not traced: that the candidate list is in table row order (the vanilla layout fits it).
+- p1rec/switch_boons.py (previous switch_boons.before_nooutfit.py): only the kind 66 row (Original Difficulty, after
+  4章以降). Files holding the 5章以降 row are restored from bak_switchboons first; checked: Reward.bin = the previous file
+  minus the 5章以降 row; both Achievement.msbt = previous minus MATID_(H_)Reward_FW_OrigOutfit. Second run identical.
+- p1rec/fwsw.py: sw_off(label) = always OFF. pack_switch_outfit_code.py and outfit_cycle_code.py (previous
+  *.before_nooutfit.py) use it for SWO, so saves that bought the boon get the mod's looks too. Both re-run (in place).
+- p1rec/outfit_alt_data.py (previous outfit_alt_data.before_lyrah.py; package-time): LYRAH step first. Story Raksha rows
+  2214-2216 get an alternative AID_FW_ライラー + !FWT3; her rows get FWT3; her body (体モデル, 足音, 鎧(服)材質) moves into a new
+  row after 2218 keyed FWT3 + JID_無職 / デフォルト衣装 / デモ / 拠点 (like vanilla Dietrich 1665). Values: 1 = class outfit
+  (FWT3, no デフォルト衣装) with her head; 3 = Raksha (no FWT3); 4 = Lyrah; 0 / cutscenes = Lyrah. Lyrah leaves the alternate
+  list (16 left) and joins P3_PIDS (50; main-PID rule now ignores a leading FW_).
+- Not verified in game: Lyrah's class outfits (generic female class body rows exist for 84 classes; her 体格 2 with them),
+  Raksha's head / hair in class change screens, the button order for her.
+- package.sh release: 4 x "problems [] 0", exit 0 ("part 3 looks: persons 50", "alternate looks: rows 38 ... characters 16"); Lyrah rows checked in the built AssetTable (2214-2222).

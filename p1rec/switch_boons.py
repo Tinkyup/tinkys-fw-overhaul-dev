@@ -5,7 +5,11 @@ copies of the Carry-Over row (one level, cost 0, no clear requirement), listed r
 Kinds 65-79 are inside the N = 80 tables of recruit_boons_code.py; static name list 0x1FD9C48[k-32] gives 5章以降 / 6章以降.
 Switch ON = owned (レベル >= 1) and 状態 != 1 (the game's test 0x9EC5AC); not bought = the mod's default (outfits and
 difficulty changes on). Read in code by the switch hooks (pack_switch_*.py). Achievement.msbt USen / CNzh name + help.
-Based on carry_boon.py. Idempotent. Run after recruit_boons_data.py / carry_boon.py if those are re-run."""
+Based on carry_boon.py. Idempotent. Run after recruit_boons_data.py / carry_boon.py if those are re-run.
+Owner 2026-12-03 (the outfit button replaces the Original Outfits switch): only the kind 66 row is built now, right after
+4章以降. When the files still hold the kind 65 row (5章以降), they are first restored from bak_switchboons (checked: the
+result equals the previous files minus the 5章以降 row and its two Achievement labels). Previous version
+switch_boons.before_nooutfit.py."""
 import sys, struct, zstandard
 sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude/gd')
 from isfile import IsFile
@@ -19,7 +23,12 @@ for f in ('GameData/Reward.bin', 'Msg/USen/Achievement.msbt.zst', 'Msg/CNzh/Achi
     b = BK + f.replace('/', '_')
     if not os.path.exists(b): shutil.copy(R + f, b)
 COST = 0
-ROWS = [(65, '5章以降', 'FW_OrigOutfit', '4章以降'), (66, '6章以降', 'FW_OrigDiff', '5章以降')]
+_K0 = IsFile(open(R + 'GameData/Reward.bin', 'rb').read()); _S0 = Schema(_K0); _x0 = [x for x in _S0.inst if x['name'] == '因果報酬'][0]
+if '5章以降' in [key(_K0, _x0['rows'] + _S0.types[_x0['type']]['rs'] * r) for r in range(_x0['count'])]:
+    for f in ('GameData/Reward.bin', 'Msg/USen/Achievement.msbt.zst', 'Msg/CNzh/Achievement.msbt.zst'):
+        shutil.copy(BK + f.replace('/', '_'), R + f)
+    print('restored from bak_switchboons (Original Outfits row removed)')
+ROWS = [(66, '6章以降', 'FW_OrigDiff', '4章以降')]
 for KIND, SUF, TAG, AFTER in ROWS:
   if True:
     P = R + 'GameData/Reward.bin'; K = IsFile(open(P, 'rb').read())
@@ -66,10 +75,8 @@ for KIND, SUF, TAG, AFTER in ROWS:
     print('order', [(r, key(K, x['rows'] + rs * r), K.data[x['rows'] + rs * r + 0x38]) for r in range(79, 86)])
     r = [r for r in range(x['count']) if key(K, x['rows'] + rs * r) == SUF][0]
     print('row', r, 'of', x['count'], [cell(K, x['rows'] + rs * r, f) for f in F])
-TX = {'USen': {'FW_OrigOutfit': ('Original Outfits', "Units wear the base game's outfits: class outfits in\nParts 1-2, timeskip looks only in Part 3. Applies\nfrom the next map."),
-                'FW_OrigDiff': ('Original Difficulty', 'Enemies follow the base game: no Hard bonuses, enemy\nclass skills, larger skirmishes or AI changes.\nApplies from the next map.')},
-      'CNzh': {'FW_OrigOutfit': ('原版服装', '第一、二部角色穿着原版服装，\n时间跳跃外观仅限第三部。\n下一张地图起生效。'),
-               'FW_OrigDiff': ('原版难度', '敌军按原版难度：无困难加成、\n敌军职阶技能、扩大遭遇战及\n战术调整。下一张地图起生效。')}}
+TX = {'USen': {'FW_OrigDiff': ('Original Difficulty', 'Enemies follow the base game: no Hard bonuses, enemy\nclass skills, larger skirmishes or AI changes.\nApplies from the next map.')},
+      'CNzh': {'FW_OrigDiff': ('原版难度', '敌军按原版难度：无困难加成、\n敌军职阶技能、扩大遭遇战及\n战术调整。下一张地图起生效。')}}
 C = zstandard.ZstdCompressor(level=19)
 for lang, d in TX.items():
     p = R + 'Msg/%s/Achievement.msbt.zst' % lang; M, _ = msbtx.load(p)

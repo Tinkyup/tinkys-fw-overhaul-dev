@@ -20,8 +20,7 @@ The title ID folder is `04007EF01F8AE000`.
    - The two **required code patches** are `Enemy Levels Whole Army` and `Enemy Copies Not Deployable`. Keep them on to get the behavior described in this file.
 4. Code patches only work with the game build matching the `.ips` file name (`DB93B0125F48…`).
 
-**Switches (Boons of Salvation):** one version for everything. Two free switches sit in the Boons of Salvation menu at the Obelisk, right after Clear Data Carry-Over. Get each once (0 karma shards), then turn it on or off whenever you like. Changes apply from the next map or scene.
-- **Original Outfits:** the base game's looks: vanilla Part 1 looks (timeskip looks only in Part 3) and normal class outfits. Off (default): timeskip looks in Part 1 and every unit in its own outfit in every class. Every class stays selectable either way.
+**Switch (Boon of Salvation):** one version for everything. A free switch sits in the Boons of Salvation menu at the Obelisk, right after Clear Data Carry-Over. Get it once (0 karma shards), then turn it on or off whenever you like. Changes apply from the next map or scene. Outfits are chosen per unit with the outfit button instead (see below).
 - **Original Difficulty:** enemies as in the base game: no Hard stat bonuses, no enemy class skills, no extra skill for Hard bosses, Hard +5 levels instead of +10, base-size skirmish forces and maps, and none of the enemy AI changes below. Enemy and unit growth rates stay the mod's. Off (default): everything under *Enemies and difficulty*.
 
 If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard Enemies +10 Levels` folders.
@@ -34,7 +33,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard 
 
 - **Dismounted classes** have the same growth rates as their mounted versions.
 - **Charioteer** growths are raised to 80. **Priest's** growth total is lowered to 60.
-- **Every class is a default class** for every unit. Units keep their default outfit in every class *(unless Original Outfits is on)*.
+- **Every class is a default class** for every unit. Units keep their default outfit in every class unless you pick another look with the outfit button.
 - **Class abilities:** every unit has its own unique class ability, shown under the class category, for its signature class (the class it has in the save pack). Each combines two mechanics picked for that character, e.g. Halvin as Battlemaster *Tumbler's Exit* (move 3 after combat; a kill grants Crit+20 for the next combat), Fortuna as The Apsara *Time Slip* (attacks first on enemy phase; follows up before the counter), Anatolia as Awakened *Meridian Flame* (extra Blaze Gauge when attacking; Avo aura). It stops working if the unit changes class *(untested)*.
 - **White magic** can be used by Caladrius, Badhbh Cath, Blacksmith and The Cavalier. **Dancer** can use black magic. Badhbh Cath can also use gauntlets and Valkyrium swords.
 - **Mounted gauntlets:** a mounted Badhbh Cath can only equip ranged gauntlets (Qiankun Circle, Windfire Rings, Salamander, Cerberus) and attacks with the pegasus throw (rings) or the infantry gun-shooting motion spliced onto the pegasus rider (Salamander, Cerberus, Breidablik; the Salamander/Breidablik crit has her leap off the saddle and flip) *(untested)*.
@@ -167,7 +166,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard 
 
 ## Items and looks
 
-- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 17 characters, e.g. Orchel's disguise, Castor's knight armour, Leda dressed up) → back to class outfit. The first press gives the class outfit. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
+- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 16 characters, e.g. Orchel's disguise, Castor's knight armour, Leda dressed up) → back to class outfit. The first press gives the class outfit. Playable Lyrah: class outfit → Raksha → Lyrah. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
 
 - **Items:**
   - Weapons last longer.

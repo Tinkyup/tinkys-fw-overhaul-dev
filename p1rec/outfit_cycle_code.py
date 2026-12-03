@@ -29,6 +29,8 @@ unique over every Person row). Value 2 stays valid (MV / FT unchanged); the butt
 outfit_cycle_code.before_order.py.
 Registers: MV uses w8 only. FT runs where x0-x18 are dead (0x7F0164 reloads w8, 0x7F016C reloads x9 from x21 (the 0x220A000
 page, set at 0x7EFF70)); it keeps x19-x28 and its own frame. The UI stubs use x8 / x9 / w1 as the replaced code does.
+Owner 2026-12-03: the Original Outfits switch is removed; SWO is fwsw.sw_off (always OFF), so the mod's looks always apply
+(previous version outfit_cycle_code.before_nooutfit.py).
 Base IPS, in place, records in p1rec/bak_ocycle/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -48,7 +50,7 @@ def wr(rs):
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
 sys.path.insert(0, '/home/claude/p1rec'); sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude')
-from fwsw import sw_sub, OUTFIT, fnv, mov64, make_gaps2
+from fwsw import sw_sub, sw_off, OUTFIT, fnv, mov64, make_gaps2
 from outfit_alt_data import PIDS, P3_PIDS
 from sk import SK
 _PN = ['衣装_' + k.split('_', 1)[1] for k in SK(R + 'Mods/romfs/GameData/Person.bin').rows if isinstance(k, str) and k.startswith('PID_')]
@@ -107,7 +109,7 @@ UI = [('L', 'UG'), 'ldr x9,[x8,#0x570]', 'cbz x9,{UGn}', 'b @0x149d82c', ('L', '
       ('L', 'UC1'), 'mov w1,#1', 'b @0x149d874', ('L', 'UC5'), 'mov w1,#5', 'b @0x149d874',
       ('L', 'UC3'), 'mov w1,#3', 'b @0x149d874', ('L', 'UC4'), 'mov w1,#4', 'b @0x149d874']
 G = make_gaps2(gapasm)(0x1300000, 0x1400000)
-labels, code = G.assemble(MV + FT + AK + UI + sw_sub('SWO', OUTFIT))
+labels, code = G.assemble(MV + FT + AK + UI + sw_off('SWO'))
 code[0x7effb8] = b(0x7effb8, labels['MV'], False)
 code[0x7f0164] = b(0x7f0164, labels['FT'], False)
 code[0x14962f4] = b(0x14962f4, 0x1496300, False)

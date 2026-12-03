@@ -6,6 +6,8 @@ name (as elite_code.py / orpheus_roam_code.py do); a missing store or variable c
 sw_sub(label, key) returns gapasm items for a subroutine: result in w16 (1 = switch ON), every other register x0-x15,
 x17, x18, x29, x30 and sp preserved; flags clobbered. Callers must not keep anything in x16."""
 OUTFIT, DIFF = '5章以降', '6章以降'
+def sw_off(label):   # owner 2026-12-03: the Original Outfits switch is removed (the outfit button replaces it); its readers
+    return [('L', label), 'mov w16,#0', 'ret']   # get this stub: always OFF (mod looks), even in saves that bought the boon
 def fnv(s):
     h = 0xcbf29ce484222325
     for c in s.encode(): h = ((h * 0x100000001b3) & (2 ** 64 - 1)) ^ c

@@ -18,6 +18,8 @@ Outfits switch (fwsw.py, boon kind 65; ON = the no-outfits pack's looks).
     the vector) in the key set; on a hit it enters the game's insertion at 0x7F0240 with x8 = buckets, x20 = 0x2219D98,
     x26 = 0x2219000 page and x24 / x25 set so the loop ends after it; no hit -> 0x7F02BC (the loop's end).
     x16 / x17 unused in 0x7EFCC4; after 0x7F02BC only x19 / x21 / x22 (callee-saved) are read.
+Owner 2026-12-03: the Original Outfits switch is removed; SWO is fwsw.sw_off (always OFF), so the mod's looks always apply
+(previous version pack_switch_outfit_code.before_nooutfit.py).
 Base IPS, in place, records in p1rec/bak_pswoutc/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -37,7 +39,7 @@ def wr(rs):
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
 sys.path.insert(0, '/home/claude/p1rec')
-from fwsw import sw_sub, OUTFIT, fnv, mov64, make_gaps2
+from fwsw import sw_sub, sw_off, OUTFIT, fnv, mov64, make_gaps2
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
 import gapasm
 from gapasm import *
@@ -99,7 +101,7 @@ DF += ['b {DFl}',
        ('L', 'DFn'), 'b @0x7f02bc',
        ('L', 'DFo'), 'ldr x10,[x19,#0x18]', 'b @0x7f01a8']
 G = make_gaps2(gapasm)(0x1800000, 0x1900000)
-labels, code = G.assemble(KS + AK + DF + sw_sub('SWO', OUTFIT))
+labels, code = G.assemble(KS + AK + DF + sw_off('SWO'))
 code[0x7f0e08] = b(0x7f0e08, labels['KS'], True)
 code[0x7f01a4] = b(0x7f01a4, labels['DF'], False)
 new = {}
