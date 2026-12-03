@@ -6430,3 +6430,37 @@ Found by comparing every hub table and message file against the game's regular r
   2. Insert one row after 2223 holding AB_103FA_W# with the lord-row test (already rejected; needs row-number updates in
      make_exclude.py and the scripts with fixed row numbers).
   3. Leave it.
+
+## Eishet riding pose: on-foot battle set gated in code (owner 2026-12-03; untested)
+- Owner chose option 1 of the entry above (code, no new AssetTable row).
+- p1rec/eishet_anim_gate_code.py (base IPS, in place; records in p1rec/bak_gateeishet/written.json, 82 words; first-run
+  IPS backup p1rec/bak_gateeishet/base.ips). No data file changes.
+- What it does: when the look resolver applies a row whose アニメ list is exactly [AB_103FA_W#] (in both AssetTables only
+  row 2223, Eishet's, asserted by content, so row renumbering cannot point it at another unit), the animation list is
+  skipped unless the look keys have SID_歩兵 and have neither 重装移動 nor 資格試験. Her look (body, hair, colours,
+  容姿) still comes from row 2223 in every context; on a mount / flier / armour class her battle set falls back to the
+  class's generic rows, as for Solel / Lyrah / Gladius / Maria (mount_gate_fix.py). The test leaves out デフォルト衣装
+  (mount_gate_fix.py has it) because row 2223 never had it and the owner's option named only the three keys.
+- Traced in code:
+  - 0x7F1AC0 (one row into the result): 0x7F21A4 'ldrb w8,[x22,#0x14b]' / 'str x22,[sp,#8]' / 'cmp w8,#1' /
+    'b.ne 0x7F2354' guards the アニメ part; 0x7F21B4-0x7F2350 append the row's animation strings to result+0x68;
+    0x7F2354 goes on to the next part. Flag 0x14b is built at 0x7F5514-0x7F5528 from the row's u16 at +0x80 (アニメ
+    count; schema field 11 at row offset 0x80, string-pointer array at +0x88).
+  - 0x7F1AC0's only callers are in the resolver 0x7ECE40 (0x7ED774 after the condition test, 0x7EDFB4 the default row,
+    0x7EE0BC cache hit). The keys are part of the cache hash, so a cached result gives the same answer.
+  - Key test: the condition atoms are hashed with 0x7AC700 (FNV-1 64 of the UTF-8 text; 0 -> ~0) and '!' atoms go to the
+    negative list (0x7F420C-0x7F4244); the test looks them up in the key set [0x2219db0] (bucket = hash & 0xfff, node
+    {hash, next}; 0x7F726C-0x7F7290). The stub does the same lookup inline with the hashes of SID_歩兵 / 重装移動 /
+    資格試験.
+- Patch: 0x7F21A4 -> b stub (0x18C1E84). The stub repeats the game's flag test; if the row is the gated one and the keys
+  fail, it goes to 0x7F2354 (skip), else to 0x7F21B4 (the game's path); x22 is stored to [sp+8] on every path, as the
+  replaced 'str' did. Registers: w8 as the game (rewritten at both continuations before any read), x16/x17 (unused in
+  0x7F1AC0), x13-x15 saved on the stack and restored before either exit. No calls.
+- Checks: the script asserts the vanilla words at the hook, both continuations, the flag build, the key test and the
+  hash function, and the row content in both AssetTables. IPS diff against the backup: 82 new words, no existing record
+  changed; no overlap with the other 39 IPS files under out143; a second run gives a byte-identical IPS.
+  package.sh release: 4 x "problems [] 0", exit 0.
+- Not checked in game: that she now uses the generic riding set on mounts and still her own set on foot; whether a class
+  without SID_歩兵 but on foot (if any is open to her) now loses her own set as the lord rows do.
+- Order: in-place script. Re-run after any script that rebuilds the base IPS from an older backup (roam_switch_code.py,
+  cd_equip_code.py, eshmel_look_code.py...), with the other in-place code scripts.

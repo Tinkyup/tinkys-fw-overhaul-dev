@@ -17,7 +17,8 @@ AssetTable.bin, both files (Mods/romfs and 'Timeskip looks in Part 1'), rows fou
           gets exactly those from row 2230 ([AID_マーナ, SID_[e]FW_mk_MariaLook], marker is her forced skill) - asserted.
 - Eishet  2223 NOT changed: its group [AID_イシエト] is her whole look (body, head, hair, colours, 容姿) in every context,
           not only the battle set; gating it would strip her look on mounts / in cutscenes. Fixing her needs a separate
-          animation row (insert after 2223), see CHANGES.md. AID_イリアナ (2nd group) is a leftover dev alias: no Person
+          animation row (insert after 2223), see CHANGES.md. (Owner 2026-12-03: no row; her battle set is gated in
+          code instead, eishet_anim_gate_code.py.) AID_イリアナ (2nd group) is a story variable (CHANGES "Eishet riding pose"); no Person
           has it, and [AID_イシエト, AID_イリアナ] can never match when [AID_イシエト] does not.
 Story Raksha / Lyrah rows (AID_ライラー) and every デモ group are untouched. Only 条件 of the 4 rows changes.
 

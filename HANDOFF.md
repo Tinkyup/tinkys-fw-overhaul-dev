@@ -95,7 +95,7 @@ The version comes from `README.md` (`Version: x.y`).
 - Main IPS: `Mods/exefs/DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000.ips` (IPS32).
   - Record offset = **game address + 0x100**.
 - Each code script keeps its own record list in `bak_<tag>/written.json`. It drops those records on re-run, then writes them again. Hook originals are saved in `hook_orig.json`.
-  - **Order matters:** some scripts rebuild the IPS from an older backup (`roam_switch_code.py`, `cd_equip_code.py`, `eshmel_look_code.py`…). After those, re-run the in-place ones (`classchange_preview_code.py`, `exam_cancel_code.py`, `class_perm_part_code.py`, `orpheus_roam_code.py`…). CHANGES.md notes the order per script.
+  - **Order matters:** some scripts rebuild the IPS from an older backup (`roam_switch_code.py`, `cd_equip_code.py`, `eshmel_look_code.py`…). After those, re-run the in-place ones (`classchange_preview_code.py`, `exam_cancel_code.py`, `class_perm_part_code.py`, `orpheus_roam_code.py`, `eishet_anim_gate_code.py`…). CHANGES.md notes the order per script.
 - `gapasm.py`: `Gaps(lo, hi).assemble(items)` places code in padding gaps, 6 instructions per gap plus a chain branch.
   - Labels: `('L', name)`, `{name}`, `@0xaddr`.
   - Limits:
