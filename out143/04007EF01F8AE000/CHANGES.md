@@ -6289,3 +6289,30 @@ Found by comparing every hub table and message file against the game's regular r
   ability_views_code.py, ...).
 - Not seen in game: that the unit object at the call sites gives the VoiceID read here (taken from 0x10B47EC's code
   path), and how the substitute clips sound in the link scene.
+
+## Unit-detail panel: why only 2 personal rows seem to show (owner 2026-12-03; investigation only, no file changed)
+- Owner (Solel): the panel shows Divine Protection, Herald of the Games, then 4 class rows; the Stats page shows the same 2
+  personal abilities plus an empty third slot. Wanted: 3 personal rows on the panel.
+- Traced in code (main + the current base IPS): the count stub works. 0x15B1DD8 -> 0x15A7984 'mov w16,#3; str w16,[sp,#0x60]'
+  is in the IPS, no other IPS record (base or option folders) touches 0x15B1D80-0x15B2310, 0x15B11E0, 0x18E7F30, 0x15DFA50 or
+  the walk 0x6D9940 except ability_views_code's three hooks. The fill first clears rows L_Person00..02 (0x15B1EB8 loop:
+  pane lookup 0x15923E0, row controller 0x138B640, 0x18E7F30 with the empty skill [0x216A8E8]), then the kind-10 walk fills
+  rows from 0 while the counter < 3 (callback 0x15DFA50). Solel's kind-10 walk gives 2 skills: SID_神威の肉体 (personal, pass 1)
+  and SID_[e]FW_disp_Solel (the only skill of his with 配置確率 0xED, pass 2). So L_Person02 is set to the empty state.
+- Empty state (0x18E8004 -> 0x15B11E0 -> 0x15B1C60): text T_Txt hidden, IconLock / IconDrop / IconDamage hidden, icon =
+  IconEmpty (Layout/Textures/Icon_System.arc), animation Enable. 0x15B2220 does not skip or hide rows. The panel's row
+  part Common_SkillinfoItem is only T_Txt + L_Icon (Common_Img: Img 40x40 visible, Bg hidden) + B_Help: no plate. IconEmpty
+  is a nearly opaque dark tile (opaque pixels average RGB 38/35/33, max 58), and the window behind it is the texture
+  UnitInfoDetail_SkillInfo (BC3, 332x710, average RGB 11/27/29, no row plates drawn in it; decoded here). So an empty row on
+  this panel is a dark tile on a dark window with no text, which reads as nothing. The base game's empty Equip rows and the
+  Ride row of a unit with no mount look the same.
+- The Stats page uses another row part, Common_Equip_MenuItem_SkillArts (a menu item with its own plate), so its empty slot
+  is visible.
+- Class rows: Solel's class section holds 6 skills: SID_魂の漲り Overflowing Soul and SID_神力の覚醒 Divine Awakening (Dagda's
+  dragon skills, added to his 強制スキル by solel_dagda.py; Skill 種類 11 = class type, icon IconSkill_Enemy), SID_FW_ucls_ソレル
+  Imperial Decree (his character-attached class ability), then The Trident's 所持スキル Combat Arts +3, Magic Heal +10 and
+  White-Magic Zenith, in list order (unit +0x6F0: Person forced skills first). The panel's walk stops after 4 rows (Combat
+  Arts +3). The Stats page's class callback (slot4.py, 0x1644590 stub) puts the 4th and every later class skill into the same
+  4th row, so the last one, White-Magic Zenith, stays there. Magic Heal +10 shows on neither screen.
+- Not changed: making an empty personal row visible needs a new visual on this panel (a plate behind the rows, a placeholder
+  text, or a different empty icon). Waiting for the owner's choice. Not seen in game: that the dark tile is there under Herald.
