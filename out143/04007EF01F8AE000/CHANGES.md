@@ -6212,3 +6212,80 @@ Found by comparing every hub table and message file against the game's regular r
   pack (NO_OUTFIT_VANILLA); her default classes there are all infantry, so no change is needed.
 - Run order: lyrah_newpid.py and orpheus_portrait.py rebuild both AssetTables from older backups. If either is re-run,
   run mount_gate_fix.py again afterwards (warning added to lyrah_newpid.py's docstring).
+
+## Unit-detail ability panel: 3 personal rows, 4 class rows, tighter spacing; real personal before display rows (owner 2026-12-03; untested)
+- Owner (screenshot: Fabio's map unit-detail panel, 1 personal row and 3 class rows): 3 personal rows and 4 class rows
+  there, with tighter row spacing so it fits (owner's choice). On every screen the real personal skill goes before the
+  forced display rows (owner approved).
+- The earlier 3-personal / 4-class work (pslots.py, mkplayout.py, slot4.py) covers the full Stats page (Common_UnitInfoFull
+  Page00) and the Abilities menu only. The line at about 3068 above ("Abilities menu (Common_Skillinfo, code 0x160BEA0)")
+  is wrong: the unit-detail panel is filled by 0x15B1D80.
+- Panel: Common.arc blyt/Common_Skillinfo.bflyt, the part L_SkillInfo of Common_UnitInfoDetail_L (window WdwSkillInfo
+  332x710). Battle.arc Battle_UnitInfoDetail and Common_UnitInfoScout use it, both at scale 1.
+  - Its rows sit in the alignment pane A_Skill, and the game re-runs the alignment itself (the AlignmentPane starts
+    dirty, and fill 0x15B1D80 calls SetDirty 0x56B600 on A_Skill after every fill).
+  - Vertical rule (0x56C260): first child's top at the pane top, then each visible child at its own margin (ui2dsys
+    flag bit 0 + float) or the pane's default margin below the previous one. This rule gives the vanilla y values
+    exactly with part height 35.
+  - Row user data (usd1, ui2dsys) holds the help-cursor UpElement / DownElement links by pane name.
+- p1rec/mkskillinfo.py (backup p1rec/bak_skillinfo/Common.arc.zst; works on the current arc, Page00 edits kept):
+  - New panes: L_Person01 / L_Person02 (copies of L_Person00) and L_Job03 (copy of L_Job02), each with its own usd1.
+  - Help-cursor links: Person00 -> Person01 -> Person02 -> Job00, Job02 -> Job03 -> Equip00, and back up the same way.
+  - Margins: default 16 -> 6; borders and L_Job00 / L_Equip00 26/22 -> 11; L_Ride00 gets 11 (it used the default).
+  - Explicit y: Person 2 / -40 / -82, Border01 -113, Job -144 / -186 / -228 / -270, Border02 -301, Equip -332 .. -500,
+    Border03 -531, Ride -562. The stack ends 6 units higher than vanilla's, so it fits wherever vanilla fit.
+  - The new bflyt is appended and its SFAT entry repointed; the other 1155 files are byte-identical.
+- p1rec/skillinfo_rows_code.py (base IPS, 5 words, p1rec/bak_skillinfo/written.json):
+  - 0x15B1DB8 'mov w10,#3' -> '#4' (class rows).
+  - 0x15B1DD8 -> stub 'mov w16,#3; str w16,[sp,#0x60]; b 0x15B1DDC' (personal rows; w12 stays 1 for the Ride count and
+    the Equip kind). Missing row panes are skipped by 0x15B2220.
+- p1rec/ability_views_code.py (now 41 words, p1rec/bak_abilview/written.json): a kind-10 walk 0x6D9940 runs two passes.
+  - Pass 1: personal-type skills only, as the game. Pass 2: display rows (+0x27A == 0xED, not +0x68 == 10), started by a
+    new stub at 0x6D9A90 when pass 1 ends.
+  - Affects the kind-10 callers: Abilities menu 0x15ECBBC, battle window 0x1702D5C and this panel 0x15B2188. The Stats
+    page (kinds 1 / 11, own pslots scan, already personal first) and class change (kind 1) are unchanged.
+- Checks: no IPS overlaps (all folders), every bak_*/written.json record present, format_check / check_class_abilities
+  clean; independent read-back of the bflyt (53 sections, size, links) and of the patched code.
+- Not verified: the part height the game uses for the alignment (35 in the editor data, 36 by pane size); at 36 there
+  are 24 units spare. Not seen in game: how rows 6 apart read, how empty extra rows look, the help cursor through the new
+  rows, and the new order on the Abilities menu and battle window.
+- Note: llvm-mc was missing on this PC, so these two code scripts use hand-encoded words checked with capstone.
+  exefs/in/main (needed by gapasm for the build id) was copied from the update dump's exefs/main. llvm (llvm-mc 21) was
+  installed in WSL afterwards, so the older gapasm scripts work again.
+
+## Command-battle link voices for added units (owner 2026-12-03: substitute clips from their own voice set; untested)
+- Owner: added units have no recorded link lines. Use their own clips instead: the speaker's line -> Strategy_Join
+  (Strategy_Join_Senior), the partner's reply -> Thanks (Thanks_Senior).
+- Traced in code: link step 0xF77C50 (speaker; Arg = 連携掛合 name from 0xF814C0, else "Call" / "Call_Senior" by the
+  Profile 目上対象) and 0xF78620 (partner; "Response" / "Response_Senior") both play the line with 'bl 0xE98850'
+  (0xF77F48 / 0xF78978; x0 = unit, x1 = std::string Arg, x8 = result, stored to seq+0x98 after). 0xE98850 -> 0x10B4190,
+  sa = [[unit+0xD0]+0x88], template "V_AV_<VoiceID>_<Arg>" (0x1AE2B4B). In 0x10B4440 <VoiceID> (tag hash 0x88B7FDAD,
+  branch 0x10B47EC) is the C string [[[sa+0x28]+0x188]]. The cue test (0x1016B0, '_Rain' variant) sees only registered
+  cues, not audio files: Mars, Smyrnos, Credna, Jurah, Kalla and Gladius have a registered but silent Call_Senior cue, so
+  a fallback chain based on that test can't work.
+- Sound data (sound ELF cue -> waves -> stream opus, EN and JP): Strategy_Join, Strategy_Join_Senior, Thanks and
+  Thanks_Senior have 2 clips with EN and JP files for Mar0 Smi0 Cla0 Jun0 Car0 Gra0 Mna0 Lec0 Day0 Sol0 Lyr0 Fot0 Ish0.
+  Klapka (Kra0) has Call audio, but its plain Call / Response / Response_Senior cue names are blank; Call_Senior (3
+  clips) is reachable. No '_Rain' variants of these cues exist.
+- p1rec/link_voice_code.py (base IPS, 253 words, records in p1rec/bak_linkvoice/written.json, backup
+  bak_linkvoice/base.ips): the two 'bl 0xE98850' -> 'bl 0x191C364', a gap routine (own frame, called with bl). It changes
+  the Arg only when it is exactly Call / Call_Senior / Response / Response_Senior and the unit's VoiceID is in its table:
+  - the 13 codes above: Call -> Strategy_Join, Call_Senior -> Strategy_Join_Senior, Response -> Thanks,
+    Response_Senior -> Thanks_Senior;
+  - Kra0: Call -> Call_Senior, Response(_Senior) -> Thanks(_Senior).
+  The new Arg is a short libc++ string on the routine's stack (nothing allocated, nothing freed). 連携掛合 Name_* lines and
+  units with their own link audio (Gil0 Hyo0 Gan0 Shi0 Cas0 Lon0 Ann0 Asw0 Tah0 Cen0 Kou0/Kou1 Tro0 Cle0 Mys0 Aur0) are
+  unchanged. 0xE98850's third caller 0xECF69C is untouched. Code placed at 0x1900000-0x1A00000 (the gaps below
+  0x1500000 are used up). Instructions hand-encoded and checked against capstone.
+- Checks: chk() on the original code; no overlap with any IPS under out143 (all option folders) or any other
+  written.json; every other base-IPS record unchanged; re-run gives the same IPS. Static walk plus two independent
+  offline emulations of the routine (every code x Arg, long-form Arg, Kra0, units left as they were, Name_* Args,
+  near-miss VoiceIDs, null pointers): x0 / x8 are passed through, callee-saved registers are restored, and the expected
+  string reaches 0xE98850.
+- Still silent: Churness (Cir0) and Chiara (Che0) have cues but no audio files; Orpheus (Orp0) has no voice cues. The
+  Mars / Eishet dragon forms (Mar2 / Ish2) have only Thanks / Thanks_Senior, no Strategy_Join, and are not in the table.
+- Order: in-place script. Re-run after any script that rebuilds the base IPS from an older backup (roam_switch_code.py,
+  cd_equip_code.py, eshmel_look_code.py...), together with the other in-place code scripts (skillinfo_rows_code.py,
+  ability_views_code.py, ...).
+- Not seen in game: that the unit object at the call sites gives the VoiceID read here (taken from 0x10B47EC's code
+  path), and how the substitute clips sound in the link scene.
