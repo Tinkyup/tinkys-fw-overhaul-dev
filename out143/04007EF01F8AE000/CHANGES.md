@@ -6686,3 +6686,23 @@ Found by comparing every hub table and message file against the game's regular r
   every row against W (switch off) and N (switch on). Person: 1050 lists = mod list + sentinel + base list (decoded back).
 - Class-change list: the 137-class lists stay, so every class stays selectable in both modes (owner's choice).
 - package.sh release (4 packs, unchanged packaging): 4 x "problems [] 0", exit 0. Single-pack packaging follows (7e).
+
+## One pack with switches, step 5: Original Difficulty and skirmish members / Person 難易度差分 (owner 2026-12-03; untested)
+- Static trace by a read-only subagent; sites, data facts and registers re-checked here (asserted by the scripts).
+- p1rec/pack_switch_gmap_data.py (backup p1rec/Gmap.before_pswgmap.bin): Gmap.bin 勢力 メンバー = base list + extra entries
+  in 189 rows (nothing else in Gmap.bin differs from the no-difficulty / base file). The base count (4 / 5 / 6) goes into the
+  row's padding byte +0x21 (zero in all 221 rows before; only those 189 bytes change).
+- p1rec/pack_switch_diffrows_code.py (base IPS, in place, 121 words, records p1rec/bak_pswdrow/written.json):
+  - 0x9A3948 (force unit build 0x9A38E0: one unit per メンバー entry, in order, list's own count) -> count = min(count, base
+    count byte) while Original Difficulty is on. Forces already saved are not rebuilt.
+  - Person 難易度差分: the 54 extra links all point to DID_FW_Hard_* rows (indices 83-88, after every base row); the base
+    game's rows have identical groups 0 / 1 / 2 and the mod changed only groups 1 / 2 of 17 rows. At the five readers
+    (0x6C750C, 0x7BC824, 0x16FF718, 0x16FF820, 0x1707658) the loaded link goes through COM while the switch is on: a link to
+    a row >= 83 reads as null (class fallback, as in the base game), any other row is read through group 0. This gives the
+    no-difficulty pack's skills / barrier items / latent skills for these units.
+  - Checks: x9 / x10 / x16 / x17 written before use after each site, x30 saved by each function; IPS diff 121 new words only;
+    no overlap; second run identical; package.sh release 4 x "problems [] 0", exit 0.
+- Not verified: that the game keeps the Gmap padding byte and the 難易度差分 row index (+0x10) in memory as in the file
+  (inferred from the in-place loader); the three other Gmap list readers (0x135B720, 0x135C758, 0x135D1D8) are not clamped
+  (the extra entries only repeat persons already in each list). Units' skills in Original Difficulty follow the base game
+  (abilities change only in that mode, as the owner's switch asks).
