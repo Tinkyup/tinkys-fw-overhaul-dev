@@ -6413,8 +6413,8 @@ Found by comparing every hub table and message file against the game's regular r
     [AID_イシエト, AID_イリアナ] still never changes the match (it needs AID_イシエト, which the 1st group already matches).
   - 容姿情報 FID_イリアナ is her portrait / voice entry (row 2223's 容姿).
   - Named AssetTable rows with no 条件: イリアナ (3719), イベント：イリアナ-髪ジョイント (3856), イリアナ-斧 (5542), ルック確認_イリアナ
-    (5749), plus CS_イリアナ / CS_イリアナ(オットーちゃん). Code (load loop at 0x7EA920) puts only rows that have 条件 into the
-    match lists, so these are used by name only (events, look check) and never join a unit's match.
+    (5749), plus CS_イリアナ / CS_イリアナ(オットーちゃん). The table's load loop skips a row that has a name and no 条件
+    (0x7EA938-0x7EA944), so these are used by name only (events, look check) and never join a unit's match.
   - Her other conditional rows: 2224 [AID_イシエト_オットー有] (holds Otto, event set AE_103F), 2225 [AID_イシエト_霊体] (spirit
     colours, no 容姿), 2226 dragon form. None carries her normal look without the battle set, so none can supply her look
     on a mount if 2223 is gated.
