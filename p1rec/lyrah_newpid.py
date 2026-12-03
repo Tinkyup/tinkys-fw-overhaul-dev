@@ -10,6 +10,13 @@ Part 1 and Part 2 to chapter 5) is no longer the same unit. Always starts from t
 - Reliance.bin (scout rows, special supports), Facility.bin (perch questions), FacilityScene.bin (facility reaction),
   Situation.bin (Dagsion entry): every PID_ライラー -> PID_FW_ライラー (none of these rows is in the base game).
 - Timeline_Com.bin メインスカウト許可: 'ライラー' -> 'FW_ライラー'. Hub_000.bin row ライラー_FW: PID and !キャラ配置済 key.
+
+WARNING (2026-12-03): DO NOT RE-RUN casually. This script restores Person.bin, both AssetTable.bin files (Mods and
+'Timeskip looks in Part 1') and the other tables above from bak_lyrpid/ (made 2026-12-02, older than later edits), so
+every later edit to those files is silently undone. If it is ever re-run, re-run afterwards every script that edited
+those files after 2026-12-02 13:50, at least orpheus_portrait.py and then mount_gate_fix.py (mount_gate_fix.py last:
+orpheus_portrait.py also rebuilds both AssetTables from its own backup bak_orpheusface/). Check CHANGES.md for anything
+else logged after that time.
 """
 import sys, struct, shutil
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/work33'): sys.path.insert(0, p)

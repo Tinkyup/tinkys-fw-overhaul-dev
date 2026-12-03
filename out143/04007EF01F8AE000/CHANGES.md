@@ -6186,3 +6186,29 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: the story PID_ライラー also has voice Lyr0. If she could be defeated or retreat on a map, these two lines
   would now show Lyrah's name and look. She has 通し番号 0, 死亡台詞 0 and no support link; compressed map scripts were not
   searched.
+
+## Solel, Lyrah, Gladius, Maria: riding pose (owner 2026-12-03, "they clip into mounts like Castor did"; untested)
+- Cause, as for Castor in 1.4: each unit's own on-foot battle set comes from an AssetTable row with no on-foot test,
+  and the outfit lock (前期/後期デフォルト兵種 = 137 classes) makes デフォルト衣装 true in every class, so a horse / flier rider
+  plays the standing set. The game's own rows of that kind for playable lords (1630/1631/1646/1663/1678/1697/1715/1734/
+  1747) use [AID, (weapon), SID_歩兵, デフォルト衣装, !重装移動, !資格試験]; SID_歩兵 is in 属性スキル of infantry classes only
+  (all 66 classes without it are mounted, flier, beast, dragon or placeholder classes).
+- p1rec/mount_gate_fix.py (in place, idempotent, rows found by content; backups p1rec/bak_mountgate/asset0.bin /
+  asset1.bin). AssetTable.bin (Mods/romfs and the "Timeskip looks in Part 1" copy), 条件 only, same pattern:
+  - 2154 Gladius AB_119MA_W1 [AID_グラディウス, 剣, SID_歩兵, デフォルト衣装, !重装移動, !資格試験];
+  - 2182 Solel AB_003MA_W2 [AID_ソレル, 槍, SID_歩兵, ...];
+  - 2220 Lyrah AB_012FA_W# [AID_FW_ライラー, SID_歩兵, ...];
+  - 2228 Maria AB_104FA_W#: only the デフォルト衣装 group (JID_無職 / デモ / 拠点 groups kept). Her body / footsteps /
+    material on a mount still come from row 2230 (marker SID_[e]FW_mk_MariaLook), checked equal.
+  - Cutscene rows (2221 etc.) and the story Raksha / Lyrah rows 2212 / 2215 untouched. Only those 4 rows' 条件 differ
+    from the backup; row count and the other tables in the file are unchanged; row 6195 (Orpheus portrait) kept.
+- Eishet NOT fixed yet: row 2223 [AID_イシエト] carries her whole look (body, head, hair, colours, 容姿) as well as
+  AB_103FA_W#, so it can't be gated. Appending a separate row would put her set after the weapon animation rows (2574+)
+  and override them (later rows win; reasoning, not traced in code). The fix needs a row inserted after 2223, which
+  shifts every later row number (make_exclude.py and the scripts with fixed row numbers need updating). Waiting for the
+  owner's decision. AID_イリアナ (her row's 2nd group) is used by no Person; it never changes the match.
+- No-outfits pack (make_exclude.py run to a scratch tree, asserts pass, format_check clean): the Solel / Gladius / Lyrah
+  rows carry the new 条件 (Lyrah keeps the 137-class lock there, as a mod-only Person). Maria's row stays vanilla in that
+  pack (NO_OUTFIT_VANILLA); her default classes there are all infantry, so no change is needed.
+- Run order: lyrah_newpid.py and orpheus_portrait.py rebuild both AssetTables from older backups. If either is re-run,
+  run mount_gate_fix.py again afterwards (warning added to lyrah_newpid.py's docstring).
