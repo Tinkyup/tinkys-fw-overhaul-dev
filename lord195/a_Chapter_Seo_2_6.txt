@@ -1,0 +1,1 @@
+Chapter_Seo_2_6 pool 243 + 66 {'ok': 11, 'none': 1, 'orphan': 0, 'ownerwrong': 38} | none: ['Credna?'] | orphan: [] | owner: ['Goliath(0/2)', 'Peppe(0/58)', 'Nezha(0/7)', 'Aurora(0/60)', 'Jurah(0/64)', 'Fortuna(0/67)']

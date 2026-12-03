@@ -1,0 +1,1115 @@
+{
+ "Fot": {
+  "key": "フォトナ",
+  "en": [
+   "Hm? 'Tis rare for a mortal to look upon me so\nboldly. You've a curious air about you.",
+   "I am Fortuna, Goddess of Fate. I glimpse what is\nto come, and your thread interests me.",
+   "Shall I walk your path a while? I daresay you'd be\nfortunate to have me."
+  ],
+  "en2": [
+   "A wise choice. Fate smiles on you this day.",
+   "Mind you keep pace. I've no patience for dawdling."
+  ],
+  "en3": [
+   "As you please. Fate oft brings back what it lets go."
+  ],
+  "en4": [
+   "You seek my aid? How bold. But 'tis too soon.",
+   "Let your name ring out a little louder first.\nThen we shall speak again."
+  ],
+  "cn": [
+   "嗯？凡人很少敢这样直视我。\n你身上有种奇妙的气息。",
+   "我是命运女神福托娜。我能窥见未来，\n而你的命运之线令我很感兴趣。",
+   "要我陪你走一段路吗？\n有我同行，可是你的福气。"
+  ],
+  "cn2": [
+   "明智的选择。今日命运眷顾着你。",
+   "记得跟上。我可没耐心等人磨蹭。"
+  ],
+  "cn3": [
+   "随你吧。命运放走的，往往还会带回来。"
+  ],
+  "cn4": [
+   "你想借我之力？真是大胆。但还为时过早。",
+   "先让你的名字更响亮些，\n然后我们再谈。"
+  ],
+  "gold": {
+   "m05": {
+    "en": [
+     "Oh? You'd have me join you? How very bold. 'Tis\nnot every day a mortal asks such a thing.",
+     "Fate has favored you, I'll grant. But a goddess\ndoes not lend her company for nothing.",
+     "Bring me an offering worthy of me, and I shall walk\nbeside you. That is my price."
+    ],
+    "cn": [
+     "哦？你想让我加入？真是大胆。\n可不是每天都有凡人这样请求。",
+     "我承认命运眷顾了你。\n但女神可不会白白相伴。",
+     "献上配得上我的供奉，\n我便与你同行。这就是我的价码。"
+    ]
+   },
+   "m06": {
+    "en": [
+     "Now that is an offering fit for a goddess.",
+     "Very well. From this day, your fortune is in my\nhands."
+    ],
+    "cn": [
+     "这才是配得上女神的供奉。",
+     "好吧。从今天起，你的命运就交到我手中了。"
+    ]
+   },
+   "m07": {
+    "en": [
+     "No? Then fate shall simply have to wait for you."
+    ],
+    "cn": [
+     "不要？那命运就只好等你了。"
+    ]
+   },
+   "m08": {
+    "en": [
+     "Hmph. That is not nearly enough.",
+     "Return when your purse matches your ambition."
+    ],
+    "cn": [
+     "哼。这可远远不够。",
+     "等你的钱袋配得上你的野心再来吧。"
+    ]
+   }
+  }
+ },
+ "Mar": {
+  "key": "マーズ",
+  "en": [
+   "Most tremble at the sight of me, yet you walk\nright up. I like that.",
+   "I am Mars, the Bringer of War. Where there is a\nworthy fight, I am never far behind.",
+   "Let me fight at your side, and I will show you\nthe true might of Mars!"
+  ],
+  "en2": [
+   "Ha! You face Mars and do not shrink. I commend you!",
+   "Point me at your strongest foe. I'll handle\nthe rest."
+  ],
+  "en3": [
+   "Hmph. Your loss. Come back when you crave victory."
+  ],
+  "en4": [
+   "You want Mars to fight for you? Bold of you.",
+   "But your name has yet to reach my ears. Earn some\nrenown, then we'll talk."
+  ],
+  "cn": [
+   "大多数人见到我都会发抖，\n你却径直走了过来。我喜欢。",
+   "我是战争之神马尔斯。\n哪里有值得一战的战斗，哪里就有我。",
+   "让我在你身边作战吧，\n我会让你见识马尔斯真正的力量！"
+  ],
+  "cn2": [
+   "哈！你面对马尔斯毫不退缩。值得称赞！",
+   "把最强的敌人指给我。剩下的交给我。"
+  ],
+  "cn3": [
+   "哼。是你的损失。渴望胜利时再来吧。"
+  ],
+  "cn4": [
+   "你想让马尔斯为你而战？真有胆量。",
+   "但你的名字还没传到我耳中。\n先赢得名声，然后我们再谈。"
+  ]
+ },
+ "Smi": {
+  "key": "スミルノス",
+  "en": [
+   "Why, hello! Sorry, I was lost in thought. There's\nso much about this world left to research.",
+   "I'm Smyrnos. Magic, automata, all of it fascinates\nme. And honestly, so does your army.",
+   "Would you mind if I came along? Real battles would\nbe wonderful data for my research!"
+  ],
+  "en2": [
+   "Wonderful! I'll bring a few notebooks along.",
+   "Leave the magic to me. I'll try not to get too\ndistracted, I promise."
+  ],
+  "en3": [
+   "Oh, that's a shame. Well, my door is always open!"
+  ],
+  "en4": [
+   "You want me to join you? I'm flattered, truly.",
+   "But I hardly know anything about you yet. Make a\nlittle more of a name for yourself first."
+  ],
+  "cn": [
+   "哎呀，你好！抱歉，我刚才想得出神了。\n这个世界还有太多值得研究的东西。",
+   "我是斯米尔诺斯。魔法、机关人偶，\n全都让我着迷。说实话，你的军队也是。",
+   "介意我跟着一起去吗？\n真正的战斗对我的研究来说可是绝佳的资料！"
+  ],
+  "cn2": [
+   "太好了！我会多带几本笔记本。",
+   "魔法就交给我吧。\n我保证尽量不分心。"
+  ],
+  "cn3": [
+   "哦，真可惜。不过我的大门随时为你敞开！"
+  ],
+  "cn4": [
+   "你想让我加入？我真的很荣幸。",
+   "但我对你还几乎一无所知。\n先让自己更有名一点吧。"
+  ]
+ },
+ "Cla": {
+  "key": "クレール",
+  "en": [
+   "Oh! Um, forgive me for staring. I was only looking\nat your weapons. They could use some care.",
+   "Who I am doesn't matter right now. But I know my\nway around a forge, and I see a little ahead.",
+   "If you'd have me, I'd like to help you. I'm not\nasking for anything in return."
+  ],
+  "en2": [
+   "Thank you. I'll do my very best, I promise.",
+   "Please leave your equipment to me. And... I can\nfight too, if it comes to that."
+  ],
+  "en3": [
+   "I understand. I'm sorry for troubling you."
+  ],
+  "en4": [
+   "You'd want my help? That's... very kind of you.",
+   "But I'm apprehensive. Perhaps once more people\nknow your name, I'll feel braver about it."
+  ],
+  "cn": [
+   "啊！嗯，抱歉一直盯着看。\n我只是在看你的武器。它们需要好好保养。",
+   "我是谁现在并不重要。\n但我懂锻造，也能稍微预见一点未来。",
+   "如果你愿意接纳我，我想帮助你。\n我不求任何回报。"
+  ],
+  "cn2": [
+   "谢谢你。我保证会尽力的。",
+   "装备就交给我吧。\n还有……需要的话，我也能战斗。"
+  ],
+  "cn3": [
+   "我明白。抱歉打扰你了。"
+  ],
+  "cn4": [
+   "你需要我的帮助？那……真是太好心了。",
+   "但我有些不安。也许等更多人知道你的名字，\n我会更有勇气一些。"
+  ]
+ },
+ "Jun": {
+  "key": "ジュラ",
+  "en": [
+   "It is a pleasure to meet you. Forgive me if I\nseem weary. My attendants fuss over me so.",
+   "I am Jurah. I have watched over this land for a\nvery long time, and I have heard of your deeds.",
+   "If you would allow it, I wish to lend you my\nstrength. My ice will shield your people."
+  ],
+  "en2": [
+   "I owe you a great deal for granting my request.",
+   "May there be light on the path ahead of us."
+  ],
+  "en3": [
+   "I understand. May there be light on your path."
+  ],
+  "en4": [
+   "You wish for my aid? I am grateful for the offer.",
+   "Yet I cannot leave my duties lightly. Return when\nyour name carries greater weight."
+  ],
+  "cn": [
+   "很高兴见到你。若我看起来有些疲惫，\n还请见谅。侍从们总是为我操心。",
+   "我是朱拉。我守望这片土地已久，\n也听闻过你的事迹。",
+   "若你允许，我愿助你一臂之力。\n我的寒冰会守护你的同伴。"
+  ],
+  "cn2": [
+   "感谢你答应我的请求。",
+   "愿光明照亮我们前方的道路。"
+  ],
+  "cn3": [
+   "我明白。愿光明照亮你的道路。"
+  ],
+  "cn4": [
+   "你希望得到我的帮助？感谢你的邀请。",
+   "但我不能轻易放下职责。\n等你的名字更有分量时再来吧。"
+  ]
+ },
+ "Car": {
+  "key": "カーラ",
+  "en": [
+   "Ah, you've arrived just in time. There was no one\nleft with a whit of skill to keep me company.",
+   "I'm Kalla. Art, the hunt, a good board game... I\nhave little patience for anything else.",
+   "Your army seems far more interesting than this\ntown. Shall I join you?"
+  ],
+  "en2": [
+   "Splendid. I expect you to be worth the trouble.",
+   "My bow is yours. Try not to bore me."
+  ],
+  "en3": [
+   "Pity. I suppose it's back to playing against myself."
+  ],
+  "en4": [
+   "You'd like me to join you? How flattering.",
+   "But I've no interest in backing an unknown. Make\nyourself a name worth watching."
+  ],
+  "cn": [
+   "啊，你来得正好。\n这里已经没有一个有本事陪我的人了。",
+   "我是卡菈。艺术、狩猎、一盘好棋……\n其他的事我都没什么耐心。",
+   "你的军队可比这座城有趣多了。\n要我加入吗？"
+  ],
+  "cn2": [
+   "好极了。希望你值得我费这番功夫。",
+   "我的弓归你了。可别让我觉得无聊。"
+  ],
+  "cn3": [
+   "可惜。看来我又只能自己跟自己下棋了。"
+  ],
+  "cn4": [
+   "你想让我加入？真让人受宠若惊。",
+   "但我可没兴趣支持无名之辈。\n先让自己成为值得关注的人吧。"
+  ]
+ },
+ "Aur": {
+  "key": "アウロラ",
+  "en": [
+   "Oh! A visitor! Forgive me, I don't often get to\nspeak with anyone from outside.",
+   "I'm Aurora. I've been kept here a long while, and\nI'm not allowed to leave this place.",
+   "But if you'd take me with you... I'd so love to\nsee the world beyond these walls."
+  ],
+  "en2": [
+   "Truly? Thank you! You've stirred my heart.",
+   "I promise I'll be a help to you, not a burden."
+  ],
+  "en3": [
+   "I see... Then I'll wait here, as I always have."
+  ],
+  "en4": [
+   "You'd take me with you? That's so kind...",
+   "But Centurio would never allow it for someone he\ndoesn't know. Perhaps once your name is known?"
+  ],
+  "cn": [
+   "哦！有客人！请原谅，\n我很少有机会和外面的人说话。",
+   "我是奥萝拉。我被留在这里很久了，\n不被允许离开这个地方。",
+   "但如果你愿意带我走……\n我真的很想看看这些墙外的世界。"
+  ],
+  "cn2": [
+   "真的吗？谢谢你！你让我的心激动不已。",
+   "我保证会成为你的帮手，而不是负担。"
+  ],
+  "cn3": [
+   "我明白了……那我就像往常一样在这里等着。"
+  ],
+  "cn4": [
+   "你愿意带我走？你真好……",
+   "但森图里奥绝不会允许陌生人这么做。\n也许等你的名字更为人所知吧？"
+  ],
+  "gold": {
+   "m05": {
+    "en": [
+     "You'd really take me with you? I'd like nothing\nmore...",
+     "But I'm not allowed to leave this temple. Only\nSolel could grant me leave.",
+     "If you brought Solel's Permission, no one could\nstop me. Not even Centurio."
+    ],
+    "cn": [
+     "你真的愿意带我走？我再希望不过了……",
+     "但我不被允许离开这座神殿。\n只有索雷尔才能准许我离开。",
+     "如果你带来索雷尔的许可，就没人能阻止我了。\n就连森图里奥也不能。"
+    ]
+   },
+   "m06": {
+    "en": [
+     "Solel's Permission... I can really leave? Thank\nyou! You've stirred my heart.",
+     "I promise I'll be a help to you, not a burden."
+    ],
+    "cn": [
+     "索雷尔的许可……我真的可以离开了？\n谢谢你！你让我的心激动不已。",
+     "我保证会成为你的帮手，而不是负担。"
+    ]
+   },
+   "m07": {
+    "en": [
+     "I see... Then I'll wait here, as I always have."
+    ],
+    "cn": [
+     "我明白了……那我就像往常一样在这里等着。"
+    ]
+   },
+   "m08": {
+    "en": [
+     "Oh... You don't have it yet.",
+     "Then I'll keep waiting here. I'm used to it."
+    ],
+    "cn": [
+     "哦……你还没有拿到啊。",
+     "那我就继续在这里等。我已经习惯了。"
+    ]
+   }
+  }
+ },
+ "Ism": {
+  "key": "イシュマール",
+  "en": [
+   "...You've been watching me. Do you need something?",
+   "I'm Eshmel. I can't afford to stay idle. There's\nsomething I have to see through.",
+   "If your fight is a worthy one... I'll bring all I\nhave to bear for you."
+  ],
+  "en2": [
+   "All right. I won't let you down.",
+   "Wherever this leads, I won't turn back."
+  ],
+  "en3": [
+   "I see. We'll meet again when the time is right."
+  ],
+  "en4": [
+   "...Sorry. I don't know enough about you yet.",
+   "Once more people speak of you, ask me again."
+  ],
+  "cn": [
+   "……你一直在看我。有什么事吗？",
+   "我是伊修马尔。我不能停滞不前。\n有件事我必须完成。",
+   "如果你的战斗是值得的……\n我会为你倾尽全力。"
+  ],
+  "cn2": [
+   "好吧。我不会让你失望的。",
+   "无论前路如何，我都不会回头。"
+  ],
+  "cn3": [
+   "我明白了。时机成熟时，我们会再见的。"
+  ],
+  "cn4": [
+   "……抱歉。我对你了解得还不够。",
+   "等更多人谈论起你时，再来问我吧。"
+  ]
+ },
+ "Dit": {
+  "key": "ディートリヒ",
+  "en": [
+   "You have stopped me. Many do not.",
+   "My world is a simple one. I seek battle, and the\nrapture it brings. Your path is full of it.",
+   "Let me walk it with you. I shall cast myself into\nyour battles."
+  ],
+  "en2": [
+   "At last. I shall fall into rapture beside you.",
+   "Give me the strongest foe you can find."
+  ],
+  "en3": [
+   "...As you wish."
+  ],
+  "en4": [
+   "You would have my blade? Hm.",
+   "Your battles are not yet worth my rapture. Earn a\nname for yourself, then seek me out."
+  ],
+  "cn": [
+   "你叫住了我。很少有人这么做。",
+   "我的世界很简单。我追求战斗，\n以及战斗带来的狂喜。你的道路上满是这些。",
+   "让我与你同行吧。\n我将投身于你的战斗之中。"
+  ],
+  "cn2": [
+   "终于。我将在你身旁沉醉于狂喜。",
+   "把你能找到的最强敌人交给我。"
+  ],
+  "cn3": [
+   "……随你。"
+  ],
+  "cn4": [
+   "你想要我的剑？嗯。",
+   "你的战斗还不值得我为之狂喜。\n先闯出名声，再来找我。"
+  ]
+ },
+ "Hri": {
+  "key": "キリーク",
+  "en": [
+   "Looking for someone, are we? If only it were a\nbeautiful maiden asking, but no matter.",
+   "I am Creek, a knight of Arago. The job of a\ngeneral is to win, and I'm rather good at it.",
+   "Take me on, and I'll show you what a knight of\nArago is capable of."
+  ],
+  "en2": [
+   "Splendid. Now this looks like it'll be fun.",
+   "On my name, Creek, I'll see you through."
+  ],
+  "en3": [
+   "Ah, rejected. I'll console myself with a nap."
+  ],
+  "en4": [
+   "You want my service? I'm flattered, truly.",
+   "But a knight's loyalty isn't given to a name no\none knows. Come back with some renown."
+  ],
+  "cn": [
+   "在找人吗？要是来问的是位美丽的少女\n就好了，不过也无妨。",
+   "我是阿拉哥的骑士克里克。\n将军的职责是取胜，而我很擅长这个。",
+   "带上我吧，\n我会让你见识阿拉哥骑士的实力。"
+  ],
+  "cn2": [
+   "好极了。这下看起来会很有趣。",
+   "以我克里克之名，我会陪你走到底。"
+  ],
+  "cn3": [
+   "啊，被拒绝了。我还是去睡个午觉安慰自己吧。"
+  ],
+  "cn4": [
+   "你想让我效力？真让人受宠若惊。",
+   "但骑士的忠诚不会献给无名之人。\n带着名声再来吧。"
+  ]
+ },
+ "Tal": {
+  "key": "タリムーン",
+  "en": [
+   "Well, well! If that's not fate, I don't know what\nis. I was hoping we'd run into each other.",
+   "Talimun, merchant extraordinaire. And I can tell\na good investment when I see one.",
+   "How about it? Let me join your little venture. I\npromise you'll see returns!"
+  ],
+  "en2": [
+   "Deal! Now this is what I call exhilarating.",
+   "Leave the haggling, and the fighting, to me."
+  ],
+  "en3": [
+   "No sale? Well, the invitation stays open."
+  ],
+  "en4": [
+   "You want to bring me on board? I'm touched.",
+   "But you don't live this long without being careful\nwith your bets. Build your name a bit first."
+  ],
+  "cn": [
+   "哎呀哎呀！这要不是命运，那什么才是？\n我正希望能碰到你呢。",
+   "塔利穆恩，非凡的商人。\n好投资我一眼就看得出来。",
+   "怎么样？让我加入你的事业吧。\n我保证你会看到回报！"
+  ],
+  "cn2": [
+   "成交！这才叫激动人心。",
+   "讨价还价和打仗，都交给我吧。"
+  ],
+  "cn3": [
+   "不成交？好吧，邀请依然有效。"
+  ],
+  "cn4": [
+   "你想拉我入伙？我很感动。",
+   "但人活这么久，下注都得谨慎。\n先把你的名声建立起来吧。"
+  ]
+ },
+ "Nat": {
+  "key": "ネイサン",
+  "en": [
+   "You there. You command an army, don't you? I can\nsee it in the way you carry yourself.",
+   "I'm Nathan. I've fought on the front lines for my\nkingdom more times than I can count.",
+   "If your cause is honorable, I'll lend you my\nstrength. On my honor, I won't fall back."
+  ],
+  "en2": [
+   "Then it's settled. I'll take the front line.",
+   "On my honor, no enemy will pass while I stand."
+  ],
+  "en3": [
+   "Understood. My offer stands."
+  ],
+  "en4": [
+   "You want me to fight for you? I'm not opposed.",
+   "But I don't serve commanders nobody's heard of.\nWin some renown first."
+  ],
+  "cn": [
+   "你。你是率领军队的人吧？\n从你的举止就看得出来。",
+   "我是内森。我为王国在前线作战的次数\n多得数不清。",
+   "若你的大义是光明正大的，我就助你一臂之力。\n以我的荣誉起誓，我绝不后退。"
+  ],
+  "cn2": [
+   "那就说定了。前线交给我。",
+   "以我的荣誉起誓，只要我还站着，\n就没有敌人能通过。"
+  ],
+  "cn3": [
+   "明白了。我的提议依然有效。"
+  ],
+  "cn4": [
+   "你想让我为你而战？我并不反对。",
+   "但我不追随无人知晓的指挥官。\n先赢得一些名声吧。"
+  ]
+ },
+ "Tah": {
+  "key": "タホウニア",
+  "en": [
+   "Oh! Hello there. Sorry, I was just keeping watch.\nOld habit.",
+   "I'm Tahonia. I'm sworn to protect Queen Aswan, and\nI've trained in the Python Technique.",
+   "But I could guard your army too, if you'll have me.\nI'll keep everyone safe, I swear it!"
+  ],
+  "en2": [
+   "Thank you! I'll keep myself fighting fit.",
+   "No one will lay a hand on your people. I swear it."
+  ],
+  "en3": [
+   "Oh, all right. Do be careful out there!"
+  ],
+  "en4": [
+   "You want me to join you? That's kind of you.",
+   "But I can't leave Queen Aswan's side for just\nanyone. Once your name is known, maybe."
+  ],
+  "cn": [
+   "哦！你好。抱歉，我刚才在警戒。\n老习惯了。",
+   "我是塔霍妮娅。我发誓守护阿斯旺女王，\n也修习过蟒蛇之技。",
+   "但如果你愿意，我也可以守护你的军队。\n我发誓会保护好每一个人！"
+  ],
+  "cn2": [
+   "谢谢你！我会时刻保持最佳状态。",
+   "没有人能伤到你的同伴。我发誓。"
+  ],
+  "cn3": [
+   "哦，好吧。在外面一定要小心！"
+  ],
+  "cn4": [
+   "你想让我加入？你真好。",
+   "但我不能为了随便什么人离开阿斯旺女王身边。\n等你的名字传开了，也许可以。"
+  ]
+ },
+ "Tro": {
+  "key": "トロイア",
+  "en": [
+   "Oh? Is something the matter, child? You look like\nyou have something on your mind.",
+   "I'm Troy. I've lived a long time and seen a great\ndeal. Not bad for an old lady, eh?",
+   "If you'll have me, I'd like to lend you my\nstrength. To live is to give it all one has."
+  ],
+  "en2": [
+   "Then I'll be bringing my best to the battlefield.",
+   "Lean on me whenever you need. That's what elders\nare for."
+  ],
+  "en3": [
+   "I see. Well, my door is always open to you."
+  ],
+  "en4": [
+   "You'd like me to join you? How sweet of you.",
+   "But hear me, child. Grow your name a little more\nfirst. There's no need to rush."
+  ],
+  "cn": [
+   "哦？怎么了，孩子？\n你看起来有心事。",
+   "我是特洛伊娅。我活了很久，见过很多事。\n对一个老太婆来说还不错吧？",
+   "如果你愿意，我想助你一臂之力。\n活着，就要拼尽全力。"
+  ],
+  "cn2": [
+   "那我就在战场上拿出最好的状态。",
+   "需要的时候尽管依靠我。\n长辈就是为此而存在的。"
+  ],
+  "cn3": [
+   "我明白了。我的门随时为你敞开。"
+  ],
+  "cn4": [
+   "你想让我加入？你真贴心。",
+   "但听我说，孩子。先让你的名声再增长一些。\n不必着急。"
+  ]
+ },
+ "Cas": {
+  "key": "カストール",
+  "en": [
+   "Huh. Didn't expect visitors down here. Right now,\nI'm just another condemned man.",
+   "But I can still swing a halberd better than most\nof the guards in this hole.",
+   "Get me out of here, and I'll fight for you. I've\ngot nothing better to do with my life."
+  ],
+  "en2": [
+   "Heh. You've got guts. Alright, I'm in.",
+   "I won't hold back. You've got my word on that."
+  ],
+  "en3": [
+   "Can't blame you. I'll be here. Not like I can leave."
+  ],
+  "en4": [
+   "You want a condemned man on your side? Heh.",
+   "Nobody'd let a name like yours walk me out of\nhere. Make yourself known first."
+  ],
+  "cn": [
+   "哈。没想到这下面会有访客。\n现在的我，不过是个死囚罢了。",
+   "但我挥长戟的本事，\n还是比这洞里大多数守卫强。",
+   "把我弄出去，我就为你而战。\n反正我这条命也没别的用处。"
+  ],
+  "cn2": [
+   "嘿。你还真有胆量。好吧，我加入。",
+   "我不会手下留情。这点我向你保证。"
+  ],
+  "cn3": [
+   "不怪你。我会在这儿的。反正我也走不了。"
+  ],
+  "cn4": [
+   "你想让一个死囚站到你这边？嘿。",
+   "凭你现在的名气，没人会让你把我带出去。\n先让自己出名吧。"
+  ],
+  "gold": {
+   "m05": {
+    "en": [
+     "Heh, you came back. Look, I'd follow you out of\nthis hole in a heartbeat.",
+     "But what I did merits death. That's the law. Nobody\nwalks me out of here on a promise.",
+     "Bring me Solel's Permission. With that, they'd have\nno choice but to let me go."
+    ],
+    "cn": [
+     "嘿，你又来了。听着，只要能离开这个洞，\n我立刻就跟你走。",
+     "但我犯的罪该判死刑。这就是法律。\n没人能凭一句承诺把我带出去。",
+     "把索雷尔的许可带来。\n有了它，他们就不得不放我走。"
+    ]
+   },
+   "m06": {
+    "en": [
+     "Solel's own seal... You really pulled it off.",
+     "Alright. This life's yours now. Let's get moving."
+    ],
+    "cn": [
+     "索雷尔本人的印章……你还真办到了。",
+     "好吧。这条命现在是你的了。我们走吧。"
+    ]
+   },
+   "m07": {
+    "en": [
+     "Can't blame you. I'll be here. Not like I can leave."
+    ],
+    "cn": [
+     "不怪你。我会在这儿的。反正我也走不了。"
+    ]
+   },
+   "m08": {
+    "en": [
+     "You don't have it, huh? Then I'm not going\nanywhere.",
+     "Come back when you've got Solel's seal in hand."
+    ],
+    "cn": [
+     "你没有啊？那我哪儿也去不了。",
+     "等你拿到索雷尔的印章再来吧。"
+    ]
+   }
+  }
+ },
+ "Anh": {
+  "key": "アナトリア",
+  "en": [
+   "Oh, hello! Forgive me, I was reading your fortune.\nIt looks like quite a good one!",
+   "I'm Anatolia, a Mediator. I fight to protect my\nkin, but I'd gladly help you as well.",
+   "If you approach things with harmony, I think we'd\nwork well together. Shall we?"
+  ],
+  "en2": [
+   "Thank you! I think I truly connected with you.",
+   "Let's face everything ahead with harmony."
+  ],
+  "en3": [
+   "I understand. I hope our paths cross again."
+  ],
+  "en4": [
+   "You'd like me to join you? I'm honored.",
+   "But my fortune-telling says the time isn't right.\nOnce your name is better known, perhaps."
+  ],
+  "cn": [
+   "哦，你好！请原谅，我刚才在给你算命。\n看起来是个好运势呢！",
+   "我是调停者安纳托利娅。我为守护族人而战，\n但也很乐意帮助你。",
+   "如果你以和谐之心待事，\n我想我们会合作得很好。一起吧？"
+  ],
+  "cn2": [
+   "谢谢你！我觉得我们真正心意相通了。",
+   "让我们以和谐之心面对前方的一切吧。"
+  ],
+  "cn3": [
+   "我明白。希望我们的道路还能再次交汇。"
+  ],
+  "cn4": [
+   "你想让我加入？我很荣幸。",
+   "但我的占卜说时机未到。\n等你的名字更为人所知，也许可以。"
+  ]
+ },
+ "Cen": {
+  "key": "セントリオン",
+  "en": [
+   "Hm? What are you doing here? If you've business,\nmake it quick.",
+   "I'm Centurio. My duty to Aurora's temple always\ncomes first. But I've heard of your fighting.",
+   "If it would help the temple and its people, I'll\nlend you my shield."
+  ],
+  "en2": [
+   "Very well. I'll hold the line for you.",
+   "There is no end to training. I'll keep at it."
+  ],
+  "en3": [
+   "Understood. My duty awaits me anyway."
+  ],
+  "en4": [
+   "You want me to leave my post? Not so easily.",
+   "Prove yourself with some real renown first. Then\nwe'll talk."
+  ],
+  "cn": [
+   "嗯？你在这里做什么？\n有事的话就快说。",
+   "我是森图里奥。对奥萝拉神殿的职责永远优先。\n不过我听说过你的战绩。",
+   "如果这对神殿和人们有所帮助，\n我愿借你我的盾。"
+  ],
+  "cn2": [
+   "好吧。我会为你守住防线。",
+   "修行永无止境。我会继续下去。"
+  ],
+  "cn3": [
+   "明白了。反正我的职责还在等着我。"
+  ],
+  "cn4": [
+   "你想让我离开岗位？没那么容易。",
+   "先用真正的名声证明你自己。\n然后我们再谈。"
+  ]
+ },
+ "Bel": {
+  "key": "ベルトラン",
+  "en": [
+   "You came all the way down here? You have my\nattention.",
+   "I'm Bertrand. They keep me here to fight in the\narena, but there is more I must do.",
+   "If you can win my freedom, my sword is yours. I\ngive you my word."
+  ],
+  "en2": [
+   "Thank you. I'm truly in your debt.",
+   "I'll repay it on the battlefield, many times over."
+  ],
+  "en3": [
+   "No need to apologize. I understand."
+  ],
+  "en4": [
+   "You'd fight to free me? I'm grateful.",
+   "But they won't hand me over to a name no one\nknows. Make yours heard first."
+  ],
+  "cn": [
+   "你特地来到这下面？\n你引起了我的注意。",
+   "我是贝尔特朗。他们把我关在这里，\n让我在竞技场上战斗，但我还有必须做的事。",
+   "如果你能为我赢得自由，\n我的剑就属于你。我向你保证。"
+  ],
+  "cn2": [
+   "谢谢你。我真的欠你一份人情。",
+   "我会在战场上加倍偿还。"
+  ],
+  "cn3": [
+   "不必道歉。我理解。"
+  ],
+  "cn4": [
+   "你愿意为了让我自由而战？我很感激。",
+   "但他们不会把我交给无名之人。\n先让你的名字被人听见吧。"
+  ],
+  "gold": {
+   "m05": {
+    "en": [
+     "You'd truly fight for my freedom? Then hear me out.",
+     "The temples won't release me on anyone's word.\nOnly Solel's Permission could open this cell.",
+     "If you can obtain it, my sword is yours. I give\nyou my word."
+    ],
+    "cn": [
+     "你真的愿意为我的自由而战？那就听我说。",
+     "神殿不会凭任何人的一句话放我出去。\n只有索雷尔的许可才能打开这间牢房。",
+     "如果你能得到它，我的剑就属于你。\n我向你保证。"
+    ]
+   },
+   "m06": {
+    "en": [
+     "This is... Solel's seal. I'm truly in your debt.",
+     "I'll repay it on the battlefield, many times over."
+    ],
+    "cn": [
+     "这是……索雷尔的印章。我真的欠你一份人情。",
+     "我会在战场上加倍偿还。"
+    ]
+   },
+   "m07": {
+    "en": [
+     "No need to apologize. I understand."
+    ],
+    "cn": [
+     "不必道歉。我理解。"
+    ]
+   },
+   "m08": {
+    "en": [
+     "Without Solel's Permission, they won't open this\ncell.",
+     "I'm sorry. I'll wait for you here."
+    ],
+    "cn": [
+     "没有索雷尔的许可，他们不会打开这间牢房。",
+     "抱歉。我会在这里等你。"
+    ]
+   }
+  }
+ },
+ "Seo": {
+  "key": "セオドラ",
+  "en": [
+   "You there. Your name has reached even my ears of\nlate.",
+   "I am Theodora, queen of Saramis. I will fight\nwith all I have, wherever I stand.",
+   "If our aims align, I shall lend you my spear. What\nsay you?"
+  ],
+  "en2": [
+   "Very well. Let us see whose will prevails over\nour enemies.",
+   "Make thorough preparations. I shall do the same."
+  ],
+  "en3": [
+   "So be it. I shall carve my own path."
+  ],
+  "en4": [
+   "You would have a queen fight under your banner?",
+   "Such a thing requires a name of great renown.\nReturn when yours has earned it."
+  ],
+  "cn": [
+   "你。最近连我都听说了你的名字。",
+   "我是萨拉米斯女王狄奥多拉。\n无论身在何处，我都会倾尽全力而战。",
+   "若我们目标一致，我便借你我的长枪。\n你意下如何？"
+  ],
+  "cn2": [
+   "很好。让我们看看谁的意志能战胜敌人。",
+   "做好万全的准备。我也会如此。"
+  ],
+  "cn3": [
+   "那就这样吧。我将开辟自己的道路。"
+  ],
+  "cn4": [
+   "你想让一位女王在你的旗下作战？",
+   "这需要显赫的名声。\n等你配得上时再来吧。"
+  ]
+ },
+ "Kou": {
+  "key": "コウカ",
+  "en": [
+   "Oh, it's you. Are you alright? You look like you've\nseen a few battles lately.",
+   "I'm Hong Hua. I studied the magic of Kunlun, and\nI'm fairly handy with devices too.",
+   "If you'll let me, I'll protect your people. Defeat\nisn't an option for me."
+  ],
+  "en2": [
+   "Good. Strange how fate works, isn't it?",
+   "Leave the distant foes to me."
+  ],
+  "en3": [
+   "I see. Well, take care of those wounds."
+  ],
+  "en4": [
+   "You want me in your army? I'm not against it.",
+   "But I'd like to know you're serious first. Build\nyour renown, then ask again."
+  ],
+  "cn": [
+   "哦，是你。你还好吗？\n你看起来最近打了不少仗。",
+   "我是红花。我修习昆仑的魔法，\n对机关装置也还算在行。",
+   "如果你允许，我会保护你的同伴。\n对我来说，失败不是选项。"
+  ],
+  "cn2": [
+   "很好。命运真是奇妙，对吧？",
+   "远处的敌人就交给我吧。"
+  ],
+  "cn3": [
+   "我明白了。记得处理好你的伤。"
+  ],
+  "cn4": [
+   "你想让我加入你的军队？我并不反对。",
+   "但我想先确认你是认真的。\n先建立你的名声，再来问吧。"
+  ]
+ },
+ "Kai": {
+  "key": "カイ",
+  "en": [
+   "Oh, hi! You're the one with the army, right? I've\nheard about you!",
+   "My dad taught me everything I know about fighting.\nI've been training really hard too!",
+   "So, um... could I come with you? I promise I won't\nslow you down!"
+  ],
+  "en2": [
+   "Really? Thanks! I'll do my best!",
+   "How'm I doing? I'll keep getting better, you'll see!"
+  ],
+  "en3": [
+   "Oh... Okay. I'll keep training, then!"
+  ],
+  "en4": [
+   "Me? Join you? Huh... I don't know.",
+   "Mom would worry if I went off with someone I barely\nknow. Maybe once you're more famous?"
+  ],
+  "cn": [
+   "哦，你好！你就是带着军队的那个人吧？\n我听说过你！",
+   "我爸爸教了我所有的战斗技巧。\n我也一直在努力训练！",
+   "那个……我能跟你一起去吗？\n我保证不会拖你后腿！"
+  ],
+  "cn2": [
+   "真的吗？谢谢！我会努力的！",
+   "我做得怎么样？我会越来越好的，你看着吧！"
+  ],
+  "cn3": [
+   "哦……好吧。那我继续训练！"
+  ],
+  "cn4": [
+   "我？加入你？嗯……我不知道。",
+   "要是我跟一个不太认识的人走了，妈妈会担心的。\n等你更有名了再说吧？"
+  ]
+ },
+ "Mna": {
+  "key": "マーナ",
+  "en": [
+   "How unusual. A mortal who stops to listen to my\nsong.",
+   "They call me Mahna. Life without freedom would be\nintolerable, and this world has grown so dull.",
+   "Your army amuses me. Perhaps I shall sing for you\nfor a time."
+  ],
+  "en2": [
+   "Very well. I suppose I am in your debt now.",
+   "Don't overplay your hand. My songs bend to no\none."
+  ],
+  "en3": [
+   "Ah, well. Look at the time. I must go."
+  ],
+  "en4": [
+   "You would have me join you? Why do you think I'd\nagree?",
+   "Come back when your name carries some weight. Until\nthen, don't waste my time."
+  ],
+  "cn": [
+   "真少见。竟有凡人停下来听我的歌。",
+   "人们叫我玛娜。没有自由的生活难以忍受，\n而这个世界已经变得如此无趣。",
+   "你的军队让我觉得有趣。\n也许我会为你歌唱一阵子。"
+  ],
+  "cn2": [
+   "好吧。看来我欠你一份人情了。",
+   "别得意忘形。我的歌声不会屈从于任何人。"
+  ],
+  "cn3": [
+   "啊，好吧。看看时间。我得走了。"
+  ],
+  "cn4": [
+   "你想让我加入？你凭什么认为我会答应？",
+   "等你的名字有分量了再来吧。\n在那之前，别浪费我的时间。"
+  ]
+ },
+ "Ann": {
+  "key": "アンナ",
+  "en": [
+   "Hello there! I'm Anna, an attendant priest helping\noversee the Heroic Games.",
+   "I've heard all about your matches. And between us,\nI've been thinking of getting into commerce...",
+   "...or into an army like yours! Business is booming\nwherever you go, after all. What do you say?"
+  ],
+  "en2": [
+   "Wonderful! Consider this an official Anna\nannouncement: I'm with you!",
+   "I'll keep the books, and my elephant will keep the\nenemy busy."
+  ],
+  "en3": [
+   "Oh, how disappointing! Well, my schedule's open if\nyou change your mind."
+  ],
+  "en4": [
+   "Oh! You'd like me to join you? How generous.",
+   "But I'm a busy woman, and the temples keep me on a\ntight schedule. Raise your renown a bit first!"
+  ],
+  "cn": [
+   "你好！我是安娜，协助主持英雄竞技大会的\n神殿侍祭。",
+   "你的比赛我都听说了。偷偷告诉你，\n我一直在考虑做点买卖……",
+   "……或者加入你这样的军队！\n毕竟你走到哪里生意就兴旺到哪里。怎么样？"
+  ],
+  "cn2": [
+   "太好了！就当这是安娜的正式公告：\n我加入你了！",
+   "账目交给我，敌人交给我的大象。"
+  ],
+  "cn3": [
+   "哦，真遗憾！如果你改变主意，\n我的日程随时为你空着。"
+  ],
+  "cn4": [
+   "哦！你想让我加入？真大方。",
+   "但我可是个大忙人，神殿把我的日程排得满满的。\n先把名声提高一点吧！"
+  ]
+ },
+ "Led": {
+  "key": "レダ",
+  "en": [
+   "What do you want? I don't usually stand around\nchatting with strangers.",
+   "I'm Leda. I dance, I play, and I settle my own\nscores. Nobody tells me otherwise.",
+   "Still... your army might take me where I need to\ngo. I suppose I could tag along."
+  ],
+  "en2": [
+   "Fine. Just don't get in my way.",
+   "And try to keep up. I won't slow down for you."
+  ],
+  "en3": [
+   "Suit yourself. I wasn't asking twice anyway."
+  ],
+  "en4": [
+   "I appreciate the offer, but I can't give you an\nanswer at the moment.",
+   "Come back when your name means something around\nhere."
+  ],
+  "cn": [
+   "你想干什么？我一般不和陌生人闲聊。",
+   "我是丽妲。我跳舞、演奏，\n自己的账自己算。谁也别想管我。",
+   "不过……你的军队也许能带我去我想去的地方。\n我倒是可以跟着。"
+  ],
+  "cn2": [
+   "好吧。只是别碍我的事。",
+   "还有，跟紧点。我可不会为你放慢脚步。"
+  ],
+  "cn3": [
+   "随你便。反正我也不会问第二次。"
+  ],
+  "cn4": [
+   "谢谢你的邀请，但我现在没法给你答复。",
+   "等你的名字在这里有点分量了再来吧。"
+  ]
+ },
+ "Kra": {
+  "key": "クラプカ",
+  "en": [
+   "Hah! You've got the look of a fighter. Hungry?\nI've got Mosa dishes for anyone with an appetite.",
+   "I'm Klapka, warrior of the Mosa. I can take a\nbeating and patch up the wounded after.",
+   "The Mosa have a part to play in all this too. Let\nme fight for you. You won't be disappointed."
+  ],
+  "en2": [
+   "Excellent! I'll put my life on the line like any\nother soldier under you.",
+   "And you'll eat well, too. That's a promise!"
+  ],
+  "en3": [
+   "No? Hah, your loss. More stew for me."
+  ],
+  "en4": [
+   "You want a Mosa warrior at your side? Good taste.",
+   "But damned if I'll follow a nobody. Get your name\nknown first!"
+  ],
+  "cn": [
+   "哈！你看起来像个战士。饿了吗？\n谁有胃口我就请他吃莫萨菜。",
+   "我是莫萨的战士克拉普卡。\n我挨得住打，事后还能给伤员疗伤。",
+   "莫萨在这一切中也有自己的使命。\n让我为你而战吧。你不会失望的。"
+  ],
+  "cn2": [
+   "好极了！我会像你麾下其他士兵一样\n拼上性命。",
+   "而且你也会吃得很好。这是我的保证！"
+  ],
+  "cn3": [
+   "不要？哈，是你的损失。炖菜我自己吃了。"
+  ],
+  "cn4": [
+   "你想让莫萨战士站在你身边？有眼光。",
+   "但我才不会追随无名小卒。\n先让你的名字传开吧！"
+  ]
+ },
+ "Orh": {
+  "key": "オルヘル",
+  "en": [
+   "Oh, hello! I'm having a wonderful time here! Are\nyou enjoying the city too?",
+   "I'm Orchel, lead priest of Credna's temple. I'm\nhere for the Heroic Games, but my duties come first.",
+   "Still, if you need help, I'd love to lend a hand!\nCredna would want me to, I'm sure!"
+  ],
+  "en2": [
+   "Really? You really are a kind person, you know that?",
+   "I'll always be committed. Let's do this very well!"
+  ],
+  "en3": [
+   "Oh, I see! Ahaha... Maybe another time, then!"
+  ],
+  "en4": [
+   "You'd like me to join you? That's so sweet!",
+   "But I can't leave my temple duties for just anyone.\nOnce your name is better known, ask me again!"
+  ],
+  "cn": [
+   "哦，你好！我在这里玩得很开心！\n你也喜欢这座城市吗？",
+   "我是克蕾德娜神殿的首席祭司奥尔赫尔。\n我是来参加英雄竞技大会的，但职责永远优先。",
+   "不过，如果你需要帮助，我很乐意帮忙！\n克蕾德娜一定也希望我这么做！"
+  ],
+  "cn2": [
+   "真的吗？你真是个善良的人呢！",
+   "我会全力以赴的。我们一起好好干吧！"
+  ],
+  "cn3": [
+   "哦，我明白了！啊哈哈……那就下次吧！"
+  ],
+  "cn4": [
+   "你想让我加入？你真好！",
+   "但我不能为了随便什么人放下神殿的职责。\n等你的名字更为人所知，再来问我吧！"
+  ]
+ },
+ "Asw": {
+  "key": "アスワン",
+  "en": [
+   "Oh! Pardon me. I didn't expect anyone to come\nlooking for me down here.",
+   "I'm Aswan. I'm embarrassed to say I don't have many\nfriends my age, so this is rather nice.",
+   "If you'd allow it, I'd like to fight beside you. My\nbow may be of some use."
+  ],
+  "en2": [
+   "Thank you so much. You've been so kind to me.",
+   "I'll do my utmost. Please count on me."
+  ],
+  "en3": [
+   "I understand. I'll return to my duties, then."
+  ],
+  "en4": [
+   "You'd like me to join you? I'm honored, truly.",
+   "But I'm afraid my position won't allow it yet. If\nyour name were better known, perhaps..."
+  ],
+  "cn": [
+   "哦！请原谅。我没想到\n会有人到这下面来找我。",
+   "我是阿斯旺。说来惭愧，\n我没有几个同龄的朋友，所以这样真好。",
+   "如果你允许，我想与你并肩作战。\n我的弓也许能派上用场。"
+  ],
+  "cn2": [
+   "真的非常感谢。你对我太好了。",
+   "我会竭尽全力。请依靠我吧。"
+  ],
+  "cn3": [
+   "我明白。那我就回去履行职责了。"
+  ],
+  "cn4": [
+   "你想让我加入？我真的很荣幸。",
+   "但恐怕我的身份还不允许。\n如果你的名字更为人所知，也许……"
+  ]
+ }
+}

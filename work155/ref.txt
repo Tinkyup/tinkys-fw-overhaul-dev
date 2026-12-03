@@ -1,0 +1,378 @@
+===== フォトナ 1159
+  0_ISM_c01.msbt.zst  | 要在这样的水槽中制造肉体吗……真可谓卓越的技术。 | This tank can produce a new body? That's quitea marvel.
+  0_ISM_c01.msbt.zst  | ……加快脚步吧，汝。趁一切都变得太迟之前。 | Then we ought to hurry before all is lost.
+  0_ISM_c01.msbt.zst  | 快带吾去禁地……去汝等的聚落。 | We are bound for the forbidden land. Be my guide.
+  0_ISM_c01.msbt.zst  | 汝已经是脱离这个世界因果的存在了。取一个汝喜欢的名字吧。 | You have been torn free of causality, so you may takeany name you like.
+  0_ISM_c01.msbt.zst  | 说起来，汝是如何看待昆虫这一存在的？实话实说也没关系。 | Tell me truly—how do you feel about insects andthe like?
+  0_ISM_c01.msbt.zst  | 这样啊。那看来不需要采取什么特别的对策了。 | Very well. Then we needn't make any specialadjustments at this stage.
+  0_ISM_c01.msbt.zst  | 嗯，那吾就稍微让汝变得不那么在意汝讨厌的东西吧。 | Ah! Then allow me to ensure you won't have toendure the sight of the vile things.
+  0_ISM_c01.msbt.zst  | 原理吾也不太明白，但似乎可以通过影响大脑的视觉皮层来达到这个效果。 | The details elude me, but apparently it involves afilter in your brain's visual cortex.
+  0_ISM_c01.msbt.zst  | 还不错嘛，确实很适合现在的汝。 | Nothing wrong with that one. I can see why you'dwant to choose it.
+  0_ISM_c01.msbt.zst  | 原来如此，汝是这样想的啊。不过，吾并不讨厌哦。 | Ah, so that's what you've decided to call yourself.Yes...'tis growing on me.
+  0_ISM_c01.msbt.zst  | 哦——？汝醒过来了啊。 | Hmm. Have you come to?
+  0_ISM_c01.msbt.zst  | 看汝的样子，应该是顺利见到“她”了吧。 | I gather you met her and lived to tell the tale?
+  0_ISM_c01.msbt.zst  | ……吾有些过度使用力量了。原本这具身躯在眷属中也算是特殊的。 | I used a bit too much of my power. I've never beenquite like the other children.
+  0_ISM_c01.msbt.zst  | 听好了，汝已经死过一次，所以失去了肉体，如今，汝是一个只有心脏的存在。 | This will be hard to hear, but...you died. Your bodywas lost—all but the heart.
+  0_ISM_c01.msbt.zst  | 比起普通人消耗会更剧烈。为此吾需要频繁休眠。 | I tire faster than they do. Hence the need tohibernate so often.
+  0_ISM_c01.msbt.zst  | ……又一个人类的城镇被冥界军队吞没了吗…… | And so the forces of the underworld claim anotherhuman enclave.
+  0_ISM_c01.msbt.zst  | 吾要在神殿里睡上一段时间，这样才能在那家伙开始行动之后助汝等一臂之力。 | I will sleep in my temple so I'm refreshed and readyto support your promised one.
+  0_ISM_c01.msbt.zst  | ……是汝啊。汝那边情况如何？ | Hong Hua. What have you seen?
+  0_ISM_c01.msbt.zst  | 现在不要说是手脚，构成汝身体的东西基本上什么都没有。 | No flesh, no bones, not even a limb to call your own.
+  0_ISM_c01.msbt.zst  | 吾的神殿施有特殊结界，不如说是最安全的地方。 | My temple is well warded against them. There maybe nowhere safer.
+  0_ISM_c01.msbt.zst  | 而且……就算是霸罗尔那个傻瓜，也不会傻到踏进满是吾的气息的地方。 | Balor is a fool, but even he has wisdom enough notto venture into my domain.
+  0_ISM_c01.msbt.zst  | 那个城镇也已经无计可施了。太残忍了。那些家伙心中根本没有半点感情。 | Nothing left to save, then. How cruel.
+  0_ISM_c01.msbt.zst  | 不过，有一个惊喜给汝。他们正在为汝构建新的肉体。 | But the news is not all bad. They are preparinga new body for you as we speak.
+  0_ISM_c01.msbt.zst  | 因为他比谁都更惧怕“她”。应该不至于不明了打草惊蛇的危险性—— | He fears her more than any other. 'Tis better forhim to let sleeping gods lie.
+  0_ISM_c01.msbt.zst ギュッ閉じ | 因为他们只会遵循着本能的冲动，把眼前的生者全部屠杀殆尽而已。 | They have no compassion left. 'Tis only the urge tokill that drives them now.
+  0_ISM_c01.msbt.zst  | 嗯，汝想了个不错的名字呢。 | Oho, that's a fine name you've come up with.
+  0_ISM_c01.msbt.zst  | 至少……在霸罗尔计划准备完成前，都不需要担心。 | At least, until his plan is complete.
+  0_ISM_c01.msbt.zst  | 送行到这里便可。汝去集中精力做好自己的工作吧。 | This goodbye has gone on long enough. You shouldfocus on your work.
+  0_ISM_c01.msbt.zst  | 无论如何都要完成那家伙的肉体，并将其带到吾身边来。 | Complete that body by fair means or foul and bringthe promised one to me.
+  0_ISM_c01.msbt.zst 企み | ……这里真是安静啊。只能听见沙子和风的声音。 | 'Tis quiet here. I hear only the sands and winds.
+  0_ISM_c01.msbt.zst  | 汝等不计前嫌愿意协助吾，吾对此表示衷心感谢。 | You have my gratitude for lending your aid in spiteof all that has come before.
+  0_ISM_c01.msbt.zst  | 没有人类的哀嚎、军靴的声响，也没有家园被焚烧的烟味。 | No human screams, nor stomp of boots, nor crackleof flame from burning homes.
+  0_ISM_c01.msbt.zst  | 那家伙的……汝等以后的行动关系到整个世界的命运……拜托了。 | The fate of everything depends on what you andhe can accomplish here.
+  0_ISM_c01.msbt.zst  | 此过程需要多久时间呢？ | And how much time will that take?
+  0_ISM_c01.msbt.zst  | ……希望到那时为止，人世间还没有毁灭…… | Let's hope there's anything left of the human worldto save by the time you're done.
+  0_ISM_c01.msbt.zst  | ……哦，原来有这么多可以自由选择的地方啊。 | Ah. 'Twould seem we have choices to make...
+  0_ISM_c01.msbt.zst ギュッ閉じ | 说到底——为何会陷入如此事态，全是源于那些家伙的业。 | You should know that your savior's karma is thereason we all find ourselves in such dire straits.
+  0_ISM_c01.msbt.zst  | 没错。首先告诉吾，此事是可行还是不可行。 | I do. Are you the man for the task?
+  0_ISM_c01.msbt.zst  | 既然如此，这些就由汝自己来决定吧。 | But no, not us. You should get to decide thesethings for yourself.
+  0_ISM_c01.msbt.zst  | ……就像由蝴蝶展翅引起的大风一般，起因不过是些细枝末节的事情而已， | It started innocently enough, like the breeze froma butterfly's wings.
+===== マーズ 114
+  1_DIT_Battle.msbt.zst 喜び同意 | 我也有同感。身为一个人类真是委屈你了！ | Strength like yours is wasted in a human frame.
+  1_DIT_Battle.msbt.zst 同意 | 来了吗……！那么我也行动吧。 | So you do approach! I will make my move.
+  1_DIT_Battle.msbt.zst 喜び同意 | 来吧，迪托利希。我会使出全力来回应你的！ | Very well, Dietrich. I will entertain you by bringingmy true might to bear!
+  1_DIT_Battle.msbt.zst 真剣 | 来吧，战士！让我见识一下你的真本事吧！ | Come, warrior! Show me your essence!
+  1_DIT_Battle.msbt.zst 真剣 | 你所积累的力量和气魄，还有那锻炼娴熟的技术……现在就向我尽数展现吧！ | Your power, your skill, your mettle... I will test it all!
+  1_DIT_Battle.msbt.zst 悪意 | ……没想到你的实力如此强大。 | I did not foresee that you would make it this far.
+  1_DIT_Battle.msbt.zst  | 卓越的战士啊，我会用相应的礼仪来回应你的！ | Your reward will be as ample as your bravery.
+  1_DIT_Battle.msbt.zst 悪意 | 竟然毫无畏惧地站在我马兹面前，就先称赞一下你的这份勇气吧……！ | You face Mars and do not shrink. I commend you!
+  1_DIT_Battle.msbt.zst 真剣 | 睁大眼睛……见识我军神马兹真正的全力吧……！ | Look upon the true might of Mars, the Bringer of War!
+  1_DIT_c05.msbt.zst  | ……芙朵拉吗？那片土地到底发生了什么？ | Fódlan! I'd love to know just what's going on there.
+  1_DIT_c05.msbt.zst  | 他是不是一个为了祸害这片土地而跨海而来的邪恶之人…… | It is true that he may be an evildoer who crossedthe seas to bring calamity to this land.
+  1_DIT_c05.msbt.zst  | 只要和他交个手，我马上就能知道了。若想了解战士之心，这才是最快的办法。 | If we sparred, I would know immediately. That is thefastest route to a warrior's heart.
+  1_DIT_c05.msbt.zst  | 我刚才也觉得热血沸腾。好久没有这种感觉了。 | You also brought my blood to the boil. It has been along time...too long!
+  1_DIT_c05.msbt.zst  | 真希望有朝一日能在一个无拘无束的地方，和你尽情厮杀呢。 | I would love to duel you to the death, one day.Without constraints.
+  1_DIT_c05.msbt.zst  | 我很欣赏你。我就准许你使用我神殿的“神道之门”吧。 | I like your spirit. You have my permission to use theGate of the Gods in my temple.
+  1_DIT_c05.msbt.zst  | 只要使用它，就能瞬间移动到位于巴希泰雅地区帕鲁马郡的主殿了。 | Using it, you can travel instantly from the maintemple in Pasithea to Palma.
+  1_DIT_c05.msbt.zst  | 那一带栖息着很多强大的魔兽，应该很适合供你消遣。 | You'll find Demonic Beasts waiting there. I thinkyou'll rather enjoy that, won't you?
+  1_DIT_c05.msbt.zst  | ……我只知道它的剑刃是用超高压加工的龙骨制成，而热源则是采用了心脏的部分。 | It was forged from dragon bone processed underultra-high pressure. Its power comes from a heart.
+  1_DIT_c05.msbt.zst  | ……我认可你了。你是一名很棒的战士。 | As a warrior, you are beyond reproach.
+  1_DIT_c05.msbt.zst  | 至于更详细的细节，可能就得请柯雷尔看过才知道了。 | More than that I can't say. We would needCredna's opinion.
+  1_DIT_c05.msbt.zst  | 但那个乖僻的家伙自己关上了“神道之门”，根本不愿来这里露脸。 | But that devious so-and-so shut his Gate and refusesto show his face.
+  1_DIT_c05.msbt.zst  | 哈哈哈，毕竟我不能在这里使出全力。 | Heh. This place wouldn't stand up to mytrue strength.
+  1_DIT_c05.msbt.zst ギュッ閉じ | 说什么“门坏了所以去不了”，那家伙自己制造的东西哪有修不好的道理。 | "The Gate is broken," he says. He built the thing! Hecould damn well fix it too.
+  1_DIT_c05.msbt.zst  | 要是真的全力以赴，这座神殿可是会被掀飞的。 | I mean that literally. This temple would be leftin ruins.
+  1_DIT_c05.msbt.zst  | 此人没有任何邪念，是个少见的战士。就这样放他走应该也没问题。 | He is a rare true warrior without malice in his heart.Judge him leniently.
+  1_DIT_c05.msbt.zst  | 他的杀意确实很强，但那也只是作为战士的纯粹杀意，并非邪念。 | His lust for blood is insatiable, true. But he is notwicked. As a warrior, his heart is pure.
+  1_DIT_c12.msbt.zst  | 距离对决开始还有一些时间，在那之前，你就做好充分的准备吧。 | You have time to prepare, and I suggest you do so.
+  1_DIT_c12.msbt.zst  | 哈哈哈哈哈！真是有趣！ | Hahahaha! I am intrigued!
+  1_DIT_c12.msbt.zst 期待 | 我活了这么久，还是第一次遇见像你这么无法无天的人！ | Long have I lived, but this is the first time I have meta scoundrel like you.
+  1_DIT_c12.msbt.zst  | 你也太会取悦我了！好，我接受你的挑战。 | You will certainly provide a diversion—but howmuch of one? I accept your challenge.
+  1_DIT_c12.msbt.zst  | 赌上军神马兹之名，我一定会在大斗技场上和你决出当时的胜负！ | Upon my name, Mars, the Bringer of War, let ussettle the battle we started, in the arena!
+  1_DIT_c12.msbt.zst  | 没关系，而且我早就料想到这家伙会提出这种要求。 | I am unconcerned. And unsurprised as well.
+  1_DIT_c12.msbt.zst  | 我今天就是为此才特意来这里的！ | This is in fact the reason I have joined youhere today!
+  1_DIT_c12.msbt.zst  | 别这么说。至今，从未有人能把我逼到这个地步。 | No. No human has ever come so close to besting me.
+  1_DIT_c12.msbt.zst  | 你的力量甚至远胜于我那曾被誉为勇者的儿子布雷扎。 | Not even my son Breza, who was famed asa champion.
+  1_DIT_c12.msbt.zst 悪意 | 现在，我以马兹之名，承认你的胜利！ | As the Bringer of War, I acknowledgeyour victory!
+  1_DIT_c12.msbt.zst  | ——你才是这片鞑古扎之地最强的人类！！ | You are the strongest mortal in Dagda!
+  Audience.msbt.zst 死 | 平日的锻炼和个人的武艺固然会影响战争的走向—— | Battles aren't won merely with training and ability.
+  Audience.msbt.zst 呆れ2 | 不过我认为，影响更大的其实是天意。 | They're won by the will of the heavens.
+  Audience.msbt.zst 通常 | 许多人都很惊讶我会说出这种听天由命般的话。 | Some people are surprised to hear me say that.After all, it sounds like I'm chalking it all up to luck.
+===== マーナ 229
+  1_DIT_Battle.msbt.zst 期待 | 哦……？实力也是货真价实啊。看来出现了一个有趣的男人。 | Not just a remarkable weapon, but skill too.How interesting...
+  1_DIT_c04.msbt.zst  | 我明白。但除此之外，连“格莱普尼尔”也被轻易地斩断了。 | Of course. But beyond that...this man was able toslice through Gleipnir. Effortlessly.
+  1_DIT_c04.msbt.zst  | 他不仅非常强大，而且比任何人都要美丽。和一般的鞑古扎人有所不同。 | He is frighteningly strong. And beautiful. I can tellyou that he is no Dagdan.
+  1_DIT_c04.msbt.zst ギュッ閉じ | 而且——我觉得他……有点像父亲大人。 | He resembled our father... A little...
+  1_DIT_c04.msbt.zst  | 虽然很不甘心……但看来这次只能先撤退了…… | As loathe as I am to admit it, I think I'll have tobow out.
+  1_DIT_c04.msbt.zst ギュッ閉じ | 真是屈辱。竟敢让我如此难堪…… | Wretched children! How did this happen?
+  1_DIT_c04.msbt.zst  | ……看你这副狼狈样，已经没有你的戏份了。还不赶快退下？ | Doesn't seem like it's your day, does it? So it goes.Toddle along now.
+  1_DIT_c04.msbt.zst  | 而且，你应该是那个时候的……为什么要和这种男人联手？ | I've encountered you before. Why are you here,helping this fool?
+  1_DIT_c04.msbt.zst  | 呃……！不管怎么说，这次的对手太难缠了…… | Tsk... I suppose I chose the wrong fight.
+  1_DIT_c04.msbt.zst  | 太可怕了。但对他们来说，这或许是一种至高无上的幸福吧。 | What a terrifying sight. Though of course these foolswill never experience greater pleasure.
+  1_DIT_c04.msbt.zst  | 啊哈哈，你真是太有趣了。好，我就帮你们安排参加大剑斗祭吧。 | Hehe... That was very interesting. Very well, then. I will arrange your entry to the Heroic Games myself.
+  1_DIT_c04.msbt.zst  | 哎呀……你还没搞清楚状况吗？ | Oh. You're still here? It seems you don't get it.
+  1_DIT_c04.msbt.zst  | 那把剑……究竟是什么来头？感觉不像是属于这片土地的东西。 | That sword... What tale would it tell, if it could? Howdid it make it to this land?
+  1_DIT_c04.msbt.zst  | ……姐姐的冥界之吻。这下子那个男人就再也逃不掉了。 | The kiss of the underworld. You will never escapemy sister now!
+  1_DIT_c04.msbt.zst  | ……真稀奇，姐姐居然会对人类男性感兴趣。 | How unusual that you would become interested ina mortal, my sister.
+  1_DIT_c04.msbt.zst  | 你最好不要太嚣张。……给我记住了。 | Don't overplay your hand. And remember this...
+  1_DIT_c04.msbt.zst  | 你们可别以为与我们为敌后，还能在这个鞑古席翁过上安稳日子。 | Dagsion can be a very dangerous place. Especiallyfor enemies of the Order.
+  1_DIT_c04.msbt.zst  | 唔——！ | Oh!
+  1_DIT_c04.msbt.zst  | 你已经是个败者。也就是说，你失去利用价值了。快从我们眼前消失吧。 | You lost. You have no use at all anymore. Disappearfrom our sight.
+  1_DIT_c04.msbt.zst  | 还是说……你打算和我打一场吗？你有勇气与修道会为敌吗？ | Or maybe you're feeling brave. You want a fight.You want to make an enemy of the Order, do you?
+  1_DIT_c04.msbt.zst  | 呵呵……别看我这样，我也是有点人脉的哦。晚点你们再去报名处看看吧。 | Heh. You may be surprised to hear that my voicecarries authority. You should try entering again.
+  1_DIT_c06.msbt.zst  | 你自己没发现吧？你就像少女一样目不转睛地在盯着那个男人看。 | So you haven't even realized it, have you? I've seenhow you chase him with your eyes.
+  1_DIT_c06.msbt.zst  | 姐姐，我来告诉你那种感情究竟是什么吧。答案就是——爱情。 | I know this emotion well, even if you do not. It iscalled love.
+  1_DIT_c06.msbt.zst  | 但我想姐姐你应该没有那种自觉就是了。 | How interesting that you could not identify it...
+  1_DIT_c06.msbt.zst  | 真是讽刺。施加冥界之吻的人反而被对方俘获了心。 | Ironic, isn't it? You placed the kiss upon him, butyours is the heart that was stolen.
+  1_DIT_c06.msbt.zst  | 但爱情就跟疾病一样，在不知不觉间染上，内心便会备受煎熬。 | Sister, dear... Love is as an illness. You catch itunaware, and your heart is stricken.
+  1_DIT_c06.msbt.zst  | 请你别误会，我和伊谢艾特姐姐不同，我并不否定爱情。 | I say this out of kindness. Unlike dear Eishet, I donot deny the truth of love.
+  1_DIT_c06.msbt.zst  | 姐姐，你从刚才开始就看对决看得很认真嘛。 | How intently you watched that match.
+  1_DIT_c06.msbt.zst  | 是啊——的确没错。我也亲眼看到了。 | Oh, without a doubt. I saw it myself.
+  1_DIT_c06.msbt.zst  | ……那不是父亲大人的心愿，而是姐姐你的私心吧？ | Is it? Or is it yours, my sister? Born of your desire...
+  1_DIT_c06.msbt.zst  | 是的，我不仅坠入过爱河，还生下了孩子。 | Oh, yes. I have loved. I even bore a child.
+  1_DIT_c06.msbt.zst  | 但这一切都只是我在为了父亲大人而行动的过程中发生的一些插曲罢了。 | It came of a scheme I set into motion for Father'sbenefit, of course. Nothing more.
+  1_DIT_c06.msbt.zst  | 希望姐姐你也不要本末倒置。 | You must be careful. Do not err.
+  1_DIT_c06.msbt.zst  | 因为一时的感情而冲昏头脑，忘了原本的目的，这是绝对不允许的。 | If you are swept up by your emotions and lose sightof your objective... You will regret it deeply.
+  1_DIT_c06.msbt.zst  | ……要是你不这么想，我可是会很困扰的。尤其是姐姐你身上寄宿着“无明之天冠”—— | Especially you, my sister. The Diadem of the Fanaticresides in you, after all.
+  1_DIT_c06.msbt.zst  | 为了让父亲大人再次降临到这片土地上，你的使命可是比任何人都重要。 | You play a pivotal role in our task of manifestingFather in this land once again.
+  1_DIT_c07.msbt.zst  | 真是遗憾，我至今为修道会做出的贡献可比你要多太多了。 | I've served the Order tirelessly, little boy. Don't tryand shift the blame.
+  1_DIT_c07.msbt.zst  | 在这方面我们可是天差地别。居然拿我跟一个初出茅庐的四方正门比，真伤脑筋。 | Comparing me to one of the Guardians of theCompass is like comparing a parent to a child.
+  1_DIT_c07.msbt.zst  | 果然父亲大人的灵魂也在那个女孩身上感应到了什么吗……？ | It seems even Father senses his daughter... Howcould he not?
+  1_DIT_c07.msbt.zst  | 这到底是怎么回事？ | What is the meaning of this?
+===== アンナ 293
+  1_DIT_c04.msbt.zst  | 我记得他好像叫迪托利希。这个名字在鞑古扎之地并不常见。 | Dietrich, I believe. That's an unusual name here inDagda, isn't it?
+  1_DIT_c04.msbt.zst  | 遵命，索雷尔大人。 | Understood, Lord Solel.
+  1_DIT_c05.msbt.zst  | 呃，咳咳！ | Ahem!
+  1_DIT_c06.msbt.zst 同意 | 咳咳！我是来通知你们预赛的日程和对手的。 | Ahem! Now, listen! The date and opponent for yourqualifier have been set.
+  1_DIT_c06.msbt.zst  | 详细内容都写在这通知上了，可以麻烦你们确认一下吗？ | Take this. It has all of the details, so read it carefully.
+  1_DIT_c06.msbt.zst ニコ | 距离下一场对决的时间所剩无几，你们一定要好好准备哦！ | Make sure you're prepared for your match, or you'llregret it. There's no time to waste!
+  1_DIT_c06.msbt.zst  | 不过，你们都在第一场对决中胜出了，想必也知道该怎么做。 | You did make it through the first round—well done—so I don't need to explain things again, do I?
+  1_DIT_c06.msbt.zst  | 要是有什么问题，我可以回答你们哦？ | But feel free to ask me if you have any questions!
+  1_DIT_c06.msbt.zst  | 啊，你们等一下！我找你们好久了！ | You there! All of you! I need you for a sec!
+  1_DIT_c06.msbt.zst  | 你们是“拉弥努家族”的人吧！ | You're the clan House Lamine, right?
+  1_DIT_c06.msbt.zst  | 咦？有这回事吗？呵呵呵……我听不懂你在说什么。 | Oh? I was, was I? How interesting. Ahaha! I don'tremember that at all.
+  1_DIT_c06.msbt.zst  | 嘘！我也是有很多苦衷的！算我求你了，你可以先别提这件事吗？ | Shhh! Put a lid on all that! I'm trying to avoiddrawing attention here!
+  1_DIT_c06.msbt.zst  | 这点和上次一样，但我还不能告诉你详情。毕竟组队对象会受到其他预赛结果的影响。 | It'll be the same as last time, but as for the details...You'll have to wait for the results of the qualifiers.
+  1_DIT_c06.msbt.zst  | 那就先这样，你们对决当天要加油哦！我也会为你们打气的！ | Don't forget that I'll be cheering for you, so...Good luck!
+  1_DIT_c07.msbt.zst  | 没错，就是那个亚拉格双璧。亚拉格王国引以为豪的正规军的两位英雄—— | Yeah, you got it! They're Aragonian heroes, andthe pride of their kingdom.
+  1_DIT_c07.msbt.zst  | 人称“义烈猛牛”的红骑士内森，以及人称“旋风黑豹”的绿骑士齐利科。 | Nathan the Red, known as the Catoblepas. AndCreek the Green, the Pantere.
+  1_DIT_c07.msbt.zst ニコ | 找你们好久了！“拉弥努家族”的各位！ | Esteemed members of House Lamine! I have beenlooking for you.
+  1_DIT_c07.msbt.zst ニコ | 负责运营的安娜今天也来传达通知喽！ | I am here today to bring you another Annaadministrative announcement!
+  1_DIT_c07.msbt.zst  | ……那个，你们怎么了？ | That...fell flat. What's wrong?
+  1_DIT_c07.msbt.zst  | 咳！这人真是难相处…… | Tough crowd... Ahem.
+  1_DIT_c07.msbt.zst  | 好了，下次对决的详情已经决定了，所以我来通知你们！ | The particulars of your next match have beendecided, so I am here to kindly inform you!
+  1_DIT_c07.msbt.zst  | 详细内容都写在这通知上了，记得要好好确认哦。 | They're written down in brief here, so take agood look!
+  1_DIT_c07.msbt.zst  | 那是因为……他们好像是最近才决定要参赛的。 | Well... Truth is, it was only just pushed through.
+  1_DIT_c07.msbt.zst  | 这件事和亚拉格王国相关人士的意向好像有很大的关系…… | Rumor has it that someone who favors Arago pulledsome strings.
+  1_DIT_c07.msbt.zst  | 但此事几乎都交给斗技场的管理官决断了，所以我也不太清楚详情。 | I'm not privy to the exact details, but thecommissioner of the games has a lot of latitude.
+  1_DIT_c09.msbt.zst  | 那个……索雷尔大人，这件事…… | Lord Solel... That is, perhaps, indiscreet...
+  1_DIT_c10.msbt.zst ニコ | 大家好！负责鞑古席翁大剑斗祭运营的安娜来传达通知喽！ | Hello there, brave participants in the Heroic Games!Time for an Anna administrative announcement!
+  1_DIT_c10.msbt.zst  | 啊，对了，听说你们讨伐了海王克托斯，很厉害嘛。 | But first, let me congratulate you on defeating Cetus,the Sea Tyrant. Incredible work!
+  1_DIT_c10.msbt.zst  | 哦～一段时间不见，你的表情变得很不错嘛。 | Looks like there's a story to tell, indeed. I sense achange in you.
+  1_DIT_c10.msbt.zst  | 怎么说呢，表情变得成熟起来了。 | I think you've grown up a little bit.
+  1_DIT_c10.msbt.zst  | 那么，从9月开始的鞑古席翁大剑斗祭的正赛正在按计划顺利进行！ | We can't forget that your next match is coming up.The main matches are all on the schedule.
+  1_DIT_c10.msbt.zst  | “拉弥努家族”的各位，因为你们的对决将近，特此通知。 | And that's why I'm here today, House Lamine! It'salmost time.
+  1_DIT_c10.msbt.zst  | 你们最近都忙了很多别的事吧？所以我想你们会不会已经完全忘记了这回事。 | Since you were all so busy, I thought you might needa little reminder.
+  1_DIT_c10.msbt.zst  | 什么嘛，你们有好好记得啊。你说得没错。 | Well, there you go! You're absolutely right.
+  1_DIT_c10.msbt.zst  | 虽然距离下一场对决的时间已经所剩无几了，但大家还是要好好准备哦！ | There isn't much time—use it to make sureyou're ready!
+  1_DIT_c11.msbt.zst  | 上一场战斗也相当精彩呢。真不愧是正赛，果然震撼力十足。 | Your last battle was astounding. The main matchesexceed all expectations!
+  1_DIT_c11.msbt.zst  | 正赛按照计划顺利进行中！第一场激战结束，接下来就是第二场战斗了！ | And there are more on the horizon. Including yoursecond!
+  1_DIT_c11.msbt.zst  | “拉弥努家族”的各位，你们有确认过下一场的对手吗？ | Have you already uncovered who your opponent is?
+  1_DIT_c11.msbt.zst  | 我吗？我不可能啦。你对着一个弱女子胡说什么呢？哦呵呵呵呵。 | Me? You must be joking! I'm an administrator,not a warrior! Eheh... Heh...
+  1_DIT_c11.msbt.zst  | 就方针来说，正赛是在预赛中胜出的优秀战士之间的战斗，所以不需要多余的演出…… | There's no need for elaborate staging when thecaliber of the combatants is so high.
+===== アウロラ 581
+  1_KAI_Battle.msbt.zst キメ | 住口！就算这是你笔下描绘的乐园—— | Silence! This paradise you've painted is not yoursto inhabit.
+  1_KAI_Battle.msbt.zst  | 但原本也是属于神祖大人的地方。你这样的人胆敢占为己有，实属大不敬！ | You dare to sit where only the progenitor god canrightly sit! Your presence is sacrilege!
+  1_KAI_Battle.msbt.zst 悪意 | 来吧，要是有不怕死的愚蠢之人，就冲着我来吧！ | Any fool who fears not death, come forward andface your destiny!
+  1_KAI_Battle.msbt.zst ニコ | ……开玩笑的，呵呵呵。我一直想试着这样说说看呢。 | Heehee. I've always wanted to say somethinglike that.
+  1_KAI_Battle.msbt.zst 期待 | 我也是能好好战斗的！你可要看好了哦，卡司托尔！ | Castor! Look! I'm fighting!
+  1_KAI_Battle.msbt.zst 焦り | 不好了！画开始崩塌了！凯伊，必须快些逃出去才行……！ | The painting is crumbling! Cai, we must get out!
+  1_KAI_Battle.msbt.zst ニコ | 对吧？凯伊可是我和卡司托尔引以为傲的儿子！ | He will, won't he? Castor and I are very proud ofour Cai.
+  1_KAI_c02.msbt.zst  | 竟然从这种地方溜进来，你们到底是什么人！？ | And who is entering my chambers from such anunusual place?
+  1_KAI_c02.msbt.zst  | 难道是，卡司托尔！？我好高兴！你终于来看我了！ | Is it really... Castor?! You've come to see me!
+  1_KAI_c02.msbt.zst 企み | 好怀念呀……亲爱的，你都变成一个大叔了。 | Oh, this takes me back, seeing you. You look less...young than I remember.
+  1_KAI_c02.msbt.zst  | 诶！？凯伊！？怎么办，我还没做好心理准备…… | What? Cai? I hadn't mentally prepared myself forthis. Well, how could I?
+  1_KAI_c02.msbt.zst  | 和以前不同的是，我感觉到它现在散发出不祥的力量…… | It seems different now. I can feel an ominous powercoming from it.
+  1_KAI_c02.msbt.zst  | 我想去找找看与这颗宝石相关的线索。 | I'll try to find out what I can about it.
+  1_KAI_c02.msbt.zst  | 总之，我先从这座神殿的藏书入手，找找有没有相关的记载。 | First, I'll scour the temple records.
+  1_KAI_c02.msbt.zst  | 你要是敢说出去，我绝对不会原谅你的，盛托利翁。 | Listen to him, Centurio. If you tell anyone, I'll neverforgive you.
+  1_KAI_c02.msbt.zst  | 不过，你的气质还是没什么改变。我真的好开心能再见到你！ | But you have the same air about you. I'm so happy tosee you again.
+  1_KAI_c02.msbt.zst  | 可是……既然亲爱的来到了鞑古席翁，也就是说……？ | But if you returned to Dagsion, I suppose thatmust mean...
+  1_KAI_c02.msbt.zst  | 这太荒谬了，不准去。盛托利翁，这是命令，阻止他！ | That's absurd. Don't do this. Centurio, I order youto make him desist!
+  1_KAI_c02.msbt.zst  | 亲爱的，你好不容易才回到这里来，难道又打算抛下我一个人了吗！？ | You just returned to me, and now you intend toabandon me again?!
+  1_KAI_c02.msbt.zst  | 你以为我是怀着什么样的心情才熬到现在的！？ | How do you think I've felt all this time?
+  1_KAI_c02.msbt.zst  | 很高兴认识你们两个。谢谢你们跟凯伊当朋友。 | Very nice to meet you both. Thank you for beingsuch good friends to Cai.
+  1_KAI_c02.msbt.zst 企み | 过来，凯伊。能让我好好看看你的脸吗？ | Cai, may I have a better look at you?
+  1_KAI_c02.msbt.zst ニコ | 眼睛有点像卡司托尔，鼻子和嘴巴……应该是随我吧。 | You look so like me—your nose, your smile. But oh,I see Castor's kindness in your eyes.
+  1_KAI_c02.msbt.zst  | ……看了你的脸，我总算有点真实感了。凯伊，谢谢你特意从那么远的地方来见我。 | Your being here, it's stirred my heart. I'm gratefulyou made such a long journey to come and see me.
+  1_KAI_c02.msbt.zst  | 咦？你的左手怎么了？掌心里好像嵌着什么东西。 | Oh! What's that in your left hand? Something'sembedded in your palm!
+  1_KAI_c02.msbt.zst  | 那颗宝石？怎么会发生这种事……？ | The necklace? But how could this happen?
+  1_KAI_c02.msbt.zst  | 这颗宝石，原本是父亲大人索雷尔给我的东西。 | That jewel was originally given to me by myfather, Solel.
+  1_KAI_c06.msbt.zst  | 谢谢你，乌尔坦德。那凯伊他们就麻烦你了。 | Thank you, Ultand. Yes, I'll entrust Cai and hisfriends to you as well.
+  1_KAI_c06.msbt.zst  | 但是，如果有危险的话，大家要马上回来哦。 | But listen to me. I want you to come right back hereif there's any sign of danger. Understand?
+  1_KAI_c06.msbt.zst  | 有我的许可和瓦尔坎的权限，应该可以通过关隘吧？ | Perhaps one could pass the checkpoint with mypermission and vulkan authority?
+  1_KAI_c06.msbt.zst  | 凯伊，你眼睛的颜色变了！到底发生了什么事！？ | Cai, your eyes changed color! What's happened?!
+  1_KAI_c06.msbt.zst  | 没关系，这颜色很漂亮。跟母亲大人幽·法丝是一样的颜色。 | No, I mean they're a wonderful color. Just like yourgrandma Yu Phas's eyes.
+  1_KAI_c06.msbt.zst  | 大家，真的很抱歉。看来是我害你们身陷危险了。 | Everyone, I am truly sorry. It sounds as though I putyou in some very grave danger.
+  1_KAI_c06.msbt.zst  | 这是我小时候，父亲大人告诉我的…… | This is nothing more than a story I heard from myfather as a child, but I'll tell you.
+  1_KAI_c06.msbt.zst  | 据说那是很久很久以前，应该是1万年之前的事了。 | This takes place a long, long time ago, more than10 thousand years past.
+  1_KAI_c06.msbt.zst  | 被称为神祖的存在降临到这片大地之上。那就是一切的起源。 | A being called the progenitor god came to the land.That event set everything in motion.
+  1_KAI_c06.msbt.zst  | 哇！大剑斗祭上有这么厉害的人？我也好想见识一下！ | Interesting. There's such a person fighting in thegames? I'd love to see that.
+  1_KAI_c06.msbt.zst  | 德雷克的财宝大约是从500年前开始出现在历史上的。 | I know something of them. Drake's treasures firstappeared about five hundred years ago.
+  1_KAI_c06.msbt.zst  | 而且，负责守墓的姨母大人们也不知去向……她们可能已经离开很久了。 | What's more, the sentinels are missing and probablyhave been for a long time.
+  1_KAI_c06.msbt.zst  | 神殿不可能不知道这件事。相关的情报可能是被刻意隐瞒了。 | It's unlikely that the temples are ignorant of thesefacts. I assume they've purposely concealed them.
+===== カーラ 275
+  1_LED_c03.msbt.zst  | 吾听说，他现在是人气很高的剑斗士，鞑古席翁坊间都称他为“斗技场的白发鬼”。 | He's popular with the citizens of Dagsion. I hearthey call him the White-Maned Demon.
+  1_LED_c03.msbt.zst  | ……看尔的样子，吾阻拦尔也没有用了。 | I can tell there's no point in trying to stop you.
+  1_LED_c03.msbt.zst  | 蕾莉达娜，吾想久违地听听尔弹奏比维拉琴，可以吗？ | Leilidahna, it has been so long since I last heard youplay the vihuela. Do you mind?
+  1_LED_c03.msbt.zst  | ……真是美妙。虽然已时隔许久，但尔的琴技更加精湛了。然而—— | Wonderful. Truly. Your skills have improved greatly.However...
+  1_LED_c03.msbt.zst  | 那便如尔所愿吧。近期，鞑古席翁正在举办大剑斗祭。 | So be it. Soon they will hold the Heroic Gamesin Dagsion.
+  1_LED_c03.msbt.zst  | 吾感觉到，那把比维拉琴并不简单。蕾莉达娜，那该不会是…… | I sense an unusual presence coming from thatvihuela. Leilidahna, tell me—is it...
+  1_LED_c03.msbt.zst  | 大剑斗祭云集了鞑古扎这片大地上的各路强者，献上神圣的战斗， | Mighty warriors from all over Dagda will gather, anddivine battles will be waged...
+  1_LED_c03.msbt.zst  | 其名目正是为了促使吾的父亲——神威大帝鞑古扎苏醒…… | It's an offering meant to awaken our father, theDivine Emperor Dagda.
+  1_LED_c03.msbt.zst  | 虽然早有耳闻，但吾也是第一次亲眼见到这把琴。 | I've heard the stories, but this is the first time I'vehad a chance to lay eyes upon it in person.
+  1_LED_c03.msbt.zst  | 不过……吾也不是很清楚兄长大人的想法。即便复活父亲，也只会招致混乱而已。 | Though I have no idea what my brother is thinking.Reviving our father will bring nothing but chaos.
+  1_LED_c03.msbt.zst  | 蕾莉达娜，可否将这把比维拉琴拿给吾看看？ | Leilidahna, may I take a closer look at your vihuela?
+  1_LED_c03.msbt.zst  | ……真是透露着不祥的气息呢。但那华美的程度却又无出其右…… | How deeply, profoundly ominous it is. And yet, stillits beauty surpasses its darkness.
+  1_LED_c03.msbt.zst  | 蕾莉达娜，这把琴还是尽量少用为好吧？ | Leilidahna, don't you think it best to use thisinstrument as sparingly as possible?
+  1_LED_c03.msbt.zst  | 蕾莉达娜，此话该作何解释？ | I don't understand, Leilidahna. What do you mean?
+  1_LED_c03.msbt.zst  | ……尔还是个妙龄少女，没有必要踏上这样一条修罗之道。 | Ah, Leilidahna...someone so young should not haveto walk a path so full of carnage and strife.
+  1_LED_c03.msbt.zst  | 蕾莉达娜，何不放下过去的一切，专心追求自己的幸福呢？ | Please, can't you leave the past behind and findhappiness for yourself instead?
+  1_LED_c03.msbt.zst  | ……吾看来，这样也不错。奥琳琵娅，尔想做什么就自便吧。 | I think it is a fine idea. Olympia, you may do asyou please.
+  1_LED_c03.msbt.zst  | 希多尼亚事变之后，吾派了许多人去寻找尔的行踪。 | After what happened in Cydonia, I sent so verymany people to look for you...
+  1_LED_c03.msbt.zst  | 对了，蕾莉达娜，吾想起了一件重要的事…… | Oh, and Leilidahna, I have just recalled somethingof importance...
+  1_LED_c03.msbt.zst  | 但是，最终都没有下文……人们都说尔生存下来的几率渺茫。 | None of them could find you, and they returned withsuch grim reports. I feared you...had not survived.
+  1_LED_c03.msbt.zst  | 尔曾经一直寻找的那个叫“贝特兰”的男人。其实……他可能还活着。 | I believe the man you're searching for—Bertrand—may still be alive.
+  1_LED_c03.msbt.zst  | 没想到尔还活着……还能回来见吾，真是太好了。 | You did survive, and here you are. And I amoverjoyed you made your way back to me.
+  1_LED_c03.msbt.zst  | 按照马兹的旨意，有一位囚犯从亚拉格王国被移送到了鞑古席翁， | As I recall, a prisoner was transferred from thekingdom of Arago to Dagsion at Mars's request.
+  1_LED_c03.msbt.zst  | 并接受了“战车试炼”这一极刑。吾记得那位囚犯的名字正是“贝特兰”。 | This prisoner was sentenced to the Trial of theChariot. I believe his name was Bertrand.
+  1_LED_c03.msbt.zst  | 虽然他尚未完成试炼，但他确实还活着。 | The Trial has yet to be completed, and the manstill lives.
+  1_LED_c03.msbt.zst  | 此外，神威法王宣称，他可以让在大剑斗祭中胜出的人实现一个心愿。 | But the Divine Sovereign has declared that he willgrant whatever wish the winner desires.
+  1_LED_c03.msbt.zst  | 它很可能为奏者招致灾祸。尔应该也清楚，寇恩最后的下场如何。 | It is known to bring disaster upon the musician whoplays it. Surely you've heard how Cohen met his end.
+  1_LED_c03.msbt.zst  | 暮年之际，寇恩去到地方贵族布拉奇·迪亚的住处，在那里疗养。 | In his later years, Cohen spent his days convalescingat the home of a local noble named Brachi Dia.
+  1_LED_c03.msbt.zst  | ……看来尔去意已决啊。那吾就答应尔。 | You have made up your mind, I see. Very well, then.
+  1_LED_c03.msbt.zst  | 听说那时他已瘦骨嶙峋，经常双目无神地喃喃自语。 | Cohen was emaciated by that time and would oftenjust stare vacantly and mutter to himself.
+  1_LED_c03.msbt.zst  | 卡拉神殿会帮忙报名参赛的。尔可以先趁机好好歇息一下。 | My temple will arrange for you to take part in theHeroic Games. But please, rest here for now.
+  1_LED_c03.msbt.zst  | 而在布拉奇·迪亚的女儿巴莲希雅委身于他之后，他的状况曾一度有所好转—— | Brachi Dia's daughter, Valencia, dedicated herself tohis care, and he briefly showed signs of recovering...
+  1_LED_c03.msbt.zst  | 但某一天，他突然发狂，大声尖叫着从家中跑了出去， | But then one day, Cohen went mad. He ran fromthe house screaming...
+  1_LED_c03.msbt.zst  | 一路跑到了海岬边，纵身跃下，永远消失在了大海里。 | He ran straight to the cape and jumped into the sea.And he never returned.
+  1_LED_c03.msbt.zst 落ち込み | 蕾莉达娜……何苦要这样…… | Leilidahna, no...
+  1_LED_c03.msbt.zst  | 你回来得正好。你不在，都没人陪吾玩桌上游戏了。 | Ah, you've arrived just in time. There was no one leftwith a whit of skill to play my board games with.
+  1_LED_c03.msbt.zst  | ……看你还是这么爱开玩笑，吾就放心了。 | I'm relieved to see that your travels have notdampened your sense of humor.
+  1_LED_c03.msbt.zst  | 言归正传，你回来得比预期要早呢。遇到什么事了吗？ | Now tell me—you have returned earlier thanplanned. Did something happen?
+  1_LED_c03.msbt.zst  | 尔……尔不是蕾莉达娜吗！？尔居然还活着！ | My goodness... Leilidahna? You're alive?!
+  1_LED_c04.msbt.zst  | 没关系，无需慌张。只要用“神道之门”就没问题了。 | There's no need to panic. You'll arrive in plenty oftime if you use the Gate of the Gods.
+===== クレール 159
+  2_XXX_Battle.msbt.zst キメ | 瞄准额头上的“神盾”！龙的弱点就在那里！ | Aim for the godshield on his brow—a dragon'sweak point!
+  2_XXX_Battle.msbt.zst 驚き | 那个人的攻击让父亲的神盾暴露出来了！？各位，不要错过这个机会！ | The attack exposed Father's godshield! Everyone,take full advantage—now!
+  2_XXX_Battle.msbt.zst 真剣 | 一定要……打倒父亲！绝不能让悲剧再次上演！ | We must defeat him! He brings only tragedy aftertragedy to the world!
+  2_XXX_c03.msbt.zst  | 太好了。终于追上你们了。 | Thank goodness we finally made it here.
+  2_XXX_c03.msbt.zst  | 赛奥朵拉，我从欧露赫露那里听说了你的事。她说她受了你不少关照。 | Orchel told me about you, Theodora. She mentionedyou were kind to her.
+  2_XXX_c03.msbt.zst  | 没错，我叫柯雷尔。在鞑古扎帝国，我被奉为锻造之神。 | Yes. I am Credna, known by most as the Spark of theForge in the Dagdan Empire.
+  2_XXX_c03.msbt.zst  | 这位女性则是我的母亲茱拉，人称“丰饶女神”。 | This is my mother, Jurah, whom they call theGiver of Fertility.
+  2_XXX_c03.msbt.zst  | 连我珍视的人都因此丧命了。虽然这也已经是很久以前的事了…… | One of which claimed the life of someone dear to me.Though that was long, long ago.
+  2_XXX_c03.msbt.zst  | 我能想到的理由只有一个，那就是弗拉玛。 | I can think of only one cause: flamma.
+  2_XXX_c03.msbt.zst  | 弗拉玛是通过溶解人类的肉体与灵魂而萃取出来的物质。 | Flamma is extracted by melting down the humanbody and soul.
+  2_XXX_c03.msbt.zst  | 摄取弗拉玛的人除了能获得力量之外，他人的记忆和残留的意志也会融入到其身体之中。 | Those who drink it take in the memories and residualcares of others, along with their power.
+  2_XXX_c03.msbt.zst ギュッ閉じ | ……但是，就算我们的父亲做出了那样的事，说不定也只是被某人给利用了而已。 | But I worry that even Father was a puppet insomeone else's scheme.
+  2_XXX_c03.msbt.zst  | 将弗拉玛的存在告诉父亲，并将其交到父亲手上的，正是拉苦裟导师。 | It was Magistra Raksha who told Father aboutflamma. She supplied it to him.
+  2_XXX_c03.msbt.zst  | 我一直怀疑她是不是别有用心才去接近父亲的。 | I believe she did this with some greater purposein mind.
+  2_XXX_c03.msbt.zst  | 这个嘛……我还是先保密吧。毕竟目前的材料还不够充分，我无法轻易下判断。 | It's only a hypothesis. I don't have the data to drawa proper conclusion just yet.
+  2_XXX_c03.msbt.zst  | 而且你们应该会觉得我的想法过于异想天开，听起来很荒诞滑稽吧。 | If I'm right, it may be too terrible to consider.
+  2_XXX_c03.msbt.zst  | 我和母亲茱拉以及妹妹卡拉，都决定要支持你们联军了。 | I, my mother, and my little sister Kalla have decidedto support your alliance.
+  2_XXX_c03.msbt.zst ギュッ閉じ | 其实……父亲的事本就应由我们兄弟姐妹来处理。 | In all honesty, Father is a problem that I and mysiblings should have addressed.
+  2_XXX_c03.msbt.zst  | 但我们却让索雷尔大哥独自承担了这一切。或许这也是造成这一局面的原因之一吧。 | But we stood by while my older brother Solel handledit alone. And look where that's gotten us.
+  2_XXX_c03.msbt.zst  | 如今回想起来，父亲或许从很早开始就已经误入歧途了。 | Thinking back, there were signs for a long time thatFather was headed down the wrong path.
+  2_XXX_c03.msbt.zst  | ……大量摄取那种东西的话，精神是绝对承受不住的。 | No mind could withstand the amounts of it hewould drink.
+  2_XXX_c04.msbt.zst  | 不过，战争实际打响之后，最重要的其实是士兵们的士气。 | Now, in war, nothing affects the outcome like thesoldiers' morale.
+  2_XXX_c04.msbt.zst  | 在这个方面，萨拉弥斯·布雷扎兰德联军的各位兵将应该远胜于敌军。 | Our Saramis-Brezarant Alliance has a leg up on theenemy as far as that goes.
+  2_XXX_c04.msbt.zst  | 斋国有句俗语……叫“天时不如地利”。 | They have a saying in Sai that "a miracle fallen fromthe heavens cannot match a mastery of the earth."
+  2_XXX_c04.msbt.zst  | 但其实这段话还有下半句，那就是“地利不如人和”。 | But there's more to it. "A mastery of the earth cannottriumph over a union of souls."
+  2_XXX_c04.msbt.zst  | 意思是，无论身在何时何地，只要大家齐心协力，就能所向披靡。 | It means that no matter how sound your strategy is,it's doomed to fail against a united front.
+  2_XXX_c04.msbt.zst  | 我们虽然有拜托茱拉神殿和卡拉神殿的人去帮忙确认情况， | I asked staff from the temples of Jurah and Kallato bring us any word they could.
+  2_XXX_c04.msbt.zst  | 但神殿中的神道之门，却因为被人从鞑古席翁一侧关闭，现在处于无法使用的情况。 | But the Gates of the Gods seem to have been closedfrom the Dagsion side.
+  2_XXX_c04.msbt.zst  | 所以我们也无从得知鞑古席翁内部的状况如何…… | And unfortunately, that means we have no way tofind out what's going on.
+  2_XXX_c04.msbt.zst  | 鞑古席翁明明近在眼前，我们却连里面怎么了都不知道。真是让人心神不宁。 | It's a stone's throw away, yet we have no idea whatthings are like in there. Very frustrating.
+  2_XXX_c04.msbt.zst  | 反观宗主国军的人，他们总是散发着一股不知道自己在为了什么而战的迷茫感。 | In contrast, I'm not sure the empire's forces arrayedagainst us quite know what they're fighting for.
+  2_XXX_c04.msbt.zst  | 嗯，凯伊，你说得没错。事已至此，我也会全力支持你们的。 | Right you are, Cai. I pledge to support your alliancein any way that I can.
+  2_XXX_c04.msbt.zst  | ……至今为止，我连对自己的父亲提意见的勇气都没有。 | All my life, I've been too timid to stand up tomy father.
+  2_XXX_c04.msbt.zst  | 我也因此遇到了很多让自己后悔的事，但我已经受够这样了。 | It's made me complicit in many things I would rathernot have happened. But no more.
+  2_XXX_c04.msbt.zst  | ……嗯？欧若拉是这样评价我的吗？坦白说，我真的很高兴…… | Aurora said that? I'm delighted to hear it.
+  2_XXX_c04.msbt.zst  | 那座城市的设计者正是我本人……真是抱歉了。 | Yes, I designed it that way. Erm...sorry about that.
+  2_XXX_c04.msbt.zst  | 毕竟我连做梦都没想到，有朝一日我会需要考虑该如何进攻那里。 | Never did I dream that one day I would have tooutsmart myself in assaulting it.
+  2_XXX_c04.msbt.zst  | ……听到你这么说，我稍微觉得好受一点了。 | I feel a little better, hearing you say that.
+  2_XXX_c05.msbt.zst  | 在出发之前，希望大家能听我说几句话。到了决战的关头，父亲应该又会化身成龙。 | Before we depart, I should note that Father is likelyto assume dragon form again for our final battle.
+  2_XXX_c05.msbt.zst  | 父亲，其实我现在也很害怕。光是站着，我的双腿已经抖个不停了。 | Trust me, Father, I'm scared—so scared, I couldfall down right here.
+===== ジュラ 90
+  2_XXX_c03.msbt.zst  | 大约在500年前左右，鞑古扎大帝曾失去理智，将身边所有的随从都杀光了。 | About five hundred years ago, Dagda the Great losthis mind and killed all his caretakers.
+  2_XXX_c03.msbt.zst  | 连试图阻止他的我都差一点被杀害。就在那时，索雷尔拿着“赤红斧”现身了。 | When I tried to stop him, he nearly killed me as well.That's when Solel arrived carrying the Bloodaxe.
+  2_XXX_c03.msbt.zst  | 我们拼死打倒了大帝，并将他放入棺材中，封印了起来。 | After a desperate struggle, we defeated the emperor,then secretly confined him in his crypt.
+  2_XXX_c03.msbt.zst  | 之后，我们对外宣称鞑古扎大帝陷入了长眠，索雷尔则接替了他的位置。 | We told everyone that Dagda the Great had falleninto a long slumber. Solel took up his duties.
+  2_XXX_c03.msbt.zst  | 其结果就是……引发了无数的苦痛与悲怆。 | Which resulted in countless terrible tragedies.
+  2_XXX_c03.msbt.zst  | 自从那位大人定期摄取弗拉玛后，整个人就发生了变化。 | We noticed a change in him after he startedconstantly drinking it.
+  2_XXX_c03.msbt.zst  | “鞑古扎的大釜”落成后，他开始大量摄取弗拉玛…… | Especially after his cauldron was complete and hebegan to consume massive quantities of flamma.
+  2_XXX_c03.msbt.zst  | 从那时起鞑古扎大帝明显变了一个人。弗拉玛不仅带来了强大的力量…… | It was clear that the flamma did not merely augmenthis strength.
+  2_XXX_c03.msbt.zst  | 同时也不断侵蚀着……那位大人的精神意志。 | It was steadily eating away at his mind.
+  2_XXX_c03.msbt.zst  | 你我二人还是第一次这样交谈呢。美丽的萨拉弥斯女王。 | It is a pleasure to meet you at last, graceful queenof Saramis.
+  2_XXX_c05.msbt.zst  | 拜托了，鞑古扎大帝。请您就此停手吧。 | I beg you to stop this, Divine Emperor.
+  2_XXX_c06.msbt.zst ギュッ閉じ | 啊啊……怎么会这样……鞑古扎大帝啊，您真是太可怜了…… | A-aah! How could this happen? *sob*My poor Dagda...
+  Audience.msbt.zst 企み | 你又来造访此处了呢。 | Come to visit again, have you?
+  Audience.msbt.zst 喜び同意 | 自从开始和你交谈，我感觉身心都恢复了一些活力。 | I have felt more animated and...present ever sincewe started these chats.
+  Audience.msbt.zst 歓喜 | 你来得正是时候，我刚好想和你聊天了。 | Your timing is impeccable. I was just wonderingwhen we would speak again.
+  Audience.msbt.zst 同意 | 其实，我是想向你询问一些关于坊间的问题…… | I had questions about the city that I hoped you wouldanswer for me.
+  Audience.msbt.zst 喜び同意 | 啊，你来了呀。最近我总是很期待和你交谈。 | Ah, you've returned. I lately find myself lookingforward to your visits.
+  Audience.msbt.zst 安らぎ | 神殿的人也说我最近的气色变好了一些。 | Even my attendants have noted how I seem morevibrant in recent days.
+  Audience.msbt.zst 安らぎ | 果然没错。只要和你在一起，我的内心就会得到一些安宁。 | There can be no doubt that spending time with youhas brought my heart some peace.
+  Audience.msbt.zst 歓喜 | 若你以后也能像这样来见我的话，我会很高兴的。 | It would do me good if you continued to visit me.
+  Audience.msbt.zst 期待 | 我听过关于你的传闻。据说你最近表现得十分活跃。 | I have heard tell of your remarkable exploits.
+  Audience.msbt.zst 否定 | 不过……坦白说，我不太喜欢与人交谈。 | But I must warn you, I am not a great one forconversation.
+  Audience.msbt.zst 同意 | 原来是你啊。不必这么拘谨，放轻松点。 | You have returned. Please, be at ease. There is noneed for such stiffness.
+  Audience.msbt.zst 死 | 我知道周围的人都因为我这种易疲劳的体质而顾虑我。 | I am well aware that my attendants often fuss overmy tendency to tire easily.
+  Audience.msbt.zst 喜び | 但你却如此自然地和我相处……总觉得这让我很舒服。 | Yet my time with you has been so natural that I feelnone of the usual strain.
+  Audience.msbt.zst 喜び | 啊，原来是你。在我面前放松点也没关系。 | Ah, you've returned. Please be at ease inmy presence.
+  Audience.msbt.zst 喜び同意 | 那么，今天你要告诉我什么样的事情呢？ | Now, what shall we speak of today?
+  Audience.msbt.zst 通常 | 这片鞑古扎之地栖息着各种各样的生物。 | There are many different kinds of creatures foundin the land of Dagda.
+  Audience.msbt.zst 喜び | 其中，莫诺凯洛斯的美尤为惊人。 | But I find the beauty of the monoceros particularlyastonishing.
+  Audience.msbt.zst 期待 | 这种生物生性高傲且警戒心强。虽然难以被驯养， | They are cautious and proud creatures. It is difficultto tame one, but they are stronger than most horses.
+  Audience.msbt.zst 同意 | 但其身体比普通的马强壮得多。若能驯服它们，定能成为一份可靠的力量。 | One who could win such an animal's loyalty wouldfind themselves with a powerful companion.
+  Audience.msbt.zst 否定 | 许多人都误解了，其实圣刻并非指武器本身。 | It is a common misunderstanding that "Arc" refersto the weapon itself.
+  Audience.msbt.zst 期待 | 因此，虽为武器却无实体形态的魔道也是圣刻的一种。 | In truth, some magics are known as Arcs despitethe lack of a physical form.
+  Audience.msbt.zst 安らぎ | “圣刻”原本意为蕴含力量的言语，其本质乃刻在每把武器上的咒文。 | Originally, "Arcs" meant words of power. The trueform of an Arc is the spell inscribed on the weapon.
+  Audience.msbt.zst 喜び同意 | 所以它才能赋予使用者强大的力量。简单来说，就是神祖赐予的一种祝福。 | It is these words that bestow power on the wielder.A blessing directly from the progenitor god.
+  Audience.msbt.zst 同意 | 在鞑古扎神族中，我的地位仅次于鞑古扎大帝。 | Among the Dagdan pantheon, I am second in rankbehind Divine Emperor Dagda.
+  Audience.msbt.zst 呆れ2 | 当那位大人陷入长眠时，周围的人…… | Many years ago, when he entered his long slumber...
+  Audience.msbt.zst 死 | 对我没有成为神威法王一事似乎抱有不少疑惑。 | I was often asked why I did not take up the mantleof Divine Sovereign.
+  Audience.msbt.zst 悲しみ否定 | 可那份重任对当时的我来说，实在是太沉重了……所以，我就拜托了索雷尔…… | The weight of such a responsibility was too much forme at the time. So I passed the crown to Solel.
+  Audience.msbt.zst 驚き | ……已经到这个时间了吗？看来我们聊得太投入了。 | Gracious, how time flies. I was wrapped up inour conversation.
+===== スミルノス 85
+  Audience.msbt.zst 悪意 | 啊，原来是你。你来得刚刚好。 | Ah, it's you, is it? You came at just the right time.
+  Audience.msbt.zst 喜び同意 | 因为就在刚才，我正好把自己新想到的魔法理论记录完。 | I thought up a new magical theory earlier and justfinished writing it all down.
+  Audience.msbt.zst 歓喜 | 嗨，你又来了呢。欢迎。 | Hi there—and welcome! You've come to seeme again.
+  Audience.msbt.zst 喜び同意 | 能像这样与你相见，我真的很开心。 | I enjoy getting to see you now and then.
+  Audience.msbt.zst  | 我在这里姑且被人们称为魔道之神。 | I'm known as the Spell-Scholar. Well, at leastaround here.
+  Audience.msbt.zst 同意 | 听说在鞑古席翁，你的名声越来越大了呢。 | From what I hear, your renown within Dagsionhas seen explosive growth.
+  Audience.msbt.zst 驚き | 嗨，是你啊。今天有什么事吗？ | Why, hello. It's you! What brings you here today?
+  Audience.msbt.zst 喜び否定 | 你不用对我这么客气。只是稍微一会儿的话，现在可以哦。 | For my sake, put matters of deference aside. Now,let's just get to it. I have a little time to spare.
+  Audience.msbt.zst 喜び同意 | 啊，你又来了呢。没关系，这里很欢迎你。 | Oh, here again, I see. Well, that's good. I alwayswelcome your visits.
+  Audience.msbt.zst 悪意 | 毕竟我觉得跟你聊天挺有趣的。那么，今天要聊什么呢？ | I find our conversations interesting. Now, whatshould we talk about today?
+  Audience.msbt.zst 安らぎ | 欢迎。我正想着你差不多又要来了。 | Welcome. I was thinking you'd probably turn upagain soon enough.
+  Audience.msbt.zst 喜び同意 | 虽然你可能不信，但我可是特意空出时间来等你的哦？ | Believe it or not, I've gone to some effort to carveout a good amount of time for you.
+  Audience.msbt.zst 悲しみ | 来这里的人类中，有不少人明显有别的目的。 | Most of the humans who come here have ulteriormotives. It's...very obvious.
+  Audience.msbt.zst 苛立ち | 和这种人交谈真是让人打从心底感到厌烦。 | I find those discussions so extremely tedious.
+  Audience.msbt.zst ニコ | 别看我这样，我其实非常喜欢猫。 | It's a surprise to some, given my standing aroundhere, that I'm extremely fond of cats.
+  Audience.msbt.zst 安らぎ | 把脸埋进它们的肚子里时，会有一种无比幸福的感觉。 | I find it endlessly wonderful to bury my face intheir furry little bellies.
+  Audience.msbt.zst 歓喜 | 我还在收集猫的雕像和绘画之类的东西。真想有一天也让你看看。 | I also collect cat statues and paintings. I'd love toshow them to you someday.
+  Audience.msbt.zst 深刻 | 虽然我没什么资格说这种话，但我的亲人都是些怪人。 | My family is full of wild eccentrics, you know. Notthat I can throw stones.
+  Audience.msbt.zst 呆れ | 马兹一年到头只想着战斗，芙托娜又几乎见不到人影。 | Mars thinks of nothing but fighting all year round.Fortuna rarely makes an appearance at all.
+  Audience.msbt.zst 苦痛 | 哥哥索雷尔则太过古板，光是和他说话就觉得累。 | My brother Solel is straitlaced to a fault. Anytalk with him exhausts me.
+  Audience.msbt.zst 悲しみ同意 | 能和我聊得来的，大概就只有柯雷尔了。不过最近好像没怎么见到他。 | Credna is the only one I see eye to eye with, thoughI haven't actually seen him for a long time.
+  Audience.msbt.zst ニコ | 按理说我应该很讨厌人类才对，但却并不反感和你聊天。 | I'm widely considered to be a misanthrope. But Inever dislike speaking with you.
+  Audience.msbt.zst 驚き | 看来我已经彻底喜欢上你了呢。 | It seems that I've grown very fond of you, actually.
+  Audience.msbt.zst 歓喜 | 你随时都可以再来这里，我会欢迎你的。 | Please come visit me here any time. I will alwayswelcome you.
+  Audience.msbt.zst 死 | 其实我觉得，与其把时间浪费在接见来访者上…… | Honestly, I don't like making time for audienceswith visitors like this.
+  Audience.msbt.zst  | 埋头于研究新魔法才更有意义。 | I find it far more meaningful to immerse myselfin the research of magic.
+  Audience.msbt.zst 否定 | ……没事，你不用在意。毕竟这也是我的工作之一。 | Ah, but never mind that. This is part of my job,after all.
+  Audience.msbt.zst 喜び同意 | 这片土地上的精灵魔法，其中有一部分是我创造出来的。 | A percentage of what some call spirit magic inthis land is actually magic I created long ago.
+  Audience.msbt.zst 企み | 研究魔道很有趣，比任何事都要有趣，能让我切实感受到自己在接近世界的真理。 | I like magic research more than anything, as it bringsme closer to underlying truths about this world.
+  Audience.msbt.zst 否定 | 无奈的是，就算我跟身边的人如此解释，他们也无法理解我。 | Though I have to admit...my own family has noidea what I mean when I speak of that.
+  Gmap_CaptureAnimal.msb 期待 | 这对魔道的研究有帮助吗……？ | I wonder... Could I use this to research new magic?
+  LG_1DIT_cAssist.msbt.z 喜び同意 | 因为我很缺魔响石。只要把它带给我，我就允许你们使用，以表谢意。 | I'm running low on magic echo shards. If you bringme some, I'll let you use the automata.
+  LG_1DIT_cAssist.msbt.z ニコ | 今后想使用的时候，就去跟身为参拜者接待员�的他�说一声吧。 | Please speak to this man if you'd like to usethem. He manages the temple reception�.
+  LG_1DIT_cAssist.msbt.z 喜び | 这个男人负责维护这里的自动人偶。他非常优秀，还拥有锻造师的兵种资格。 | This man maintains my automata. He's quiteskilled and holds the blacksmith class.
+  LG_1DIT_cAssist.msbt.z  | 锻造师稍微有些特殊，据说是擅长使用黑魔法的斧战士。 | Blacksmiths are a bit unusual, you see. They're axewarriors skilled in the use of black magic.
+  LG_1DIT_cAssist.msbt.z ニコ | 我会为你说点好话，让你可以参加这个特殊的资格考试。 | I'll put in a good word so that you might take thespecial certification exam for it.
+  LG_1DIT_cAssist.msbt.z 喜び同意 | 那么，之后请继续努力吧。 | Now, please keep up the good work.
+  LG_1DIT_cAssist.msbt.z 喜び同意 | 多亏了你，我的自动人偶们正在稳步积累战斗经验。 | Thanks to you, my automata have been accruingmore and more combat experience.
+  LG_1DIT_cAssist.msbt.z ニコ | 呵呵呵……这么看来，我很快就能达成我的目标了。 | Ahhh, yes! At this rate, it won't be long before Iachieve my objective.
+  LG_1DIT_cAssist.msbt.z 期待 | 虽然算不上是谢礼，但我准备了你可能会感兴趣的东西。 | As a token of my gratitude, I have something toshare that you might find intriguing.
+===== マリア 8
+  Gmap_Wait.msbt.zst 企み | 比起无聊度日，投身于充满危险的冒险才更有价值。 | A dangerous adventure is much more worthy thana safe, boring, empty life.
+  Gmap_Wait.msbt.zst 歓喜 | 好了，继续旅行吧。 | Now let us continue our journey.
+  Gmap_Wait.msbt.zst 喜び同意 | 啊，天气真好。而且最重要的是很自由。 | What nice weather. I feel like I can do whateverI want.
+  Gmap_Wait.msbt.zst 喜び | 我喜欢旅行，因为能切身感受自由。 | I love traveling. I feel free.
+  Gmap_Wait.msbt.zst 同意 | 我们赶快前进吧。 | Let's hurry on.
+  Gmap_Wait.msbt.zst 安らぎ | 人总是戴着各种各样的面具。 | People wear many different masks.
+  Gmap_Wait.msbt.zst ニコ | 呵呵……要是累了的话，我来为你演奏一曲如何？ | Tired? Let me play you a song.
+  Gmap_Wait.msbt.zst 期待 | 呵呵，这一带的路还是没变呢。 | Hah. The roads around here haven't changed.

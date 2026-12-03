@@ -1,0 +1,136 @@
+GameUserData | 0xba18 | Theodora | Qilin Squad | 0 | 0 | 
+GameUserData | 0xbff4 | Creek | None | None | 0 | 
+GameUserData | 0xc550 | Sirocco | None | None | 0 | 
+GameUserData | 0xcaf4 | Loretta | None | None | 0 | 
+GameUserData | 0xd05c | Castor | Asherah Warriors | 0 | 0 | PLAN:Barrage Soldiers
+GameUserData | 0xd4b0 | Majide | Lyoshan Bandits | 0 | 0 | PLAN:Torrent Troop
+GameUserData | 0xda10 | Sofia | Jurah's Librarians | 0 | 0 | PLAN:Radiant Messengers
+GameUserData | 0xdf90 | Bonaventure | None | None | 0 | 
+GameUserData | 0xe508 | Fabio | Aegina Monks | 0 | 0 | PLAN:Shadow Mages
+GameUserData | 0xea74 | Zarcone | None | None | 0 | 
+GameUserData | 0xefe0 | Tialla | Aragonian Mages | 0 | 0 | PLAN:Ice Mages
+GameUserData | 0xf55c | Nathan | None | None | 0 | 
+GameUserData | 0xfac8 | Benditz | None | None | 0 | 
+GameUserData | 0x10028 | Buccar | Fina Fishing Guild | 0 | 0 | OK
+GameUserData | 0x10598 | Peter | None | None | 0 | 
+GameUserData | 0x10b00 | Gaitz | None | None | 0 | 
+GameUserData | 0x11074 | Lysander | None | None | 0 | 
+GameUserData | 0x115f0 | Sha Lan | None | None | 0 | PLAN:Bai Ze Squad
+GameUserData | 0x11b98 | Io | None | None | 0 | 
+GameUserData | 0x12104 | Dadao | Mons Iron Squad | 0 | 0 | PLAN:Linggui Squad
+GameUserData | 0x12680 | Ludia | None | None | 0 | 
+GameUserData | 0x12bf4 | Anatolia | None | None | 0 | PLAN:Hundun Squad
+GameUserData | 0x131c4 | Simon | Yaaman Alliance | 0 | 0 | OK
+GameUserData | 0x1372c | Fortuna | Troupe of Aesobos | 0 | 0 | PLAN:Secret-Art Wielders
+GameUserData | 0x13b38 | Eshmel | None | None | 0 | PLAN:Holy-Magic Wardens
+GameUserData | 0x140dc | Cai | None | None | 0 | 
+GameUserData | 0x1468c | Halvin | Lyoshan Bandits | 0 | 0 | OK
+GameUserData | 0x14bf4 | Mu | Alecto Morningstars | 0 | 0 | OK
+GameUserData | 0x15180 | Nuzzuo | Headsmen | 0 | 0 | PLAN:Elite Hunters
+GameUserData | 0x156e8 | Guzran | Twin Jewel Fans | 0 | 0 | PLAN:Flame Strategists
+GameUserData | 0x15c44 | Nydine | None | None | 0 | 
+GameUserData | 0x161c8 | Dietrich | Twin Jewel Fans | 0 | 0 | PLAN:Hellfire Chargers
+GameUserData | 0x1675c | Kiroc | None | None | 0 | 
+GameUserData | 0x16cc4 | Ninae | None | None | 0 | PLAN:Antiquity Seekers
+GameUserData | 0x17264 | Olympia | Aegina Monks | 0 | 0 | PLAN:Holy Clerics
+GameUserData | 0x1780c | Troy | None | None | 0 | PLAN:Shen Yang Squad
+GameUserData | 0x17d7c | Inyoni | Breza's Bau Squad | 0 | 0 | OK
+GameUserData | 0x182e4 | Diego | Mahón Twilighters | 0 | 0 | PLAN:Poison Tacticians
+GameUserData | 0x1885c | Hong Hua | Twalinn Sun Squad | 0 | 0 | PLAN:Yin Squad
+GameUserData | 0x18da0 | Ursula | Troupe of Aesobos | 0 | 0 | OK
+GameUserData | 0x1930c | Alexandra | None | None | 0 | 
+GameUserData | 0x19868 | Nezha | Lyoshan Bandits | 0 | 0 | PLAN:Fenghuang Squad
+GameUserData | 0x19dd8 | Fianna | None | None | 0 | 
+GameUserData | 0x1a348 | Jasmine | Orchard Guards | 0 | 0 | OK
+GameUserData | 0x1a8c4 | Goliath | Lions of Megaira | 0 | 0 | PLAN:Mons Iron Squad
+GameUserData | 0x1ae3c | Orchel | None | None | 0 | PLAN:Fists of Black Smoke
+GameUserData | 0x1b418 | Leda | Troupe of Aesobos | 0 | 0 | PLAN:Twalinn Sun Squad
+GameUserData | 0x1b9e4 | Seteth | None | None | 0 | 
+GameUserData | 0x1bf80 | Mikaela | Headsmen | 0 | 0 | PLAN:Model Soldiers
+GameUserData | 0x1c4f0 | Tobias | None | None | 0 | 
+GameUserData | 0x1ca70 | Ultand | None | None | 0 | PLAN:Children of Tristan
+GameUserData | 0x1d01c | Maxim | Twin Jewel Fans | 0 | 0 | PLAN:Advanced Warriors
+GameUserData | 0x1d594 | Peppe | Brigid Spirit Squad | 0 | 0 | OK
+GameUserData | 0x1daf8 | Esmeralda | Qilin Squad | 0 | 0 | OK
+GameUserData | 0x1e080 | Catania | None | None | 0 | 
+GameUserData | 0x1e5e8 | Dante | Kalla's Divas | 0 | 0 | PLAN:Lightning Callers
+GameUserData | 0x1eb58 | Yang Jie | None | None | 0 | PLAN:Aegina Monks
+GameUserData | 0x1f0ec | Noctula | None | None | 0 | PLAN:Trap Springers
+GameUserData | 0x1f65c | Talimun | Vandahl Security | 0 | 0 | PLAN:Mahón Twilighters
+GameUserData | 0x1fc1c | Bertrand | Lions of Megaira | 0 | 0 | PLAN:Headsmen
+GameUserData | 0x201b8 | Lilian | None | None | 0 | 
+GameUserData | 0x2072c | Mahna | Mage Cantors | 3 | 0 | OK
+UnitPool | 0x2f1b4 | Eshmel | Holy-Magic Wardens | 1 | 1 | OK
+UnitPool | 0x2f7a4 | Hong Hua | Yin Squad | 2 | 2 | OK
+UnitPool | 0x2fd8c | Troy | Shen Yang Squad | 15 | 15 | OK
+UnitPool | 0x30348 | Credna | Divine-Shield Guard | 66 | None | OK
+UnitPool | 0x308f4 | Aurora | Aurora's Stargazers | 60 | 60 | OK
+UnitPool | 0x30ed0 | Jurah | Jurah's Librarians | 64 | 64 | OK
+UnitPool | 0x314e4 | Fortuna | Secret-Art Wielders | 67 | 67 | OK
+UnitPool | 0x31a74 | Mars | Warden Troop | 62 | 62 | OK
+UnitPool | 0x31ff8 | Tahonia | Battering Fists | 45 | 45 | OK
+UnitPool | 0x3258c | Anna | Vandahl Security | 59 | 59 | OK
+UnitPool | 0x32b3c | Aswan | Twin Jewel Fans | 29 | 29 | OK
+UnitPool | 0x330c4 | Castor | Barrage Soldiers | 69 | 69 | OK
+UnitPool | 0x33538 | Smyrnos | Smyrnos's Mages | 63 | 63 | OK
+UnitPool | 0x33b58 | Klapka | None | None | 41 | 
+UnitPool | 0x340bc | Kalla | Kalla's Divas | 65 | 65 | OK
+UnitPool | 0x3463c | Centurio | Asherah Warriors | 44 | 44 | OK
+UnitPool | 0x34bc4 | Anatolia | Hundun Squad | 43 | 43 | OK
+UnitPool | 0x3519c | Yang Jie | Aegina Monks | 83 | 83 | OK
+UnitPool | 0x35748 | Guzran | Flame Strategists | 105 | 105 | OK
+UnitPool | 0x35cc4 | Sha Lan | Bai Ze Squad | 117 | 117 | OK
+UnitPool | 0x36280 | Halvin | Lyoshan Bandits | 84 | 84 | OK
+UnitPool | 0x36800 | Bertrand | Headsmen | 13 | 13 | OK
+UnitPool | 0x36db8 | Cai | None | None | 9 | 
+UnitPool | 0x37388 | Theodora | None | None | None | 
+UnitPool | 0x37970 | Dietrich | Hellfire Chargers | 19 | 19 | OK
+UnitPool | 0x37f18 | Leda | Twalinn Sun Squad | 38 | 38 | OK
+UnitPool | 0x38508 | Orchel | Fists of Black Smoke | 23 | 23 | OK
+UnitPool | 0x38af8 | Talimun | Mahón Twilighters | 33 | 33 | OK
+UnitPool | 0x390d0 | Dadao | Linggui Squad | 119 | 119 | OK
+UnitPool | 0x39650 | Nezha | Fenghuang Squad | 108 | 108 | OK
+UnitPool | 0x39bbc | Simon | Yaaman Alliance | 128 | 128 | OK
+UnitPool | 0x3a13c | Fianna | None | None | 92 | 
+UnitPool | 0x3a6b8 | Nydine | None | None | 111 | 
+UnitPool | 0x3ac54 | Ursula | Troupe of Aesobos | 82 | 82 | OK
+UnitPool | 0x3b1e0 | Inyoni | Breza's Bau Squad | 102 | 102 | OK
+UnitPool | 0x3b768 | Ludia | None | None | 96 | 
+UnitPool | 0x3bcfc | Loretta | None | None | 94 | 
+UnitPool | 0x3c26c | Ninae | Antiquity Seekers | 121 | 121 | OK
+UnitPool | 0x3c814 | Creek | None | None | 127 | 
+UnitPool | 0x3cd88 | Nathan | None | None | 101 | 
+UnitPool | 0x3d31c | Diego | Poison Tacticians | 90 | 90 | OK
+UnitPool | 0x3d89c | Seteth | None | None | 125 | 
+UnitPool | 0x3de38 | Mu | Alecto Morningstars | 85 | 85 | OK
+UnitPool | 0x3e3ec | Olympia | Holy Clerics | 103 | 103 | OK
+UnitPool | 0x3e998 | Buccar | Fina Fishing Guild | 104 | 104 | OK
+UnitPool | 0x3ef28 | Sirocco | None | None | 98 | 
+UnitPool | 0x3f4d0 | Mikaela | Model Soldiers | 86 | 86 | OK
+UnitPool | 0x3fa60 | Jasmine | Orchard Guards | 87 | 87 | OK
+UnitPool | 0x3fffc | Catania | None | None | 118 | 
+UnitPool | 0x40584 | Nuzzuo | Elite Hunters | 126 | 126 | OK
+UnitPool | 0x40af4 | Io | None | None | 100 | 
+UnitPool | 0x41068 | Noctula | Trap Springers | 88 | 88 | OK
+UnitPool | 0x415e0 | Majide | Torrent Troop | 91 | 91 | OK
+UnitPool | 0x41b48 | Fabio | Shadow Mages | 123 | 123 | OK
+UnitPool | 0x420d4 | Esmeralda | Qilin Squad | 124 | 124 | OK
+UnitPool | 0x42664 | Tobias | None | None | 89 | 
+UnitPool | 0x42c0c | Lysander | None | None | 116 | 
+UnitPool | 0x431b0 | Alexandra | None | None | 113 | 
+UnitPool | 0x43734 | Bonaventure | None | None | 110 | 
+UnitPool | 0x43ccc | Sofia | Radiant Messengers | 114 | 114 | OK
+UnitPool | 0x44278 | Lilian | None | None | 112 | 
+UnitPool | 0x4481c | Gaitz | None | None | 97 | 
+UnitPool | 0x44db0 | Dante | Lightning Callers | 122 | 122 | OK
+UnitPool | 0x4534c | Peppe | Brigid Spirit Squad | 95 | 95 | OK
+UnitPool | 0x458c8 | Goliath | Mons Iron Squad | 109 | 109 | OK
+UnitPool | 0x45e40 | Maxim | Advanced Warriors | 106 | 106 | OK
+UnitPool | 0x463c0 | Peter | None | None | 99 | 
+UnitPool | 0x46940 | Tialla | Ice Mages | 115 | 115 | OK
+UnitPool | 0x46ee8 | Ultand | Children of Tristan | 120 | 120 | OK
+UnitPool | 0x474b4 | Kiroc | None | None | 81 | 
+UnitPool | 0x47a3c | Benditz | None | None | 93 | 
+UnitPool | 0x47fa4 | Zarcone | None | None | 107 | 
+UnitPool | 0x48510 | Mahna | Mage Cantors | 3 | 3 | OK
+shared: [[('GameUserData', 'Theodora'), ('GameUserData', 'Esmeralda')], [('GameUserData', 'Castor'), ('UnitPool', 'Centurio')], [('GameUserData', 'Majide'), ('GameUserData', 'Halvin'), ('GameUserData', 'Nezha')], [('GameUserData', 'Fabio'), ('GameUserData', 'Olympia')], [('GameUserData', 'Fortuna'), ('GameUserData', 'Ursula'), ('GameUserData', 'Leda')], [('GameUserData', 'Nuzzuo'), ('GameUserData', 'Mikaela')], [('GameUserData', 'Guzran'), ('GameUserData', 'Dietrich'), ('GameUserData', 'Maxim')], [('GameUserData', 'Goliath'), ('GameUserData', 'Bertrand')], [('GameUserData', 'Mahna'), ('UnitPool', 'Mahna')]]

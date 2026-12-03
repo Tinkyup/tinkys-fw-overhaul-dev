@@ -1,0 +1,4 @@
+Auto UnitPool records 73 names 73
+  no slot found: Credna
+  to fix 16 ['Anatolia', 'Anna', 'Castor', 'Dante', 'Diego', 'Dietrich', 'Eshmel', 'Guzran', 'Hong Hua', 'Leda', 'Majide', 'Mars', 'Noctula', 'Tahonia', 'Tialla', 'Troy'] new pool entries 11
+  after: planned units wrong [('Credna', '?')] | shared [] | editor units 15

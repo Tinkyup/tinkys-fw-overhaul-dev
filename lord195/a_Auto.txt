@@ -1,0 +1,1 @@
+Auto pool 232 + 66 {'ok': 0, 'none': 13, 'orphan': 0, 'ownerwrong': 0} | none: ['Bertrand', 'Orchel', 'Leda', 'Fortuna', 'Peppe', 'Noctula', 'Yang Jie', 'Esmeralda', 'Dante', 'Maxim', 'Ursula', 'Jasmine'] | orphan: [] | owner: []

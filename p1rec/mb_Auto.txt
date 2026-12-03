@@ -1,0 +1,1 @@
+Auto [('UnitPool', 'IID_銀の剣＋３', '->', 'Hedagg+3'), ('GameUserData', 'IID_銀の剣＋３', '->', 'Hedagg+3')]

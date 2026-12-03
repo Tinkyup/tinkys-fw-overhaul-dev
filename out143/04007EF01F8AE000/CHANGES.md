@@ -1,0 +1,6170 @@
+# Tinky's FW Overhaul: change log
+
+Copy everything in `romfs/GameData` into your mod's `romfs/GameData` folder.
+Each file is your latest version with these changes on top.
+
+## Job.bin
+- **Dismounted classes:** all 22 now have the same growth rates as their mounted versions, so they match your tier totals.
+  - Basic and Intermediate: 60
+  - Advanced: 80 (Caladrius and Elephant Rider: 100)
+  - Master: 100
+  - Divine: 140
+- **Priest:** growth total 70 to 60 (HP 15 to 10, Luck 15 to 10).
+- **White magic:** Caladrius and Badhbh Cath can now use it (aptitude 2), including their dismounted versions.
+- **Unchanged:** your Hard-difficulty enemy changes are still included.
+
+## Growth.bin (personal level-up skills)
+- **Jurah:** Divine Protection at level 1.
+- **Kalla:** Great Sniper Evasion at level 1. Bow Hit +15 and Windstorm are removed from her list. She gets her own copy, `SID_狙撃大回避（カーラ）`. It's the personal type, so it shows in her personal-skill slot instead of the class-skill area, and has the same 2-space trigger and +100 Avoid. Enemies still use the original.
+- **Credna:** Hurdle at level 1. The game's own Hurdle (`SID_障壁`) only works on large monsters and staggers the unit when it breaks, so she gets her own copy, `SID_障壁（クレドナ）`. It's a personal skill with no size requirement and no stagger, and the same effect: half damage from attacks, canceled after 2 attacks. Enemy monsters still use the original.
+- **Smyrnos:** Dilute Magic at level 1.
+- **Flame lords:** story-only Blaze Arts are now learned by level on the game's regular milestones (5-level steps, matching the game's own 10/25/35), finishing at 35. Level-based arts the game already had are unchanged.
+  - **Leda:** Icewater+ 5, Passion+ 10, Madness 15, Underworld Madness 20, Icewater++ 25, Passion++ 30, Angels 35.
+  - **Cai:** Underworld Calm at 35. Underworld Inferno stays at 25.
+  - **Theodora:** Underworld Calm at 25. Dazzling Comet stays at 35.
+  - **Bertrand:** Underworld Madness at 35. Storm Awakening stays at 20.
+  - **Anatolia:** her whole Dragon Strike line is now level-based, and each Celestial Flow stage comes at the same level as the art that needs it: Dragon Strike 0 at 1, Celestial Flow 1 + Dragon Strike I at 10, Celestial Flow 2 + Dragon Strike I (Seven-Star Rotation) at 20, Grasp Truths at 25, Celestial Flow 3 + Dragon Strike I (Seven-Star Dunjia) at 35.
+  - **Eshmel:** Purifying Flash and Light of Salvation at 10, Purifying Flash (evolving version) at 25, Grasp Truths at 35.
+  - **Orchel:** Elizabeth at 10. Kept early because his other arts can't be used without it.
+  - **Talimun and Dietrich:** nothing to add. All their arts are already level-based and end at 35.
+
+## Skill.bin
+- **Great Sniper Evasion:** now triggers against foes 2+ spaces away (was 3+). Its description is updated to match.
+- **Anatolia, all stages:** her stages no longer use story flags. A new stage replaces the old one through learn priority (see below), not through disabling skills: the extra disabling-skill entries tried earlier greyed out arts she should have been able to use, so all of them are back to the game's original value. Celestial Flow 2, its Seven-Star Rotation state and Grasp Truths no longer need any flag.
+- **Eshmel's evolving Purifying Flash:** works outside Part 3. It replaces his basic Purifying Flash through learn priority. The basic one's disabling skills are back to the original value.
+- **Dark Moon:** "Mag" is placed in all four description text slots, as a test for the blank trigger text.
+- **Earlier changes still included:** stat-based trigger rates, and so on.
+
+## Variable.bin
+- **Leda's songs:** the unlocks are on by default for Song of Passion+ and ++, Song of Icewater+ and ++, Song of Madness, Song of Angels and Underworld Madness.
+  - Underworld Madness may stay locked until Part 2, because the game recalculates that flag.
+- **Orchel:** the Elizabeth unlock is on by default. It normally turns on at the start of Part 2, and it also enables his hidden Guardian Angel skill. His Overblaze permission was already on in your save.
+- **Anatolia:** her Celestial Flow unlock flags no longer affect anything, because every stage is now gated by the skills she learns.
+- **Cai and Theodora:** Underworld Calm unlocks are on by default.
+- **Bertrand:** Underworld Madness unlock is on by default.
+- **Eshmel:** Overblaze permission, Purifying Flash and Grasp Truths unlocks are on by default.
+
+## Person.bin
+- **Default classes:** every class is a default class (Part 1 and Part 3 lists) for every unit.
+  - This was made from the Person.bin you uploaded.
+  - Units stay in their default outfit in every class, and the outfit button is greyed out everywhere.
+
+## Not included
+- **Saves:** upload your latest save to apply the save-side changes. Those are:
+  - Leda's new songs;
+  - the new skills for Jurah, Kalla, Credna and Smyrnos;
+  - removing Bow Hit +15 and Windstorm from Kalla.
+- **AssetTable.bin and Costume.bin:** use the original timeskip mod, or the toggle/Costume test files from before.
+
+## Eshmel's hood (Variable.bin)
+- Eshmel is never hooded. The game normally keeps his hood up for all of Part 1 and Part 2 and only removes it in Part 3. Both hood switches (`AID_イシュマールフード` and `進行_容姿変化_同期_イシュマールがフードの姿`) now have a condition that can never be met, so he always shows his unhooded head. This also applies in cutscenes.
+
+## Aurora's Starlight (Variable.bin)
+- Aurora's level-1 Starlight now works from the start. Starlight is a hidden skill that gives her the Starlight spell (Mt 13, Hit 90, range 1–3, 3 uses, effective vs. underworld foes). It normally waits for a story unlock. `使用許可_スターライト` and the flag it is recalculated from, `同期_日付_使用許可_スターライト`, are now on by default.
+
+## Stage priorities for Anatolia's and Eshmel's arts (Skill.bin)
+- When two skills share a name, the game keeps only the one with the higher learn priority (`習得優先`). That's how Icewater++ replaces Icewater+. Anatolia's Dragon Strike stages and Eshmel's two spears all had priority 0, so learning a new stage, or the game catching up on a skipped level, left the old stage beside the new one.
+- Each stage now outranks the one before it. Anatolia: stage 0 = 1, stage 1 = 2, Seven-Star Rotation = 3, Seven-Star Dunjia = 4, for each art and its burst forms. Eshmel: first spear = 1, evolving spear = 2.
+
+## Credna's mask (Variable.bin)
+- Credna is never masked. The game normally keeps her mask on during Part 1 until Part 2 starts. Both mask switches (`AID_クレール仮面` and `進行_容姿変化_同期_クレールが仮面を装着`) now have a condition that can never be met, the same as Eshmel's hood. This also applies in cutscenes.
+
+## Anatolia's Dragon Strike hit rates (Skill.bin)
+- Base hit raised on every stage, in all three versions (normal, Seven-Star Rotation, Seven-Star Dunjia):
+  - Dragon Strike 0 / I: 60 → 75
+  - Dragon Strike II / III: 70 → 90
+  - Radiant Dragon Strike, Rotating Dragon Strike, Seven-Star Heavenly Dragon: 100 (from 80 / 90 / 100)
+- Power and everything else are unchanged.
+
+## Enhanced weapon durability (Item.bin)
+- Built on the `Item.bin` from FEFW_Mod_latest (Nov 18). Replace that one with this.
+- Every weapon with enhanced versions gets more durability, based on its +0 durability and rounded up to the next multiple of 5:
+  - Earlier tiers +20%, middle tiers +50%, max tier +100%.
+  - Weapons that go to +3: +1 earlier, +2 middle, +3 max.
+  - Weapons that go to +5: +1–2 earlier, +3–4 middle, +5 max.
+  - Wooden weapons (to +9): +1–4 earlier, +5–8 middle, +9 max.
+- 90 weapon families, 342 rows. Examples: Silver Sword 20 → 25 / 30 / 40; Iron Axe 25 → 30 / 30 / 40 / 40 / 50; Wooden Sword 10 → 15 (+1 to +8) → 20.
+- Charms (お守り) have no durability and are unchanged. Cerberus and Salamander already gained durability when enhanced, so they keep whichever value is higher (Cerberus 5 → 10 / 10 / 10, Salamander 3 → 5 ×4 → 10).
+
+## Personal Special Dance (Skill.bin)
+- New personal skill `SID_特別な踊り（個人）`: a copy of the Dancer's mastery skill Special Dance. When the unit uses Dance, the danced ally gets HP/Str/Mag/Dex/Spd/Lck/Def/Res/Cha +10 for the current phase (the original gives Dex/Spd +3).
+- Personal type (type 10), so it's always active and shows in the personal slot. It still needs Dance, so it only does something on a unit that can Dance.
+- Built from copies of Special Dance's helpers: `SID_[e]特別な踊り（個人）[付与]` (grant) and `SID_[e]特別な踊り（個人）[効果]` (the +10 stat block). It reuses the original visual effect. Dance (`SID_踊る`) attaches the new grant helper alongside the original one. The helper only activates for a unit that has the new skill.
+- The danced ally is also healed 10 HP right away, through a fourth helper, `SID_[e]特別な踊り（個人）[回復]`. It uses the same flat-heal effect as Goddess's Grace (effect 9, value 10) and Goddess's Grace's heal animation, and fires when the ally is danced. The +10 HP stat buff raises max HP; this heal restores current HP.
+- Given to Fortuna as a forced skill in `Person.bin` (she had no level-up list or forced skills at all), so she has it from now on with no level needed. Her Apsara class can Dance, so it works for her. Person.bin changed only in her row.
+- Its description reuses Special Dance's text with +10, so in-game it reads "Dex/Spd+10" even though all nine stats get +10.
+
+## Unit skills review: suggestions applied (Skill.bin, Growth.bin, Person.bin)
+Upgrades work like the game's own "+" skills: each one has a higher learn priority, so learning it replaces the earlier version. Each helper skill requires its own main skill, so a replaced version's helpers stop working. Units already past a new level get the skill on their next level-up (the game teaches skipped levels then).
+
+**Fixes**
+- 15 skills had list entries I wrote at 8 bytes; the game uses 16. Rewritten with the same content: 11 of Anatolia's Dragon Strikes, Eshmel's first spear, Dance, and Fortuna's grant helper. Fortuna's dance probably didn't work before this.
+- Fortuna: her dance's grant helper is now also a forced skill, so it works even though she learned Dance before this skill existed.
+
+**Changed skills**
+- Theodora: Royal Resolve trigger 30% → Def%.
+- Seteth: Pass Judgment also triggers when Ready for Battle triggers.
+- Jasmine: Raging Counter Atk+5; Raging Counter+ Atk+6, Crit+15.
+- Goliath: Heavyweight Class also grants Def+2.
+- Mikaela: Redblade's Will+ is a flat Atk+6 against adjacent foes.
+- Tobias: All-Out Attack trigger Str÷2 → Str.
+- Ultand: Pray for Safety also grants Avo+10 / +15.
+- Maxim: Blink of an Eye Def+5 and Avo+10; Flickering Edge Atk+4 / +7.
+- Aurora: Blinking Star gives Shld+3 against all foes, +6 against undead.
+- Nezha: Never Stop trigger 50% / 75%.
+- Dietrich: Murderous Intent Crit+15.
+- Ursula, Dadao: the 35 versions trigger on Lck / Str instead of half.
+- Alexandra: Soar works whenever she's flying.
+- Nuzzuo: Precision Strike always gives Hit+10 / +20, and doubles when effective.
+- Dante: Stage Directions also grants Avo+10.
+- Noctula: Warrior's Clarity Avo+10.
+- Fabio: Dark Calling also inflicts Avo-10.
+- Buccar: Guardian's Duty 80% damage; Retaliatory Blow+ ×1.5.
+- Kiroc: Tyranny also works if the foe is damaged.
+- Lilian: Upper Hand needs 90% hit.
+- Olympia: Ardent Nosferatu works with all magic.
+- Peter: Correct for Drift needs 80% hit.
+- Leda: Blindside trigger Spd.
+- Esmeralda: Throwing Arm+ is back to vanilla: it works only when throwing a spear (the all-lance change was reverted).
+- Sirocco: Goddess's Favor heals 10 HP.
+- Troy: Modified Weapon works with any gauntlet.
+
+**Learn levels moved**
+- Eshmel Scorching Sun 20 / 35, Hong Hua Amplify Magic 20 / 35, Troy Modified Weapon 20 / 35.
+
+**New skills (level 20 / 35)**
+- Aswan: bow Atk+3, Crit+10 / Atk+5, Crit+15.
+- Castor: Windstorm Hit/Avo+20 / +25.
+- Centurio: Sturdy Corundum plus Def+3 / +5.
+- Smyrnos: Dilute Magic plus Res+3 / +5.
+- Tahonia: gauntlet art Atk+3 / +5.
+- Klapka: Spirit of Silver max +15 / Def+2 per combat (max +16).
+- Nathan and Anna: Headlong Rush AS+4, Hit+15 / AS+5, Hit+20.
+- Creek: Steady Hands AS+4, Avo+15 / AS+5, Avo+20.
+- Jurah: heal 10 / 20 HP after combat.
+- Kalla: Great Sniper Evasion plus Atk+3 / +5.
+- Credna: Predictive Sense Hit+30 / Hit+30, Atk+3.
+- Theodora: Direct Hit +15 / +20 Blaze damage.
+- Dietrich: Bestial Impulse +4 per combat / Murderous Intent Crit+25.
+- Talimun: Winds of Victory Hit/Avo+25 at 35.
+- Cai: Flamekeeper for himself only at 20; the full one stays at 35.
+- Aurora: Blinking Star Shld+4 (+8 vs undead) / +5 (+10).
+- Mars: Warrior's Eyes Avo+30 / +40.
+- Fortuna: Special Dance all stats +15 and heal 20 / +20 and heal 30.
+
+New level-up tables were made for Castor (`LID_カストール`) and Fortuna (`LID_フォトナ`) and linked in Person.bin.
+
+**Descriptions:** these still use the game's original text, so some show the old numbers or conditions until the Skill.msbt text is edited.
+
+## Dark Moon trigger (Skill.bin)
+- Dark Moon (`SID_暗月`) now triggers at Mag ÷ 2 %, the same as Amplify Magic (it was Mag %; the original game uses a flat 10%). Its description argument is "Mag ÷ 2". The effect, halving the foe's Shld when attacking, is unchanged.
+
+## Caretaker trigger (Skill.bin)
+- Diego's Caretaker (`SID_用心棒` / `SID_用心棒＋`) now triggers at Dex % instead of Res %. The trigger lives in its helper `SID_[e]用心棒[付与]`. The effect is unchanged: adjacent allies can't suffer a follow-up attack during combat. Its range is now within 2 spaces instead of adjacent: the outer range of `SID_用心棒` went from 1 to 2, which matches Caretaker+. The description's stat argument is now "Dex", so the trigger stat should read correctly in-game. The word "adjacent" in the description stays until the text is edited.
+
+## Adjacent-ally skills extended to 2 spaces (Skill.bin)
+Every skill that affects adjacent allies now reaches allies within 2 spaces. The change is the outer range, from 1 to 2. Where a "+" version already reached 2 spaces, it now reaches 3, so the upgrade still adds something.
+- Patch Up (Ultand).
+- Pray for Safety / Pray for Safety+ (Ultand).
+- Sage Advice; Additional Intel / Additional Intel+ (Bonaventure).
+- Brave Assist (Gaitz).
+- Spirits' Guidance (Ninae) goes from 1 to 2; Spirits' Guidance+ goes from 2 to 3.
+- Watchfulness / Watchfulness+ (Sha Lan).
+- Silver Maiden (Alexandra) now counts allies within 2 spaces. Its counter helper changed too.
+- Caretaker (Diego) was already set to 2.
+- Unused data, so no effect in game: Brave Assist+ and Caretaker+ went from 2 to 3. Patch Up+ was already 3. No unit, class or item has any of them.
+- Class and general skills: Barrier, Attack Formation / Attack Formation+, Defense Formation / Defense Formation+, Protect Allies.
+- Not changed:
+  - skills aimed at adjacent foes (Pin Down, Bind skills, Rein, Threaten, Distraction, Close Quarters, Dark Calling);
+  - movement assists (Swap, Draw Back, Shove, Propel);
+  - "against an adjacent foe" combat skills.
+- The in-game descriptions still say "adjacent" until the text is edited.
+
+## Blacksmith can use white magic (Job.bin)
+- Blacksmith (`JID_鍛冶師`, 锻造师) now has white magic, set the same as its black magic. Proficiency went from −1 (can't use) to 1, and the rank cap went from 0 to 3. Nothing else about the class changed.
+
+## Skill text (Msg/USen + Msg/CNzh Skill.msbt.zst, plus label pointers in Skill.bin)
+These are built from the Msg folders you sent. Only Skill.msbt changed. The other 1,046 message files are untouched, so they aren't in this package.
+- New names for the level 20/35 upgrades, which used to show the same name as the original:
+  - "+" at Lv 20 and "++" at Lv 35: Direct Hit, Princess of Arrows, Blinking Star, Special Dance, Predictive Sense, Windstorm, Sturdy Corundum, Headlong Rush, Steady Hands, Great Sniper Evasion, Warrior's Eyes, Dilute Magic, Python Technique, Spirit of Silver.
+  - "+" only: Bestial Impulse, Winds of Victory, Goddess's Favor (Jurah Lv 35).
+  - Cai's Lv 20 skill is now "Flamekeeper (Self)" / 冥炎之主（自身）.
+- Rewritten descriptions (English and Chinese) for every skill whose effect changed. Chinese text now names the trigger stat in Chinese (力量/技巧/幸运…) instead of showing the English "Str/Dex".
+- All the adjacent-ally skills now say "within 2 spaces", and Spirits' Guidance+ says 3. Dark Calling+ and Dark Calling++ say 2 and 3 spaces.
+- The texts shown on allies are updated too: Pray for Safety, Dark Calling, Stage Directions, Caretaker, Additional Intel and Special Dance.
+- Implementation: 76 new text labels (`MSID_FWMOD_*`, `MSID_H_FWMOD_*`) were added. Where a label was used only by changed skills, its text was edited in place (24 labels). Text that unchanged skills still use was left as it was.
+
+## Personal copies renamed
+The original skills keep their names.
+- Kalla: Great Sniper Evasion copy → **Huntress's Grace / 猎神之姿**, with + at Lv 20 and ++ at Lv 35.
+- Fortuna: Special Dance copy → **Fortune's Dance / 命运之舞**, with + at Lv 20 and ++ at Lv 35.
+- Credna: Hurdle copy → **Divine Hurdle / 神之障壁**.
+
+## Chinese text, Makeshift+/++, Fortune's Dance icon, name fix
+- **English stat names in the Chinese text.** Your mod fills the trigger stat into descriptions from Skill.bin, as English words like "Dex" or "Mag ÷ 2". Both languages share those values, so Chinese descriptions showed English. The stat is now written into the Chinese text directly (技巧, （魔力÷2）, …). This affects 66 descriptions, including Makeshift. English text is unchanged.
+- **Credna** learns Makeshift+ at Lv 20 and Makeshift++ at Lv 35. Each one replaces the one before it.
+  - Makeshift+: Dex %, then Lck % (two separate rolls; either one triggers it).
+  - Makeshift++: Dex %, Lck %, then Str % (three rolls). The game can't add stats together into one chance, so this is three separate rolls instead.
+  - The extra rolls are hidden helper skills. Base Makeshift's learn priority was set to 1 so the upgrades can replace it.
+- **Fortune's Dance** (and +/++) now uses the Dance icon `IconSkill_Dance`.
+- **Name fix.** The Lv 20/35 upgrades share the original skill's name label again, and the "+"/"++" comes from an argument. The game replaces an old skill with its upgrade only when both have the same name label, and yesterday's new labels could have stopped that from happening. Cai's skill still shows "Flamekeeper (Self)" / 冥炎之主（自身） through an argument.
+
+## Icons for created skills
+- The game finds a skill's icon by its ID (`IconSkill_<SID>`) when no icon is set. New skills such as `SID_弓姫（改）` have no artwork under their own ID, so they showed blank.
+- All 32 created skills that had no icon set now point to the original skill's icon. For example, `SID_弓姫（改）/（極）` use `IconSkill_SID_弓姫`.
+- Fortune's Dance and its +/++ versions now use `IconSkill_SID_特別な踊り`, the same icon as Special Dance. Before, they used the Dance command icon.
+
+## Upgrade replacement: equip priority
+- In the base game, each upgrade has a higher 装備優先 (equip priority) than the skill it replaces. For example, All-Out Attack is 200 and All-Out Attack+ is 210, and Swords Lv1–5 go 10, 20, 30, … Upgrades with the same name label and a higher priority replace the old skill.
+- My Lv 20/35 copies kept the same 装備優先 as the original. Direct Hit, Direct Hit+ and Direct Hit++ were all 220, so the upgrades didn't replace the original. Every copy now gets the original's value +10 at Lv 20 and +20 at Lv 35.
+- Flamekeeper (Self) is now 190, below Flamekeeper's 200. Windstorm's learn priority went from 0 to 1, in line with its upgrades.
+- Units who already learned two tiers keep both until the save is cleaned up. Replacement only happens at the moment a skill is learned.
+
+## Anna: new personal skill "Sleight of Hand / 妙手"
+- Removed from LID_アンナ: Elephant Rush, Steady Hands and Headlong Rush (all Lv 1), plus the Headlong Rush+/++ upgrades at Lv 20/35.
+- New personal skill line:
+  - Lv 1 Sleight of Hand: Avo+15, Crit+10 during combat. Atk+4 more in a combat where she avoids an attack.
+  - Lv 20 Sleight of Hand+: Avo+20, Crit+15, Atk+5 on avoid.
+  - Lv 35 Sleight of Hand++: Avo+25, Crit+20, Atk+6 on avoid.
+  - Each tier replaces the one before it.
+- How it's built:
+  - The main skills (`SID_妙手（アンナ…）`) are copies of Headlong Rush with its attacks-first condition removed.
+  - The on-avoid part is a hidden copy of Flickering Edge (`SID_[e]妙手（アンナ…）[回避]`) for each tier. All three are in Anna's forced skills (Person.bin), and each one only works while she owns its tier.
+  - The Atk bonus applies to both physical and magic attacks.
+  - Icon: `IconSkill_SID_影晦まし`.
+
+## Kiroc, Catania, Theodora
+- **Kiroc (Menace / 威迫):**
+  - Menace now triggers at Dex % (was Cha ÷ 2).
+  - Menace+ rolls Dex %, then Spd %. Either roll triggers it. The Spd roll is a hidden helper `SID_[e]威迫＋[速さ]` in Kiroc's forced skills (Person.bin).
+  - Possible side effect: if both rolls succeed in the same combat, the foe's Ddg may be halved twice.
+- **Catania (Wind My Friend+ / 风を味方に＋):**
+  - The Atk+3 part now needs only AS ≥ foe's AS (was AS+5).
+  - The Avo+20 part still needs AS ≥ foe's AS+8.
+  - Base Wind My Friend (Lv 20) is unchanged.
+- **Theodora:**
+  - At Lv 35 she now learns Elephant Rush (戦象の進撃, Anna's old skill: +1 use of Staggering Blows when she's an elephant rider) instead of Direct Hit++. Direct Hit+ at Lv 20 is now her top tier.
+  - Save: Direct Hit++ was swapped back to Direct Hit+ in her learned and equipped skills, and Elephant Rush was added.
+
+## Credna: Predictive Sense removed
+- Removed from LID_クレール: Predictive Sense (Lv 1), Predictive Sense+ (Lv 20) and Predictive Sense++ (Lv 35). Her list is now Makeshift (Lv 5), Divine Hurdle, Makeshift+ (Lv 20) and Makeshift++ (Lv 35).
+- Orchel still has Predictive Sense, and the skills themselves stay in Skill.bin.
+- Save: Predictive Sense+ was removed from her learned skills.
+
+## Class mastery buffs (44 skills)
+These apply to everyone with the skill, enemies included. The full list with old and new values is in the "Mastery buffs" tab of the review sheet. Description numbers come from each skill's arguments, so the in-game text updates automatically.
+- **Tier 1 Basics:** Attack Basics Str+3, Defense Basics Def+3; Hunting, Magic and Offense Basics +2 to both of their stats.
+- **Tier 2:**
+  - Ravaging Arts: crit damage +10.
+  - Crescendo: Hit+5 per kill, still capped at +30 (stacks reduced from 10 to 6).
+  - In Shadow Avo+20; Great Counter Atk+5; Regroup Avo+30; Attack, Get Back Avo+20; Bind Dexterity −5.
+  - Piety Lck+5; Sense Threat Avo+30; Bolster Health HP+5; Protecting Wings Res+5; Charger Prt+15.
+- **Tier 3:**
+  - Marksmanship Hit+20; Hunter's Eye Atk+5; Countershot 75%.
+  - Special Dance (the Dancer version, not Fortuna's) Dex/Spd+5; Brace Prt+5; Focused Counter Hit+20; Practiced Art Hit+15.
+  - Bind Speed −5; Barrier Res+5; Song of Courage +3; Besieger Hit+30; Elephant Vanguard Hit+20.
+- **Tier 4:**
+  - Resolute Stance Shld+8; Intercept −8 damage; Bind Resistance −5; Song of Calm Res+3; Magic Burial Atk+10.
+  - Lightning Reflexes needs AS+7; Ambush Atk+6.
+- **Tier 5 Divine skills:** +15.
+
+## Jurah: Frozen Mirror / 冰镜之佑 (replaces Divine Protection)
+- New Lv 1 personal skill, a stronger version of Jurah's Ice Mirror: she takes 25% damage from critical hits (the shield gives 50%) and gets Ddg+20.
+- How it's built:
+  - The crit-damage part is a copy of the Ice Mirror's effect (`SID_ジュラの氷盾効果`) with its forced shield equip removed.
+  - The Ddg+20 is a hidden helper in her forced skills (Person.bin).
+- Save: Divine Protection was swapped for Frozen Mirror in her learned skills.
+
+## Proficiency-level abilities buffed
+These apply to all 7 weapon types, for everyone who uses them, enemies included. The in-game numbers update automatically.
+- **Weapon proficiency skills**, the same for all 7 weapon types:
+
+  | Skill | Was | Now |
+  |---|---|---|
+  | Lv 1 | Hit+3 | Hit+5 |
+  | Lv 2 | Hit+5 | Hit+10 |
+  | Lv 3 | Hit/Avo+5 | Hit/Avo+10 |
+  | Lv 4 | Hit/Avo+7 | Hit/Avo+15 |
+  | Lv 5 | Hit/Avo+10 | Hit/Avo+20 |
+  | Faire | Hit/Avo+10, Atk+3 | Hit/Avo+20, Atk+5 |
+
+- **Knightly Senses** and **Read the Winds:** Avo+20 (was +10).
+- **Vanguard / Vanguard+:** Shld+3 / +6 (was +2 / +4).
+- **Flitting Flier / Flitting Flier+:** Avo/AS+3 / +6 (was +2 / +4).
+- **Airfighter / Airfighter+:** Hit+10 / +20 (was +5 / +10).
+- **Build / Build+:** Bld+7 / +15 (was +5 / +10).
+- **Unchanged:** Infantry/Cavalry Move (terrain cost −1/−2) and Gambit Mastery (+1 gambit use).
+
+## Proficiency abilities, part 2 (the per-unit pools)
+Each unit's own level-up list has extra abilities learned from infantry, armored and command proficiency. These now get the same kind of buff. Numbers are listed as old → new, and description numbers update automatically.
+- **Infantry:**
+  - Close Quarters Mov −1 → −2 (+: −2 → −3).
+  - Steady Shot Hit 5 → 10 (+: 10 → 20).
+  - Dodge Avo 5 → 10 (+: 10 → 20).
+  - Positioning Avo 10 → 20 (+: Avo 15 → 25, Shld 3 → 5).
+  - Avoid Fatality Ddg 10 → 20 (+: 20 → 30).
+  - Sniper Evasion Avo 10 → 20 (+: 20 → 30).
+  - Surprise Attack Hit 15 → 25; Close-Call Evasion Avo 20 → 30; Combat Advantage Atk 5 → 8.
+- **Armored:**
+  - Narrow Defense Shld 3 → 5.
+  - Armored Combat Dex 5 → 8 (+: 10 → 15).
+  - Bowblock and Spearblock Shld 5 → 8; Superior Bowblock 10 → 15.
+  - Armored Leap Avo 10 → 20 (+: 20 → 30).
+  - Resistant Armor Res 5 → 8 (+: 10 → 15).
+  - Absolute Defense / + Shld 10 → 15.
+- **Command:**
+  - Attack Formation and Defense Formation +1 → +2 (+: +2 → +3).
+  - Distraction Hit −3 → −5 (+: −5 → −10); Rein Avo −3 → −5 (+: −5 → −10); Threaten Crit −5 → −10 (+: −10 → −15).
+  - Counter Snipers, Cavalry, Mages and Fliers (and their + versions) Hit/Avo −5 → −10.
+  - Frontline Gambit Atk 5 → 8.
+- **Left alone:**
+  - proc skills: Evasion, the Fends, Crit/Pursuit Defense, Healing Armor, Counterflurry, Heavy Break;
+  - movement and utility: Armored Move, Infantry Move, Pass, Canto, Gambit Mastery.
+
+## Proficiency abilities, part 3 (the ones left alone before)
+- **Proc skills now roll the full stat instead of half:**
+  - Evasion: Lck ÷ 2 → Lck. Evasion+ already used Lck.
+  - Absolute Defense: Def ÷ 2 → Def. Absolute Defense+ already used Def.
+  - Magic Fend → Res, Strength Fend → Str, Dexterity Fend → Dex, Luck Fend → Lck, Defense Fend → Def.
+- **Armored Move:** Mov +2 (was +1); Armored Move+ Mov +3 (was +2).
+- **Infantry Canto:** move up to 2 spaces after combat (was 1).
+- **Gambit Mastery:** +2 gambit uses (was +1).
+- **Still unchanged:**
+  - Crit Defense and Pursuit Defense (Def %), Healing Armor (Mag %), Counterflurry (Dex %): these already roll the full stat.
+  - Heavy Break / + (×1.5 / ×2) and Pass.
+  - Infantry/Cavalry Move: terrain cost can't drop below 1, so −3 would barely differ from −2.
+- Text: the Fend descriptions were edited in English and Chinese. Evasion and Absolute Defense update through their arguments, and their Chinese text was edited.
+- Reverted: Evasion is back to Lck ÷ 2 % and Absolute Defense to Def ÷ 2 %, because their "+" versions are the full-stat upgrade. The Fends have no "+" versions, so they keep the full-stat trigger.
+
+## Anna: Sleight of Hand reworked around Foul Play (Trickster mastery, range 1–5)
+- New effect: after Anna uses Foul Play, she gets a buff that lasts until her next phase:
+  - Sleight of Hand: Atk+3, Avo+15, Crit+10.
+  - Sleight of Hand+: Atk+5, Avo+20, Crit+15.
+  - Sleight of Hand++: Atk+7, Avo+30, Crit+20.
+- Removed: the old always-on Avo/Crit bonus and the extra Atk after avoiding an attack. Her forced skills no longer carry the old avoid helpers.
+- How it's built:
+  - It's a copy of Maxim's Blink of an Eye (瞬転), which buffs after Swap. Each tier has a helper chain `SID_[e]妙手（アンナ…）[付与] → [完了付与] → [効果]2`.
+  - Each `[付与]` requires both Foul Play (`SID_トリック`) and its own tier. The `[付与]` helpers are in Anna's forced skills (Person.bin).
+- She needs Foul Play available, i.e. the Trickster mastery learned and equipped.
+
+## Awakened gauntlets + Anatolia's class
+- Awakened (`JID_覚者`, 觉者) already has gauntlet proficiency 1, so it can already use gauntlets. Job.bin is unchanged for this.
+- Save: Anatolia's current class changed from War Monk (`JID_バトルモンク`) to Awakened. Awakened was already in her unlocked class list. The change was made in the main save data and in both snapshots inside the save.
+
+## Anatolia: Blaze Art burst stages greyed out (fix attempt)
+- Her higher Dragon Strike stages are "burst" skills. They aren't learned; the game swaps to them when the Blaze gauge reaches each stage's threshold (3/6/9/11).
+- In the base game, every burst-only skill has learn priority 0. Eshmel's 白鴉烈光槍２–５ and all other flame lords' bursts follow this.
+- During the duplicate fix I had given all of Anatolia's arts learn priorities, including the burst-only stages. Those stages had the same name and the same or higher priority as the art she actually holds.
+- Fix: 12 burst-only stages are back to priority 0: 龍波２/３, 煌龍波0/煌龍波, the 七星回旋 2/3/煌龍波/波動廻龍勁, and the 七星遁甲 2/3/煌龍波/波動廻龍勁 stages. The 4 learned arts keep their priorities so they still replace each other on level-up: 龍波０, 龍波１, 龍波１（七星回旋）, 龍波１（七星遁甲）.
+
+## Upgrade IDs renamed to the base game's "＋" pattern
+- **What your save showed:** units kept both tiers. Credna had Makeshift and Makeshift+, Anna had Sleight of Hand and Sleight of Hand+, and 12 others were the same. Base-game upgrade chains replaced correctly in the same save: for example, Sofia only has Distant Healing+, and Anatolia's Fluidity was replaced by Fluidity+.
+- **The data difference:** every field matches the base-game pairs except the skill ID itself. Base-game upgrades are always `SID_X` → `SID_X＋`, while mine were `SID_X（改）` / `SID_X（極）`.
+- **Conclusion and fix:** ability upgrades seem to be matched by ID. All 36 upgrade IDs were renamed to that pattern in Skill.bin and Growth.bin. For example, `SID_業師（改）/（極）` became `SID_業師＋/＋＋`, and `SID_妙手（アンナ改）` became `SID_妙手（アンナ）＋`. The full list is in rename.json.
+  - Murderous Intent's Lv 35 version became `SID_殺意＋＋`, because the base game already has `SID_殺意＋`.
+- Helper skills keep their old internal IDs. The references to the renamed skills inside them were updated.
+- **Save:** the renamed IDs were swapped in, and the lower tier was removed for the 14 units that had both (main save data and both snapshots).
+
+## Anatolia's Blaze Arts restored to the base game's setup
+- In the base game she has all four Dragon Strike sets and Celestial Flow 1–3 from the start (Growth level 0). Story flags `使用許可_流気功１/２/３` decide which set shows: each set has a required flag and a disabling flag.
+- Earlier I had moved them to Lv 1/10/20/35, removed the flags and added learn priorities. With the flags gone, every set was visible at once, which is why the same arts showed up several times.
+- Restored to the base game: learn priority, required flags and disabling flags for all 龍波/煌龍波/波動廻龍勁/七星天龍勁 skills, Grasp Truths (天柱) and Celestial Flow; and Growth levels back to 0 for those 8 rows.
+- Kept:
+  - Your Dragon Strike hit rates (75 / 90 / 100).
+  - Variable.bin's default 1 for `使用許可_流気功１`. Your save already has flags 2 and 3 set by the story, but flag 1 isn't stored, and Grasp Truths needs it. Adding a flag to the save would mean resizing data the save tool can't safely resize.
+- Save: added back the base-game skills she was missing (Dragon Strike sets 0, 1 and 七星回旋, plus Celestial Flow 1 and 2). With your flags, only the 七星遁甲 set is shown, and Celestial Flow 1–3 stack again (Avo+3 each).
+
+## Personal-skill upgrades: hidden type so they actually work
+- **What you saw in game:** the personal slot showed the plain skill with plain numbers, even with the "+" learned.
+- **Explanation:** the personal slot holds the unit's first personal-type (種類 10) skill from Growth. A second personal-type skill learned later sits in the learned list but does nothing.
+- **Fix:** every personal-type skill learned above Lv 1 is now type 0, a hidden skill that works automatically, like the base game's 同時習得 helpers.
+  - The 13 personal "+"/"++" lines: Aurora, Aswan, Anna, Castor, Kalla, Creek, Klapka, Smyrnos, Centurio, Tahonia, Nathan, Fortuna, Mars.
+  - Also Jurah's Goddess's Favor / +, Dietrich's Murderous Intent++, and Theodora's Elephant Rush.
+- **No doubling:** each lower tier now lists the higher tiers in its 無効スキル (disable skills), so the base turns off once "+" is learned, and "+" turns off once "++" is learned.
+- The personal slot still shows the plain name, since that comes from Lv 1. The numbers in combat come from the highest tier owned.
+
+## Personal "+" in the personal slot (test build; replaces the hidden-type approach above)
+- **Goal:** the personal slot should show and use the upgraded version.
+- **Changes:**
+  - The 14 personal upgrade lines are personal type (10) again, with no disable-skill links between tiers.
+  - In each of those units' Growth lists, the tier rows are reordered highest level first (Lv 35, Lv 20, Lv 1), using the same row slots.
+- **Theory:** the personal slot takes the first personal-type row the unit has reached, going down the list. Eshmel's first personal-type row is at Lv 10, which fits this.
+  - At Lv 20+ the slot would then show and use "+", and at Lv 35+ "++".
+  - If the game picks the lowest-level row instead, the slot just shows the plain skill with plain numbers, as before.
+- **Kept as hidden type 0:** Jurah's Goddess's Favor line and Theodora's Elephant Rush. These units already have a different personal skill.
+
+## Stat bonus cap raised (Variable.bin)
+- `増強_限界_友軍` caps how much items and abilities can add to a stat on your side. It was 10 and is now 99, the same as the enemy-side cap `増強_限界_敵軍`.
+- Divine +15 skills, stacked buffs and stat items now apply in full.
+- Your saves don't store this value, so it takes effect immediately.
+
+## Badhbh Cath gauntlets, Valkyrium swords (Job.bin)
+- Badhbh Cath (`JID_バイヴ・カハ`, 巴伊波·卡哈): gauntlet proficiency went from ✗ to 1, and its gauntlet rank cap from 0 to 7.
+- Valkyrium (`JID_ヴァルキュリウム`, 瓦尔基里姆): sword proficiency went from ✗ to 1, and its sword rank cap from 0 to 7.
+- These are set the same way as Blacksmith's white magic. Blacksmith's white magic is still in place.
+- Save: Loretta and Ursula were each given a Levin Sword+3 (`IID_サンダーソード＋３`, the highest forge level) as their first item. Catania already had one. The change was made in the main save data and in the snapshot inside the save.
+
+## Nimble Avo (Shadow Seeker / Trickster)
+- New class skill `SID_軽身回避＋２０` "Nimble Avo +20 / 轻身回避+20": Avo +20, no weapon requirement.
+- Added to the class skill list (Job 所持スキル) of Shadow Seeker and Trickster. Text added to USen/CNzh Skill.msbt.
+
+## Personal skill tiers no longer stack
+- Every personal skill with +/++ tiers (Python Technique, Steady Hands, Dilute Magic, Sleight of Hand, Princess of Arrows,
+  Warrior's Eyes, Windstorm, Murderous Intent, Fortune's Dance, Huntress's Grace, Headlong Rush, Blinking Star,
+  Spirit of Silver, Sturdy Corundum): the lower tier, and any helper skill tied to it, is switched off (無効スキル) while a
+  higher tier is learned. Totals now match each tier's description instead of adding up.
+- Windstorm+/++ data set to Hit/Avo +20/+25; Fortune's Dance+/++ helpers give stats +15/+20 and heal 20/30 (matching text).
+
+## Dante – Stage Directions uses Dante's own full Cha
+- The trigger roll moved from the ally's buff helper (ally's Cha ÷ 2) onto Dante's personal skill itself (all tiers):
+  Trigger % = Cha. Text updated (USen/CNzh).
+- Lower-tier Stage Directions helpers switch off once Dramatic Effect / Dramatic Effect+ upgrades them (no double buffs).
+
+## Guzran – Top Form / Top Form+ raise Hot-Headed to +20 / +30
+- Hot-Headed+ (from Top Form) grants Hit/Avo/Crit +20; Hot-Headed++ (from Top Form+) grants +30. Base stays +10.
+- The +10 / +20 helpers switch off once a higher tier is active (no stacking).
+
+## Items
+- Ugo's Bow (IID_ウゴウの弓 and its story copy) weight 50 → 10.
+- Chinese item text (Msg/CNzh/Item.msbt): accessory trigger rates now use Chinese stat names instead of the English
+  argument (Wander/Bolt/Conflagrant/Verdant/Scourge/Nullwind/Miracle Gems, Electron Agitator, Poisonbone Chain).
+
+## Mars – Warrior's Eyes: sword Rng +1
+- New hidden skill `SID_[e]戦神の眼[剣射程]` (effect 3 = Rng +1) active while Mars has any tier of Warrior's Eyes and
+  is equipped with a sword; disabled by personal-skill seal like the personal itself. Added to Mars's forced skills (Person.bin).
+- Warrior's Eyes description gains a line: "Grants Rng+1 when equipped with a sword." / 「装备剑时，射程+1。」
+
+## Story-based unit skills: 68 hidden, always-on skills + 4 learnable arts
+Hidden skills: new rows `SID_[e]FW_*` in Skill.bin (172 rows), no name or description, invisible (表示 4), attached to each
+unit through Person.bin forced skills (強制スキル), so they need no slot and no save change. Full list with backstories is
+in the review workbook, tab "Skill ideas".
+- Partner bonuses, now two-way (both units get the bonus within 2 spaces of each other): Ursula–Talimun, Olympia–Leda,
+  Buccar–Leda, Mikaela–Mu, Ultand–Aurora (both also heal +10 with healing magic), Peter–Cai, Castor–Cai, Dadao–Anatolia,
+  Maxim–Bertrand, Centurio–Fianna; Diego–Orchel when adjacent (Orchel's side uses the unused `SID_オルヘル隣接` marker).
+  Creek and Nathan keep their own matching pair (Creek AS/Hit, Nathan Atk/Prt). Each unit in a pair carries a marker
+  `SID_[e]FW_mk_<name>`; the bonus rows are `SID_[e]FW_<unit>_with_<partner>`.
+- Auras: Peppe (foe Hit halved; the roll is on Peppe's aura itself, Trigger % = Peppe's Cha, same method as Dante's
+  Stage Directions), Aswan, Yang Jie (start-of-phase cleanse), Aurora (terrain cost −1), Credna (arts keep durability, 30%),
+  Jurah (regen), Klapka (half gambit damage), Sirocco (random bonus), Tobias (adjacent allies take 80% damage),
+  Talimun (Lck +5 to all allies).
+- Fortuna – Weaver of Time: allies within 2 spaces survive a lethal hit with 1 HP (Trigger % = that ally's Lck ÷ 2);
+  foes within 2 spaces get Spd −3.
+- Hong Hua – Borrowed Heart: while Amplify Magic's Atk bonus is active, Hit +15 and her hits drain half the damage dealt.
+- Goliath – Roar of the Arena: after defeating a foe he gets Atk +3 until his next phase, and while it lasts allies
+  within 2 spaces get Atk +3.
+- On hit: Anna (Numb, Lck%), Dante (Jinx, Cha%), Bonaventure (Foil, Dex%), Fabio (Def/Res Shift with magic),
+  Tahonia (Immobilize with gauntlets, Str÷2%), Mu (Poison + immune), Ninae (max HP −5), Cai (cancels Underworld Boon, Dex%).
+- Weapon-linked (a marker added to the weapon's equip skills in Item.bin): Bertrand + Bloodaxe (heal 5 on hit),
+  Inyoni + Ugo's Bow (Rng +1, Crit +15, Avo −20), Nezha + Windfire Rings (Mov +1; AS +3 when attacking first).
+- Others: Catania/Mars kill stacks, Loretta/Simon (HP ≤ 50%), Zarcone, Majide, Io, Esmeralda, Ludia, Jasmine, Benditz,
+  Kiroc, Noctula, Tialla, Halvin, Sofia, Guzran, Seteth, Nydine, Alexandra, Orchel, Anatolia, Troy, Theodora, Smyrnos,
+  Fianna, Gaitz, Leda, Sha Lan, Nuzzuo, Dietrich.
+Learnable arts (Growth.bin, Lv 25; also added to the current save since everyone is past Lv 25):
+- Lysander: Charge (`SID_突進（味方）`). Eshmel: Sol (`SID_太陽`).
+- Lilian: Crackshot `SID_FW_神射` — Deadeye without its Hit −30 (new name label MSID_FW_Crackshot / 神射).
+- Kalla: Hunting Chant `SID_FW_狩猟の歌` — once per map (new labels MSID_FW_HuntChant / 狩猎之歌, MSID_H_FW_HuntChant).
+All of this is untested in game.
+
+## Story skills, round 2
+- Peppe (Unifier's Majesty): the roll now uses Peppe's own Cha (rolled on the aura itself, the same way as Dante's Stage
+  Directions); Peppe's own copy rolls his Cha too.
+- Credna (Divine Forge): two auras — one rolls Credna's Dex, the other rolls the ally's own Dex; either one keeps the
+  weapon's durability.
+- Partner bonuses now go to both units: each holder carries a marker (`SID_[e]FW_mk_<holder>`, Diego's is adjacent-only)
+  and the partner gets a copy of the bonus (`SID_[e]FW_<partner>_with_<holder>`). Creek and Nathan each get both
+  Twin Jewels bonuses when together; Cai can get Peter's and Castor's; Leda can get Olympia's and Buccar's.
+- New hidden skills:
+  - Fortuna "Time Weave": the ally she dances for also gets Mov +1 and AS +5 for that phase; foes within 2 spaces get AS −5.
+  - Hong Hua "Two Hearts": at HP ≤ 50%, Mag +4 and her magic attacks restore HP equal to 50% of the damage.
+  - Goliath "Rampage": after defeating a foe, he can act again (Trigger % = Str ÷ 2).
+- Dante: Stage Directions and Dramatic Effect (all tiers) reach allies within 6 spaces instead of 2. Text updated
+  (USen/CNzh "within 6 spaces" / 「周围6格内」).
+Untested in game.
+
+## Majide always wears his caped outfit (AssetTable.bin)
+- His look comes from rows matched by conditions (`AID_マジーデ` + class/situation). Two of those rows set the
+  cape-less body `CD_095(-A)`: the main one (all classes outside part 3) and the default-costume/hub/demo one. Both now
+  use `CD_095`, the body of the "マント有り" (with cape) row. The four named preview rows (normal, axe, mount check,
+  look check) were switched to `CD_095` as well. Nothing else in the file changed.
+- Built on the AssetTable from the Nov 18 "Part 1 class looks" build (test packs A and B share it), so those looks and
+  the Timeskip toggle are kept.
+
+## Trigger-based hidden skills now flash when they fire
+- 13 hidden skills with a Trigger % now show a name banner and icon on activation (表示 7, like the game's own hidden
+  helpers such as Hidden Evilbreak); they still don't appear in the skill list. Names added as `MSID_FW_<unit>` (USen/CNzh).
+- Peppe Unifier's Majesty / 统一者的威仪 (Intimidate icon), Credna Divine Forge / 神匠之炉 (Makeshift icon),
+  Anna Hard Sell / 强行推销 (Distraction icon), Dante Scathing Review / 尖刻剧评 (Stage Directions icon),
+  Bonaventure Counterplot / 反制之策 (Sage Advice icon), Tahonia Python Coil / 巨蟒缠身 (Python Technique icon),
+  Cai Hell's-Eye / 地狱之眼 (Light of Salvation icon), Ludia Senghor Discipline / 桑戈尔军规 (Caretaker icon),
+  Jasmine Palma Stand / 帕尔玛死守 (Expert Counter icon), Theodora Unbowed Queen / 不屈女王, Guzran Unkillable / 不死之身
+  (Miracle icon), Yang Jie Drunken Sermon / 醉禅说法 (Pray for Safety icon), Goliath Rampage / 暴走.
+- All icons are ones the game already uses.
+
+## Guzran – Unkillable rolls on Str
+- The hidden Miracle skill `SID_[e]FW_Guzran` now triggers on Str % (was Lck ÷ 2). The Crit +20 after it fires is unchanged.
+
+## Fixes after first test
+- Goliath "Rampage": the act-again effect doesn't work on the unit itself, so it is now: after defeating a foe he can
+  move again up to 3 spaces and gets Atk +5 until his next phase. The "Rampage / 暴走" banner still shows when it fires.
+  (Does not stack with another canto in the same action.)
+- Dante: Stage Directions and Dramatic Effect range 6 → 5 (text "within 5 spaces" / 「周围5格内」).
+- Eshmel: Light of Salvation (and the unused + tier) range set to 5 (was 2 / 3). Its text reads the number from the
+  data, so it now says 5.
+- Eshmel's Sol couldn't be equipped: `SID_太陽` is the weapon art of Solel's Radiant Spear (`IID_ソレルの輝槍`), and weapon
+  arts have no equip-list slot (装備優先 0). Set 習得優先 1 / 装備優先 151 so it shows in her arts list like a learned art.
+  Kalla's Hunting Chant copy had the same problem (装備優先 0) and now uses 121, like other support arts.
+- Eshmel: the Sol art still couldn't be used, so it is now a hidden passive `SID_[e]FW_Eshmel_sol`: when her spear attack
+  hits, she recovers HP equal to 50% of the damage (Trigger % = Cha); flashes "Sol / 太阳" (Scorching Sun icon).
+  Her Lv 25 Growth entry points to the passive; `SID_太陽` (Solel's Radiant Spear's own art) is back to its original data.
+- Nydine "Ornius Companion": Mov +1 (mounted) stays; the attack-first AS/Ddg part is replaced by Mag +2 for each foe she
+  defeats, until the end of the map (max +10).
+- Hong Hua: Wandering Wall and Glass Wheel moved from Lv 45 / 48 to Lv 30 in her level-up list (LID_コウカ). Spells added
+  to the save while she was below their level disappeared when a battle started, so the game seems to check spells
+  against her level-up list.
+- Hong Hua: five more spells in her level-up list (LID_コウカ): Lv 42 Sword of Judgment (裁きの剣), Lv 44 Death Γ (デスΓ),
+  Lv 46 Banshee Θ (バンシーΘ), Lv 48 Earth's Jaws (大地の顎), Lv 50 Agnea's Arrow (アグネアの矢).
+- Hong Hua: no dark spells. Her level-up list is now Lv 42 Sword of Judgment (裁きの剣), Lv 44 Excalibur (エクスカリバー),
+  Lv 46 Agnea's Arrow (アグネアの矢), Lv 48 Earth's Jaws (大地の顎), Lv 50 Fimbulvetr (フィンブルの夜).
+  Death Γ and Banshee Θ removed.
+- Hong Hua: no ice or wind spells either. Excalibur and Fimbulvetr removed; her added level-up spells are now
+  Lv 42 Sword of Judgment (裁きの剣), Lv 46 Agnea's Arrow (アグネアの矢), Lv 48 Earth's Jaws (大地の顎).
+- Smyrnos's Thunder Gauntlets (史米尔诺斯之雷甲, base and +1/+2/+3): still Str-based, plus Atk +1 for every 5 Mag
+  while equipped (20 hidden tiers `SID_[e]FW_ThunderFist_mag5` … `mag100`, each "Mag ≥ N → Atk +1", always on).
+  The Thoron Gauntlet art gets the same bonus. Chinese item help adds "魔力每5点，攻击+1。".
+
+## Code patch (exefs)
+- exefs/DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000.ips (IPS32, for game build ID DB93B012…FE77 only).
+  Blessing selection limit 4 -> 7 (all gods):
+  - 0x014927D4 `cmp w10,#4` -> `cmp w10,#7` in TempleMiracleMenuItem's "can select" check (selecting works while count < limit).
+  - 0x01491B60 / 0x01491CE0 `mov w2,#4` -> `#7`: the number in "You can select N blessings".
+  - 0x01490E98 `mov w2,#4` -> `#7`: the max shown next to the selected count.
+  - 0x0188F37C `ccmp w25,#4` -> `#7`: the battle "Invoke Blessing" menu stopped adding entries after 4.
+  Offsets in the file are memory addresses + 0x100 (NSO header), as Eden/yuzu expect.
+  Mounts and battalions on any route (18 more records, each a `bl 0x827940` -> `mov w0,#1`):
+  - In Part 3 the game only allows mounts if Cai's Part 2 route is cleared (`2部クリア_カイ篇`) and Cai is in the army,
+    and battalions only if Theodora's is (`2部クリア_セオドラ篇` + Theodora). Outside Part 3 it allows them on the matching route only.
+  - Every call of that check for Cai (route 1) or Theodora (route 3) now answers yes: the battle prep Mount/Battalion option
+    (0x017E6EC8, 0x017E6F18), Auto/All-auto menus (0x017E16B0, 0x017E677C, 0x017E67BC), unit info page tab (0x01702228),
+    battalion/mount info panels (0x01641A48, 0x015A42FC, 0x015A449C), item enable checks (0x015D1A28, 0x015D1B48,
+    0x015D1C6C, 0x015D1D54), hub stable/barracks availability (0x00827A44, 0x00827A9C), barracks facility (0x00953BB0),
+    Obelisk mount depository "needs Cai" (0x009E1318) and battalion depository "needs Theodora" (0x019D1EDC).
+  - Not changed: Dietrich (route 2) and Leda (route 4) checks, Cai's own join check, and the story's `禁止_乗り物` /
+    `禁止_軍団兵` flags (chapters that forbid mounts/battalions still do).
+  Build from Strength: Str/4 instead of Str/5 (43 more records). Build = max(0, Str ÷ 4 + Build bonuses from skills/items),
+  rounded down, e.g. Str 20 -> Bld 5 (was 4), Str 40 -> 10 (was 8). Each place the game works out Build had
+  `mov wN,#0x6667; movk wN,#0x6666,lsl #16; smull; asr #33` (x/5); now `mov wN,#0; movk wN,#0x4000,lsl #16; ...; asr #32` (x/4):
+  - attack-speed weight penalty in combat (0x006E0AE0..0x006E0AF4)
+  - the two stat getters that return Build (0x006FF364.., 0x006FF6A8..)
+  - status/forecast screens (0x017C190C.., 0x017C61C4.., 0x018C2EE8..) and the Build breakdown help (0x018DD9E4..0x018DDE08)
+- Lysander's Charge: new copy `SID_FW_突進（騎馬）` (his Lv 25 Growth entry now points to it). Same as Charge, except he attacks
+  with his own weapon (no forced Onslaught weapon) and the battle motion is 走 (AttackR, the running strike Vanguard Spear uses),
+  because horse riders have no Onslaught animation. His weapon's Mt/Hit now count, so the flat bonus is Atk +10 / Hit +0
+  (was Atk +25 / Hit +80 on a 0-Mt Onslaught weapon). Benditz and other chariot units keep the original Charge.
+
+## Merged into the user's master mod folder (04007EF01F8AE000), 2026-11-22
+- Mods/romfs/GameData: Skill.bin and Growth.bin replaced with this package's versions (only difference: Lysander's
+  `SID_FW_突進（騎馬）` row and his Lv 25 Growth entry). AI.bin, GmapEvent.bin, JobIntro.bin and the other mod folders untouched.
+- Code patches split into toggleable folders (same build ID file name in each): 7 Blessings (unchanged, 5 records),
+  Mounts Battalions Any Route (18), Build Str per 4 (43), 8 Squads Part 3 (14). No address overlaps with FixedGrowths.
+- 8 Squads Part 3: the story's "set squad count" command (main 0x008951B0 `bl 0x97F3E0`) now goes through a hook in two
+  padding gaps (0x00899784, 0x0089AE64): if the new count is 1..7 and the current Part is 3 ([[0x220AB10]+0x3C] == 3), it
+  becomes 8. 0 and every other Part are left as the story sets them.
+- Saves (000/): Auto (live + both restart snapshots), Chapter_Ism_3_3, Chapter_Ism_3_2, Chapter_Ism_3_1, Part_Ism_3:
+  Lysander's Charge `SID_突進（味方）` -> `SID_FW_突進（騎馬）` in his known/learned lists; `部隊編成_部隊数` set to 8 where the
+  save already had it (Auto 3 -> 8, its snapshots 2 -> 8, Chapter_Ism_3_3 2 -> 8).
+
+## Fix: Lysander's Charge (2026-11-22)
+- `SID_FW_突進（騎馬）` did nothing in game. All four vanilla charge skills (効果 16) force-equip `IID_猛撃` and the copy had it
+  removed. It is now identical to `SID_突進（味方）` (forced IID_猛撃, Atk +25, Hit +80) except 戦闘モーション = `Charge`:
+  with the Onslaught weapon a horse rider uses its W0 animation row (e.g. AB_999MD_W0), whose only clip is `Charge`
+  (no AttackR / Onslaught1 there). No save change needed (same SID).
+
+## Squad icons 6-8 and Boons of Salvation EXP x10 (2026-11-22)
+- Mods/romfs/Layout/Textures/Icon_System.arc.zst: the game's own archive (from the user's dump) with 12 textures added after
+  the original 481 (unchanged, same order): IconUnitNum06/07/08_Num^q, _Leader^q, _Facility^q (70x70) and
+  IconPageTab_UnitNum06/07/08^q (28x28), RGBA8 sRGB like their 05 counterparts. The game already had 01-05.
+  Badge art: digit-free backgrounds rebuilt from the 1-5 badges; digits drawn in TeX Gyre Schola Bold, cream (255,237,209) with
+  a 4 px dark (17,34,36) outline, matched to the existing digits. Even numbers use the blue frame, odd the tan one.
+  Texture layout note: this BNTX's block-linear GOB order is x[0:4] | y0<<4 | y1<<5 | x4<<6 | y2<<7 | x5<<8.
+- Boons of Salvation (Reward.bin 因果報酬, kind 1 "Increased Exp", operation 4): EXP = base * (100 + value) / 100 in
+  main 0x9EC440. Code patch folder "Boons EXP x10" makes it base * (100 + 10*value) / 100 (0x9EC790/0x9EC794 + 3 padding words
+  at 0x9EC814). Levels: +100/+200/+300/+400/+500%. Operation 4 is used only by the EXP boon. The menu still shows +10..50%;
+  Achievement.msbt (CNzh, USen) help text for MATID_H_Reward_ExpUp now says the real bonus is 10x the shown %.
+
+## Castor always uses body CD_348a (AssetTable.bin)
+- Same approach as Majide: every row matched by `AID_カストール` that sets a body, plus his named rows, now uses `CD_348a`
+  (the body of the game's own "カストール-騎士" preview row). 8 cells: main row (was CD_110), default costume/hub/demo
+  (CD_110), no-waist-weapon variant (CD_110(-B)), knight variant (CD_348d), and named rows カストール, カストール-槍,
+  ルック確認_カストール, CS_カストール (all CD_110). Head, hair, colours, material and footsteps unchanged.
+
+## Timeskip folder made compatible (2026-11-22)
+- "Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin" replaced with the same combined AssetTable as Mods
+  (timeskip looks in the toggle form + Part 1 class looks + Majide's cape + Castor CD_348a). Whichever folder the
+  emulator lets win, the result is the same. The original timeskip file is no longer used.
+
+## Fix: Icon_System.arc.zst broke every icon in it (2026-11-22)
+- The first build's BNTX ended its texture data (BRTD) without padding, so the BRTD block size and the _RLT offset were not
+  multiples of 0x1000. The game uses that block as one GPU memory pool, so the whole file failed and all icons from it
+  (map, menu, status) went blank.
+- New builder (icon144/bntx2.py) rebuilds the game's original file byte-for-byte when nothing is added. The new file adds the
+  12 textures in their sorted slots (after IconPageTab_UnitNum05 and IconUnitNum05_Num), pads BRTD to 4 KB (data
+  0x59000-0x938000, _RLT at 0x938000), keeps the original string-table order, and is zstd-compressed with a checksum like
+  the original. All 481 original textures are byte-identical.
+
+## Part 2 clear data: 11 units registered (saves)
+- The Part 2 clear data is a 9-slot block in GameUserData (one roster per route: Cai, Dietrich, Theodora, Leda, Bertrand,
+  Talimun, Orchel, Anatolia, Part 3). Theodora's roster was written once at the start of Part 2 Chapter 1 (61 units,
+  each saved +5 levels) and never refreshed.
+- The game skips any unit whose Person.bin `フラグ` has bit 0x08 (store function main 0x8F9644). Vanilla sets it on the gods,
+  Anna, Klapka, Centurio and Aswan, so Anna, Aswan, Aurora, Centurio, Credna, Jurah, Kalla, Klapka, Mars, Smyrnos and
+  Tahonia were never stored. Castor and Fortuna are in the roster.
+- Auto and Chapter_Ism_3_3: those 11 records (copies of their current army records) appended to Theodora's roster,
+  count byte (slot header +5) 61 -> 72. Army, mounts, battalions, convoy, flags and the rest of the clear data unchanged.
+  Restart snapshots carry no roster. Part_Ism_3 / Chapter_Ism_3_1 / 3_2 not changed (their Chapter 2 join would import the
+  roster on top of the units already added there).
+
+## AssetTable rebuilt on the original timeskip file (2026-11-22, spell fix attempt)
+- Earth's Jaws (Anatolia, Hong Hua) and Nosferatu (Sha Lan) stopped working at about the time the combined AssetTable
+  (toggle + "Part 1 class looks", first shipped in the Majide cape update) replaced the original timeskip file.
+- That build added up to 126 condition lines to 92 character rows (the original game's largest row has 29). Total condition
+  terms went from about 17,000 to 67,000. Those extra lines only apply in class outfits, which the Person.bin lock
+  never allows, so they do nothing you can see. Most likely they push the game past a limit when it reads the table.
+- New AssetTable = the original "Timeskip looks in Part 1" file + the 12 body swaps for Majide's cape (CD_095) and
+  Castor (CD_348a). Spell rows are untouched. Checked by simulation: 92 characters, their classes, Part 1 / Part 3 / hub,
+  default outfit = identical looks to the previous build (0 differences in 51,000 cases).
+- The same file is in Mods/romfs/GameData and in "Timeskip looks in Part 1/Romfs/GameData".
+- Lost: only the class-outfit behaviour (Part 1 outfit in class outfits, Part 3 toggle), which the outfit lock already disables.
+- Follow-up: the real cause was in the save. Anatolia had two spells equipped at once, and Sha Lan had a spear and
+  Nosferatu equipped at once. Re-equipping in game fixed both. The rebuilt AssetTable stays: it gives the same looks
+  with a much smaller table, but it was not the fix.
+
+## Maria (玛娜 / Mahna) as a playable Dancer (2026-11-23)
+- Skill.bin: three player copies of her Part 3 enemy songs, unchanged in effect, with learn priority 1 and equip
+  priority 121 (support-art slot, like Hunting Chant) so they can be equipped as arts:
+  `SID_FW_熱狂の歌（マーナ）` Song of Passion (Str/Mag ×1.5 to allies within 5), `SID_FW_冷狂の歌（マーナ）` Song of
+  Icewater (Def/Res ×1.5 within 5), `SID_FW_狂騒の歌（マーナ）` Song of Madness (Confusion on foes within 5).
+  No use limit, no HP cost, no Blaze needed. The enemy versions are untouched.
+- Growth.bin: new level-up list `LID_マーナ` with the three songs at Lv 1.
+- Person.bin `PID_マーナ` (her base entry; the enemy entries are separate and unchanged): flags 38 and rank 1 like
+  Castor/Fortuna, class Dancer, lists `LID_汎用` + `LID_マーナ`, forced skills Underworld gauge (`SID_冥府値`) +
+  her crown Diadem of Duality + her two markers, no longer in the Underworld Army, no enemy auto-growth.
+  Bases HP 27 / Str 9 / Mag 6 / Dex 10 / Spd 12 / Lck 7 / Def 6 / Res 7 / Cha 10.
+  Growths HP 50 / Str 45 / Mag 40 / Dex 65 / Spd 70 / Lck 40 / Def 35 / Res 45 / Cha 65 (dancer profile, close to Leda's).
+- The Moonstone (`IID_天弦・月白`) is a normal accessory (same type as rings): Res +5 and Diadem of Duality.
+- Save side (needs your latest save): Maria joins at Lv 50 as a Dancer with stat gains worked out from her growths
+  + the Dancer modifiers (HP +29, Str +26, Mag +24, Dex +41, Spd +41, Lck +24, Def +17, Res +24, Cha +41),
+  every class unlocked, all weapon masteries maxed, the three songs learned and equipped, Whirlwind Blade and
+  Moonstone equipped, join/met flags set.
+- Save side: every unit with more than one weapon/spell equipped keeps only the first one. In the save from earlier
+  this was Cai, Anatolia, Hong Hua, Sirocco, Nydine, Sha Lan, Ultand and Ninae.
+
+## Learnsets for Fortuna and Maria, Maria's alternate look (2026-11-23)
+Growth.bin (built from the pre-Maria Growth.bin, so LID_マーナ is made once with everything in it):
+- Rows follow the base game's pattern: (level, type, rank, skill). Types: 0 sword, 1 lance, 2 axe, 3 bow, 4 fist,
+  5 black magic, 6 white magic, 8 infantry, 10 armor, 12 command; ranks 3/5/7/9(/11).
+- `LID_フォトナ` (Fortuna): keeps Lv 20 Fortune's Dance+ / Lv 35 ++, plus 43 rows:
+  Sword Haze Slice / Destreza / Gale Blow / Fateful Strike; Lance Flowing Spear / Jab / Graceful Blow / Brilliant Strike;
+  Axe Half Spike / Discerning Blow / Lightning Axe / Focused Strike; Bow Warning Shot / Ward Arrow / Spirit Bow / Twin-Shot Flow;
+  Fist Cautious Blow / Curtail Magic / Spirit Fist / Saving Fist; Black Wind / Thunder / Cutting Gale / Thoron / Excalibur;
+  White Heal / Restore / Recover / Warp / Fortify; Command Draw Back / Lend Luck / Lend Luck+ / Swap / Lend Luck++;
+  Infantry Evasion / Avoid Fatality / Evasion+ / Avoid Fatality+; Armor Resist Stance / Resistant Armor / Resistant Armor+ / Luck Fend.
+- `LID_マーナ` (Maria, 46 rows): Lv 1 her three songs; Sword Sunder / Shadow Gambit / Mist Reaper / Dark Ray;
+  Lance Flowing Spear / Defending Spear / Frozen Spear / Frozen-Spear Slice; Axe Smash / Magic Throw / Devilwind Flurry / Magic Breaker;
+  Bow Vital Shot (急所撃ち) / Encloser / Sneaky Shot / Leaden Draw; Fist Deal Death / Fading Blow / Razor Fist / Assassin's Fist;
+  Black Blizzard / Wind / Ice Blade / Cutting Gale / Luna Λ; White Heal / Silence / Freeze / Berserk / Fortify;
+  Command Distraction / Rein / Distraction+ / Rein+ / Lend Dexterity++; Infantry Dodge / Surprise Attack / Dodge+ / Pass;
+  Armor Crit Defense / Armored Leap / Armored Leap+ / Dexterity Fend.
+- Every skill ID checked against Skill.bin; every spell's forced item exists. Table index, row indices (0..n per list),
+  list name in every row and the list count in the instance record all checked. Earlier edits had left 17 rows in
+  Anna, Mars, Jurah, Smyrnos, Credna and others sharing a global row ID with a neighbour; they now have unique IDs
+  (the base game has none shared). No row content changed.
+Person.bin: Fortuna's learn lists are now `LID_汎用` + `LID_フォトナ` (she had no generic list, so no weapon-rank
+skills such as Swordfaire). Maria also carries a hidden marker `SID_[e]FW_mk_MariaLook`.
+Skill.bin: `SID_[e]FW_mk_MariaLook`, a copy of the hidden marker `SID_マーナ本人` (no effect).
+AssetTable.bin (both copies): the game's own "Martira" look row for Maria (body CD_105, head HD_104, hair HR_105,
+accessory AC_105, face AF_105, expression AE_105F) now also applies when she has the marker. So playable Maria uses
+that look and every enemy Maria keeps CD_104. Simulated: playable Maria → CD_105/HD_104/HR_105/AC_105; enemy Maria
+(Ranger, Apsara) → CD_104/HD_104/HR_104/AC_104. Nothing else in the table changed.
+Saves (Auto and Chapter_Ism_3_3 from the 2026-11-23 upload; the rest unchanged):
+- Maria added (Lv 50 Dancer) with the learnset already learned (the generic list's top skills + her list, keeping only
+  the top of each +/++ chain), her 10 spells, arts equipped: the three songs + Dark Ray + Encloser; skills equipped:
+  Swordfaire, Bowfaire, Dodge+, Pass, Dexterity Fend.
+- Fortuna: the generic list's top skills + her learnset added to her learned skills (54), and her 10 spells added.
+- One weapon/spell equipped per unit. Auto had: Anatolia (Glass Wheel + Earth's Jaws), Hong Hua (Sword of Judgment +
+  Earth's Jaws), Sha Lan (Guandao + Nosferatu), Cai (Shining Spear + Seraphim), Nydine (Thoron + Cutting Gale),
+  Ninae (Silver Spear + Nosferatu), Sirocco (Levin Sword + Thoron), Ultand (Silver Spear + Aura). The first one stays equipped.
+
+## Part 2 clear data: squad icons fixed, Maria added (2026-11-23, saves)
+- Each unit record ends with the unit's army number (the byte the save editor reads as the unit number). The game
+  writes 0 there in Part 2 clear data. The 10 units I copied in from the live army kept their numbers (Anna 59,
+  Aswan 29, Aurora 60, Centurio 44, Jurah 64, Kalla 65, Klapka 41, Mars 62, Smyrnos 63, Tahonia 45). The clear-data
+  screen matched those numbers against your current squads, so Aswan/Tahonia (squad 7) and Centurio/Aurora (squad 1)
+  showed squad icons. All are now 0, like the game's own records.
+- Maria added to the same route roster (Theodora's), copied from the live army with her number set to 0. Roster 72 -> 73.
+- Done in Auto and Chapter_Ism_3_3 (main data; the snapshots inside have no Part 2 roster). Live army unchanged.
+
+## Maria: no underworld look, white vihuela (2026-11-23, AssetTable.bin)
+- Cause: Part 3's timeline switches on the look token `AID_マリア冥将` from "3部開始" onward (with the other Underworld
+  Generals: Dagda, Shinra, Hyoshi, Baan-Baan, Breza). Row 2225 (`AID_マーナ` + that token) gives every Maria the
+  underworld animation set `AB_104bFA` and the keyword `SID_冥界兵` (underworld eyes). Playable Maria shares
+  `AID_マーナ`, so she got it too.
+- Row 2225: the two `AID_マーナ` conditions now also need `!SID_[e]FW_mk_MariaLook`, so playable Maria is excluded.
+  Enemy Maria in Part 3 still gets the underworld look.
+- Row 2595 (cutscene vihuela: dark Moonstone `EV_007b` when the token is on): same exclusion, so she gets the white
+  Moonstone `EV_007` there.
+- Simulated: playable Maria → CD_105 / HR_105, normal animation set, no underworld keyword. Enemy Maria in Part 3 →
+  AB_104bFA + SID_冥界兵, as before.
+- Her Moonstone in the save is the white one (`IID_天弦・月白`). My insert script had written the wrong Item.bin row
+  number into its equip bytes (767 instead of 771; the save editor's item list drifts from row 608 on). The game
+  already corrected it in your save. Re-checked every unit with the right row numbers: no double equips, no wrong rows.
+
+## Maria: hidden skill, song fix, build, growths (2026-11-23)
+- Hidden skill "Improvised Encore / 即兴返场" (`SID_[e]FW_Maria_encore`, forced in Person.bin): after Song of Passion,
+  Song of Icewater or Song of Madness she can still attack. It is a copy of Leda's Improviso (`SID_即興`) without the
+  Overblaze requirement; her three song copies now name it as their continue-action condition (field 55, value 3 in
+  field 56, exactly like Leda's songs). Untested.
+- Song fix: in your save the game had dropped Icewater and Madness from her learned skills and kept only Passion. All
+  three sat at Lv 1 in `LID_マーナ`; every base-game list has at most one art per level, so they are now Lv 1 / 2 / 3.
+  Icewater and Madness are back in her learned skills in the save.
+- Growths: every playable unit has its base-game growths +10 per stat. Her base-game spread (370 total) +10 would be
+  460; my dancer spread was 455. Def 35 -> 40, so she is now HP 50 / Str 45 / Mag 40 / Dex 65 / Spd 70 / Lck 40 /
+  Def 40 / Res 45 / Cha 65 = 460. Her Def gains in the save follow (17 -> 19).
+- Build (save, Auto only): abilities Swordfaire, Divine Might, Divine Dexterity, Dexterity Fend, Lightning Reflexes;
+  arts Song of Passion, Song of Icewater, Song of Madness, Mist Reaper, Leaden Draw (Dance is always there from the class).
+  Inventory: Silver Sword +3 (equipped), Whirlwind Blade +3, Cleansing Blade +3, Silver Bow +3, Moonstone and
+  Kalla's Needle (both equipped). Silver Sword +3, Silver Bow +3 and Kalla's Needle came from the convoy; her
+  Levin Sword +3 went back into it. Every other unit unchanged.
+- Note: Castor never got the +10 growths (still his base-game 55/50/30/55/45/35/45/30/50).
+
+## Standalone mod: Maria Not Undead (2026-11-23)
+- Separate folder with only the undead-look fix: the base game AssetTable.bin with rows 2225 and 2595 changed.
+  Their AID conditions now also need "!青軍" (not player side) and "!SID_[e]FW_mk_MariaLook". No flags changed: the
+  look comes from the Part 3 timeline token AID_マリア冥将. Replaces any other AssetTable.bin if installed with one.
+
+## Castor: +10 growths (2026-11-23, Person.bin)
+- PID_カストール growths 55/50/30/55/45/35/45/30/50 (395) -> 65/60/40/65/55/45/55/40/60 (485), like every other
+  playable unit's base-game growths +10. Only his row changed. Applies to his future level-ups; his current stats in
+  the save are what he already gained.
+
+## Every unit reset to Lv 50 with recalculated stats (2026-11-23, save Auto)
+- Gains = (personal growth + current class growth bonus + max-bond growth bonus of the assigned mount) x 49 level-ups,
+  rounded down; the leftover goes into each stat's progress byte. Capped at the unit/class cap. Level 50, exp 4900,
+  current HP = new max HP. Nothing else in any unit record changed; 73 units.
+| Unit | Old Lv | Class | Mount | Old stats (HP Str Mag Dex Spd Lck Def Res Cha) | New stats |
+|---|---|---|---|---|---|
+| Eshmel | 64 | JID_ザ・トライデント | - | 100 64 58 57 57 58 62 61 60 | 89 54 48 47 47 48 52 51 50 |
+| Anatolia | 50 | JID_覚者 | - | 76 34 60 43 49 46 31 50 48 | 75 32 62 44 48 49 31 49 49 |
+| Hong Hua | 50 | JID_ドルイド | - | 75 29 59 48 46 36 36 50 41 | 75 29 60 48 46 36 36 50 41 |
+| Yang Jie | 49 | JID_バトルモンク | - | 85 44 45 34 40 38 34 48 31 | 85 45 45 35 41 38 34 48 31 |
+| Guzran | 51 | JID_ソードマスター | - | 83 56 22 54 57 46 38 22 39 | 83 55 21 53 56 45 37 21 37 |
+| Sha Lan | 49 | JID_ホーリーランサー | - | 76 37 46 45 34 43 41 51 41 | 77 39 45 46 35 42 43 51 40 |
+| Halvin | 49 | JID_バトルマスター | - | 79 50 27 54 43 40 40 27 38 | 80 51 26 54 43 40 41 26 39 |
+| Bertrand | 49 | JID_バトルマスター | - | 90 63 18 49 41 32 48 22 48 | 92 65 18 50 42 32 50 21 50 |
+| Cai | 49 | JID_カラドリオス | RID_赤羽のメガニウス | 85 52 46 47 44 40 40 37 39 | 86 54 48 47 44 41 41 37 40 |
+| Theodora | 60 | JID_戦象兵 | - | 114 57 37 48 45 44 56 43 53 | 99 49 27 43 36 37 45 31 46 |
+| Dietrich | 51 | JID_ソードマスター | - | 86 55 29 65 57 48 41 28 57 | 86 55 28 65 57 48 39 27 56 |
+| Leda | 54 | JID_踊り子 | - | 77 44 38 59 68 36 32 38 69 | 75 41 37 57 65 35 30 36 65 |
+| Orchel | 51 | JID_鍛冶師 | - | 73 67 52 34 19 27 56 58 53 | 72 68 51 35 18 25 56 57 52 |
+| Talimun | 52 | JID_トリックスター | - | 86 44 54 49 52 61 33 46 48 | 85 44 52 47 53 60 33 44 46 |
+| Dadao | 49 | JID_フォートレス | - | 94 61 21 37 31 28 61 25 33 | 95 61 20 37 30 28 61 26 34 |
+| Nezha | 51 | JID_バトルマスター | - | 87 57 25 48 49 36 45 27 35 | 87 57 24 46 47 35 45 26 34 |
+| Simon | 54 | JID_バトルマスター | - | 95 65 22 45 38 51 50 26 39 | 92 62 20 42 36 48 48 24 37 |
+| Fianna | 54 | JID_バイヴ・カハ | RID_ダークペガサス | 74 34 70 46 45 36 30 53 44 | 71 33 69 44 45 31 29 49 40 |
+| Nydine | 54 | JID_カラドリオス | RID_黒羽のマジニウス | 88 46 49 47 50 39 38 36 40 | 85 42 48 44 50 38 35 34 38 |
+| Ursula | 55 | JID_踊り子 | - | 77 44 40 61 57 47 34 35 62 | 74 41 38 59 53 44 32 33 58 |
+| Inyoni | 55 | JID_マスターアーチ | - | 83 61 25 57 44 46 42 32 35 | 80 57 23 55 40 43 39 30 34 |
+| Ludia | 53 | JID_オリハルディア | RID_汗血馬 | 87 47 22 55 59 40 48 28 37 | 86 46 20 53 57 38 47 26 35 |
+| Loretta | 51 | JID_聖天翼兵 | RID_レッドファルコン | 75 44 38 45 60 43 35 46 35 | 75 44 38 44 60 42 34 45 34 |
+| Ninae | 50 | JID_ホーリーランサー | - | 87 49 35 46 35 49 46 52 40 | 87 49 36 45 36 49 46 52 39 |
+| Creek | 50 | JID_オリハルディア | RID_汗血馬 | 87 55 17 54 56 39 49 31 39 | 88 56 17 55 57 39 50 30 39 |
+| Nathan | 49 | JID_ドラゴンマスター | RID_レッドバウ | 90 68 19 61 36 32 48 25 36 | 91 70 19 63 37 33 50 26 36 |
+| Diego | 51 | JID_シャドーシーカー | - | 83 48 22 63 56 41 34 26 35 | 83 47 21 61 57 42 33 26 35 |
+| Seteth | 51 | JID_セーレ | RID_ユニコーン | 90 51 38 51 45 42 43 50 49 | 89 49 39 50 43 41 41 50 48 |
+| Mu | 50 | JID_バトルマスター | - | 87 58 22 49 45 32 45 29 40 | 77 48 12 38 35 22 36 18 30 |
+| Olympia | 49 | JID_ワイズマン | - | 72 32 56 37 38 50 29 49 44 | 72 31 59 36 37 52 30 52 43 |
+| Buccar | 49 | JID_フォートレス | - | 95 57 20 40 27 28 59 24 36 | 96 58 20 41 28 28 60 25 37 |
+| Sirocco | 52 | JID_ハイエピタフ | RID_ユニコーン | 83 49 51 56 51 48 40 45 45 | 82 50 50 54 51 45 40 44 44 |
+| Mikaela | 54 | JID_バトルマスター | - | 93 62 27 42 41 37 49 27 46 | 90 59 24 39 38 34 47 25 44 |
+| Jasmine | 54 | JID_フォートレス | - | 98 53 21 47 32 36 64 28 45 | 95 50 20 44 30 34 60 28 43 |
+| Catania | 54 | JID_聖天翼兵 | RID_ペガサス | 79 42 40 53 64 50 36 52 48 | 77 40 38 50 63 47 34 51 45 |
+| Nuzzuo | 51 | JID_シャドーシーカー | - | 86 53 18 52 64 36 27 26 37 | 86 52 18 52 64 36 26 26 37 |
+| Io | 50 | JID_オリハルディア | RID_ロシナン | 90 48 23 53 43 44 53 34 39 | 90 48 23 53 43 43 53 33 38 |
+| Noctula | 50 | JID_バトルマスター | - | 91 57 20 41 43 37 47 23 36 | 91 58 19 41 43 36 48 22 36 |
+| Majide | 51 | JID_バトルマスター | - | 102 64 17 36 30 32 48 17 22 | 99 63 17 35 29 31 48 16 22 |
+| Fabio | 50 | JID_ドルイド | - | 74 27 63 44 41 39 26 51 35 | 74 27 64 44 41 39 26 51 35 |
+| Esmeralda | 50 | JID_ホーリーランサー | - | 92 58 28 38 39 42 51 35 36 | 92 58 28 37 36 41 52 36 35 |
+| Tobias | 52 | JID_グレートナイト | RID_黒馬 | 100 72 19 43 36 39 58 26 39 | 99 70 18 41 35 37 56 25 38 |
+| Lysander | 51 | JID_グレートナイト | RID_ユニコーン | 91 52 25 47 48 36 53 36 38 | 92 52 24 46 46 34 53 34 37 |
+| Alexandra | 53 | JID_聖天翼兵 | RID_ブーケパラス | 74 43 38 47 64 57 35 56 52 | 73 42 37 45 63 55 34 54 50 |
+| Troy | 53 | JID_バトルモンク | - | 88 60 46 42 57 36 45 46 36 | 86 58 44 40 54 35 44 44 35 |
+| Bonaventure | 50 | JID_ヴァルキュリウム | RID_黒馬 | 79 42 55 50 45 40 38 45 47 | 79 37 55 50 47 44 37 46 48 |
+| Sofia | 53 | JID_ワイズマン | - | 73 30 58 40 34 50 28 57 42 | 71 28 56 38 33 47 27 55 40 |
+| Lilian | 55 | JID_ボウナイト | RID_馬 | 82 48 30 65 51 51 42 39 35 | 80 45 27 61 48 47 40 37 34 |
+| Gaitz | 48 | JID_ドラゴンマスター | RID_バウ | 87 58 20 49 44 38 47 30 44 | 89 63 20 52 47 39 48 30 45 |
+| Dante | 48 | JID_ドルイド | - | 69 28 58 43 44 44 22 47 35 | 69 28 60 44 46 45 22 49 35 |
+| Tahonia | 49 | JID_ジ・エターナル | - | 97 63 10 47 34 27 52 31 40 | 98 66 10 49 35 27 55 32 41 |
+| Aswan | 49 | JID_マスターアーチ | - | 76 47 14 64 41 36 34 21 29 | 77 48 14 65 42 37 35 21 30 |
+| Peppe | 49 | JID_シャドーシーカー | - | 72 39 24 50 64 46 30 32 35 | 73 39 25 52 66 47 30 33 34 |
+| Goliath | 50 | JID_フォートレス | - | 102 65 11 35 23 30 63 24 28 | 99 65 11 34 23 30 63 24 28 |
+| Maxim | 49 | JID_バトルマスター | - | 82 50 19 47 54 39 39 26 43 | 84 52 19 46 52 39 42 25 44 |
+| Castor | 49 | JID_バトルマスター | - | 86 55 20 45 39 31 47 23 43 | 91 60 25 50 44 36 52 28 49 |
+| Centurio | 47 | JID_フォートレス | - | 89 51 21 45 36 27 62 28 35 | 92 53 22 47 37 28 65 31 37 |
+| Peter | 49 | JID_ボウナイト | RID_馬 | 83 46 21 64 47 39 41 32 35 | 83 47 20 65 48 39 40 32 35 |
+| Tialla | 49 | JID_ドルイド | - | 68 25 57 44 39 47 21 45 41 | 68 26 59 44 40 48 21 47 42 |
+| Aurora | 49 | JID_ザ・トライデント | - | 77 56 46 36 37 55 62 53 52 | 78 57 47 37 38 56 63 54 53 |
+| Ultand | 49 | JID_ホーリーランサー | - | 82 44 41 39 35 52 45 47 47 | 83 45 43 40 36 52 46 48 47 |
+| Credna | 53 | JID_ジ・エターナル | - | 101 69 25 53 57 42 51 37 57 | 98 67 24 51 54 40 49 35 54 |
+| Kiroc | 48 | JID_ボウナイト | RID_黒馬 | 90 49 17 57 57 38 38 24 32 | 92 51 18 60 60 39 39 25 33 |
+| Anna | 48 | JID_トリックスター | - | 74 34 37 44 52 47 27 38 31 | 75 35 38 45 54 48 28 39 32 |
+| Benditz | 47 | JID_戦車兵 | RID_汗血馬 | 88 47 20 56 33 30 44 24 34 | 88 47 20 57 34 32 43 25 34 |
+| Zarcone | 47 | JID_ドラゴンマスター | RID_ブラックバウ | 82 47 20 56 46 35 38 29 26 | 83 50 20 58 51 35 39 31 28 |
+| Jurah | 48 | JID_ジ・アヴァタール | - | 74 25 76 40 40 45 32 72 56 | 75 26 78 41 41 47 33 74 58 |
+| Fortuna | 48 | JID_ジ・アプサラス | - | 76 48 48 58 63 55 46 50 67 | 77 49 50 59 65 57 47 51 69 |
+| Mars | 48 | JID_ザ・ブレイド | - | 97 66 19 55 42 43 55 34 51 | 99 68 19 56 43 45 57 35 52 |
+| Smyrnos | 46 | JID_ジ・アヴァタール | - | 73 21 74 41 40 47 32 69 55 | 75 22 79 43 42 50 34 74 58 |
+| Klapka | 46 | JID_グレートナイト | RID_汗血馬 | 86 50 12 45 28 26 59 22 33 | 89 53 12 49 29 27 64 24 35 |
+| Kalla | 46 | JID_ジ・アプサラス | - | 82 48 29 63 62 45 34 35 61 | 85 50 31 67 65 48 36 37 64 |
+| Mahna | 50 | JID_踊り子 | - | 77 42 35 61 62 39 30 37 65 | 77 42 35 61 62 39 30 37 65 |
+
+## Lv 50 reset — skill growth bonuses added (v2)
+The first reset left out growth bonuses that come from skills. Recalculated with work153/lv50b.py from the pre-reset Auto save. Skills scanned: personal (forced), class skills (Job 所持スキル), learned skills in the save. Level-gated tiers are counted only for the level-ups where they apply.
+- Mu: Growth Signs (SID_成長の兆し, +20 all stats, all 49 level-ups) → 87/58/22/48/44/32/46/28/40 (v1 had 77/48/12/38/35/22/36/18/30)
+- Benditz (Chariot): Chariot's Path Lv35 tier ×10 level-ups + Lv45 tier ×5 → 90/48/21/58/34/32/45/25/35
+- Theodora (War Elephant): Elephant's Path Lv45 tier ×5 → 99/50/27/44/36/37/46/32/46
+No other unit has a growth-boosting skill. Only these three unit records differ from v1.
+
+## Level-up quotes for units that had none
+Msg/{CNzh,USen}/Levelup.msbt.zst (built by work155/build.py, lines in work155/lines.py).
+The game picks lines by the unit's Person 識別子 + a variant digit (0 normally; some units have a 1 variant, e.g. Mu's Part 3 lines). Each unit has 9 lines: 3 level-up, great level-up (Max), poor level-up (Min), 3 skill level-up, skill mastered.
+- New labels (digit 0 and 1): Credna (Cla), Jurah (Jun), Kalla (Car), Smyrnos (Smi), Mars (Mar), Fortuna (Fot), Maria/Mahna (Mna).
+- Blank vanilla labels filled: Anna (Ann0, all 9 were empty), Aurora (Aur0, 6 empty; her 3 vanilla level-up lines kept).
+- Original lines untouched; re-encoding vanilla reproduces it byte-for-byte.
+
+## Level-up quotes v2: portraits, short voices, consistent voice
+- Each line now carries the attributes the game uses to show who is talking: speaker (portrait) and expression, with the
+  same speaker keys and expressions those characters use elsewhere (Maria uses the マリア portrait, the unmasked one).
+- Each new line also gets a PartVoice clip (a short reaction such as Laughter, Delight, Thought1). Every clip chosen is one
+  that character already uses somewhere in the game, so the sound file exists. Vanilla level-up lines are fully voiced
+  and keep their own voices.
+- First version copied Leda's attributes onto the new lines (would have shown Leda's face). Fixed.
+- Lines rewritten to match each character's existing speech: Fortuna uses 吾/汝 and archaic English, Kalla 吾 and formal
+  English, Mars no contractions, Smyrnos casual scholar, Anna's "Ahem!"/"Ohohoho", Maria's free-spirited traveller voice.
+- Vanilla lines and their attributes are byte-identical (checked).
+
+## Gods, Anna and Maria carried into Part 3 like normal recruits (Person.bin)
+- Anna, Aurora, Mars, Credna, Jurah, Kalla, Smyrnos, Fortuna and Maria: フラグ -> 39 (0x27) and 3部前 -> 2, the values
+  every normal Part 1/2 recruit has.
+- Was 63 (gods, Anna) / 38 (Fortuna, Maria). Bit 0x08 makes the game skip the unit when it writes the Part 2 clear data,
+  which is what Part 3 imports, so these units were dropped at the Part 3 join. Bit 0x10 (one extra deployment check) is
+  also cleared, as on normal recruits. Bit 0x01 added for Fortuna and Maria.
+- Nothing else in Person.bin changed (18 field changes, all listed above). Castor still 38; Klapka, Gradius, Tahonia,
+  Aswan and Centurio still have bit 0x08.
+
+## Maria portrait, Twin Jewels, Guiding Star, more Part 3 carry-over
+- Maria's level-up lines: speaker マーナ with Looks マルティラ (MPID Maria). That look is AssetTable row 2226
+  (CD_105 / HD_104 / HR_105 / AC_105), the same model as her unit. Previously speaker マリア, whose look is not tied to 105.
+  Short voices switched to clips the マーナ speaker uses (Laughter, Praise, Thought1, Contempt).
+- AssetTable row 2225 (underworld look): its Part 3 timeline alternative also needs `!AID_マルティラ`, so a Martila-look
+  portrait never gets the underworld eyes in Part 3. Applied to the main mod (both copies) and the standalone
+  "Maria Not Undead" mod. No other row changed (decoded compare).
+- Twin Jewels: Nathan only keeps his own bonus (Atk/Prt +4 near Creek), Creek only his own (Hit +15, AS +3 near
+  Nathan). Removed SID_[e]FW_Nathan_with_Creek / SID_[e]FW_Creek_with_Nathan from their forced skills.
+- Aurora's Guiding Star (terrain cost −1 aura, SID_[e]FW_Aurora): range 1–2 -> 1–5.
+- Klapka, Gradius, Tahonia, Aswan, Centurio, Castor: フラグ -> 39 and 3部前 -> 2, like normal recruits.
+
+## Orchel's Devotee: Orchel's side gives Hit instead of Avo
+- SID_[e]FW_Orchel_with_Diego (Orchel's copy, adjacent to Diego): Avo +20 -> Hit +20; Atk +4 unchanged.
+  Diego's own side (SID_[e]FW_Diego) still Avo +20, Atk +4.
+
+## Charge No Battle Scene (new toggleable code patch, untested)
+- New folder `Charge No Battle Scene/exefs/DB93B012…0000.ips` (22 IPS32 records, offsets = address + 0x100).
+- Where the game decides between a full battle scene and a map-only fight (function at main 0x007B3CE0, which then
+  calls 0x007BAA40 with w1 = 1 for a battle scene / 0 for map only): hook at its first instruction
+  (`mov w8,#0x59F8` -> `b 0x0070A344`). The hook runs in three padding gaps (0x0070A344, 0x0070E684, 0x00712244):
+  it reads the skill this fight uses ([[x0+0xA8]+0x28] & 0xFFF, the same index the function already uses), looks it up
+  in the skill table (0x022099F0), and if that skill's byte at +0x27A is 0xEE it calls 0x007BAA40 with w1 = 0, w2 = 0
+  (map only). Any other fight runs the original code unchanged. Null pointers / no skill fall through to the original.
+- Skill.bin: SID_FW_突進（騎馬） 配置確率 (offset 0x27A, unused for this kind of skill, 0 on every skill) = 0xEE as the marker.
+  Without the patch folder the marker does nothing. Benditz's and the chariots' Charge are not marked.
+- No overlap with any other patch folder (checked all IPS records).
+
+## Lv 50 army copied into every chapter-start save (Theodora Part 1 & 2, Eshmel Part 3)
+- Source: the Lv 50 Auto save (73 units, with the skill-growth fix). Script work160/army.py.
+- Saves: Chapter_Seo_1_1..1_12, Chapter_Seo_2_1..2_6, Part_Seo_2, Chapter_Ism_3_1..3_3, Part_Ism_3. Auto, Route_Ism, Part 0 saves untouched.
+- Every save now has all 73 units. Units already in a save were replaced in place by their Lv 50 record but keep that save's record ID and unit number; units the save didn't have were appended with a free unit number (no duplicates, checked).
+- Units only: each save keeps its own convoy, stable and battalions. Mounts travel inside the unit record, so units keep their mount. Battalions the save doesn't have were removed from the units that carried them.
+- Only the UnitPool block changed (plus the block-table pointer); all other blocks are byte-identical.
+| Save | Units before | Added | Battalions dropped |
+|---|---|---|---|
+| Chapter_Seo_1_1 | 0 | 73 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Inyoni, Ninae, Diego, Mu, Olympia, Buccar, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_2 | 3 | 70 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Inyoni, Ninae, Diego, Mu, Olympia, Buccar, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_3 | 4 | 69 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Inyoni, Ninae, Diego, Mu, Olympia, Buccar, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_4 | 3 | 70 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Inyoni, Ninae, Diego, Mu, Olympia, Buccar, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_5 | 5 | 68 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Inyoni, Ninae, Diego, Mu, Olympia, Buccar, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_6 | 28 | 45 | Yang Jie, Guzran, Halvin, Dadao, Nezha, Simon, Ninae, Mu, Mikaela, Noctula, Majide, Sofia, Dante, Goliath, Sha Lan, Ursula, Inyoni, Diego, Olympia, Buccar, Jasmine, Nuzzuo, Fabio, Esmeralda, Aswan, Peppe, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_7 | 69 | 4 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Ninae, Diego, Mu, Olympia, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_8 | 70 | 3 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Ninae, Diego, Mu, Olympia, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_9 | 70 | 3 | Yang Jie, Guzran, Sha Lan, Halvin, Dadao, Nezha, Simon, Ursula, Ninae, Diego, Mu, Olympia, Mikaela, Jasmine, Nuzzuo, Noctula, Majide, Fabio, Esmeralda, Sofia, Dante, Aswan, Peppe, Goliath, Maxim, Centurio, Tialla, Aurora, Ultand, Smyrnos |
+| Chapter_Seo_1_10 | 72 | 1 | - |
+| Chapter_Seo_1_11 | 72 | 1 | - |
+| Chapter_Seo_1_12 | 72 | 1 | - |
+| Chapter_Seo_2_1 | 72 | 1 | - |
+| Chapter_Seo_2_2 | 72 | 1 | - |
+| Chapter_Seo_2_3 | 72 | 1 | - |
+| Chapter_Seo_2_4 | 72 | 1 | - |
+| Chapter_Seo_2_5 | 72 | 1 | - |
+| Chapter_Seo_2_6 | 72 | 1 | - |
+| Part_Seo_2 | 72 | 1 | - |
+| Chapter_Ism_3_1 | 16 | 57 | Yang Jie, Sha Lan, Ninae, Noctula, Ultand |
+| Chapter_Ism_3_2 | 24 | 49 | Yang Jie, Noctula |
+| Chapter_Ism_3_3 | 73 | 0 | - |
+| Part_Ism_3 | 16 | 57 | Yang Jie, Sha Lan, Ninae, Noctula, Ultand |
+
+## Scripted guests replaced by your own units (Dispos, untested)
+- Maps: Theodora Part 1 (SC13_*), side stories in that timeline (SCXX_*), Part 2 (SC30_*), Eshmel Part 3 (SC00_06..16).
+- Every player-side map entry that used a scene-only copy of a playable character (e.g. PID_SC13_02_オルヘル, whose Person.bin オリジナル is PID_オルヘル) now names the real character, so the game deploys the unit from your army in that slot. Named entries are fixed deployments, so the unit is required. Flags, positions and everything else unchanged.
+- 177 entries in 20 map files (Part 3 maps had none: they already use the real characters). Two NPC-ally entries in SC30_03 (Aswan, Tahonia, force 3) moved to the player side (force 0).
+- Files: SC13_02.bin (7), SC13_04.bin (12), SC13_07.bin (1), SC13_13.bin (2), SC30_00.bin (8), SC30_01.bin (22), SC30_03.bin (24), SC30_05.bin (23), SC30_06.bin (23), SC30_07.bin (22), SC30_08.bin (22), SCXX_00.bin (3), SCXX_01.bin (1), SCXX_02.bin (1), SCXX_03.bin (1), SCXX_04.bin (1), SCXX_05.bin (1), SCXX_06.bin (1), SCXX_07.bin (1), SCXX_08.bin (1)
+- Lost with the guest copies: their scene-only skills, e.g. SID_敗北対象 (defeat if this unit falls), so those units falling no longer ends the map.
+
+## Dynamic enemy levels in story battles (untested)
+- How the game sets enemy levels (main 0x0122FBC0): base = average level of your 10 highest-level units, then clamped to
+  the chapter's range in BattleField.bin "レベル" (route / part / chapter -> 最小..最大). The clamp is skipped when 最小 is 0,
+  which is how dungeons/free battles stay dynamic. Enemies with 相対成長 get base + that offset; enemies with 固定成長 ignore it.
+- BattleField.bin: 最小 -> 0 on all 62 chapter rows, so every story chapter uses your top-10 average without a cap.
+  (Example with your Lv 50 army: Part 1 enemies +6..+14, Part 2 +10..+15, Part 3 +13..+18 -> about Lv 56-68.)
+- Person.bin: 104 fixed-level enemies changed to relative (固定成長 0, 相対成長 = old fixed level − reference):
+  side stories SCXX_00..08 (reference = the map's recommended level from BattleField 絶対, e.g. 38 vs 28 -> +10) and the
+  four route opening chapters SC11_01 / SC12_00 / SC13_00 / SC14_00 (reference 1).
+- Left fixed: Part 0 prologue maps (SC00_00..05), the strongman duels DB_01..09 (a set 20→50 ladder) and SL_01.
+- Strongman duels DB_01..09 now scale too: 固定成長 20/24/27/33/39/40/44/47/50 -> 相対成長 +0/+2/+4/+7/+10/+10/+12/+14/+15
+  (the old 20→50 ladder squeezed to +0→+15 above your top-10 average, in line with the story offsets).
+
+## Gentler Burst for Normal Units (new toggleable code patch, untested)
+- How the Burst max-HP penalty works (main 0x006DF0C8..): penalty % = 汚染_バースト減衰率 (30, Variable.bin) × the unit's
+  Burst count (unit +0x1F4, capped by 汚染_バースト最大数 = 3), so 30% / 60% / 90% of max HP. Units with
+  SID_増強無効_バースト take no penalty. Applies to every unit with the Underworld Blaze type, leaders and normal units alike.
+- Patch (folder `Gentler Burst for Normal Units`, 19 IPS32 records): hook at 0x006DF100 (`mul w23,w8,w24` -> branch) into
+  padding gaps 0x00712EE4, 0x00717CC4, 0x00719964. After the original multiply it checks whether the unit has
+  SID_ブレイズ可能 (the game's own cached skill handle at 0x0221987C, same bit test the game uses); if not, the penalty is
+  divided by 3: 10% / 20% / 30% per 1 / 2 / 3 Bursts. The 9 Overblaze units keep 30 / 60 / 90%.
+- No overlap with any other patch folder.
+
+## Stat caps raised from 99 to 255
+- Person.bin: stat caps (fields 98-106, HP..Cha) set to 255 for all 73 of your units (Lv 50 army).
+  Job.bin: class caps (fields 45-53) set to 255 for all 137 classes. The game uses the lower of the two, and
+  the engine already clamps any stat at 255, so 255 is the real ceiling (vanilla already does this for the
+  Balor dragon class and one character).
+- Enemies keep their own 99 caps on the Person side, so enemy stats are unchanged.
+- Lv 50 army recomputed without the 99 ceiling: Theodora HP 99 -> 107, Goliath 99 -> 102, Majide 99 -> 101,
+  Benditz small gains. Every other unit was under 99 already. Copied again into all 23 chapter-start saves.
+- Stats above 99 may not fit the status screen's two-digit boxes; check in game.
+
+## Maria's songs fill the Blaze gauge (2026-11-23)
+- Skill.bin: SID_FW_熱狂の歌（マーナ）, SID_FW_冷狂の歌（マーナ）, SID_FW_狂騒の歌（マーナ） 汚染値 0 -> 2, the same
+  as the standard dancer songs. Each song she plays adds +2 to her gauge.
+- Moonstone (IID_天弦・月白) unchanged: 汚染値 1, which the game adds per hit she lands in combat (main 0x6CD880:
+  gauge = used skill's 汚染値 + item 汚染値 × hits).
+- She has no Overblaze (no SID_ブレイズ可能), so a full gauge can Burst her; the gentler Burst patch applies to her.
+
+## Maria's songs need the Moonstone (2026-11-23)
+- Skill.bin: new marker SID_[e]FW_Moonstone所持 (copy of the game's own "carrying Answerer" marker SID_アンスウェラー所持).
+- Item.bin: Moonstone IID_天弦・月白 (and the dark version IID_闇弦・月白) grant that marker through 所持スキル, so it
+  counts while the item is anywhere in her inventory, equipped or not.
+- Skill.bin: her three songs (SID_FW_熱狂/冷狂/狂騒の歌（マーナ）) 必要スキル = the marker, so they can't be used unless
+  she carries a Moonstone. Gauge +2 per song kept.
+
+## Charioteer growths raised to 80 (2026-11-23)
+- Job.bin JID_戦車兵 and JID_戦車兵下馬 growth modifiers HP/Str/Mag/Dex/Spd/Lck/Def/Res/Cha
+  10/10/0/15/0/5/10/0/10 (60) -> 15/15/0/15/5/5/15/0/10 (80), the same total as the advanced classes.
+- Benditz recomputed at Lv 50: 90/48/21/58/34/32/45/25/35 -> 92/51/21/58/37/32/48/25/35. Copied into all 23 chapter saves.
+
+## Anna's base stats raised to the army average (2026-11-23)
+- Person.bin PID_アンナ bases HP/Str/Mag/Dex/Spd/Lck/Def/Res/Cha 22/3/2/8/10/5/4/4/2 (60) -> 25/6/6/9/11/8/5/6/4 (80);
+  the 73-unit average is 79.5.
+- Lv 50: 75/35/38/45/54/48/28/39/32 -> 78/38/42/46/55/51/29/41/34 (her saved level-up gains are unchanged; current HP
+  topped up to the new max in all 23 chapter saves).
+
+## Majide's Fear Nothing gets Hit (2026-11-23)
+- Skill.bin SID_恐れ知らず (Lv 20): Atk+3, Avo-30 -> Atk+3, Hit+15, Avo-30 when attacking first.
+  SID_恐れ知らず＋ (Lv 35): Atk+6, Avo-30 -> Atk+6, Hit+30, Avo-30. 命中 field set, third text argument added.
+- Msg CNzh/USen Skill.msbt MSID_H_Fearless (shared by both): text now lists Hit
+  (EN "grants Atk{0}, Hit{2} at cost of Avo{1}"; CN "攻击力{0}，命中{2}，回避{1}").
+
+## Command tags: Anna's Sleight of Hand fix, Maxim's Blink of an Eye buff (2026-11-23)
+- Why Sleight of Hand fired without Foul Play: a skill's 必要スキル is checked against the unit's own skills plus
+  the skills of the action being used (the game's own 業師＋ helper mixes both). Anna owns Foul Play as a
+  mastery skill, so "requires SID_トリック" was always true and the buff came after any assist-type command
+  (Swap, Shove, Draw Back, etc.). Maxim's vanilla Swap check and Sha Lan's helper had the same weakness.
+- Fix: new hidden per-action tags, added to each command's 同時習得 list (the same way combat arts carry
+  SID_戦技[補]/[攻]): SID_[e]FW_tag_Trick on Foul Play, SID_[e]FW_tag_Swap on Swap, SID_[e]FW_tag_Attract on Draw Back.
+  - Anna's three [付与] helpers now require tag_Trick + her tier.
+  - Maxim SID_[e]瞬転[付与] now requires tag_Swap OR tag_Trick; SID_[e]瞬転[効果] Avo 10 -> 50 (Def+5 kept).
+    Text MSID_H_Flickering (CN/EN) updated: "After using Swap or Foul Play, grants Def+5, Avo+50".
+  - Sha Lan SID_[e]FW_ShaLan now requires tag_Swap OR tag_Attract.
+- Untested; relies on command 同時習得 tags only counting during that command (as the art tags do).
+
+## Dante – Stage Directions rolls once per combat again (2026-11-23)
+- The Cha roll sat on Dante's aura skill (timing 14), which the game re-checks constantly, so it was on almost always.
+- Moved back to the per-combat helpers SID_[e]戦場の作劇[付与] / ＋[付与] / ＋＋[付与] (same slot as the base game),
+  using the receiving ally's full Cha (roll code 1016) instead of the base game's Cha ÷ 2 (1017). Aura skills
+  SID_戦場の作劇 / ＋ / ＋＋ no longer roll.
+- Text MSID_H_StageProduction: "Trigger % = that ally's Cha." / 「根据（该名我方的魅力）%几率发动。」
+
+## Mars – sword Rng +1 fixed (2026-11-23)
+- The game adds range skills (effect 3) in main 0x6E020C: weapon/art max range + the sum from 0x855760, which checks
+  each range skill's 必要スキル against the tags of the weapon or art being used. `SID_[e]戦神の眼[剣射程]` also
+  required SID_戦神の眼 (a skill Mars owns, not a weapon tag), so the check never passed.
+- 必要スキル is now just [['SID_剣']], like the game's own range skills (Darkwisp bracelet: SID_魔法[全]). The skill sits
+  only in Mars's forced list, so nobody else gets it.
+
+## Charge No Battle Scene: second hook (2026-11-23)
+- The first hook (0x007B3CE0) only covers normal fights. Skill commands go through a sibling function (0x007B4100):
+  any skill command that isn't a swap (effect 30) ends at 0x007B4244 with `mov w1,#1; mov w2,#1; b 0x007BAA40`,
+  i.e. a forced battle scene, so Lysander's Charge never reached the first hook.
+- New hook at 0x007B4244 -> padding gaps 0x00706944, 0x00707604, 0x0070A5E4, 0x00710B24: same check as the first
+  hook (the used skill's byte +0x27A == 0xEE) -> 0x007BAA40 with w1 = 0, w2 = 0 (map only); otherwise the original
+  w1 = 1, w2 = 1. Folder now has 46 records (the 22 old ones unchanged). No overlap with other patch folders.
+- Needs the "Charge No Battle Scene" folder enabled in Eden. Untested.
+
+## Chapter saves rebuilt so story joins don't reset units (2026-11-23)
+- Problem: replaying Theodora Part 1 Chapter 1 reset Theodora to Lv 1 while enemies were Lv 46. The original
+  Chapter_Seo_1_1 save holds no units; the chapter's opening adds Theodora fresh, replacing the Lv 50 copy, while the
+  other 72 pre-placed Lv 50 units pushed the enemy level (average of the top 10) to 46.
+- Rule now: a chapter save only gets Lv 50 copies of units that save already had, plus (only in saves that already
+  had 20+ units) units the story never adds later on that route (Maria). Units the story adds in a later chapter are
+  no longer pre-placed, so they join exactly as in the base game.
+  - Chapter_Seo_1_1: original (empty) save restored.
+  - Chapter_Seo_1_2..1_5: their 3-5 original units at Lv 50. 1_6..2_6 and Part_Seo_2: original units at Lv 50 (+ Maria).
+  - Part_Ism_3, Chapter_Ism_3_1..3_3: their original 16/16/24/73 units at Lv 50.
+- Auto (the live progress save, Lv 50 army) unchanged.
+
+## Charge item marker, Mars ranged sword clip, flame lords formally joined (2026-11-23)
+- Lysander's Charge still played the scene: Charge acts through its forced item (IID_猛撃), so the action has no
+  skill index and the first two hook checks never saw the marked skill.
+  - Item.bin: new IID_FW_猛撃騎馬 (copy of IID_猛撃) with 味 (+0x5F, unused for this item) = 0xEE.
+  - Skill.bin: SID_FW_突進（騎馬） 強制装備 IID_猛撃 -> IID_FW_猛撃騎馬. Benditz/chariots keep IID_猛撃 and their scene.
+  - Charge No Battle Scene: hook 2 (0x007B4244) rebuilt to check the skill marker, then the action item's +0x5F == 0xEE;
+    extra gap 0x00711FA4. 58 records.
+- Mars at range 2 with a normal sword used the Levin Sword ranged swing. AnimSet.bin (battle): AttackR = "&Attack1"
+  (the set's own melee clip) for ザ・ブレイド男剣/女剣 and マーズの熱剣 男/女 歩兵剣/騎馬剣. These rows had AttackR empty
+  (inherited the generic ranged clip).
+- Part 3: Variable.bin 初期値 0 -> 1 for 正式加入_<lord> and 正式加入_第二部正式クリア_<lord> for all 8 flame lords
+  (Theodora's were already on in your saves). The save only stores variables that differ from the default, so the
+  other seven now read as formally joined / Part 2 cleared. These are the flags that decide main-lord joining and
+  which Underworld General (冥将) versions appear. Also on from the start of a new game.
+
+## Chapter 1 replay: what happened, and your army put back (2026-11-23)
+- The Auto saved after replaying Theodora Chapter 1 has 0 units: starting a route replay empties the unit pool
+  (by design), so the pre-placed chapter saves were never the cause. The story then adds a fresh Lv 1 Theodora.
+- Theodora_Ch1_replay_Auto.zip: that same replay Auto with all 73 Lv 50 units added (Theodora Lv 50). When the opening
+  adds Theodora, the game sees she's already in your army and keeps yours (join is skipped for existing units).
+- 000_updated.zip: chapter saves back to the full 73-unit versions (the restricted rebuild is withdrawn).
+
+## Enemy levels count guest units (2026-11-23)
+- Theodora Ch2 soldiers came out Lv 12 = base 2 + their +10, with Lv 50 units in the army. The averaging loop
+  (main 0x0122F8E0) skips every unit that has SID_ゲスト (Guest). Units carried into a route replay count as guests,
+  so only the fresh route units (Lv 1-3) were averaged.
+- New exefs folder "Enemy Levels Include Guests": 0x0122F988 `tbz w0,#0,…` -> `b 0x0122F9B0`, so guests are averaged
+  too (forces 0 and 4, top 10 levels). 1 record.
+- Didn't help (Ch2 soldiers still Lv 12; the map has 3 slots and no guests). Folder replaced by
+  "Enemy Levels Whole Army": also 0x0122F908 `mov w8,#0x11` -> `mov w8,#0xF1`, so the average reads every force the
+  game treats as yours (0, 4, 5, 6, 7 - the same set it uses to check "is this character in your army"), not just
+  the on-map force and force 4. Benched units in a 3-slot chapter should now count. 2 records.
+- Still Lv 12 (Ch3 12-22) with code patches confirmed loading. Ch2 base 2 and Ch3 base 2-4 match the chapter's
+  最大 (2 / 4), so story battles also cap the base at the chapter's 最大 even when 最小 is 0.
+  BattleField.bin レベル: 最大 -> 99 on all 62 rows. With 最小 0 and 最大 99 the base is just your army average.
+  ("Enemy Levels Whole Army" kept: it makes benched units count in 3-slot chapters.)
+
+## Blaze Arts in early Part 1 replays (2026-11-23)
+- Orchel couldn't Blaze in Theodora Ch3: the replay save has 禁止_汚染 ("Blaze banned") = 1, which early Part 1
+  chapters set until the story unlocks Blaze. The game reads it from 24 places (menus, gauge gain, Blaze commands).
+- New exefs folder "Blaze Never Banned": renames the variable the code reads (rodata 0x01AE93D2 '_' -> '-', so it looks
+  up 禁止-汚染, which nothing sets) -> Blaze is never banned. Story scripts still set the old name harmlessly. 1 record.
+- Variable.bin: オーバーブレイズ許可_<lord> defaults -> 1 for all 8 lords and Eshmel (already 1 in your saves).
+- Still low after that. The base is only recalculated when you enter a new Part (main 0x00718380: skips unless the
+  Part number changed) and is kept in the game state (+0x44) for the rest of that Part. Your Part 1 replay got its
+  base at the route start, from the wiped Lv 1-2 army, and kept it.
+  "Enemy Levels Whole Army" now also NOPs 0x00718694 (`tbnz w24,#0,…`), so the base is recalculated at the start of
+  every chapter. 3 records.
+
+## Large deployment spot on Part 1 maps (2026-11-23)
+- Dispos SC11_*/SC12_*/SC13_*/SC14_* (44 maps): each player deployment group gets one 2x2 spot (サイズ = 2, anchor = top-left
+  tile, as in the base game's SC00 maps). Theodora's forced spot becomes the large one where she has one; otherwise an
+  empty spot. The footprint goes on tiles your units already stand on where possible; any small spots it covered
+  were moved next to the group. Spot count unchanged. Part 2 (SC00_07-15) already has large spots.
+- Groups with no room (only named units, or the edge of the map): SC11_01 Hero, SC11_01 Friends, SC11_03 Player, SC11_13 PlGest, SC11_13 PlGestGol, SC11_13 PlGestGol02, SC12_00 Player, SC13_00 Player_Retainers, SC13_02 Player2_Seo, SC13_02 Player2_Orh, SC13_13 Reinforcement_Player, SC13_13 Reinforcement_Anhatolyah, SC14_00 Player
+- Least certain (only 1 of 4 tiles known walkable): SC11_07 Player, SC12_01 Player, SC13_06 Player, SC13_13 Player1, SC14_03 Player
+
+## Mars ranged sword clip (2nd try), Lysander art-style camera (2026-11-23)
+- AttackR alone didn't change Mars's range-2 swing. AnimSet.bin: the magic-sword slots AttackM1/M2/M3/MC and SpecialMC
+  -> "&Attack1"/"&Attack2"/"&Attack3"/"&AttackC"/"&SpecialC" on the same 6 rows (ザ・ブレイド 男/女剣, マーズの熱剣 x4).
+- Lysander's Charge: 戦闘モーション "Charge" -> "強" (the strong-strike combat art motion), so the short cut-in before the
+  charge plays a combat-art character shot instead of the chariot charge shot. 表示 left at 7. Experimental: if the
+  charge stops working, set it back to "Charge".
+
+## Battalions re-assigned for all 50 infantry units (2026-11-23)
+- Both Auto saves (your progress save and the Theodora Ch1 replay save): every unmounted unit (Theodora excluded,
+  elephant) gets its own battalion picked for army, background and class (list in Battalions.txt). Each gets its own
+  pool entry (several units used to share one battalion's id); old entries they held are freed. Free pool entries
+  of the right type are reused, otherwise new ones are added (progress save +11, replay save +50 since its pool was
+  empty). Credna's record (non-standard tail) handled by hand.
+- Chapter-start saves not changed.
+
+## Large deployment spots: Part 2 + SCXX maps
+- Part 2 maps (SC30_00-08, incl. Theodora Part 2 Ch4 = SC30_05) and SCXX_00-07 now have a 2x2 large spot in every player deployment group. Only サイズ/配置X/配置Z changed (90 rows across 16 files).
+
+## Battalions on every chapter-start save
+- The infantry battalion assignment is applied to all Chapter_*/Part_* saves (Part 1 Ch1-12, Part 2 Ch1-6, Part 3 Ch1-3, Part starts).
+
+## Revert: Lysander's Charge camera (2026-11-23)
+- The "強" motion gave an odd camera angle. SID_FW_突進（騎馬） 戦闘モーション is back to "Charge" (Skill.bin is now
+  byte-identical to the version before that change; only that 2-byte string reference differed).
+
+## Charge fully reverted to the 2026-11-22 working version (2026-11-23)
+- Removed the "Charge No Battle Scene" code patch folder (delete it from your Eden mod list too).
+- Skill.bin SID_FW_突進（騎馬）: 強制装備 back to IID_猛撃, 戦闘モーション "Charge", marker byte 0x27A back to 0.
+  The row now matches SID_突進（味方） except 戦闘モーション, exactly as after the original fix.
+  (IID_FW_猛撃騎馬 still exists in Item.bin but nothing uses it.)
+
+## Lords and retainers never hostile (Anatolia/Sha Lan as Underworld enemies) (2026-11-23)
+- Cause: 敵対_<lord> (Variable.bin) makes a lord appear as an enemy in Part 3 (and Kai/Dietrich/Leda/Talimun also in
+  Part 2) unless that lord's side story or previous-Part route was cleared. Anatolia's was on in your saves, and
+  敵対_サラン follows it. The 正式加入 flags don't control this.
+- Variable.bin: 条件 of 敵対_ for all 8 lords -> [3部 AND !3部] (always false). Their retainers' 敵対_ flags
+  (Sha Lan, Tialla, Fabio, Bonaparte, Tobias, Buccar, Gates, Ursula, Diego) follow and become false too.
+- Saves: the stored 敵対_アナトリア / 敵対_サラン = 1 entries are removed from Auto, the replay Auto and every chapter save.
+
+## Maria's songs kept, clear-data squad icons, your new Auto (2026-11-23)
+- Cause of the lost songs: 習得優先 (Skill.bin field 12) is the upgrade tier (1 = base, 2 = +, 3 = ++). Her three songs
+  were all tier 1, and the game removed two of them from her learned and equipped skills during play (your save:
+  only Song of Passion left). Skill.bin: the three songs' 習得優先 1 -> 0, like Dance and personal arts, which the
+  game never prunes. Untested.
+- Your uploaded Auto: Song of Icewater and Song of Madness put back into her learned skills and equipped arts, right after
+  Song of Passion. Her record is in the second unit list (Part 3 squads), which the save editor doesn't list.
+- Clear data: my earlier number fix never made it into the later saves. In your Auto, the 10 units copied into the Part 2
+  clear roster (Anna, Aswan, Aurora, Centurio, Jurah, Kalla, Klapka, Mars, Smyrnos, Tahonia) had unit number and
+  battalion owner = their live army number. Both are now 0, like the game's own clear records. Also in Chapter_Ism_3_3.
+
+## Lysander's Charge: every animation change undone (2026-11-23)
+- Skill.bin SID_FW_突進（騎馬） is now field-for-field identical to the game's own SID_突進（味方） (Benditz's Charge):
+  戦闘モーション "Charge" -> empty (the vanilla value). "Charge" was the clip I picked on 2026-11-22; with it his
+  battle scene played the horse "Charge" clip, which is the 1-second odd camera.
+- Item.bin back to the version before IID_FW_猛撃騎馬 was added (that row was the only difference).
+- Code patch folder already removed. Nothing else in the mod touches his charge.
+
+## Lysander's Charge: real attack animation (2026-11-23, from your 999MD files)
+- Why it was black: a Charge with no motion plays the "Onslaught1" clip. Chariots and war elephants have one; the
+  heavy-cavalry sets (999MD/999FD) don't (your files have no Onslaught clip), so the scene fell back to the empty
+  default = black screen. Setting the motion to "Charge" played the short charge-up clip with no camera of its own
+  (the odd 1-second shot); "強" had no clip on this set (off-centre shot).
+- Skill.bin SID_FW_突進（騎馬） 戦闘モーション -> "AttackC" (critical hit; it uses the centred critical close-up camera).
+- AnimSet.bin rows 汎用男/女重装騎馬素手 (the set he uses while the Charge weapon is in hand): AttackC was empty -> 
+  AB_999MD_W1_AttackC / AB_999FD_W1_AttackC, the heavy-cavalry lance critical (exists in your files). Only unarmed
+  heavy cavalry use these rows, so nobody else changes. Untested.
+
+## Lysander's Charge back to vanilla; Maxim acts again after Swap / Foul Play (2026-11-23)
+- The AttackC attempt still gave a black screen. Undone: Skill.bin 戦闘モーション empty again (identical to
+  SID_突進（味方）) and AnimSet.bin back to the version before (rows 45/46 untouched; Mars's rows kept).
+- Maxim: new hidden skill SID_[e]FW_Maxim_encore (copy of Maria's Improvised Encore), forced in Person.bin PID_マクシム.
+  Swap (SID_入れ替え) and Foul Play (SID_トリック): 継続行動条件 = that skill, 攻撃 (follow-up actions) = 3, the same as
+  Maria's and Leda's songs. Only units with the hidden skill (Maxim) get the follow-up; everyone else's Swap / Foul
+  Play is unchanged. Draw Back keeps its own Cooler Heads follow-up. Untested.
+
+## Maria's personal ability "Moonlit Refrain"; Lysander's Charge via the chariot slot (2026-11-23)
+- Moonlit Refrain / 月下余韵 (SID_FW_月下の余韻), built like Maxim's Blink of an Eye: after playing a song, grants
+  Atk+5, Hit+15, Avo+30 until her next phase. Pairs with Improvised Encore (she can still attack after the song).
+  - Skill.bin: SID_FW_月下の余韻 (personal) -> [付与] (needs the new tag SID_[e]FW_tag_Song) -> [完了付与] -> [効果]
+    (物攻/魔攻 +5, 命中 +15, 回避 +30). Her three songs now also grant SID_[e]FW_tag_Song when used.
+  - Growth.bin LID_マーナ: Lv 1 row for it (personal abilities come from the Lv 1 row, like Maxim's).
+  - Msg USen/CNzh Skill.msbt: name and description.
+  - Saves: added to her learned skills in your fixed Auto and in my Auto.
+- Lysander: a vanilla Charge plays the "Onslaught1" clip. Chariots/elephants have one; heavy cavalry had none -> black
+  screen. AnimSet.bin rows 汎用男/女重装騎馬素手: Onslaught1 = AB_999MD_W1_AttackC / AB_999FD_W1_AttackC (heavy-cavalry
+  lance critical). Skill unchanged (identical to the vanilla Charge). Untested.
+- Your 999MH files: the chariot Onslaught1 animates a two-horse rig (Jnt_LH_*/Jnt_RH_*, wheels) and a standing
+  driver, so it can't be played on a single horse and seated rider. Not used.
+
+## Maria's personal ability replaced: Underworld Echo (2026-11-23)
+- Moonlit Refrain removed (you didn't like it). Same skill ID SID_FW_月下の余韻 (so your save needs no change), now
+  "Underworld Echo / 冥府回响": foes within 2 spaces suffer Hit-15, Avo-15.
+- Built like Fortuna's slowing aura: SID_[e]FW_冥響 (aura on foes at range 1-2, copy of SID_[e]FW_Fortuna_slow) ->
+  SID_[e]FW_冥響[効果] (命中 -15, 回避 -15). Her songs no longer grant the song tag. The Moonlit Refrain helper rows
+  stay in Skill.bin unused. New text labels MSID_FW_UnderEcho / MSID_H_FW_UnderEcho. Untested.
+
+## Moonlit Refrain / Moonlit Refrain+ as Maria's level-up abilities; icons (2026-11-24)
+- Skill.bin: SID_FW_月下の余韻曲 (Moonlit Refrain, equippable ability, learn tier 1) and SID_FW_月下の余韻曲＋ (tier 2,
+  shown with "+"; learning it replaces the base one like the game's own + abilities). Built on Safeguard Prayer's
+  ability rows. After playing a song: base Atk+3, Hit+10, Avo+20; + Atk+5, Hit+15, Avo+30, until her next phase.
+  The songs grant SID_[e]FW_tag_Song again. + uses the earlier Moonlit Refrain helper rows; the base has its own copies.
+- Icons (field 表示アイコン; without it the game looks for an icon named after the skill ID, which new skills don't
+  have): Moonlit Refrain / + and their buff = IconSkill_SID_暗月 (moon). Underworld Echo and its debuff on foes =
+  IconSkill_SID_闇呼び. Both icons exist in the game's Icon_Skill archive.
+- Growth.bin LID_マーナ: Lv 10 Moonlit Refrain, Lv 30 Moonlit Refrain+.
+- Msg: new description MSID_H_FW_MoonRefrain0 (base); + reuses MSID_H_FW_MoonRefrain.
+- Saves (your Auto in Auto_fixed.zip, and my Auto): Moonlit Refrain+ added to her learned abilities (she is past Lv 30).
+  Not equipped: her 5 ability slots are full, so equip it in the Skills menu.
+
+## Loadouts: Maria and Maxim, every chapter save and the clear data (2026-11-24, saves)
+- Maria: Moonlit Refrain+ equipped in place of Dexterity Fend (abilities: Swordfaire, Divine Might, Divine Dexterity,
+  Moonlit Refrain+, Lightning Reflexes). Learned list in every save also has her three songs, Underworld Echo and
+  Moonlit Refrain+; songs equipped as arts.
+- Maxim: Foul Play equipped in place of Haze Slice (arts: Falling Shadow Blade, Foul Play, Destreza, Fateful Strike,
+  Swap, Astra). Swap and Foul Play learned.
+- Done in your Auto (now the Auto in 000_updated.zip) and in all chapter/Part start saves (Part 1 Ch1-12, Part 2 Ch1-6,
+  Part 2 start, Part 3 Ch1-3, Part 3 start). The prologue saves don't have them.
+- Clear data (route rosters in the saves): Maxim's copy updated the same way. Maria was missing from the clear roster
+  in your Auto and the Part 2/3 saves (my earlier addition had been lost with the number fix), so she was added again
+  from the live army, with the new loadout and unit number 0. Part 1 saves and the Part 2 start have no clear roster.
+  Clear-data unit numbers re-zeroed in my Auto too.
+
+## Skill text punctuation (2026-11-24, Msg Skill.msbt)
+- CNzh: Moonlit Refrain / + and Underworld Echo descriptions now end with 。, use ， between stats and the game's own
+  duration wording （持续到自己的下一个行动阶段）, like the other mod skills. Underworld Echo: 周围2格内的敌人\n命中-15，回避-15。
+- USen: Underworld Echo reworded to the game's pattern: "Inflicts Hit-15, Avo-15 on foes within\n2 spaces."
+- All other mod skill descriptions checked: they already end with a period in both languages.
+
+## Maria's songs: high gauge cost (2026-11-24)
+- Skill.bin: Song of Passion / Icewater / Madness (her copies) 汚染値 2 -> 6, so one song fills her gauge.
+
+## 10 squads in Part 3, squad icons 9-10 (2026-11-24)
+- Code patch folder renamed "8 Squads Part 3" -> "10 Squads Part 3" (delete the old folder in Eden). Same hook at
+  0x0089AE6C: cmp w0,#8 / mov w0,#8 -> cmp w0,#10 / mov w0,#10. When Part 3's story sets a squad count of 1-9, it
+  becomes 10. Untested past 8: if the game has a fixed 8-slot table somewhere, squads 9-10 may misbehave.
+- Icon_System.arc.zst: 8 more textures (493 -> 501): IconUnitNum09/10 _Num, _Leader, _Facility (70x70) and
+  IconPageTab_UnitNum09/10 (28x28), same style as 6-8 (9 tan frame, 10 blue; "10" drawn smaller to fit the diamond).
+  Every existing texture byte-identical.
+- Your Auto doesn't store a squad count right now (the game cleared it with all squads at the Dagsion gate), so
+  nothing to change there; the next time the story sets the count it becomes 10.
+
+## Part 2: lootboxes instead of the per-chapter weapons (2026-11-24)
+- Part 2 adds its units again at every chapter from per-chapter entries (PID_SC30_<map>_<name>), each with starting
+  items (Iron Sword+3, Iron Lance+3 + Javelin+2, Concoction...). Your units already exist, so the join is skipped but
+  those items pile up in their inventories.
+- Person.bin: the 61 entries for units you have (Gaitz, Goliath, Theodora, Talimun, Dante, Dietrich, Tobias, Bertrand,
+  Bonaventure, Lysander, Lilian; not the 替 stand-ins, not the guest Jester) now start with one weapon box instead:
+  Ch (map 00/01) Quality, (03/05) Luxury, (06) Skilled, (07) Skilled Iron, (08) Da Mina weapon box.
+- They still go to the unit's inventory (the game's join puts starting items there; the convoy would need a code
+  patch). Note: a unit that really joins fresh in Part 2 (not already in your army) would arrive with only the box.
+
+## Part 3 Dagsion recruit talks (2026-11-24) — new: script editing
+- The game's hub/battle scripts (romfs/Script/*.bin.zst) are AngelScript 2.35 saved bytecode behind an 8 KB "ASF"
+  header (32 include slots of 256 bytes). New tool /home/claude/asf/asf.py reads and re-writes them; all 38 hub scripts
+  without global variables round-trip byte-identically (dis.py disassembles).
+- How a hub recruit works (Centurio's vanilla join): HubDispos/Hub_000.bin group キャラISM_A1_3部 places the character
+  with conditions (!既読済 <talk>), アクセススクリプト <talk> (runs the script function of that name) and ふきだし
+  (balloon). Hub_000_Part3 has the function: EventStart, TalkWindow(<talk>), fade out, JoinPersonCreate(<person key>),
+  ReloadImmediate, fade in, EventEnd.
+- Added 13 recruitable characters at Dagsion in Part 3 (A1): Maria, Castor, Anna, Aswan, Aurora, Centurio, Credna,
+  Jurah, Kalla, Klapka, Mars, Smyrnos, Tahonia. The last 11 are the units not in the Part 2 clear data, so the Part 3
+  start drops them; Maria and Castor are a safety net. Each row shows only while that unit is NOT in your army
+  (!加入中 <key>) and its talk hasn't been read; talking plays a short scene and the unit joins.
+  - Script/hub/Hub_000_Part3.bin.zst: 13 new functions MID_LGV_3ISM_FWJoin_<Name>_m01 (Centurio's join minus its
+    fixed player/camera placement), 17 new string constants.
+  - GameData/HubDispos/Hub_000.bin: 13 rows appended to キャラISM_A1_3部 (20 -> 33). Spots: Maria and Castor at their
+    own Part 1 Dagsion spots, the rest at walkable plaza spots used by named characters in Part 1, ≥4 apart from
+    everything placed in Part 3. Every other byte/pointer of the file checked unchanged.
+  - Msg USen/CNzh LG_3ISM_cAssist.msbt: balloon + header + 2-3 lines each, written for this mod; speaker and talk-start
+    attributes copied from Centurio's lines with the character swapped.
+  - They join from the game's Person data (base level/items), not from a save. Untested.
+- Part_Ism_3 save: the Part 2 clear-roster copies (what Part 3 imports) overwritten with your units from the latest Auto
+  (inventory, skills, levels), unit numbers 0. 47 of 62 synced; the 15 out with the active squad at the gate
+  (Theodora, Fortuna, Olympia, Ursula, Jasmine, Orchel, Leda, Maxim, Peppe, Esmeralda, Catania, Dante, Yang Jie,
+  Noctula, Bertrand) carry an extra map-state block in your Auto and were kept as they were.
+
+## Part 3 start: the 11 dropped units now come in with your saved loadout (2026-11-24, save)
+- Part_Ism_3: Anna, Aswan, Aurora, Centurio, Credna, Jurah, Kalla, Klapka, Mars, Smyrnos and Tahonia added to the Part 2
+  clear roster (62 -> 73, count byte updated), copied from your latest Auto (levels, items, skills, arts), unit number
+  and battalion owner 0. Part 3's own import now brings all 73 units over.
+- The Dagsion recruit talks stay in the mod as a fallback: each one only appears while that unit is NOT in your army,
+  and none of them has a subquest requirement (only "not joined" and "talk not read yet"; Centurio's vanilla
+  rescue-subquest flag isn't used). Spots: ≥20 apart from each other, ≥7 from any other Part 3 Dagsion character.
+- Io/Guzran-style scouting (Reliance.bin スカウト table) only has Part 1 route entries, so the talk join (what Part 3
+  uses) was kept.
+- Follow-up: the 15 squad units' clear-roster copies in Part_Ism_3 now come from Chapter_Ism_3_3 (Part 3 Ch3 start save,
+  where they're stored normally). That copy predates your play since then (it has the loadout/battalion edits, not
+  levels or items gained after Ch3 started).
+
+## Part 3 Dagsion: missing units appear like the normal clear-data recruits (2026-11-24)
+- Removed my custom talk-recruit setup (Script/hub/Hub_000_Part3.bin.zst, the 13 キャラISM_A1_3部 rows, the
+  LG_3ISM_cAssist.msbt additions): those characters would otherwise stand in Dagsion twice next to the game's own
+  clear-data recruit. HubDispos/Hub_000.bin is rebuilt from the vanilla file.
+- The game's Dagsion recruits come from the Part 2 clear data and stand at the free-roam spots in
+  ロケータ_A1_V自由行動_3部 (64 spots, tag キャラ). With all 73 units in your clear data and only the 8 lords joining at
+  the Dagda battle, 65 candidates were competing for 64 spots. Added 9 spots (64 -> 73), at the walkable positions
+  picked earlier, each ≥4 from every existing spot (the other 4 earlier positions were too close and were dropped).
+  Every other byte/pointer of the file unchanged.
+- The units themselves already have the normal-recruit Person data from earlier changes (フラグ 39, 3部前 2 — bit 0x08,
+  which kept them out of the clear data, is off), and your Part_Ism_3 save has all of them in the clear data with your
+  saved loadouts. Untested.
+
+## 2026-11-24 — All 8 flame lords join as main lords in Part 3
+- Cause: 正式加入_<lord> (formally joined = main lord) is recalculated from 2部クリア_<lord>篇 AND 加入_<lord>.
+  Your saves only had Theodora's Part 2 route marked cleared, so the other lords recalculated to 0 (sub-lord, no
+  Part 3 cutscenes), overriding the earlier default change.
+- Variable.bin: 条件 of 正式加入_<lord> and 正式加入_第二部正式クリア_<lord> -> [加入_<lord>] for all 8 lords.
+- Saves (Part_Ism_3, Route_Ism, Chapter_Ism_3_1..3_3, Auto): added 2部クリア_<lord>篇 and 2部正式クリア_<lord>篇
+  = 1 for all 8 lords, and アナトリア外伝_クリア = 3 (the other lords already had their side-story flag).
+  Chapter_Ism_0_2/0_3 are pre-Part-2 saves and were left untouched.
+- Anatolia / Sha Lan as Underworld enemies at Shenlo: already fixed by the 2026-11-23 敵対 change (after your
+  previous run). Confirmed still in place: 敵対_<lord> = [3部 AND !3部] (always false), 敵対_サラン follows Anatolia.
+- Note: a Part 3 run already past the Dagda battle keeps the join status it had. Start from Part_Ism_3 for the
+  lords to join as main lords.
+
+## Battalions in the Part 3 clear data and in Auto (2026-11-24, saves)
+- Cause: my battalion assignment only covered each save's live army. Part 3 builds your army from the Part 2 clear
+  data, whose unit copies still had your old battalions (shared, wrong, stale ids from other saves, or none).
+- Part_Ism_3: the clear-data copies of all 50 infantry units now carry their planned battalion (Battalions.txt), each
+  its own entry in the clear data's battalion list (14 entries added), owner 0. Credna's clear copy also had her live
+  unit number (66): now 0 like the others.
+- Auto (live Part 3 army): 17 units fixed the same way (Leda had Ursula's battalion, Noctula/Dante had none, etc.),
+  owner = unit number, 11 entries added to the army's battalion pool.
+- Chapter-start saves' live armies were already right and are unchanged. Chapter_Ism_3_1..3_3 and Auto still carry the old
+  clear-data copies, but those saves are past the Part 3 import, so they don't matter.
+
+## Gentler Burst: normal units now lose 20% / 40% / 60% max HP (2026-11-24)
+- Patch folder `Gentler Burst for Normal Units` rebuilt (20 IPS32 records): for units without Overblaze the
+  penalty is now ×2 ÷3 instead of ÷3, so 1 / 2 / 3 Bursts = 20% / 40% / 60% max HP (was 10 / 20 / 30%).
+  One extra instruction at 0x00719970 (padding); the return branch moved to 0x00719974. No overlap with other folders.
+- The 9 Overblaze units keep 30 / 60 / 90%.
+
+## Part 1: lords, gods and more recruitable by talking to them in Dagsion (2026-11-24, untested)
+How Part 1 recruiting works: a character standing in the Dagsion hub as a free-roam NPC (自由行動 + 月会話) offers to
+join when Reliance.bin's スカウト table has a row for your route and that row's flags are on; the talk checks the row's
+Renown level and the lord's support level with that character.
+- Reliance.bin (new in the mod) スカウト: 214 -> 513 rows.
+  - 27 new recruits, each with rows for routes 1-9, type 0 (plain join, no item/gold/negotiation), unlocked by the
+    game's date flag 同期_日付_スカウト可能_メインPC:
+    Renown 12: Fortuna*, Mars, Smyrnos, Credna, Jurah, Kalla, Aurora, Eshmel*, Bertrand, Theodora, Mahna (Maria)
+    Renown 11: Dietrich, Talimun, Castor, Anatolia, Centurio, Cai, Leda, Orchel
+    Renown 10: Creek, Nathan, Tahonia, Troy, Hong Hua, Anna, Klapka, Aswan
+    *Fortuna and Eshmel also need support level 5 (the maximum) between your current lord and them.
+  - Route restriction removed: Tialla, Ursula, Gaitz, Peppe, Fabio, Sha Lan, Buccar, Diego, Bonaventure and Tobias get
+    rows for every route 1-9 (missing routes copy their route-9 row). Bonaventure and Tobias: Renown 10 on all routes,
+    and the "only if the other hasn't joined" lock is removed so you can have both.
+- Variable.bin: paralogue requirement removed. The unlock flags for Tialla, Fabio, Bonaventure, Tobias, Buccar, Gaitz,
+  Ursula, Diego and Sha Lan no longer need "<lord>'s paralogue cleared" and "<lord> lost at the Grand Tourney" — only
+  the normal date flag. Peppe's no longer needs Bertrand's paralogue.
+  These units keep their own special recruitment talks (they're written as standalone conversations).
+- HubDispos/Hub_000.bin: 28 new free-roam rows in キャラ_A1_1部 (Part 1 Dagsion) so everyone can be found:
+  Mon Fortuna, Eshmel, Centurio, Aswan | Tue Mars, Tahonia, Bertrand, Ursula | Wed Smyrnos, Troy, Hong Hua, Tialla |
+  Thu Credna, Bonaventure, Mahna, Peppe | Fri Jurah, Tobias, Anna, Fabio | Sat Kalla, Castor, Klapka, Diego |
+  Sun Aurora, Anatolia, Orchel, Sha Lan.
+  Each spot is a walkable upper-city position ≥3 from every Part 1 Dagsion placement. Rows skip themselves if that
+  character is already placed elsewhere that day, and Bertrand/Orchel/Anatolia skip on their own route.
+  Already in Dagsion in vanilla (no new row): Dietrich (Tue), Creek, Talimun, Nathan (Wed), Cai (Sat), Leda (Sat
+  night), Theodora (Sun), Gaitz (1st of each month), Buccar (with Leda's Saturday performance).
+- Msg USen/CNzh Scout.msbt: 324 new lines — a recruit conversation for each of the 27 (pitch, joins, you decline,
+  requirements not met), in the same shape as Noctula's; speaker/expression set per character.
+  ScoutInfo.msbt: profile text for the 9 that had none (Fortuna, Mars, Smyrnos, Credna, Jurah, Kalla, Eshmel, Castor,
+  Mahna).
+- Person.bin: units recruited this way are built from Person data, so the ones with no class got their god class
+  (Mars The Blade, Smyrnos/Jurah The Avatar, Credna The Eternal, Kalla The Apsaras, Aurora The Trident) and signature
+  starting items (Mars' sword, Smyrnos' gauntlet, Credna's hammer, Jurah's shield + Heal, Kalla's bow, Aurora's spear);
+  Fortuna gets an Iron Sword, Mahna the Moonstone + Iron Sword. The lords keep the game's own "None" starting class,
+  same as every Part 1 lord (class trials give them real classes).
+- Risk: lords and story characters recruited in Part 1 still appear in story scenes and battles (those use separate
+  scene/enemy person IDs), so you may see them in your army and in a cutscene at once.
+
+## Part 1 recruits follow-up (2026-11-24)
+- Hub_000.bin: Fortuna now stands in Dagsion on Sundays and Aurora on Mondays (swapped).
+- Person.bin: Fortuna starts with a Levin Sword (IID_サンダーソード) instead of an Iron Sword; Mahna starts with the
+  Moonstone + Hedagg's Bow (IID_ヘダグの弓, the normal one, not the Dark Bow) instead of the Iron Sword.
+- Saves: in every save that has her (all chapter-start saves, Part_Seo_2, Part_Ism_3, Auto), Mahna's Silver Sword+3
+  is replaced by Hedagg's Bow+3, in both the live army and the clear-data copy — 37 records in 24 saves.
+  Chapter_Ism_0_2/0_3 and Route_Ism don't contain her.
+- Not done: "gods need blessing level 3". The game keeps blessing levels as experience inside the save and exposes no
+  flag for them; the recruit table, hub conditions and hub scripts can only test on/off flags, so this needs a
+  code patch.
+
+## Fortuna: gold recruit (2026-11-24)
+- Reliance.bin スカウト: Fortuna is now a paid recruit (type 2, like Dante/Io) costing 65,535G on every route, Renown 12;
+  her support-level-5 requirement is gone. 65,535 is the most the table's price field can hold (16-bit), so 99,999G
+  isn't possible. Eshmel keeps support level 5.
+- Scout.msbt (USen/CNzh): Fortuna's paid-recruit lines added the way the game does them (Dante's set as template):
+  m05 pitch naming her price, m06 pays and joins, m07 you decline, m08 not enough gold. Her "not ready" line (m04)
+  now only mentions renown.
+
+## Recruits: gods at their temples, Aswan, Centurio, dialogue polish (2026-11-24)
+- Hub_000.bin (キャラ_A1_1部 rows added for Part 1 recruiting):
+  - Each god now stands just outside their own temple door on that temple's Holy Day (Facility.bin 吉曜, 1 = Monday):
+    Aurora Mon, Mars Tue, Smyrnos Wed, Jurah Thu, Kalla Fri, Credna Sat. Fortuna has no Part 1 temple, so she stands
+    outside the Yu Phas temple on Sundays. Positions: 2–3.5 units out from the door and 2–3 to the side, facing the street.
+  - The audience inside each temple is untouched: those rows live in the temple's own area (A102/A110/A120/A130/A150/
+    A161) with force-display, and vanilla already shows the same character outside and inside at once (Kalla, Leda
+    ch4), so the outside copy doesn't hide the inside one.
+  - Aswan stands by the sewer door (A60) on Mondays. Centurio's row uses his vanilla plaza spot (77.2, 44, 29.6),
+    where he stands on Cai's route.
+- Scout.msbt (USen/CNzh):
+  - Portrait expressions now change line to line like vanilla (hopeful → agreeing → happy agreeing on the pitch;
+    happy/joyful on joining; sad-agreeing or agreeing when you decline; agreeing then refusing on "not yet"), using only
+    expressions each character already uses elsewhere. Mahna uses scheming/malice/exasperation.
+  - Credna no longer says her name: in Part 1 she is masked and anonymous (クレール仮面, IsClairHide).
+- Reference doc of every recruit's lines (vanilla and new) with a consistency review:
+  https://claude.ai/artifact/NQ6JzBcyRpKWWJcCcT2z5Q
+
+## Sewer and arena underground on every route; Castor/Bertrand in their cells; Aurora in her room; dialogue in character (2026-11-24)
+- Hub_000.bin:
+  - Sewer access for every route. In vanilla each of these is Cai-only (主人公 KAI); each now has a copy for every
+    other route (!主人公 KAI), so Cai's own story gating is untouched:
+    - Dagsion → sewer entrance (A1 "A60へ"; the copy drops the Cai chapter 2 scene requirement, keeps "during free roam").
+    - Arena underground → sewer (A50 "A60-闘技場地下区画側へ"). Sewer → arena underground had no route lock.
+    - The two sewer doors (toward Aurora's room A100 and toward the dungeon cells): lock/unlock interactions, with new
+      narration lines instead of Cai's ("The door is locked. It looks like it can be opened from the other side." /
+      "The door is unlocked now..."), added to Msg USen/CNzh LG_Common.msbt.
+    - Fast-travel points for the sewer and the arena underground.
+  - Castor and Bertrand no longer roam Dagsion; they're recruited in their cells in the arena underground (A50):
+    - Castor: his vanilla cell rows (in the cell from 1449/2/5 to 11/27; sitting on Wed/Fri until 10/1) now open his
+      recruit talk through the bars, using the access point the game uses for his cell talks on Cai's route.
+    - Bertrand: new row in his cell, every route except his own, skipped when the game already places him there.
+  - Aurora no longer stands outside; she's recruited in her private room behind the temple (A100), at her two vanilla
+    spots (Mon/Thu/Sun and Tue/Wed/Fri/Sat), skipped on days the game places her itself (Cai's route chapters).
+- Scout.msbt (USen/CNzh): all 27 new recruits' lines rewritten in each character's own voice, based on their lines
+  across the whole game (e.g. Troy is a gentle elder who calls people "child"; Anna is a temple priest who runs the
+  Heroic Games; Aswan is a polite royal; Fortuna speaks archaically; Smyrnos is a cheerful researcher; Credna is
+  anxious and stays anonymous; Castor and Bertrand speak from their cells; Aurora from the room she can't leave).
+  Fortuna's paid-recruit lines match. ScoutInfo profile cards for Credna, Smyrnos and Kalla adjusted to match.
+
+## New item: Solel's Permission (2026-11-24)
+- Item.bin: IID_FW_ソレルの許可 "Solel's Permission" / 索雷尔的许可 (cloned from the Advanced License row; key item,
+  use type 25, can't be sold, quest icon IconItem_クエスト). Item.msbt USen/CNzh: name and description ("A writ bearing
+  Solel's seal. It can pardon a prisoner held by the temples or grant Aurora leave from her temple.").
+- SideStory.bin (new in the mod): Anna's paralogue (SSID_ソレル外伝, Solel's side story) reward is now Orichalcum + 3×
+  Solel's Permission (one for each of Aurora, Bertrand and Castor), plus its usual 20,000G and 150 Renown.
+- Reliance.bin スカウト: Aurora, Bertrand and Castor are now item recruits (type 1, like Lysander/Mu): they require
+  1× Solel's Permission (handed over and used up on joining), Renown requirement removed (level 1), every route.
+- Scout.msbt USen/CNzh: their item-request lines added the way the game does it (m05 asks for the item, m06 you hand
+  it over and they join, m07 you decline, m08 you don't have it), in each character's voice.
+
+## Gifts, bonds and dining for the new recruits (2026-11-24)
+- SideStory.bin: Anna's paralogue reward back to 1× Solel's Permission (plus Orichalcum, 20,000G, 150 Renown).
+- Reliance.bin 支援一覧 (bond affinity table): Fortuna, Castor and Mahna added (73 -> 76 rows; the table stays square and
+  upper-triangular, every pair set). New pairs use the usual affinity 1; Eshmel's pairs 4 like all of his;
+  Castor–Cai 3, Castor–Aurora 3, Castor–Centurio 2. The original 73×73 block is unchanged and the new rows sit at the
+  end, so existing bond indices don't move.
+  (Tooling note: p1rec/build_scout.py rebuilds from vanilla Reliance; run p1rec/build_social.py afterwards.)
+- Person.bin 支援関係 (bond link): Fortuna, Castor, Mahna, and the five gods (Mars, Smyrnos, Credna, Jurah, Kalla —
+  their bond rows existed in vanilla but weren't linked).
+- Profile.bin (new in the mod): Fortuna gets her facility-talk code (Fot) and tastes (sweets, delicacies; likes jewels,
+  luxury goods, art, flowers, drinks); Castor (meat, spicy; likes blades, drink, combat, training) and Mahna (sweet,
+  bitter; likes music, art, jewels, luxury goods) get gift likes/dislikes.
+- GiftReaction.msbt USen/CNzh: gift reactions (birthday / small / normal / big gift) for Fortuna, Eshmel, Castor and
+  Mahna, the four new recruits that had none.
+- Meal.msbt USen/CNzh: dining lines (loves it / it's fine / dislikes it, 2 lines each) for Fortuna, Mars, Smyrnos,
+  Credna, Jurah, Kalla, Tahonia, Mahna, Anna and Klapka. Every other new recruit already had them; Aurora and Castor
+  are left without, as asked (Bertrand keeps his vanilla lines).
+- Follow-up: Meal.msbt USen/CNzh dining lines added for Aurora and Castor too, written for when they're free (Castor:
+  "Beats anything they fed me in that hole"). Bertrand keeps his vanilla lines. They dine like anyone else once
+  they're in your army, i.e. after Solel's Permission in Part 1 and in Part 3.
+
+## Freed recruits roam Dagsion (2026-11-24)
+- Hub_000.bin: once Aurora, Castor or Bertrand has joined (加入中), they leave their cell/room and get a free-roam spot
+  in Dagsion (Part 1 hub, every day):
+  - Aurora: on the shopping street between the tool shop and the weapon shop (55.7, 39, 66.7).
+  - Castor: on the plaza (-21.6, 44, 27.9).  Bertrand: near the arena (24.2, 47, 30.1).
+  - The cell and room rows now check "not joined yet": Castor's two cell rows (his Wed/Fri row stands instead of
+    sitting, to make room for the check), Bertrand's cell row and the game's own "Bertrand in the dungeon" row, and
+    Aurora's two room rows.
+
+## Gift option check for the new recruits (2026-11-24)
+- Checked the game code that decides whether "Gift" (and with it "Recruit") shows when you talk to someone. It needs:
+  the gift feature unlocked (tutorial), a bond link (Person.bin 支援関係), and — only for characters with Person.bin
+  フラグ bit 0x10 — that the unit is already in your army pool. Maxim alone also checks a story flag.
+- Every new recruit has a bond link, a Profile entry and gift reaction lines (Cai/Tialla use their vanilla
+  Kai0/Kai1 and Tia0/Tia1 lines).
+- Person.bin フラグ 55 -> 39 (bit 0x10 cleared) for Hong Hua, Troy, Nathan and Creek. In vanilla that bit hid Gift
+  until they had joined, which would have hidden Recruit too. Nothing else in the game reads that bit.
+
+## Part 3 Dagda battle: the flame lords make their scripted entrance even if already in your army (2026-11-24)
+- New file Script/bmap/SC00_06.bin.zst (the Part 3 Dagda battle script). The battle's lord entrances (Cai, Theodora,
+  Bertrand / Leda, Dietrich, Anatolia / Orchel, Talimun, after Dagda gets serious) only run for lords whose force is
+  "Away" (held off-map). A lord who was already a normal army member is "Absent" instead, so the entrance was skipped.
+- Startup now first moves each of the 8 lords who is in your army but not on the map from Absent to Away (one block
+  per lord, copied from the script's own end-of-battle code that does the reverse; at the end of the battle any lord
+  still Away goes back to Absent as before). Lords you deployed yourself at the start stay where they are.
+  Everything else in the script is byte-identical.
+- The entrance also requires 限定参戦_<lord> to be off (= !2部クリア_<lord>篇 AND <lord>外伝_クリア); your saves have
+  2部クリア_<lord>篇 set for all 8, so it is off.
+- Takes effect when the battle starts: replay it from Part_Ism_3 or the chapter save before the Dagda battle.
+
+## Added units start with their unique weapons / Arc accessories (2026-11-24)
+- Person.bin 初期アイテム (starting items) additions:
+  Fortuna: Fortuna's Wand. Mars: Mars's Kneepads. Smyrnos: Shield of Zephyrus (named as his in Dietrich Ch6).
+  Kalla: Kalla's Needle. Aurora: Cloth of Aurora. Esmeralda: Grasitha (her Hero's Relic; she has the Blood Seal skill
+  it needs). Theodora: Mahadu's Spear. Bertrand: Bloodaxe (the Arago royal axe; Zalmoxis is its upgraded form).
+- Already had theirs: Credna (mallet), Jurah (ice mirror), Dietrich (Answerer), Troy (Zerberus), Aswan (Idah's Bow),
+  Anatolia / Sha Lan (Salamander), Maria (Moonstone + Hedagg's Bow), Mars / Smyrnos / Kalla / Aurora's weapons.
+- Lords' personal accessories (Red Jewel, Ink-Black Wen, Mahadu's Right Arm, Obsidian, Bloodaxe Curse / Blood Pattern,
+  Dhaba's Compass, Orchel's Forms, Seven-Star Engine) are not inventory items: the game shows them in their own slot
+  once Overblaze is unlocked, so they were left as they are.
+- Saves are not changed (starting gear is a game-data change only; your saves keep the loadouts you gave them).
+
+## Recruits join at level 1 / 0 EXP with their latest-join weapon ranks and gear (2026-11-24)
+- Person.bin, every recruit (the 75 base characters with a bond link, Eshmel excluded as the Part 3 hero):
+  - Join level: 固定成長 = 1, 相対成長 / 最低成長 / 固定経験 / 相対経験 = 0 -> always level 1, 0 EXP, no auto-levelling
+    (before: e.g. Nathan / Creek fixed 40, Centurio / Aswan / Klapka at least 45, Io 20, others by army level).
+  - Weapon ranks: each skill flagged for auto-growth (自動成長適用技能) is raised to what auto-levelling would give at the
+    latest possible join (level 1 -> 50, 21 skill EXP per level per Growth.bin = +1029 EXP), e.g. D+ -> B+, B+ -> A+,
+    A+ -> S. Unflagged skills unchanged.
+  - Starting items: the auto-growth tier item for that rank for each flagged weapon type (Da Mina +1 at B and up,
+    Magic Staff / Healing Staff for black / white magic) added to 初期アイテム; existing items kept, no duplicates.
+  - Flame lords also get their auto-growth lord items + Concoction: Cai Star Spear, Dietrich Answerer, Theodora Mahadu's
+    Spear, Bertrand Zalmoxis, Talimun Long-Night Katara + Aaron's Rod, Anatolia Salamander (Leda / Orchel: Concoction).
+- Not covered: the Command-rank battalion auto-growth hands out (no Person.bin field for a starting battalion).
+- Game data only; saves untouched. Backup: p1rec/Person.before_latestjoin.bin.
+- Leda's starting items: only Mini Bow and Lakshashi's Iron Fan (her lord weapon); everything else removed (game data only).
+- Follow-up, starting items rebuilt from each recruit's vanilla growth list (Growth.bin 成長リスト = what auto-levelling
+  hands out by level; each row is one slot where a later entry replaces the earlier one): every recruit gets the final
+  entry of each slot (latest join), e.g. Noctula: Da Mina Gauntlets, Counter Gauntlets, Ursa's Right Claw, Elixir.
+  Generic weapons (Wooden / Bronze / Iron / Da Mina / Silver, any +N): one per weapon type, the highest tier only,
+  and at least the tier the unit's current rank earns. Healing items: only the best (Vulnerary < Concoction < Elixir).
+  Unique / lord weapons and special weapons are always kept. Recruits without growth-list gear get the rank tier
+  weapon per flagged weapon type. Leda unchanged (Mini Bow + Lakshashi's Iron Fan).
+
+## Late-recruit level-up penalty removed; gods keep only their god gear (2026-11-24)
+- Found in the level-up code (0x6d6be0): after rolling growths, if fewer stats rose than the person's Person.bin 3部前
+  value, the game raises extra stats (highest growths first) until that many rose. Regular recruits have 2 (every
+  level-up gives at least 2 stats); the vanilla late recruits had 0, so their level-ups could be empty for the whole game.
+  Person.bin 3部前 0 -> 2 for Hong Hua, Troy, Cleobulus, Myson, Nathan and Creek (the others were already 2 from earlier
+  changes). Eshmel (the Part 3 hero) unchanged. 3部後 (used instead in Part 3) is 0 for everyone in vanilla, unchanged.
+- The other known late-recruit handicap (off-screen auto-levelling at join gives weaker stats) no longer applies:
+  every recruit joins at level 1, so nothing is auto-levelled.
+- Gods' starting items back to their god weapons / accessories only (tier weapons, staffs and Elixir removed):
+  Fortuna Levin Sword + Fortuna's Wand; Mars Smoldering Sword + Mars's Kneepads; Smyrnos Smyrnos's Channels + Shield of
+  Zephyrus; Credna Credna's Mallet; Jurah Jurah's Ice Mirror + Healing Staff; Kalla Kalla's Bow + Kalla's Needle;
+  Aurora Star Spear + Cloth of Aurora.
+- Follow-up: the auto-levelling growth-rate multiplier (level-up code: growth x variable x 0.01) set to 100% in
+  Variable.bin (初期値): 自成_スカウト_成長率倍率 80 -> 100 (scout join), 自成_3部加入_成長率倍率 80 -> 100 (Part 3 join),
+  自成_3部合流_主人公_成長率倍率 70 -> 100 (Flame Lords at the Part 3 merge), 自成_3部合流後加入_成長率倍率 80 -> 100
+  (joins after the merge). Not stored in saves, so it applies to existing saves too.
+- Follow-up: units whose starting items include a unique weapon (Item.bin flags it unique: Arcs, hero relics, dark
+  weapons, personal weapons) or a lord weapon no longer get generic weapons (Wooden / Bronze / Iron / Da Mina / Silver):
+  Cai, Bertrand, Dietrich, Esmeralda, Seteth, Theodora, Talimun, Anatolia, Nezha, Troy, Maria, Noctula, Aswan, Gladius.
+  Other items (staves, Short Spear, Counter Gauntlets, healing items) kept.
+- Follow-up: the same for units whose starting items include any other non-generic weapon (growth-list specials such
+  as Levin Sword, Flyssa, Ridersbane, Short Spear / Short Axe, Bardiche, Tempest Bow, Longbow, Killing Edge, Counter
+  Gauntlets, and forged starters Halberd, Ji +2, Bardiche +2, Whirlwind Blade +2): generic weapons removed for 32 units.
+
+## Centurio recruitable wherever he stands (2026-11-24)
+- Hub_000.bin: his recruit spot in Dagsion (セントリオン_FW, his Cai Ch3 position 77.2, 44, 29.6) now shows on every
+  free-time day (the Mondays-only check is removed) whenever the game hasn't placed him somewhere else.
+- Cai's route, his vanilla free-time spots (Ch3 / Ch4 in Dagsion, Ch5 in the temple area, Ch6-12 as the guide to
+  Aurora's chambers): the first talk still plays that chapter's line; after it has been read, the same spot gives the
+  normal talk menu (Talk / Gift / Recruit), and the Aurora's-chambers warp option stays on the guide rows. Done by
+  adding "!read" to each story row and a copy with "read" + talk menu. His vanilla rows otherwise unchanged; his
+  restricted-scene rows (Ch2, Ch6, Ch9, Ch11 events) and Part 3 rows untouched.
+- Follow-up: off Cai's route Centurio's recruit spot is in Aurora's temple area (A102, his vanilla "guide to Aurora's
+  chambers" position 56.3, 2.6, 14.7), every free-time day (new row in キャラ_A102_1部, !主人公 KAI). The Dagsion
+  recruit spot (77.2, 44, 29.6) now only applies on Cai's route, when the game hasn't placed him elsewhere.
+
+## Recruit permissions (timelines) and Seteth on Dietrich's route (2026-11-24)
+- Timeline_Com.bin (new in the mod): the "main recruiting allowed" block (メインスカウト許可, called by every Part 1
+  route) now also allows the 27 added recruits (Fortuna, the five gods, Aurora, Eshmel, Dietrich, Creek, Talimun,
+  Nathan, Tahonia, Troy, Castor, Anatolia, Centurio, Bertrand, Theodora, Hong Hua, Cai, Maria, Anna, Leda, Klapka, Orchel,
+  Aswan), the same command the vanilla recruits get. Seteth removed from Dietrich's route ban list.
+- Timeline_Part3_Ism.bin (new in the mod): the Part 3 call that turned off sub recruiting (Io, Pepe, Noctula, Guzran ...)
+  removed, so they stay recruitable in Part 3.
+- Variable.bin: ローカル_第一部_スカウト可能_セテス no longer excludes Dietrich's route.
+- Hub_000.bin: Seteth's Dietrich-route Dagsion spots (Ch6-12): first talk plays his chapter line, then the same spot
+  gives the talk menu (Talk / Gift / Recruit), like Centurio on Cai's route.
+- Timeline rows are only added / removed in their own sections; every other section is byte-for-byte unchanged.
+
+## Supports restored; flame lords no longer limited in Part 3 (2026-11-24)
+- Cause of the lost supports: the save stores support points as a list in bond-table order (row by row, one entry per
+  pair, key = FNV-1 32 of "RID_<A>_RID_<B>"). Adding Fortuna, Castor and Maria to the bond table (73 -> 76) earlier today
+  inserted new pairs into every row, so old saves no longer lined up and the game dropped their supports.
+- Saves (all 28; backup p1rec/savebak_supports): support list rebuilt for 76 characters in the new order, 2628 -> 2850
+  entries. Every existing pair keeps its points by key; the 222 new pairs start at 0.
+- Cause of "limited participation" in Part 3: the saves store 限定参戦_<lord> = 1 (set in Part 1/2: side story cleared,
+  Part 2 route not cleared) and the game doesn't recalculate it on load, so the Part 2 clear flags added earlier didn't
+  take effect. Saves: 限定参戦_<lord> -> 0 wherever it was 1 (all lords except Theodora / Anatolia, which were already 0).
+- Variable.bin: 限定参戦_<lord> condition -> [3部 AND !3部] (always false) for all 8 lords, so no lord is ever limited.
+
+## Maria's 105 look in the hub, more Part 3 Dagsion spots, timeline rows kept in place (2026-11-24)
+- AssetTable.bin (both copies): dining and the hub don't check Maria's look marker skill, so they used her underworld
+  104 rows. Her "Martira" 105 row (body CD_105, hair HR_105, face 105) now also applies in the hub (拠点) and scenes (デモ);
+  the underworld row (104b) no longer applies there. Battle unchanged (marker rule: playable Maria 105, enemy Maria 104).
+- Hub_000.bin: Part 3 Dagsion free-roam spots ロケータ_A1_V自由行動_3部 73 -> 93. Your roster now fills every spot, so the
+  last units placed (Theodora, Maria) were left out. The 20 new spots are Part 1 Dagsion free-roam spots at least 4
+  from every existing Part 3 spot and from each other. Rest of the file unchanged.
+- Timeline_Part3_Ism.bin: instead of deleting the Part 3 "sub recruiting off" call (which shifted the positions of every
+  later row), the row stays and now calls an empty block, so the timeline keeps its row count.
+- Timeline_Com.bin: Seteth's Dietrich-route ban row is kept and turned into an "allow" row (type 25 -> 24) instead of
+  being deleted. The 27 added recruits stay in the main recruiting block.
+
+## Supports: every copy in the saves converted (2026-11-24, second fix)
+- The first support fix only rebuilt the first support list in each save. Saves with snapshots (Auto, Auto - Copy,
+  Part_Ism_3, Part_Seo_2, Route_Ism) hold 2-5 copies, and the game was still reading an old-layout copy.
+- Redone for all 28 saves from the pre-fix backup (p1rec/savebak_supports): every copy rebuilt for 76 characters (2850
+  entries, new order), each pair keeping its points; every entry then rewritten in place, because the save library had
+  shifted one pair key it mistook for a pointer. Verified: no old-layout list left; every copy matches the expected keys.
+  Limited-participation flags cleared again. The bond table (Reliance.bin) is unchanged from vanilla layout + 3 rows.
+- Follow-up: cutscenes left as vanilla. Maria's 105 row applies in the hub (拠点) only, not in scenes (デモ); the underworld row is only kept out of the hub.
+
+## Supports: real cause found and fixed; Maria option 2 (2026-11-24)
+- Root cause: Reliance.bin's data section ended 4 bytes short of an 8-byte boundary (the last added bond row, Maria's,
+  is 76 bytes and was not padded). Every other table, and vanilla, is 8-byte aligned. The game rejected the whole
+  file, so the bond table loaded empty: no support pairs existed at all, and your game wrote a save with an empty
+  support list. No code patch needed. Reliance.bin padded to alignment; contents unchanged (still 76 rows).
+  The table tool now pads every table on save so this can't recur.
+- Your uploaded Auto: all 3 support lists (live + 2 snapshots) were empty; restored from the last converted Auto
+  (2850 entries, same points). It replaces Auto in the save package; the previous Auto is kept in p1rec/savebak_align.
+- AssetTable.bin (both copies), option 2: Maria uses the 105 look in the hub and in scenes (dining included), except
+  scenes where she appears as the underworld general (PID_冥将_マリア), which keep the 104 look. Battle unchanged.
+- Follow-up (Maria): her 105 row no longer sets a body model. She keeps the 105 head look (face animation AF_105,
+  hair HR_105, accessory AC_105; vanilla 105 already uses head model HD_104) with her normal 104 body: the 104 outfit
+  in the hub, scenes and default outfit, and her class outfit in battle. Both AssetTable copies.
+- Fix (Maria): leaving the body empty made the game ignore her 105 row (it builds the look from the last matching row
+  that sets a body), so she showed the full 104 look. Her 105 row now sets body CD_104 explicitly: 105 face, hair and
+  accessory on the 104 body, everywhere her 105 row applies (battle included, regardless of class).
+- Fix (Dagsion, Part 3): the 29 extra free-roam spots (20 from today plus 9 from an earlier edit) had a blank spot tag.
+  The game only uses spots tagged キャラ, so just the vanilla 64 were in use and Theodora and Maria didn't fit. All 93
+  spots now tagged キャラ.
+
+## Maria's look (third try), Dagsion, meal lines (2026-11-24)
+- AssetTable.bin (both copies): conditional rows (skill marker, hub, scenes) didn't take effect for Maria, so the 105
+  head pieces now sit in her base row (AID_マーナ, always applies): hair HR_105, face AF_105, accessory AC_105, face
+  set AE_105F, appearance マルティラ, with head model HD_104 (vanilla 105 uses it too). The underworld row now applies
+  only to the enemy underworld general (PID_冥将_マリア) and carries the full 104 head/hair/face/accessory itself.
+  Body unchanged: 104 outfit in hub/scenes/default outfit, CD_104 from her 105 row.
+- LikesDislikes.msbt (USen, CNzh): added MID_Likes_<unit>_m01-m04 for the 12 new meal units (Fortuna, Mars, Smirnos,
+  Claire, Jura, Kara, Tahounia, Maria, Anna, Krapka, Aurora, Castor). These are the short lines said when the food
+  arrives, from "hate it" (m01) to "love it" (m04); the new units had none.
+- Meal.msbt (USen, CNzh): 48 meal lines now reuse a short voiced clip from the same character's own dialogue (the
+  voice-reuse attribute vanilla uses for shared lines): a cheerful clip for liked food, a "hmm" for so-so, a sigh or
+  grumble for disliked. Smirnos and Jura have no short voiced lines in the game, so their meal lines stay silent;
+  Mars, Kara, Anna and Krapka only have clips for some reactions.
+- Hub_000.bin: the random free-roam placement skips units with roster number (通し番号) 0. Maria, Castor and Fortuna
+  have 0, which is why the mod gives them their own free-roam rows in Part 1; Part 3 had none for Maria or Castor,
+  so they never appeared. Added Part 3 Dagsion rows (キャラ_A1_3部, any route) for both, while they're in the army,
+  at their Part 1 spots: Maria by the upper-town market, Castor in the alley behind the fountain near the arena.
+  Fortuna was left alone because she already has Part 3 story rows.
+- Maria: back to the full 105 look, outfit included. Her own-outfit row (no class / default outfit / hub / scenes)
+  and her 105 row now use body CD_105; the 105 head pieces stay in her base row. In a class outfit she wears that
+  class's outfit, as vanilla. The enemy underworld general keeps the full 104 underworld look (her row now sets body CD_104 too).
+- Meal voices: Smirnos and Jura now reuse short clips from their audience dialogue, and Mars and Kara got audience
+  clips for the reactions they were missing. 66 of the 72 new meal lines are voiced; Anna (so-so food) and Krapka
+  (so-so and disliked food) have no suitable clips, so those lines stay silent.
+- Meal voices, last gaps filled: Anna so-so food -> "Understood." / "Tough crowd... Ahem."; Krapka so-so -> "Not as
+  bad as I feared." (class change line); Krapka disliked -> "I'm supposed to be better." / "What did you say?".
+  All 72 new meal lines are now voiced.
+- Monthly quotes (LG_3_M02-M06.msbt, USen + CNzh): Maria and Castor had no Part 3 monthly lines, so they showed no
+  speech bubble and had no talk. Added a bubble line and a two-line talk for each month, in each character's voice
+  (the first talk line reuses a short voiced clip of theirs). Builder: p1rec/build_month_quotes.py.
+- System_Facility.msbt (USen + CNzh): added Maria's people-tab blurb MID_FT_CharacterHelp_Mna ("A former general of
+  the underworld."), which her profile points to but didn't exist. Castor already had one.
+- Monthly quotes, Parts 1 and 2 (LG_1_M02-M12, LG_2_M01-M04; USen + CNzh): Maria and Castor now have a bubble line
+  and a two-line talk for every month of the game, Part 3 included. Builder: p1rec/build_month_quotes12.py.
+- Teleport fix attempt: units placed by hand-written hub rows don't get the link the people tab needs; only the
+  game's random free-roam placement provides it. Maria, Castor and Fortuna are the only units with roster number
+  (Person 通し番号) 0, and the only ones the random placement never picks, so Maria -> 76 and Castor -> 77 (unused
+  numbers inside vanilla's range, below the maximum of 105). Their hand-written Part 3 rows were removed so the
+  random placement handles them. Part 1 recruit/free-roam rows are unchanged. Fortuna unchanged.
+- Character info profiles (Profile.bin; Roster/ScoutInfo/System_Facility.msbt, USen + CNzh; builder p1rec/build_profiles.py):
+  - The description paragraph comes from the scout intro text (スカウト紹介文); Maria and Castor had none. Added
+    MID_ScoutInfo_Characteristic_Mna / _Cas and linked them in their profiles.
+  - Jurah, Smyrnos, Credna and Kara had blank title, hobby, likes and dislikes texts (blank in vanilla too). Written.
+  - Fortuna had an empty profile. Added title, description, career line, hobby, likes, dislikes and people-tab
+    blurb, and linked them.
+- People-tab teleport (Variable.bin): the tab only lists units whose ファストトラベル_<name> flag is on, and for
+  everyone else that flag switches on once they've been met (面識_<name>). Castor's flag had no such rule, so it
+  never switched on, and Maria had no flag at all. Castor now uses the same rule; added ファストトラベル_マーナ.
+- Hub_000.bin: Maria's fixed Part 3 Dagsion spot is back (by the upper-town market; guarded so she can't appear twice).
+- Hub_000.bin: removed 7 of the 29 extra Part 3 free-roam spots: one inside the three war elephants of the "Hungry
+  War Elephant" side quest on the upper temple road (outside Mars's temple), six within 2 m of fixed townsfolk.
+  86 spots remain.
+
+## 9 squads in Part 3 (2026-11-24)
+- Squad 10 couldn't move after forming, so the game evidently only handles 9 squads. Code patch folder renamed
+  "10 Squads Part 3" -> "9 Squads Part 3" (delete the old folder in Eden): hook at 0x0089AE6C now cmp w0,#9 /
+  mov w0,#9, so Part 3's squad count becomes 9. Squad icons 9-10 stay in Icon_System.arc (10 is unused).
+- Saves: Auto's 部隊編成_部隊数 10 -> 9. Chapter_Ism_3_3 stays at 8 (it becomes 9 the next time the story sets it).
+- Saves, clear data (Theodora's Part 2 roster) rebuilt earlier today: unit numbers are 0 in every record, so the
+  clear-data screen shows no squad icons.
+- Saves, battalions (2026-11-24, late): the 11 planned battalions for Mars, Tahonia, Castor, Eshmel, Tialla, Dietrich,
+  Noctula, Diego, Majide, Guzran and Dante were all generic Legion.bin rows 1-30 (Warden Troop, Torrent Troop, ...).
+  Part 3 has no battalions from those rows at all (your own game save holds only rows 31+), and the game dropped
+  them. Replaced with owned battalions of the same troop type (rows 31+), taking an unassigned copy from the
+  convoy where there was one and adding a copy to the battalion list otherwise (in Part 3 using the battalion's
+  existing ID from the in-save store, as the game does): Mars/Guzran/Dietrich Twin Jewel Fans, Tahonia Fists of
+  Black Smoke, Castor Elite Hunters, Eshmel Aegina Monks, Tialla Uplifted Hexers, Noctula Lyoshan Bandits, Diego
+  Yaaman Alliance, Majide Alecto Morningstars, Dante Hundun Squad. Every save; Theodora's clear roster too.
+  Part 3 saves: every rows-1-30 entry my scripts had added is removed from both battalion lists.
+
+## Route2_Seo save added
+- This save wasn't in any of the uploaded save zips. It's now patched like the others: supports converted, limited-participation flags cleared, Nuzzuo has Fragarach (no Dark Angela), and the planned battalions are assigned to every unit (including Credna) and registered in inventory.
+
+
+## Part 3 skirmish levels follow your army (2026-11-25, untested)
+- Why skirmishes showed Lv 43: skirmish enemies, the region level on the world map in Part 3, and story enemies all use one
+  stored base level (game state +0x44) plus their offset. The game only recomputes it at certain story points, and the
+  value is kept in the save. Your saves still had 42 (vanilla Part 3 Chapter 2's cap), so skirmishes came out 42 + 1.
+- Fix, in the "Enemy Levels Whole Army" folder (now 58 records, no overlap with any other folder): the game's own
+  "recompute enemy level" routine (main 0x71ACE0, which a story script command also calls) now runs first thing in
+  - the skirmish enemy level setup (0x1364AA0),
+  - the world-map region level display (0x16AF5E0),
+  - the four story/reinforcement enemy creation functions (0x6D2FF0, 0x6D8AD0, 0x6D8D30, 0x6D9C40) and 0x13658A0.
+  Each hook is a 5-instruction stub (saves the return address, calls a shared routine that saves x0-x8, runs the
+  recompute, restores) placed in unused padding. So the base is always your current top-10 average (Lv 50 army -> 50),
+  and Part 3 skirmishes come out at about Lv 51.
+- Part 1 skirmishes keep the base game's per-region level range. Only Part 3 was asked for.
+
+## Starting classes match your army (Person.bin, 2026-11-25)
+- Person.bin `兵種` (the class a unit has when it joins) set to the class that unit has in your army (Auto save), for all
+  73 units. 64 changed; the others already matched. Game-side only: no save was touched.
+  - Eshmel: JID_ガーディアン -> JID_ザ・トライデント (The Trident)
+  - Cai: JID_ザ・キャバリアー下馬 -> JID_カラドリオス (Caladrius)
+  - Sofia: JID_呪い師 -> JID_ワイズマン (Wiseman)
+  - Lilian: JID_猟兵 -> JID_ボウナイト (Bow Knight)
+  - Theodora: JID_無職 -> JID_戦象兵 (Elephant Rider)
+  - Alexandra: JID_天翼兵 -> JID_聖天翼兵 (Celestial Trooper)
+  - Tobias: JID_無職 -> JID_グレートナイト (Great Knight)
+  - Lysander: JID_飛駝兵 -> JID_グレートナイト (Great Knight)
+  - Bonaventure: JID_無職 -> JID_ヴァルキュリウム (Valkyrium)
+  - Kiroc: JID_猟兵 -> JID_ボウナイト (Bow Knight)
+  - Anna: JID_戦象兵 -> JID_トリックスター (Trickster)
+  - Tialla: JID_無職 -> JID_ドルイド (Druid)
+  - Castor: JID_ガーディアン -> JID_バトルマスター (Battlemaster)
+  - Nathan: JID_バーディンガー -> JID_ドラゴンマスター (Bau Lord)
+  - Peter: JID_無職 -> JID_ボウナイト (Bow Knight)
+  - Creek: JID_バーディンガー -> JID_オリハルディア (Orichaldia)
+  - Bertrand: JID_無職 -> JID_バトルマスター (Battlemaster)
+  - Anatolia: JID_無職 -> JID_覚者 (Awakened)
+  - Leda: JID_無職 -> JID_踊り子 (Dancer)
+  - Dietrich: JID_無職 -> JID_ソードマスター (Swordmaster)
+  - Hong Hua: JID_ウァテス -> JID_ドルイド (Druid)
+  - Talimun: JID_無職 -> JID_トリックスター (Trickster)
+  - Orchel: JID_無職 -> JID_鍛冶師 (Blacksmith)
+  - Ursula: JID_無職 -> JID_踊り子 (Dancer)
+  - Yang Jie: JID_呪い師 -> JID_バトルモンク (War Monk)
+  - Halvin: JID_無職 -> JID_バトルマスター (Battlemaster)
+  - Mu: JID_無職 -> JID_バトルマスター (Battlemaster)
+  - Mikaela: JID_闘士 -> JID_バトルマスター (Battlemaster)
+  - Jasmine: JID_重装歩兵 -> JID_フォートレス (Castle Knight)
+  - Noctula: JID_闘士 -> JID_バトルマスター (Battlemaster)
+  - Diego: JID_無職 -> JID_シャドーシーカー (Shadow Seeker)
+  - Majide: JID_闘士 -> JID_バトルマスター (Battlemaster)
+  - Fianna: JID_無職 -> JID_バイヴ・カハ (Badhbh Cath)
+  - Loretta: JID_無職 -> JID_聖天翼兵 (Celestial Trooper)
+  - Peppe: JID_猟兵 -> JID_シャドーシーカー (Shadow Seeker)
+  - Ludia: JID_無職 -> JID_オリハルディア (Orichaldia)
+  - Gaitz: JID_兵士 -> JID_ドラゴンマスター (Bau Lord)
+  - Sirocco: JID_無職 -> JID_ハイエピタフ (High Savant)
+  - Io: JID_兵士 -> JID_オリハルディア (Orichaldia)
+  - Inyoni: JID_アーチャー -> JID_マスターアーチ (Bow Adept)
+  - Olympia: JID_呪い師 -> JID_ワイズマン (Wiseman)
+  - Buccar: JID_無職 -> JID_フォートレス (Castle Knight)
+  - Guzran: JID_闘士 -> JID_ソードマスター (Swordmaster)
+  - Maxim: JID_闘士 -> JID_バトルマスター (Battlemaster)
+  - Zarcone: JID_闘士 -> JID_ドラゴンマスター (Bau Lord)
+  - Nezha: JID_無職 -> JID_バトルマスター (Battlemaster)
+  - Goliath: JID_兵士 -> JID_フォートレス (Castle Knight)
+  - Nydine: JID_飛駝兵 -> JID_カラドリオス (Caladrius)
+  - Sha Lan: JID_無職 -> JID_ホーリーランサー (Sentinel)
+  - Catania: JID_兵士 -> JID_聖天翼兵 (Celestial Trooper)
+  - Dadao: JID_無職 -> JID_フォートレス (Castle Knight)
+  - Ultand: JID_呪い師 -> JID_ホーリーランサー (Sentinel)
+  - Ninae: JID_兵士 -> JID_ホーリーランサー (Sentinel)
+  - Dante: JID_呪い師 -> JID_ドルイド (Druid)
+  - Fabio: JID_無職 -> JID_ドルイド (Druid)
+  - Esmeralda: JID_無職 -> JID_ホーリーランサー (Sentinel)
+  - Seteth: JID_無職 -> JID_セーレ (Seere)
+  - Nuzzuo: JID_ローグ -> JID_シャドーシーカー (Shadow Seeker)
+  - Simon: JID_無職 -> JID_バトルマスター (Battlemaster)
+  - Fortuna: JID_無職 -> JID_ジ・アプサラス (The Apsara)
+  - Tahonia: JID_バトルマスター -> JID_ジ・エターナル (The Eternal)
+  - Aswan: JID_スナイパー -> JID_マスターアーチ (Bow Adept)
+  - Klapka: JID_ガーディアン -> JID_グレートナイト (Great Knight)
+  - Centurio: JID_ヘヴィアーマー -> JID_フォートレス (Castle Knight)
+
+
+## Part 1 skirmishes follow your army too (2026-11-25, untested)
+- Skirmish enemies: the per-region level range (GmapEvent 敵レベル_最低/最高) is no longer applied in Part 1
+  (0x01364B40 `ldrb w9,[x8,#0xA3]` -> `mov w9,#0`, so the "max is 0 = no clamp" path is taken). Enemies are now your
+  current top-10 average + 1 in every part, like Part 3.
+- World-map region level display: always shows that same live level (0x016AF7C4 `b.ne` -> `nop`; before, only Part 3
+  did). The region table values are now unused.
+- Both records in the "Enemy Levels Whole Army" folder (now 63 records, no overlap with other folders).
+
+## Starting mounts match your army (Person.bin, 2026-11-25)
+- Person.bin `自動騎乗` (the mount a unit brings when it joins; the base game only uses it for Io's Rocinante and
+  Alexandra's Bucephalus) set for every unit whose army class is mounted, to the mount it has in your Auto save.
+  20 changed; Io and Alexandra already had theirs. Theodora (Elephant Rider) has no mount in your army, so none was set.
+  Game-side only: no save was touched.
+  - Cai: RID_赤羽のメガニウス
+  - Lilian: RID_馬
+  - Tobias: RID_黒馬
+  - Lysander: RID_ユニコーン
+  - Bonaventure: RID_黒馬
+  - Kiroc: RID_黒馬
+  - Nathan: RID_レッドバウ
+  - Peter: RID_馬
+  - Creek: RID_汗血馬
+  - Fianna: RID_ダークペガサス
+  - Benditz: RID_汗血馬
+  - Loretta: RID_レッドファルコン
+  - Ludia: RID_汗血馬
+  - Gaitz: RID_バウ
+  - Sirocco: RID_ユニコーン
+  - Zarcone: RID_ブラックバウ
+  - Nydine: RID_黒羽のマジニウス
+  - Catania: RID_ペガサス
+  - Seteth: RID_ユニコーン
+  - Klapka: RID_汗血馬
+
+## Hard enemy buff raised, hidden Hit +30 removed (Skill.bin, 2026-11-25)
+- `SID_難易度_強化` (Hard enemy buff, also in every class's enemy skill list): HP ×1.3 -> ×1.5; Str/Mag/Def/Res
+  ×1.15 -> ×1.25; Dex/Spd ×1.1 -> ×1.2. Lck/Cha/Mov stay ×1. Enemy level bonus still +10.
+- Its learn-with skill `SID_内部命中＋３０` (hidden Hit +30, from the base game) removed, so enemies no longer get it.
+- Nothing else in Skill.bin changed.
+
+## Theodora's starting mount (Person.bin, 2026-11-25)
+- Theodora `自動騎乗` -> `RID_ダグザンゾウ` (Dagda's war elephant, the one she has in your Auto save). The first pass
+  missed her because her save record has a non-standard tail. A full scan of all 73 records found no other misses.
+
+## Standalone pack: Playable Maria (2026-11-25, Playable_Maria.zip)
+- Separate folder "Playable Maria" built from the base-game files plus only Maria's changes (builders:
+  p1rec/build_maria_pack.py, p1rec/build_maria_msgs.py). For players without the full mod; don't use it with the full mod.
+- GameData: Person PID_マーナ (class, items, lists, forced skills, bases/growths, flags 39, 3部前 2, roster no. 76; base-game
+  default-class lists, stat caps and no bond link), Profile PRF_マーナ, Item (both Moonstones), Skill (18 rows), Growth
+  LID_マーナ (49 rows), AssetTable rows 2223-2226 and 2595, Reliance 1 scout row, Variable ファストトラベル_マーナ, Hub_000
+  (Part 1 Thursday spot, Part 3 Dagsion spot).
+- Msg USen/CNzh: 28 files, only her entries added (skill names/descriptions, level-up, meals, scout talk, profile,
+  People tab, gifts, monthly quotes). Every other entry and table row checked equal to the base game.
+- Not included: bond-table row (would shift existing saves' support lists), save edits.
+
+## Army units that appear as enemies can't be deployed (2026-11-25, code patch, untested; revised)
+- Patch folder "Enemy Copies Not Deployable" (208 IPS32 records, no overlap with other folders).
+- Uses the game's own unused unit status NeverSortie (unit+0x1A0 bit 0x100; script constant unit::status::NeverSortie).
+  The deploy menu greys a unit with it out and won't add it (main 0x15EAC80 / 0x15EA9C0); vanilla scripts never set it.
+- When it runs: at the start of the deploy/prep sequence (hook on ProcMapSeqSortie start, main 0x876070), i.e. after
+  the map's opening script has decided which enemy groups spawn. The battle scripts make those choices themselves:
+  e.g. "if Mu has joined, spawn Enemy_Reservoir_Of_Moo instead of Enemy_Moo", and Part 3's possessed lords only spawn
+  when 敵対_<lord> is on (this mod keeps those flags off, so Leda etc. never appear as enemies in Part 3).
+- What counts as "shows up as an enemy" for an army unit (force Player 0 / Absent 4), compared by person name (MPID),
+  so scene copies like PID_SC14_09_マリア count as Maria:
+  1. a unit on the map in force Enemy 1 or Third 2 when prep starts, or
+  2. a row in one of the groups a script always spawns later in the battle, whatever your army looks like (found by
+     reading the battle scripts): Reinforcement_Gate7_マリア (Part 3 gate battle SC00_15, Maria), 増援1 (SC12_03 turn 2,
+     Anatolia's clan), Enemy_Boss (SC13_00, Diego), Enemy_Buccaneer (SC14_12 betrayal, Buccar), Enemy_ReinforcementN
+     (SC30_03, Nathan). Groups are identified by the FNV-1 64 hash of their name (the key of the game's group table).
+- Matching units get NeverSortie; everyone else in the army has it cleared. A matching unit the game had already
+  pre-deployed is sent back to the bench like removing it in the deploy menu (0x6C6290 to Absent + 0x73FC60), unless
+  the map requires it (MustSortie).
+- Examples with your army: Castor in Cai's route Ch14 (SC11_14, in the map's main enemy group); Maria in Theodora's
+  route (SC14_09, SC14_14) and at gate 7 in Part 3; Cai/Dietrich/Leda/Theodora in SC00_05 (Eshmel summons them in the
+  opening no matter what). Not blocked: Part 3 lords in their possessed chapters / at the gates (flags off), and clan
+  members the scripts replace once they've joined (Mu, Olympia, Lilian, Lysander, Dante, Goliath, Maxim, Peter...).
+- Switched off after the battle: a second hook at the start of the battle-result sequence (ProcMapSeqResult, main
+  0x8CC420, the victory/EXP/bond screen) clears NeverSortie on every unit, so nothing stays greyed out in the hub or
+  the next map. Battles without a prep phase and resumed suspends aren't rechecked.
+
+## Overblaze low-HP boosts for each Flame Lord (Skill.bin + Person.bin, 2026-11-25, untested)
+- On top of the shared Overblaze +3 to all stats (SID_ブレイズ強化), each lord now has a hidden personal skill that is
+  active only while Overblazed (needs SID_ブレイズ中, like Orchel's Maiden of Divinium) AND their HP < 50% of max
+  (condition self, 1012 HP, compare 5 "<", 1014 half of max HP; the game's own Predicament Avoid uses ≤ with code 3).
+  | Lord | Skill | Effect |
+  |---|---|---|
+  | Cai | SID_[e]FW_OB_Cai | Mag ×1.5, Spd ×1.5 |
+  | Theodora | SID_[e]FW_OB_Theodora | Str ×1.5, Def ×1.5 |
+  | Bertrand | SID_[e]FW_OB_Bertrand + _combat | Str ×1.5; Hit +50 in combat |
+  | Orchel | SID_[e]FW_OB_Orchel + _combat | Mag ×1.5; Hit +50 in combat |
+  | Leda | SID_[e]FW_OB_Leda + _combat | Cha ×1.5; Avo +50 in combat |
+  | Talimun | SID_[e]FW_OB_Talimun | Mag ×1.5, Lck ×1.5 |
+  | Anatolia | SID_[e]FW_OB_Anatolia | Mag ×1.5, Res ×1.5 |
+  | Dietrich | SID_[e]FW_OB_Dietrich | Dex ×1.5, Spd ×1.5 |
+- Stat skills are copies of SID_[e]FW_Orchel (always-on stat timing, multipliers in the ×stat fields); the Hit/Avo
+  ones are copies of SID_[e]FW_Anatolia (in-combat timing). All hidden. Added to each lord's forced skills
+  (Person.bin 強制スキル), so every save picks them up from game data; no save edits.
+- Whether the game applies the ×1.5 before or after the flat +3 hasn't been checked in game.
+
+## Flame Lords ignore Underworld Boon in Overblaze (Skill.bin, 2026-11-25, untested)
+- SID_冥府の加護 and SID_冥府の加護＋ (Underworld Boon, damage cut on underworld foes) already switch off when the
+  opponent has one of the skills in their opponent-side "invalid if" list (field 34: effective-damage markers). Added
+  8 entries, each "SID_ブレイズ中 AND SID_ブレイズ可能_<lord>" (inner list = all of, outer = any of, same format as
+  e.g. SID_共なる浄化's "mounted AND poisoned"), so the boon doesn't apply in a fight against Cai, Theodora, Bertrand,
+  Orchel, Leda, Talimun, Anatolia or Dietrich while that lord is in Overblaze. Eshmel isn't included.
+
+## Leda's summoned beast much stronger (2026-11-25, untested)
+- Only the pieces her Blaze Art Song of Resentment (SID_怨嗟の歌) summons are changed: PID_レダ召喚_魔獣, its claw and
+  the ally version of its gambit. The class (shared with enemy beasts) is untouched.
+- Person PID_レダ召喚_魔獣: personal bases HP+30 Str+15 Dex+12 Spd+10 Lck+8 Def+15 Res+12 Cha+6 (were 0); personal
+  growths HP 60 Str 50 Mag 20 Dex 40 Spd 30 Lck 30 Def 45 Res 40 Cha 20 (were 0, on top of the class growths);
+  forced skill SID_[e]FW_LedaBeast (new, hidden, always on): HP/Str/Def/Res ×1.5, Dex/Spd ×1.3.
+- Item IID_レダ召喚魔獣_物攻 (Dark Sharp Claw): Mt 12 -> 24, Hit 85 -> 100, Crit 10 -> 25.
+- Skill SID_大回転_レダ魔獣 (its ally Giant Slalom gambit): Mt 14 -> 24.
+- Still lasts 3 turns.
+- Offset Curse (冥咒相杀, SID_[e]冥府の加護[効果]: 20% chance the boon holder takes 0 damage) got the same 8
+  "SID_ブレイズ中 AND SID_ブレイズ可能_<lord>" entries in its opponent-side "invalid if" list (field 34, was empty).
+  Its other conditions are unchanged. So a Flame Lord in Overblaze bypasses the whole Underworld Boon.
+
+## Mounted gauntlets: ranged ones only, always the ranged throw (Item.bin + AnimSet.bin, 2026-11-25, untested)
+- Only mounted class that can use gauntlets: Badhbh Cath (`JID_バイヴ・カハ`). Its dismounted version can't use them.
+- Item.bin: the 64 melee gauntlets (種類 4, 外射程 1) got 禁止スキル = `SID_乗り降り` (the mount/dismount command, held only
+  by mounted classes and their dismounted versions, none of which can use gauntlets except Badhbh Cath). The equip check
+  (main 0x6EEEC0, shared by weapons and items) refuses an item when the unit has any of its forbidden skills.
+  Still usable when mounted (range 1–2): Qiankun Circle, Windfire Rings, Salamander, Cerberus and their + versions (19 items).
+- AnimSet.bin (battle): new row `AB_999FE_W5` 汎用女天馬格闘. Badhbh Cath picks `AB_999FE_W#`, and the game had no pegasus
+  gauntlet row (W5), which is why flying with gauntlets broke the animation. Every attack, critical, art and magic slot
+  = `AB_999FE_W2_AttackR` (the pegasus lance throw, its ranged attack), at any range. Idle/guard/damage/run/win clips come
+  from the pegasus black-magic set (empty hands). Map-mode attack slots left empty like the other pegasus rows.
+- Saves: Fianna (the only Badhbh Cath) carries no gauntlets, so nothing changed.
+- AssetTable.bin follow-up: rows 853 (`AID_サラマンダー` + 女) and 858 (`AID_ツェルベロス` + 女) swap in the infantry gun clips
+  (AB_995FA_W5 / AB_994FA_W5 / AB_W16FA_W5) for any woman holding them, with no infantry check, so on a pegasus they
+  would override the new row. Both got `!飛行移動` (not flying), the same token the pegasus rows use. Infantry users
+  (Anatolia etc.) unchanged. There are no gun-firing or ring-throwing clips for a mounted rider in the game files, so the
+  mounted version plays the pegasus lance throw; whether the gun's shot effect or the ring's flight shows is unknown.
+
+## Maria in Dagsion, Fortuna's monthly lines, class-change lines (2026-11-25, untested)
+- Maria, Part 1 Dagsion: her roster number (Person 通し番号) had been set to 76 for the people-tab fix, which let the game's
+  random free-roam placement pick her: it could put her anywhere in the city, and that also blocked her own row
+  ("already placed"). Roster number back to 0 (random placement skips her again, like Fortuna). Hub_000.bin
+  キャラ_A1_1部: her Thursday row now only applies while she hasn't joined (!加入中 マーナ, still the recruit spot);
+  new row マーナ_FW自由 at the same spot (upper-town market) every day once she has joined.
+- Maria, Part 3: her street row in キャラ_A1_3部 removed; new row in the tavern (キャラ_A70_3部, label マーナ_FW3部酒場)
+  on the stage at (0, 1.0, -12.0) facing the room, the spot Part 1's tavern performers use, every day while she's in
+  your army. Skipped in Part 3 chapter 4, when the stage is crowded with workers (vanilla rows there).
+  Possible side effect of roster number 0: the people-tab teleport may not find her again (needs a check in game).
+- Fortuna: monthly hub lines for Parts 1 and 2 (LG_1_M02-M12, LG_2_M01-M04; USen + CNzh): speech bubble + two-line talk
+  each month, archaic voice (吾/汝 in Chinese). Each first line opens with the words of one of her own short voiced
+  clips, which it reuses. Builder: p1rec/build_month_quotes12.py (Maria's and Castor's lines regenerated identically).
+- Fortuna's missing Gift on Leda's route: not a data problem in her rows. Checked in code (Gift check 0xEB0380, talk
+  menu 0xEB3740): she has a bond link, no 0x10 flag, scout rows for every route the game uses (1-4, 9), and the
+  recruit date flag turns on 1449/1/31. The menu drops both Gift and Recruit when a per-character story flag is on
+  (recruit status 2, 0x911A00); which flag that is on Leda's route needs that save to check.
+- Class-change lines (Classchange.msbt, USen + CNzh; builder p1rec/build_classchange.py): three lines each, variants 0
+  and 1, for Fortuna, Mars, Smyrnos, Credna, Jurah, Kalla and Maria (none before); Anna's three blank lines filled.
+  Speaker portrait, an expression and a PartVoice clip (short voiced reaction) each character already uses, same
+  method as the level-up lines; Maria uses her 105 look. Eshmel: plain Ism0/Ism1 copies of his vanilla gendered
+  lines, reusing their voice. The class exam uses the same lines. Vanilla entries unchanged (checked).
+
+## Fresh route: chapter 1 enemies Lv 43 with a Lv 1 party (2026-11-25, untested)
+- Your fresh Cai save holds only 6 units (Cai 6, Tialla 5, Peter 2, three gods 1), so the saved army wasn't the cause.
+  The averaging loop (0x0122F8E0) walks forces 0 and 4 and normally skips units with the Guest skill. My earlier
+  "count guests" change (for route replays, where your carried-over army counts as guests) also counted the Part 0
+  prologue leftovers that sit in force 4 as guests for the rest of that session (Eshmel's Lv 20-40 battle copies,
+  the Lv 50 SC00_05 lords and others; none of them get saved). That pushed the base to about 33, +10 on Hard = 43.
+- Fix in "Enemy Levels Whole Army": 0x0122F988 now counts a guest only if its Person has flag bit 0 (set on every roster
+  character, 39 = 0b100111, including Maria and Fortuna; 0 on all prologue copies and temporary units, which also
+  carry 一時参加). Non-guests count as before. 6 instructions, same spot as the old record.
+- 0x0122F908 back to vanilla (`mov w8,#0x11`): that mask only chooses the first unit the loop starts from, so widening
+  it did nothing useful. Folder now 62 records.
+- Follow-up: Eshmel (roster character, Lv 40) was still counted, as you saw. The guest check now also skips a guest whose
+  Person roster number (+0x30) is 39 (only Eshmel has it). He still counts whenever he's a regular member of your army
+  (not a guest); in route replays the rest of your Lv 50 army fills the top 10 anyway. 9 instructions at 0x0122F988.
+
+## Pegasus gun animations: Salamander / Cerberus spliced onto the pegasus rider (2026-11-25, untested)
+- New battle clips (romfs/Animation/AB/995FE/W5 and 994FE/W5, 3 each: AttackM1, AttackM2, AttackMC). Guns attack through
+  the magic slots (they deal magic damage), so the base is the pegasus rider's magic-cast clip (AB_999FE_W6_*), which
+  also carries the pegasus mount animation (AB_999RE_W6_*) and the events. For 67 rider upper-body bones (spine, neck,
+  head, both arms, hands, fingers, weapon/shield locators, cape, shoulder armor) the bone animation is replaced with
+  the infantry gun clip's (AB_995FA_W5_* Salamander / AB_994FA_W5_* Cerberus). Hips, legs, skirt, root, camera
+  locators and the whole pegasus animation stay the pegasus clip's (checked identical).
+- Timing: the gun motion is time-warped through matching events (Chant -> Shoot -> B_Cancel) so the trigger pull lands
+  on the pegasus clip's Shoot frame (e.g. gun 46 -> 41.7), where the game fires the projectile; the pegasus events
+  (wing flaps, sounds, shot height from the saddle) are kept. The magic hand glow particle is removed from the normal
+  attacks; the criticals get the gun's own charge/muzzle particles at the warped frames, plus the pegasus crit smoke.
+- Tooling (p1rec/animtool): BFRES v9 FSKA reader/splicer; new data goes in before the string table, every pointer is
+  shifted via the relocation table, which is rebuilt; curve count and baked size (curves x 4 x even(frames+8))
+  recomputed. Checked: all pointers in range and relocated, frame arrays ordered, JSON valid, and a self-splice of the
+  base clip reproduces it exactly.
+- AnimSet.bin: rows AB_995FE_W5 / AB_994FE_W5 (AttackM1/M2/MC = the new clips, M3 = M1), layered over AB_999FE_W5.
+- AssetTable.bin: two rows appended (after the Badhbh Cath class row): [AID_サラマンダー, 女, 飛行移動] -> AB_995FE_W5 and
+  [AID_ツェルベロス, 女, 飛行移動] -> AB_994FE_W5 (the infantry rows 853/858 keep !飛行移動).
+- Not spliced yet: idle / guard / run (still the pegasus empty-hand poses) and the rings (Qiankun Circle, Windfire
+  Rings: still the pegasus lance throw).
+- "Timeskip looks in Part 1" carries its own AssetTable.bin: the same edits applied there (rows 853/858 !飛行移動, the
+  two flying gun rows), so turning that option on doesn't undo the mounted-gauntlet animation fix.
+- Fix after first test (pegasus flew into close range, no shot): the game never reached the spliced clips. Vanilla gun
+  rows (AB_995FA_W5 / AB_994FA_W5) set Attack1-3, AttackC, AttackR and AttackS1-3/SC to 'null', which is what sends a
+  gun to its magic attack slots; my rows left them empty, so they fell through to AB_999FE_W5 (the lance throw, a
+  physical attack). AB_995FE_W5 / AB_994FE_W5 now null the same 9 slots, and set BmapArtsM / BmapArtsS like vanilla.
+- Fix after second test (gun motion played but out of sync, no projectile). Two problems in the clips:
+  - The event JSON's m_pUserData holds one flag per signal, in order (checked on all 193 clips: always equal counts;
+    mounted clips mark the mount's own signals, like wing flaps, with 2). Removing the hand-glow particle had shifted
+    every later signal onto its neighbour's flag, so Shoot inherited a mount flag. The splicer now drops/inserts the
+    flag together with its signal (added gun particles get 0, the rider's) and rewrites m_UserDataSize.
+  - Only the rider animation had been renamed. The file also names the mount animation (AB_999RE_W6_*) and its event
+    file (AB_999FE_W6_*.json) after the clip; all three now follow the new name (AB_995FE_W5_* / AB_995RE_W5_* /
+    AB_995FE_W5_*.json, same for 994), matching how every vanilla mounted clip pairs FE/RE names.
+- After third test (attacks + laser work; crit a bit off center), 2026-11-25:
+  - Why the crit was off: measured with a simple forward-kinematics pass over the clips. The Salamander infantry crit
+    tumbles (the body flips 90-160 degrees around shifting axes mid-shot), which a seated torso can't follow, so the arms
+    aimed off to the side. The Cerberus crit is a clean twist (about 38 degrees at the shot). The torso of every splice
+    stays within about 20 degrees of the pegasus rider's own seated torso.
+  - Salamander crit (AB_995FE_W5_AttackMC) now uses the Cerberus crit's arm motion, with Salamander's own crit
+    particles (AttackMC_Start, Aura_Charge) at their warped frames. Cerberus crit unchanged.
+  - New poses, same splice method (gun upper body on the pegasus W6 clip, stretched to the pegasus clip's length so
+    loops stay seamless): IdleStart, IdleLoop, IdleDStart, IdleDLoop, GuardStart/GuardLoop (no gun guard exists in
+    the game, vanilla guns borrow the fist guard; the gun's ready stance IdleDStart/IdleDLoop is used), WinNStart,
+    WinNLoop and Charge. Cerberus uses Salamander's victory and charge, as vanilla does.
+  - AnimSet AB_995FE_W5 / AB_994FE_W5: those slots now point at the new clips (WinP* = WinN*). 21 clips in total,
+    all passing the same checks (relocation, frames, event flags aligned, names consistent, mount untouched).
+  - Loops are sped up to fit the pegasus loop: idle 120 -> 60 frames, ready stance 120-160 -> 60-70, victory loop
+    180 -> 60 (3x).
+- After fourth test (2026-11-25): idle back to the original pegasus poses; jump-off crit; Breidablik.
+  - Correction to my own analysis tool: curve targets 0x10-0x18 are translation and 0x20-0x28 rotation (Euler XYZ,
+    radians); the base pose is stored scale, rotation, translation. The clip files were never affected (raw copies),
+    but the earlier "tumble" measurements were wrong. With the fix: Y up, Z forward; standing gunner hip 0.94,
+    seated rider hip 1.84.
+  - Idle: AB_995FE_W5 / AB_994FE_W5 no longer override IdleStart/IdleLoop/IdleDStart/IdleDLoop (back to the pegasus
+    empty-hand idles from AB_999FE_W5); the 8 idle clips removed. Guard, victory and charge stay spliced.
+  - Salamander crit (AB_995FE_W5_AttackMC, also used by Breidablik): the rider now leaps off the saddle. Every rider
+    bone (102; camera and centre locators stay the pegasus clip's) is baked per frame: seated pegasus crit pose
+    cross-faded (rotations via quaternion slerp, Euler continuity kept) into the full infantry Salamander crit
+    (crouch, leap, back-flip, mid-air shot at the pegasus Shoot frame 162.3), root lifted 0.90 to saddle height and
+    its 4.06 backward drift bent so she lands back on the saddle, then cross-faded back to seated (take-off blend
+    frames 23.5-32.8, sit-down 179.2-194.5, before the pegasus B_Cancel at 198.5). Peak about 2 units above the
+    saddle. The pegasus animation, camera locators and events stay the pegasus crit's, plus Salamander's crit
+    particles. 306 curves, 319 KB. Cape bones snap per frame in the infantry source too (left as is).
+  - Breidablik (add-on gun, data in AssetTable_P0.bin, range 1-2, uses the Salamander animations): new
+    Mods/romfs/GameData/AssetTable_P0.bin from the base file with row 5 [AID_ブレイザブリク, 女] -> +!飛行移動 and an
+    appended row [AID_ブレイザブリク, 女, 飛行移動] -> AB_995FE_W5, so a flying unit gets the pegasus Salamander set.
+- Jump crit clipped into the pegasus (fifth test): the pegasus itself rises during its crit (its body goes from 1.56
+  to 3.19 high, frames 36-144, and drops back at 156), and the jump had been measured from the ground. Rebuilt:
+  the rider's lift now follows the moving saddle (seated hip height each frame minus a standing hip of 0.94), plus
+  an extra 2.0 units in mid-air (eased in over the first and out over the last fifth of the jump). Take-off blend
+  moved after the gunner's crouch (frames 29.1-34.7) and the sit-down blend before the landing crouch
+  (178.4-184.0), so she never sinks into the saddle. Checked per frame: seated frames are the pegasus pose itself;
+  from take-off to landing her lowest point (feet) stays above the saddle, about 3.3 units above it mid-air.
+- "Looked like nothing changed" (sixth test): the lift had been put on the root bone's translation (Loc_C_Trans),
+  which the game evidently discards for the rider (root translation is root motion; the gunner's 4.5-unit backward
+  drift lives there too). With root translation ignored, both earlier builds peak at hip height ~2.9, under the
+  risen saddle (3.6) -> clipping. Now the root translation is 0 and the donor root's translation, the drift
+  correction, the saddle-following lift and the extra 2.0 are all carried by Jnt_C_Hip (converted into the root's
+  rotated frame), so the world positions are the same whether or not the game uses the root: peak hip 7.4, feet
+  ~3.3 above the saddle mid-air.
+- Seventh test: jump worked but went out of frame. Extra mid-air height 2.0 -> -0.5 (relative to the gunner's own
+  jump on top of the moving saddle): peak hip about 1.7 above the saddle (was ~3.8), feet still at least ~0.6 above
+  it throughout the air phase (checked per frame).
+
+## Starting class and gear back to vanilla; Anna unlocks War Elephant; two pack versions (2026-11-25)
+- Person.bin 兵種 / 自動騎乗 / 初期アイテム back to vanilla for every unit (67 units, 145 fields) except the gods
+  (Mars, Smyrnos, Jurah, Credna, Kalla, Aurora), Fortuna and Mahna (Maria; vanilla has no class or items for her).
+  Undone: "starting classes match your army", the automatic mounts (incl. Theodora's Dagda elephant), the tier/lord/unique
+  items added to 初期アイテム, Leda's reduced items, Ishmar/Tahonia god classes.
+- Kept: join at level 1 (固定成長 1, others 0), the raised weapon ranks, Part 2's weapon boxes (PID_SC30_*).
+- Anna: vanilla class is War Elephant (JID_戦象兵). 初期アイテム = Elephant Rider certification (IID_戦象兵資格手形, the item
+  the class change needs). Variable.bin 共有_兵種解放_戦象兵: 更新 3 / 変化 1 / 条件 [[加入_アンナ]] -> turns on (and stays on)
+  once Anna has joined, same rule shape as the vanilla ファストトラベル_アンナ row.
+- Anna in Part 1: scout row (Reliance.bin スカウト, Renown 10, date flag), Dagsion free-roam spot on Fridays, bond link
+  RID_アンナ, Person フラグ 39 (no 0x10 army-only bit) -> recruit and Gift show once the gift feature is unlocked.
+- Game data only; saves untouched. Backups: p1rec/Person.before_gearreset.bin, p1rec/Variable.before_elephant.bin.
+- Two packs from now on (p1rec/make_exclude.py builds the second from the first):
+  - with outfits = as before (Timeskip folder + Person.bin outfit lock).
+  - no outfits = no "Timeskip looks in Part 1" folder; AssetTable.bin = vanilla + the 19 edited rows (Majide cape,
+    Castor, Maria looks, flying gun rows) + the 2 appended Breidablik/gauntlet rows; Person.bin 前期/後期デフォルト兵種
+    back to vanilla (Fortuna: Unemployed + The Apsaras so her god class keeps her own look).
+
+## Lysander's Charge: War Elephant Staggering Blow animation on his horse (2026-11-25)
+- New clip Mods/romfs/Animation/AB/999MD/W0/AB_999MD_W0_Onslaught1.bfres.zst (male heavy cavalry, 260 frames), built by
+  animtool/lysander_onslaught.py + bake_clip.py (both animations fully baked, one key per frame):
+  - rider: upper body, root and camera locators from the elephant rider's Onslaught1 (AB_999MI_W0_Onslaught1);
+    hip, legs and skirt from the horse timeline, so he stays in the saddle.
+  - horse: stands (0-44), rears and stomps on the elephant's beats (horse AttackR time-warped: peak at 72, held to ~106,
+    landing on the elephant's stomp/quake at 122.5), then gallops (RunLoop, 30-frame cycle, blended in 128-142).
+    Horse root moves forward exactly like the elephant's (14.2 by frame ~240), rider root too.
+  - events = the elephant clip's (smoke/bark particles, radial blur, quake, ground particle, fade at 194, RootMoved
+    13.56, length 260), with the elephant's trumpet and armour sounds swapped for horse neigh/harness sounds.
+- AnimSet.bin AB_999MD_W0 (汎用男重装騎馬素手, the set used with the Charge item in hand): Onslaught1 AB_999MD_W1_AttackC -> &
+  (= the new clip). Female row unchanged (no 999FD horse files here). Backup: p1rec/AnimSet.before_lysonslaught.bin.
+- Applies to male heavy cavalry (Great Knight etc.) using Charge; Lysander is the only unit with Charge. Untested.
+
+## No-outfits pack: Maria and Castor change look at the timeskip; dining check (2026-11-25)
+- No-outfits pack only (built by p1rec/make_exclude.py), AssetTable.bin:
+  - Part 1/2: Maria's rows 2223/2224/2226 and Castor's 2241/2242/2244 (+ his viewer/cutscene rows 3723/5550/5635/5889)
+    stay vanilla: Maria fully 104 (HD/HR/AF/AC_104, CD_104), Castor in his own clothes (CD_110, CD_110(-B) without the
+    waist weapon).
+  - Part 3: 4 rows appended, built like the game's own '3部' rows for Cai and the other recruits whose look changes
+    after the timeskip (copies of the with-outfits rows with '3部' added to each condition):
+    Maria [AID_マーナ, 3部, SID_[e]FW_mk_MariaLook] -> 105 hair, face, accessory, look name; same + JID_無職 / デフォルト衣装
+    / デモ / 拠点 -> CD_105 body. The marker skill is only on playable Maria, so the enemy underworld general keeps 104.
+    Castor [AID_カストール, 3部, JID_無職 / デフォルト衣装 / デモ / 拠点] -> armour CD_348a; [3部, 腰の武器なし] -> CD_348a.
+  - Class outfits still apply in battle when a class outfit is chosen (no outfit lock in this pack), as for everyone.
+- Dining (both packs): the game shows diners with the 拠点 (hub) flag on plus 食堂 (vanilla rows for Goliath, Jasmine and
+  Centurio use [拠点, 食堂]). Maria's and Castor's body/head rows all include the 拠点 condition, so the dining table
+  uses the same rows as the hub: with-outfits = Maria 105 / Castor CD_348a in every part; no-outfits = 104 / CD_110
+  in Parts 1-2 and 105 / CD_348a in Part 3. No extra rows needed. Untested.
+
+## Paralogue weapons, faster supports, Part 1 shops, gifts, Part 3 monthly lines (2026-11-25, untested)
+- SideStory.bin (paralogue rewards, existing gold/Renown/items kept, weapon added): Cai Aurora's Star Spear, Theodora
+  Mahadu's Spear, Leda Lakshashi's Iron Fan, Bertrand Zalmoxis, Talimun Long-Night Katara + Aaron's Rod, Orchel Da Mina
+  Axe. Dietrich (Answerer) and Anatolia (Salamander) already start with theirs: unchanged. Only the 8 lords (and Anna's
+  Solel paralogue) have paralogues in this game. Backup: p1rec/SideStory.before_lordweapons.bin.
+- Variable.bin, support points x2: the game's own support-gain constants doubled (55 values): battle placement
+  (支援_通常戦/遭遇戦_N位), talk choices (+ only), gifts (birthday/best/normal), commands (combat/link/support), dining
+  (拠点_食堂_支援_*, 饗宴_支援_加算), training, temple service, perch, bath, theatre, fortune teller, 支援_上昇値_*,
+  支援_スコア_会話. Maximums raised to 1000 where the doubled value went over. Negative choice values, gift-reaction
+  thresholds and link costs unchanged. Backup: p1rec/Variable.before_supportx2.bin.
+- Item.bin shops (Dagsion weapon shop / tool shop, Part 1): Bronze, Iron, hand axe/spear, short axe/spear available from
+  the start of Part 1 (were chapter 4-10); Da Mina sword/lance/axe/bow/gauntlets (the game's tier above Iron), Magic Staff
+  and Healing Staff added for Part 1 (repurposed duplicate Iron rows); iron shield from the start, Da Mina shield added.
+  Duplicate rows hidden (condition 1部+3部). Silver stays Part 3 (Part 2 has no shops). Other towns unchanged.
+  Backup: p1rec/Item.before_shops.bin.
+- Profile.bin: favourite / disliked gifts for Fortuna (fancy ring, blue roses, finest tea / ruin finds), Maria (vihuela
+  care kit, flashy bracelet, black silk / red roses) and Castor (rugged blade, aged gouche, training weights / poetry).
+  They were the only added units without any. Backup: p1rec/Profile.before_gifts.bin.
+- Msg USen/CNzh LG_3_M02-M06 (p1rec/build_p3_months.py): Part 3 monthly hub lines (balloon + 2-3 lines, unvoiced like
+  these units' own Part 3 lines) for Klapka (Feb-Apr), Tahonia and Aswan (Feb-Mar), Gladius (Feb-Mar new; Apr-Jun were
+  blank entries in the game and are now written). Every other entry unchanged. Backups: p1rec/msgbak_p3/.
+
+## Part 3 fixed hub spots; Hard bosses get a personal skill (2026-11-25, untested)
+- HubDispos/Hub_000.bin: 14 units get a fixed Dagsion spot in Part 3 (キャラ_A1_3部, label <name>_FW3部定位置, every day while
+  in your army, with monthly talk, built like Maria's tavern row): Fortuna, Castor, Mars, Smyrnos, Jurah, Credna, Kalla,
+  Aurora, Anna, Klapka, Tahonia, Aswan, Centurio, Gladius. Their spots are 14 of the Part 3 random free-roam spots
+  (ロケータ_A1_V自由行動_3部, 86 -> 72), picked on the city levels at least 33 apart, so nobody else lands there.
+- Person.bin 通し番号 (roster number) -> 0 for those 13 that had one (Fortuna already 0): the random free-roam placement
+  skips roster number 0 (as for Maria, whose people-tab teleport you confirmed still works). Side effect: they no longer
+  appear at random spots in the Part 1 hub after joining; the gods, Castor, Anna, Klapka, Tahonia, Aswan and Centurio
+  still have their own Part 1 rows; Gladius has none there.
+  Backups: p1rec/Hub_000.before_p3fixed.bin, p1rec/Person.before_p3fixed.bin.
+- Person.bin 難易度差分 (difficulty rows; 3 slots, the game has Normal/Hard, slot 1 = Normal): every chapter boss
+  (SID_撃破対象, 71 persons in human classes) gets one skill in slots 2 and 3 only (Hard, plus the unused 3rd slot):
+  sword/axe/fist/rogue -> Relentless Pursuit (絶対追撃); cavalry/fliers -> Crit Defense (必殺守備[敵]); archers -> Great
+  Sniper Evasion; armour -> Def+5 potential; mages -> Hit+20 potential; god classes -> All Effects Null.
+  6 new rows DID_FW_Hard_<type> for bosses that had none; the 17 bosses with their own rows had the skill appended there.
+  Monsters and dragons unchanged. Backup: p1rec/Person.before_hardboss.bin.
+- Class tweaks: proposal for all 75 recruits in the review Sheet (tab "Class tweaks"), nothing built yet.
+
+## Top weapon crates hold all gear, including unobtainable items (2026-11-25, untested)
+- Item.bin 抽選 (crate draw tables): ダ・ミナの武具箱 (Da Mina Crate, 6 -> 178 entries) and 技巧ダ・ミナの武具箱 (Da Mina
+  Smithy Box, 5 -> 183) keep their own entries and add every piece of gear, weight 1 each: all base swords, spears,
+  axes, bows, gauntlets, shields, staves, masks and accessories, including lord/god weapons and the enemy-only dark
+  relics (遺骸 group: Fragarach, Angela, Veroquine, Muen, Onoa, Vendetta, Velheit, Gundogya, Whirling Claw, Azaga's /
+  Ugo's Bow, Dondebok, Zagreia, Ursa's claws, Gleipnir, the "Dark" underworld copies, ...). Full list: review Sheet,
+  tab "All gear".
+- Left out: +N forged copies, per-map and tutorial copies, monster attacks (Twin Blades, Giant Sword, Merciful Axe),
+  ballistae, and the mount amulets/charms (they have their own friendship tables). New sub-rows get fresh row ids.
+- The game's largest table before this had 120 entries (Gift Box). Other crates, shops and items unchanged (checked).
+  Backup: p1rec/Item.before_lootall.bin.
+- Note on Fragarach: no Person row owns it; it only appears on Burn-Burn's map entries (SC13_07, SC00_09, SC00_15),
+  and the "unique weapon" flag used for the paralogue pass is set on only four weapons. Not assigned to a paralogue.
+
+## Part 3 fixed spots: only the five gods (2026-11-25)
+- Hub_000.bin rebuilt from p1rec/Hub_000.before_p3fixed.bin: fixed キャラ_A1_3部 rows only for Mars, Smyrnos, Jurah,
+  Credna and Kalla (5 free-roam locators removed, 86 -> 81). Fortuna, Castor, Aurora, Anna, Klapka, Tahonia, Aswan,
+  Centurio and Gladius roam again: their fixed rows are gone and their roster numbers are back (Castor 77, Aurora 105,
+  Anna 72, Klapka 74, Tahonia 75, Aswan 66, Centurio 65, Gladius 73; Fortuna was always 0). The five gods keep 0.
+
+## Class abilities for each unit's designated class (2026-11-25, untested)
+- Designated class = the class each unit has in your save (the 兵種 values taken from the save on 2026-11-24, kept in
+  p1rec/Person.before_gearreset.bin): 76 units (75 recruits + Eshmel) across 32 classes.
+- Skill.bin: 32 class-type skills SID_FW_cls_<class> (種類 11 = class skill, copies of Nimble Avo with their own flat
+  bonuses) and 30 hidden marker skills SID_[e]FW_job_<class> (copies of 戦象兵専用; Elephant Rider and Charioteer use the
+  game's own 専用 markers). Each ability's 必要スキル = its class marker.
+- Job.bin: the marker added to 所持スキル of each designated class and its dismounted form.
+- Person.bin: each unit's ability appended to 強制スキル (only the designated units have it, and it only works while
+  they are in that class). Starting class (兵種) is not changed.
+- Abilities: Battlemaster Warrior's Momentum Str+2 Crit+10 | Castle Knight Bulwark HP+5 Def+3 | Druid Dark Insight
+  Mag+3 Hit+10 | Sentinel Sacred Vigil Def+2 Res+3 | Bow Knight Mounted Archery Spd+2 Hit+10 | Bau Lord Dragon's
+  Descent Str+3 Def+2 | Shadow Seeker Unseen Step Avo+15 Crit+10 | Celestial Trooper Skyward Grace Spd+2 Res+2 Avo+10 |
+  Great Knight Iron Charge Str+2 Def+3 | Dancer Encore Step Cha+3 Avo+15 | Orichaldia Orichalcum Drive Str+2 Spd+2 |
+  Caladrius Healing Wings Mag+2 Res+2 Avo+10 | Swordmaster Edge Mastery Spd+2 Crit+15 | Trickster Quick Fingers Lck+5
+  Hit+10 Avo+10 | Wiseman Sage's Grace Mag+2 Res+3 | The Trident Trident's Aegis Def+3 Res+3 | War Monk Iron Body Str+2
+  Res+2 Avo+10 | The Apsara Celestial Rhythm Spd+2 Cha+3 Avo+15 | The Avatar Divine Channel Mag+3 Res+3 | The Eternal
+  Undying Might HP+10 Str+3 | Bow Adept Deadeye Dex+3 Hit+15 Crit+5 | Ovate Curse Weaver Mag+2 Hit+10 | Blacksmith
+  Forge-Hardened Str+2 Def+3 | Seere Blessed Flight Res+3 Avo+10 | Elephant Rider Trampling March HP+10 Def+3 |
+  Valkyrium Rune Blade Mag+2 Spd+2 | Badhbh Cath Raven's Hex Mag+2 Avo+10 | High Savant Arcane Saddle Mag+2 Dex+2 |
+  Awakened Enlightened Flow Mag+2 Spd+2 Res+2 | The Blade Blade God's Edge Str+3 Crit+15 | Charioteer Wheel Fury Str+2
+  Def+2 Hit+10 | Shido Ever Ready Spd+2 Crit+10.
+- Msg USen/CNzh Skill.msbt: name + description for each (MSID_FW_Cls_* / MSID_H_FW_Cls_*). Icon: the Brawl Avo icon for
+  all (the one custom icon name known to work). Builder: p1rec/build_class_abilities.py.
+  Backups: p1rec/Skill|Job|Person.before_clsabil.bin, p1rec/msgbak_cls/.
+
+## Class ability icons; Long as a recruit; thermae and theatre lines; saves (2026-11-25, untested)
+- Class abilities: each of the 32 now uses an existing game icon that fits it (Skill.bin 表示アイコン, names taken from
+  the base game's own skills), e.g. Swordmaster IconSkill_Sword, Castle Knight IconSkill_SID_猛盾, Bau Lord IconDragon,
+  Dancer IconSkill_Dance, Awakened IconSkill_FlowQigong, Shido IconSkill_SID_臨戦態勢.
+- Long (PID_ロン, the game's unused playable entry; builder p1rec/build_long_data.py, build_long_msgs.py):
+  - Person.bin: flags 39, 3部前 2, roster no. 78, join level 1, bond link RID_ロン, growths +10 each
+    (60/55/60/70/60/40/50/50/50), caps 255, ranks Brawl 7 / White 5 / Black 3 with auto-growth, lists LID_汎用 + LID_ロン,
+    forced skills: Underworld gauge, Qi Gong, War Monk class ability. Starting class/items unchanged (Cestus; Bronze
+    Gauntlets, Salamander).
+  - Skill.bin: Qi Gong SID_FW_気功 (personal; copy of Healing Armor's trigger): attacking with gauntlets (not guns),
+    Trigger % = Mag -> grants 魔法攻撃効果 + 魔法防御効果 (attack counts as magical) + 強制追撃効果 (guaranteed follow-up).
+    A true 60/60 physical+magical split has no data field, so this is the agreed fallback; the game applies the
+    magical treatment to that combat's strikes, not only the follow-up.
+    Reversing Palm SID_FW_逆掌 (Lv 20; gauntlet hit, Trigger % = Mag, inflicts Str/Mag Shift 攻転 on the foe) and
+    Reversing Palm+ SID_FW_逆掌＋ (Lv 35; every hit), built on the mod's on-hit pattern (SID_[e]FW_Fabio).
+    Yin-Yang Reversal SID_FW_陰陽転 (support art, copy of Clear Mind: Str/Mag Shift on self), Brawl rank D+.
+    SID_FW_内息 teaches the spell Qi Circulation.
+  - Item.bin: IID_FW_内息 Qi Circulation = Heal with range 0-1 (can target the caster; Torch is the game's other
+    range-0 spell). He also learns Harmonic Soul+ (heals himself when healing an ally) in case range 0 is not selectable.
+  - Growth.bin LID_ロン (46 rows, based on Yang Jie's list): Lv 1 Qi Mastery, Lv 20/35 Reversing Palm/+; Brawl arts
+    Mighty Fist, Yin-Yang Reversal, Spirit Fist, Assassin's Fist, Battle Rush; black magic Wind, Thunder, Cutting Gale,
+    Thoron; white magic Qi Circulation, Nosferatu, Physic, Recover, Aura; Harmonic Soul+ at Infantry A.
+  - Reliance.bin: bond table 76 -> 77 (RID_ロン last; Anatolia 3, Sha Lan / Dadao / Halvin / Nezha 2, Eshmel 4, others 1);
+    9 scout rows (routes 1-9, Renown 10, date flag) copied from Anna's.
+  - Profile.bin PRF_ロン: scout text, tastes (vegetables 3, fish 2, bitter 2, sweets 0), likes training / travel /
+    animals / farming / vegetables, dislikes sweets / luxury; favourite gifts training weights, old master's teachings,
+    training pillar; disliked Box of Treats.
+  - Hub_000.bin: Part 1 Dagsion row ロン_FW, Tuesdays, at Anna's Friday spot. Part 3: roams via the free-roam spots.
+  - Msg USen/CNzh (242 entries): skill and spell names, scout talk (4 parts), scout info, gift reactions, meal lines,
+    likes, monthly lines for Parts 1-3 (20 months). Cloned from Castor's entries with the speaker swapped; voice fields
+    point at Long's own level-up clips; expressions limited to the ones he has. His level-up, class-change, death and
+    roster texts already existed in the game.
+- Thermae.msbt (new in the mod, USen/CNzh, p1rec/build_thermae.py): 5 bath lines each for Fortuna, Maria, Castor, Long,
+  Mars, Smyrnos, Credna, Jurah, Kalla, Aurora, Anna, Klapka, Tahonia, Gladius (414 -> 484). No added unit carries the
+  bath-ban skill (only Orchel has it), so they could already enter; the lines were what was missing.
+- Stage_Act.msbt / Stage_Watch.msbt (new in the mod, p1rec/build_stage.py): 4 after-performance and 3 after-watching
+  lines for the same 14 units (276 -> 332, 207 -> 249).
+- Saves (p1rec/fix_supports4.py, save_long.py; backups p1rec/savebak_long/):
+  - Support points converted to the 77-unit bond table in every save (2850 -> 2926 pairs, values kept by pair), incl.
+    the fresh Cai save.
+  - Long added to the army as a Lv 50 War Monk built from that save's Yang Jie record: gains 36/34/36/34/36/22/26/36/26
+    ((personal + War Monk growth) x 49), own record id and unit number, no battalion. Arts: Yin-Yang Reversal,
+    Assassin's Fist, Spirit Fist, Mighty Fist. Abilities: Fistfaire, White-Magic Mastery, Reversing Palm+, Divine Fate
+    (神命), Harmonic Soul+. Items: Silver Gauntlets+3, Counter Gauntlets+3, Jamadhars+3, Goddess Ring, Healing Staff,
+    Concoction + spells. Also appended to the Part 2 clear roster where the save has one.
+    Not added: Chapter_Ism_0_2 / 0_3 and Route_Ism (no Yang Jie record to build from), fresh Cai save (left as is).
+  - Fianna: Zerberus +3 added in the army and in the clear roster of every save that has her.
+
+## Class abilities are now unique per unit (2026-11-26, untested)
+- Each of the 77 units has its own class ability instead of sharing one per class. Each is a copy of an existing game
+  skill, so it uses that skill's real effect (conditions, trigger %, helper effect skills), not flat stat bonuses.
+- Skill.bin: 77 new rows SID_FW_ucls_<person> (種類 11 class skill, 表示 12). 必要スキル = the source skill's own
+  requirement AND the unit's designated-class marker (SID_[e]FW_job_<class>, or the 専用 marker for Elephant Rider /
+  Charioteer), so it stops working on reclass. 無効スキル entries pointing at the source skill's own tiers removed.
+  Only source skills without co-learned helpers (同時習得スキル) were used, because a forced skill may not grant them.
+  Numbers raised on four: Catania Avo 10 -> 30, Bonaventure Crit 5 -> 15, Sirocco Hit 10 -> 20, Maria Avo 10 -> 20.
+- Person.bin 強制スキル: SID_FW_cls_<class> replaced by the unit's SID_FW_ucls_<person>. The 32 old shared rows stay in
+  Skill.bin unused. Saves untouched (forced skills are game-side).
+- Skill.msbt USen/CNzh: MSID_FW_UCls_<id> / MSID_H_FW_UCls_<id>. Description = the source skill's own text (its number
+  placeholders still resolve) plus the class restriction, kept to 3 lines (the game's maximum): as a new line when the
+  text had 2 lines, otherwise appended to the last line as "(<Class> only)" / "（仅限<职业>）".
+- Icons: 表示アイコン set per ability from the game's existing icon names.
+- Builder: p1rec/build_unit_class_abilities.py, spec p1rec/ucls_spec.py; backups p1rec/*.before_ucls.*
+- List (unit, class: name = source skill):
+  - Bertrand, Battlemaster: Headsman's Finish = Ravaging Arts
+  - Maxim, Battlemaster: Duelist's Read = Perception+
+  - Mikaela, Battlemaster: Redblade's Glare = Threaten+
+  - Simon, Battlemaster: Gambler's Edge = Seize the Chance+
+  - Mu, Battlemaster: Venom Fist = Amplify Poison
+  - Nezha, Battlemaster: Blazing Advance = Headlong Rush+
+  - Halvin, Battlemaster: Tumbler's Exit = Infantry Canto
+  - Noctula, Battlemaster: Crowd's Roar = Continuum+
+  - Majide, Battlemaster: Berserker's Feast = Corpse Eater
+  - Castor, Battlemaster: Veteran's Banner = Attack Formation+
+  - Goliath, Castle Knight: Colossus Smash = Heavy Break+
+  - Buccar, Castle Knight: Shield Captain = Resolute Stance
+  - Dadao, Castle Knight: Immovable Blade = Absolute Defense+
+  - Jasmine, Castle Knight: Palma Bulwark = Defense Fend
+  - Centurio, Castle Knight: Legion Shield = Pavise
+  - Tialla, Druid: Counter-Hex Doctrine = Counter Mages+
+  - Dante, Druid: Scene-Stealer = Distraction+
+  - Fabio, Druid: Anatomist's Cut = Dark Moon
+  - Hong Hua, Druid: Crimson Requiem = Magic Burial
+  - Ultand, Sentinel: Shepherd's Mercy = Gift of Faith+
+  - Esmeralda, Sentinel: Harpoon Drag = Halt Advance+
+  - Ninae, Sentinel: Spirit Ward = Aegis
+  - Sha Lan, Sentinel: Elder Sister's Ward = Barrier
+  - Peter, Bow Knight: Zeroed In = Upper Hand+
+  - Lilian, Bow Knight: Unseen Arrow = Blindside
+  - Kiroc, Bow Knight: Raider's Cruelty = Vulgar Conduct+
+  - Gaitz, Bau Lord: Cliffside Fang = Ambush
+  - Zarcone, Bau Lord: Vulture's Dive = Soar+
+  - Nathan, Bau Lord: Red Bau's Dive = Flitting Flier+
+  - Diego, Shadow Seeker: Shadow Mark = Menace
+  - Peppe, Shadow Seeker: King's Road = Infantry Move+
+  - Nuzzuo, Shadow Seeker: Desert Ghost = Surprise Attack
+  - Loretta, Celestial Trooper: Featherguard = Paired Resilience+
+  - Catania, Celestial Trooper: Tailwind = Paired Tempest
+  - Alexandra, Celestial Trooper: Silver Wingspan = Large Wingspan
+  - Tobias, Great Knight: Ironclad Vanguard = Vanguard+
+  - Lysander, Great Knight: Unicorn's Horn = Mounted Push+
+  - Klapka, Great Knight: Marshal's Composure = Narrow Defense
+  - Ursula, Dancer: Merchant's Vanish = In Shadow
+  - Leda, Dancer: Castanet Counter = Flickering Edge+
+  - Maria (Mahna), Dancer: Stage Poise = Steadfast
+  - Ludia, Orichaldia: Golden Flurry = Follow-Up Effect+
+  - Io, Orichaldia: Rocinan's Courage = Sense Threat
+  - Creek, Orichaldia: Sure-Footed Steed = At a Gallop+
+  - Cai, Caladrius: Red-Wing Mercy = Healing Knowledge
+  - Nydine, Caladrius: Ornius Momentum = Amplify Magic+
+  - Dietrich, Swordmaster: Beast's Second Fang = Sen No Sen
+  - Guzran, Swordmaster: Desert Bloodlust = Murderous Intent
+  - Talimun, Trickster: Hero's Fortune = Evasion+
+  - Anna, Trickster: Profit Margin = Devil's Luck+
+  - Olympia, Wiseman: Quickened Verse = Fast Magic
+  - Sofia, Wiseman: Bottomless Satchel = Graceful Light
+  - Eshmel, The Trident: Trident's Reach = Go No Sen
+  - Aurora, The Trident: Starlit Guard = Guardian's Duty
+  - Troy, War Monk: Forest Fist = Combat Advantage
+  - Yang Jie, War Monk: Drunken Vigor = Blessed Armor
+  - Long, War Monk: Flowing Stance = Dodge+
+  - Fortuna, The Apsara: Wheel of Fortune = Duke's Ambition
+  - Kalla, The Apsara: Huntress's Arrowhead = No Mercy+
+  - Jurah, The Avatar: Goddess's Embrace = Patch Up
+  - Smyrnos, The Avatar: Sovereign Spell = Ardent Nosferatu+
+  - Credna, The Eternal: Smith's Precision = Arts Effect+
+  - Tahonia, The Eternal: Serpent's Recoil = Attack, Get Back
+  - Inyoni, Bow Adept: Long-Range Duel = Sniper Evasion+
+  - Aswan, Bow Adept: Royal Decree = King's Majesty+
+  - Cleobulus, Ovate: Withering Words = Bind Resistance
+  - Myson, Ovate: Leaden Hex = Bind Speed
+  - Orchel, Blacksmith: Field Repairs = Makeshift
+  - Seteth, Seere: Bishop's Aegis = Paired Protection
+  - Theodora, Elephant Rider: Queen's Howdah = Elephant Vanguard
+  - Bonaventure, Valkyrium: Strategist's Spark = Paired Magic-Sight
+  - Fianna, Badhbh Cath: Raven's Omen = Predictive Sense+
+  - Sirocco, High Savant: Muse's Aim = Paired Magic-Focus
+  - Anatolia, Awakened: Flowing Meridian = Peak Form+
+  - Mars, The Blade: War God's Tempo = Requiem Style
+  - Benditz, Charioteer: Scythed Wheels = Counter Cavalry+
+  - Gladius, Shido: Stand Ready = Great Counter
+
+## Class abilities redesigned from the effect table (2026-11-26, untested) - replaces the section above
+- The copies of existing skills from the previous section are gone. Each of the 77 abilities is now its own design,
+  put together from what a Skill.bin row can do: the 効果 ids (3 range, 4 magic uses, 5 art slots, 9 fixed heal,
+  10 regeneration, 21 Bld, 22 absorb, 23 survive at 1 HP, 25 damage multiplier dealt/taken, 26 minimum damage,
+  27 terrain cost, 29 weight, 32 move after combat, 39 gambit uses, 40 Staggering Blow uses, 41 bonus EXP, 50 flat
+  damage), granted combat effects (guaranteed follow-up, follow-up before counter, attack first, no counter, no
+  durability / magic cost), status on hit (Slow, Poison, Silence, Confusion), ally / foe auras with their own stat
+  block, the condition slots (HP, range, AS gap, hit %, initiative, follow-up, terrain, effectiveness) and Trigger % by
+  stat, plus a stat block chosen per unit.
+- Shown as class abilities: 種類 11 (class) with 表示 12, the same values the game's own class skills use (e.g. Sword
+  Crit +7), visible with name, icon and description - not hidden helper skills. Forced on one unit each (Person
+  強制スキル); 必要スキル includes the designated-class marker, so it only works in that class.
+- Each row starts as a copy of a game row that already uses the same effect id / timing (so 有効行動, 対象, timing are
+  valid), then 値, trigger slot, conditions, 必要スキル, 付与効果スキル and stat fields are rewritten. Auras and Halvin's
+  move-after-combat use their own helper rows SID_[e]FW_ucls_<person> (8 rows). No co-learned helpers are needed.
+- Text: own descriptions in USen/CNzh, max 3 lines. Builder p1rec/build_unit_class_abilities2.py, spec ucls2_spec.py.
+- List (unit, class: name - effect [what it is built on]):
+  - Bertrand, Battlemaster: Headsman's Finish - If unit makes a critical, deals +20 damage. [effect 50 (flat damage on critical)]
+  - Maxim, Battlemaster: Duelist's Read - If unit can make a follow-up, grants Avo+15, Crit+15 during combat. [condition: can follow up + stat block]
+  - Mikaela, Battlemaster: Red Harvest - Unit recovers HP equal to a third of the damage dealt when attacking. Trigger % = Str. [effect 22 (absorb 33% of damage)]
+  - Simon, Battlemaster: Gambler's Edge - Multiplies damage by 2 when attacking. Trigger % = Lck ÷ 2. [effect 25 (damage x2)]
+  - Mu, Battlemaster: Signs of Mastery - Grants +30 EXP when defeating a foe. [effect 41 (bonus EXP on kill)]
+  - Nezha, Battlemaster: Blazing Advance - If unit attacks first, grants AS+6, Atk+4 during combat. [condition: attacks first + stat block]
+  - Halvin, Battlemaster: Tumbler's Exit - [Infantry] After combat, unit can move up to 3 spaces. [effect 32 (move after combat, 3 spaces)]
+  - Noctula, Battlemaster: Crowd's Roar - When unit avoids an attack, restores 15 HP to unit. [effect 9 (heal 15) on dodge]
+  - Majide, Battlemaster: Berserker's Feast - If unit's attack hits, restores 8 HP to unit. [effect 9 (heal 8) on hit]
+  - Castor, Battlemaster: Veteran's Banner - Grants Atk+3, Hit+10 to allies within 2 spaces. [ally aura with its own stat block]
+  - Goliath, Castle Knight: Colossus Smash - Unit's attacks deal at least 10 damage. [effect 26 (minimum damage 10)]
+  - Buccar, Castle Knight: Shield Captain - Grants Shld+4, Ddg+10 to allies within 2 spaces. [ally aura with its own stat block]
+  - Dadao, Castle Knight: Immovable Blade - Reduces damage to 70% when attacked with a physical attack. [effect 25 (damage taken x0.7, physical)]
+  - Jasmine, Castle Knight: Palma Bulwark - After combat, restores 20 HP to unit. Trigger % = Def. [effect 9 (heal 20) after combat, Def %]
+  - Centurio, Castle Knight: Legion Shield - If unit's HP ≥ 2 and damage would reduce it to 0, leaves unit with 1 HP. Trigger % = Def. [effect 23 (survive at 1 HP), Def %]
+  - Tialla, Druid: Field Tactician - Grants +1 use to gambits. Grants Mag+2. [effect 39 (gambit uses) + stat]
+  - Dante, Druid: Scene-Stealer - Inflicts Hit-10, Crit-10 on foes within 2 spaces. [foe aura with its own stat block]
+  - Fabio, Druid: Anatomist's Cut - If unit's magic attack hits, inflicts Slow on foe. Trigger % = Mag ÷ 2. [status on hit: Slow]
+  - Hong Hua, Druid: Crimson Requiem - Multiplies damage by 1.3 when attacking with magic. Trigger % = Mag. [effect 25 (damage x1.3, magic)]
+  - Ultand, Sentinel: Shepherd's Mercy - Grants Rng+1 to healing magic. Grants Res+2. [effect 3 (range +1, healing) + stat]
+  - Esmeralda, Sentinel: Harpoon Drag - Grants Atk+4, Hit+15 during combat with a foe 2+ spaces away. [condition: foe 2+ spaces away + stat block]
+  - Ninae, Sentinel: Spirit Ward - Reduces damage to 60% when attacked with a magical attack. [effect 25 (damage taken x0.6, magic)]
+  - Sha Lan, Sentinel: Elder Sister's Ward - Grants Def+2, Res+4 to allies within 2 spaces. [ally aura with its own stat block]
+  - Peter, Bow Knight: Zeroed In - Grants Rng+1 to bows. [effect 3 (range +1, bows)]
+  - Lilian, Bow Knight: Unseen Arrow - If unit attacks first, cannot be countered during combat. Trigger % = Dex. [granted effect: no counter, Dex %]
+  - Kiroc, Bow Knight: Raider's Cruelty - If foe's HP ≤ 50%, grants Atk+5, Crit+20 during combat. [condition: foe HP <= 50% + stat block]
+  - Gaitz, Bau Lord: Wyvern Scales - Unit takes half damage when attacked. Trigger % = Dex ÷ 2. [effect 25 (damage taken x0.5), Dex/2 %]
+  - Zarcone, Bau Lord: Vulture's Dive - If foe is damaged, grants Atk+5, Hit+20 during combat. [condition: foe damaged + stat block]
+  - Nathan, Bau Lord: Red Bau's Dive - Multiplies damage by 1.5 when attacking with a spear. Trigger % = Str ÷ 2. [effect 25 (damage x1.5, spear)]
+  - Diego, Shadow Seeker: Envenomed Bolt - If unit's attack hits, inflicts Poison on foe. Trigger % = Dex. [status on hit: Poison]
+  - Peppe, Shadow Seeker: King's Road - [Infantry] Applies -3 to movement cost for terrain (cannot be reduced below 1). [effect 27 (terrain cost -3)]
+  - Nuzzuo, Shadow Seeker: Desert Ghost - If foe cannot counter, grants Atk+5, Crit+15 to unit during combat. [condition: foe cannot counter + stat block]
+  - Loretta, Celestial Trooper: Sky Drill - Unit can equip +2 combat arts. [effect 5 (combat art slots +2)]
+  - Catania, Celestial Trooper: Tailwind - If AS ≥ foe's AS+5, grants Atk+4, Crit+15 during combat. [condition: AS >= foe AS+5 + stat block]
+  - Alexandra, Celestial Trooper: Silver Wingspan - After combat, restores 12 HP to unit. [effect 9 (heal 12) after combat]
+  - Tobias, Great Knight: Ironclad Vanguard - Reduces Wt of unit's equipment to 50%. [effect 29 (equipment weight 50%)]
+  - Lysander, Great Knight: Unicorn's Horn - If unit attacks first, grants Atk+3, Shld+5 during combat. [condition: attacks first + stat block]
+  - Klapka, Great Knight: Marshal's Composure - Reduces damage to 75% when attacked. [effect 25 (damage taken x0.75)]
+  - Ursula, Dancer: Shrewd Bargain - If unit's hit % ≥ 80, grants Atk+4 when attacking. [condition: hit % >= 80 + stat]
+  - Leda, Dancer: Castanet Counter - Grants Hit/Crit+15 when making a follow-up. [condition: follow-up attack + stat block]
+  - Maria (Mahna), Dancer: Stage Poise - If unit's HP ≥ 50%, grants Avo+20, Crit+10 during combat. [condition: own HP >= 50% + stat block]
+  - Ludia, Orichaldia: Golden Flurry - Multiplies damage by 1.3 when attacking. Trigger % = Spd. [effect 25 (damage x1.3), Spd %]
+  - Io, Orichaldia: Rocinan's Courage - If foe is effective against unit, grants Shld+6, Avo+20 to unit during combat. [condition: foe is effective + stat block]
+  - Creek, Orichaldia: Sure-Footed Steed - [Cavalry] Applies -2 to movement cost for terrain. Grants Ddg+15. [effect 27 (terrain cost -2) + stat]
+  - Cai, Caladrius: Red-Wing Vanguard - Grants Spd+2, Avo+10 to allies within 2 spaces. [ally aura with its own stat block]
+  - Nydine, Caladrius: Twin Tomes - Multiplies white magic uses by 2. [effect 4 (white magic uses x2)]
+  - Dietrich, Swordmaster: Beast's Second Fang - If unit attacks first, unit's follow-up occurs before foe's counter. Trigger % = Spd. [granted effect: follow-up before counter, Spd %]
+  - Guzran, Swordmaster: Desert Bloodlust - Grants Atk+4, Crit+15 during combat against an adjacent foe. [condition: adjacent foe + stat block]
+  - Talimun, Trickster: Hero's Fortune - After defeating a foe, restores 15 HP to unit. [effect 9 (heal 15) on kill]
+  - Anna, Trickster: Thrifty Trader - During combat, reduces weapon durability cost to 0. Trigger % = Lck. [granted effect: no durability cost, Lck %]
+  - Olympia, Wiseman: Stolen Voice - If unit's magic attack hits, inflicts Silence on foe. Trigger % = Lck ÷ 2. [status on hit: Silence]
+  - Sofia, Wiseman: Bottomless Satchel - When healing an ally with magic, reduces magic cost to 0. Trigger % = Res. [granted effect: no magic cost, Res %]
+  - Eshmel, The Trident: Trident's Reach - In enemy's phase, unit attacks first during combat. Trigger % = Cha. [granted effect: attack first on enemy phase, Cha %]
+  - Aurora, The Trident: Starlit Riposte - If foe attacks first, unit makes a follow-up regardless of AS. Trigger % = Lck. [granted effect: guaranteed follow-up, Lck %]
+  - Troy, War Monk: Forest Fist - [Infantry] If unit is on favorable terrain, grants Atk+6, Avo+20 during combat. [condition: favourable terrain + stat block]
+  - Yang Jie, War Monk: Drunken Vigor - When attacking with gauntlets, unit recovers HP equal to half the damage dealt. Trigger % = Lck. [effect 22 (absorb 50%), gauntlets]
+  - Long, War Monk: Flowing Stance - [Infantry] If foe uses a bow or magic, grants Avo+20, Shld+4 to unit during combat. [condition: foe uses bow or magic + stat block]
+  - Fortuna, The Apsara: Wheel of Fortune - Halves foe's Hit during combat. Trigger % = Cha. [foe stat multiplier (Hit x0.5), Cha %]
+  - Kalla, The Apsara: Huntress's Arrowhead - Multiplies damage by 1.5 when attacking with a bow. Trigger % = Dex ÷ 2. [effect 25 (damage x1.5, bow)]
+  - Jurah, The Avatar: Frozen Veil - Unit takes half damage when attacked with a physical attack. Trigger % = Res. [effect 25 (damage taken x0.5, physical), Res %]
+  - Smyrnos, The Avatar: Sovereign Spell - When attacking with magic, unit makes a follow-up regardless of AS. Trigger % = Mag ÷ 2. [granted effect: guaranteed follow-up, magic]
+  - Credna, The Eternal: Smith's Precision - Grants Atk+5, Crit+10 when attacking with a combat art. [condition: using a combat art + stat block]
+  - Tahonia, The Eternal: Python Frame - Grants Bld+6, Str+2. [effect 21 (Bld +6) + stat]
+  - Inyoni, Bow Adept: Long-Range Duel - [Infantry] Grants Atk+4, Avo+20 during combat against a foe 3+ spaces away. [condition: foe 3+ spaces away + stat block]
+  - Aswan, Bow Adept: Royal Decree - If unit and foe cannot make a follow-up, grants Atk+6, Crit+10 to unit during combat. [condition: nobody can follow up + stat block]
+  - Cleobulus, Ovate: Withering Words - Inflicts Res-5, Avo-10 on foes within 2 spaces. [foe aura with its own stat block]
+  - Myson, Ovate: Leaden Hex - Inflicts Spd-4, Hit-10 on foes within 2 spaces. [foe aura with its own stat block]
+  - Orchel, Blacksmith: Tempered Plating - Unit takes half damage when attacked with a magical attack. Trigger % = Def. [effect 25 (damage taken x0.5, magic), Def %]
+  - Seteth, Seere: Bishop's Blessing - When healing an ally with magic, restores +15 HP. [effect 9 (healing +15)]
+  - Theodora, Elephant Rider: Queen's Howdah - [Cavalry] If unit is an elephant rider, grants +2 uses to Staggering Blows. [effect 40 (Staggering Blow uses +2)]
+  - Bonaventure, Valkyrium: Strategist's Spark - Multiplies black magic and white magic uses by 2. [effect 4 (all magic uses x2)]
+  - Fianna, Badhbh Cath: Raven's Omen - If unit's magic attack hits, inflicts Confusion on foe. Trigger % = Mag ÷ 2. [status on hit: Confusion]
+  - Sirocco, High Savant: Muse's Aim - When attacking with magic, grants Hit+15, Avo+15 during combat. [condition: using magic + stat block]
+  - Anatolia, Awakened: Meridian Breath - At start of unit's phase, restores a little HP to unit. [effect 10 (regeneration at phase start)]
+  - Mars, The Blade: War God's Tempo - If unit's HP = 100%, grants Atk+6, Crit+15 during combat. [condition: own HP = 100% + stat block]
+  - Benditz, Charioteer: Scythed Wheels - If unit is effective against foe, grants Atk+5, Hit+20 during combat. [condition: unit is effective + stat block]
+  - Gladius, Shido: Stand Ready - If foe attacks first, grants Atk+4, Crit+15 to unit during combat. [condition: foe attacks first + stat block]
+
+## Class abilities: 22 redone, no EXP skill (2026-11-26, untested)
+- Checked every class ability against that unit's own personal, level-up and hidden skills (Skill ideas tab). 21 repeated
+  an effect or condition the unit already had (e.g. Theodora +Staggering Blow uses vs Elephant Rush, Nezha attacks-first
+  AS vs Wind-Fire Wheels, Troy favourable terrain vs Sage of the Forests, Fabio status on magic hit vs Vivisection) and
+  were replaced; Mu's bonus-EXP ability was removed on request. Rebuilt from the pre-ability backups with the revised spec.
+- New ones:
+  - Mu, Battlemaster: Venom Fist - If foe is Poisoned, grants Atk+5, Crit+15 during combat. [condition: foe is Poisoned + stat block]
+  - Nezha, Battlemaster: Blazing Pursuit - If foe is damaged, grants Atk+4, Avo+15 during combat. [condition: foe damaged + stat block]
+  - Tialla, Druid: Field Tactician - Unit can equip +3 combat arts. [effect 5 (combat art slots +3)]
+  - Dante, Druid: Endless Script - When using magic, reduces magic cost to 0 during combat. Trigger % = Cha. [granted effect: no magic cost, Cha %]
+  - Fabio, Druid: Anatomist's Cut - When attacking with magic, unit recovers HP equal to half the damage dealt. Trigger % = Mag ÷ 2. [effect 22 (absorb 50%), magic]
+  - Esmeralda, Sentinel: Sea-Tyrant's Might - Multiplies damage by 1.3 when attacking. Trigger % = Str. [effect 25 (damage x1.3), Str %]
+  - Ninae, Sentinel: Spirit Breath - At start of unit's phase, restores a little HP to unit. [effect 10 (regeneration at phase start)]
+  - Sha Lan, Sentinel: Elder Sister's Ward - Reduces damage to 60% when attacked with a magical attack. [effect 25 (damage taken x0.6, magic)]
+  - Peter, Bow Knight: Zeroed In - If unit attacks first, grants Atk+4, Crit+10 during combat. [condition: attacks first + stat block]
+  - Kiroc, Bow Knight: Raider's Snare - If unit's attack hits, inflicts Slow on foe. Trigger % = Dex ÷ 2. [status on hit: Slow]
+  - Gaitz, Bau Lord: Cliffside Fang - If foe's HP ≤ 50%, grants Atk+5, Crit+20 during combat. [condition: foe HP <= 50% + stat block]
+  - Zarcone, Bau Lord: Vulture's Dive - Multiplies damage by 1.5 when attacking with an axe. Trigger % = Str ÷ 2. [effect 25 (damage x1.5, axe)]
+  - Catania, Celestial Trooper: Tailwind - If foe uses a bow, grants Avo+30, Ddg+20 to unit during combat. [condition: foe uses a bow + stat block]
+  - Lysander, Great Knight: Unicorn's Horn - Attacks are effective vs. cavalry. [effect 1 (effective vs cavalry)]
+  - Troy, War Monk: Hawk-Breaker Fist - If unit is effective against foe, grants Hit+20, Crit+15 during combat. [condition: unit is effective + stat block]
+  - Yang Jie, War Monk: Drunken Sway - [Infantry] If foe uses a bow or magic, grants Avo+25, Crit+10 to unit during combat. [condition: foe uses bow or magic + stat block]
+  - Long, War Monk: Master's Guidance - Grants Hit+10, Avo+10 to allies within 2 spaces. [ally aura with its own stat block]
+  - Jurah, The Avatar: Frozen Veil - If unit's magic attack hits, inflicts Immobilize on foe. Trigger % = Mag ÷ 2. [status on hit: Immobilize]
+  - Theodora, Elephant Rider: Queen's Presence - Grants Crit+10, Ddg+10 to allies within 2 spaces. [ally aura with its own stat block]
+  - Sirocco, High Savant: Muse's Aim - When attacking with magic, grants Hit+15, Crit+10 during combat. [condition: using magic + stat block]
+  - Anatolia, Awakened: Meridian Strike - Multiplies damage by 1.5 when attacking with gauntlets. Trigger % = Spd ÷ 2. [effect 25 (damage x1.5, gauntlets)]
+  - Benditz, Charioteer: Scythed Wheels - Grants Avo+15, Crit+15 during combat with a foe 2+ spaces away. [condition: foe 2+ spaces away + stat block]
+
+## Class abilities v3: two-part, no shared pairs (2026-11-26, untested) - replaces the two sections above
+- Each of the 77 class abilities now combines two different mechanics; no two units have the same pair, none is a plain
+  stat bonus, none gives EXP. 53 mechanics are in use (effect ids 1/3/4/5/9/10/21/22/23/25/26/27/29/32/39/50, granted
+  effects: guaranteed follow-up, follow-up before counter, attack first, no counter, foe cannot follow up, foe cannot
+  crit, sure hit, sure dodge, ignore terrain, counter at any range, no durability, no magic cost; status on hit: Slow,
+  Silence, Confusion; timed buffs: on kill / after combat, for the map / until next phase / next combat; ally and foe auras).
+- Parts were checked against each unit's own personal, level-up and hidden skills (and Gladius / Cleobulus / Myson
+  learnsets) so a part does not repeat a mechanic the unit already has.
+- Skill.bin: per unit SID_FW_ucls_<person> (part A; 種類 11, 表示 12 = visible class skill with name, icon, description of
+  both parts) + SID_[e]FW_ucls_<person> (part B engine row; 種類 0, 表示 4 like the game's [非表示] rows) + '[h]' helper rows
+  for auras / timed buffs / move-after-combat (176 rows in all). Both rows are in Person 強制スキル and both require the
+  designated-class marker. Built from the pre-ability backups: p1rec/build_unit_class_abilities3.py, spec ucls3_spec.py.
+- List:
+  - Bertrand, Battlemaster: Headsman's Finish - Criticals deal +15 damage. Attacks are effective vs. armored.
+  - Maxim, Battlemaster: Duelist's Read - Restores 10 HP on avoiding an attack. Attacking first, foe cannot counter (Spd %).
+  - Mikaela, Battlemaster: Red Harvest - Recovers a third of damage dealt (Str %). Defeating a foe grants Atk+6 for the next combat.
+  - Simon, Battlemaster: Gambler's Edge - Damage x2 when attacking (Lck ÷ 2 %). Restores 10 HP after defeating a foe.
+  - Mu, Battlemaster: Beast Tamer's Grit - Attacks are effective vs. beasts. Defeating a foe grants Def+2 for the map (max +10).
+  - Nezha, Battlemaster: Blazing Pursuit - Ignores foe's terrain bonuses. Attacks always hit (Spd ÷ 2 %).
+  - Halvin, Battlemaster: Tumbler's Exit - [Infantry] Can move 3 spaces after combat. Defeating a foe grants Crit+20 for the next combat.
+  - Noctula, Battlemaster: Crowd's Roar - Can counter at any range (Spd %). Restores 5 HP when unit's attack hits.
+  - Majide, Battlemaster: Berserker's Feast - Bld+6. Restores 6 HP when unit's attack hits.
+  - Castor, Battlemaster: Veteran's Banner - Allies within 2 spaces get Atk+3. Attacks first on enemy phase (Spd %).
+  - Goliath, Castle Knight: Colossus Smash - Attacks deal at least 10 damage. Foe cannot make a follow-up (Def %).
+  - Buccar, Castle Knight: Shield Captain - After combat, Shld+5 until next phase. Allies within 2 spaces get Ddg+15.
+  - Dadao, Castle Knight: Immovable Blade - Physical damage taken reduced to 70%. Restores 12 HP after defeating a foe.
+  - Jasmine, Castle Knight: Palma Bulwark - Restores 15 HP after combat (Def %). Foe cannot make a critical.
+  - Centurio, Castle Knight: Legion Shield - Survives a lethal hit with 1 HP (Def %). Gambit uses +1.
+  - Tialla, Druid: Field Tactician - Foes within 2 spaces get Res-4. Can equip +2 combat arts.
+  - Dante, Druid: Endless Script - Halves foe's Hit (Cha %). Restores a little HP at start of phase.
+  - Fabio, Druid: Anatomist's Cut - Recovers half of magic damage dealt (Mag ÷ 2 %). Criticals deal +10 damage.
+  - Hong Hua, Druid: Crimson Requiem - Magic hits inflict Slow (Mag ÷ 2 %). Magic damage taken reduced to 70%.
+  - Ultand, Sentinel: Shepherd's Mercy - Healing magic Rng+1. Restores a little HP at start of phase.
+  - Esmeralda, Sentinel: Sea-Tyrant's Might - After combat, Str+1 for the map (max +5). Attacks are effective vs. flying.
+  - Ninae, Sentinel: Spirit Breath - Attacks are effective vs. undead. Restores 10 HP after combat.
+  - Sha Lan, Sentinel: Elder Sister's Ward - Magic damage taken reduced to 60%. Healing magic restores +10 HP.
+  - Peter, Bow Knight: Zeroed In - Attacks always hit (Dex ÷ 2 %). Criticals deal +10 damage.
+  - Lilian, Bow Knight: Unseen Arrow - Attacking first, foe cannot counter (Dex %). Hits inflict Slow (Dex ÷ 2 %).
+  - Kiroc, Bow Knight: Raider's Snare - Hits inflict Slow (Dex ÷ 2 %). Physical damage taken reduced to 80%.
+  - Gaitz, Bau Lord: Cliffside Fang - Attacks are effective vs. dragons. Defeating a foe grants Atk+5 for the next combat.
+  - Zarcone, Bau Lord: Vulture's Dive - Defeating a foe grants Dex+2 for the map (max +10). Attacks are effective vs. flying.
+  - Nathan, Bau Lord: Red Bau's Dive - Damage x1.5 when attacking with a spear (Str ÷ 2 %). Attacks are effective vs. cavalry.
+  - Diego, Shadow Seeker: Shadow Feint - Hits inflict Confusion (Dex ÷ 2 %). Ignores foe's terrain bonuses.
+  - Peppe, Shadow Seeker: King's Road - Terrain movement cost -2. Foe's attacks always miss (Lck ÷ 2 %).
+  - Nuzzuo, Shadow Seeker: Desert Ghost - Weapon durability is not used (Lck %). Criticals deal +12 damage.
+  - Loretta, Celestial Trooper: Sky Drill - Can equip +2 combat arts. Restores 8 HP on avoiding an attack.
+  - Catania, Celestial Trooper: Tailwind - Attacks always hit (Spd ÷ 2 %). Magic damage taken reduced to 80%.
+  - Alexandra, Celestial Trooper: Silver Wingspan - Attacks first on enemy phase (Spd %). Restores a little HP at start of phase.
+  - Tobias, Great Knight: Ironclad Vanguard - Equipment Wt reduced to 50%. Attacks deal at least 8 damage.
+  - Lysander, Great Knight: Unicorn's Horn - Attacks are effective vs. cavalry. Foe cannot make a follow-up (Def %).
+  - Klapka, Great Knight: Marshal's Composure - Gambit uses +2. Foe cannot make a critical.
+  - Ursula, Dancer: Shrewd Bargain - Defeating a foe grants Crit+25 for the next combat. Weapon durability is not used (Lck %).
+  - Leda, Dancer: Castanet Counter - Restores 10 HP on avoiding an attack. Can counter at any range (Spd %).
+  - Maria (Mahna), Dancer: Stage Poise - After combat, Avo+15 until next phase. Hits inflict Silence (Cha ÷ 2 %).
+  - Ludia, Orichaldia: Golden Flurry - Damage x1.3 when attacking (Spd %). Terrain movement cost -2.
+  - Io, Orichaldia: Rocinan's Courage - Survives a lethal hit with 1 HP (Lck %). Attacks are effective vs. dragons.
+  - Creek, Orichaldia: Sure-Footed Steed - Mov+1. After combat, Spd+1 for the map (max +5).
+  - Cai, Caladrius: Red-Wing Vanguard - Allies within 2 spaces get Spd+2. Healing magic restores +8 HP.
+  - Nydine, Caladrius: Twin Tomes - White magic uses x2. Healing magic Rng+1.
+  - Dietrich, Swordmaster: Beast's Second Fang - Attacking first, follows up before the counter (Spd %). Restores 5 HP when unit's attack hits.
+  - Guzran, Swordmaster: Desert Bloodlust - Damage x1.5 when attacking with a sword (Str ÷ 2 %). Ignores foe's terrain bonuses.
+  - Talimun, Trickster: Hero's Fortune - Restores 15 HP after defeating a foe. Halves foe's Hit (Lck %).
+  - Anna, Trickster: Thrifty Trader - Weapon durability is not used (Lck %). Terrain movement cost -1.
+  - Olympia, Wiseman: Stolen Voice - Magic hits inflict Silence (Lck ÷ 2 %). Restores 8 HP after combat.
+  - Sofia, Wiseman: Bottomless Satchel - Healing magic uses are not spent (Res %). Survives a lethal hit with 1 HP (Lck %).
+  - Eshmel, The Trident: Trident's Reach - Attacks first on enemy phase (Cha %). Defeating a foe grants Cha+2 for the map (max +10).
+  - Aurora, The Trident: Starlit Riposte - Can counter at any range (Lck %). Foe cannot make a follow-up (Def %).
+  - Troy, War Monk: Hawk-Breaker Fist - Guaranteed follow-up with gauntlets (Spd ÷ 2 %). Healing magic restores +8 HP.
+  - Yang Jie, War Monk: Drunken Sway - Healing magic uses are not spent (Lck %). Bld+4.
+  - Long, War Monk: Master's Guidance - Allies within 2 spaces get Hit+10. Restores a little HP at start of phase.
+  - Fortuna, The Apsara: Wheel of Fortune - Foe's attacks always miss (Lck ÷ 2 %). Restores 10 HP after combat.
+  - Kalla, The Apsara: Huntress's Arrowhead - Bow Rng+1. After combat, Dex+1 for the map (max +5).
+  - Jurah, The Avatar: Frozen Veil - Healing magic uses are not spent (Res %). Foes within 2 spaces get Spd-3.
+  - Smyrnos, The Avatar: Sovereign Spell - Guaranteed follow-up with magic (Mag ÷ 2 %). Foes within 2 spaces get Res-3.
+  - Credna, The Eternal: Smith's Precision - Attacks deal at least 8 damage. Attacks are effective vs. armored.
+  - Tahonia, The Eternal: Python Frame - Bld+6. After combat, Shld+4 until next phase.
+  - Inyoni, Bow Adept: Long-Range Duel - Attacks are effective vs. armored. Attacks always hit (Dex ÷ 2 %).
+  - Aswan, Bow Adept: Royal Decree - Attacks are effective vs. dragons. Attacking first, foe cannot counter (Dex %).
+  - Cleobulus, Ovate: Withering Words - Magic hits inflict Silence (Mag ÷ 2 %). Survives a lethal hit with 1 HP (Lck %).
+  - Myson, Ovate: Leaden Hex - Magic hits inflict Confusion (Mag ÷ 2 %). Restores 8 HP after defeating a foe.
+  - Orchel, Blacksmith: Tempered Plating - Foe cannot make a critical. Weapon durability is not used (Def %).
+  - Seteth, Seere: Bishop's Blessing - Healing magic restores +12 HP. Attacks are effective vs. undead.
+  - Theodora, Elephant Rider: Queen's Presence - Max HP+15. Attacks are effective vs. cavalry.
+  - Bonaventure, Valkyrium: Strategist's Spark - Black and white magic uses x2. Gambit uses +1.
+  - Fianna, Badhbh Cath: Raven's Omen - Magic hits inflict Confusion (Mag ÷ 2 %). Restores 8 HP on avoiding an attack.
+  - Sirocco, High Savant: Muse's Aim - Attacking first, follows up before the counter (Spd %). Ignores foe's terrain bonuses.
+  - Anatolia, Awakened: Meridian Strike - Damage x1.5 when attacking with gauntlets (Spd ÷ 2 %). Magic damage taken reduced to 70%.
+  - Mars, The Blade: War God's Tempo - Can counter at any range (Dex %). Physical damage taken reduced to 80%.
+  - Benditz, Charioteer: Scythed Wheels - Attacks are effective vs. cavalry. Attacks always hit (Dex ÷ 2 %).
+  - Gladius, Shido: Stand Ready - Foe cannot make a follow-up (Def %). After combat, Atk+4 until next phase.
+
+## Class abilities v4: pairs approved one by one by the user (2026-11-26, untested) - replaces the v3 list above
+- Same build as v3 (two-part: visible class row + engine row, both gated by the designated-class marker), but every pair
+  was reviewed with the user unit by unit; 60 of 77 were changed, many to character-themed pairs. Names updated to match.
+- New part: Anatolia gains 1 extra Blaze Gauge when attacking (Mag %) - a copy of SID_天門 (効果 33 adds to the gauge;
+  効果 34 sets it) with a Trigger % slot. Correction to an older note: adding to the gauge IS possible via 効果 33.
+- Dante and Anna both pair 'halve foe's Hit' with 'stat on kill for the map' (Cha vs Lck) - both chosen by the user.
+- List:
+  - Bertrand, Battlemaster: Headsman's Finish - Criticals deal +15 damage. Attacks are effective vs. armored.
+  - Maxim, Battlemaster: Duelist's Read - Defeating a foe grants Avo+30 for the next combat. Attacking first, foe cannot counter (Spd %).
+  - Mikaela, Battlemaster: Red Harvest - Recovers a third of damage dealt (Str %). Attacks deal at least 8 damage.
+  - Simon, Battlemaster: Gambler's Edge - Damage x2 when attacking (Lck ÷ 2 %). Weapon durability is not used (Lck %).
+  - Mu, Battlemaster: Beast Tamer's Grit - Attacks are effective vs. beasts. Can counter at any range (Spd %).
+  - Nezha, Battlemaster: Blazing Pursuit - Ignores foe's terrain bonuses. Terrain movement cost -2.
+  - Halvin, Battlemaster: Tumbler's Exit - [Infantry] Can move 3 spaces after combat. Defeating a foe grants Crit+20 for the next combat.
+  - Noctula, Battlemaster: Crowd's Roar - Hits inflict Confusion (Spd ÷ 2 %). Foe's attacks always miss (Spd ÷ 2 %).
+  - Majide, Battlemaster: Berserker's Feast - Bld+6. Restores 6 HP when unit's attack hits.
+  - Castor, Battlemaster: Veteran's Banner - Allies within 2 spaces get Atk+3. Survives a lethal hit with 1 HP (Def %).
+  - Goliath, Castle Knight: Colossus Smash - Attacks deal at least 10 damage. Foe cannot make a critical.
+  - Buccar, Castle Knight: Shield Captain - After combat, Shld+5 until next phase. Allies within 2 spaces get Ddg+15.
+  - Dadao, Castle Knight: Immovable Blade - Allies within 2 spaces get Shld+3. Attacks always hit (Str ÷ 2 %).
+  - Jasmine, Castle Knight: Palma Bulwark - Restores 15 HP after combat (Def %). Attacks are effective vs. cavalry.
+  - Centurio, Castle Knight: Legion Shield - Magic damage taken reduced to 70%. Gambit uses +1.
+  - Tialla, Druid: Field Tactician - Foes within 2 spaces get Res-4. Gambit uses +1.
+  - Dante, Druid: Endless Script - Halves foe's Hit (Cha %). Defeating a foe grants Cha+2 for the map (max +10).
+  - Fabio, Druid: Anatomist's Cut - Attacks deal at least 8 damage. Criticals deal +10 damage.
+  - Hong Hua, Druid: Crimson Requiem - Magic hits inflict Slow (Mag ÷ 2 %). Survives a lethal hit with 1 HP (Lck %).
+  - Ultand, Sentinel: Shepherd's Mercy - Healing magic Rng+1. Restores a little HP at start of phase.
+  - Esmeralda, Sentinel: Sea-Tyrant's Might - Restores 12 HP after defeating a foe. Attacks are effective vs. flying.
+  - Ninae, Sentinel: Spirit Breath - Attacks are effective vs. undead. Healing magic restores +10 HP.
+  - Sha Lan, Sentinel: Elder Sister's Ward - Healing magic uses are not spent (Res %). Foe cannot make a follow-up (Def %).
+  - Peter, Bow Knight: Piercing Shot - Attacks are effective vs. armored. Weapon durability is not used (Dex %).
+  - Lilian, Bow Knight: Unseen Arrow - Attacking first, foe cannot counter (Dex %). Hits inflict Slow (Dex ÷ 2 %).
+  - Kiroc, Bow Knight: Raider's Advance - Ignores foe's terrain bonuses. Physical damage taken reduced to 80%.
+  - Gaitz, Bau Lord: Cliffside Fang - Attacks are effective vs. dragons. Defeating a foe grants Atk+5 for the next combat.
+  - Zarcone, Bau Lord: Vulture's Dive - Damage x1.5 when attacking with an axe (Str ÷ 2 %). Attacks are effective vs. flying.
+  - Nathan, Bau Lord: Red Bau's Dive - Attacks are effective vs. cavalry. Foe cannot make a follow-up (Def %).
+  - Diego, Shadow Seeker: Shadow Feint - Hits inflict Confusion (Dex ÷ 2 %). Attacking first, follows up before the counter (Spd %).
+  - Peppe, Shadow Seeker: King's Road - Terrain movement cost -2. Foe's attacks always miss (Lck ÷ 2 %).
+  - Nuzzuo, Shadow Seeker: Desert Ghost - Hits inflict Silence (Spd ÷ 2 %). Terrain movement cost -2.
+  - Loretta, Celestial Trooper: Sky Drill - Can equip +2 combat arts. Restores a little HP at start of phase.
+  - Catania, Celestial Trooper: Gathering Gale - After combat, Spd+1 for the map (max +5). Mov+1.
+  - Alexandra, Celestial Trooper: Bucephalus's Charge - Attacking first, foe cannot counter (Spd %). Restores 10 HP after combat.
+  - Tobias, Great Knight: Arts Master - Can equip +2 combat arts. Weapon durability is not used (Str %).
+  - Lysander, Great Knight: Unstoppable - Attacks always hit (Spd ÷ 2 %). Foe cannot make a critical.
+  - Klapka, Great Knight: Field Marshal - Gambit uses +2. Allies within 2 spaces get Hit+10.
+  - Ursula, Dancer: Quartermaster - Weapon durability is not used (Lck %). Equipment Wt reduced to 50%.
+  - Leda, Dancer: Crowd's Darling - Defeating a foe grants Cha+2 for the map (max +10). Hits inflict Confusion (Cha ÷ 2 %).
+  - Maria (Mahna), Dancer: Diva - Can equip +2 combat arts. Foe's attacks always miss (Cha ÷ 2 %).
+  - Ludia, Orichaldia: Golden Flurry - Damage x1.3 when attacking (Spd %). Terrain movement cost -2.
+  - Io, Orichaldia: Fool's Luck - Foe's attacks always miss (Lck ÷ 2 %). Attacks always hit (Lck ÷ 2 %).
+  - Creek, Orichaldia: Sure-Footed Steed - Terrain movement cost -2. Foe cannot make a critical.
+  - Cai, Caladrius: Flame Warden - Attacks are effective vs. undead. Magic damage taken reduced to 70%.
+  - Nydine, Caladrius: Twin Tomes - Attacks always hit (Mag %). White magic uses x2.
+  - Dietrich, Swordmaster: Lone Wolf - Can counter at any range (Dex %). Foe's attacks always miss (Spd ÷ 2 %).
+  - Guzran, Swordmaster: On a Roll - Criticals deal +15 damage. Defeating a foe grants Atk+6 for the next combat.
+  - Talimun, Trickster: Trick up the Sleeve - Hits inflict Silence (Lck ÷ 2 %). Weapon durability is not used (Lck %).
+  - Anna, Trickster: Profit Margin - Defeating a foe grants Lck+2 for the map (max +10). Halves foe's Hit (Lck %).
+  - Olympia, Wiseman: Upstage - Magic hits inflict Confusion (Cha ÷ 2 %). Survives a lethal hit with 1 HP (Cha %).
+  - Sofia, Wiseman: Careful Nurse - Healing magic uses are not spent (Res %). Foe cannot make a critical.
+  - Eshmel, The Trident: Radiance - Attacks first on enemy phase (Cha %). Allies within 2 spaces get Res+3.
+  - Aurora, The Trident: Star Shield - Physical damage taken reduced to 80%. Restores a little HP at start of phase.
+  - Troy, War Monk: Forest Hermit - Terrain movement cost -2. Healing magic restores +8 HP.
+  - Yang Jie, War Monk: Drunken Fist - Healing magic uses are not spent (Lck %). Foe's attacks always miss (Lck ÷ 2 %).
+  - Long, War Monk: Iron Palm - Attacks deal at least 8 damage. Foe cannot make a follow-up (Spd %).
+  - Fortuna, The Apsara: Time Slip - Attacks first on enemy phase (Spd %). Attacking first, follows up before the counter (Spd %).
+  - Kalla, The Apsara: Huntress's Arrowhead - Bow Rng+1. After combat, Dex+1 for the map (max +5).
+  - Jurah, The Avatar: Glacier - Foes within 2 spaces get Spd-3. Foe cannot make a follow-up (Res %).
+  - Smyrnos, The Avatar: Archmage - Attacks first on enemy phase (Mag %). Guaranteed follow-up with magic (Mag ÷ 2 %).
+  - Credna, The Eternal: Forge Hammer - Attacks are effective vs. armored. Equipment Wt reduced to 50%.
+  - Tahonia, The Eternal: Coiled Strike - Can counter at any range (Str %). Criticals deal +12 damage.
+  - Inyoni, Bow Adept: Heavy Draw - Damage x1.5 when attacking with a bow (Str ÷ 2 %). Attacks deal at least 8 damage.
+  - Aswan, Bow Adept: Queen's Command - Gambit uses +1. Attacking first, foe cannot counter (Dex %).
+  - Cleobulus, Ovate: Stern Lecture - Magic hits inflict Silence (Mag ÷ 2 %). Foe cannot make a critical.
+  - Myson, Ovate: Sage's Riddle - Magic hits inflict Confusion (Mag ÷ 2 %). Halves foe's Hit (Mag %).
+  - Orchel, Blacksmith: Divinium Plating - Physical damage taken reduced to 80%. Magic damage taken reduced to 80%.
+  - Seteth, Seere: Bishop's Blessing - Healing magic restores +12 HP. Healing magic Rng+1.
+  - Theodora, Elephant Rider: Elephant's Weight - Attacks first on enemy phase (Def %). Bld+5.
+  - Bonaventure, Valkyrium: Supply Line - Black and white magic uses x2. Restores a little HP at start of phase.
+  - Fianna, Badhbh Cath: Raven's Shadow - Halves foe's Hit (Mag %). Restores 8 HP on avoiding an attack.
+  - Sirocco, High Savant: Whirlwind - Guaranteed follow-up with magic (Mag ÷ 2 %). Ignores foe's terrain bonuses.
+  - Anatolia, Awakened: Meridian Flame - When attacking, gains 1 extra Blaze Gauge (Mag %). Allies within 2 spaces get Avo+10.
+  - Mars, The Blade: War God's Tempo - Can counter at any range (Dex %). Physical damage taken reduced to 80%.
+  - Benditz, Charioteer: Rolling Fortress - Foe cannot make a critical. Can counter at any range (Dex %).
+  - Gladius, Shido: Gladiator's Finish - Criticals deal +12 damage. Restores 10 HP after defeating a foe.
+
+## Counter at any range: melee swing at any distance (AnimSet.bin, 2026-11-26, untested)
+- For the melee units with the "can counter at any range" class part (Dietrich, Mu, Tahonia; Mars already had sword
+  range 1-2), the ranged attack slot now points at the range-1 clip, so a counter from 2+ spaces plays the normal swing /
+  punch. Benditz (bow) untouched.
+  - AB_019MA_W1 (Dietrich's own sword row): AttackR = AB_019MA_W1_Attack1; AttackM1/M2/M3/MC = his Attack1/2/3/C clips
+    (so a magic sword in his hands also plays the melee swing).
+  - AB_414FA_W5 (The Eternal, female gauntlets = Tahonia) and AB_378FA_W5 (Battlemaster, female gauntlets = Mu, also
+    Noctula): AttackR = AB_999FA_W5_Attack3 (the advanced-class punch). Magic slots left alone. Side effect: thrown-ring
+    gauntlets on these rows punch instead of throwing; gun gauntlets keep their own rows.
+- Correction to the Mars range-2 fix of 2026-11-23: those rows had AttackR / AttackM* = "&Attack1" etc., which means
+  "<row>_Attack1"; class and weapon rows have no clip of their own under that name (they inherit the generic ones), so
+  the reference may have pointed at nothing. Now explicit clip names: AB_420MA/FA_W1 and AB_W20MA/FA/MC/FC_W1 ->
+  AB_998<body>_W1_Attack1/Attack2, AB_999<body>_W1 third hit, the row's own or the 998 AttackC; AB_420 SpecialMC cleared.
+- Which slot the game uses for a counter granted by SID_射程無視 at 2+ spaces is not known (AttackR assumed).
+- Backup: p1rec/AnimSet.before_anyrange.bin
+
+## Counter at any range, correction: ring gauntlets keep their throw (2026-11-26, untested)
+- Reverted: AB_414FA_W5 and AB_378FA_W5 AttackR (class-wide rows) are back to empty, so thrown rings (Qiankun Circle,
+  Windfire Rings) throw again for everyone, Mu, Tahonia and Noctula included.
+- Instead, unit-only: new AnimSet row AB_993FA_W5 (only AttackR = AB_999FA_W5_Attack3) and two AssetTable rows appended
+  (both copies; the no-outfits pack gets them through make_exclude):
+  [AID_ムウ, JID_バトルマスター, 格闘, !AID_乾坤圏, !AID_風火輪, !AID_サラマンダー, !AID_ツェルベロス, !AID_ブレイザブリク] and
+  [AID_タホウニア, JID_ジ・エターナル, 格闘, same exclusions] -> AB_993FA_W5.
+  So only Mu / Tahonia in their designated class with a non-ring, non-gun gauntlet punch on a ranged counter.
+- Dietrich (own sword row) and Mars unchanged from the entry above.
+- Backups: p1rec/AssetTable.before_anyrange.bin, p1rec/AssetTable_timeskip.before_anyrange.bin
+
+## Tahonia's Part 1 Dagsion spot moved out of the tent (2026-11-26, untested)
+- Hub_000.bin, キャラ_A1_1部 row タホウニア_FW (Tuesdays): (48.7, 44, 34.1), a Part 3 crowd position where Part 1 has a tent
+  (right of the arena), -> (-13.7, 46, 93.1, facing 48.4) = Nathan's vanilla Wednesday spot. Nathan is only there on
+  Wednesdays, and no other Part 1 placement (any route, chapter, month, side quest or free-roam spot) is within 5 of
+  it; the nearest is Kiroc's Wednesday spot 2.0 away. Only those 16 bytes changed.
+- A first attempt moved Bertrand's post-recruit spot instead (wrong unit); that was undone, he is back at
+  (24.2, 47, 30.1).
+- Backup: p1rec/Hub_000.before_bertent.bin
+
+## Part 1 Dagsion: added recruits stand on the game's own character spots (2026-11-26, untested)
+- Hub_000.bin, キャラ_A1_1部: 18 of my day rows now use the position + facing of a vanilla Part 1 named-character row
+  that is tied to another weekday (copied 16 bytes each; nothing else changed):
+  - Nathan's Wed spot (-13.7, 46, 93.1): Aswan Mon, Ursula Tue, Fabio Fri
+  - Kiroc's Wed spot (-11.7, 46, 92.8): Bonaventure Thu, Anna Fri
+  - Sirocco's Fri-night spot (124.3, 44, 36.1): Eshmel Mon, Hong Hua Wed, Klapka Sat
+  - Alexandra's Fri-night spot (129.5, 44, 47.6): Long Tue, Troy Wed
+  - Daitoh's Thu spot (124.9, 44, -1.9): Tahonia Tue, Sha Lan Sun
+  - Sirocco's Wed-night spot (-118.3, 57, -40.4): Tobias Fri, Diego Sat
+  - Dietrich's Tue spot (-36.5, 73, -188.5): Tialla Wed, Anatolia Sun
+  - Theodora's Sun spot (-12.9, 59, -90.8): Peppe Thu.   Dante's Sat spot (-88.9, 56, -61.6): Orchel Sun
+- Check run on the result: no added row is within 0.8 of any other Part 1 Dagsion character row (any route, chapter,
+  month, side quest) unless both are limited to different weekdays. Cai's Saturday spot was rejected (his paralogue
+  row stands there with no weekday limit).
+- Not moved: the gods outside their temples, Centurio (already his vanilla spot), and the every-day rows (Maria,
+  and Aurora / Castor / Bertrand after joining), which can't share a weekday-bound spot.
+- Backup: p1rec/Hub_000.before_origspots.bin
+
+## Weapon ranks back to the earliest state; Eshmel's hood back (2026-11-26, untested)
+- Person.bin weapon / movement / command ranks (剣 … 指揮, 13 fields): every value raised by the "latest-join weapon
+  ranks" step of 2026-11-24 is back to what it was before that step (= the game's base value for the unit): 134 values
+  on 70 units, e.g. Cai Lance 7 -> 3, White 7 -> 2, Cavalry 7 -> 2; Nathan Lance 9 -> 7. Nothing else in the file changed.
+  Not touched: Fortuna (her ranks were set before that step), Long (Brawl 7 / White 5 / Black 3 are his recruit design;
+  the game's own Long has only Brawl 3), Eshmel. Still joining at level 1. Game data only, saves untouched.
+  Backup: p1rec/Person.before_earlyranks.bin
+- Variable.bin: AID_イシュマールフード and 進行_容姿変化_同期_イシュマールがフードの姿 conditions back to vanilla
+  ([[0部, !3章, !…フードを脱ぐ], [1部], [2部]]): Eshmel is hooded in Parts 1 and 2 (and the prologue) and unhooded in Part 3.
+  Same file in both packs. AssetTable hood rows were never changed. Backup: p1rec/Variable.before_hoodback.bin
+
+## Eshmel gets the clear-data skip flag (2026-11-26, untested, at the user's request)
+- Person.bin PID_イシュマール フラグ 39 -> 47 (bit 0x08): the clear-data store routine (main 0x8F9644) skips him, so a
+  Part 1/2 army never writes him into its route roster and the Part 3 import can't bring in a second Eshmel.
+- Not verified: the flag applies to every clear-data slot, including the Part 3 one. If the game relies on a stored
+  Eshmel record anywhere (Part 3 start, clear-data screen, carry-over), he would be missing there. To undo: フラグ 39.
+- Units with bit 0x08 now: Eshmel, Cleobulus, Myson (both vanilla). Cleared by earlier changes: the six gods,
+  Centurio, Aswan, Anna, Gladius, Klapka, Tahonia.
+- Backup: p1rec/Person.before_eshskip.bin
+
+## Support x2 is now an optional folder (2026-11-26, untested)
+- Mods/romfs/GameData/Variable.bin: the 55 support-gain values doubled on 2026-11-25 are back to the game's values
+  (and their maximums back to 100 where they had been raised).
+- New optional folder "Supports x2/Romfs/GameData/Variable.bin": the same Variable.bin with those 55 values doubled
+  (a data patch like "Timeskip looks in Part 1", not an exefs code patch: the values are data the game reads in many
+  places). Install it over the main Variable.bin to turn the feature on; leave it out to keep normal speed.
+- The folder's file is regenerated from the main Variable.bin on every build (p1rec/build_support_folder.py, table in
+  p1rec/supportx2.json, called by make_exclude.py), so it always carries every other Variable.bin change.
+- Backup: p1rec/Variable.before_supportfolder.bin
+
+## Weapon durability and Hard +10 levels are now optional folders (2026-11-26, untested)
+- Asked for as exefs code patches; not practical: the game reads an item's durability inline in 222 places, and the Hard
+  level bonus is a Variable.bin value (難易度_強化_レベル差) whose reader I could not locate. Both are optional data
+  folders instead (same toggle, like "Supports x2").
+- Mods/romfs/GameData/Item.bin: 耐久 of the 342 enhanced-weapon rows back to the game's values.
+  "Weapons Last Longer/Romfs/GameData/Item.bin" = the same Item.bin with the raised values.
+- Mods/romfs/GameData/Variable.bin: 難易度_強化_レベル差 10 -> 5 (the game's value).
+  "Hard Enemies +10 Levels/Romfs/GameData/Variable.bin" = +10. Because "Supports x2" replaces the same file, there is
+  also "Supports x2 + Hard Enemies +10 Levels" with both.
+- All four option files are regenerated from the main files on every build (p1rec/build_support_folder.py; tables
+  p1rec/supportx2.json, p1rec/durability_plus.json).
+- Backups: p1rec/Item.before_durfolder.bin, p1rec/Variable.before_hardfolder.bin
+
+## Four more deployment spots on every map; spots on impassable tiles repaired (2026-11-26, untested)
+- Dispos (97 files: 68 maps + 29 *_Display twins): every player deployment group gets 4 extra normal (1x1) spots, appended
+  to the group (copies of one of its empty spots with a new position). 83 groups on 68 maps. Skipped: guest-lord
+  groups (PlGest*), single-spot groups (SC00_16, SC30_00 Player_Seo), and maps without deployment spots (route openings,
+  prologue SC00_00-04/06, strongman duels, SL_01, random encounter maps).
+- How a tile is checked (p1rec/../deploy/build.py): the map's terrain grid (Terrains/<name>.txt, limited to the chapter's
+  submap rectangle, with its overrides) and Terrain.bin costs. A new spot must be ground every movement type can enter
+  (plain, forest, desert, deep forest, shallows, rough), with nothing on the upper layer, not used by any unit row in the
+  file (any army, any phase, large spots counted as 4 tiles), reachable on foot within 6 steps of the group's own spots,
+  and no closer to an enemy than the group already is (capped at 4 tiles).
+- Check of the existing data with the same grid: 5153 unit positions, all vanilla ones on valid ground except a few
+  relative-offset rows. My earlier large-spot edits (2026-11-23) had moved spots onto impassable tiles; repaired:
+  - SC11_04: Player: small spot (28, 7) (on TID_障害物) -> (29, 5)
+  - SC11_06: Player_Kai: large spot (1, 17) (on TID_エリア外) -> (1, 14), Player_Kai: small spot (2, 19) (on TID_エリア外) -> (5, 19)
+  - SC11_06: Player_Dit: large spot (1, 17) (on TID_エリア外) -> (6, 18), Player_Dit: small spot (2, 19) (on TID_エリア外) -> (6, 17)
+  - SC11_06: Player_Anh: large spot (1, 17) (on TID_エリア外) -> (1, 11), Player_Anh: small spot (2, 19) (on TID_エリア外) -> (2, 18)
+  - SC11_07: Player: large spot (16, 23) (on TID_低い壁) -> (17, 22)
+  - SC11_09: Player_Kai: small spot (8, 18) (on TID_低い障害物) -> (6, 18)
+  - SC11_09: Player_Tal: small spot (8, 18) (on TID_低い障害物) -> (10, 16)
+  - SC11_09: Player_Led: small spot (8, 18) (on TID_低い障害物) -> (11, 19)
+  - SC12_15: Player: small spot (1, 18) (on TID_エリア外) -> (1, 15)
+  - SC13_09: Player: small spot (16, 2) (on TID_崖) -> (14, 2), Player: small spot (16, 1) (on TID_崖) -> (15, 1)
+  - SC13_12: Player: small spot (10, 19) (on TID_制御装置_SC13_12) -> (8, 19)
+  - SC14_06: Player_Led: small spot (4, 16) (on TID_構造物_軍神の雄姿) -> (1, 16), Player_Led: small spot (5, 16) (on TID_構造物_軍神の雄姿) -> (6, 17)
+  - SC14_06: Player_Orh: small spot (4, 16) (on TID_構造物_軍神の雄姿) -> (3, 14), Player_Orh: small spot (5, 16) (on TID_構造物_軍神の雄姿) -> (4, 14), Player_Orh: small spot (4, 15) (on TID_構造物_軍神の雄姿) -> (4, 13)
+  - SC14_06: Player_Anh: small spot (4, 16) (on TID_構造物_軍神の雄姿) -> (5, 19), Player_Anh: small spot (5, 16) (on TID_構造物_軍神の雄姿) -> (6, 18), Player_Anh: small spot (4, 15) (on TID_構造物_軍神の雄姿) -> (6, 19)
+  - SC14_12: Player: small spot (10, 0) (on TID_エリア外) -> (8, 1), Player: small spot (11, 0) (on TID_エリア外) -> (11, 3), Player: small spot (9, 0) (on TID_エリア外) -> (7, 1)
+  - SC14_13: Player: small spot (10, 19) (on TID_壁) -> (9, 18), Player: small spot (10, 18) (on TID_壁) -> (8, 18)
+  - SC30_03: PlGestBel_Bel: large spot (28, 16) (on TID_低い障害物) -> (29, 17)
+  - SC30_03: Pl02: small spot (28, 7) (on TID_低い障害物) -> (29, 9), Pl02: small spot (28, 8) (on TID_低い障害物) -> (28, 11)
+  - SC30_07: Pl01: small spot (11, 18) (on TID_瓦礫) -> (8, 18)
+  - SCXX_00: Player: large spot (24, 24) (on TID_建物) -> (25, 23)
+  - SCXX_06: Player: small spot (19, 16) (on TID_海) -> (19, 15)
+- *_Display files (not in the mod before) now carry the same empty-spot layout as their map.
+- Not known: whether a map also caps the number of deployed units somewhere else (squad count, chapter data).
+- Backup: p1rec/Dispos.before_extraspots/
+
+## Undone: weapon durability and Hard +10 levels are built in again (2026-11-26)
+- The optional folders "Weapons Last Longer", "Hard Enemies +10 Levels" and "Supports x2 + Hard Enemies +10 Levels"
+  are removed. Mods/romfs/GameData/Item.bin and Variable.bin are byte-identical to the files from before that change
+  (p1rec/Item.before_durfolder.bin, p1rec/Variable.before_hardfolder.bin): enhanced-weapon durability raised and Hard
+  enemies +10 levels, always on.
+- "Supports x2" stays an optional folder (separate, earlier request); its file now also carries Hard +10.
+
+## "Supports x2" is now a real exefs code patch (2026-11-26, untested)
+- Every support gain goes through one routine, the bond entry's add-points method (main 0x8EC500, vtable 0x1FE86C8 slot 2;
+  found from the gift path 0x1026230 -> lookup 0x8EB480 -> virtual call). Patch: 0x8EC538 `mov w20,w1` -> branch to a
+  stub in unused padding at 0x9FE404: `cmp w1,#0 ; lsl w20,w1,#1 ; csel w20,w20,w1,gt ; b 0x8EC53C`, i.e. the points
+  are doubled when positive and left alone when negative. 5 records, no overlap with any other folder's records.
+- "Supports x2" folder: now exefs/<build id>.ips (the Romfs/Variable.bin copy is gone). Mods/romfs Variable.bin keeps
+  the game's support values. make_exclude.py no longer rebuilds an option file.
+- Difference from the data version: it doubles every gain at the source, including any the 55 edited values did not
+  cover; rank thresholds and the gift-reaction checks still use the undoubled numbers.
+
+## Hard enemies +10 levels is now an exefs code patch (2026-11-26, untested)
+- Mods/romfs/GameData/Variable.bin: 難易度_強化_レベル差 10 -> 5 (the game's value). Only that value changed.
+- New folder "Hard Enemies +10 Levels/exefs": the two places that read that variable (index 43 of the variable table,
+  via 0x9B0840: main 0x6D8520 in 0x6D8460 and 0x6D93C0 in 0x6D9300) get +5 added to the value just read: the branch
+  after `ldr w1,[x0,#0x20]` (0x6D8544 -> 0x6D85D0, 0x6D93E4 -> 0x6D9470) goes through a stub `add w1,w1,#5 ; b <same
+  target>` in unused padding. 6 records, no overlap with any other folder.
+- Without the folder Hard enemies are +5 levels; with it +10. The Hard stat boost (Skill.bin) is unchanged, always on.
+- Backup: p1rec/Variable.before_hardpatch.bin
+
+## Ten small code patches from the variable scan (2026-11-26, untested)
+- Method: the game looks its settings up by name (hash of the name, lookup 0x65CD00, value at +0x20). Each patch
+  replaces the instruction that loads the value with a constant (`ldr wN,[x0,#0x20]` -> `mov wN,#value`), at every place
+  the code reads that setting. One folder per feature, exefs/<build id>.ips, no overlap with any other folder.
+  Tools: exefs/varpatch.py (site finder), exefs/build_varpatches.py.
+  - Squads of 10: 部隊編成_人数 8 -> 10, 5 reads (0x97F4F4, 0x14DE750, 0x1556AB4, 0x175EDFC, 0x175F630).
+  - World Map Move 5: Gmap_基本移動力 3 -> 5, 9 reads (two are `ldrsw x8` -> `mov x8,#5`).
+  - Blade Power Pool 200: Gmap_刃鳴り_パワー_最大値 100 -> 200, 7 reads (three load it as a float:
+    `ldr s0 ; scvtf s8,s0` -> `mov w16,#200 ; scvtf s8,w16`).
+  - Blade Power Recharge 10: Gmap_刃鳴り_パワー_回復量_ターン 4 -> 10, 1 read (0x14E6598).
+  - More Idle Events: Gmap_待機イベント_発生率 15 -> 40, 1 read (0x14F2D98).
+  - Better Exploration Finds (0x154DB00): the roll is 0-99; below Bad = Bad, below Bad+Good = Good, else Perfect (the
+    Perfect value itself is not used). Bad 25 -> 5 (0x154DBF0), Good 70 -> 55 (0x154DC2C) => Perfect 40%.
+  - Bath Always Succeeds: the roll call at 0x1436EEC (`bl 0x6FCC90`, probability = 拠点_風呂_成功率) -> `mov w0,#1`.
+  - Better Training Odds (0x94B040, weighted pick): best 10 -> 50 (0x94B15C), good 30 -> 35 (0x94B260), normal 60 -> 15
+    (0x94B388). The separate "worst result" roll (0x94CB54) is untouched.
+  - More Skirmishes: Gmap_勢力出現_最大 50 -> 80, 1 read (0x155F3EC).
+  - Cheaper Merges: 費用_ユニットマージ因果値 300 -> 100, 6 reads (0x9E31A4, 0x9E3638, 0x9E3E20, 0x9E41C8, 0x9E4D70,
+    0x9E5004).
+- Not built: "skip deadlines". 期限スキップ is not a setting; the game sets it to 1 while it is fast-forwarding to
+  the deadline (0x6665E0) and back to 0 afterwards, so the sheet's "no deadlines" label was wrong.
+- Not built yet: "always allow outfits" (衣装_着せ替え無効). One screen (0x143B660) turns it on while it runs and off
+  again; while on, units ignore their chosen outfit (0x7EFFA0). Waiting for the user's decision.
+
+## Boons of Salvation: no clear-count gate, double bonus (two code patches, 2026-11-26, untested)
+- Boons are Reward.bin 因果報酬 rows: 効果 kind (+0x38), 演算 operation (+0x39), 値 value (+0x3A), クリア数 clears needed
+  (+0x3B), 因果値 cost (+0x3C).
+- "Boons Not Gated": the can-buy check (main 0x9ECC60) and the buy routine (0x9ECD60) load the row's クリア数 and, if it is
+  not 0, compare it with the clear counter. `ldrb w21,[x19,#0x3B]` -> `mov w21,wzr` (0x9ECCC0) and `ldrb w22,...` ->
+  `mov w22,wzr` (0x9ECDC0): every row counts as needing 0 clears. Cost and level order still apply. The menu may still
+  print the clear requirement.
+- "Boons Double Bonus": the apply routine (0x9EC440) reads 値 in five places, one per operation; each now uses 2 x 値:
+  0x9EC758 (set) and 0x9EC78C (EXP ratio, operation 4) through 3-word stubs in padding (ldrb ; lsl #1 ; b back),
+  0x9EC774 `sub w19,w19,w8` -> `sub w19,w19,w8,lsl #1`, 0x9EC7B0 (discount) `sub w8,w8,w9` -> `...,w9,lsl #1`,
+  0x9EC7CC `add w19,w8,w19` -> `add w19,w19,w8,lsl #1`. It sits before the "Boons EXP x10" records (0x9EC790/794), so
+  with both on the EXP boon is 20 x the listed %. Discounts double too (50% cost-down boons become free).
+- No overlap with any other folder.
+
+## Blade recharge 24, bath 50%, boon menus follow the patches (2026-11-26, untested)
+- "Blade Power Recharge 10" -> "Blade Power Recharge 24": same single read (0x14E6598), `mov w20,#24`. The routine
+  (0x14E6540) does power = min(maximum, power + this value) once per turn.
+- "Bath Always Succeeds" -> "Bath Success 50": the roll helper (0x6FCC90) takes a setting name and succeeds that
+  percent of the time. The bath now passes the name of a setting whose value is 50 (拠点_訓練_割引日_割引率, the training
+  discount-day rate) instead of its own 拠点_風呂_成功率 (10): `adrp/add x0` at 0x1436EC4/C8 -> string 0x1AE19BD.
+  It follows that other setting if it is ever changed.
+- "Boons Not Gated": four menu checks of the clear requirement added (0x19628BC, 0x1962BEC, 0x1962D9C, 0x1964C84),
+  same change as the two buy checks, so the menu no longer treats a level as locked by clears. 6 records.
+- "Boons Double Bonus": the seven places the menu prints a boon's value (0x9ECAE0, 0x1963AE4, 0x19645F0, 0x19647C8,
+  0x19647F8, 0x1964890, 0x1964964) and the plain value getter (0x9EC2E4, used by 0x956700, 0xE44814, 0x10E4EE0) now
+  use 2 x the value too, through 3-word stubs in padding. 43 records. The "Boons EXP x10" factor is still not shown
+  in the menu (only its help text mentions it).
+
+## "Boons EXP x10" removed; blade recharge 25 (2026-11-26)
+- The "Boons EXP x10" code patch folder is gone from both packs, and with it the mod's Msg/USen and Msg/CNzh
+  Achievement.msbt (their only change was the EXP boon help line saying the real bonus is 10x). The EXP boon is the
+  game's own again, or doubled with "Boons Double Bonus".
+- "Blade Power Recharge 24" -> "Blade Power Recharge 25" (`mov w20,#25` at 0x14E6598).
+
+## Long: Recruit and Gift were missing in Part 1 (Timeline_Com.bin, 2026-11-26, untested)
+- Cause: the "main recruiting allowed" block (メインスカウト許可, run by every Part 1 route) lists each recruitable
+  character with a type-24 "allow" row. The 27 recruits added on 2026-11-24 were put in; Long was added a day later and
+  never got his row, so the talk menu offered him neither Recruit nor Gift.
+- Fix: one row appended to that block, a copy of Aswan's with the name ロン (57 -> 58 rows). Every other block
+  unchanged. Backup: p1rec/Timeline_Com.before_long.bin
+- The block is applied when a route's timeline runs it, so a save already past that point may need the next chapter
+  (or a new route) before it takes effect.
+
+## Dining: units that can't be invited (code patch "Dining Invite Anyone", 2026-11-26, untested)
+- Finding: the dining unit menu (main 0x14282A0) lists every facility entry whose flag word (+0x30) has bit 0x20
+  clear. The flags are built in 0x148E480 from the unit's force: force 6 -> 0x20 (0x148E764), force 8 -> 0x40 or 2,
+  force 4 beyond the squad limit -> 0x100. So a unit is left out of dining because it sits in force 6, not because of
+  its Profile, meal lines or tastes (those are complete for Long, Klapka and the other added units).
+- What force 6 is has not been confirmed (the recruit-status routine 0x911A00 also treats it as its own state).
+- Optional folder "Dining Invite Anyone": 0x1428404 `tst w8,#0x20` -> `cmp w8,w8`, so the menu no longer skips those
+  entries. Dining only; the flag itself and the other facilities are untouched. Whether the meal scene and support
+  gain work for such a unit is untested.
+
+# ===== Version 1.1 released 2026-11-26 (everything above this line) =====
+
+## 1.2: the two Blade Power folders merged into "Bladering Power Boost" (2026-11-26)
+- "Blade Power Pool 200" and "Blade Power Recharge 25" removed; their records (10 + 1) are now one IPS in "Bladering Power Boost". No code change.
+
+## 1.2: deployment spots moved off the map's outer ring (2026-11-26, untested)
+- Report: Cai Part 1 chapter 3 (Goliath, Dispos SC11_04) deployed a unit inside a wall.
+- Cause: three of the four spots added on that map were on x=31, the last column of the map rectangle
+  (Tr002x / SC11_04: x 9-31, z 2-14). The terrain grid lists that column as plain, but the outermost ring of every
+  map rectangle is outside the playable field: across all vanilla Dispos files no unit stands on it (0 of ~5150).
+  The validity check in deploy/build.py did not exclude it.
+- Fix (deploy/edgefix.py): every empty player spot on the ring, or with a 2x2 footprint touching it, moved to the
+  nearest free valid tile inside: 47 spots on 19 maps (SC00_07/10/11/12/13, SC11_04, SC11_13, SC12_03, SC12_08, SC13_07,
+  SC30_00/01/03/05/06/08, SCXX_02/03/06), _Display twins kept in step. SC11_04: (31,7) (31,6) (31,8) -> (30,5) (30,4)
+  (30,10). SC13_07 Player1: the large spot at (9,16) is a normal spot again (as in the game).
+  SCXX_03: (9,13) placed by hand at (12,12). Backup: p1rec/Dispos.before_edgefix/.
+
+## 1.2: Part 1 enemy level gap cut down (Person.bin, 2026-11-26, untested, user's numbers)
+- Report: Cai chapter 3 enemies about Lv 21 against a Lv 9 squad. Enemy level = army average + the person's 相対成長;
+  Part 1 offsets were +6..+21 (Goliath map +11 soldiers / +14 boss; the guest copy of Ultand +13).
+- New 相対成長 on every Part 1 map person (PID_SC11/12/13/14_*, all routes; builder deploy/p1gap.py): bosses (SID_撃破対象)
+  +5; everyone else +1..+4, scaled per map from the old spread (lowest old offset -> +1, highest -> +4; a map with one
+  value -> +2). Guest copies on your side follow the same scale, so they stay level with the enemies as before.
+  Never raised (SC11_01 boss stays +3). 451 persons: 44 bosses, 363 enemies, 44 guest copies.
+- Parts 0, 2, 3, paralogues and skirmishes unchanged. The Hard bonus (+5, or +10 with the optional folder) still adds on top.
+  Backup: p1rec/Person.before_p1gap.bin.
+
+## 1.2: Hong Hua is Lv 40 again in the prologue (Dispos/SC00_04.bin, 2026-11-26, untested)
+- Prologue map SC00_04 places the real PID_コウカ, whose join level the mod set to 1 (recruits join at Lv 1), so she
+  appeared at Lv 1 next to a Lv 40 Eshmel.
+- Fix: SC00_04.bin (new in the mod, otherwise the game's file) sets the row's own レベル field to 40 for PID_コウカ.
+  The game's graphics-test maps use that field the same way to force a level on real characters; no story map does,
+  so whether story maps honour it is untested. Person.bin unchanged: she still joins at Lv 1 in Part 1.
+- Fallback if she is still Lv 1: a prologue-only Person copy at Lv 40, as the game does for Eshmel on SC00_00-03.
+
+## 1.2: Hong Hua prologue level fix withdrawn (2026-11-26)
+- Crash report (eden_log): null-pointer crash ~1 min after loading, "at the start of prologue chapter 2". BattleField.bin
+  gives SC00_00-03 one chapter title and SC00_04 its own, so prologue chapter 2 = SC00_04, the map whose Dispos row
+  for PID_コウカ had just been given レベル 40. The same map ran without a crash before that edit (Hong Hua at Lv 1).
+  Not proven from the log (no code address), but the edit is the only change on that map.
+- Dispos/SC00_04.bin removed from the mod (the game's own file is used again; Hong Hua is Lv 1 there as in 1.1).
+  The edited file is kept at p1rec/SC00_04.levelfield40.bin. The レベル field should not be used on story maps.
+
+## 1.2: optional code patch "Prologue Original Levels" (2026-11-26, untested)
+- Why: recruits join at Lv 1 (Person 固定成長 1), and the prologue creates the real PID_コウカ / PID_トロイア, so they
+  were Lv 1 beside a Lv 40 Eshmel. The Dispos レベル field did not help (TEST Prologue Levels: still Lv 1 on an existing
+  save; never shown to work) and is not used.
+- Patch: all 64 reads of Person.固定成長 (`ldrb wT,[xP,#0x1ba]`, in the 27 functions that also read 相対成長) call a stub:
+  if the game state's Part ([0x220AB10]+0x3C) is 0 and the person's 通し番号 (+0x30) is 40 (Hong Hua) -> 40, 41 (Troy)
+  -> 45; otherwise the stored value. BattleField.bin's level table gives the prologue route 0 / part 0, Part 1 part 1.
+  257 records (stubs in 47 padding gaps, x16/x17 scratch). Builder: exefs/prologue_levels.py.
+- No overlap with the other folders, RuntimePatcher's IPS or the QoL mod's 29 signature sites.
+- Limits: a unit's level is stored in the save once it has joined, so this only shows on a playthrough from before
+  Hong Hua joins. Depends on the mod's Person serials (40/41).
+
+## 1.2: Eshmel's clear-data skip flag removed again (Person.bin, 2026-11-26, crash fix, untested)
+- Two crash logs (another user's and the owner's, the second without RuntimePatcher) show the same thing right after
+  the Katarina cutscene in the prologue: a null object read at +0xB0/+0x68/+0x20 (three 0x48-byte entries), then a
+  runaway loop. The owner also froze on arriving at the Dagsion bridge.
+- Those are SC00_04 and SC00_05, the first maps that place the real PID_イシュマール (SC00_00-03 use copies). The one change
+  to him in 1.1 was フラグ 39 -> 47 (bit 0x08). In the game's data that bit is only on characters who first exist in
+  Part 3 (gods, Centurio, Aswan, ...), so it evidently does more than skip the clear-data store.
+- PID_イシュマール フラグ back to 39. Not proven from the logs (no code address); to be confirmed in game.
+- Consequence: Eshmel is stored in clear data again, so the "two Eshmels in Part 3" question from before is open again.
+  Backup: p1rec/Person.before_eshunskip.bin.
+
+## 1.2: prologue hang narrowed to the optional code patches; Eshmel's skip flag restored (2026-11-26)
+- Third log: same crash with フラグ 39, so the skip flag was not the cause. PID_イシュマール フラグ back to 47 (as requested
+  earlier).
+- Owner's test: with only `Mods` enabled the save loads past the Katarina cutscene. So one of the optional exefs
+  folders causes it. The hang is on entering the world map (Katarina dungeon, Dagsion bridge); the folders that change
+  world-map code are all new in 1.1: World Map Move 5, Bladering Power Boost, More Idle Events, Better Exploration
+  Finds, More Skirmishes. Not yet narrowed further.
+- Note on More Skirmishes: its one site (0x155F3EC) is in a generic "random between two variables held by this object"
+  routine (0x155F380, names at +0x138/+0x148), so the constant 80 may apply to more than the force count.
+
+## 1.2: "Enemy Levels Whole Army" no longer re-runs the Part-change setup every chapter (crash fix, 2026-11-26, untested)
+- Owner's bisect: the prologue hang (after the Katarina cutscene / before the Dagsion gate battle) goes away with this
+  folder off. Same crash in all three logs.
+- Cause (most likely): the record that NOPed 0x718694 (`tbnz w24,#0,0x7187B8`). That branch skips a whole block when the
+  Part has not changed. The block does recompute the base level (0x7186AC..C0), which is what the NOP was for, but it
+  also runs the game's new-Part setup (0x127F220, 0x127AD40 per entry, 0x1329680, 0x1230DE0, 0xDCFA80, 0x13877B0).
+  With the NOP that setup ran at every chapter start; in the prologue it crashes.
+- Fix: 0x718694 now branches to a stub (17 words in 3 padding gaps): Part changed -> the game's own block as before;
+  Part unchanged -> only the base-level refresh (0x122F8E0 on the timeline, store to state+0x44 when >= 1), then on to
+  0x7187B8. Folder now 79 records; no overlap with other folders or RuntimePatcher. Builder: exefs/wholearmy_fix.py,
+  previous IPS: p1rec/EnemyLevelsWholeArmy.before_prologuefix.ips.
+- Side effect worth knowing: in 1.1 and earlier builds that new-Part setup also re-ran at every Part 1 / Part 3 chapter
+  start. If anything was being reset at chapter starts, this stops it.
+- If the prologue still hangs with this folder on, the remaining suspects in it are the seven "recompute first" hooks.
+
+## 1.2: "Prologue Original Levels" second attempt (2026-11-26, untested)
+- Owner's test of the first version on a brand-new game: Hong Hua still joined at Lv 1.
+- Why (most likely): the first version only acted while the game state's Part was 0. A new game's state starts as
+  Part 1 / Chapter 1 with route 0 (constructor 0x719360) and only becomes Part 0 when the prologue timeline is entered
+  (saves from the prologue read route 9 = Eshmel, Part 0). If she is created before that point the test failed.
+- Now: acts when Part is 0 or 1 AND the route byte (state+0x0F) is 0 (not chosen yet) or 9 (Eshmel). Part 1 routes are
+  1-4, so recruits there still join at Lv 1. Same 64 sites; 338 records in 56 padding gaps. No overlaps.
+
+## Dining: "Dining Invite Anyone" does not fix Long / Klapka (finding, nothing changed)
+- Owner: they are listed but greyed out; the gods can be invited. So the menu's bit-0x20 skip was not the reason.
+- The greyed state comes from the per-unit facility flags built in 0x148E480 (bits 1, 4, 8, 0x10, 0x100) or from data
+  stored on the unit in the save. Checked and equal for Long/Klapka vs units that work: Person flags, Profile, meal
+  lines, support table (Reliance 支援一覧, all pairs present), name-order table. Cause not found yet.
+
+## 1.2: Long's "met" link (Variable.bin, 2026-11-26, untested)
+- Context: the user's player has NOT recruited Long (Cai route, Part 1); he is a town character there. The game's
+  acquaintance step (TalkSelectGiftSeqProc, main 0x1026070): giving a gift sets the person's 面識_<name> state and, the
+  first time, opens the "new bond" notice (0x13A7210) that announces dining/facility invitations and scouting.
+- The one data difference between Long and every other town recruit: ファストトラベル_ロン was still the vanilla NPC row
+  (更新 0, 変化 0, no condition). All others (Maria, Castor, Klapka, ...) have 更新 3, 変化 1, 条件 [面識_<name>], i.e. the
+  flag switches on once the character has been met. Long's row now matches (条件 [面識_ロン]).
+- Not established: that the dining list depends on this flag. Klapka already had the normal row and is also greyed,
+  so his case is not explained by it. "Dining Invite Anyone" only un-hides such characters (greyed), it is not a fix.
+  Backup: p1rec/Variable.before_longknown.bin.
+
+## 1.2: skirmishes field 12 enemies (Gmap.bin + 44 encounter maps, 2026-11-26, untested)
+- How a skirmish is built: a world-map force (Gmap.bin 勢力, 種類 1) lists its メンバー (4-6 in the game; the Part 3
+  forces have 4), and the encounter map (Dispos TrNNNE_n) has two enemy slot groups, Enemy1 / Enemy2, 6 slots each.
+- Gmap.bin (new in the mod): all 189 forces of 種類 1 now list 12 members: the original list first (leader first),
+  then the same members again in order, skipping the leader (150 forces had 6, 22 had 5, 17 had 4).
+  メンバー_ショートバトル and the animal / mummy extras (増員) are unchanged.
+- Dispos: 44 encounter maps (new in the mod) have Enemy1 and Enemy2 extended 6 -> 12 slots. New slots are on valid,
+  free tiles inside the field, next to the group's own slots, no closer to the player slots than the group already
+  was. Tr022E_2 and Tr022E_4 keep 6 (no terrain data found for those two layouts to validate against).
+- Unknown: whether the game's skirmish setup has its own cap on enemies or slots; and what happens with 12 members on
+  the two maps that still have 6 slots. Builder: deploy/skirmish12.py; backup p1rec/Dispos.before_skirmish12/.
+
+## 1.2: class abilities are listed only in the designated class (Skill/Person/Job.bin, 2026-11-26, untested)
+- Owner's report: after reclassing, a unit's class ability no longer works (correct) but is still listed on the status
+  page, the ability equip menu and the class change screen. Cause: the rows sat in Person 強制スキル, which every screen
+  lists regardless of the class requirement.
+- Rebuilt with the game's own class-skill mechanisms (builder p1rec/ucls_to_job.py):
+  - Job.bin: each designated class (42 job rows incl. dismounted forms) now carries its units' ability rows in
+    味方スキル (ally-only class skills; the game uses it for The Blade's Sword Crit+10), so enemies of that class do not get
+    them.
+  - Skill.bin: 77 new hidden per-unit markers SID_[e]FW_pm_<unit>; every ability row's 必要スキル now names its owner's
+    marker instead of the class marker, so the row only works for its owner.
+  - Person.bin: 強制スキル holds the hidden marker instead of the ability rows; 除外スキル lists every other unit's ability
+    rows (152 entries), the same field the game uses to strip class skills from prologue copies. So a unit in a class
+    with several designated units gets only its own row, and a unit reclassed elsewhere gets none.
+- Depends on 味方スキル and 除外スキル behaving as they do in the game's own data; neither has been tried in this mod before.
+  A player-side guest (non-roster) of a designated class would see that class's rows listed but inactive.
+  Backups: p1rec/Skill|Person|Job.before_uclsjob.bin.
+
+## 1.2: "Squads of 10" removed (2026-11-26)
+- Owner's test: the squad screen will not take more than 8. 8 is the game's own value (部隊編成_人数) and the form-squad
+  screen is laid out for 8 slots; the patch only changed the number the code reads, not the screen. Folder removed from
+  both packs (kept in p1rec/removed_folders/).
+
+## 1.2: class abilities, second layout (Job/Person.bin, 2026-11-26, untested)
+- Owner's test of the first layout: the abilities no longer showed under class abilities at all, in or out of the
+  designated class. So 味方スキル is not what the class-ability list (or the player's units) uses.
+- Now (p1rec/ucls_to_job2.py): the 154 ability rows are in each designated class's 所持スキル (the normal class-skill
+  list); 味方スキル is back to the game's content. Because 所持スキル applies to every unit of the class, all 2846 other
+  Person rows (enemies, guests, story copies) now exclude the rows through 除外スキル: 2768 share one list, 78 that
+  already had exclusions got it merged. The 77 owners exclude everyone's rows but their own, as before.
+- Still unproven: that 除外スキル removes the rows for non-owners (the game uses it that way on its prologue copies).
+  If it does not, units of a class would list every ability of that class (inactive except their own).
+
+## 1.2: bath effects buffed (Skill.bin, 2026-11-26, untested)
+- The 34 bath effect skills with flat bonuses (SID_*の効能 / ＋): every positive bonus x3 (stats +1/+2 -> +3/+6;
+  Hit/Avo/Crit +3/+5 -> +9/+15; follow-up and art damage +2/+3 -> +6/+9; art Hit +5/+10 -> +15/+30; Cha +3/+4 -> +9/+12;
+  HP +1/+2 -> +3/+6; magic weight -3 -> -9). Movement +1/+2 -> +2/+3, Vision +1 -> +2. Penalties (the -20 Avo / Hit on
+  Reckless / Furious) unchanged. Description numbers follow (引数0 updated).
+- Not changed (effect values, not flat bonuses): healing / great healing, build, recovery, calm, absorb, hyperactive,
+  the resistances, immovable, art focus. Builder p1rec/bath_buff.py; backup p1rec/Skill.before_bathbuff.bin.
+
+## 1.2: class abilities listed first in the class's skill list (Job.bin, 2026-11-26, untested)
+- Owner's test of the second layout: the abilities show, but only Druid, Dancer and Blacksmith list them under class
+  abilities; in most other classes they appear under equipped abilities. Those three have 2 class-type (種類 11) skills
+  of their own; the rest have 3. So only the first 3 class-type skills of a class's 所持スキル go to the class panel and
+  later ones are shown with the equipped abilities.
+- 42 job rows reordered: the unit ability rows first, then the class's own visible bonuses, then its hidden ones
+  (combat-art slots, mount/dismount, magic study) and the marker. An owner now has its ability in the first three;
+  what moves past the third place is one of the class's hidden skills. Other units ignore the ability rows, so their
+  three are the class's own, as in the game. Backup p1rec/Job.before_uclsorder.bin.
+
+## 1.2: class abilities back on the character + code patch "Class Abilities Follow Class" (2026-11-26, untested)
+- Owner: wants the abilities attached to the character (the game then adds them to the class section on top of the
+  class's own three), removed while the unit is in another class, and no class ability of the game displaced.
+  The class-list layouts above could not do that (the class panel takes only the first three class-type skills of a
+  class's list), so Person.bin and Job.bin are back to the layout before those attempts (abilities in 強制スキル, class
+  marker in the class's 所持スキル). Skill.bin restored likewise and the bath buff re-applied. The class-list files are
+  kept in p1rec/joblayout_backup/.
+- How the game builds a unit's skills (main 0x6C6CC0): the character's own skills are added by
+  0x853CE0(set, character, exclusion set) at 0x6C7014; the exclusion set is the character's 除外スキル bit set; the unit's
+  job row is in x23 there.
+- Patch (69 records, stub in 10 padding gaps; no overlap with other folders): 0x6C7014 calls a stub first. For every
+  character skill whose 表示 has bit 15 set, it reads the first skill of the first 必要スキル group (the class marker) and
+  checks the current class's skill bit set: marker present -> clears that skill's bit in the exclusion set, absent ->
+  sets it. Then the game's own routine runs and leaves excluded skills out. Unmarked skills are untouched.
+- Data for it: Skill.bin - 表示 bit 15 (unused by the game) on the 154 ability rows; in 35 rows the class marker moved to
+  the front of its 必要スキル group(s) (same condition, order only); new last row SID_[e]FW_zz_exclpad. Person.bin - the 77
+  owners list that row in 除外スキル so their exclusion bit set is long enough to hold the ability rows' bits.
+- Unknowns: that the skill number in the low 12 bits follows table order (the pad row must have the highest number);
+  if not, the stub cannot set the bit and the ability simply stays listed, as before. 0x6C6CC0 runs for every unit,
+  so a fault here would show at once on any status page or battle start.
+
+## 1.2: fourth class-ability row on the Stats page (layout + code, 2026-11-26, untested)
+- Owner's screenshots: with a unit-attached class ability the unit has 4 class-type skills; the Stats page has 3 class
+  rows, so the 4th was drawn over the first equipped row (Spearfaire hidden on Eshmel) and the Abilities menu dropped it.
+- Cause (main 0x163EC40, page update): equipped skills fill rows at page+0x538.. (5), then the class callback
+  0x1644590 writes row [page+0x520+8*n] with no bound, so n=3 lands on page+0x538.
+- Layout: Mods/romfs/Layout/Common.arc.zst (owner's dump). blyt/Common_UnitInfoFull_Page00.bflyt gets a copy of the
+  L_Job02 part pane (+ its usd1) named L_Job03 at y -289; L_Info_EquipSkill, L_Equip01-05, L_Info_SkillRide, L_Ride00
+  move down 48. The changed file is appended to the archive and its SFAT entry repointed; every other file is
+  byte-identical. Builder p1rec/mklayout.py.
+- Code: Mods/exefs/<build id>.ips (always on, because the layout needs it; 87 records, 13 padding gaps, no overlap).
+  Builder p1rec/slot4.py.
+  - init 0x163C2E0: row 3 allocated 0x50 instead of 0x48; a stub at 0x163CA48 builds a row object for L_Job03 with the
+    game's own calls and stores it at row3+0x48 (the page object has no spare field).
+  - callback 0x16445BC: 4th and later class skill -> the extra row.
+  - blanking loop 0x16400B4/F0/F8: runs to index 3 and uses the extra row, so it is emptied for units with <= 3.
+  - destructor 0x163BD14: deletes the extra row before row 3.
+- Not done: the Abilities menu (Common_Skillinfo, code 0x160BEA0) and the class change panel still list 3 class
+  abilities; the battle unit window caps class skills at 3 by itself.
+
+## 1.2: Abilities menu lists a 4th class ability (code, 2026-11-26, untested)
+- Menu (SkillUnitMenu, main 0x15EC920) is a scrolling list built from a section table (0x22995B0: kind, label, cap).
+  The class section's cap 3 -> 4 (0x15EFDDC). A stub at 0x15ECBF0 keeps the blank-row padding of that section at 3, so
+  units with <= 3 class abilities show 10 rows as before; a unit with 4 shows 11 and the list scrolls one row.
+  In Mods/exefs (same IPS as the Stats page row; now 98 records, 15 gaps). Builder p1rec/slot4.py.
+
+## 1.2: supports for the added bond units (Reliance.bin + saves, 2026-11-26, untested)
+- Pattern in the game: 特殊支援 has one row per close pair with a single bonus (+1 Atk/Mag-Atk/Prt/Rsl/AS or +5
+  Hit/Avo/Crit/Ddg), and those pairs have affinity 2+ in the bond table. Castor (8 rows) and Long (6 rows) already
+  had rows in the game's own table; Fortuna and Maria had none.
+- Bond table: Castor with Bertrand / Tialla / Peter / Goliath 1 -> 2 (the game's bonus rows for them existed already).
+- New bonus rows (314 -> 325), new pairs at affinity 2 (Eshmel's stay 4):
+  Fortuna: Eshmel Ddg+5, Jurah Rsl+1, Mars Atk+1, Smyrnos Hit+5, Credna Mag-Atk+1, Kalla Avo+5.
+  Maria: Eshmel Avo+5, Theodora Hit+5, Leda Avo+5, Noctula Crit+5, Dante AS+1.
+  Partner choice is mine (fellow gods for Fortuna; her route lord and the performers for Maria).
+  Builder p1rec/added_special_supports.py; backup p1rec/Reliance.before_addedspecial.bin. No rows added to the bond
+  table, so save support lists keep their order.
+- Saves (p1rec/max_added_supports.py; backup p1rec/savebak_addedsupports/): support points 3200 (the value every
+  other pair already has) for all 298 pairs involving Fortuna, Castor, Maria or Long, in every copy of the list
+  (28 saves; Auto and Part_Seo_2 have 3 copies, the Route/Part saves 2). Only those values changed.
+
+## 1.2: class ability icons, second pass (Skill.bin, 2026-11-26, untested)
+- Owner: the status-badge icons (OnMap_IconBadStatus_*) look out of place among ability icons; Bucephalus's Charge had
+  an archer icon, Unstoppable a paper icon, Archmage also wrong.
+- 表示アイコン of 11 rows SID_FW_ucls_<unit>, all taken from icon names the game's own skills use:
+  Noctula Crowd's Roar -> Stage Directions (舞台演出家); Hong Hua Crimson Requiem -> Bind Speed (速さの呪縛);
+  Diego Shadow Feint -> Distraction (陽動); Nuzzuo Desert Ghost -> In Shadow (影晦まし); Talimun Trick up the Sleeve ->
+  One Chance (一発勝負); Olympia Upstage -> Dramatic Effect (至高の閃き); Cleobulus Stern Lecture -> Sage Advice (入れ知恵);
+  Myson Sage's Riddle -> Additional Intel+ (補足説明＋); Alexandra Bucephalus's Charge -> Charger (突撃体勢);
+  Lysander Unstoppable -> Never Stop (俺は止まらねぇ); Smyrnos Archmage -> Amplify Magic+ (魔力増幅＋).
+- Chosen by icon name; the skill icon textures are not among the files I have, so I could not look at them.
+  Backup p1rec/Skill.before_icons2.bin.
+
+## 1.2: Stats page 4th class row can be selected with the help cursor (code, 2026-11-26, untested)
+- Owner's test: the 4th row shows, but the help cursor skips it.
+- Cause: the cursor does not discover rows by itself. The page gives it explicit columns of pane paths (main 0x16474A0):
+  the right column is L_Page00/L_Person00, L_Job00-02, L_Equip01-05, L_Ride00, added one by one with 0x1639D60 into a
+  buffer allocated for exactly 10 entries (0x3C0 = 10 x 0x60).
+- Patch (same IPS in Mods/exefs, now 114 records, 18 gaps): buffer 0x3C0 -> 0x420 (0x1647E54, 0x1647E6C); a stub at
+  0x1647EC8 adds "L_Page00/L_Job03" right after L_Job02 (the path string is stored in a padding gap at 0x79C044,
+  since the game has no such string). Builder p1rec/slot4.py.
+
+## 1.2: + / ++ ability audit; lower tiers removed from saves (Skill.bin + saves, 2026-11-26, untested)
+- Owner: Dietrich has both Bestial Impulse and Bestial Impulse+.
+- How the game handles tiers: no data link between X and X＋. When a unit learns X＋ on level-up, the game drops X
+  (pairs share 名前, X＋ has a higher 習得優先 and 引数 MID_Plus). Nothing removes X afterwards, so a unit whose save
+  record was written with both keeps both. That was the case in the save pack: the learned pool (unit section 6) held
+  several tiers for 17 units.
+- Audit of the 38 + / ++ rows the mod added (same 名前 as base, same kind, rising 習得優先, learned after the base):
+  all consistent except SID_FW_逆掌＋ (Long's Reversing Palm+): own name id and 習得優先 1, so it would not have replaced
+  Reversing Palm at Lv 35. Now 名前 MSID_FW_RevPalm + 引数 MID_Plus, 習得優先 2, 装備優先 210 (help text unchanged).
+  Backup p1rec/Skill.before_revpalm.bin.
+  Unused rows (in no learnset): SID_夜光＋ / ＋＋, SID_直撃＋＋. Left as they are.
+- Saves (p1rec/dedupe_tiers.py; backup p1rec/savebak_tiers/; log dedupe_tiers_log.json): in every copy of every unit
+  (army, snapshots, rosters) each line X / X＋ / X＋＋ keeps only the highest tier owned, in the learned pool and the
+  equipped lists (an equipped lower tier is swapped for the higher one). Only rows with 習得優先 > 0 count, so
+  burst-only versions (e.g. SID_殺意＋) and weapon variants of arts are untouched.
+  17 units: Aurora, Aswan, Anna, Kalla, Creek, Klapka, Credna, Smyrnos, Theodora, Centurio, Tahonia, Talimun,
+  Dietrich, Nathan, Fortuna, Mars, Long. 26 of 28 saves changed (the two prologue saves had nothing to fix).
+
+## 1.2: Predictive Sense line for Orchel, Direct Hit++ for Theodora (Growth.bin + saves, 2026-11-26, untested)
+- Growth.bin: LID_オルヘル + SID_夜光＋ (Lv 20) and SID_夜光＋＋ (Lv 35); she already learns Predictive Sense at Lv 1.
+  LID_セオドラ + SID_直撃＋＋ (Lv 35), after Direct Hit (Lv 5) and Direct Hit+ (Lv 20). 55 -> 57 and 53 -> 54 rows.
+  Builder p1rec/add_tier_rows.py; backup p1rec/Growth.before_orchel_theo.bin.
+- Effects (rows existed already): Predictive Sense magic Hit+20 when attacking first / + Hit+30 / ++ Hit+30, Atk+3.
+  Direct Hit Blaze Art damage +10 / +15 / +20, Trigger % = Str.
+- Saves (p1rec/give_tiers_saves.py; backup p1rec/savebak_givetiers/): in every copy of the unit the line is raised to
+  the tier its level has reached (Lv 35+ -> ++, Lv 20-34 -> +), in the learned pool and the equipped list. 26 saves.
+  Helper effect skills (同時習得) are not stored in saves (the game grants them from the owned skill), so none added.
+
+# ===== Version 1.2 released 2026-11-26 (everything above this line) =====
+
+## 1.3: Cai and Theodora ride into the Part 3 Dagda battle (saves only, 2026-11-26, untested)
+- In the Part 3 saves every lord's unit record still has its mount equipped (Cai: Red-Wing Meganius, unit no. 9,
+  mount serial 1; Theodora: Dagzanzo, unit no. 28, serial 19), carried over from the Part 2 clear data. But the party's
+  mount list (RidePool) holds only the mounts of units that have formally joined (Klapka's horse at that point); the
+  rest sit in the clear data's mount list with owner 0. The two lords enter the Dagda battle by script before they are
+  formally joined, so their mount is not in the party list and they fight on foot. The saves after the battle
+  (Chapter_Ism_3_2, 3_3, Auto) have both mounts in the list.
+- Saves Part_Ism_3 and Chapter_Ism_3_1: the two mounts added to the party mount list, same record as in the unit
+  (owner = unit number), the way Klapka's joined mount is stored. p1rec/lord_mounts_pool.py; backup
+  p1rec/savebak_lordmounts/. The restart snapshot inside Part_Ism_3 is not changed.
+- Game data unchanged, so a Part 3 start made from other saves still has the lords on foot in that battle.
+- Unknown: whether the game adds the same mount again when the lords formally join after the battle.
+
+## 1.3: Dagda battle - Cai and Theodora enter on their own mounts (Dispos/SC00_06.bin, 2026-11-26, untested)
+- Owner's test of the save-side attempt above: still the class's default mount, and the lords are already in the army,
+  so it is game side. The save change is withdrawn (Part_Ism_3 and Chapter_Ism_3_1 restored from the backup).
+- Cause: the lords enter through the map's own placement rows (Dispos SC00_06, groups Pl_01 .. Pl_03_02, one row per
+  lord, army 0). The row's 乗り物 (mount) field is empty, and an empty field means "the class's default mount"
+  (Job.bin 乗り物, e.g. RID_デフォルト駝鳥), which replaces what the unit had equipped. The game uses the same field to
+  put a specific mount on a placed unit (e.g. the SC11_03 boss on RID_赤羽のメガニウス).
+- New file Dispos/SC00_06.bin (vanilla + 2 cells): Pl_01 PID_カイ 乗り物 = RID_赤羽のメガニウス (Red-Wing Meganius),
+  Pl_01_02 PID_セオドラ 乗り物 = RID_ダグザンゾウ (Dagzanzo). These are the mounts both have equipped in the saves.
+  The other six lords have no mount equipped and are unchanged.
+- Limits: the field names a fixed mount, it cannot read "whatever was equipped". Unknown: behaviour if the lord's
+  current class cannot ride that mount.
+
+## 1.3: code patch "Keep Own Mount"; the Dispos mount names withdrawn (2026-11-26, untested)
+- Owner: the mount must be the one the lord had equipped (with its support), not a new one of the same kind.
+- Dispos/SC00_06.bin removed from the mod again: the 乗り物 field only names a mount kind.
+- What the game does: when a unit is set up for a map (main 0x6D3200 and 0x6DE600; class change 0x1051820 does the
+  same) it calls Ride::Create (0x93CB50) on the unit's mount slot (unit+0x758) with the class's default mount data
+  ([job+0x70]). Ride::Create wipes the slot (name, companions list), writes the mount kind, rolls a new random serial:
+  a brand-new animal. That is why the lords arrive on the class default with no support.
+- Patch (new folder "Keep Own Mount", 30 records, 6 padding gaps, no overlap): the three calls at 0x6D33B0, 0x6D3654
+  and 0x6DE7B4 go through a stub that returns without calling Ride::Create when the unit already has a mount
+  (first byte of the slot != 0) and the class being set is the unit's current class. New units (empty slot) and class
+  changes behave as before; 0x1051820 (class change) is not touched. Builder p1rec/keep_mount.py.
+- Unknown: which of the three call sites the Dagda entrance uses (all three are patched), and whether anything relies
+  on the reset for units that are re-set-up with a mount (e.g. guest units reused between maps).
+
+## 1.3: Keep Own Mount, owner's first test (2026-11-26)
+- Result: the lords now enter with no mount (before the patch: the class default). So the patched call is on the
+  entrance path and the new default mount is no longer created, but the kept mount is not shown/used.
+- Working theory: the unit's mount slot is kept, but that mount is not in the party's mount list (RidePool) until the
+  lord formally joins after the battle (Part_Ism_3: the list holds only Klapka's horse), so the game treats the unit as
+  unmounted. Not confirmed.
+- Test set-up for the next try: the save-side change from earlier re-applied (Part_Ism_3, Chapter_Ism_3_1: Cai's and
+  Theodora's equipped mounts added to the party mount list), to be used together with the Keep Own Mount folder.
+
+## 1.3: Dagda battle mounts - what the owner's saves show (2026-11-26, open)
+- Owner: with Keep Own Mount on, the lords still enter on the class default mount (earlier "no mount" was a misreading).
+- Uploaded saves: Chapter_Ism_3_1 is the pack save with the two mounts in the party list; "Part_Ism_3" is a game-written
+  save from after the battle (route 9, part 3, chapter 3). In it Cai's record still has Red-Wing Meganius, same serial
+  (1), same companion data and counter as before the battle; Theodora's still has Dagzanzo (serial 19). So the battle
+  does not overwrite the mount in the lord's record: the default mount is only what is used during that battle.
+  The mount list there has Cai's Meganius twice (owner 9 from my list edit, and owner 0 from the game's hand-over of
+  stock) - the duplicate predicted earlier. The save-side list edit is withdrawn again for that reason.
+- Not found yet: why the battle shows the class default while the record keeps the own mount. Keep Own Mount does not
+  affect it (its skip needs the unit's class to be already set when the mount is created; it may never trigger).
+
+## 1.3: Dagda battle mounts - owner's theory: the mounts are in the carried-over convoy (2026-11-26, open)
+- Owner: the mounts sit in Theodora's convoy, which is only handed over after this battle.
+- Fits the data: before the battle the party's mount list holds only Klapka's horse; the lords' mounts are in the
+  clear data's mount list (owner 0) and reach the party list after the battle. The battle keeps the lords' records
+  untouched (same mount, same companion data afterwards).
+- No script command hands the convoy over (checked the command list); it is done in code at/after the lords' formal
+  join. Not located.
+- Save-side equivalent re-applied for a clean test of the theory: Part_Ism_3 and Chapter_Ism_3_1 have Cai's and
+  Theodora's mounts in the party mount list before the battle (p1rec/lord_mounts_pool.py). It is not known whether
+  the owner's first test of this edit was made from these saves.
+
+## 1.3: Keep Own Mount rebuilt at the real cause (2026-11-26, untested)
+- Owner's pointer: the mod's own Dagda fix (start-up moves each lord Absent -> Away so the scripted entrance runs)
+  is what drops the mounts.
+- Confirmed in code. Script Transfer -> Unit::SetForce (0x6C6290) -> mount list sync (0x9480E0) when the unit goes
+  to a non-army force. The sync looks the unit up in the list's owner map; if missing it searches the list for the
+  same mount (0x9484A0) and claims it (0x948C60); if that fails too it calls Unit::SetRide(unit, empty mount) at
+  0x9482D4. At that point of Part 3 the lords' mounts are still in the clear data's stock, not in the party list,
+  so the slot is emptied and a mounted class then shows its default mount.
+- Patch: 0x9482D4 `bl 0x6D4650` -> nop (1 record). The unit keeps the mount in its slot when the list has no entry
+  for it. The earlier 3-site version of this folder (30 records) is gone: it patched unit creation, which is not
+  involved.
+- Saves: the mount-list edit is withdrawn again (Part_Ism_3, Chapter_Ism_3_1 back to the backup), so the patch is
+  tested on its own and no duplicate mount is created by the edit.
+- Unknown: whether the kept mount is fully usable in that battle while it has no list entry; whether the same sync
+  for battalions (0x942AF0) drops the lords' battalions the same way (not looked at).
+
+## 1.3: Keep Own Mount, second drop site (2026-11-26, untested)
+- Owner: still the class default.
+- The mount list sync has two branches that empty a unit's mount slot, and which one runs depends on the save:
+  a) unit joins the army side and its mount is not in the list and no free match exists -> 0x9482D4 (patched before);
+  b) unit leaves the army side and the list has an entry owned by it -> release (0x948FE0): owner cleared, and
+     0x949114 Unit::SetRide(unit, empty). This is the branch the Dagda start-up (Absent -> Away) takes when the save
+     already has the lord's mount in the list - i.e. with the saves that carry my mount-list edit, which is what the
+     owner uploaded (Chapter_Ism_3_1 with both mounts listed). After that the entrance finds an empty slot.
+- Patch now 2 records: 0x9482D4 and 0x949114 -> nop. With b) the mount goes back to stock in the list but stays in
+  the lord's slot; when the lord re-enters, the sync finds the free matching mount and claims it (0x9484A0/0x948C60).
+- Side effect to know: a unit that leaves the army keeps a copy of its mount in its record while the mount is free in
+  the list. If someone else is given that mount and the unit later returns, both have it.
+
+## 1.3: Keep Own Mount, third version: the unit set-up path (2026-11-27, untested)
+- Owner: still the class default; everything else on the lords (level, weapons, abilities) is theirs. So the game uses
+  the lord's own unit and only the mount is rebuilt.
+- Found in the placement set-up (main 0x6D3200): besides the Ride::Create calls, a block at 0x6D38A4..0x6D3AA8 clears
+  the mount slot outright (`str xzr,[unit+0x758]`) and builds a new mount from the placement row's 乗り物 or the class
+  default (random serial), or sets the empty mount (0x6D3914). The first version of this folder skipped only the
+  Create calls, and only when the class was already set, so it never triggered.
+- Owned mounts are told apart by the owner byte in the slot (unit+0x75B = owner's unit number; 0 on a class-default
+  mount, see 0x12E9B48 and Ride::Create).
+- Patch (30 records, 5 padding gaps): Ride::Create at 0x6D33B0 / 0x6D3654 / 0x6DE7B4 and the block (entries 0x6D38A4,
+  0x6D38DC -> exit 0x6D3AAC) are skipped when the owner byte is non-zero; the two mount-list sync drops
+  (0x9482D4, 0x949114) stay removed. Builder p1rec/keep_mount.py.
+- Unknown: whether unit objects are always reset before reuse (a stale owner byte would make a new unit keep an old
+  mount); whether a placement row that names a mount (three enemy rows in the game) still applies to units with an
+  owned mount (it will not - by design of this patch).
+
+## 1.3: Keep Own Mount confirmed; back to the 2-record version (2026-11-27)
+- Owner: the previous pack (2 records: 0x9482D4 and 0x949114 -> nop) worked: the lords enter the Dagda battle on
+  their own mounts. The "still doesn't work" report was about an earlier build.
+- The third version (set-up path skips, 30 records) was never needed and is removed; the folder is the confirmed
+  2-record patch again. The set-up analysis in the previous section stays as a note only.
+
+## 1.3: Keep Own Mount - a departing unit's mount no longer goes to stock (2026-11-27, untested)
+- Owner: fix the side effect (unit leaves, mount is free in stock, someone else takes it, unit returns -> two copies).
+- Release (0x948FE0) used to clear the list entry's owner byte, empty the unit's slot (0x949114, already removed) and
+  erase the owner-map entry (0x946720). Now 0x9490D4 `tbnz w19,#31,exit` -> `b exit`: once the entry is found the
+  routine does nothing, so the mount stays owned by that unit in the list and the unit keeps its slot. When the unit
+  comes back, the sync finds it through the owner map and refreshes the slot from the list as usual.
+- Folder is now 3 records. The first two were confirmed in game by the owner; this third one is not tested.
+- Consequence: a unit that leaves for good keeps its mount (it is not returned to stock).
+
+## Saves: battalions dropped by the game, squad badges outside Part 3 (2026-11-27, saves only)
+- Report: Part 3 start / Part 3 Ch1 saves still lose battalions for some units; units show a squad number in the Part 2
+  clear data.
+- Battalions, cause: the game identifies a battalion by fnv1_64 of its LID name (checked: all 66 catalog entries the game
+  wrote match). Entries my earlier scripts added carried made-up ids; the game strips those on load. Owner's game-written
+  Part 3 Ch3 save shows it: Orchel, Tahonia (Fists of Black Smoke), Ultand (Children of Tristan), Ninae (Antiquity
+  Seekers) had none left. Part_Ism_3 had 37 army units with such ids.
+- Fix (p1rec/fix_squad_bat.py, backup p1rec/savebak_squadbat/): every battalion id in every save = the name hash
+  (battalion lists, catalog, every unit copy). Catalog rows 94/95/99 kept with the right ids (added to Part 2 saves'
+  catalog too; Part 1 saves have an empty catalog and stay that way).
+- Long had no battalion anywhere: Aegina Monks (row 89, same as Eshmel / Yang Jie), army + clear-data copy, own list
+  entry. Route2_Seo clear data: Anna, Jurah, Kalla, Mars, Tahonia get the battalion their army copy has.
+- p1rec/tidy_pool_owners.py: list entries still marked as owned by a unit that no longer holds them (or marked twice)
+  set back to unowned.
+- Squad badge, cause: unit record byte +8, bits 0x10 (in a squad) / 0x08. Game-written Part 1/2 armies and every
+  game-written clear-data record have 0 there. My copies of the Part 3 Auto units carried the bits into every save.
+  Cleared on all clear-data copies in all saves, and on the armies of every save without squads (Part 1, Part 2,
+  Part 3 start, Part 3 Ch1, Ch2). Chapter_Ism_3_3 army: bits put back to the original save's (16 units). Auto army
+  untouched (live squads).
+- Clear-data copies also: unit number 0 (Theodora 28, Credna 66 were left), mount owner 0 (game writes 0), battalion
+  owner 0, map tag cleared (Route2_Seo, 5 units).
+- Not changed: Maria in Chapter_Ism_3_3 (unit number 0, as before); Route_Ism's 3-unit army has no battalions (as in
+  the original).
+- Untested in game.
+
+## New optional code patch: Part 3 Trio From Clear Data (2026-11-27, untested)
+- Request: at the beginning of Part 3, replace Eshmel, Hong Hua and Troy with their Part 2 clear-data versions, only if
+  they are recorded.
+- Found: the game's clear-data merge is 0x6E47A0(unit, record, mode). Mode 0 is what the Obelisk "inherit unit" uses
+  (0x9CC0B8: stats max, levels, learned skills); mode 1 is what the clear-data store (0x8F9644) uses when a record
+  already exists and also takes class (if not lower tier), mount, battalion and the item block. Roster of route slot n:
+  [[0x220AB10]+0xB0] + n*0xD8 + 0x100, lookup by character 0x8FD4E0. Unit pool: [[0x220A350]+0x38], 255 x 0x8B0.
+- Patch (63 records, builder p1rec/trio_cleardata.py): hook at 0x718690 in the chapter-change routine (0x718380), just
+  before the "Part unchanged" test, so it does not touch 0x718694 (Enemy Levels Whole Army). When the new Part is 3 and
+  the old one was not: every pool unit whose character serial (Person 通し番号) is 39/40/41 is merged (mode 1) with the
+  first record found for it in route slots 0-7.
+- Limits: depends on the serials 39 (Eshmel), 40 (Hong Hua), 41 (Troy) of the mod's Person.bin. Eshmel has the
+  clear-data skip flag (フラグ 47) in the mod, so on a fresh run the game never records him and only Hong Hua and Troy
+  can be taken over; the owner's edited saves do have an Eshmel record. If several routes hold a record, the lowest
+  route slot wins. Mount/battalion taken over this way are not added to the party lists by the patch.
+- Owner's saves from Part_Ism_3 on already hold the clear-data versions in the army, so this only shows on a run that
+  passes from the prologue into Part 3.
+
+## Bertrand in his cell on Leda's route too (2026-11-27, untested)
+- Report: Bertrand not in his cell in some Part 1 chapters. Found: on Leda's route the game's own row
+  (キャラ_A50_1部, label ベルトラン, condition 主人公 LED) stands him at (-2.4, 8.3, 84.0) for all of Part 1, and the
+  mod's cell row (ベルトラン_FW) steps aside when a row labelled ベルトラン is placed.
+- Hub_000.bin (backup p1rec/Hub_000.before_ledacell.bin): the game's Leda-route row now also needs 加入中 ベルトラン,
+  so before he joins the cell row applies (same recruit talk through the bars as on the other routes). After he
+  joins on Leda's route he stands at the game's own Leda-route spot; the mod's free-roam row near the arena got
+  !主人公 LED so there can't be two of him.
+- Other routes unchanged. Cai's route chapters 4/5/11 story rows untouched.
+
+## Ten stat juices at the Dagsion drinks stand (2026-11-27, untested)
+- Request: new juice recipes that do what the permanent stat boosters do.
+- Found: juices come from shop table 帝都ダグシオン_飲み物係 in Item.bin (item exchanged for ingredients, stock 5, +5 per
+  chapter; the leaf recipes need Leda-route tavern sub-quest flags). Boosters are items with 用途 15, 対象 = stat,
+  威力 = amount.
+- Item.bin (backup p1rec/Item.before_statjuice.bin, builder p1rec/stat_juices.py): 10 new items IID_FW_Juice_<stat>,
+  each a clone of its booster (same use type, target, amount, help text, guests can't use) with a juice icon and the
+  juice price (1000 / sells for 10). 1358 -> 1368 items, old rows unchanged.
+  Vitality (HP+4), Strength, Magic, Dexterity, Speed, Luck, Defense, Resistance, Charm (+2 each), Swiftfoot (Mov+1).
+- 10 new rows in the drinks stand, no unlock condition, stock 1, +1 per chapter:
+  fruit x5 + Wonder Leaves x3 (Swiftfoot: Zang x8 + Wonder Leaves x5). Fruit per stat: HP Ginji, Str Paya, Mag Bakul,
+  Dex Linaria, Spd Dates, Lck Wun Fruit, Def Miranilla, Res Sweet Leaves, Cha Pongo, Mov Zang.
+- Item.msbt USen/CNzh: 10 names (backups p1rec/Item.msbt.zst.before_statjuice.*).
+- Counts, stock and unlock are my defaults; not tuned against how fast the ingredients come in.
+- Stat juices, same day: stock set to unlimited (在庫数 0 / 章補給 0, the same values the weapon shop uses for wooden
+  weapons). Wonder Leaves sources in the data: world-map exploration at マハリパの園 (50%, marked first-time; other
+  results Bitter Leaves 25, Obroma 15, Baquatti 10), Leda-route tavern show rewards (5 shows), nothing in shops.
+- Wonder Leaves on sale (p1rec/sell_wonder_leaves.py, backup p1rec/Item.before_wonderleaf.bin): one new row in
+  帝都ダグシオン_市場, no condition (Part 1 and Part 3), 500 G, unlimited stock. Recipes unchanged.
+- Wonder Leaves market row withdrawn on request (Item.bin back to p1rec/Item.before_wonderleaf.bin: stat juices with
+  unlimited stock stay, recipes unchanged).
+- Request logged, not built yet: 12 Part 3 shopkeeper units (Cai mounts, Theodora battalions, Dietrich magic echo
+  stones, Fabio dark tomes, Esmeralda fish, Leda leaves, Talimun crates, Anatolia gun forging, Tialla command arts for
+  book gifts, Credna metals, Majide meats, Mu plants). Findings so far: item shops are rows in Item.bin 店 opened from
+  a hub row (施設アクセス可拡張 / 施設開始拡張 ['<talk>','Shop','<shop>']); shop row conditions only know part /
+  chapter / route / flags, so a weekday rotation has to be done with one hub row per weekday (曜日指定 is used in
+  Part 3 hub rows) pointing at different shop lists; stock is a fixed number, no random. Battalions come from
+  GmapCommand 軍団テーブル (per location, by guild stage) through the LegionShop facility; mounts are Job.bin 乗り物
+  with the StableBlock facility - neither is an item shop. Army units in Part 3 Dagsion use the random free-roam
+  spots; a shopkeeper needs a fixed row.
+
+## Part 3 unit shops in the wealthy district (2026-11-27, untested)
+- Request: twelve units sell things in Part 3 (list in the previous entry). Built: eleven; Cai's mounts not built
+  (mounts are not shop items and nothing in the game sells them).
+- Item.bin (backup p1rec/Item.before_unitshops.bin, builder p1rec/unit_shops_items.py):
+  - 46 new shop lists (店 114 -> 160), 775 rows. Weekday lists FW_<unit>_<月..日> for Esmeralda (29 fish), Leda (4 leaves),
+    Talimun (22 crates), Credna (19 forging metals), Majide (12 meats), Mu (62 plants, no leaves): about two thirds of
+    the items each day (Leda: all four), stock 1-5 by a fixed pattern (1 + (3*item + 5*day) % 5), restocked to the same
+    number each chapter. Price = the item's own price; items with price 0 get a default (metals 1000, crates 3000,
+    food 100, leaves 300).
+  - FW_Dietrich: Magic Echo Shard + the four Magic Echo Stones, 2000 G, unlimited. FW_Fabio: the seven dark tomes
+    (Archives, Agnea Tome, Fimbulvetr Tome), stock 1 per chapter.
+  - FW_Anatolia (items for items, unlimited): Salamander = Sunstone x2 + Smithing Stone x3; Salamander +5 = Sunstone x6
+    + Warrior's Soulstone x1 + Orichalcum x1; Zerberos = Agarthium x2 + Smithing Stone x3; Zerberos +3 = Agarthium x3 +
+    Warrior's Soulstone x1 (the +N costs are the sums of the game's own forging chain).
+  - FW_Tialla: 61 new items IID_FW_Manual_NN ("Manual: <art>"), clones of Archive B (用途 16) with 付与スキル = one
+    command ability from the learnsets (all tiers); each costs one book gift (19 books, assigned in turn), stock 1.
+    Item.msbt USen/CNzh: 61 names + one help line (backups p1rec/Item.msbt.zst.before_unitshops.*).
+- Hub_000.bin (backup p1rec/Hub_000.before_unitshops.bin, builder p1rec/unit_shops_hub.py): 47 rows in キャラ_A30_3部
+  (wealthy district, around Anna's shop at 79.6/0/224.8), each 加入中 <unit>, shop opens after the monthly talk like
+  Anna's Part 3 row; rotating sellers have one row per weekday (曜日指定). Spots are positions Part 1 characters use in
+  A30, >= 5.5 apart: Theodora 85.9/226.4, Dietrich 84.5/220.3, Fabio 73.0/222.4, Anatolia 77.7/216.4, Tialla 70.5/228.5,
+  Esmeralda 88.6/216.0, Leda 65.6/223.1, Talimun 93.6/227.3, Credna 93.6/221.2, Majide 78.3/206.0, Mu 58.3/223.5.
+  Theodora opens the mercenary guild (LegionShop) - the guild's own stock, no rotation.
+- Unknowns to test: whether a seller also shows up at a random free-roam spot in A1; whether 用途 16 teaches a
+  non-magic ability; a three-item exchange row; LegionShop opened with 月会話; shop title shows "Market".
+- Unit shop prices by rarity (p1rec/unit_shop_prices.py, backup p1rec/Item.before_rarityprice.bin). レア度 is 0 on every
+  item sold, so tier = max(価値, グレード). Fish / meat 150 / 500 / 1500; plants 100 / 400 / 1200; leaves 300 (Wonder
+  Leaves 1500); crates 1000 / 3000 / 8000; metals 300 / 1000 / 3000 / 10000 / 30000; Magic Echo Shard 1000, Stones 5000;
+  tomes 10000 / 30000. Anatolia's and Tialla's trades unchanged.
+
+## Cai sells mounts: deeds + code patch "Mount Deeds" (2026-11-27, untested)
+- Found: the game gives the party new mounts through 0x89A8E8(RideData** begin, end) (per entry: new mount object with
+  a random serial byte, added to the party mount list by 0x9484A0). RideData lookup by 64-bit key = fnv1_64 of the RID
+  name (map at [0x22099E8], lookup body inside 0x937700). No script function adds a mount; shops only sell items.
+- Item.bin (backup p1rec/Item.before_caimounts.bin, builder p1rec/cai_mounts.py): 27 deed items IID_FW_Mount_NN (one
+  per mount except "none"), clones of Magic Echo Shard; the mount key sits in the four unused bonus fields 物理攻撃 /
+  魔法攻撃 / 物理防御 / 魔法防御 (+0x6C..+0x73; 0 on every other kind-14 item). 7 shop lists FW_Cai_<weekday>:
+  about half the mounts each day, stock 1-2. Price by tier: default mounts 2000, wild 4000, bred / coloured 8000,
+  Monoceros / Red Meganius / Black Magonius / Red Falicorn 15000, Rocinan / Bucephalus 30000.
+  Item.msbt USen/CNzh: 27 names "Mount Deed: <mount>" (English mount names in both, no Chinese Ride text on hand) + help.
+- Hub_000.bin (backup p1rec/Hub_000.before_caimounts.bin): 7 weekday rows for Cai in キャラ_A30_3部 at 54.3/3.0/206.7.
+- Code patch folder "Mount Deeds" (35 records, builder p1rec/mount_deeds.py): hook at 0x8B6AE4 in 0x8B6AD0 (the routine
+  every item passes when it is sorted into convoy / inventory). Kind 14 + non-zero key -> item slot emptied, RideData
+  looked up, 0x89A8E8 called with that one entry, routine returns 0.
+- Unknowns: whether the shop's buy path goes through 0x8B6AD0 at all, and whether the game calls it more than once for
+  one purchase (which would give more than one mount) or shows an error because the item "could not be stored".
+
+## Unit shops: why only four sellers stood at their shop (2026-11-27)
+- Owner's test: only Esmeralda, Majide, Talimun and Mu were at their shop; the others were elsewhere with no shop.
+- Cause: a hub row is skipped when the unit is already placed. Army units with a roster number (Person 通し番号 > 0)
+  are placed by the game's random free-roam in A1 first; whoever was not picked that day stood at the shop row.
+  Credna (roster number 0) was held by her own fixed A1 row クレール_FW3部定位置. The lords also have the game's
+  one-time event rows in キャラISM_A1_3部.
+- Done now: Credna's fixed A1 row removed (backup p1rec/Hub_000.before_crednashop.bin), so her seven shop rows apply.
+- Open: the other eleven need a decision (roster number 0 as for the five gods / stand-in sellers / script change).
+- Five gods wander again (owner's request): Person.bin 通し番号 back to the game's own values (Jurah 100, Mars 101,
+  Smyrnos 102, Credna 103, Kalla 104; backup p1rec/Person.before_godsroam.bin); the four remaining fixed Part 3 rows
+  <name>_FW3部定位置 removed from キャラ_A1_3部 (Credna's went earlier today; backup p1rec/Hub_000.before_godsroam.bin).
+  The five free-roam locators taken out for those spots were not put back (81 spots for 75 units).
+  Credna's shop rows stay; like the other sellers she stands there only on days the game does not pick her to wander.
+
+## Wandering sellers open their shop (script, 2026-11-27, untested - risky)
+- Owner's choice: the wandering unit itself opens the shop.
+- Found: hub keywords are AngelScript functions in Script/hub/HubXml_Character. 月会話 = RegisterTalkMonth, which
+  registers BasicTalk(hash, "月会話"); BasicTalk calls BasicTalkAccess. 施設開始拡張 = TalkFacilityArg: talk, then
+  RunStartFacility(type, arg) between PlayTalkStop / PlayTalkRestart. Weekday test in scripts:
+  hub::schedule::IsWeekString(string) (signature copied from Hub_000_Common).
+- New file Script/hub/HubXml_Character.bin.zst (built from the game's own file, builder p1rec/roam_shops.py,
+  158 -> 179 functions, re-read and re-written identically):
+  - BasicTalk: after BasicTalkAccess it calls FWShop(hash).
+  - FWShop(hash): returns at once unless a character labelled 道具屋 (the Part 3 Dagsion tool-shop clerk) exists.
+    Then for each seller label (カイ, セオドラ, ディートリヒ, ファビオ, エスメラルダ, レダ, タリムーン, アナトリア, ティアラ, クレール,
+    マジーデ, ムウ): if a character with that label exists and its hash equals the one talked to, opens the shop
+    (Theodora: LegionShop; rotating sellers: FW_<unit>_<weekday> chosen with FWDay0..6) and returns.
+  - Helpers FWH<n>() (label -> hash, variable layout copied from GroupTalk) and FWDay<k>() (layout from IsAnhFortune).
+- Assumption not verified: a wandering unit's label is its person key (カイ ...). If it is something else, nothing
+  happens. The fixed shop rows in the wealthy district stay for days a seller is not wandering.
+- Every ordinary hub talk now runs this code. If any talk freezes or crashes, delete
+  romfs/Script/hub/HubXml_Character.bin.zst to get the original behaviour back.
+
+## Fixes after the seller test; Theodora sells battalions (2026-11-27, untested)
+- Tialla's shop froze: 36 of the 61 manual names (each language) carried a cut-off text tag. The skill names they were
+  copied from end in a 7-byte tag (0E 01 00 00 00 00 00); my copy stopped at its first zero byte and left "0E 01" behind,
+  which the text renderer cannot finish. Tags removed from MIID_FW_Manual_NN in Item.msbt USen/CNzh; builder
+  p1rec/unit_shops_items.py now cuts the name at the tag. No other mod text has a cut tag (all Msg files scanned).
+- Cai: his seven shop rows moved from 54.3/3.0/206.7 (height 3.0, the only seller not on the plaza floor) to
+  83.5/0/211.0, between Majide, Esmeralda and Anatolia (backup p1rec/Hub_000.before_caimove.bin). Not a game spot:
+  chosen inside the triangle of three working seller spots.
+- Gods: the five rows <name>_FW3部定位置 (加入中 + !キャラ配置済 + 自由行動 + 月会話) are back in キャラ_A1_3部, identical to
+  the rows in p1rec/Hub_000.before_crednashop.bin. Roster numbers stay 100-104, so the game still lets them wander; the
+  row only applies on days the game has not placed them. Credna's wealthy-district shop rows stay; her shop also opens
+  through the talk script wherever she stands.
+- Theodora: 99 items IID_FW_Legion_NN (every Legion.bin row with a gambit and a head count; clones of a mount deed with
+  the mount key zeroed, Legion.bin row number in 命中 at +0x74), names "Contract: <battalion>" (USen/CNzh from
+  Legion.msbt), price by 価値 1000/2000/4000/8000/15000. Seven shops FW_Theodora_<day>, 39 contracts each, stock 1-2,
+  every battalion on sale at least two days a week. Hub: her guild row replaced by seven weekday rows at the same spot
+  (backups p1rec/Item.before_legiondeeds.bin, Hub_000.before_legiondeeds.bin, Item.msbt.zst.before_legiondeeds.*).
+  Talk script (p1rec/roam_shops.py): Theodora now opens FW_Theodora_<day> instead of LegionShop.
+  Builder p1rec/theodora_legions.py.
+- Code patch folder "Battalion Contracts" (34 records, builder p1rec/legion_deeds.py): hook at 0x8B6AE0 (one
+  instruction before the Mount Deeds hook, so both can be installed). Kind 14 item with 命中 1..255 -> slot emptied,
+  0x89AA88 (the game's "give these battalions to the party", sibling of the mount routine; reads only the row byte at
+  +0x10 of each entry) called with one stand-in entry holding the row number.
+- Same unknowns as Mount Deeds: whether a shop purchase passes through 0x8B6AD0, and whether more than once.
+
+## Mount Deeds / Battalion Contracts moved to the stock-add routine (2026-11-27, untested)
+- Owner's test: bought mount deeds stayed in the material bag, no mounts. Cause: v1 hooked 0x8B6AD0, which only
+  classifies an item for the "who receives it" screen; a material bought in a shop goes from the buy dialog
+  (ShopMenuItem_Buy::OnDialogYes, 0x18A4570) straight to 0x8A25C0(store, item, count, result), the routine that puts
+  an item into the convoy / material stock (also used by the item-gain path 0x8B6C80 and by scripts).
+- Mount Deeds v2 (46 records, p1rec/mount_deeds.py; v1 kept as mount_deeds_v1.py): hook at 0x8A25E8. Deed -> `count`
+  mounts (max 20) through the 0x937700 lookup body + 0x89A8E8, then the routine returns its "nothing stored" result.
+- Battalion Contracts v2 (47 records, p1rec/legion_deeds.py; v1 kept as legion_deeds_v1.py): hook at 0x8A25E4, same
+  scheme with 0x89AA88. Code placed in free gaps 0x800000-0x900000 (the 0x600000-0x800000 gaps are nearly used up).
+- The old hooks at 0x8B6AE0 / 0x8B6AE4 are gone. Deeds already sitting in the bag are not converted.
+- Unknown: how the shop reacts to the "nothing stored" result (it may show a message or not play the usual sound).
+
+## Deed patches charge gold and stock; Credna's shop rows moved to A1 (2026-11-27, untested)
+- Owner's test of the v2 patches: mounts arrive, but gold is not taken and the shop stock does not drop. Cause: the
+  shop (0x189DDC0 / 0x189EC84) skips payment and stock when the result index of 0x8A25C0 is negative, and the patches
+  returned through the "nothing stored" exit. Both patches now leave through the routine's success exit 0x8A2DB4 with
+  result index 0 (w23). Mount Deeds 46 records, Battalion Contracts 46 records.
+- Credna still not found while the other four gods roam. The only thing she has that they do not is seven shop rows
+  in the wealthy district (A30) at 93.6/0/221.2, a spot nobody has been seen standing on; Cai's first A30 spot was
+  also a Part 1 spot that did not show him. Those seven rows are removed. Her A1 fallback row is replaced by seven
+  weekday rows クレール_FW店A1_<day> at the same A1 position (where she stood before the shops): 曜日指定, 加入中,
+  !キャラ配置済, shop FW_Credna_<day>. Backup p1rec/Hub_000.before_crednaA1shop.bin. Cause not proven.
+- Free-roam capacity: 81 spots in ロケータ_A1_V自由行動_3部 for 75 units with a roster number.
+
+## Credna's Part 3 whereabouts; Tialla and Anatolia use the exchange menu (2026-11-27, untested)
+- Owner's test: Credna is not in the People tab at the start of Part 3 section 3 while the other gods roam.
+- Found in the game's GameData/Situation.bin (per-unit whereabouts by date; not in the mod until now): Credna's last
+  dated entry is 1449/12/14 行方不明 ("whereabouts unknown") with 区分 1 - the only entry in the file with 区分 1 - and
+  her Part 2 / Part 3 entries name no place. Every other god's last place is 帝都ダグシオン.
+- New file GameData/Situation.bin (copy of the game's, one cell changed): Credna's 3部 entry (1454/1/1) 滞在場所 ->
+  帝都ダグシオン. 635 other rows identical. Not proven to be what the People tab reads.
+- Tialla and Anatolia: hub rows ティアラ_FW店 / アナトリア_FW店 and the talk script now open facility 'Firm' (the
+  Vandal Company exchange menu) with shop FW_Tialla / FW_Anatolia instead of 'Shop'. Backup p1rec/Hub_000.before_firm.bin.
+
+## Tialla's manuals become carried items (2026-11-27, untested)
+- Owner's test: the manuals cannot be used. Cause: use 16 (用途 16, the dark-magic archives) does not teach a skill;
+  0x1604E00 / 0x160D3A0 turn the item into the spell item linked to the skill (Skill data +0x240). Authority arts have
+  no linked item, so there is nothing to give and the game greys the item out.
+- Item.bin (backup p1rec/Item.before_manualcarry.bin): the 61 IID_FW_Manual_NN are now carry items built like the
+  game's "Pirate's Riches" / "Magic Orb" (種類 14, 用途 25, カテゴリ 59) with the authority art in 所持スキル (skill active
+  while the item is carried); 付与スキル and 禁止スキル cleared. Help text MIID_H_FW_Manual rewritten (USen/CNzh).
+  p1rec/unit_shops_items.py still builds the old use-16 form; this edit was applied on top.
+- Not the same as learning: the art is available only to the unit holding the manual, and it takes an item slot.
+  Permanent learning needs a code patch (the game's "add private skill" routine is 0x6CC220(unit, &skill id)), plus a
+  usable-item path to hang it on; not built.
+- Unknown: whether a command ability granted through 所持スキル shows up in the unit's command list.
+
+## Credna exempted from the hub's whereabouts filter (2026-11-27, untested)
+- Owner's test (1454/2/16 Thu): still not in Dagsion after the Situation.bin edit.
+- Her whereabouts on that date in the game's Situation.bin: 行方不明 since 1449/12/14 (区分 1); the 2部 (1450/1/1) and
+  3部 (1454/1/1) entries name no place. The mod's edit put 帝都ダグシオン on the 3部 entry; that did not bring her back
+  (the 3部 entry may not be read for the place, or the result is kept in the save).
+- The hub uses this table: scripts call hub::IsEnableSituation, and Script/hub/Hub_000 Initialize exempts PID_アンナ
+  and PID_ミワイ with hub::PushSituationIgnorePerson. Anna is 行方不明 in Part 3 too and still stands in the hub.
+- New file Script/hub/Hub_000.bin.zst (builder p1rec/credna_situation.py): Initialize gets a third call,
+  PushSituationIgnorePerson("PID_クレール"). Nothing else in the script changed; reload round-trips.
+- Same table, same pattern (last place 行方不明, no Part 3 place): Hong Hua, Aswan, Nathan, Creek, Cleobulus.
+
+## Tialla's manuals: use to learn, through the game's tome routine (2026-11-27, untested)
+- Correction to the earlier entry: a use-16 item does teach a skill. Its effect (functor at 0x8BACC0) calls
+  0x6CC220(unit, skill) = add private skill (unit +0x550; the third skill list in the save, so it is kept). What
+  blocked the manuals is the test before it, 0x84A3A0, whose last step requires the skill to have a linked spell item
+  (skill data +0x240). The spell-item hand-over read earlier (0x1604E00 / 0x160D3A0) is a different path.
+- Item.bin: the 61 manuals are back to 用途 16 + 付与スキル (identical to the build before the carried-item change;
+  backup p1rec/Item.before_manuallearn.bin). Help text rewritten.
+- Code patch folder "Authority Manuals" (1 record, builder p1rec/manual_learn.py): 0x84A4AC cset w0, ne -> mov w0, #1.
+  0x84A3A0 is called only by the use-16 can-use test and the use-16 effect.
+- Use 16 is allowed in the hub and in battle (mode byte 2, 4, 5, 6 in 0x6EAC70).
+- The art lands in the private list, not the learned list: it is always on for that unit and needs no art slot.
+  Unknown: whether a private-list authority art shows in the command list, and whether the use animation or
+  message expects a spell.
+
+## Credna back to the setup she had when she appeared (2026-11-27, untested)
+- Owner: Credna appeared in Dagsion fine before the vendor work. What changed for her today, in order: fixed A1 row
+  removed (so the shop rows would apply); roster number 0 -> 103 with the other gods ("make them wander"); fixed row
+  put back / replaced by weekday shop rows at the same A1 position.
+- The one difference left between "appeared" and "missing" is the roster number. Reading: a unit with a roster number
+  is subject to the game's whereabouts table (Situation.bin), where Credna is 行方不明 from 1449/12/14; with roster
+  number 0 (as from 2026-11-25 until today) she is not, and her hub row places her. The other four gods have
+  帝都ダグシオン in that table, which is why they can wander and she cannot.
+- Person.bin: PID_クレール 通し番号 103 -> 0 (backup p1rec/Person.before_crednaserial0.bin). Jurah, Mars, Smyrnos,
+  Kalla keep 100-104 and keep wandering.
+- Her seven A1 weekday shop rows (same position as the old fixed row) stay: she stands there every day and sells.
+- Taken out again, both were guesses that did not help: GameData/Situation.bin and Script/hub/Hub_000.bin.zst
+  (kept in p1rec/removed_credna/).
+
+## Credna: vendor role removed, original hub row restored (2026-11-27, untested)
+- Owner's test: still missing with roster number 0 + weekday shop rows. Owner's request: restore her to before, same
+  hub details as the other gods, no selling.
+- Hub_000.bin (backup p1rec/Hub_000.before_crednarestore.bin): the seven rows クレール_FW店A1_<day> removed; row
+  クレール_FW3部定位置 restored, identical cell for cell to the row in p1rec/Hub_000.before_crednashop.bin and the same
+  form as the other four gods' rows (加入中, !キャラ配置済, 自由行動, 月会話). She has no shop row anywhere now.
+- Talk script HubXml_Character (p1rec/roam_shops.py): Credna removed from the seller list (178 functions).
+- Person.bin: her roster number stays 0, the value it had while she appeared (the other gods have 100-104).
+- Item.bin: the seven shop lists FW_Credna_<day> remain in the file, unused.
+- Not in the pack: GameData/Situation.bin, Script/hub/Hub_000.bin.zst.
+- Still unexplained if she stays missing. Game's own Part 3 row for her: キャラISM_A161_3部 (her temple) with flag
+  神殿_転移_クレール神殿 and the event Init_MID_LGV_3ISM_c02_Cla_m01.
+
+## Credna was at her temple (story); shop restored (2026-11-27, untested)
+- Owner confirmed: at 1454/2/16 Credna stands in her temple. That is the game's own row キャラISM_A161_3部 (flag
+  神殿_転移_クレール神殿, event Init_MID_LGV_3ISM_c02_Cla_m01), not a mod fault. None of today's Credna changes
+  (roster number, Situation.bin, Hub_000 script, row swaps) were the cause or the cure.
+- Shop back: Hub_000.bin restored from p1rec/Hub_000.before_crednarestore.bin (seven rows クレール_FW店A1_<day> at her
+  old A1 position, with !キャラ配置済; backup of the vendor-less state p1rec/Hub_000.before_crednashopback.bin);
+  talk script lists her again (FW_Credna_<day>, 179 functions).
+- Person.bin: roster number 0 -> 103, the game's value, so she wanders like the other four gods once she is in Dagsion.
+- She does not sell while she stands in her temple (that row is the game's event row and was left alone).
+
+## Chinese text for Cai's deeds and the three patch help lines (2026-11-27)
+- Owner: English names showed in Chinese. Item.msbt CNzh: the 27 MIID_FW_Mount_NN names used the English mount name
+  ("坐骑契约：Horse"); now taken from the game's CNzh Ride.msbt by each mount's own name label ("坐骑契约：马").
+  Help lines MIID_H_FW_Mount / MIID_H_FW_Legion / MIID_H_FW_Manual named the option folders in English; now Chinese.
+- Checked every mod-added entry (label containing FW) in every CNzh file for Latin words: none left besides "HP".
+  Theodora's 99 contract names were already Chinese in the file (from CNzh Legion.msbt).
+- p1rec/cai_mounts.py still writes the English mount names for CNzh; this fix was applied on top of its output.
+
+## Crash after buying a deed: Mount Deeds / Battalion Contracts rebuilt (2026-11-27, untested)
+- Owner's crash log (ObeliskChamber 0.3.2, a recompiling runtime): guest trap in the shop buy routine 0x189D620 at
+  0x189D724 (`blr x8` with x8 = 0), x19 = 0x61. That routine keeps its menu object in x19 and adds 0x60 just before
+  the call, so x19 was 1 when it should have been a pointer. The frame chain still holds a frame whose return
+  address is 0x189DDC0 - the return address of the shop's call to 0x8A25C0, the routine both deed patches hook.
+  Last voice files opened: Cai's lines. So: a deed purchase, after which the shop routine's saved registers were
+  wrong. 1 is the purchase count, which the previous build copied into x19 (`mov w19, w2`).
+- What the previous build (v3) did that the build the owner ran without a crash (v2) did not: it left the hooked
+  routine through a different exit (branch to 0x8A2DB4, the success exit) instead of resuming right after the hook.
+  Both builds used x19/x20 as scratch and relied on the routine's epilogue to put them back. On hardware that is
+  correct; on this runtime the registers evidently did not come back after the v3 exit. Not proven further.
+- v4 (Mount Deeds 58 records, Battalion Contracts 56 records; v3 kept as p1rec/mount_deeds_v3.py /
+  legion_deeds_v3.py): no saved register (x19-x28) is written - count, key and result pointer live on the patch's own
+  stack; the only exits are back to the instruction after the hook (0x8A25EC / 0x8A25E8), as in v2. The "stored"
+  result (type byte from 0x1B90F41, slot 0) is written to the caller's result by the patch; the routine then takes
+  its plain early exit (item index 0) with its result pointer aimed at scratch space in its own frame (sp+0x10).
+  Checked by disassembly: branches leave the patches only to 0x8A25EC / 0x8A25E8, 0x937734, 0x89A8E8, 0x89AA88.
+- Freeze log (no frame for 10 s, frame count 0): main thread inside engine start-up (0x180FE60 -> 0x6325E0) waiting
+  in the runtime before the first frame. Nothing in it points at mod code or a mod file; cause unknown.
+
+## Perch (bird) lines for 23 army units (2026-11-28, untested)
+- How the perch works (read from the game): a unit's label code is the profile's 施設会話用識別子 (Profile row +0xA0;
+  0x1621C10). Greeting MID_SV_Bird_<code>_m01_01 (first time) / _m01_02 (again), one of ten lines
+  _m02_01..10 picked at random, goodbyes _m03_01 / _m04_01. GameData/Facility.bin table 止まり木質問 holds, per person,
+  the ten liked replies (正答1..10, names from 止まり木回答); the line number picks the reply.
+- State before: 48 army units complete. Greeting/goodbye only, no m02 lines although a question row exists: Maxim,
+  Centurio, Hong Hua, Nathan, Creek, Troy, Aswan. Row exists but all four lines empty: Cleobulus, Myson. No row and
+  no lines: Castor, Klapka, Mahna (Maria), Anna, Aurora, Long, Fortuna, Kalla, Jurah, Smyrnos, Credna, Tahonia, Mars,
+  Gladius. Eshmel has none and gets none (the player is the bird).
+- New file Msg/USen/Bird.msbt.zst and Msg/CNzh/Bird.msbt.zst (game's file + 286 new entries, 8 empty ones filled,
+  827 game lines untouched): 294 lines per language, text in p1rec/bird_data.py, builder p1rec/bird_build.py.
+  Written for the mod from each unit's roster profile (career, hobby, likes, dislikes) and story lines; Chinese uses
+  the game's own names for people and places. Longest line 56 (English) / 22 (Chinese) characters, as in the game.
+- New file GameData/Facility.bin (game's file + 14 rows in 止まり木質問, cloned from Cleobulus's row; byte compare:
+  outside the new rows only the row count differs). For the nine units with an existing row the lines were written
+  to fit the game's liked replies.
+- New entries copy the attribute record of an entry without speaker strings (Cle_m01_01), or the unit's own
+  greeting where one exists. No voice files exist for the new lines (V_PTV_<code>_Bird).
+
+## Text sizes and names made consistent with the game (2026-11-28, untested)
+- Audit (p1rec/text_consistency.py + the checks in this session): every entry the mod added or changed in every
+  Msg file, English and Chinese (2210 / 2269 entries), compared per label family with the game's own longest line
+  and line count. Character counts, not pixel widths.
+- English, over the game's size: only Item.msbt. 102 item names longer than the game's longest (23): the deed,
+  contract and manual prefixes pushed them to 32. One help text had 58-character lines (game max 48).
+- Chinese, over the game's size: 31 item names (game max 9), 2 item helps, 5 skill helps, 1 door line, 2 level-up lines.
+- Fix, names: "Mount Deed: X" / "Contract: X" / "Manual: X" (坐骑契约：/契约：/教本：) are now just X - the mount,
+  battalion or art name as the game writes it (187 names per language). The help line says what the item is.
+- Fix, help: MIID_H_FW_Mount / _Legion / _Manual / _SolelPermission rewritten to the game's line length
+  (English <= 46, Chinese <= 17, three lines at most). Chinese MiracleJewel help, door line, five class-ability
+  helps: same words, line breaks moved. Smyrnos's Chinese level-up line shortened by two characters.
+- Chinese names: 55 mod lines used spellings the game does not (Scout, monthly talk, meal, roster, item help).
+  Replaced with the game's: 赛奥朵拉, 欧若拉, 爱娜特莉亚, 盛托利翁, 齐利科, 柯雷尔, 鞑古扎大帝, 茱拉, 蕾达, 史米尔诺斯,
+  塔霍尼雅, 伊修玛尔, 欧露赫露, 特洛伊亚, 库拉普卡, 贝特兰, 卡拉, 谭利穆恩, 芙托娜, 马兹, 亚丝望, 凯伊; places and
+  terms 鞑古席翁, 莫札, 亚拉格, 萨拉弥斯, 大剑斗祭, 琵冬流格斗术, 昆仑之乡, 剑斗士. Lines identical to the game's
+  were not touched. Backups p1rec/msgbak_textfix/.
+- After the fix: 0 entries over the game's size in either language; 0 name mismatches left in the name check.
+- The builders (cai_mounts.py, theodora_legions.py, unit_shops_items.py) still write the prefixed names;
+  text_consistency.py must be run after them.
+
+## Wording made the game's own; perch voices and reactions (1.3 wip)
+- Skill help: the 109 class-ability helps (MSID_H_FW_Cls_* / MSID_H_FW_UCls_*) rewritten in English and Chinese
+  with the game's own sentences for each effect (p1rec/skill_style.py, backups p1rec/msgbak_style/). Class
+  restriction is now a bracket prefix like the game's [Infantry] / 【步兵】 ("[Bow Adept] ..."), chances are the
+  game's "Trigger % = Dex." / "根据技巧%几率发动。", bonuses "Grants Dex+3, Hit+15". Effects and numbers unchanged.
+- Fix, Chinese class names: 21 class names in those helps were not the game's (e.g. 剑圣 -> 刀剑将领,
+  圣枪兵 -> 圣枪师, 飞天 -> 神乐神将, 铁匠 -> 锻造师). Now taken from the game's Job text.
+- Chinese: MSID_H_FW_RevPalm / _QiGong trigger line now the game's form; MSID_H_FW_HuntChant split to 3 lines.
+  Audit after: 0 mod skill helps over 55x3 (English) or 24x3 (Chinese).
+- Perch lines: every added line in Bird.msbt now carries a voice clip number, so a short voice clip of the
+  speaker plays with the text (the game's own lines work the same way). Units the game gave bird lines use the
+  same clip numbers as their game lines; the 16 added units use clips 2-18 only.
+- New GameData/FacilityScene.bin: 14 rows added to 施設_キャラ反応 (Castor, Mahna, Anna, Aurora, Long, Fortuna,
+  Kalla, Jurah, Smyrnos, Credna, Mars, Gladius, Cleobulus, Myson) so each has an own expression when watched at
+  the perch instead of the shared default (p1rec/perch_react.py).
+- New option folder `Perch Voices` (p1rec/perch_voice.py, 93 records): units without a V_PTV_<voice>_Bird clip
+  play V_PTV_<voice>_16 / _17 / _08 / _07 (first that exists). Written as an ordinary called function with its
+  own frame; returns to the instruction after the call only.
+- Not tested in game. Which numbered clips each added unit really has was not checked against the sound files;
+  a missing clip means that line is silent, nothing else.
+
+## Screen space reflections switch (1.3 wip)
+- New option folder `Screen Space Reflections` (p1rec/ssr_on.py, 1 record): 0xBAC3E0 `tbz w9,#0,0xbac4a0` -> nop in
+  the post-process setup, so the game's own SSR pass (gfxa::TaskSSR) is always scheduled instead of only when
+  gfxa::SSRSetting 'Enabled' is true (its constructor default is false). The setting's null check stays; the other
+  SSR parameters (resolution, ray count, bias) are whatever the game loads.
+- Not tested. The game's scene setting files were not available here, so it is not known whether any scene already
+  turns SSR on, or how materials not prepared for it will look.
+
+## SSR quality (1.3 wip)
+- New option folder `Screen Space Reflections Max Quality` (p1rec/ssr_max.py, 2 records), for use with
+  `Screen Space Reflections`: RenderResolution forced to 3 (100%; code accepts 0..3, default 1 = 50%) at 0xBAC480;
+  RaySamplingCount forced to 64 (default 32) at 0xBACAA4. The code has no limit for the ray count, so 64 is a
+  doubling, not a maximum. Other SSR parameters untouched. Not tested.
+
+## Dietrich: hidden combat art scrolls and gifts for shards, exchange menu (1.3 wip, untested)
+- Request: Dietrich trades hidden combat art scrolls for Magic Echo Shards; his shard shop is removed; he takes any
+  gift for 100 shards in the same menu; built like Tialla's exchange.
+- Item.bin (p1rec/dietrich_exchange.py, backup p1rec/Item.before_dietrichex.bin):
+  - 9 new items IID_FW_Scroll_00..08 = clones of Archive B (用途 16) with 付与スキル = the game's nine Hidden arts
+    (Soulrend, Birdbane, Flowform, Giantsbane, Windpierce, Twinblade, Truesnipe, Evilbreak, Bladerule). Name = the
+    art's name; help "Use to learn this hidden combat art." (EN/CN, same form as the manuals).
+  - New item IID_FW_EchoBundle "Magic Echo Boulder" / 魔响石·巨大 = clone of the Part 3 Magic Echo Rock with 変換数 100
+    (help shows "Magic Echo Shards×100" through the game's own text).
+  - List FW_Dietrich rebuilt, 5 -> 136 rows, all item-for-item, unlimited stock: 9 scroll rows costing the art's own
+    teaching cost in shards (伝授素材 / 素材数: 30, 30, 50, 50, 50, 50, 70, 70, 70), each with the art's own
+    必要フラグ (使用許可_秘伝・*) as sale condition, so a scroll appears once Dietrich has that secret; 127 rows
+    "1 gift -> 1 Magic Echo Boulder", one per gift item (用途 19). The old gold rows (shard + four stones) are no longer
+    referenced by anything.
+- Hub_000.bin (backup p1rec/Hub_000.before_dietrichex.bin): row ディートリヒ_FW店 opens 'Firm' instead of 'Shop' (2
+  cells). Script/hub/HubXml_Character (p1rec/roam_shops.py): his wandering talk opens 'Firm' too.
+- New option folder `Echo Bundles` (p1rec/echo_bundle.py, 37 records): the three purchase calls to 0x8A25C0
+  (0x189DDBC, 0x189EC80, 0x18A4700) go through a small ordinary function that swaps a use-23 item with 変換先 for
+  count x 変換数 of the target, the conversion the game's gain routine 0x8B75A0 does and purchases skip.
+- Not known: whether a sale condition accepts the 使用許可 flags (if not, the scroll rows never show); whether a
+  hidden art learned from a scroll can be equipped (it lands in the unit's third skill list like a tome spell);
+  whether the exchange menu buys through one of the three patched calls. Scrolls need `Authority Manuals`, which the
+  owner reported as still greyed out for the manuals - unresolved.
+
+## Dietrich's scrolls always listed; Authority Manuals confirmed (1.3 wip)
+- Owner: the Authority Manuals patch works now (manuals usable).
+- Owner does not want the scrolls tied to the secrets Dietrich has: the sale condition (使用許可_秘伝・*) is removed
+  from the nine scroll rows of FW_Dietrich (backup p1rec/Item.before_scrollcond.bin). All nine are always listed.
+- The arts themselves still carry their 必要フラグ in Skill.bin (unchanged). Not known whether an art learned from a
+  scroll can be used before the story sets that flag.
+
+## Dietrich: one gift line, gift of the day (1.3 wip, untested)
+- Owner: scrolls work as intended. The gift trade must be ONE line selling Magic Echo Shards×100, not one line per
+  gift, and no "large stone" product. Owner's choice for the price: a different gift each day, from his likes.
+- Item.bin (p1rec/dietrich_daily.py, backup p1rec/Item.before_dietrichday.bin): seven lists FW_Dietrich_<月..日>, each
+  the nine scrolls + one line; FW_Dietrich itself cut from 136 to Monday's 10 rows (unused). Price of the line by
+  weekday, from Profile.bin (贈り物_好 and 分類_好 チェス / 動物 / 甘味 / 戦闘): Mon Kitten Figurine, Tue Ebony Game
+  Board, Wed Box of Treats (his three favourite gifts), Thu Training Weights, Fri Saraminian Sweets, Sat Board-Game
+  Tactics, Sun Mane Ornament.
+- The product item IID_FW_EchoBundle is renamed "Magic Echo Shards×100" / 魔响石×100 (same icon as the shard). It is
+  still the carrier the `Echo Bundles` patch turns into 100 real shards at purchase - a shop line can only hand over
+  one item.
+- Hub_000.bin (backup p1rec/Hub_000.before_dietrichday.bin): his row becomes seven weekday rows ディートリヒ_FW店_<day>
+  (曜日指定, same spot, 'Firm', FW_Dietrich_<day>). Talk script: his wandering talk opens the day's list with 'Firm'.
+- Looked for a way to take any gift in one line: the exchange item class is ShopMenuItem_Trade (vtable 0x20E2580);
+  its price check / payment code was not located, so no "any gift" patch was built.
+
+## Mount Deeds v5: lookup done inline (crash on Buy at Cai's shop) (1.3 wip)
+- Owner's crash log (ObeliskChamber 0.3.2): guest trap right after Buy at Cai's mount shop, fault outside lifted code.
+  The runtime's author: the patch set x30 by hand (adr) and jumped into the middle of the mount lookup (b 0x937734),
+  which a recompiled build cannot follow.
+- p1rec/mount_deeds.py v5 (v4 kept as mount_deeds_v4.py), 81 records: the lookup of the mount by its 64-bit key is now
+  done inside the patch (same hash-map walk as the body of 0x937700: map at [0x22099E8], bucket = key mod count,
+  chain compare, value at node +0x18). No adr, no hand-set return address, no jump into the game's lookup. What the
+  patch still does outside itself: one ordinary call `bl 0x89A8E8` (the game's mount grant) and the return
+  `b 0x8A25EC` to the instruction after the hook - both as in the build that gave mounts before.
+- Battalion Contracts never used that construction (it calls 0x89AA88 with the row directly): unchanged.
+- Not tested.
+
+## Echo Bundles: "inventory full" on the shard line (1.3 wip, untested)
+- Owner: Dietrich's Magic Echo Shards×100 line says the inventory is maxed, even after spending shards on scrolls.
+- Cause: the line's availability test asks 0x8A4680(item) "is there room" about the carrier item. That routine sorts
+  items by use: uses 13/14/18/19/20/22 stack (room while the stack is under 999); every other use, including 23 (the
+  rock the carrier is cloned from), needs a free slot in the item store ([store+0x54] against [store+0x48]). The
+  owner's item store is full, so the line was refused whatever the shard count.
+- p1rec/echo_bundle.py, now 77 records: the seven shop-side calls to 0x8A4680 (0x8AA6A8, 0x189CEC0, 0x189D134,
+  0x189DC34, 0x189E77C, 0x189F82C, 0x189F9C4) go through a second small ordinary function that asks the question
+  about the 変換先 item (the shard) when the item is a use-23 carrier. So the line is available while shards are
+  under 999. The purchase wrapper is unchanged.
+
+## Echo Bundles: the exchange menu's own purchase call (1.3 wip, untested)
+- Owner: buying Magic Echo Shards×100 from Dietrich does not work (the line is now selectable).
+- Cause: the exchange menu does not buy through the three shop calls the patch wrapped. ShopMenuItem_Trade's decide
+  (0x1733C70 / 0x1733EA0) calls 0x8AA800, which puts the product in the bag with its own `bl 0x8a25c0` at 0x8AAAD0.
+  That call now goes through the same conversion function (78 records). So the carrier bought from Dietrich was
+  stored as the carrier item; any already in the bag stay there (they are not converted afterwards).
+
+## Tialla weekday rows; perch Fortuna as the army unit (1.3 wip, untested)
+- Owner: Dietrich now has the exchange icon and sits in the top shop rows; Tialla has no icon. The difference in the
+  data: Dietrich (like Cai and Theodora) has one hub row per weekday (曜日指定), Tialla had one plain row. Tialla's row
+  ティアラ_FW店 becomes seven rows ティアラ_FW店_<day> (same spot, same list FW_Tialla). p1rec/tialla_fortuna_hub.py,
+  backup p1rec/Hub_000.before_tialla_fortuna.bin. Whether the weekday rows are what gives the icon is inferred, not shown.
+- Owner: the Fortuna beside each perch can't be given gifts or inspected. She is the game's facility person
+  PID_拠点_止まり木フォトナ (a copy of Fortuna, not an army unit). Her four rows (フォトナ市街地 / 富裕区 / 参道 / 港) now
+  apply only while Fortuna is not in the army (!加入中 フォトナ); four twin rows *_FW with the army unit PID_フォトナ and
+  the same scripts (チャプター以後 3-2, Init_PerchFortuna) apply while she is (加入中). Her perch talk is unchanged.
+- Requested but NOT built: Fortuna trading gifts for karma shards. Karma shards are not an item (no Item.bin row; the
+  name is the currency label MID_Sys_Fragment, kept in game::CausationFile), so a shop line cannot hand them out. It
+  needs a code patch that adds to that currency; the routine was not located yet.
+
+## Anatolia and Fabio: weekday seller rows, roaming on the other days (1.3 wip, untested)
+- Owner: change Anatolia and Fabio the same way as Tialla, but they should still roam sometimes.
+- Hub_000.bin (p1rec/anatolia_fabio_hub.py, backup p1rec/Hub_000.before_anatolia_fabio.bin): アナトリア_FW店 -> four rows
+  for Mon / Tue / Thu / Sat; ファビオ_FW店 -> four rows for Tue / Wed / Fri / Sun (曜日指定, same spots, same lists, Anatolia
+  'Firm', Fabio 'Shop'). On the other three weekdays they have no seller row and use the free-roam spots; the wandering
+  talk already opens their shop.
+
+## Sellers roam three days a week; Fortuna trades a gift for 50 karma shards (1.3 wip, untested)
+- Owner: all shop and exchange units should have roaming days. p1rec/seller_roam_days.py (backup
+  p1rec/Hub_000.before_roamdays.bin) removes three weekday seller rows per seller (30 rows); on those days the unit
+  uses the free-roam spots and the wandering talk opens the shop. At the spot: Cai Mon Wed Fri Sat; Theodora Tue Thu
+  Fri Sun; Dietrich Mon Tue Thu Sat; Tialla Mon Wed Fri Sun; Esmeralda Tue Wed Fri Sat; Leda Mon Wed Thu Sun; Talimun
+  Mon Tue Thu Fri; Majide Wed Thu Sat Sun; Mu Mon Tue Fri Sun; Credna Tue Wed Thu Sat; Anatolia Mon Tue Thu Sat; Fabio
+  Tue Wed Fri Sun.
+- Owner: Fortuna at the perch trades gifts for karma shards, 50 per gift.
+  - Karma shards are the u32 at [[0x220AB10]+0x50] (player data; gold is +0x48), capped at 99999 by the game's own
+    code (0x9D0514 spends them, 0x1967414 awards them).
+  - Item.bin (p1rec/fortuna_karma.py, backup p1rec/Item.before_fortunakarma.bin): new carrier IID_FW_KarmaBundle
+    "Karma Shards×50" / 因果碎片×50 (kind 14, use 23, 変換数 50, no 変換先); seven lists FW_Fortuna_<day>, one line each,
+    priced at one gift from her profile: Mon Exquisite Ring, Tue Blue-Rose Bouquet, Wed Eastern Tea Leaves (her three
+    favourites), Thu Red-Rose Bouquet, Fri Morfis Tea, Sat Flower Painting, Sun Eastern Earrings.
+  - `Echo Bundles` (p1rec/echo_bundle.py, 101 records): in the purchase function a carrier with no 変換先 adds
+    count x 変換数 to the karma shards (cap 99999), stores nothing and reports "stored" so the price is taken; in the
+    room-check function such a carrier always has room.
+  - New Script/hub/Hub_000_Part3.bin.zst (p1rec/fortuna_talk.py): Talk_PerchFortuna calls a new FWFotShop after the
+    talk, which opens 'Firm' with FW_Fortuna_<weekday> (IsWeekString; RunStartFacility imported from HubHeader_Event
+    as HubXml_Character does). Applies to both the facility Fortuna and the army-unit rows.
+- Not known: whether the module accepts the added import; whether the karma count on screen refreshes at once.
+
+## Hub script slots repaired; perch Fortuna back; skirmishes 12 -> 10 (1.3 wip, untested)
+- Owner: after the last build Fortuna was gone from every perch.
+- Cause found: a character row in Hub_000.bin has six script slots and the game's file is strict about them - slots
+  1-3 hold conditions, slots 4-6 hold what the row does. Each script name is used in only one kind of slot in the
+  whole of the game's file (曜日指定 1397x condition, 自由行動 355x condition, 施設アクセス可拡張 39x condition, 月会話 96x
+  action, 施設開始拡張 51x action, Init_PerchFortuna 4x action, ...). The mod's row writer packed scripts from slot 1 on.
+  The Fortuna rows written last time had Init_PerchFortuna in slot 3 (a condition slot), so the rows never applied.
+  The same thing explains earlier reports: a seller row with three scripts had 施設開始拡張 in slot 3 (Cai not at his
+  spot until he got weekday rows; Tialla without icon until she got weekday rows - the fourth script moved it to slot 4).
+- p1rec/hub_slot_repair.py: 38 mod rows re-laid (conditions in order into slots 1-3, actions into 4-6): Seteth's
+  rows (アニメ再生 / 会話 / 月会話 were in condition slots), Centurion's rows incl. the Aurora room guide, Castor's A50
+  row, the dungeon Bertrand row. 8 rows have four conditions and only three condition slots; they are left as they
+  were (their fourth condition sits in an action slot and is not checked): アナトリア_FW, マーナ_FW, オルヘル_FW,
+  ベルトラン_FW自由, カストール (A50), アウロラ_FW x2, マーナ_FW3部酒場.
+- Credna's four seller rows: 加入中 dropped so 施設アクセス可拡張 is in a condition slot (曜日指定, !キャラ配置済,
+  施設アクセス可拡張 | 施設開始拡張).
+- Perch Fortuna (p1rec/fortuna_restore.py, fortuna_twin2.py): per perch, first a row with the army unit PID_フォトナ
+  (加入中 フォトナ, チャプター以後 3-2 | Init_PerchFortuna), then the game's facility person with the extra condition
+  !キャラ配置済 <unit row>. If the unit row does not place her, the facility Fortuna does.
+- Skirmish size: Gmap.bin, all 189 forces of 種類 1 from 12 members to 10 (p1rec/skirmish10.py, backup
+  p1rec/Gmap.before_skirmish10.bin). Encounter maps keep 12 slots per side.
+
+## 1.3 packaged (2026-11-28, not published)
+- Packaged as 1.3 on the owner's word, but the owner did not publish it; the entries below are part of 1.3 too.
+
+## 1.3: Anna's Part 3 shop sells a premium selection that changes daily (untested)
+- Owner: buff Anna's shop with more premium selections (daily selection).
+- Before: in Part 3 she sold six stat boosters once (stock 1, no restock).
+- Item.bin (p1rec/anna_daily.py, backup p1rec/Item.before_annadaily.bin): seven lists FW_Anna_<day>, 53 rows, each
+  item at its own price, stock 1, restocked every chapter. Mon the ten stat boosters (the six + Giant Shell, Talisman,
+  Black Pearl, Shoes of the Wind, 20000 each); Tue the six rings, Haze Badge, Sea-Spirit Charm; Wed the five break
+  amulets; Thu Wander / Scourge / Bolt / Conflagrant / Verdant / Nullwind / Spirit Gem; Fri Victory / Poisonhunt /
+  Poisonbane / Challenge / Sacred / Miracle Gem; Sat the six skill treatises + three luxury food crates; Sun the six
+  skill manuals + Luxury Weapon Crate + Da Mina Crate.
+- Hub_000.bin (backup p1rec/Hub_000.before_annadaily.bin): her Part 3 row アンナさんの店 becomes seven weekday rows
+  (曜日指定, 施設アクセス可拡張 Shop FW_Anna_<day>, フラグチェック 共有_特殊_ソレル外伝_クリア | 施設開始拡張), same spot, same
+  unlock flag. Her Part 1 chapter stock is unchanged.
+- Not known: whether the shop still carries her name in its title with a different list name.
+
+## 1.3: Orchel trades rare metals for Magic Echo Shards; sellers alternate at their spots (untested)
+- Owner: Orchel exchanges Magic Echo Shards for Orichalcum and other very rare metals, with the same location setup
+  as the other sellers; all sellers alternate, schedule-wise, whether they stand at the Summit.
+- Item.bin (p1rec/orchel_exchange.py, backup p1rec/Item.before_orchel.bin): list FW_Orchel, 7 rows, item for item,
+  unlimited: Orichalcum 30 shards, Adamantine 30, Agarthium 10, Umbral Steel 10, Blue Snoll 3, Spellshard 3,
+  Nemearite 1 (1 shard per 1000 G of the metal's price).
+- Hub_000.bin (backup p1rec/Hub_000.before_orchel.bin): Orchel's seller row at 93.6 / 0 / 221.2 in the sellers' area
+  (6.1 from the nearest other row), 'Firm' FW_Orchel, 加入中 オルヘル. Talk script (p1rec/roam_shops.py): Orchel added,
+  her wandering talk opens the exchange.
+- p1rec/seller_alternate.py: every seller's weekday rows rebuilt into two groups. Group A at the spot Mon / Wed / Fri /
+  Sun: Cai, Dietrich, Esmeralda, Talimun, Mu, Anatolia, Orchel. Group B at the spot Tue / Thu / Sat: Theodora, Tialla,
+  Leda, Majide, Credna (her city spot), Fabio. On the other days they roam. Anna stays every day (she is not an army unit).
+  This replaces the three-roaming-days pattern of 1.3.
+
+## 1.3: Anna alternates too (untested)
+- Owner: Anna is in the army. Her Part 3 shop rows are cut to Tue / Thu / Sat (group B; backup
+  p1rec/Hub_000.before_annaalt.bin); on the other days she roams and her wandering talk opens that day's list
+  FW_Anna_<day> (p1rec/roam_shops.py). The wandering talk does not check her shop's unlock flag
+  (共有_特殊_ソレル外伝_クリア); her spot rows still do.
+
+## 1.3: Credna at the Summit, sharing Anna's spot (untested)
+- Owner: move Credna up to the Summit; someone should take Anna's spot when she is away.
+- Hub_000.bin (p1rec/credna_summit.py, backup p1rec/Hub_000.before_crednasummit.bin): Credna's three city seller rows
+  removed; four rows クレール_FW店_<月水金日> in キャラ_A30_3部 at Anna's position and facing (79.6 / 0 / 224.8), Shop
+  FW_Credna_<day>, conditions 曜日指定 + !キャラ配置済 クレール (so a story row that places her wins, as before) +
+  施設アクセス可拡張. Anna has the spot Tue / Thu / Sat, Credna Mon / Wed / Fri / Sun; each roams on the other's days.
+
+## 1.3: Cai can enter the desert in Part 1; town characters can be invited to meals (untested)
+- Owner: give Cai access to the desert area in Part 1. Gmap.bin 関所 G_カイエン関 (the checkpoint that opens 砂漠の入口):
+  カイ禁止 1 -> 0 (backup p1rec/Gmap.before_caidesert.bin). Its renown requirement (名声レベル 5) is unchanged. The other
+  six checkpoints closed to Cai (ムスター橋, ソルト南, ル・モンテ, シルバス小門, リーザ小門, ルドリア) are unchanged.
+- Owner: a player on Cai's route, Part 1 chapter 9, cannot invite Klapka to meals although he stands in Dagsion.
+  Found: the facility unit list (0x148E480) sets flag bit 1 on an entry whose whereabouts has no place or a place other
+  than the player's, and that greys the unit out. Whereabouts come from GameData/Situation.bin (rows per character:
+  from date -> place). The gods have 1449/1/1 帝都ダグシオン and can be invited; Klapka, Long, Aurora, Castor and others
+  had no place in Part 1. This also explains the earlier "listed but greyed" finding for Long and Klapka.
+- New file GameData/Situation.bin (p1rec/situation_dagsion.py; the game's file + 11 rows / 3 groups, 636 -> 647 rows):
+  1449/1/1 帝都ダグシオン for Klapka, Aurora, Castor, Long, Kouka (row inserted), Tahonia, Troia, Fabio (their empty
+  1449/1/1 row filled), Fortuna, Mahna, Ishmael (not in the table: new groups). All other characters' rows identical.
+- Not changed: Bonaparte and Tobias (their rows are dated 1446, left alone). Not proven in game.
+
+## 1.3: Anna always at her shop; Credna sells in her temple; Anatolia teaches Kunlun magic and qi skills (untested)
+- Owner: since Anna got spot days she is nowhere to be found on the other days; make her always show. Her seven weekday
+  rows are back (daily premium list every day). She apparently is not among the units the hub lets roam.
+- Owner: Credna and the other four gods never leave their temples any more. Found: the game's own temple rows
+  (キャラISM_A110/A120/A130/A150/A161_3部, condition フラグチェック 神殿_転移_<god>神殿) place each god in the temple once
+  that temple's transfer is unlocked; the mod's city rows only apply while the god is not placed, so from then on they
+  stay in the temple. Not changed.
+- Credna: her four Summit rows (at Anna's spot) are removed. Her shop now opens in the temple: Script/hub/Hub_000_Part3
+  (p1rec/fortuna_talk.py), Run_MID_LGV_3ISM_c02_Cla_m01 calls a new FWCreShop after the talk has ended, which opens
+  'Shop' with FW_Credna_<weekday>. No shop icon over her (the temple row is not split by weekday).
+- Anatolia (p1rec/anatolia_teach.py, backup p1rec/Item.before_anatoliateach.bin): 13 new items, clones of Archive B
+  (用途 16 + 付与スキル), added to FW_Anatolia after the four gun trades (4 -> 17 rows), unlimited:
+  Kunlun magic for 2 Spellshards each - Wandering Wall, Glass Wheel, Earth's Jaws, Sandstorm Battalion, Sword of
+  Judgment, Hulking Help; qi skills for 2 Warrior's Soulstones each - Celestial Flow (tier 1), Qi Mastery, Qi Gong,
+  Reversing Palm, Yin-Yang Reversal, Continuum, Meridian Expansion. Names = the spell / skill names; help as the
+  manuals. Needs `Authority Manuals`. The Kunlun spells carry story flags (使用許可_*) like the Hidden arts.
+
+## 1.3: Anatolia sells only equippable skills (untested)
+- Owner: only sell equippable skills. Dropped from FW_Anatolia the three qi lines whose skill is 種類 10 (a fixed
+  personal skill that has no equip slot): Celestial Flow, Qi Mastery, Qi Gong. Kept: Reversing Palm, Continuum,
+  Meridian Expansion (種類 1, abilities) and Yin-Yang Reversal (種類 2, combat art), plus the six Kunlun magic tomes
+  and the four gun trades. 17 -> 14 rows. Backup p1rec/Item.before_anatoliaequip.bin.
+
+## 1.3: Chinese help of the karma shard item no longer names the patch in English
+- Owner: English in the Chinese version again (a patch name). MIID_H_FW_KarmaBundle (CNzh): “Echo Bundles” -> “魔响礼包”,
+  now two lines. Scan of every mod-changed Chinese text for Latin words afterwards: none left (only the game's own
+  <BLN> / <DLG> tags). The option folder itself keeps its English name `Echo Bundles`.
+
+## 1.3: Kunlun tomes teach an unlocked copy of the spell (untested)
+- Owner: Sandstorm Battalion and Hulking Help are not added when the tome is used; the other magic and abilities work.
+- Cause: five of the six Kunlun spells carry a story flag (必要フラグ 使用許可_<spell>). In the owner's saves the flags of
+  Glass Wheel, Earth's Jaws and Sword of Judgment are set (value 1) and those of Sandstorm Battalion and Hulking Help
+  are absent - exactly the two that fail. Wandering Wall has no flag.
+- Skill.bin (backup p1rec/Skill.before_kunlunfree.bin): five new rows SID_FW_<spell>, copies of the five flagged spells
+  with 必要フラグ empty (every other cell equal, same 強制装備 item). Item.bin: the five tomes' 付与スキル point at the
+  copies. Anatolia's own spells and their story unlocks are untouched.
+- Tomes already used gave the original skill: Sandstorm Battalion / Hulking Help will show on those units once the
+  story sets the flag; buy and use the tome again to get the unlocked copy now.
+
+## 1.3: Keep Own Mount no longer breaks mount swaps (bug fix, untested)
+- Report from a player (Cai's route): switching a unit's assigned mount shows several mounts equipped until the menu is
+  closed, then the newly chosen one is gone; a unit that changes to a class without a mount still shows one equipped.
+- Cause: the 1.3 `Keep Own Mount` folder changed two instructions INSIDE the mount release routine 0x948FE0
+  (0x949114: the unit's slot is not emptied; 0x9490D4: the list entry's owner is not cleared). That routine has ten
+  callers - the stable menu, the swap and the class change use it too - so no mount could be unassigned any more. The
+  old entry stayed owned by the unit, and the next sync restored it over the new choice.
+- p1rec/keep_mount.py (old version kept as keep_mount_v3records.py), still 3 records: the release routine is back to
+  the game's code. In the force-change sync 0x9480E0 only: 0x9482D4 stays removed (slot kept when the mount is not in
+  the list), and the two "unit is not on the army side" branches 0x948148 / 0x948170 now go to the routine's plain exit
+  0x9482D8 instead of the release hand-off. A unit with no force or an empty slot still reaches the release.
+- Saves played with the 1.3 folder can hold mounts that are still marked as owned by a unit that no longer rides them.
+  The patch does not clean those up.
+- The Dagda entrance (the reason for the folder) was confirmed with the old records; with the new ones it is untested.
+
+## Release 1.3 (2026-11-28)
+- Owner: 1.3 was never published; everything up to here is 1.3. Entries marked untested were not all confirmed in game.
+
+## 1.4: Da Mina Crate back to the game's contents; new Chaos Loot Crate (untested)
+- Owner: restore the original Da Mina Crate loot table and put the changed table on a new box, "Chaos Loot Crate".
+- Item.bin (p1rec/chaos_crate.py, backup p1rec/Item.before_chaoscrate.bin): draw table ダ・ミナの武具箱 178 -> 6 entries
+  (the game's six Da Mina items; checked equal to the game's file). New draw table FW_カオス箱 = the 178 entries
+  (every piece of gear incl. lord / god weapons and the enemy-only relics, weight 1 each), copied with fresh row ids
+  (抽選 136 -> 137 tables). New item IID_FW_ChaosCrate "Chaos Loot Crate" / 混沌战利品箱, clone of the Da Mina Crate,
+  抽選グループ FW_カオス箱, 8000 G (sells for 1600).
+- Where to get it: Talimun's seven lists and Anna's Sunday list, one in stock, restocked each chapter. The Part 2
+  chapter boxes and every place that gave a Da Mina Crate now give the original six-item crate again.
+- Not changed: the Da Mina Smithy Box (技巧ダ・ミナの武具箱) still has its expanded 183-entry table.
+
+## 1.4: new option folder "Crates Roll When Opened" (untested)
+- Owner asked how crates are randomised and for a patch so they can be save-scummed.
+- How the game does it: when a crate (用途 17) is obtained, a number 1..1000 is drawn from the game's general random
+  generator (xorshift state at [[0x216AF10]], lock 0x21A6898) and stored in the crate instance (bits 4-13 of the item
+  word; 0x8B7610-0x8B768C on gain, the same in the shop buy routines). Opening calls 0x9A48A0(table, number - 1, 1000):
+  entries with a met condition are listed, and the entry k is taken where number x total weight falls under the running
+  sum of weight x 1000. Nothing is removed from a table after a win. So a crate in the bag always gives the same item.
+- p1rec/crate_reroll.py, 37 records: the call at 0x8BA3C0 in the item effect goes through a small ordinary function
+  that draws a fresh number with the same generator step under the same lock and passes it on. The effect stores the
+  drawn item itself for the result (ctx+0x110).
+- Not known: whether the generator's state is written to the save. If it is, a reload repeats the same roll until
+  something else in the game uses the generator.
+
+## 1.4: Anatolia's exchange priced in ingredients by weekday, limited stock (untested)
+- Owner: make her items cost more; plants / fish / meat on different days; limited stock per chapter (1 for the rarer
+  ones, 2-3 for the more common ones); don't sell the refined gauntlets.
+- Item.bin (p1rec/anatolia_days.py, backup p1rec/Item.before_anatoliadays.bin): seven lists FW_Anatolia_<day>; plants on
+  Mon / Thu / Sun, fish on Tue / Fri, meat on Wed / Sat. The days of one kind point at the same twelve rows (three row
+  sets), so if the game keeps stock per row a line bought with plants on Monday is also gone on Thursday.
+  Lines and stock (= restock per chapter): Salamander 1, Zerberus 1 (the +5 and +3 guns are gone); Wandering Wall 3,
+  Glass Wheel 2, Earth's Jaws 2, Sword of Judgment 1, Sandstorm Battalion 1, Hulking Help 1; Yin-Yang Reversal 3,
+  Reversing Palm 2, Continuum 2, Meridian Expansion 1.
+  Price, two ingredients of the day's kind (by the game's グレード 1-3): stock 1 -> 5 top-grade + 10 mid-grade; stock 2
+  -> 3 top-grade + 8 mid-grade; stock 3 -> 5 mid-grade + 10 common. Which ingredient is fixed per line.
+- Hub_000.bin: her four seller rows open FW_Anatolia_<day>. Talk script: her wandering talk opens the day's list.
+  The old list FW_Anatolia now holds the plant rows and is not opened by anything.
+
+## 1.4: Bonaventure runs Training Drills in Parts 1 and 3
+- Hub_000.bin: Bonaventure's talk action becomes 施設開始拡張 [his talk, 'SortiePlan', ''] (same action slot), so he
+  speaks and then the Part 2 sortie-planning menu opens. Rows: キャラ_A1_1部 ボナパルテ_FW (Thursday), キャラXXX_A1_3部
+  ボナパルテ (Thursday), and his Theodora-route free-time rows in Part 1 ch. 4, 5, 7-12. Conditions/positions unchanged.
+- New code patch folder `Drills In Every Part`: 0x95929C `csel w22, wzr, w22, eq` -> `mov w22, wzr` (the drills
+  item's Part 2 check). Training and Volunteer in that menu keep their Part 2 check.
+- Drill maths (unchanged): target Lv = clamp(floor(sum of the 12 highest unit levels / 12) - 2, 1, 99); the two
+  numbers are Variable.bin 拠点_軍針_鍛錬_上位人数 (12) and 拠点_軍針_鍛錬_レベル差 (-2). Units below the target get
+  exactly the Exp to reach it (0x1454E30), once per chapter.
+
+## 1.4: Bonaventure's menu: Training Drills + Group Drills, no Group Service; drill formula folder
+- `Drills In Every Part` v2 (13 records): 0x95929C and 0x9598FC -> `mov wN, wzr` (Part 2 check of Training Drills
+  and Group Drills); 0x9CAB58 `bl 0x1714cc0` -> routine that adds the Group Service item only in Part 2 and otherwise
+  releases it with 0x9CB050.
+- New folder `Drill Level Formula` (6 records): 0x9597D0 -> `mov x8, #3` (units summed), 0x95983C -> `mov w19, wzr`
+  (level offset), 0x959884 `udiv w8, w21, w20` -> `bl` leaf routine dividing the sum by 5. Builder constants
+  TOP/DIV/DIFF in p1rec/drill_formula.py. Variable.bin is not changed.
+
+## 1.4: drill formula = top 3 / 3; Shattering Fist
+- `Drill Level Formula` now 2 records, both in place: 0x9597D0 -> `mov x8, #3`, 0x95983C -> `mov w19, wzr`
+  (the game's own divide by the number summed stays).
+- Shattering Fist (破砕の巨拳), a spell the game ships without an item or skill (text MIID_CrushingFist, AssetTable
+  条件 AID_破砕の巨拳 -> 魔法 MagicConron_SandArm, EX spot entry only): new Item IID_破砕の巨拳 (clone of Earth's Jaws;
+  our numbers: might 15, weight 15, range 1-2, hit 85, 3 uses), Skill SID_FW_破砕の巨拳 (強制装備 the item), tome
+  IID_FW_Kunlun_06 (MIID_FW_Kunlun_06). Anatolia's three row sets get a 13th line, stock 1, 5 top-grade + 10
+  mid-grade ingredients of the day's kind. p1rec/shattering_fist.py.
+
+## 1.4: diadem, learnset additions, Stone of Lament, Song of Warding (p1rec/batch1128.py, stone_lament.py)
+- Person.bin: PID_カイ 強制スキル + SID_献身の天冠 (Diadem of Constancy).
+- Growth.bin, level-1 rows: LID_イシュマール and LID_アナトリア + SID_神力の覚醒 (Divine Awakening; every unit using
+  those lists gets it, the enemy Anatolia rows included); LID_マーナ + SID_冥府の臓物 (Underworld Viscera) and
+  SID_FW_冥護の歌（マーナ）; LID_カーラ + SID_FW_守りの歌, SID_FW_祈りの歌.
+- Skill.bin: SID_FW_守りの歌 / SID_FW_祈りの歌 (copies of SID_FW_狩猟の歌 with the game's Def / Res chant effects);
+  SID_FW_冥護の歌（マーナ） "Song of Warding" / 冥护之歌 (copy of her Song of Passion, no use notice) granting
+  SID_[e]FW_冥護の歌[効果] (copy of the Passion effect: same 周期/寿命; carries Underworld Boon's 効果 25 / 値 50 and
+  its 無効スキル lists; 同時習得 SID_冥府の加護持ち); SID_FW_嘆きの飛礫.
+- Item.bin: IID_嘆きの飛礫 Stone of Lament (clone of Earth's Jaws, AID_嘆きの飛礫; our numbers: might 8, weight 6,
+  range 1-3, hit 100 + SID_必中攻撃, 5 uses), tome IID_FW_Kunlun_07, 14th line in Anatolia's three row sets, stock 1.
+
+## 1.4: Eishet and Yanjin as recruits (2026-11-28, untested)
+Builders: p1rec/build_pair_skills.py, build_pair_data.py, build_pair_msgs.py, build_pair_extras.py; saves fix_supports5.py,
+save_pair.py. Backups: p1rec/bak_pair/.
+- Person.bin PID_イシエト / PID_ガンシン (the game's own entries): flags 39, 身分 1, 3部前 2, roster no. 79 / 80, classes
+  The Eternal / Druid, growths = the game's +10 each (Eishet 76/76/70/64/52/28/64/52/52, Yanjin 58/34/76/58/70/46/46/64/46),
+  caps 255, lists LID_汎用 + own, bond links RID_イシエト / RID_ガンシン, starting weapons Velheit / Azaga's Bow.
+  Eishet ranks Axe 11, Brawl 9, Black 9, White 9; Yanjin Bow 7, Black 11, White 5.
+  Forced: Underworld gauge; Eishet Diadem of Constancy; the pair markers; own class ability rows.
+- Skill.bin:
+  - Eishet: Devoted Tide SID_FW_献潮 (personal; on hit heals half the damage, Trigger % = Lck; from Hidden Soulrend's
+    effect), Undertow SID_FW_引潮 / ＋ (Lv 20 / 35; hit inflicts Slow, Trigger % = Str / always; from Reversing Palm),
+    class ability Unending Vigil SID_FW_ucls_イシエト (Dark Light's after-combat heal) + SID_[e]FW_ucls_イシエト (cannot
+    suffer a follow-up, Trigger % = Lck), both gated on the The Eternal marker.
+  - Yanjin: Furnace Heart SID_FW_炉心 (personal; attacks first -> Atk+4, Hit+15; from Windstorm), (replaced later by Unbroken Core) Ember Mark SID_FW_燼印 / ＋
+    (magical hit inflicts Def/Res Shift, Trigger % = Mag / always), class ability Silent Liturgy SID_FW_ucls_ガンシン
+    (at least 8 damage) + SID_[e]FW_ucls_ガンシン (magical hit inflicts Silence, Trigger % = Mag / 2), Druid marker.
+  - Hidden pair: SID_[e]FW_mk_Eishet / mk_Yanjin (range 1 aura markers, copies of Cai's), SID_[e]FW_Yanjin_with_Eishet
+    (回避 +50), SID_[e]FW_Eishet_with_Yanjin (物防 +10, 魔防 +10).
+  - Spells: SID_FW_溺者の軍勢 / IID_FW_溺者の軍勢 Drowned Legion (copy of Sandstorm Battalion: summons 3 PID_FW_召喚_マミー,
+    dark-magic type, map effect Bmap_BrazeArts_Song_Summon; cast animation still Sandstorm Battalion's);
+    SID_FW_冥力 / IID_FW_冥力 Abyssal Vigor (black, range 0, grants SID_[e]FW_冥力[効果] Str+8, same duration as Magic Shield).
+- Growth.bin: LID_イシエト (from Tahonia's list; black slots = Dora, Slime, Abyssal Vigor, Banshee, Death, Drowned Legion,
+  Luna; white Heal, Physic, Recover, Restore, Aura) and LID_ガンシン (from Tialla's; black = all seven dark spells; white
+  Heal, Physic, Ward, Thanatos).
+- Reliance.bin: bond table 77 -> 79 (Eishet-Yanjin 4, Eishet-Mahna 3, others 1), 9 scout rows each (Renown 10).
+- Profile.bin: scout text, roster fields, tastes and gifts. Variable.bin: ファストトラベル_イリアナ / _ガンシン switch on once
+  met. Timeline_Com.bin: two recruit-allow rows (58 -> 60). Situation.bin: both get 帝都ダグシオン. Hub_000.bin: Part 1
+  Dagsion rows イシエト_FW (Long's spot) and ガンシン_FW (Klapka's spot), Thursdays.
+- Msg USen/CNzh: 570 entries (skills, spells, scout talk, scout info, gifts, meals, likes, 20 monthly lines each,
+  level-up, class change, roster) plus bath and theatre lines. No voice clips exist for them, so these are silent.
+- Not done: perch (bird) lines for the two.
+- Saves: support tables converted to 79 units in every save; both added at Lv 50 from the save's Maria record (classes
+  unlocked, masteries maxed) in the 27 saves that have an army, and appended to the Part 2 clear roster where present.
+
+## 1.4: Yanjin's Lv 20 / 35 skill is Unbroken Core (p1rec/yanjin_core.py)
+- SID_FW_不壊の核 / ＋ (from the survive effect, 効果 23, in Kouka's class ability): a fatal hit leaves 1 HP,
+  Trigger % = Mag / 2, + = Mag. LID_ガンシン Lv 20 / 35 rows and the 27 save copies switched; Ember Mark rows unused.
+
+## 1.4: perch lines get speaker + expression; Eishet / Yanjin perch lines and voice clips (untested)
+- Cause of "only the mouth moves" at the perch: the game's own bird lines carry the speaker (attribute field 3) and a
+  facial expression (field 6); the lines written for the added units were built from an attribute-less entry and had
+  neither. bird_build.py now sets both on all 252 such lines (18 units x 14: Castor, Klapka, Maria, Anna, Aurora, Long,
+  Fortuna, Kalla, Jurah, Smyrnos, Credna, Tahonia, Mars, Gladius, Cleobulus, Myson, Eishet, Yanjin); expressions follow
+  the game's own spread per line type (greeting ニコ / 期待, questions 期待 / ニコ / 同意 / 喜び同意 / 企み / 歓喜, goodbye
+  期待 / ニコ), with own sets for Maria, Long, Mars, Eishet, Yanjin.
+- Eishet and Yanjin: 14 perch lines each (bird_data.py), Facility.bin 止まり木質問 rows (82 -> 84), FacilityScene.bin
+  施設_キャラ反応 rows (84 -> 86).
+- Voice (p1rec/pair_voice.py): their scout, gift, meal, likes, monthly, level-up and class-change lines point at short
+  voiced story lines through attribute fields 14 / 15, as Castor's added lines do. Eishet: "I see.", "Is that so?",
+  "Hmph!", her giggle, "Eeheehee! It's too good!". Yanjin: "Hm.", "Hm?", "Hrm...".
+
+## 1.4: Eishet / Yanjin support bonuses; hub lines taken from their story dialogue (untested)
+- Reliance.bin 特殊支援 (325 -> 335), p1rec/pair_supports.py: Eshmel-Eishet AS+1, Cai-Eishet Hit+5, Dietrich-Eishet Atk+1,
+  Mahna-Eishet Crit+5, Eishet-Yanjin Avo+5, Eshmel-Yanjin AS+1, Bertrand-Yanjin Atk+1, Fabio-Yanjin Rsl+1,
+  Hong Hua-Yanjin Hit+5, Tialla-Yanjin Avo+5. Bond values (支援一覧) for those pairs: Eshmel 4, Mahna 3, the others 2,
+  Eishet-Yanjin 4. Save layout unchanged (still 79 units).
+- p1rec/pair_voice_lines.py: 28 hub lines (scout talk, gift reactions, monthly, level-up, class change) are now their
+  own voiced story lines word for word, with the voice reference pointing at that line (Eishet 19, Yanjin 9). The
+  English text is the voiced line; the Chinese is the game's translation, adjusted where the original addressed
+  someone else. The remaining lines keep the short clips.
+
+## 1.4: Maria, Long, Castor, Fortuna hub lines use their story dialogue (p1rec/voice4.py, untested)
+- 26 mod-written hub lines are now their own voiced story lines word for word, with the voice reference (attribute
+  fields 14 / 15) pointing at that line: Maria 12 (scout talk, gifts, meals, likes), Castor 6 (gifts, meal, likes),
+  Fortuna 5 (gifts, meal), Long 3 (scout, likes).
+- 133 other mod-written hub lines of theirs that had no voice reference (scout talk, gifts, likes, second monthly
+  lines) get one of their short clips by mood; their mod-written level-up / class-change lines too. The game's own
+  lines are untouched. Backup: p1rec/bak_voice4/.
+
+## 1.4: Abyssal Vigor uses the Berserk staff's cast animation
+- Item.bin IID_FW_冥力 アセットフラグ AID_マジックシールド -> AID_バサーク (AssetTable 魔法 Rod_Berserk), a support-spell
+  animation with a hostile look instead of Magic Shield's. The attack-spell animations (MagicDark_*) were not used:
+  they are built for an attack on a target, and this spell is a self buff.
+
+## 1.4: Eishet / Yanjin remaining line families; supports maxed in saves
+- p1rec/build_pair_facility.py: arena training (6), temple service (10), world-map exploring (3) / camp (5) / failed
+  capture (1), task-strength lines (4) and fast-travel help for both, USen + CNzh, cloned from Troy's entries.
+  Finding: the 13 units added earlier (Long, Maria, Castor, Fortuna, Anna, Klapka, Tahonia, Gladius and the six gods)
+  have none of the arena / service / strength families; Gladius also has no dining lines. Not filled yet.
+- Saves (p1rec/max_supports.py): every pair in every support table copy set to 3200 points.
+
+## 1.4: facility lines of the added units get a voice that can play (p1rec/facility_voice.py, untested)
+- Report: Eishet / Yanjin silent at dining, theatre and bath. Read the game's voice lookup (0x115A770): a line plays
+  (1) the voice of the label in ReferenceUSen / ReferenceJPja (attribute offsets 65 / 61), else (2) the cue V_<label>
+  for MID_EV / SC / BD / LevelUp / SV_... labels, else (3) V_PTV_<voice>_<NN> from the PartVoice number (byte 53).
+  A reference to a movie subtitle (MID_MV) or a hub line (MID_LGV) resolves to nothing.
+- Found: bath, theatre-act and theatre-watch lines of all 16 added units had no voice pointer at all (192 lines);
+  17 Eishet lines pointed at a movie subtitle (her giggle); 22 dining / scout lines of the gods and Long pointed at
+  hub lines with no clip; 36 food-arrival lines (LikesDislikes) of 9 units had none.
+- Fix, USen + CNzh: units with reaction clips get a PartVoice number by mood (only clips the game's own lines use
+  for that unit); Eishet, Yanjin and Gladius (no reaction clips) point at their short voiced story lines
+  ("Eeheehee! It's too good!", "I see.", "Is that so?", "Hmph!" / "Hm.", "Hm?", "Hrm..." / "Hmmm.").
+  Backup of the message files: p1rec/bak_facvoice/.
+
+## 1.4: Eishet / Yanjin hidden pair skills grant Burst immunity (p1rec/pair_burst_immune.py, untested)
+- Skill.bin: SID_[e]FW_Eishet_with_Yanjin and SID_[e]FW_Yanjin_with_Eishet 同時習得スキル += SID_汚染無効 (Blaze gauge
+  never rises; the gods carry it) + SID_バースト無効 (cannot Burst; Orchel / Anatolia carry it). Granted while the
+  hidden skill is held, so it is always on, not only when the two are adjacent. Only those two cells changed.
+- Saves (p1rec/reclass3.py): Yanjin -> The Avatar, Long -> The Godhand, Nuzzuo -> The Calamity in every save's army
+  and clear roster (class id only). Their own class abilities stay keyed to Druid / their old classes.
+
+## 1.4: Iron Palm -> The Godhand, Silent Liturgy -> The Avatar (p1rec/ucls_move2.py, untested)
+- Skill.bin: new class marker SID_[e]FW_job_ザ・ゴッドハンド (copy of the War Monk marker), added to the Godhand's
+  所持スキル in Job.bin. SID_FW_ucls_ロン / SID_[e]FW_ucls_ロン now require it; SID_FW_ucls_ガンシン / SID_[e]FW_ucls_ガンシン
+  require SID_[e]FW_job_ジ・アヴァタール. Help text names the new class (USen + CNzh).
+- Person.bin: Yanjin's recruit class Druid -> The Avatar, so a newly recruited Yanjin has his class ability.
+  Long's recruit class is unchanged (he starts in a base class).
+- Saves (p1rec/reclass3.py): Nuzzuo back to Shadow Seeker in every save and clear roster; Yanjin and Long keep
+  The Avatar / The Godhand.
+
+## 1.4: 12 units per squad (untested)
+- Variable.bin: 部隊編成_人数 初期値 8 -> 12 (one value). Saves do not store this variable (checked all 33), so every save
+  picks up 12 from the game data. The squad unit list window (Gmap.arc blyt/Gmap_Troop_UnitList.bflyt) already holds
+  12 rows (L_MenuItem00-11) in a scrolling viewport with a scroll bar, so no layout change was needed.
+  Not checked: the five code sites that read the variable for fixed limits of 8.
+
+## 1.4: squad list window shows 12 rows (p1rec/squad12_layout.py, untested)
+- Owner's report: with the limit at 12 the squad view still only works for 8. Mods/romfs/Layout/Gmap.arc.zst (new file,
+  from the owner's dump, 17 bytes changed in place): Gmap_Troop_UnitList window 640 -> 832 high, list viewport
+  522 -> 714, summary box N_Corps y -496 -> -688; Gmap_Troop_Exchange L_Decide y -578 -> -770 and the Left / Right
+  groups scaled to 0.767 so the taller lists end above the unit detail panel. No code patch: the list's 12 row parts
+  already exist; the summary box sat over rows 9-11.
+
+## 1.4: Gilchris (The Cavalier) and Lechner (The Calamity) recruitable (untested)
+- Skills (p1rec/build_gl_skills.py). Gilchris: Royal Guard (SID_FW_近衛 + Silver Maiden's ally-count chain at range 1 +
+  hidden Defense Fend copy; needs SID_ギルキルス本人), King's Order (SID_FW_王命, Dance copy, 回数 1), Price in Flesh / +
+  (Counterflurry copy, Def / 2 and Def), class ability Tyrant's Command (foes within 2 Hit-15; gambit +1) keyed to new
+  marker SID_[e]FW_job_ザ・キャバリアー (both Cavalier classes). Lechner: Off the Leash (kill -> Mov+1 stack 3, whole map),
+  Play with Prey / + (hit -> Mov-1 / -2 on foe; move 2 / 3 after combat), class ability Mad Dog's Run (Pass; act again
+  after a kill, Spd / 2 %) keyed to new marker SID_[e]FW_job_ザ・カラミティ.
+- Data (build_gl_data.py): LID_ギルキルス (from Lysander's with orders, Khamsin, Pivot Strike, Knightkneel, Giant Breaker,
+  Bloodbath, Instant Strike, Luck Fend, King's Order Lv 1, Barge Through Lv 10), LID_レヒネル (from Nuzzuo's with Shadow
+  Gambit, Dropshadow Blade, Encloser, Leg Shot, Breakaway Shot, Surprise Shot, Foul Play, Close Quarters, Close-Call
+  Evasion, Pass, Infantry Canto, Surprise Attack, Overtake Lv 5, Ambush Lv 10, Blink of an Eye Lv 15). Person rows
+  (roster 81 / 82, growths = game +10), bond table 79 -> 81, 9 scout rows each, Profile, recruit-allow rows (62),
+  Hub_000 Part 1 Dagsion rows on Mondays (Anna's and Diego's spots), Situation.bin, perch rows.
+  No fast-travel entry: the game has no ファストトラベル variable for either.
+- Special supports 335 -> 342 (gl_supports.py): Aswan-Gilchris Hit+5, Nathan-Gilchris Prt+1, Bertrand-Gilchris Crit+5,
+  Gilchris-Lechner Avo+5, Leda-Lechner Crit+5, Yanjin-Lechner Hit+5, Mahna-Lechner AS+1.
+- Text USen + CNzh: skills, scout talk, scout info, gifts, meals, likes, strengths, 20 monthly lines each, level-up,
+  class change, roster, bath, theatre, arena, temple service, world map, perch (14 each). Voice (gl_voice.py): 258 lines
+  each point at their own voiced story lines (no reaction clips exist for either).
+- Starting weapons: Gilchris Silver Lance +3 / Silver Axe +3; Lechner Shadowing Sword, Azaga's Bow, Hedagg's Dark Bow.
+  Yanjin's starting item is now a Concoction (bows moved to Lechner).
+- Eishet / Yanjin: SID_汚染無効 + SID_バースト無効 are now also forced skills, so the Burst immunity does not depend on
+  how 同時習得 treats the pair skill's adjacency condition.
+- Saves (gl_save.py, gl_save_copy.py): support tables 79 -> 81 units (all pairs max), both added at army level
+  (Lv 50; Lv 71 in the d80243b4 Auto) in 28 saves and the clear rosters, Yanjin's two bows removed.
+
+## 1.4: option folder "Cavalier Horse Glow Follows Colors" (p1rec/cavalier_glow.py, untested)
+- Owner supplied CD_298 / CD_298m (.bfres + .matb). The .matb shows material Mat_Dress, shader Chara, variant
+  Dress_ColorMaskEM, with ChangeColorR0/G0/B0 (unit colours, already written by the game) and fixed EmissionColor
+  (0.305, 1.0, 0.156) and DissolveEdgeColor (0, 0, 0). The game never writes those two, so they cannot follow the unit
+  from the files alone; the model files are not changed and not shipped.
+- AssetTable.bin: scar colour and tattoo colour 0x464C5743 (no scar / tattoo mask on those rows, so neither is drawn)
+  on the two mounted Cavalier rows (JID_ザ・キャバリアー 男 / 女) as a marker. A character's own scar row replaces the
+  first and its tattoo row the second; the patch accepts either. Only Bertrand has both, so his stays green.
+- Code patch (records and gaps as printed by the builder; 19+ padding gaps at 0x904224.., hook 0x10A73DC bl 0xBEE9E0 -> routine): after the game's own
+  ChangeColorB0 call, if the marker is present, finds the Mat_Dress material and writes EmissionColor and
+  DissolveEdgeColor (material vtable+0x40, as the game does for ChangeColor) with the unit's first colour, gamma
+  converted and scaled so the brightest channel is 1. No overlap with any other patch folder.
+- Not known: whether another system rewrites EmissionColor afterwards, and whether the rider's own Mat_Dress (if it
+  shares the model object with the horse armour) is the material found first.
+
+- Follow-up (owner): glow and dissolve edge must differ. EmissionColor = the unit's first colour (appearance +0x38),
+  DissolveEdgeColor = its second colour (+0x3C), each converted and scaled separately. 167 records, 24 gaps.
+
+## 1.4: Eishet / Yanjin facility text, skill icons, Gilchris class ability, Cavalier armour colour (untested)
+- Facility lines (bath, theatre, dining, perch) of Eishet and Yanjin never showed. The game reads a unit's facility
+  code through the profile group resolver (0x982200), which takes the last group member whose 条件 holds; vanilla
+  puts placeholder rows in their groups (PRF_イリアナ, condition AID_イリアナ; PRF_ペリアンドロス, no condition),
+  which have no code. Both rows taken out of the groups (p1rec/profile_group_fix.py); no Person uses them.
+- Voice references (p1rec/voice_ref_safe.py): the game reads Expression / PartVoice / LipSync / Event from the
+  referenced line when the line's own value is empty, so references of Eishet / Yanjin / Gladius / Gilchris /
+  Lechner (233 lines) were moved from story lines with cutscene Event scripts to voiced story lines with none.
+  Whether story-line voices play outside cutscenes is still unknown.
+- Icons (p1rec/icons_fix.py, run after build_gl_skills.py): Royal Guard, King's Order, Price in Flesh(+), Mad Dog's
+  Run, Crackshot, Yin and Yang had none (the game then looks for IconSkill_<SID>, which does not exist).
+- Gilchris, Tyrant's Command: gambit +1 (mounted units cannot use gambits) replaced by "after defeating a foe, acts
+  again, Trigger % = Def" (Lechner's Revitalize row with Def). Both sheets updated.
+- Cavalier horse armour (Character/CD/298, 298m, owner-supplied models; w_armor/armor_colour.py): dark plates added
+  to the colour mask's green channel (the unit's second colour) and lifted in the base colour from ~0.22 to ~0.60 so
+  the tint shows; cloth stays on the first colour, crystals and glow unchanged. All 12 mips re-encoded ASTC 8x8;
+  bytes outside the two textures unchanged. In both packs.
+- Crash fix (owner's crash log: bad pointer while loading data): rewriting Gilchris's hidden class-ability row in
+  place listed three pointer slots twice in Skill.bin's relocation table, so the game relocated them twice.
+  Skill.bin re-encoded without duplicates; isfile.py now never writes a slot twice; build_gl_skills.py fixed. No
+  other mod .bin had duplicate slots.
+- Gilchris: secondary and tertiary colours swapped (AssetTable row AID_ギルキルス; p1rec/gil_colour_swap.py). His Cavalier armour plates are now tan/gold, cloth and glow stay crimson, dissolve edge gold.
+- + tiers that did not replace their base (p1rec/tier_pairs_fix.py, run after build_gl_skills.py / build_pair_skills.py):
+  Price in Flesh (Gilchris), Play with Prey (Lechner), Undertow and Unbroken Core (Eishet), Ember Mark (Yanjin) had
+  separate names and equal or missing tier data. Now X＋ shares X's name with 引数 MID_Plus, 習得優先 1 -> 2,
+  装備優先 200 -> 210, like Reversing Palm. The base names (and Reversing Palm's) got the argument tag the game's own
+  tiered names carry, without which the "+" is not printed.
+- Saves (p1rec/dedupe_tiers2.py on save2_out and save3/out; backups savebak_tiers2 / savebak_tiers3): every unit keeps
+  only the highest tier it owns of each line. 21 units in 26 of 28 saves (+ the Lv 71 Auto), mostly class-mastery
+  tiers the later save builds had brought back (e.g. Centurio Corundum Guard / + beside ++).
+- Rider armour (owner-supplied CD_426a-d male, CD_427a-b female; w_armor/armor_colour.py): same treatment as the
+  horse armour - dark plates on the colour mask's green channel (secondary colour) and lifted in the base colour;
+  the cape stays on the primary colour. Character/CD/426a-d, 427a-b, in both packs.
+
+## 1.4: "no difficulty changes" packs (p1rec/make_nodiff.py, built by package.sh)
+- Every release now has four zips: with / without outfits, each also as "no difficulty changes".
+- That version leaves out: the Hard enemy buff (SID_難易度_強化 back to the base game: ×1 multipliers, hidden Hit +30
+  restored; folder "Hard Enemies +10 Levels" removed), enemy-only class skills (Job.bin 敵軍スキル back to the base
+  game's, 137 classes) and the Hard bosses' extra skill (Person.bin difficulty rows and links back to the base game's:
+  17 rows, 54 links), and 12-enemy skirmishes (Gmap.bin member lists back to the base game's, the 44 encounter maps
+  removed). Enemy levels following your army stay. README of that version says so.
+
+## 1.4: Shenlo, Churness, Chiara recruitable; Cleobulus -> Druid, Myson -> Dancer (untested)
+- Builders (p1rec): build_c5_skills.py, build_c5_data.py, c5_supports.py, build_c5_msgs.py, build_c5_extras.py,
+  build_c5_facility.py, bird_data.py + bird_build.py, perch_react.py, situation_dagsion.py, c5_voice.py; saves c5_save.py
+  (c5_pre.py / c5_post.py), c5_save_copy.py, then dedupe_tiers2.py. Backups p1rec/bak_c5/.
+- Shenlo (PID_シンラ, roster 83, JID_覚者): Iron Litany (kill: Str+2 / Mag+2, max +6), Wrathful Visage / + (fists,
+  attacking first: follow-up regardless of AS, Mag÷2 / Mag %), class ability Pilgrim's Fist (foes within 2 Mag-4; kill
+  restores 10 HP). LID_シンラ: all eight Kunlun spells from Lv 1 (the unlocked copies), fists Curtail Magic / Mystic Blow
+  / Battle Rush / Power Combo, white Heal / Silence / Restore / Ward. Starts with Zagreia + Ogreskull Mask; saves also
+  carry the Dark versions. Zagreia is a physical gauntlet. PRF_死の宣告者 taken out of his profile group.
+- Churness (PID_チルネシュ, 84, JID_シャドーシーカー) / Chiara (PID_チェイエン, 85, JID_マスターアーチ): the game's
+  Siblings in Step (+20 Hit / Avo beside the twin) kept, plus +10 beside any ally through an ally-count chain (the two
+  stack to +30 beside the twin); Killing Angle / + (foe attacks first: Crit+15 / +30); Hare's Leap / + (move 2 / 3
+  after combat); class abilities Warden's Volley and Huntress's Tally. Affiliation BID_アラゴ軍.
+- Cleobulus: recruit class JID_ドルイド; Chief Scholar (allies within 2 Mag+3), Scholar's Rebuke / + (magic hit: Res-4 /
+  -6); Stern Lecture's class marker Ovate -> Druid. Myson: JID_踊り子; Sophist's Gaze (foes within 2 Hit-10), Riddler's
+  Step / + (half damage, Lck÷2 / Lck %); Sage's Riddle for Dancer = halve foe's Hit (Mag %) + allies within 2 Res+3.
+- Growths +10 (three new), bond table 81 -> 84, nine special-support rows (the twins' row has Hit+10 and Avo+10), scout
+  rows, recruit-allow rows, fast-travel variables, whereabouts, hub rows (Shenlo Tue at Hong Hua's spot; twins Sat at
+  Aswan's and Anna's spots; no overlaps), profiles, perch rows, all line families EN + CN (666 + 90 + 126 + 42 lines).
+  Voice: Shenlo from six of his event-free battle lines; Churness and Chiara have only their defeat line in the game,
+  used on bad-outcome lines, otherwise silent.
+- Saves: support tables 81 -> 84 (all max); Shenlo, Churness, Chiara, Cleobulus and Myson (the last two were not in the
+  saves) added at army level to 28 saves and clear rosters; lower skill tiers removed again.
+- Chinese names fixed in the Gilchris / Lechner text (22 lines): 亚拉格, 亚丝望, 贝特兰, 鞑古席翁, 卡西托 as the game writes them.
+- Wrathful Visage / + (owner): when it triggers it also swaps Shenlo's own Str and Mag for that combat (the game's Str/Mag Shift effect row SID_攻転効果 added to 付与効果スキル beside the forced follow-up; no lingering status). Help text EN + CN updated.
+- Map markers (owner): units put into saves by editing had no 面識_<name> flag, the condition of their fast-travel entry;
+  saves now set it for the nine added units (p1rec/add_met_flags.py; 加入_ and other units' flags untouched). Gilchris
+  and Lechner also had no ファストトラベル_<name> variable at all: two rows appended to Variable.bin (copies of Maria's)
+  and Lechner got a fast-travel help line (p1rec/ft_vars_gl.py).
+- Underworld look (owner, Shenlo): AssetTable rows 2230 / 2248 / 2259 / 2263 / 2308 (Shenlo, Gilchris, Churness, Chiara,
+  Lechner) excluded for the playable person through a forced marker SID_<name>本人, as for Maria (p1rec/c5_fix_look.py).
+- Myson's Sophist's Gaze is a forced personal skill (was a Lv 1 list row that did not show). Saves: a fifth equipped
+  ability for the nine added units (four of five slots were filled), Myson's list entry removed (p1rec/c5_fix_saves.py).
+- Saves: 加入_<name> (joined) also set for the nine added units (owner); the owner's latest Auto (bdf82fd0) updated: met flags, fifth ability, Myson's list entry, lower tiers removed.
+- Map / People markers (fast travel) of the nine added units now switch on with the game's own joined flag (加入_<name>) instead of the met flag, which nothing sets for scouted recruits (ft_joined.py).
+- Skill tier groups (skill_tiers_fix.py; run it again after any builder adds skill rows). The game groups skills by
+  table order: 習得優先 0 ends a run, a row with 習得優先 >= the previous row's joins its group, and a unit keeps only the
+  highest tier of a group (code at 0x6FF85C / 0x8535A0). Rows added at the table's end had formed groups out of
+  unrelated neighbours, so a unit's Lv 35 ability pushed its personal skill off the unit and out of its learned list
+  (Myson, Shenlo, Eishet; Yanjin was exposed too). Now every family (same 名前, 習得優先 > 0) sits together in ascending
+  order after its lowest tier, and 13 untiered skills are back at 習得優先 0 (兄妹の連携, 妹兄の連携, 氷鏡の加護（ジュラ）,
+  FW_狩猟の歌, FW_守りの歌, FW_祈りの歌, FW_献潮, FW_炉心, FW_近衛, FW_放犬, FW_鉄経, FW_学頭, FW_詭弁). No other field of
+  any row changed (checked row by row). SID_[e]FW_zz_exclpad is the last row again, so the class-ability patch can
+  also take away the class abilities of the units added after it (Yanjin, Gilchris, Lechner, Shenlo, Churness, Chiara).
+- Saves: personal skills the game had dropped were put back (owner's Auto: Eishet, Shenlo; Route2_Seo: Maria).
+- Map / People markers of the nine added units are back on the met flag, as the base game has them (owner's choice).
+- Cleobulus / Myson brought in line with every other playable person: Person フラグ 63 -> 39 and the nine stat caps
+  99 -> 255 (they still had the values of the non-playable originals; all 82 other army members have 39 / 255).
+- Saves: Cleobulus's equipped ability list held 魔法指揮＋＋ (a command, 種類 2) - the game showed a locked '--' slot.
+  It is now among her equipped arts (in place of 剛撃) and the ability slots hold abilities only (cle_slot_fix.py;
+  the script also asserts that no unit in a save has a wrong-kind skill in either equipped list). c5_save.py /
+  up_save.py loadout corrected the same way.
+- Baozi (PID_ヒョウシ, The Cavalier, roster 86), Dyan (PID_ダヤン, Swordmaster, 87), Orpheus (PID_オルフェウス, Wiseman, 88)
+  added as recruits, kits approved by the owner. Builders: build_b3_skills.py, build_b3_data.py, b3_ft_vars.py,
+  situation_dagsion.py, b3_supports.py, b3_fix_look.py, build_b3_msgs.py, build_b3_extras.py, build_b3_facility.py,
+  bird_data.py / bird_build.py, perch_react.py, b3_voice.py, then skill_tiers_fix.py.
+  Skills: Glib Tongue (SID_FW_巧舌), Cheap Shot / + (SID_FW_奇手), Lone Rider (SID_FW_ucls_ヒョウシ, marker chain
+  SID_[e]FW_孤騎[...] switches it off while an ally is within 2 spaces); Flawless Plan (SID_FW_万全), Hamstring / +
+  (SID_FW_断筋), King's Retinue (SID_FW_ucls_ダヤン + SID_[e]FW_王臣[...]); Long Vigil (SID_FW_久候), Solomon's Key / +
+  (SID_FW_王鍵), Steward of Solomon (SID_FW_ucls_オルフェウス). Growths: Baozi / Dyan game's +10; Orpheus new
+  (50/20/80/55/45/60/30/80/70), base stats 23/3/11/7/6/8/4/10/9; his structural person fields copied from Baozi's row.
+  Bond table 84 -> 87, 9 support-bonus rows (360 total), 27 scout rows, 3 recruit-allow rows, fast-travel rows (met
+  flag), Situation rows, hub rows (Sat at Long's spot / Tue at Bonaventure's spot / Fri at Anatolia's spot), profile,
+  perch rows, all line families EN + CN. Voice: Baozi and Dyan point at their own voiced story / battle lines; Orpheus
+  silent (his four voiced lines are driven by cutscene events). Underworld look excluded for Baozi / Dyan.
+  Saves: b3_save.py (tables to 87, three units at army level from Maria's record), add_met_flags.py (met + joined).
+  Untested in game: everything; in particular Orpheus's story model in battle, Lone Rider's switch-off chain,
+  Solomon's Key firing after a heal.
+- Added recruits join in the starting class of the game's own default list at level 1 (start_class.py; owner's choice):
+  Yanjin / Shenlo / Cleobulus / Myson JID_シャーマン, Gilchris JID_ガーディアン, Lechner JID_ローグ, Churness / Chiara JID_猟兵,
+  Baozi / Dyan JID_闘士, Orpheus JID_呪い師 (no list of his own: lowest class of the Wiseman line), Eishet unchanged
+  (her list holds only The Eternal). 固定成長 1 was already set for all. Class abilities stay tied to the classes chosen
+  earlier. Saves not touched (they keep the units in those classes).
+- Fast-travel variables of the added recruits (Maria, Gilchris, Lechner, Baozi, Dyan, Orpheus) moved from the end of
+  Variable.bin (section MS限定, not kept in the save) to rows 970-975, right behind the game's own block in section 限定
+  (var_section_fix.py; rows moved whole, section labels verified). Before this, their "met" marker was lost on reload:
+  name back to the not-met colour and no entry in the People tab.
+- Gilchris joins as JID_兵士, Lechner as JID_猟兵 (owner's choice).
+- Starting gear: Silver +3 -> iron for Gilchris, Churness, Chiara, Baozi, Dyan, Orpheus (build_shard.py). Unique
+  starting weapons of Eishet, Shenlo, Lechner untouched. Saves not touched.
+- Yanjin's Part 1 Dagsion row carries 加入中 イシエト; his scout rows already required 加入_イシエト. Eishet's scout rows:
+  support 3, Renown 12 (verified, all nine routes).
+- Megalith Shard (IID_FW_石標の欠片, cloned from Solel's Permission; MIID_FW_MegalithShard EN + CN). Orpheus's nine scout
+  rows: 種類 1, item x5; scout lines m05-m08 added EN + CN. New files HubDispos/Dng_041/044/045/046/047.bin: one chest
+  row appended to オブジェクト_A1, 2.2 units beside the 'A2から' locator, both item slots = the shard. All other rows
+  verified identical to the game's. Dng_040 (Catalina, the story Megalith) left alone.
+  Untested in game: chest position (could sit in a wall), whether an appended chest keeps its opened state.
+- Megalith Shard and the five chests replaced (owner's request; build_vlog.py, build_vlog_msgs.py):
+  items IID_FW_音声記録_001..006 (Voice Log No. 001-006, EN + CN, each with its own description), one pickup spot
+  (オブジェクト タイプ 4, Obj_Obj_Gmc_Hub_DropItem_Eff_A000, label FW_音声記録_00N) appended to オブジェクト_A1 of
+  Dng_040/041/044/045/046/047, 2.2 units beside the 'A2から' locator; every other row verified identical to the game's.
+  Orpheus's nine scout rows: 種類 1, IID_FW_音声記録_006 x1 (the table has one item field, so six different items
+  cannot all be required). Scout lines m01-m08 rewritten around his search for Anatolia.
+  His Part 1 Dagsion row carries アセットフラグ ['SID_電子兵'] (the look token AssetTable row 6181 keys on).
+  Untested in game: whether アセットフラグ accepts a SID_ token (if not he simply looks normal), spot positions,
+  pickup state of an appended spot.
+- Voice Log spots chained (owner's request): six variables 拠点_開封_FW_音声記録_001..006 (copies of 拠点_開封_ジ・エターナル,
+  rows 708-713, section 限定; all other rows verified unchanged). Each spot: script slot 4 オブジェ実行フラグオン [its flag]
+  (the game's own chests in Dng_022 use the same script), spots 002-006 also slot 1 フラグチェック [previous flag].
+  Spots moved onto the approach centre line, 3 units out from the 'A2から' locator, away from the door.
+  Untested in game: whether オブジェ実行フラグオン fires for a タイプ 4 pickup (the game only uses it on chests); if it
+  does not, No. 002 never appears.
+- "Not Recruitable" on recruits added after a save passed the story's recruiting step: the People tab label and the
+  recruit talk need the per-person switch 勧誘_<name> (scout check at 0x911a00, result bit 0x10 when it is 0; renown,
+  support, required flags and "met" do not affect the label). Only the timeline step メインスカウト許可 turns it on, once per
+  route (Cai 2/20, Leda 3/4, Theodora 3/8, Dietrich 3/27). invite_events.py: 31 walk-in event ranges in イベント_A1_1部
+  (label FW_勧誘_<name>), one per person the mod added to that list who has a Part 1 Dagsion row, centred on that spot
+  (12 units, +4 for each further person sharing the spot), condition 同期_日付_スカウト可能_メインPC, action フラグオン 勧誘_<name>.
+  Untested in game: that フラグオン can set 勧誘_<name>, and that stacked ranges all fire.
+- Still open: names of added recruits going back to the not-met colour after talking to someone else. Moving the
+  fast-travel variables into section 限定 did not fix it; cause not found yet.
+- Owner chose a code patch over the walk-in ranges: the 31 FW_勧誘_ event rows are removed again (Hub_000.bin back to the
+  previous build) and the new folder `Recruit Without Story Switch` holds one patch (exefs/recruit_switch.py):
+  0x911ef4 and 0xeb0358, `cbz w8` after reading the 勧誘 value -> nop. A character without the flag is still refused.
+  Side effect: route lists カイ篇/ディートリヒ篇/セオドラ篇/レダ篇_スカウト禁止 and サブスカウト禁止 no longer block. Untested in game.
+- Gilchris's class ability Tyrant's Command now belongs to Castle Knight (owner's request): 必要スキル marker
+  SID_[e]FW_job_ザ・キャバリアー -> SID_[e]FW_job_フォートレス on SID_FW_ucls_ギルキルス and SID_[e]FW_ucls_ギルキルス; help text
+  [Castle Knight] / 【要塞】. Saves not touched: Gilchris is The Cavalier there, so the ability is off until he
+  reclasses to Castle Knight.
+- Class abilities staying on after a reclass (units added after Long): in builds before the skill-row reorder
+  (skill_tiers_fix.py), the pad row SID_[e]FW_zz_exclpad was row 3422 and the class-ability rows of Eishet, Yanjin,
+  Gilchris, Lechner, Shenlo, Churness, Chiara, Myson sat above it, outside every person's exclusion range, so the code
+  patch could not take them off. Since the reorder the pad is the last row. New packaging guard
+  check_class_abilities.py (run by package.sh) refuses to build if any class ability is out of range, lacks 表示 bit 15,
+  or names a class marker no Job carries.
+- Eishet never appeared in the People list: the list needs a variable ファストトラベル_<PID name> (0x1234ca0 tests that it
+  exists), and hers had been put on the game's unused row ファストトラベル_イリアナ. New row ファストトラベル_イシエト (row 982,
+  section 限定, condition 面識_イシエト); the イリアナ row is back to the game's own values. Every other playable person
+  has its variable (checked; Eshmel has none in the game either).
+- Gilchris's class ability also grants +1 gambit use (owner's request): new hidden row SID_[e]FW_ucls_ギルキルス[計], a copy
+  of Centurion's gambit row (効果 39, 値 1, Castle Knight marker), added to his 強制スキル; help text EN + CN updated.
+  skill_tiers_fix.py re-run (pad row last), check_class_abilities.py clean (175 rows). Saves not touched.
+- Class abilities still on after reclass for Eishet, Yanjin, Gilchris, Lechner, Shenlo, Churness, Chiara, Baozi, Dyan,
+  Orpheus (Cleobulus / Myson fine): the game's skill number is the row's own number (header +0x16), not its place in
+  the file. The pad row had number 3574 and those abilities 3589-3697, outside the exclusion range; the earlier check
+  compared file positions and passed wrongly. skill_number_fix.py (now run by skill_tiers_fix.py): all 692 mod-added
+  rows renumbered 3006-3697 in file order, pad row highest; the game's own rows keep their numbers; no field changed.
+  Same cause fixed for tiers: a + tier is now numbered right after its base (e.g. Hare's Leap / Hare's Leap+), so a
+  unit keeps only the higher one. check_class_abilities.py compares numbers now. Untested in game.
+- + tiers added to the game's own skills showed next to their base: the base kept its game number (e.g. Storm 497), far
+  from Storm+ / Storm++. skill_number_fix.py now moves the whole family: 17 of the game's rows (暴風, 殺意, 獣の衝動, 直撃,
+  勝利の風, 夜光, 鋼玉の守護, 弓姫, 猪突猛進, 冷静沈着, 神秘の加護, 戦神の眼, 銀の精神, ピュトーンの流儀, 業師, 大魔結界, 冥炎の主) get new
+  numbers directly before their + tiers; every family is numbered between two tier-less rows. Verified by number order:
+  no group mixes different skills, no family is split, the game rows left behind form the same groups as in the game.
+  709 rows renumbered 3006-3714, pad row highest. Untested in game.
+- Dyan's class ability King's Retinue now belongs to Shadow Seeker (owner's request): marker SID_[e]FW_job_ソードマスター ->
+  SID_[e]FW_job_シャドーシーカー on both rows; help text [Shadow Seeker] / 【探影者】. Saves not touched.
+- Gilchris redesign (owner's wording; gil_redesign.py):
+  Royal Guard: SID_FW_近衛 is an ally aura of 2 spaces handing out the new state SID_[e]FW_近衛[護] (half damage when
+  attacked, Trigger % = the defender's own Def); his own row SID_[e]FW_近衛[効果] no longer needs an adjacent ally.
+  The old chain rows [味方カウント] / [m] are unused now.
+  King's Order: area version (選択方法 4, RID_範囲２, 1-2 spaces, 攻撃 3 as the game's area songs), still once per map.
+  Tyrant's Command: shown row is the gambit +1 row (body of Aswan's), act-again row kept; Hit-15 aura row [h] and the
+  extra gambit row [計] unused (removed from 強制スキル).
+  Growth: armour rank 3 Narrow Defense -> Armored Move. Help texts EN + CN. Saves not touched.
+  Untested in game: an area command art that is not a Blaze Art; the half-damage state given by an aura.
+- Gilchris armour list, the game's usual layout (owner's choice): rank 3 Narrow Defense (back), rank 5 Armored Move,
+  rank 7 Armored Move+, rank 11 Luck Fend. Armored Leap and Spearblock leave his list.
+- Hidden bond for Gilchris and Lechner (owner's choice), built like Eishet's / Yanjin's: markers SID_[e]FW_mk_Gilchris /
+  SID_[e]FW_mk_Lechner (+[e]); SID_[e]FW_Gilchris_with_Lechner: next to Lechner, Hit+30;
+  SID_[e]FW_Lechner_with_Gilchris: next to Gilchris, Crit+15 and Avo+15. Added to their 強制スキル. Untested in game.
+- Lechner hidden ability Blood Scent (owner's choice): SID_[e]FW_Lechner_bloodscent, a hidden copy of the game's
+  "if foe is damaged" skill (foe max HP != HP), Hit+15 and Atk+3; added to his 強制スキル. Untested in game.
+- King and Hound bond range: within 2 spaces (marker auras 外射程 2) instead of adjacent.
+- Shenlo (owner's wording): Iron Litany caps at +10 (stack 重複数 3 -> 5; help EN + CN). Kunlun spells by level instead
+  of all at Lv 1: Lv 1 Glass Wheel, Stone of Lament; Lv 10 Wandering Wall; Lv 15 Shattering Fist; Lv 25 Sword of
+  Judgment; Lv 40 Sandstorm Battalion; Lv 45 Hulking Help; Lv 55 Earth's Jaws. Saves not touched.
+- Hidden bond Shenlo / Baozi (owner's numbers): within 2 spaces of each other Shenlo's Str x2 and Baozi's Mag x2.
+  Markers SID_[e]FW_mk_Shenlo / SID_[e]FW_mk_Baozi (+[e], range 2); SID_[e]FW_Shenlo_with_Baozi sets the Str rate
+  (field 力, float) to 2.0, SID_[e]FW_Baozi_with_Shenlo the Mag rate; the game uses the same rate fields at 1.5 for
+  the Part 3 songs. Added to their 強制スキル. Untested in game.
+- Churness hidden ability Cull the Weak (owner's choice): SID_[e]FW_Churness_cull, against a foe below full HP Crit+10 (same condition row as Lechner's Blood Scent); added to his 強制スキル. Untested in game.
+- Chiara hidden ability First Blood (owner's choice): SID_[e]FW_Chiara_firstblood, against a foe at full HP Hit+20 (foe condition as in the game's Surprise Arrow effect row); added to her 強制スキル. Untested in game.
+- Cleobulus redesign (owner's numbers): Chief Scholar aura row SID_FW_学頭[h] 魔力 +3 -> 0, 魔力 rate (field 88) 1.5
+  (same field/value as the game's SID_[e]熱狂の歌_３部[効果]); Scholar's Rebuke / + debuff rows 魔防 -4 / -6 -> -5 / -10;
+  help texts EN + CN. Hidden bond Master and Rival (owner's choice): SID_[e]FW_mk_Cleobulus / mk_Myson (+[e], range 2),
+  SID_[e]FW_Cleobulus_with_Myson (魔力 rate 1.5), SID_[e]FW_Myson_with_Cleobulus (幸運 rate, field 91, 1.5); all four in
+  the two units' 強制スキル. Untested in game.
+- Owner: Myson's side of Master and Rival should be his own effect. SID_[e]FW_Myson_with_Cleobulus: 幸運 rate 1.5 -> 1.0, 回避 +25 (Cleobulus's side unchanged, Mag x1.5). Untested in game.
+- Owner: keep the previous effect. SID_[e]FW_Myson_with_Cleobulus back to 幸運 rate 1.5, 回避 0.
+- Myson hidden ability Last Word (owner: Lck x1.5): SID_[e]FW_Myson_lastword, timing 2 row with own-HP condition 1012 <= 1014 (50%), 幸運 rate 1.5; in his 強制スキル beside the bond row. Conditions on timing-2 rows have a game precedent (戦車兵の道[LV35]) but not with an HP test. Untested in game.
+
+## 1.4: Baozi redesigned as a gauntlet War Monk (owner's request, untested)
+- Person PID_ヒョウシ: starting gear IID_鉄の籠手 + IID_傷薬 (was iron lance / axe); skill ranks 剣 7 -> 0, 槍 11 -> 0,
+  斧 11 -> 5, 格闘 5 -> 11, 白魔 0 -> 7, 歩兵 0 -> 11, 騎馬 11 -> 0, 指揮 5; aptitudes 格闘 / 白魔 / 歩兵 = 1 (槍, 斧, 騎兵 cleared);
+  自動成長適用技能 4615 -> 4436. Join class stays JID_闘士 (base class of the gauntlet line). Personal, level skills, learnset
+  and the Shenlo bond unchanged.
+- Class ability: Lone Rider [The Cavalier] -> Sucker Punch / 出其不意 [War Monk] (owner's option 3). Shown row
+  SID_FW_ucls_ヒョウシ = Chiara's first-strike body with Lck (timing 3, enemy phase, 1016 >= 1005, grants SID_先制反撃効果);
+  hidden row SID_[e]FW_ucls_ヒョウシ grants SID_必殺無効 (as Cleobulus's); both require SID_[e]FW_job_バトルモンク.
+  Icon IconSkill_SID_後の先. SID_[e]FW_孤騎[周囲] taken out of his 強制スキル (the three 孤騎 helper rows stay in Skill.bin, unused).
+- Hidden ability Slippery (owner's choice): SID_[e]FW_Baozi_slippery, own HP <= 50%: Avo+30 (condition copied from the
+  game's 窮地の回避術).
+- Saves (baozi_monk_save.py, backup savebak_baozi): every Baozi record, army and clear roster, in 27 saves -> class
+  JID_バトルモンク; arts Fading Blow, Razor Fist, Assassin's Fist, Strike and Heal; abilities Fistfaire, White-Magic Mastery,
+  Cheap Shot+, Infantry Move+, Combat Advantage; items Silver Gauntlets+3, Concoction, four white spells. Four early
+  saves have no Baozi.
+- Dyan hidden ability Turncoat (owner's choice, backstab theme): SID_[e]FW_Dyan_turncoat, clone of Flawless Plan's
+  "unit attacks first" row (立場 3) with 効果対象 1 (foe, as the game's Dark Rays) and 回避 -20, 必避 -20; in his 強制スキル.
+- Saves (dyan_seeker_save.py, backup savebak_dyan): every Dyan record, army and clear roster -> class JID_シャドーシーカー,
+  so King's Retinue is active. Skills and items unchanged (sword arts, Silver Sword+3). Untested in game.
+- Orpheus redesign (owner's wording): Long Vigil is now an aura. SID_FW_久候 = ally aura range 1-5 (timing 14) granting
+  SID_FW_久候[h] (守備 / 魔防 rate 1.5, shown status); own copy SID_[e]FW_久候[自] (same rates, off under 個人スキル無効) in his
+  強制スキル. The old enemy-phase Def+5 / Res+5 is gone. Steward of Solomon: the ally status SID_FW_ucls_オルフェウス[h] no
+  longer gives Lck+5; it is a timing-4 row that puts SID_必殺無効 on the ally's foe (the game's own "foe cannot crit"
+  form, 効果対象 1). "Unit cannot be silenced" kept. Texts EN + CN.
+- Orpheus hidden bond Found at Last (owner's choice): SID_[e]FW_mk_Orpheus (+[e], range 2), SID_[e]FW_Orpheus_with_Anatolia
+  (魔力 rate 1.5, needs Anatolia's existing marker), SID_[e]FW_Anatolia_with_Orpheus (回避 +20) added to PID_アナトリア.
+- Fix: Baozi's Sucker Punch hidden row had 効果対象 3 (self), which would have stopped Baozi's own criticals; now 1 (foe),
+  as Cleobulus's row. All untested in game.
+
+## 1.4: People tab drops unrecruited added units after any talk (owner's video, 2026-11-29; fix untested)
+- Video: before talking to Creek the Dagsion People list holds Baozi, Gilchris, Dyan, Lechner, Orpheus; after the talk
+  they are gone while Long, Churness, Chiara, Shenlo, Yanjin stay. The five are exactly the unrecruited units whose
+  ファストトラベル_<name> variable is a row the mod added; the ones that stay use rows the game already has.
+- Every Variable.bin row has its own number in the row header (+0x16), rising with file order, game rows 13..2753 with
+  gaps. The added rows had 2754..2766: above every game row and above the first MS限定 row (2260), although they sit in
+  section 限定. Working assumption (not proven in code): something run at a talk goes by this number, as Skill.bin does.
+- var_id_fix.py: the seven added fast-travel rows moved behind AID_イシュマールフード (numbers 1265..1271, the seven unused
+  numbers right before ファストトラベル_カイ); the six voice-log rows behind ローカル_第二部_ダグシオンに暗雲が立ち込める (989..994).
+  Checks: numbers strictly rising and unique, highest number 2753 again, every game row same order / number, section
+  labels on the same rows. Backup p1rec/bak_baozi/Variable.pre_idfix.bin.
+- Saves (gil_ck_save.py, backup savebak_gil): Gilchris -> JID_フォートレス in every record that was not already that class;
+  Armored Move+ equipped, Intercept learned, items kept. The owner's own Auto already had him as Castle Knight in the
+  army: that record is untouched (only its clear-roster copy changed).
+
+## 1.4: Castor - riding pose and own learnset (owner's report, untested)
+- Report: mounted Castor stands inside the horse as if on foot. The game's AssetTable row 2243 gives him his on-foot
+  lance animation set AB_110MA_W2 on [AID_カストール, デフォルト衣装, 槍] (and [.., JID_ガーディアン, 槍]) with no on-foot test; the
+  game's rows of that kind for playable lords (Cai 1646, Theodora 1678) also require SID_歩兵. He was never playable, so
+  the game never needed it. Condition is now [AID_カストール, デフォルト衣装, 槍, SID_歩兵]; second group unchanged. Changed in
+  Mods/romfs AssetTable.bin and in the "Timeskip looks in Part 1" copy (AssetTable_P0.bin has no such row). Only that
+  row differs. This covers the lance case; other weapons have no Castor-specific animation row.
+- LID_カストール held only Windstorm+ / ++ (levels 20 / 35). castor_fix.py appends 41 rows the way the other added units
+  were built: Centurio's weapon / rank rows, with Castor's own sword arts (Sunder, Finesse Blade, Gale Blow, Windsweep)
+  and lance arts (Flowing Spear, Quick Thrust, Vanguard Spear, Raging Tempest). Every other group in Growth.bin compared
+  equal to before. Saves not touched.
+- Owner: Castor needs a full learnset of his own for every weapon class. castor_full.py: all 41 weapon / rank rows of
+  LID_カストール are now his own picks (no Centurio rows left except three single skills that coincide), each type's set
+  checked different from every other unit's set for that type, each pick taken from what the game teaches at that rank.
+  Axe Smash / Spear Buster / Devilwind Flurry / Double Swing; bow Warning Shot / Leg Shot / Arrowcrack / Calm Call;
+  gauntlet Cautious Blow / Beatdown / Jack Hit / One-Two Punch; black ウィンド / サンダー / シェイバー / アイスブレード; white ライブ /
+  レスト / リカバー / バリアー; command Attack Formation / Lend Speed / Attack Formation+ / Lend Speed+ / ++; infantry Evasion /
+  Avoid Fatality / Evasion+ / Infantry Canto; armour Defense Stance / Spearblock / Pursuit Defense / Strength Fend.
+  Other groups in Growth.bin equal to before. Untested.
+
+## 1.4: voice-log hints, iron starting gear for the last three (owner's request, untested)
+- Voice Log No. 001-005 descriptions (Item.msbt EN + CN) rewritten so each names the Megalith that holds the next log:
+  001 (Katarina) -> Hannibal, 002 -> Hypatia, 003 -> Cassiopeia, 004 -> Ptolemaios, 005 -> Magellan; place names as the
+  game writes them (Spot.msbt). No. 006 unchanged. Line limits kept (46 / 20 characters, 3 lines).
+- Starting gear (game side only, saves not touched): Eishet IID_邪斧ヴェレルハイト -> IID_鉄の斧; Shenlo IID_邪甲ガゼリア +
+  IID_鬼面の髑髏 -> IID_鉄の籠手; Lechner IID_マーズの闇剣 + IID_アガゼの弓 + IID_ヘダグの闇弓 -> IID_鉄の剣 + IID_鉄の弓. A fresh recruit
+  no longer brings those unique weapons.
+- Owner: voice-log pickup spots must be next to the chamber entrance, on the dungeon side. They were on the centre line
+  8 units from the A2 gate (3 units past the 'A2から' return spot; 12 in Dng_045, 6 in Dng_047). Now in area A1, 2.5 units
+  in front of the 'A2へ' gate range and 2.5 units to the side of its centre (gate ranges are 11.8-14 wide), at the
+  return spot's height. Only the x / y / z of the six pickup rows changed (files compared with the backup
+  p1rec/bak_baozi/dng_prespot). Walls are not in this data, so the exact spot needs an in-game look.
+
+## 1.4: default outfit drops the cape in mounted classes (owner's request, untested)
+- The game does this for Jasmine and Centurio only: row [AID_x, デフォルト衣装, SID_乗り降り] -> body 'CD_nnn(-A)' (the '(-A)'
+  suffix hides the model's part A; Dietrich's own マント無し row and the chariot rows use it the same way; Ishmael's
+  no-cape form is '(-AB)'). SID_乗り降り is carried by the 40 mount / dismount classes (not chariots or elephants), so
+  the cape is off in those classes whether mounted or dismounted, as for Jasmine.
+- cape_mounted.py appends such a row for every character whose default-outfit body is a model the game itself uses
+  with '(-A)' somewhere (132 models known to have that part). Rows are appended at the end; a row is skipped where a
+  later row already replaces that body, and '!3部' / '3部' is added where the character has a separate Part 3 look.
+  With-outfits table and the "Timeskip looks in Part 1" copy: 29 rows (Ishmael's 10 bodies, Theodora, Ultand, Goliath,
+  Gaitz, Dante, Simon, Diego, Seteth, Lysander, Sirocco, Mikaela, Daitou, Kouka, Io, Zarkone, Benditz, Cleobulus, Myson,
+  Gladius). No-outfits table (built by make_exclude.py from its own rows): 36 rows, which also cover the Part 1-2 looks
+  of Dietrich, Leda, Anatolia, Tialla, Buccaneer, Daitou. Not covered: characters whose model is never used with
+  '(-A)' in the game's data (no proof the part exists), and Sirocco's Part 1-2 look (bow-specific rows follow it).
+- asset_cond8.py: AssetTable 条件 is string[,] with 8-byte elements in the game's file; rows edited earlier through
+  SK.nested (Maria / added-unit look fixes, Castor's riding row) had 16-byte elements. All such lists rewritten with
+  8-byte elements (39 rows in the main table, 32 in the timeskip copy), content unchanged; make_exclude.py runs it too.
+
+## 1.4: Cai route - desert paths and checkpoints opened (owner: "open all the paths"; untested)
+- Report: on Cai's route the player is in the desert (opened to Cai in 1.3 through Kayen Stronghold) and cannot leave,
+  "all the other exits are locked". The spot he stands on is not known.
+- open_paths.py on Gmap.bin (backup p1rec/bak_baozi/Gmap.pre_openpaths.bin):
+  1. 関所 カイ禁止 1 -> 0 on the six checkpoints still closed to Cai: Musta Bridge, South Zorto, Lemont, Sylvas Hold,
+     Liza Hold, Ludria. No checkpoint is closed to Cai any more.
+  2. Desert (region R_ニュシアデス and the 砂漠 branch nodes, 81 spots, not the Solomon-desert nodes): 到達時開放先 of 71
+     spots now also lists that spot's 限定到達解放先 entries (the maze's conditional openings) and every desert spot that
+     opens it, so reaching a node opens its neighbours both ways. 限定到達解放先 itself unchanged.
+  Every other row of every table in the file compared equal.
+- Not changed: Fezzan Gate (通行禁止, closed on every route), renown levels, the four checkpoints that wait for a Cai
+  side quest (Hugo, Libertas, Veletta Range, Fort Galcar) and Phrygia's story flag.
+
+## 1.4: owner's save folder updated; battalions and accessories for the twelve new units (saves only, untested)
+- Owner uploaded his save folder (000.zip): 29 files equal to the pack's saves from before 2026-11-29's class changes,
+  two game .bak files, and his own current Auto (80 units, the twelve at Lv 71, none with a battalion or accessory).
+  His Auto is the new p1rec/b3_saves/MyAuto (previous saves in p1rec/savebak_gear).
+- On his Auto: Baozi -> War Monk loadout, Dyan -> Shadow Seeker, Gilchris -> Castle Knight (the three scripts of
+  today), and Dyan's superseded Hamstring base tier removed from his learned list (tier_clean_save.py; it was the only
+  doubled tier left).
+- newunit_gear_save.py on every save (army and clear-data roster records): battalion / accessories
+  Eishet Alecto Morningstars / Giant's Ring, Dragonscale Amulet+3; Yanjin Brigid Spirit Squad / Magic Staff, Black-Wing
+  Amulet+3; Gilchris Noble Bodyguards / Silver Shield, Giant's Ring; Lechner Mahon Twilighters / Hunter's Ring,
+  Archer's Ring; Shenlo Hundun Squad / Magic Staff, Black-Plume Amulet+3; Churness Qilin Squad / Hunter's Ring, Haze
+  Badge; Chiara Breza's Bau Squad / Phantom Ring, Archer's Ring; Cleobulus Aragonian Mages / Magic Staff, Black-Wing
+  Amulet+3; Myson Troupe of Aesobos / Goddess Ring, Phantom Ring; Baozi Aegina Monks / Goddess Ring, Healing Staff;
+  Dyan Headsmen / Hunter's Ring, Nullwind Gem; Orpheus Secret-Art Wielders / Healing Staff, Goddess Ring.
+  Army units take a spare copy from the party's battalion list (or a new entry); a battalion's id is the 64-bit hash
+  of its row name (checked against the save). Roster records point at the clear-data store's entry, owner 0. All
+  battalions are rows the owner's save already has in its store (31-90, 91, 92, 97, 98). All 32 saves load and
+  hash-check afterwards.
+- Owner: Orpheus learns all white magic. orpheus_white.py: LID_オルフェウス gets 16 more white-magic rank rows (he had
+  Heal, Resquia, Regenera, Warp, Aura), each at the rank the game most often teaches it: rank 3 Laia; 5 Nosferatu, Torch,
+  Restore; 7 Recover, Physic, Seraphim, Emergis, Silence, Freeze; 9 Fortify, Rescue, Ward, Barrier, Berserk, Thanatos.
+  Several spells on one rank follows the game's own lists (Olympia, Troia). Left out: Starlight (Aurora's own) and Qi
+  Circulation (another added unit's own). Other groups in Growth.bin equal. Saves (orpheus_white_save.py, backup
+  savebak_white): every Orpheus record has the 21 spells as learned skills and as spells. Untested.
+
+## 1.4: Shenlo and Baozi shown in underworld form in the People tab, bath and dining (owner's report; fix untested)
+- Cause: on the Part 3 Ishmael route the game's timeline (Timeline_Part3_Ism rows 6 / 7, type 31) sets the asset flags
+  AID_シンラ冥将 and AID_ヒョウシ冥将 for the whole route - only for these two. Their underworld look row (AssetTable 2230 /
+  2233) matches on [AID_x, AID_x冥将]; the mod excluded the recruited person with the forced marker skill SID_x本人,
+  which works on the map, hub and in battle but not on screens that show a unit without its skills (People tab
+  portrait - the game adds the 冥闘士 portrait suffix when the unit has SID_冥界兵, which that row's キーワード gives - and
+  the bath / dining scenes). The other former generals have no such timeline flag, so they were fine.
+- look_pid_fix.py: the two conditional groups of the seven look rows (Shenlo, Baozi, Gilchris, Churness, Chiara, Dyan,
+  Lechner) also carry !PID_<name>; the PID_冥将_<name> group is unchanged, so enemy generals keep the look. Lists
+  written with 8-byte elements. The "Timeskip looks in Part 1" copy had never received the marker fix for these rows;
+  it now has the same seven rows. Only those rows differ from before. Not known: whether those screens carry the
+  PID tag (the game's own rows use PID_ tags only positively).
+
+### Capes on mounted units, second pass (1.4 wip)
+- The first version only took the cape off Ishmael. Reason: "(-A)" hides a different part on each model, and only Ishmael's bodies and Dietrich's CD_019 have a cape-off form defined by the game itself (its マント無し rows).
+- Removed the 19 rows that had no visible effect (Theodora, Ultand and the rest). Kept Ishmael's rows, added Dietrich's game-defined cape-off form while mounted (default outfit, no-outfits packs only: the with-outfits packs use his timeskip body CD_019y, for which the game defines no cape-off form).
+- The lifted cape of Cai, Tialla, Centurio, Ultand, Bonaventure, Tobias and Esmeralda on the Cavalier is not set anywhere in the game data tables (AssetTable Cavalier rows 599-612 are the same for everyone); it comes from those characters' model files, so it cannot be copied to other characters by a table edit.
+
+### Hub / facility audit of every added unit (1.4 wip)
+Found by comparing every hub table and message file against the game's regular recruits.
+- **Cleobulus, Myson**: the game ships them with no hub row and with nearly every line dummied out (text of NULs, no
+  speaker, no motion; 118 entries each). Now: a free-time hub row each (Mondays, two spots nobody uses that day);
+  monthly talk for every month of Parts 1-3 (the game's own Oct / Nov Part 1 lines kept); bath, theatre act / watch,
+  arena training, temple service, meal, food-like and task-strength lines, gift reactions, class change, level up,
+  world-map exploring / camp / banquet / condition lines, roster career / likes / hobby / title, scout info, defeat and
+  retreat lines. Voice: their reaction clips by mood (Cleobulus has Amaze / Furious, Myson Reply / Suggestion / Thought).
+- **Fortuna, Castor, Maria, Long**: arena training, temple service, world-map exploring / camp / failed capture and
+  task-strength lines (they had none of these).
+- **Jurah, Credna, Kalla, Mars, Smyrnos, Aurora, Anna, Klapka, Tahonia, Gladius**: arena training, temple service and
+  task-strength lines; exploring, gift-reaction and banquet lines the game ships dummied out; camp lines (also Aswan);
+  Gladius also meal / food-like / class change / level up / roster / scout info; Anna's December talk and Part 3 title.
+- **World-map condition lines** (desert, night, sea, long march, rough ground, tired, something hidden, enemy near): three
+  each for the fourteen newer units, as the game gives its recruits three or four.
+- **Defeat / retreat lines** that were dummied out or missing: Fortuna, Chiara, Churness, Orpheus, Jurah, Credna, Kalla,
+  Smyrnos, Gladius (Msg/Die is new in the pack).
+- **Profile.bin** (Fortuna, Castor, Maria, Long, Eishet, Yanjin, Gilchris, Lechner, Shenlo, Churness, Chiara, Baozi, Dyan,
+  Orpheus): placeholder values replaced by personal ones - theatre emotions (acting), liked / disliked plays (watching;
+  the three special plays liked, as for nearly every recruit), task strengths, speech; height and birthday where 0.
+- Eishet's fast-travel help line.
+- Not touched: Cleobulus / Myson ending text and Belhalla-route ranking quotes (still dummied out in the game's files).
+- Scripts: p1rec/cm_hub_rows.py, p1rec/hubfill/ (engine.py, d_*.py, run_*.py, profile_refine.py).
+
+### Capes (1.4 wip)
+- All cape-off-when-mounted rows removed (Ishmael and Dietrich too); cape_mounted.py is no longer run.
+- Test: Character/CD/348a (Guardian body). Cloth limits are bone user data in the model; the cape chains of CD_348a may
+  bend 5-40 degrees towards the body, capes that ride above the horse (CD_017y, CD_426) have no such limit. The test model
+  sets that inward limit to 0 on the cape chains only (13 floats, nothing else in the file changes).
+
+### Dancer / The Cavalier magic, Eshmel's class ability (1.4 wip)
+- Job.bin: Dancer 黒魔 -1 -> 0 (can use black magic), The Cavalier and its dismounted form 白魔 -1 -> 0 (can use white magic).
+  0 = usable with no class rank bonus, the value Dancer already has for white magic.
+- Eshmel's class ability Radiance: required class The Trident -> The Cavalier (both rows), help text tag updated (EN / CN).
+- Script: p1rec/cav_dancer.py
+
+### Cleobulus / Myson not in Dagsion (1.4 wip)
+- Situation.bin kept Cleobulus 'whereabouts unknown' / in Ribeira, Fina, Kassite through Part 1 and Myson as his companion
+  with no place; the hub and the People tab only show units whose current place is Dagsion. Their Part 1 rows now say
+  Dagsion (rows 560-565, 569), Myson's companion link removed. Script: p1rec/cm_situation.py
+- Capes: the lift on The Cavalier comes from its horse armour CD_298, which carries cloth colliders on the horse
+  (Loc_C_HipCol, Loc_C_Spine1Col, Loc_C_Spine2Col with 'col' data). Other mounted classes use other horse armour.
+
+### Cleobulus / Myson schedule, cape test 2 (1.4 wip)
+- Situation.bin (replaces the previous entry): Cleobulus keeps the game's village stays (Ribeira from Oct 1, Fina from
+  Nov 1, Kassite from Dec 1); his 'whereabouts unknown' periods (Jan 1 - Sep 30, from Dec 31) are Dagsion; Myson stays his
+  companion (unchanged row), so he is wherever Cleobulus is; both have Dagsion in their Part 3 row. Rows 560, 561, 565,
+  567, 571.
+- Costume.bin (checked, not changed): it is the game's ban list - for 47 characters the default outfit is forbidden on
+  mount / dismount classes (SID_乗り降り), on the Elephant Rider and on the Charioteer. It has no cloth or cape setting.
+- CD_348a cape, test 2: the riding posture differs by class (the Cavalier's idle sits about 12 degrees more upright than
+  the shared rider set AB_998), so with only the inward limit removed the cape still ran into the horse on other classes.
+  The three cape root joints now have a minimum outward angle of 15 degrees (cloth_y_angle 0 -> 15).
+
+### CD_348a cape with Cai's cloth setup (1.4 wip, replaces cape tests 1 and 2)
+- Built from the original CD_348a (the angle edits of tests 1 / 2 are gone). The cape chains ('M') now carry what Cai's
+  cape (CD_017y 'Mt') carries: no bend limits; cloth_param [0.5, 0.13] on the three chain roots; cloth_param2 [0, 0.25, 1]
+  and cloth_tag 2 on the first root; cloth_use_capsule on every joint. Not carried over: cloth_radius 0.01, cloth_quiver.
+- Written in place: file size and all offsets unchanged, 150 bytes differ (two name strings reused, the user-data records
+  and dictionaries of the 15 cape joints). Dictionary builder checked against 737 dictionaries of the sample models.
+- Tools: /home/claude/capework (skl.py, ud.py, resdic.py, cape_like_cai.py).
+
+### Ornius mounts: capes sinking into the rump (1.4 wip, test)
+- The birds carry the cloth colliders a rider's cape rests on as 'col' user data on Jnt_C_Hip [radius 0.37, length 0.05]
+  and Jnt_C_Tail [0.21, 0.3]; the armours CD_281 / CD_287 add none for the body. Enlarged to Hip [0.46, 0.15] and
+  Tail [0.29, 0.34] in BD_270a, 270b, 271a, 271b, 272a, 272b and CD_277 (which repeats them). Two float pairs per file,
+  nothing else changes. Script: /home/claude/capework/bird_col.py
+
+### CD_348a cape with Eshmel's cloth setup (1.4 wip, replaces the Cai version)
+- From the original CD_348a. Values of Eshmel's cape (CD_IsmM05 'Mt'): first chain root cloth_param [0.6, 0.15, 0.5],
+  cloth_param2 [0, 0.3, 1], cloth_tag 2, cloth_use_capsule; every other cape joint cloth_use_capsule + cloth_radius
+  (0.02 / 0.04 at the top to 0.07 at the hem, as on Eshmel); bend limits off. Not carried over (no free record on the
+  first root): its cloth_radius 0.02 and cloth_quiver; Eshmel's -10..45 degree limit on four lower joints.
+- In place, same size. Script: /home/claude/capework/cape_like_eshmel.py
+- Ornius colliders, step 2: Jnt_C_Tail radius 0.29 -> 0.66 (length 0.34). The armour's blue tail fan (CD_287 chains St / Sf /
+  Sr) stands up to about 1.8-1.9 behind the hip; the tail collider now reaches about 1.9 there. Hip unchanged [0.46, 0.15].
+
+### Caladrius fan colliders, Orichaldia back lance (1.4 wip)
+- Ornius tail collider back to [0.29, 0.34] (0.66 was one wide dome: the cape slid off to one side). Hip stays [0.46, 0.15].
+- CD_287 (Caladrius armour): the three roots of the blue tail fan are now colliders that follow the fan: centre
+  Jnt_C_ClothCD1__St_20 [0.17, 0.33], sides Sf_10 / Sr_40 [0.16, 0.40] (their cloth_param record reused as 'col').
+  Sized from the mesh (vtx.py): collider top = fan top + 0.05-0.12 on the centre line. Script: capework/fan_col.py
+- AssetTable: 2 rows appended - Orichaldia with a lance in the default outfit uses the shared rider set AB_998?C and no
+  second lance (the class set AB_392?C carries a second lance across the back, through capes). Units in the class's own
+  body keep the two-lance style. Script: p1rec/orichaldia_spear.py
+- Fix: the two Orichaldia rows also carried the class masks and 容姿 (copied from rows 464 / 468) and, as the last rows of
+  the table, replaced each character's own appearance -> generic helmet portrait. They now set only 左手 and アニメ.
+- Caladrius colliders, margin pass after the in-game test (slight contact in motion): Hip 0.46 -> 0.49, Tail 0.29 -> 0.33,
+  fan centre [0.20, 0.36], fan sides [0.20, 0.48]. Measured clearance over the fan / saddle back is now 0.03-0.10
+  everywhere on the centre strip (was -0.05 to +0.02 at the tightest points).
+- Orichaldia lance, second approach (the default-outfit rows had no effect in game and are removed): rows 464 / 468 (the
+  class lance rows: second-hand item + set AB_392?C, which holds the lance reversed behind the back) no longer apply to
+  Creek and Ludia ('!AID_キリーク' / '!AID_ルルディヤー'); two new rows give those two Bardinger's set AB_354?C instead.
+  Script: p1rec/orichaldia_idle.py
+
+### Yanjin: Diviner animations in The Avatar (1.4 wip)
+- The Diviner plays the shared set AB_998MA only; The Avatar adds its own AB_428MA. AssetTable row 613 now gives
+  AB_998MA only, and one appended row gives AB_428MA to every male Avatar except Yanjin (and not inside dungeons, where
+  the game's dungeon set must stay last in the list). Script: p1rec/yanjin_diviner_anim.py
+- Appended animation rows (Creek / Ludia on the Orichaldia) now carry '!ダンジョン', like the Avatar row: they sit after the
+  game's dungeon animation rows, which must stay last inside dungeons. Pattern for future per-unit animation changes: the
+  game's own per-character sets (Orchel: rows 1745-1747, [AID, SID_歩兵, デフォルト衣装, ...] -> her set) - a character row
+  that adds the wanted set after the class row.
+
+### Growth fix: seven added units (2026-11-30)
+- Eishet, Yanjin, Gilchris, Lechner, Shenlo, Baozi, Dyan had growths = the game's values x1.2 + 10 (totals 498-534), not
+  the pack's rule 'game's own +10'. Found by the owner. Now game +10: Eishet 65/65/60/55/45/25/55/45/45 (460), Yanjin
+  50/30/65/50/60/40/40/55/40 (430), Gilchris 75/60/30/55/30/55/75/30/40 (450), Lechner 55/55/30/50/60/40/60/35/45 (430),
+  Shenlo 50/40/70/60/40/40/40/60/50 (450), Baozi 60/65/30/60/40/60/55/30/30 (430), Dyan 50/60/30/60/75/45/40/30/40 (430).
+  Check over the whole roster: every unit with a roster number is now game +10 except Myson's Charm (game value 1, kept)
+  and Orpheus (no growths in the game; designed 490). Script: p1rec/growth_fix7.py
+
+## 1.4 wip: stat rebuild at each unit's level, Eshmel -> The Cavalier, Gilchris -> Great Knight (saves, untested)
+- Owner's request. Every playable record (army, map copies, clear-data rosters) in all 31 saves:
+  stat = personal base + class base + floor(sum of growth / 100), growth per level-up = personal (pack values) + class
+  growth of the current class + max-bond mount bonus + growth abilities by level (Charioteer Lv 35 / 45, Elephant Rider
+  Lv 45, Signs of Growth); remainder in the progress byte, current HP = max HP. Levels, exp, items untouched.
+  Script /home/claude/rebuild/rebuild.py (the item section is no longer scanned as a skill list: read with the skill
+  stride it ran into the next record and gave Leda / Kalla Mu's growth ability). Checked by byte comparison: only
+  class / stat / progress / HP bytes of playable records differ; enemy records identical. Backup p1rec/bak_rebuild.
+- Eshmel: The Trident -> The Cavalier in every record that was The Trident (his class ability needs it); the two
+  prologue saves keep him a Guardian. Calculated with the Monoceros bonus.
+- Gilchris: Castle Knight -> Great Knight in every record (p1rec/gil_gk_save.py, backup p1rec/bak_gilgk): equipped
+  Armored Move+ -> Cavalry Move+. Calculated with the Ferghanan bonus.
+- Both: battalion taken off (the game never leaves one on a mounted class: 146 mounted records, none has one); the
+  army's copy goes back to stock. No mount record written: they ride the class default until one is assigned.
+
+## 1.4 wip: Gilchris's class ability on Great Knight (untested)
+- Tyrant's Command: class marker SID_[e]FW_job_フォートレス -> SID_[e]FW_job_グレートナイト on SID_FW_ucls_ギルキルス,
+  SID_[e]FW_ucls_ギルキルス and the unused [計] row; help text [Great Knight] / 【英勇骑士】 (p1rec/gil_gk.py, backup
+  p1rec/bak_gilgk). check_class_abilities.py clean. Gambit +1 only counts while dismounted (mounted units have no
+  gambits), same as Klapka's ability on the same class.
+- Cape on mounts: his body is CD_115 (AssetTable row 2246). The file is not in the pack or among the uploads; needed
+  from the owner before the 348a-style cloth setup can be applied.
+
+## 1.4 wip: new optional code patch Clear Data Carry-Over (untested)
+- Request: on a fresh run of a route, units come from the clear data and recruits are remembered.
+- Found: slots are 0 none, 1-8 Cai .. Anatolia, 9 Eshmel / Part 3 (table 0x1FD9B58). The game's scout already has a
+  clear-data mode: ScoutJoinProc 0xF89510 state 1 -> ClearData::Join 0x8F4970(cleardata, slot, person, force, flag),
+  which copies the record into a free pool unit, sets the force and runs the join step 0x1231F30. Plain joins go
+  through find-or-create 0x1231D40 / 0x1231B80 (fresh unit 0x6D9E50 / 0x6D9C40). Route store 0x8F1D40 -> 0x8F9640.
+  Unit level byte +0x1F2. The Trio patch scans slots 0-7, so it never looks at Anatolia's roster (slot 8).
+- Patch (102 records, builder p1rec/cleardata_carry.py): hook on the last call of the chapter-change routine
+  (0x7187EC). On a real chapter change into Part 1 Chapter 1: for each record of slots 1-8, best record of that
+  character in slots 1-9 by level; in the army (forces 0 / 4) at a lower level -> Unit::Merge mode 1; not present ->
+  ClearData::Join with force 4.
+- Not verified: that the routine runs at a route's start after the unit pool is reset; story maps that place a
+  recruited character as a guest or foe; mounts / battalions of the joined records and the party lists.
+- Recording: every unit with a roster number has フラグ 39 (recordable) except Eshmel (47, skip bit, kept on purpose).
+
+## 1.4 wip: Eshmel recordable again, Carry-Over covers the Part 3 roster (owner's request, untested)
+- Person.bin PID_イシュマール フラグ 47 -> 39 (the game's own value): the clear-data store no longer skips him.
+  Backup p1rec/bak_gilgk/Person.before_eshflag.bin. Open again: a route roster holding Eshmel and the Part 3 import.
+- Clear Data Carry-Over: the outer loop now walks slots 1-9, so characters recorded only in the Part 3 roster join too.
+
+## 1.4 wip: Gilchris, Tyrant's Command - gambit +1 replaced by an ally Hit aura (owner's choice, untested)
+- He holds no battalion as a Great Knight, so the gambit half did nothing. Shown row SID_FW_ucls_ギルキルス now has the
+  body of Klapka's aura row (allies within 2 spaces), state row SID_FW_ucls_ギルキルス[h] the body of Klapka's [h]
+  (命中 +10); 種類 11 / 表示 32780 kept on the shown row as on Orpheus's shown aura row. Act-again row unchanged.
+  Help text EN / CN. p1rec/gil_aura.py, backup p1rec/bak_gilgk/Skill.before_aura.bin. check_class_abilities.py clean.
+- Same effect as the aura half of Klapka's ability on the same class; the two are separate states, so an ally next to
+  both gets Hit+20.
+
+## 1.4 wip: Gilchris, Tyrant's Command - aura replaced by Atk+3 when attacking first (owner: no overlap with Klapka)
+- Shown row SID_FW_ucls_ギルキルス: body of SID_FW_炉心 (attacks-first row, same shape as the game's 恐れ知らず),
+  物攻 / 魔攻 3, 命中 0, 無効スキル cleared, 種類 11 / 表示 32780, marker Great Knight, icon IconSkill_SID_恐れ知らず
+  (the game skill's own icon name; no other pack row names it, so check it shows). [h] row unreferenced again.
+  Help text in the game's wording ("If unit attacks first, grants Atk+3 during combat"). p1rec/gil_atk.py, backup
+  p1rec/bak_gilgk/Skill.before_atk.bin. check_class_abilities.py clean. Untested.
+- Open: Klapka's gambit +2 on Great Knight is dead for the same reason; replacement waits for the owner's choice.
+
+## 1.4: Klapka's class ability - gambit +2 replaced (owner's choice), release
+- Klapka on Great Knight holds no battalion, so gambit +2 did nothing. Shown row SID_FW_ucls_クラプカ now has the body
+  of her aura row (種類 11 / 表示 32780 kept); SID_[e]FW_ucls_クラプカ left PID_クラプカ's forced list (nothing else
+  hands it out); state row [h] 物攻 / 魔攻 +2 next to 命中 +10. Text: "[Great Knight] Grants Hit+10 and Atk+2 to
+  allies within 2 spaces." / "【英勇骑士】周围2格内的我方 命中+10，攻击力+2。". p1rec/kra_aura.py, backups
+  p1rec/bak_gilgk/*.before_kra.bin. check_class_abilities.py clean (173 rows). Untested.
+- Released as 1.4 (owner's decision). README: version line, four-version note, 1.4 features.
+
+## 1.5 wip: summon spells buffed, Abyssal Vigor cast changed (owner's request, untested)
+- Sandstorm Battalion (3 x PID_アナトリア召喚_タイタニス小型), Hulking Help (PID_アナトリア召喚_タイタニス大型), Drowned Legion
+  (3 x PID_FW_召喚_マミー). Method of Leda's beast: Person bases / growths (all were 0), Jobs untouched (shared with
+  enemies). Bases HP/Str/Mag/Dex/Spd/Lck/Def/Res/Cha and growths:
+  mummy 12/6/0/4/3/2/6/4/0, 40/30/0/20/20/10/30/25/0; small Titanis 10/6/0/5/5/2/5/4/0, 35/30/0/25/30/10/25/20/0;
+  large Titanis 30/15/0/10/6/6/18/10/0, 60/50/0/35/20/20/50/35/0.
+- Weapons: the originals are also carried by map enemies (SC00_13, SC00_15, SC13_07), so each summon gets a copy:
+  IID_FW_召喚_マミー_物攻 Mt 5 -> 12, Hit 75 -> 90, Crit 10; IID_FW_召喚_タイタニス小_物攻 Mt 10 -> 15, Crit 10;
+  IID_FW_召喚_タイタニス大_物攻 Mt 17 -> 24, Hit 80 -> 95, Crit 15. 初期アイテム of the three Person rows point to them.
+  Anatolia's own summons use the same Person rows, so they are buffed too (also where she is a foe).
+- Abyssal Vigor IID_FW_冥力 アセットフラグ AID_バサーク -> AID_タナトス (CombatMagic entry Rod_Thanatos, effect
+  Magic_Thanatos_Wait). Stays a support-spell entry: the MagicDark_* entries are shoot-and-hit attacks on a target.
+  A custom entry mixing a support cast with MagicDark effects needs the CombatMagic.bprop format worked out first.
+- p1rec/summon_buff.py, backup p1rec/bak_summon. Version line -> 1.5 wip.
+
+## 1.5 wip: balance pass, proposals approved one by one
+- 1 Yanjin: Furnace Heart SID_FW_炉心 物攻 / 魔攻 4 -> 3, 命中 15 -> 10; help text EN / CN. p1rec/balance_01_yanjin.py,
+  backup p1rec/bak_balance/Skill.p01.bin.
+- 2 Eishet: Devoted Tide SID_FW_献潮 値 50 -> 33 (a third of damage dealt); Undertow SID_FW_引潮 roll 1016 -> 1017
+  (Str / 2); Undertow+ SID_FW_引潮＋ gets the roll 1016 < Str (was always). Help texts EN / CN.
+  p1rec/balance_02_eishet.py, backup p1rec/bak_balance/Skill.p02.bin.
+
+## 1.4.1 / 1.5 wip: "no difficulty changes" packs carry the base game's growths (owner's request)
+- For end users who bring their own growth modifier. p1rec/make_nodiff.py (old copy make_nodiff.before_growth.py) now
+  also restores, from the base tables: Person personal growths (692 rows: the +10 on playable units and the x1.2 the
+  pack gives named enemies), Job class growths cells 56-77 (85 classes: dismounted = mounted, Charioteer, Priest ...),
+  growth-bonus cells of base-game skills (none differed). Fortuna and Orpheus have no base growths: pack design -10
+  (50 each; 40/10/70/45/35/50/20/70/60). Summon rows are left alone. README lines of that pack rewritten.
+- 1.4.1 = the 1.4 release rebuilt with this builder (tree /home/claude/rel14: Person / Item from bak_summon, Skill from
+  bak_balance/Skill.p01.bin, the four help texts of balance 1-2 put back). Checked: every Person row with growths
+  equals the base game's except Fortuna, Orpheus and Leda's beast; no Job row differs in cells 56-77.
+- Growth.bin is not a growth-rate table in this game: it holds the exp tables, the skill learn lists (技能習得), growth
+  lists and auto-grow tables. The pack's copy carries the added units' learn lists.
+
+## 1.5 wip: recruit switches in the Boons of Salvation menu (owner's request, untested)
+- Owner wanted a way to choose which added units are recruitable, stored like boons and shown in the boon menu.
+- Found (main): boons keep two variables per 効果 kind in the global data ([0x220AB10]+0x30, the store that also holds
+  the clear count): level '因果報酬_レベル_<name>' and state '因果報酬_状態_<name>' (1 = OFF). Handles live in two
+  32-entry vectors (0x2238620 / 0x2238638) filled by the init 0x9ED000 from the name array 0x1FF71C0 and registered
+  by 0x82F3E0 through the walk 0x9ECEC0. All 31 kinds are used. Nothing else is bounded by 32 (audited every function
+  that references either vector); the menu lists come from hash maps keyed by kind.
+- Always-on code patch, Mods/exefs (p1rec/recruit_boons_code.py, 18 records added to the base IPS, backup
+  p1rec/bak_recruit/exefs): tables and registration walk 32 -> 80 kinds; names from index 32 on come from the static
+  list 0x1FD9C48 ('0章','1章',...). Kind 32 unused (the init's sentinel).
+- Data (p1rec/recruit_boons_data.py; kind / variable map p1rec/recruit_boons_map.json):
+  Reward.bin (new in the pack, base file + 39 rows 因果報酬, kinds 33-71, copy of the Dungeon Evasion row, cost 0,
+  0 clears; the other three tables identical to the base);
+  Msg USen / CNzh Achievement.msbt (base files + MATID_Reward_FW_Recruit_NN / MATID_H_... , 78 labels each);
+  Hub_000.bin: 41 free-time rows of the 39 recruits get '!フラグチェック' [因果報酬_状態_<name>] first (backup
+  p1rec/bak_recruit/Hub_000.bin). Bertrand's prison row has no free script slot and is left out.
+- Not verified: that the hub's フラグチェック reads these variables by name; how the menu draws 39 extra lines; old
+  saves loading with the extra variables. Clear Data Carry-Over ignores the switches.
+
+## 1.5 wip: recruit switches - 29 units, the recruit offer itself is gated (owner's request, untested)
+- Owner: Anatolia, Orchel, Bonaventure, Tobias, Ursula, Tialla, Peppe, Fabio, Diego, Sha Lan are always recruitable
+  (no switch); OFF must mean "not recruitable", not "gone" (Centurio is in the base game's Part 1).
+- Checked: the base game's own Part 1 rows of every listed unit are still in the pack's Hub_000.bin; the switch only
+  ever dropped the pack's added *_FW row. That stays (31 rows, 29 units).
+- Recruit offer: Reliance.bin スカウト rows have an unused list スカウト終了フラグ (+0x38). The scout check 0x911A00 walks it
+  first (0x912020, entries = variable handle + expected value): all set -> result 0x10, the "Not Recruitable" state.
+  Each unit's nine rows now carry its boon state variable there (243 rows, 27 units; only that field differs from the
+  previous file, backup p1rec/bak_recruit/Reliance.bin). A variable the game cannot find counts as set in that walk,
+  so if the names did not match, these 27 would all show Not Recruitable - first thing to look at in a test.
+  (Cleobulus / Myson had no scout rows at this point: fixed in the next entry.) Note: p1rec/build_scout.py rebuilds Reliance from the base file; rerun recruit_boons_data.py after.
+- Kinds are now 33-61 (map p1rec/recruit_boons_map.json); Reward.bin 110 rows; 58 text labels per language; help text
+  "<name> can be recruited. Switch OFF to make this unit not recruitable." / "可招募<name>。设为OFF后将无法招募。".
+
+## 1.5 wip: Cleobulus / Myson recruitable like every other added recruit (owner's check, untested)
+- Compared with Shenlo, Lechner, Baozi, Dyan, Orpheus, Long, Churness table by table. They had the Person setup
+  (roster 67 / 68, フラグ 39), bond row, profile with scout text, scout info card, fast-travel variable and a Dagsion
+  row (since 1.4), but no スカウト rows, no メインスカウト許可 row and no recruit talk: in a new game they stood in
+  Dagsion on Mondays and could not be recruited. In the base game they only join in Part 3 (限定_第三部 variables);
+  the owner's saves had them added at army level, which hid the gap.
+- p1rec/cm_recruit.py (backups p1rec/bak_cmrec): Reliance スカウト 9 rows each from Anna's (identical to Shenlo's
+  apart from the switch flag; Anna's own switch flag is cleared on copy), Timeline_Com メインスカウト許可 rows cloned
+  from Long's. hubfill/d_cm_scout.py + run_cm_scout.py: recruit talk m01-m04, 12 entries per unit per language
+  (Cleobulus vain and scornful, Myson dry and methodical, as in their other lines; speaker and expression from
+  Shenlo's matching lines).
+- recruit_boons_data.py now works on the live Reliance.bin (overwrites the field, so re-runs are clean): 29 units,
+  9 gated rows each, every switch unit has its own flag on its own rows.
+- Still different from the others: no 特殊支援 (support-bonus) rows; that is combat bonuses, not recruiting.
+
+## 1.5 wip: Cleobulus / Myson support-bonus pairings (owner: each other, Fabio, story ones; untested)
+- Reliance.bin 特殊支援 +7 rows (p1rec/cm_supports.py, from c5_supports.py; backup p1rec/bak_cmrec/Reliance.before_sup.bin),
+  values on the game's own scale (Atk / Def / AS +1, Hit / Avo / Crit / Dodge +5), bond values never lowered:
+  Cleobulus-Myson Hit+10 Crit+5 (bond 1 -> 3, like the twins' row); Eshmel-Cleobulus Mag+1, Eshmel-Myson Avo+5 (they
+  join Eshmel's army; game bond 4 kept); Fabio-Cleobulus Crit+5, Fabio-Myson Hit+5 (the game's bath and training
+  pairings; bond 2 kept); Alexandra-Cleobulus Dodge+5, Pieter-Myson AS+1 (the game's other bond-2 partners).
+- 3 Smyrnos: Archmage SID_FW_ucls_スミルノス (enemy-phase first strike) roll 1016 -> 1017 (Mag / 2); the follow-up row was
+  already Mag / 2. Help text EN / CN re-wrapped to the game's widths (55 / 24 characters, 3 lines).
+  p1rec/balance_03_smyrnos.py, backup p1rec/bak_balance/Skill.p03.bin.
+- 4 Lechner: no change (owner: act again is not move again; Off the Leash stays at max +3).
+- 5 Gilchris: Royal Guard unchanged (owner). Tyrant's Command act-again row SID_[e]FW_ucls_ギルキルス roll 1016 -> 1017
+  (Def / 2); help text EN / CN. p1rec/balance_05_gilchris.py, backup p1rec/bak_balance/Skill.p05.bin.
+
+## 1.5 wip: skirmishes take 12 of your units (owner: "in a normal skirmish i can still only select up to 6", untested)
+- Checked first: the extra story-map spots are intact in all four packs (83 groups on 67 maps with exactly +4 over the
+  base game, 131 large spots, no group below the base game; same in every pack). The extra-spots build had skipped the
+  random-encounter maps, whose player side is two groups Player1 / Player2 of 6 slots (one per approach side).
+- deploy/skirmish_player12.py: Player1 / Player2 6 -> 12 on the 43 encounter maps that have them (Tr002E_1 has one
+  group 'Player' of 12 already). Placement as for the 12-enemy sides: valid free tiles inside the field, reachable from
+  the group's slots, never closer to an enemy slot than the group already is. Verified separately: 516 new slots, no
+  overlap, all on valid ground, none nearer an enemy, no other group changed. Backup p1rec/bak_skp12/.
+- make_nodiff.py no longer deletes the encounter maps: it rebuilds them from the base game's files (6 enemy slots per
+  side, as before) with the same 12 player slots (old copy make_nodiff.before_skp12.py).
+- Not known: whether the skirmish setup also caps the number deployed elsewhere (it sent squads of up to 12 since 1.4).
+- Owner: 12 is too many, 2 extra only. deploy/skirmish_player12.py N = 8: Player1 / Player2 6 -> 8 on the 43 maps
+  (rebuilt from p1rec/bak_skp12). Verified: 86 groups of 8, 172 new slots, no overlap, valid ground, none nearer an
+  enemy, other groups untouched. Tr002E_1 keeps the base game's single group of 12. make_nodiff.py uses the same N.
+
+## 1.5 wip: enemy AI pass 1 - arts, gambits, heals (owner: go; main packs only, untested)
+- Survey (3449 enemies, story / side / skirmish maps): 85% use AI_AT_Attack + AI_MV_NearestEnemy. AI.bin sequences:
+  AI_AT_Attack = commands 51, 0 (plain attack); AI_AT_ArtsAttack adds 70 (try an art); AI_AT_GambitAttack adds 80;
+  ...ToArtsAttackEach tries 80 then 70. Generic enemies learn no arts (LID_汎用 has only proficiency passives); their
+  arts come from weapons (248 items carry a 種類 2 skill), so an enemy with AI_AT_Attack never uses its weapon's art.
+- p1rec/ai_arts.py (log p1rec/ai_changes.json, originals p1rec/bak_ai/): 119 rows on 38 maps -
+  68 Attack -> ArtsAttack (art weapon), 27 ArtsAttack -> GambitAttackToArtsAttackEach (battalion), 7 GambitAttack ->
+  ...ToArtsAttackEach (art weapon), 5 Attack -> ...ToArtsAttackEach and 4 Attack -> GambitAttack (battalion), 5
+  GambitAttack -> GambitAttackHeal and 3 Attack -> AttackToHeal (healing staff). Hero / Force / Person targeting left
+  alone. Verified by re-reading every row: only those 119 攻撃 cells differ from the originals.
+- make_nodiff.py reverts every logged cell (checks person and value first); skirmish maps were not touched.
+- Open (owner may pick next): waking waiting groups after N turns (about 60% of story enemies hold until a unit is in
+  reach), "weakest unit" targeting for some unit types, and what 戦闘評価 1 / 2 and AIフラグ mean (needs the code).
+
+## 1.5 wip: enemy AI pass 2 - wake on turn 4, weakest-unit targeting (owner: "do the rest"; main packs only, untested)
+- p1rec/ai_wake_weak.py (log p1rec/ai_changes2.json, originals p1rec/bak_ai2/), Dispos SC* enemy rows:
+  906 AI_AC_AttackRange -> AI_AC_TurnAttackRange with turn 4 (AI.bin: condition 7 'turn >= V_0' or condition 1
+  'unit in reach'; old range arguments kept after the turn, 14 rows had '100, V_Default'); only units that then walk
+  at the army, with no special action, no 移動制限 and not bosses (48 boxed, 38 bosses, 74 guards / escapees / special
+  movers excluded). 212 AI_MV_NearestEnemy -> AI_MV_WeakEnemy for JID_ローグ / シャドーシーカー / トリックスター /
+  天翼兵 / 聖天翼兵 / カラドリオス / バイヴ・カハ (not bosses). 53 maps (2 copied in from the base game).
+  Verified by re-reading every row: exactly the 2024 logged cells differ.
+- make_nodiff.py undoes both passes, newest first, checking person and current value per cell.
+- 戦闘評価 (combat evaluation): found the routine that copies a unit's AI block (個別AI rows and Dispos rows + 0xC0
+  share it, main 0x120BAA0): 戦闘評価 -> AI object +0x12, 行動優先 +0xF, 回復率A/B +0x10/+0x11, 猛撃処理 +0x14,
+  猛撃禁止ターン +0x28, AIフラグ remapped into +8. Its save routine (0x120CAD0) stores it; the code that acts on it was
+  not found in this pass, so it is left as the game has it.
+
+## Research: 戦闘評価 (combat evaluation) is never acted on (owner: dig deeper)
+- The unit's AI object sits at unit +0x7B0 (set at map load, main 0x73E800 / 0x7449D8: 0x120BAA0 from a 個別AI row,
+  else 0x120B5C0 from the Dispos row + 0xE0). Both copy 戦闘評価 to AI +0x12 = unit +0x7C2.
+- Every way of reaching that byte was searched in the whole binary: byte / halfword / word / 16-byte loads at unit
+  +0x7C2 / +0x7C0 (none in game logic; the 16-byte hits are unrelated effect data), loads through a pointer formed as
+  unit + 0x7B0 (none), and every function called with that pointer (13 callees; only the save routine 0x120CAD0 reads
+  +0x12). The two copy routines (0x120B400, used by the unit copy 0x6C5464 and 0x12139D0) copy it unit to unit.
+- So the value is loaded, copied and saved but nothing decides anything from it: 1 / 2 on the ~60 elite units in
+  the game has no effect, and setting it on more units would do nothing. Left as is.
+- For comparison, its neighbours are live: 行動優先 (unit +0x7BF) read by five AI routines (0x120ED00 ...), 回復率A
+  (+0x7C0) by the retreat / heal code (0x1215050, 0x163DEC0 ...), 猛撃処理 (+0x7C4) by 0x129CE60.
+
+## AI behaviour flags (Dispos AIフラグ) — traced, no data changed
+- 1: after a fight, wake the unit's whole squad (same as the script ActivateForBand).
+- 2: skip attacks that would do 0 damage (SetRejectPower0Attack). Unused in vanilla.
+- 4: use a healing item when HP is 74% or lower.
+- 8: when nothing is in reach, head for the nearest enemy anywhere on the map.
+- 16: plan as if the unit had 0 movement. Unused in vanilla.
+- 32 / 64 / 128: SetMoveBreak / SetMoveDestroy / SetMoveThrough (scripted wall and obstacle handling).
+- 256: nothing reads it. 512: SetDisableMutationAttack. Unused in vanilla.
+
+## Enemy AI pass 3 (p1rec/ai_flag_heal.py, log ai_changes3.json; reverted by make_nodiff.py)
+- AIフラグ +2 (no 0-damage attacks) on all 3449 enemy rows of every map file (story, side, DB, SL, encounter maps).
+- Captains and up (SID_将星 / SID_大将星 / SID_撃破対象, monsters skipped): one healing item in the first free slot,
+  not dropped: 21 Vulnerary, 55 Concoction, 55 Elixir (Part 1 _00-07 Vulnerary, Part 1 _08+ / Part 2 / side / Part 3
+  _00-07 Concoction, Part 3 _08+ Elixir, Commanders one tier up). 1 captain also given flag 4 (use items).
+  Talimun in SC13_11 has no free slot; units already carrying a healing item left alone.
+- 15 map files new to the pack (DB_01-09, SC00_00/01/03/04/16, SL_01); listed in p1rec/bak_ai3/_new.json.
+- Note: re-running deploy/skirmish_player12.py on the encounter maps would drop the flag there; rerun this pass after.
+
+## Balance 6: Fortuna (p1rec/balance_06_fortuna.py, backups bak_balance/*.p06; untested)
+- Person PID_フォトナ growths 60 -> 55 each (495). No-difficulty packs follow their rule (design -10 -> 45).
+- Fortune's Dance effect rows [効果] / 個人改 / 個人極: all stats +10 / +15 / +20 -> +4 / +6 / +8. Heals 10 / 20 / 30 and
+  the haste row (Mov +1, AS / Avo +5) unchanged. Help text EN / CN for the three ranks.
+- Time Slip SID_FW_ucls_フォトナ and SID_[e]FW_ucls_フォトナ: 引数１ 1016 -> 1017 (Spd / 2 %); help text EN / CN re-wrapped.
+- Saves: stat rebuild (rebuild/rebuild.py now also covers Fortuna, who has no roster number and was skipped before):
+  45 Fortuna records in 30 saves, e.g. Lv 71 93/63/65/75/83/74/61/67/88 -> 90/60/61/72/80/70/58/64/84. Byte check:
+  only her records changed. Backup p1rec/bak_balance/saves_p06.
+- Found: Maria (PID_マーナ, 44 records) also has no roster number and was skipped by the 1.4 rebuild.
+
+## Maria stat rebuild (owner)
+- rebuild/rebuild.py now also covers PID_マーナ (no roster number). Her 44 records in the saves already matched the
+  formula (stats unchanged); 18 records had current HP 17 below max (60 / 77, 66 / 83, 73 / 90) and are now at max,
+  as the 1.4 rebuild did for everyone. Byte check: only her records changed. Backup p1rec/bak_balance/saves_maria.
+
+## Balance 7: Dyan (p1rec/balance_07_dyan.py, backups bak_balance/*.p07; untested)
+- King's Retinue crit row SID_[e]FW_王臣[m]: 必殺 15 -> 10; help text EN / CN.
+- Fix: that row still required SID_[e]FW_job_ソードマスター (missed when the ability moved to Shadow Seeker; the
+  requirement group is AND, as in the game's Lance + Javelin rows), so the crit never applied -> シャドーシーカー.
+
+## Balance 8: Eshmel (p1rec/balance_08_eshmel.py, backups bak_balance/*.p08; untested)
+- Radiance SID_FW_ucls_イシュマール: first strike Trigger % = Cha -> Cha / 2 (引数１ 1016 -> 1017). Res +3 aura unchanged.
+  Help text EN / CN re-wrapped.
+
+## Balance 9: Shenlo - no change (owner). Balance 10: Baozi - no change (owner: leave it alone)
+- A Lck / 2 edit was applied by mistake and reverted from the bak_balance/*.p10 backups: Sucker Punch is the 1.4 one.
+- Note: his hidden ability Slippery (SID_[e]FW_Baozi_slippery, own HP <= 50% Avo+30) works as designed; its unused
+  name / help labels point at King's Majesty (MSID_PrimeHunt) because the row was cloned from that family, like
+  Lechner's, Churness's and Chiara's hidden rows. Hidden (表示 4), so the name never shows.
+
+## Balance 11: Long's Qi Gong, owner's design (p1rec/balance_11_long.py, backups bak_balance/*.p11; untested)
+- First strike always physical, follow-up always magical, Mag % gives a guaranteed follow-up.
+- SID_FW_気功: timing 17 -> 4 (combat start, as Requiem Style), roll Mag % kept, grants only SID_強制追撃効果.
+- New hidden SID_[e]FW_気功[魔] (clone): timing 17, own strike count 1027 >= 2 (the game's follow-up condition from
+  Pursuit Defense / No Mercy), no roll, grants SID_魔法攻撃効果 + SID_魔法防御効果, needs gauntlets; in PID_ロン 強制スキル.
+- Help EN / CN. skill_tiers_fix.py re-run (741 mod rows renumbered 3006-3746, pad last); check_class_abilities clean.
+- Unknown until tested: the game itself never hands out the magical-attack marker per strike (its magic arts attach it
+  to the art), so whether the switch lands on the follow-up only is the thing to check in game.
+
+## Balance 12-14: Orpheus, Dietrich, Maxim - no change (owner). Balance 15: Chiara (p1rec/balance_15_chiara.py; untested)
+- Huntress's Tally SID_FW_ucls_チェイエン: enemy-phase first strike Trigger % = Dex -> Dex / 2 (1016 -> 1017). Dex +2 per
+  kill (max +10) unchanged. Help EN / CN re-wrapped. Backups bak_balance/*.p15.
+
+## Balance 16 part 1: Cleobulus (p1rec/balance_16_cleobulus.py, backups *.p16; untested)
+- Chief Scholar SID_FW_学頭[h]: Mag rate 1.5 -> 1.0, flat Mag +5 (allies within 2). Help EN / CN. Part 2 (Master and
+  Rival, Mag x1.5) not approved: unchanged.
+
+## Balance 17: Theodora (p1rec/balance_17_theodora.py, backups *.p17; untested)
+- Elephant's Weight SID_FW_ucls_セオドラ: enemy-phase first strike Trigger % = Def -> Def / 2 (1016 -> 1017). Bld +5 and
+  Unbowed Queen unchanged. Help EN / CN re-wrapped.
+
+## 1.5 wip: Eshmel never ends up with an empty look (owner's user's report + Auto, untested)
+- User's Auto (Cai's route: KAI_* markers in the save; an earlier note here wrongly said Seodora / Carry-Over): Eshmel (Lv 23)
+  has no look block in his record, while every Eshmel in the owner's saves carries one (01 00 00 07 00). With gender 0
+  the token routine 0x7EEF00 adds nothing, so no head / body / skin / hair rows match: generic body, helmet portrait.
+- Cause: Unit::SetPerson 0x6DE600 copies the look from an Eshmel in the army, else the saved avatar look, else the
+  blank default, and a blank source clears the unit's look. A run with no saved avatar look (fresh route) ends blank.
+- Patch (p1rec/eshmel_look_code.py, base IPS +20 words, hook 0x6DE928, gap code 0x8E64A4..): when the unit's gender
+  byte is still 0 and the person root's +0x1B9 is 3 (the avatar), write the game's own default look (gender 1, body /
+  head / skin / hair 0), the same values the game uses at 0x6DE8E4. Units with a look are untouched. Backup
+  p1rec/bak_eshlook/base.ips. Whether it also repairs an already-saved Eshmel on load is untested.
+- Join levels checked: every recruit's Person row is 固定成長 1 / rest 0 (only PID_イシュマール 40, the game's own).
+  Higher join levels: the join routine 0x1231D40 does not use those fields when (a) the scout runs in clear-data mode:
+  ClearData::Join 0x8F4970 brings the recorded unit (the game's own feature), or (b) a unit of that person already
+  exists in the unit pool (force != 9), which is reused as it is. Which one applies to the user is not known yet
+  (needs their Global file / how they recruited). In the Auto 22 units sit at exactly Lv 18.
+
+## 1.5 wip: recruits really join at level 1 (owner's option 2, code patch, untested)
+- Found: the Person join-level fields (固定成長 1 on every recruit) were only used when the chapter's recruit level was
+  0. That level is 0x717EE0 = BattleField.bin 勧誘 of the current map (Cai's route SC11_04..14: 4 5 9 13 18 24 26 30 32
+  34; 0 -> army base level) + variable 自成_スカウト_レベル差. Matches the owner's user: chapter 8 recruits Lv 17-18,
+  chapter 9 Lv 23.
+- p1rec/recruit_level_code.py (base IPS, 2 words): 0x6D9E78 bl 0x717EE0 -> mov w0,#0 (unit-from-person routine 0x6D9E50
+  now follows the Person fields); 0xF8961C b.le -> b (the join routine 0xF895B0 with the 'Level up and recruit' prompt,
+  whose text speaks of the final campaign, always takes the 'as is' path). Clear-data joins (0x6DD200) untouched.
+  Backup p1rec/bak_reclevel/base.ips. Note: eshmel_look_code.py / recruit_boons_code.py rebuild the IPS from older
+  backups; re-run recruit_level_code.py after either.
+- Not verified which in-game joins go through which routine; the README's 'join at Lv 1' now holds for both.
+- Update (owner: use the stored customization): the user's Auto (Cai route) stores the avatar look in GameUserData:
+  name "Eshmel", look 01 00 00 00 00 (male, body A, head A, skin 1, hair 1), standalone block plus two copies. The
+  patch now first copies the stored look block the game itself reads ([0x220AB10]+0xB0, bytes +0x90..+0x94; the game's
+  'valid' test at +0x90 is that block's gender byte) when it is set, and only then falls back to the default. Not
+  verified: that this runtime block is the GameUserData block found in the save, and why Eshmel was blank at join.
+  recruit_level_code.py re-run after (eshmel_look_code.py rebuilds the IPS from its backup).
+
+## 1.5 wip: owner's save folder updated again (2026-11-30)
+- Upload 000.zip: 29 files identical (unpacked) to the pack's saves from before the 2026-11-29 class changes
+  (p1rec/savebak_baozi), so the pack's updated copies (p1rec/b3_saves) are delivered for them; his two game .bak
+  files kept as uploaded. His new Auto (86 army units) already had Baozi / Dyan / Castle Knight, the twelve units'
+  battalions and accessories, and Orpheus's white magic; still needed: rebuild.py (stored Eshmel Trident -> Cavalier,
+  stats), gil_gk_save.py (Gilchris -> Great Knight + Cavalry Move+, Gilchris's and the stored Eshmel's battalion off),
+  rebuild.py again for Great Knight. 32 records changed by the first rebuild (the added units, Theodora, Benditz,
+  Fortuna, Long), 2 by the second. Byte check: only class / stat / progress / HP bytes differ; hashes OK.
+  Now p1rec/b3_saves/MyAuto; previous copies in p1rec/savebak_1130b.
+
+## 1.5 wip: every save carries the clear data of the owner's new Auto (owner, 2026-11-30)
+- The clear data is the GameUserData member keyed 0xA5D56C94 (a struct: all roster records; an empty 1840-byte version
+  in saves made before any clear). p1rec/cleardata_sync.py copies the Auto's object over that member in each save,
+  rebasing the 966 pointers inside it; aborts if one points outside. All 30 other saves: 86 clear-data records each
+  (before: 0 in the Part 0 / Part 1 chapter saves and Part_Seo_2, 75 in Seo 2_1-2_6, 74 in the old Auto, 86 elsewhere).
+- Checks: records identical to the Auto's; every unit outside the clear data, every other GameUserData member and
+  every other block identical with pointers masked (only an embedded save's hash in HubData differs in 4 saves,
+  recomputed because its pointers moved); hashes OK; all saves read. Backup p1rec/bak_cdsync.
+
+## 1.5 wip: Clear Data Carry-Over picks one route clear (owner, 2026-11-30; untested)
+- Owner's test: a fresh Cai route gave Lv 1 Cai, Tialla and Pieter although his Theodora Part 2 clear holds them; why
+  the patch did not act is not known yet (needs a save from that run).
+- Clear data layout checked in the owner's Auto: GameUserData member 0xA5D56C94 holds an array of 9 roster entries in
+  slot order (slot names table 0x1FD9B58: 1 Cai, 2 Dietrich, 3 Theodora, 4 Leda, 5 Bertrand, 6 Talimun, 7 Orchel,
+  8 Anatolia, 9 Eshmel / Part 3); only the 3rd (Theodora) holds records (86).
+- New rule (owner): use ONE route clear, slots 1-8, the non-empty roster with the highest average level (sum of record
+  levels / count, compared without division); slot 9 (Part 3) not used. Each of its records: in the army (forces 0 /
+  4) at a lower level -> Unit::Merge mode 1; not in the army -> ClearData::Join from that slot. Same hook as before
+  (0x7187EC). p1rec/cleardata_carry.py, previous builder cleardata_carry.before_part2.py. README row updated.
+
+## 1.5 wip: Clear Data Carry-Over rebuilt as a join-time patch (owner's fresh Cai run, untested)
+- Owner's save from a fresh Cai route (Part 1 Chapter 1, map SC11_01): clear data present (86 records; Cai, Tialla,
+  Pieter Lv 50), army = Lv 1 Cai, Tialla, Pieter only. The chapter-change hook (0x7187EC) joined / merged nobody;
+  dropped. Verified while rebuilding: the roster at clear data + slot*0xD8 + 0x100 starts with the records base the
+  game's own lookup 0x8FD4E0 indexes (index from a hash map, record = base + i*0x8B0).
+- Script Join(pid) 0x119E5A0 makes its unit with 0x1231B80 (no clear-data step). Its call at 0x119E7A8 now first tries
+  ClearData::Join 0x8F4970 with the chosen slot; the recruit routine 0x1231D40 gets the chosen slot when called with
+  none (0x1231D5C). Chosen slot: Parts 1-2 only, slots 1-8, non-empty roster with the highest average level.
+  p1rec/cleardata_carry.py (previous versions: cleardata_carry.before_part2.py). README row rewritten.
+- Behaviour change: units arrive from the clear data as they join, not all at once at Chapter 1.
+- Second test save (fresh Cai route, army = Lv 1 Cai only): Cai is not made by Join(pid) but by the map's unit
+  placement (Dispos SC11_01 Hero row PID_カイ, Friends rows Pieter / Tialla, all 軍 0) through 0x743040 -> unit from row
+  0x6D7A80. New hook at 0x7430A8: after the unit is made, a 軍 0 row whose character is in the chosen roster at a higher
+  level takes the record with Unit::Merge 0x6E47A0(unit, record, 1). Join and recruit hooks kept.
+- Third test (owner): Tialla and Pieter now came from the clear data; Cai did not: the game makes Lv 1 Cai before the
+  first map. New: every call of the unit-from-person builders 0x6D9C40 (9 calls) and 0x6D9E50 (2) goes through a
+  wrapper that runs the builder and then merges the chosen roster's record (Unit::Merge 0x6E47A0) if it is higher
+  level. Call-site wrappers (one tail call, 0x89BF4C) because the required 'Enemy Levels Whole Army' patch hooks
+  0x6D9C40's entry. Which of the 9 calls makes the route's lord is not identified; all are covered.
+
+## 1.5 wip: Carry-Over for guests, Orpheus data form, Dagsion roaming from the Grand Festival
+- `Clear Data Carry-Over` (212 records): the record lookup (0x8FD4E0) in all three places now goes through a routine
+  that, when the unit's own character has no record, follows the character's Person アセット流用 link to its end (the
+  pointer at runtime person +0x270, the same chain the game walks at 0x6DE658) and looks that character up. Person.bin:
+  アセット流用 is the 16-byte slot at +0x268 (runtime offsets equal the data offsets: 性別 at +0x1B9 is 3 only for the
+  Eshmel rows). Example: PID_SC11_03_カストール (アセット流用 and オリジナル = PID_カストール). Unit::Merge 0x6E47A0 writes the
+  class (+0x190) and level (+0x1F2) and does not write the character (+0x188). p1rec/cleardata_carry.py
+  (previous: cleardata_carry.before_guest.py).
+- Orpheus data form: his Dagsion row's アセットフラグ SID_電子兵 only matched AssetTable row 6181 (footsteps, material,
+  keyword); the white colours (rows 1492, 1493) also need AID_モブ. New rows 6191, 6192 = copies of 1492 / 1493 with
+  the condition [AID_オルフェウス, SID_電子兵] (+ Spine). Both AssetTable.bin files (main and `Timeskip looks in Part 1`).
+  p1rec/orpheus_dataform.py. Untested.
+- Hub_000 キャラ_A1_1部: the 26 rows gated by a recruit switch get フラグチェック 進行_開始_ダグシオン大剣闘祭_開催 (date flag,
+  ON from 1449/3/1 11:59) after their switch check. Not changed (all script slots used): マーナ_FW, ガンシン_FW.
+  p1rec/hub_festival_gate.py, backup p1rec/Hub_000.before_festgate.bin.
+
+## 1.5 wip: two enemy AI changes reverted; recruit switch / Festival start for the random free-roam spots
+- Owner: enemies ran for the weakest unit across the map past closer units -> "revert both" (p1rec/ai_revert_weak_flag2.py,
+  backups p1rec/bak_airevert/): the 212 AI_MV_WeakEnemy rows of AI pass 2 are AI_MV_NearestEnemy again (turn-4 wake-up
+  kept); AIフラグ bit 2 (no 0-damage attacks) removed from the 3449 rows AI pass 3 added it to (the captain's bit 4 and all
+  healing items kept). ai_changes2/3.json rewritten so make_nodiff.py still matches. README lines updated.
+- Random free-roam placement: 0xFB15C0 asks a std::function (vtable 0x20365A0, operator 0xFB6900) per character, which
+  calls 0xFB3D60 (may this character be placed). Only that call (0xFB6950) now goes through a stub: for the 29 units with
+  a recruit switch (PID matched by its FNV-1 64 hash, the game's own 0x7AC700), when the unit is not on the player side
+  (0x6EC820, mask 0xF1): switch variable non-zero (OFF) -> not placed; 進行_開始_ダグシオン大剣闘祭_開催 still 0 -> not placed.
+  Base IPS, 473 records; p1rec/roam_switch_code.py, backup p1rec/bak_roamgate/base.ips. Untested.
+  Verified before: 27 of the 29 have a roster number (通し番号 > 0), so the random placement could pick them; the hub rows'
+  !フラグチェック only gated their own rows.
+
+## 1.5 wip: Bonaventure's wandering talk opens the drill menu
+- Owner: the drill menu did not appear in Cai's route ch. 4 (Bonaventure not in the army). Verified: on Cai's route only his
+  Thursday row ボナパルテ_FW has 施設開始拡張 [月会話, SortiePlan, '']; he has roster number 20, so the random free-roam
+  placement can place him first and that row is then skipped (!キャラ配置済); a wandering unit's talk is BasicTalk.
+- Script/hub/HubXml_Character (p1rec/roam_shops.py, previous build p1rec/HubXml_Character.before_bona.bin.zst): FWShop
+  first checks the character labelled ボナパルテ (new helper FWHBon) and, when he is the one talked to, runs
+  PlayTalkStop / RunStartFacility('SortiePlan', '') / PlayTalkRestart, before the Part 3 seller guard, so it works in
+  every Part. His own rows use TalkFacilityArg, which calls BasicTalkAccess directly, not BasicTalk, so the menu does
+  not open twice there. Verified by re-reading: only BasicTalk (call index 187 -> 188) and FWShop (new first block)
+  changed; one new function. Untested in game.
+- Owner's test: still no menu - he was in the March pair talk with Tobias (キャラ_A1_1部_Vペア月会話, グループ会話 ->
+  GroupTalk -> GroupTalkAccess, never BasicTalk). Talk script: new FWBon(hash) (the Bonaventure block only); all four
+  GroupTalk overloads call it right after GroupTalkAccess (no jumps in those functions). Talking to Bonaventure: pair talk,
+  then the drill menu; talking to Tobias: unchanged. His label in that row is ボナパルテ. Previous build
+  p1rec/HubXml_Character.before_group.bin.zst. Verified by re-reading: only the four GroupTalk functions changed (+2
+  instructions each), one new function. Still open: whether wandering units (BasicTalk) carry their person key as label.
+
+## Balance 18: Alexandra (p1rec/balance_18_alexandra.py, backups bak_balance/*.p18; untested)
+- Bucephalus's Charge SID_FW_ucls_アレキサンドラ: 引数１ 1016 -> 1017 (cannot be countered when attacking first, Trigger %
+  Spd -> Spd / 2). The [e] row (10 HP after combat) unchanged. Help text EN / CN re-wrapped (EN <= 55, CN <= 24 per line).
+
+## Saves: Eshmel's Monoceros at max bond (owner 2026-11-30; p1rec/eshmel_monoceros.py)
+- Verified: mount bond = companion entries (rider roster number = Person 通し番号, u16 points, game reads points & 0xFFF;
+  Ride bond lookup 0x93DE40). Levels from Growth.bin EID_乗り物レベル 必要経験 0/20/30/40/50 summed (0x7DA560) ->
+  0 / 20 / 50 / 90 / 140; max = 140. Eshmel = roster 39 -> entry 27 8C 00.
+- Owner's upload (folders 000 / 001 / 002; 001.bak / 002.bak left as uploaded): army Eshmel (The Cavalier) rides a
+  Monoceros with (39, 140): the one he had, else the party's Monoceros owned by his unit number, else an unowned one,
+  else a new one; the same record in the party mount list. His clear-data record carries the same mount (owner 0,
+  unused serial where he is not in the army: Cai-route Autos). Prologue Guardian records not given a mount. Saves
+  whose party mount list is empty (early Part 1 chapters, as the game leaves it) only get the record on the unit.
+  Checked on every file: only Eshmel's records and his Monoceros entry differ. Global: the three Globals were already
+  identical; 000's copied to 001 / 002.
+- Same applied to the pack's saves (p1rec/b3_saves incl. MyAuto, Auto_Lv71; backup p1rec/savebak_monoceros).
+
+## Eshmel's outfit colours (owner 2026-11-30; p1rec/eshmel_colors.py, backups p1rec/bak_eshcolor/)
+- AssetTable rows 1496 [AID_イシュマール, 男] and 1521 [AID_イシュマール, 女], both AssetTable.bin files: マスク０ (primary)
+  F0F7F9 unchanged, マスク１ (secondary) 607384 -> FFD54A (gold; owner picked it over E6B422, then flipped primary and
+  secondary), マスク２ (tertiary) D4DCDC unchanged. Only those two
+  rows differ. Untested.
+
+## Clear-data units keep their equipped abilities and arts (owner 2026-12-01; p1rec/cd_equip_code.py, base IPS)
+- Owner: units placed from the clear data in a new route came with automatically equipped abilities. Traced: Unit::Merge
+  0x6E47A0 with flag 1 (the game's clear-data join 0x8F9894 and the Carry-Over stubs) ends with 0x6CF800 / 0x6CFA40, which
+  clear the equipped abilities (list object +0x4F0) / arts (+0x490) and refill them from the unit's skill list (type 1 up
+  to 5, type 2 up to 0x855620()+3) when unit+0x480 bit 1 / bit 2 is set.
+- The two calls (0x6E4BA0, 0x6E4BAC) go through stubs: original routine with its pick bit cleared for the call, bit
+  restored, then the record's own equipped entries (+0x510 / +0x4B0 vectors) added in order with 0x8535A0 (accepts only
+  skills the unit has), then the game's refresh (0x6C6CC0 / 0x6C8880 / 0x6C89A0). Record == unit: original call unchanged.
+  106 records. Untested. Backup p1rec/bak_cdequip/base.ips.
+
+## Class change screen: master / divine preview in Parts 1-2 (owner 2026-12-01; p1rec/classchange_preview_code.py, base IPS)
+- How those classes are in the Part 1 list at all: Person.bin 前期デフォルト兵種 (and 後期) hold all 137 classes for every
+  unit (with-outfits pack; also the outfit lock). No flag involved.
+- Owner: in Part 1 the preview was empty (background only) for them. Found: ClassChangeJobMenu tests the class rank (Job
+  ランク +0x31, & 0xFE == 4 -> rank 4 / 5) and requires Part ([0x220AB10]+0x3C) == 3 at 0x16E99F8 (item refresh 0x16E98B0:
+  Part 3 path builds the preview with 0x15BA6C0, the other calls 0x15BC850), 0x16E9E64, 0x16EA024 (flags for the same
+  refresh) and 0x16EAE18 (class info panel L_ClassInfo, then 0x15BA6C0). The four 'b.ne' -> 'nop': ranks 4-5 handled as in
+  Part 3 everywhere. Level text check 0x16F0D08 (LvOn / LvOnPart1_2) unchanged. 4 records, untested.
+- Order: this script edits the IPS in place; re-run it after cd_equip_code.py / roam_switch_code.py / eshmel_look_code.py
+  if one of those (which rebuild from their own backups) is re-run.
+
+## Saves: clear data all Lv 50 (owner 2026-12-01; /home/claude/rebuild/cd_lv50.py)
+- The shared clear data held 74 records at Lv 50 and 12 at Lv 71 (Eishet, Yanjin, Gilchris, Lechner, Shenlo, Churness,
+  Chiara, Cleobulus, Myson, Baozi, Dyan, Orpheus). Those 12 clear-data records: level 50, exp 4900, stats rebuilt at Lv 50
+  with the rebuild.py rule (personal base + class base + floor(growth sums / 100) incl. mount and growth abilities).
+  Army records untouched. Checked per file: only those records' level / exp / stat / progress / HP bytes differ.
+- Applied to the pack's saves (backup p1rec/savebak_cdlv50) and to the owner's 000 / 001 / 002 folders.
+
+## No EXP lock in early chapters (owner 2026-12-01; p1rec/exp_cap_code.py, base IPS, 1 record)
+- Owner: clear-data units (Lv 56-58) got 0 EXP against Lv 52-53 enemies in Cai's first chapters and Dietrich's ch. 1-3.
+- Found: the EXP gain routine 0x8050D0 reads variable 成長制限_レベル (registry index 0x40, 0x9B0840 / static init 0x9B0F98;
+  Variable.bin default 0). When it is non-zero the gain is cut so total EXP never passes that level's total (Growth.bin
+  EID_ユニットレベル): a unit already above it gets 0. The variable appears in the battle-map scripts SC11_01, SC12_00,
+  SC12_03 and SC13_00 (Script/bmap). Patch: 0x8053B8 'cbz w9' -> 'b' (cap never applied).
+- Order: edits the IPS in place; re-run after cd_equip_code.py / roam_switch_code.py / eshmel_look_code.py if one of those is
+  re-run (and classchange_preview_code.py).
+
+## No Level Cap boon: levels up to 255 (owner 2026-12-01; p1rec/nolvcap_boon.py, level_table.py, level_cap_code.py, untested)
+- Owner: "remove level cap" means units can go above level 99, as a Boon of Salvation for 10000 karma shards, listed above
+  the recruit switches; max level 255 (owner's choice; the level is one byte at unit +0x1F2). A first version wrongly
+  tied the boon to the early-chapter EXP lock; that lock is back to always off (exp_cap_code.py as before).
+- Reward.bin 因果報酬: row 81 of 111 (moved in front of the recruit rows, which follow unchanged at 82-110; the rows'
+  index field +0x10 renumbered), key 2章以降, kind 62, copy of the Dungeon Evasion row: 1 level, 因果値 10000, クリア数 0.
+  Its variables are 因果報酬_レベル_2章以降 / 因果報酬_状態_2章以降 (recruit_boons_code.py 80-kind tables; static name list
+  0x1FD9C48 index 30). The menu (0x19627D0) adds the table's row vector in order, so the row's position decides the order.
+  Achievement.msbt: "No Level Cap" / "Units can keep leveling up past level 99,\nup to level 255."; 解除等级上限 /
+  单位可升级超过99级，\n最高可达255级。
+- Growth.bin EID_ユニットレベル: 99 -> 255 rows (levels 100-255 need 100 EXP each, like levels 2-99); checked that every
+  other pointer, label and byte of the file is unchanged apart from the shift.
+- Code (base IPS, 1911 records): 175 instructions where the game caps a level at 99 now use a cap read at that moment:
+  255 when the boon is bought and ON, else 99. Covered: EXP add / level from total EXP (0x8B49F4, 0x8CD5C4), the
+  set-level routines (0x6D35AC, 0x6D3778-0x6D379C, 0x6D766C, 0x6DC408, 0x6DCD50, 0x6DDB4C, 0x6DE2BC), level-up loops
+  (0x7FFA44, 0x177ACE8), person base level + offsets (Person +0x1BB / +0x1C0, ~60 copies), spawn descriptors, the
+  drill level (0x959894), EXP gauge / level-up screens, the "max level" checks of two screens (0x16E953C/44,
+  0x18E0398, 0x18E05E4) and the level number widgets (mov w3,#99 before their draw calls). Full list:
+  p1rec/level_cap_sites.json. Not changed (not levels): hit/percent maths 0x96A6xx, drill formula rounding 0x80535C,
+  discount rates 0x954470 / 0x9567D0, counters 0x8F1E80 / 0x8F29B0.
+- Each site jumps to a 5-6 word stub (stp x0,x30 ; bl CAP ; mov/cmp ; ldp ; b back). CAP saves x1-x18, x30, q0-q7,
+  q16-q31 and the flags, reads the two variables like the game does (0x65CD00 on [[0x220AB10]+0x30]).
+- Not verified: anything in game. Unknown: whether some screen or table indexed by level breaks above 99 (only the
+  places listed were found and changed); whether 3-digit levels fit the level boxes; whether switching the boon OFF
+  after passing 99 pulls a unit back to 99 when the game re-sets its level (the set-level routines would then clamp to 99).
+
+## Rival copies always take the record's class; Orpheus data form until he joins (owner 2026-12-01; untested)
+- p1rec/rival_code.py (previous rival_code.before_forceclass.py): RIV calls Merge with mode 0x201 in every Part; the hook at
+  0x6E47DC: bit 9 -> the record's class is stored the way Merge does (0x6E47FC / 0x6E4800) even when its rank is lower
+  than the copy's own class, then on at 0x6E4804. Replaces the Part 3 keep-own-class rule (owner chose "Take my unit's
+  class" for Part 3 too), so unique-class skills given to the copies act. Static walk 281 words, clean.
+- Orpheus (p1rec/orpheus_dataform_join.py, both AssetTable files, backups bak_orpheusjoin/): why [AID_オルフェウス, 拠点,
+  !デモ] never matched: the condition set for script-placed characters (0x114DAA0) adds デモ whenever the scene manager
+  [0x2273900] exists and 拠点 when the scene type is the hub (0x11B68C0() == 1), so デモ is also set in Dagsion. Now
+  6191 / 6192 (white colours): [AID_オルフェウス, 拠点, !加入_オルフェウス] (+ Spine); 6181 (Vision material / footsteps /
+  keyword): [SID_電子兵, !AID_オルフェウス] (data soldiers as before) and the same Dagsion-before-joining group. Owner:
+  data form in Dagsion, also in Dagsion scenes, back to normal once he joins and normal in battle. Not verified: that
+  look conditions read the per-character variable 加入_オルフェウス (the game creates 加入_<name> at 0x6877xx; vanilla look
+  rows use other variables, e.g. row 2835).
+
+## Every copy gets its character's unique-class skills (owner 2026-12-01: "apply to all"; untested)
+- p1rec/copy_ucls.py (backup p1rec/Person.before_copyucls.bin): 332 Person rows whose look chain ends at a roster
+  character get that character's SID_FW_ucls_<name> (and SID_[e]FW_ucls_<name> where it has one) appended to 強制スキル;
+  SID_[e]FW_zz_exclpad appended to 除外スキル where missing. They need the unique-class marker, so they only act when the
+  copy is in that class (a rival copy can take it from the record). check_class_abilities.py: 841 rows, no problem.
+  Nothing else changed (checked row by row).
+
+## Long's copies get his mod skills (owner 2026-12-01; untested)
+- The rival merge keeps the enemy's person and its forced skills, so the rival Long (PID_SC12_03_ロン) showed the base
+  game's personal skill SID_気の熟知 (Qi Mastery: Avo +40 when attacked, trigger % = Dex) instead of the mod Long's SID_FW_気功.
+  p1rec/long_copy_skills.py (backup p1rec/Person.before_longcopy.bin): 強制スキル of PID_SC12_03_ロン, PID_SC13_10_ロン and
+  PID_DN_ロン: SID_気の熟知 -> SID_FW_気功, SID_[e]FW_気功[魔], SID_FW_ucls_ロン, SID_[e]FW_ucls_ロン (the unique-class pair only
+  acts in ザ・ゴッドハンド); their empty 除外スキル gets SID_[e]FW_zz_exclpad like PID_ロン (the reclass code needs it to take the
+  unique-class pair off; check_class_abilities.py). Other cells unchanged.
+- Scan (copies whose look chain ends at a roster character): nearly all copies lack the mod's SID_FW_ucls_<name> (only acts
+  in that character's unique class); other personal-skill differences: Castor, Churness / Chiara, one Shenlo copy (each
+  only lacks the ucls skill or has an extra one); not changed.
+
+## Rival / mirrored copies get the record's learned skills (owner 2026-12-01: rival Long in SC12_03 showed 3 of 5 abilities; untested)
+- Owner's record of Long (slot 2): equipped abilities 格闘術の深奥, 白魔術の深奥, SID_FW_逆掌＋, 神命, SID_調魂＋; the rival copy
+  (PID_SC12_03_ロン, 増援1) showed only the first, second and fourth. Unit::Merge copies only the record's skill lists +0x550 and
+  +0x610; the learned pool (list object +0x430, vector +0x450) stays the copy's own, and the equipped-list refill
+  (cd_equip_code.py, 0x8535A0) only takes skills in that pool. The game's full unit copy 0x6C5480 copies +0x430 too.
+- p1rec/rival_code.py (previous rival_code.before_pool.py): Merge's +0x550 copy call 0x6E4B78 goes through a stub that, in
+  clear-data mode (mode bit 0: rival copies, guest mirror, Carry-Over wrappers, the game's clear-data join / store),
+  first copies the record's +0x430 pool into the unit with the game's 0x8538C0(dst, src, 1), then makes the original
+  call; the equip refill runs after it. Static walk 277 words, clean.
+- Carried-over units joined through the game's ClearData::Join already had the full pool (owner's Dietrich: 5 / 5).
+
+## Fixes from the owner's first NG+ test (2026-12-01, Dietrich route, SC12_00; owner's save checked)
+- Save: Elite / Carry-Over / No Level Cap boons level 1, state 0 (ON); clear data slot 2 = 86 records; Dietrich / Fabio
+  Lv 50 with their records (Carry-Over worked); enemy fighters Lv 51 with 銀の斧＋１ from 木製の斧 (weapon ladder worked) and
+  SID_力＋３ (level skills worked), but still 闘士 / ブリガンド; 成長制限_レベル (the early EXP lock) = 19.
+- Class: the stub's choice was right (emulated with Unicorn: Lv 51 闘士 + 木製の斧 -> バトルマスター), but unit init ends with
+  0x6D3620-0x6D366C: when the build mode (param +0x68) is 1 / 4 / 5 it sets the class back to the person's 兵種 and calls
+  0x6CA110. p1rec/elite_code.py (previous elite_code.before_classfix.py): after 0x6D3200 the chosen class is stored again
+  and 0x6CA110 called, as the game does, only when a promotion was chosen and it outranks the class after init (nothing is
+  demoted). Emulated: Lv 51 -> バトルマスター after a reverting init; Lv 25 already rank 3 -> unchanged.
+- EXP: the lock is read in three routines (every call of the variable reader followed by the EXP table 0x2219A18):
+  0x8053B8 (patched before), 0x8CD4F8 and 0xED4A24 (new). p1rec/exp_cap_code.py (previous exp_cap_code.before_3sites.py):
+  all three always skip the cap.
+- Enemies in a save made after the map started keep the classes they were built with; the change shows on maps started
+  after updating.
+
+## Underworld rival copies keep their class; enemy Maria's underworld look restored (owner 2026-12-01; untested)
+- p1rec/rival_code.py (previous rival_code.before_keepclass.py): in Part 3 the rival merge calls Unit::Merge with mode
+  0x101; new hook at Merge's class step 0x6E47DC: bit 8 set -> skip to 0x6E4804 with the unit's own class (the game's
+  'same class' path), so the copy keeps its class and takes level, stats, items and skills. Merge reads only bit 0 of
+  the mode until it reuses the register at 0x6E4BFC (checked). Every Part 3 rival candidate (35 copies, SC00_07-15) carries
+  SID_冥府の加護 and no copy outside Part 3 does, so the Part 3 test covers exactly the underworld versions. Static walk 261
+  words, clean. Owner's clear data: each of the 35 keeps at least one weapon its own class can use (the others, mostly
+  tomes, stay in the inventory unused).
+- AssetTable row 2225 (Maria's underworld look 104, both copies; p1rec/maria_uw_look.py, backups bak_mariauw/): since
+  2026-11-24 it only matched PID_冥将_マリア, which no map uses, so the Part 3 enemy copies (SC00_12, SC00_15) had lost it.
+  Now the game's two groups again with the Shenlo / Baozi exclusions: [AID_マーナ, SID_冥界兵, !SID_[e]FW_mk_MariaLook,
+  !PID_マーナ, !拠点], [AID_マーナ, AID_マリア冥将, (same)], [PID_冥将_マリア]. Your Maria (PID_マーナ, marker skill) is excluded;
+  !拠点 also keeps it out of the hub. Not known: whether the People tab / bath / dining screens honour the PID tag (the
+  Shenlo / Baozi fix relies on the same).
+
+## Fortuna and Maria get roster numbers (owner 2026-12-01: "you can give them a number"; untested)
+- Person.bin 通し番号: PID_フォトナ 0 -> 89, PID_マーナ 0 -> 76 (p1rec/fm_serial.py, backup p1rec/Person.before_fmserial.bin;
+  only these two cells changed). They were the only added recruits with 0 (the game uses 0 for non-playable people).
+- Effects (from earlier verified notes): the hub's random free-roam placement now also picks them, so on those days they
+  stand somewhere in Dagsion and their own hub rows are skipped (as for the wandering gods); Situation.bin already
+  lists both in 帝都ダグシオン from 1449/1/1. Mount bond is stored per roster number, so they get their own. Enemy copies
+  of Maria (SC00_12, SC00_15, SC14_09, SC14_14, command battles BD12_06 / WD16_06) now count as rival copies with the NG+
+  switch (their look chain ends at a roster character). Clear data storing, lookup and joining do not use the number.
+
+## Clear Data Carry-Over is a boon (owner 2026-12-01; untested)
+- p1rec/cleardata_carry.py (previous cleardata_carry.before_boon.py): no optional folder any more (the script deletes
+  'Clear Data Carry-Over/'); its 273 words go into the base IPS in place (bak_carry/written.json; gaps 0x1400000-0x1580000,
+  the old 0x800000-0xA00000 range is full). Every path (Join, recruit without slot, map spawn, the builder wrappers,
+  command battles) asks 'cdata', which now returns no clear data unless 因果報酬_レベル_4章以降 >= 1 and 因果報酬_状態_4章以降
+  != 1. The game's own clear-data recruit with a slot is unchanged; the equipped-skills keep (cd_equip_code.py) is
+  separate and always on. Static walk 256 words, clean. Base IPS 5364 records.
+- p1rec/carry_boon.py (from elite_boon.py): Reward.bin 因果報酬 row 83, kind 64, key 4章以降 (static name list index 32),
+  cost 0, after Elite Enemies; Achievement.msbt MATID_Reward_FW_Carry "Clear Data Carry-Over" / 通关数据继承, help
+  "In Parts 1-2, each new unit of a character takes its\nhighest-level record from your route clears (level,\nstats,
+  class, skills, items), guest copies included." / 第一、二部中，角色的新单位会继承\n通关数据中等级最高的记录（等级、\n
+  能力、职阶、技能、物品），含客串角色。 Build order: recruit_boons_data.py, nolvcap_boon.py, elite_boon.py, carry_boon.py.
+- Note: cd_equip_code.py and other scripts that restart from an old base backup would drop these records; re-run
+  cleardata_carry.py after any of them.
+
+## NG+ paralogue karma, named HP-stock enemies, timeline commands traced (2026-12-01, untested)
+- Paralogue karma (owner: "Paralogue karma"): paralogues have no timeline 因果 row, so the bounty gave them nothing.
+  p1rec/bounty_code.py (previous bounty_code.before_paralogue.py): the script native SideStoryReward(ssid) (declaration
+  string 0x1B37756, registered at 0x11B1370 -> function 0x11AF2F0; the paralogue map scripts call it on clear and the game
+  pays SideStory.bin's 20000 gold / 150 renown / item) now starts with a branch to a stub: switch active -> karma shards
+  +400 (cap 99999 like the game), then the moved pacibsp and back to 0x11AF2F4. Static walk 148 words, clean.
+- Boss table (owner: "Paralogue bosses", "All stock enemies"): p1rec/boss_stock_build.py writes boss_stock.json = the 90
+  SID_撃破対象 rows + 98 enemies (Dispos 軍 1) whose 強制スキル has an HP stock skill but no 撃破対象 (list:
+  stock_enemies.json; incl. PID_SCXX_06_ヤシン, PID_SCXX_08_ウイニキウス, Part 3 lord copies, Part 2 Kirik / Nathan copies,
+  SC30_08 強亡者). All 98 have stock 1 -> 2. They get HP stock +1 and boss spoils. 94 table entries, all 188 matching.
+- Paralogue check: enemy growth, dynamic / power-scaled levels, elite classes / weapons / skills, rival copies (SCXX_00
+  Centurio, SCXX_04 Pepe), guest mirror and Carry-Over have no map list and cover SCXX_00-08. Part 1 offsets (1.2) were
+  Part 1 only by design. Before this change only 4 paralogue bosses (撃破対象) were in the boss table.
+- Traced (exe): timeline command names table 0x1FE4070: 19 加入 (join), 21 離脱 (leave), 47 ロ死, 48 ロ生, 49 ロ復. 21 (0x89A440)
+  moves the army unit (group 4) to group 6; 19 (0x89A240) moves a group-6 unit back to group 4 (same unit, level kept),
+  else makes a new one. 48 / 49 call 0x719980(var, 1 / 2), which only sets a variable (no unit change); per-character
+  variables made at 0x6877xx include 生存ロスト_<name>; which one 48 / 49 set is not traced.
+
+## NG+ skills by level band and boss HP stock +1 (owner 2026-12-01: tiers Lv 50 / 75 / 99, all enemies incl. bosses; untested)
+- HP stock is the skills SID_ストック１/２/３ (効果 11, 値 1/2/3; Skill rows 287-289); the game gives them through Person
+  強制スキル (145 rows) and some 難易度差分 rows. p1rec/boss_stock.json: the 90 SID_撃破対象 rows, target = highest stock
+  from forced skills and difficulty rows + 1, at most 3 (19 -> 1, 53 -> 2, 18 -> 3).
+- p1rec/elite_code.py (previous elite_code.before_skills.py), base IPS 4702 records: the class stub now calls unit init
+  0x6D3200 itself and then POST: enemy row, switch active: role (rank 0 monster; mounted move type; armour move 3; else
+  the row's first weapon: bow / black magic / white magic or staff / melee) and tiers reached at Lv 50 / 75 / 99 -> one
+  skill per tier (melee 力＋３ / 追撃防御 / 絶対追撃; armour 守備＋５ / 力の大防御 / 大盾; archer 命中＋２０ / 反撃射撃 / 狙撃大回避;
+  mage 魔力＋２ / 魔防の大防御 / 多重反撃術; priest 魔防＋５ / 魔防の大防御 / 聖盾; mounted 速さ＋３ / 必殺守備[敵] / 直前防御;
+  monster HP＋１０ / 守備の大防御), and a boss gets SID_ストック<target>. Skills are added with the game's 0x8535A0 to
+  the unit's list +0x550 (the list Hard's boss skill uses) by index (Skill +0x10 = row, checked for all 3578 rows), the
+  Skill found in [0x22099F0] by hash. Boss table: 2 per padding gap (hash + target), 45 entries, all 90 matching; boss
+  spoils use the same table. Static walk: 968 words, no empty slot.
+- Not verified: that a stock skill added there gives the extra HP bar; how two stock skills on one unit resolve
+  (習得優先 1/2/3 suggests the higher wins).
+
+## NG+ Karma Bounty and boss spoils (owner 2026-12-01: bounty part of the NG+ switch, x20; spoils approved; untested)
+- Karma Bounty (p1rec/bounty_code.py, base IPS): the karma the game gives after each story chapter is timeline command
+  種類 28 (60 rows in Timeline_Part*.bin; 引数 '20', two '30' and one '25' in Part 3), handled as case 28 of 0x894B20
+  (jump table 0x1B85282): 0x895048 reads the amount, 0x89504C adds it to [[0x220AB10]+0x50] (cap 99999). The read goes
+  through a stub: x20 when the Elite Enemies boon is ON and the clear data holds a route clear. Static walk: 103 words.
+- Boss spoils (p1rec/elite_code.py weapon stub; previous elite_code.before_spoils.py): with the switch active, a unit whose
+  character is one of the 90 Person rows with SID_撃破対象 (p1rec/boss_pids.json; PID hashes stored 3 per padding gap)
+  adds the first weapon of its map row (after the ladder) with the drop flag, unless it is a unique (価値 5). Rivals
+  take their record's items afterwards, so their spoils are replaced. Static walk: 551 words; boss table 30 entries,
+  90 hashes, all matching.
+- Elite Enemies help (3 lines): "With clear data: elite enemies, power-scaled levels,\nrival copies of your units, boss
+  spoils, and x20\nkarma shards after each chapter." / 有通关数据时：精英敌人、按战力调整等级、\n我方角色的敌方复制体、首领掉落
+  武器，\n每章结束获得的因果碎片×20。
+- Not built (owner): Veteran Foes, Iron Rule, overflow EXP to karma.
+
+## NG+ rival copies; Carry-Over picks each unit's best record (owner 2026-12-01: approved; untested)
+- Owner: rivals take the clear-data build, extra levels added as stats, items OK, Part 3 included; "find the unit no
+  matter which clear data first then apply the highest level", for Carry-Over too (Part 3 clear included).
+- Clear Data Carry-Over (p1rec/cleardata_carry.py, previous cleardata_carry.before_best.py, folder IPS 238 records): the
+  roster choice (highest average level, slots 1-8) is replaced by 'best': for the character, every slot 1-9 is looked up
+  ('look': the game's 0x8FD4E0, then the アセット流用 chain) and the highest-level record wins. Join(pid) hands
+  ClearData::Join that record's slot; the recruit routine with no slot gets it; the map spawn, the builder wrappers and
+  the command-battle wrapper merge that record when it is higher. Still Parts 1 and 2 only. Static walk: 236 words, no
+  empty slot.
+- Rival copies (p1rec/rival_code.py, base IPS 3798 records): story maps 0x742068 (deploy loop, other forces;
+  x26 = row, 軍 1) and command battles 0x1051998 (request type 1, unit x20). Gate: Elite Enemies ON + a route clear, Part
+  != 0. Enemy unit whose character's アセット流用 chain ends at a roster character with a record (best over slots 1-9)
+  -> Unit::Merge(unit, record, 1) (level / EXP: the higher; skills added at 0x6E4B78, so the defeat-target skill
+  stays); if the map level was higher, 0x6D8F40(unit, difference) adds that many levels' stats (the routine Hard's
+  bonus uses). Scan: 54 of your characters have enemy copies on 129 story-map entries (24 bosses), many in Part 3.
+  Static walk: 247 words, no empty slot.
+- Elite Enemies help: "With clear data: enemies promote and carry stronger\nweapons, enemy levels count your classes and
+  gear,\nand enemy copies of your units use your builds." / 有通关数据时：敌人随等级转职并强化武器，\n敌方等级计入我方职阶与
+  装备，\n敌方的我方角色将沿用通关数据。
+- Not verified: anything in game; whether merged items on an enemy can drop; the Hard bonus-level stats an enemy got
+  in the builder are replaced by the record's stats (the difference rule then adds back only map level - record level).
+
+## NG+ power score in the enemy-level average (owner 2026-12-01: approved; gated with Elite Enemies; untested)
+- 0x122F8E0 (enemy-level base: top-10 average of your units' levels, stored at game state +0x44) reads each level at
+  0x122F9B0 'ldrb w23,[x20,#0x1F2]' -> stub (p1rec/power_code.py, base IPS 3548 records): when the Elite Enemies boon is
+  bought and ON and the clear data holds a route clear, level + class bonus + gear bonus (capped at 255).
+  Class: 5 x (Job rank +0x31 - expected tier) when positive; expected 1 / 2 / 3 / 4 below 20 / 20-34 / 35-44 / 45+
+  (divine rank 5 is one above master). Gear: best weapon among the 10 inventory slots (unit +0x33C, stride 0x18, u16
+  item index, present flag bit 0 at +3, as the game's loop 0x6D4900): forge level = digit after '+' in 引数 (+0x28,
+  'MID_Arms+N'), capped 3; +3 when 価値 (+0x54) == 5; gear capped 5. Item list [[0x22099F8]+0x40]. The unit is not
+  changed. Static check: 204 reachable words, no empty slot.
+- The same stored base is read by: the map-row builder (story enemies and guest copies, 0x6D7B6C), command-battle units
+  (0x1051900), random-encounter groups (0x1364B00) and two other readers (0x15C71F0, 0x1684278) not identified.
+- Elite Enemies help text now: "With clear data, enemies promote and carry stronger\nweapons as they level, and enemy
+  levels count your\nclasses and best weapons." / 有通关数据时，敌人会随等级\n转职并装备更强的武器，敌方等级\n也会计入我方职阶与武器。
+
+## NG+ Elite Enemies boon (owner 2026-12-01: approved design; bosses included; tied to NG+; 1000 karma; untested)
+- Data: Reward.bin row 82 (after No Level Cap, recruit rows follow at 83-111), kind 63, key 3章以降 (static name list
+  index 31, checked), 因果値 1000, one level (copy of the Dungeon Evasion row); Achievement.msbt MATID_Reward_FW_Elite
+  "Elite Enemies" / 精英敌人, help "With clear data, enemies promote and carry stronger\nweapons as their level rises." /
+  有通关数据时，敌人会随等级\n转职并装备更强的武器。 (p1rec/elite_boon.py; run after recruit_boons_data.py and nolvcap_boon.py).
+- Tables (p1rec/elite_tables.py, from the game's data): class paths from the generic level lists (Growth.bin 成長リスト,
+  category 0 class order + category 4 weapon type), Job.bin 上級職 as fallback; every step must raise the rank (never to
+  5), keep the mount type (foot / light / armour / mage may change among themselves), and the new class must be able to
+  use the weapon (Job weapon field s8 >= 0). 77 (class, weapon) paths; 70 equal Job 上級職, so the code follows the
+  runtime 上級職 link (Job +0x50) with the same checks plus 7 overrides (sword Warrior -> Swordfighter, sword Hunter ->
+  Rogue, staff / mace Curse Mage -> Priest, sword Bardinger -> High Epitaph, lance Skywing -> Holy Skywing, gauntlet
+  Warrior (adv.) -> Battle Monk). Weapon steps 116: the lists' category-4 ladders (bronze 5 / iron 15 / Da Mina 30 /
+  silver 40, throwing and tome lines, monster attacks) + forged 錬成先 chains for the tops at Lv 50 / 55 / 60.
+- Code (base IPS, p1rec/elite_code.py, 3343 records): in the unit-from-map-row builder 0x6D7A80, 0x6D7C68 (unit init) ->
+  class stub and the five row-item adds (0x6D7CF4..0x6D7D64) -> weapon stub. Active only when the boon level variable
+  >= 1, its state != 1 and a clear-data roster (slots 1-9) is non-empty; enemy rows only (軍 1). Class: persons without
+  their own level list and roster number; rank target 2 / 3 / 4 from Lv 20 / 35 / 45, at most 5 steps. Weapons: all
+  enemy rows, not drop items. Classes and items are found in the game's own tables (Job [0x2209A00], Item [0x22099F8],
+  hash map +0x58 / +0x60, node key +0x10, value +0x18) by the FNV hash of their ID (0x7AC700). Weapon table stored as
+  116 data entries chained through padding gaps. Static check: 487 reachable stub words, no empty slot, external calls
+  only 0x65CD00 / 0x7AC700 / 0x6D3200 / 0x6D3F40.
+- Boss preview (83 bosses): release15/NGplus_elite_bosses.md.
+- Not verified: anything in game; that Job +0x50 and Item +0x128-style links read as found in the data layout (Job 上級職
+  is an 8-byte ref at +0x50 in the file); scripted reinforcements that are not built from map rows.
+
+## Scripted guests: copy mirrors your unit (owner 2026-12-01; untested)
+- Owner: all routes, "If I don't have the unit in the army, use the guest copy"; chose "Copy mirrors your unit" over a
+  real unit swap (map scripts in ~35 maps name the copies' own PIDs for talks, moves and defeat checks).
+- Scan of every map file (mod 163 + base 171): player-side guest copies (no roster number, Person アセット流用 -> a
+  roster character; all 85 such rows link through アセット流用) were left in Cai, Dietrich, Theodora SC13_10 and Ismael
+  maps; the 177 entries of the earlier 'Scripted guests replaced by your own units' named the real character.
+- Dispos (p1rec/guest_revert.py, backup p1rec/bak_guestrevert/): those 177 entries name the base game's guest copy again
+  (same group / slot; only 個人 changed, checked field by field). SC30_03 Aswan / Tahonia stay on force 0.
+- Code (base IPS, p1rec/guest_mirror_code.py, 1967 records): the deploy loop makes a player-side row's unit with 0x743040
+  at 0x742358 when the character is not in the army (always the case for a copy). That call goes through a stub: Part != 0,
+  the unit's character has 通し番号 0 and an アセット流用 chain (runtime +0x270) to another character, and that character
+  has a unit in the army (0x6EC820, mask 0x50, the same lookup the loop uses) -> Unit::Merge 0x6E47A0(copy, your unit, 1).
+  Merge does not write the character (+0x188), so the scripts still find the copy.
+- Command battles (owner: "Yes mirror in command battle"): the queue consumer makes every command-battle unit at
+  0x1051990 into x20 (that call is wrapped by Clear Data Carry-Over). 0x1051994 'ldr w8,[x23,#0x40]' -> stub: Part != 0,
+  request type != 1 (enemy side), the unit's character followed through アセット流用 to its end (a real character is its
+  own end, e.g. BD12_07's starting guest PID_ディートリヒ) has an army unit (0x6EC820, mask 0x50) other than x20 ->
+  Unit::Merge(x20, your unit, 1). Runs after the clear-data merge, so your current unit wins. Base IPS 2037 records.
+- Not verified: anything in game; what happens to the copy's items at the end of the map (if the game passed them to
+  the convoy, merged items would be duplicated); whether Merge keeps the copy's scene-only skills (e.g. SID_敗北対象).
+
+## Clear Data Carry-Over: command battle guests (owner 2026-12-01: Castor not joining as clear data in Cai's early command battle; untested)
+- Command battles (Script/cmdbtl) add units with AddTemporaryGuest / AddTemporaryUnit (natives 0xED0000 / 0xECFE70,
+  registered at 0xED1000-0xED10C4). They only queue a request; the consumer 0x1051820 makes the unit at 0x1051990 with
+  0x6D8AD0(unit, person, level), a builder the patch did not wrap. Cai's BD11_02 adds PID_BD11_02_カストール (Person
+  アセット流用 PID_カストール).
+- p1rec/cleardata_carry.py (previous: cleardata_carry.before_cmdbtl.py): that call goes through the same wrapper as the
+  other builders (record of the chosen roster, following アセット流用 for guests, merged with Unit::Merge 0x6E47A0 when it
+  is higher level). Only this call site; 0x6D8AD0's other callers (0x9A39BC, 0x9A3AC0, 0x9A4738) are unidentified and
+  left alone. Folder IPS 245 records.
+- Follow-up (owner: "Did you fix all the guests in command battles"): CmdBtl.bin パーティ設定 also has starting guests
+  (開始時ゲスト, e.g. Member_BD11_02_P = PID_BD11_02_カストール) and side lists A / B (パーティメンバー, 絶対LV). 0xED3160
+  turns a member row into the same request (絶対LV -> +0x38 with flag +0x3C, 用途 bits -> type +0x40 / +0x4C), so they
+  are made at 0x1051990 too. The consumer gives type 1 force 1 (enemy), type 0 force 0, type 2 force 3, others force 8
+  (0x1051994-0x10519DC). The wrapper now skips type 1, so enemy copies of your characters (e.g. PID_SC13_12_カイ on the
+  B side of WD13_12) keep their own data. Folder IPS 249 records. The other 0x6D8AD0 callers: 0x9A38E0 is called from
+  0x1364AA0 (a group of units at the game-state level + 1, clamped by data at +0xA2/+0xA3 in Part 1) - not command
+  battle members; 0x9A46F0 has no direct caller.
+- Not verified: that the unit made at 0x1051990 is the one that fights (it is made in a scratch unit, [[0x220A350]+0x38]
+  + 0x87CB8, and handled further by the consumer); which native the script helper AddPlayerMember
+  (CmdBtlCommon) ends in. 36 of the 44 cmdbtl scripts name AddPlayerMember or AddTemporary*; BD14_17 and BD30_* do not.
+
+## Orpheus: data form anywhere in Dagsion (owner 2026-12-01: "Data form only in Dagsion"; untested)
+- Owner: Orpheus did not show in data form. Verified: the colour rows 6191 / 6192 were in both AssetTable files, but only
+  his own hub row オルフェウス_FW (Fridays, from the Grand Festival) gives him SID_電子兵; he has a roster number, so the
+  random free-roam placement can place him elsewhere and his row is then skipped (!キャラ配置済). Not verified: that a
+  random placement carries no asset flag (no code found that adds one).
+- AssetTable.bin (main and `Timeskip looks in Part 1`), p1rec/orpheus_dataform_hub.py, backup p1rec/bak_orpheushub/:
+  rows 6191 / 6192 (white colours) and 6181 (Vision material / footsteps / keyword, generic [SID_電子兵]) get a second
+  condition [AID_オルフェウス, 拠点, !デモ] (+ Spine for 6192). 拠点 = the game's hub condition (vanilla [AID_カイ, 拠点],
+  169 rows); !デモ = not in a cutscene (vanilla rows 55-57, 111-114). Nothing else in either file changed (checked row by row).
+- Unknown: whether 拠点 is also set in hub talk / facility scenes that are not cutscenes (he would be white there too).
+
+## Enemy growth (owner approved 2026-12-01; p1rec/enemy_growth.py, log enemy_growth.json, backups bak_enemygrowth/)
+- Verified: a stat's growth (0x6D77C0 / 0x6D6EB0) = Person growth (+0x21C) when non-zero, else the class's generic growth
+  (Job +0x162, fields 56..), plus the class growth (Job +0x178). No playable unit has a zero personal growth, so the generic
+  block only serves characters without growth (generic enemies, guests, story copies). Owner's example: Dietrich ch. 2
+  (SC12_01) sea monsters, JID_海獣 generic 45/5/40/35/30/25/30/30 + class 10/0/5/0/0/0/0/5 -> weak at Lv 53.
+- Job.bin: 120 classes' generic growth HP..Res scaled to total 430, own spread kept (e.g. 海獣 80/9/71/63/54/45/54/54,
+  剣士 69/61/31/69/77/46/46/31); Cha / sight / move unchanged. JID_バロール竜 100/60/60/50/40/30/55/55 and JID_冥界の柱
+  120/0/60/40/0/0/60/60 (had none). Person.bin SL_01 striped wolves (no class anywhere): 100/70/0/60/80/30/55/35.
+  Encounter placeholders PID_EN_* get their class at run time and are covered by the class tables. 994 cells.
+- No-difficulty packs: make_nodiff.py already restores Job fields 56-77 to the base game; the wolves now go back to 0 too.
+- Owner 2026-12-01: total lowered 430 -> 350 (previous script enemy_growth.before350.py). Same spreads; the SL_01 wolves
+  (was 430) scaled to 350 too (81/57/0/49/65/24/45/29); Balor's dragon kept at its designed 450 (owner) and the
+  Underworld Pillar (340) unchanged. Examples: 海獣 66/7/58/51/44/36/44/44, 剣士 56/50/25/56/63/38/37/25.
+
+## Monthly camp chats for every added unit, rewritten in character (owner 2026-12-01; untested)
+- Owner: Mars and Klapka (and others) had no chapter lines in Dietrich chapter 4; the added units' lines were generic
+  weather / season talk. Verified: 13 added units had no Part 1-2 monthly entry at all (Mars, Smyrnos, Credna, Jurah,
+  Kalla, Aurora, Zhu Ming, Troia, Eshmel, Tahonia, Anna (except M09-M12), Klapka, Aswan); 15 others had mod-written ones.
+- Msg USen/CNzh LG_1_M02-M12, LG_2_M01-M04, LG_3_M02-M06 (p1rec/hub29.py, data p1rec/hub29/d_01..d_09.py, backups
+  p1rec/bak_hub29/): 485 chats (bubble + 2 lines, EN + CN), each unit's mod chat deleted and rebuilt from a vanilla chat
+  of the same file: speaker, portrait (an expression the unit uses in the game's own text), a motion on the first line,
+  and on every line a voice: the unit's reaction clip (PartVoice byte, picked by mood from clips the game's own lines use
+  for that unit) or, for units without clips (Eishet, Yanjin, Baozi, Shenlo, Gilchris, Lechner, Dyan), a reference to one
+  of their short voiced story lines ("Hm.", "Huh?", "Hmph!"...). Churness, Chiara and Orpheus have no usable voice: silent.
+- Content: every backstory detail comes from the unit's own story / support / profile text (e.g. Mars: Breza, Gladius, the
+  giant hunt, the Gate Credna broke; Klapka: Mosa cooking, King Oktar's boredom, his wife, eastern porcelain). Part 1 months
+  are shared by the four routes, so no line names a route-only event. Chinese names checked against the game's own text.
+- Kept as they were: the game's own chats (Fortuna, Centurio, Cleobulus / Myson M10-M11, the gods' Part 3, Anna M09-M11,
+  Tahonia / Aswan M04-M06, Klapka M05-M06), Anna's M12 sale chat, and 8 chats that hold a voiced story line word for word
+  (Eishet 1_03, 1_07, 1_08, 1_11, 2_01; Yanjin 1_07, 2_04, 3_02). Every other entry checked equal to before (15,536).
+
+## Orpheus: data form fixed (owner 2026-12-01: still normal walking in Dagsion before joining; untested)
+- Traced: his look turns to data form only through the asset flag SID_電子兵 of his own hub row (Hub_000 配置
+  オルフェウス_FW, Fridays only, '!キャラ配置済'). On other days the random free-roam placement put him first, with no flag,
+  and his row was skipped. The [AID_オルフェウス, 拠点, ...] rows did not take: placed NPCs get their tags from 0x114DAA0,
+  which adds 拠点 only when 0x11B68C0() == 1 (it returns 0 while certain scene states are set; not shown to hold for
+  placed NPCs). His join variable 加入_オルフェウス is 0 in the owner's save, so that part was not the cause.
+- Code (p1rec/orpheus_roam_code.py, base IPS in place, bak_orproam/written.json; hook word saved in hook_orig.json):
+  0xFB6950 (the random placement's per-character check, already redirected to the roam-gate stub 0xC01BE4) -> a pre-stub at
+  0x1454A24: PID_オルフェウス (FNV-1 64) not on the player side (0x6EC820, mask 0xF1) -> not placed; anything else -> the
+  roam-gate stub unchanged. Static walk 493 words, clean; no overlap with the optional code folders.
+- HubDispos/Hub_000.bin (p1rec/orpheus_hubrow.py, backup bak_orpheushubrow/): his row's 曜日指定 金 -> !フラグチェック
+  加入_オルフェウス, so the row places him every day before he joins and never after. 721 rows compared, only this one differs.
+- AssetTable.bin, both files (p1rec/orpheus_dataform_flag.py, backups bak_orpheusflag/): 6191 / 6192 get back
+  [AID_オルフェウス, SID_電子兵] (+ Spine) as first alternative, 6181 [SID_電子兵]; the hub alternatives are kept. Every other
+  row unchanged. After joining, random placement takes him again and his row does not run: normal look.
+
+## Rival copies: "always take the record's class" reverted (owner 2026-12-01; untested)
+- Owner: replaying Dietrich chapter 3 (SC12_03) with Elite Enemies, Clear Data Carry-Over and No Level Cap ON, the map
+  cleared the moment Anatolia's group arrived (before her arrival talk); owner: the change that gave rival copies the
+  record's class broke the rival copies. Not found in code: how the forced class leads to the instant clear (checked: the
+  boss rule is "Defeat the boss" = a unit with SID_撃破対象 in its skill set +0x6D0; Merge's skill copies add, they do not
+  replace; Merge sets HP to full; 0x6E4C60 and Merge read only bit 0 of the mode).
+- p1rec/rival_code.before_forceclass.py re-run (in place, bak_rival/written.json; IPS before the revert kept as
+  bak_rival/before_revert_forceclass.ips): RIV calls Merge with mode 1 again (0x101 in Part 3 = keep own class), the
+  0x6E47DC stub handles bit 8 only. Kept: the learned-skill pool copy (Long's abilities) and the copies' unique-class
+  skills (Person data). 109 records changed, all owned by the rival patch; static walk 757 words, clean.
+- Effect: a rival copy takes the record's class only when its tier is not lower than the copy's own (the game's rule),
+  so a copy whose own class outranks the record (e.g. promoted by Elite Enemies) keeps it and its unique-class skill may
+  not trigger.
+
+## Person skill lists written in the wrong layout: fixed (owner 2026-12-01: Dietrich ch. 3 win rule "defeat all enemies" instead of "defeat Anatolia", broke after the Long fix; untested)
+- Cause found in data: copy_ucls.py (332 rows) and long_copy_skills.py (3 rows), both from the Long work, wrote 強制スキル and
+  除外スキル with 8-byte entries ('<HH' count, 8). The schema type is data[] with 16-byte entries (name + 8-byte slot);
+  vanilla uses 16 in all its rows, as does the proven writer work72/sk.py strs(). PID_SC12_03_アナトリア (her boss marker
+  SID_撃破対象 is the first entry) was one of the 335. How the game reads the 8-byte layout was not traced.
+- p1rec/fix_list_stride.py (backup p1rec/Person.before_stridefix.bin): rewrites every Person data[] list whose entry size
+  is not the schema's, same names in the same order: 670 lists (335 rows x 強制スキル / 除外スキル); and in sheet 難易度差分
+  46 初期スキル lists with 8-byte entries (Hard boss skills: DID_SC1x_* rows and DID_FW_Hard_弓/神/近接/重装/騎馬/魔法,
+  older than the Long work). Every cell value checked unchanged; rerun changes nothing. Scan of every mod data file whose
+  field layout matches (count, size, pointer at +8) against vanilla: no other data[] list with a wrong entry size.
+
+## Orpheus moved to a free spot (owner 2026-12-01; untested)
+- p1rec/orpheus_spot.py (backup p1rec/bak_orpheusspot/Hub_000.bin): his row オルフェウス_FW used Dietrich's Tuesday spot,
+  shared with Tialla (Wed) and Anatolia (Sun); since his row runs every day they could stand on the same point. Now
+  Fortuna's Part 3 spot (キャラISM_A1_3部, -106.7, 61, -148.7, facing copied); nearest Part 1 point (character rows of every
+  Part 1 / part-less A1 group, A1 Part 1 locators incl. the 98 free-roam spots) 2.7 away. 13 bytes changed, nothing else.
+- Data form: owner reports he still shows normal. Checked: his row passes SID_電子兵; AssetTable rows 6181 / 6191 / 6192
+  present in all 4 packs and both tables; no later row matches him; his row is the only hub row placing him. Cause not found.
+
+## Copies get their character's learn sets (owner 2026-12-01: "All 69 copies"; untested)
+- Owner: rival Long (SC12_03) still lacked his record's SID_FW_逆掌＋ / SID_調魂＋ (they are in his learn set). Both exist only
+  in LID_ロン (Lv 35 / white magic rank 9); PID_SC12_03_ロン, PID_SC13_10_ロン and PID_DN_ロン had only LID_汎用, and
+  cd_equip_code.py re-equips only abilities the unit has. Not traced: that the learn set is what the game checks (the
+  record abilities that did load all come from LID_汎用).
+- p1rec/copy_learnsets.py (backup p1rec/Person.before_copylearn.bin): 69 Person rows whose look chain ends at a roster
+  character (20 characters) get that character's 技能習得 entries they lack, appended after their own (their own sets,
+  incl. the game's enemy sets such as LID_カイ_敵, stay first). PID_SC00_13_サラン and PID_SC30_03_ギルキルス also get
+  LID_汎用 (their characters have it). Side effect (owner told): copies learn those personal abilities by level without
+  clear data too. Every other cell unchanged; rerun changes nothing.
+- Owner also saw a rival's (Halwen) equipped abilities appear only after some rounds of combat: not traced.
+
+## Solel and Lyrah: NG+ recruits (owner 2026-12-02, approved plan; untested)
+- Owner: add Solel (The Trident) and Lyrah (The Avatar), recruitable only in NG+, following the recruit checklist, refined
+  dialogue, proper class / learned / hidden abilities (hidden ones named), Solel strong supporting + hitting white magic,
+  Lyrah all the strongest black magic but no Kunlun magic, full learn sets like the other units, Lyrah in her own look,
+  supports as listed. Beckoning (Lyrah's unique spell: a foe becomes an AI ally for 3 turns, then dies; bosses blocked;
+  once per map) is NOT built yet: the side switch is the script native Transfer(int unitIndex, int force) = 0x119E1B0;
+  the kill (script Die -> 0x11A46F0, a scene-driven death sequence) has no safe call point found yet.
+- Skill.bin (p1rec/build_sl_skills.py; backup p1rec/Skill.before_sl.bin): 13 rows, each a clone of the game skill named:
+  SID_FW_預兆 / ＋ (Augury, from SID_[e]FW_ucls_アンナ's Hit x0.5; Lck/2 / Lck), SID_FW_ucls_ソレル + SID_[e]FW_ucls_ソレル
+  (+ [h]) (Imperial Decree, from Radiance: vantage at Lck/2, Res+3 aura; Trident marker), SID_[e]FW_Solel_herald (+ [効果])
+  (Herald of the Games, from Additional Intel without its trigger: Hit+10 / Avo+10), SID_FW_傀儡糸 / ＋ (Puppet Strings,
+  from Ember Mark: Confusion on a magical hit, Mag/2 / Mag), SID_FW_ucls_ライラー (from Monkly Havoc, Mag/2, Avatar marker +
+  defeated) + SID_[e]FW_ucls_ライラー (from Ember Mark: Def/Res Shift, Mag/2), SID_[e]FW_Lyrah_veil (+ [s]) (Raksha's Veil,
+  from Luck Fend at Lck, co-learns Mag+4 / Res+4).
+- p1rec/build_sl_data.py (backups p1rec/bak_sl/): Growth.bin LID_ソレル (55 rows, from LID_アウロラ; white rows replaced:
+  Heal known, Physic, Seraphim, Restore, Ward, Starlight, Recover, Barrier, Regenera, Freeze, Fortify, Rescue, Emergis,
+  Aura, Warp, Thanatos) and LID_ライラー (51 rows, from LID_スミルノス; Smyrnos's known spells and black rows replaced:
+  Bolganone, Banshee Θ, Luna Λ, Ice Blade, Death Γ, Excalibur, Sagittae, Thoron, Bolting, Agnea's Arrow, Fimbulvetr
+  Night, Drowned Legion; Kunlun spells left out); Augury / Puppet Strings at Lv 20 / 35. Reliance.bin bond table 87 -> 89
+  (partners 3, others 1), 9 scout rows each (Anna's). Person.bin: roster 90 / 91, flags 39, 身分 1, 3部前 2, 固定成長 1,
+  classes The Trident / The Avatar, Solel IID_ソレルの輝槍_SCXX_08, Lyrah a vulnerary, LID_汎用 + own, own RID, forced
+  skills as above (Lyrah also SID_冥府値), growths Solel 50/40/55/50/45/60/35/55/60 (no game growths), Lyrah game +10
+  (76/64/64/76/64/40/64/52/40), bases Solel 25/9/9/8/8/10/7/9/10 (game row all 0), Lyrah her Part 3 human boss row's,
+  caps 255, ranks Solel lance / white 11, black 5; Lyrah black 11, sword 7, white 5. Profile tastes, likes, gifts.
+  Variable.bin FW_周回 (new, end section, not saved) and Lyrah's fast-travel condition 面識_ライラー. Timeline_Com recruit-
+  allow rows (72). Hub_000 キャラ_A1_1部 rows ソレル_FW (Part 3 priest spot 23.8, 73, -185.8 near his closed temple gate;
+  nearest Part 1 point 3.6) and ライラー_FW (Part 3 spot 126.5, 44, 6.3; 2.8), daily, フラグチェック FW_周回.
+- NG+ flag (p1rec/orpheus_roam_code.py, previous orpheus_roam_code.before_ngflag.py): the free-roam pre-stub now first sets
+  FW_周回 = the rival code's NG+ test (Elite boon level >= 1, state != 1, a route clear). Random placement runs before the
+  fixed rows, so their check sees this hub load's value. Static walk 578 words, clean.
+- Text (p1rec/sl_text.py, build_sl_msgs.py; 448 entries USen + CNzh): skills, scout, scout info, gifts, meals, likes,
+  strengths, level-up, class change, roster (Solel keeps the game's own career 1 / hobby / likes / title "Sunbearer"),
+  arena, temple service, exploring, camp, capture, fast-travel help, bath, theatre act / watch, perch; each cloned from
+  Eishet's entry, speaker swapped, expression mapped to one the unit uses in the story, voice = own short story lines by
+  mood. Monthly chats (hub29/d_10.py, hub29.py Sol,Lyr): 20 months each; Solel uses his reaction clips, Lyrah her lines.
+  hub29_verify: 15536 unchanged, 0 problems. CN names follow the game (索雷尔, 莱菈, 迪托利希, 大剑斗祭, 米特拉斯修道会).
+- Supports (p1rec/sl_supports.py): 15 bonus rows; Anna-Solel already had the game's own row (Avo+5), kept.
+- Perch: Facility.bin 止まり木質問 +2 (p1rec/sl_perch.py), FacilityScene 施設_キャラ反応 +2 (perch_react.py).
+- Situation.bin (situation_dagsion.py + cm_situation.py): Lyrah new group (Dagsion from 1449/1/1); Solel's three
+  'missing' rows (from 1449/12/14, Parts 2 and 3) point at Dagsion, as Gilchris's.
+- Copies (p1rec/sl_copies.py): PID_SCXX_08_ソレル and PID_SC00_14_ライラー人 get the unique-class pair and the learn set.
+- Saves (p1rec/sl_save.py): support tables 87 -> 89 in every save (new pairs max); the two are not added to any army.
+
+## Lyrah's Beckoning (owner 2026-12-02 "Build beckoning"; untested)
+- Data (p1rec/build_beckon.py, backups p1rec/bak_beckon/): Item.bin IID_FW_誘引 'Beckoning' (clone of IID_バサーク: Hit 60,
+  range 1-10, 1 use; 種類 5 black, 黒魔 1, 白魔 0 - no game item is black type with 用途 7, so this mix is untested; inflicts
+  SID_[e]FW_誘引). Skill.bin: SID_FW_誘引 (spell skill, clone of SID_バサーク), SID_[e]FW_誘引 'Beckoned' (clone of Confusion
+  without the attack ban, dying flag and resistance; 寿命 3; only a mark), markers SID_[e]FW_誘引1/2/3 (clones of the inert
+  SID_エフェクト_操り, help shows the turns left). Growth.bin LID_ライラー 51 -> 52 rows (Lv 0, black rank 9, SID_FW_誘引); the
+  other 111 learn sets compared unchanged. skill_tiers_fix.py: 759 mod rows 3006..3764, pad last; check_class_abilities 0.
+  Text USen + CNzh (Skill / Item msbt).
+- Code (p1rec/beckon_code.py, records in bak_beckon/written.json): hooks 0x729240 / 0x7296DC (map phase start / end, the
+  'bl 0x84CF60' ProcMapSeqPhase jumps, labels 0 / 1). At Player Phase start: ally-army units with marker 3 are removed
+  (script native Delete(int) 0x11A4B90: force 9, no death scene, no EXP); marker 2 -> 3, marker 1 -> 2 (equipped list
+  +0x550, add 0x8535A0). At every phase start / end, if no ally-army unit has a marker: the first force 1 / 3 unit whose
+  skill set +0x6D0 has SID_[e]FW_誘引 and not SID_撃破対象 gets marker 1 and Transfer(int, 2) 0x119E1B0. Static walk 242
+  words, clean. Not verified in game: that the status shows in +0x6D0 at those points, how the moved unit's own AI
+  behaves on the ally side, and the black-type status item.
+
+## Lyrah: growths 500, triggers on Cha (owner 2026-12-02 "Rebalance to give her 500 total growth / High mag high cha high res / Her abilities should trigger based on cha")
+- Growths were her game row +10 (540, highest of 83). Now HP 60, Str 20, Mag 80, Dex 55, Spd 55, Lck 40, Def 35, Res 75,
+  Cha 80 = 500 (p1rec/build_sl_data.py CFG; set in Person.bin).
+- Trigger stat 1008 (Cha, as the game's Cha-trigger skills) for Puppet Strings / + (Cha ÷ 2 / Cha), Beckoner's Embrace
+  (both parts, Cha ÷ 2) and Raksha's Veil (Cha; was Lck) (p1rec/build_sl_skills.py, previous build_sl_skills.before_cha.py);
+  help text EN / CN (sl_text.py, previous sl_text.before_cha.py; build_sl_msgs.py rerun). skill_tiers_fix +
+  check_class_abilities: 0 problems.
+
+## Beckoning: removal animation (owner 2026-12-02 "make sure beckoning has proper firing animation and removal animation")
+- Firing: IID_FW_誘引 keeps Berserk's asset flag AID_バサーク (Berserk's cast effect).
+- Removal: the game's script Die(int) (0x11A4A10 -> 0x11A46F0) reads the running script thread's context (+0x1120) with
+  no null check, so it can't be called from the phase hook. Instead: new marker SID_[e]FW_誘引4 = Poison (SID_毒, timing
+  15, effect 10) with -999 HP, no resistance / immunity / status visuals. Given at the 3rd Player Phase start after the
+  switch (added to both +0x550 and the active set +0x6D0), it fires at the start of the ally phase, after 3 ally phases
+  of action. Fallback: a unit still carrying marker 4 at the next Player Phase start is removed (Delete, no animation).
+  Not verified: whether this phase-start damage can defeat a unit (FE-style poison often stops at 1 HP).
+  beckon_code.py (previous beckon_code.before_m4.py) static walk 281 words, clean; marker help texts updated EN / CN.
+
+## Dagsion shops: chapter conditions back on the replaced rows (owner 2026-12-02 test)
+- Report: Cai route ch 10, the Da Mina weapons / staves / Da Mina shield never show and the armory and tool shop keep the
+  "new items" notice. Their row data equals the game's own working rows elsewhere (Megaira / Grand Aragon Da Mina rows);
+  the one Dagsion-only difference found is that the game's Dagsion rows carry chapter conditions.
+- p1rec/shop_gate_test.py (backup p1rec/Item.before_shopgate.bin): the game's own conditions of those rows restored, items
+  kept: armory rows 36-40 Da Mina weapons ['1部','9章以降'], 47-48 Magic / Healing Staff ['1部','11章以降']; tool shop row 14
+  Da Mina Shield ['1部','10章以降']. All other shop rows compared unchanged. Not verified in game.
+
+## 1.6 release (owner 2026-12-02)
+- README version 1.5 wip -> 1.6, previous release 1.5 (owner: 1.5 was released). Packs built with package.sh release.
+- 1.5 = released by the owner 2026-12-01 ~01:00 (MST): everything up to "Saves: clear data all Lv 50" (00:31). Boundary item: "No EXP lock" (backup 00:56) put in 1.6.
+
+## Solel / Lyrah need both NG+ boons (owner 2026-12-02 "both should be on")
+- p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_carryflag.py): FW_周回 = test E (Elite Enemies boon owned and
+  ON + a route clear) AND the Clear Data Carry-Over boon owned and ON (因果報酬_レベル_4章以降 >= 1, 因果報酬_状態_4章以降 != 1,
+  same test as cleardata_carry.py 'cdata'). Elite features (test E) unchanged. Static walk 621 words, clean.
+
+## Solel gets Dagda's other two crowns (owner 2026-12-02)
+- p1rec/solel_diadems.py (backup p1rec/Person.before_soleldiadem.bin): PID_ソレル forced skills + SID_再生の天冠 (Diadem of
+  Revival: a little HP when attacking, Lck ÷ 2) and SID_大地の天冠 (Diadem of the Earth: Atk+7 when attacking, Lck ÷ 2), the
+  two crowns Dagda carries besides the Augur's. Playable record only. check_class_abilities 0 problems.
+- Reverted the same day (owner: "i meant PERSONAL, NOT DIADEM"): the two crowns removed again (script renamed solel_diadems.reverted.py).
+
+## Solel: personal Divine Protection + Dagda's two dragon abilities (owner 2026-12-02)
+- p1rec/solel_dagda.py (backup p1rec/Person.before_soleldagda.bin): PID_ソレル forced skills + SID_神威の肉体 (Divine
+  Protection, unused personal in the game: HP >= 2 and lethal damage -> 1 HP), SID_魂の漲り (Overflowing Soul) and
+  SID_神力の覚醒 (Divine Awakening, +5 to every stat but HP / Cha) = the latent skills of Dagda's dragon (DID_SC30_06_ダグザ竜).
+  Playable record only; the paralogue copy is unchanged. check_class_abilities 0 problems.
+
+## Orpheus: data form through the AssetTable keyword until recruited (owner 2026-12-02 suggestion; untested)
+- Found: the alternative [AID_オルフェウス, 拠点, !加入_オルフェウス] used since 2026-12-01 names 加入_オルフェウス, which is no
+  Variable.bin variable (vanilla look conditions that read variables use Variable.bin names, e.g. 進行_特殊_ソレルの輝槍がよみが
+  えった in row 1639), so it may never have matched. The game's data soldiers and Katarina / Hannibal get the data look from
+  the キーワード column SID_電子兵.
+- p1rec/orpheus_keyword.py (backups p1rec/bak_orpheuskw/): Variable.bin FW_オルフェウス電子 (copy of FW_周回: max 1, not saved);
+  AssetTable rows 6181 (keyword SID_電子兵, material, footsteps), 6191 / 6192 (white colours), both files: that alternative ->
+  [AID_オルフェウス, FW_オルフェウス電子] (+ Spine). Every other row compared unchanged.
+- p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_kwvar.py): the stub's Orpheus branch (random placement's
+  per-character check, every hub load) writes FW_オルフェウス電子 = 1 when he is not on the player side, 0 when he is.
+  Static walk 647 words, clean. Without 拠点: until recruited he is in data form wherever he appears after a hub visit.
+- Not verified: that the asset conditions read MS限定 variables like the 進行 ones; that the per-character check runs for him
+  before his model is built.
+
+## Three personal-ability rows: Stats page + Abilities menu (owner 2026-12-02; layout + code; untested)
+- Same method as the 1.2 fourth class row (slot4.py / mklayout.py), which I should have looked up first.
+- Layout (p1rec/mkplayout.py, backup p1rec/bak_pslots/Common.arc.zst): Common_UnitInfoFull_Page00.bflyt gets L_Person01 /
+  L_Person02 (copies of L_Person00 + usd1) at y -97 / -145; L_Info_JobSkill .. L_Ride00 move down 96 (L_Ride00 now -769).
+  Changed file appended to Common.arc, SFAT entry repointed, every other file byte-identical.
+- Code (p1rec/pslots.py, base IPS; 255 new words in 38 gaps 0x1500000-0x1600000, 3 words changed inside slot4 records,
+  originals in bak_pslots/orig.json): personal row alloc 0x48 -> 0x58 (0x163C7E8); init stub at 0x163C85C builds the two
+  row objects (pane names "L_Person01/02") and keeps them at row+0x48 / +0x50; page-update stub at 0x163FF2C draws them
+  with the unit's 2nd / 3rd personal-type skill (Skill +0x68 == 10, list unit+0x6F0, same flag unit+0x720 bit 10 as the
+  game's scan for the 1st) or blank; destructor stub 0x163BD74 deletes them; help cursor list 0x420 -> 0x4E0 with the two
+  pane paths after L_Person00 (0x1647E8C); Abilities menu personal cap 1 -> 3 (0x15EFDB4) and the padding stub at
+  0x15ECBF0 rewritten (personal pads to 1, class to 3). Static walk 240 words, clean.
+- Not done: the battle unit window and class-change panel (they cap on their own, as with the 4th class row).
+- Risk: the right column now ends 96 lower (L_Ride00 at -769); not checked on screen.
+
+## Lyrah separated from the story Raksha; NG+ recruit gate (owner 2026-12-02 user report)
+- Causes found: Solel's and Lyrah's scout rows were copies of Anna's, gated only by Anna's switch
+  (因果報酬_状態_13章以前), so no NG+ check; PID_ライラー is the game's Raksha, placed by the story in Dagsion
+  (Hub_000 キャラDIT_A1_1部8章 row 8) and open to random free-roam placement (roster number 91); AssetTable rows 2214-2217
+  give AID_ライラー Raksha's mask / bare face while the story variables AID_ラクシャ / AID_ラクシャ仮面無し are set.
+- p1rec/sl_separate.py (backups p1rec/bak_slsep/): Variable.bin FW_非周回 (初期値 1); Reliance.bin 18 scout rows of
+  Solel / Lyrah: スカウト終了フラグ -> [FW_非周回]; AssetTable.bin (both files) rows 2214-2217: + !SID_[e]FW_Lyrah_veil.
+- p1rec/orpheus_roam_code.py: the hub stub writes FW_非周回 = 1 - FW_周回 (FW_周回 = Elite Enemies boon, Carry-Over boon,
+  a route-clear roster); random placement of PID_ソレル / PID_ライラー only when on the player side or FW_周回 != 0.
+  Gaps Gaps(0x1700000, 0x1800000). Static walk clean.
+- Not done: a separate character record for Lyrah (a new PID would need its own copies of every per-name variable:
+  面識_, 加入_, MS限定_健在_ and the rest). Not verified: that the AssetTable condition sees a unit's hidden skill.
+
+## Hidden abilities shown on the Stats page (owner 2026-12-02; overflow: Overblaze boosts not listed)
+- p1rec/hidden_display_data.py + hidden_display.py (backups p1rec/bak_hdisp/): Skill.bin 97 display rows
+  SID_[e]FW_disp_<unit> (clones of the inert SID_エフェクト_操り: 種類 0, no timing, no effect) with name, help (EN <= 55,
+  CN <= 24 per line, 3 lines) and icon (all from the 193 icon names in Skill.bin; bonds IconSkill_SID_白銀の乙女);
+  配置確率 (+0x27A, 0 on every other row) = 0xED as marker. Texts from the review workbook "Skill ideas" tab and this log;
+  CN unit names from Person.msbt. Bonds merged per unit (Cai: Peter + Castor; Leda: Olympia + Buccar; Anatolia: Dadao +
+  Orpheus). Person.bin: display rows appended to 84 units' 強制スキル. Hidden rows that carried King's Majesty / Flawless
+  Plan labels (Churness cull, Chiara first blood, Baozi slippery + bond, Lechner bond + blood scent, Dyan turncoat) now
+  use their display labels. skill_tiers_fix.py rerun (pad row last, 3862); check_class_abilities 0 problems.
+- p1rec/pslots.py FILL rewritten (previous pslots.before_hdisp.py): rows 0-2 take, from unit+0x6F0, the personal-type
+  skills (種類 10, flag bit 10 as before) and then the display rows (+0x27A == 0xED); row 0 is redrawn only for a unit
+  with no personal. Static walk 267 words, clean.
+- Known overflow: Lechner has two personal-type skills (Off the Leash, Blink of an Eye at Lv 15), so only his bond row
+  fits; Blood Scent is not shown. Units whose personal tiers stay separate on the unit would also push rows out.
+- Not changed: the Abilities menu (lists only personal-type skills).
+
+## Solel's Part 1 spot moved to the Summit (owner 2026-12-02)
+- His row (Hub_000 キャラ_A1_1部 ソレル_FW at 23.8 / 73 / -185.8, by the temple street) could not be reached to talk.
+- p1rec/solel_summit.py (backup p1rec/Hub_000.before_solelsummit.bin): the row moves to キャラ_A30_1部 (the Summit) at
+  80.0 / 4.5 / 184.5, facing 2.1, in front of the Part 1 gate guards 富裕区警備員4 / 5 (77.0 / 83.0, 4.5, 180), same
+  facing as they have. Scripts unchanged (フラグチェック FW_周回, !キャラ配置済 ソレル, 自由行動, 月会話). Every other row compared
+  unchanged.
+- Not verified: the spot on screen; that FW_周回 is already set when the first area loaded after loading a save is the
+  Summit (it is written by the free-roam placement stub at hub load and not saved).
+
+## Lechner's Blink of an Eye: learned ability instead of a second personal (owner 2026-12-02)
+- p1rec/lechner_blink.py (backups p1rec/bak_lechblink/): Skill.bin SID_FW_瞬転_習得 = clone of SID_瞬転 with 種類 1, no
+  無効スキル (SID_個人スキル無効), 習得優先 0; same name / help (MSID_Flickering) and co-learned helper SID_[e]瞬転[付与].
+  Maxim's SID_瞬転 unchanged. Growth.bin LID_レヒネル Lv 15 row -> SID_FW_瞬転_習得. skill_tiers_fix rerun;
+  check_class_abilities 0 problems. His Stats-page rows: Off the Leash, King and Hound, Blood Scent.
+- Saves (p1rec/lechner_blink_save.py, backup p1rec/savebak_lechblink/before.tgz): learned pool SID_瞬転 -> new skill in
+  every Lechner record (none had it equipped): /tmp/b3z (a71, my, saves), /tmp/u000/000, p1rec/b3_saves; 91 files.
+
+## Dagsion shops: base rows restored, new items as added rows (owner 2026-12-02 "RESTORE original shop and ADD ROWS DO NOT REPLACE")
+- Owner's test (fresh chapter 12 save): the 1.6 condition fix did not bring the items in. Cause still not known.
+- p1rec/shop_add_rows.py (backup p1rec/Item.before_shopadd.bin): 帝都ダグシオン_武器屋 and _道具屋 rows = the base game's
+  (Item.before_shops.bin), every field identical, so the early bronze / iron / short axe and spear unlocks of 1.5 and
+  the hidden duplicate rows are gone. Added at the end (copies of base row 17 Iron Sword / tool row 13 Iron Shield:
+  stock 1, chapter restock 0, new row ids): weapon shop 73 -> 80 rows, Da Mina sword / lance / axe / bow / gauntlets
+  ['1部','9章以降'], Magic Staff / Healing Staff ['1部','11章以降']; tool shop 22 -> 23 rows, Da Mina Shield
+  ['1部','10章以降']. Every other shop and every item row compared unchanged.
+
+## NG+: master / divine classes in Part 1; Master Licenses 5 per chapter (owner 2026-12-02)
+- Found: Variable.bin has the game's class permission switches 兵種_許可_最上 (master) and 兵種_許可_神将 (divine), saved,
+  初期値 0; 兵種_表示_最上 / 神将 follow them through their 条件. The game hashes these names at 0x9B0C34 / 0x9B0C50 into the
+  table at 0x2234ED0 (+0x210 / +0x220); the reader of those entries was not found.
+- p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_classperm.py): when the hub stub's NG+ test holds it also
+  writes 兵種_許可_最上 = 1 and 兵種_許可_神将 = 1 (never cleared, so a save stays open after NG+ is switched off). Static
+  walk 731 words, clean. The class-change screen's own Part 3 checks were already removed by classchange_preview_code.py
+  (0x16E99F8, 0x16E9E64, 0x16EA024, 0x16EAE18 still nop). Level requirement 兵種_レベル_最上 = 45 unchanged.
+- Not verified: that these switches alone let a unit change to master / divine classes in Part 1; that writing a saved
+  variable at hub load keeps (it is saved with the next save).
+- p1rec/master_cert_stock.py (backup p1rec/Item.before_mastercert.bin): 帝都ダグシオン_手形屋 row 3 (Master License,
+  ['1部','10章以降'], the row from the owner's base mod) 在庫数 2 -> 5, 章補給 1 -> 5. Part 3 rows unchanged. Not verified:
+  whether 章補給 refills up to 在庫数 or adds on top of unsold stock.
+
+## Solel / Lyrah shown but not recruitable (user report 2026-12-02, current build)
+- Report: both boons on, clear data in the master save; Lyrah and Solel stand in Dagsion but are Not Recruitable.
+  They are placed only when FW_周回 = 1 (Elite boon, Carry-Over boon, a route-clear roster), so that test held.
+- Found: their recruit gate FW_非周回 (and FW_周回, FW_オルフェウス電子) were added rows at the end of section MS限定 with
+  numbers 2754-2756, above every game row (2753). The added fast-travel rows had this same state and failed at a talk
+  (1.4 People tab), fixed only by giving them free game numbers (var_id_fix.py). The Reliance flag check treats a
+  variable it can't find as set (= Not Recruitable). Cause not proven in code.
+- p1rec/var_ms_fix.py (backup p1rec/Variable.before_msfix.bin): the three rows moved behind MS限定_第一部_初期クラン_ハルヴィン,
+  numbers 2745-2747 (unused; next game row 2751), still section MS限定. Every game row same order, number and section;
+  highest number 2753 again. Code looks them up by name hash, unchanged.
+
+## Recruit Without Story Switch: a missing switch counts as on (user's save, owner 2026-12-02)
+- User's save (Dietrich ch12 start, every folder on): Solel / Lyrah shown, Not Recruitable. The save has no 勧誘_ソレル /
+  勧誘_ライラー at all (also none for Gilchris, Lechner, Eishet, Fortuna, Anna, Orpheus); his route passed the timeline step
+  メインスカウト許可 (Dietrich 3/27) in a save made before those rows existed (support table 73 units). Renown-level reward
+  flags up to level 10 present; date flag on.
+- Code (main 0x911A00): the 勧誘 variable is looked up first (0x911EE8); not found -> 0x911FA8 -> result 0x10 (Not
+  Recruitable). The folder only removed the 'value 0' test (0x911EF4), so a missing variable still refused.
+- /home/claude/exefs/recruit_switch.py (previous recruit_switch.before_missing.py): folder now 4 records: 0x911EEC
+  cbz x0 -> 0x911EF8 (go on with the scout rows), 0xEB0350 cbz x0 -> 0xEB035C (hub test returns 1). No other folder or
+  the base IPS touches these addresses. The var_ms_fix change from earlier today was not the cause; kept.
+- Not verified in game: whether the hub-side test (0xEB0350) now offers the recruit prompt to characters it did not before.
+
+## Forced art-upgrade tutorial can be left (owner 2026-12-02, NG+ Dietrich ch4 soft-lock)
+- Hub_000 キャラDIT_A130_1部4章 'スミルノス 戦技強化チュートリアル目的地' (restriction 6) runs hub facility DitSkillReinforce with
+  the variable 拠点_施設_機能強制 set. In that state ProcReinforceSkillMenu (vtable 0x20D7D48) blocks B (+0x328 0x170B370)
+  and L / R (+0x330 0x170B3F0, +0x338 0x170B620) unless +0x468 returns true; for this menu +0x468 (0x170BE40) always
+  returns 0, so only an upgrade leads out. With every art already upgraded (NG+), nothing can be upgraded.
+- p1rec/tutorial_cancel_code.py (base IPS, records in p1rec/bak_tutocancel/written.json): 0x170B3BC, 0x170B43C,
+  0x170B66C 'tbz w0, #0' -> nop: B and L / R work in the forced tutorial too. No other folder touches these words.
+  Re-run after any script that rebuilds the base IPS from an older backup.
+- Not verified in game: what the hub script does when the facility closes without an upgrade (the chapter-4 step may
+  continue or the tutorial may be offered again).
+
+## Clear data check for the NG+ Dietrich report (no change)
+- The user's saves uploaded today hold 4 clear-data rosters in GameUserData (Cai 17 units, Dietrich 46, Theodora 10,
+  Leda 13); no Part 3 / Eshmel roster. Dietrich's only clear-data record: Lv 55, one item (Da Mina Sword +1). His Part 3
+  Lv 69 Dietrich (Answerer, Thunder Sword +3, ...) exists only in the Part 3 save's army (Part_Ism_3, last chapter save
+  Chapter_Ism_3_6). Carry-Over already takes the highest-level record over slots 1-9 (the Part 3 route included).
+
+## NG+: flame lords have their Blaze relic from the start (owner 2026-12-02, "Drake's treasures")
+- Owner: the Lv 55 clear-data Dietrich (Da Mina Sword +1 only) was carried correctly; Part 3 likely makes no clear data
+  (beating the game returns to before the final battle). The lords' relics ("Drake's treasures") are not inventory
+  items: Person 固有アイテム (e.g. PID_ディートリヒ IID_漆黒のグウェン Ink-Black Wen), shown while 連動_ブレイズ固有アイテム表示_<lord>
+  is on; that follows オーバーブレイズ許可_<lord> (Bertrand / Orchel: story flags), which follows the date flag
+  同期_日付_オーバーブレイズ許可_<lord>. None of this is in a unit record, so Carry-Over cannot copy it. No relic item id
+  appears in any of the user's saves.
+- p1rec/ng_relic.py (backup p1rec/Variable.before_ngrelic.bin): Variable.bin 条件 of オーバーブレイズ許可_<9 lords> and of
+  連動_ブレイズ固有アイテム表示_ベルトラン_文様 / _オルヘル_機械 get two more OR groups: [FW_周回] and [因果報酬_レベル_3章以降,
+  !因果報酬_状態_3章以降, 因果報酬_レベル_4章以降, !因果報酬_状態_4章以降]. Every other row compared unchanged. Variable 条件
+  are OR of AND groups with '!' negation (86 game rows use '!', 59 use several groups).
+- Not verified: that a variable 条件 can read the boon variables (they live in the global store, not in Variable.bin);
+  when the game re-evaluates these (更新 2 / 3). The early-chapter Blaze ban (禁止_汚染) still applies unless the folder
+  "Blaze Never Banned" is on.
+
+## Solel / Lyrah recruitable from chapter 1 in NG+ (owner 2026-12-02 test: chapter 1 replay, NG+ on)
+- Their 18 scout rows (copies of Anna's) needed Renown level 10 and the game's Part 1 recruiting date flag
+  同期_日付_スカウト可能_メインPC, neither of which a chapter 1 save has. p1rec/sl_scout_early.py (backup
+  p1rec/Reliance.before_slearly.bin): 名声レベル 10 -> 1, 必要フラグ -> []. Gate unchanged (スカウト終了フラグ [FW_非周回]).
+  Before the route's recruiting day the per-person switch 勧誘_<name> does not exist yet; the folder
+  "Recruit Without Story Switch" (missing switch = on) is needed for that.
+- Owner's screenshot (Part 1): Lyrah shows as "Raksha", masked, Order of Mithras, empty profile / likes. Found:
+  Profile.bin has three PRF_ライラー entries: Lyrah [!AID_ラクシャ, !AID_ラクシャ仮面無し], Raksha [AID_ラクシャ] (name
+  MPID_Laksa, no texts), unmasked Raksha [AID_ラクシャ仮面無し]. AID_ラクシャ (Variable.bin, saved section 限定) follows
+  進行_容姿変化_同期_ライラーがラクシャの姿 = Part 1, or Part 2 to chapter 5, unless 進行_容姿変化_ライラーとなった. These are
+  global, so the !SID_[e]FW_Lyrah_veil AssetTable change from earlier today cannot separate her (screenshot: still masked).
+
+## Lyrah is her own character PID_FW_ライラー (owner 2026-12-02, chose "New character for Lyrah")
+- p1rec/lyrah_newpid.py (always from the backups in p1rec/bak_lyrpid/): Person.bin PID_FW_ライラー = the mod's Lyrah row
+  (name MPID_Lyra, 識別子 Lyr - the game's own Lyrah rows share it -, roster 91, skills, growths, ranks, RID_ライラー,
+  LID_ライラー) with プロフィール PRF_FW_ライラー and アセットフラグ AID_FW_ライラー; PID_ライラー is the game's own row again (every
+  field compared with the base game's Person.bin: roster 0, no support link, no mod skills). Profile.bin PRF_FW_ライラー =
+  the Lyrah entry without condition. AssetTable.bin (both files): rows 2210-2213 copied for AID_FW_ライラー after 2217
+  (now 2218-2221); 2214-2217 lose !SID_[e]FW_Lyrah_veil. Reliance (9 strings: scout rows, 7 special supports),
+  Facility (perch), FacilityScene (reaction), Situation (Dagsion): PID_ライラー -> PID_FW_ライラー. Timeline_Com メインスカウト許可
+  'ライラー' -> 'FW_ライラー'. Hub_000 row ライラー_FW: PID and !キャラ配置済 FW_ライラー. Support table size unchanged (RID_ライラー
+  stays, now linked from the new row only), so saves need no change.
+- p1rec/lyrah_ft_var.py: Variable.bin ファストトラベル_FW_ライラー [[面識_FW_ライラー]] after ファストトラベル_ガブリエル, number 1360.
+- p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_lyrpid.py): the placement gate checks PID_FW_ライラー.
+  Static walk 731 words, clean. hidden_display_data.py: Lyrah's row on PID_FW_ライラー.
+- Found on the way: AssetTable 条件 and Variable.bin 条件 lists written with SK.nested had 16-byte inner elements (the
+  game's are 8). asset_cond8.py rerun on both AssetTables (11 rows: 2214-2221 and the Orpheus keyword rows 6185 /
+  6195 / 6196); new p1rec/var_cond8.py on Variable.bin (68 rows, incl. every added fast-travel row and today's
+  Overblaze rows; backup p1rec/Variable.before_cond8.bin). A scan of every GameData table finds no other such list.
+  The earlier failures of the Lyrah veil rows and the Orpheus keyword rows may come from this; not verified.
+- Superseded builders (would undo this if re-run): build_sl_data.py, sl_separate.py, sl_supports.py, sl_perch.py,
+  situation_dagsion.py, sl_copies.py.
+
+## Recruit option missing on Solel / Lyrah: what the code requires (owner 2026-12-02); file-format guard
+- Hub talk options 0xEB3740: the recruit option needs (free-time date set OR イベント_制限行動中_スカウト許可), scout state
+  != 2, not in the obelisk room (拠点_所在_方尖塔の間 = 0), and 0x911270: scout check 0x911A00 with no bit of 0x11E.
+  Bits: 0x100 = not met (面識_<name> off, skipped when the row's 属性 has bit 0), 0x10 = recruit switch off / missing
+  (folder) or スカウト終了フラグ all set, 0x08 = no scout row for the current route, 0x02 / 0x04 = state (already joined
+  etc.). Renown (0x40), support (0x20) and 必要フラグ (0x80) do not hide the option.
+- Solel / Lyrah rows: 属性 bit 0 set (p1rec/sl_scout_met.py notes; backup p1rec/Reliance.before_slmet.bin), so they do
+  not need to be met (a gift) first. No game row uses bit 0; every game recruit needs meeting first.
+- Correction: the hub function at 0xEB0200 (where 'Recruit Without Story Switch' has nop'ed 0xEB0358 since 1.4) only
+  tests four fixed characters (PID_ピーテル, PID_エスメラルダ, PID_グザラン, PID_ザーコネ); it is not the recruit prompt. The
+  0xEB0350 change made earlier today is removed again (folder: 3 records: 0x911EF4, 0xEB0358, 0x911EEC).
+- Format guard: /home/claude/work72/sk.py nested() now writes string[,] inner lists with 8-byte elements and data[,]
+  with 16 (the base game's sizes, checked on every base table; previous sk.before_fmt.py). New p1rec/format_check.py
+  runs in package.sh: every list field of every table that exists in the base game must use the element sizes the base
+  file uses for that field, or packaging stops. Current build: 0 problems; the old Variable.bin is caught (68 rows).
+
+## Solel / Lyrah: Gift and meals work, Recruit missing (owner 2026-12-02): own NG+ gate removed
+- Code (0xEB3740): Gift (0xEB0380) is only checked inside the same gate as Recruit (free time or イベント_制限行動中_
+  スカウト許可, recruit state != 2, not the obelisk room), so with Gift shown that gate is open; Recruit then depends only on
+  the scout check mask 0x11E (0x100 not met, 0x10 recruit switch / スカウト終了フラグ, 0x08 no row for the route, 0x02/0x04).
+- Compared with recruits that work (Shenlo etc.): same Person flag 39, bond link, timeline allow row, a row for every
+  route 1-9. The one check only Solel / Lyrah had: スカウト終了フラグ [FW_非周回], a mod variable written by the hub stub
+  (orpheus_roam_code.py) and read by the walk 0x912020 through a per-variable callback (node +0x48) that is not decoded;
+  the other recruits use the game's own boon-state variables there. Not proven to be the cause.
+- Change (backup p1rec/Reliance.before_slnoend.bin): their 18 rows have an empty スカウト終了フラグ (same empty-list shape
+  as their 必要フラグ; format check clean). NG+-only stays through placement: the base game places PID_ソレル in no hub
+  file, PID_FW_ライラー is the mod's own, and both the mod's Hub rows (フラグチェック FW_周回) and the random placement stub
+  (FW_周回 or on the player side) need NG+. FW_非周回 is still written by the stub but nothing reads it now.
+- Roster numbers (Solel 90, Lyrah 91) are inside the base game's range (up to 105, Aurora) and unique; the met variable
+  name is built at runtime from the PID (0x687850: '面識' + text after the first '_'), no table involved.
+- Packaging fault found (2026-12-02): since Lyrah's AssetTable rows were inserted at 2218-2221 (lyrah_newpid.py),
+  make_exclude.py stopped with 'timeskip row also edited' (it compared rows by position), and package.sh did not stop
+  because the step was piped into tail. The no-outfits packs built since then were the with-outfits files minus the
+  timeskip folder (outfit AssetTable and outfit lock still in). Fixed: make_exclude.py maps rows around the 4 inserted
+  rows and inserts them at the same place in the no-outfits table (previous make_exclude.before_lyrins.py;
+  /home/claude/transplant.py insert_rows got an optional at_index, previous transplant.before_atidx.py); package.sh has
+  set -o pipefail and runs the format check on all four trees.
+
+## Part 2 clear data holds no inventory (user save check, owner 2026-12-02; no change yet)
+- User's save set (Dietrich route): the 46 Dietrich clear-data records each hold one weapon from the game's auto-growth
+  gift table (Growth.bin 自動成長付与アイテム: Da Mina +1 at weapon rank S/A/B, Iron at C/D, Bronze at E) plus their
+  spells; none holds the weapons the unit carried at the start of the last chapter (Chapter_Dit_2_6). Example: Kirik
+  Short Spear +2 / Gale Sword +2 / Iron Sword +3 / Iron Lance +3 -> record Da Mina Sword +1; Dietrich Answerer (Mod) /
+  Thunder Sword +1 / ... -> Da Mina Sword +1. Those carried weapons are in the later Part 3 save's convoy (Part_Ism_3).
+  The set has no save written right after the Part 2 clear, so the moment and which convoy are not seen.
+- Code: the store-all loop 0x8F1D50 (route slot = arg 1) stores each army unit through 0x8F9640 as it is (new record:
+  copy 0x6C5460; existing: merge 0x6E47A0 mode 1, which takes the item block). Neither removes items, so the units
+  were already stripped when the store ran; where that happens is not found yet.
+- Part 3: the clear-data block has a ninth roster slot (Part 3); the user's saves hold no Part 3 roster.
+- Code (same day, owner: "look at the game code"): Timeline_Com.bin runs, at the end of Part 2:
+  block 2部終了: [type 68 (妖槍ヴェンデッタ, 邪剣エンジュラ, ダグザの棍棒), jump 2部正式クリア] -> ... -> block 2部クリア: flags,
+  type 84, type 46, jump ルート終了. (The skip blocks 2部開始スキップ / 2部中断スキップ also run type 68 before 2部クリア.)
+  Timeline command dispatcher 0x894B20 (type = row 種類, jump table 0x1B85282, index type - 5): type 68 ->
+  0x1331080 'UnitSupplyPart23::End', type 46 -> 0x89AB20 -> clear-data store-all 0x8F1D40 (route slot 1-8).
+  UnitSupplyPart23::End calls 0x6DC780 for every unit of the army list (0x6EC490, kind 0x11, the same list the store
+  walks). 0x6DC780: 0x715640 on the item block (unit +0x33C, 6 slots x 8 bytes) passes each item to 0x8A25C0 (store
+  object [[0x216AFB8]+8], count 1) and clears the slot; then 0x12E6D40 picks the unit's highest weapon rank and the
+  Growth.bin 自動成長付与アイテム item for it (Da Mina +1 at S/A/B, Iron at C/D, Bronze at E), added by 0x715100.
+  So type 68 strips every unit and gives one weapon before type 46 writes the clear data: confirms the report.
+- Store details: 0x8F9640(roster, unit, slot): skip if Person フラグ bit 0x08; new record = copy (0x6C5460); existing
+  record: slot 9 = overwrite copy, other slots = merge 0x6E47A0 mode 1 (copies the 6 item slots when 0x6E4C60 passes).
+  Join side: 0x8F4740 / 0x8F4870 copy a record into a unit, then auto-growth 0x6DD200 (arg 1 = 1 clears the 6 item
+  slots: 'Level up and recruit'; MID_RouteSelectMenu_AutoGrow_Yes / _Yes_NotGrow 'Recruit as is').
+- 'Skip the strip' (owner approved) was built (p1rec/strip_skip_code.py: nop 0x1331360 / 0x13313C8) and then taken
+  out again before packaging (base IPS restored from p1rec/bak_stripskip/base_before.ips), because the code shows two
+  Part 3 steps that DELETE the 6 item slots (str xzr, no hand-off to the convoy) of a unit copied from a record:
+  0x6DC9C0 for the 8 lords + Eshmel (list at 0x1FD9B58) when Part 3 timeline type 69 (0x8F3280, Timeline_Part3_Ism row
+  18) adds them, and auto-growth 0x6DD200 with arg 1 = 'Level up and recruit' (0x8F4870 / 0x8F4970). In the game those
+  copies only hold the auto-growth weapon, because the real gear went to the convoy at the end of Part 2; with the strip
+  skipped the real gear would be deleted there. Type 69 also moves every roster slot's item stock (slot +0x80, the
+  route convoy kept in the clear data) via 0x8FB140 -> 0x8A25C0.
+- Not done yet, needs the owner's choice. Store-all side call 0x8F8F40 also copies values from the variable store
+  (game state +0x28, 0x82CA00), so moving the store in front of the 2部クリア flag rows is not safe either.
+- Part 3 slot: slot 9 (game state +0xB0 object, 10 slots of 0xD8 from +0x100; slot 9 at +0x898) is read by type 69 for
+  its item stock; store-all accepts slots 1-8 only, so nothing in the game writes slot-9 unit records.
+- Done (owner chose 'Strip right after the save' + 'Part 3 save every Part 3 chapter'): p1rec/cleardata_gear_code.py
+  (base IPS, 177 words, records in p1rec/bak_cdgear/written.json; gaps 0x1800000-0x1900000):
+  - 0x1331360 / 0x13313C8 'bl 0x6DC780' -> nop (UnitSupplyPart23::End no longer strips).
+  - Store-all 0x8F1E54 'add x0, x21, #0x9a0' -> bl STRIP (0x1801024): after the store loop, the army walk of
+    UnitSupplyPart23 (0x1331334-0x13313CC, transcribed) calls 0x6DC780 per unit, then the replaced instruction. Store-all
+    is only reached from type 46 (checked: no IPS in the pack branches to 0x8F1D40 / 0x8F1D50).
+  - Chapter change 0x7186AC 'bl 0x122F8E0' (chapter-changed path) -> bl P3 (0x1825AC4): when game state +0x3C == 3, the
+    same walk stores each unit with 0x8F9640(game state +0xB0 object + 0x898, unit, 9) (slot 9: overwrite or new
+    record), then tail-calls 0x122F8E0. Part number: store-all's own mode is the Part ([+0x3C]) and counts Part 2 clears
+    under mode 2.
+  - Static walk: STRIP 75 / P3 84 reachable words, no empty word. Known: 'Recruit as is' in the same run duplicates gear.
+  - Not verified in game. Existing clear data (e.g. the user's) keeps its stripped records.
+- Lords keep their gear (owner 2026-12-02: "Lords join the battle with their intended inventory, not automatic weapons"),
+  in p1rec/cleardata_gear_code.py (previous cleardata_gear_code.before_lordgear.py; 270 words now):
+  - STRIP's per-unit call goes through SU (0x1872FB8): skip the hand-in when 0x6DC600(person) is true (the game's own
+    test for the 8 lords + Eshmel, list 0x1FD9B58, used by the Part 3 lord reset). Their gear stays on them and in the
+    record, so it is not also in the convoy.
+  - Part 3 type 69: 0x8F3A10 'bl 0x6DC9C0' -> bl LR (0x1883A44): the 6 item slots (unit +0x33C) copied from the record are
+    kept across the lord reset and put back, then 0x6D4900 / 0x6DF620 / 0x6DF7A0 / 0x6C60F0 (the post-item updates of
+    0x6DC780) and the HP clamp from the end of 0x6DC9C0 (0x6DEC50 x2, +0x1EE / +0x1EC). Level / growth reset unchanged.
+    The other caller of 0x6DC9C0 (0x8FB9A0, GameConverge::CommitStartBind) is not changed.
+  - Static walk: STRIP 75, SU 15, P3 84, LR 76 words, no empty word.
+  - Records written before this build hold the single hand-in weapon, so those lords keep that one. A Part 2 clear made
+    with the build sent at about 15:20 today put lord gear in both the record and the convoy (duplicate in Part 3).
+- Lord join, checked in code (owner: "before this edit, the mod used to remove their gear and give them back at the
+  moment they join?"): not the mod; the game's lord reset 0x6DC9C0 -> 0x12E7580 builds the grant list: the generic
+  automatic-levelling weapon (0x12E6D40), then the lord's row of Growth.bin 自動成長主人公付与アイテム (table pointer
+  [[0x216ABD0]], read at 0x12E77E0): each 条件付き付与 item (Cai Star Spear, Dietrich Answerer, Theodora Mahadu's Spear,
+  Bertrand Zalmoxis, Talimun Long-Night Katara + Aaron's Rod, Anatolia Salamander) is looked up, upgraded forms included
+  (item +0x128 / +0x160 chains), in the lord's route stock (route roster non-empty; stock slot +0x148 / +0x180) or in the
+  convoy ([[0x216AFB8]+8]); if found, that stored item is given and removed from its store (apply 0x12EA480: 0x715100
+  then 0x8A3640 / 0x8A3300); not found -> not given; no route record -> a fresh copy. 無条件付与 (Concoction): fresh.
+  0x715100 returns 0 on a full inventory, the store removal happens anyway.
+- So the previous build's restore stub (LR at 0x8F3A10) could overwrite a lord weapon the game had just taken out of
+  storage. Replaced (p1rec/cleardata_gear_code.py, previous cleardata_gear_code.before_lordtable.py; 254 words): three
+  hooks act only when 0x6DC9C0 was called from 0x8F3A14 (type 69), told by the saved return address in its frame
+  record (low 32 bits): K1 0x6DCA6C skips the delete block (record inventory stays), K2 0x12E75AC returns no generic
+  weapon, K3 0x12E77E0 runs the lord-row step only with >= 2 free item slots (else returns). 0x8F3A10 is the game's own
+  call again. Static walk clean. Which store the lookup uses at type 69 time is not settled: the same step moves and
+  clears every route stock (0x8FB140) before it adds the lords.
+- Mounts and battalions in the clear data (owner 2026-12-02), p1rec/cleardata_gear_code.py (previous
+  cleardata_gear_code.before_battalion.py; 311 words):
+  - Mounts: nothing in UnitSupplyPart23::End touches the mount slot (unit +0x758) or the mount list; the store copies
+    the unit with its mount (merge: same kind). No change needed.
+  - Battalions: UnitSupplyPart23::End erases every battalion-list entry ([[0x216AFC0]+8], 300 x 8 bytes at +0x30)
+    whose flag byte (+2) has bit 0, after releasing it from its unit (0x943BE0). Bit 0 is what UnitSupplyPart2::Start
+    (0x1331820, entry value 0x10000) sets on the battalions the game hands out at the start of Part 2; player-owned
+    battalions do not have it. This ran before the store, so those battalions were not recorded. Both modes of the
+    routine skip it now (direct 0x1331154 -> b 0x13312E0; deferred lambda 0x1331B3C -> b 0x1331CCC; the two calls
+    0x719EC0 / 0x719FA0 before it still run), and REL (called first in STRIP, after the store) does the same release.
+  - Found while doing this: the routine's deferred mode (a proc is passed; parts run as lambdas 0x1331B20 / 0x1331DD0 /
+    0x1331F40) strips units in 0x1331F40 (bl 0x6DC780 at 0x1331F80 / 0x1331FE8); the earlier builds patched only the
+    direct mode. Both are nop now. Which mode the 2部終了 row uses is not known.
+  - The story-weapon part (row arguments 妖槍ヴェンデッタ, 邪剣エンジュラ, ダグザの棍棒; 0x8B7880 / 0x8B6C80) still runs
+    before the store, unchanged; not decoded.
+  - Static walk: STRIP 76 + REL 52 words, no empty word.
+- Take-back skipped for recorded units (owner 2026-12-02, chose 'skip + keep on join'), p1rec/cleardata_gear_code.py
+  (previous cleardata_gear_code.before_recskip.py; 338 words):
+  - SU: no hand-in (0x6DC780) for lords or when 0x8FD4E0(roster just written, person) finds the unit's record.
+  - 0x6DD200 (clear-data join auto-growth; callers 0x8F47AC / 0x8F48DC / 0x8F4A10 / 0x8FCD5C all copy a record into
+    the unit first): item delete blocks jumped over (0x6DD270 -> 0x6DD2B8 for arg 1 = 'Level up and recruit',
+    0x6DD394 -> 0x6DD3DC for lords). K2 (no generic weapon) and K3 (lord row only with >= 2 free slots) now also apply
+    when 0x12E7580 returns to 0x6DD9CC / 0x6DDC0C. The compare preview (0x8F4870) also shows the kept items.
+  - Mounts: never taken back; in 0x6DD200 the mount is only changed when the unit's mount kind differs from its
+    (possibly new) class's default mount kind (0x6DD880-0x6DD91C), unchanged.
+  - Battalions NOT changed here although asked: the joins' battalion swap (0x12EA180 hands the unit's battalion to the
+    clear-data battalion list at game state +0xB0 object +0x9F8 and releases it from the live list; 0x12EA370 sets the
+    automatic-levelling battalion and adds it to the live list) depends on the battalion lists' owner bookkeeping, which
+    is not traced; type 69 also empties the +0x9F8 list at Part 3 chapter 1. Lent battalions (flag bit 0) are still
+    released after the store, so they are recorded and not duplicated. Owned battalions were never taken back.
+  - Static walk: SU 20, K2 20, K3 48, STRIP 76, P3 86 words, no empty word.
+
+## Theodora's Elephant Rush shown (owner 2026-12-02: "it is not displaying")
+- Elephant Rush (SID_戦象の進撃, Anna's old personal: +1 Staggering Blows use while an elephant rider) is learned by
+  Theodora at Lv 35, but was kept as hidden type 0 when the personal "+" lines were reworked, and the Stats page rows
+  (pslots.py) list only personal-type skills (種類 10) and the display rows. Skill.bin: its 種類 0 -> 10 (the game's own
+  value). Only that field changed (checked row by row; backup p1rec/Skill.before_elephant.bin); her learnset is the
+  only list that has it. Her rows: Royal Bravery, Elephant Rush (from Lv 35), Unbowed Queen (display row).
+
+## Esmeralda's Sea-Tyrant's Reach text revised (owner 2026-12-02: throwable spears get Rng+1 only in combat arts)
+- Owner's report: 1–2 range spears get Rng+1 in combat arts but not for normal attacks. Owner allowed either a fix or a
+  text change; the text was changed, the skill data is unchanged.
+- The skill is `SID_[e]FW_Esmeralda_rng` (effect 3 = Rng +1, 必要スキル [['SID_槍', 'SID_投擲槍']]). Range skills are
+  added in main 0x6E01C0 (and the same pattern at 0x6EF264): weapon or art max range plus 0x855760, which checks each
+  range skill's 必要スキル (0x849E00) against the tag list at [item data +0x18] +8. `SID_投擲槍` is a 所持スキル of the
+  throwable spears (Item.bin), while `SID_槍` / `SID_剣` come from the game's weapon-kind table (0x7CAEA0, stored at
+  0x2219760). Mars's `SID_[e]戦神の眼[剣射程]` needs only `SID_剣` and works for attacks. Why `SID_投擲槍` is matched
+  for combat arts and not for normal attacks was not traced.
+- Text (MSID_H_FW_Disp_Esmeralda, p1rec/hidden_display_data.py; backups p1rec/hidden_display_data.before_esmrng.py,
+  p1rec/Skill_USen.before_esmrng.msbt.zst, p1rec/Skill_CNzh.before_esmrng.msbt.zst):
+  - EN: "Grants Rng+1 when attacking with a combat art using a throwable spear. If foe is a beast, grants Atk+5 during
+    combat." (wording from the game's "Grants Rng+1 when attacking with a bow combat art.")
+  - CN: 「使用可投掷长枪的战技时，射程+1。战斗时，若敌人为兽，攻击力+5。」 (from 「使用弓的战技时，射程+1。」)
+
+## Lyrah's lines showed Raksha's name and portrait (owner 2026-12-02 screenshot: monthly chat MID_LGV_1_M03_Lyr_m01_001 as 拉苦裟)
+- Cause: the speaker field (attribute 3) of Lyrah's mod lines was 'ライラー'. Every speaker value in the game's
+  messages is a Person key without 'PID_' (checked over 200 CNzh files: 117 of 120 values match a PID_ row), so these
+  lines spoke as PID_ライラー, the story's Raksha, whose Profile PRF_ライラー switches to MPID_Laksa (拉苦裟) and Raksha's
+  look while AID_ラクシャ is set (Part 1, Part 2 to chapter 5).
+- p1rec/lyrah_speaker.py (backups p1rec/bak_lyrspk/): speaker -> 'FW_ライラー' (PID_FW_ライラー: MPID_Lyra, PRF_FW_ライラー
+  without condition, AID_FW_ライラー) on 298 entries (149 per language: monthly chats LG_1_M02..LG_3_M06, Scout,
+  GiftReaction, Meal, Serve, Bird, Arena_Train, Stage_Act / Stage_Watch, Thermae, Levelup, Classchange, LikesDislikes,
+  Gmap_Explore / Wait / CaptureAnimal). Message texts unchanged (checked). The game's own Die.msbt entries with that
+  speaker (MID_EV_DIE_SC00_14_Lyr_001, MID_RETREAT_Lyr0_01, MID_DIE_Lyr0_01) are untouched.
+- hub29.py writes 'FW_ライラー' for Lyr (SPKF; previous hub29.before_lyrspk.py). Run lyrah_speaker.py after
+  build_sl_msgs.py / sl_text.py if those are re-run.
+
+## Thanatos moved from Solel to Lyrah; Lyrah's black magic dark only (owner 2026-12-02)
+- p1rec/lyrah_dark_learn.py (Growth.bin, from p1rec/bak_lyrdark/Growth.bin):
+  - LID_ソレル 55 -> 54 rows: Thanatos (Lv 0, white rank 11) removed.
+  - LID_ライラー 52 -> 45 rows: removed Bolganone, Ice Blade, Excalibur, Sagittae, Thoron, Bolting, Agnea's Arrow,
+    Fimbulvetr Night (black spells whose item lacks SID_闇魔法). Kept: Banshee Θ, Luna Λ, Death Γ, Drowned Legion (all
+    SID_闇魔法) and Beckoning. Added Thanatos after her Aura row, same condition as Solel's row (white rank 11; Thanatos
+    is a white spell, IID_タナトス 種類 6). Her white rank in Person.bin is 5.
+  - Row indexes renumbered, count fields updated, the new row takes Solel's freed row id; all 4866 learn rows have
+    unique ids. LID_ライラー is also the learn set of the copy PID_SC00_14_ライラー人 (sl_copies.py).
+
+## Beckoning: the foe joins the green ally army, not the yellow neutral army (owner 2026-12-02: "yellow bar are neutrals, allies should be green")
+- Army numbers from the game code: 0x1867C58 picks the unit's bar colour from its army byte ([unit+0x1B8]+0x10):
+  0 Color_Player, 2 Color_Third (yellow: animals, mummies), 3 Color_Ally (green), anything else Color_Enemy.
+  The earlier build used 2 as "ally", so the beckoned foe went to the neutral army, and the search for a beckoned foe
+  looked at armies 1 and 3 (3 is the green ally army).
+- p1rec/beckon_code.py (previous beckon_code.before_force3.py; IPS before: p1rec/bak_beckon/ips.before_force3.ips):
+  ALLY = 3, THIRD = 2. Transfer(int, 3); marker walk and "already one beckoned" check on army 3 (list +0x7C28);
+  candidates searched in army 1, then army 2 (neutrals; list +0x7C10). Rebuilt: 285 words, no empty word.
+
+## Mars turns into his dragon form below 1/3 HP (owner 2026-12-02: "after a battle - 3 turns - once per map - his own stats")
+- How the game transforms a unit (traced): 0x6E18C0(unit, JobData) stores a morph class at unit +0x198; the stat code
+  (0x6DEC50 and the others) uses it instead of the unit's class (+0x190); 0x6E18C0(unit, 0) changes back. A skill's
+  変身先 field (+0x250) feeds it when the skill is applied (0x748B60) / removed (0x747FA0), and the map sequence's
+  MorphOn / MorphOff steps (0x7635F0 / 0x7636E0) run it through ProcUnitMorph 0x76ED40. With no parent proc, 0x76ED40
+  calls 0x6E18C0 directly, refits the unit's map position for the new size and refreshes the model. Units are changed back
+  when they leave the map (0x6C6840). No skill in the base game (Skill.bin, Skill_P0/P1) fills 変身先.
+- Data (p1rec/mars_dragon_data.py, backups p1rec/bak_marsdragon/):
+  - Job.bin JID_FW_マーズ竜 = JID_マーズ竜 (the story dragon class: monster, Nabataean dragon, ignores ZOC, large, Warrior's
+    Eyes, size 2, move type 10, look AID_マーズ竜) with every stat block copied from JID_ザ・ブレイド (bases 31/15/5/18/19/
+    8/6/5/10 and the other blocks), so his stats don't change. Enemy-only skill lists and the difficulty link cleared.
+    Class weapon (専用装備, as the War Elephant's) IID_FW_マーズ竜爪.
+  - Item.bin IID_FW_マーズ竜爪 = Bringer's Claw (IID_マーズ竜_物攻: name, help, look) with Mt 20, Hit 90 (as the game's
+    IID_竜化攻撃_* dragon attacks), range 1-2, weight 0, no rank, flags 53 (as the elephant's weapons).
+  - Variable.bin end section: FW_マーズ竜化 (turns left), FW_マーズ竜化済 (used on this map), start value 0.
+  - AssetTable.bin (main and Timeskip option): rows 658 [JID_マーズ竜] (dragon model CD_527, battle animations
+    AB_532TX_W0 / AB_527TX_W8) and 2189 (Mars dragon look) get one more condition alternative with JID_FW_マーズ竜.
+    No rows added; every other row compared unchanged.
+- Code (beckon_code.py part 3, same two phase hooks as Beckoning; previous beckon_code.before_mars.py, IPS before
+  p1rec/bak_beckon/ips.before_mars.ips; code space now Gaps(0x1400000, 0x1700000)):
+  - At every phase start and end: Mars = the player-army unit on the map whose person key hashes to PID_マーズ.
+  - If he is not transformed, hasn't transformed on this map, and 3 x current HP (+0x1EC) < max HP (0x6DEC50): transform
+    with 0x76ED40(0, unit, buffer with +0x250 = JobData JID_FW_マーズ竜, 1); FW_マーズ竜化 = 3, FW_マーズ竜化済 = 1.
+    So a battle in Player Phase is checked at the end of that phase, a battle in Enemy Phase at the end of that phase.
+  - Transformed: each Player Phase start counts down 3 -> 2 -> 1 -> 0; at the next Player Phase start after 0 he changes
+    back (0x76ED40(0, unit, buffer, 0)). He spends 3 of his own phases as a dragon.
+  - Player Phase start of turn 1 resets both variables (once per map).
+  - Static walk: 468 words, no empty word; Mars part followed through every branch.
+- Not known yet (needs a game test): whether the model and battle animations switch mid-map this way, whether the class
+  weapon is picked up as for the elephant, and what a suspend save in the middle of it keeps (the two variables are in
+  the end section, which the game doesn't save).
+
+## Dietrich chapter 5 duel: Mars stays the game's own (owner 2026-12-02: softlocked, "no need to replace mars with my clear data copy")
+- The duel is command battle BD12_07 (CmdBtl.bin comment ディートリヒ篇５章 BD12_07_マーズとの一騎打ち); the enemy is
+  PID_BD12_07_マーズ (The Blade, アセット流用 PID_マーズ), so with Elite Enemies on and a route clear the rival-copy stub
+  (command battles, 0x1051998) merged your best Mars record into him: class, stats, items, learned and equipped skills.
+- p1rec/rival_code.py (previous rival_code.before_bd1207.py, IPS before p1rec/bak_rival/ips.before_bd1207.ips): RIV skips
+  a unit whose character key hashes to PID_BD12_07_マーズ. Every other rival copy unchanged, including Mars's other
+  story copy PID_SC12_17_マーズ. Rebuilt: 300 words; all other code patches' records present, no overlaps.
+- A save already inside the duel keeps the merged Mars only if the battle state is saved; restarting the battle builds
+  him again from the game's data.
+
+## Beckoning: the beckoned unit is removed after 3 turns (owner 2026-12-02: "target doesn't die after 3 turns, he keeps going")
+- Cause (from the code): the countdown lived in marker skills added to the unit's equipped list (+0x550, 0x8535A0) before
+  Transfer. That list is rebuilt by the game (the rival work found the equip refill draws only from the learned pool
+  +0x430), so the markers were gone and nothing counted down. Which rebuild dropped them was not traced.
+- p1rec/beckon_code.py (previous beckon_code.before_vars.py, IPS before p1rec/bak_beckon/ips.before_vars.ips): the
+  beckoned unit's index (+0x828, read again after Transfer) and its turns left are kept in the variables FW_誘引I /
+  FW_誘引T (Variable.bin end section, added by mars_dragon_data.py). Transfer to the ally army (3) sets turns = 4; each
+  Player Phase start counts down while that unit is still in the ally army; at 0 it is removed with the script native
+  Delete(int) 0x11A4B90 (no death scene). Gone or no longer an ally -> count cleared. Player Phase start of turn 1 clears
+  it (new map). One beckoned unit at a time; the next one is taken only when the count is 0. The marker skills
+  SID_[e]FW_誘引1-4 are no longer used by the code (so the turns-left help line no longer shows).
+- Static walk: 366 words, no empty word, Beckoning part followed through every branch.
+
+## Mars's dragon form: transform animation (owner 2026-12-02: "Mars can transform but there is no transform animation and effects")
+- The first build called 0x76ED40 with no parent proc, which is the game's direct path (class swap + position refit +
+  model refresh, no ProcUnitMorph). With a parent proc 0x76ED40 builds ProcUnitMorph (skill kept at +0xA0, on/off at
+  +0xA8; the parent's child count +0x8A raised), which plays the morph and calls 0x6E18C0 with [skill + 0x250] from its
+  own step 0x773EB0, as the map sequence's MorphOn / MorphOff steps (0x7635F0 / 0x7636E0) do with their proc.
+- Skill.bin SID_[e]FW_Mars_竜化 (p1rec/mars_dragon_skill.py; clone of the inert SID_エフェクト_操り) with 変身先 =
+  JID_FW_マーズ竜 ('data' field, 8-byte string pointer as Person 兵種). skill_tiers_fix.py rerun (pad row last),
+  check_class_abilities 0 problems.
+- p1rec/beckon_code.py (previous beckon_code.before_marsanim.py, IPS before p1rec/bak_beckon/ips.before_marsanim.ips):
+  the hook stubs pass their own x0 (the proc they hand to 0x84CF60) to MD; transform and change back call
+  0x76ED40(that proc, Mars, SID_[e]FW_Mars_竜化, 1 / 0). If the skill or its 変身先 is empty, the old direct path runs.
+  409 words, no empty word.
+- Not known: whether the loader fills +0x250 from 変身先 (no base-game row uses it; if not, the fallback keeps the
+  no-animation transform), and how the morph child and the phase proc started right after it by 0x84CF60 play together.
+
+## Mars's dragon form: works again after Fortuna's rewind; class icon (owner 2026-12-02)
+- Rewind ("using Fortuna's blessing will make him not transform even the time has rewinded"): the 'used' flag was a
+  variable, which the rewind does not restore. p1rec/beckon_code.py (previous beckon_code.before_marsrewind.py, IPS
+  before p1rec/bak_beckon/ips.before_marsrewind.ips): FW_マーズ竜化 now holds the stamp of the check where he transformed,
+  C = turn x 16 + phase x 2 + (1 at a phase end); FW_マーズ竜化済 is no longer used. Every later check has a higher stamp, so
+  a check with a stamp <= the stored one while he is not transformed can only follow a rewind to before the transform:
+  the stamp is cleared and he can transform again. He changes back at the Player Phase start of turn (stamp turn + 4),
+  the same timing as before, so a rewind into his dragon turns still ends at the right turn. Transformed with no stamp
+  (e.g. after loading a suspend): counting starts at that check. 412 words, no empty word.
+- Icon ("the transformed dragon form does not have an icon"): class icons are textures named by class ID in
+  Layout/Textures/Icon_Job.arc (one BNTX, 333 textures, incl. JID_マーズ竜 and JID_マーズ竜_Clr; checked in the user's dump).
+  JID_FW_マーズ竜 had none. New Mods/romfs/Layout/Textures/Icon_Job.arc.zst (/home/claude/iconjob/add_mars_icon.py, from the
+  user's dump): JID_FW_マーズ竜 and JID_FW_マーズ竜_Clr added as byte copies of the two, after the 333 originals. The builder
+  reproduces the original file exactly when nothing is added (checked). The name dictionary (_DIC) of the game's
+  Japanese-named icon files (Icon_Item, Icon_Skill, Icon_Job) does not validate under the standard name-bit rule, so the
+  333 original nodes are kept as they are and the two new ones are self-pointing; if the game finds icons through that
+  dictionary with some other rule, the new icon may still not show, but the existing ones are unaffected. Texture data
+  of all 333 originals compared identical; BRTD / _RLT on 4 KB boundaries.
+
+## Hidden-ability rows also in the Abilities menu and the battle unit window (owner 2026-12-02)
+- Owner: the ability equipment view and the unit preview (battle unit window, screenshot: personal row, then an empty
+  row, then class abilities) should match the Stats page, which lists the personal and then the display rows.
+- Both views fill their personal section through the game's 'skills of one kind' walk 0x6D9940(unit, kind, callback):
+  Abilities menu 0x15ECBBC (section kind from table 0x22995B0; personal = 10, cap 3 since pslots.py), battle unit window
+  0x1702D5C (its own section kinds). The Stats page has its own scan and asks 0x6D9940 only for kinds 1 and 11.
+- p1rec/ability_views_code.py (base IPS, 21 words, records in p1rec/bak_abilview/written.json): 0x6D9A40 -> stub: for
+  kind 10 the walk no longer stops when the unit has no personal-type skill (unit +0x720 kind bits); 0x6D9AA8 -> stub:
+  for kind 10 a skill is also taken when it is a display row (Skill +0x27A == 0xED). Same list (+0x6F0) and order:
+  personal first, display rows after it. Other kinds unchanged. All patch folders' records present, no overlaps.
+- Not checked on screen: how many personal rows the battle unit window has room for (the screenshot shows one used
+  and one empty), so a unit with personal + 2 display rows may show only the first two there.
+
+## Forced certification-exam tutorial can be left (owner 2026-12-02, NG+ chapter 5 soft-lock: every class already obtained)
+- Same lock as the chapter-4 art tutorial: while 拠点_施設_機能強制 is set, the class menu ClassChangeJobMenu (vtable
+  0x20C98A0) slot +0x330 = 0x16EA6E0 returns 1 instead of 3 (the base menu's default for +0x330, 0x9BB290, hands the press to
+  the child's +0xD8). With every class obtained nothing can be picked, so the menu could not be left.
+- p1rec/exam_cancel_code.py (base IPS, 1 record, p1rec/bak_examcancel/written.json): 0x16EA71C 'csinc w0, w0, wzr, eq' -> nop,
+  so +0x330 returns 3 as outside the tutorial. Re-run after any script that rebuilds the base IPS from an older backup.
+- Which button +0x330 is was read from the code layout (B / back, as for the art tutorial), not seen on screen. Not
+  verified in game: what the hub script does when the exam menu closes without an exam (the step may continue or the
+  tutorial may be offered again).
+
+## Abilities menu: section bookends follow the scrolling list (owner 2026-12-02: "the bookend needs to match the scroller")
+- With the extra personal / class rows the list scrolls (screenshots: Mikaela, 12 rows), but the bookends Personal / Class
+  / Mounted stayed where the unscrolled rows were.
+- Label setup 0x15EC580 (vtable 0x208DAC8): its mode-2 branch (menu +0x438 == 2, table 0x22995C8) keeps (label pane,
+  section index) in the vector at menu +0x440, and the update 0x15EC860 (vtable 0x208DAF0) re-places every kept label on its
+  section's first row (0x15ED4E0). The Abilities menu's branch (table 0x22995B0) placed its labels once and kept nothing.
+- p1rec/abil_labels_code.py (base IPS, 3 words, p1rec/bak_sublabel/written.json): after that branch's 0x15B0F30 call,
+  0x15EC78C / 0x15EC790 / 0x15EC794 -> 'adrp x24, 0x2299000 / add x24, x24, #0x5B0 / b 0x15EC618': the mode-2 loop runs on
+  table 0x22995B0, so these labels are kept and re-placed too (Equipped, the first, is placed but not kept, as in mode 2).
+- Not known: how often 0x15EC860 runs for this menu (if only when the menu opens, the labels still won't move); each
+  rebuild of the list adds its labels to the vector again (a few bytes per unit switch, repositioning the same panes).
+
+## NG+: master / divine tabs, Master Licenses before chapter 10, Orpheus roams (owner 2026-12-02; untested)
+- Owner: in NG+ chapter 5 the reclass / exam menus still had no master or divine tab, and the Dagsion certification vendor
+  sold no Master Licenses; "you can make him roam" (Orpheus).
+- Tabs, traced in code: ClassChangeJobMenu (0x16E8914) and its tab test 0x16EA8B0 use 0x96C600 = highest rank whose
+  兵種_表示_下級 .. 神将 (registry 0x9B0840 indexes 0x19-0x1D) is set. The NG+ stub wrote only 兵種_許可_最上 / 神将; the
+  表示 rows copy them only through their Variable.bin 条件 (更新 3), and when that runs was not found. The permission
+  function 0x96C4D0 (indexes 0x1E-0x22) also checked 最上 / 神将 only in Part 3.
+  - p1rec/orpheus_roam_code.py (previous orpheus_roam_code.before_roam.py): with NG+ active the stub now also writes
+    兵種_表示_最上 = 1 and 兵種_表示_神将 = 1. 279 words.
+  - p1rec/class_perm_part_code.py (base IPS, 2 records, bak_classperm/written.json): 0x96C580 / 0x96C5C0 'b.ne' -> nop.
+    Outside NG+ both switches stay 0 in Parts 1-2, so nothing changes there.
+- Master Licenses: the vendor's Part 1 row 3 is ['1部','10章以降']. p1rec/master_cert_ng.py (backup
+  p1rec/Item.before_mastercertng.bin): one row added at the end of 帝都ダグシオン_手形屋 = copy of row 3 (5 in stock, 5 per
+  chapter) with ['1部','FW_周回','9章以前']; from chapter 10 row 3 takes over. Every other shop row unchanged.
+  Intermediate (chapter 6) and Advanced (chapter 10) Licenses unchanged.
+- Orpheus: the stub's Orpheus branch no longer returns "not placed"; it writes FW_オルフェウス電子 and runs the roam gate
+  (recruit boon 因果報酬_状態_0章以前 + Grand Festival flag, as for the other 28 recruit units). His fixed row
+  オルフェウス_FW (Hub_000) is off: p1rec/orpheus_hubrow_off.py (backup bak_orpheushuboff/) replaces
+  '!フラグチェック 加入_オルフェウス' with '!フラグチェック 進行_開始_ダグシオン大剣闘祭_開催' next to the row's own
+  'フラグチェック 進行_開始_ダグシオン大剣闘祭_開催', so it never places him. Only this row differs (10545 rows compared).
+  His data form while roaming now depends only on the AssetTable keyword rows (FW_オルフェウス電子); not seen in game.
+
+## Orpheus: "unknown Orpheus" portrait while in data form (owner 2026-12-03; untested)
+- Owner: Orpheus now shows in data form in Dagsion, but his talk portrait is still the normal one; use the game's own
+  "unknown Orpheus" portrait.
+- AssetTable.bin holds a second table, 容姿情報 (612 rows: ボイス, フェイス, 特殊, eye / face centres, 会話フェイス ノイズ再生,
+  会話フェイス 非表示). The アセットテーブル column 容姿 (field 46, data) names one of its rows without the FID_ prefix: all 562
+  distinct vanilla values have their FID_ row. The game's own Part 3 portraits are later rows with the same AID plus '3部'
+  (e.g. Cai: row 1652 カイ３部 after row 1644), so a later matching row's 容姿 replaces the earlier one. The name lookup was
+  not traced in code: there is no 'FID_' string in main.
+- Vanilla FID_オルフェウス通信 = face 162Unknown, voice Orp0, ノイズ再生 1 (FID_オルフェウス = face 162, ノイズ再生 0).
+- p1rec/orpheus_portrait.py (backups p1rec/bak_orpheusface/, rebuilds from them): the Orpheus-only data-form row 6195
+  ([AID_オルフェウス, SID_電子兵] / [AID_オルフェウス, FW_オルフェウス電子], white colours) gets 容姿 = オルフェウス通信, in both
+  AssetTable.bin files (Mods and 'Timeskip looks in Part 1'). Only that cell differs, and the other tables are unchanged. No
+  容姿情報 row was added, so make_exclude.py carries the row into the no-outfits pack as an edited row.
+- Resolution check: {AID_オルフェウス, FW_オルフェウス電子} and {AID_オルフェウス, SID_電子兵} -> rows 2331 (オルフェウス), then
+  6195 (オルフェウス通信); without either flag only 2331.
+- Note: FW_オルフェウス電子 is 1 after any hub visit until he is recruited, so story scenes in that window would also show this
+  portrait, like his model.

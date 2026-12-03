@@ -1,0 +1,100 @@
+"""Turn a built pack tree (…/04007EF01F8AE000) into its "no difficulty changes" version, in place.
+Left out (owner's choice, 2026-11-29): the Hard enemy stat buff, enemy skills by class and Hard bosses' extra skill,
+12-enemy skirmishes. Enemy levels following the army stay.
+- Skill.bin SID_難易度_強化: multipliers and its learn-with skill (hidden Hit +30) back to the base game's.
+- Job.bin 敵軍スキル (enemy-only class skills): base game's lists; classes the mod added get none.
+- Person.bin 難易度差分: every base-game difficulty row back to its base contents, and every base-game person's
+  difficulty link back to the base game's (the DID_FW_Hard_* rows the mod added are then unused).
+- Gmap.bin 勢力 メンバー: base game's member lists (4-6 per force).
+- Dispos Tr*E_* (44 encounter maps, only changed for 12-enemy skirmishes): removed, so the game's own files load.
+- Option folder "Hard Enemies +10 Levels": removed.
+- README: the difficulty lines and that folder's row rewritten.
+Usage: make_nodiff.py <tree>"""
+import sys, os, glob, shutil, struct
+sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/gd'); sys.path.insert(0, '/home/claude/work33')
+from isfile import IsFile
+from isschema import Schema
+from dump import cell, key
+T = sys.argv[1]; GD = T + '/Mods/romfs/GameData/'; V = '/home/claude/gd/x/GameData/'
+
+class Tab:
+    def __init__(s, path, inst):
+        s.K = IsFile(open(path, 'rb').read()); S = Schema(s.K)
+        s.i = [x for x in S.inst if x['name'] == inst][0] if isinstance(inst, str) else S.inst[inst]
+        s.t = S.types[s.i['type']]; s.F = s.t['fields']; s.fn = [f[0] for f in s.F]
+        s.rows = {key(s.K, s.i['rows'] + s.t['rs'] * r): s.i['rows'] + s.t['rs'] * r for r in range(s.i['count'])}
+    def get(s, k, j): return cell(s.K, s.rows[k], s.F[j])
+    def set_list(s, k, j, items):
+        a = s.rows[k] + s.F[j][3]
+        if not items: struct.pack_into('<HH', s.K.data, a, 0, 16); s.K.ptr.pop(a + 8, None); struct.pack_into('<Q', s.K.data, a + 8, 0); return
+        arr = s.K.append(bytes(16 * len(items)))
+        for n, x in enumerate(items): s.K.set_ptr(arr + 16 * n, ('s', x))
+        struct.pack_into('<HH', s.K.data, a, len(items), 16); s.K.set_ptr(a + 8, ('d', arr))
+    def set_nested(s, k, j, lists):
+        a = s.rows[k] + s.F[j][3]
+        if not lists: struct.pack_into('<HH', s.K.data, a, 0, 16); s.K.ptr.pop(a + 8, None); struct.pack_into('<Q', s.K.data, a + 8, 0); return
+        outer = s.K.append(bytes(16 * len(lists)))
+        for m, cs in enumerate(lists):
+            inner = s.K.append(bytes(16 * len(cs)))
+            for n, x in enumerate(cs): s.K.set_ptr(inner + 16 * n, ('s', x))
+            struct.pack_into('<HH', s.K.data, outer + 16 * m, len(cs), 16); s.K.set_ptr(outer + 16 * m + 8, ('d', inner))
+        struct.pack_into('<HH', s.K.data, a, len(lists), 16); s.K.set_ptr(a + 8, ('d', outer))
+    def set_ref(s, k, j, name):          # 'data' single reference (stored like a string pointer)
+        a = s.rows[k] + s.F[j][3]
+        if name: s.K.set_ptr(a, ('s', name))
+        else: s.K.ptr.pop(a, None); s.K.data[a:a + 16] = bytes(16)
+    def restore(s, k, j, val):
+        ty = s.F[j][1]
+        if ty == 'data[]': s.set_list(k, j, val)
+        elif ty == 'data[,]': s.set_nested(k, j, val)
+        elif ty == 'data': s.set_ref(k, j, val)
+        else:
+            fmt = {'s8': '<b', 'u8': '<B', 'b8': '<B', 's16': '<h', 'u16': '<H', 'b16': '<H', 's32': '<i', 'u32': '<I', 'f32': '<I', 'float': '<I'}[ty]
+            struct.pack_into(fmt, s.K.data, s.rows[k] + s.F[j][3], val)
+    def save(s, path): open(path, 'wb').write(s.K.encode())
+log = []
+# Skill.bin: SID_難易度_強化
+S, SV = Tab(GD + 'Skill.bin', 0), Tab(V + 'Skill.bin', 0)
+k = 'SID_難易度_強化'
+for j in range(len(S.F)):
+    if S.F[j][1] in ('string', 'string[]', 'u8[]', 's16[]'): continue
+    a, b = S.get(k, j), SV.get(k, j)
+    if a != b: S.restore(k, j, b); log.append(('Skill', k, S.fn[j][:6], a, b))
+S.save(GD + 'Skill.bin')
+# Job.bin 敵軍スキル
+J, JV = Tab(GD + 'Job.bin', 0), Tab(V + 'Job.bin', 0); je = J.fn.index('敵軍スキル'); n = 0
+for k in J.rows:
+    want = JV.get(k, je) if k in JV.rows else []
+    if J.get(k, je) != want: J.restore(k, je, want); n += 1
+J.save(GD + 'Job.bin'); log.append(('Job', '敵軍スキル restored', n))
+# Person.bin 難易度差分 rows + links
+D, DV = Tab(GD + 'Person.bin', '難易度差分'), Tab(V + 'Person.bin', '難易度差分'); n = 0
+for k in DV.rows:
+    for j in range(len(D.F)):
+        if D.get(k, j) != DV.get(k, j): D.restore(k, j, DV.get(k, j)); n += 1
+D.save(GD + 'Person.bin')
+PP, PV = Tab(GD + 'Person.bin', '個人'), Tab(V + 'Person.bin', '個人'); jd = PP.fn.index('難易度差分'); m = 0
+for k in PV.rows:
+    if k in PP.rows and PP.get(k, jd) != PV.get(k, jd): PP.restore(k, jd, PV.get(k, jd)); m += 1
+PP.save(GD + 'Person.bin'); log.append(('Person', 'difficulty cells restored', n, 'links restored', m))
+# Gmap.bin 勢力 メンバー
+G, GV = Tab(GD + 'Gmap.bin', '勢力'), Tab(V + 'Gmap.bin', '勢力'); jm = G.fn.index('メンバー'); n = 0
+for k in GV.rows:
+    if G.get(k, jm) != GV.get(k, jm): G.restore(k, jm, GV.get(k, jm)); n += 1
+G.save(GD + 'Gmap.bin'); log.append(('Gmap', 'member lists restored', n))
+# Dispos encounter maps, Hard +10 folder
+tr = glob.glob(GD + 'Dispos/Tr*E_*.bin'); [os.remove(p) for p in tr]; log.append(('Dispos', 'encounter maps removed', len(tr)))
+if os.path.isdir(T + '/Hard Enemies +10 Levels'): shutil.rmtree(T + '/Hard Enemies +10 Levels'); log.append(('folder removed', 'Hard Enemies +10 Levels'))
+# README
+R = T + '/README.md'; s = open(R, encoding='utf8').read()
+rep = [("An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave.",
+        "An overhaul of classes, skills and recruitment for Fire Emblem Fortune's Weave. **This is the version without the difficulty changes** (no Hard enemy stat buff, no extra enemy skills, no 12-enemy skirmishes; enemy levels still follow your army)."),
+       ("- **Hard bosses:** every chapter boss gets one extra skill on Hard that fits their class (e.g. Relentless Pursuit for swordsmen, Great Sniper Evasion for archers) *(untested)*.\n", ""),
+       ("- **Hard difficulty:**\n  - enemies get HP ×1.5, Str/Mag/Def/Res ×1.25, Dex/Spd ×1.2; the level bonus is the game's +5, or +10 with the optional `Hard Enemies +10 Levels` code patch;\n  - the hidden Hit +30 is removed.\n",
+        "- **Hard difficulty, enemy skills and skirmish sizes** are the base game's in this version.\n")]
+for a, b in rep:
+    if a in s: s = s.replace(a, b)
+    else: log.append(('README: text not found', a[:50]))
+s = '\n'.join(l for l in s.split('\n') if not l.startswith('| `Hard Enemies +10 Levels`'))
+open(R, 'w', encoding='utf8').write(s)
+for x in log: print(*x)

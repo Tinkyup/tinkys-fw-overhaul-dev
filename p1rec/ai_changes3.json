@@ -1,0 +1,1789 @@
+[
+{
+"file": "DB_01.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_01_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_02.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_02_ツワモノ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_03.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_03_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_04.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_04_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_05.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_05_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_06.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_06_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_07.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_07_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_08.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_08_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "DB_09.bin",
+"new_file": true,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_DB_09_ツワモノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "KL_01.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "KL_02.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC00_00.bin",
+"new_file": true,
+"changes": []
+},
+{
+"file": "SC00_01.bin",
+"new_file": true,
+"changes": []
+},
+{
+"file": "SC00_02.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC00_03.bin",
+"new_file": true,
+"changes": []
+},
+{
+"file": "SC00_04.bin",
+"new_file": true,
+"changes": []
+},
+{
+"file": "SC00_05.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_05_リンド",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_05_リンド",
+"field": "AIフラグ",
+"old": 1,
+"new": 5
+}
+]
+},
+{
+"file": "SC00_06.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Dragon",
+"idx": 0,
+"pid": "PID_SC00_06_ダグザ",
+"field": "アイテム１",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_07.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_07_ブレザ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 7,
+"pid": "PID_SC00_07_ヤヌアリウス",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 9,
+"pid": "PID_SC00_07_ゼンゼル",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 22,
+"pid": "PID_SC00_07_ボルボア",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_07_ディートリヒ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_07_ディートリヒ替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_07_ファビオ",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_07_ファビオ替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC00_08.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_08_ハンノ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 1,
+"pid": "PID_SC00_08_アラゴ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 50,
+"pid": "PID_SC00_08_チェイエン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 51,
+"pid": "PID_SC00_08_チルネシュ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_08_ベルトラン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_08_ベルトラン替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_08_ゲイツ",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_08_ゲイツ替",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_09.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_09_ドレイク",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 13,
+"pid": "PID_SC00_09_バーン・バーン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 24,
+"pid": "PID_SC00_09_ギルキルス",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 35,
+"pid": "PID_SC00_09_ヴァンダル",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_09_タリムーン",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_09_タリムーン替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_09_ウーシュラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_09_ウーシュラ替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_10.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_10_マハマドゥ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 15,
+"pid": "PID_SC00_10_ダヤン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_10_セオドラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_10_セオドラ替",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_10_ボナパルテ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_10_ボナパルテ替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E03",
+"idx": 0,
+"pid": "PID_SC00_10_トビヤス",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E03_02",
+"idx": 0,
+"pid": "PID_SC00_10_トビヤス替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_11.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_11_ヒョウシ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 7,
+"pid": "PID_SC00_11_ハリソン",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 17,
+"pid": "PID_SC00_11_ブスファ",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_11_カイ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_11_カイ替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_11_ティアラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_11_ティアラ替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_12.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_12_コーエン",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 24,
+"pid": "PID_SC00_12_マンダラン",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 26,
+"pid": "PID_SC00_12_キジェルモ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 28,
+"pid": "PID_SC00_12_マリア",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 39,
+"pid": "PID_SC00_12_レヒネル",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_12_レダ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_12_レダ替",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_12_バッカニア",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_12_バッカニア替",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_13.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC00_13_シンラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01",
+"idx": 0,
+"pid": "PID_SC00_13_アナトリア",
+"field": "アイテム５",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E01_02",
+"idx": 0,
+"pid": "PID_SC00_13_アナトリア替",
+"field": "アイテム５",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02",
+"idx": 0,
+"pid": "PID_SC00_13_サラン",
+"field": "アイテム５",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "E02_02",
+"idx": 0,
+"pid": "PID_SC00_13_サラン替",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_14.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy_E01",
+"idx": 0,
+"pid": "PID_SC00_14_ライラー人",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC00_15.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC00_16.bin",
+"new_file": true,
+"changes": []
+},
+{
+"file": "SC11_01.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 3,
+"pid": "PID_SC11_01_闘士_宝石所持",
+"field": "アイテム３",
+"old": null,
+"new": "IID_傷薬"
+},
+{
+"group": "Boss",
+"idx": 0,
+"pid": "PID_SC11_01_ネロ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC11_03.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_03_ボス",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC11_04.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_04ゴライアス",
+"field": "アイテム３",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC11_05.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_05_ザーコネ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC11_06.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_06_ベンディッツ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC11_07.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_07_ヌッツォ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC11_09.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_09_イニオニ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 1,
+"pid": "PID_SC11_09_コウカ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC11_10.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_10_レダ",
+"field": "アイテム５",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC11_11.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_11_ゼンゼル",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC11_12.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_12_セオドラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC11_13.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_13_ボス",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC11_14.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC11_14_ベルトラン",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 3,
+"pid": "PID_SC11_14_カストール",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_00.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 6,
+"pid": "PID_SC12_00_ブリガンド_boss",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC12_01.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC12_03.bin",
+"new_file": false,
+"changes": [
+{
+"group": "増援1",
+"idx": 0,
+"pid": "PID_SC12_03_アナトリア",
+"field": "アイテム４",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC12_08.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_08_ハンニバル",
+"field": "アイテム１",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_09.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_09_アレキサンドラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Reinforcement_1",
+"idx": 0,
+"pid": "PID_SC12_09_アレキサンドラ_下馬",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_10.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_10_ネイサン",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy_Dit",
+"idx": 0,
+"pid": "PID_SC12_10_キリーク",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy_Orh",
+"idx": 0,
+"pid": "PID_SC12_10_キリーク",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy_Tal",
+"idx": 0,
+"pid": "PID_SC12_10_キリーク",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_12.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC12_14.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_14_ゼノン",
+"field": "アイテム１",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_15.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_15_アナトリア",
+"field": "アイテム５",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_16.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_16_ベルトラン",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC12_17.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC12_17_マーズ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Act_Mars",
+"idx": 0,
+"pid": "PID_SC12_17_マーズ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC13_00.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy_Boss",
+"idx": 1,
+"pid": "PID_SC13_00_バーン・バーン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC13_01.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_01_ダヤン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC13_02.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy_Seo",
+"idx": 0,
+"pid": "PID_SC13_02_盗賊頭",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+},
+{
+"group": "Enemy_Orh",
+"idx": 0,
+"pid": "PID_SC13_02_盗賊頭",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC13_04.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_04_バーン・バーン",
+"field": "アイテム３",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC13_06.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_06_ベルトラン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC13_07.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_07_バーン・バーン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC13_09.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_09_ヌッツォ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC13_10.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC13_11.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC13_12.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_12_カイ",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC13_13.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC13_13_ダヤン",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC14_00.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_00_闘士_ビジョウ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC14_01.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_01_兵士_ボルボア",
+"field": "アイテム２",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC14_03.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_03_オリンピア",
+"field": "アイテム１",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC14_05.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_05_レヒネル",
+"field": "アイテム３",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC14_06.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_06_ジャスミン",
+"field": "アイテム４",
+"old": null,
+"new": "IID_傷薬"
+}
+]
+},
+{
+"file": "SC14_09.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_09_レヒネル",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC14_12.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_12_カイ",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC14_13.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_13_セオドラ",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC14_14.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_14_マリア",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 1,
+"pid": "PID_SC14_14_キジェルモ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC14_15.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC14_15_ベルトラン",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC30_00.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC30_00_リンド",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 1,
+"pid": "PID_SC30_00_ヤヌアリウス",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 7,
+"pid": "PID_SC30_00_ネイサン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 8,
+"pid": "PID_SC30_00_キリーク",
+"field": "アイテム３",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Event01",
+"idx": 0,
+"pid": "PID_SC30_00_リンド",
+"field": "アイテム１",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC30_01.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC30_01_リンド",
+"field": "アイテム３",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy",
+"idx": 1,
+"pid": "PID_SC30_01_ヤヌアリウス",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 8,
+"pid": "PID_SC30_01_キリーク",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Enemy",
+"idx": 11,
+"pid": "PID_SC30_01_ネイサン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+},
+{
+"group": "Event01",
+"idx": 0,
+"pid": "PID_SC30_01_リンド",
+"field": "アイテム１",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC30_03.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC30_03_ギルキルス",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+},
+{
+"group": "Enemy_ReinforcementN",
+"idx": 0,
+"pid": "PID_SC30_03_ネイサン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SC30_05.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC30_05_リンド",
+"field": "アイテム４",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC30_06.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SC30_06_ダグザ",
+"field": "アイテム２",
+"old": null,
+"new": "IID_特効薬"
+}
+]
+},
+{
+"file": "SC30_07.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SC30_08.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_00.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SCXX_00_セントリオン",
+"field": "アイテム４",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SCXX_01.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_02.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_03.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_04.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_05.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_06.bin",
+"new_file": false,
+"changes": [
+{
+"group": "Enemy",
+"idx": 0,
+"pid": "PID_SCXX_06_ヤシン",
+"field": "アイテム２",
+"old": null,
+"new": "IID_調合薬"
+}
+]
+},
+{
+"file": "SCXX_07.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SCXX_08.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "SL_01.bin",
+"new_file": true,
+"changes": []
+},
+{
+"file": "Tr001E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr001E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr001E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr002E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr011E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr011E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr011E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr012E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr012E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr012E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr018E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr018E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr018E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr018E_4.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr022E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr022E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr022E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr022E_4.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr026E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr026E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr026E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr030E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr030E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr030E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr031E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr031E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr031E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr031E_4.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr031E_5.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr033E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr033E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr033E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr034E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr034E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr034E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr044E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr044E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr044E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr058E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr058E_2.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr058E_3.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr060E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr065E_1.bin",
+"new_file": false,
+"changes": []
+},
+{
+"file": "Tr073E_1.bin",
+"new_file": false,
+"changes": []
+}
+]

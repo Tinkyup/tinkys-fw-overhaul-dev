@@ -1,0 +1,1 @@
+Chapter_Ism_3_3 pool 229 + 66 {'ok': 13, 'none': 1, 'orphan': 0, 'ownerwrong': 36} | none: ['Credna?'] | orphan: [] | owner: ['Troy(0/15)', 'Sofia(0/114)', 'Anna(0/59)', 'Bertrand(0/13)', 'Anatolia(0/43)', 'Leda(0/38)']

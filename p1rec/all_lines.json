@@ -1,0 +1,8831 @@
+{
+"Max": {
+"m05": [
+[
+1,
+"You wanna join up with the Infernal Clown, huh? Must be pretty brave.",
+"",
+"マクシム",
+"悲しみ否定"
+],
+[
+2,
+"Be warned—I'm the fickle type. I might join your side today, stab ya in the back tomorrow!",
+"",
+"マクシム",
+"安らぎ"
+],
+[
+3,
+"You're that sure, huh? Heh HEH! I like that.",
+"",
+"マクシム",
+"驚き"
+],
+[
+4,
+"But no, Bertrand's got death on him. I smell it. And I don't smell it on you.",
+"",
+"マクシム",
+"歓喜"
+],
+[
+5,
+"So you ain't winning me over... Well, not unless you get a little more death on ya.",
+"",
+"マクシム",
+""
+],
+[
+6,
+"You hear of the Bale Lacerators? Nasty bunch. Holed up in the Dada plains south of the capital.",
+"",
+"マクシム",
+"同意"
+],
+[
+7,
+"Some villagers went to hunt them down and wound up getting themselves carved up something fierce.",
+"",
+"マクシム",
+""
+],
+[
+8,
+"So! Go give 'em a fight, the sickos. Then maybe I'll think about joining your little crew.",
+"",
+"マクシム",
+"ニコ"
+]
+],
+"m08": [
+[
+1,
+"Huh? You wiped out Corpse-Gaol Dunanzo?! How'd ya pull that off?!",
+"",
+"マクシム",
+"嫌悪"
+],
+[
+2,
+"If you smell like death? Ehhh... I guess you smell enough like it.",
+"",
+"マクシム",
+"苦笑い"
+],
+[
+3,
+"You look all proud of yourself to have beaten 'em. But don't get ahead of yourself, now.",
+"",
+"マクシム",
+"同意"
+]
+],
+"m06": [
+[
+1,
+"Did you beat the Bale Lacerators? Wow. You're better than I thought.",
+"",
+"マクシム",
+"驚き"
+],
+[
+2,
+"If you and your buddies could do that, I guess they weren't all that tough.",
+"",
+"マクシム",
+"喜び否定"
+],
+[
+3,
+"Heh HEH! I smell the blood, but it's not enough.",
+"",
+"マクシム",
+"歓喜"
+]
+],
+"m03": [
+[
+1,
+"Heh heh... What, scared of me? Good. You should be.",
+"",
+"マクシム",
+"企み"
+]
+],
+"m01": [
+[
+1,
+"You wanna join up with the Infernal Clown, huh? So braaave!",
+"",
+"マクシム",
+"同意"
+],
+[
+2,
+"I'm not to be trusted, you know. Might turn around and stab you in the back.",
+"",
+"マクシム",
+""
+]
+],
+"m09": [
+[
+1,
+"The Underworld Wanderers at Whispering Rock. Defeat them and come back to me. ",
+"",
+"マクシム",
+"歓喜"
+],
+[
+2,
+"That bunch is a who's who of scumbags. People call 'em the couriers of the underworld.",
+"",
+"マクシム",
+""
+],
+[
+3,
+"If you want to get me on your side—head there. You want to live... Maybe don't.",
+"",
+"マクシム",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"Heh heh. You got the right idea, looking to have the Infernal Clown on your side.",
+"",
+"マクシム",
+"歓喜"
+],
+[
+2,
+"And in return? I won't do anything to you. You ever feel like getting chopped to bits, come on by.",
+"",
+"マクシム",
+"期待"
+]
+],
+"m02": [
+[
+1,
+"Heh heh HEH! You want me, you got me!",
+"",
+"マクシム",
+"歓喜"
+],
+[
+2,
+"Let's make a nice big pool of blood—and then go swimming in it!",
+"",
+"マクシム",
+"悪意"
+]
+],
+"m07": [
+[
+1,
+"You really wanna get my attention, you'll need more death on you.",
+"",
+"マクシム",
+"死"
+],
+[
+2,
+"Tell ya what. Go to Fort Theed. There's a bandit gang there called the Corpse-Gaol Dunanzo.",
+"!カイ篇",
+"マクシム",
+"同意"
+],
+[
+3,
+"They kidnap people—and their victims never come back. So that hideout, it's littered with skeletons.",
+"",
+"マクシム",
+"否定"
+],
+[
+4,
+"Go and give 'em a fight. Then we'll talk about joining up.",
+"",
+"マクシム",
+"悪意"
+],
+[
+5,
+"Head to the Valhalla Mine. The bandit gang Corpse-Gaol Dunanzo is stationed there.",
+"カイ篇",
+"マクシム",
+""
+]
+]
+},
+"Dan": {
+"m05": [
+[
+1,
+"So I've piqued your interest, mm? From my perspective, it is YOU doing all the piquing!",
+"!セオドラ篇",
+"ダンテ",
+"喜び"
+],
+[
+2,
+"So I've piqued your interest, mm? From my perspective, it is YOU doing all the piquing!",
+"セオドラ篇",
+"ダンテ",
+"喜び"
+],
+[
+3,
+"You have a unique quality... Yes. The unmistakable whiff of greatness.",
+"!セオドラ篇",
+"ダンテ",
+"安らぎ"
+],
+[
+4,
+"You have a unique quality... Yes. The unmistakable whiff of greatness.",
+"セオドラ篇",
+"ダンテ",
+"安らぎ"
+],
+[
+5,
+"As a master auteur, I cannot help but desire to follow that smell—tell your story!",
+"!セオドラ篇",
+"ダンテ",
+"歓喜"
+],
+[
+6,
+"As a master auteur, I cannot help but desire to follow that smell—tell your story!",
+"セオドラ篇",
+"ダンテ",
+"歓喜"
+],
+[
+7,
+"Though I'm doing research for The Rise of the White-Maned Demon, I could make time to join you.",
+"!セオドラ篇",
+"ダンテ",
+"喜び同意"
+],
+[
+8,
+"Though I'm doing research for The Rise of the White-Maned Demon, I could make time to join you.",
+"セオドラ篇",
+"ダンテ",
+"喜び同意"
+],
+[
+9,
+"That said...a writer of my talents does not work for free. You would need to cover my expenses.",
+"!セオドラ篇",
+"ダンテ",
+"企み"
+],
+[
+10,
+"That said...a writer of my talents does not work for free. You would need to cover my expenses.",
+"セオドラ篇",
+"ダンテ",
+"企み"
+]
+],
+"m08": [
+[
+1,
+"Oh, this is awkward. You lack the money I require. Well, I won't run—come back when you have it.",
+"!セオドラ篇",
+"ダンテ",
+"同意"
+],
+[
+2,
+"It seems you don't have enough... Well, I can wait. Please come back when you have it.",
+"セオドラ篇",
+"ダンテ",
+"同意"
+]
+],
+"m06": [
+[
+1,
+"Good choice! No doubt Kalla, the Patron-Huntress,  will bless you and your—our!—coterie.",
+"!セオドラ篇",
+"ダンテ",
+"歓喜"
+],
+[
+2,
+"Ahaha! I thank you. Henceforth, you will have me at your side!",
+"セオドラ篇",
+"ダンテ",
+"歓喜"
+],
+[
+3,
+"I look forward to crossing the horizon with you into new realms of storytelling!",
+"!セオドラ篇",
+"ダンテ",
+"ニコ"
+],
+[
+4,
+"I look forward to crossing the horizon with Your Majesty into new realms of storytelling!",
+"セオドラ篇",
+"ダンテ",
+"ニコ"
+]
+],
+"m01": [
+[
+1,
+"Say! Have you felt a sense that something's missing from your clan, but you don't know what it is?",
+"!セオドラ篇",
+"ダンテ",
+"企み"
+],
+[
+2,
+"I have a favor to ask of Your Majesty. Would you allow me to join your clan?",
+"セオドラ篇",
+"ダンテ",
+"企み"
+],
+[
+3,
+"Well, wonder no longer! You need a playwright! Which is to say—me!",
+"!セオドラ篇",
+"ダンテ",
+"喜び同意"
+],
+[
+4,
+"I have a nose for good subjects, and I must say, you simply reek of promise!",
+"セオドラ篇",
+"ダンテ",
+"喜び同意"
+],
+[
+5,
+"It would take many pages to explain fully my value, but in time, I'm certain you will find out!",
+"!セオドラ篇",
+"ダンテ",
+"ニコ"
+],
+[
+6,
+"Naturally, I will accompany you in forthcoming battles as well! You'll see me as an asset, trust me.",
+"セオドラ篇",
+"ダンテ",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"I am always looking for noteworthy people— characters who are worth writing about.",
+"!セオドラ篇",
+"ダンテ",
+"真剣"
+],
+[
+2,
+"I am always looking for noteworthy people— characters who are worth writing about.",
+"セオドラ篇",
+"ダンテ",
+"真剣"
+],
+[
+3,
+"I'm afraid you seem to fall well short of that. Prove me wrong, and we can talk.",
+"!セオドラ篇",
+"ダンテ",
+"悲しみ否定"
+],
+[
+4,
+"Are you \"noteworthy\"? Perhaps so...but I don't think  there's a book's worth of material in your story.",
+"セオドラ篇",
+"ダンテ",
+"悲しみ否定"
+]
+],
+"m02": [
+[
+1,
+"Good choice! No doubt Kalla, the Patron-Huntress,  will bless you and your—our!—coterie.",
+"!セオドラ篇",
+"ダンテ",
+"歓喜"
+],
+[
+2,
+"Ahaha! I thank you. Henceforth, you will have me at your side!",
+"セオドラ篇",
+"ダンテ",
+"歓喜"
+],
+[
+3,
+"I look forward to crossing the horizon with you into new realms of storytelling!",
+"!セオドラ篇",
+"ダンテ",
+"ニコ"
+],
+[
+4,
+"I look forward to crossing the horizon with Your Majesty into new realms of storytelling!",
+"セオドラ篇",
+"ダンテ",
+"ニコ"
+]
+],
+"m07": [
+[
+1,
+"You refuse? A pity. You're letting go of the chance to birth a masterpiece.",
+"!セオドラ篇",
+"ダンテ",
+"驚き"
+],
+[
+2,
+"You refuse? That's regrettable... I fear you're giving up the chance to birth a masterpiece.",
+"セオドラ篇",
+"ダンテ",
+"驚き"
+]
+],
+"m03": [
+[
+1,
+"You refuse?! Why, that's a ridiculous decision. One you will sorely regret!",
+"!セオドラ篇",
+"ダンテ",
+"驚き"
+],
+[
+2,
+"So it is not to be? Alas... I cannot help but mourn the masterpiece that could have been...",
+"セオドラ篇",
+"ダンテ",
+"驚き"
+]
+]
+},
+"Sci": {
+"m02": [
+[
+1,
+"Very well. You may rest easy now, knowing that you have me by your side.",
+"!セオドラ篇",
+"シロッコ",
+"期待"
+],
+[
+2,
+"When battle rings out, call upon me. I swear on my goddess that I will strike our foes like a fiery wind.",
+"オルヘル篇",
+"シロッコ",
+"同意"
+],
+[
+3,
+"When battle rings out, call upon me. I swear on my goddess that I will strike our foes like a fiery wind.",
+"セオドラ篇",
+"シロッコ",
+"同意"
+],
+[
+4,
+"Do not think me a mere bard. Like a fiery wind, I will strike our foes.",
+"!セオドラ篇",
+"シロッコ",
+"悪意"
+],
+[
+5,
+"Of course, you're welcome to call upon me outside battle as well...",
+"オルヘル篇",
+"シロッコ",
+"期待"
+],
+[
+6,
+"Naturally, you're welcome to call upon me outside battle as well...",
+"セオドラ篇",
+"シロッコ",
+"期待"
+]
+],
+"m06": [
+[
+1,
+"Ohhh... The depth and breadth of emotion! The more I read it, the more it plucks at my heartstrings.",
+"",
+"シロッコ",
+"安らぎ"
+],
+[
+2,
+"This is indeed the work of my legendary poet. Well done. You have my gratitude.",
+"MS限定_主人公_男性",
+"シロッコ",
+"喜び同意"
+],
+[
+3,
+"I expected you to abandon this impossible mission. You have my gratitude for seeing it through.",
+"MS限定_主人公_男性",
+"シロッコ",
+"苦笑い"
+],
+[
+4,
+"I will continue watching over Miss Leda, as my goddess wishes.",
+"",
+"シロッコ",
+"同意"
+],
+[
+5,
+"But—as for my own wishes—now I will endeavor to protect you too.",
+"MS限定_主人公_男性",
+"シロッコ",
+"期待"
+],
+[
+6,
+"Turn to me when you need help. Call my name, and I'll be there, swift as a gale.",
+"MS限定_主人公_男性",
+"シロッコ",
+"ニコ"
+],
+[
+7,
+"This is indeed the work of my legendary poet. You found it.",
+"MS限定_主人公_女性",
+"シロッコ",
+"喜び同意"
+],
+[
+8,
+"I expected you to abandon this impossible mission... I'm grateful you saw it through.",
+"MS限定_主人公_女性",
+"シロッコ",
+"苦笑い"
+],
+[
+9,
+"But—as for my own wishes—please, allow me to protect you too.",
+"MS限定_主人公_女性",
+"シロッコ",
+"期待"
+],
+[
+10,
+"Never forget the name Sirocco. Call my name, and I'll be there, swift as a gale.",
+"MS限定_主人公_女性",
+"シロッコ",
+"ニコ"
+],
+[
+11,
+"This is indeed the work of my legendary poet. You found it.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+12,
+"I expected you to abandon this impossible mission... I'm grateful you saw it through.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+13,
+"But—as for my own wishes—please, allow me to protect you too.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+14,
+"Never forget the name Sirocco. Call my name, and I'll be there, swift as a gale.",
+"セオドラ篇",
+"シロッコ",
+""
+]
+],
+"m05": [
+[
+1,
+"Oh? I wondered what this might be about.",
+"MS限定_主人公_男性",
+"シロッコ",
+"驚き"
+],
+[
+2,
+"As much as I would enjoy traveling with you, right now I am the wind behind Miss Leda's sails.",
+"MS限定_主人公_男性",
+"シロッコ",
+"安らぎ"
+],
+[
+3,
+"So, although I appreciate the proposition, I must decline.",
+"MS限定_主人公_男性",
+"シロッコ",
+"喜び否定"
+],
+[
+4,
+"Hmm. You're not deterred? Well, far be it from me to fend off such a fervent pursuer, regardless of sex...",
+"MS限定_主人公_男性",
+"シロッコ",
+"苦笑い"
+],
+[
+5,
+"In recognition of your passionate feelings, I shall offer one opportunity to win my allegiance.",
+"MS限定_主人公_男性",
+"シロッコ",
+"同意"
+],
+[
+6,
+"There is a poet who has shaped my very heart. Let us call him the legendary poet.",
+"MS限定_主人公_男性",
+"シロッコ",
+"安らぎ"
+],
+[
+7,
+"Recently I heard a rumor of a stone monument into which one of his works is engraved.",
+"MS限定_主人公_男性",
+"シロッコ",
+"期待"
+],
+[
+8,
+"If there's truth in this claim, then I'd very much like to see that verse. Find it, and make a copy of it for me.",
+"",
+"シロッコ",
+"同意"
+],
+[
+9,
+"Do so, and I will consider becoming your ally. There—a task for you.",
+"MS限定_主人公_男性",
+"シロッコ",
+"喜び"
+],
+[
+10,
+"Well, well! I wondered why such a beauty might approach. You're propositioning me.",
+"MS限定_主人公_女性",
+"シロッコ",
+"驚き"
+],
+[
+11,
+"So, although I am charmed by your overture, I must respectfully decline.",
+"MS限定_主人公_女性",
+"シロッコ",
+"喜び否定"
+],
+[
+12,
+"Sadly for you, I still hew tightly to the beautiful rose that is Miss Leda.",
+"MS限定_主人公_女性",
+"シロッコ",
+"安らぎ"
+],
+[
+13,
+"Hmm. You're not deterred? Well, far be it from me to fend off such a fervent pursuer.",
+"MS限定_主人公_女性",
+"シロッコ",
+"苦笑い"
+],
+[
+14,
+"In recognition of your passionate feelings, I shall offer one opportunity to win my allegiance.",
+"MS限定_主人公_女性",
+"シロッコ",
+"同意"
+],
+[
+15,
+"There is a poet who has shaped my very heart. Let us call him the legendary poet.",
+"MS限定_主人公_女性",
+"シロッコ",
+"安らぎ"
+],
+[
+16,
+"Recently I heard a rumor of a stone monument into which one of his works is engraved.",
+"MS限定_主人公_女性",
+"シロッコ",
+"期待"
+],
+[
+17,
+"Do so, and I will consider becoming your ally. There—a task for you.",
+"MS限定_主人公_女性",
+"シロッコ",
+"喜び"
+],
+[
+18,
+"Well, well! I wondered why such a beauty might approach. You're propositioning me.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+19,
+"Sadly for you, I still hew tightly to the beautiful rose that is Miss Leda.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+20,
+"So, although I am charmed by your overture, I must respectfully decline.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+21,
+"Hmm. You're not deterred? Well, far be it from me to fend off such a fervent pursuer.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+22,
+"In recognition of your passionate feelings, I shall offer one opportunity to win my allegiance.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+23,
+"There is a poet who has shaped my very heart. Let us call him the legendary poet.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+24,
+"Recently I heard a rumor of a stone monument into which one of his works is engraved.",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+25,
+"Do so, and I will consider becoming your ally. There—a task for you.",
+"セオドラ篇",
+"シロッコ",
+""
+]
+],
+"m03": [
+[
+1,
+"I see—evidently, someone can't tell which way the wind blows. Were you purposefully wasting my time?",
+"!セオドラ篇",
+"シロッコ",
+"否定"
+],
+[
+2,
+"Aha! Pulling me in, only to push me away. Well, I don't mind being teased.",
+"オルヘル篇",
+"シロッコ",
+"驚き"
+],
+[
+3,
+"Aha! Pulling me in, only to push me away. Well, I do not mind being teased.",
+"セオドラ篇",
+"シロッコ",
+"驚き"
+]
+],
+"m01": [
+[
+1,
+"You wish to have me as your ally? Hmmm. Normally, I decline propositions from men.",
+"!セオドラ篇",
+"シロッコ",
+""
+],
+[
+2,
+"Oho! You wish to have me by your side, beautiful one?",
+"オルヘル篇",
+"シロッコ",
+""
+],
+[
+3,
+"Oho! You wish to have me by your side, my beautiful queen?",
+"セオドラ篇",
+"シロッコ",
+""
+],
+[
+4,
+"But like the wind, I am ever-changing. Perhaps I may find some amusement down this path.",
+"!セオドラ篇",
+"シロッコ",
+"安らぎ"
+],
+[
+5,
+"I would never dream of turning down a request from such an enchanting specimen.",
+"オルヘル篇",
+"シロッコ",
+"喜び同意"
+],
+[
+6,
+"I would never dream of turning down a request from such an enchanting woman.",
+"セオドラ篇",
+"シロッコ",
+"喜び同意"
+],
+[
+7,
+"If you say you want me by your side in battle, I will accept.",
+"!セオドラ篇",
+"シロッコ",
+"同意"
+],
+[
+8,
+"After all, through the trials of battle, who knows? A passionate love may bloom.",
+"オルヘル篇",
+"シロッコ",
+"ニコ"
+],
+[
+9,
+"After all, through the trials of battle, who knows? A passionate love may bloom.",
+"セオドラ篇",
+"シロッコ",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"Oh? You wish to proposition me, hm? You seek the Fiery Wind upon which victory floats.",
+"!セオドラ篇",
+"シロッコ",
+"期待"
+],
+[
+2,
+"Oh, to receive a proposition from a lady such as you! Hoping to hear a song of love in your bedroom, hm?",
+"セオドラ篇",
+"シロッコ",
+"期待"
+],
+[
+3,
+"But the wind is a fickle thing, and it does not blow in your direction. Would you leave?",
+"!セオドラ篇",
+"シロッコ",
+"悲しみ否定"
+],
+[
+4,
+"But the wind is a fickle thing, and it does not blow in your direction at the moment. Apologies.",
+"セオドラ篇",
+"シロッコ",
+"悲しみ否定"
+]
+]
+},
+"Moo": {
+"m03": [
+[
+1,
+"Huh? Oh, guess I got ahead of myself... That's embarrassing.",
+"!ディートリヒ篇",
+"ムウ",
+"驚き"
+],
+[
+2,
+"Huh? I must have gotten ahead of myself... That's embarrassing.",
+"ディートリヒ篇",
+"ムウ",
+"驚き"
+]
+],
+"m05": [
+[
+1,
+"You want me to be your ally? Is that because I know so much about medicinal herbs?",
+"!ディートリヒ篇",
+"ムウ",
+"喜び同意"
+],
+[
+2,
+"You would like me to be your ally? Is that because I know so much about medicinal herbs?",
+"ディートリヒ篇",
+"ムウ",
+"喜び同意"
+],
+[
+3,
+"Hehe. Most people treat me like a kid, so it's nice to hear you say that.",
+"!ディートリヒ篇",
+"ムウ",
+"照れ"
+],
+[
+4,
+"Hehe. Most people treat me like a kid, so it's nice to hear you say that.",
+"ディートリヒ篇",
+"ムウ",
+"照れ"
+],
+[
+5,
+"I'm working with Leda, but maaaybe I can help you out too.",
+"!ディートリヒ篇",
+"ムウ",
+"期待"
+],
+[
+6,
+"I'm working with Leda, but I would consider helping you out too.",
+"ディートリヒ篇",
+"ムウ",
+"期待"
+],
+[
+7,
+"But I won't become your ally just like that. Maybe if you find me something I need, I'll think about it.",
+"!ディートリヒ篇",
+"ムウ",
+"喜び同意"
+],
+[
+8,
+"But I won't become your ally just like that. Maybe if you find me something I need, I'll consider it.",
+"ディートリヒ篇",
+"ムウ",
+"喜び同意"
+]
+],
+"m08": [
+[
+1,
+"Huh? You don't have it. Well, maybe another time.",
+"!ディートリヒ篇",
+"ムウ",
+"驚き"
+],
+[
+2,
+"Huh? You don't have it. Fine, then don't worry about it... See you another time.",
+"ディートリヒ篇",
+"ムウ",
+"驚き"
+]
+],
+"m06": [
+[
+1,
+"You got it! I've been wanting this forever. And you're really gonna give it to me? Thanks!",
+"!ディートリヒ篇",
+"ムウ",
+"喜び同意"
+],
+[
+2,
+"You got it! I've been wanting this forever. And you're really gonna give it to me? Thanks!",
+"ディートリヒ篇",
+"ムウ",
+"喜び同意"
+],
+[
+3,
+"This proves I can trust you. Alright, that settles it. I'm looking forward to working together!",
+"!ディートリヒ篇",
+"ムウ",
+"ニコ"
+],
+[
+4,
+"Guess this proves I can trust you. Alright, that settles it. Looking forward to working together!",
+"ディートリヒ篇",
+"ムウ",
+"ニコ"
+]
+],
+"m01": [
+[
+1,
+"What's going on? You want me to be your ally?",
+"!ディートリヒ篇",
+"ムウ",
+"同意"
+],
+[
+2,
+"What's the matter? You want me to be your ally?",
+"ディートリヒ篇",
+"ムウ",
+"同意"
+],
+[
+3,
+"Hehe. I'm glad you think I'm worth recruiting. Everyone treats me like a kid.",
+"!ディートリヒ篇",
+"ムウ",
+"照れ"
+],
+[
+4,
+"I'm glad you think I'm worth recruiting. Everyone treats me like a kid.",
+"ディートリヒ篇",
+"ムウ",
+"照れ"
+]
+],
+"m07": [
+[
+1,
+"Whaaa? You're not gonna give it to me? Fine. Then I won't help you.",
+"!ディートリヒ篇",
+"ムウ",
+"悲しみ否定"
+],
+[
+2,
+"Whaaa? You're not gonna give it to me? Then I'm sorry, but I won't help you.",
+"ディートリヒ篇",
+"ムウ",
+"悲しみ否定"
+]
+],
+"m04": [
+[
+1,
+"Let me guess. You want me to be your ally?",
+"!ディートリヒ篇",
+"ムウ",
+"同意"
+],
+[
+2,
+"Let me guess. You'd like for me to be your ally?",
+"ディートリヒ篇",
+"ムウ",
+"同意"
+],
+[
+3,
+"Hm. I hate to be rude, but that's a lot to ask. I barely know you.",
+"!ディートリヒ篇",
+"ムウ",
+"苦笑い"
+],
+[
+4,
+"I'm sorry, but I don't think that's a good idea. I hardly know you.",
+"ディートリヒ篇",
+"ムウ",
+"苦笑い"
+]
+],
+"m02": [
+[
+1,
+"OK, let's do it! I won't let you down!",
+"!ディートリヒ篇",
+"ムウ",
+"歓喜"
+],
+[
+2,
+"Alright, let's do it! I won't let you down.",
+"ディートリヒ篇",
+"ムウ",
+"歓喜"
+]
+]
+},
+"Noc": {
+"m02": [
+[
+1,
+"I knew it! I'm never wrong about this kind of thing. Let's do this!",
+"",
+"ノクチュラ",
+"歓喜"
+],
+[
+2,
+"I'm not just all talk either. I'll show you I've really got what it takes.",
+"",
+"ノクチュラ",
+"ニコ"
+]
+],
+"m03": [
+[
+1,
+"Huh? But my gut's never wrong... Oh well! You just shout if you need me.",
+"",
+"ノクチュラ",
+"悲しみ同意"
+]
+],
+"m01": [
+[
+1,
+"I bet you're looking for people who can fight, right? My gut sense is never wrong.",
+"",
+"ノクチュラ",
+"期待"
+],
+[
+2,
+"If you are, I'm good as it gets. I've been working around here as a gladiator.",
+"",
+"ノクチュラ",
+"安らぎ"
+],
+[
+3,
+"I'm proud of my strengths in battle. So how about it—can I join you?",
+"",
+"ノクチュラ",
+"喜び同意"
+]
+],
+"m04": [
+[
+1,
+"You know, the guy I last worked for was a real creep. I slugged him real good.",
+"",
+"ノクチュラ",
+"呆れ2"
+],
+[
+2,
+"I've learned to question who I join up with. Thanks for asking, but I need to think about it longer.",
+"",
+"ノクチュラ",
+"企み"
+]
+]
+},
+"Ini": {
+"m05": [
+[
+1,
+"You want to hire me? I do need work...",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"同意"
+],
+[
+2,
+"You want to employ me? I really do need work...",
+"セオドラ篇",
+"イニオニ",
+"同意"
+],
+[
+3,
+"I wonder...have I met you somewhere? Oh...you're among those I fought in the Heroic Games...",
+"カイ篇",
+"イニオニ",
+"驚き"
+],
+[
+4,
+"I had money...but I gave it all...to the Order of Mithras.",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"悲しみ"
+],
+[
+5,
+"I had money...but I gave it all away...to the Order of Mithras.",
+"セオドラ篇",
+"イニオニ",
+"悲しみ"
+],
+[
+6,
+"I don't remember much...from the time I was in possession of Ugo's Bow...",
+"カイ篇",
+"イニオニ",
+"嫌悪"
+],
+[
+7,
+"In return, they gave me Ugo's Bow...which is how I came to be called Magic-Bow Inyoni.",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"嫌悪"
+],
+[
+8,
+"In return, they gave me Ugo's Bow...which is how I came to be called Magic-Bow Inyoni.",
+"セオドラ篇",
+"イニオニ",
+"嫌悪"
+],
+[
+9,
+"I'm sorry for any...and all...trouble I caused you.",
+"カイ篇",
+"イニオニ",
+"ギュッ閉じ"
+],
+[
+10,
+"I've cut ties with the Order of Mithras... I don't have more bows... I've got no money...",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"ギュッ閉じ"
+],
+[
+11,
+"I've severed ties with the Order of Mithras... I don't have any more bows... I'm out of money...",
+"セオドラ篇",
+"イニオニ",
+"ギュッ閉じ"
+],
+[
+12,
+"I've cut ties with the Order of Mithras... So I'm desperate for work...",
+"カイ篇",
+"イニオニ",
+"悲しみ"
+],
+[
+13,
+"My skill remains strong, however... If you give me money so I can buy bows, I'll join your team...",
+"!セオドラ篇",
+"イニオニ",
+"喜び同意"
+],
+[
+14,
+"My skill remains strong, however... If you give me money so I can buy bows, I'll gladly join your team...",
+"セオドラ篇",
+"イニオニ",
+"同意"
+]
+],
+"m08": [
+[
+1,
+"That's not what I need... I can't fight without the right equipment. I'm here when you're ready...",
+"!セオドラ篇",
+"イニオニ",
+"否定"
+],
+[
+2,
+"Sorry, that's not what I need... I can't fight without the right equipment. I'm here when you're ready...",
+"セオドラ篇",
+"イニオニ",
+"否定"
+]
+],
+"m03": [
+[
+1,
+"Of course... It makes sense to say no. But please let me know...if you change your mind.",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"苦痛"
+],
+[
+2,
+"Of course... It makes perfect sense to say no. But please let me know...if you change your mind.",
+"セオドラ篇",
+"イニオニ",
+"苦痛"
+],
+[
+3,
+"I understand... I can't do...what I could before. Let me know...if you ever change your mind.",
+"カイ篇",
+"イニオニ",
+"苦痛"
+]
+],
+"m01": [
+[
+1,
+"Um, I wonder... Would you let me join you?",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"悲しみ同意"
+],
+[
+2,
+"Um, I wonder... Would you let me join you?",
+"セオドラ篇",
+"イニオニ",
+"悲しみ同意"
+],
+[
+3,
+"Um, I wonder... Do you remember me? We fought in the Heroic Games.",
+"カイ篇",
+"イニオニ",
+"悲しみ同意"
+],
+[
+4,
+"I rely on my archery skills to get by. I could make them better, working with you... Please...",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"死"
+],
+[
+5,
+"I rely on my archery skills to get by. I could make them better, working with you... Please...",
+"セオドラ篇",
+"イニオニ",
+"死"
+],
+[
+6,
+"You beat me in...that state I was in. I need to make my archery skills better. Could I join you? Please...",
+"カイ篇",
+"イニオニ",
+"死"
+]
+],
+"m06": [
+[
+1,
+"I can have this? Thank you... I'm so glad to be part of your team...",
+"!セオドラ篇",
+"イニオニ",
+"照れ"
+],
+[
+2,
+"I can have this? Thank you... I feel so fortunate to be part of your team...",
+"セオドラ篇",
+"イニオニ",
+"照れ"
+],
+[
+3,
+"I'll do my very best for you... I really don't want you regretting it... I look forward to this...",
+"!セオドラ篇",
+"イニオニ",
+"歓喜"
+],
+[
+4,
+"I'll do my best for you... I really don't want you regretting it... I look forward to this...",
+"セオドラ篇",
+"イニオニ",
+"歓喜"
+]
+],
+"m04": [
+[
+1,
+"What? You want...me to join your group? Are you being...serious?",
+"!セオドラ篇",
+"イニオニ",
+"驚き"
+],
+[
+2,
+"What? You want...me to join your group? I'm sorry to ask, but...are you being serious?",
+"セオドラ篇",
+"イニオニ",
+"驚き"
+],
+[
+3,
+"I wonder...have I met you somewhere... Sorry though, this is a bad time for me...",
+"カイ篇",
+"イニオニ",
+"悲しみ否定"
+],
+[
+4,
+"I'm sorry...but I don't know much about you. Besides, this is a bad time for me...",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"悲しみ否定"
+],
+[
+5,
+"I'm very sorry, but...this is a bad time for me...",
+"セオドラ篇",
+"イニオニ",
+"悲しみ同意"
+]
+],
+"m02": [
+[
+1,
+"Thank you... I'm glad I worked up the nerve to talk to you.",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"驚き"
+],
+[
+2,
+"Thank you... I'm glad I worked up the nerve to actually speak to you.",
+"セオドラ篇",
+"イニオニ",
+"驚き"
+],
+[
+3,
+"Oh, good... I was really worried that you'd reject me, given how I was during that match...",
+"カイ篇",
+"イニオニ",
+"驚き"
+],
+[
+4,
+"I'll work hard—I promise. You won't regret this... I'm looking forward...to being a part of your group.",
+"MS限定_第一部_会話分岐_イニオニ",
+"イニオニ",
+"歓喜"
+],
+[
+5,
+"I'll work hard for you—I promise. You won't regret this... I feel fortunate...to serve your needs.",
+"セオドラ篇",
+"イニオニ",
+"歓喜"
+],
+[
+6,
+"I'll work hard—I promise. You won't regret this... I'm looking forward...to proving myself to you.",
+"カイ篇",
+"イニオニ",
+"歓喜"
+]
+],
+"m07": [
+[
+1,
+"Of course... I see why you'd turn me down. But if you change your mind, please let me know...",
+"!セオドラ篇",
+"イニオニ",
+"苦痛"
+],
+[
+2,
+"Yes, of course... I see why you'd turn me down. But if you change your mind, please let me know...",
+"セオドラ篇",
+"イニオニ",
+"苦痛"
+]
+]
+},
+"Mic": {
+"m08": [
+[
+1,
+"Seriously? That isn't enough. Business is business. It's a hard lesson, but you need to learn it sometime.",
+"",
+"ミカエラ",
+"苦笑い"
+]
+],
+"m03": [
+[
+1,
+"Changed your mind, did you? Just find me again if you change it back.",
+"",
+"ミカエラ",
+"驚き"
+]
+],
+"m01": [
+[
+1,
+"Hey, got any work that needs doing?",
+"",
+"ミカエラ",
+"同意"
+],
+[
+2,
+"I made my name as a mercenary, and I'm not afraid of tough jobs.",
+"",
+"ミカエラ",
+"喜び同意"
+],
+[
+3,
+"I've managed to earn some coin from it, and I'd like to earn some more. What do you say?",
+"",
+"ミカエラ",
+"歓喜"
+]
+],
+"m06": [
+[
+1,
+"Great. We're under contract. I look forward to working with you.",
+"",
+"ミカエラ",
+"喜び同意"
+],
+[
+2,
+"As long as you're honorable, I'll stick with you. Rest easy!",
+"",
+"ミカエラ",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"People from across the city seek me out and ask for my help. You're no different.",
+"",
+"ミカエラ",
+"企み"
+],
+[
+2,
+"Unfortunately for you, there's a person I owe a favor, so find somebody else.",
+"",
+"ミカエラ",
+"喜び否定"
+]
+],
+"m02": [
+[
+1,
+"Great. We're under contract. I'll work hard for my pay—just you watch.",
+"",
+"ミカエラ",
+"同意"
+],
+[
+2,
+"As long as you're honorable, I'll stick with you. Rest easy!",
+"",
+"ミカエラ",
+"期待"
+]
+],
+"m07": [
+[
+1,
+"Changed your mind, did you? Just find me again if you change it back.",
+"",
+"ミカエラ",
+"驚き"
+]
+],
+"m05": [
+[
+1,
+"I wonder what it is that we might talk about. Let me guess—you want me to join you.",
+"",
+"ミカエラ",
+"驚き"
+],
+[
+2,
+"I used to be a mercenary, so I'm used to people coming to me.",
+"",
+"ミカエラ",
+"同意"
+],
+[
+3,
+"But Dietrich helped me out when I needed it. I can't just leave him in the lurch.",
+"",
+"ミカエラ",
+"期待"
+],
+[
+4,
+"I am trying to save money though... So here's what we'll do. If you make it worth my while, I'll help you.",
+"",
+"ミカエラ",
+"企み"
+]
+]
+},
+"Ned": {
+"m07": [
+[
+1,
+"I see. I'm a bit disappointed. Well, do as you please.",
+"!セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+2,
+"Did you change your mind? I understand, Your Majesty. I am glad to be of service in the future.",
+"セオドラ篇",
+"ヌディーヌ",
+"同意"
+]
+],
+"m05": [
+[
+1,
+"I was once a well-known Saraminian knight, but due to certain events, I'm now working as a mercenary.",
+"!セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+2,
+"It's an honor to be approached by you. But you must realize I am from a house that backed Prince Dyan.",
+"セオドラ篇",
+"ヌディーヌ",
+"苦痛"
+],
+[
+3,
+"I won't follow an employer that's less than upright. I won't take on underhanded work.",
+"!セオドラ篇",
+"ヌディーヌ",
+"呆れ2"
+],
+[
+4,
+"I was a knight who abandoned Saramis. Such a mercenary would bring shame to your great name.",
+"セオドラ篇",
+"ヌディーヌ",
+"否定"
+],
+[
+5,
+"But you seem to be trustworthy enough, and you don't look the sort to give foolish orders.",
+"!セオドラ篇",
+"ヌディーヌ",
+"喜び"
+],
+[
+6,
+"What?! You want to employ me regardless? You are too generous, Your Majesty.",
+"セオドラ篇",
+"ヌディーヌ",
+"驚き"
+],
+[
+7,
+"And perhaps you have important goals and have the good fortune to achieve them.",
+"!セオドラ篇",
+"ヌディーヌ",
+"歓喜"
+],
+[
+8,
+"How could I refuse you, Queen Theodora...",
+"セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+9,
+"So I'll gladly enter into a contract with you. How about you give me this in exchange for my services?",
+"!セオドラ篇",
+"ヌディーヌ",
+"喜び同意"
+],
+[
+10,
+"Still, I'd like to enter into a contract. What would you think of giving me this in exchange for my services?",
+"セオドラ篇",
+"ヌディーヌ",
+"期待"
+]
+],
+"m02": [
+[
+1,
+"Consider the contract signed, which means that I work for you now.",
+"!セオドラ篇",
+"ヌディーヌ",
+"喜び"
+],
+[
+2,
+"Then consider the contract signed, which means that I work for you now.",
+"セオドラ篇",
+"ヌディーヌ",
+"喜び"
+]
+],
+"m08": [
+[
+1,
+"You haven't given me what I asked for. Well, I won't offer my skills for anything less.",
+"!セオドラ篇",
+"ヌディーヌ",
+"否定"
+],
+[
+2,
+"That isn't what I asked for, Your Majesty. But I'm happy to wait until you can deliver in full.",
+"セオドラ篇",
+"ヌディーヌ",
+"否定"
+]
+],
+"m03": [
+[
+1,
+"I see. Well, do as you please.",
+"!セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+2,
+"I understand, Your Majesty. I am glad to be of service in the future.",
+"セオドラ篇",
+"ヌディーヌ",
+"同意"
+]
+],
+"m01": [
+[
+1,
+"What is it? Do you want to hire me?",
+"!セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+2,
+"Are you asking to hire me? After my own role in the rebellion, I'd have never thought that...",
+"セオドラ篇",
+"ヌディーヌ",
+"焦り"
+],
+[
+3,
+"You seem like you could be a trusted client.",
+"!セオドラ篇",
+"ヌディーヌ",
+"安らぎ"
+],
+[
+4,
+"My apologies, Queen Theodora. I have no business questioning your intent.",
+"セオドラ篇",
+"ヌディーヌ",
+"悲しみ同意"
+],
+[
+5,
+"Besides, I can sense your great strength. I'd be more than happy to be hired into your service.",
+"!セオドラ篇",
+"ヌディーヌ",
+"期待"
+],
+[
+6,
+"You're an incomparable force in battle. I'd be more than happy to be hired into your service.",
+"セオドラ篇",
+"ヌディーヌ",
+"喜び"
+]
+],
+"m06": [
+[
+1,
+"Then we have a contract. From now on, I take orders from you.",
+"!セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+2,
+"Then we have a contract. From now on, I gladly take any and all orders from you.",
+"セオドラ篇",
+"ヌディーヌ",
+"同意"
+],
+[
+3,
+"The way I've trained for battle is quite different from how others do. Use me however you need to.",
+"!セオドラ篇",
+"ヌディーヌ",
+"歓喜"
+],
+[
+4,
+"The way I've trained for battle is quite different from how others do. Use me however you need to.",
+"セオドラ篇",
+"ヌディーヌ",
+"歓喜"
+]
+],
+"m04": [
+[
+1,
+"You want to hire me? I could probably be some use.",
+"!セオドラ篇",
+"ヌディーヌ",
+"喜び同意"
+],
+[
+2,
+"It's an honor to be approached by you...though I am from a house that backed Prince Dyan.",
+"セオドラ篇",
+"ヌディーヌ",
+"苦痛"
+],
+[
+3,
+"But I prefer to be selective about who I work for, and I'm not yet sure if you're trustworthy.",
+"!セオドラ篇",
+"ヌディーヌ",
+"否定"
+],
+[
+4,
+"So there are more fitting people that you could hire. Please, turn your search elsewhere.",
+"セオドラ篇",
+"ヌディーヌ",
+"悲しみ同意"
+]
+]
+},
+"Nat": {
+"m01": [
+[
+1,
+"Hm. You lead an army, don't you? I can tell from your stride.",
+"",
+"ネイサン",
+"期待"
+],
+[
+2,
+"I've led men into more battles than I care to count. I know what wins wars.",
+"",
+"ネイサン",
+"期待"
+],
+[
+3,
+"Give me a place at your side, and I'll take the front line myself.",
+"",
+"ネイサン",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Not yet. I don't follow commanders no one has heard of.",
+"",
+"ネイサン",
+""
+],
+[
+2,
+"Build your renown. Then I'll gladly ride with you.",
+"",
+"ネイサン",
+""
+]
+],
+"m02": [
+[
+1,
+"Good. Then let's get to work.",
+"",
+"ネイサン",
+"喜び同意"
+],
+[
+2,
+"I'll charge first and break their line. You follow through.",
+"",
+"ネイサン",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"I see. My offer stands, should you need it.",
+"",
+"ネイサン",
+""
+]
+]
+},
+"Fia": {
+"m07": [
+[
+1,
+"Yes, of course... My apologies. If you change your mind, please come find me...",
+"",
+"フィアナ",
+"悔恨"
+]
+],
+"m05": [
+[
+1,
+"Hm? Did you want to ask me something? Thank you for your interest, but please, try elsewhere...",
+"",
+"フィアナ",
+"悲しみ"
+],
+[
+2,
+"I want to remain by Talimun's side but don't have the strength to do so...",
+"",
+"フィアナ",
+"深刻"
+],
+[
+3,
+"The truth is I have no memory of my past. Knowing that, I must work harder than most.",
+"",
+"フィアナ",
+"悲しみ否定"
+],
+[
+4,
+"I know! Perhaps you could train me in secret? If so, then I accept your invitation.",
+"",
+"フィアナ",
+"喜び同意"
+],
+[
+5,
+"I'll tell Talimun that this is work-related. Could you offer compensation in case he gets curious?",
+"",
+"フィアナ",
+"同意"
+]
+],
+"m02": [
+[
+1,
+"Really?! Th-thank you so much...",
+"",
+"フィアナ",
+"喜び同意"
+],
+[
+2,
+"My healing is unparalleled. I can mend any manner of wound or ailment.",
+"",
+"フィアナ",
+"ニコ"
+]
+],
+"m08": [
+[
+1,
+"My apologies, but it seems you don't have it... Cruel of you to get my expectations up...",
+"",
+"フィアナ",
+"悲しみ否定"
+]
+],
+"m03": [
+[
+1,
+"Of course... My apologies. If you are ever in need of a healer, please come find me...",
+"",
+"フィアナ",
+"悔恨"
+]
+],
+"m01": [
+[
+1,
+"Oh... Excuse me. If you have time, there's something I've been meaning to ask you.",
+"",
+"フィアナ",
+"落ち込み"
+],
+[
+2,
+"Would you consider having me by your side? I made an error while cleaning the company storehouse.",
+"",
+"フィアナ",
+"苦痛"
+],
+[
+3,
+"I threw away a priceless urn, thinking it was garbage. I was so careless... I need to learn to be...better.",
+"",
+"フィアナ",
+"焦り"
+]
+],
+"m06": [
+[
+1,
+"Really?! Th-thank you so much...",
+"",
+"フィアナ",
+"喜び同意"
+],
+[
+2,
+"My healing is unparalleled. If any of your party fall injured, know they will be safe in my hands.",
+"",
+"フィアナ",
+"歓喜"
+]
+],
+"m04": [
+[
+1,
+"Oh, it's you! You weren't trying to get my attention were you?",
+"",
+"フィアナ",
+"企み"
+],
+[
+2,
+"I would not even entertain leaving Talimun's side. Please...be on your way.",
+"",
+"フィアナ",
+"否定"
+]
+]
+},
+"Oly": {
+"m07": [
+[
+1,
+"Flowers are the pinnacle of beauty and elegance. I have admired many in my life.",
+"",
+"オリンピア",
+"安らぎ"
+],
+[
+2,
+"But the most glorious are often those that grow in the harshest climes. They possess a divine solemnity.",
+"",
+"オリンピア",
+""
+],
+[
+3,
+"Bring me the [name]urum Rose[name] a golden rose that endures and blooms amid hot desert sands.",
+"!カイ篇",
+"オリンピア",
+"ニコ"
+],
+[
+4,
+"I will wait here. Please, prove to me the extent of your feelings!",
+"",
+"オリンピア",
+"喜び同意"
+],
+[
+5,
+"Bring me the [name]urum Rose[name] a golden rose that endures and blooms amid fierce, dry winds.",
+"カイ篇",
+"オリンピア",
+"ニコ"
+]
+],
+"m05": [
+[
+1,
+"What is it? Enchanted, were you?",
+"!セオドラ篇",
+"オリンピア",
+"驚き"
+],
+[
+2,
+"Is something the matter? Or were you simply enchanted by me?",
+"セオドラ篇",
+"オリンピア",
+"驚き"
+],
+[
+3,
+"To be expected. I have been recognized by Kalla the Patron-Huntress as the Blue Rose of Caelus.",
+"",
+"オリンピア",
+"ニコ"
+],
+[
+4,
+"Sometimes I chafe at all the attention—propositions from this person and that, every single day!",
+"",
+"オリンピア",
+"喜び"
+],
+[
+5,
+"Rather than replying individually, which would be taxing, I say the same thing to all of them.",
+"",
+"オリンピア",
+"同意"
+],
+[
+6,
+"\"Bring me all the items I desire, and I shall be yours.\"",
+"",
+"オリンピア",
+"安らぎ"
+],
+[
+7,
+"Will you take me up on this offer? Then listen closely.",
+"!セオドラ篇",
+"オリンピア",
+"企み"
+],
+[
+8,
+"Are you interested in taking me up on this offer? Then please, listen closely.",
+"セオドラ篇",
+"オリンピア",
+"企み"
+],
+[
+9,
+"While coffee is the more popular beverage in Dagda, I myself prefer tea.",
+"",
+"オリンピア",
+"喜び同意"
+],
+[
+10,
+"To win my heart, you must first bring me some tea of the highest quality.",
+"",
+"オリンピア",
+"期待"
+],
+[
+11,
+"What I desire is the rare brew known as Scarlet Firedrops. Ohoho... I will be waiting!",
+"",
+"オリンピア",
+"ニコ"
+]
+],
+"m08": [
+[
+1,
+"Oh my, yes! Precisely the flower I asked for.",
+"",
+"オリンピア",
+"歓喜"
+],
+[
+2,
+"Its beautiful color, its majestic form...and this one is larger than most.",
+"",
+"オリンピア",
+"照れ"
+],
+[
+3,
+"You must have gone through much toil to find this piece of loveliness. Thank you.",
+"",
+"オリンピア",
+"ニコ"
+],
+[
+4,
+"But I am not yet satisfied. No! I have one additional, final request.",
+"",
+"オリンピア",
+"否定"
+]
+],
+"m06": [
+[
+1,
+"You've brought me my tea already? Mhm, yes, this is the brew I requested.",
+"",
+"オリンピア",
+"驚き"
+],
+[
+2,
+"Well done. But you are far from the first to acquire it.",
+"",
+"オリンピア",
+"安らぎ"
+],
+[
+3,
+"The items will be more and more difficult to acquire going forward. Brace yourself and listen well!",
+"!セオドラ篇",
+"オリンピア",
+"同意"
+],
+[
+4,
+"The items will be more and more difficult to acquire going forward. Steel yourself and listen well!",
+"セオドラ篇",
+"オリンピア",
+"同意"
+]
+],
+"m03": [
+[
+1,
+"I see. Well, it is of no consequence. I will be no less beautiful when you face me as an enemy!",
+"!セオドラ篇",
+"オリンピア",
+"企み"
+],
+[
+2,
+"You wish to achieve full, glorious bloom on your own? I understand the feeling well.",
+"セオドラ篇",
+"オリンピア",
+"企み"
+]
+],
+"m01": [
+[
+1,
+"Mm, yes? Enchanted, are you?",
+"!セオドラ篇",
+"オリンピア",
+"期待"
+],
+[
+2,
+"Is something the matter...or were you just enchanted by me?",
+"セオドラ篇",
+"オリンピア",
+"期待"
+],
+[
+3,
+"You possess a keen aesthetic eye—and you're not wanting for ability, from what I hear.",
+"!セオドラ篇",
+"オリンピア",
+"ニコ"
+],
+[
+4,
+"You possess a keen aesthetic eye, Queen Theodora— and you're not wanting for ability, from what I hear.",
+"セオドラ篇",
+"オリンピア",
+"ニコ"
+],
+[
+5,
+"I would assent to gracing your battles with my beauty.",
+"!セオドラ篇",
+"オリンピア",
+""
+],
+[
+6,
+"Would you permit me to join you in the dance of combat, Your Majesty?",
+"セオドラ篇",
+"オリンピア",
+""
+]
+],
+"m09": [
+[
+1,
+"All people are drawn to beauty. But true beauty often lies in places we cannot see.",
+"",
+"オリンピア",
+"安らぎ"
+],
+[
+2,
+"The jewels slumbering deep in the earth, honed to perfection, are a prime example.",
+"",
+"オリンピア",
+""
+],
+[
+3,
+"Would you please bring me an [name]zure Heart[name] a deep- blue gem clear as the sky?",
+"",
+"オリンピア",
+"同意"
+],
+[
+4,
+"Finding it will require a long, arduous journey...but am I not worth it?",
+"",
+"オリンピア",
+"企み"
+]
+],
+"m04": [
+[
+1,
+"Ah, yes, when witnessing one such as I, it's natural that you would ask me. How could you not?",
+"",
+"オリンピア",
+"同意"
+],
+[
+2,
+"But—and I beg your pardon—it seems an ill fit.",
+"!セオドラ篇",
+"オリンピア",
+"企み"
+],
+[
+3,
+"But I'm afraid we are not suited for one another, so I must humbly decline.",
+"セオドラ篇",
+"オリンピア",
+"企み"
+]
+],
+"m02": [
+[
+1,
+"Let us be off, then! I look forward to sharing the stage with an appreciator of beauty.",
+"!セオドラ篇",
+"オリンピア",
+"歓喜"
+],
+[
+2,
+"Very well. Then I shall blossom in full glory for you.",
+"セオドラ篇",
+"オリンピア",
+"歓喜"
+],
+[
+3,
+"Prepare to bear witness to the elegance of the Blue Rose of Caelus!",
+"!セオドラ篇",
+"オリンピア",
+"喜び同意"
+],
+[
+4,
+"All will tremble with awe before the elegance of Your Majesty and the Blue Rose of Caelus!",
+"セオドラ篇",
+"オリンピア",
+"喜び同意"
+]
+]
+},
+"Jun": {
+"m01": [
+[
+1,
+"You look weary. Battles take more from people than they care to admit.",
+"",
+"ジュラ",
+"期待"
+],
+[
+2,
+"I am Jurah. Ice that shields, and the renewal that follows winter... those are mine.",
+"",
+"ジュラ",
+"期待"
+],
+[
+3,
+"Let me travel with you. I'll keep your people standing when it matters.",
+"",
+"ジュラ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"I don't think the time is right yet.",
+"",
+"ジュラ",
+""
+],
+[
+2,
+"When your name is known more widely, I'll gladly consider it.",
+"",
+"ジュラ",
+""
+]
+],
+"m02": [
+[
+1,
+"Thank you. I'll watch over all of you.",
+"",
+"ジュラ",
+"喜び同意"
+],
+[
+2,
+"Should harm come your way, my ice will meet it first.",
+"",
+"ジュラ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"I understand. Take care of yourself out there.",
+"",
+"ジュラ",
+""
+]
+]
+},
+"Dit": {
+"m01": [
+[
+1,
+"You there. You've got the look of someone who fights for real.",
+"",
+"ディートリヒ",
+"期待"
+],
+[
+2,
+"I go where the strongest opponents are. Lately, that seems to be wherever you go.",
+"",
+"ディートリヒ",
+"期待"
+],
+[
+3,
+"So how about it? Let me fight under your banner for a while.",
+"",
+"ディートリヒ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Not yet. You're not worth my blade at the moment.",
+"",
+"ディートリヒ",
+""
+],
+[
+2,
+"Make a real name for yourself first.",
+"",
+"ディートリヒ",
+""
+]
+],
+"m02": [
+[
+1,
+"Good. Don't bore me, and we'll get along fine.",
+"",
+"ディートリヒ",
+"喜び同意"
+],
+[
+2,
+"Point me at the toughest foe on the field. That's all I ask.",
+"",
+"ディートリヒ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Tch. Suit yourself.",
+"",
+"ディートリヒ",
+""
+]
+]
+},
+"Led": {
+"m03": [
+[
+1,
+"Pity. You'll miss quite the show.",
+"",
+"レダ",
+""
+]
+],
+"m01": [
+[
+1,
+"Oh my, an audience? You have good taste, coming to find me.",
+"",
+"レダ",
+"期待"
+],
+[
+2,
+"Dance, music, and a little danger... I'm good at all of them.",
+"",
+"レダ",
+"期待"
+],
+[
+3,
+"Your army could use some grace, don't you think? Let me provide it.",
+"",
+"レダ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Mm, not yet. My stage is reserved for the famous.",
+"",
+"レダ",
+""
+],
+[
+2,
+"Raise your renown, and I'll gladly dance for you.",
+"",
+"レダ",
+""
+]
+],
+"m02": [
+[
+1,
+"How lovely. I'll make every battle a performance.",
+"",
+"レダ",
+"喜び同意"
+],
+[
+2,
+"Try to keep up with my rhythm, darling.",
+"",
+"レダ",
+"喜び同意"
+]
+]
+},
+"Yan": {
+"m03": [
+[
+1,
+"Hmm, is that so. Then when fate deems it the right time, come find me.",
+"!セオドラ篇",
+"ヨーカイ",
+"呆れ2"
+],
+[
+2,
+"Well, come find me if you change your mind. Until then, I'll pray you find fulfillment in what you desire.",
+"セオドラ篇",
+"ヨーカイ",
+"呆れ2"
+]
+],
+"m01": [
+[
+1,
+"Are you perhaps interested in making use of me in your battles?",
+"!セオドラ篇",
+"ヨーカイ",
+"企み"
+],
+[
+2,
+"Are you perhaps interested in adding me to the lowliest part of your entourage, Queen Theodora?",
+"セオドラ篇",
+"ヨーカイ",
+"企み"
+],
+[
+3,
+"You needn't worry overly about my fee. I seek no excessive reward. I fight according to fate.",
+"!セオドラ篇",
+"ヨーカイ",
+"同意"
+],
+[
+4,
+"You needn't worry about my scheming for higher rank. I know too well the peaks and valleys of power.",
+"セオドラ篇",
+"ヨーカイ",
+"同意"
+],
+[
+5,
+"I do have one personal requirement. You must allow me free leash...to drink as I will. Haha!",
+"!セオドラ篇",
+"ヨーカイ",
+"歓喜"
+],
+[
+6,
+"I do have one personal request. You must allow me free leash...to drink as I will. Haha!",
+"セオドラ篇",
+"ヨーカイ",
+"歓喜"
+]
+],
+"m04": [
+[
+1,
+"I am rooted here at present, but I have traveled many a land, wandering on the winds.",
+"",
+"ヨーカイ",
+"同意"
+],
+[
+2,
+"Your offer would be generous, I'm sure, but for now, I find myself at leisure. Fate may pair us in time.",
+"!セオドラ篇",
+"ヨーカイ",
+"悲しみ否定"
+],
+[
+3,
+"Your offer would be generous, but I'm not ready to be tied down quite yet. Fate may pair us in time.",
+"セオドラ篇",
+"ヨーカイ",
+"悲しみ否定"
+]
+],
+"m02": [
+[
+1,
+"Understood! Then I will offer you my power.",
+"!セオドラ篇",
+"ヨーカイ",
+"喜び同意"
+],
+[
+2,
+"Understood! Then I will offer you my power.",
+"セオドラ篇",
+"ヨーカイ",
+"喜び同意"
+],
+[
+3,
+"I have wandered to the four corners of the world and stand here ready to serve!",
+"!セオドラ篇",
+"ヨーカイ",
+"悪意"
+],
+[
+4,
+"I have wandered to the four corners of the world and stand here ready to serve Your Majesty!",
+"セオドラ篇",
+"ヨーカイ",
+"悪意"
+]
+]
+},
+"Jas": {
+"m08": [
+[
+1,
+"Haha! You don't have it, do you? No worries. Just bring it next time.",
+"!セオドラ篇",
+"ジャスミン",
+"歓喜"
+],
+[
+2,
+"I'm sorry to say this, but you don't have it. Please let me know when you do.",
+"セオドラ篇",
+"ジャスミン",
+"企み"
+]
+],
+"m06": [
+[
+1,
+"Good! Then it's settled! We're as good as family from now on.",
+"!セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+2,
+"Then it's settled! We're as good as family from now on.",
+"セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+3,
+"Drinking, laughing, celebrating victories, even crying over losses... We'll do it all together!",
+"!セオドラ篇",
+"ジャスミン",
+"歓喜"
+],
+[
+4,
+"Whether celebrating our victories or crying over losses... We'll do it all together!",
+"セオドラ篇",
+"ジャスミン",
+"歓喜"
+]
+],
+"m01": [
+[
+1,
+"I've heard about you. You've got a reputation for being pretty darn strong. That about right?",
+"MS限定_主人公_男性",
+"ジャスミン",
+"ニコ"
+],
+[
+2,
+"I've been hearing more about you lately. It's no surprise that you defeated my clan in the games.",
+"レダ篇",
+"ジャスミン",
+"ニコ"
+],
+[
+3,
+"I've heard a lot about you, Queen Theodora. Such a great woman, famed for martial excellence.",
+"セオドラ篇",
+"ジャスミン",
+"ニコ"
+],
+[
+4,
+"Would you let me join your group? That'd really help my own reputation grow.",
+"!セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+5,
+"Would you grant this mercenary the great honor of showing off her own strength at your side?",
+"セオドラ篇",
+"ジャスミン",
+"喜び同意"
+]
+],
+"m05": [
+[
+1,
+"Are you in the market for a skilled mercenary? What a coincidence, me too!",
+"!セオドラ篇",
+"ジャスミン",
+"歓喜"
+],
+[
+2,
+"Your Majesty, are you searching for a skilled mercenary? What a coincidence, me too!",
+"セオドラ篇",
+"ジャスミン",
+"歓喜"
+],
+[
+3,
+"I have a big dream to pull together my own band of mercenaries. So I'm building relationships.",
+"!セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+4,
+"I have a big dream to pull together my own band of mercenaries. So I'm building relationships.",
+"セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+5,
+"But you know how it is, right? To hire people like that, you need a lot of fame and money.",
+"!セオドラ篇",
+"ジャスミン",
+"呆れ2"
+],
+[
+6,
+"But you must know how it goes. To hire people like that, you need a lot of fame and money.",
+"セオドラ篇",
+"ジャスミン",
+"呆れ2"
+],
+[
+7,
+"If I battled on your crew, I'd earn pay and keep making my own name known.",
+"!セオドラ篇",
+"ジャスミン",
+"期待"
+],
+[
+8,
+"If I could show off my skills by Your Majesty's side, I'd be well on my way.",
+"セオドラ篇",
+"ジャスミン",
+"期待"
+],
+[
+9,
+"So, long story short, how about you hire me? I'm a hard worker.",
+"!セオドラ篇",
+"ジャスミン",
+"ニコ"
+],
+[
+10,
+"I'll work really hard for you, Your Majesty. Please, consider me a steadfast soldier.",
+"セオドラ篇",
+"ジャスミン",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"I was once part of a mercenary crew... I thought of 'em all as family.",
+"!セオドラ篇",
+"ジャスミン",
+"同意"
+],
+[
+2,
+"I was once part of a mercenary crew... I thought of 'em all as family.",
+"セオドラ篇",
+"ジャスミン",
+"同意"
+],
+[
+3,
+"You and I aren't at all that close yet. Sorry, but let's talk again some other time.",
+"!セオドラ篇",
+"ジャスミン",
+"企み"
+],
+[
+4,
+"I'd be happy to feel like family, Your Majesty, but that wouldn't be proper. I can't join you.",
+"セオドラ篇",
+"ジャスミン",
+"企み"
+]
+],
+"m02": [
+[
+1,
+"Then it's settled. We're good as family now.",
+"!セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+2,
+"Then it's settled. We're good as family now.",
+"セオドラ篇",
+"ジャスミン",
+"喜び同意"
+],
+[
+3,
+"Eating, drinking, laughing...even dying in battle... we're going to do it all together!",
+"!セオドラ篇",
+"ジャスミン",
+"歓喜"
+],
+[
+4,
+"Eating, drinking, laughing...even dying in battle... we're going to do it all together!",
+"セオドラ篇",
+"ジャスミン",
+"歓喜"
+]
+],
+"m07": [
+[
+1,
+"Oh? That's cold. I thought we could be kind of like family.",
+"!セオドラ篇",
+"ジャスミン",
+"悲しみ同意"
+],
+[
+2,
+"I see... That's a shame. I'll be waiting if you'd ever like to get in touch.",
+"セオドラ篇",
+"ジャスミン",
+"悲しみ同意"
+]
+],
+"m03": [
+[
+1,
+"That was cold, don't you think? I don't see any downsides to bringing me on.",
+"!セオドラ篇",
+"ジャスミン",
+"悲しみ同意"
+],
+[
+2,
+"I see... I'll be waiting if you ever want to talk more about this.",
+"セオドラ篇",
+"ジャスミン",
+"悲しみ同意"
+]
+]
+},
+"Anh": {
+"m04": [
+[
+1,
+"I'm sorry. I can't leave with you just yet.",
+"",
+"アナトリア",
+""
+],
+[
+2,
+"Once your name is known more widely, I'll be able to trust your path.",
+"",
+"アナトリア",
+""
+]
+],
+"m02": [
+[
+1,
+"Thank you. I'll give everything I have.",
+"",
+"アナトリア",
+"喜び同意"
+],
+[
+2,
+"Together, I'm sure we can find a way through this.",
+"",
+"アナトリア",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"I understand. I hope we meet again.",
+"",
+"アナトリア",
+""
+]
+],
+"m01": [
+[
+1,
+"Oh, hello. Forgive me, I was reading the flow of energy around you.",
+"",
+"アナトリア",
+"期待"
+],
+[
+2,
+"I'm Anatolia. I fight to protect my people, and I'll fight to protect yours too.",
+"",
+"アナトリア",
+"期待"
+],
+[
+3,
+"If our goals align, I'd be honored to travel with you for a while.",
+"",
+"アナトリア",
+"期待"
+]
+]
+},
+"Lou": {
+"m06": [
+[
+1,
+"You did it! My father should be pretty happy with this intel.",
+"カイ篇",
+"ルルディヤー",
+"ニコ"
+],
+[
+2,
+"You did it! My father should be pretty happy with this intel.",
+"!カイ篇",
+"ルルディヤー",
+"ニコ"
+],
+[
+3,
+"You know, it'd be such a big help if you could keep assisting me in this... Hey, how about this...",
+"カイ篇",
+"ルルディヤー",
+"同意"
+],
+[
+4,
+"It would mean a lot if you could keep assisting me in this... Hey, here's an idea...",
+"!カイ篇",
+"ルルディヤー",
+"同意"
+],
+[
+5,
+"I'll make sure the Vandahl Trading Company makes you our valued VIP customers.",
+"カイ篇",
+"ルルディヤー",
+"喜び"
+],
+[
+6,
+"I'll make sure the Vandahl Trading Company makes you our valued VIP customers.",
+"!カイ篇",
+"ルルディヤー",
+"喜び"
+],
+[
+7,
+"That way, there's a business justification for me helping you out while staying with the company.",
+"カイ篇",
+"ルルディヤー",
+"喜び同意"
+],
+[
+8,
+"That way, there's a business justification for me helping you out while staying with the company.",
+"!カイ篇",
+"ルルディヤー",
+"喜び同意"
+],
+[
+9,
+"In exchange, you'll work with me when I need. If that sounds good, it's a deal!",
+"カイ篇",
+"ルルディヤー",
+"歓喜"
+],
+[
+10,
+"In exchange, you'll work with me when I need. If that sounds good, it's a deal!",
+"!カイ篇",
+"ルルディヤー",
+"歓喜"
+],
+[
+11,
+"I may look soft and sweet, but I'm a soldier's daughter, trained to fight! You can count on me!",
+"カイ篇",
+"ルルディヤー",
+"喜び同意"
+],
+[
+12,
+"I may look soft and sweet, but I'm a soldier's daughter, trained to fight! You can count on me!",
+"!カイ篇",
+"ルルディヤー",
+"喜び同意"
+]
+],
+"m04": [
+[
+1,
+"Huh?! You want to recruit me?",
+"カイ篇",
+"ルルディヤー",
+"驚き"
+],
+[
+2,
+"WHAAAA?! Really?! You want to recruit me?",
+"!カイ篇",
+"ルルディヤー",
+"驚き"
+],
+[
+3,
+"I'd love to, but I still have responsibilities at the Vandahl Trading Company... Sorry!",
+"カイ篇",
+"ルルディヤー",
+"悔恨"
+],
+[
+4,
+"I'm so honored, but I still have responsibilities at Vandahl Trading... I'm sorry.",
+"!カイ篇",
+"ルルディヤー",
+"悔恨"
+]
+],
+"m01": [
+[
+1,
+"Hey! You won't believe the intel I just heard. Hire me on, and I'll tell you! C'mon, I'll even work for free!",
+"カイ篇",
+"ルルディヤー",
+"ニコ"
+],
+[
+2,
+"Hey, I have some intel you might want to know. Hire me on, and it's yours! I'll even work for free!",
+"!カイ篇",
+"ルルディヤー",
+"ニコ"
+],
+[
+3,
+"Talimun asked me to help out anyone who looks like they could use a hand from Vandahl Trading!",
+"カイ篇",
+"ルルディヤー",
+"喜び同意"
+],
+[
+4,
+"Talimun asked me to help out anyone who looks like they could use a hand from Vandahl Trading!",
+"!カイ篇",
+"ルルディヤー",
+"喜び同意"
+]
+],
+"m05": [
+[
+1,
+"Interested in any of our merch... Oh, you're looking for me?!",
+"カイ篇",
+"ルルディヤー",
+"照れ怒り"
+],
+[
+2,
+"Can I interest you in any of our merchandise? Oh, you're interested in...me?!",
+"!カイ篇",
+"ルルディヤー",
+"照れ怒り"
+],
+[
+3,
+"Sorry, but right now I'm working for Talimun at Vandahl Trading...",
+"カイ篇",
+"ルルディヤー",
+"悲しみ否定"
+],
+[
+4,
+"I'm sorry, but at the moment, I'm working for Talimun at the Vandahl Trading Company.",
+"!カイ篇",
+"ルルディヤー",
+"悲しみ否定"
+],
+[
+5,
+"And I can't say this too loudly, but there's still a few things my father has asked me to do here as well.",
+"カイ篇",
+"ルルディヤー",
+"深刻"
+],
+[
+6,
+"And I can't say this too loudly, but there's still a few things my father has asked me to do here as well.",
+"!カイ篇",
+"ルルディヤー",
+"深刻"
+],
+[
+7,
+"Between me trying to do a good job and my father's requests, it's already kind of a lot...",
+"カイ篇",
+"ルルディヤー",
+""
+],
+[
+8,
+"Between me trying to do a good job and my father's requests, it's already kind of a lot...",
+"!カイ篇",
+"ルルディヤー",
+""
+],
+[
+9,
+"But I feel like you can keep a secret. Maybe you wouldn't mind helping me?",
+"カイ篇",
+"ルルディヤー",
+"同意"
+],
+[
+10,
+"But I trust you can keep a secret. Maybe... Would you mind helping me?",
+"!カイ篇",
+"ルルディヤー",
+"同意"
+],
+[
+11,
+"My father's a general of the Dagdan military, with a pretty big grudge against Talimun.",
+"カイ篇",
+"ルルディヤー",
+"苦笑い"
+],
+[
+12,
+"My father is a general of the Dagdan military, with a pretty big grudge against Talimun.",
+"!カイ篇",
+"ルルディヤー",
+"苦笑い"
+],
+[
+13,
+"So I've been feeding him intel about the company, but he's interested in our most recent branch.",
+"カイ篇",
+"ルルディヤー",
+""
+],
+[
+14,
+"So I've been feeding him intel about the company, but he's interested in our most recent branch.",
+"!カイ篇",
+"ルルディヤー",
+""
+],
+[
+15,
+"I know goods are being sent to the new branch from our branch in the Callianeira Port.",
+"カイ篇",
+"ルルディヤー",
+"真剣"
+],
+[
+16,
+"I know goods are being sent to the new branch from our branch in the Callianeira Port.",
+"!カイ篇",
+"ルルディヤー",
+"真剣"
+],
+[
+17,
+"But I need someone to visit the port and report back any intel they hear about the new branch.",
+"カイ篇",
+"ルルディヤー",
+"喜び同意"
+],
+[
+18,
+"But I need someone to visit the port and report back any intel they hear about the new branch.",
+"!カイ篇",
+"ルルディヤー",
+"喜び同意"
+],
+[
+19,
+"If you do this for me, I'll know I can trust you. When it's over, we can talk about me joining you.",
+"カイ篇",
+"ルルディヤー",
+"企み"
+],
+[
+20,
+"If you do this for me, I'll know I can trust you. When it's over, we can talk about me joining you.",
+"!カイ篇",
+"ルルディヤー",
+"企み"
+]
+],
+"m02": [
+[
+1,
+"Then it's settled! With skills like mine, you can leave all the tough guys to me.",
+"カイ篇",
+"ルルディヤー",
+"歓喜"
+],
+[
+2,
+"Great! It'll be an honor to work with you. I'm as sharp as they come, so count on me!",
+"!カイ篇",
+"ルルディヤー",
+"歓喜"
+],
+[
+3,
+"Because I'm the daughter of General Senghor, leader of the Eleventh Division of the imperial military!",
+"カイ篇",
+"ルルディヤー",
+"悪意"
+],
+[
+4,
+"Because I'm the daughter of General Senghor, leader of the Eleventh Division of the imperial military!",
+"!カイ篇",
+"ルルディヤー",
+"悪意"
+]
+],
+"m03": [
+[
+1,
+"H-hey, wait a sec! I did say \"free,\" didn't I? You're skipping out on an amazing deal, you know?!",
+"カイ篇",
+"ルルディヤー",
+"驚き"
+],
+[
+2,
+"B-but you'd be getting me for free... That's a pretty sweet deal, you know.",
+"!カイ篇",
+"ルルディヤー",
+"驚き"
+]
+]
+},
+"Ale": {
+"m04": [
+[
+1,
+"I appreciate the offer. But I feel that my skills are still lacking.",
+"",
+"アレキサンドラ",
+"困り"
+],
+[
+2,
+"There are many others who have far more talent, so I'd suggest that you ask them.",
+"",
+"アレキサンドラ",
+"同意"
+]
+],
+"m02": [
+[
+1,
+"Oh! Thank you very much. I will give it my all!",
+"",
+"アレキサンドラ",
+"歓喜"
+],
+[
+2,
+"Ah, and my partner, Bucephalus, will be serving with me. Please treat my dear pegasus well!",
+"!ディートリヒ篇",
+"アレキサンドラ",
+"ニコ"
+],
+[
+3,
+"Ah, and Bucephalus will join me as well. He's nearly been prancing at the prospect of this!",
+"ディートリヒ篇",
+"アレキサンドラ",
+"ニコ"
+]
+],
+"m03": [
+[
+1,
+"I see. That makes sense. I apologize for taking your time. Please keep fighting the good fight!",
+"",
+"アレキサンドラ",
+"悲しみ同意"
+]
+],
+"m01": [
+[
+1,
+"So I have a favor to ask, though I know it's a big request. Could I fight alongside you?",
+"",
+"アレキサンドラ",
+"困り"
+],
+[
+2,
+"After my defeat in the Heroic Games, I realized the true extent of my inexperience.",
+"",
+"アレキサンドラ",
+"悲しみ同意"
+],
+[
+3,
+"That's why I want to polish my skills in service of someone who is strong—and keeps winning!",
+"",
+"アレキサンドラ",
+"真剣"
+]
+]
+},
+"Lil": {
+"m08": [
+[
+1,
+"Hey, this isn't enough! If you couldn't afford me, you should've just said so.",
+"",
+"リリアン",
+"悲しみ否定"
+]
+],
+"m05": [
+[
+1,
+"Oh, you want me to join you? Because I'm good with a bow? Aw, thanks.",
+"",
+"リリアン",
+"期待"
+],
+[
+2,
+"But I'm on Queen Theodora's payroll right now.",
+"",
+"リリアン",
+"喜び"
+],
+[
+3,
+"That said...I never turn down a payday. So I don't mind helping you out on the side.",
+"",
+"リリアン",
+"同意"
+],
+[
+4,
+"What can you offer me as a down payment? I'll let you know now, I don't work cheap.",
+"",
+"リリアン",
+"ニコ"
+]
+],
+"m03": [
+[
+1,
+"So much for negotiations. Damn...and here I'd hoped this could be a new income source for me.",
+"",
+"リリアン",
+"企み"
+]
+],
+"m01": [
+[
+1,
+"Yeah? Got something you wanna ask me?",
+"",
+"リリアン",
+"期待"
+],
+[
+2,
+"Ask, then. Queen Theodora said I could do whatever as long as it doesn't interfere with my military duties.",
+"",
+"リリアン",
+"喜び同意"
+],
+[
+3,
+"My services aren't cheap, but you get what you pay for.",
+"",
+"リリアン",
+"歓喜"
+]
+],
+"m06": [
+[
+1,
+"Uh, seriously? That much? Sweet! I guess it really doesn't hurt to ask.",
+"",
+"リリアン",
+"焦り"
+],
+[
+2,
+"I'll work as hard as you pay me for. And for that much, I'll work pretty hard!",
+"",
+"リリアン",
+"歓喜"
+]
+],
+"m04": [
+[
+1,
+"Y'know, I don't get too many offers like this, but it's kinda nice.",
+"",
+"リリアン",
+"ニコ"
+],
+[
+2,
+"Too bad I'm in Queen Theodora's service. So let's forget the whole thing. Sorry!",
+"",
+"リリアン",
+"悲しみ否定"
+]
+],
+"m07": [
+[
+1,
+"Huh? Not even gonna haggle? Damn...I was hoping this would be a new source of income.",
+"",
+"リリアン",
+"悲しみ同意"
+]
+],
+"m02": [
+[
+1,
+"Alrighty. Looks like I'll be working with you from now on.",
+"",
+"リリアン",
+"ニコ"
+],
+[
+2,
+"Pay me fairly, and I guarantee you'll be happy with my work.",
+"",
+"リリアン",
+"喜び同意"
+]
+]
+},
+"Cat": {
+"m01": [
+[
+1,
+"One moment... Let me guess why you've come.",
+"MS限定_主人公_男性",
+"カターニャ",
+"深刻"
+],
+[
+2,
+"One moment... Let me guess why you've come.",
+"セオドラ篇",
+"カターニャ",
+"深刻"
+],
+[
+3,
+"Hmm...",
+"",
+"カターニャ",
+"真剣"
+],
+[
+4,
+"Well, it's plain as day. You want me to join your group, don't you?",
+"!レダ篇",
+"カターニャ",
+"ニコ"
+],
+[
+5,
+"One moment... I must hear whether word has yet spread of your name.",
+"レダ篇",
+"カターニャ",
+""
+],
+[
+6,
+"It seems that people have been spreading word of a \"Leda.\" So, you've come to make me your ally?",
+"レダ篇",
+"カターニャ",
+""
+]
+],
+"m04": [
+[
+1,
+"You clearly have an eye for the very best, having approached me.",
+"MS限定_主人公_男性",
+"カターニャ",
+"喜び同意"
+],
+[
+2,
+"You clearly have an eye for the very best, having approached me.",
+"オルヘル篇",
+"カターニャ",
+"喜び同意"
+],
+[
+3,
+"You most certainly have an eye for the very best, having approached me.",
+"セオドラ篇",
+"カターニャ",
+"喜び同意"
+],
+[
+4,
+"As a truly sterling knight, I have a sense of when someone's right for me. And you're not—yet.",
+"MS限定_主人公_男性",
+"カターニャ",
+"死"
+],
+[
+5,
+"As a truly sterling knight, I have a sense of when someone's right for me. And you're not—yet.",
+"オルヘル篇",
+"カターニャ",
+"死"
+],
+[
+6,
+"As a sterling knight, I've a sense of when someone is right for me. With respect, you're not—yet.",
+"セオドラ篇",
+"カターニャ",
+"死"
+],
+[
+7,
+"Are you really so intent on making me your ally? Well, you must have an eye for the very best.",
+"レダ篇",
+"カターニャ",
+"喜び同意"
+],
+[
+8,
+"But as a truly sterling knight, I will never grant my consent until your name is more celebrated.",
+"レダ篇",
+"カターニャ",
+"死"
+]
+],
+"m02": [
+[
+1,
+"I knew it. Who can blame you? I'm one of the most superlative knights of this age.",
+"!レダ篇",
+"カターニャ",
+"喜び同意"
+],
+[
+2,
+"So we will fight together, starting today. I'm glad to serve you—though as an ally, not my lord!",
+"MS限定_主人公_男性",
+"カターニャ",
+"歓喜"
+],
+[
+3,
+"So we will fight together, starting today. I'm glad to serve you—though as an ally, not my lord!",
+"MS限定_主人公_女性",
+"カターニャ",
+"歓喜"
+],
+[
+4,
+"I thought as much. Excuse any earlier rudeness. You are now a fitting match for my spear and service.",
+"レダ篇",
+"カターニャ",
+""
+]
+],
+"m03": [
+[
+1,
+"Pardon? I'm sure I misheard you. I'll look forward to our discussing this another time.",
+"",
+"カターニャ",
+"驚き"
+]
+]
+},
+"Tal": {
+"m04": [
+[
+1,
+"Hmm, the numbers don't quite add up yet.",
+"",
+"タリムーン",
+""
+],
+[
+2,
+"Boost your renown a little, and then we'll have a real deal.",
+"",
+"タリムーン",
+""
+]
+],
+"m02": [
+[
+1,
+"Deal! You won't regret this, I guarantee it.",
+"",
+"タリムーン",
+"喜び同意"
+],
+[
+2,
+"Fortune favors the bold, and I'm the boldest merchant you'll ever meet.",
+"",
+"タリムーン",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"No sale? Ah well, there's always next time.",
+"",
+"タリムーン",
+""
+]
+],
+"m01": [
+[
+1,
+"Ah! A customer? No? An opportunity, then! I can smell it from here.",
+"",
+"タリムーン",
+"期待"
+],
+[
+2,
+"I'm Talimun, merchant of merchants. Luck follows me around like a loyal dog.",
+"",
+"タリムーン",
+"期待"
+],
+[
+3,
+"Your army looks like a sound investment. Let me buy in, so to speak!",
+"",
+"タリムーン",
+"期待"
+]
+]
+},
+"Pet": {
+"m05": [
+[
+1,
+"Whaaat?! You want to hire me?",
+"",
+"ピーテル",
+"驚き"
+],
+[
+2,
+"But I'm Cai's friend. I came all the way from Ribeira to help him out.",
+"",
+"ピーテル",
+"苦笑い"
+],
+[
+3,
+"And I don't want to leave Tialla either. Even though she likes...",
+"",
+"ピーテル",
+"死"
+],
+[
+4,
+"Anyway, why do you want me to join you?",
+"",
+"ピーテル",
+"同意"
+],
+[
+5,
+"If you really want to hire me, will you do me a favor?",
+"",
+"ピーテル",
+"期待"
+],
+[
+6,
+"There's a food I've always wanted to eat... It's called Rare Ginji. Heard of it?",
+"",
+"ピーテル",
+"照れ"
+],
+[
+7,
+"I guess it bears fruit pretty rarely, so it's super hard to come by, but it's supposed to taste amazing.",
+"",
+"ピーテル",
+""
+],
+[
+8,
+"If you bring me one, I'll think about joining you. It's probably impossible to find though.",
+"",
+"ピーテル",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"I understand... Well, if you ever change your mind, let me know.",
+"",
+"ピーテル",
+"悲しみ同意"
+]
+],
+"m01": [
+[
+1,
+"Um, hi. Do you have a minute?",
+"",
+"ピーテル",
+"真剣"
+],
+[
+2,
+"I think I could really help you out. If I joined your clan, I mean. See, I want to get really strong...",
+"",
+"ピーテル",
+"同意"
+],
+[
+3,
+"But you probably don't want me, do you? Even if I'd be really useful?",
+"",
+"ピーテル",
+"喜び"
+]
+],
+"m06": [
+[
+1,
+"Whoa! No way! You found a [name]are Ginji[name]!",
+"",
+"ピーテル",
+"驚き"
+],
+[
+2,
+"I bet it was pretty tough to find, huh?",
+"",
+"ピーテル",
+""
+],
+[
+3,
+"Ughh... I really thought it'd be impossible.",
+"",
+"ピーテル",
+"深刻"
+],
+[
+4,
+"I've been with my friends Cai and Tialla forever. But a deal's a deal, so I'll help you from now on too.",
+"",
+"ピーテル",
+"同意"
+],
+[
+5,
+"So, yeah, I'm Peter, and I'm not too bad at archery. I'm looking forward to working with you!",
+"",
+"ピーテル",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"Whaaat?! You want to hire me? Why?! Do you think I'll be good?",
+"",
+"ピーテル",
+"同意"
+],
+[
+2,
+"I'm happy, but I don't know if I'm going to be good, you know? It might not be such a great idea. Sorry.",
+"",
+"ピーテル",
+"悲しみ否定"
+]
+],
+"m02": [
+[
+1,
+"Yay! I can't believe it!",
+"",
+"ピーテル",
+"歓喜"
+],
+[
+2,
+"I'm so glad I was brave enough to talk to you! This is really exciting!",
+"",
+"ピーテル",
+"喜び同意"
+]
+]
+},
+"Maj": {
+"m03": [
+[
+1,
+"Well, get lost, then. You're makin' the great Majide's bad mood even worse!",
+"",
+"マジーデ",
+"悲しみ同意"
+]
+],
+"m04": [
+[
+1,
+"You want the great Majide to be one of your little minions? Who do you think you are?!",
+"",
+"マジーデ",
+"悔恨"
+],
+[
+2,
+"I'm not in the mood for this. Majide's trust is all burned to nothing. Get lost.",
+"",
+"マジーデ",
+"嫌悪"
+]
+],
+"m01": [
+[
+1,
+"[name]\u0000When the Heroic Games first started, I was real fired up to get in there and win it...[name]",
+"",
+"マジーデ",
+"困り"
+],
+[
+2,
+"[name]\u0000Then that stupid swordsman breezed in from some other land and stole my place in the games![name]",
+"",
+"マジーデ",
+"嫌悪"
+],
+[
+3,
+"[name]\u0000Now I can't find the lady I was with...can't get any money... Everyone's treatin' me like a rat...[name]",
+"!ディートリヒ篇",
+"マジーデ",
+"悲しみ否定"
+],
+[
+4,
+"It's you! Dietrich! You RUINED everything!",
+"ディートリヒ篇",
+"マジーデ",
+"敵意"
+],
+[
+5,
+"Huh, our paths cross again. I remember when you were THIS close to being my foot licker.",
+"ベルトラン篇",
+"マジーデ",
+"呆れ2"
+]
+],
+"m02": [
+[
+1,
+"Huh? You want me to join YOUR group? Really?",
+"",
+"マジーデ",
+"驚き"
+],
+[
+2,
+"I'm...I'm not cryin'! Sure, sure... I'll help you out!",
+"!ディートリヒ篇",
+"マジーデ",
+"焦り"
+],
+[
+3,
+"Do I got a choice? Sure, fine. But don't think this means we're good.",
+"ディートリヒ篇",
+"マジーデ",
+"悪意"
+],
+[
+4,
+"So I guess you figured out what a big deal I am. Good. Took you long enough!",
+"ベルトラン篇",
+"マジーデ",
+"歓喜"
+]
+]
+},
+"Mna": {
+"m01": [
+[
+1,
+"Hm? You stopped to listen to my song. How unusual for the living.",
+"",
+"マーナ",
+"企み"
+],
+[
+2,
+"They call me Mahna. My songs reach places most would rather not go.",
+"",
+"マーナ",
+"企み"
+],
+[
+3,
+"But your army amuses me. Perhaps I'll sing for you instead.",
+"",
+"マーナ",
+"企み"
+]
+],
+"m04": [
+[
+1,
+"You? I don't sing for nameless wanderers.",
+"",
+"マーナ",
+""
+],
+[
+2,
+"Come back when your name is spoken with more weight.",
+"",
+"マーナ",
+""
+]
+],
+"m02": [
+[
+1,
+"Very well. I'll lend you my voice.",
+"",
+"マーナ",
+"喜び同意"
+],
+[
+2,
+"Just don't be surprised by where my songs lead.",
+"",
+"マーナ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"How dull. Off with you, then.",
+"",
+"マーナ",
+""
+]
+]
+},
+"Lor": {
+"m07": [
+[
+1,
+"What? If you were gonna say no, why'd we even talk in the first place?",
+"",
+"ロレッタ",
+"呆れ2"
+]
+],
+"m05": [
+[
+1,
+"Hey, so... Word is you're pretty strong. People all over are talking about you.",
+"!カイ篇",
+"ロレッタ",
+"悪意"
+],
+[
+2,
+"So you know that people are talking about you, right? Word is you're really strong!",
+"カイ篇",
+"ロレッタ",
+"悪意"
+],
+[
+3,
+"So YOU came to invite me? Ha! Guess I've got something to offer!",
+"!カイ篇",
+"ロレッタ",
+"企み"
+],
+[
+4,
+"So you really came to invite me? Ha! Guess I've got something to offer!",
+"カイ篇",
+"ロレッタ",
+"企み"
+],
+[
+5,
+"I was taught how to use a blade from someone I know called Ozin. But I can get even better!",
+"",
+"ロレッタ",
+"ニコ"
+],
+[
+6,
+"I'm working for Orchel now, but if I don't have to quit helping the priest lady, I can help you too.",
+"",
+"ロレッタ",
+"期待"
+],
+[
+7,
+"But I don't trust just anybody. How about you give me this? It's a fair deal!",
+"",
+"ロレッタ",
+"喜び同意"
+]
+],
+"m08": [
+[
+1,
+"Hey! That's NOT what I asked for! What, you think that I'm just a dumb kid or something?!",
+"!カイ篇",
+"ロレッタ",
+"敵意"
+],
+[
+2,
+"Hey, that's NOT what I wanted! You messing with me or something? You'd better not be!",
+"カイ篇",
+"ロレッタ",
+"敵意"
+]
+],
+"m03": [
+[
+1,
+"What? You gotta be kidding me. Come on!",
+"",
+"ロレッタ",
+"否定"
+]
+],
+"m01": [
+[
+1,
+"Hey, you're pretty strong, yeah? Can I join up with you?",
+"!カイ篇",
+"ロレッタ",
+"悪意"
+],
+[
+2,
+"You look my age, but you're kinda strong, right?",
+"カイ篇",
+"ロレッタ",
+"真剣"
+],
+[
+3,
+"I was trained up by temple soldiers! I can do things! Give me a chance!",
+"!カイ篇",
+"ロレッタ",
+"ニコ"
+],
+[
+4,
+"I was trained by temple soldiers! Let me join up with you!",
+"カイ篇",
+"ロレッタ",
+"歓喜"
+]
+],
+"m06": [
+[
+1,
+"Oh! Great! I'm looking forward to working with you!",
+"",
+"ロレッタ",
+"歓喜"
+],
+[
+2,
+"With the blade skills I learned from Ozin, I'll cut down all your enemies!",
+"",
+"ロレッタ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Look, did you really think I'd tag along with just anyone because they asked?",
+"",
+"ロレッタ",
+"敵意"
+],
+[
+2,
+"You know, I've seen my fair share of bad stuff. I know I'm still young, but I'm not a fool.",
+"!カイ篇",
+"ロレッタ",
+"呆れ"
+],
+[
+3,
+"I've been through some stuff and gotten burned. I know we're both young, but I'm not a fool.",
+"カイ篇",
+"ロレッタ",
+"呆れ"
+]
+],
+"m02": [
+[
+1,
+"Ha, thanks! Now I can get even stronger!",
+"",
+"ロレッタ",
+"喜び同意"
+]
+]
+},
+"Lys": {
+"m08": [
+[
+1,
+"You don't actually have it, do you? This is unfortunate... I wanted to believe in you.",
+"",
+"ライサンダー",
+"悲しみ否定"
+]
+],
+"m06": [
+[
+1,
+"Oh! Thank you for agreeing so readily.",
+"",
+"ライサンダー",
+"歓喜"
+],
+[
+2,
+"From now on, my spear is yours. Let us aid one another.",
+"",
+"ライサンダー",
+"喜び同意"
+]
+],
+"m04": [
+[
+1,
+"You want my strength? Hah! I'm honored.",
+"",
+"ライサンダー",
+"喜び同意"
+],
+[
+2,
+"But I am a proud warrior of Saramis. I'm reluctant to wield this spear for anyone other than my queen.",
+"",
+"ライサンダー",
+"企み"
+]
+],
+"m07": [
+[
+1,
+"Too steep? That's a shame. If you change your mind, seek me out again.",
+"",
+"ライサンダー",
+"同意"
+]
+],
+"m02": [
+[
+1,
+"So you'll have me?! Thank you!",
+"",
+"ライサンダー",
+"喜び同意"
+],
+[
+2,
+"Let us aid each other as allies!",
+"",
+"ライサンダー",
+"歓喜"
+]
+],
+"m05": [
+[
+1,
+"You want me to fight for you? Ordinarily, I wouldn't even consider it. However...",
+"",
+"ライサンダー",
+"死"
+],
+[
+2,
+"I've thought for some time that I ought to broaden my perspective for the sake of Saramis, my home.",
+"",
+"ライサンダー",
+"期待"
+],
+[
+3,
+"I will always be Queen Theodora's retainer, but by her leave, I'd be willing to work with you.",
+"",
+"ライサンダー",
+"同意"
+],
+[
+4,
+"But I would like some evidence of your good faith. For example, can you offer something like this?",
+"",
+"ライサンダー",
+"企み"
+]
+],
+"m03": [
+[
+1,
+"You won't, hm? Well, minds can change. I hope you'll consider it and return to me another day.",
+"",
+"ライサンダー",
+"同意"
+]
+],
+"m01": [
+[
+1,
+"Pardon me! I have a question, which shouldn't take up much of your time. What do you say?",
+"",
+"ライサンダー",
+"同意"
+],
+[
+2,
+"Her Majesty directed me to observe tactics from outside of Saramis to broaden my perspective.",
+"",
+"ライサンダー",
+"期待"
+],
+[
+3,
+"Would you take me on as an ally? Fighting alongside you seems like an excellent learning opportunity.",
+"",
+"ライサンダー",
+""
+]
+]
+},
+"Fot": {
+"m07": [
+[
+1,
+"No? Then fate will simply have to wait for you.",
+"",
+"フォトナ",
+""
+]
+],
+"m04": [
+[
+1,
+"Hmm... The threads aren't quite ready to bind yet.",
+"",
+"フォトナ",
+""
+],
+[
+2,
+"Make a bigger name for yourself first. Then ask again.",
+"",
+"フォトナ",
+""
+]
+],
+"m02": [
+[
+1,
+"Wonderful! Let's see where the threads lead us.",
+"",
+"フォトナ",
+"喜び同意"
+],
+[
+2,
+"I'll keep a close eye on your fortune. Do try to keep up.",
+"",
+"フォトナ",
+"喜び同意"
+]
+],
+"m05": [
+[
+1,
+"Oh? You want me to come along? How bold of you. I do like bold.",
+"",
+"フォトナ",
+"期待"
+],
+[
+2,
+"Fate has smiled on you plenty, I'm sure. But my company isn't something fate hands out for free.",
+"",
+"フォトナ",
+"真剣"
+],
+[
+3,
+"Bring me a truly extravagant offering, and I'll walk beside you. That's my price.",
+"",
+"フォトナ",
+"企み"
+]
+],
+"m03": [
+[
+1,
+"Oh? Then fate will simply bring us together again.",
+"",
+"フォトナ",
+""
+]
+],
+"m08": [
+[
+1,
+"Hmm, that's not nearly enough, I'm afraid.",
+"",
+"フォトナ",
+""
+],
+[
+2,
+"Come back when your purse is as heavy as your ambition.",
+"",
+"フォトナ",
+""
+]
+],
+"m06": [
+[
+1,
+"My, my! Now that's an offering worthy of a goddess.",
+"",
+"フォトナ",
+"喜び同意"
+],
+[
+2,
+"Very well. From now on, your fortune is in my hands.",
+"",
+"フォトナ",
+"ニコ"
+]
+],
+"m01": [
+[
+1,
+"Hm? I felt the threads of fate tug when you walked over. How curious.",
+"",
+"フォトナ",
+"期待"
+],
+[
+2,
+"Your path is tangled with mine, it seems. Fate rarely lies about such things.",
+"",
+"フォトナ",
+"期待"
+],
+[
+3,
+"So, shall I walk beside you for a while? I promise to make it interesting.",
+"",
+"フォトナ",
+"期待"
+]
+]
+},
+"Smi": {
+"m04": [
+[
+1,
+"Not yet, I think. You have much to prove first.",
+"",
+"スミルノス",
+""
+],
+[
+2,
+"Let your renown grow. A sage does not follow just anyone.",
+"",
+"スミルノス",
+""
+]
+],
+"m01": [
+[
+1,
+"Ah, you've noticed me. Good. Few look up from the ground long enough.",
+"",
+"スミルノス",
+"期待"
+],
+[
+2,
+"I am Smyrnos. Knowledge and thunder are both mine to command.",
+"",
+"スミルノス",
+"期待"
+],
+[
+3,
+"Your army could use a wiser head, I think. Shall I lend you mine?",
+"",
+"スミルノス",
+"期待"
+]
+],
+"m02": [
+[
+1,
+"A sensible answer. I expected nothing less.",
+"",
+"スミルノス",
+"喜び同意"
+],
+[
+2,
+"Listen to my counsel, and the storm will fall on your enemies, not on you.",
+"",
+"スミルノス",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"As you wish. Wisdom is patient.",
+"",
+"スミルノス",
+""
+]
+]
+},
+"Hur": {
+"m06": [
+[
+1,
+"You found the package?! Wow. Thank you so much!",
+"!セオドラ篇",
+"ウルタンド",
+"驚き"
+],
+[
+2,
+"You found the package?! Wow. Thank you so much!",
+"セオドラ篇",
+"ウルタンド",
+"驚き"
+],
+[
+3,
+"There's clothes, carved wooden toys... Nothing you could call valuable.",
+"!セオドラ篇",
+"ウルタンド",
+"照れ"
+],
+[
+4,
+"There's clothes, carved wooden toys... Nothing you could call valuable.",
+"セオドラ篇",
+"ウルタンド",
+"照れ"
+],
+[
+5,
+"But they're from our mom. She's far away, has almost no money of her own...and she's still thinking of us.",
+"!セオドラ篇",
+"ウルタンド",
+"安らぎ"
+],
+[
+6,
+"But they're from our mom. She's far away, has almost no money of her own...and she's still thinking of us.",
+"セオドラ篇",
+"ウルタンド",
+"安らぎ"
+],
+[
+7,
+"I owe you—no. My entire family owes you a debt! One I intend to pay.",
+"!セオドラ篇",
+"ウルタンド",
+"喜び同意"
+],
+[
+8,
+"I owe you—no. My entire family owes you a debt! One I intend to pay.",
+"セオドラ篇",
+"ウルタンド",
+"喜び同意"
+],
+[
+9,
+"It'll put a strain on my friendship with Cai and the others, but they're good kids. They'll be OK, right?",
+"!セオドラ篇",
+"ウルタンド",
+""
+],
+[
+10,
+"It will strain my friendship with Cai and the others, but they're good kids. They'll be fine, won't they?",
+"セオドラ篇",
+"ウルタンド",
+""
+],
+[
+11,
+"I'm Ultand Serowain, and from now on, I'll fight alongside you!",
+"!セオドラ篇",
+"ウルタンド",
+"ニコ"
+],
+[
+12,
+"Ultand Serowain, yours to command from this day forward. I hope to serve you well.",
+"セオドラ篇",
+"ウルタンド",
+"ニコ"
+]
+],
+"m03": [
+[
+1,
+"No worries. Sorry if I came off weird just then. Still, I hope you'll keep me in mind.",
+"!セオドラ篇",
+"ウルタンド",
+"悲しみ否定"
+],
+[
+2,
+"I understand. You have my apologies for bothering you. Please, keep me in mind should the need arise.",
+"セオドラ篇",
+"ウルタンド",
+"悲しみ否定"
+]
+],
+"m01": [
+[
+1,
+"Hey. There's something I want to talk to you about. Got a second?",
+"!セオドラ篇",
+"ウルタンド",
+"同意"
+],
+[
+2,
+"Hello. Pardon me, but there's something I'd love an opportunity to speak to you about.",
+"セオドラ篇",
+"ウルタンド",
+"同意"
+],
+[
+3,
+"I've been interested in you for a little bit. I think I'd learn a lot working with your clan.",
+"!セオドラ篇",
+"ウルタンド",
+"期待"
+],
+[
+4,
+"I believe I'd learn a lot working with your clan, and I hope you'd be interested in the possibility.",
+"セオドラ篇",
+"ウルタンド",
+"期待"
+],
+[
+5,
+"Not to overstep here, but what do you think about me joining your crew?",
+"!セオドラ篇",
+"ウルタンド",
+"企み"
+],
+[
+6,
+"I don't want to seem too forward, but I'm hoping you might see some value in my joining your clan.",
+"セオドラ篇",
+"ウルタンド",
+"企み"
+]
+],
+"m05": [
+[
+1,
+"You want me to join your clan? That's flattering...",
+"!セオドラ篇",
+"ウルタンド",
+"驚き"
+],
+[
+2,
+"You want me to join your clan? What an honor...",
+"セオドラ篇",
+"ウルタンド",
+"驚き"
+],
+[
+3,
+"Except I'm already fighting with the kids of Ribeira Winds.",
+"!セオドラ篇",
+"ウルタンド",
+"苦笑い"
+],
+[
+4,
+"Except I'm already fighting with the kids of Ribeira Winds.",
+"セオドラ篇",
+"ウルタンド",
+"苦笑い"
+],
+[
+5,
+"And, listen, I've had a lot of personal stuff going on lately, so my head's kind of other places right now.",
+"!セオドラ篇",
+"ウルタンド",
+"悲しみ否定"
+],
+[
+6,
+"And I have a lot of other issues in life right now, so it's difficult for me to commit.",
+"セオドラ篇",
+"ウルタンド",
+"悲しみ否定"
+],
+[
+7,
+"But if you're serious about needing a fighter, I should probably at least hear you out.",
+"!セオドラ篇",
+"ウルタンド",
+"困り"
+],
+[
+8,
+"But given that you're in serious need of a fighter, I should probably hear you out.",
+"セオドラ篇",
+"ウルタンド",
+"困り"
+],
+[
+9,
+"So here's the thing—I have a problem that needs solving. Interested?",
+"!セオドラ篇",
+"ウルタンド",
+"企み"
+],
+[
+10,
+"OK, well, I have a problem that needs solving, and I think you have the pull to do it.",
+"セオドラ篇",
+"ウルタンド",
+"企み"
+],
+[
+11,
+"Alright, listen. My mom has to work far away, and she sent me and my little brothers a package...",
+"!セオドラ篇",
+"ウルタンド",
+"困り"
+],
+[
+12,
+"You see, my mother works far away from here, and she sent a package to my younger siblings and me...",
+"セオドラ篇",
+"ウルタンド",
+"困り"
+],
+[
+13,
+"But thieves stole the presents before they reached us.",
+"!セオドラ篇",
+"ウルタンド",
+""
+],
+[
+14,
+"But thieves stole the presents before they reached us.",
+"セオドラ篇",
+"ウルタンド",
+""
+],
+[
+15,
+"The thieves got caught, but by then they'd stashed everything in their secret fortress.",
+"!セオドラ篇",
+"ウルタンド",
+"同意"
+],
+[
+16,
+"The thieves were apprehended, but they had already hidden the loot in their secret fortress.",
+"セオドラ篇",
+"ウルタンド",
+"同意"
+],
+[
+17,
+"You find the package the thieves stole, and I'll join your clan. Deal?",
+"!セオドラ篇",
+"ウルタンド",
+""
+],
+[
+18,
+"If you can find the package for me, I'll join your clan.",
+"セオドラ篇",
+"ウルタンド",
+""
+]
+],
+"m04": [
+[
+1,
+"Heh. You're inviting someone like me to join? Hmm...",
+"!セオドラ篇",
+"ウルタンド",
+"期待"
+],
+[
+2,
+"Heh. You're inviting someone like me to join? Hmm...",
+"セオドラ篇",
+"ウルタンド",
+"期待"
+],
+[
+3,
+"I don't know. I got a lot going on. I don't think I can help you out right now. Sorry.",
+"!セオドラ篇",
+"ウルタンド",
+"苦笑い"
+],
+[
+4,
+"I apologize, but I have other duties I've promised to fulfill. I can't be of help right now.",
+"セオドラ篇",
+"ウルタンド",
+"苦笑い"
+]
+],
+"m02": [
+[
+1,
+"Great! OK, so that's settled. It's good to be part of the team!",
+"!セオドラ篇",
+"ウルタンド",
+"歓喜"
+],
+[
+2,
+"Thank you! It feels good to know I can take part in your effort.",
+"セオドラ篇",
+"ウルタンド",
+"歓喜"
+],
+[
+3,
+"I'm Ultand Serowain, by the way. I'll do everything I can to help you out.",
+"!セオドラ篇",
+"ウルタンド",
+"喜び同意"
+],
+[
+4,
+"Ultand Serowain, at your service!",
+"セオドラ篇",
+"ウルタンド",
+"喜び同意"
+]
+]
+},
+"Iio": {
+"m08": [
+[
+1,
+"That's not enough. I'll be here once you have it.",
+"!セオドラ篇",
+"イオ",
+"困り"
+],
+[
+2,
+"It seems that you don't have enough. I'll be here when you have the full amount.",
+"セオドラ篇",
+"イオ",
+"困り"
+]
+],
+"m06": [
+[
+1,
+"Thank you! Rocinan will appreciate this as well.",
+"!セオドラ篇",
+"イオ",
+"喜び同意"
+],
+[
+2,
+"Thank you! And allow me to give my thanks on behalf of Rocinan too.",
+"セオドラ篇",
+"イオ",
+"喜び同意"
+],
+[
+3,
+"Though I am new to this, I swear that I'll prove my use to you.",
+"!セオドラ篇",
+"イオ",
+"歓喜"
+],
+[
+4,
+"Though I am new to this work, I hope you'll still use me in any way you see fit.",
+"セオドラ篇",
+"イオ",
+"歓喜"
+]
+],
+"m01": [
+[
+1,
+"Hey, how about you hire me on? I'd be glad to fight as part of your group.",
+"!セオドラ篇",
+"イオ",
+"真剣"
+],
+[
+2,
+"Your Majesty, I'm sorry to be so forward. Could you possibly take me into your employ?",
+"セオドラ篇",
+"イオ",
+"真剣"
+],
+[
+3,
+"Bertrand, please let me fight for you.",
+"ベルトラン篇",
+"イオ",
+"真剣"
+],
+[
+4,
+"I'm new to this work, and I'd like to be of service, even while learning how to be a better fighter.",
+"!セオドラ篇",
+"イオ",
+"同意"
+],
+[
+5,
+"I'm new to this work, but I'd like serve you, even though I'm still learning how to be a better fighter.",
+"セオドラ篇",
+"イオ",
+"同意"
+],
+[
+6,
+"You may feel that I'm not trustworthy, given I'm from Arago. But that's exactly why I'm asking.",
+"ベルトラン篇",
+"イオ",
+"同意"
+]
+],
+"m05": [
+[
+1,
+"I was once a knight of Arago, but my homeland changed. I grew to loathe it, so I left it all behind.",
+"!セオドラ篇",
+"イオ",
+"呆れ2"
+],
+[
+2,
+"I was once a knight of Arago, but my homeland changed. I grew to loathe it, so I left it all behind.",
+"セオドラ篇",
+"イオ",
+"呆れ2"
+],
+[
+3,
+"General Bertrand? I once saw you back when I lived in Arago.",
+"ベルトラン篇",
+"イオ",
+"驚き"
+],
+[
+4,
+"I'm now trying to earn my way as a mercenary while searching for a new lord to serve.",
+"!セオドラ篇",
+"イオ",
+"企み"
+],
+[
+5,
+"I'm now trying to earn my keep as a mercenary while searching for a new lord to serve.",
+"セオドラ篇",
+"イオ",
+"企み"
+],
+[
+6,
+"I used to be a knight in Arago, until it all changed. I came to loathe being there, so I left it behind.",
+"ベルトラン篇",
+"イオ",
+"呆れ2"
+],
+[
+7,
+"It's not like I would serve you as a lord, but I would see you as an employer to dedicate myself to.",
+"!セオドラ篇",
+"イオ",
+"期待"
+],
+[
+8,
+"I don't know if Your Majesty rules by ideals or otherwise, but I have heard you are a good ruler.",
+"セオドラ篇",
+"イオ",
+"期待"
+],
+[
+9,
+"For now, I'm earning my keep as a mercenary while searching for a true lord to serve.",
+"ベルトラン篇",
+"イオ",
+"企み"
+],
+[
+10,
+"So this is good. As long as I get paid fairly, I'm glad to provide you service.",
+"!セオドラ篇",
+"イオ",
+"同意"
+],
+[
+11,
+"I would gladly serve under your banner as a mercenary if the pay was fair for my service.",
+"セオドラ篇",
+"イオ",
+"同意"
+],
+[
+12,
+"I'm sure you have some...thoughts about that country. If you can pay, I'd be glad to serve you.",
+"ベルトラン篇",
+"イオ",
+"同意"
+],
+[
+13,
+"My faithful steed is hungry. Can you get me this as part of my early salary?",
+"!セオドラ篇",
+"イオ",
+"驚き"
+],
+[
+14,
+"My faithful steed is hungry. Can Your Majesty get me this as part of my early salary?",
+"セオドラ篇",
+"イオ",
+"驚き"
+]
+],
+"m04": [
+[
+1,
+"I want to pledge my service, but more than that, I hope to find an ideal lord to serve.",
+"!セオドラ篇",
+"イオ",
+"真剣"
+],
+[
+2,
+"I appreciate your interest, but I suggest that you not bother hiring me.",
+"セオドラ篇",
+"イオ",
+"真剣"
+],
+[
+3,
+"I appreciate your interest, but I suggest that you not bother hiring me.",
+"ベルトラン篇",
+"イオ",
+"真剣"
+],
+[
+4,
+"I don't know you well enough...to say if you're someone like that or not.",
+"!セオドラ篇",
+"イオ",
+"悲しみ否定"
+],
+[
+5,
+"I must admit that I refused to pledge myself to the king of my homeland. I might...refuse you too.",
+"セオドラ篇",
+"イオ",
+"悲しみ否定"
+],
+[
+6,
+"I must admit that I refused to pledge myself to the king of my homeland. I might...refuse you too.",
+"ベルトラン篇",
+"イオ",
+"悲しみ否定"
+]
+],
+"m02": [
+[
+1,
+"What?! Thank you! Please, use me however you see fit.",
+"!セオドラ篇",
+"イオ",
+"驚き"
+],
+[
+2,
+"Really?! Thank you! Please, employ me in any way you see fit.",
+"セオドラ篇",
+"イオ",
+"驚き"
+]
+],
+"m07": [
+[
+1,
+"Alright. Let me know if you change your mind.",
+"!セオドラ篇",
+"イオ",
+"悲しみ同意"
+],
+[
+2,
+"I see. That is a pity. Please don't hesitate to ask me if you decide otherwise.",
+"セオドラ篇",
+"イオ",
+"悲しみ同意"
+]
+],
+"m03": [
+[
+1,
+"Alright. Let me know if you change your mind.",
+"!セオドラ篇",
+"イオ",
+"悲しみ同意"
+],
+[
+2,
+"I see. That is a pity. Please don't hesitate to ask me if you decide otherwise.",
+"セオドラ篇",
+"イオ",
+"悲しみ同意"
+]
+]
+},
+"Kir": {
+"m06": [
+[
+1,
+"I'll remember this! Maybe I just need 'em to ease my mind, but they keep me even. Thank you!",
+"!タリムーン篇",
+"キロイカ",
+"安らぎ"
+],
+[
+2,
+"So you've got some! Maybe I just need 'em to ease my mind, but they keep me even.",
+"タリムーン篇",
+"キロイカ",
+"安らぎ"
+],
+[
+3,
+"A pirate oath is sacred. I pledge myself to you. I'm countin' on you—also for a safe place to roost!",
+"!タリムーン篇",
+"キロイカ",
+"歓喜"
+],
+[
+4,
+"Now that I'm in your crew, I'll follow your orders. I'm countin' on you—also for a safe place to roost!",
+"タリムーン篇",
+"キロイカ",
+"歓喜"
+]
+],
+"m04": [
+[
+1,
+"I've lost all I got, and you're throwin' me a lifeline... Friend! Dearest friend!",
+"!タリムーン篇",
+"キロイカ",
+"驚き"
+],
+[
+2,
+"Talimun?! You ruined me AND my ship! You're worse than a pirate, you filthy sea scum!",
+"タリムーン篇",
+"キロイカ",
+"驚き"
+],
+[
+3,
+"Wait! Is this about the bounty on me? You're goin' to turn me in to the temples! Well, NO you ain't!",
+"!タリムーン篇",
+"キロイカ",
+"敵意"
+],
+[
+4,
+"I'd rather dance with every waterlogged ghost in a thousand leagues than see YOU. Get outta here!",
+"タリムーン篇",
+"キロイカ",
+"敵意"
+]
+],
+"m07": [
+[
+1,
+"What in the inky depths? You're makin' me look like a fool. If I go to worm food, I'll haunt you!",
+"",
+"キロイカ",
+"焦り"
+]
+],
+"m05": [
+[
+1,
+"You know all about me, eh? Kiroc the Rukh! Captain of the Black-Swan Pirates, terror of the Danann Sea!",
+"!タリムーン篇",
+"キロイカ",
+"歓喜"
+],
+[
+2,
+"You dripping barnacle! Bet you can't forget ME, Kiroc the Rukh—captain of the Black-Swan Pirates!",
+"タリムーン篇",
+"キロイカ",
+"真剣"
+],
+[
+3,
+"Or I should say was their captain. Until I got done in by THAT guy... Now I'm just a nobody crook here.",
+"!タリムーン篇",
+"キロイカ",
+"悲しみ否定"
+],
+[
+4,
+"Or I should say...was their captain. You got me good and thorough. I'm just a nobody crook here.",
+"タリムーン篇",
+"キロイカ",
+"悲しみ否定"
+],
+[
+5,
+"That ain't the half of it either. I almost died, and ever since, I see terrifying ghosts, even by day...",
+"!タリムーン篇",
+"キロイカ",
+"悔恨"
+],
+[
+6,
+"B-but just checkin'. You aren't a ghost, are you? They show up when I least expect it...",
+"!タリムーン篇",
+"キロイカ",
+"苦笑い"
+],
+[
+7,
+"You ruined me! If you have even the smallest sliver of a soul, bring me into your crew!",
+"タリムーン篇",
+"キロイカ",
+"苦痛"
+],
+[
+8,
+"You don't have any ghost-killin' stuff, do ya? Gimme all you got, then I'll join up!",
+"!タリムーン篇",
+"キロイカ",
+"同意"
+],
+[
+9,
+"Just one thing though... Do you have any ghost-killin' stuff? Gimme all you got. Then I'll join you!",
+"タリムーン篇",
+"キロイカ",
+"同意"
+]
+],
+"m02": [
+[
+1,
+"I won't forget this. I've got more time this side of the boneyard, thanks to you.",
+"!タリムーン篇",
+"キロイカ",
+"悔恨"
+],
+[
+2,
+"Course you will, you briny rump of a sea beast! I ain't goin' easy, not without a fight!",
+"タリムーン篇",
+"キロイカ",
+"悔恨"
+],
+[
+3,
+"You can count on Kiroc the Rukh! I'll be countin' on you too. Been lookin' for a safe place to roost!",
+"!タリムーン篇",
+"キロイカ",
+"歓喜"
+],
+[
+4,
+"No, not today, not ever. I'll follow your orders, long as I can count on you. Need a safe place to roost!",
+"タリムーン篇",
+"キロイカ",
+"歓喜"
+]
+],
+"m08": [
+[
+1,
+"C'mon now! You either have enough or you don't! Don't kid around. This is life and death for me!",
+"",
+"キロイカ",
+"苛立ち"
+]
+],
+"m03": [
+[
+1,
+"Why in the infernal fathoms not?! I ain't gonna take no for an answer!",
+"!タリムーン篇",
+"キロイカ",
+"驚き"
+],
+[
+2,
+"Why in the watery hells not, you salty scoundrel? It's YOU who should be worm dirt by now!",
+"タリムーン篇",
+"キロイカ",
+"驚き"
+]
+],
+"m01": [
+[
+1,
+"Hey, c'mon! Let me into your crew. I've got the law on my tail. I'll hang if they catch up.",
+"!タリムーン篇",
+"キロイカ",
+"苦痛"
+],
+[
+2,
+"Hey, c'mon! You gotta let me into your crew. The law's on my tail. I'll hang if they catch me!",
+"タリムーン篇",
+"キロイカ",
+"苦痛"
+],
+[
+3,
+"I ain't picky about work, and I don't cause no trouble. Do a good deed! Get me outta here!",
+"!タリムーン篇",
+"キロイカ",
+"企み"
+],
+[
+4,
+"It's your fault I've come to this! I ain't kidding! You gotta do right by me now. Get me outta here!",
+"タリムーン篇",
+"キロイカ",
+"企み"
+]
+]
+},
+"Cas": {
+"m04": [
+[
+1,
+"Hold on. I don't swing my halberd for just anyone.",
+"",
+"カストール",
+""
+],
+[
+2,
+"Get your name out there first. Then I'm all yours.",
+"",
+"カストール",
+""
+]
+],
+"m02": [
+[
+1,
+"Now we're talking! Let's get moving.",
+"",
+"カストール",
+"喜び同意"
+],
+[
+2,
+"Stay close and watch the storm I bring down on them.",
+"",
+"カストール",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Hah! Your call. You know where to find me.",
+"",
+"カストール",
+""
+]
+],
+"m01": [
+[
+1,
+"You there! You've got a good eye if you came looking for me.",
+"",
+"カストール",
+"期待"
+],
+[
+2,
+"My halberd's cut through storms of enemies, and it's still hungry for more.",
+"",
+"カストール",
+"期待"
+],
+[
+3,
+"Let me join you. I'll clear a path through whatever stands in your way.",
+"",
+"カストール",
+"期待"
+]
+]
+},
+"Kai": {
+"m04": [
+[
+1,
+"Hmm... I don't think I can go with you just yet.",
+"",
+"カイ",
+""
+],
+[
+2,
+"When you're even more famous, ask me again, okay?",
+"",
+"カイ",
+""
+]
+],
+"m02": [
+[
+1,
+"Yes! Thank you! You won't regret it!",
+"",
+"カイ",
+"喜び同意"
+],
+[
+2,
+"I'll work super hard. Just watch me go!",
+"",
+"カイ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Aww... Okay. But I'll keep getting stronger!",
+"",
+"カイ",
+""
+]
+],
+"m01": [
+[
+1,
+"Hey! You're the one with the army, right? That's so cool!",
+"",
+"カイ",
+"期待"
+],
+[
+2,
+"I can fight too, you know! I've been training a ton. I'm really good!",
+"",
+"カイ",
+"期待"
+],
+[
+3,
+"So can I come with you? Please? I promise I won't slow you down!",
+"",
+"カイ",
+"期待"
+]
+]
+},
+"Set": {
+"m05": [
+[
+1,
+"You're asking me to join your clan? I would oblige, but it's not quite that easy.",
+"",
+"セテス",
+"死"
+],
+[
+2,
+"I'm supporting Orchel currently, and I also have some business across this land.",
+"",
+"セテス",
+"通常"
+],
+[
+3,
+"Hmm... But I sense you'd like me to reconsider. You must think highly of me.",
+"",
+"セテス",
+"驚き"
+],
+[
+4,
+"Well then, perhaps you can do me a favor. It's rather important. So please, hear me out.",
+"",
+"セテス",
+"期待"
+],
+[
+5,
+"Now, this must stay between us. I haven't even told Orchel and the others about it.",
+"",
+"セテス",
+"同意"
+],
+[
+6,
+"I have skill in smithing, and not long ago, I forged weapons for some defenseless villagers.",
+"",
+"セテス",
+"同意"
+],
+[
+7,
+"The weapons were simple but sufficient. Still, later, thieves ravaged that poor village.",
+"",
+"セテス",
+"死"
+],
+[
+8,
+"Their leader now carries one of those weapons and uses it during their wicked travels. Quite vexing.",
+"",
+"セテス",
+"呆れ2"
+],
+[
+9,
+"I'd like you to bring justice to those thieves—and bury my weapon where you find those rogues.",
+"",
+"セテス",
+"真剣"
+],
+[
+10,
+"I know of their whereabouts. I'll consider your request if you can help me with this matter.",
+"",
+"セテス",
+"同意"
+]
+],
+"m02": [
+[
+1,
+"Well, I never mind providing assistance to those younger than I when asked for help.",
+"",
+"セテス",
+"喜び"
+],
+[
+2,
+"I agree and gladly so. Let's work together from now on.",
+"",
+"セテス",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"I see. Then my travels continue.",
+"",
+"セテス",
+"同意"
+]
+],
+"m01": [
+[
+1,
+"What? Are you interested in me fighting as part of your group?",
+"",
+"セテス",
+"真剣"
+],
+[
+2,
+"Could it be...that you know who I am? Ah, never mind me. Just a passing thought.",
+"",
+"セテス",
+"驚き"
+],
+[
+3,
+"I'm merely a traveler passing through the area. Still, you'd like me to join you?",
+"",
+"セテス",
+"期待"
+]
+],
+"m06": [
+[
+1,
+"Ah, so you defeated the thieves? Thank you. I'm sure it brought peace to the villagers' souls.",
+"",
+"セテス",
+"驚き"
+],
+[
+2,
+"They were good people. It's truly a shame. I have so much regret about all of this.",
+"",
+"セテス",
+"死"
+],
+[
+3,
+"If I had only given the villagers stronger weapons, could they have survived?",
+"",
+"セテス",
+"落ち込み"
+],
+[
+4,
+"Or would the thieves have wound up getting stronger weapons, leading to worse violence?",
+"",
+"セテス",
+"否定"
+],
+[
+5,
+"Ah, forgive me. I didn't mean to trouble your mind with such thoughts. I must feel at ease with you.",
+"",
+"セテス",
+"期待"
+],
+[
+6,
+"I don't want to neglect Orchel, but I will lend you my support as well. So, you can count on me.",
+"",
+"セテス",
+"喜び同意"
+]
+],
+"m04": [
+[
+1,
+"Hmm, you're eager to recruit me? I didn't see this coming, but I'm not opposed to the idea.",
+"",
+"セテス",
+"同意"
+],
+[
+2,
+"I don't have time for it presently. You'd be better off finding someone more suited for it right now.",
+"",
+"セテス",
+"否定"
+]
+]
+},
+"Nin": {
+"m06": [
+[
+1,
+"So we have a deal. As of today, you will find me alongside you, fighting.",
+"",
+"ニネ",
+"喜び"
+],
+[
+2,
+"Oh, you all think so... Yes, the spirits are happy. This must be a good sign.",
+"",
+"ニネ",
+"安らぎ"
+]
+],
+"m04": [
+[
+1,
+"Most people I meet shy away from me. Yet here you are, asking me to join you. How strange.",
+"",
+"ニネ",
+"困り"
+],
+[
+2,
+"But I'd advise you to stay away. Those who come too close find only misery with me. Farewell.",
+"",
+"ニネ",
+"否定"
+]
+],
+"m02": [
+[
+1,
+"Very well. I'll lend you my strength.",
+"",
+"ニネ",
+"企み"
+],
+[
+2,
+"The spirits seem...pleased. Yes, a good sign.",
+"",
+"ニネ",
+"安らぎ"
+]
+],
+"m07": [
+[
+1,
+"How changeable of you. That's alright with me.",
+"",
+"ニネ",
+"同意"
+]
+],
+"m05": [
+[
+1,
+"You want me to join you? How strange. Most people find me a bit frightening.",
+"",
+"ニネ",
+"呆れ2"
+],
+[
+2,
+"I serve Credna's temple as a vulkan, tasked at present with protecting Lead Priest Orchel.",
+"",
+"ニネ",
+""
+],
+[
+3,
+"But, you here, now... Interesting. I sense that the others here don't think badly of you...",
+"",
+"ニネ",
+"安らぎ"
+],
+[
+4,
+"I find myself curious. Though I won't abandon Orchel, I will lend you some of my support.",
+"",
+"ニネ",
+"喜び同意"
+],
+[
+5,
+"As for a contract... I need no payment, but if that's what's normal, how about this?",
+"",
+"ニネ",
+"通常"
+]
+],
+"m08": [
+[
+1,
+"That's not what I requested. Ensure that you understand what I asked of you.",
+"",
+"ニネ",
+"悲しみ否定"
+]
+],
+"m03": [
+[
+1,
+"How changeable of you. That's alright with me.",
+"",
+"ニネ",
+"同意"
+]
+],
+"m01": [
+[
+1,
+"Oh... You must want me to join you.",
+"",
+"ニネ",
+""
+],
+[
+2,
+"I sense that the others here don't think badly of you...",
+"",
+"ニネ",
+"期待"
+],
+[
+3,
+"Fine then. I'll fight for you as long as it doesn't interfere with my responsibilities.",
+"",
+"ニネ",
+"同意"
+]
+]
+},
+"Cen": {
+"m04": [
+[
+1,
+"Not yet. I've seen too many commanders fall.",
+"",
+"セントリオン",
+""
+],
+[
+2,
+"Prove yourself with some real renown first.",
+"",
+"セントリオン",
+""
+]
+],
+"m02": [
+[
+1,
+"Good. I'll hold the front. You win the fight.",
+"",
+"セントリオン",
+"喜び同意"
+],
+[
+2,
+"As long as I stand, no blade reaches your people.",
+"",
+"セントリオン",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Very well. The offer stands.",
+"",
+"セントリオン",
+""
+]
+],
+"m01": [
+[
+1,
+"Hm. You've got the bearing of a commander. Need a wall in front of your army?",
+"",
+"セントリオン",
+"期待"
+],
+[
+2,
+"I've held the line in more battles than I can remember. No one gets past me.",
+"",
+"セントリオン",
+"期待"
+],
+[
+3,
+"Take me on, and your soldiers can breathe easy behind my shield.",
+"",
+"セントリオン",
+"期待"
+]
+]
+},
+"Esm": {
+"m05": [
+[
+1,
+"Will I join your clan? Are you serious?",
+"",
+"エスメラルダ",
+"呆れ2"
+],
+[
+2,
+"I'm devoted to Sweetie—Dietrich, I mean. Sorry, but you can't talk me into it.",
+"",
+"エスメラルダ",
+"否定"
+],
+[
+3,
+"Hmm. You want me to join you and you won't take no for an answer? I'm a little flattered, I'll admit.",
+"",
+"エスメラルダ",
+"照れ怒り"
+],
+[
+4,
+"I see. Well, I don't know if this'll work out or not, but you probably deserve a chance.",
+"",
+"エスメラルダ",
+"喜び同意"
+],
+[
+5,
+"My hometown is a fishing village called Fina. There's not much there, but it's a good place.",
+"",
+"エスメラルダ",
+"期待"
+],
+[
+6,
+"Right nearby, you'll find Cape Damasen, where there's a colony of aggressive sea beasts.",
+"",
+"エスメラルダ",
+""
+],
+[
+7,
+"Nobody from my village will go near the place, so you'd be doing them a favor if you finished 'em off.",
+"",
+"エスメラルダ",
+"悲しみ"
+],
+[
+8,
+"You don't look like much, but if you can get it done, I'll join up. I mean, how could I say no?",
+"",
+"エスメラルダ",
+"悪意"
+]
+],
+"m03": [
+[
+1,
+"Come on! I really do want to get stronger, and I'll give it my all. I'm here if you need me!",
+"",
+"エスメラルダ",
+"焦り"
+]
+],
+"m06": [
+[
+1,
+"You got rid of those sea beasts? I didn't expect much, but...you're pretty good, aren't you?",
+"",
+"エスメラルダ",
+"焦り"
+],
+[
+2,
+"Seems more and more of them have been making the cape their stomping grounds lately.",
+"",
+"エスメラルダ",
+"深刻"
+],
+[
+3,
+"I was worried about my mom back in Fina, but I guess I don't have to anymore!",
+"",
+"エスメラルダ",
+"通常"
+],
+[
+4,
+"Well, you've made your point. You're strong, and you did what it takes to show me that.",
+"",
+"エスメラルダ",
+"歓喜"
+],
+[
+5,
+"My heart is Sweetie's and only Sweetie's, but I'm happy to lend you a hand in battle. You earned it!",
+"",
+"エスメラルダ",
+"喜び"
+]
+],
+"m04": [
+[
+1,
+"Uh, what? Join up with you? Me...in your clan?",
+"",
+"エスメラルダ",
+"呆れ2"
+],
+[
+2,
+"Sorry, I'm devoted to my Sweetie, and that's that. I won't be lured away.",
+"",
+"エスメラルダ",
+"否定"
+]
+],
+"m01": [
+[
+1,
+"Hey, quick question. Can I join up with you?",
+"",
+"エスメラルダ",
+"同意"
+],
+[
+2,
+"I want to fight and get stronger. Sweetie loves strong people best!",
+"",
+"エスメラルダ",
+"安らぎ"
+],
+[
+3,
+"If I'm with you, I should be able to hone my skills. Promise I won't let you down!",
+"",
+"エスメラルダ",
+"企み"
+]
+],
+"m02": [
+[
+1,
+"Really? Thanks! Like I said, I'm ready to work!",
+"",
+"エスメラルダ",
+"喜び同意"
+],
+[
+2,
+"I may look like I grew up in a fishing village, because I did. But I'm plenty strong AND can catch dinner!",
+"",
+"エスメラルダ",
+"歓喜"
+]
+]
+},
+"Nuz": {
+"m05": [
+[
+1,
+"You want me to join you? I would welcome that.",
+"",
+"ヌッツォ",
+"喜び同意"
+],
+[
+2,
+"I have been serving as the acting chief of the Har Hali, but that role has ended.",
+"",
+"ヌッツォ",
+"期待"
+],
+[
+3,
+"If I learn the ways of the outside world as a simple warrior under you, my people stand to benefit.",
+"",
+"ヌッツォ",
+"同意"
+],
+[
+4,
+"So I am not unwilling. The question is, will you make it worth my effort?",
+"",
+"ヌッツォ",
+"悪意"
+]
+],
+"m03": [
+[
+1,
+"Hrm... So you have changed your mind. Far be it from me to gainsay your decision.",
+"!カイ篇",
+"ヌッツォ",
+"同意"
+],
+[
+2,
+"I see...perhaps I was too forward. If you change your mind, I would eagerly accept.",
+"カイ篇",
+"ヌッツォ",
+"同意"
+]
+],
+"m08": [
+[
+1,
+"If you do not have what I ask, say so. Deceit will not go unpunished.",
+"",
+"ヌッツォ",
+"呆れ2"
+]
+],
+"m06": [
+[
+1,
+"Call on me when it is time for battle. Even a small signal will suffice.",
+"",
+"ヌッツォ",
+"歓喜"
+],
+[
+2,
+"I will hasten to join you wherever you are, that I might take the heads of your enemies.",
+"",
+"ヌッツォ",
+""
+]
+],
+"m04": [
+[
+1,
+"You want my might? A word of advice, then.",
+"",
+"ヌッツォ",
+"否定"
+],
+[
+2,
+"Do not recruit a man whose story you do not know. It is a fast way to die in your sleep.",
+"",
+"ヌッツォ",
+"悪意"
+]
+],
+"m01": [
+[
+1,
+"You say you want me to be your ally. That is perfect.",
+"!カイ篇",
+"ヌッツォ",
+"喜び同意"
+],
+[
+2,
+"Descendant of Yu Phas. Your life is sacred to the Har Hali.",
+"カイ篇",
+"ヌッツォ",
+"喜び同意"
+],
+[
+3,
+"Queen of Saramis, I cannot thank you enough for accepting us.",
+"セオドラ篇",
+"ヌッツォ",
+"喜び同意"
+],
+[
+4,
+"Now that I have finished my service as acting chief, I was seeking a place to fight as a Har Hali warrior.",
+"!カイ篇",
+"ヌッツォ",
+"期待"
+],
+[
+5,
+"My strength is yours, if you will have it. Would you allow me to fight at your side?",
+"カイ篇",
+"ヌッツォ",
+"期待"
+],
+[
+6,
+"I would be a boon to you, and I in turn would be strengthened through combat.",
+"!カイ篇",
+"ヌッツォ",
+"同意"
+],
+[
+7,
+"As a Har Hali warrior, I promise that my victories will be yours as well.",
+"カイ篇",
+"ヌッツォ",
+"同意"
+]
+],
+"m07": [
+[
+1,
+"Hrm... So you have changed your mind. Far be it from me to gainsay your decision.",
+"",
+"ヌッツォ",
+"企み"
+]
+],
+"m02": [
+[
+1,
+"Call on me when it is time for battle. Even a small signal will suffice.",
+"!カイ篇",
+"ヌッツォ",
+"喜び同意"
+],
+[
+2,
+"I am grateful. Call on me when it is time for battle.",
+"カイ篇",
+"ヌッツォ",
+"喜び同意"
+],
+[
+3,
+"I will hasten to join you wherever you are, that I might take the heads of your enemies.",
+"",
+"ヌッツォ",
+""
+]
+]
+},
+"Sim": {
+"m02": [
+[
+1,
+"Alright, lead the way. From now on, you can rest easy knowing I'll have your back.",
+"",
+"シモン",
+"喜び同意"
+],
+[
+2,
+"Let's go crack some skulls!",
+"",
+"シモン",
+"歓喜"
+]
+],
+"m03": [
+[
+1,
+"Oh... Well, I'll keep my schedule open just in case. If you're ever short on numbers, just gimme a shout.",
+"",
+"シモン",
+"同意"
+]
+],
+"m01": [
+[
+1,
+"Hey there, something you wanna ask? If there's a fight coming, you can count me in.",
+"",
+"シモン",
+"期待"
+],
+[
+2,
+"The battlefield proves that whether you win or lose is always up to you. That's why I love it so much.",
+"",
+"シモン",
+"悪意"
+],
+[
+3,
+"So how about it? As long as the work's not too dirty, I'll take any job you got.",
+"",
+"シモン",
+"同意"
+]
+],
+"m04": [
+[
+1,
+"I mean, sure, working for Talimun doesn't mean I belong to the guy...",
+"",
+"シモン",
+"否定"
+],
+[
+2,
+"But as you are now? Sorry, but sticking with the boss just seems more exciting. Maybe some other time.",
+"!セオドラ篇",
+"シモン",
+"企み"
+],
+[
+3,
+"But as you are now? Sticking with the boss just seems more exciting. Maybe another time, Majesty.",
+"セオドラ篇",
+"シモン",
+"企み"
+]
+]
+},
+"Naz": {
+"m07": [
+[
+1,
+"You're walking away after all?! Don't talk to me in the first place if you're not interested!",
+"",
+"ナジャ",
+"焦り"
+]
+],
+"m04": [
+[
+1,
+"You want me to join you? Is that because you heard a rumor that I'm strong?",
+"",
+"ナジャ",
+"深刻"
+],
+[
+2,
+"Um, I'm trying not to stand out too much. Sorry! Could you please go look somewhere else?",
+"",
+"ナジャ",
+"焦り"
+]
+],
+"m02": [
+[
+1,
+"Yes! You hire me, and I'm gonna go wild!",
+"!ディートリヒ篇",
+"ナジャ",
+"同意"
+],
+[
+2,
+"Yeah! Now that we're all set, I'm gonna go wild!",
+"ディートリヒ篇",
+"ナジャ",
+"同意"
+],
+[
+3,
+"No matter where I am, I'll always prove that I'm the strongest!",
+"",
+"ナジャ",
+"歓喜"
+]
+],
+"m05": [
+[
+1,
+"You want me to join? You know I'm Anatolia's guardian, yeah?",
+"!ディートリヒ篇",
+"ナジャ",
+"悲しみ同意"
+],
+[
+2,
+"Join you? I'm Anatolia's guardian. I've got no urge to be one of Vritra's minions.",
+"ディートリヒ篇",
+"ナジャ",
+"悲しみ同意"
+],
+[
+3,
+"Although, if I'm with you, maybe I can become even stronger than I am already.",
+"",
+"ナジャ",
+"深刻"
+],
+[
+4,
+"I'm going to be the strongest ever! If I'm not strong, I haven't got any reason to exist.",
+"",
+"ナジャ",
+"真剣"
+],
+[
+5,
+"Maybe it'd be good for me to have new experiences and try new kinds of training.",
+"",
+"ナジャ",
+"呆れ2"
+],
+[
+6,
+"Yeah, OK. I'll lend you a hand if you can pay. I'll just tell the others I'm busy working.",
+"",
+"ナジャ",
+"同意"
+]
+],
+"m03": [
+[
+1,
+"Why'd you talk to me in the first place if you were just going to walk away?",
+"",
+"ナジャ",
+"焦り"
+]
+],
+"m08": [
+[
+1,
+"What?! You don't have it! Why are you trying to deceive me like that?",
+"",
+"ナジャ",
+"敵意"
+]
+],
+"m06": [
+[
+1,
+"Then it's settled! Together, I bet we can be the strongest ever!",
+"",
+"ナジャ",
+"歓喜"
+],
+[
+2,
+"Can't there be two strongest people? Eh, whatever, I'm looking forward to working with you!",
+"",
+"ナジャ",
+"驚き"
+]
+],
+"m01": [
+[
+1,
+"You'd like me to join you?",
+"!ディートリヒ篇",
+"ナジャ",
+"驚き"
+],
+[
+2,
+"Huh? Join you?! No way I'd join forces with Vritra's pet.",
+"ディートリヒ篇",
+"ナジャ",
+"驚き"
+],
+[
+3,
+"You've got a good eye! I have a better physique and sharper skills than most.",
+"!ディートリヒ篇",
+"ナジャ",
+"悪意"
+],
+[
+4,
+"[name]\u0000Hang on. He invited me first. I think I'll agree for now, then I'll try to find out what's going on.[name]",
+"ディートリヒ篇",
+"ナジャ",
+"呆れ2"
+],
+[
+5,
+"If you want my help so badly, then we should fight together!",
+"!ディートリヒ篇",
+"ナジャ",
+"期待"
+],
+[
+6,
+"O-OK. I guess if you want my help that badly, then I'll fight alongside you.",
+"ディートリヒ篇",
+"ナジャ",
+"期待"
+]
+]
+},
+"Hal": {
+"m07": [
+[
+1,
+"You're not going through with it?! Were you just teasing me, maybe?!",
+"",
+"ハルヴィン",
+"驚き"
+]
+],
+"m05": [
+[
+1,
+"You want me to join your team?! Me? Are you maybe confusing me with somebody else?",
+"カイ篇",
+"ハルヴィン",
+"驚き"
+],
+[
+2,
+"You want me to join your team?! Me? Are you maybe confusing me with somebody else?",
+"!カイ篇",
+"ハルヴィン",
+"驚き"
+],
+[
+3,
+"But I'm not all that good at fighting. I kinda always rely on Anatolia...",
+"カイ篇",
+"ハルヴィン",
+"落ち込み"
+],
+[
+4,
+"But I'm not all that good at fighting. I kinda always rely on Anatolia...",
+"!カイ篇",
+"ハルヴィン",
+"落ち込み"
+],
+[
+5,
+"Is that not enough? If I were strong, could I have maybe helped them?",
+"",
+"ハルヴィン",
+"深刻"
+],
+[
+6,
+"If I help you, do you think I'll get strong enough that I can protect the people I care about?",
+"カイ篇",
+"ハルヴィン",
+"悲しみ同意"
+],
+[
+7,
+"If I help you, do you think I'll get strong enough that I can protect the people I care about?",
+"!カイ篇",
+"ハルヴィン",
+"悲しみ同意"
+],
+[
+8,
+"C-can I ask you about payment? I dunno the going rate, but... Maybe about this much, maybe?",
+"",
+"ハルヴィン",
+"悲しみ同意"
+]
+],
+"m08": [
+[
+1,
+"It's not enough. Too expensive, maybe?!",
+"カイ篇",
+"ハルヴィン",
+"焦り"
+],
+[
+2,
+"It's not enough. Too expensive, maybe?!",
+"!カイ篇",
+"ハルヴィン",
+"焦り"
+]
+],
+"m03": [
+[
+1,
+"What?! Were you just teasing me, maybe?! Aww...",
+"",
+"ハルヴィン",
+"焦り"
+]
+],
+"m01": [
+[
+1,
+"You want me to join you? Are you serious?",
+"カイ篇",
+"ハルヴィン",
+"驚き"
+],
+[
+2,
+"You want me to join you? Are you serious?!",
+"!カイ篇",
+"ハルヴィン",
+"驚き"
+],
+[
+3,
+"I'm less of a fighter and more of a street performer.",
+"",
+"ハルヴィン",
+"照れ"
+],
+[
+4,
+"B-but if that's OK with you, then I hope we can work together, maybe?",
+"カイ篇",
+"ハルヴィン",
+"ニコ"
+],
+[
+5,
+"B-but if that's OK with you, then I hope we can work together, maybe?",
+"!カイ篇",
+"ハルヴィン",
+"ニコ"
+]
+],
+"m06": [
+[
+1,
+"Y-you picked me! I'm so happy! Thank you!",
+"",
+"ハルヴィン",
+"企み"
+],
+[
+2,
+"Why does it seem like I've maybe ended up being the one asking for help?",
+"",
+"ハルヴィン",
+"焦り"
+],
+[
+3,
+"Anyway, I'm looking forward to working with you.",
+"カイ篇",
+"ハルヴィン",
+"ニコ"
+],
+[
+4,
+"Anyway, I'm looking forward to working with you.",
+"!カイ篇",
+"ハルヴィン",
+"ニコ"
+]
+],
+"m04": [
+[
+1,
+"Anatolia helped me out, and I'm really grateful to her because of that.",
+"カイ篇",
+"ハルヴィン",
+"真剣"
+],
+[
+2,
+"Anatolia helped me out, and I'm really grateful to her because of that.",
+"!カイ篇",
+"ハルヴィン",
+"真剣"
+],
+[
+3,
+"So that's why I can't go with you. But if you wanna see a performance, come to any one of my shows!",
+"カイ篇",
+"ハルヴィン",
+"喜び同意"
+],
+[
+4,
+"So that's why I can't go with you. But if you wanna see a performance, come to any one of my shows!",
+"!カイ篇",
+"ハルヴィン",
+"喜び同意"
+]
+],
+"m02": [
+[
+1,
+"You picked me! That's so neat! Thank you!",
+"カイ篇",
+"ハルヴィン",
+"企み"
+],
+[
+2,
+"You picked me! That's so neat! Thank you!",
+"!カイ篇",
+"ハルヴィン",
+"企み"
+],
+[
+3,
+"Hang on, am I suddenly the one doing the asking?",
+"",
+"ハルヴィン",
+"焦り"
+]
+]
+},
+"Tah": {
+"m03": [
+[
+1,
+"Oh, all right. Do take care, though!",
+"",
+"タホウニア",
+""
+]
+],
+"m01": [
+[
+1,
+"Oh! You seem like a good sort. I can always tell who's worth protecting.",
+"",
+"タホウニア",
+"期待"
+],
+[
+2,
+"I'm Tahonia. I train in the Python Technique, and I'm good at keeping people safe.",
+"",
+"タホウニア",
+"期待"
+],
+[
+3,
+"Would you let me guard your army? I'd do my very best, I promise!",
+"",
+"タホウニア",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Hmm, I'm sorry, but I can't just yet.",
+"",
+"タホウニア",
+""
+],
+[
+2,
+"Once more people know your name, ask me again, please!",
+"",
+"タホウニア",
+""
+]
+],
+"m02": [
+[
+1,
+"Thank you! I won't let anyone lay a finger on you.",
+"",
+"タホウニア",
+"喜び同意"
+],
+[
+2,
+"Just stay behind me when things get rough, all right?",
+"",
+"タホウニア",
+"喜び同意"
+]
+]
+},
+"Dai": {
+"m05": [
+[
+1,
+"You got something to say to me? What a wild coincidence! I've got things to say to you!",
+"",
+"ダイトウ",
+"期待"
+],
+[
+2,
+"No matter how many times I tell Anatolia she's my woman, she doesn't believe me.",
+"",
+"ダイトウ",
+"悲しみ同意"
+],
+[
+3,
+"So I'm going to get more manly and strong in secret. Once I do that, she's sure to notice me!",
+"",
+"ダイトウ",
+"通常"
+],
+[
+4,
+"You're a pretty strong guy. I bet I'll get a lot stronger if me and you fight!",
+"カイ篇",
+"ダイトウ",
+"喜び同意"
+],
+[
+5,
+"You're pretty strong. I bet I'll get a lot stronger if me and you fight!",
+"!カイ篇",
+"ダイトウ",
+"喜び同意"
+],
+[
+6,
+"OK, you make a good offer. I'm all yours.",
+"",
+"ダイトウ",
+"ニコ"
+]
+],
+"m03": [
+[
+1,
+"You don't know how amazing I am, do you?! Don't come crying to me later. You turned me down!",
+"カイ篇",
+"ダイトウ",
+"真剣"
+],
+[
+2,
+"You don't know how amazing I am, do you?! Don't come crying to me later. You turned me down!",
+"!カイ篇",
+"ダイトウ",
+"真剣"
+]
+],
+"m08": [
+[
+1,
+"If you don't have it, say so. I'll let you off the hook this time, but you'd better bring it next time!",
+"",
+"ダイトウ",
+"呆れ2"
+]
+],
+"m06": [
+[
+1,
+"I bet lots of girls will be falling head over heels in love with me. Even Anatolia!",
+"",
+"ダイトウ",
+"安らぎ"
+],
+[
+2,
+"I don't know what you're fighting for, but you can  count on me to do a great job helping.",
+"カイ篇",
+"ダイトウ",
+"歓喜"
+],
+[
+3,
+"I don't know what you're fighting for, but you can  count on me to do a great job helping.",
+"!カイ篇",
+"ダイトウ",
+"歓喜"
+]
+],
+"m01": [
+[
+1,
+"I've made up my mind. From now on, I'll fight alongside you.",
+"カイ篇",
+"ダイトウ",
+"同意"
+],
+[
+2,
+"I've made up my mind. From now on, I'll fight alongside you.",
+"!カイ篇",
+"ダイトウ",
+"同意"
+],
+[
+3,
+"Every one of the villagers thinks I'm a loser. Every. Single. One.",
+"",
+"ダイトウ",
+"苛立ち"
+],
+[
+4,
+"I'm gonna get out of here for a bit. Once I'm gone, they'll see how much they really need me!",
+"",
+"ダイトウ",
+"同意"
+]
+],
+"m07": [
+[
+1,
+"Hang on. You asked me! Now you're gonna turn me down?! Don't you know how amazing I am?!",
+"",
+"ダイトウ",
+"驚き"
+]
+],
+"m04": [
+[
+1,
+"You got a good eye if you're talking to me!",
+"カイ篇",
+"ダイトウ",
+"喜び"
+],
+[
+2,
+"You got a good eye if you're talking to me!",
+"!カイ篇",
+"ダイトウ",
+"喜び"
+],
+[
+3,
+"But I have to protect my woman, Anatolia. So, bye!",
+"",
+"ダイトウ",
+"同意"
+]
+],
+"m02": [
+[
+1,
+"Whatever your reasons are, I'll fight with you.  I'm gonna go on a rampage!",
+"カイ篇",
+"ダイトウ",
+"喜び同意"
+],
+[
+2,
+"I dunno why I'm gonna fight with you, but I'm gonna do it! I'm gonna go on a rampage!",
+"!カイ篇",
+"ダイトウ",
+"喜び同意"
+],
+[
+3,
+"They'll be begging me to come back!",
+"",
+"ダイトウ",
+"歓喜"
+]
+]
+},
+"Ven": {
+"m03": [
+[
+1,
+"Do you have a habit of walking away from your superiors? I'll wait for you to come to your senses.",
+"MS限定_第一部_会話分岐_ベンディッツ",
+"ベンディッツ",
+"同意"
+],
+[
+2,
+"Gah! I...I suppose that's your answer for now. As you please...",
+"セオドラ篇",
+"ベンディッツ",
+"同意"
+],
+[
+3,
+"Your little defeat of me has gone to your head! But I am generosity itself! I can wait.",
+"カイ篇",
+"ベンディッツ",
+"同意"
+]
+],
+"m04": [
+[
+1,
+"You and I battled in the glorious arena. You surely sensed my sheer, terrible greatness!",
+"カイ篇",
+"ベンディッツ",
+"企み"
+],
+[
+2,
+"You have grasped, it seems, what glory there is to be had in serving MY command!",
+"レダ篇",
+"ベンディッツ",
+"企み"
+],
+[
+3,
+"Naturally, Queen, you've realized what glory you'd have, serving under my command!",
+"セオドラ篇",
+"ベンディッツ",
+"企み"
+],
+[
+4,
+"I'm sorry to report, however, that you are not fit for my employ yet. Work harder! Come back later!",
+"!セオドラ篇",
+"ベンディッツ",
+"真剣"
+],
+[
+5,
+"But I regret to inform you that your talent can't yet meet my demands. Train more. Then return.",
+"セオドラ篇",
+"ベンディッツ",
+"真剣"
+]
+],
+"m01": [
+[
+1,
+"You there! I have a proposal. Join my group!",
+"MS限定_第一部_会話分岐_ベンディッツ",
+"ベンディッツ",
+"悪意"
+],
+[
+2,
+"I have a proposal for you. You should join my group!",
+"セオドラ篇",
+"ベンディッツ",
+"悪意"
+],
+[
+3,
+"I've decided that you have promise. You beat me, after all. So you must join my group!",
+"カイ篇",
+"ベンディッツ",
+"悪意"
+],
+[
+4,
+"Few have any skill that's worth a fig these days, and I rarely recruit those that do. Take the compliment!",
+"MS限定_第一部_会話分岐_ベンディッツ",
+"ベンディッツ",
+"喜び"
+],
+[
+5,
+"Few have any skill that's worth a fig these days, and I rarely recruit those that do. Enjoy the compliment!",
+"セオドラ篇",
+"ベンディッツ",
+"喜び"
+],
+[
+6,
+"You won't get this offer again—not from me! You'll regret it if you turn ME down!",
+"カイ篇",
+"ベンディッツ",
+"喜び"
+],
+[
+7,
+"I'm bringing you in on the ground floor of my ambitious rise. So this is where you agree!",
+"MS限定_第一部_会話分岐_ベンディッツ",
+"ベンディッツ",
+"喜び同意"
+],
+[
+8,
+"I'm bringing you in on the ground floor of my ambitious rise. So I'm sure you'll agree!",
+"セオドラ篇",
+"ベンディッツ",
+"喜び同意"
+],
+[
+9,
+"I've got nowhere to go but up! So be glad you're getting in on the ground floor here.",
+"カイ篇",
+"ベンディッツ",
+"喜び同意"
+]
+],
+"m02": [
+[
+1,
+"I will inevitably be grabbing hold of vast amounts of territory. You will be making history—with ME!",
+"MS限定_第一部_会話分岐_ベンディッツ",
+"ベンディッツ",
+"喜び同意"
+],
+[
+2,
+"Ooh! I'd grab myself vast amounts of territory if you were in my employ!",
+"セオドラ篇",
+"ベンディッツ",
+"喜び同意"
+],
+[
+3,
+"I will inevitably be grabbing hold of vast amounts of territory. You will be making history—with ME!",
+"カイ篇",
+"ベンディッツ",
+"喜び同意"
+],
+[
+4,
+"So from now on, you have the great honor of being subordinate to my demands! Ha HA!",
+"MS限定_第一部_会話分岐_ベンディッツ",
+"ベンディッツ",
+"歓喜"
+],
+[
+5,
+"I have the highest respect of your power, and will place higher demands on you than others! Ha HA!",
+"セオドラ篇",
+"ベンディッツ",
+"歓喜"
+],
+[
+6,
+"I will wrap you around my little finger and exploit you to the fullest. Rely on me! Ha HA!",
+"カイ篇",
+"ベンディッツ",
+"歓喜"
+]
+]
+},
+"Aur": {
+"m04": [
+[
+1,
+"Forgive me. I can't join you just yet.",
+"",
+"アウロラ",
+""
+],
+[
+2,
+"Gather more renown, and I'll know your resolve is real.",
+"",
+"アウロラ",
+""
+]
+],
+"m02": [
+[
+1,
+"Then let us walk forward together.",
+"",
+"アウロラ",
+"喜び同意"
+],
+[
+2,
+"My spear is yours. Let the light go where you go.",
+"",
+"アウロラ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Very well. I'll pray for your safe journey.",
+"",
+"アウロラ",
+""
+]
+],
+"m01": [
+[
+1,
+"You've come a long way, haven't you? I can see it in how you stand.",
+"",
+"アウロラ",
+"期待"
+],
+[
+2,
+"I am Aurora. I came down from Yu Phas to stand against the dark.",
+"",
+"アウロラ",
+"期待"
+],
+[
+3,
+"If your fight leads where I think it does, I'd like to be there with you.",
+"",
+"アウロラ",
+"期待"
+]
+]
+},
+"Seo": {
+"m04": [
+[
+1,
+"You? You haven't earned that right yet.",
+"",
+"セオドラ",
+""
+],
+[
+2,
+"A queen allies only with those of great renown. Come back when you have it.",
+"",
+"セオドラ",
+""
+]
+],
+"m02": [
+[
+1,
+"Very well. Saramis's queen fights at your side.",
+"",
+"セオドラ",
+"喜び同意"
+],
+[
+2,
+"Do not misunderstand. I'm doing this because I chose to.",
+"",
+"セオドラ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Hmph. Then I shall carve my own path.",
+"",
+"セオドラ",
+""
+]
+],
+"m01": [
+[
+1,
+"You there. You've been making quite a name for yourself, I hear.",
+"",
+"セオドラ",
+"期待"
+],
+[
+2,
+"I am Theodora, Queen of Saramis. I do not bow, and I do not retreat.",
+"",
+"セオドラ",
+"期待"
+],
+[
+3,
+"But I can recognize a worthy cause. Shall we join forces?",
+"",
+"セオドラ",
+"期待"
+]
+]
+},
+"Kou": {
+"m02": [
+[
+1,
+"Wonderful. I won't disappoint you.",
+"",
+"コウカ",
+"喜び同意"
+],
+[
+2,
+"Leave the distant foes to me. They won't know what hit them.",
+"",
+"コウカ",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Ah, I see. Perhaps another time.",
+"",
+"コウカ",
+""
+]
+],
+"m04": [
+[
+1,
+"Hmm, I think I'll wait a little longer.",
+"",
+"コウカ",
+""
+],
+[
+2,
+"When your name is better known, I'll be glad to join you.",
+"",
+"コウカ",
+""
+]
+],
+"m01": [
+[
+1,
+"Oh? You seem interested in magic. Or perhaps just in a capable mage?",
+"",
+"コウカ",
+"期待"
+],
+[
+2,
+"I'm Hong Hua. I trained in the arts of Kunlun. My spells are quick and precise.",
+"",
+"コウカ",
+"期待"
+],
+[
+3,
+"If you have room for one more in your army, I'd like to be considered.",
+"",
+"コウカ",
+"期待"
+]
+]
+},
+"Hri": {
+"m01": [
+[
+1,
+"Well, well. A commander out for a stroll. Looking for someone clever, perhaps?",
+"",
+"キリーク",
+"期待"
+],
+[
+2,
+"Battles are won with the head as much as the arm. I happen to have both.",
+"",
+"キリーク",
+"期待"
+],
+[
+3,
+"Take me on, and I'll make your enemies dance to whatever tune you like.",
+"",
+"キリーク",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Hmm, I don't back unknown names, I'm afraid.",
+"",
+"キリーク",
+""
+],
+[
+2,
+"Raise your renown a bit, and you'll find me much more agreeable.",
+"",
+"キリーク",
+""
+]
+],
+"m02": [
+[
+1,
+"Splendid. Let's make the enemy regret showing up.",
+"",
+"キリーク",
+"喜び同意"
+],
+[
+2,
+"Leave the dirty tricks to me. You just enjoy the results.",
+"",
+"キリーク",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Ah, a pity. Do call if you change your mind.",
+"",
+"キリーク",
+""
+]
+]
+},
+"Ism": {
+"m04": [
+[
+1,
+"...Sorry. I don't know you well enough yet.",
+"",
+"イシュマール",
+""
+],
+[
+2,
+"And your name isn't one I've heard much. Maybe later.",
+"",
+"イシュマール",
+""
+]
+],
+"m01": [
+[
+1,
+"...You've been looking at me for a while. Did you need something?",
+"",
+"イシュマール",
+"期待"
+],
+[
+2,
+"I'm Eshmel. Just a spear and a long road. That's all I have.",
+"",
+"イシュマール",
+"期待"
+],
+[
+3,
+"But if you're fighting for something worth it... I could fight beside you.",
+"",
+"イシュマール",
+"期待"
+]
+],
+"m02": [
+[
+1,
+"All right. I'll do what I can.",
+"",
+"イシュマール",
+"喜び同意"
+],
+[
+2,
+"Wherever this goes, I won't turn back. You have my word.",
+"",
+"イシュマール",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"I see. Then our roads split here, for now.",
+"",
+"イシュマール",
+""
+]
+]
+},
+"Bel": {
+"m03": [
+[
+1,
+"Fine. I didn't need your answer anyway.",
+"",
+"ベルトラン",
+""
+]
+],
+"m01": [
+[
+1,
+"You. You're the one leading that army everyone's talking about.",
+"",
+"ベルトラン",
+"期待"
+],
+[
+2,
+"I fight for my freedom, and for no one's chains. But I respect strength.",
+"",
+"ベルトラン",
+"期待"
+],
+[
+3,
+"If you fight for something worth it, I'll lend you my blade.",
+"",
+"ベルトラン",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"No. Your name doesn't carry enough weight yet.",
+"",
+"ベルトラン",
+""
+],
+[
+2,
+"Earn the renown to match your ambition. Then ask.",
+"",
+"ベルトラン",
+""
+]
+],
+"m02": [
+[
+1,
+"Then it's settled. Don't make me regret it.",
+"",
+"ベルトラン",
+"喜び同意"
+],
+[
+2,
+"Give me an enemy worth facing, and I'll cut them down.",
+"",
+"ベルトラン",
+"喜び同意"
+]
+]
+},
+"Gol": {
+"m07": [
+[
+1,
+"Bwahaha! Chickened out, huh? I don't blame ya.",
+"!カイ篇",
+"ゴライアス",
+"歓喜"
+],
+[
+2,
+"Aw, makes sense! You guys are plenty strong without me anyway. Give me a shout if you need anything.",
+"カイ篇",
+"ゴライアス",
+"企み"
+]
+],
+"m05": [
+[
+1,
+"You want me to join your team, huh? You must be pretty brave.",
+"!カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+2,
+"Cai, always on the move! Are you here to ask for me to join your team?",
+"カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+3,
+"Most people won't even talk to me. They even see the Butcher's face, and they go running.",
+"!カイ篇",
+"ゴライアス",
+"悪意"
+],
+[
+4,
+"I should probably stick with Bertrand. He's my brother, after all. But I'm rooting for you too...",
+"カイ篇",
+"ゴライアス",
+"悪意"
+],
+[
+5,
+"Since you're so gutsy, I'll make you an offer. See, with all the fightin', I'm starving something fierce.",
+"!カイ篇",
+"ゴライアス",
+"期待"
+],
+[
+6,
+"Tell you what. I'll make an offer. See, I've been starving something fierce.",
+"カイ篇",
+"ゴライアス",
+"期待"
+],
+[
+7,
+"The arena food they're feeding me and my buddy Bertrand just ain't doing the trick.",
+"!カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+8,
+"The battles lately have been TOUGH, and the food in the arena just ain't doing the trick.",
+"カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+9,
+"Gimme a heap of some tasty meats, and I might consider joining your team! Bwahaha!",
+"",
+"ゴライアス",
+"歓喜"
+]
+],
+"m08": [
+[
+1,
+"What? You don't have the meat you promised! Get lost before I break something.",
+"!カイ篇",
+"ゴライアス",
+"呆れ2"
+],
+[
+2,
+"Bwahaha! You tricked me. That's OK—if you had it, I'd be in a real bind.",
+"カイ篇",
+"ゴライアス",
+"悪意"
+]
+],
+"m03": [
+[
+1,
+"Oh, gotcha. OK. Sorry I wasted your time.",
+"!カイ篇",
+"ゴライアス",
+"悲しみ同意"
+],
+[
+2,
+"Makes sense—you're plenty strong on your own. Well, gimme a shout if you need anything.",
+"カイ篇",
+"ゴライアス",
+"悲しみ同意"
+]
+],
+"m01": [
+[
+1,
+"Hey! Got a question. Can I pal around with you and your buddies?",
+"!カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+2,
+"Hey, Cai! Nose to the grind, huh? Heh heh. Always workin' hard—that's why ya beat me!",
+"カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+3,
+"I've been in the arena for years now, and I wanna learn more about the fighters on the outside.",
+"!カイ篇",
+"ゴライアス",
+""
+],
+[
+4,
+"Y'know, it's weird...I kinda wanna help you out.",
+"カイ篇",
+"ゴライアス",
+""
+],
+[
+5,
+"But it's OK if you're not interested... I'll get by.",
+"!カイ篇",
+"ゴライアス",
+"困り"
+],
+[
+6,
+"Whaddaya say? Want the Butcher on your side?",
+"カイ篇",
+"ゴライアス",
+"期待"
+]
+],
+"m06": [
+[
+1,
+"Whaaa! You cooked up all that food?",
+"",
+"ゴライアス",
+"驚き"
+],
+[
+2,
+"And you're really gonna give it to me?! Dang... Well, a promise is a promise.",
+"",
+"ゴライアス",
+"同意"
+],
+[
+3,
+"I don't wanna leave Bertrand in the lurch, but I'll give you a hand.",
+"!カイ篇",
+"ゴライアス",
+"企み"
+],
+[
+4,
+"I don't wanna leave Bertrand in the lurch, but I guess I'll give you a hand, little buddy.",
+"カイ篇",
+"ゴライアス",
+"企み"
+],
+[
+5,
+"You can count on me from now on. I'll pummel the other guys into the ground, no matter who they are!",
+"",
+"ゴライアス",
+"喜び同意"
+]
+],
+"m04": [
+[
+2,
+"Huh? You want me to join your team?",
+"!カイ篇",
+"ゴライアス",
+"呆れ2"
+],
+[
+3,
+"Ooh, don't tell me. You're looking for someone to join your crew?",
+"カイ篇",
+"ゴライアス",
+"同意"
+],
+[
+4,
+"Bwahaha! You got guts. So I'll let you go home without any broken bones.",
+"!カイ篇",
+"ゴライアス",
+"悪意"
+],
+[
+5,
+"Wish I could help ya out, but I gotta stick with Bertrand. He's my brother!",
+"カイ篇",
+"ゴライアス",
+"深刻"
+]
+],
+"m02": [
+[
+1,
+"Ya sure? Woohoo, thanks!",
+"!カイ篇",
+"ゴライアス",
+"驚き"
+],
+[
+2,
+"Bwahaha. I knew you'd say that!",
+"カイ篇",
+"ゴライアス",
+"歓喜"
+],
+[
+3,
+"You watch. No matter who we go up against, I'll pummel 'em into the ground!",
+"",
+"ゴライアス",
+"喜び同意"
+]
+]
+},
+"Orh": {
+"m03": [
+[
+1,
+"I see. That's all right.",
+"",
+"オルヘル",
+""
+]
+],
+"m01": [
+[
+1,
+"...Oh. You noticed me. Most people pretend not to.",
+"",
+"オルヘル",
+"期待"
+],
+[
+2,
+"I'm Orchel. I'm stronger than I look. Much stronger, actually.",
+"",
+"オルヘル",
+"期待"
+],
+[
+3,
+"If you'll have me... I'd like to see where your road takes you.",
+"",
+"オルヘル",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Sorry... I don't think I can go with you yet.",
+"",
+"オルヘル",
+""
+],
+[
+2,
+"Maybe when more people know your name.",
+"",
+"オルヘル",
+""
+]
+],
+"m02": [
+[
+1,
+"Thank you. I'll do my best for you.",
+"",
+"オルヘル",
+"喜び同意"
+],
+[
+2,
+"Don't worry. I won't hold back.",
+"",
+"オルヘル",
+"喜び同意"
+]
+]
+},
+"Guj": {
+"m07": [
+[
+1,
+"You sure about that? A chance like this comes along once in a thousand years!",
+"!セオドラ篇",
+"グザラン",
+"悲しみ否定"
+],
+[
+2,
+"Aha, rejection! Interesting. Well, I'll be around when you change your mind.",
+"セオドラ篇",
+"グザラン",
+"悲しみ否定"
+]
+],
+"m02": [
+[
+1,
+"I promise this'll be a good time had by all. The biggest time, the BEST time!",
+"!セオドラ篇",
+"グザラン",
+"喜び"
+],
+[
+2,
+"Just what I'd expect, Queen. You like to stand shoulder to shoulder with strong comrades.",
+"セオドラ篇",
+"グザラン",
+"喜び"
+],
+[
+3,
+"Ha ha! A new Guzran legend starts now!",
+"!セオドラ篇",
+"グザラン",
+"歓喜"
+],
+[
+4,
+"You won't regret choosing the Unkillable Guzran!",
+"セオドラ篇",
+"グザラン",
+"歓喜"
+]
+],
+"m05": [
+[
+1,
+"Looks like this could be your lucky day. I bet you're someone who goes for what they want.",
+"!セオドラ篇",
+"グザラン",
+"同意"
+],
+[
+2,
+"Hitting me up shows that you know a good hire when you see one, Queen of the Saramis.",
+"セオドラ篇",
+"グザラン",
+"同意"
+],
+[
+3,
+"I just call it like I see it. And I think things could get really interesting with you.",
+"!セオドラ篇",
+"グザラン",
+"安らぎ"
+],
+[
+4,
+"I am a veteran talent around here. All the mercs in shouting distance owe Guzran for training 'em up.",
+"セオドラ篇",
+"グザラン",
+"安らぎ"
+],
+[
+5,
+"I'm a legend among mercenaries! Everyone owes ol' Guzran for training 'em up from little mercs.",
+"!セオドラ篇",
+"グザラン",
+"歓喜"
+],
+[
+6,
+"I'll always tell you how I see it. And what I see... is that it'll be more interesting with you around!",
+"セオドラ篇",
+"グザラン",
+"歓喜"
+],
+[
+7,
+"So need an ally? I'm your Guzran! And I've got a great deal going, just for you!",
+"!セオドラ篇",
+"グザラン",
+"ニコ"
+],
+[
+8,
+"And I have been bored lately. Glad to join your brigade. I've got a great deal going, just for you!",
+"セオドラ篇",
+"グザラン",
+"ニコ"
+]
+],
+"m03": [
+[
+1,
+"Uh, you sure about that? What, think I'm a lot of hot air? I'm the real deal!",
+"!セオドラ篇",
+"グザラン",
+"驚き"
+],
+[
+2,
+"Now that's a shame. I hope you don't think I'm just a lot of hot air. I'm the real deal.",
+"セオドラ篇",
+"グザラン",
+"驚き"
+]
+],
+"m01": [
+[
+1,
+"I knew today was gonna get interesting. This will be the start of some epic times!",
+"!セオドラ篇",
+"グザラン",
+"悪意"
+],
+[
+2,
+"Oh, Queen Theodora! You must want to add me to your brigade!",
+"セオドラ篇",
+"グザラン",
+"悪意"
+],
+[
+3,
+"So you want to hire the Unkillable Guzran...",
+"!セオドラ篇",
+"グザラン",
+"喜び同意"
+],
+[
+4,
+"You must've heard that I'm so strong I slew a thousand foes at once. A single chop, all dead!",
+"セオドラ篇",
+"グザラン",
+"喜び同意"
+],
+[
+5,
+"You'll be getting a whole lot of mercenary—that's for sure! So we gonna get this show on the road?",
+"!セオドラ篇",
+"グザラン",
+"企み"
+],
+[
+6,
+"I'd be a hell of a recruit. Now, that was a pretty good pitch, right?",
+"セオドラ篇",
+"グザラン",
+"企み"
+]
+],
+"m08": [
+[
+1,
+"Ha! You don't have what I asked for! No problem. I'll be around when you do.",
+"!セオドラ篇",
+"グザラン",
+"歓喜"
+],
+[
+2,
+"Sorry, but you don't have what I asked for. Not to worry. I'll be around when you do.",
+"セオドラ篇",
+"グザラン",
+"喜び同意"
+]
+],
+"m06": [
+[
+1,
+"I knew you'd come through. Good doing business with you.",
+"!セオドラ篇",
+"グザラン",
+"喜び同意"
+],
+[
+2,
+"Just what I'd expect, Queen! Bold decisions! Now, my incredible powers are at your command.",
+"セオドラ篇",
+"グザラン",
+"喜び同意"
+],
+[
+3,
+"OK, let's make it epic! That's what you get when you hang out with the Unkillable Guzran!",
+"!セオドラ篇",
+"グザラン",
+"悪意"
+],
+[
+4,
+"You won't regret hiring the Unkillable Guzran!",
+"セオドラ篇",
+"グザラン",
+"悪意"
+]
+],
+"m04": [
+[
+1,
+"Huh, you trying to get in on the Guzran action? I don't think it's our time. Not yet!",
+"!セオドラ篇",
+"グザラン",
+"企み"
+],
+[
+2,
+"Hey, you trying to get in on the Guzran action? I figured that you had an eye for a good hire.",
+"セオドラ篇",
+"グザラン",
+"企み"
+],
+[
+3,
+"I like a good time! An interesting time! Someone who's really living life!",
+"!セオドラ篇",
+"グザラン",
+"悲しみ否定"
+],
+[
+4,
+"But...I'm sorry to say I don't think you can keep up with me. I'll be around once you can though.",
+"セオドラ篇",
+"グザラン",
+"悲しみ否定"
+]
+]
+},
+"Sop": {
+"m03": [
+[
+1,
+"Oh dear... Well, keep me in mind, OK?",
+"!セオドラ篇",
+"ソフィア",
+"喜び同意"
+],
+[
+2,
+"Oh dear... Well, keep me in mind, alright? I'd be glad to help.",
+"セオドラ篇",
+"ソフィア",
+"喜び同意"
+]
+],
+"m04": [
+[
+1,
+"Oh, you'd like my help? That's really nice to hear.",
+"!セオドラ篇",
+"ソフィア",
+"喜び"
+],
+[
+2,
+"Oh, you'd like my help? That's really nice to hear.",
+"セオドラ篇",
+"ソフィア",
+"喜び"
+],
+[
+3,
+"But I don't know you well enough yet. So, I'm sorry to say no.",
+"!セオドラ篇",
+"ソフィア",
+"悲しみ否定"
+],
+[
+4,
+"But I'm not sure I could do right by you. I'm sorry to say you're a bit intimidating, Your Majesty!",
+"セオドラ篇",
+"ソフィア",
+"悲しみ否定"
+]
+],
+"m01": [
+[
+1,
+"Do you need a healer? You might think about adding me to your group!",
+"!セオドラ篇",
+"ソフィア",
+"喜び同意"
+],
+[
+2,
+"Do you need a healer? You might think about adding me to your group!",
+"セオドラ篇",
+"ソフィア",
+"喜び同意"
+],
+[
+3,
+"I've been of good use with temple work, so I'm sure I'd do well. Pretty sure, anyway!",
+"!セオドラ篇",
+"ソフィア",
+"ニコ"
+],
+[
+4,
+"I'm great with temple work, so I'm sure I'd do well. Pretty sure, anyway!",
+"セオドラ篇",
+"ソフィア",
+"ニコ"
+]
+],
+"m02": [
+[
+1,
+"Thank you! That'll finally earn me enough to— uh, nothing!",
+"!セオドラ篇",
+"ソフィア",
+"焦り"
+],
+[
+2,
+"Thank you! That'll finally earn me enough to— uh, nothing!",
+"セオドラ篇",
+"ソフィア",
+"焦り"
+],
+[
+3,
+"I'm so happy that I can help your group, and I can't wait to work for you!",
+"!セオドラ篇",
+"ソフィア",
+"歓喜"
+],
+[
+4,
+"I'm so happy that I can help your group, and I promise that I'll do my very best!",
+"セオドラ篇",
+"ソフィア",
+"歓喜"
+]
+]
+},
+"Asw": {
+"m01": [
+[
+1,
+"You walked right into my line of sight. Lucky for you, I don't shoot friends.",
+"",
+"アスワン",
+"期待"
+],
+[
+2,
+"I'm Aswan. If I can see it, I can hit it. That's not a boast, just a fact.",
+"",
+"アスワン",
+"期待"
+],
+[
+3,
+"Your army could use someone like me watching from afar, I think.",
+"",
+"アスワン",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Not yet. I only aim for causes worth the arrow.",
+"",
+"アスワン",
+""
+],
+[
+2,
+"Come back once your name means something.",
+"",
+"アスワン",
+""
+]
+],
+"m02": [
+[
+1,
+"Good choice. I'll keep your enemies at a distance.",
+"",
+"アスワン",
+"喜び同意"
+],
+[
+2,
+"Permanently, if need be.",
+"",
+"アスワン",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Fine. Watch your back out there.",
+"",
+"アスワン",
+""
+]
+]
+},
+"Tro": {
+"m01": [
+[
+1,
+"Heh. Don't let the gray hair fool you, youngster. These fists still hit plenty hard.",
+"",
+"トロイア",
+"期待"
+],
+[
+2,
+"I've fought more battles than you've had hot meals. Experience counts for something.",
+"",
+"トロイア",
+"期待"
+],
+[
+3,
+"How about it? Let an old warrior show your army a thing or two.",
+"",
+"トロイア",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Not yet, youngster. You're still a nobody.",
+"",
+"トロイア",
+""
+],
+[
+2,
+"Earn yourself a reputation first. Then come see me.",
+"",
+"トロイア",
+""
+]
+],
+"m02": [
+[
+1,
+"Ha! That's the spirit. Let's go knock some heads.",
+"",
+"トロイア",
+"喜び同意"
+],
+[
+2,
+"Watch and learn, now. I'll teach you all the tricks.",
+"",
+"トロイア",
+"喜び同意"
+]
+],
+"m03": [
+[
+1,
+"Hmph. Young folks never know a good deal.",
+"",
+"トロイア",
+""
+]
+]
+},
+"Mar": {
+"m03": [
+[
+1,
+"Hmph. Your loss. Come find me when you want to win.",
+"",
+"マーズ",
+""
+]
+],
+"m01": [
+[
+1,
+"You there. You carry yourself like someone who's seen real battle.",
+"",
+"マーズ",
+"期待"
+],
+[
+2,
+"I am Mars. Where war rages, I am never far behind. And your fights interest me.",
+"",
+"マーズ",
+"期待"
+],
+[
+3,
+"Lend me a place in your ranks, and I'll show you what true strength looks like.",
+"",
+"マーズ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"You? Your name hasn't even reached the arenas yet.",
+"",
+"マーズ",
+""
+],
+[
+2,
+"Earn some renown worthy of a god's attention. Then we'll talk.",
+"",
+"マーズ",
+""
+]
+],
+"m02": [
+[
+1,
+"Ha! A fine choice. Point me at your enemies.",
+"",
+"マーズ",
+"喜び同意"
+],
+[
+2,
+"Just don't fall behind me. I won't wait for anyone on the battlefield.",
+"",
+"マーズ",
+"喜び同意"
+]
+]
+},
+"Kra": {
+"m03": [
+[
+1,
+"No? Ha, fair enough. I'll be around.",
+"",
+"クラプカ",
+""
+]
+],
+"m01": [
+[
+1,
+"Hah! You look like you could use a sturdy pair of hands. Here I am!",
+"",
+"クラプカ",
+"期待"
+],
+[
+2,
+"I can take a beating and patch folks up after. Not much knocks me down.",
+"",
+"クラプカ",
+"期待"
+],
+[
+3,
+"Let me join you. I'll keep your people standing, no matter what.",
+"",
+"クラプカ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Hmm, not just yet, friend.",
+"",
+"クラプカ",
+""
+],
+[
+2,
+"Get your name around a bit more. Then I'm in!",
+"",
+"クラプカ",
+""
+]
+],
+"m02": [
+[
+1,
+"Excellent! You've got yourself a stalwart ally.",
+"",
+"クラプカ",
+"喜び同意"
+],
+[
+2,
+"Send the hardest hits my way. I'll take them all!",
+"",
+"クラプカ",
+"喜び同意"
+]
+]
+},
+"Cla": {
+"m03": [
+[
+1,
+"That's fine. My forge is always warm if you change your mind.",
+"",
+"クレール",
+""
+]
+],
+"m01": [
+[
+1,
+"Oh! Sorry, I was just admiring your gear. Somebody ought to take better care of it.",
+"",
+"クレール",
+"期待"
+],
+[
+2,
+"I'm Credna. Forge, hammer, a bit of foresight... I handle all of it.",
+"",
+"クレール",
+"期待"
+],
+[
+3,
+"How about I come along? Your weapons will thank you, and so will you.",
+"",
+"クレール",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Hmm, I'd love to, but I can't see it happening just yet.",
+"",
+"クレール",
+""
+],
+[
+2,
+"Make more of a name for yourself first. Then come back and ask me again.",
+"",
+"クレール",
+""
+]
+],
+"m02": [
+[
+1,
+"Great! I'll start with that dented blade of yours.",
+"",
+"クレール",
+"喜び同意"
+],
+[
+2,
+"And when it's time to fight, this hammer works on more than just metal.",
+"",
+"クレール",
+"喜び同意"
+]
+]
+},
+"Pep": {
+"m03": [
+[
+1,
+"Are you concerned that our radiant presence will shine too brightly? Fear not, if so!",
+"",
+"ペペ",
+"悲しみ同意"
+]
+],
+"m01": [
+[
+1,
+"Oh! You wish to stand side by side in battle with the king of Brigid, do you?",
+"",
+"ペペ",
+"驚き"
+],
+[
+2,
+"Haha! We deem it a worthy request from one who has bested us in competition. So why not!",
+"",
+"ペペ",
+"悪意"
+],
+[
+3,
+"Consider our strength yours. We will champion your every cause. A great honor, we're sure!",
+"",
+"ペペ",
+"ニコ"
+]
+],
+"m02": [
+[
+1,
+"Then your path and ours are joined as one. May the spirits watch over this happy union!",
+"カイ篇",
+"ペペ",
+"歓喜"
+],
+[
+2,
+"Then your path and ours are joined as one. The spirits are surely watching over you!",
+"セオドラ篇",
+"ペペ",
+"歓喜"
+]
+]
+},
+"Zac": {
+"m03": [
+[
+1,
+"Damn it! And I asked all proper-like! Would it kill ya to be nice?",
+"!カイ篇",
+"ザーコネ",
+"苛立ち"
+],
+[
+2,
+"Damn it! You're really gonna keep on messing with me, huh? Would it kill ya to be nice?",
+"カイ篇",
+"ザーコネ",
+"苛立ち"
+]
+],
+"m01": [
+[
+1,
+"Hey, you're still in the Heroic Games, aren't ya?",
+"!カイ篇",
+"ザーコネ",
+"同意"
+],
+[
+2,
+"Ugh! I hate asking you for anything, but...",
+"カイ篇",
+"ザーコネ",
+"同意"
+],
+[
+3,
+"Can I join your crew? I'm not part of anyone's team.",
+"!カイ篇",
+"ザーコネ",
+""
+],
+[
+4,
+"Can I join your crew? My whole Gaia Brigade is, you know...gone.",
+"カイ篇",
+"ザーコネ",
+""
+],
+[
+5,
+"I've got nowhere to go and nothing to do. I guess what I need...is someone to take me in.",
+"",
+"ザーコネ",
+"苦笑い"
+]
+],
+"m04": [
+[
+1,
+"What? Will I join your crew?",
+"",
+"ザーコネ",
+"悲しみ同意"
+],
+[
+2,
+"Hey, I got beat in the games! Don't yak at me like we're buddies or something.",
+"!カイ篇",
+"ザーコネ",
+"敵意"
+],
+[
+3,
+"You beat the snot out of me, and now you're gonna just yak at me like we're buddies?",
+"カイ篇",
+"ザーコネ",
+"敵意"
+]
+],
+"m02": [
+[
+1,
+"You kind of get me, right? Good, then I can get back to doing my thing.",
+"",
+"ザーコネ",
+"歓喜"
+],
+[
+2,
+"Hm? No, I don't mean that. I'm turning over a new leaf! Heh heh...",
+"",
+"ザーコネ",
+"喜び否定"
+]
+]
+},
+"Car": {
+"m03": [
+[
+1,
+"All right. The earth will keep humming for you.",
+"",
+"カーラ",
+""
+]
+],
+"m01": [
+[
+1,
+"The earth hums under your feet. Do you hear it? No? Well, I do.",
+"",
+"カーラ",
+"期待"
+],
+[
+2,
+"I'm Kalla. Bow, song and soil, I know them all quite well.",
+"",
+"カーラ",
+"期待"
+],
+[
+3,
+"Your army seems a lively bunch. Mind if I join the hunt?",
+"",
+"カーラ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Mm, not yet. Your roots aren't deep enough.",
+"",
+"カーラ",
+""
+],
+[
+2,
+"Grow your renown a little more, and I'll answer differently.",
+"",
+"カーラ",
+""
+]
+],
+"m02": [
+[
+1,
+"Lovely! I'll sing us a good hunting chant.",
+"",
+"カーラ",
+"喜び同意"
+],
+[
+2,
+"And whatever we're chasing won't get far from my arrows.",
+"",
+"カーラ",
+"喜び同意"
+]
+]
+},
+"Ann": {
+"m03": [
+[
+1,
+"Aw, really? Your loss!",
+"",
+"アンナ",
+""
+]
+],
+"m01": [
+[
+1,
+"Hey hey! Looking for someone tough? Because you just found her!",
+"",
+"アンナ",
+"期待"
+],
+[
+2,
+"Me and my elephant can trample any formation. They never see it coming!",
+"",
+"アンナ",
+"期待"
+],
+[
+3,
+"So what do you say? Want some real stomping power in your army?",
+"",
+"アンナ",
+"期待"
+]
+],
+"m04": [
+[
+1,
+"Hmm, not yet. I don't charge for nobodies!",
+"",
+"アンナ",
+""
+],
+[
+2,
+"Get yourself some fame first, then we'll talk!",
+"",
+"アンナ",
+""
+]
+],
+"m02": [
+[
+1,
+"Yes! Let's go flatten some enemies!",
+"",
+"アンナ",
+"喜び同意"
+],
+[
+2,
+"Just stay out of the way when we charge, okay?",
+"",
+"アンナ",
+"喜び同意"
+]
+]
+}
+}

@@ -1,0 +1,1 @@
+Auto: units 15 | no battalion ['Noctula', 'Dante'] | other battalion ['Leda:Troupe of Aesobos'] | shared [['Leda', 'Ursula']]

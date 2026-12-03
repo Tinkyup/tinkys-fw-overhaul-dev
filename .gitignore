@@ -1,0 +1,16 @@
+# Build outputs: package.sh recreates these on every run
+/deliver195/
+/excl/
+/nodiff/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# upstream clone metadata of repo/fefw-editor (kept on disk, not uploaded)
+.git_upstream/

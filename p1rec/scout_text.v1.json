@@ -1,0 +1,989 @@
+{
+ "Fot": {
+  "key": "フォトナ",
+  "en": [
+   "Hm? I felt the threads of fate tug when you\nwalked over. How curious.",
+   "Your path is tangled with mine, it seems. Fate\nrarely lies about such things.",
+   "So, shall I walk beside you for a while? I promise\nto make it interesting."
+  ],
+  "en2": [
+   "Wonderful! Let's see where the threads lead us.",
+   "I'll keep a close eye on your fortune. Do try to\nkeep up."
+  ],
+  "en3": [
+   "Oh? Then fate will simply bring us together again."
+  ],
+  "en4": [
+   "Hmm... The threads aren't quite ready to bind yet.",
+   "Make a bigger name for yourself first. Then ask\nagain."
+  ],
+  "cn": [
+   "嗯？你走过来时，我感到命运之线被牵动了。\n真有意思。",
+   "看来你的道路与我的交织在一起。\n命运在这种事上很少说谎。",
+   "那么，要我陪你走一段路吗？\n我保证会很有趣的。"
+  ],
+  "cn2": [
+   "太好了！让我们看看命运之线会通往何方。",
+   "我会好好关照你的运势的。\n可要跟上哦。"
+  ],
+  "cn3": [
+   "哦？那命运自会让我们再次相遇。"
+  ],
+  "cn4": [
+   "嗯……命运之线还没到相连的时候。",
+   "先让自己声名更盛些，\n再来问我吧。"
+  ],
+  "gold": {
+   "m05": {
+    "en": [
+     "Oh? You want me to come along? How bold of you.\nI do like bold.",
+     "Fate has smiled on you plenty, I'm sure. But my\ncompany isn't something fate hands out for free.",
+     "Bring me a truly extravagant offering, and I'll\nwalk beside you. That's my price."
+    ],
+    "cn": [
+     "哦？你想让我同行？真大胆呢。\n我喜欢大胆的人。",
+     "命运一定已经眷顾你很多次了。\n但我的陪伴可不是命运白白赠予的。",
+     "带来一份真正奢华的供奉，\n我就与你同行。这就是我的价码。"
+    ]
+   },
+   "m06": {
+    "en": [
+     "My, my! Now that's an offering worthy of a goddess.",
+     "Very well. From now on, your fortune is in my hands."
+    ],
+    "cn": [
+     "哎呀呀！这才是配得上女神的供奉。",
+     "好吧。从现在起，你的命运就交到我手中了。"
+    ]
+   },
+   "m07": {
+    "en": [
+     "No? Then fate will simply have to wait for you."
+    ],
+    "cn": [
+     "不要？那命运就只好等你了。"
+    ]
+   },
+   "m08": {
+    "en": [
+     "Hmm, that's not nearly enough, I'm afraid.",
+     "Come back when your purse is as heavy as your\nambition."
+    ],
+    "cn": [
+     "嗯，这可远远不够哦。",
+     "等你的钱袋和你的野心一样沉甸甸时\n再来吧。"
+    ]
+   }
+  }
+ },
+ "Mar": {
+  "key": "マーズ",
+  "en": [
+   "You there. You carry yourself like someone who's\nseen real battle.",
+   "I am Mars. Where war rages, I am never far behind.\nAnd your fights interest me.",
+   "Lend me a place in your ranks, and I'll show you\nwhat true strength looks like."
+  ],
+  "en2": [
+   "Ha! A fine choice. Point me at your enemies.",
+   "Just don't fall behind me. I won't wait for\nanyone on the battlefield."
+  ],
+  "en3": [
+   "Hmph. Your loss. Come find me when you want to win."
+  ],
+  "en4": [
+   "You? Your name hasn't even reached the arenas yet.",
+   "Earn some renown worthy of a god's attention.\nThen we'll talk."
+  ],
+  "cn": [
+   "喂，你。看你的样子，\n是经历过真正战斗的人。",
+   "我是马尔斯。哪里有战火，哪里就有我。\n你的战斗让我很感兴趣。",
+   "让我加入你的队伍吧，\n我会让你见识什么才是真正的力量。"
+  ],
+  "cn2": [
+   "哈！好选择。把敌人指给我看吧。",
+   "只是别落在我后面。\n在战场上我可不会等任何人。"
+  ],
+  "cn3": [
+   "哼。是你的损失。想赢的时候再来找我。"
+  ],
+  "cn4": [
+   "你？你的名字连竞技场都还没传遍。",
+   "先赢得值得神明关注的名声，\n然后我们再谈。"
+  ]
+ },
+ "Smi": {
+  "key": "スミルノス",
+  "en": [
+   "Ah, you've noticed me. Good. Few look up from\nthe ground long enough.",
+   "I am Smyrnos. Knowledge and thunder are both mine\nto command.",
+   "Your army could use a wiser head, I think. Shall I\nlend you mine?"
+  ],
+  "en2": [
+   "A sensible answer. I expected nothing less.",
+   "Listen to my counsel, and the storm will fall on\nyour enemies, not on you."
+  ],
+  "en3": [
+   "As you wish. Wisdom is patient."
+  ],
+  "en4": [
+   "Not yet, I think. You have much to prove first.",
+   "Let your renown grow. A sage does not follow\njust anyone."
+  ],
+  "cn": [
+   "啊，你注意到我了。很好。\n很少有人会抬头看得那么久。",
+   "我是斯米尔诺斯。\n智慧与雷霆皆由我掌控。",
+   "我想你的军队需要一个更睿智的头脑。\n要我借给你吗？"
+  ],
+  "cn2": [
+   "明智的回答。我早就料到了。",
+   "听从我的建言，雷暴便会落在\n你的敌人身上，而非你身上。"
+  ],
+  "cn3": [
+   "随你吧。智慧是有耐心的。"
+  ],
+  "cn4": [
+   "我想还不是时候。你还有很多要证明。",
+   "让你的名声再增长些吧。\n贤者可不会追随随便什么人。"
+  ]
+ },
+ "Cla": {
+  "key": "クレール",
+  "en": [
+   "Oh! Sorry, I was just admiring your gear. Somebody\nought to take better care of it.",
+   "Who am I? Let's just say I know my way around a\nforge. And I see a little further than most.",
+   "How about I come along? Your weapons will thank\nyou, and so will you."
+  ],
+  "en2": [
+   "Great! I'll start with that dented blade of yours.",
+   "And when it's time to fight, this hammer works on\nmore than just metal."
+  ],
+  "en3": [
+   "That's fine. My forge is always warm if you change\nyour mind."
+  ],
+  "en4": [
+   "Hmm, I'd love to, but I can't see it happening\njust yet.",
+   "Make more of a name for yourself first. Then come\nback and ask me again."
+  ],
+  "cn": [
+   "啊！抱歉，我只是在欣赏你的装备。\n总得有人好好保养它们才行。",
+   "我是谁？就当我是个懂锻造的人吧。\n而且我看得比大多数人都远一点。",
+   "让我跟你一起走吧？\n你的武器会感谢你的，你自己也会。"
+  ],
+  "cn2": [
+   "太好了！就先从你那把卷刃的剑开始吧。",
+   "到了战斗的时候，\n这把锤子可不只是用来敲铁的。"
+  ],
+  "cn3": [
+   "没关系。如果你改变主意，\n我的熔炉随时都热着。"
+  ],
+  "cn4": [
+   "嗯，我很想答应，\n但我现在还看不到那样的未来。",
+   "先让自己更有名望些吧。\n然后再来问我。"
+  ]
+ },
+ "Jun": {
+  "key": "ジュラ",
+  "en": [
+   "You look weary. Battles take more from people than\nthey care to admit.",
+   "I am Jurah. Ice that shields, and the renewal that\nfollows winter... those are mine.",
+   "Let me travel with you. I'll keep your people\nstanding when it matters."
+  ],
+  "en2": [
+   "Thank you. I'll watch over all of you.",
+   "Should harm come your way, my ice will meet it\nfirst."
+  ],
+  "en3": [
+   "I understand. Take care of yourself out there."
+  ],
+  "en4": [
+   "I don't think the time is right yet.",
+   "When your name is known more widely, I'll gladly\nconsider it."
+  ],
+  "cn": [
+   "你看起来很疲惫。战斗从人们身上\n夺走的，远比他们承认的多。",
+   "我是朱拉。守护的寒冰，\n以及冬去之后的新生……皆属于我。",
+   "让我与你同行吧。\n关键时刻，我会让你的同伴们屹立不倒。"
+  ],
+  "cn2": [
+   "谢谢你。我会守护你们所有人。",
+   "若有危险向你袭来，\n我的寒冰会率先挡下它。"
+  ],
+  "cn3": [
+   "我明白。在外面要照顾好自己。"
+  ],
+  "cn4": [
+   "我想现在还不是时候。",
+   "等你的名声传得更远，\n我会很乐意考虑的。"
+  ]
+ },
+ "Car": {
+  "key": "カーラ",
+  "en": [
+   "The earth hums under your feet. Do you hear it?\nNo? Well, I do.",
+   "I'm Kalla. Bow, song and soil, I know them all\nquite well.",
+   "Your army seems a lively bunch. Mind if I join\nthe hunt?"
+  ],
+  "en2": [
+   "Lovely! I'll sing us a good hunting chant.",
+   "And whatever we're chasing won't get far from my\narrows."
+  ],
+  "en3": [
+   "All right. The earth will keep humming for you."
+  ],
+  "en4": [
+   "Mm, not yet. Your roots aren't deep enough.",
+   "Grow your renown a little more, and I'll answer\ndifferently."
+  ],
+  "cn": [
+   "大地在你脚下低鸣。你听见了吗？\n没有？嗯，我可听得见。",
+   "我是卡菈。弓、歌声与土地，\n我都十分熟悉。",
+   "你的军队看起来很热闹呢。\n介意我也加入狩猎吗？"
+  ],
+  "cn2": [
+   "太好了！我来为大家唱一首狩猎之歌。",
+   "无论我们追的是什么，\n都逃不出我的箭矢。"
+  ],
+  "cn3": [
+   "好吧。大地会继续为你低鸣的。"
+  ],
+  "cn4": [
+   "嗯，还不行。你扎下的根还不够深。",
+   "再提升一些名声吧，\n到时我会给你不同的答案。"
+  ]
+ },
+ "Aur": {
+  "key": "アウロラ",
+  "en": [
+   "You've come a long way, haven't you? I can see it\nin how you stand.",
+   "I am Aurora. I came down from Yu Phas to stand\nagainst the dark.",
+   "If your fight leads where I think it does, I'd\nlike to be there with you."
+  ],
+  "en2": [
+   "Then let us walk forward together.",
+   "My spear is yours. Let the light go where you go."
+  ],
+  "en3": [
+   "Very well. I'll pray for your safe journey."
+  ],
+  "en4": [
+   "Forgive me. I can't join you just yet.",
+   "Gather more renown, and I'll know your resolve is\nreal."
+  ],
+  "cn": [
+   "你走了很长的路吧？\n从你的站姿就能看出来。",
+   "我是奥萝拉。\n为对抗黑暗而从尤法斯降临。",
+   "若你的战斗通往我所想的地方，\n我希望能与你一同前往。"
+  ],
+  "cn2": [
+   "那么，让我们一同前进吧。",
+   "我的长枪属于你。\n愿光明随你所至。"
+  ],
+  "cn3": [
+   "好的。我会为你的旅途平安祈祷。"
+  ],
+  "cn4": [
+   "请原谅。我现在还无法加入你。",
+   "再积累些名声吧，\n那样我就能确信你的决心。"
+  ]
+ },
+ "Ism": {
+  "key": "イシュマール",
+  "en": [
+   "...You've been looking at me for a while. Did you\nneed something?",
+   "I'm Eshmel. Just a spear and a long road. That's\nall I have.",
+   "But if you're fighting for something worth it...\nI could fight beside you."
+  ],
+  "en2": [
+   "All right. I'll do what I can.",
+   "Wherever this goes, I won't turn back. You have\nmy word."
+  ],
+  "en3": [
+   "I see. Then our roads split here, for now."
+  ],
+  "en4": [
+   "...Sorry. I don't know you well enough yet.",
+   "And your name isn't one I've heard much. Maybe\nlater."
+  ],
+  "cn": [
+   "……你看了我好一会儿了。\n有什么事吗？",
+   "我是伊修马尔。一杆枪，一条漫长的路。\n我所拥有的就只有这些。",
+   "但如果你是为了值得的东西而战……\n我可以与你并肩作战。"
+  ],
+  "cn2": [
+   "好吧。我会尽我所能。",
+   "无论前路如何，我都不会回头。\n我向你保证。"
+  ],
+  "cn3": [
+   "我明白了。那我们的路暂时就在这里分开吧。"
+  ],
+  "cn4": [
+   "……抱歉。我对你还不够了解。",
+   "而且你的名字我也没怎么听说过。\n也许以后吧。"
+  ]
+ },
+ "Dit": {
+  "key": "ディートリヒ",
+  "en": [
+   "You there. You've got the look of someone who\nfights for real.",
+   "I go where the strongest opponents are. Lately,\nthat seems to be wherever you go.",
+   "So how about it? Let me fight under your banner\nfor a while."
+  ],
+  "en2": [
+   "Good. Don't bore me, and we'll get along fine.",
+   "Point me at the toughest foe on the field. That's\nall I ask."
+  ],
+  "en3": [
+   "Tch. Suit yourself."
+  ],
+  "en4": [
+   "Not yet. You're not worth my blade at the moment.",
+   "Make a real name for yourself first."
+  ],
+  "cn": [
+   "喂，你。看你的样子，\n是真刀真枪战斗过的人。",
+   "我去有最强对手的地方。\n最近，那似乎就是你所到之处。",
+   "怎么样？让我在你的旗下\n战斗一段时间吧。"
+  ],
+  "cn2": [
+   "很好。别让我觉得无聊，我们就能相处融洽。",
+   "把战场上最强的敌人交给我。\n我只要求这个。"
+  ],
+  "cn3": [
+   "啧。随你便。"
+  ],
+  "cn4": [
+   "还不行。现在的你还不值得我拔剑。",
+   "先闯出点真正的名堂来吧。"
+  ]
+ },
+ "Hri": {
+  "key": "キリーク",
+  "en": [
+   "Well, well. A commander out for a stroll. Looking\nfor someone clever, perhaps?",
+   "Battles are won with the head as much as the arm.\nI happen to have both.",
+   "Take me on, and I'll make your enemies dance to\nwhatever tune you like."
+  ],
+  "en2": [
+   "Splendid. Let's make the enemy regret showing up.",
+   "Leave the dirty tricks to me. You just enjoy the\nresults."
+  ],
+  "en3": [
+   "Ah, a pity. Do call if you change your mind."
+  ],
+  "en4": [
+   "Hmm, I don't back unknown names, I'm afraid.",
+   "Raise your renown a bit, and you'll find me much\nmore agreeable."
+  ],
+  "cn": [
+   "哎呀哎呀。指挥官出来散步啊。\n是在找聪明的人吗？",
+   "战斗靠头脑取胜，不亚于靠臂力。\n而我恰好两者兼备。",
+   "带上我吧，我会让你的敌人\n随你喜欢的曲子起舞。"
+  ],
+  "cn2": [
+   "太好了。让敌人后悔出现在这里吧。",
+   "脏活就交给我。\n你只管享受成果就好。"
+  ],
+  "cn3": [
+   "啊，真可惜。改变主意了就叫我吧。"
+  ],
+  "cn4": [
+   "嗯，我恐怕不会支持无名之辈。",
+   "把名声再提高一点，\n你会发现我好说话得多。"
+  ]
+ },
+ "Tal": {
+  "key": "タリムーン",
+  "en": [
+   "Ah! A customer? No? An opportunity, then! I can\nsmell it from here.",
+   "I'm Talimun, merchant of merchants. Luck follows me\naround like a loyal dog.",
+   "Your army looks like a sound investment. Let me buy\nin, so to speak!"
+  ],
+  "en2": [
+   "Deal! You won't regret this, I guarantee it.",
+   "Fortune favors the bold, and I'm the boldest\nmerchant you'll ever meet."
+  ],
+  "en3": [
+   "No sale? Ah well, there's always next time."
+  ],
+  "en4": [
+   "Hmm, the numbers don't quite add up yet.",
+   "Boost your renown a little, and then we'll have\na real deal."
+  ],
+  "cn": [
+   "啊！客人吗？不是？那就是商机了！\n我在这儿都闻得到。",
+   "我是塔利穆恩，商人中的商人。\n好运就像忠犬一样跟着我。",
+   "你的军队看起来是笔稳赚的投资。\n就让我入个股吧！"
+  ],
+  "cn2": [
+   "成交！我保证你不会后悔。",
+   "幸运眷顾勇者，\n而我是你见过最大胆的商人。"
+  ],
+  "cn3": [
+   "不成交？唉，总有下次嘛。"
+  ],
+  "cn4": [
+   "嗯，这笔账现在还算不过来。",
+   "把名声再提高一些，\n到时我们再谈真正的买卖。"
+  ]
+ },
+ "Nat": {
+  "key": "ネイサン",
+  "en": [
+   "Hm. You lead an army, don't you? I can tell from\nyour stride.",
+   "I've led men into more battles than I care to\ncount. I know what wins wars.",
+   "Give me a place at your side, and I'll take the\nfront line myself."
+  ],
+  "en2": [
+   "Good. Then let's get to work.",
+   "I'll charge first and break their line. You follow\nthrough."
+  ],
+  "en3": [
+   "I see. My offer stands, should you need it."
+  ],
+  "en4": [
+   "Not yet. I don't follow commanders no one has\nheard of.",
+   "Build your renown. Then I'll gladly ride with you."
+  ],
+  "cn": [
+   "嗯。你是率领军队的人吧？\n从你的步伐就看得出来。",
+   "我率军打过的仗多得数不清。\n我知道怎样赢得战争。",
+   "让我站在你身边吧，\n我会亲自冲在最前线。"
+  ],
+  "cn2": [
+   "很好。那就开始干活吧。",
+   "我会率先冲锋，突破敌阵。\n你随后跟上。"
+  ],
+  "cn3": [
+   "我明白了。若你需要，我的提议依然有效。"
+  ],
+  "cn4": [
+   "还不行。我不追随无人知晓的指挥官。",
+   "积累你的名声吧。\n到时我会乐意与你并肩驰骋。"
+  ]
+ },
+ "Tah": {
+  "key": "タホウニア",
+  "en": [
+   "Oh! You seem like a good sort. I can always tell\nwho's worth protecting.",
+   "I'm Tahonia. I train in the Python Technique, and\nI'm good at keeping people safe.",
+   "Would you let me guard your army? I'd do my very\nbest, I promise!"
+  ],
+  "en2": [
+   "Thank you! I won't let anyone lay a finger on you.",
+   "Just stay behind me when things get rough, all\nright?"
+  ],
+  "en3": [
+   "Oh, all right. Do take care, though!"
+  ],
+  "en4": [
+   "Hmm, I'm sorry, but I can't just yet.",
+   "Once more people know your name, ask me again,\nplease!"
+  ],
+  "cn": [
+   "哦！你看起来是个好人。\n我总能看出谁值得守护。",
+   "我是塔霍妮娅。我修习蟒蛇之技，\n很擅长保护别人的安全。",
+   "能让我守护你的军队吗？\n我一定会全力以赴的！"
+  ],
+  "cn2": [
+   "谢谢你！我不会让任何人碰你一根手指。",
+   "情况危险的时候，\n就待在我身后，好吗？"
+  ],
+  "cn3": [
+   "哦，好吧。不过一定要保重！"
+  ],
+  "cn4": [
+   "嗯，抱歉，我现在还不能答应。",
+   "等更多人知道你的名字后，\n请再来问我！"
+  ]
+ },
+ "Tro": {
+  "key": "トロイア",
+  "en": [
+   "Heh. Don't let the gray hair fool you, youngster.\nThese fists still hit plenty hard.",
+   "I've fought more battles than you've had hot meals.\nExperience counts for something.",
+   "How about it? Let an old warrior show your army a\nthing or two."
+  ],
+  "en2": [
+   "Ha! That's the spirit. Let's go knock some heads.",
+   "Watch and learn, now. I'll teach you all the tricks."
+  ],
+  "en3": [
+   "Hmph. Young folks never know a good deal."
+  ],
+  "en4": [
+   "Not yet, youngster. You're still a nobody.",
+   "Earn yourself a reputation first. Then come see me."
+  ],
+  "cn": [
+   "嘿。别被白头发骗了，年轻人。\n这双拳头打起人来还是很有劲的。",
+   "我打过的仗比你吃过的热饭还多。\n经验可是很有分量的。",
+   "怎么样？让我这个老战士\n给你的军队露两手吧。"
+  ],
+  "cn2": [
+   "哈！这才对嘛。走，去教训教训他们。",
+   "好好看着学吧。\n我会把诀窍都教给你。"
+  ],
+  "cn3": [
+   "哼。年轻人就是不识货。"
+  ],
+  "cn4": [
+   "还不行，年轻人。你现在还是个无名小卒。",
+   "先给自己挣个名声，再来找我。"
+  ]
+ },
+ "Cas": {
+  "key": "カストール",
+  "en": [
+   "You there! You've got a good eye if you came\nlooking for me.",
+   "My halberd's cut through storms of enemies, and\nit's still hungry for more.",
+   "Let me join you. I'll clear a path through whatever\nstands in your way."
+  ],
+  "en2": [
+   "Now we're talking! Let's get moving.",
+   "Stay close and watch the storm I bring down on\nthem."
+  ],
+  "en3": [
+   "Hah! Your call. You know where to find me."
+  ],
+  "en4": [
+   "Hold on. I don't swing my halberd for just anyone.",
+   "Get your name out there first. Then I'm all yours."
+  ],
+  "cn": [
+   "喂，你！你来找我，说明你很有眼光。",
+   "我的长戟劈开过如风暴般的敌群，\n而它依然渴望更多。",
+   "让我加入你吧。\n无论什么挡在你面前，我都会为你开路。"
+  ],
+  "cn2": [
+   "这就对了！我们出发吧。",
+   "靠近点，看我给他们\n带来怎样的风暴。"
+  ],
+  "cn3": [
+   "哈！你说了算。你知道去哪儿找我。"
+  ],
+  "cn4": [
+   "慢着。我可不会为随便什么人挥舞长戟。",
+   "先让你的名字传出去吧。\n到时我就全听你的。"
+  ]
+ },
+ "Anh": {
+  "key": "アナトリア",
+  "en": [
+   "Oh, hello. Forgive me, I was reading the flow of\nenergy around you.",
+   "I'm Anatolia. I fight to protect my people, and\nI'll fight to protect yours too.",
+   "If our goals align, I'd be honored to travel with\nyou for a while."
+  ],
+  "en2": [
+   "Thank you. I'll give everything I have.",
+   "Together, I'm sure we can find a way through this."
+  ],
+  "en3": [
+   "I understand. I hope we meet again."
+  ],
+  "en4": [
+   "I'm sorry. I can't leave with you just yet.",
+   "Once your name is known more widely, I'll be able\nto trust your path."
+  ],
+  "cn": [
+   "啊，你好。请原谅，\n我刚才在感知你周围的能量流动。",
+   "我是安纳托利娅。我为守护我的族人而战，\n也会为守护你的人而战。",
+   "如果我们的目标一致，\n我很荣幸能与你同行一段时间。"
+  ],
+  "cn2": [
+   "谢谢你。我会倾尽全力。",
+   "只要我们齐心协力，\n我相信一定能找到出路。"
+  ],
+  "cn3": [
+   "我明白。希望我们还能再见。"
+  ],
+  "cn4": [
+   "抱歉。我现在还不能和你一起走。",
+   "等你的名字传得更远，\n我就能相信你所走的道路。"
+  ]
+ },
+ "Cen": {
+  "key": "セントリオン",
+  "en": [
+   "Hm. You've got the bearing of a commander. Need\na wall in front of your army?",
+   "I've held the line in more battles than I can\nremember. No one gets past me.",
+   "Take me on, and your soldiers can breathe easy\nbehind my shield."
+  ],
+  "en2": [
+   "Good. I'll hold the front. You win the fight.",
+   "As long as I stand, no blade reaches your people."
+  ],
+  "en3": [
+   "Very well. The offer stands."
+  ],
+  "en4": [
+   "Not yet. I've seen too many commanders fall.",
+   "Prove yourself with some real renown first."
+  ],
+  "cn": [
+   "嗯。你有指挥官的气度。\n需要一面挡在军队前方的墙吗？",
+   "我守住过的防线多得记不清了。\n没有人能越过我。",
+   "带上我吧，你的士兵们\n可以在我的盾后安心喘息。"
+  ],
+  "cn2": [
+   "很好。我守住前线，你去赢得胜利。",
+   "只要我还站着，\n就没有刀刃能伤到你的人。"
+  ],
+  "cn3": [
+   "好吧。我的提议依然有效。"
+  ],
+  "cn4": [
+   "还不行。我见过太多指挥官倒下。",
+   "先用真正的名声证明你自己吧。"
+  ]
+ },
+ "Bel": {
+  "key": "ベルトラン",
+  "en": [
+   "You. You're the one leading that army everyone's\ntalking about.",
+   "I fight for my freedom, and for no one's chains.\nBut I respect strength.",
+   "If you fight for something worth it, I'll lend you\nmy blade."
+  ],
+  "en2": [
+   "Then it's settled. Don't make me regret it.",
+   "Give me an enemy worth facing, and I'll cut them\ndown."
+  ],
+  "en3": [
+   "Fine. I didn't need your answer anyway."
+  ],
+  "en4": [
+   "No. Your name doesn't carry enough weight yet.",
+   "Earn the renown to match your ambition. Then ask."
+  ],
+  "cn": [
+   "你。你就是那个人人都在谈论的\n军队的首领吧。",
+   "我为自由而战，不为任何枷锁。\n但我尊重强者。",
+   "如果你是为了值得的东西而战，\n我就把剑借给你。"
+  ],
+  "cn2": [
+   "那就说定了。别让我后悔。",
+   "给我一个值得一战的敌人，\n我会把他斩下。"
+  ],
+  "cn3": [
+   "好吧。反正我也不需要你的答复。"
+  ],
+  "cn4": [
+   "不行。你的名字还不够有分量。",
+   "赢得配得上你野心的名声，\n然后再来问。"
+  ]
+ },
+ "Seo": {
+  "key": "セオドラ",
+  "en": [
+   "You there. You've been making quite a name for\nyourself, I hear.",
+   "I am Theodora, Queen of Saramis. I do not bow, and\nI do not retreat.",
+   "But I can recognize a worthy cause. Shall we join\nforces?"
+  ],
+  "en2": [
+   "Very well. Saramis's queen fights at your side.",
+   "Do not misunderstand. I'm doing this because I\nchose to."
+  ],
+  "en3": [
+   "Hmph. Then I shall carve my own path."
+  ],
+  "en4": [
+   "You? You haven't earned that right yet.",
+   "A queen allies only with those of great renown.\nCome back when you have it."
+  ],
+  "cn": [
+   "喂，你。听说你最近\n名声越来越响亮了。",
+   "我是萨拉米斯女王狄奥多拉。\n我不低头，也不退缩。",
+   "但我认得出值得追随的大义。\n我们联手吧？"
+  ],
+  "cn2": [
+   "很好。萨拉米斯的女王将与你并肩作战。",
+   "别误会。我这么做是因为\n我自己选择了这么做。"
+  ],
+  "cn3": [
+   "哼。那我就开辟自己的道路。"
+  ],
+  "cn4": [
+   "你？你还没有资格。",
+   "女王只与名声显赫之人结盟。\n等你有了再来吧。"
+  ]
+ },
+ "Kou": {
+  "key": "コウカ",
+  "en": [
+   "Oh? You seem interested in magic. Or perhaps just\nin a capable mage?",
+   "I'm Hong Hua. I trained in the arts of Kunlun.\nMy spells are quick and precise.",
+   "If you have room for one more in your army, I'd\nlike to be considered."
+  ],
+  "en2": [
+   "Wonderful. I won't disappoint you.",
+   "Leave the distant foes to me. They won't know what\nhit them."
+  ],
+  "en3": [
+   "Ah, I see. Perhaps another time."
+  ],
+  "en4": [
+   "Hmm, I think I'll wait a little longer.",
+   "When your name is better known, I'll be glad to\njoin you."
+  ],
+  "cn": [
+   "哦？你似乎对魔法感兴趣。\n还是说，对有本事的魔法师感兴趣？",
+   "我是红花。我修习昆仑之术，\n我的法术迅捷而精准。",
+   "如果你的军队还能再容纳一人，\n希望你能考虑我。"
+  ],
+  "cn2": [
+   "太好了。我不会让你失望的。",
+   "远处的敌人就交给我吧。\n他们连被什么击中都不会知道。"
+  ],
+  "cn3": [
+   "啊，我明白了。也许下次吧。"
+  ],
+  "cn4": [
+   "嗯，我想我再等一等吧。",
+   "等你的名字更为人所知，\n我会很乐意加入你。"
+  ]
+ },
+ "Kai": {
+  "key": "カイ",
+  "en": [
+   "Hey! You're the one with the army, right? That's\nso cool!",
+   "I can fight too, you know! I've been training a\nton. I'm really good!",
+   "So can I come with you? Please? I promise I won't\nslow you down!"
+  ],
+  "en2": [
+   "Yes! Thank you! You won't regret it!",
+   "I'll work super hard. Just watch me go!"
+  ],
+  "en3": [
+   "Aww... Okay. But I'll keep getting stronger!"
+  ],
+  "en4": [
+   "Hmm... I don't think I can go with you just yet.",
+   "When you're even more famous, ask me again, okay?"
+  ],
+  "cn": [
+   "嘿！你就是带着军队的那个人吧？\n好厉害！",
+   "我也会战斗哦！\n我练习了好多好多，真的很强的！",
+   "所以我能跟你一起去吗？拜托啦？\n我保证不会拖你后腿的！"
+  ],
+  "cn2": [
+   "太好了！谢谢你！你不会后悔的！",
+   "我会超级努力的。\n你就看着吧！"
+  ],
+  "cn3": [
+   "唉……好吧。不过我会继续变强的！"
+  ],
+  "cn4": [
+   "嗯……我觉得我现在还不能跟你走。",
+   "等你变得更有名了，再来问我，好吗？"
+  ]
+ },
+ "Mna": {
+  "key": "マーナ",
+  "en": [
+   "Hm? You stopped to listen to my song. How\nunusual for the living.",
+   "They call me Mahna. My songs reach places most\nwould rather not go.",
+   "But your army amuses me. Perhaps I'll sing for\nyou instead."
+  ],
+  "en2": [
+   "Very well. I'll lend you my voice.",
+   "Just don't be surprised by where my songs lead."
+  ],
+  "en3": [
+   "How dull. Off with you, then."
+  ],
+  "en4": [
+   "You? I don't sing for nameless wanderers.",
+   "Come back when your name is spoken with more\nweight."
+  ],
+  "cn": [
+   "嗯？你停下来听我的歌了。\n对活人来说还真少见。",
+   "人们叫我玛娜。我的歌声能抵达\n大多数人都不愿前往的地方。",
+   "不过你的军队让我觉得有趣。\n也许我会为你歌唱。"
+  ],
+  "cn2": [
+   "好吧。我就把歌声借给你。",
+   "只是别对我的歌\n会将你引向何处感到惊讶。"
+  ],
+  "cn3": [
+   "真无趣。那你走吧。"
+  ],
+  "cn4": [
+   "你？我可不为无名的流浪者歌唱。",
+   "等你的名字被人更郑重地提起时再来吧。"
+  ]
+ },
+ "Ann": {
+  "key": "アンナ",
+  "en": [
+   "Hey hey! Looking for someone tough? Because you\njust found her!",
+   "Me and my elephant can trample any formation.\nThey never see it coming!",
+   "So what do you say? Want some real stomping power\nin your army?"
+  ],
+  "en2": [
+   "Yes! Let's go flatten some enemies!",
+   "Just stay out of the way when we charge, okay?"
+  ],
+  "en3": [
+   "Aw, really? Your loss!"
+  ],
+  "en4": [
+   "Hmm, not yet. I don't charge for nobodies!",
+   "Get yourself some fame first, then we'll talk!"
+  ],
+  "cn": [
+   "嘿嘿！在找强者吗？\n那你可算找对人了！",
+   "我和我的大象能踏平任何阵形。\n他们根本想不到！",
+   "怎么样？想在你的军队里\n加点真正的践踏力量吗？"
+  ],
+  "cn2": [
+   "好耶！我们去把敌人踩扁吧！",
+   "我们冲锋的时候，\n记得别挡路哦？"
+  ],
+  "cn3": [
+   "啊，真的吗？是你的损失！"
+  ],
+  "cn4": [
+   "嗯，还不行。我可不为无名小卒冲锋！",
+   "先让自己出点名吧，然后我们再谈！"
+  ]
+ },
+ "Led": {
+  "key": "レダ",
+  "en": [
+   "Oh my, an audience? You have good taste, coming\nto find me.",
+   "Dance, music, and a little danger... I'm good at\nall of them.",
+   "Your army could use some grace, don't you think?\nLet me provide it."
+  ],
+  "en2": [
+   "How lovely. I'll make every battle a performance.",
+   "Try to keep up with my rhythm, darling."
+  ],
+  "en3": [
+   "Pity. You'll miss quite the show."
+  ],
+  "en4": [
+   "Mm, not yet. My stage is reserved for the famous.",
+   "Raise your renown, and I'll gladly dance for you."
+  ],
+  "cn": [
+   "哎呀，有观众？\n来找我，说明你很有品味。",
+   "舞蹈、音乐，还有一点危险……\n我样样都擅长。",
+   "你的军队需要一点优雅，你不觉得吗？\n就让我来提供吧。"
+  ],
+  "cn2": [
+   "真好。我会让每场战斗都成为一场表演。",
+   "试着跟上我的节奏吧，亲爱的。"
+  ],
+  "cn3": [
+   "真可惜。你会错过一场精彩的演出。"
+  ],
+  "cn4": [
+   "嗯，还不行。我的舞台只为名人保留。",
+   "提高你的名声吧，\n到时我会乐意为你起舞。"
+  ]
+ },
+ "Kra": {
+  "key": "クラプカ",
+  "en": [
+   "Hah! You look like you could use a sturdy pair of\nhands. Here I am!",
+   "I can take a beating and patch folks up after.\nNot much knocks me down.",
+   "Let me join you. I'll keep your people standing,\nno matter what."
+  ],
+  "en2": [
+   "Excellent! You've got yourself a stalwart ally.",
+   "Send the hardest hits my way. I'll take them all!"
+  ],
+  "en3": [
+   "No? Ha, fair enough. I'll be around."
+  ],
+  "en4": [
+   "Hmm, not just yet, friend.",
+   "Get your name around a bit more. Then I'm in!"
+  ],
+  "cn": [
+   "哈！看你的样子，需要一双可靠的手。\n我来了！",
+   "我挨得住打，事后还能给大家疗伤。\n很少有什么能把我击倒。",
+   "让我加入你吧。\n无论如何，我都会让你的人屹立不倒。"
+  ],
+  "cn2": [
+   "好极了！你得到了一个坚实的盟友。",
+   "把最猛烈的攻击都交给我。\n我全都接下！"
+  ],
+  "cn3": [
+   "不要？哈，也行。我就在附近。"
+  ],
+  "cn4": [
+   "嗯，现在还不行，朋友。",
+   "让你的名字再传开一些。\n到时我就加入！"
+  ]
+ },
+ "Orh": {
+  "key": "オルヘル",
+  "en": [
+   "...Oh. You noticed me. Most people pretend not to.",
+   "I'm Orchel. I'm stronger than I look. Much\nstronger, actually.",
+   "If you'll have me... I'd like to see where your\nroad takes you."
+  ],
+  "en2": [
+   "Thank you. I'll do my best for you.",
+   "Don't worry. I won't hold back."
+  ],
+  "en3": [
+   "I see. That's all right."
+  ],
+  "en4": [
+   "Sorry... I don't think I can go with you yet.",
+   "Maybe when more people know your name."
+  ],
+  "cn": [
+   "……哦。你注意到我了。\n大多数人都假装看不见。",
+   "我是奥尔赫尔。我比外表看起来要强。\n其实强得多。",
+   "如果你愿意接纳我……\n我想看看你的道路会通向哪里。"
+  ],
+  "cn2": [
+   "谢谢你。我会为你尽力的。",
+   "别担心。我不会手下留情的。"
+  ],
+  "cn3": [
+   "我明白了。没关系。"
+  ],
+  "cn4": [
+   "抱歉……我想我现在还不能跟你走。",
+   "也许等更多人知道你的名字以后吧。"
+  ]
+ },
+ "Asw": {
+  "key": "アスワン",
+  "en": [
+   "You walked right into my line of sight. Lucky for\nyou, I don't shoot friends.",
+   "I'm Aswan. If I can see it, I can hit it. That's\nnot a boast, just a fact.",
+   "Your army could use someone like me watching from\nafar, I think."
+  ],
+  "en2": [
+   "Good choice. I'll keep your enemies at a distance.",
+   "Permanently, if need be."
+  ],
+  "en3": [
+   "Fine. Watch your back out there."
+  ],
+  "en4": [
+   "Not yet. I only aim for causes worth the arrow.",
+   "Come back once your name means something."
+  ],
+  "cn": [
+   "你正好走进了我的视线。\n幸好我不射朋友。",
+   "我是阿斯旺。只要看得见，我就射得中。\n这不是吹嘘，只是事实。",
+   "我想你的军队需要一个\n像我这样在远处守望的人。"
+  ],
+  "cn2": [
+   "好选择。我会让你的敌人保持距离。",
+   "必要的话，永远保持距离。"
+  ],
+  "cn3": [
+   "好吧。在外面小心背后。"
+  ],
+  "cn4": [
+   "还不行。我只为值得一箭的大义瞄准。",
+   "等你的名字有分量了再来吧。"
+  ]
+ }
+}

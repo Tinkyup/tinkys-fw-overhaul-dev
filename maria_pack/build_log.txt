@@ -1,0 +1,10 @@
+Person: 通し番号=76, フラグ=39, 身分=1, 固定成長=1, 3部前=2, HP=27, 力=9, 魔力=6, 技=10, 速さ=12, 幸運=7, 守備=6, 魔防=7, 魅力=10, 魔力=40, 速さ=70, 幸運=40, 守備=40, 魔防=45, 魅力=65, 兵種=JID_踊り子, 初期アイテム=['IID_天弦・月白', 'IID_ヘダグの弓'], 技能習得=['LID_汎用', 'LID_マーナ'], 強制スキル=['SID_冥府値', 'SID_魂魄の天冠', 'SID_マーナ本人', 'SID_血印持ち', 'SID_[e]FW_mk_MariaLook', 'SID_[e]FW_Maria_encore']
+Profile: スカウト紹介文=MID_ScoutInfo_Characteristic_Mna, 肉=0, 甘味=2, 苦味=2, 分類_好=['音楽', '芸術', '宝石', '高級品'], 分類_嫌=['花']
+Item: IID_天弦・月白, IID_闇弦・月白 rows
+Skill: 18 rows added: SID_FW_熱狂の歌（マーナ）, SID_FW_冷狂の歌（マーナ）, SID_FW_狂騒の歌（マーナ）, SID_[e]FW_mk_MariaLook, SID_[e]FW_Maria_encore, SID_[e]FW_Moonstone所持, SID_[e]FW_tag_Song, SID_[e]FW_月下の余韻[効果], SID_[e]FW_月下の余韻[完了付与], SID_[e]FW_月下の余韻[付与], SID_FW_月下の余韻, SID_[e]FW_冥響[効果], SID_[e]FW_冥響, SID_[e]FW_月下の余韻曲[効果], SID_[e]FW_月下の余韻曲[完了付与], SID_[e]FW_月下の余韻曲[付与], SID_FW_月下の余韻曲, SID_FW_月下の余韻曲＋
+Growth: LID_マーナ with 49 rows
+AssetTable: rows [2223, 2224, 2225, 2226, 2595]
+Reliance: 1 scout row(s) for PID_マーナ
+Variable: ファストトラベル_マーナ
+Hub_000: キャラ_A1_1部 + マーナ_FW
+Hub_000: キャラ_A1_3部 + マーナ_FW3部

@@ -1,0 +1,1 @@
+Auto UnitPool planned OK 49 / 50 | not OK [('Credna', '?')] | shared [] | editor units 15 | Part2-clear lord flags 8 /8

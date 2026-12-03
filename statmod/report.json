@@ -1,0 +1,1318 @@
+{
+"report": [
+[
+"Absolute Defense",
+"Def",
+false,
+"SID_絶対防御",
+10
+],
+[
+"Absolute Defense",
+"Def",
+false,
+"SID_絶対防御＋",
+20
+],
+[
+"Additional Intel",
+"Dex",
+false,
+"SID_[e]補足説明[効果]",
+30
+],
+[
+"Additional Intel",
+"Dex",
+false,
+"SID_[e]補足説明＋[効果]",
+30
+],
+[
+"Aegis",
+"Res",
+false,
+"SID_聖盾",
+20
+],
+[
+"All-Out Attack",
+"Str",
+false,
+"SID_本気の一発",
+30
+],
+[
+"All-Out Attack",
+"Str",
+false,
+"SID_本気の一発＋",
+30
+],
+[
+"Attuned",
+"Spd",
+false,
+"SID_ゾーン",
+10
+],
+[
+"Attuned",
+"Spd",
+false,
+"SID_ゾーン＋",
+20
+],
+[
+"Counterflurry",
+"Dex",
+false,
+"SID_多重反撃術",
+20
+],
+[
+"Countershot",
+"Dex",
+true,
+"SID_反撃射撃",
+50
+],
+[
+"Crit Defense",
+"Def",
+false,
+"SID_必殺守備",
+30
+],
+[
+"Crit Defense",
+"Def",
+false,
+"SID_必殺守備[敵]",
+30
+],
+[
+"Dark Moon",
+"Mag",
+false,
+"SID_暗月",
+10
+],
+[
+"Direct Hit",
+"Str",
+false,
+"SID_[e]直撃[効果]",
+30
+],
+[
+"Dominate Magic",
+"Str",
+false,
+"SID_魔力掌握",
+10
+],
+[
+"Evasion",
+"Spd",
+false,
+"SID_咄嗟の回避",
+3
+],
+[
+"Evasion",
+"Spd",
+false,
+"SID_咄嗟の回避＋",
+5
+],
+[
+"Fierce Shield",
+"Str",
+false,
+"SID_猛盾",
+50
+],
+[
+"Flashing Fang",
+"Dex",
+false,
+"SID_牙閃",
+20
+],
+[
+"Flashing Fang",
+"Dex",
+false,
+"SID_牙閃＋",
+20
+],
+[
+"Go No Sen",
+"Str",
+false,
+"SID_後の先",
+25
+],
+[
+"Menace",
+"Cha",
+false,
+"SID_威迫",
+10
+],
+[
+"Menace",
+"Cha",
+false,
+"SID_威迫＋",
+20
+],
+[
+"Narrow Defense",
+"Def",
+false,
+"SID_直前防御",
+25
+],
+[
+"Never Stop",
+"Spd",
+true,
+"SID_[e]俺は止まらねぇ[効果]",
+30
+],
+[
+"Never Stop",
+"Spd",
+true,
+"SID_[e]俺は止まらねぇ＋[効果]",
+50
+],
+[
+"Pavise",
+"Def",
+false,
+"SID_大盾",
+20
+],
+[
+"Pursuit Defense",
+"Def",
+false,
+"SID_追撃防御",
+50
+],
+[
+"Redblade's Will+",
+"Str",
+true,
+"SID_[e]鉄血＋[効果]",
+30
+],
+[
+"Retaliatory Blow",
+"Dex",
+false,
+"SID_返礼の一撃",
+5
+],
+[
+"Retaliatory Blow",
+"Dex",
+false,
+"SID_返礼の一撃＋",
+10
+],
+[
+"Scorching Sun",
+"Cha",
+false,
+"SID_烈日の加護",
+5
+],
+[
+"Scorching Sun",
+"Cha",
+false,
+"SID_烈日の加護＋",
+10
+],
+[
+"Sen No Sen",
+"Dex",
+false,
+"SID_先の先",
+25
+],
+[
+"Blindside",
+"Spd",
+false,
+"SID_闇討ち",
+5
+],
+[
+"Blindside",
+"Spd",
+false,
+"SID_闇討ち＋",
+10
+],
+[
+"Caretaker",
+"Res",
+false,
+"SID_[e]用心棒[付与]",
+5
+],
+[
+"Duke's Ambition",
+"Lck",
+false,
+"SID_覇気",
+15
+],
+[
+"Hunter's Snare",
+"Spd",
+false,
+"SID_狩人の待ち伏せ",
+30
+],
+[
+"Hunter's Snare",
+"Spd",
+false,
+"SID_[e]狩人の号令[効果]",
+30
+],
+[
+"Python Technique",
+"Str",
+false,
+"SID_ピュトーンの流儀",
+15
+],
+[
+"Quick Draw",
+"Spd",
+true,
+"SID_先手必勝",
+50
+],
+[
+"Quick Draw",
+"Spd",
+true,
+"SID_[e]先手必勝の号令[効果]",
+50
+],
+[
+"Ready for Battle",
+"Spd",
+false,
+"SID_[e]臨戦態勢[効果]",
+50
+],
+[
+"Requiem Style",
+"Str",
+false,
+"SID_鎧葬流",
+5
+],
+[
+"Requiem Style",
+"Str",
+false,
+"SID_鎧葬流＋",
+10
+],
+[
+"Requiem Style",
+"Str",
+false,
+"SID_[e]鎧葬流の教え[効果]",
+5
+],
+[
+"Royal Resolve",
+"Cha",
+true,
+"SID_不退の覚悟",
+30
+],
+[
+"Royal Resolve",
+"Cha",
+true,
+"SID_不退の覚悟＋",
+50
+],
+[
+"Arrowcrack",
+"Str",
+true,
+"SID_[e]ブレイクアロー[効果]",
+50
+],
+[
+"Arrowcrack",
+"Str",
+true,
+"SID_[e]ブレイクアロー＋[効果]",
+50
+],
+[
+"Crash",
+"Str",
+false,
+"SID_[e]クラッシュ[付与]",
+5
+],
+[
+"Crash",
+"Str",
+false,
+"SID_[e]クラッシュ＋[付与]",
+10
+],
+[
+"Jack Hit",
+"Str",
+false,
+"SID_[e]ジャックヒット[効果]",
+5
+],
+[
+"Jack Hit",
+"Str",
+false,
+"SID_[e]ジャックヒット＋[効果]",
+10
+],
+[
+"Knockout",
+"Str",
+false,
+"SID_[e]ノックアウト[効果]",
+5
+],
+[
+"Knockout",
+"Str",
+false,
+"SID_[e]ノックアウト＋[効果]",
+5
+],
+[
+"Surprise Shot",
+"Dex",
+true,
+"SID_[e]奇襲の矢[効果]",
+30
+],
+[
+"Surprise Shot",
+"Dex",
+true,
+"SID_[e]奇襲の矢＋[効果]",
+50
+],
+[
+"Windsweep",
+"Spd",
+false,
+"SID_[e]風薙ぎ[効果]",
+20
+],
+[
+"Windsweep",
+"Spd",
+false,
+"SID_[e]風薙ぎ＋[効果]",
+20
+],
+[
+"Windweave",
+"Spd",
+false,
+"SID_[e]風縫い[効果]",
+10
+],
+[
+"Miracle Gem",
+"Lck",
+false,
+"SID_奇跡の宝珠効果",
+3
+],
+[
+"Wander Gem",
+"Spd",
+false,
+"SID_風来の宝珠効果",
+5
+],
+[
+"Scourge Gem",
+"Str",
+false,
+"SID_追撃の宝珠効果",
+5
+],
+[
+"Nullwind Gem",
+"Spd",
+false,
+"SID_絶風の宝珠効果",
+10
+],
+[
+"Bolt Gem",
+"Str",
+false,
+"SID_迅雷の宝珠効果",
+10
+],
+[
+"Electron Agitator",
+"Mag",
+false,
+"SID_粒子錬紋効果",
+20
+],
+[
+"Conflagrant Gem",
+"Dex",
+false,
+"SID_轟炎の宝珠効果",
+30
+],
+[
+"Verdant Gem",
+"Spd",
+false,
+"SID_翠嵐の宝珠効果",
+30
+],
+[
+"Spirit Gem",
+"Res",
+false,
+"SID_精霊の宝珠効果",
+30
+],
+[
+"Poisonbone Chain",
+"Mag",
+true,
+"SID_魂魄の天冠",
+20
+],
+[
+"Poisonbone Chain",
+"Mag",
+true,
+"SID_魔毒の骨鎖効果",
+50
+],
+[
+"Laia",
+"Mag",
+false,
+"SID_[e]ライア[付与]",
+10
+],
+[
+"Diadem of Balance",
+"Lck",
+false,
+"SID_天秤の天冠",
+3
+],
+[
+"Diadem of Constancy",
+"Lck",
+false,
+"SID_献身の天冠",
+3
+],
+[
+"Diadem of the Earth",
+"Lck",
+false,
+"SID_大地の天冠[効果]",
+3
+],
+[
+"Diadem of the Fanatic",
+"Lck",
+false,
+"SID_無明の天冠[効果]",
+3
+],
+[
+"Diadem of Valor",
+"Lck",
+false,
+"SID_勇気の天冠[効果]",
+3
+],
+[
+"Diadem of the Augur",
+"Lck",
+false,
+"SID_預言者の天冠",
+5
+],
+[
+"Diadem of the Augur",
+"Lck",
+false,
+"SID_預言者の天冠[イシュマール]",
+5
+],
+[
+"Diadem of Fetters",
+"Lck",
+false,
+"SID_束縛の天冠[効果]",
+5
+],
+[
+"Diadem of Reflection",
+"Lck",
+false,
+"SID_孤高の天冠",
+10
+],
+[
+"Diadem of Sagacity",
+"Lck",
+false,
+"SID_賢者の天冠[効果]",
+10
+],
+[
+"Diadem of the Endless",
+"Lck",
+false,
+"SID_永遠の天冠",
+10
+],
+[
+"Diadem of the Victor",
+"Lck",
+false,
+"SID_勝者の天冠_SC15_17",
+10
+],
+[
+"Diadem of the Victor",
+"Lck",
+false,
+"SID_勝者の天冠[効果]",
+10
+],
+[
+"Diadem of Revival",
+"Lck",
+false,
+"SID_再生の天冠",
+20
+],
+[
+"Diadem of the Apostle",
+"Lck",
+false,
+"SID_使徒の天冠",
+20
+],
+[
+"Diadem of the Apostle",
+"Lck",
+false,
+"SID_使徒の天冠[オルヘル]",
+20
+],
+[
+"Diadem of Duality",
+"Lck",
+false,
+"SID_魂魄の天冠",
+20
+],
+[
+"Diadem of Duality",
+"Lck",
+false,
+"SID_魂魄の天冠[固定]",
+25
+],
+[
+"Diadem of Duality",
+"Lck",
+false,
+"SID_魂魄の天冠[オルヘル]",
+25
+]
+],
+"skill_desc": [
+[
+"MSID_H_BarelyAvoid",
+"[Infantry] Grants Avo\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacked.\nTrigger % = Spd.\u0000"
+],
+[
+"MSID_H_Bodyguard",
+"Adjacent allies cannot suffer a follow-up\nduring combat. Trigger % = Res.\u0000"
+],
+[
+"MSID_H_WindBlowing",
+"If unit's attack hits, cannot be countered.\nTrigger % = Spd.\u0000"
+],
+[
+"MSID_H_SeriousAttack",
+"Multiplies damage by \u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking\nwith a combat art. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_PlayCrown",
+"Restores a little HP to unit when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_Readiness",
+"Unit takes half damage when\nattacked. Trigger % = Cha.\u0000"
+],
+[
+"MSID_H_SurpriseArrow",
+"If foe's HP = 100%, grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000.\nTrigger % = Dex.\u0000"
+],
+[
+"MSID_H_Explanation",
+"Grants Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 to adjacent allies during\ntheir combats. Trigger % = Dex.\u0000"
+],
+[
+"MSID_H_Nonstop",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking after\nQuick Draw triggers. Trigger % = Spd.\u0000"
+],
+[
+"MSID_H_CourageCrown",
+"Multiplies damage by \u000e\u0001\u0000\u0001\u0000\u0000\u0000 when\nattacking. Trigger % = Lck.\u0000"
+],
+[
+"MSID_H_FangFlash",
+"Grants Atk\u000e\u0001\u0000\u0000\u0000\u0000\u0000, Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Dex.\u0000"
+],
+[
+"MSID_H_CounterShooting",
+"When equipped with a bow, unit can\ncounter adjacent foes during combat.\nTrigger % = Dex.\u0000"
+],
+[
+"MSID_H_FistStyle",
+"When using a gauntlet combat art, unit\nmakes a follow-up regardless of AS\nduring combat. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_ArmorFuneral",
+"Unit makes a follow-up regardless of AS\nduring combat. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_Zone",
+"When Warrior's Clarity triggers, grants\nAvo\u000e\u0001\u0000\u0001\u0000\u0000\u0000 until unit's next phase.\nTrigger % = Spd.\u0000"
+],
+[
+"MSID_H_Crash",
+"If unit's attack hits, inflicts Confusion\non foe (trigger % = Str). Cannot\nmake follow-up.\u0000"
+],
+[
+"MSID_H_SoulCrown",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_MultipleCounter",
+"If foe attacks first, unit makes a\nfollow-up regardless of AS during\ncombat. Trigger % = Dex.\u0000"
+],
+[
+"MSID_H_FirstMove",
+"If unit attacks first, grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 during\ncombat. Trigger % = Spd.\u0000"
+],
+[
+"MSID_H_WinnerCrown",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_BlazingSun",
+"Reduces damage done by undead foes to 0.\nTrigger % = Cha.\u0000"
+],
+[
+"MSID_H_BattleReady",
+"For the first combat in enemy's phase, unit\nattacks first. Trigger % = Spd.\u0000"
+],
+[
+"MSID_H_HunterAmbush",
+"In enemy's phase, if foe is damaged,\nunit attacks first during combat.\nTrigger % = Spd.\u0000"
+],
+[
+"MSID_H_IgnoranceCrown",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000, Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_DirectHit",
+"Deals \u000e\u0001\u0000\u0001\u0000\u0000\u0000 damage when attacking with\nBlaze Arts. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_R_Explanation",
+"Grants Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 during combat.\nTrigger % = Dex.\u0000"
+],
+[
+"MSID_H_DedicationCrown",
+"Restores a lot of HP to unit when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_EarthCrown",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_HolyShield",
+"Unit takes half damage when attacked with\na magical attack. Trigger % = Res.\u0000"
+],
+[
+"MSID_H_AbsoluteDefense",
+"[Armored] Grants Shld\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when\nattacked. Trigger % = Def.\u0000"
+],
+[
+"MSID_H_DarkRaid",
+"If unit attacks first, cannot be countered\nduring combat. Trigger % = Spd.\u0000"
+],
+[
+"MSID_H_JackHit",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 for the attack.\nTrigger % = Str.\u0000"
+],
+[
+"MSID_H_BondageCrown",
+"Multiplies damage by \u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_EternalCrown",
+"Restores some HP to unit when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_WisemanCrown",
+"Restores some HP to unit and grants\nAtk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking. Trigger % = Lck.\u0000"
+],
+[
+"MSID_H_IronBlood+",
+"Grants Atk\u000e\u0001\u0000\u0000\u0000\u0000\u0000 during combat against an\nadjacent foe. Also grants Atk\u000e\u0001\u0000\u0002\u0000\u0000\u0000 when\nattacking an adjacent foe (trigger % = Str).\u0000"
+],
+[
+"MSID_H_BreakArrow",
+"Grants Atk\u000e\u0001\u0000\u0001\u0000\u0000\u0000 for the attack.\nTrigger % = Str.\u0000"
+],
+[
+"MSID_H_Reciprocation",
+"If foe attacks first, multiplies unit's damage\nby \u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking. Trigger % = Dex.\u0000"
+],
+[
+"MSID_H_R_Bodyguard",
+"Unit cannot suffer a follow-up during\ncombat. Trigger % = Res.\u0000"
+],
+[
+"MSID_H_LibraCrown",
+"Unit cannot be countered. Trigger % = Lck.\u0000"
+],
+[
+"MSID_H_DeadlyDefense",
+"Unit takes half damage when attacked\nwith a critical. Trigger % = Def.\u0000"
+],
+[
+"MSID_H_CrashCombo",
+"If unit's attack hits, inflicts Confusion on\nfoe (trigger % = Str). Cannot make a\nfollow-up.\u0000"
+],
+[
+"MSID_H_HermitCrown",
+"Grants Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_DarkMoon",
+"Halves foe's Shld when attacking.\nTrigger % = Mag.\u0000"
+],
+[
+"MSID_H_ProphetCrown",
+"Grants Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_After",
+"In enemy's phase, unit attacks first\nduring combat. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_MagicControl",
+"If foe uses magic, unit cannot be countered\nduring combat. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_ApostolicCrown",
+"Grants Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_Intimidation",
+"Halves foe's Ddg during combat.\nTrigger % = Cha.\u0000"
+],
+[
+"MSID_H_ContinuousDefense",
+"Unit takes half damage when attacked by\na follow-up. Trigger % = Def.\u0000"
+],
+[
+"MSID_H_WindGnaw",
+"If unit's attack hits, cannot be countered.\nTrigger % = Spd.\u0000"
+],
+[
+"MSID_H_Ahead",
+"If unit attacks first, unit's follow-up occurs\nbefore foe's counter during combat.\nTrigger % = Dex.\u0000"
+],
+[
+"MSID_H_Ambition",
+"Halves foe's Hit during combat.\nTrigger % = Lck.\u0000"
+],
+[
+"MSID_H_FerociousShield",
+"If unit attacks first, unit takes half damage\nduring combat. Trigger % = Str.\u0000"
+],
+[
+"MSID_H_ImmediateDefense",
+"Grants Shld\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacked.\nTrigger % = Def.\u0000"
+],
+[
+"MSID_H_LargeShield",
+"Unit takes half damage when attacked with\na physical attack. Trigger % = Def.\u0000"
+]
+],
+"item_desc": [
+[
+"MIID_H_StormJewel",
+"When using a combat art, grants Avo\u000e\u0001\u0000\u0001\u0000\u0000\u0000\nduring combat. Trigger % = Spd.\u0000"
+],
+[
+"MIID_H_MiracleJewel",
+"Unit takes no damage when attacked.\nTrigger % = Lck.\u0000"
+],
+[
+"MIID_H_PursuitJewel",
+"Unit makes a follow-up regardless of\nAS during combat. Trigger % = Str.\u0000"
+],
+[
+"MIID_H_FuraiJewel",
+"Unit cannot suffer a follow-up during\ncombat. Trigger % = Spd.\u0000"
+],
+[
+"MIID_H_ParticleEmblem",
+"A cord made using an ancient alloy.\nIf unit's magic attack hits, inflicts Confusion\non foe. Trigger % = Mag.\u0000"
+],
+[
+"MIID_H_PoisonBone",
+"A chain imbued with dark power.\nIf unit's magic attack hits, inflicts Poison\non foe. Trigger % = Mag.\u0000"
+],
+[
+"MIID_H_SeverJewel",
+"If unit attacks first, unit cannot suffer a\nfollow-up during combat. Trigger % = Spd.\u0000"
+],
+[
+"MIID_H_FlameJewel",
+"Grants Hit\u000e\u0001\u0000\u0001\u0000\u0000\u0000 when attacking with\na combat art. Trigger % = Dex.\u0000"
+],
+[
+"MIID_H_LightningJewel",
+"Multiplies damage by \u000e\u0001\u0000\u0001\u0000\u0000\u0000 when\nattacking with a combat art.\nTrigger % = Str.\u0000"
+]
+],
+"plan": [
+[
+"Absolute Defense",
+"Ability",
+"Def",
+false
+],
+[
+"Additional Intel",
+"Ability",
+"Dex",
+false
+],
+[
+"Aegis",
+"Ability",
+"Res",
+false
+],
+[
+"All-Out Attack",
+"Ability",
+"Str",
+false
+],
+[
+"Attuned",
+"Ability",
+"Spd",
+false
+],
+[
+"Counterflurry",
+"Ability",
+"Dex",
+false
+],
+[
+"Countershot",
+"Ability",
+"Dex",
+true
+],
+[
+"Crit Defense",
+"Ability",
+"Def",
+false
+],
+[
+"Dark Moon",
+"Ability",
+"Mag",
+false
+],
+[
+"Direct Hit",
+"Ability",
+"Str",
+false
+],
+[
+"Dominate Magic",
+"Ability",
+"Str",
+false
+],
+[
+"Evasion",
+"Ability",
+"Spd",
+false
+],
+[
+"Fierce Shield",
+"Ability",
+"Str",
+false
+],
+[
+"Flashing Fang",
+"Ability",
+"Dex",
+false
+],
+[
+"Go No Sen",
+"Ability",
+"Str",
+false
+],
+[
+"Menace",
+"Ability",
+"Cha",
+false
+],
+[
+"Narrow Defense",
+"Ability",
+"Def",
+false
+],
+[
+"Never Stop",
+"Ability",
+"Spd",
+true
+],
+[
+"Pavise",
+"Ability",
+"Def",
+false
+],
+[
+"Pursuit Defense",
+"Ability",
+"Def",
+false
+],
+[
+"Redblade's Will+",
+"Ability",
+"Str",
+true
+],
+[
+"Retaliatory Blow",
+"Ability",
+"Dex",
+false
+],
+[
+"Scorching Sun",
+"Ability",
+"Cha",
+false
+],
+[
+"Sen No Sen",
+"Ability",
+"Dex",
+false
+],
+[
+"Blindside",
+"Unit-specific",
+"Spd",
+false
+],
+[
+"Caretaker",
+"Unit-specific",
+"Res",
+false
+],
+[
+"Duke's Ambition",
+"Unit-specific",
+"Lck",
+false
+],
+[
+"Hunter's Snare",
+"Unit-specific",
+"Spd",
+false
+],
+[
+"Python Technique",
+"Unit-specific",
+"Str",
+false
+],
+[
+"Quick Draw",
+"Unit-specific",
+"Spd",
+true
+],
+[
+"Ready for Battle",
+"Unit-specific",
+"Spd",
+false
+],
+[
+"Requiem Style",
+"Unit-specific",
+"Str",
+false
+],
+[
+"Royal Resolve",
+"Unit-specific",
+"Cha",
+true
+],
+[
+"Arrowcrack",
+"Combat art",
+"Str",
+true
+],
+[
+"Crash",
+"Combat art",
+"Str",
+false
+],
+[
+"Jack Hit",
+"Combat art",
+"Str",
+false
+],
+[
+"Knockout",
+"Combat art",
+"Str",
+false
+],
+[
+"Surprise Shot",
+"Combat art",
+"Dex",
+true
+],
+[
+"Windsweep",
+"Combat art",
+"Spd",
+false
+],
+[
+"Windweave",
+"Combat art",
+"Spd",
+false
+],
+[
+"Miracle Gem",
+"Accessory",
+"Lck",
+false
+],
+[
+"Wander Gem",
+"Accessory",
+"Spd",
+false
+],
+[
+"Scourge Gem",
+"Accessory",
+"Str",
+false
+],
+[
+"Nullwind Gem",
+"Accessory",
+"Spd",
+false
+],
+[
+"Bolt Gem",
+"Accessory",
+"Str",
+false
+],
+[
+"Electron Agitator",
+"Accessory",
+"Mag",
+false
+],
+[
+"Conflagrant Gem",
+"Accessory",
+"Dex",
+false
+],
+[
+"Verdant Gem",
+"Accessory",
+"Spd",
+false
+],
+[
+"Spirit Gem",
+"Accessory",
+"Res",
+false
+],
+[
+"Poisonbone Chain",
+"Accessory",
+"Mag",
+true
+],
+[
+"Laia",
+"Spell",
+"Mag",
+false
+],
+[
+"Diadem of Balance",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Constancy",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of the Earth",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of the Fanatic",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Valor",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of the Augur",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Fetters",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Reflection",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Sagacity",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of the Endless",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of the Victor",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Revival",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of the Apostle",
+"Divine diadem",
+"Lck",
+false
+],
+[
+"Diadem of Duality",
+"Divine diadem",
+"Lck",
+false
+]
+]
+}

@@ -1,0 +1,1891 @@
+## Scout.msbt.zst 1803
+MID_LGV_Scout_Ale_m01 | <TH>
+MID_LGV_Scout_Ale_m01_001 | So I have a favor to ask, though I know it's a big / request. Could I fight alongside you?
+MID_LGV_Scout_Ale_m01_002 | After my defeat in the Heroic Games, I realized / the true extent of my inexperience.
+MID_LGV_Scout_Ale_m01_003 | That's why I want to polish my skills in service of / someone who is strong—and keeps winning!
+MID_LGV_Scout_Ale_m02 | <TH>
+MID_LGV_Scout_Ale_m02_001 | Oh! Thank you very much. I will give it my all!
+MID_LGV_Scout_Ale_m02_002 | Ah, and my partner, Bucephalus, will be serving / with me. Please treat my dear pegasus well!
+MID_LGV_Scout_Ale_m02_003 | Ah, and Bucephalus will join me as well. He's nearly / been prancing at the prospect of this!
+MID_LGV_Scout_Ale_m03 | <TH>
+MID_LGV_Scout_Ale_m03_001 | I see. That makes sense. I apologize for taking / your time. Please keep fighting the good fight!
+MID_LGV_Scout_Ale_m04 | <TH>
+MID_LGV_Scout_Ale_m04_001 | I appreciate the offer. But I feel that my skills are / still lacking.
+MID_LGV_Scout_Ale_m04_002 | There are many others who have far more talent, / so I'd suggest that you ask them.
+MID_LGV_Scout_Cat_m01 | <TH>
+MID_LGV_Scout_Cat_m01_001 | One moment... Let me guess why you've come.
+MID_LGV_Scout_Cat_m01_002 | One moment... Let me guess why you've come.
+MID_LGV_Scout_Cat_m01_003 | Hmm...
+MID_LGV_Scout_Cat_m01_004 | Well, it's plain as day. You want me to join your / group, don't you?
+MID_LGV_Scout_Cat_m01_005 | One moment... I must hear whether word has yet / spread of your name.
+MID_LGV_Scout_Cat_m01_006 | It seems that people have been spreading word of a / "Leda." So, you've come to make me your ally?
+MID_LGV_Scout_Cat_m02 | <TH>
+MID_LGV_Scout_Cat_m02_001 | I knew it. Who can blame you? I'm one of the most / superlative knights of this age.
+MID_LGV_Scout_Cat_m02_002 | So we will fight together, starting today. I'm glad to / serve you—though as an ally, not my lord!
+MID_LGV_Scout_Cat_m02_003 | So we will fight together, starting today. I'm glad to / serve you—though as an ally, not my lord!
+MID_LGV_Scout_Cat_m02_004 | I thought as much. Excuse any earlier rudeness. You / are now a fitting match for my spear and service.
+MID_LGV_Scout_Cat_m03 | <TH>
+MID_LGV_Scout_Cat_m03_001 | Pardon? I'm sure I misheard you. I'll look forward to / our discussing this another time.
+MID_LGV_Scout_Cat_m04 | <TH>
+MID_LGV_Scout_Cat_m04_001 | You clearly have an eye for the very best, having / approached me.
+MID_LGV_Scout_Cat_m04_002 | You clearly have an eye for the very best, having / approached me.
+MID_LGV_Scout_Cat_m04_003 | You most certainly have an eye for the very best, / having approached me.
+MID_LGV_Scout_Cat_m04_004 | As a truly sterling knight, I have a sense of when / someone's right for me. And you're not—yet.
+MID_LGV_Scout_Cat_m04_005 | As a truly sterling knight, I have a sense of when / someone's right for me. And you're not—yet.
+MID_LGV_Scout_Cat_m04_006 | As a sterling knight, I've a sense of when someone / is right for me. With respect, you're not—yet.
+MID_LGV_Scout_Cat_m04_007 | Are you really so intent on making me your ally? / Well, you must have an eye for the very best.
+MID_LGV_Scout_Cat_m04_008 | But as a truly sterling knight, I will never grant my / consent until your name is more celebrated.
+MID_LGV_Scout_Confirm | Ask {T}to join you?
+MID_LGV_Scout_Dai_m01 | <TH>
+MID_LGV_Scout_Dai_m01_001 | I've made up my mind. From now on, I'll fight / alongside you.
+MID_LGV_Scout_Dai_m01_002 | I've made up my mind. From now on, I'll fight / alongside you.
+MID_LGV_Scout_Dai_m01_003 | Every one of the villagers thinks I'm a loser. / Every. Single. One.
+MID_LGV_Scout_Dai_m01_004 | I'm gonna get out of here for a bit. Once I'm gone, / they'll see how much they really need me!
+MID_LGV_Scout_Dai_m02 | <TH>
+MID_LGV_Scout_Dai_m02_001 | Whatever your reasons are, I'll fight with you.  / I'm gonna go on a rampage!
+MID_LGV_Scout_Dai_m02_002 | I dunno why I'm gonna fight with you, but I'm gonna / do it! I'm gonna go on a rampage!
+MID_LGV_Scout_Dai_m02_003 | They'll be begging me to come back!
+MID_LGV_Scout_Dai_m03 | <TH>
+MID_LGV_Scout_Dai_m03_001 | You don't know how amazing I am, do you?! Don't / come crying to me later. You turned me down!
+MID_LGV_Scout_Dai_m03_002 | You don't know how amazing I am, do you?! Don't / come crying to me later. You turned me down!
+MID_LGV_Scout_Dai_m04 | <TH>
+MID_LGV_Scout_Dai_m04_001 | You got a good eye if you're talking to me!
+MID_LGV_Scout_Dai_m04_002 | You got a good eye if you're talking to me!
+MID_LGV_Scout_Dai_m04_003 | But I have to protect my woman, Anatolia. So, bye!
+MID_LGV_Scout_Dai_m05 | <TH>
+MID_LGV_Scout_Dai_m05_001 | You got something to say to me? What a wild / coincidence! I've got things to say to you!
+MID_LGV_Scout_Dai_m05_002 | No matter how many times I tell Anatolia she's my / woman, she doesn't believe me.
+MID_LGV_Scout_Dai_m05_003 | So I'm going to get more manly and strong in secret. / Once I do that, she's sure to notice me!
+MID_LGV_Scout_Dai_m05_004 | You're a pretty strong guy. I bet I'll get a lot stronger / if me and you fight!
+MID_LGV_Scout_Dai_m05_005 | You're pretty strong. I bet I'll get a lot stronger if me / and you fight!
+MID_LGV_Scout_Dai_m05_006 | OK, you make a good offer. I'm all yours.
+MID_LGV_Scout_Dai_m06 | <TH>
+MID_LGV_Scout_Dai_m06_001 | I bet lots of girls will be falling head over heels in / love with me. Even Anatolia!
+MID_LGV_Scout_Dai_m06_002 | I don't know what you're fighting for, but you can  / count on me to do a great job helping.
+MID_LGV_Scout_Dai_m06_003 | I don't know what you're fighting for, but you can  / count on me to do a great job helping.
+MID_LGV_Scout_Dai_m07 | <TH>
+MID_LGV_Scout_Dai_m07_001 | Hang on. You asked me! Now you're gonna turn me / down?! Don't you know how amazing I am?!
+MID_LGV_Scout_Dai_m08 | <TH>
+MID_LGV_Scout_Dai_m08_001 | If you don't have it, say so. I'll let you off the hook / this time, but you'd better bring it next time!
+MID_LGV_Scout_Dan_m01 | <TH>
+MID_LGV_Scout_Dan_m01_001 | Say! Have you felt a sense that something's missing / from your clan, but you don't know what it is?
+MID_LGV_Scout_Dan_m01_002 | I have a favor to ask of Your Majesty. Would you / allow me to join your clan?
+MID_LGV_Scout_Dan_m01_003 | Well, wonder no longer! You need a playwright! / Which is to say—me!
+MID_LGV_Scout_Dan_m01_004 | I have a nose for good subjects, and I must say, / you simply reek of promise!
+MID_LGV_Scout_Dan_m01_005 | It would take many pages to explain fully my value, / but in time, I'm certain you will find out!
+MID_LGV_Scout_Dan_m01_006 | Naturally, I will accompany you in forthcoming / battles as well! You'll see me as an asset, trust me.
+MID_LGV_Scout_Dan_m02 | <TH>
+MID_LGV_Scout_Dan_m02_001 | Good choice! No doubt Kalla, the Patron-Huntress,  / will bless you and your—our!—coterie.
+MID_LGV_Scout_Dan_m02_002 | Ahaha! I thank you. Henceforth, you will have me / at your side!
+MID_LGV_Scout_Dan_m02_003 | I look forward to crossing the horizon with you into / new realms of storytelling!
+MID_LGV_Scout_Dan_m02_004 | I look forward to crossing the horizon with Your / Majesty into new realms of storytelling!
+MID_LGV_Scout_Dan_m03 | <TH>
+MID_LGV_Scout_Dan_m03_001 | You refuse?! Why, that's a ridiculous decision. / One you will sorely regret!
+MID_LGV_Scout_Dan_m03_002 | So it is not to be? Alas... I cannot help but mourn the / masterpiece that could have been...
+MID_LGV_Scout_Dan_m04 | <TH>
+MID_LGV_Scout_Dan_m04_001 | I am always looking for noteworthy people— / characters who are worth writing about.
+MID_LGV_Scout_Dan_m04_002 | I am always looking for noteworthy people— / characters who are worth writing about.
+MID_LGV_Scout_Dan_m04_003 | I'm afraid you seem to fall well short of that. / Prove me wrong, and we can talk.
+MID_LGV_Scout_Dan_m04_004 | Are you "noteworthy"? Perhaps so...but I don't think  / there's a book's worth of material in your story.
+MID_LGV_Scout_Dan_m05 | <TH>
+MID_LGV_Scout_Dan_m05_001 | So I've piqued your interest, mm? From my / perspective, it is YOU doing all the piquing!
+MID_LGV_Scout_Dan_m05_002 | So I've piqued your interest, mm? From my / perspective, it is YOU doing all the piquing!
+MID_LGV_Scout_Dan_m05_003 | You have a unique quality... Yes. The unmistakable / whiff of greatness.
+MID_LGV_Scout_Dan_m05_004 | You have a unique quality... Yes. The unmistakable / whiff of greatness.
+MID_LGV_Scout_Dan_m05_005 | As a master auteur, I cannot help but desire to follow / that smell—tell your story!
+MID_LGV_Scout_Dan_m05_006 | As a master auteur, I cannot help but desire to follow / that smell—tell your story!
+MID_LGV_Scout_Dan_m05_007 | Though I'm doing research for The Rise of the / White-Maned Demon, I could make time to join you.
+MID_LGV_Scout_Dan_m05_008 | Though I'm doing research for The Rise of the / White-Maned Demon, I could make time to join you.
+MID_LGV_Scout_Dan_m05_009 | That said...a writer of my talents does not work / for free. You would need to cover my expenses.
+MID_LGV_Scout_Dan_m05_010 | That said...a writer of my talents does not work / for free. You would need to cover my expenses.
+MID_LGV_Scout_Dan_m06 | <TH>
+MID_LGV_Scout_Dan_m06_001 | Good choice! No doubt Kalla, the Patron-Huntress,  / will bless you and your—our!—coterie.
+MID_LGV_Scout_Dan_m06_002 | Ahaha! I thank you. Henceforth, you will have me / at your side!
+MID_LGV_Scout_Dan_m06_003 | I look forward to crossing the horizon with you into / new realms of storytelling!
+MID_LGV_Scout_Dan_m06_004 | I look forward to crossing the horizon with Your / Majesty into new realms of storytelling!
+MID_LGV_Scout_Dan_m07 | <TH>
+MID_LGV_Scout_Dan_m07_001 | You refuse? A pity. You're letting go of the chance / to birth a masterpiece.
+MID_LGV_Scout_Dan_m07_002 | You refuse? That's regrettable... I fear you're giving / up the chance to birth a masterpiece.
+MID_LGV_Scout_Dan_m08 | <TH>
+MID_LGV_Scout_Dan_m08_001 | Oh, this is awkward. You lack the money I require. / Well, I won't run—come back when you have it.
+MID_LGV_Scout_Dan_m08_002 | It seems you don't have enough... Well, I can wait. / Please come back when you have it.
+MID_LGV_Scout_Esm_m01 | <TH>
+MID_LGV_Scout_Esm_m01_001 | Hey, quick question. Can I join up with you?
+MID_LGV_Scout_Esm_m01_002 | I want to fight and get stronger. Sweetie loves strong / people best!
+MID_LGV_Scout_Esm_m01_003 | If I'm with you, I should be able to hone my skills. / Promise I won't let you down!
+MID_LGV_Scout_Esm_m02 | <TH>
+MID_LGV_Scout_Esm_m02_001 | Really? Thanks! Like I said, I'm ready to work!
+MID_LGV_Scout_Esm_m02_002 | I may look like I grew up in a fishing village, because / I did. But I'm plenty strong AND can catch dinner!
+MID_LGV_Scout_Esm_m03 | <TH>
+MID_LGV_Scout_Esm_m03_001 | Come on! I really do want to get stronger, and I'll / give it my all. I'm here if you need me!
+MID_LGV_Scout_Esm_m04 | <TH>
+MID_LGV_Scout_Esm_m04_001 | Uh, what? Join up with you? Me...in your clan?
+MID_LGV_Scout_Esm_m04_002 | Sorry, I'm devoted to my Sweetie, and that's that. / I won't be lured away.
+MID_LGV_Scout_Esm_m05 | <TH>
+MID_LGV_Scout_Esm_m05_001 | Will I join your clan? Are you serious?
+MID_LGV_Scout_Esm_m05_002 | I'm devoted to Sweetie—Dietrich, I mean. Sorry, but / you can't talk me into it.
+MID_LGV_Scout_Esm_m05_003 | Hmm. You want me to join you and you won't take / no for an answer? I'm a little flattered, I'll admit.
+MID_LGV_Scout_Esm_m05_004 | I see. Well, I don't know if this'll work out or not, but / you probably deserve a chance.
+MID_LGV_Scout_Esm_m05_005 | My hometown is a fishing village called Fina. / There's not much there, but it's a good place.
+MID_LGV_Scout_Esm_m05_006 | Right nearby, you'll find Cape Damasen, where / there's a colony of aggressive sea beasts.
+MID_LGV_Scout_Esm_m05_007 | Nobody from my village will go near the place, so / you'd be doing them a favor if you finished 'em off.
+MID_LGV_Scout_Esm_m05_008 | You don't look like much, but if you can get it done, / I'll join up. I mean, how could I say no?
+MID_LGV_Scout_Esm_m06 | <TH>
+MID_LGV_Scout_Esm_m06_001 | You got rid of those sea beasts? I didn't expect much, / but...you're pretty good, aren't you?
+MID_LGV_Scout_Esm_m06_002 | Seems more and more of them have been making / the cape their stomping grounds lately.
+MID_LGV_Scout_Esm_m06_003 | I was worried about my mom back in Fina, but I / guess I don't have to anymore!
+MID_LGV_Scout_Esm_m06_004 | Well, you've made your point. You're strong, and you / did what it takes to show me that.
+MID_LGV_Scout_Esm_m06_005 | My heart is Sweetie's and only Sweetie's, but I'm / happy to lend you a hand in battle. You earned it!
+MID_LGV_Scout_Fia_m01 | <TH>
+MID_LGV_Scout_Fia_m01_001 | Oh... Excuse me. If you have time, there's something / I've been meaning to ask you.
+MID_LGV_Scout_Fia_m01_002 | Would you consider having me by your side? I made / an error while cleaning the company storehouse.
+MID_LGV_Scout_Fia_m01_003 | I threw away a priceless urn, thinking it was garbage. / I was so careless... I need to learn to be...better.
+MID_LGV_Scout_Fia_m02 | <TH>
+MID_LGV_Scout_Fia_m02_001 | Really?! Th-thank you so much...
+MID_LGV_Scout_Fia_m02_002 | My healing is unparalleled. I can mend any manner / of wound or ailment.
+MID_LGV_Scout_Fia_m03 | <TH>
+MID_LGV_Scout_Fia_m03_001 | Of course... My apologies. If you are ever in need of a / healer, please come find me...
+MID_LGV_Scout_Fia_m04 | <TH>
+MID_LGV_Scout_Fia_m04_001 | Oh, it's you! You weren't trying to get my attention / were you?
+MID_LGV_Scout_Fia_m04_002 | I would not even entertain leaving Talimun's side. / Please...be on your way.
+MID_LGV_Scout_Fia_m05 | <TH>
+MID_LGV_Scout_Fia_m05_001 | Hm? Did you want to ask me something? Thank you / for your interest, but please, try elsewhere...
+MID_LGV_Scout_Fia_m05_002 | I want to remain by Talimun's side but don't have / the strength to do so...
+MID_LGV_Scout_Fia_m05_003 | The truth is I have no memory of my past. Knowing / that, I must work harder than most.
+MID_LGV_Scout_Fia_m05_004 | I know! Perhaps you could train me in secret? / If so, then I accept your invitation.
+MID_LGV_Scout_Fia_m05_005 | I'll tell Talimun that this is work-related. Could you / offer compensation in case he gets curious?
+MID_LGV_Scout_Fia_m06 | <TH>
+MID_LGV_Scout_Fia_m06_001 | Really?! Th-thank you so much...
+MID_LGV_Scout_Fia_m06_002 | My healing is unparalleled. If any of your party fall / injured, know they will be safe in my hands.
+MID_LGV_Scout_Fia_m07 | <TH>
+MID_LGV_Scout_Fia_m07_001 | Yes, of course... My apologies. If you change your / mind, please come find me...
+MID_LGV_Scout_Fia_m08 | <TH>
+MID_LGV_Scout_Fia_m08_001 | My apologies, but it seems you don't have it... / Cruel of you to get my expectations up...
+MID_LGV_Scout_Gol_m01 | <TH>
+MID_LGV_Scout_Gol_m01_001 | Hey! Got a question. Can I pal around with you and / your buddies?
+MID_LGV_Scout_Gol_m01_002 | Hey, Cai! Nose to the grind, huh? Heh heh. Always / workin' hard—that's why ya beat me!
+MID_LGV_Scout_Gol_m01_003 | I've been in the arena for years now, and I wanna / learn more about the fighters on the outside.
+MID_LGV_Scout_Gol_m01_004 | Y'know, it's weird...I kinda wanna help you out.
+MID_LGV_Scout_Gol_m01_005 | But it's OK if you're not interested... I'll get by.
+MID_LGV_Scout_Gol_m01_006 | Whaddaya say? Want the Butcher on your side?
+MID_LGV_Scout_Gol_m02 | <TH>
+MID_LGV_Scout_Gol_m02_001 | Ya sure? Woohoo, thanks!
+MID_LGV_Scout_Gol_m02_002 | Bwahaha. I knew you'd say that!
+MID_LGV_Scout_Gol_m02_003 | You watch. No matter who we go up against, I'll / pummel 'em into the ground!
+MID_LGV_Scout_Gol_m03 | <TH>
+MID_LGV_Scout_Gol_m03_001 | Oh, gotcha. OK. Sorry I wasted your time.
+MID_LGV_Scout_Gol_m03_002 | Makes sense—you're plenty strong on your own. / Well, gimme a shout if you need anything.
+MID_LGV_Scout_Gol_m04 | <TH>
+MID_LGV_Scout_Gol_m04_002 | Huh? You want me to join your team?
+MID_LGV_Scout_Gol_m04_003 | Ooh, don't tell me. You're looking for someone to join / your crew?
+MID_LGV_Scout_Gol_m04_004 | Bwahaha! You got guts. So I'll let you go home / without any broken bones.
+MID_LGV_Scout_Gol_m04_005 | Wish I could help ya out, but I gotta stick with / Bertrand. He's my brother!
+MID_LGV_Scout_Gol_m05 | <TH>
+MID_LGV_Scout_Gol_m05_001 | You want me to join your team, huh? You must be / pretty brave.
+MID_LGV_Scout_Gol_m05_002 | Cai, always on the move! Are you here to ask for me / to join your team?
+MID_LGV_Scout_Gol_m05_003 | Most people won't even talk to me. They even see / the Butcher's face, and they go running.
+MID_LGV_Scout_Gol_m05_004 | I should probably stick with Bertrand. He's my / brother, after all. But I'm rooting for you too...
+MID_LGV_Scout_Gol_m05_005 | Since you're so gutsy, I'll make you an offer. See, / with all the fightin', I'm starving something fierce.
+MID_LGV_Scout_Gol_m05_006 | Tell you what. I'll make an offer. See, I've been / starving something fierce.
+MID_LGV_Scout_Gol_m05_007 | The arena food they're feeding me and my buddy / Bertrand just ain't doing the trick.
+MID_LGV_Scout_Gol_m05_008 | The battles lately have been TOUGH, and the food / in the arena just ain't doing the trick.
+MID_LGV_Scout_Gol_m05_009 | Gimme a heap of some tasty meats, and I might / consider joining your team! Bwahaha!
+MID_LGV_Scout_Gol_m06 | <TH>
+MID_LGV_Scout_Gol_m06_001 | Whaaa! You cooked up all that food?
+MID_LGV_Scout_Gol_m06_002 | And you're really gonna give it to me?! Dang... / Well, a promise is a promise.
+MID_LGV_Scout_Gol_m06_003 | I don't wanna leave Bertrand in the lurch, but I'll / give you a hand.
+MID_LGV_Scout_Gol_m06_004 | I don't wanna leave Bertrand in the lurch, but I / guess I'll give you a hand, little buddy.
+MID_LGV_Scout_Gol_m06_005 | You can count on me from now on. I'll pummel the / other guys into the ground, no matter who they are!
+MID_LGV_Scout_Gol_m07 | <TH>
+MID_LGV_Scout_Gol_m07_001 | Bwahaha! Chickened out, huh? I don't blame ya.
+MID_LGV_Scout_Gol_m07_002 | Aw, makes sense! You guys are plenty strong without / me anyway. Give me a shout if you need anything.
+MID_LGV_Scout_Gol_m08 | <TH>
+MID_LGV_Scout_Gol_m08_001 | What? You don't have the meat you promised! / Get lost before I break something.
+MID_LGV_Scout_Gol_m08_002 | Bwahaha! You tricked me. That's OK—if you had it, / I'd be in a real bind.
+MID_LGV_Scout_Guj_m01 | <TH>
+MID_LGV_Scout_Guj_m01_001 | I knew today was gonna get interesting. This will / be the start of some epic times!
+MID_LGV_Scout_Guj_m01_002 | Oh, Queen Theodora! You must want to add me / to your brigade!
+MID_LGV_Scout_Guj_m01_003 | So you want to hire the Unkillable Guzran...
+MID_LGV_Scout_Guj_m01_004 | You must've heard that I'm so strong I slew a / thousand foes at once. A single chop, all dead!
+MID_LGV_Scout_Guj_m01_005 | You'll be getting a whole lot of mercenary—that's for / sure! So we gonna get this show on the road?
+MID_LGV_Scout_Guj_m01_006 | I'd be a hell of a recruit. Now, that was a pretty / good pitch, right?
+MID_LGV_Scout_Guj_m02 | <TH>
+MID_LGV_Scout_Guj_m02_001 | I promise this'll be a good time had by all. The / biggest time, the BEST time!
+MID_LGV_Scout_Guj_m02_002 | Just what I'd expect, Queen. You like to stand / shoulder to shoulder with strong comrades.
+MID_LGV_Scout_Guj_m02_003 | Ha ha! A new Guzran legend starts now!
+MID_LGV_Scout_Guj_m02_004 | You won't regret choosing the Unkillable Guzran!
+MID_LGV_Scout_Guj_m03 | <TH>
+MID_LGV_Scout_Guj_m03_001 | Uh, you sure about that? What, think I'm a lot of / hot air? I'm the real deal!
+MID_LGV_Scout_Guj_m03_002 | Now that's a shame. I hope you don't think I'm just / a lot of hot air. I'm the real deal.
+MID_LGV_Scout_Guj_m04 | <TH>
+MID_LGV_Scout_Guj_m04_001 | Huh, you trying to get in on the Guzran action? / I don't think it's our time. Not yet!
+MID_LGV_Scout_Guj_m04_002 | Hey, you trying to get in on the Guzran action? / I figured that you had an eye for a good hire.
+MID_LGV_Scout_Guj_m04_003 | I like a good time! An interesting time! Someone / who's really living life!
+MID_LGV_Scout_Guj_m04_004 | But...I'm sorry to say I don't think you can keep up / with me. I'll be around once you can though.
+MID_LGV_Scout_Guj_m05 | <TH>
+MID_LGV_Scout_Guj_m05_001 | Looks like this could be your lucky day. I bet you're / someone who goes for what they want.
+MID_LGV_Scout_Guj_m05_002 | Hitting me up shows that you know a good hire / when you see one, Queen of the Saramis.
+MID_LGV_Scout_Guj_m05_003 | I just call it like I see it. And I think things could / get really interesting with you.
+MID_LGV_Scout_Guj_m05_004 | I am a veteran talent around here. All the mercs in / shouting distance owe Guzran for training 'em up.
+MID_LGV_Scout_Guj_m05_005 | I'm a legend among mercenaries! Everyone owes / ol' Guzran for training 'em up from little mercs.
+MID_LGV_Scout_Guj_m05_006 | I'll always tell you how I see it. And what I see... / is that it'll be more interesting with you around!
+MID_LGV_Scout_Guj_m05_007 | So need an ally? I'm your Guzran! And I've got a / great deal going, just for you!
+MID_LGV_Scout_Guj_m05_008 | And I have been bored lately. Glad to join your / brigade. I've got a great deal going, just for you!
+MID_LGV_Scout_Guj_m06 | <TH>
+MID_LGV_Scout_Guj_m06_001 | I knew you'd come through. Good doing business / with you.
+MID_LGV_Scout_Guj_m06_002 | Just what I'd expect, Queen! Bold decisions! Now, / my incredible powers are at your command.
+MID_LGV_Scout_Guj_m06_003 | OK, let's make it epic! That's what you get when / you hang out with the Unkillable Guzran!
+MID_LGV_Scout_Guj_m06_004 | You won't regret hiring the Unkillable Guzran!
+MID_LGV_Scout_Guj_m07 | <TH>
+MID_LGV_Scout_Guj_m07_001 | You sure about that? A chance like this comes along / once in a thousand years!
+MID_LGV_Scout_Guj_m07_002 | Aha, rejection! Interesting. Well, I'll be around when / you change your mind.
+MID_LGV_Scout_Guj_m08 | <TH>
+MID_LGV_Scout_Guj_m08_001 | Ha! You don't have what I asked for! No problem. / I'll be around when you do.
+MID_LGV_Scout_Guj_m08_002 | Sorry, but you don't have what I asked for. Not to / worry. I'll be around when you do.
+MID_LGV_Scout_Hal_m01 | <TH>
+MID_LGV_Scout_Hal_m01_001 | You want me to join you? Are you serious?
+MID_LGV_Scout_Hal_m01_002 | You want me to join you? Are you serious?!
+MID_LGV_Scout_Hal_m01_003 | I'm less of a fighter and more of a street performer.
+MID_LGV_Scout_Hal_m01_004 | B-but if that's OK with you, then I hope we can work / together, maybe?
+MID_LGV_Scout_Hal_m01_005 | B-but if that's OK with you, then I hope we can work / together, maybe?
+MID_LGV_Scout_Hal_m02 | <TH>
+MID_LGV_Scout_Hal_m02_001 | You picked me! That's so neat! Thank you!
+MID_LGV_Scout_Hal_m02_002 | You picked me! That's so neat! Thank you!
+MID_LGV_Scout_Hal_m02_003 | Hang on, am I suddenly the one doing the asking?
+MID_LGV_Scout_Hal_m03 | <TH>
+MID_LGV_Scout_Hal_m03_001 | What?! Were you just teasing me, maybe?! Aww...
+MID_LGV_Scout_Hal_m04 | <TH>
+MID_LGV_Scout_Hal_m04_001 | Anatolia helped me out, and I'm really grateful to her / because of that.
+MID_LGV_Scout_Hal_m04_002 | Anatolia helped me out, and I'm really grateful to her / because of that.
+MID_LGV_Scout_Hal_m04_003 | So that's why I can't go with you. But if you wanna / see a performance, come to any one of my shows!
+MID_LGV_Scout_Hal_m04_004 | So that's why I can't go with you. But if you wanna / see a performance, come to any one of my shows!
+MID_LGV_Scout_Hal_m05 | <TH>
+MID_LGV_Scout_Hal_m05_001 | You want me to join your team?! Me? Are you / maybe confusing me with somebody else?
+MID_LGV_Scout_Hal_m05_002 | You want me to join your team?! Me? Are you / maybe confusing me with somebody else?
+MID_LGV_Scout_Hal_m05_003 | But I'm not all that good at fighting. I kinda always / rely on Anatolia...
+MID_LGV_Scout_Hal_m05_004 | But I'm not all that good at fighting. I kinda always / rely on Anatolia...
+MID_LGV_Scout_Hal_m05_005 | Is that not enough? If I were strong, could I have / maybe helped them?
+MID_LGV_Scout_Hal_m05_006 | If I help you, do you think I'll get strong enough that / I can protect the people I care about?
+MID_LGV_Scout_Hal_m05_007 | If I help you, do you think I'll get strong enough that / I can protect the people I care about?
+MID_LGV_Scout_Hal_m05_008 | C-can I ask you about payment? I dunno the going / rate, but... Maybe about this much, maybe?
+MID_LGV_Scout_Hal_m06 | <TH>
+MID_LGV_Scout_Hal_m06_001 | Y-you picked me! I'm so happy! Thank you!
+MID_LGV_Scout_Hal_m06_002 | Why does it seem like I've maybe ended up being the / one asking for help?
+MID_LGV_Scout_Hal_m06_003 | Anyway, I'm looking forward to working with you.
+MID_LGV_Scout_Hal_m06_004 | Anyway, I'm looking forward to working with you.
+MID_LGV_Scout_Hal_m07 | <TH>
+MID_LGV_Scout_Hal_m07_001 | You're not going through with it?! Were you just / teasing me, maybe?!
+MID_LGV_Scout_Hal_m08 | <TH>
+MID_LGV_Scout_Hal_m08_001 | It's not enough. Too expensive, maybe?!
+MID_LGV_Scout_Hal_m08_002 | It's not enough. Too expensive, maybe?!
+MID_LGV_Scout_Hur_m01 | <TH>
+MID_LGV_Scout_Hur_m01_001 | Hey. There's something I want to talk to you about. / Got a second?
+MID_LGV_Scout_Hur_m01_002 | Hello. Pardon me, but there's something I'd love an / opportunity to speak to you about.
+MID_LGV_Scout_Hur_m01_003 | I've been interested in you for a little bit. I think I'd / learn a lot working with your clan.
+MID_LGV_Scout_Hur_m01_004 | I believe I'd learn a lot working with your clan, and / I hope you'd be interested in the possibility.
+MID_LGV_Scout_Hur_m01_005 | Not to overstep here, but what do you think about / me joining your crew?
+MID_LGV_Scout_Hur_m01_006 | I don't want to seem too forward, but I'm hoping you / might see some value in my joining your clan.
+MID_LGV_Scout_Hur_m02 | <TH>
+MID_LGV_Scout_Hur_m02_001 | Great! OK, so that's settled. It's good to be part / of the team!
+MID_LGV_Scout_Hur_m02_002 | Thank you! It feels good to know I can take part in / your effort.
+MID_LGV_Scout_Hur_m02_003 | I'm Ultand Serowain, by the way. I'll do everything / I can to help you out.
+MID_LGV_Scout_Hur_m02_004 | Ultand Serowain, at your service!
+MID_LGV_Scout_Hur_m03 | <TH>
+MID_LGV_Scout_Hur_m03_001 | No worries. Sorry if I came off weird just then. Still, I / hope you'll keep me in mind.
+MID_LGV_Scout_Hur_m03_002 | I understand. You have my apologies for bothering / you. Please, keep me in mind should the need arise.
+MID_LGV_Scout_Hur_m04 | <TH>
+MID_LGV_Scout_Hur_m04_001 | Heh. You're inviting someone like me to join? Hmm...
+MID_LGV_Scout_Hur_m04_002 | Heh. You're inviting someone like me to join? Hmm...
+MID_LGV_Scout_Hur_m04_003 | I don't know. I got a lot going on. I don't think I can / help you out right now. Sorry.
+MID_LGV_Scout_Hur_m04_004 | I apologize, but I have other duties I've promised to / fulfill. I can't be of help right now.
+MID_LGV_Scout_Hur_m05 | <TH>
+MID_LGV_Scout_Hur_m05_001 | You want me to join your clan? That's flattering...
+MID_LGV_Scout_Hur_m05_002 | You want me to join your clan? What an honor...
+MID_LGV_Scout_Hur_m05_003 | Except I'm already fighting with the kids of / Ribeira Winds.
+MID_LGV_Scout_Hur_m05_004 | Except I'm already fighting with the kids of / Ribeira Winds.
+MID_LGV_Scout_Hur_m05_005 | And, listen, I've had a lot of personal stuff going on / lately, so my head's kind of other places right now.
+MID_LGV_Scout_Hur_m05_006 | And I have a lot of other issues in life right now, so / it's difficult for me to commit.
+MID_LGV_Scout_Hur_m05_007 | But if you're serious about needing a fighter, I should / probably at least hear you out.
+MID_LGV_Scout_Hur_m05_008 | But given that you're in serious need of a fighter, I / should probably hear you out.
+MID_LGV_Scout_Hur_m05_009 | So here's the thing—I have a problem that needs / solving. Interested?
+MID_LGV_Scout_Hur_m05_010 | OK, well, I have a problem that needs solving, and / I think you have the pull to do it.
+MID_LGV_Scout_Hur_m05_011 | Alright, listen. My mom has to work far away, / and she sent me and my little brothers a package...
+MID_LGV_Scout_Hur_m05_012 | You see, my mother works far away from here, and / she sent a package to my younger siblings and me...
+MID_LGV_Scout_Hur_m05_013 | But thieves stole the presents before they reached us.
+MID_LGV_Scout_Hur_m05_014 | But thieves stole the presents before they reached us.
+MID_LGV_Scout_Hur_m05_015 | The thieves got caught, but by then they'd stashed / everything in their secret fortress.
+MID_LGV_Scout_Hur_m05_016 | The thieves were apprehended, but they had already / hidden the loot in their secret fortress.
+MID_LGV_Scout_Hur_m05_017 | You find the package the thieves stole, and I'll join / your clan. Deal?
+MID_LGV_Scout_Hur_m05_018 | If you can find the package for me, I'll join your clan.
+MID_LGV_Scout_Hur_m06 | <TH>
+MID_LGV_Scout_Hur_m06_001 | You found the package?! Wow. Thank you so much!
+MID_LGV_Scout_Hur_m06_002 | You found the package?! Wow. Thank you so much!
+MID_LGV_Scout_Hur_m06_003 | There's clothes, carved wooden toys... Nothing you / could call valuable.
+MID_LGV_Scout_Hur_m06_004 | There's clothes, carved wooden toys... Nothing you / could call valuable.
+MID_LGV_Scout_Hur_m06_005 | But they're from our mom. She's far away, has almost / no money of her own...and she's still thinking of us.
+MID_LGV_Scout_Hur_m06_006 | But they're from our mom. She's far away, has almost / no money of her own...and she's still thinking of us.
+MID_LGV_Scout_Hur_m06_007 | I owe you—no. My entire family owes you a debt! / One I intend to pay.
+MID_LGV_Scout_Hur_m06_008 | I owe you—no. My entire family owes you a debt! / One I intend to pay.
+MID_LGV_Scout_Hur_m06_009 | It'll put a strain on my friendship with Cai and the / others, but they're good kids. They'll be OK, right?
+MID_LGV_Scout_Hur_m06_010 | It will strain my friendship with Cai and the others, / but they're good kids. They'll be fine, won't they?
+MID_LGV_Scout_Hur_m06_011 | I'm Ultand Serowain, and from now on, I'll fight / alongside you!
+MID_LGV_Scout_Hur_m06_012 | Ultand Serowain, yours to command from this day / forward. I hope to serve you well.
+MID_LGV_Scout_Iio_m01 | <TH>
+MID_LGV_Scout_Iio_m01_001 | Hey, how about you hire me on? I'd be glad to fight / as part of your group.
+MID_LGV_Scout_Iio_m01_002 | Your Majesty, I'm sorry to be so forward. Could you / possibly take me into your employ?
+MID_LGV_Scout_Iio_m01_003 | Bertrand, please let me fight for you.
+MID_LGV_Scout_Iio_m01_004 | I'm new to this work, and I'd like to be of service, / even while learning how to be a better fighter.
+MID_LGV_Scout_Iio_m01_005 | I'm new to this work, but I'd like serve you, even / though I'm still learning how to be a better fighter.
+MID_LGV_Scout_Iio_m01_006 | You may feel that I'm not trustworthy, given I'm / from Arago. But that's exactly why I'm asking.
+MID_LGV_Scout_Iio_m02 | <TH>
+MID_LGV_Scout_Iio_m02_001 | What?! Thank you! Please, use me however you / see fit.
+MID_LGV_Scout_Iio_m02_002 | Really?! Thank you! Please, employ me in any way / you see fit.
+MID_LGV_Scout_Iio_m03 | <TH>
+MID_LGV_Scout_Iio_m03_001 | Alright. Let me know if you change your mind.
+MID_LGV_Scout_Iio_m03_002 | I see. That is a pity. Please don't hesitate to ask me if / you decide otherwise.
+MID_LGV_Scout_Iio_m04 | <TH>
+MID_LGV_Scout_Iio_m04_001 | I want to pledge my service, but more than that, I / hope to find an ideal lord to serve.
+MID_LGV_Scout_Iio_m04_002 | I appreciate your interest, but I suggest that you not / bother hiring me.
+MID_LGV_Scout_Iio_m04_003 | I appreciate your interest, but I suggest that you not / bother hiring me.
+MID_LGV_Scout_Iio_m04_004 | I don't know you well enough...to say if you're / someone like that or not.
+MID_LGV_Scout_Iio_m04_005 | I must admit that I refused to pledge myself to the / king of my homeland. I might...refuse you too.
+MID_LGV_Scout_Iio_m04_006 | I must admit that I refused to pledge myself to the / king of my homeland. I might...refuse you too.
+MID_LGV_Scout_Iio_m05 | <TH>
+MID_LGV_Scout_Iio_m05_001 | I was once a knight of Arago, but my homeland / changed. I grew to loathe it, so I left it all behind.
+MID_LGV_Scout_Iio_m05_002 | I was once a knight of Arago, but my homeland / changed. I grew to loathe it, so I left it all behind.
+MID_LGV_Scout_Iio_m05_003 | General Bertrand? I once saw you back when I / lived in Arago.
+MID_LGV_Scout_Iio_m05_004 | I'm now trying to earn my way as a mercenary / while searching for a new lord to serve.
+MID_LGV_Scout_Iio_m05_005 | I'm now trying to earn my keep as a mercenary / while searching for a new lord to serve.
+MID_LGV_Scout_Iio_m05_006 | I used to be a knight in Arago, until it all changed. / I came to loathe being there, so I left it behind.
+MID_LGV_Scout_Iio_m05_007 | It's not like I would serve you as a lord, but I would / see you as an employer to dedicate myself to.
+MID_LGV_Scout_Iio_m05_008 | I don't know if Your Majesty rules by ideals or / otherwise, but I have heard you are a good ruler.
+MID_LGV_Scout_Iio_m05_009 | For now, I'm earning my keep as a mercenary while / searching for a true lord to serve.
+MID_LGV_Scout_Iio_m05_010 | So this is good. As long as I get paid fairly, I'm glad / to provide you service.
+MID_LGV_Scout_Iio_m05_011 | I would gladly serve under your banner as a / mercenary if the pay was fair for my service.
+MID_LGV_Scout_Iio_m05_012 | I'm sure you have some...thoughts about that country. / If you can pay, I'd be glad to serve you.
+MID_LGV_Scout_Iio_m05_013 | My faithful steed is hungry. Can you get me this as / part of my early salary?
+MID_LGV_Scout_Iio_m05_014 | My faithful steed is hungry. Can Your Majesty get / me this as part of my early salary?
+MID_LGV_Scout_Iio_m06 | <TH>
+MID_LGV_Scout_Iio_m06_001 | Thank you! Rocinan will appreciate this as well.
+MID_LGV_Scout_Iio_m06_002 | Thank you! And allow me to give my thanks on / behalf of Rocinan too.
+MID_LGV_Scout_Iio_m06_003 | Though I am new to this, I swear that I'll prove my / use to you.
+MID_LGV_Scout_Iio_m06_004 | Though I am new to this work, I hope you'll still use / me in any way you see fit.
+MID_LGV_Scout_Iio_m07 | <TH>
+MID_LGV_Scout_Iio_m07_001 | Alright. Let me know if you change your mind.
+MID_LGV_Scout_Iio_m07_002 | I see. That is a pity. Please don't hesitate to ask me if / you decide otherwise.
+MID_LGV_Scout_Iio_m08 | <TH>
+MID_LGV_Scout_Iio_m08_001 | That's not enough. I'll be here once you have it.
+MID_LGV_Scout_Iio_m08_002 | It seems that you don't have enough. I'll be here / when you have the full amount.
+MID_LGV_Scout_Ini_m01 | <TH>
+MID_LGV_Scout_Ini_m01_001 | Um, I wonder... Would you let me join you?
+MID_LGV_Scout_Ini_m01_002 | Um, I wonder... Would you let me join you?
+MID_LGV_Scout_Ini_m01_003 | Um, I wonder... Do you remember me? We fought / in the Heroic Games.
+MID_LGV_Scout_Ini_m01_004 | I rely on my archery skills to get by. I could make / them better, working with you... Please...
+MID_LGV_Scout_Ini_m01_005 | I rely on my archery skills to get by. I could make / them better, working with you... Please...
+MID_LGV_Scout_Ini_m01_006 | You beat me in...that state I was in. I need to make / my archery skills better. Could I join you? Please...
+MID_LGV_Scout_Ini_m02 | <TH>
+MID_LGV_Scout_Ini_m02_001 | Thank you... I'm glad I worked up the nerve to talk / to you.
+MID_LGV_Scout_Ini_m02_002 | Thank you... I'm glad I worked up the nerve to / actually speak to you.
+MID_LGV_Scout_Ini_m02_003 | Oh, good... I was really worried that you'd reject me, / given how I was during that match...
+MID_LGV_Scout_Ini_m02_004 | I'll work hard—I promise. You won't regret this... / I'm looking forward...to being a part of your group.
+MID_LGV_Scout_Ini_m02_005 | I'll work hard for you—I promise. You won't regret / this... I feel fortunate...to serve your needs.
+MID_LGV_Scout_Ini_m02_006 | I'll work hard—I promise. You won't regret this... / I'm looking forward...to proving myself to you.
+MID_LGV_Scout_Ini_m03 | <TH>
+MID_LGV_Scout_Ini_m03_001 | Of course... It makes sense to say no. But please let / me know...if you change your mind.
+MID_LGV_Scout_Ini_m03_002 | Of course... It makes perfect sense to say no. But / please let me know...if you change your mind.
+MID_LGV_Scout_Ini_m03_003 | I understand... I can't do...what I could before. / Let me know...if you ever change your mind.
+MID_LGV_Scout_Ini_m04 | <TH>
+MID_LGV_Scout_Ini_m04_001 | What? You want...me to join your group? Are you / being...serious?
+MID_LGV_Scout_Ini_m04_002 | What? You want...me to join your group? I'm sorry / to ask, but...are you being serious?
+MID_LGV_Scout_Ini_m04_003 | I wonder...have I met you somewhere... Sorry / though, this is a bad time for me...
+MID_LGV_Scout_Ini_m04_004 | I'm sorry...but I don't know much about you. / Besides, this is a bad time for me...
+MID_LGV_Scout_Ini_m04_005 | I'm very sorry, but...this is a bad time for me...
+MID_LGV_Scout_Ini_m05 | <TH>
+MID_LGV_Scout_Ini_m05_001 | You want to hire me? I do need work...
+MID_LGV_Scout_Ini_m05_002 | You want to employ me? I really do need work...
+MID_LGV_Scout_Ini_m05_003 | I wonder...have I met you somewhere? Oh...you're / among those I fought in the Heroic Games...
+MID_LGV_Scout_Ini_m05_004 | I had money...but I gave it all...to the Order of / Mithras.
+MID_LGV_Scout_Ini_m05_005 | I had money...but I gave it all away...to the Order / of Mithras.
+MID_LGV_Scout_Ini_m05_006 | I don't remember much...from the time I was in / possession of Ugo's Bow...
+MID_LGV_Scout_Ini_m05_007 | In return, they gave me Ugo's Bow...which is how / I came to be called Magic-Bow Inyoni.
+MID_LGV_Scout_Ini_m05_008 | In return, they gave me Ugo's Bow...which is how / I came to be called Magic-Bow Inyoni.
+MID_LGV_Scout_Ini_m05_009 | I'm sorry for any...and all...trouble I caused you.
+MID_LGV_Scout_Ini_m05_010 | I've cut ties with the Order of Mithras... I don't have / more bows... I've got no money...
+MID_LGV_Scout_Ini_m05_011 | I've severed ties with the Order of Mithras... I don't / have any more bows... I'm out of money...
+MID_LGV_Scout_Ini_m05_012 | I've cut ties with the Order of Mithras... So I'm / desperate for work...
+MID_LGV_Scout_Ini_m05_013 | My skill remains strong, however... If you give me / money so I can buy bows, I'll join your team...
+MID_LGV_Scout_Ini_m05_014 | My skill remains strong, however... If you give me / money so I can buy bows, I'll gladly join your team...
+MID_LGV_Scout_Ini_m06 | <TH>
+MID_LGV_Scout_Ini_m06_001 | I can have this? Thank you... I'm so glad to be part of / your team...
+MID_LGV_Scout_Ini_m06_002 | I can have this? Thank you... I feel so fortunate to be / part of your team...
+MID_LGV_Scout_Ini_m06_003 | I'll do my very best for you... I really don't want you / regretting it... I look forward to this...
+MID_LGV_Scout_Ini_m06_004 | I'll do my best for you... I really don't want you / regretting it... I look forward to this...
+MID_LGV_Scout_Ini_m07 | <TH>
+MID_LGV_Scout_Ini_m07_001 | Of course... I see why you'd turn me down. But if / you change your mind, please let me know...
+MID_LGV_Scout_Ini_m07_002 | Yes, of course... I see why you'd turn me down. But if / you change your mind, please let me know...
+MID_LGV_Scout_Ini_m08 | <TH>
+MID_LGV_Scout_Ini_m08_001 | That's not what I need... I can't fight without the / right equipment. I'm here when you're ready...
+MID_LGV_Scout_Ini_m08_002 | Sorry, that's not what I need... I can't fight without / the right equipment. I'm here when you're ready...
+MID_LGV_Scout_Jas_m01 | <TH>
+MID_LGV_Scout_Jas_m01_001 | I've heard about you. You've got a reputation for / being pretty darn strong. That about right?
+MID_LGV_Scout_Jas_m01_002 | I've been hearing more about you lately. It's no / surprise that you defeated my clan in the games.
+MID_LGV_Scout_Jas_m01_003 | I've heard a lot about you, Queen Theodora. Such / a great woman, famed for martial excellence.
+MID_LGV_Scout_Jas_m01_004 | Would you let me join your group? That'd really help / my own reputation grow.
+MID_LGV_Scout_Jas_m01_005 | Would you grant this mercenary the great honor of / showing off her own strength at your side?
+MID_LGV_Scout_Jas_m02 | <TH>
+MID_LGV_Scout_Jas_m02_001 | Then it's settled. We're good as family now.
+MID_LGV_Scout_Jas_m02_002 | Then it's settled. We're good as family now.
+MID_LGV_Scout_Jas_m02_003 | Eating, drinking, laughing...even dying in battle... / we're going to do it all together!
+MID_LGV_Scout_Jas_m02_004 | Eating, drinking, laughing...even dying in battle... / we're going to do it all together!
+MID_LGV_Scout_Jas_m03 | <TH>
+MID_LGV_Scout_Jas_m03_001 | That was cold, don't you think? I don't see any / downsides to bringing me on.
+MID_LGV_Scout_Jas_m03_002 | I see... I'll be waiting if you ever want to talk more / about this.
+MID_LGV_Scout_Jas_m04 | <TH>
+MID_LGV_Scout_Jas_m04_001 | I was once part of a mercenary crew... I thought of / 'em all as family.
+MID_LGV_Scout_Jas_m04_002 | I was once part of a mercenary crew... I thought of / 'em all as family.
+MID_LGV_Scout_Jas_m04_003 | You and I aren't at all that close yet. Sorry, but let's / talk again some other time.
+MID_LGV_Scout_Jas_m04_004 | I'd be happy to feel like family, Your Majesty, but / that wouldn't be proper. I can't join you.
+MID_LGV_Scout_Jas_m05 | <TH>
+MID_LGV_Scout_Jas_m05_001 | Are you in the market for a skilled mercenary? / What a coincidence, me too!
+MID_LGV_Scout_Jas_m05_002 | Your Majesty, are you searching for a skilled / mercenary? What a coincidence, me too!
+MID_LGV_Scout_Jas_m05_003 | I have a big dream to pull together my own band / of mercenaries. So I'm building relationships.
+MID_LGV_Scout_Jas_m05_004 | I have a big dream to pull together my own band / of mercenaries. So I'm building relationships.
+MID_LGV_Scout_Jas_m05_005 | But you know how it is, right? To hire people like / that, you need a lot of fame and money.
+MID_LGV_Scout_Jas_m05_006 | But you must know how it goes. To hire people like / that, you need a lot of fame and money.
+MID_LGV_Scout_Jas_m05_007 | If I battled on your crew, I'd earn pay and keep / making my own name known.
+MID_LGV_Scout_Jas_m05_008 | If I could show off my skills by Your Majesty's side, / I'd be well on my way.
+MID_LGV_Scout_Jas_m05_009 | So, long story short, how about you hire me? / I'm a hard worker.
+MID_LGV_Scout_Jas_m05_010 | I'll work really hard for you, Your Majesty. Please, / consider me a steadfast soldier.
+MID_LGV_Scout_Jas_m06 | <TH>
+MID_LGV_Scout_Jas_m06_001 | Good! Then it's settled! We're as good as family / from now on.
+MID_LGV_Scout_Jas_m06_002 | Then it's settled! We're as good as family from / now on.
+MID_LGV_Scout_Jas_m06_003 | Drinking, laughing, celebrating victories, even / crying over losses... We'll do it all together!
+MID_LGV_Scout_Jas_m06_004 | Whether celebrating our victories or crying over / losses... We'll do it all together!
+MID_LGV_Scout_Jas_m07 | <TH>
+MID_LGV_Scout_Jas_m07_001 | Oh? That's cold. I thought we could be kind of / like family.
+MID_LGV_Scout_Jas_m07_002 | I see... That's a shame. I'll be waiting if you'd ever / like to get in touch.
+MID_LGV_Scout_Jas_m08 | <TH>
+MID_LGV_Scout_Jas_m08_001 | Haha! You don't have it, do you? No worries. Just / bring it next time.
+MID_LGV_Scout_Jas_m08_002 | I'm sorry to say this, but you don't have it. Please / let me know when you do.
+MID_LGV_Scout_Kir_m01 | <TH>
+MID_LGV_Scout_Kir_m01_001 | Hey, c'mon! Let me into your crew. I've got the law / on my tail. I'll hang if they catch up.
+MID_LGV_Scout_Kir_m01_002 | Hey, c'mon! You gotta let me into your crew. The / law's on my tail. I'll hang if they catch me!
+MID_LGV_Scout_Kir_m01_003 | I ain't picky about work, and I don't cause no trouble. / Do a good deed! Get me outta here!
+MID_LGV_Scout_Kir_m01_004 | It's your fault I've come to this! I ain't kidding! You / gotta do right by me now. Get me outta here!
+MID_LGV_Scout_Kir_m02 | <TH>
+MID_LGV_Scout_Kir_m02_001 | I won't forget this. I've got more time this side of / the boneyard, thanks to you.
+MID_LGV_Scout_Kir_m02_002 | Course you will, you briny rump of a sea beast! / I ain't goin' easy, not without a fight!
+MID_LGV_Scout_Kir_m02_003 | You can count on Kiroc the Rukh! I'll be countin' on / you too. Been lookin' for a safe place to roost!
+MID_LGV_Scout_Kir_m02_004 | No, not today, not ever. I'll follow your orders, long / as I can count on you. Need a safe place to roost!
+MID_LGV_Scout_Kir_m03 | <TH>
+MID_LGV_Scout_Kir_m03_001 | Why in the infernal fathoms not?! I ain't gonna / take no for an answer!
+MID_LGV_Scout_Kir_m03_002 | Why in the watery hells not, you salty scoundrel? / It's YOU who should be worm dirt by now!
+MID_LGV_Scout_Kir_m04 | <TH>
+MID_LGV_Scout_Kir_m04_001 | I've lost all I got, and you're throwin' me a lifeline... / Friend! Dearest friend!
+MID_LGV_Scout_Kir_m04_002 | Talimun?! You ruined me AND my ship! You're / worse than a pirate, you filthy sea scum!
+MID_LGV_Scout_Kir_m04_003 | Wait! Is this about the bounty on me? You're goin' / to turn me in to the temples! Well, NO you ain't!
+MID_LGV_Scout_Kir_m04_004 | I'd rather dance with every waterlogged ghost in a / thousand leagues than see YOU. Get outta here!
+MID_LGV_Scout_Kir_m05 | <TH>
+MID_LGV_Scout_Kir_m05_001 | You know all about me, eh? Kiroc the Rukh! Captain / of the Black-Swan Pirates, terror of the Danann Sea!
+MID_LGV_Scout_Kir_m05_002 | You dripping barnacle! Bet you can't forget ME, / Kiroc the Rukh—captain of the Black-Swan Pirates!
+MID_LGV_Scout_Kir_m05_003 | Or I should say was their captain. Until I got done in / by THAT guy... Now I'm just a nobody crook here.
+MID_LGV_Scout_Kir_m05_004 | Or I should say...was their captain. You got me good / and thorough. I'm just a nobody crook here.
+MID_LGV_Scout_Kir_m05_005 | That ain't the half of it either. I almost died, and / ever since, I see terrifying ghosts, even by day...
+MID_LGV_Scout_Kir_m05_006 | B-but just checkin'. You aren't a ghost, are you? / They show up when I least expect it...
+MID_LGV_Scout_Kir_m05_007 | You ruined me! If you have even the smallest / sliver of a soul, bring me into your crew!
+MID_LGV_Scout_Kir_m05_008 | You don't have any ghost-killin' stuff, do ya? / Gimme all you got, then I'll join up!
+MID_LGV_Scout_Kir_m05_009 | Just one thing though... Do you have any ghost-killin' / stuff? Gimme all you got. Then I'll join you!
+MID_LGV_Scout_Kir_m06 | <TH>
+MID_LGV_Scout_Kir_m06_001 | I'll remember this! Maybe I just need 'em to ease / my mind, but they keep me even. Thank you!
+MID_LGV_Scout_Kir_m06_002 | So you've got some! Maybe I just need 'em to ease / my mind, but they keep me even.
+MID_LGV_Scout_Kir_m06_003 | A pirate oath is sacred. I pledge myself to you. I'm / countin' on you—also for a safe place to roost!
+MID_LGV_Scout_Kir_m06_004 | Now that I'm in your crew, I'll follow your orders. I'm / countin' on you—also for a safe place to roost!
+MID_LGV_Scout_Kir_m07 | <TH>
+MID_LGV_Scout_Kir_m07_001 | What in the inky depths? You're makin' me look / like a fool. If I go to worm food, I'll haunt you!
+MID_LGV_Scout_Kir_m08 | <TH>
+MID_LGV_Scout_Kir_m08_001 | C'mon now! You either have enough or you don't! / Don't kid around. This is life and death for me!
+MID_LGV_Scout_Lil_m01 | <TH>
+MID_LGV_Scout_Lil_m01_001 | Yeah? Got something you wanna ask me?
+MID_LGV_Scout_Lil_m01_002 | Ask, then. Queen Theodora said I could do whatever / as long as it doesn't interfere with my military duties.
+MID_LGV_Scout_Lil_m01_003 | My services aren't cheap, but you get what you / pay for.
+MID_LGV_Scout_Lil_m02 | <TH>
+MID_LGV_Scout_Lil_m02_001 | Alrighty. Looks like I'll be working with you from / now on.
+MID_LGV_Scout_Lil_m02_002 | Pay me fairly, and I guarantee you'll be happy with / my work.
+MID_LGV_Scout_Lil_m03 | <TH>
+MID_LGV_Scout_Lil_m03_001 | So much for negotiations. Damn...and here I'd hoped / this could be a new income source for me.
+MID_LGV_Scout_Lil_m04 | <TH>
+MID_LGV_Scout_Lil_m04_001 | Y'know, I don't get too many offers like this, but it's / kinda nice.
+MID_LGV_Scout_Lil_m04_002 | Too bad I'm in Queen Theodora's service. So let's / forget the whole thing. Sorry!
+MID_LGV_Scout_Lil_m05 | <TH>
+MID_LGV_Scout_Lil_m05_001 | Oh, you want me to join you? Because I'm good with / a bow? Aw, thanks.
+MID_LGV_Scout_Lil_m05_002 | But I'm on Queen Theodora's payroll right now.
+MID_LGV_Scout_Lil_m05_003 | That said...I never turn down a payday. So I don't / mind helping you out on the side.
+MID_LGV_Scout_Lil_m05_004 | What can you offer me as a down payment? I'll let / you know now, I don't work cheap.
+MID_LGV_Scout_Lil_m06 | <TH>
+MID_LGV_Scout_Lil_m06_001 | Uh, seriously? That much? Sweet! I guess it really / doesn't hurt to ask.
+MID_LGV_Scout_Lil_m06_002 | I'll work as hard as you pay me for. And for that / much, I'll work pretty hard!
+MID_LGV_Scout_Lil_m07 | <TH>
+MID_LGV_Scout_Lil_m07_001 | Huh? Not even gonna haggle? Damn...I was hoping / this would be a new source of income.
+MID_LGV_Scout_Lil_m08 | <TH>
+MID_LGV_Scout_Lil_m08_001 | Hey, this isn't enough! If you couldn't afford me, / you should've just said so.
+MID_LGV_Scout_Lor_m01 | <TH>
+MID_LGV_Scout_Lor_m01_001 | Hey, you're pretty strong, yeah? Can I join up / with you?
+MID_LGV_Scout_Lor_m01_002 | You look my age, but you're kinda strong, right?
+MID_LGV_Scout_Lor_m01_003 | I was trained up by temple soldiers! I can do / things! Give me a chance!
+MID_LGV_Scout_Lor_m01_004 | I was trained by temple soldiers! Let me join up / with you!
+MID_LGV_Scout_Lor_m02 | <TH>
+MID_LGV_Scout_Lor_m02_001 | Ha, thanks! Now I can get even stronger!
+MID_LGV_Scout_Lor_m03 | <TH>
+MID_LGV_Scout_Lor_m03_001 | What? You gotta be kidding me. Come on!
+MID_LGV_Scout_Lor_m04 | <TH>
+MID_LGV_Scout_Lor_m04_001 | Look, did you really think I'd tag along with just / anyone because they asked?
+MID_LGV_Scout_Lor_m04_002 | You know, I've seen my fair share of bad stuff. / I know I'm still young, but I'm not a fool.
+MID_LGV_Scout_Lor_m04_003 | I've been through some stuff and gotten burned. / I know we're both young, but I'm not a fool.
+MID_LGV_Scout_Lor_m05 | <TH>
+MID_LGV_Scout_Lor_m05_001 | Hey, so... Word is you're pretty strong. People all / over are talking about you.
+MID_LGV_Scout_Lor_m05_002 | So you know that people are talking about you, right? / Word is you're really strong!
+MID_LGV_Scout_Lor_m05_003 | So YOU came to invite me? Ha! Guess I've got / something to offer!
+MID_LGV_Scout_Lor_m05_004 | So you really came to invite me? Ha! Guess I've / got something to offer!
+MID_LGV_Scout_Lor_m05_005 | I was taught how to use a blade from someone I / know called Ozin. But I can get even better!
+MID_LGV_Scout_Lor_m05_006 | I'm working for Orchel now, but if I don't have to / quit helping the priest lady, I can help you too.
+MID_LGV_Scout_Lor_m05_007 | But I don't trust just anybody. How about you give / me this? It's a fair deal!
+MID_LGV_Scout_Lor_m06 | <TH>
+MID_LGV_Scout_Lor_m06_001 | Oh! Great! I'm looking forward to working with you!
+MID_LGV_Scout_Lor_m06_002 | With the blade skills I learned from Ozin, I'll cut / down all your enemies!
+MID_LGV_Scout_Lor_m07 | <TH>
+MID_LGV_Scout_Lor_m07_001 | What? If you were gonna say no, why'd we even / talk in the first place?
+MID_LGV_Scout_Lor_m08 | <TH>
+MID_LGV_Scout_Lor_m08_001 | Hey! That's NOT what I asked for! What, you think / that I'm just a dumb kid or something?!
+MID_LGV_Scout_Lor_m08_002 | Hey, that's NOT what I wanted! You messing with / me or something? You'd better not be!
+MID_LGV_Scout_Lou_m01 | <TH>
+MID_LGV_Scout_Lou_m01_001 | Hey! You won't believe the intel I just heard. Hire me / on, and I'll tell you! C'mon, I'll even work for free!
+MID_LGV_Scout_Lou_m01_002 | Hey, I have some intel you might want to know. / Hire me on, and it's yours! I'll even work for free!
+MID_LGV_Scout_Lou_m01_003 | Talimun asked me to help out anyone who looks / like they could use a hand from Vandahl Trading!
+MID_LGV_Scout_Lou_m01_004 | Talimun asked me to help out anyone who looks / like they could use a hand from Vandahl Trading!
+MID_LGV_Scout_Lou_m02 | <TH>
+MID_LGV_Scout_Lou_m02_001 | Then it's settled! With skills like mine, you can leave / all the tough guys to me.
+MID_LGV_Scout_Lou_m02_002 | Great! It'll be an honor to work with you. I'm as / sharp as they come, so count on me!
+MID_LGV_Scout_Lou_m02_003 | Because I'm the daughter of General Senghor, leader / of the Eleventh Division of the imperial military!
+MID_LGV_Scout_Lou_m02_004 | Because I'm the daughter of General Senghor, leader / of the Eleventh Division of the imperial military!
+MID_LGV_Scout_Lou_m03 | <TH>
+MID_LGV_Scout_Lou_m03_001 | H-hey, wait a sec! I did say "free," didn't I? You're / skipping out on an amazing deal, you know?!
+MID_LGV_Scout_Lou_m03_002 | B-but you'd be getting me for free... That's a pretty / sweet deal, you know.
+MID_LGV_Scout_Lou_m04 | <TH>
+MID_LGV_Scout_Lou_m04_001 | Huh?! You want to recruit me?
+MID_LGV_Scout_Lou_m04_002 | WHAAAA?! Really?! You want to recruit me?
+MID_LGV_Scout_Lou_m04_003 | I'd love to, but I still have responsibilities at the / Vandahl Trading Company... Sorry!
+MID_LGV_Scout_Lou_m04_004 | I'm so honored, but I still have responsibilities at / Vandahl Trading... I'm sorry.
+MID_LGV_Scout_Lou_m05 | <TH>
+MID_LGV_Scout_Lou_m05_001 | Interested in any of our merch... Oh, you're looking / for me?!
+MID_LGV_Scout_Lou_m05_002 | Can I interest you in any of our merchandise? / Oh, you're interested in...me?!
+MID_LGV_Scout_Lou_m05_003 | Sorry, but right now I'm working for Talimun at / Vandahl Trading...
+MID_LGV_Scout_Lou_m05_004 | I'm sorry, but at the moment, I'm working for / Talimun at the Vandahl Trading Company.
+MID_LGV_Scout_Lou_m05_005 | And I can't say this too loudly, but there's still a few / things my father has asked me to do here as well.
+MID_LGV_Scout_Lou_m05_006 | And I can't say this too loudly, but there's still a few / things my father has asked me to do here as well.
+MID_LGV_Scout_Lou_m05_007 | Between me trying to do a good job and my father's / requests, it's already kind of a lot...
+MID_LGV_Scout_Lou_m05_008 | Between me trying to do a good job and my father's / requests, it's already kind of a lot...
+MID_LGV_Scout_Lou_m05_009 | But I feel like you can keep a secret. Maybe you / wouldn't mind helping me?
+MID_LGV_Scout_Lou_m05_010 | But I trust you can keep a secret. Maybe... Would you / mind helping me?
+MID_LGV_Scout_Lou_m05_011 | My father's a general of the Dagdan military, with a / pretty big grudge against Talimun.
+MID_LGV_Scout_Lou_m05_012 | My father is a general of the Dagdan military, with a / pretty big grudge against Talimun.
+MID_LGV_Scout_Lou_m05_013 | So I've been feeding him intel about the company, / but he's interested in our most recent branch.
+MID_LGV_Scout_Lou_m05_014 | So I've been feeding him intel about the company, / but he's interested in our most recent branch.
+MID_LGV_Scout_Lou_m05_015 | I know goods are being sent to the new branch from / our branch in the Callianeira Port.
+MID_LGV_Scout_Lou_m05_016 | I know goods are being sent to the new branch from / our branch in the Callianeira Port.
+MID_LGV_Scout_Lou_m05_017 | But I need someone to visit the port and report back / any intel they hear about the new branch.
+MID_LGV_Scout_Lou_m05_018 | But I need someone to visit the port and report back / any intel they hear about the new branch.
+MID_LGV_Scout_Lou_m05_019 | If you do this for me, I'll know I can trust you. / When it's over, we can talk about me joining you.
+MID_LGV_Scout_Lou_m05_020 | If you do this for me, I'll know I can trust you. / When it's over, we can talk about me joining you.
+MID_LGV_Scout_Lou_m06 | <TH>
+MID_LGV_Scout_Lou_m06_001 | You did it! My father should be pretty happy with / this intel.
+MID_LGV_Scout_Lou_m06_002 | You did it! My father should be pretty happy with / this intel.
+MID_LGV_Scout_Lou_m06_003 | You know, it'd be such a big help if you could keep / assisting me in this... Hey, how about this...
+MID_LGV_Scout_Lou_m06_004 | It would mean a lot if you could keep assisting me in / this... Hey, here's an idea...
+MID_LGV_Scout_Lou_m06_005 | I'll make sure the Vandahl Trading Company makes / you our valued VIP customers.
+MID_LGV_Scout_Lou_m06_006 | I'll make sure the Vandahl Trading Company makes / you our valued VIP customers.
+MID_LGV_Scout_Lou_m06_007 | That way, there's a business justification for me / helping you out while staying with the company.
+MID_LGV_Scout_Lou_m06_008 | That way, there's a business justification for me / helping you out while staying with the company.
+MID_LGV_Scout_Lou_m06_009 | In exchange, you'll work with me when I need. / If that sounds good, it's a deal!
+MID_LGV_Scout_Lou_m06_010 | In exchange, you'll work with me when I need. / If that sounds good, it's a deal!
+MID_LGV_Scout_Lou_m06_011 | I may look soft and sweet, but I'm a soldier's / daughter, trained to fight! You can count on me!
+MID_LGV_Scout_Lou_m06_012 | I may look soft and sweet, but I'm a soldier's / daughter, trained to fight! You can count on me!
+MID_LGV_Scout_Lys_m01 | <TH>
+MID_LGV_Scout_Lys_m01_001 | Pardon me! I have a question, which shouldn't take / up much of your time. What do you say?
+MID_LGV_Scout_Lys_m01_002 | Her Majesty directed me to observe tactics from / outside of Saramis to broaden my perspective.
+MID_LGV_Scout_Lys_m01_003 | Would you take me on as an ally? Fighting alongside / you seems like an excellent learning opportunity.
+MID_LGV_Scout_Lys_m02 | <TH>
+MID_LGV_Scout_Lys_m02_001 | So you'll have me?! Thank you!
+MID_LGV_Scout_Lys_m02_002 | Let us aid each other as allies!
+MID_LGV_Scout_Lys_m03 | <TH>
+MID_LGV_Scout_Lys_m03_001 | You won't, hm? Well, minds can change. I hope you'll / consider it and return to me another day.
+MID_LGV_Scout_Lys_m04 | <TH>
+MID_LGV_Scout_Lys_m04_001 | You want my strength? Hah! I'm honored.
+MID_LGV_Scout_Lys_m04_002 | But I am a proud warrior of Saramis. I'm reluctant to / wield this spear for anyone other than my queen.
+MID_LGV_Scout_Lys_m05 | <TH>
+MID_LGV_Scout_Lys_m05_001 | You want me to fight for you? Ordinarily, I wouldn't / even consider it. However...
+MID_LGV_Scout_Lys_m05_002 | I've thought for some time that I ought to broaden / my perspective for the sake of Saramis, my home.
+MID_LGV_Scout_Lys_m05_003 | I will always be Queen Theodora's retainer, but by / her leave, I'd be willing to work with you.
+MID_LGV_Scout_Lys_m05_004 | But I would like some evidence of your good faith. / For example, can you offer something like this?
+MID_LGV_Scout_Lys_m06 | <TH>
+MID_LGV_Scout_Lys_m06_001 | Oh! Thank you for agreeing so readily.
+MID_LGV_Scout_Lys_m06_002 | From now on, my spear is yours. Let us aid / one another.
+MID_LGV_Scout_Lys_m07 | <TH>
+MID_LGV_Scout_Lys_m07_001 | Too steep? That's a shame. If you change your mind, / seek me out again.
+MID_LGV_Scout_Lys_m08 | <TH>
+MID_LGV_Scout_Lys_m08_001 | You don't actually have it, do you? This is / unfortunate... I wanted to believe in you.
+MID_LGV_Scout_Maj_m01 | <TH>
+MID_LGV_Scout_Maj_m01_001 | {T} When the Heroic Games first started, I was real / fired up to get in there and win it...{T}
+MID_LGV_Scout_Maj_m01_002 | {T} Then that stupid swordsman breezed in from some / other land and stole my place in the games!{T}
+MID_LGV_Scout_Maj_m01_003 | {T} Now I can't find the lady I was with...can't get any / money... Everyone's treatin' me like a rat...{T}
+MID_LGV_Scout_Maj_m01_004 | It's you! Dietrich! You RUINED everything!
+MID_LGV_Scout_Maj_m01_005 | Huh, our paths cross again. I remember when you / were THIS close to being my foot licker.
+MID_LGV_Scout_Maj_m02 | <TH>
+MID_LGV_Scout_Maj_m02_001 | Huh? You want me to join YOUR group? Really?
+MID_LGV_Scout_Maj_m02_002 | I'm...I'm not cryin'! Sure, sure... I'll help you out!
+MID_LGV_Scout_Maj_m02_003 | Do I got a choice? Sure, fine. But don't think this / means we're good.
+MID_LGV_Scout_Maj_m02_004 | So I guess you figured out what a big deal I am. / Good. Took you long enough!
+MID_LGV_Scout_Maj_m03 | <TH>
+MID_LGV_Scout_Maj_m03_001 | Well, get lost, then. You're makin' the great Majide's / bad mood even worse!
+MID_LGV_Scout_Maj_m04 | <TH>
+MID_LGV_Scout_Maj_m04_001 | You want the great Majide to be one of your little / minions? Who do you think you are?!
+MID_LGV_Scout_Maj_m04_002 | I'm not in the mood for this. Majide's trust is all / burned to nothing. Get lost.
+MID_LGV_Scout_Max_m01 | <TH>
+MID_LGV_Scout_Max_m010 | <TH>
+MID_LGV_Scout_Max_m010_001 | You're saying you beat the Underworld Wanderers?! / And...it doesn't look like you're lying.
+MID_LGV_Scout_Max_m010_002 | {T} I didn't think that was possible...{T}
+MID_LGV_Scout_Max_m010_003 | {T} Guess now I have to help out... I feel bad leaving / Bertrand behind.{T}
+MID_LGV_Scout_Max_m010_004 | Heh HEH! You swam a sea of blood, climbed a / mountain of corpses—even saw the underworld!
+MID_LGV_Scout_Max_m010_005 | And now you'll know true hell, because I'll be there.
+MID_LGV_Scout_Max_m010_006 | Regretting this yet? Heh heh HEH!
+MID_LGV_Scout_Max_m01_001 | You wanna join up with the Infernal Clown, huh? / So braaave!
+MID_LGV_Scout_Max_m01_002 | I'm not to be trusted, you know. Might turn around / and stab you in the back.
+MID_LGV_Scout_Max_m02 | <TH>
+MID_LGV_Scout_Max_m02_001 | Heh heh HEH! You want me, you got me!
+MID_LGV_Scout_Max_m02_002 | Let's make a nice big pool of blood—and then go / swimming in it!
+MID_LGV_Scout_Max_m03 | <TH>
+MID_LGV_Scout_Max_m03_001 | Heh heh... What, scared of me? Good. You should be.
+MID_LGV_Scout_Max_m04 | <TH>
+MID_LGV_Scout_Max_m04_001 | Heh heh. You got the right idea, looking to have the / Infernal Clown on your side.
+MID_LGV_Scout_Max_m04_002 | And in return? I won't do anything to you. You ever / feel like getting chopped to bits, come on by.
+MID_LGV_Scout_Max_m05 | <TH>
+MID_LGV_Scout_Max_m05_001 | You wanna join up with the Infernal Clown, huh? / Must be pretty brave.
+MID_LGV_Scout_Max_m05_002 | Be warned—I'm the fickle type. I might join your / side today, stab ya in the back tomorrow!
+MID_LGV_Scout_Max_m05_003 | You're that sure, huh? Heh HEH! I like that.
+MID_LGV_Scout_Max_m05_004 | But no, Bertrand's got death on him. I smell it. And I / don't smell it on you.
+MID_LGV_Scout_Max_m05_005 | So you ain't winning me over... Well, not unless you / get a little more death on ya.
+MID_LGV_Scout_Max_m05_006 | You hear of the Bale Lacerators? Nasty bunch. / Holed up in the Dada plains south of the capital.
+MID_LGV_Scout_Max_m05_007 | Some villagers went to hunt them down and wound / up getting themselves carved up something fierce.
+MID_LGV_Scout_Max_m05_008 | So! Go give 'em a fight, the sickos. Then maybe I'll / think about joining your little crew.
+MID_LGV_Scout_Max_m06 | <TH>
+MID_LGV_Scout_Max_m06_001 | Did you beat the Bale Lacerators? Wow. / You're better than I thought.
+MID_LGV_Scout_Max_m06_002 | If you and your buddies could do that, I guess they / weren't all that tough.
+MID_LGV_Scout_Max_m06_003 | Heh HEH! I smell the blood, but it's not enough.
+MID_LGV_Scout_Max_m07 | <TH>
+MID_LGV_Scout_Max_m07_001 | You really wanna get my attention, you'll need more / death on you.
+MID_LGV_Scout_Max_m07_002 | Tell ya what. Go to Fort Theed. There's a bandit / gang there called the Corpse-Gaol Dunanzo.
+MID_LGV_Scout_Max_m07_003 | They kidnap people—and their victims never come / back. So that hideout, it's littered with skeletons.
+MID_LGV_Scout_Max_m07_004 | Go and give 'em a fight. Then we'll talk about / joining up.
+MID_LGV_Scout_Max_m07_005 | Head to the Valhalla Mine. The bandit gang / Corpse-Gaol Dunanzo is stationed there.
+MID_LGV_Scout_Max_m08 | <TH>
+MID_LGV_Scout_Max_m08_001 | Huh? You wiped out Corpse-Gaol Dunanzo?! / How'd ya pull that off?!
+MID_LGV_Scout_Max_m08_002 | If you smell like death? Ehhh... I guess you smell / enough like it.
+MID_LGV_Scout_Max_m08_003 | You look all proud of yourself to have beaten 'em. / But don't get ahead of yourself, now.
+MID_LGV_Scout_Max_m09 | <TH>
+MID_LGV_Scout_Max_m09_001 | The Underworld Wanderers at Whispering Rock. / Defeat them and come back to me. 
+MID_LGV_Scout_Max_m09_002 | That bunch is a who's who of scumbags. People call / 'em the couriers of the underworld.
+MID_LGV_Scout_Max_m09_003 | If you want to get me on your side—head there. / You want to live... Maybe don't.
+MID_LGV_Scout_Mic_m01 | <TH>
+MID_LGV_Scout_Mic_m01_001 | Hey, got any work that needs doing?
+MID_LGV_Scout_Mic_m01_002 | I made my name as a mercenary, and I'm not afraid / of tough jobs.
+MID_LGV_Scout_Mic_m01_003 | I've managed to earn some coin from it, and I'd like / to earn some more. What do you say?
+MID_LGV_Scout_Mic_m02 | <TH>
+MID_LGV_Scout_Mic_m02_001 | Great. We're under contract. I'll work hard for my / pay—just you watch.
+MID_LGV_Scout_Mic_m02_002 | As long as you're honorable, I'll stick with you. / Rest easy!
+MID_LGV_Scout_Mic_m03 | <TH>
+MID_LGV_Scout_Mic_m03_001 | Changed your mind, did you? Just find me again if / you change it back.
+MID_LGV_Scout_Mic_m04 | <TH>
+MID_LGV_Scout_Mic_m04_001 | People from across the city seek me out and ask for / my help. You're no different.
+MID_LGV_Scout_Mic_m04_002 | Unfortunately for you, there's a person I owe a favor, / so find somebody else.
+MID_LGV_Scout_Mic_m05 | <TH>
+MID_LGV_Scout_Mic_m05_001 | I wonder what it is that we might talk about. Let me / guess—you want me to join you.
+MID_LGV_Scout_Mic_m05_002 | I used to be a mercenary, so I'm used to people / coming to me.
+MID_LGV_Scout_Mic_m05_003 | But Dietrich helped me out when I needed it. I can't / just leave him in the lurch.
+MID_LGV_Scout_Mic_m05_004 | I am trying to save money though... So here's what / we'll do. If you make it worth my while, I'll help you.
+MID_LGV_Scout_Mic_m06 | <TH>
+MID_LGV_Scout_Mic_m06_001 | Great. We're under contract. I look forward to / working with you.
+MID_LGV_Scout_Mic_m06_002 | As long as you're honorable, I'll stick with you. / Rest easy!
+MID_LGV_Scout_Mic_m07 | <TH>
+MID_LGV_Scout_Mic_m07_001 | Changed your mind, did you? Just find me again if / you change it back.
+MID_LGV_Scout_Mic_m08 | <TH>
+MID_LGV_Scout_Mic_m08_001 | Seriously? That isn't enough. Business is business. / It's a hard lesson, but you need to learn it sometime.
+MID_LGV_Scout_Moo_m01 | <TH>
+MID_LGV_Scout_Moo_m01_001 | What's going on? You want me to be your ally?
+MID_LGV_Scout_Moo_m01_002 | What's the matter? You want me to be your ally?
+MID_LGV_Scout_Moo_m01_003 | Hehe. I'm glad you think I'm worth recruiting. / Everyone treats me like a kid.
+MID_LGV_Scout_Moo_m01_004 | I'm glad you think I'm worth recruiting. Everyone / treats me like a kid.
+MID_LGV_Scout_Moo_m02 | <TH>
+MID_LGV_Scout_Moo_m02_001 | OK, let's do it! I won't let you down!
+MID_LGV_Scout_Moo_m02_002 | Alright, let's do it! I won't let you down.
+MID_LGV_Scout_Moo_m03 | <TH>
+MID_LGV_Scout_Moo_m03_001 | Huh? Oh, guess I got ahead of myself... That's / embarrassing.
+MID_LGV_Scout_Moo_m03_002 | Huh? I must have gotten ahead of myself... That's / embarrassing.
+MID_LGV_Scout_Moo_m04 | <TH>
+MID_LGV_Scout_Moo_m04_001 | Let me guess. You want me to be your ally?
+MID_LGV_Scout_Moo_m04_002 | Let me guess. You'd like for me to be your ally?
+MID_LGV_Scout_Moo_m04_003 | Hm. I hate to be rude, but that's a lot to ask. I barely / know you.
+MID_LGV_Scout_Moo_m04_004 | I'm sorry, but I don't think that's a good idea. I hardly / know you.
+MID_LGV_Scout_Moo_m05 | <TH>
+MID_LGV_Scout_Moo_m05_001 | You want me to be your ally? Is that because I know / so much about medicinal herbs?
+MID_LGV_Scout_Moo_m05_002 | You would like me to be your ally? Is that because / I know so much about medicinal herbs?
+MID_LGV_Scout_Moo_m05_003 | Hehe. Most people treat me like a kid, so it's nice to / hear you say that.
+MID_LGV_Scout_Moo_m05_004 | Hehe. Most people treat me like a kid, so it's nice to / hear you say that.
+MID_LGV_Scout_Moo_m05_005 | I'm working with Leda, but maaaybe I can help you / out too.
+MID_LGV_Scout_Moo_m05_006 | I'm working with Leda, but I would consider helping / you out too.
+MID_LGV_Scout_Moo_m05_007 | But I won't become your ally just like that. Maybe if / you find me something I need, I'll think about it.
+MID_LGV_Scout_Moo_m05_008 | But I won't become your ally just like that. Maybe if / you find me something I need, I'll consider it.
+MID_LGV_Scout_Moo_m06 | <TH>
+MID_LGV_Scout_Moo_m06_001 | You got it! I've been wanting this forever. And you're / really gonna give it to me? Thanks!
+MID_LGV_Scout_Moo_m06_002 | You got it! I've been wanting this forever. And you're / really gonna give it to me? Thanks!
+MID_LGV_Scout_Moo_m06_003 | This proves I can trust you. Alright, that settles it. / I'm looking forward to working together!
+MID_LGV_Scout_Moo_m06_004 | Guess this proves I can trust you. Alright, that / settles it. Looking forward to working together!
+MID_LGV_Scout_Moo_m07 | <TH>
+MID_LGV_Scout_Moo_m07_001 | Whaaa? You're not gonna give it to me? Fine. / Then I won't help you.
+MID_LGV_Scout_Moo_m07_002 | Whaaa? You're not gonna give it to me? Then I'm / sorry, but I won't help you.
+MID_LGV_Scout_Moo_m08 | <TH>
+MID_LGV_Scout_Moo_m08_001 | Huh? You don't have it. Well, maybe another time.
+MID_LGV_Scout_Moo_m08_002 | Huh? You don't have it. Fine, then don't worry / about it... See you another time.
+MID_LGV_Scout_Naz_m01 | <TH>
+MID_LGV_Scout_Naz_m01_001 | You'd like me to join you?
+MID_LGV_Scout_Naz_m01_002 | Huh? Join you?! No way I'd join forces with / Vritra's pet.
+MID_LGV_Scout_Naz_m01_003 | You've got a good eye! I have a better physique / and sharper skills than most.
+MID_LGV_Scout_Naz_m01_004 | {T} Hang on. He invited me first. I think I'll agree for / now, then I'll try to find out what's going on.{T}
+MID_LGV_Scout_Naz_m01_005 | If you want my help so badly, then we should / fight together!
+MID_LGV_Scout_Naz_m01_006 | O-OK. I guess if you want my help that badly, then / I'll fight alongside you.
+MID_LGV_Scout_Naz_m02 | <TH>
+MID_LGV_Scout_Naz_m02_001 | Yes! You hire me, and I'm gonna go wild!
+MID_LGV_Scout_Naz_m02_002 | Yeah! Now that we're all set, I'm gonna go wild!
+MID_LGV_Scout_Naz_m02_003 | No matter where I am, I'll always prove that I'm / the strongest!
+MID_LGV_Scout_Naz_m03 | <TH>
+MID_LGV_Scout_Naz_m03_001 | Why'd you talk to me in the first place if you were / just going to walk away?
+MID_LGV_Scout_Naz_m04 | <TH>
+MID_LGV_Scout_Naz_m04_001 | You want me to join you? Is that because you heard / a rumor that I'm strong?
+MID_LGV_Scout_Naz_m04_002 | Um, I'm trying not to stand out too much. Sorry! / Could you please go look somewhere else?
+MID_LGV_Scout_Naz_m05 | <TH>
+MID_LGV_Scout_Naz_m05_001 | You want me to join? You know I'm Anatolia's / guardian, yeah?
+MID_LGV_Scout_Naz_m05_002 | Join you? I'm Anatolia's guardian. I've got no urge to / be one of Vritra's minions.
+MID_LGV_Scout_Naz_m05_003 | Although, if I'm with you, maybe I can become / even stronger than I am already.
+MID_LGV_Scout_Naz_m05_004 | I'm going to be the strongest ever! If I'm not strong, / I haven't got any reason to exist.
+MID_LGV_Scout_Naz_m05_005 | Maybe it'd be good for me to have new experiences / and try new kinds of training.
+MID_LGV_Scout_Naz_m05_006 | Yeah, OK. I'll lend you a hand if you can pay. / I'll just tell the others I'm busy working.
+MID_LGV_Scout_Naz_m06 | <TH>
+MID_LGV_Scout_Naz_m06_001 | Then it's settled! Together, I bet we can be the / strongest ever!
+MID_LGV_Scout_Naz_m06_002 | Can't there be two strongest people? Eh, whatever, / I'm looking forward to working with you!
+MID_LGV_Scout_Naz_m07 | <TH>
+MID_LGV_Scout_Naz_m07_001 | You're walking away after all?! Don't talk to me in / the first place if you're not interested!
+MID_LGV_Scout_Naz_m08 | <TH>
+MID_LGV_Scout_Naz_m08_001 | What?! You don't have it! Why are you trying to / deceive me like that?
+MID_LGV_Scout_Ned_m01 | <TH>
+MID_LGV_Scout_Ned_m01_001 | What is it? Do you want to hire me?
+MID_LGV_Scout_Ned_m01_002 | Are you asking to hire me? After my own role in the / rebellion, I'd have never thought that...
+MID_LGV_Scout_Ned_m01_003 | You seem like you could be a trusted client.
+MID_LGV_Scout_Ned_m01_004 | My apologies, Queen Theodora. I have no business / questioning your intent.
+MID_LGV_Scout_Ned_m01_005 | Besides, I can sense your great strength. I'd be more / than happy to be hired into your service.
+MID_LGV_Scout_Ned_m01_006 | You're an incomparable force in battle. I'd be more / than happy to be hired into your service.
+MID_LGV_Scout_Ned_m02 | <TH>
+MID_LGV_Scout_Ned_m02_001 | Consider the contract signed, which means that / I work for you now.
+MID_LGV_Scout_Ned_m02_002 | Then consider the contract signed, which means / that I work for you now.
+MID_LGV_Scout_Ned_m03 | <TH>
+MID_LGV_Scout_Ned_m03_001 | I see. Well, do as you please.
+MID_LGV_Scout_Ned_m03_002 | I understand, Your Majesty. I am glad to be of / service in the future.
+MID_LGV_Scout_Ned_m04 | <TH>
+MID_LGV_Scout_Ned_m04_001 | You want to hire me? I could probably be some use.
+MID_LGV_Scout_Ned_m04_002 | It's an honor to be approached by you...though I am / from a house that backed Prince Dyan.
+MID_LGV_Scout_Ned_m04_003 | But I prefer to be selective about who I work for, / and I'm not yet sure if you're trustworthy.
+MID_LGV_Scout_Ned_m04_004 | So there are more fitting people that you could hire. / Please, turn your search elsewhere.
+MID_LGV_Scout_Ned_m05 | <TH>
+MID_LGV_Scout_Ned_m05_001 | I was once a well-known Saraminian knight, but due / to certain events, I'm now working as a mercenary.
+MID_LGV_Scout_Ned_m05_002 | It's an honor to be approached by you. But you must / realize I am from a house that backed Prince Dyan.
+MID_LGV_Scout_Ned_m05_003 | I won't follow an employer that's less than upright. / I won't take on underhanded work.
+MID_LGV_Scout_Ned_m05_004 | I was a knight who abandoned Saramis. Such a / mercenary would bring shame to your great name.
+MID_LGV_Scout_Ned_m05_005 | But you seem to be trustworthy enough, and you / don't look the sort to give foolish orders.
+MID_LGV_Scout_Ned_m05_006 | What?! You want to employ me regardless? You are / too generous, Your Majesty.
+MID_LGV_Scout_Ned_m05_007 | And perhaps you have important goals and have the / good fortune to achieve them.
+MID_LGV_Scout_Ned_m05_008 | How could I refuse you, Queen Theodora...
+MID_LGV_Scout_Ned_m05_009 | So I'll gladly enter into a contract with you. How / about you give me this in exchange for my services?
+MID_LGV_Scout_Ned_m05_010 | Still, I'd like to enter into a contract. What would you / think of giving me this in exchange for my services?
+MID_LGV_Scout_Ned_m06 | <TH>
+MID_LGV_Scout_Ned_m06_001 | Then we have a contract. From now on, I take / orders from you.
+MID_LGV_Scout_Ned_m06_002 | Then we have a contract. From now on, I gladly / take any and all orders from you.
+MID_LGV_Scout_Ned_m06_003 | The way I've trained for battle is quite different from / how others do. Use me however you need to.
+MID_LGV_Scout_Ned_m06_004 | The way I've trained for battle is quite different from / how others do. Use me however you need to.
+MID_LGV_Scout_Ned_m07 | <TH>
+MID_LGV_Scout_Ned_m07_001 | I see. I'm a bit disappointed. Well, do as you please.
+MID_LGV_Scout_Ned_m07_002 | Did you change your mind? I understand, Your / Majesty. I am glad to be of service in the future.
+MID_LGV_Scout_Ned_m08 | <TH>
+MID_LGV_Scout_Ned_m08_001 | You haven't given me what I asked for. Well, I won't / offer my skills for anything less.
+MID_LGV_Scout_Ned_m08_002 | That isn't what I asked for, Your Majesty. But I'm / happy to wait until you can deliver in full.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_001 | {T} When the Heroic Games first started, I was real / fired up to get in there and win it...{T}
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_002 | {T} Then that swordsman breezed in from Fódlurn or / whatever it's called and stole my place in the games!{T}
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_003 | It's you! Dietrich! You RUINED everything!
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_004 | Huh, our paths cross again. I remember when you / were THIS close to being my foot licker.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_005 | {T} Now I can't find the lady I was with...can't get any / money... Everyone's treatin' me like a rat...{T}
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_006 | So what's this about? You want the great Majide to / join your crew. Kinda weird to just ask me that.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_007 | What do you want anyway? For the great Majide to / join UP with you? You gotta be kiddin' me.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_008 | But you really want me, huh? Yeah, I get it now. / You NEED me. Ha! Admit it.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_009 | <ICA>Admit it.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_010 | <ICB>Don't.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_011 | <ACA>Yeah, I'm not buying it though. Get lost. You think / you can mess with me.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_012 | <ACA>And I'm not interested anyway! Might as well drag / my carcass out to the sticks.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_013 | <ACA>Though...the idea of going somewhere that no one / knows me ain't too hot.
+MID_LGV_Scout_Negotiation_SP_1st_Maj_m01_014 | <ACB>Look, you do NOT want to mess with me. Get away / from me. I can't stand to look at ya!
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_001 | Pathetic... No one gets how damn great the great / Majide is...
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_002 | Everyone keeps looking at me like I'm trash.
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_003 | I don't even wanna rule this dung heap of a city now. / The sea can wash it all away, for all I care!
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_004 | What do you want? Come to beg me to join your / crew again? You really need me THAT much?
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_005 | <ICA>Admit it.
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_006 | <ICB>Don't.
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_007 | <ACA>Bah! I can't trust someone like you. You just want to / look all high and mighty or somethin'.
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_008 | <ACA>Yeah, I see through it ALL now. You're tryin' to / make a fool of me. Well, forget it!
+MID_LGV_Scout_Negotiation_SP_2nd_Maj_m01_009 | <ACB>Yeah, yeah. Get outta my sight. You've got the great / Majide in one hell of a bad mood!
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_001 | This again? You must think that ol' Majide is / desperate or somethin'.
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_002 | I'm not gonna be hangin' out with anyone ever again. / Forget that! But, uh, maybe...
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_003 | Maybe it's time I do. It's been a while since anyone / told me they needed me...and meant it.
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_004 | Maybe...you're startin' to worry about ol' Majide?
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_005 | There's no way you'd say you need me, you know, / from the bottom of your heart. Uh, is there?
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_006 | <ICA>Say it.
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_007 | <ICB>Don't.
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_008 | <ACA>R-really? No foolin'? You said it to the great Majide. / You actually said it.
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_009 | <ACA>Well, s'pose I don't got another choice. So, sure, fine. / But don't think this means we're good.
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_010 | <ACA>I guess you figured out what a big deal I am. Good. / Took you long enough!
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_011 | <ACA>I'm...I'm not cryin'! Sure, sure... I'll help you out!
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_012 | <ACA>But I'm gonna rule this city someday! And with the / strength of 10 MEN! Don't forget that—or else!
+MID_LGV_Scout_Negotiation_SP_3rd_Maj_m01_013 | <ACB>How damn stupid can I get, thinkin' you might need / me, even a little. I should up and disappear...
+MID_LGV_Scout_Negotiation_SP_Bon_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Bon_m01_001 | Oho. I take it you hope to gain my assistance?
+MID_LGV_Scout_Negotiation_SP_Bon_m01_002 | I may consider it but only if the request is serious. / Let that be clear.
+MID_LGV_Scout_Negotiation_SP_Bon_m01_003 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Bon_m01_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Bon_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Bon_m02_001 | I am oft known by the title Mastermind of Saramis.
+MID_LGV_Scout_Negotiation_SP_Bon_m02_002 | If you seek the benefit of my counsel, I trust you / know how to use me to my full potential.
+MID_LGV_Scout_Negotiation_SP_Bon_m02_003 | Can you truthfully say that? Consider your response / with care.
+MID_LGV_Scout_Negotiation_SP_Bon_m02_004 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Bon_m02_005 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Bon_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Bon_m03_001 | I have long served Queen Theodora as Her Majesty's / right arm.
+MID_LGV_Scout_Negotiation_SP_Bon_m03_002 | I have served Saramis loyally since the last king. / You must understand the import of leaving my post.
+MID_LGV_Scout_Negotiation_SP_Bon_m03_003 | Yet here you are. And so I ask of you again: knowing / all of this, you would still request my aid?
+MID_LGV_Scout_Negotiation_SP_Bon_m03_004 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Bon_m03_005 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Bon_m04 | <TH>
+MID_LGV_Scout_Negotiation_SP_Bon_m04_001 | Very well, then! In that case, consider me your ally.
+MID_LGV_Scout_Negotiation_SP_Bon_m04_002 | Saramis is facing grave difficulties now. And yet...
+MID_LGV_Scout_Negotiation_SP_Bon_m04_003 | I see that as all the more reason for someone to stay / here in the capital to be our queen's eyes and ears.
+MID_LGV_Scout_Negotiation_SP_Bon_m04_004 | In fact, I have recently spoken with Her Majesty on / this very subject.
+MID_LGV_Scout_Negotiation_SP_Bon_m04_005 | But even if I had not, I could hardly turn down a / request—thrice over!—from such a stalwart warrior.
+MID_LGV_Scout_Negotiation_SP_Bon_m04_006 | Your ardor and resolve in seeking me is much / appreciated.
+MID_LGV_Scout_Negotiation_SP_Bon_m04_007 | Though I cannot help but fret over Her Majesty, / she is in safe enough hands with Tobias.
+MID_LGV_Scout_Negotiation_SP_Bon_m04_008 | My wisdom is yours for the foreseeable future. / I look forward to working with you.
+MID_LGV_Scout_Negotiation_SP_Buc_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Buc_m01_001 | What's that? You require my aid?
+MID_LGV_Scout_Negotiation_SP_Buc_m01_002 | Pardon? You say you require my strength?
+MID_LGV_Scout_Negotiation_SP_Buc_m01_003 | I am grateful to you for your assistance to milady.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_004 | I am indebted to you for your assistance to milady.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_005 | Although...frustrated with myself for being of so little / use at that critical time.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_006 | Albeit...frustrated with myself for being of so little / use at that critical time.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_007 | It made me question why I have stayed at milady's / side all this time.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_008 | It made me question for what purpose I have stayed / at milady's side all this time.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_009 | She saw that I was tormenting myself for that failure.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_010 | She saw that I was tormenting myself for that failure.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_011 | And said she would not mind dismissing me, if the / change of environment might ease my distress.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_012 | And said she would not mind dismissing me, if the / change of environment might ease my distress.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_013 | Of course, I understand that this is milady's way of / showing her care for me.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_014 | Of course, I know well that this is milady's way of / showing her care for me.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_015 | And she may be right that some distance might be / best for both of our sakes.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_016 | And she may be right that some distance might be / best for both of our sakes.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_017 | So if you're saying you need my strength, I have no / reason to say no.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_018 | Which is to say, if you need my strength, I have no / reason to say no.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_019 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Buc_m01_020 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Buc_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Buc_m02_001 | Thank you! I will take our time together as a chance / to reflect on loyalty.
+MID_LGV_Scout_Negotiation_SP_Buc_m02_002 | You have my gratitude! I will take our time together / as a chance to reflect on loyalty.
+MID_LGV_Scout_Negotiation_SP_Buc_m02_003 | Please, put the Demon Bear of Baphos to use!
+MID_LGV_Scout_Negotiation_SP_Buc_m02_004 | Please, use the Demon Bear of Baphos as you see fit!
+MID_LGV_Scout_Negotiation_SP_Buc_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Buc_m03_001 | Oh... I see. Do tell me if you change your mind.
+MID_LGV_Scout_Negotiation_SP_Buc_m03_002 | Oh... I understand. Do tell me if you change / your mind.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_001 | Then let's get started. First question!
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_002 | Then let's get started. First question!
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_003 | I've heard Alecto is a great city that trades with / ports all over the world.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_004 | I've heard Alecto is a great city that trades with / ports all over the world.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_005 | I'd love to see Alecto someday. Do you know where / it's located?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_006 | I'd love to see Alecto someday. Do you know where / it's located?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_007 | <ICA>Guess the Dagdan Empire.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_008 | <ICB>Guess Arago.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m01_009 | <ICC>Guess Saramis.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_001 | That's right! Of course you'd know where it is.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_002 | That's right! Of course you'd know where it is.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_003 | I think my question was too easy. Let's try another!
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_004 | I think my question was too easy. Let's try another!
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_005 | There is a town in Dagda known for the making of / high-quality weapons.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_006 | There is a town in Dagda known for the making of / high-quality weapons.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_007 | The weapons are even named after the town itself. / Can you tell me what the town is called?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_008 | The weapons are even named after the town itself. / Can you tell me what the town is called?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_009 | <ICA>Guess Da Mina.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_010 | <ICB>Guess Callianeira Port.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m02_011 | <ICC>Guess Pandora.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_001 | Correct! Maybe that one was too easy as well?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_002 | Correct! Maybe that one was too easy as well?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_003 | OK, one last question!
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_004 | OK, one last question!
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_005 | Do you know of Bran Narrows in the east? Do you / know what's on that reef?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_006 | Do you know of Bran Narrows in the east? Do you / know what's on that reef?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_007 | It's huge, and there are stories of treasure hidden / within. What is it?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_008 | It's huge, and there are stories of treasure hidden / within. What is it?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_009 | <ICA>Guess a glass mountain.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_010 | <ICB>Guess a grounded ship.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m03_011 | <ICC>Guess a tower that reaches the heavens.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04 | <TH>
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_001 | You got all of the questions right! It seems like I can / learn a lot from you.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_002 | You got all of the questions right! It seems like I can / learn a lot from you.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_003 | Since you answered my questions, I'll keep my / promise and fight alongside you.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_004 | Since you answered my questions, I'll keep my / promise and fight alongside you.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_005 | I admit I'm worried about leaving Anatolia, but I / think this experience will help me protect her.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_006 | I admit I'm worried about leaving Anatolia, but I / think this experience will help me protect her.
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_007 | I look forward to working with you! Just don't let me / down, OK?
+MID_LGV_Scout_Negotiation_SP_Correct_Sar_m04_008 | I look forward to working with you! Just don't let me / down, OK?
+MID_LGV_Scout_Negotiation_SP_Die_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Die_m01_001 | Heh, so you want me to join you?
+MID_LGV_Scout_Negotiation_SP_Die_m01_002 | Might not be a bad idea, actually.
+MID_LGV_Scout_Negotiation_SP_Die_m01_003 | There was a time, even recently, that I couldn't / imagine leaving Orchel's side.
+MID_LGV_Scout_Negotiation_SP_Die_m01_004 | But lately, I've started to realize that my skills are far / more lacking than I guessed.
+MID_LGV_Scout_Negotiation_SP_Die_m01_005 | Everyone around me is greater than human. I need / to adapt somehow...or I'll get left behind.
+MID_LGV_Scout_Negotiation_SP_Die_m01_006 | That's the last thing I want. So I have to get / a lot stronger.
+MID_LGV_Scout_Negotiation_SP_Die_m01_007 | I know exactly how strong you are, given your / matches in the games, among other recent events.
+MID_LGV_Scout_Negotiation_SP_Die_m01_008 | I'm well aware of your strength, given your matches / in the games, among other recent events.
+MID_LGV_Scout_Negotiation_SP_Die_m01_009 | If I go with you, I might be able to become much / stronger myself—in new ways.
+MID_LGV_Scout_Negotiation_SP_Die_m01_010 | If I go with you, I might be able to become much / stronger myself—in new ways.
+MID_LGV_Scout_Negotiation_SP_Die_m01_011 | But know if I travel with you, my devotion will / always belong to Orchel.
+MID_LGV_Scout_Negotiation_SP_Die_m01_012 | But know if I travel with you, my devotion will / always belong to Orchel.
+MID_LGV_Scout_Negotiation_SP_Die_m01_013 | As long as you're alright with that, I have no / problem joining up with you.
+MID_LGV_Scout_Negotiation_SP_Die_m01_014 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Die_m01_015 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Die_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Die_m02_001 | I'll stay close to you and work on this. I've got to / make myself into a far stronger person.
+MID_LGV_Scout_Negotiation_SP_Die_m02_002 | I'll stay close to you and work on this. I've got to / forge myself into a far stronger person.
+MID_LGV_Scout_Negotiation_SP_Die_m02_003 | I choose to believe that, in the end, it will help me / protect Orchel better.
+MID_LGV_Scout_Negotiation_SP_Die_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Die_m03_001 | What, you're backing out? Fine by me.
+MID_LGV_Scout_Negotiation_SP_Gat_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Gat_m01_001 | I knew I could feel someone staring at me. / You wanted to speak?
+MID_LGV_Scout_Negotiation_SP_Gat_m01_002 | I knew I could feel someone staring at me. Did you / want to speak to me?
+MID_LGV_Scout_Negotiation_SP_Gat_m01_003 | By the way, I was impressed by your fluid movement / in that match against the king of Brigid.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_004 | I must say, I was impressed by your performance in / that match against the king of Brigid.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_005 | Your combat skills are marvelous to behold— / I enjoyed watching you from the audience.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_006 | Your combat skills are marvelous to behold— / I enjoyed watching Your Majesty from the audience.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_007 | As one would expect from a warrior whom he / so respects...
+MID_LGV_Scout_Negotiation_SP_Gat_m01_008 | As one would expect from a warrior whom he / so respects...
+MID_LGV_Scout_Negotiation_SP_Gat_m01_009 | Oh, pay me no mind. I was thinking aloud.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_010 | Apologies. Please pay me no mind. I was / thinking aloud.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_011 | After that match, I have to say I've taken an interest / in you. I'd like to observe you up close.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_012 | After that match, I have to say I've taken an interest / in Your Majesty. I would like to observe you up close.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_013 | If you were to request my assistance, I'd be all too / glad to oblige.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_014 | If you were to request my assistance, I would be / willing—and delighted—to oblige.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_015 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Gat_m01_016 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Gat_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Gat_m02_001 | Then here's to a fruitful partnership. I look forward / to fighting alongside you.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_002 | Then here's to a fruitful partnership. I look forward / to fighting alongside Your Majesty.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_003 | Now, I must admit, I am rather busy.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_004 | Now, I must admit, I am laden with some personal / responsibilities.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_005 | I can't guarantee I won't be called away to handle an / urgent matter.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_006 | I cannot guarantee I won't be called away to handle / an urgent matter.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_007 | But no need to worry about that now. For the time / being, I don't anticipate any problems.
+MID_LGV_Scout_Negotiation_SP_Gat_m02_008 | Hopefully you can forgive me if that happens.
+MID_LGV_Scout_Negotiation_SP_Gat_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Gat_m03_001 | Not interested? That's fine—if somewhat / disappointing.
+MID_LGV_Scout_Negotiation_SP_Gat_m03_002 | Ah, so Your Majesty has reconsidered. That's a pity.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m01_001 | Ah! An estimable item. It seems you value me more / than I had thought.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m01_002 | Did you hope to catch my unguarded reaction upon / delivery? As you can see, that didn't work.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m01_003 | The more expensive the gift, the happier I would be, / you thought? Quite a miscalculation on your part.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m01_004 | No, I cannot see myself working with you. Let us / pretend we never spoke.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m02_001 | My word. This is an exquisite item. Is it for me?
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m02_002 | I see. Your feelings have resonated within me.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m02_003 | Let me return this. I can see that it means much / to you.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m02_004 | From now on, you will have my assistance.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m02_005 | Never take for granted how fortunate you are to have / secured the aid of so puissant a companion.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m03_001 | Hm. What exactly is this?
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m03_002 | I can see how little you value me.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m03_003 | Offering this to me is preposterous. Please expend a / little effort next time.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m03_004 | It is I, not you, who was at fault. After all, only a fool / expects anything of a fool.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m05 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Fab_m05_001 | It seems you have nothing to offer, and so there is / nothing to discuss. I await your return.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m01_001 | *gulp* *gulp* Ahhh! I'm saved!
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m01_002 | Whew! That was good stuff. I downed the whole / thing in one go!
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m01_003 | Just what I needed! Alright, let's get back to what it / was you needed.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m02_001 | Mm, that's tasty! I needed that.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m02_002 | It's not my beverage of choice, but I won't say no / when I'm thirsty.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m02_003 | Thanks, pal! So, you needed me for something?
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m03_001 | Not really what I had in mind, but beggars can't be / choosers, I guess. Bottoms up...
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m03_002 | Urch! What is this?! Gross! I'm even thirstier now / than I was before!
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m03_003 | Also, my stomach doesn't feel so good. Uh, let's pick / this up some other time.
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m05 | <TH>
+MID_LGV_Scout_Negotiation_SP_GiveReaction_Tob_m05_001 | Really? You don't have anything? Some help you / are in a crisis!
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01_001 | Oh dear, no. I suppose you don't know much / about the world.
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01_002 | Oh, you got it wrong. That's too bad!
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01_003 | I selfishly hoped you'd be the one to help me.
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01_004 | I selfishly hoped you'd be the one to help me.
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01_005 | Goodbye for now. But please come back after you've / studied a bit.
+MID_LGV_Scout_Negotiation_SP_Incorrect_Sar_m01_006 | Goodbye for now. If you get a chance, please feel / free to invite me again.
+MID_LGV_Scout_Negotiation_SP_ItemChoice_Fab_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_ItemChoice_Fab_m01_001 | <DLG>Select something to give to Fabio.
+MID_LGV_Scout_Negotiation_SP_ItemChoice_Tob_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_ItemChoice_Tob_m01_001 | <DLG>Select a gift for Tobias.
+MID_LGV_Scout_Negotiation_SP_NoGive_Fab_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_NoGive_Fab_m01_001 | Is that it? You quit now? Dear me. You think nothing / of wasting my time, do you.
+MID_LGV_Scout_Negotiation_SP_NoGive_Tob_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_NoGive_Tob_m01_001 | So you're just gonna ignore a desperate man?! / Talk about heartless!
+MID_LGV_Scout_Negotiation_SP_NoMoney_Sim_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_NoMoney_Sim_m01_001 | Ah, looks like you don't have enough gold, friend. / Feel free to come back when you have more.
+MID_LGV_Scout_Negotiation_SP_NoMoney_Tia_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_NoMoney_Tia_m01_001 | Um... This isn't quite enough. I'm sorry for bothering / you. I'll ask someone else.
+MID_LGV_Scout_Negotiation_SP_NoMoney_Tia_m01_002 | Um... This isn't quite enough. I'm sorry for bothering / you. I'll ask someone else.
+MID_LGV_Scout_Negotiation_SP_NoMoney_Zac_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_NoMoney_Zac_m01_001 | Wait, this isn't enough! What an insult! Hey, go / make some cash and then come back!
+MID_LGV_Scout_Negotiation_SP_No_Bon_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_No_Bon_m01_001 | Ohoho! This faltering resolve will not do. Ask again / when your stance is firmer.
+MID_LGV_Scout_Negotiation_SP_No_Tia_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_No_Tia_m01_001 | No, you're right. I shouldn't have brought up money / like that. It's nothing, forget it...
+MID_LGV_Scout_Negotiation_SP_No_Tia_m01_002 | No, you're right. I shouldn't have brought up money / like that. It's nothing, forget it...
+MID_LGV_Scout_Negotiation_SP_No_Tia_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_No_Tia_m02_001 | I see... Sorry for pestering you. I'll manage it / myself, somehow.
+MID_LGV_Scout_Negotiation_SP_No_Tia_m02_002 | I see... Sorry for pestering you. I'll manage it / myself, somehow.
+MID_LGV_Scout_Negotiation_SP_No_Urs_m05 | <TH>
+MID_LGV_Scout_Negotiation_SP_No_Urs_m05_001 | Shame... Then this conversation never happened.
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_001 | Ahh, I getcha. You want me to join up with you.
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_002 | Well, hell, who wouldn't want the Lionheart of / Saramis on their team?
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_003 | You did help me out, so I kinda owe you anyway.
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_004 | No time like the present to return the favor. Yeah, / sure, I'm in!
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_005 | Gotta say, I've been kinda curious about you. And it'll / give me some great stories to tell the boss!
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_006 | What's that? Am I worried about her? Gwahaha! / What for?!
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_007 | She's got Bona with her, and if I know Bona, he's / gonna watch her like a hawk.
+MID_LGV_Scout_Negotiation_SP_OK_Tob_m01_008 | Alright! This oughta be fun. Hope you'll put me / somewhere I can do some damage!
+MID_LGV_Scout_Negotiation_SP_OK_Zac_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_OK_Zac_m01_001 | OK, we've got a deal! You got me! I'll be a part of / your crew. Good friends. BEST of friends!
+MID_LGV_Scout_Negotiation_SP_OK_Zac_m01_002 | Now that I'm in your crew, I can go back to doing / my thing.
+MID_LGV_Scout_Negotiation_SP_OK_Zac_m01_003 | What? No, not THAT. Or the other thing. Or ANY / of it. Never! I'm turning over a new leaf. Heh heh...
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_001 | Then, my first question! A wine made from grapes / pairs best with what snack?
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_002 | Then, my first question! A wine made from grapes / pairs best with what snack?
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_003 | <ICA>Guess fish jerky.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_004 | <ICB>Guess cheese.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_005 | <ICC>Guess dates.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_006 | <ACA>Incorrect! Wine paired with such jerky would be a / travesty of fish-grape flavors!
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_007 | <ACA>How absurd! Wine paired with such jerky would be / a travesty of fish-grape flavors!
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_008 | <ACA>Your poor grasp of these facts has made my interest / wane. But you can try again another time.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_009 | <ACA>Your Majesty's grasp of these facts has made my / interest wane. You can try again another time.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_010 | <ACB>Yes! Wine cleaves through the richness of cheese / with its tart and astringent qualities. A fine pairing!
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_011 | <ACB>Yes! Wine cleaves through the richness of cheese / with its tart and astringent qualities. A fine pairing!
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_012 | <ACB>Even finer, of course, is a pairing of a wine with / a cheese made in the same region.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_013 | <ACB>Even finer, of course, is a pairing of a wine with / a cheese made in the same region.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_014 | <ACC>Incorrect. The extreme sweetness of dates risks / bringing out the astringent side of a wine.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_015 | <ACC>Incorrect. The extreme sweetness of dates risks / bringing out the astringent side of a wine.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_016 | <ACC>We don't agree on the facts of this matter. So please, / try again another time.
+MID_LGV_Scout_Negotiation_SP_Question01_Yan_m01_017 | <ACC>We don't agree on the facts of this matter. So please, / try again another time.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_001 | Nicely done. So my second question! Where one / drinks such a beverage can make a difference.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_002 | Nicely done. So my second question! Where one / drinks such a beverage can make a difference.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_003 | It's very individual. Where would you guess that I / prefer to sip a bit of the tipple?
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_004 | It's very individual. Where would you guess that I / prefer to sip a bit of the tipple?
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_005 | <ICA>Guess it's under a full moon.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_006 | <ICB>Guess it's on scorching sands.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_007 | <ICC>Guess it's upon a storm-tossed ship.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_008 | <ACA>You know me precisely! I find it exquisite to sip by / the cold light of the moon.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_009 | <ACA>You know me perfectly! I find it exquisite to sip by / the cold light of the moon.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_010 | <ACA>The blood of my ancestors may be why it speaks to / my soul. I hope that makes sense.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_011 | <ACA>The blood of my ancestors may be why it speaks to / my soul. I hope that makes sense.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_012 | <ACB>Incorrect! I'd be parched in such a hot place. Tipple / would be the last thing I'd want to drink!
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_013 | <ACB>Of course not! I'd be parched in such a hot place. / Tipple would be the last thing I'd drink!
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_014 | <ACB>I find myself saddened by your answer. I enjoy my / tipple in finer environs. Try another time.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_015 | <ACB>I find myself saddened by your answer. I enjoy my / tipple in finer environs. Try another time.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_016 | <ACC>Incorrect! Upon rough waves, tipple would tip back / out of me—quite explosively! Such a waste.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_017 | <ACC>Of course not! Upon rough waves, tipple would tip / back out of me—quite explosively! Such a waste.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_018 | <ACC>It's common sense, really. Your answer makes me / wary of you. But try again another time.
+MID_LGV_Scout_Negotiation_SP_Question02_Yan_m01_019 | <ACC>It's a disgrace that you wouldn't guess as much. / But try again another time.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_001 | Not bad, not bad... The next question is my last.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_002 | Not bad, not bad, Your Majesty... The next question / is my last.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_003 | Tipple—whether sudsy, fizzy, or whatnot—can be / made from various ingredients.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_004 | Tipple—whether sudsy, fizzy, or whatnot—can be / made from various ingredients, as you know.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_005 | Tell me what my favorite beverage is made of!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_006 | Can you guess what my favorite beverage is / made of?
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_007 | <ICA>Guess fruit.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_008 | <ICB>Guess potatoes.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_009 | <ICC>Guess honey.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_010 | <ACA>Ah... Many such beverages can be made from / letting fruit ferment.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_011 | <ACA>And so, a wide world of fruit leads to a wider world / of fermented beverages. I could pick no favorite.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_012 | <ACA>Still! I like them equally, which makes you...correct!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_013 | <ACB>Ah... Many such beverages can be made from the / potato. It lacks sweetness but is a solid ladder.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_014 | <ACB>By which I mean, its essence can be distilled into a / spirit that climbs into the sky. Brisk, bracing, cold!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_015 | <ACB>I like it as well as any other tipple, which makes / you...correct!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_016 | <ACC>Ah... The substance from industrious bees. Well, an / industrious fermenter can make more from it.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_017 | <ACC>Mead, that is—the sugars of honey transmuted by / a strange alchemy into fizz and flavor.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_018 | <ACC>I like it as well as any other effervescent drink, / which makes you...correct!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_019 | You have gotten all the questions exactly right. / It's clear that you will understand me!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_020 | Your Majesty! You have gotten all the questions / right. It's clear that you will understand me!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_021 | And so, I will offer you my power.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_022 | And so, Queen Theodora, I will offer you my power.
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_023 | I have wandered to the four corners of the world / and stand here ready to serve!
+MID_LGV_Scout_Negotiation_SP_Question03_Yan_m01_024 | I have wandered to the four corners of the world / and stand here ready to serve Your Majesty!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_001 | Ha HA! The right answer! It's only natural that you'd / want this.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_002 | Ha HA! Of course! It's only natural!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_003 | A chance to join my group doesn't come along every / day. I'm sure you know that.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_004 | A chance to join my group doesn't come along every / day. I know you know that.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_005 | Doesn't this feel good? Yes! And you'll feel even / better after I tell you a story—about me!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_006 | Doesn't this feel good, Your Majesty? And you know / what would feel better? A story about me!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_007 | This story harks back to my early days, when I was / a decurion—given command of 10 soldiers.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_008 | This story harks back to my early days, when I was / a decurion—given command of 10 soldiers.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_009 | One night, I had a dream! A dream about a great / general, commanding a legion of thousands!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_010 | One night, I had a dream. It was a dream of a great / general, commanding a legion of thousands to attack.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_011 | It was ME! Oh, my voice was glorious, driving my / legion toward the enemy army!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_012 | It was ME! Oh, my voice was glorious, driving my / legion toward the enemy army!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_013 | Then my dream unfurled its wings! My legion laid / waste to army after army! My voice had NO equal!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_014 | Then my dream unfurled its wings! My legion laid / waste to army after army! My voice had NO equal!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_015 | It was—obviously—a divine revelation. I awoke all of / a sudden, as if struck by a bolt of lightning.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_016 | It was—obviously—a divine revelation. I awoke all of / a sudden, as if struck by a bolt of lightning.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_017 | I grasped instantly what it all meant. I was meant to / be that general. I would put my all into this effort.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_018 | I grasped instantly what it all meant. I was meant to / be that general. I would put my all into this effort.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_019 | I studied tactics like a madman, memorizing the full / works of the Great August.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_020 | I studied tactics like a madman, memorizing the full / works of the Great August.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_021 | I seized upon knowledge. I made myself more / cultured. I trained my body, ready to BE that general!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_022 | I seized upon knowledge. I made myself more / cultured. I trained my body, ready to BE that general!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_023 | ...and then I was fired. Dismissed in disgrace.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_024 | ...and then I was fired. Dismissed in disgrace.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_025 | ...
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_026 | Ahem... What were we talking about?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_027 | Ahem... What were we talking about?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_028 | Ah, yes! I'm letting you join my group!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_029 | Ah, yes! I'm letting you join my group!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_030 | My great name will be written boldly across the / pages of history! I'll ensure your name is included.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_031 | With your help, I will become that general and get / my great name written across the pages of history!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_032 | So from now on, you have the honor of being / subordinate to my demands! Ha HA!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeA_Ven_m01_033 | I have the highest respect for your power, and will / place higher demands on you than others! Ha HA!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m01_001 | What? Didn't you hear me? Come now! Join / my army!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m01_002 | Oh, sorry? You didn't hear my words, I take it. / Now! Will you join me?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m01_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m01_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m02_001 | Speak up! I can't hear you. Just say, "I will join / your army!" Or something, anything!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m02_002 | Sorry. I didn't make that out. Did you just say you'd / become my ally?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m02_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m02_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m03_001 | Speak up if you wish to be heard! Now, quickly! / Say you'll join my army!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m03_002 | I very much apologize. My hearing is crummy these / days. You're...agreeing to join my army, yes?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m03_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m03_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m04 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m04_001 | I swear I heard you decline. But that can't be. / Ha HA, no! You want to join my group, of course!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m04_002 | Y-you said no? Ah, sorry. The words "decline" and / "join" sound so similar. You said YES, yes?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m04_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m04_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m05 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m05_001 | Oh! Standing in the presence of me has shocked / opposite talk into you. Be calm. Now, answer!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m05_002 | Oh, I understand. You are worried about your duty to / Saramis. Worry not at all. I will help with that.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m05_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m05_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m06 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m06_001 | I see. Are you worried I can't pay you? The honor / of serving me will make up for that!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m06_002 | Your Majesty, are you worried that I can't pay you? / The honor of serving me will make up for that!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m06_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m06_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m07 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m07_001 | Hmm. So honor alone isn't enough. Well, you drive / a hard bargain. I'll throw in this deluxe eye patch.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m07_002 | The nerve! Such honor is worth more than gold! / Well, how about I throw in this deluxe eye patch?
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m07_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m07_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m08 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m08_001 | You don't like the eye patch? How greedy you are. / Then, here! Take my extra-deluxe nose ring too!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m08_002 | You don't need an eye patch? Well, your eyes are / quite fine. Then I'll add this extra-deluxe nose ring.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m08_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m08_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m09 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m09_001 | You don't need that either? You have a keen sense / of your worth. That makes me value you more!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m09_002 | Eh? You will...have my head? Oh! A jest, a joke! / I love humor. That makes me value you more!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m09_003 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m09_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m10 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m10_001 | I see... Well, the writings of the Great August extol / the tactical virtue of knowing when to quit.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m10_002 | I see... Well, the writings of the Great August extol / the tactical virtue of knowing when to quit.
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m10_003 | So I will withdraw for today. I won't give up on you / though. Remember that!
+MID_LGV_Scout_Negotiation_SP_Reaction_TypeB_Ven_m10_004 | So I will withdraw for today. But I won't give up on / you, Your Majesty. Remember that!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_001 | I'm trying to acquire a copy of the manuscript of / "Ice Falls on Aegina," a famous play.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_002 | I'm trying to acquire a copy of the manuscript of / "Ice Falls on Aegina," a famous play.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_003 | It was written by Dante when she was just starting / out, and its first performance was only a year later.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_004 | It was written by Dante when she was just starting / out, and its first performance was only a year later.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_005 | It was quite popular, and the manuscript was copied / hundreds of times. Recently, I found a special copy...
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_006 | It was quite popular, and the manuscript was copied / hundreds of times. Recently, I found a special copy...
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_007 | A reproduction made by the famous manuscript / artisan Beatrice!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_008 | A reproduction made by the famous manuscript / artisan Beatrice!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_009 | The story goes that she worked from an original / copy handwritten by Dante herself!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_010 | The story goes that she worked from an original / copy handwritten by Dante herself!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_011 | Furthermore, Beatrice didn't just copy Dante's words, / she perfectly duplicated her handwriting!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_012 | Furthermore, Beatrice didn't just copy Dante's words, / she perfectly duplicated her handwriting!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_013 | They say Beatrice's manuscript so perfectly matched / Dante's handwriting that they're indistinguishable!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_014 | They say Beatrice's manuscript so perfectly matched / Dante's handwriting that they're indistinguishable!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_015 | Normally, the price of one of these copies would be / outlandishly high...
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_016 | Normally, the price of one of these copies would be / outlandishly high...
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_017 | But I found a copy being sold for three thousand / gold! It's an incredible bargain!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_018 | But I found a copy being sold for three thousand / gold! It's an incredible bargain!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_019 | Heh...sorry. I get a little excited just thinking about it.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_020 | Heh...sorry. I get a little excited just thinking about it.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_021 | So there you are. That's why I need the gold.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_022 | So there you are. That's why I need the gold.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_023 | <ICA>Give her the three thousand gold.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m01_024 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m02_001 | Oh?! Thank you! Thank you so much!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m02_002 | Oh?! Thank you! Thank you so much!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m02_003 | I will work so hard to repay this favor. I promise! / I look forward to working with you!
+MID_LGV_Scout_Negotiation_SP_Reason_Tia_m02_004 | I will work so hard to repay this favor. I promise! / I look forward to working with you!
+MID_LGV_Scout_Negotiation_SP_ScoutingNo_Sar_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_ScoutingNo_Sar_m01_001 | Oh, well, that's too bad. I hope to see you around.
+MID_LGV_Scout_Negotiation_SP_ScoutingNo_Sar_m01_002 | Oh, well, that's too bad. I hope to see you around.
+MID_LGV_Scout_Negotiation_SP_ScoutingNo_Yan_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_ScoutingNo_Yan_m01_001 | Oh... Not even trying? Well, as you wish.
+MID_LGV_Scout_Negotiation_SP_ScoutingNo_Yan_m01_002 | Oh... Not even trying? Well, as you wish.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_001 | You'd like me to fight alongside you?
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_002 | You'd like me to fight alongside you?
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_003 | Everyone escaped the village somehow, thanks to you.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_004 | Everyone escaped the village somehow, thanks to you.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_005 | I was able to act as Anatolia's Guardian.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_006 | I was able to act as Anatolia's Guardian.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_007 | As a thank-you, I will accept your offer. But I do / have a condition.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_008 | As a thank-you, I will accept your offer. But I do / have a condition.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_009 | If you want me to join you, I need to know if you / can answer a question first.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_010 | If you want me to join you, I need to know if you / can answer a question first.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_011 | I want to learn more about the world. 
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_012 | I want to learn more about the world. 
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_013 | Before I join you, I'd like to see how much you know. / Does that sound good to you?
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_014 | Before I join you, I'd like to see how much you know. / Does that sound good to you?
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_015 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Scouting_Sar_m01_016 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_001 | Hmm. Are you saying you'd like to invite me into / your group?
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_002 | Hmm. Would Your Majesty like to invite me into / your entourage?
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_003 | I do think our meeting here is fate. The heavens / have strangely put us on one another's path.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_004 | I do think our meeting here is fate. The heavens / have strangely put me on your path.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_005 | But the will of the heavens can wait a moment. / I have something more essential to discuss...
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_006 | But the will of the heavens can wait a moment. / I have something more essential to discuss...
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_007 | And that is my passion for tipple! Suds and fizz and / so forth! This matter will dictate my interest!
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_008 | And that is my passion for tipple! Suds and fizz and / so forth! This matter will dictate my interest!
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_009 | You must pass my test. I will ask you three questions / about my interest in such beverages.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_010 | You must pass my test. I will ask you three questions / about my interest in such beverages.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_011 | I will join you—if I agree with your answers.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_012 | I will join you—if I agree with your answers.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_013 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Scouting_Yan_m01_014 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Sim_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Sim_m01_001 | Here I was, wondering what you'd say, and turns out / it's "join up with me."
+MID_LGV_Scout_Negotiation_SP_Sim_m01_002 | Well, Talimun may have hired me, but that doesn't / mean I belong to Vandahl Trading.
+MID_LGV_Scout_Negotiation_SP_Sim_m01_003 | Y'know, the job's been too cushy lately. Maybe riding / with you will give me the rush I'm looking for.
+MID_LGV_Scout_Negotiation_SP_Sim_m01_004 | But a clean switch would be kinda boring, don'tcha / think? How 'bout we have a little competition?
+MID_LGV_Scout_Negotiation_SP_Sim_m01_005 | I'll flip a coin, and you guess it—heads or tails.
+MID_LGV_Scout_Negotiation_SP_Sim_m01_006 | Not for free, of course. One go will cost you...five / hundred gold. You game?
+MID_LGV_Scout_Negotiation_SP_Sim_m01_007 | <ICA>Tell him you accept.
+MID_LGV_Scout_Negotiation_SP_Sim_m01_008 | <ICB>Tell him you're not interested.
+MID_LGV_Scout_Negotiation_SP_Sim_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Sim_m02_001 | Great! Then you're on!
+MID_LGV_Scout_Negotiation_SP_Sim_m02_002 | Alright, ready? And...GO! Which is it, heads or tails?
+MID_LGV_Scout_Negotiation_SP_Sim_m02_003 | <ICA>Pick heads!
+MID_LGV_Scout_Negotiation_SP_Sim_m02_004 | <ICB>Pick tails!
+MID_LGV_Scout_Negotiation_SP_Sim_m02_005 | <ACA>Ahh... Man, that's rough. Sorry, but it's tails. I'll be / keeping your five hundred gold.
+MID_LGV_Scout_Negotiation_SP_Sim_m02_006 | <ACA>You can play as much as you want. No need to be / shy about it. Seriously... I don't mind the money.
+MID_LGV_Scout_Negotiation_SP_Sim_m02_007 | <ACB>Hell yeah! It's Tails! Looks like you win.
+MID_LGV_Scout_Negotiation_SP_Sim_m02_008 | <ACB>Ha! You've either got impressive luck or impressive / eyes! Regardless, consider me on your roster.
+MID_LGV_Scout_Negotiation_SP_Sim_m02_009 | <ACB>As long as the work doesn't get too dirty, I'll take / down whoever or...whatever you need.
+MID_LGV_Scout_Negotiation_SP_Sim_m02_010 | <ACB>The more challenging, the better—whatever gets the / heart pumping.
+MID_LGV_Scout_Negotiation_SP_Sim_m02_011 | <ACB>Let me introduce myself again. I'm Simon. Simon / Clairmont. I look forward to having your back!
+MID_LGV_Scout_Negotiation_SP_Sim_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Sim_m03_001 | What, you getting cold feet? Come find me if you / change your mind.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_001 | Ah. Have you by some chance come to recruit me?
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_002 | Hm. If you are capable of correctly assessing my / abilities, I have no argument.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_003 | Very well. I am unoccupied at the moment, and I am / in debt for your aid.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_004 | Moreover, I have taken a personal interest in you.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_005 | I have one condition and one condition only. / I require something of equal worth.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_006 | What? I have no wish to be treated as a disposable / trinket, freely taken.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_007 | What is important is how you value me.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_008 | I make no demands, however. Indeed, I leave it to / you to choose what you consider suitable.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_009 | <ICA>Give him something.
+MID_LGV_Scout_Negotiation_SP_Start_Fab_m01_010 | <ICB>Refuse.
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_001 | Thank you so much for helping Cai out!
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_002 | I truly appreciate the way you helped Cai recently.
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_003 | It's been quite a while since Cai appeared so happy. / It's nice to see again.
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_004 | It's been a long time since I saw Cai so happy. / It's nice to see again.
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_005 | Huh? Help you fight?!
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_006 | Huh? Help you fight?!
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_007 | I know you're someone I can trust, and I'd be happy / to help you...
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_008 | I know you're someone I can trust, and I'd be happy / to help you...
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_009 | But in return... OK, well, not in return, because that / sounds rude, but could you do something for me?
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_010 | But, um, may I ask a favor of you first?
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_011 | I hate to ask this, but I really need some money. / Could you lend me three thousand gold?
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_012 | I hate to ask this, but I really need some money. / Could you lend me three thousand gold?
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_013 | <ICA>Ask the reason.
+MID_LGV_Scout_Negotiation_SP_Start_Tia_m01_014 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01_001 | So what's going on? Something I can do for you?
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01_002 | I don't mind hearing you out, but I'm awful thirsty...
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01_003 | My throat's dry as a desert. I can't live like this!
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01_004 | You wouldn't happen to be able to spare a guy / a drink, huh? I'll hear you out after, promise!
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01_005 | <ICA>Give him something.
+MID_LGV_Scout_Negotiation_SP_Start_Tob_m01_006 | <ICB>Refuse.
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_001 | Do you need something of me? How convenient. / I've wanted to grab YOUR ear.
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_002 | Do you need something of me? How convenient. / I've wanted to grab your ear too.
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_003 | I have a proposal that's too good to refuse. Join / my group!
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_004 | I won't dillydally here. I'll get right to the point. / Join my group!
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_005 | I've decided that you have promise. You beat me, / after all. So you must join my group!
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_006 | Few have any skill that's worth a fig these days. / Take the compliment!
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_007 | I can't think of the last time I extended such an offer / to someone. But you, Your Majesty, deserve it.
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_008 | I'm bringing you in on the ground floor of my / ambitious rise. So this is where you agree!
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_009 | Your strength got you in the door, you see! You can / be there for my ambitious rise.
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_010 | I've already been making preparations. Come now! / Join my army!
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_011 | I've already made all the preparations. So tell me! / Will you join me?
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_012 | <ICA>Agree to become allies.
+MID_LGV_Scout_Negotiation_SP_Start_Ven_m01_013 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Urs_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Urs_m01_001 | I see... So you'd like to contract me as an ally, is / that right?
+MID_LGV_Scout_Negotiation_SP_Urs_m01_002 | Well, with the games behind us and the company / thriving, perhaps something can be arranged.
+MID_LGV_Scout_Negotiation_SP_Urs_m01_003 | Either way, joining your side is quite the compelling / offer to be sure.
+MID_LGV_Scout_Negotiation_SP_Urs_m01_004 | However, before I sign anything, there are just a few / nonnegotiables we should establish...
+MID_LGV_Scout_Negotiation_SP_Urs_m01_005 | First, you should know that my responsibilities at / Vandahl Trading will always take precedence.
+MID_LGV_Scout_Negotiation_SP_Urs_m01_006 | In the case of an emergency at the company, I may / have to withdraw from your side. Is that alright?
+MID_LGV_Scout_Negotiation_SP_Urs_m01_007 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Urs_m01_008 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Urs_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Urs_m02_001 | And if I leave, neither I nor Vandahl Trading can be / responsible for misfortunes accrued in my absence.
+MID_LGV_Scout_Negotiation_SP_Urs_m02_002 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Urs_m02_003 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Urs_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Urs_m03_001 | Lastly, as a show of compromise, you will not be / required to show our company any special treatment.
+MID_LGV_Scout_Negotiation_SP_Urs_m03_002 | However, I will be reporting to Talimun about you / and my activities by your side. Is that alright?
+MID_LGV_Scout_Negotiation_SP_Urs_m03_003 | <ICA>Agree.
+MID_LGV_Scout_Negotiation_SP_Urs_m03_004 | <ICB>Decline.
+MID_LGV_Scout_Negotiation_SP_Urs_m04 | <TH>
+MID_LGV_Scout_Negotiation_SP_Urs_m04_001 | This is perfect. I was just telling Talimun we needed / to keep an eye on this one.
+MID_LGV_Scout_Negotiation_SP_Urs_m04_002 | What a happy coincidence. And the timing couldn't / be better...
+MID_LGV_Scout_Negotiation_SP_Urs_m04_003 | Oh! Excuse me. I was just thinking out loud.
+MID_LGV_Scout_Negotiation_SP_Urs_m04_004 | Anyway, this all sounds good to me. I'll have the / company send you the proper documents later.
+MID_LGV_Scout_Negotiation_SP_Urs_m04_005 | For now, consider our contract complete and me / your new ally. I look forward to working with you!
+MID_LGV_Scout_Negotiation_SP_Zac_m01 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m01_001 | Can I join your crew? I'm not in anyone's team / right now.
+MID_LGV_Scout_Negotiation_SP_Zac_m01_002 | Ugh. I don't wanna ask you for anything, but I'll hold / my nose and do it.
+MID_LGV_Scout_Negotiation_SP_Zac_m01_003 | I got knocked out of the Heroic Games. I failed! / Gotta say that I'm feeling kinda lost...
+MID_LGV_Scout_Negotiation_SP_Zac_m01_004 | So, uh, can I join your crew? There's no one left from / the Gaia Brigade.
+MID_LGV_Scout_Negotiation_SP_Zac_m01_005 | What?! You were gonna ask me? Then spit it out / already! Sorry, sorry... Damn it, I'm bad at this.
+MID_LGV_Scout_Negotiation_SP_Zac_m01_006 | But don't think I'm gonna help for free!
+MID_LGV_Scout_Negotiation_SP_Zac_m01_007 | Get me? You seem like one of those real / upstanding types...
+MID_LGV_Scout_Negotiation_SP_Zac_m01_008 | So how about you fork over 10 thousand gold. Seems / fair and square, right?
+MID_LGV_Scout_Negotiation_SP_Zac_m01_009 | <ICA>Fork over 10 thousand gold.
+MID_LGV_Scout_Negotiation_SP_Zac_m01_010 | <ICB>Refuse to pay.
+MID_LGV_Scout_Negotiation_SP_Zac_m02 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m02_001 | What?! A-are you serious? You're OK with that / amount?
+MID_LGV_Scout_Negotiation_SP_Zac_m02_002 | It's not a trick? You're for real? You know I'm not / gonna give it back to you, right?
+MID_LGV_Scout_Negotiation_SP_Zac_m02_003 | <ICA>Really pay him 10 thousand gold.
+MID_LGV_Scout_Negotiation_SP_Zac_m02_004 | <ICB>Rethink the deal.
+MID_LGV_Scout_Negotiation_SP_Zac_m03 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m03_001 | Well, if you're good, I'm good! Look at you, all / generous!
+MID_LGV_Scout_Negotiation_SP_Zac_m04 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m04_001 | What?! Don't you get it? This is about the one and / only Zarcone joining up with you!
+MID_LGV_Scout_Negotiation_SP_Zac_m04_002 | Bah, whatever. I'll let you think it over...
+MID_LGV_Scout_Negotiation_SP_Zac_m04_003 | Wait! How about a thousand? That's it! / My FINAL offer!
+MID_LGV_Scout_Negotiation_SP_Zac_m04_004 | <ICA>Pay a thousand gold.
+MID_LGV_Scout_Negotiation_SP_Zac_m04_005 | <ICB>Refuse to pay.
+MID_LGV_Scout_Negotiation_SP_Zac_m05 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m05_001 | Y-you're backing out? Or you trying to strong-arm / me? I'm not going to fiddle with my price!
+MID_LGV_Scout_Negotiation_SP_Zac_m05_002 | No use, huh... OK, OK, I'll bend just this once.
+MID_LGV_Scout_Negotiation_SP_Zac_m05_003 | So a thousand gold? My FINAL offer!
+MID_LGV_Scout_Negotiation_SP_Zac_m05_004 | <ICA>Pay a thousand gold.
+MID_LGV_Scout_Negotiation_SP_Zac_m05_005 | <ICB>Refuse to pay.
+MID_LGV_Scout_Negotiation_SP_Zac_m06 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m06_001 | Now we're talking! Heh. Knew you were the / decent sort.
+MID_LGV_Scout_Negotiation_SP_Zac_m07 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m07_001 | Hey, you're kind of a monster, aren't ya? Taking / advantage of a guy down on his luck...
+MID_LGV_Scout_Negotiation_SP_Zac_m07_002 | Gonna shove me down when I'm just trying to / stand on my own two feet. You'll regret this!
+MID_LGV_Scout_Negotiation_SP_Zac_m07_003 | But, uh... How about a hundred gold? Take it or / leave it, you filthy CROOK!
+MID_LGV_Scout_Negotiation_SP_Zac_m07_004 | <ICA>Pay a hundred gold.
+MID_LGV_Scout_Negotiation_SP_Zac_m07_005 | <ICB>Refuse to pay.
+MID_LGV_Scout_Negotiation_SP_Zac_m08 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m08_001 | Didn't know decent types were such huge / cheapskates. Fine, I'll let it go this time.
+MID_LGV_Scout_Negotiation_SP_Zac_m09 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m09_001 | Wait a second! You are the stinkiest kind of devil! / What are you trying to pull?!
+MID_LGV_Scout_Negotiation_SP_Zac_m09_002 | I'm coming to you all honest, and I get this? / What's the world coming to?!
+MID_LGV_Scout_Negotiation_SP_Zac_m09_003 | Fine, fine. I give up...10 gold. We'll call it good. / Come on, I'm begging ya.
+MID_LGV_Scout_Negotiation_SP_Zac_m09_004 | <ICA>Pay 10 gold.
+MID_LGV_Scout_Negotiation_SP_Zac_m09_005 | <ICB>Refuse to pay.
+MID_LGV_Scout_Negotiation_SP_Zac_m10 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m10_001 | You drove a hard bargain. You're more of a scoundrel / than even me.
+MID_LGV_Scout_Negotiation_SP_Zac_m11 | <TH>
+MID_LGV_Scout_Negotiation_SP_Zac_m11_001 | Oh yeah?! Then the deal's off. See ya.
+MID_LGV_Scout_Nin_m01 | <TH>
+MID_LGV_Scout_Nin_m01_001 | Oh... You must want me to join you.
+MID_LGV_Scout_Nin_m01_002 | I sense that the others here don't think badly of you...
+MID_LGV_Scout_Nin_m01_003 | Fine then. I'll fight for you as long as it doesn't / interfere with my responsibilities.
+MID_LGV_Scout_Nin_m02 | <TH>
+MID_LGV_Scout_Nin_m02_001 | Very well. I'll lend you my strength.
+MID_LGV_Scout_Nin_m02_002 | The spirits seem...pleased. Yes, a good sign.
+MID_LGV_Scout_Nin_m03 | <TH>
+MID_LGV_Scout_Nin_m03_001 | How changeable of you. That's alright with me.
+MID_LGV_Scout_Nin_m04 | <TH>
+MID_LGV_Scout_Nin_m04_001 | Most people I meet shy away from me. Yet here / you are, asking me to join you. How strange.
+MID_LGV_Scout_Nin_m04_002 | But I'd advise you to stay away. Those who come / too close find only misery with me. Farewell.
+MID_LGV_Scout_Nin_m05 | <TH>
+MID_LGV_Scout_Nin_m05_001 | You want me to join you? How strange. Most / people find me a bit frightening.
+MID_LGV_Scout_Nin_m05_002 | I serve Credna's temple as a vulkan, tasked at / present with protecting Lead Priest Orchel.
+MID_LGV_Scout_Nin_m05_003 | But, you here, now... Interesting. I sense that the / others here don't think badly of you...
+MID_LGV_Scout_Nin_m05_004 | I find myself curious. Though I won't abandon / Orchel, I will lend you some of my support.
+MID_LGV_Scout_Nin_m05_005 | As for a contract... I need no payment, but if that's / what's normal, how about this?
+MID_LGV_Scout_Nin_m06 | <TH>
+MID_LGV_Scout_Nin_m06_001 | So we have a deal. As of today, you will find me / alongside you, fighting.
+MID_LGV_Scout_Nin_m06_002 | Oh, you all think so... Yes, the spirits are happy. / This must be a good sign.
+MID_LGV_Scout_Nin_m07 | <TH>
+MID_LGV_Scout_Nin_m07_001 | How changeable of you. That's alright with me.
+MID_LGV_Scout_Nin_m08 | <TH>
+MID_LGV_Scout_Nin_m08_001 | That's not what I requested. Ensure that you / understand what I asked of you.
+MID_LGV_Scout_Noc_m01 | <TH>
+MID_LGV_Scout_Noc_m01_001 | I bet you're looking for people who can fight, right? / My gut sense is never wrong.
+MID_LGV_Scout_Noc_m01_002 | If you are, I'm good as it gets. I've been working / around here as a gladiator.
+MID_LGV_Scout_Noc_m01_003 | I'm proud of my strengths in battle. So how about / it—can I join you?
+MID_LGV_Scout_Noc_m02 | <TH>
+MID_LGV_Scout_Noc_m02_001 | I knew it! I'm never wrong about this kind of thing. / Let's do this!
+MID_LGV_Scout_Noc_m02_002 | I'm not just all talk either. I'll show you I've really / got what it takes.
+MID_LGV_Scout_Noc_m03 | <TH>
+MID_LGV_Scout_Noc_m03_001 | Huh? But my gut's never wrong... Oh well! You just / shout if you need me.
+MID_LGV_Scout_Noc_m04 | <TH>
+MID_LGV_Scout_Noc_m04_001 | You know, the guy I last worked for was a real creep. / I slugged him real good.
+MID_LGV_Scout_Noc_m04_002 | I've learned to question who I join up with. Thanks / for asking, but I need to think about it longer.
+MID_LGV_Scout_Nuz_m01 | <TH>
+MID_LGV_Scout_Nuz_m01_001 | You say you want me to be your ally. That is perfect.
+MID_LGV_Scout_Nuz_m01_002 | Descendant of Yu Phas. Your life is sacred to the / Har Hali.
+MID_LGV_Scout_Nuz_m01_003 | Queen of Saramis, I cannot thank you enough for / accepting us.
+MID_LGV_Scout_Nuz_m01_004 | Now that I have finished my service as acting chief, / I was seeking a place to fight as a Har Hali warrior.
+MID_LGV_Scout_Nuz_m01_005 | My strength is yours, if you will have it. Would you / allow me to fight at your side?
+MID_LGV_Scout_Nuz_m01_006 | I would be a boon to you, and I in turn would be / strengthened through combat.
+MID_LGV_Scout_Nuz_m01_007 | As a Har Hali warrior, I promise that my victories / will be yours as well.
+MID_LGV_Scout_Nuz_m02 | <TH>
+MID_LGV_Scout_Nuz_m02_001 | Call on me when it is time for battle. Even a small / signal will suffice.
+MID_LGV_Scout_Nuz_m02_002 | I am grateful. Call on me when it is time for battle.
+MID_LGV_Scout_Nuz_m02_003 | I will hasten to join you wherever you are, that I / might take the heads of your enemies.
+MID_LGV_Scout_Nuz_m03 | <TH>
+MID_LGV_Scout_Nuz_m03_001 | Hrm... So you have changed your mind. Far be it / from me to gainsay your decision.
+MID_LGV_Scout_Nuz_m03_002 | I see...perhaps I was too forward. If you change your / mind, I would eagerly accept.
+MID_LGV_Scout_Nuz_m04 | <TH>
+MID_LGV_Scout_Nuz_m04_001 | You want my might? A word of advice, then.
+MID_LGV_Scout_Nuz_m04_002 | Do not recruit a man whose story you do not know. / It is a fast way to die in your sleep.
+MID_LGV_Scout_Nuz_m05 | <TH>
+MID_LGV_Scout_Nuz_m05_001 | You want me to join you? I would welcome that.
+MID_LGV_Scout_Nuz_m05_002 | I have been serving as the acting chief of the / Har Hali, but that role has ended.
+MID_LGV_Scout_Nuz_m05_003 | If I learn the ways of the outside world as a simple / warrior under you, my people stand to benefit.
+MID_LGV_Scout_Nuz_m05_004 | So I am not unwilling. The question is, will you make / it worth my effort?
+MID_LGV_Scout_Nuz_m06 | <TH>
+MID_LGV_Scout_Nuz_m06_001 | Call on me when it is time for battle. Even a small / signal will suffice.
+MID_LGV_Scout_Nuz_m06_002 | I will hasten to join you wherever you are, that I / might take the heads of your enemies.
+MID_LGV_Scout_Nuz_m07 | <TH>
+MID_LGV_Scout_Nuz_m07_001 | Hrm... So you have changed your mind. Far be it / from me to gainsay your decision.
+MID_LGV_Scout_Nuz_m08 | <TH>
+MID_LGV_Scout_Nuz_m08_001 | If you do not have what I ask, say so. Deceit will not / go unpunished.
+MID_LGV_Scout_Oly_m01 | <TH>
+MID_LGV_Scout_Oly_m010 | <TH>
+MID_LGV_Scout_Oly_m010_001 | Though many have professed their interest in me, / not one has fulfilled my requests.
+MID_LGV_Scout_Oly_m010_002 | Until now. I am moved by your determination and / the depths of your desire!
+MID_LGV_Scout_Oly_m010_003 | I believe you would cherish me and see that I thrive!
+MID_LGV_Scout_Oly_m010_004 | Leilidahna—who you know as Leda—will forever / remain my rival and my treasured ally.
+MID_LGV_Scout_Oly_m010_005 | But I would not mind adding my beauty to your clan, / and watching over her from outside.
+MID_LGV_Scout_Oly_m010_006 | Olympia Iris will join you—and you may behold my / graceful fighting from up close!
+MID_LGV_Scout_Oly_m01_001 | Mm, yes? Enchanted, are you?
+MID_LGV_Scout_Oly_m01_002 | Is something the matter...or were you just enchanted / by me?
+MID_LGV_Scout_Oly_m01_003 | You possess a keen aesthetic eye—and you're not / wanting for ability, from what I hear.
+MID_LGV_Scout_Oly_m01_004 | You possess a keen aesthetic eye, Queen Theodora— / and you're not wanting for ability, from what I hear.
+MID_LGV_Scout_Oly_m01_005 | I would assent to gracing your battles with / my beauty.
+MID_LGV_Scout_Oly_m01_006 | Would you permit me to join you in the dance of / combat, Your Majesty?
+MID_LGV_Scout_Oly_m02 | <TH>
+MID_LGV_Scout_Oly_m02_001 | Let us be off, then! I look forward to sharing the / stage with an appreciator of beauty.
+MID_LGV_Scout_Oly_m02_002 | Very well. Then I shall blossom in full glory for you.
+MID_LGV_Scout_Oly_m02_003 | Prepare to bear witness to the elegance of the Blue / Rose of Caelus!
+MID_LGV_Scout_Oly_m02_004 | All will tremble with awe before the elegance of / Your Majesty and the Blue Rose of Caelus!
+MID_LGV_Scout_Oly_m03 | <TH>
+MID_LGV_Scout_Oly_m03_001 | I see. Well, it is of no consequence. I will be no less / beautiful when you face me as an enemy!
+MID_LGV_Scout_Oly_m03_002 | You wish to achieve full, glorious bloom on your / own? I understand the feeling well.
+MID_LGV_Scout_Oly_m04 | <TH>
+MID_LGV_Scout_Oly_m04_001 | Ah, yes, when witnessing one such as I, it's natural / that you would ask me. How could you not?
+MID_LGV_Scout_Oly_m04_002 | But—and I beg your pardon—it seems an ill fit.
+MID_LGV_Scout_Oly_m04_003 | But I'm afraid we are not suited for one another, so I / must humbly decline.
+MID_LGV_Scout_Oly_m05 | <TH>
+MID_LGV_Scout_Oly_m05_001 | What is it? Enchanted, were you?
+MID_LGV_Scout_Oly_m05_002 | Is something the matter? Or were you simply / enchanted by me?
+MID_LGV_Scout_Oly_m05_003 | To be expected. I have been recognized by Kalla the / Patron-Huntress as the Blue Rose of Caelus.
+MID_LGV_Scout_Oly_m05_004 | Sometimes I chafe at all the attention—propositions / from this person and that, every single day!
+MID_LGV_Scout_Oly_m05_005 | Rather than replying individually, which would be / taxing, I say the same thing to all of them.
+MID_LGV_Scout_Oly_m05_006 | "Bring me all the items I desire, and I shall be yours."
+MID_LGV_Scout_Oly_m05_007 | Will you take me up on this offer? Then listen / closely.
+MID_LGV_Scout_Oly_m05_008 | Are you interested in taking me up on this offer? / Then please, listen closely.
+MID_LGV_Scout_Oly_m05_009 | While coffee is the more popular beverage in Dagda, / I myself prefer tea.
+MID_LGV_Scout_Oly_m05_010 | To win my heart, you must first bring me some tea of / the highest quality.
+MID_LGV_Scout_Oly_m05_011 | What I desire is the rare brew known as Scarlet / Firedrops. Ohoho... I will be waiting!
+MID_LGV_Scout_Oly_m06 | <TH>
+MID_LGV_Scout_Oly_m06_001 | You've brought me my tea already? Mhm, yes, this is / the brew I requested.
+MID_LGV_Scout_Oly_m06_002 | Well done. But you are far from the first to acquire it.
+MID_LGV_Scout_Oly_m06_003 | The items will be more and more difficult to acquire / going forward. Brace yourself and listen well!
+MID_LGV_Scout_Oly_m06_004 | The items will be more and more difficult to acquire / going forward. Steel yourself and listen well!
+MID_LGV_Scout_Oly_m07 | <TH>
+MID_LGV_Scout_Oly_m07_001 | Flowers are the pinnacle of beauty and elegance. / I have admired many in my life.
+MID_LGV_Scout_Oly_m07_002 | But the most glorious are often those that grow in the / harshest climes. They possess a divine solemnity.
+MID_LGV_Scout_Oly_m07_003 | Bring me the {T}urum Rose{T} a golden rose that / endures and blooms amid hot desert sands.
+MID_LGV_Scout_Oly_m07_004 | I will wait here. Please, prove to me the extent of / your feelings!
+MID_LGV_Scout_Oly_m07_005 | Bring me the {T}urum Rose{T} a golden rose that / endures and blooms amid fierce, dry winds.
+MID_LGV_Scout_Oly_m08 | <TH>
+MID_LGV_Scout_Oly_m08_001 | Oh my, yes! Precisely the flower I asked for.
+MID_LGV_Scout_Oly_m08_002 | Its beautiful color, its majestic form...and this one is / larger than most.
+MID_LGV_Scout_Oly_m08_003 | You must have gone through much toil to find this / piece of loveliness. Thank you.
+MID_LGV_Scout_Oly_m08_004 | But I am not yet satisfied. No! I have one additional, / final request.
+MID_LGV_Scout_Oly_m09 | <TH>
+MID_LGV_Scout_Oly_m09_001 | All people are drawn to beauty. But true beauty often / lies in places we cannot see.
+MID_LGV_Scout_Oly_m09_002 | The jewels slumbering deep in the earth, honed to / perfection, are a prime example.
+MID_LGV_Scout_Oly_m09_003 | Would you please bring me an {T}zure Heart{T} a deep- / blue gem clear as the sky?
+MID_LGV_Scout_Oly_m09_004 | Finding it will require a long, arduous journey...but / am I not worth it?
+MID_LGV_Scout_Pep_m01 | <TH>
+MID_LGV_Scout_Pep_m01_001 | Oh! You wish to stand side by side in battle with / the king of Brigid, do you?
+MID_LGV_Scout_Pep_m01_002 | Haha! We deem it a worthy request from one who / has bested us in competition. So why not!
+MID_LGV_Scout_Pep_m01_003 | Consider our strength yours. We will champion your / every cause. A great honor, we're sure!
+MID_LGV_Scout_Pep_m02 | <TH>
+MID_LGV_Scout_Pep_m02_001 | Then your path and ours are joined as one. May the / spirits watch over this happy union!
+MID_LGV_Scout_Pep_m02_002 | Then your path and ours are joined as one. The / spirits are surely watching over you!
+MID_LGV_Scout_Pep_m03 | <TH>
+MID_LGV_Scout_Pep_m03_001 | Are you concerned that our radiant presence will / shine too brightly? Fear not, if so!
+MID_LGV_Scout_Pet_m01 | <TH>
+MID_LGV_Scout_Pet_m01_001 | Um, hi. Do you have a minute?
+MID_LGV_Scout_Pet_m01_002 | I think I could really help you out. If I joined your / clan, I mean. See, I want to get really strong...
+MID_LGV_Scout_Pet_m01_003 | But you probably don't want me, do you? Even if I'd / be really useful?
+MID_LGV_Scout_Pet_m02 | <TH>
+MID_LGV_Scout_Pet_m02_001 | Yay! I can't believe it!
+MID_LGV_Scout_Pet_m02_002 | I'm so glad I was brave enough to talk to you! / This is really exciting!
+MID_LGV_Scout_Pet_m03 | <TH>
+MID_LGV_Scout_Pet_m03_001 | I understand... Well, if you ever change your mind, / let me know.
+MID_LGV_Scout_Pet_m04 | <TH>
+MID_LGV_Scout_Pet_m04_001 | Whaaat?! You want to hire me? Why?! Do you think / I'll be good?
+MID_LGV_Scout_Pet_m04_002 | I'm happy, but I don't know if I'm going to be good, / you know? It might not be such a great idea. Sorry.
+MID_LGV_Scout_Pet_m05 | <TH>
+MID_LGV_Scout_Pet_m05_001 | Whaaat?! You want to hire me?
+MID_LGV_Scout_Pet_m05_002 | But I'm Cai's friend. I came all the way from Ribeira / to help him out.
+MID_LGV_Scout_Pet_m05_003 | And I don't want to leave Tialla either. Even though / she likes...
+MID_LGV_Scout_Pet_m05_004 | Anyway, why do you want me to join you?
+MID_LGV_Scout_Pet_m05_005 | If you really want to hire me, will you do me a favor?
+MID_LGV_Scout_Pet_m05_006 | There's a food I've always wanted to eat... It's called / Rare Ginji. Heard of it?
+MID_LGV_Scout_Pet_m05_007 | I guess it bears fruit pretty rarely, so it's super hard / to come by, but it's supposed to taste amazing.
+MID_LGV_Scout_Pet_m05_008 | If you bring me one, I'll think about joining you. / It's probably impossible to find though.
+MID_LGV_Scout_Pet_m06 | <TH>
+MID_LGV_Scout_Pet_m06_001 | Whoa! No way! You found a {T}are Ginji{T}!
+MID_LGV_Scout_Pet_m06_002 | I bet it was pretty tough to find, huh?
+MID_LGV_Scout_Pet_m06_003 | Ughh... I really thought it'd be impossible.
+MID_LGV_Scout_Pet_m06_004 | I've been with my friends Cai and Tialla forever. / But a deal's a deal, so I'll help you from now on too.
+MID_LGV_Scout_Pet_m06_005 | So, yeah, I'm Peter, and I'm not too bad at archery. / I'm looking forward to working with you!
+MID_LGV_Scout_Sci_m01 | <TH>
+MID_LGV_Scout_Sci_m01_001 | You wish to have me as your ally? Hmmm. Normally, / I decline propositions from men.
+MID_LGV_Scout_Sci_m01_002 | Oho! You wish to have me by your side, / beautiful one?
+MID_LGV_Scout_Sci_m01_003 | Oho! You wish to have me by your side, / my beautiful queen?
+MID_LGV_Scout_Sci_m01_004 | But like the wind, I am ever-changing. Perhaps I may / find some amusement down this path.
+MID_LGV_Scout_Sci_m01_005 | I would never dream of turning down a request from / such an enchanting specimen.
+MID_LGV_Scout_Sci_m01_006 | I would never dream of turning down a request from / such an enchanting woman.
+MID_LGV_Scout_Sci_m01_007 | If you say you want me by your side in battle, / I will accept.
+MID_LGV_Scout_Sci_m01_008 | After all, through the trials of battle, who knows? / A passionate love may bloom.
+MID_LGV_Scout_Sci_m01_009 | After all, through the trials of battle, who knows? / A passionate love may bloom.
+MID_LGV_Scout_Sci_m02 | <TH>
+MID_LGV_Scout_Sci_m02_001 | Very well. You may rest easy now, knowing that you / have me by your side.
+MID_LGV_Scout_Sci_m02_002 | When battle rings out, call upon me. I swear on my / goddess that I will strike our foes like a fiery wind.
+MID_LGV_Scout_Sci_m02_003 | When battle rings out, call upon me. I swear on my / goddess that I will strike our foes like a fiery wind.
+MID_LGV_Scout_Sci_m02_004 | Do not think me a mere bard. Like a fiery wind, / I will strike our foes.
+MID_LGV_Scout_Sci_m02_005 | Of course, you're welcome to call upon me outside / battle as well...
+MID_LGV_Scout_Sci_m02_006 | Naturally, you're welcome to call upon me outside / battle as well...
+MID_LGV_Scout_Sci_m03 | <TH>
+MID_LGV_Scout_Sci_m03_001 | I see—evidently, someone can't tell which way the / wind blows. Were you purposefully wasting my time?
+MID_LGV_Scout_Sci_m03_002 | Aha! Pulling me in, only to push me away. Well, / I don't mind being teased.
+MID_LGV_Scout_Sci_m03_003 | Aha! Pulling me in, only to push me away. Well, / I do not mind being teased.
+MID_LGV_Scout_Sci_m04 | <TH>
+MID_LGV_Scout_Sci_m04_001 | Oh? You wish to proposition me, hm? You seek the / Fiery Wind upon which victory floats.
+MID_LGV_Scout_Sci_m04_002 | Oh, to receive a proposition from a lady such as you! / Hoping to hear a song of love in your bedroom, hm?
+MID_LGV_Scout_Sci_m04_003 | But the wind is a fickle thing, and it does not blow in / your direction. Would you leave?
+MID_LGV_Scout_Sci_m04_004 | But the wind is a fickle thing, and it does not blow in / your direction at the moment. Apologies.
+MID_LGV_Scout_Sci_m05 | <TH>
+MID_LGV_Scout_Sci_m05_001 | Oh? I wondered what this might be about.
+MID_LGV_Scout_Sci_m05_002 | As much as I would enjoy traveling with you, right / now I am the wind behind Miss Leda's sails.
+MID_LGV_Scout_Sci_m05_003 | So, although I appreciate the proposition, / I must decline.
+MID_LGV_Scout_Sci_m05_004 | Hmm. You're not deterred? Well, far be it from me to / fend off such a fervent pursuer, regardless of sex...
+MID_LGV_Scout_Sci_m05_005 | In recognition of your passionate feelings, I shall / offer one opportunity to win my allegiance.
+MID_LGV_Scout_Sci_m05_006 | There is a poet who has shaped my very heart. / Let us call him the legendary poet.
+MID_LGV_Scout_Sci_m05_007 | Recently I heard a rumor of a stone monument into / which one of his works is engraved.
+MID_LGV_Scout_Sci_m05_008 | If there's truth in this claim, then I'd very much like / to see that verse. Find it, and make a copy of it for me.
+MID_LGV_Scout_Sci_m05_009 | Do so, and I will consider becoming your ally. / There—a task for you.
+MID_LGV_Scout_Sci_m05_010 | Well, well! I wondered why such a beauty might / approach. You're propositioning me.
+MID_LGV_Scout_Sci_m05_011 | So, although I am charmed by your overture, I must / respectfully decline.
+MID_LGV_Scout_Sci_m05_012 | Sadly for you, I still hew tightly to the beautiful rose / that is Miss Leda.
+MID_LGV_Scout_Sci_m05_013 | Hmm. You're not deterred? Well, far be it from me to / fend off such a fervent pursuer.
+MID_LGV_Scout_Sci_m05_014 | In recognition of your passionate feelings, I shall / offer one opportunity to win my allegiance.
+MID_LGV_Scout_Sci_m05_015 | There is a poet who has shaped my very heart. / Let us call him the legendary poet.
+MID_LGV_Scout_Sci_m05_016 | Recently I heard a rumor of a stone monument into / which one of his works is engraved.
+MID_LGV_Scout_Sci_m05_017 | Do so, and I will consider becoming your ally. / There—a task for you.
+MID_LGV_Scout_Sci_m05_018 | Well, well! I wondered why such a beauty might / approach. You're propositioning me.
+MID_LGV_Scout_Sci_m05_019 | Sadly for you, I still hew tightly to the beautiful rose / that is Miss Leda.
+MID_LGV_Scout_Sci_m05_020 | So, although I am charmed by your overture, I must / respectfully decline.
+MID_LGV_Scout_Sci_m05_021 | Hmm. You're not deterred? Well, far be it from me to / fend off such a fervent pursuer.
+MID_LGV_Scout_Sci_m05_022 | In recognition of your passionate feelings, I shall / offer one opportunity to win my allegiance.
+MID_LGV_Scout_Sci_m05_023 | There is a poet who has shaped my very heart. / Let us call him the legendary poet.
+MID_LGV_Scout_Sci_m05_024 | Recently I heard a rumor of a stone monument into / which one of his works is engraved.
+MID_LGV_Scout_Sci_m05_025 | Do so, and I will consider becoming your ally. / There—a task for you.
+MID_LGV_Scout_Sci_m06 | <TH>
+MID_LGV_Scout_Sci_m06_001 | Ohhh... The depth and breadth of emotion! The more / I read it, the more it plucks at my heartstrings.
+MID_LGV_Scout_Sci_m06_002 | This is indeed the work of my legendary poet. / Well done. You have my gratitude.
+MID_LGV_Scout_Sci_m06_003 | I expected you to abandon this impossible mission. / You have my gratitude for seeing it through.
+MID_LGV_Scout_Sci_m06_004 | I will continue watching over Miss Leda, as my / goddess wishes.
+MID_LGV_Scout_Sci_m06_005 | But—as for my own wishes—now I will endeavor / to protect you too.
+MID_LGV_Scout_Sci_m06_006 | Turn to me when you need help. Call my name, / and I'll be there, swift as a gale.
+MID_LGV_Scout_Sci_m06_007 | This is indeed the work of my legendary poet. / You found it.
+MID_LGV_Scout_Sci_m06_008 | I expected you to abandon this impossible mission... / I'm grateful you saw it through.
+MID_LGV_Scout_Sci_m06_009 | But—as for my own wishes—please, allow me to / protect you too.
+MID_LGV_Scout_Sci_m06_010 | Never forget the name Sirocco. Call my name, and I'll / be there, swift as a gale.
+MID_LGV_Scout_Sci_m06_011 | This is indeed the work of my legendary poet. / You found it.
+MID_LGV_Scout_Sci_m06_012 | I expected you to abandon this impossible mission... / I'm grateful you saw it through.
+MID_LGV_Scout_Sci_m06_013 | But—as for my own wishes—please, allow me to / protect you too.
+MID_LGV_Scout_Sci_m06_014 | Never forget the name Sirocco. Call my name, and I'll / be there, swift as a gale.
+MID_LGV_Scout_Set_m01 | <TH>
+MID_LGV_Scout_Set_m01_001 | What? Are you interested in me fighting as part / of your group?
+MID_LGV_Scout_Set_m01_002 | Could it be...that you know who I am? Ah, never / mind me. Just a passing thought.
+MID_LGV_Scout_Set_m01_003 | I'm merely a traveler passing through the area. / Still, you'd like me to join you?
+MID_LGV_Scout_Set_m02 | <TH>
+MID_LGV_Scout_Set_m02_001 | Well, I never mind providing assistance to those / younger than I when asked for help.
+MID_LGV_Scout_Set_m02_002 | I agree and gladly so. Let's work together from / now on.
+MID_LGV_Scout_Set_m03 | <TH>
+MID_LGV_Scout_Set_m03_001 | I see. Then my travels continue.
+MID_LGV_Scout_Set_m04 | <TH>
+MID_LGV_Scout_Set_m04_001 | Hmm, you're eager to recruit me? I didn't see this / coming, but I'm not opposed to the idea.
+MID_LGV_Scout_Set_m04_002 | I don't have time for it presently. You'd be better off / finding someone more suited for it right now.
+MID_LGV_Scout_Set_m05 | <TH>
+MID_LGV_Scout_Set_m05_001 | You're asking me to join your clan? I would oblige, / but it's not quite that easy.
+MID_LGV_Scout_Set_m05_002 | I'm supporting Orchel currently, and I also have / some business across this land.
+MID_LGV_Scout_Set_m05_003 | Hmm... But I sense you'd like me to reconsider. / You must think highly of me.
+MID_LGV_Scout_Set_m05_004 | Well then, perhaps you can do me a favor. It's rather / important. So please, hear me out.
+MID_LGV_Scout_Set_m05_005 | Now, this must stay between us. I haven't even told / Orchel and the others about it.
+MID_LGV_Scout_Set_m05_006 | I have skill in smithing, and not long ago, I forged / weapons for some defenseless villagers.
+MID_LGV_Scout_Set_m05_007 | The weapons were simple but sufficient. Still, later, / thieves ravaged that poor village.
+MID_LGV_Scout_Set_m05_008 | Their leader now carries one of those weapons and / uses it during their wicked travels. Quite vexing.
+MID_LGV_Scout_Set_m05_009 | I'd like you to bring justice to those thieves—and / bury my weapon where you find those rogues.
+MID_LGV_Scout_Set_m05_010 | I know of their whereabouts. I'll consider your / request if you can help me with this matter.
+MID_LGV_Scout_Set_m06 | <TH>
+MID_LGV_Scout_Set_m06_001 | Ah, so you defeated the thieves? Thank you. I'm / sure it brought peace to the villagers' souls.
+MID_LGV_Scout_Set_m06_002 | They were good people. It's truly a shame. I have / so much regret about all of this.
+MID_LGV_Scout_Set_m06_003 | If I had only given the villagers stronger weapons, / could they have survived?
+MID_LGV_Scout_Set_m06_004 | Or would the thieves have wound up getting stronger / weapons, leading to worse violence?
+MID_LGV_Scout_Set_m06_005 | Ah, forgive me. I didn't mean to trouble your mind / with such thoughts. I must feel at ease with you.
+MID_LGV_Scout_Set_m06_006 | I don't want to neglect Orchel, but I will lend you / my support as well. So, you can count on me.
+MID_LGV_Scout_Sim_m01 | <TH>
+MID_LGV_Scout_Sim_m01_001 | Hey there, something you wanna ask? If there's a / fight coming, you can count me in.
+MID_LGV_Scout_Sim_m01_002 | The battlefield proves that whether you win or lose is / always up to you. That's why I love it so much.
+MID_LGV_Scout_Sim_m01_003 | So how about it? As long as the work's not too dirty, / I'll take any job you got.
+MID_LGV_Scout_Sim_m02 | <TH>
+MID_LGV_Scout_Sim_m02_001 | Alright, lead the way. From now on, you can rest / easy knowing I'll have your back.
+MID_LGV_Scout_Sim_m02_002 | Let's go crack some skulls!
+MID_LGV_Scout_Sim_m03 | <TH>
+MID_LGV_Scout_Sim_m03_001 | Oh... Well, I'll keep my schedule open just in case. / If you're ever short on numbers, just gimme a shout.
+MID_LGV_Scout_Sim_m04 | <TH>
+MID_LGV_Scout_Sim_m04_001 | I mean, sure, working for Talimun doesn't mean I / belong to the guy...
+MID_LGV_Scout_Sim_m04_002 | But as you are now? Sorry, but sticking with the boss / just seems more exciting. Maybe some other time.
+MID_LGV_Scout_Sim_m04_003 | But as you are now? Sticking with the boss just / seems more exciting. Maybe another time, Majesty.
+MID_LGV_Scout_Sop_m01 | <TH>
+MID_LGV_Scout_Sop_m01_001 | Do you need a healer? You might think about adding / me to your group!
+MID_LGV_Scout_Sop_m01_002 | Do you need a healer? You might think about adding / me to your group!
+MID_LGV_Scout_Sop_m01_003 | I've been of good use with temple work, so I'm sure / I'd do well. Pretty sure, anyway!
+MID_LGV_Scout_Sop_m01_004 | I'm great with temple work, so I'm sure I'd do well. / Pretty sure, anyway!
+MID_LGV_Scout_Sop_m02 | <TH>
+MID_LGV_Scout_Sop_m02_001 | Thank you! That'll finally earn me enough to— / uh, nothing!
+MID_LGV_Scout_Sop_m02_002 | Thank you! That'll finally earn me enough to— / uh, nothing!
+MID_LGV_Scout_Sop_m02_003 | I'm so happy that I can help your group, and I can't / wait to work for you!
+MID_LGV_Scout_Sop_m02_004 | I'm so happy that I can help your group, and I / promise that I'll do my very best!
+MID_LGV_Scout_Sop_m03 | <TH>
+MID_LGV_Scout_Sop_m03_001 | Oh dear... Well, keep me in mind, OK?
+MID_LGV_Scout_Sop_m03_002 | Oh dear... Well, keep me in mind, alright? I'd be / glad to help.
+MID_LGV_Scout_Sop_m04 | <TH>
+MID_LGV_Scout_Sop_m04_001 | Oh, you'd like my help? That's really nice to hear.
+MID_LGV_Scout_Sop_m04_002 | Oh, you'd like my help? That's really nice to hear.
+MID_LGV_Scout_Sop_m04_003 | But I don't know you well enough yet. So, I'm sorry / to say no.
+MID_LGV_Scout_Sop_m04_004 | But I'm not sure I could do right by you. I'm sorry to / say you're a bit intimidating, Your Majesty!
+MID_LGV_Scout_Terms_Confirm_m01 | <TH>
+MID_LGV_Scout_Terms_Confirm_m01_001 | <DLG>It seems {T}wants something in return. / Hand it over?
+MID_LGV_Scout_Ven_m01 | <TH>
+MID_LGV_Scout_Ven_m01_001 | You there! I have a proposal. Join my group!
+MID_LGV_Scout_Ven_m01_002 | I have a proposal for you. You should join my group!
+MID_LGV_Scout_Ven_m01_003 | I've decided that you have promise. You beat me, / after all. So you must join my group!
+MID_LGV_Scout_Ven_m01_004 | Few have any skill that's worth a fig these days, and / I rarely recruit those that do. Take the compliment!
+MID_LGV_Scout_Ven_m01_005 | Few have any skill that's worth a fig these days, and / I rarely recruit those that do. Enjoy the compliment!
+MID_LGV_Scout_Ven_m01_006 | You won't get this offer again—not from me! You'll / regret it if you turn ME down!
+MID_LGV_Scout_Ven_m01_007 | I'm bringing you in on the ground floor of my / ambitious rise. So this is where you agree!
+MID_LGV_Scout_Ven_m01_008 | I'm bringing you in on the ground floor of my / ambitious rise. So I'm sure you'll agree!
+MID_LGV_Scout_Ven_m01_009 | I've got nowhere to go but up! So be glad you're / getting in on the ground floor here.
+MID_LGV_Scout_Ven_m02 | <TH>
+MID_LGV_Scout_Ven_m02_001 | I will inevitably be grabbing hold of vast amounts / of territory. You will be making history—with ME!
+MID_LGV_Scout_Ven_m02_002 | Ooh! I'd grab myself vast amounts of territory if you / were in my employ!
+MID_LGV_Scout_Ven_m02_003 | I will inevitably be grabbing hold of vast amounts of / territory. You will be making history—with ME!
+MID_LGV_Scout_Ven_m02_004 | So from now on, you have the great honor of being / subordinate to my demands! Ha HA!
+MID_LGV_Scout_Ven_m02_005 | I have the highest respect of your power, and will / place higher demands on you than others! Ha HA!
+MID_LGV_Scout_Ven_m02_006 | I will wrap you around my little finger and exploit / you to the fullest. Rely on me! Ha HA!
+MID_LGV_Scout_Ven_m03 | <TH>
+MID_LGV_Scout_Ven_m03_001 | Do you have a habit of walking away from your / superiors? I'll wait for you to come to your senses.
+MID_LGV_Scout_Ven_m03_002 | Gah! I...I suppose that's your answer for now. / As you please...
+MID_LGV_Scout_Ven_m03_003 | Your little defeat of me has gone to your head! / But I am generosity itself! I can wait.
+MID_LGV_Scout_Ven_m04 | <TH>
+MID_LGV_Scout_Ven_m04_001 | You and I battled in the glorious arena. You surely / sensed my sheer, terrible greatness!
+MID_LGV_Scout_Ven_m04_002 | You have grasped, it seems, what glory there is to / be had in serving MY command!
+MID_LGV_Scout_Ven_m04_003 | Naturally, Queen, you've realized what glory you'd / have, serving under my command!
+MID_LGV_Scout_Ven_m04_004 | I'm sorry to report, however, that you are not fit for / my employ yet. Work harder! Come back later!
+MID_LGV_Scout_Ven_m04_005 | But I regret to inform you that your talent can't yet / meet my demands. Train more. Then return.
+MID_LGV_Scout_Yan_m01 | <TH>
+MID_LGV_Scout_Yan_m01_001 | Are you perhaps interested in making use of me / in your battles?
+MID_LGV_Scout_Yan_m01_002 | Are you perhaps interested in adding me to the / lowliest part of your entourage, Queen Theodora?
+MID_LGV_Scout_Yan_m01_003 | You needn't worry overly about my fee. I seek no / excessive reward. I fight according to fate.
+MID_LGV_Scout_Yan_m01_004 | You needn't worry about my scheming for higher / rank. I know too well the peaks and valleys of power.
+MID_LGV_Scout_Yan_m01_005 | I do have one personal requirement. You must allow / me free leash...to drink as I will. Haha!
+MID_LGV_Scout_Yan_m01_006 | I do have one personal request. You must allow me / free leash...to drink as I will. Haha!
+MID_LGV_Scout_Yan_m02 | <TH>
+MID_LGV_Scout_Yan_m02_001 | Understood! Then I will offer you my power.
+MID_LGV_Scout_Yan_m02_002 | Understood! Then I will offer you my power.
+MID_LGV_Scout_Yan_m02_003 | I have wandered to the four corners of the world / and stand here ready to serve!
+MID_LGV_Scout_Yan_m02_004 | I have wandered to the four corners of the world / and stand here ready to serve Your Majesty!
+MID_LGV_Scout_Yan_m03 | <TH>
+MID_LGV_Scout_Yan_m03_001 | Hmm, is that so. Then when fate deems it the right / time, come find me.
+MID_LGV_Scout_Yan_m03_002 | Well, come find me if you change your mind. Until / then, I'll pray you find fulfillment in what you desire.
+MID_LGV_Scout_Yan_m04 | <TH>
+MID_LGV_Scout_Yan_m04_001 | I am rooted here at present, but I have traveled / many a land, wandering on the winds.
+MID_LGV_Scout_Yan_m04_002 | Your offer would be generous, I'm sure, but for now, / I find myself at leisure. Fate may pair us in time.
+MID_LGV_Scout_Yan_m04_003 | Your offer would be generous, but I'm not ready to / be tied down quite yet. Fate may pair us in time.
+MID_LGV_Scout_Zac_m01 | <TH>
+MID_LGV_Scout_Zac_m01_001 | Hey, you're still in the Heroic Games, aren't ya?
+MID_LGV_Scout_Zac_m01_002 | Ugh! I hate asking you for anything, but...
+MID_LGV_Scout_Zac_m01_003 | Can I join your crew? I'm not part of anyone's team.
+MID_LGV_Scout_Zac_m01_004 | Can I join your crew? My whole Gaia Brigade is, / you know...gone.
+MID_LGV_Scout_Zac_m01_005 | I've got nowhere to go and nothing to do. I guess / what I need...is someone to take me in.
+MID_LGV_Scout_Zac_m02 | <TH>
+MID_LGV_Scout_Zac_m02_001 | You kind of get me, right? Good, then I can get back / to doing my thing.
+MID_LGV_Scout_Zac_m02_002 | Hm? No, I don't mean that. I'm turning over a new / leaf! Heh heh...
+MID_LGV_Scout_Zac_m03 | <TH>
+MID_LGV_Scout_Zac_m03_001 | Damn it! And I asked all proper-like! Would it kill / ya to be nice?
+MID_LGV_Scout_Zac_m03_002 | Damn it! You're really gonna keep on messing with / me, huh? Would it kill ya to be nice?
+MID_LGV_Scout_Zac_m04 | <TH>
+MID_LGV_Scout_Zac_m04_001 | What? Will I join your crew?
+MID_LGV_Scout_Zac_m04_002 | Hey, I got beat in the games! Don't yak at me like / we're buddies or something.
+MID_LGV_Scout_Zac_m04_003 | You beat the snot out of me, and now you're gonna / just yak at me like we're buddies?
+## ScoutInfo.msbt.zst 86
+MID_ScoutInfo_Characteristic_Ale | A pegasus knight whose slight build enables her to / dance upon the air. Enjoys the fellowship of friends.
+MID_ScoutInfo_Characteristic_Anh | A young Mediator fighting to save her people. Skilled / in energy-flow-based martial arts and dodging.
+MID_ScoutInfo_Characteristic_Ann | A spirited elephant rider who tramples enemy / formations all across the battlefield.
+MID_ScoutInfo_Characteristic_Asw | A sniper of nearly godlike ability, she can deliver / arrows with devastating accuracy.
+MID_ScoutInfo_Characteristic_Aur | A goddess descended from Yu Phas who fights the / underworld armies with a mysterious power.
+MID_ScoutInfo_Characteristic_Bel | A proud warrior fighting for his freedom. He can / unleash fierce barrages of attacks on his enemies.
+MID_ScoutInfo_Characteristic_Bon | The Mastermind of Saramis, wielder of blades and / magic. His counsel improves his allies' accuracy.
+MID_ScoutInfo_Characteristic_Buc | A veteran guardian compared to a demon bear / because he's so impervious to enemy attacks.
+MID_ScoutInfo_Characteristic_Cat | A sterling mercenary with proven skill. She seizes / the advantage and raises precision with great speed.
+MID_ScoutInfo_Characteristic_Cen | A heavily armored veteran with defensive power like / an iron wall. He can withstand heavy attacks.
+MID_ScoutInfo_Characteristic_Cle | 
+MID_ScoutInfo_Characteristic_Dai | A bold fighter of considerable physical strength who / holds nothing back in combat.
+MID_ScoutInfo_Characteristic_Dan | An advanced magic user and litterateur whose / precise instructions can enhance her allies' abilities.
+MID_ScoutInfo_Characteristic_Die | A skilled, taciturn warrior from a forest clan. He / won't allow those in his protection to be struck twice.
+MID_ScoutInfo_Characteristic_Dit | A foreign swordsman who duels to slake his thirst.  / His blade bathes his foes in a deadly light.
+MID_ScoutInfo_Characteristic_Esm | A strong young woman who can stand up to any foe. / However heavy the armor, she wears it lightly.
+MID_ScoutInfo_Characteristic_Fab | An enigmatic missionary skilled in dark magic. His / special techniques break the enemy's will to fight.
+MID_ScoutInfo_Characteristic_Fia | A healing cleric who walks in an aura of darkness. / With acute magic control, she can heal many allies.
+MID_ScoutInfo_Characteristic_Gat | A warrior trained in the eastern lands who carves / a path to victory with exceptional swordsmanship.
+MID_ScoutInfo_Characteristic_Gol | A giant with overpowering strength and defense. / His hulking physique lets him wear heavy armor.
+MID_ScoutInfo_Characteristic_Gra | 
+MID_ScoutInfo_Characteristic_Guj | A mercenary who plays up his skills and victories, / though some of it may actually be true.
+MID_ScoutInfo_Characteristic_Hal | A talented archer and traveling performer who can / adapt to any battle situation.
+MID_ScoutInfo_Characteristic_Hri | A cunning general with outstanding tactical abilities. / He fights defensively and toys with enemies.
+MID_ScoutInfo_Characteristic_Hur | A fiercely kind young woman who is proficient in / battling foes as well as healing allies.
+MID_ScoutInfo_Characteristic_Iio | A young mercenary who takes to battle with his / trusty steed. Uses his mobility to great advantage.
+MID_ScoutInfo_Characteristic_Ini | An archery expert who shoots powerful arrows that / can pierce the strongest armor.
+MID_ScoutInfo_Characteristic_Jas | A mercenary leader who specializes in defense. / Returns attacks as highly accurate counterattacks.
+MID_ScoutInfo_Characteristic_Jes | A swordsman who uses speed to toy with enemies. / He uses the combat art Swap to mix up the battle.
+MID_ScoutInfo_Characteristic_Kai0 | A lively boy who is motivated by love for his family. / He takes naturally to battlefield action.
+MID_ScoutInfo_Characteristic_Kai1 | A young man motivated by love for his family. / He takes naturally to battlefield action.
+MID_ScoutInfo_Characteristic_Kir | A notorious pirate who's lost his ship and crew. His / attacks are very effective against defenseless foes.
+MID_ScoutInfo_Characteristic_Kou | A powerful mage trained in the magic of Kunlun. / Her magical strikes are swift and precise.
+MID_ScoutInfo_Characteristic_Kra | A defensive stalwart with martial skills and healing / magic. His indomitable spirit keeps him standing.
+MID_ScoutInfo_Characteristic_Led | A dancer and player of enchanting music, she avoids / counterattacks with ease and grace.
+MID_ScoutInfo_Characteristic_Lil | An archer with reliable aim. She's adept at attacking / from range against enemies unable to counter.
+MID_ScoutInfo_Characteristic_Lor0 | A scrappy girl who's nimble and knows it. She can / dodge any attack when she's at her best.
+MID_ScoutInfo_Characteristic_Lor1 | A scrappy girl who's nimble and knows it. She can / dodge any attack when she's at her best.
+MID_ScoutInfo_Characteristic_Lou | A graceful blade user who overwhelms her foes with / flurries. Her enemies can run, but they won't escape.
+MID_ScoutInfo_Characteristic_Lys | An excellent knight who uses his speed in battle. / He excels at closing the distance and striking first.
+MID_ScoutInfo_Characteristic_Maj | A brute known for his strength and violence. His / ferocity grows when he's equipped with an axe.
+MID_ScoutInfo_Characteristic_Mic | An experienced soldier skilled in close combat. She / can read her opponents and score hits with ease.
+MID_ScoutInfo_Characteristic_Moo0 | An inexperienced fighter. What she lacks in battle / experience, she makes up for with growth potential.
+MID_ScoutInfo_Characteristic_Moo1 | A young woman who has seen many battlefields but / has the potential to become even more formidable.
+MID_ScoutInfo_Characteristic_Mys | 
+MID_ScoutInfo_Characteristic_Nat | A general worth a thousand men. He boasts great / offensive power and leads from the front.
+MID_ScoutInfo_Characteristic_Naz | A young swordsman with extraordinary strength. / If he strikes first, his attacks gain more force.
+MID_ScoutInfo_Characteristic_Ned | A mercenary who fights as one with her ornius.  / Maneuvers so nimbly that she strikes fear into foes.
+MID_ScoutInfo_Characteristic_Nin | An eerie woman who serves as a temple vulkan and / senses spirits. She can ward off magic attacks.
+MID_ScoutInfo_Characteristic_Noc | A fighter whose punches are fast and fierce. She can / avoid attacks as her focus increases during battle.
+MID_ScoutInfo_Characteristic_Nuz | A forest warrior and peerless killer. He exploits his / enemies' weaknesses without mercy.
+MID_ScoutInfo_Characteristic_Oly | A passionate singer and priest who is skilled in white / magic. She will do all it takes to seize victory.
+MID_ScoutInfo_Characteristic_Orh | A maiden whose formidable form contains mysteries. / Very strong, but barred from some soldier classes.
+MID_ScoutInfo_Characteristic_Pep | A skilled hunter who's quick with his weapons and / can surprise weakened prey for a lethal finish.
+MID_ScoutInfo_Characteristic_Pet0 | A crack shot with a bow, he can use combat arts to / hit distant foes.
+MID_ScoutInfo_Characteristic_Pet1 | A crack shot with a bow, he can use combat arts to / hit distant foes.
+MID_ScoutInfo_Characteristic_Sar | A spirit-magic specialist. She can instantly move / allies to safety and heal their wounds.
+MID_ScoutInfo_Characteristic_Sci | An enigmatic bard adept with swords as well as / magic, able to wield a variety of weapons.
+MID_ScoutInfo_Characteristic_Seo | The dauntless queen of Saramis. Her unyielding / resolve allows her to rise to any challenge.
+MID_ScoutInfo_Characteristic_Set | A traveler with great spear skills and a fair bit of / wisdom. He counters his enemies swiftly.
+MID_ScoutInfo_Characteristic_Sim | A battle-hungry combat expert to his core. Even with / a fatal blow, it'll take much more to bring him down.
+MID_ScoutInfo_Characteristic_Sop | A priest who specializes in healing magic and can / increase its effects. Has a huge appetite.
+MID_ScoutInfo_Characteristic_Tah | A warrior trained in the Python Technique who / proudly protects her lady and everyone else.
+MID_ScoutInfo_Characteristic_Tal | The greatest merchant in Dagda. Gifted with natural / luck, his ambitious heart yearns for adventure.
+MID_ScoutInfo_Characteristic_Tia0 | A tactical genius whose skillful strategizing lets her / put allies' abilities to good use.
+MID_ScoutInfo_Characteristic_Tia1 | A tactical genius whose skillful strategizing lets her / put allies' abilities to good use.
+MID_ScoutInfo_Characteristic_Tob | The Lionheart of Saramis, as strong as he is tough. / His well-honed skills can wreak havoc in battle.
+MID_ScoutInfo_Characteristic_Tro | An aged warrior whose power is backed up by her / experience. She excels in combat using gauntlets.
+MID_ScoutInfo_Characteristic_Urs | The manager of Vandahl Trading. Her business / acumen allows all units to use the Storage command.
+MID_ScoutInfo_Characteristic_Ven | A veteran rider who's zealous about chariots, and / whose accuracy improves when he's riding one.
+MID_ScoutInfo_Characteristic_Yan | A wandering warrior monk who can both fight and / heal. He possesses mysterious techniques.
+MID_ScoutInfo_Characteristic_Zac | A sneaky axe-wielding man who was raised by / bandits. His axe attacks boast high accuracy.
+MID_ScoutInfo_NegotiationConditions_Clear | Clear ???
+MID_ScoutInfo_NegotiationConditions_ClearAndAction | Clear ??? and ??? Happens
+MID_ScoutInfo_NegotiationConditions_Item | Requires a Suitable Item
+MID_ScoutInfo_NegotiationConditions_Price | Requires Compensation
+MID_ScoutInfo_NegotiationConditions_Question | Has Questions
+MID_ScoutInfo_NegotiationConditions_SideStoryClear | Clear {T}s Paralogue
+MID_ScoutInfo_NegotiationConditions_SideStoryClearAndAction | Clear {T}s Paralogue and ??? Happens
+MID_ScoutInfo_NegotiationConditions_SideStoryClearAndDefeat | Clear {T}s Paralogue and They Have Lost
+MID_ScoutInfo_NegotiationConditions_Talk | Wants to Be Heard
+MID_ScoutInfo_NegotiationConditions_Win | Can Be Gambled With
+MID_ScoutInfo_NegotiationConditions_Yes_Easy | Requires Negotiation (Easy)
+MID_ScoutInfo_NegotiationConditions_Yes_Hard | Requires Negotiation (Hard)
+MID_ScoutInfo_NegotiationConditions_Yes_Normal | Requires Negotiation (Moderate)
+MID_ScoutInfo_NegotiationConditions_Yes_VeryHard | Requires Negotiation (Challenging)

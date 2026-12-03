@@ -1,0 +1,1063 @@
+[
+ {
+  "file": "SC00_05.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_05_リンド",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Reinforcement_1",
+    "idx": 0,
+    "pid": "PID_SC00_05_カイ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC00_07.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 22,
+    "pid": "PID_SC00_07_ボルボア",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "E02",
+    "idx": 0,
+    "pid": "PID_SC00_07_ファビオ",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackHeal"
+   },
+   {
+    "group": "E02_02",
+    "idx": 0,
+    "pid": "PID_SC00_07_ファビオ替",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackHeal"
+   }
+  ]
+ },
+ {
+  "file": "SC00_10.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 2,
+    "pid": "PID_SC00_10_ソードマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC00_10_ソードマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 5,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 6,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 7,
+    "pid": "PID_SC00_10_ソードマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 9,
+    "pid": "PID_SC00_10_ソードマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 10,
+    "pid": "PID_SC00_10_ソードマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 11,
+    "pid": "PID_SC00_10_バトルマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 13,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 14,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 18,
+    "pid": "PID_SC00_10_シャドーシーカー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 22,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 23,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 24,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 25,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "E02",
+    "idx": 0,
+    "pid": "PID_SC00_10_ボナパルテ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttack"
+   },
+   {
+    "group": "E02_02",
+    "idx": 0,
+    "pid": "PID_SC00_10_ボナパルテ替",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttack"
+   },
+   {
+    "group": "Enemy_ReinforcementL",
+    "idx": 0,
+    "pid": "PID_SC00_10_シャドーシーカー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_ReinforcementR",
+    "idx": 0,
+    "pid": "PID_SC00_10_ソードマスター",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_ReinforcementDL",
+    "idx": 0,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_ReinforcementDR",
+    "idx": 0,
+    "pid": "PID_SC00_10_聖天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC00_12.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 40,
+    "pid": "PID_SC00_12_マスターアーチ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 43,
+    "pid": "PID_SC00_12_マスターアーチ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_ReinforcementL",
+    "idx": 0,
+    "pid": "PID_SC00_12_セーレ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_ReinforcementL",
+    "idx": 1,
+    "pid": "PID_SC00_12_セーレ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC00_13.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "E01_02",
+    "idx": 0,
+    "pid": "PID_SC00_13_アナトリア替",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC00_15.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Reinforcement_RS0",
+    "idx": 4,
+    "pid": "PID_SC00_15_マスターアーチ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC11_05.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_05_ザーコネ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC11_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_06_ベンディッツ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC11_07.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_07_ヌッツォ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC11_09.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_09_イニオニ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC11_10.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy_Olympia",
+    "idx": 0,
+    "pid": "PID_SC11_10_オリンピア",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackHeal"
+   },
+   {
+    "group": "Enemy_Reservoir_Of_Olympia",
+    "idx": 0,
+    "pid": "PID_SC11_10_オリンピア代理",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackHeal"
+   }
+  ]
+ },
+ {
+  "file": "SC11_12.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 1,
+    "pid": "PID_SC11_12_ボナパルテ",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackHeal"
+   },
+   {
+    "group": "Enemy",
+    "idx": 2,
+    "pid": "PID_SC11_12_トビヤス",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Lillian",
+    "idx": 0,
+    "pid": "PID_SC11_12_リリアン",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Lillian",
+    "idx": 0,
+    "pid": "PID_SC11_12_リリアン代理",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC11_13.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 12,
+    "pid": "PID_SC11_13_アーチャー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 28,
+    "pid": "PID_SC11_13_ローグ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 40,
+    "pid": "PID_SC11_13_剣士",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC11_14.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy_Maxim",
+    "idx": 0,
+    "pid": "PID_SC11_14_マクシム",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Maxim",
+    "idx": 0,
+    "pid": "PID_SC11_14_マクシム_代理",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC12_03.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "増援1",
+    "idx": 5,
+    "pid": "PID_SC12_03_ロン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC12_10.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 15,
+    "pid": "PID_SC12_10_軽騎兵M",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC12_14.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 1,
+    "pid": "PID_SC12_14_シャーマン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 2,
+    "pid": "PID_SC12_14_シャーマン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC12_14_シャーマン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC12_15.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC12_15_セスタス",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 10,
+    "pid": "PID_SC12_15_天翼兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_Nazha",
+    "idx": 0,
+    "pid": "PID_SC12_15_ナジャ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Nazha",
+    "idx": 0,
+    "pid": "PID_SC12_15_ナジャ代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Daitoh",
+    "idx": 0,
+    "pid": "PID_SC12_15_ダイトウ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Daitoh",
+    "idx": 0,
+    "pid": "PID_SC12_15_ダイトウ代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Halvin",
+    "idx": 0,
+    "pid": "PID_SC12_15_ハルヴィン",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Halvin",
+    "idx": 0,
+    "pid": "PID_SC12_15_ハルヴィン代理",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC12_16.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 2,
+    "pid": "PID_SC12_16_セスタス護衛",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 34,
+    "pid": "PID_SC12_16_剣士",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_Goliath",
+    "idx": 0,
+    "pid": "PID_SC12_16_ゴライアス",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Goliath",
+    "idx": 0,
+    "pid": "PID_SC12_16_ゴライアス代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Maxim",
+    "idx": 0,
+    "pid": "PID_SC12_16_マクシム",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Maxim",
+    "idx": 0,
+    "pid": "PID_SC12_16_マクシム代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC12_17.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC12_17_マーズ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Act_Mars",
+    "idx": 0,
+    "pid": "PID_SC12_17_マーズ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC13_04.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC13_04_バーン・バーン",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC13_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC13_06_ベルトラン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC13_11.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 1,
+    "pid": "PID_SC13_11_ウーシュラ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 2,
+    "pid": "PID_SC13_11_プリースト",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_AttackToHeal"
+   },
+   {
+    "group": "Enemy_Simon",
+    "idx": 0,
+    "pid": "PID_SC13_11_シモン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_Fianna",
+    "idx": 0,
+    "pid": "PID_SC13_11_フィアナ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_AttackToHeal"
+   },
+   {
+    "group": "Enemy_Reservoir_Of_Fianna",
+    "idx": 0,
+    "pid": "PID_SC13_11_フィアナ代理",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_AttackToHeal"
+   }
+  ]
+ },
+ {
+  "file": "SC13_12.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC13_12_カイ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC13_12_剣士_男",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_Peter",
+    "idx": 0,
+    "pid": "PID_SC13_12_ピーテル",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Peter",
+    "idx": 0,
+    "pid": "PID_SC13_12_ピーテル代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC13_13.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 6,
+    "pid": "PID_SC13_13_クラプカ",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 19,
+    "pid": "PID_SC13_13_モーザ軍_ローグ_強",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC14_05.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_05_レヒネル",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC14_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_06_ジャスミン",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 20,
+    "pid": "PID_SC14_06_剣士",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC14_09.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_09_レヒネル",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC14_12.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy_Peter",
+    "idx": 0,
+    "pid": "PID_SC14_12_ピーテル",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_Of_Peter",
+    "idx": 0,
+    "pid": "PID_SC14_12_ピーテル代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC14_13.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_13_セオドラ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 29,
+    "pid": "PID_SC14_13_剣士",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC14_14.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 1,
+    "pid": "PID_SC14_14_キジェルモ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC14_15.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_15_ベルトラン",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Maxim",
+    "idx": 0,
+    "pid": "PID_SC14_15_マクシム",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Maxim",
+    "idx": 0,
+    "pid": "PID_SC14_15_マクシム代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Goliath",
+    "idx": 0,
+    "pid": "PID_SC14_15_ゴライアス",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy_Reservoir_For_Goliath",
+    "idx": 0,
+    "pid": "PID_SC14_15_ゴライアス代理",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC30_00.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 35,
+    "pid": "PID_SC30_00_ダグザ軍_ウォーリアー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC30_05.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 1,
+    "pid": "PID_SC30_05_ダグザ軍_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 2,
+    "pid": "PID_SC30_05_ダグザ軍_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC30_05_ダグザ軍_シドー",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 4,
+    "pid": "PID_SC30_05_ダグザ軍_シドー",
+    "old": "AI_AT_GambitAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 5,
+    "pid": "PID_SC30_05_ダグザ軍_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 8,
+    "pid": "PID_SC30_05_ダグザ軍_バーディンガー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 9,
+    "pid": "PID_SC30_05_ダグザ軍_バーディンガー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 10,
+    "pid": "PID_SC30_05_ダグザ軍_バーディンガー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC30_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 1,
+    "pid": "PID_SC30_06_ゴーレム強",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 7,
+    "pid": "PID_SC30_06_近衛兵_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 11,
+    "pid": "PID_SC30_06_ゴーレム",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 15,
+    "pid": "PID_SC30_06_近衛兵_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 25,
+    "pid": "PID_SC30_06_ゴーレム",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy_E02",
+    "idx": 7,
+    "pid": "PID_SC30_06_近衛兵_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SC30_07.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 22,
+    "pid": "PID_SC30_07_修道士_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 25,
+    "pid": "PID_SC30_07_修道士_スナイパー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 29,
+    "pid": "PID_SC30_07_修道士_シドー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SCXX_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 25,
+    "pid": "PID_SCXX_06_アーチャー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 29,
+    "pid": "PID_SCXX_06_アーチャー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 31,
+    "pid": "PID_SCXX_06_アーチャー",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "ReinforcementFirst",
+    "idx": 1,
+    "pid": "PID_SCXX_06_剣士_A",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   }
+  ]
+ },
+ {
+  "file": "SCXX_08.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 9,
+    "pid": "PID_SCXX_08_ローグ",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_ArtsAttack"
+   },
+   {
+    "group": "増援1",
+    "idx": 0,
+    "pid": "PID_SCXX_08_巨人_冥界兵",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttack"
+   }
+  ]
+ }
+]

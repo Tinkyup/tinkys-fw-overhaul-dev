@@ -1,0 +1,622 @@
+{
+ "gift": {
+  "Fot": {
+   "key": "フォトナ",
+   "BIRTHDAY": [
+    "A gift for the day I came into being? You've a\ngood memory. I'm quite touched.",
+    "庆祝我诞生之日的礼物？你记性真好。\n我很感动。"
+   ],
+   "LESS": [
+    "Hm. 'Tis a modest offering, but I'll accept it.",
+    "嗯。虽是微薄的供奉，我就收下了。"
+   ],
+   "NORMAL": [
+    "An offering for me? How thoughtful of you.",
+    "给我的供奉？你真是体贴。"
+   ],
+   "MORE": [
+    "Now this is an offering worthy of a goddess!",
+    "这才是配得上女神的供奉！"
+   ]
+  },
+  "Ism": {
+   "key": "イシュマール",
+   "BIRTHDAY": [
+    "You remembered my birthday? ...Thank you. I'll\ntreasure this.",
+    "你记得我的生日？……谢谢。\n我会好好珍惜的。"
+   ],
+   "LESS": [
+    "...For me? Thanks.",
+    "……给我的？谢谢。"
+   ],
+   "NORMAL": [
+    "This is for me? Thank you. I'll put it to use.",
+    "这是给我的？谢谢。我会好好用的。"
+   ],
+   "MORE": [
+    "This is... I really like this. Thank you.",
+    "这个……我真的很喜欢。谢谢你。"
+   ]
+  },
+  "Cas": {
+   "key": "カストール",
+   "BIRTHDAY": [
+    "You know my birthday? Heh. Didn't think anybody\nremembered that anymore.",
+    "你知道我的生日？嘿。\n没想到还有人记得。"
+   ],
+   "LESS": [
+    "Huh. Well, I'm not one to turn down a gift.",
+    "哈。好吧，我可不会拒绝别人的礼物。"
+   ],
+   "NORMAL": [
+    "For me? Thanks. Doesn't happen often down here.",
+    "给我的？谢了。在这种地方可不常有。"
+   ],
+   "MORE": [
+    "Now that's what I'm talking about! You've got\ngood taste.",
+    "这才对嘛！你还真有眼光。"
+   ]
+  },
+  "Mna": {
+   "key": "マーナ",
+   "BIRTHDAY": [
+    "A birthday gift? How unusual of you. I suppose I\ncan accept it.",
+    "生日礼物？你还真是少见。\n我就勉强收下吧。"
+   ],
+   "LESS": [
+    "...This? Well, I won't refuse it.",
+    "……这个？好吧，我不会拒绝。"
+   ],
+   "NORMAL": [
+    "For me? I appreciate the gesture.",
+    "给我的？这份心意我收下了。"
+   ],
+   "MORE": [
+    "Hm. This is rather lovely. I am in your debt.",
+    "嗯。这个相当不错。我欠你一份人情。"
+   ]
+  }
+ },
+ "meal": {
+  "Fot": {
+   "key": "フォトナ",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Oh, this is splendid! 'Tis a pity the other gods\nnever eat this well.",
+     "哦，这真是太棒了！\n可惜其他神明从没吃过这么好的。"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "I daresay I'll have another helping.",
+     "我想我还要再来一份。"
+    ]
+   ],
+   "m02": [
+    [
+     "通常",
+     "IdleSitTalkLow",
+     "Mortal food is a curious thing. Not unpleasant.",
+     "凡人的食物真是奇妙。还不坏。"
+    ],
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "To live is an achingly beautiful thing. Eating\nis part of it, I suppose.",
+     "活着是一件美得令人心痛的事。\n吃饭大概也是其中一部分吧。"
+    ]
+   ],
+   "m03": [
+    [
+     "呆れ2",
+     "IdleSitDeny",
+     "...What is this? Hold your tongue. I shall eat it.",
+     "……这是什么？别说话。我会吃的。"
+    ],
+    [
+     "ギュッ閉じ",
+     "IdleSitDeny",
+     "I foresee this taste haunting me for some time.",
+     "我预见这个味道会缠着我好一阵子。"
+    ]
+   ]
+  },
+  "Mar": {
+   "key": "マーズ",
+   "m01": [
+    [
+     "喜び同意",
+     "IdleSitTalkHigh",
+     "Ha! Now this is food worthy of a warrior!",
+     "哈！这才是配得上战士的食物！"
+    ],
+    [
+     "期待",
+     "IdleSitNod",
+     "Spicy and hearty. Bring me more!",
+     "又辣又顶饱。再来一份！"
+    ]
+   ],
+   "m02": [
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "It will do. A warrior must eat to fight.",
+     "还行。战士得吃饱了才能打仗。"
+    ],
+    [
+     "通常",
+     "IdleSitTalkLow",
+     "Not bad. I am unconcerned with the rest.",
+     "不坏。其他的我不在乎。"
+    ]
+   ],
+   "m03": [
+    [
+     "悪意",
+     "IdleSitDeny",
+     "Hmph. Is this meant to fuel a fighter?",
+     "哼。这也能给战士补充体力？"
+    ],
+    [
+     "呆れ2",
+     "IdleSitDeny",
+     "I've had better rations on a battlefield.",
+     "我在战场上吃过的口粮都比这好。"
+    ]
+   ]
+  },
+  "Smi": {
+   "key": "スミルノス",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Oh, this is fascinating! I must take notes on\nhow it's prepared.",
+     "哦，这太有意思了！\n我得把做法记下来。"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "Fish and meat both? You've spoiled me.",
+     "鱼和肉都有？你真是宠坏我了。"
+    ]
+   ],
+   "m02": [
+    [
+     "期待",
+     "IdleSitTalkLow",
+     "Thanks for this. Good fuel for research.",
+     "谢谢。这是研究的好燃料。"
+    ],
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "It's perfectly nice. Now, where was I...",
+     "挺好吃的。那么，我刚才说到哪儿了……"
+    ]
+   ],
+   "m03": [
+    [
+     "驚き",
+     "IdleSitHeadTilt",
+     "Hm. An interesting result, scientifically.",
+     "嗯。从学术上讲，这结果很有意思。"
+    ],
+    [
+     "企み",
+     "IdleSitDeny",
+     "I'd rather not repeat this experiment.",
+     "我不太想重复这个实验。"
+    ]
+   ]
+  },
+  "Cla": {
+   "key": "クレール",
+   "m01": [
+    [
+     "喜び同意",
+     "IdleSitTalkHigh",
+     "Oh, it's sweet! Thank you, this is wonderful.",
+     "哦，是甜的！谢谢你，太好吃了。"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "I could eat this every day, I think.",
+     "我觉得我可以每天都吃这个。"
+    ]
+   ],
+   "m02": [
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "It's very good. Thank you for sharing it with me.",
+     "很好吃。谢谢你和我分享。"
+    ],
+    [
+     "期待",
+     "IdleSitTalkLow",
+     "Is it all right if I finish this?",
+     "我可以把这个吃完吗？"
+    ]
+   ],
+   "m03": [
+    [
+     "驚き",
+     "IdleSitHeadTilt",
+     "Oh! Um... it's... I'm sure it's an acquired taste.",
+     "哦！嗯……这个……一定是需要习惯的味道。"
+    ],
+    [
+     "ギュッ閉じ",
+     "IdleSitDeny",
+     "I'm sorry. I'll... eat it slowly.",
+     "对不起。我会……慢慢吃的。"
+    ]
+   ]
+  },
+  "Jun": {
+   "key": "ジュラ",
+   "m01": [
+    [
+     "喜び同意",
+     "IdleSitTalkHigh",
+     "How delightful. I feel my strength returning.",
+     "真令人愉快。我感觉体力恢复了。"
+    ],
+    [
+     "安らぎ",
+     "IdleSitNod",
+     "My attendants would be pleased to see me eat so well.",
+     "侍从们看到我吃得这么好一定会很高兴。"
+    ]
+   ],
+   "m02": [
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "Thank you. This is a pleasant meal.",
+     "谢谢你。这是一顿愉快的饭。"
+    ],
+    [
+     "通常",
+     "IdleSitTalkLow",
+     "A modest portion suits me well.",
+     "少量的分量正适合我。"
+    ]
+   ],
+   "m03": [
+    [
+     "悲しみ同意",
+     "IdleSitDeny",
+     "Forgive me. I cannot eat much of this.",
+     "请原谅。这个我吃不了多少。"
+    ],
+    [
+     "通常",
+     "IdleSitDeny",
+     "Perhaps something gentler next time.",
+     "下次也许可以换些清淡的。"
+    ]
+   ]
+  },
+  "Car": {
+   "key": "カーラ",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Now this is art on a plate. Splendid.",
+     "这简直是盘子上的艺术。好极了。"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "Fish, perfectly done. You may cook for me again.",
+     "鱼做得恰到好处。你可以再为我下厨。"
+    ]
+   ],
+   "m02": [
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "Acceptable. I'll grant you that much.",
+     "还过得去。这点我承认。"
+    ],
+    [
+     "企み",
+     "IdleSitTalkLow",
+     "Eat quickly. We have a board game to finish.",
+     "快点吃。我们还有一盘棋没下完。"
+    ]
+   ],
+   "m03": [
+    [
+     "呆れ2",
+     "IdleSitDeny",
+     "Meat? You clearly know nothing of my tastes.",
+     "肉？你显然一点都不了解我的口味。"
+    ],
+    [
+     "悲しみ",
+     "IdleSitDeny",
+     "I am reminded of why I so hated this town.",
+     "这让我想起了我为什么那么讨厌这座城。"
+    ]
+   ]
+  },
+  "Tah": {
+   "key": "タホウニア",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Fish! And vegetables! You know just what I like!",
+     "鱼！还有蔬菜！你真懂我喜欢什么！"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "I'll be fighting fit for days after this.",
+     "吃完这个我能保持好几天的最佳状态。"
+    ]
+   ],
+   "m02": [
+    [
+     "喜び同意",
+     "IdleSitTalkLow",
+     "Thanks! A good meal keeps the guard sharp.",
+     "谢谢！吃得好，守卫才能保持警觉。"
+    ],
+    [
+     "期待",
+     "IdleSitTalkLow",
+     "I should save some for Queen Aswan.",
+     "我应该给阿斯旺女王留一些。"
+    ]
+   ],
+   "m03": [
+    [
+     "困り",
+     "IdleSitDeny",
+     "Ugh, that's spicy. I'm not good with spicy.",
+     "呃，好辣。我不太能吃辣。"
+    ],
+    [
+     "困り",
+     "IdleSitRelief",
+     "I'll finish it. A guard can't be picky.",
+     "我会吃完的。守卫可不能挑食。"
+    ]
+   ]
+  },
+  "Mna": {
+   "key": "マーナ",
+   "m01": [
+    [
+     "喜び同意",
+     "IdleSitTalkHigh",
+     "Hm. This is... rather good. Don't look so smug.",
+     "嗯。这个……相当不错。别那么得意。"
+    ],
+    [
+     "企み",
+     "IdleSitNod",
+     "I suppose I could have a little more.",
+     "我想我可以再吃一点。"
+    ]
+   ],
+   "m02": [
+    [
+     "企み",
+     "IdleSitTalkLow",
+     "Mortal food. It will suffice.",
+     "凡人的食物。勉强够了。"
+    ],
+    [
+     "呆れ2",
+     "IdleSitTalkLow",
+     "Eating with company... how unusual for me.",
+     "和别人一起吃饭……对我来说真少见。"
+    ]
+   ],
+   "m03": [
+    [
+     "悪意",
+     "IdleSitDeny",
+     "You call this food? I've tasted better in the\nunderworld.",
+     "你管这叫食物？\n我在冥界吃过的都比这好。"
+    ],
+    [
+     "呆れ2",
+     "IdleSitDeny",
+     "Ah, well. Look at the time. I must go.",
+     "啊，好吧。看看时间。我得走了。"
+    ]
+   ]
+  },
+  "Ann": {
+   "key": "アンナ",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Sweet and spicy? This would sell like crazy!",
+     "又甜又辣？这个一定能大卖！"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "Mind if I write down the recipe? For business.",
+     "介意我把菜谱记下来吗？做生意用的。"
+    ]
+   ],
+   "m02": [
+    [
+     "期待",
+     "IdleSitTalkLow",
+     "Not bad at all! What did this cost to make?",
+     "一点都不差！做这个花了多少钱？"
+    ],
+    [
+     "企み",
+     "IdleSitTalkLow",
+     "A busy woman needs her meals. Thanks!",
+     "大忙人也得吃饭。谢啦！"
+    ]
+   ],
+   "m03": [
+    [
+     "呆れ2",
+     "IdleSitDeny",
+     "Hmm. I couldn't sell this to anyone.",
+     "嗯。这个我可卖不出去。"
+    ],
+    [
+     "嫌悪",
+     "IdleSitDeny",
+     "Let's call it a learning experience.",
+     "就当是积累经验吧。"
+    ]
+   ]
+  },
+  "Kra": {
+   "key": "クラプカ",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Hah! Spicy enough to wake the dead! Perfect!",
+     "哈！辣得能把死人叫醒！完美！"
+    ],
+    [
+     "喜び同意",
+     "IdleSitNod",
+     "Almost as good as a proper Mosa dish.",
+     "差不多和正宗的莫萨菜一样好吃。"
+    ]
+   ],
+   "m02": [
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "It'll fill a soldier's belly. That's what counts.",
+     "能填饱士兵的肚子。这才是最重要的。"
+    ],
+    [
+     "ニコ",
+     "IdleSitTalkLow",
+     "Next time, let me cook. You'll see.",
+     "下次让我来做。你会明白的。"
+    ]
+   ],
+   "m03": [
+    [
+     "苦痛",
+     "IdleSitDeny",
+     "Sweet? Ugh. Typical Saraminian fare.",
+     "甜的？呃。典型的萨拉米斯菜。"
+    ],
+    [
+     "ギュッ閉じ",
+     "IdleSitDeny",
+     "I'll eat it. Damned if I'll waste food.",
+     "我会吃的。浪费食物可不行。"
+    ]
+   ]
+  },
+  "Aur": {
+   "key": "アウロラ",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Oh, this is wonderful! I've wanted to try food\nlike this for so long!",
+     "哦，太好吃了！\n我一直都想尝尝这样的食物！"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "Could you teach me how to make it? I'd love to\ncook it myself.",
+     "能教我怎么做吗？\n我很想自己做做看。"
+    ]
+   ],
+   "m02": [
+    [
+     "喜び",
+     "IdleSitTalkLow",
+     "Eating together like this... it's so nice.",
+     "像这样一起吃饭……真好。"
+    ],
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "Thank you. It's lovely to share a meal with you.",
+     "谢谢你。能和你一起吃饭真好。"
+    ]
+   ],
+   "m03": [
+    [
+     "驚き",
+     "IdleSitHeadTilt",
+     "Oh! That's... a very strong taste.",
+     "哦！这个……味道好重。"
+    ],
+    [
+     "ギュッ閉じ",
+     "IdleSitDeny",
+     "I'll finish it. I'm grateful for every meal.",
+     "我会吃完的。每一顿饭我都心怀感激。"
+    ]
+   ]
+  },
+  "Cas": {
+   "key": "カストール",
+   "m01": [
+    [
+     "歓喜",
+     "IdleSitTalkHigh",
+     "Meat, and plenty of spice! Now that's a real meal.",
+     "有肉，还够辣！这才叫一顿饭。"
+    ],
+    [
+     "ニコ",
+     "IdleSitNod",
+     "Beats anything they fed me in that hole, that's\nfor sure.",
+     "肯定比那个洞里给我吃的东西强多了。"
+    ]
+   ],
+   "m02": [
+    [
+     "同意",
+     "IdleSitTalkLow",
+     "Not bad. A man can't complain about a hot meal.",
+     "不坏。有热饭吃就没什么好抱怨的。"
+    ],
+    [
+     "期待",
+     "IdleSitTalkLow",
+     "Eat up. You'll need your strength out there.",
+     "多吃点。在外面你需要体力。"
+    ]
+   ],
+   "m03": [
+    [
+     "呆れ2",
+     "IdleSitDeny",
+     "Sweet? Not my kind of food.",
+     "甜的？不合我的口味。"
+    ],
+    [
+     "ギュッ閉じ",
+     "IdleSitDeny",
+     "Still, I've eaten worse. Much worse.",
+     "不过我吃过更糟的。糟得多。"
+    ]
+   ]
+  }
+ }
+}

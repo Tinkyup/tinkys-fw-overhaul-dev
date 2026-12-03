@@ -1,0 +1,78 @@
+"""Build the 'exclude' pack (no timeskip outfits in Part 1, no same-outfit-in-every-class lock)
+from the 'include' pack. Usage: python3 make_exclude.py <include_dir> <out_dir>
+- drops the "Timeskip looks in Part 1" folder
+- AssetTable.bin = vanilla + every row edit the include pack made on top of the original timeskip file
+  (only rows the timeskip file left vanilla; asserts otherwise) + appended rows
+- Person.bin 前期/後期デフォルト兵種 back to vanilla (Fortuna: Unemployed + The Apsaras)
+"""
+import sys, glob, shutil, os, struct
+sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude/gd')
+from sk import SK
+from dump import cell
+from transplant import Merger
+from isfile import IsFile
+from isschema import Schema
+
+VAN = '/home/claude/gd/x/GameData/'
+TSO = glob.glob('/home/claude/ts_orig/**/AssetTable.bin', recursive=True)[0]
+inc, out = sys.argv[1], sys.argv[2]
+if os.path.exists(out): shutil.rmtree(out)
+shutil.copytree(inc, out)
+shutil.rmtree(os.path.join(out, 'Timeskip looks in Part 1'), ignore_errors=True)
+G = os.path.join(out, 'Mods/romfs/GameData/')
+
+rw = lambda Q, r: [cell(Q.K, Q.i['rows'] + Q.t['rs'] * r, f) for f in Q.F]
+V = SK(VAN + 'AssetTable.bin'); O = SK(TSO); M = SK(G + 'AssetTable.bin')
+nV = V.i['count']; rs = V.t['rs']
+# no-outfits pack: Maria (104) and Castor (CD_110) keep their own Part 1/2 looks; Part 3 rows are appended below
+NO_OUTFIT_VANILLA = {2223, 2224, 2226, 2241, 2242, 2244, 3723, 5550, 5635, 5889}
+edited = [r for r in range(nV) if rw(M, r) != rw(O, r) and r not in NO_OUTFIT_VANILLA]
+for r in edited: assert rw(O, r) == rw(V, r), ('timeskip row also edited', r)
+D = IsFile(open(VAN + 'AssetTable.bin', 'rb').read()); sd = Schema(D); di = sd.inst[0]
+mg = Merger(D, M.K)
+for r in edited: mg.copy_bytes(M.i['rows'] + rs * r, di['rows'] + rs * r, rs)
+extra = list(range(nV, M.i['count']))
+# cape-off-when-mounted rows (cape_mounted.py) are built for the include pack's looks; the no-outfits table gets its own below
+cape = [r for r in extra if rw(M, r)[0] and len(rw(M, r)[0]) == 1 and 'SID_乗り降り' in rw(M, r)[0][0] and 'デフォルト衣装' in rw(M, r)[0][0]]
+assert cape == extra[len(extra) - len(cape):], 'cape rows must be the last rows'
+extra = extra[:len(extra) - len(cape)]
+if extra: mg.insert_rows(di['name'], None, [M.i['rows'] + rs * r for r in extra], rs)
+# Part 3 (post-timeskip) looks, like the game's own '3部' rows for Cai and co.: copies of the include pack's rows
+# with '3部' added to every condition. Maria's need her marker skill so the enemy underworld general keeps 104.
+MK = 'SID_[e]FW_mk_MariaLook'
+P3 = [(2223, [['AID_マーナ', '3部', MK]]),                                   # 105 head, hair, face, accessory
+      (2224, [['AID_マーナ', '3部', MK, x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')]),   # CD_105 body
+      (2241, [['AID_カストール', '3部', x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')]),   # armour CD_348a
+      (2242, [['AID_カストール', '3部', 'AID_カストール腰の武器なし']])]
+mg.insert_rows(di['name'], None, [M.i['rows'] + rs * r for r, _ in P3], rs)
+sc_ = Schema(D); cpos = sc_.types[sc_.inst[0]['type']]['fields'][0][3]
+n_now = Schema(D).inst[0]['count']
+for k, (r, conds) in enumerate(P3):
+    o = Schema(D).inst[0]['rows'] + rs * (n_now - len(P3) + k); a = o + cpos
+    outer = D.append(bytes(16 * len(conds)))
+    for m, cl in enumerate(conds):
+        inner = D.append(bytes(8 * len(cl)))
+        for q, t in enumerate(cl): D.set_ptr(inner + 8 * q, ('s', t))
+        struct.pack_into('<HH', D.data, outer + 16 * m, len(cl), 8); D.set_ptr(outer + 16 * m + 8, ('d', inner))
+    struct.pack_into('<HH', D.data, a, len(conds), 16); D.set_ptr(a + 8, ('d', outer))
+open(G + 'AssetTable.bin', 'wb').write(D.encode())
+X = SK(G + 'AssetTable.bin')
+assert all(rw(X, r) == rw(M, r) for r in edited + extra)
+assert all(rw(X, r) == rw(V, r) for r in range(nV) if r not in edited)
+for k, (r, conds) in enumerate(P3):
+    got = rw(X, X.i['count'] - len(P3) + k); assert got[0] == conds and got[1:] == rw(M, r)[1:]
+
+P = SK(G + 'Person.bin'); PV = SK(VAN + 'Person.bin')
+for k in P.rows:
+    if k in PV.rows:
+        for j in (8, 9):
+            if P.get(k, j) != PV.get(k, j): P.strs(k, j, list(PV.get(k, j) or []))
+for j in (8, 9): P.strs('PID_フォトナ', j, ['JID_無職', 'JID_ジ・アプサラス'])
+P.save(G + 'Person.bin')
+print('AssetTable rows edited', len(edited), 'appended', len(extra), '+ Part 3 looks', len(P3), '; outfit lock reverted')
+import subprocess
+# cape-off rows withdrawn on the owner's request (2026-11-29): cape_mounted.py is no longer run
+for cmd in (['python3', '-I', '/home/claude/p1rec/asset_cond8.py', G + 'AssetTable.bin'],):
+    r_ = subprocess.run(cmd, capture_output=True, text=True); assert r_.returncode == 0, r_.stderr[-800:]
+    open('/tmp/excl_cape.log', 'a').write(r_.stdout)
+print('AssetTable rows edited', len(edited), 'appended', len(extra), '+ Part 3 looks', len(P3), '+ cape rows (own plan, see /tmp/excl_cape.log)')

@@ -1,0 +1,1217 @@
+{
+"summary": [
+[
+"Absolute Defense",
+"Def ÷ 2 / + Def"
+],
+[
+"Additional Intel",
+"Dex ÷ 2 / + Dex"
+],
+[
+"Aegis",
+"Res"
+],
+[
+"All-Out Attack",
+"Str ÷ 2 / + Str"
+],
+[
+"Attuned",
+"Spd ÷ 2 / + Spd"
+],
+[
+"Counterflurry",
+"Dex"
+],
+[
+"Countershot",
+"flat (unchanged)"
+],
+[
+"Crit Defense",
+"Def"
+],
+[
+"Dark Moon",
+"Mag"
+],
+[
+"Direct Hit",
+"Str"
+],
+[
+"Dominate Magic",
+"Str"
+],
+[
+"Evasion",
+"Lck ÷ 2 (all)"
+],
+[
+"Fierce Shield",
+"Str"
+],
+[
+"Flashing Fang",
+"Dex ÷ 2 / + Dex"
+],
+[
+"Go No Sen",
+"Str"
+],
+[
+"Menace",
+"Cha ÷ 2 / + Cha"
+],
+[
+"Narrow Defense",
+"Def"
+],
+[
+"Never Stop",
+"flat (unchanged)"
+],
+[
+"Pavise",
+"Def"
+],
+[
+"Pursuit Defense",
+"Def"
+],
+[
+"Redblade's Will+",
+"flat (unchanged)"
+],
+[
+"Retaliatory Blow",
+"Dex ÷ 2 / + Dex"
+],
+[
+"Scorching Sun",
+"Cha ÷ 2 / + Cha"
+],
+[
+"Sen No Sen",
+"Dex"
+],
+[
+"Blindside",
+"Spd ÷ 2 / + Spd"
+],
+[
+"Caretaker",
+"Res"
+],
+[
+"Duke's Ambition",
+"Lck"
+],
+[
+"Hunter's Snare",
+"Spd"
+],
+[
+"Python Technique",
+"Str"
+],
+[
+"Quick Draw",
+"flat (unchanged)"
+],
+[
+"Ready for Battle",
+"Spd"
+],
+[
+"Requiem Style",
+"Str ÷ 2 / + Str"
+],
+[
+"Royal Resolve",
+"flat (unchanged)"
+],
+[
+"Arrowcrack",
+"flat (unchanged)"
+],
+[
+"Crash",
+"Str ÷ 2 / + Str"
+],
+[
+"Jack Hit",
+"Str ÷ 2 / + Str"
+],
+[
+"Knockout",
+"Str ÷ 2 / + Str"
+],
+[
+"Surprise Shot",
+"flat (unchanged)"
+],
+[
+"Windsweep",
+"Spd ÷ 2 / + Spd"
+],
+[
+"Windweave",
+"Spd"
+],
+[
+"Miracle Gem",
+"Lck ÷ 2 (all)"
+],
+[
+"Wander Gem",
+"Spd"
+],
+[
+"Scourge Gem",
+"Str"
+],
+[
+"Nullwind Gem",
+"Spd"
+],
+[
+"Bolt Gem",
+"Str"
+],
+[
+"Electron Agitator",
+"Mag"
+],
+[
+"Conflagrant Gem",
+"Dex"
+],
+[
+"Verdant Gem",
+"Spd"
+],
+[
+"Spirit Gem",
+"flat (unchanged)"
+],
+[
+"Poisonbone Chain",
+"flat (unchanged)"
+],
+[
+"Laia",
+"Mag"
+],
+[
+"Diadem of Balance",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Constancy",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of the Earth",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of the Fanatic",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Valor",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of the Augur",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Fetters",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Reflection",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Sagacity",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of the Endless",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of the Victor",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Revival",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of the Apostle",
+"Lck ÷ 2 (all)"
+],
+[
+"Diadem of Duality",
+"Lck ÷ 2 (all)"
+]
+],
+"setting": {
+"SID_絶対防御": [
+1017,
+1006,
+"Def ÷ 2"
+],
+"SID_絶対防御＋": [
+1016,
+1006,
+"Def"
+],
+"SID_[e]補足説明[効果]": [
+1017,
+1003,
+"Dex ÷ 2"
+],
+"SID_[e]補足説明＋[効果]": [
+1016,
+1003,
+"Dex"
+],
+"SID_聖盾": [
+1016,
+1007,
+"Res"
+],
+"SID_本気の一発": [
+1017,
+1001,
+"Str ÷ 2"
+],
+"SID_本気の一発＋": [
+1016,
+1001,
+"Str"
+],
+"SID_ゾーン": [
+1017,
+1004,
+"Spd ÷ 2"
+],
+"SID_ゾーン＋": [
+1016,
+1004,
+"Spd"
+],
+"SID_多重反撃術": [
+1016,
+1003,
+"Dex"
+],
+"SID_必殺守備": [
+1016,
+1006,
+"Def"
+],
+"SID_必殺守備[敵]": [
+1016,
+1006,
+"Def"
+],
+"SID_暗月": [
+1016,
+1002,
+"Mag"
+],
+"SID_[e]直撃[効果]": [
+1016,
+1001,
+"Str"
+],
+"SID_魔力掌握": [
+1016,
+1001,
+"Str"
+],
+"SID_咄嗟の回避": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_咄嗟の回避＋": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_猛盾": [
+1016,
+1001,
+"Str"
+],
+"SID_牙閃": [
+1017,
+1003,
+"Dex ÷ 2"
+],
+"SID_牙閃＋": [
+1016,
+1003,
+"Dex"
+],
+"SID_後の先": [
+1016,
+1001,
+"Str"
+],
+"SID_威迫": [
+1017,
+1008,
+"Cha ÷ 2"
+],
+"SID_威迫＋": [
+1016,
+1008,
+"Cha"
+],
+"SID_直前防御": [
+1016,
+1006,
+"Def"
+],
+"SID_大盾": [
+1016,
+1006,
+"Def"
+],
+"SID_追撃防御": [
+1016,
+1006,
+"Def"
+],
+"SID_返礼の一撃": [
+1017,
+1003,
+"Dex ÷ 2"
+],
+"SID_返礼の一撃＋": [
+1016,
+1003,
+"Dex"
+],
+"SID_烈日の加護": [
+1017,
+1008,
+"Cha ÷ 2"
+],
+"SID_烈日の加護＋": [
+1016,
+1008,
+"Cha"
+],
+"SID_先の先": [
+1016,
+1003,
+"Dex"
+],
+"SID_闇討ち": [
+1017,
+1004,
+"Spd ÷ 2"
+],
+"SID_闇討ち＋": [
+1016,
+1004,
+"Spd"
+],
+"SID_[e]用心棒[付与]": [
+1016,
+1007,
+"Res"
+],
+"SID_覇気": [
+1016,
+1005,
+"Lck"
+],
+"SID_[e]狩人の号令[効果]": [
+1016,
+1004,
+"Spd"
+],
+"SID_狩人の待ち伏せ": [
+1016,
+1004,
+"Spd"
+],
+"SID_ピュトーンの流儀": [
+1016,
+1001,
+"Str"
+],
+"SID_[e]臨戦態勢[効果]": [
+1016,
+1004,
+"Spd"
+],
+"SID_[e]鎧葬流の教え[効果]": [
+1017,
+1001,
+"Str ÷ 2"
+],
+"SID_鎧葬流": [
+1017,
+1001,
+"Str ÷ 2"
+],
+"SID_鎧葬流＋": [
+1016,
+1001,
+"Str"
+],
+"SID_[e]クラッシュ[付与]": [
+1017,
+1001,
+"Str ÷ 2"
+],
+"SID_[e]クラッシュ＋[付与]": [
+1016,
+1001,
+"Str"
+],
+"SID_[e]ジャックヒット[効果]": [
+1017,
+1001,
+"Str ÷ 2"
+],
+"SID_[e]ジャックヒット＋[効果]": [
+1016,
+1001,
+"Str"
+],
+"SID_[e]ノックアウト[効果]": [
+1017,
+1001,
+"Str ÷ 2"
+],
+"SID_[e]ノックアウト＋[効果]": [
+1016,
+1001,
+"Str"
+],
+"SID_[e]風薙ぎ[効果]": [
+1017,
+1004,
+"Spd ÷ 2"
+],
+"SID_[e]風薙ぎ＋[効果]": [
+1016,
+1004,
+"Spd"
+],
+"SID_[e]風縫い[効果]": [
+1016,
+1004,
+"Spd"
+],
+"SID_奇跡の宝珠効果": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_風来の宝珠効果": [
+1016,
+1004,
+"Spd"
+],
+"SID_追撃の宝珠効果": [
+1016,
+1001,
+"Str"
+],
+"SID_絶風の宝珠効果": [
+1016,
+1004,
+"Spd"
+],
+"SID_迅雷の宝珠効果": [
+1016,
+1001,
+"Str"
+],
+"SID_粒子錬紋効果": [
+1016,
+1002,
+"Mag"
+],
+"SID_轟炎の宝珠効果": [
+1016,
+1003,
+"Dex"
+],
+"SID_翠嵐の宝珠効果": [
+1016,
+1004,
+"Spd"
+],
+"SID_[e]ライア[付与]": [
+1016,
+1002,
+"Mag"
+],
+"SID_天秤の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_献身の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_大地の天冠[効果]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_無明の天冠[効果]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_勇気の天冠[効果]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_預言者の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_預言者の天冠[イシュマール]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_束縛の天冠[効果]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_孤高の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_賢者の天冠[効果]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_永遠の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_勝者の天冠[効果]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_勝者の天冠_SC15_17": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_再生の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_使徒の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_使徒の天冠[オルヘル]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_魂魄の天冠": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_魂魄の天冠[オルヘル]": [
+1017,
+1005,
+"Lck ÷ 2"
+],
+"SID_魂魄の天冠[固定]": [
+1017,
+1005,
+"Lck ÷ 2"
+]
+},
+"desc_rows": [
+[
+"Absolute Defense",
+"SID_絶対防御",
+"10",
+"Def ÷ 2"
+],
+[
+"Absolute Defense",
+"SID_絶対防御＋",
+"20",
+"Def"
+],
+[
+"Additional Intel",
+"SID_補足説明",
+"30",
+"Dex ÷ 2"
+],
+[
+"Additional Intel",
+"SID_補足説明＋",
+"30",
+"Dex"
+],
+[
+"Additional Intel",
+"SID_[e]補足説明[効果]",
+"30",
+"Dex ÷ 2"
+],
+[
+"Additional Intel",
+"SID_[e]補足説明＋[効果]",
+"30",
+"Dex"
+],
+[
+"Aegis",
+"SID_聖盾",
+"20",
+"Res"
+],
+[
+"All-Out Attack",
+"SID_本気の一発",
+"30",
+"Str ÷ 2"
+],
+[
+"All-Out Attack",
+"SID_本気の一発＋",
+"30",
+"Str"
+],
+[
+"Attuned",
+"SID_ゾーン",
+"10",
+"Spd ÷ 2"
+],
+[
+"Attuned",
+"SID_ゾーン＋",
+"20",
+"Spd"
+],
+[
+"Counterflurry",
+"SID_多重反撃術",
+"20",
+"Dex"
+],
+[
+"Crit Defense",
+"SID_必殺守備",
+"30",
+"Def"
+],
+[
+"Crit Defense",
+"SID_必殺守備[敵]",
+"30",
+"Def"
+],
+[
+"Dark Moon",
+"SID_暗月",
+"10",
+"Mag"
+],
+[
+"Direct Hit",
+"SID_直撃",
+"30",
+"Str"
+],
+[
+"Direct Hit",
+"SID_[e]直撃[効果]",
+"30",
+"Str"
+],
+[
+"Dominate Magic",
+"SID_魔力掌握",
+"10",
+"Str"
+],
+[
+"Evasion",
+"SID_咄嗟の回避",
+"3",
+"Lck ÷ 2"
+],
+[
+"Evasion",
+"SID_咄嗟の回避＋",
+"5",
+"Lck ÷ 2"
+],
+[
+"Fierce Shield",
+"SID_猛盾",
+"50",
+"Str"
+],
+[
+"Flashing Fang",
+"SID_牙閃",
+"20",
+"Dex ÷ 2"
+],
+[
+"Flashing Fang",
+"SID_牙閃＋",
+"20",
+"Dex"
+],
+[
+"Go No Sen",
+"SID_後の先",
+"25",
+"Str"
+],
+[
+"Menace",
+"SID_威迫",
+"10",
+"Cha ÷ 2"
+],
+[
+"Menace",
+"SID_威迫＋",
+"20",
+"Cha"
+],
+[
+"Narrow Defense",
+"SID_直前防御",
+"25",
+"Def"
+],
+[
+"Pavise",
+"SID_大盾",
+"20",
+"Def"
+],
+[
+"Pursuit Defense",
+"SID_追撃防御",
+"50",
+"Def"
+],
+[
+"Retaliatory Blow",
+"SID_返礼の一撃",
+"5",
+"Dex ÷ 2"
+],
+[
+"Retaliatory Blow",
+"SID_返礼の一撃＋",
+"10",
+"Dex"
+],
+[
+"Scorching Sun",
+"SID_烈日の加護",
+"5",
+"Cha ÷ 2"
+],
+[
+"Scorching Sun",
+"SID_烈日の加護＋",
+"10",
+"Cha"
+],
+[
+"Sen No Sen",
+"SID_先の先",
+"25",
+"Dex"
+],
+[
+"Blindside",
+"SID_闇討ち",
+"5",
+"Spd ÷ 2"
+],
+[
+"Blindside",
+"SID_闇討ち＋",
+"10",
+"Spd"
+],
+[
+"Caretaker",
+"SID_用心棒",
+"5",
+"Res"
+],
+[
+"Caretaker",
+"SID_[e]用心棒[付与]",
+"5",
+"Res"
+],
+[
+"Caretaker",
+"SID_[e]用心棒[効果]",
+"5",
+"Res"
+],
+[
+"Caretaker",
+"SID_[e]用心棒[予測]",
+"5",
+"Res"
+],
+[
+"Duke's Ambition",
+"SID_覇気",
+"15",
+"Lck"
+],
+[
+"Hunter's Snare",
+"SID_狩人の待ち伏せ",
+"30",
+"Spd"
+],
+[
+"Hunter's Snare",
+"SID_[e]狩人の号令[付与]",
+"30",
+"Spd"
+],
+[
+"Hunter's Snare",
+"SID_[e]狩人の号令[効果]",
+"30",
+"Spd"
+],
+[
+"Hunter's Snare",
+"SID_[e]狩人の号令[表示]",
+"30",
+"Spd"
+],
+[
+"Python Technique",
+"SID_ピュトーンの流儀",
+"15",
+"Str"
+],
+[
+"Ready for Battle",
+"SID_臨戦態勢",
+"50",
+"Spd"
+],
+[
+"Ready for Battle",
+"SID_[e]臨戦態勢[効果]",
+"50",
+"Spd"
+],
+[
+"Requiem Style",
+"SID_鎧葬流",
+"5",
+"Str ÷ 2"
+],
+[
+"Requiem Style",
+"SID_鎧葬流＋",
+"10",
+"Str"
+],
+[
+"Requiem Style",
+"SID_[e]鎧葬流の教え[付与]",
+"5",
+"Str ÷ 2"
+],
+[
+"Requiem Style",
+"SID_[e]鎧葬流の教え[効果]",
+"5",
+"Str ÷ 2"
+],
+[
+"Requiem Style",
+"SID_[e]鎧葬流の教え[表示]",
+"5",
+"Str ÷ 2"
+],
+[
+"Crash",
+"SID_クラッシュ",
+"5",
+"Str ÷ 2"
+],
+[
+"Crash",
+"SID_クラッシュ＋",
+"10",
+"Str"
+],
+[
+"Jack Hit",
+"SID_ジャックヒット",
+"5",
+"Str ÷ 2"
+],
+[
+"Jack Hit",
+"SID_ジャックヒット＋",
+"10",
+"Str"
+],
+[
+"Knockout",
+"SID_ノックアウト",
+"5",
+"Str ÷ 2"
+],
+[
+"Knockout",
+"SID_ノックアウト＋",
+"5",
+"Str"
+],
+[
+"Windsweep",
+"SID_風薙ぎ",
+"20",
+"Spd ÷ 2"
+],
+[
+"Windsweep",
+"SID_風薙ぎ＋",
+"20",
+"Spd"
+],
+[
+"Windweave",
+"SID_風縫い",
+"10",
+"Spd"
+],
+[
+"Diadem of Balance",
+"SID_天秤の天冠",
+"3",
+"Lck ÷ 2"
+],
+[
+"Diadem of Constancy",
+"SID_献身の天冠[バロール]",
+"3",
+"Lck ÷ 2"
+],
+[
+"Diadem of Constancy",
+"SID_献身の天冠",
+"3",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Earth",
+"SID_大地の天冠",
+"3",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Fanatic",
+"SID_無明の天冠",
+"3",
+"Lck ÷ 2"
+],
+[
+"Diadem of Valor",
+"SID_勇気の天冠",
+"3",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Augur",
+"SID_預言者の天冠",
+"5",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Augur",
+"SID_預言者の天冠[イシュマール][０部]",
+"5",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Augur",
+"SID_預言者の天冠[イシュマール]",
+"5",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Augur",
+"SID_預言者の天冠[イシュマール][０部予測]",
+"5",
+"Lck ÷ 2"
+],
+[
+"Diadem of Fetters",
+"SID_束縛の天冠",
+"5",
+"Lck ÷ 2"
+],
+[
+"Diadem of Fetters",
+"SID_束縛の天冠[効果]",
+"5",
+"Lck ÷ 2"
+],
+[
+"Diadem of Reflection",
+"SID_孤高の天冠",
+"10",
+"Lck ÷ 2"
+],
+[
+"Diadem of Sagacity",
+"SID_賢者の天冠",
+"10",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Endless",
+"SID_永遠の天冠",
+"10",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Victor",
+"SID_勝者の天冠",
+"10",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Victor",
+"SID_勝者の天冠_SC15_17",
+"10",
+"Lck ÷ 2"
+],
+[
+"Diadem of Revival",
+"SID_再生の天冠",
+"20",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Apostle",
+"SID_使徒の天冠[バロール]",
+"20",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Apostle",
+"SID_使徒の天冠",
+"20",
+"Lck ÷ 2"
+],
+[
+"Diadem of the Apostle",
+"SID_使徒の天冠[オルヘル]",
+"20",
+"Lck ÷ 2"
+],
+[
+"Diadem of Duality",
+"SID_魂魄の天冠[バロール]",
+"20",
+"Lck ÷ 2"
+],
+[
+"Diadem of Duality",
+"SID_魂魄の天冠",
+"20",
+"Lck ÷ 2"
+],
+[
+"Diadem of Duality",
+"SID_魂魄の天冠[固定]",
+"25",
+"Lck ÷ 2"
+],
+[
+"Diadem of Duality",
+"SID_魂魄の天冠[オルヘル]",
+"25",
+"Lck ÷ 2"
+]
+],
+"res": {
+"USen": [
+"MSID_H_MiracleJewel",
+"MSID_H_FuraiJewel",
+"MSID_H_PursuitJewel",
+"MSID_H_SeverJewel",
+"MSID_H_LightningJewel",
+"MSID_H_ParticleEmblem",
+"MSID_H_FlameJewel",
+"MSID_H_StormJewel"
+],
+"EUen": [
+"MSID_H_MiracleJewel",
+"MSID_H_FuraiJewel",
+"MSID_H_PursuitJewel",
+"MSID_H_SeverJewel",
+"MSID_H_LightningJewel",
+"MSID_H_ParticleEmblem",
+"MSID_H_FlameJewel",
+"MSID_H_StormJewel"
+],
+"item": [
+"MIID_H_FuraiJewel",
+"MIID_H_LightningJewel",
+"MIID_H_FlameJewel",
+"MIID_H_StormJewel",
+"MIID_H_PursuitJewel",
+"MIID_H_SeverJewel",
+"MIID_H_MiracleJewel",
+"MIID_H_ParticleEmblem"
+]
+}
+}

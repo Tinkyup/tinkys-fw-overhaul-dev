@@ -1,0 +1,1 @@
+Chapter_Ism_3_2 editor units 73 [('UnitPool', True, False, True, 16), ('GameUserData', True, False, True, 16)]

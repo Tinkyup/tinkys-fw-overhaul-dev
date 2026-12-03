@@ -1,0 +1,1 @@
+[('95155a80', {'pid': 'PID_Adebayor', 'kind': 'char', 'name': 'Adebayor', 'src': 'key'}), ('6767b716', {'pid': 'PID_Alatriste', 'kind': 'char', 'name': 'Altrus', 'src': 'key'})]

@@ -1,0 +1,1804 @@
+[
+ {
+  "name": "Theodora",
+  "pid": "PID_セオドラ",
+  "lv": 32,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_不退の覚悟",
+    "en": "Royal Resolve",
+    "help": "Unit takes half damage when attacked. Trigger % = 30."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 5,
+    "sid": "SID_直撃",
+    "en": "Direct Hit",
+    "help": "Deals +10 damage when attacking with Blaze Arts. Trigger % = Str."
+   }
+  ]
+ },
+ {
+  "name": "Seteth",
+  "pid": "PID_セテス",
+  "lv": 21,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_臨戦態勢",
+    "en": "Ready for Battle",
+    "help": "For the first combat in enemy's phase, unit attacks first. Trigger % = Spd."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_正義の執行",
+    "en": "Pass Judgment",
+    "help": "When Diadem of Balance triggers, grants Atk+4."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_正義の執行＋",
+    "en": "Pass Judgment+",
+    "help": "When Diadem of Balance triggers, grants Atk+7."
+   }
+  ]
+ },
+ {
+  "name": "Jasmine",
+  "pid": "PID_ジャスミン",
+  "lv": 24,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_熟練の反撃術",
+    "en": "Expert Counter",
+    "help": "If foe attacks first, grants Hit+20 to unit during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_怒涛の反撃",
+    "en": "Raging Counter",
+    "help": "If foe attacks first, grants Atk+3 to unit during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_怒涛の反撃＋",
+    "en": "Raging Counter+",
+    "help": "If foe attacks first, grants Atk+3, Crit+10 to unit during combat."
+   }
+  ]
+ },
+ {
+  "name": "Goliath",
+  "pid": "PID_ゴライアス",
+  "lv": 23,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_重量級の戦士",
+    "en": "Heavyweight Class",
+    "help": "Unit cannot change to cavalry or flying. Grants Bld+5."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_抑えつけ",
+    "en": "Pin Down",
+    "help": "Inflicts Mov-3 on adjacent foes."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_抑えつけ＋",
+    "en": "Pin Down+",
+    "help": "Inflicts Mov-5 on adjacent foes."
+   }
+  ]
+ },
+ {
+  "name": "Aswan",
+  "pid": "PID_アスワン",
+  "lv": 23,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_弓姫",
+    "en": "Princess of Arrows",
+    "help": "When equipped with a bow, grants Hit+20."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Mikaela",
+  "pid": "PID_ミカエラ",
+  "lv": 24,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_歴戦の強者",
+    "en": "Veteran's Mettle",
+    "help": "Grants Hit+10 during combat against an adjacent foe."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_鉄血",
+    "en": "Redblade's Will",
+    "help": "Grants Atk+3 during combat against an adjacent foe."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_鉄血＋",
+    "en": "Redblade's Will+",
+    "help": "Grants Atk+3 during combat against an adjacent foe. Also grants Atk+3 when attacking an adjacent foe (trigger % = Str)."
+   }
+  ]
+ },
+ {
+  "name": "Tobias",
+  "pid": "PID_トビヤス",
+  "lv": 23,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_大技",
+    "en": "Power Arts",
+    "help": "Grants Atk+3 when attacking with a combat art."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_本気の一発",
+    "en": "All-Out Attack",
+    "help": "Multiplies damage by 1.3 when attacking with a combat art. Trigger % = Str ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_本気の一発＋",
+    "en": "All-Out Attack+",
+    "help": "Multiplies damage by 1.5 when attacking with a combat art. Trigger % = Str."
+   }
+  ]
+ },
+ {
+  "name": "Ultand",
+  "pid": "PID_ウルタンド",
+  "lv": 23,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_応急手当",
+    "en": "Patch Up",
+    "help": "After an adjacent ally's combat, restores a little HP to that ally."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_無事の祈り",
+    "en": "Pray for Safety",
+    "help": "Grants Ddg+10 to adjacent allies."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_無事の祈り＋",
+    "en": "Pray for Safety+",
+    "help": "Grants Ddg+20 to adjacent allies."
+   }
+  ]
+ },
+ {
+  "name": "Maxim",
+  "pid": "PID_マクシム",
+  "lv": 23,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_瞬転",
+    "en": "Blink of an Eye",
+    "help": "After using Swap, grants Def+3 until unit's next phase."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_瞬刃",
+    "en": "Flickering Edge",
+    "help": "When unit avoids an attack, grants Atk+3 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_瞬刃＋",
+    "en": "Flickering Edge+",
+    "help": "When unit avoids an attack, grants Atk+5 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Aurora",
+  "pid": "PID_アウロラ",
+  "lv": 21,
+  "status": 3,
+  "personal": [
+   {
+    "sid": "SID_神秘の加護",
+    "en": "Blinking Star",
+    "help": "If foe is undead, grants Shld+5 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 1,
+    "sid": "SID_スターライト",
+    "en": null,
+    "help": null
+   }
+  ]
+ },
+ {
+  "name": "Nezha",
+  "pid": "PID_ナジャ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_先手必勝",
+    "en": "Quick Draw",
+    "help": "If unit attacks first, grants Atk+3 during combat. Trigger % = 50."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_俺は止まらねぇ",
+    "en": "Never Stop",
+    "help": "Grants Atk+5 when attacking after Quick Draw triggers. Trigger % = 30."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_俺は止まらねぇ＋",
+    "en": "Never Stop+",
+    "help": "Grants Atk+5 when attacking after Quick Draw triggers. Trigger % = 50."
+   }
+  ]
+ },
+ {
+  "name": "Fortuna",
+  "pid": "PID_フォトナ",
+  "lv": 27,
+  "status": 3,
+  "personal": [],
+  "learned": []
+ },
+ {
+  "name": "Nydine",
+  "pid": "PID_ヌディーヌ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_強行突破",
+    "en": "Barge Through",
+    "help": "[Cavalry] Can move through foe's space. (Cannot move through large-scale foes.)"
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_疾駆",
+    "en": "At a Gallop",
+    "help": "[Cavalry] Applies -1 to movement cost for terrain (cannot be reduced below 1)."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_疾駆＋",
+    "en": "At a Gallop+",
+    "help": "[Cavalry] Applies -2 to movement cost for terrain (cannot be reduced below 1)."
+   }
+  ]
+ },
+ {
+  "name": "Fianna",
+  "pid": "PID_フィアナ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_淑光",
+    "en": "Graceful Light",
+    "help": "When healing an ally with magic, reduces magic cost to 0. Trigger % = Lck."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_信仰の賜物",
+    "en": "Gift of Faith",
+    "help": "When healing an ally with magic, restores +20 HP. Trigger % = Lck."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_信仰の賜物＋",
+    "en": "Gift of Faith+",
+    "help": "When healing an ally with magic, restores +30 HP. Trigger % = Lck."
+   }
+  ]
+ },
+ {
+  "name": "Io",
+  "pid": "PID_イオ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_愛馬との連携",
+    "en": "With My Steed",
+    "help": "[Cavalry] If unit attacks first, grants Shld+3, Ddg+30 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_騎乗突撃",
+    "en": "Mounted Push",
+    "help": "[Cavalry] If unit attacks first, grants Hit+10 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_騎乗突撃＋",
+    "en": "Mounted Push+",
+    "help": "[Cavalry] If unit attacks first, grants Hit+10, Atk+3 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Gaitz",
+  "pid": "PID_ゲイツ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_助太刀",
+    "en": "Brave Assist",
+    "help": "Grants Def+3 to adjacent allies."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_牙閃",
+    "en": "Flashing Fang",
+    "help": "Grants Atk+4, Hit+50 when attacking. Trigger % = Dex ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_牙閃＋",
+    "en": "Flashing Fang+",
+    "help": "Grants Atk+7, Hit+100 when attacking. Trigger % = Dex."
+   }
+  ]
+ },
+ {
+  "name": "Dietrich",
+  "pid": "PID_ディートリヒ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_殺意",
+    "en": "Murderous Intent",
+    "help": "If unit attacks first, grants Crit+5 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 5,
+    "sid": "SID_獣の衝動",
+    "en": "Bestial Impulse",
+    "help": "After combat, grants Crit+2 until a unit makes a critical."
+   }
+  ]
+ },
+ {
+  "name": "Credna",
+  "pid": "PID_クレール",
+  "lv": 24,
+  "status": 3,
+  "personal": [
+   {
+    "sid": "SID_障壁（クレドナ）",
+    "en": "Hurdle",
+    "help": "Unit takes half damage when attacked. (Canceled after 2 attacks.)"
+   }
+  ],
+  "learned": [
+   {
+    "lv": 1,
+    "sid": "SID_夜光",
+    "en": "Predictive Sense",
+    "help": "If unit attacks first, grants Hit+20 to magic during combat."
+   },
+   {
+    "lv": 5,
+    "sid": "SID_業師",
+    "en": "Makeshift",
+    "help": "When using a combat art, reduces weapon durability cost to 0 during combat. Trigger % = Dex."
+   }
+  ]
+ },
+ {
+  "name": "Eshmel",
+  "pid": "PID_イシュマール",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_救世の光",
+    "en": "Light of Salvation",
+    "help": "Neutralizes Underworld Boon on foes within 2 spaces."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 45,
+    "sid": "SID_烈日の加護",
+    "en": "Scorching Sun",
+    "help": "Reduces damage done by undead foes to 0. Trigger % = Cha ÷ 2."
+   },
+   {
+    "lv": 60,
+    "sid": "SID_烈日の加護＋",
+    "en": "Scorching Sun+",
+    "help": "Reduces damage done by undead foes to 0. Trigger % = Cha."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_天柱スキル（イシュマール）",
+    "en": "Grasp Truths",
+    "help": "Allows use of increasingly powerful Blaze Arts as the Blaze Gauge fills."
+   }
+  ]
+ },
+ {
+  "name": "Castor",
+  "pid": "PID_カストール",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_暴風",
+    "en": "Windstorm",
+    "help": "If unit attacks first, grants Hit/Avo+15 during combat."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Centurio",
+  "pid": "PID_セントリオン",
+  "lv": 22,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_鋼玉の守護",
+    "en": "Sturdy Corundum",
+    "help": "For the first combat in enemy's phase, unit takes half damage."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Ursula",
+  "pid": "PID_ウーシュラ",
+  "lv": 18,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_商会の支配人",
+    "en": "Management Skills",
+    "help": "Allows storage access to unit and allies within 2 spaces."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_好機",
+    "en": "Seize the Chance",
+    "help": "Multiplies damage by 1.3 when attacking. Trigger % = Lck ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_好機＋",
+    "en": "Seize the Chance+",
+    "help": "Multiplies damage by 1.5 when attacking. Trigger % = Lck ÷ 2."
+   }
+  ]
+ },
+ {
+  "name": "Alexandra",
+  "pid": "PID_アレキサンドラ",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_白銀の乙女",
+    "en": "Silver Maiden",
+    "help": "Grants Hit/Avo+5 to unit for each adjacent ally."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_飛翔",
+    "en": "Soar",
+    "help": "If unit is on inaccessible terrain, grants AS+3."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_飛翔＋",
+    "en": "Soar+",
+    "help": "If unit is on inaccessible terrain, grants AS+5."
+   }
+  ]
+ },
+ {
+  "name": "Simon",
+  "pid": "PID_シモン",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_死にそびれ",
+    "en": "Close Call",
+    "help": "If unit's HP ≥ 2 and damage would reduce it to 0, leaves unit with 1 HP. Trigger % = Lck."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_悪運",
+    "en": "Devil's Luck",
+    "help": "After defeating a foe, grants Lck+1 until the end of the map. (Max +10)"
+   },
+   {
+    "lv": 35,
+    "sid": "SID_悪運＋",
+    "en": "Devil's Luck+",
+    "help": "After defeating a foe, grants Lck+2 until the end of the map. (Max +10)"
+   }
+  ]
+ },
+ {
+  "name": "Peppe",
+  "pid": "PID_ペペ",
+  "lv": 20,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_狩人の待ち伏せ",
+    "en": "Hunter's Snare",
+    "help": "In enemy's phase, if foe is damaged, unit attacks first during combat. Trigger % = Spd."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_王の威光",
+    "en": "King's Majesty",
+    "help": "If foe is damaged, grants Atk+2, Crit+5 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_王の威光＋",
+    "en": "King's Majesty+",
+    "help": "If foe is damaged, grants Atk+4, Crit+10 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Sofia",
+  "pid": "PID_ソフィア",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_治癒の心得",
+    "en": "Healing Knowledge",
+    "help": "When healing an ally with magic, restores +10 HP."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_遠隔治癒",
+    "en": "Distant Healing",
+    "help": "Grants Rng+1 to healing magic."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_遠隔治癒＋",
+    "en": "Distant Healing+",
+    "help": "Grants Rng+2 to healing magic."
+   }
+  ]
+ },
+ {
+  "name": "Nuzzuo",
+  "pid": "PID_ヌッツォ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_部族の秘技",
+    "en": "Har Hali Wisdom",
+    "help": "If unit is effective against foe, grants Atk+3 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_秘奥",
+    "en": "Precision Strike",
+    "help": "If unit is effective against foe, grants Hit+10 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_秘奥＋",
+    "en": "Precision Strike+",
+    "help": "If unit is effective against foe, grants Hit+20 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Dadao",
+  "pid": "PID_ダイトウ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_一発勝負",
+    "en": "One Chance",
+    "help": "If unit and foe cannot make a follow-up, grants Atk+5 to unit during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_全力",
+    "en": "Full Strength",
+    "help": "Multiplies damage by 1.3 when attacking. Trigger % = Str ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_全力＋",
+    "en": "Full Strength+",
+    "help": "Multiplies damage by 1.5 when attacking. Trigger % = Str ÷ 2."
+   }
+  ]
+ },
+ {
+  "name": "Anna",
+  "pid": "PID_アンナ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_戦象の進撃",
+    "en": "Elephant Rush",
+    "help": "[Cavalry] If unit is an elephant rider, grants +1 use to Staggering Blows."
+   },
+   {
+    "sid": "SID_冷静沈着",
+    "en": "Steady Hands",
+    "help": "If foe attacks first, grants AS+3, Avo+10 to unit during combat."
+   },
+   {
+    "sid": "SID_猪突猛進",
+    "en": "Headlong Rush",
+    "help": "If unit attacks first, grants AS+3, Hit+10 during combat."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Esmeralda",
+  "pid": "PID_エスメラルダ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_怪力",
+    "en": "Brawn",
+    "help": "Reduces Wt of unit's equipment to 80%."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_槍投げの達人",
+    "en": "Throwing Arm",
+    "help": "If throwing a spear, grants Hit+10, Atk+2 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_槍投げの達人＋",
+    "en": "Throwing Arm+",
+    "help": "If throwing a spear, grants Hit+20, Atk+4 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Catania",
+  "pid": "PID_カターニャ",
+  "lv": 22,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_疾風",
+    "en": "Punishing Squall",
+    "help": "If AS ≥ foe's AS+3, grants Hit+20 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_風を味方に",
+    "en": "Wind My Friend",
+    "help": "If AS ≥ foe's AS+5, grants Atk+3 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_風を味方に＋",
+    "en": "Wind My Friend+",
+    "help": "If AS ≥ foe's AS+5, grants Atk+3, and if AS ≥ foe's AS+8, grants Avo+20 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Benditz",
+  "pid": "PID_ベンディッツ",
+  "lv": 21,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_車上の戦闘術",
+    "en": "Wheeled Warrior",
+    "help": "[Cavalry] If unit is a charioteer, grants Hit+20."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_戦車乗り",
+    "en": "Chariot Stagger",
+    "help": "If unit is a charioteer, grants +1 uses to staggering blows."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_戦車乗り＋",
+    "en": "Chariot Stagger+",
+    "help": "If unit is a charioteer, grants +2 uses to staggering blows."
+   }
+  ]
+ },
+ {
+  "name": "Peter",
+  "pid": "PID_ピーテル",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_狙い撃ち",
+    "en": "Steady Aim",
+    "help": "Grants Rng+1 when attacking with a bow combat art."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_誤差修正",
+    "en": "Correct for Drift",
+    "help": "If unit's hit % ≥ 90%, grants Hit+10 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_誤差修正＋",
+    "en": "Correct for Drift+",
+    "help": "If unit's hit % ≥ 75%, grants Hit+20 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Dante",
+  "pid": "PID_ダンテ",
+  "lv": 21,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_戦場の作劇",
+    "en": "Stage Directions",
+    "help": "Grants Ddg+10 to allies within 2 spaces during their combats. Trigger % = ally's Cha ÷ 2."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_追加演出",
+    "en": "Dramatic Effect",
+    "help": "When Stage Directions triggers, grants Hit+10 to target allies."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_追加演出＋",
+    "en": "Dramatic Effect+",
+    "help": "When Stage Directions triggers, grants Hit/Crit+10 to target allies."
+   }
+  ]
+ },
+ {
+  "name": "Leda",
+  "pid": "PID_レダ",
+  "lv": 23,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_闇討ち",
+    "en": "Blindside",
+    "help": "If unit attacks first, cannot be countered during combat. Trigger % = Spd ÷ 2."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 35,
+    "sid": "SID_即興",
+    "en": "Improviso",
+    "help": "After using Blaze Arts during Overblaze, unit can attack."
+   }
+  ]
+ },
+ {
+  "name": "Yang Jie",
+  "pid": "PID_ヨーカイ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_破戒僧",
+    "en": "Monkly Havoc",
+    "help": "After defeating a foe, unit recovers HP equal to max HP. Trigger % = Lck ÷ 2."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_活力結界",
+    "en": "Robust Health",
+    "help": "Grants Shld+3 when attacked. Trigger % = unit's remaining HP."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_活力結界＋",
+    "en": "Robust Health+",
+    "help": "Grants Shld+5 when attacked. Trigger % = unit's remaining HP."
+   }
+  ]
+ },
+ {
+  "name": "Noctula",
+  "pid": "PID_ノクチュラ",
+  "lv": 26,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_集中",
+    "en": "Warrior's Clarity",
+    "help": "After combat, grants Avo+3 until unit's next phase."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_ゾーン",
+    "en": "Attuned",
+    "help": "When Warrior's Clarity triggers, grants Avo+10 until unit's next phase. Trigger % = Spd ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_ゾーン＋",
+    "en": "Attuned+",
+    "help": "When Warrior's Clarity triggers, grants Avo+10 until unit's next phase. Trigger % = Spd."
+   }
+  ]
+ },
+ {
+  "name": "Talimun",
+  "pid": "PID_タリムーン",
+  "lv": 22,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_冒険王の英運",
+    "en": "Swashbuckler's Luck",
+    "help": "Grants Lck+3."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_勝利の風",
+    "en": "Winds of Victory",
+    "help": "Grants Hit+15 when attacking. Grants Avo+15 when attacked. Trigger % = Lck."
+   }
+  ]
+ },
+ {
+  "name": "Ninae",
+  "pid": "PID_ニネ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_精霊の声",
+    "en": "Spirits' Voices",
+    "help": "If foe uses magic, grants Hit/Avo+10 to unit during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_精霊の導き",
+    "en": "Spirits' Guidance",
+    "help": "Grants Spirits' Voices to adjacent allies."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_精霊の導き＋",
+    "en": "Spirits' Guidance+",
+    "help": "Grants Spirits' Voices to allies within 2 spaces."
+   }
+  ]
+ },
+ {
+  "name": "Guzran",
+  "pid": "PID_グザラン",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_気分屋",
+    "en": "Hot-Headed",
+    "help": "Grants one of Hit+10, Avo+10, or Crit+10 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_気分は上々",
+    "en": "Top Form",
+    "help": "Changes the effect of Hot-Headed to grant +15."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_気分は上々＋",
+    "en": "Top Form+",
+    "help": "Changes the effect of Hot-Headed to grant +20."
+   }
+  ]
+ },
+ {
+  "name": "Mu",
+  "pid": "PID_ムウ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_成長の兆し",
+    "en": "Signs of Growth",
+    "help": "When unit levels up, grants enhanced basic stat growth."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_強戦士の血",
+    "en": "Warrior's Blood",
+    "help": "Grants stat increase based on equipped weapon type."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_強戦士の血＋",
+    "en": "Warrior's Blood+",
+    "help": "Grants a large stat increase based on equipped weapon type."
+   }
+  ]
+ },
+ {
+  "name": "Fabio",
+  "pid": "PID_ファビオ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_闇呼び",
+    "en": "Dark Calling",
+    "help": "Inflicts Ddg-5 on adjacent foes."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_闇の秘術",
+    "en": "Dark Secrets",
+    "help": "Extends range of Dark Calling to 2 spaces."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_闇の秘術＋",
+    "en": "Dark Secrets+",
+    "help": "Extends range of Dark Calling to 3 spaces."
+   }
+  ]
+ },
+ {
+  "name": "Majide",
+  "pid": "PID_マジーデ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_暴れ斧",
+    "en": "Hellbent Axe",
+    "help": "When equipped with an axe, grants Str+3."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_恐れ知らず",
+    "en": "Fear Nothing",
+    "help": "If unit attacks first, grants Atk+3 at cost of Avo-30 to unit during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_恐れ知らず＋",
+    "en": "Fear Nothing+",
+    "help": "If unit attacks first, grants Atk+6 at cost of Avo-30 to unit during combat."
+   }
+  ]
+ },
+ {
+  "name": "Halvin",
+  "pid": "PID_ハルヴィン",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_順応",
+    "en": "Adaptability",
+    "help": "After combat, grants Hit+2 until the end of the map. (Max +30)"
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_足止め",
+    "en": "Halt Advance",
+    "help": "After combat, if unit attacked first, inflicts Spd-2 on foe through their next combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_足止め＋",
+    "en": "Halt Advance+",
+    "help": "After combat, if unit attacked first, inflicts Spd-3 on foe through their next combat."
+   }
+  ]
+ },
+ {
+  "name": "Cai",
+  "pid": "PID_カイ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_活発",
+    "en": "Brio",
+    "help": "Grants Mov+1."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 35,
+    "sid": "SID_冥炎の主",
+    "en": "Flamekeeper",
+    "help": "Unit and all allies are unaffected by Underworld Flames and take half damage from attacks while in Underworld Flames."
+   }
+  ]
+ },
+ {
+  "name": "Loretta",
+  "pid": "PID_ロレッタ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_心の余裕",
+    "en": "Steadfast",
+    "help": "If unit's HP ≥ 50%, grants Avo+10 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_絶好調",
+    "en": "Peak Form",
+    "help": "If unit's HP = 100%, grants Atk+3 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_絶好調＋",
+    "en": "Peak Form+",
+    "help": "If unit's HP = 100%, grants Atk+3, Avo+10 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Anatolia",
+  "pid": "PID_アナトリア",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_流気功１",
+    "en": "Celestial Flow",
+    "help": "Grants Avo+3."
+   },
+   {
+    "sid": "SID_流気功２",
+    "en": "Celestial Flow",
+    "help": "Grants Avo+3."
+   },
+   {
+    "sid": "SID_流気功３",
+    "en": "Celestial Flow",
+    "help": "Grants Avo+3."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 25,
+    "sid": "SID_天柱スキル（アナトリア）",
+    "en": "Grasp Truths",
+    "help": "Allows use of increasingly powerful Blaze Arts as the Blaze Gauge fills."
+   },
+   {
+    "lv": 5,
+    "sid": "SID_連貫円滑",
+    "en": "Continuum",
+    "help": "When unit avoids an attack, restores 5 HP to unit."
+   },
+   {
+    "lv": 20,
+    "sid": "SID_連貫円滑＋",
+    "en": "Continuum+",
+    "help": "When unit avoids an attack, restores 10 HP to unit."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_経路増築",
+    "en": "Meridian Expansion",
+    "help": "After defeating a foe, grants max HP+2 until the end of the map. (Max +10)"
+   }
+  ]
+ },
+ {
+  "name": "Buccar",
+  "pid": "PID_バッカニア",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_守護騎士の務め",
+    "en": "Guardian's Duty",
+    "help": "Reduces damage to 90% when attacked."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_返礼の一撃",
+    "en": "Retaliatory Blow",
+    "help": "If foe attacks first, multiplies unit's damage by 1.3 when attacking. Trigger % = Dex ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_返礼の一撃＋",
+    "en": "Retaliatory Blow+",
+    "help": "If foe attacks first, multiplies unit's damage by 1.3 when attacking. Trigger % = Dex."
+   }
+  ]
+ },
+ {
+  "name": "Lysander",
+  "pid": "PID_ライサンダー",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_疾走攻撃",
+    "en": "Racing Attack",
+    "help": "If unit attacks first, grants Avo+15 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_加速",
+    "en": "Accelerate",
+    "help": "After defeating a foe, grants Spd+1 until the end of the map. (Max +10)"
+   },
+   {
+    "lv": 35,
+    "sid": "SID_加速＋",
+    "en": "Accelerate+",
+    "help": "After defeating a foe, grants Spd+2 until the end of the map. (Max +10)"
+   }
+  ]
+ },
+ {
+  "name": "Kiroc",
+  "pid": "PID_キロイカ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_暴虐",
+    "en": "Tyranny",
+    "help": "If foe has a status effect, grants Atk+3, Crit+10 to unit during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_威迫",
+    "en": "Menace",
+    "help": "Halves foe's Ddg during combat. Trigger % = Cha ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_威迫＋",
+    "en": "Menace+",
+    "help": "Halves foe's Ddg during combat. Trigger % = Cha."
+   }
+  ]
+ },
+ {
+  "name": "Kalla",
+  "pid": "PID_カーラ",
+  "lv": 19,
+  "status": 3,
+  "personal": [
+   {
+    "sid": "SID_狙撃大回避（カーラ）",
+    "en": "Great Sniper Evasion",
+    "help": "Grants Avo+100 during combat with a foe 2+ spaces away."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Sha Lan",
+  "pid": "PID_サラン",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_引き留め役",
+    "en": "Cooler Heads",
+    "help": "After using Draw Back, unit can use assist magic."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_注意喚起",
+    "en": "Watchfulness",
+    "help": "Grants Spd+2 to adjacent allies."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_注意喚起＋",
+    "en": "Watchfulness+",
+    "help": "Grants Spd+4 to adjacent allies."
+   }
+  ]
+ },
+ {
+  "name": "Bertrand",
+  "pid": "PID_ベルトラン",
+  "lv": 22,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_鎧葬流",
+    "en": "Requiem Style",
+    "help": "Unit makes a follow-up regardless of AS during combat. Trigger % = Str ÷ 2."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 5,
+    "sid": "SID_後の先",
+    "en": "Go No Sen",
+    "help": "In enemy's phase, unit attacks first during combat. Trigger % = Str."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_先の先",
+    "en": "Sen No Sen",
+    "help": "If unit attacks first, unit's follow-up occurs before foe's counter during combat. Trigger % = Dex."
+   }
+  ]
+ },
+ {
+  "name": "Mars",
+  "pid": "PID_マーズ",
+  "lv": 19,
+  "status": 3,
+  "personal": [
+   {
+    "sid": "SID_戦神の眼",
+    "en": "Warrior's Eyes",
+    "help": "Grants Avo+20 during combat against a foe 2+ spaces away."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 1,
+    "sid": "SID_剣必殺＋１０",
+    "en": "Sword Crit  SkillPlus_10",
+    "help": "When equipped with a sword, grants Crit+10."
+   },
+   {
+    "lv": 1,
+    "sid": "SID_残心",
+    "en": "Ever Vigilant",
+    "help": "After defeating a foe with a critical attack, restores a little HP to unit."
+   }
+  ]
+ },
+ {
+  "name": "Smyrnos",
+  "pid": "PID_スミルノス",
+  "lv": 19,
+  "status": 3,
+  "personal": [
+   {
+    "sid": "SID_大魔結界",
+    "en": "Dilute Magic",
+    "help": "Unit takes half damage when attacked with a magical attack."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Orchel",
+  "pid": "PID_オルヘル",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_機械の体",
+    "en": "Solid and Sturdy",
+    "help": "Grants Def+5. Unit is armored. Cannot change to cavalry or flying."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 5,
+    "sid": "SID_調魂",
+    "en": "Harmonic Soul",
+    "help": "When healing an ally with magic, restores a little HP to unit."
+   },
+   {
+    "lv": 20,
+    "sid": "SID_調魂＋",
+    "en": "Harmonic Soul+",
+    "help": "When healing an ally with magic, restores some HP to unit."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_機構共鳴",
+    "en": "Self-Repair",
+    "help": "At start of unit's phase during Overblaze, restores a lot of HP to unit."
+   }
+  ]
+ },
+ {
+  "name": "Tahonia",
+  "pid": "PID_タホウニア",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_ピュトーンの流儀",
+    "en": "Python Technique",
+    "help": "When using a gauntlet combat art, unit makes a follow-up regardless of AS during combat. Trigger % = Str."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Lilian",
+  "pid": "PID_リリアン",
+  "lv": 22,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_安全策",
+    "en": "Safety First",
+    "help": "If foe cannot counter, grants Hit+10 to unit during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_なんかいい感じ",
+    "en": "Upper Hand",
+    "help": "If unit's hit % = 100, grants Atk+3 when attacking."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_なんかいい感じ＋",
+    "en": "Upper Hand+",
+    "help": "If unit's hit % = 100, grants Atk+5 when attacking."
+   }
+  ]
+ },
+ {
+  "name": "Klapka",
+  "pid": "PID_クラプカ",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_銀の精神",
+    "en": "Spirit of Silver",
+    "help": "After combat, grants Def+1 until the end of the map. (Max +10) Trigger % = Def."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Ludia",
+  "pid": "PID_ルルディヤー",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_はやぶさ",
+    "en": "Falcon",
+    "help": "If unit attacks first, grants AS+3 during combat."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_見切り",
+    "en": "Perception",
+    "help": "If unit can make a follow-up, grants Avo+10 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_見切り＋",
+    "en": "Perception+",
+    "help": "If unit can make a follow-up, grants Avo+20 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Sirocco",
+  "pid": "PID_シロッコ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_女神の恩寵",
+    "en": "Goddess's Favor",
+    "help": "After combat, restores 5 HP to unit."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_風任せ",
+    "en": "Wind's Caprice",
+    "help": "Grants one of Avo+1, Avo+5, or Avo+20 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_風任せ＋",
+    "en": "Wind's Caprice+",
+    "help": "Grants one of Avo+1, Avo+5, Avo+20, or Avo+30 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Bonaventure",
+  "pid": "PID_ボナパルテ",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_入れ知恵",
+    "en": "Sage Advice",
+    "help": "Grants Dex+3 to adjacent allies."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_補足説明",
+    "en": "Additional Intel",
+    "help": "Grants Hit+10 to adjacent allies during their combats. Trigger % = Dex ÷ 2."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_補足説明＋",
+    "en": "Additional Intel+",
+    "help": "Grants Hit+20 to adjacent allies during their combats. Trigger % = Dex."
+   }
+  ]
+ },
+ {
+  "name": "Zarcone",
+  "pid": "PID_ザーコネ",
+  "lv": 20,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_斧包丁",
+    "en": "Hatchet Man",
+    "help": "When equipped with an axe, grants Hit+10."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_卑劣",
+    "en": "Vulgar Conduct",
+    "help": "If foe's HP ≤ 50%, grants Hit+20 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_卑劣＋",
+    "en": "Vulgar Conduct+",
+    "help": "If foe's HP ≤ 50%, grants Hit+20, Atk+3 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Hong Hua",
+  "pid": "PID_コウカ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_朱き魔力",
+    "en": "Zhu Ming",
+    "help": "When equipped with magic, grants Hit+10."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 50,
+    "sid": "SID_魔力増幅",
+    "en": "Amplify Magic",
+    "help": "After combat, grants Atk+4 through unit's next combat. Trigger % = Mag ÷ 2"
+   },
+   {
+    "lv": 60,
+    "sid": "SID_魔力増幅＋",
+    "en": "Amplify Magic+",
+    "help": "After combat, grants Atk+7 through unit's next combat. Trigger % = Mag ÷ 2"
+   },
+   {
+    "lv": 45,
+    "sid": "SID_彷徨える壁",
+    "en": null,
+    "help": null
+   },
+   {
+    "lv": 48,
+    "sid": "SID_硝子の車輪",
+    "en": null,
+    "help": null
+   }
+  ]
+ },
+ {
+  "name": "Nathan",
+  "pid": "PID_ネイサン",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_猪突猛進",
+    "en": "Headlong Rush",
+    "help": "If unit attacks first, grants AS+3, Hit+10 during combat."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Diego",
+  "pid": "PID_ディエゴ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_用心棒",
+    "en": "Caretaker",
+    "help": "Adjacent allies cannot suffer a follow-up during combat. Trigger % = Res."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_容赦無し",
+    "en": "No Mercy",
+    "help": "Grants Hit/Crit+5 when making a follow-up."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_容赦無し＋",
+    "en": "No Mercy+",
+    "help": "Grants Hit/Crit+10 when making a follow-up."
+   }
+  ]
+ },
+ {
+  "name": "Jurah",
+  "pid": "PID_ジュラ",
+  "lv": 20,
+  "status": 3,
+  "personal": [
+   {
+    "sid": "SID_神威の肉体",
+    "en": "Divine Protection",
+    "help": "If unit's HP ≥ 2 and damage would reduce it to 0, leaves unit with 1 HP."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Inyoni",
+  "pid": "PID_イニオニ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_強弓使い",
+    "en": "Heavy-Bow User",
+    "help": "When equipped with a bow, grants Str+3."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_ぶち抜き",
+    "en": "Pierce",
+    "help": "Grants Atk+2, Crit+5 when attacking with a bow combat art."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_ぶち抜き＋",
+    "en": "Pierce+",
+    "help": "Grants Atk+4, Crit+10 when attacking with a bow combat art."
+   }
+  ]
+ },
+ {
+  "name": "Olympia",
+  "pid": "PID_オリンピア",
+  "lv": 19,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_負けず嫌い",
+    "en": "Competitive Zeal",
+    "help": "When equipped with magic, grants Crit+10."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_情動のリザイア",
+    "en": "Ardent Nosferatu",
+    "help": "When using Nosferatu, grants Atk+3, Crit+5 during combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_情動のリザイア＋",
+    "en": "Ardent Nosferatu+",
+    "help": "When using Nosferatu, grants Atk+5, Crit+10 during combat."
+   }
+  ]
+ },
+ {
+  "name": "Tialla",
+  "pid": "PID_ティアラ",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_軍師の才",
+    "en": "Tactician's Wit",
+    "help": "Grants Rng+1 to combat arts usable on allies."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 20,
+    "sid": "SID_軍師の炯眼",
+    "en": "Tactician's Insight",
+    "help": "After combat, if unit attacked first, inflicts Avo-5 on foe through unit's next combat."
+   },
+   {
+    "lv": 35,
+    "sid": "SID_軍師の炯眼＋",
+    "en": "Tactician's Insight+",
+    "help": "After combat, if unit attacked first, inflicts Avo-10 on foe through unit's next combat."
+   }
+  ]
+ },
+ {
+  "name": "Creek",
+  "pid": "PID_キリーク",
+  "lv": 22,
+  "status": 2,
+  "personal": [
+   {
+    "sid": "SID_冷静沈着",
+    "en": "Steady Hands",
+    "help": "If foe attacks first, grants AS+3, Avo+10 to unit during combat."
+   }
+  ],
+  "learned": []
+ },
+ {
+  "name": "Troy",
+  "pid": "PID_トロイア",
+  "lv": 19,
+  "status": 1,
+  "personal": [
+   {
+    "sid": "SID_雲手",
+    "en": "Yun Shou",
+    "help": "When equipped with gauntlets, grants Hit+10."
+   }
+  ],
+  "learned": [
+   {
+    "lv": 50,
+    "sid": "SID_モディファイ",
+    "en": "Modified Weapon",
+    "help": "When equipped with Zerberus, attacks are effective vs. flying."
+   },
+   {
+    "lv": 60,
+    "sid": "SID_モディファイ＋",
+    "en": "Modified Weapon+",
+    "help": "When equipped with Zerberus, attacks are effective+ vs. flying."
+   }
+  ]
+ }
+]

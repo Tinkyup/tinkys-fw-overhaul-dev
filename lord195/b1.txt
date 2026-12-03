@@ -1,0 +1,4 @@
+Part_Ism_3 GameUserData records 73 names 73
+  no slot found: Credna
+  to fix 18 ['Anatolia', 'Anna', 'Castor', 'Dante', 'Diego', 'Dietrich', 'Eshmel', 'Guzran', 'Hong Hua', 'Majide', 'Mars', 'Ninae', 'Noctula', 'Orchel', 'Tahonia', 'Tialla', 'Troy', 'Ultand'] new pool entries 14
+  after: planned units wrong [('Credna', '?')] | shared [] | editor units 73
