@@ -12,7 +12,8 @@ Patch (base IPS, records in bak_skillinfo/written.json):
   0x15B1DB8 'mov w10,#3' -> 'mov w10,#4' (w10 is only stored to [sp+0x78] at 0x15B1DDC, then overwritten at 0x15B1DE8).
   0x15B1DD8 'str w12,[sp,#0x60]' -> b stub 'mov w16,#3; str w16,[sp,#0x60]; b 0x15B1DDC' (w12 stays 1 for the Ride count
       and the Equip kind; x16 is not used in 0x15B1D80).
-Order of rows (real personal before display rows) is ability_views_code.py's walk change."""
+Order of rows (real personal before display rows) is ability_views_code.py's walk change.
+Owner 2026-12-03: empty L_Person01 / L_Person02 are hidden after the fill so the rows below move up (see COL below)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_skillinfo/'; os.makedirs(BK, exist_ok=True)
@@ -56,10 +57,36 @@ G = Gaps(0x1500000, 0x1600000)
 labels, code = G.assemble([('L', 'ST'), 'mov w16,#3', 'str w16,[sp,#0x60]', 'b @0x15b1ddc'])
 code[JOB] = gapasm.asm('mov w10,#4')
 code[PER] = b(PER, labels['ST'], False)
+# ---- owner 2026-12-03: empty extra personal rows collapse. After the Person entry (table offset [sp+8] == 0) the walk's
+# row counter [x29-0x18] holds how many personal rows were filled (0x15B2110 zeroes it, callback 0x15DFA50 counts).
+# L_Person01 / L_Person02 get pane visibility = (row index < count) through 0x1593C40(panel [sp], pane name, on): it
+# finds the pane under the panel's root (0x15924E0) and sets pane flag bit 0 (+0x58). The alignment's child test
+# 0x56C520 leaves out panes without bit 0 (0x56C724 / 0x56C844 / 0x56CAD0 / 0x56CADC), so the rows below move up.
+# L_Person00 is left as the game draws it (empty when the unit has no personal, as before).
+COL = 0x15b1e64
+chk(COL, 'ldr x11, [sp, #8]'); chk(0x15b1e68, 'add x11, x11, #0x18'); chk(0x15b2110, 'stur wzr, [x29, #-0x18]')
+chk(0x15b216c, 'sub x8, x29, #0x18'); chk(0x15b1e2c, 'str x0, [sp]'); chk(0x1593d0c, 'ldrb w8, [x0, #0x58]')
+chk(0x1593d10, 'bfxil w8, w19, #0, #1'); chk(0x56c5d0, 'ldrb w22, [x20, #0x58]')
+assert cover(COL) is None
+def data(bs):
+    g = G.G[G.i]; G.i += 1; bs = bs.ljust(28, b'\0'); assert len(bs) <= 28
+    for k in range(7):
+        assert struct.unpack_from('<I', mem, g + 4 * k)[0] == 0; code[g + 4 * k] = struct.unpack_from('<I', bs, 4 * k)[0]
+    return g
+N1 = data(b'L_Person01\0'); N2 = data(b'L_Person02\0')
+it = [('L', 'CH'), 'ldr x11,[sp,#8]', 'cbnz x11,{CHx}', 'ldur w9,[x29,#-0x18]', 'ldr x0,[sp]',
+      'sub sp,sp,#0x20', 'str x0,[sp]', 'str w9,[sp,#8]']
+for k, nm in ((1, N1), (2, N2)):
+    it += (['ldr x0,[sp]', 'ldr w9,[sp,#8]'] if k == 2 else []) + \
+          ['adrp x1,%#x' % (nm & ~0xfff), 'add x1,x1,#%#x' % (nm & 0xfff), 'cmp w9,#%d' % k, 'cset w2,gt', 'bl @0x1593c40']
+it += ['add sp,sp,#0x20', 'ldr x11,[sp,#8]', ('L', 'CHx'), 'b @0x15b1e68']
+l2, c2 = G.assemble(it); code.update(c2); labels.update(l2)
+code[COL] = b(COL, labels['CH'], False)
 new = {}
 for a, x in code.items():
     o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print('stub', hex(labels['ST']), 'words', len(new))
+print('stub', hex(labels['ST']), 'collapse', hex(labels['CH']), 'names', hex(N1), hex(N2), 'words', len(new))
 for a in sorted(code):
+    if a in (N1, N2) or N1 < a < N1 + 28 or N2 < a < N2 + 28: continue
     i = next(md.disasm(struct.pack('<I', code[a]), a)); print('  %08x %s %s' % (a, i.mnemonic, i.op_str))

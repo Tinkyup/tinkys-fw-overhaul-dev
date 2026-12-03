@@ -6338,3 +6338,20 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: the game teaches Lv 1 learn rows when the unit is created; that holds for the base game's 59 Lv 1 personal
   rows, but no base-game Lv 1 row is a 種類 1 ability (the mod already has one: LID_マーズ SID_残心). His personal section now
   shows Divine Protection only.
+
+## Unit-detail panel: empty extra personal rows collapse (owner 2026-12-03 choice "Collapse empty rows"; untested)
+- Follows the investigation above: the panel's empty rows can't be seen, so the owner chose to hide empty extra personal
+  rows and let the class rows move up. The panel shows 1 to 3 personal rows: L_Person00 always (empty for a unit with no
+  personal, as in the base game), L_Person01 / L_Person02 only when the walk filled them.
+- p1rec/skillinfo_rows_code.py (in place; records in p1rec/bak_skillinfo/written.json, now 45 words): 0x15B1E64 'ldr x11,[sp,#8]'
+  -> stub 0x15C7164. After the Person entry ([sp+8] == 0) it reads the walk's row counter [x29-0x18] (zeroed at 0x15B2110,
+  counted by callback 0x15DFA50) and calls 0x1593C40(panel [sp], "L_Person01", count > 1) and (…, "L_Person02", count > 2),
+  then goes on at 0x15B1E68 as the game. Pane names are its own strings at 0x15B2304 / 0x15C2984.
+- From the code: 0x1593C40 finds the pane under the panel's root (0x15924E0) and sets pane flag bit 0 (visible, +0x58). The
+  alignment's child test 0x56C520 returns "not laid out" for a pane without bit 0 in all its branches (0x56C724, 0x56C844,
+  0x56CAD0, 0x56CADC), so hidden rows take no space. A row shown again for the next unit is set visible by the same call.
+- Checks: no overlap with any IPS under out143 (all option folders); every bak_*/written.json record present; no overlaps in
+  the base IPS; disassembly of the stub read back.
+- Not verified in game: the help cursor still links Person00 -> Person01 -> Person02 -> Job00 by pane name; whether it skips a
+  hidden row or stops on it is not known.
+- Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
