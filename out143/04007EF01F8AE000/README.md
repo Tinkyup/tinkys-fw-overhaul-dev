@@ -167,7 +167,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard 
 
 ## Items and looks
 
-- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own outfit → own Part 1-2 look → own Part 3 look, and for 17 characters a fifth, alternate look (e.g. Orchel's disguise, Castor's knight armour, Leda dressed up). Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
+- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 17 characters, e.g. Orchel's disguise, Castor's knight armour, Leda dressed up) → back to class outfit. The first press gives the class outfit. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
 
 - **Items:**
   - Weapons last longer.

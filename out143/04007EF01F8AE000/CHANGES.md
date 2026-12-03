@@ -6779,3 +6779,17 @@ Found by comparing every hub table and message file against the game's regular r
   outfit button. Pack: Tinkys FW Overhaul v1.7.zip (package.sh release: 4 x "problems [] 0", exit 0).
 - 1.7 = everything after the 1.6 baseline (b86c544, last entry "Orpheus: unknown Orpheus portrait"): from "Lyrah's defeat /
   retreat line" through "Per-unit outfit choice: value 5" above. Player changelog: release/changelog_1.7.md.
+
+## Outfit button order: class -> Part 1-2 -> Part 3 (if any) -> alternate (if any) (owner 2026-12-03; untested)
+- Owner: order 1 class outfit, 2 own Part 1-2 look, 3 own Part 3 look (skip when the unit has none), 4 the chosen alternate;
+  first press from the automatic setting -> class outfit; "has a Part 3 look" = the rule below (owner approved).
+- p1rec/outfit_alt_data.py: P3_PIDS = the 49 main PIDs (no '_' after PID_) whose Person AID appears with FWT3 in a 条件
+  alternative of the merged AssetTable. The package-time run asserts the list still matches the table (before FWALT rows).
+  Not in it, so step 3 is skipped: e.g. Eshmel, Lyrah, Maria, Castor, Gladius, Benditz, Tahonia, Majide.
+- p1rec/outfit_cycle_code.py (previous outfit_cycle_code.before_order.py; now 562 words): hook moved from 0x149D858 to
+  0x149D850 (the game's 1 -> 2): 1 -> 3, 3 -> 4 (P3_PIDS) / 5 (alt PIDS) / 1, 4 -> 5 / 1, other values (0, old 2, 5) -> 1;
+  0x149D868 (first step with no stored value, from 0x149D838 / 0x149D848) -> 1. Lists compared on the low 32 bits of the
+  衣装 hash, asserted unique over all 2925 Person rows. Value 2 still works (MV / FT unchanged) but the button skips it.
+- Not verified in game: the order; whether a unit's Part 3 look differs visibly in every class (the rule only shows that a
+  Part 3-only row exists for its AID; some rows may change one part only).
+- package.sh release: 4 x "problems [] 0", exit 0 ("part 3 looks: persons 49"); second run of the code script identical.

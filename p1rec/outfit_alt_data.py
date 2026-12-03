@@ -6,7 +6,8 @@ same row: V -> FWALT (the per-person key outfit_cycle_code.py adds while the per
 own AID present (added when the alternative had none, e.g. Theodora's weapon rows; Lyrah's copies use her own AID_FW_ライラー
 instead of the story Raksha's AID_ライラー). The existing alternatives are unchanged; no rows are added.
 Not included: Eishet 'Iliana' (AID_イリアナ is only on her normal look row 2223, so it would look the same); Cai (owner: none).
-PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here."""
+PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
+and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
 import sys, struct
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p)
 # (variant tag, AID the variant rows use, the character's own AID, main PID)
@@ -28,6 +29,18 @@ PICKS = [('AID_ディートリヒマント無し', 'AID_ディートリヒ', 'AI
          ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ'),
          ('AID_ムウおめかし', 'AID_ムウ', 'AID_ムウ', 'PID_ムウ')]
 PIDS = [p[3] for p in PICKS]
+# Owner 2026-12-03 (button order class -> P1-2 -> P3 (skip if none) -> alternate): the main PIDs (no '_' after PID_) whose
+# Person AID (field 137) appears with FWT3 in a 条件 alternative of the merged AssetTable, i.e. the unit has a Part 3-only
+# model row. outfit_cycle_code.py reads it; the package-time run below asserts it still matches the table.
+P3_PIDS = [
+    'PID_アナトリア', 'PID_アレキサンドラ', 'PID_イオ', 'PID_イニオニ', 'PID_ウルタンド', 'PID_ウーシュラ', 'PID_エスメラルダ',
+    'PID_オリンピア', 'PID_オルヘル', 'PID_カイ', 'PID_カターニャ', 'PID_キリーク', 'PID_ギルキルス', 'PID_ゲイツ',
+    'PID_コウカ', 'PID_ゴライアス', 'PID_サラン', 'PID_シモン', 'PID_シロッコ', 'PID_ジャスミン', 'PID_セオドラ',
+    'PID_セテス', 'PID_ソフィア', 'PID_タリムーン', 'PID_ダイトウ', 'PID_ダンテ', 'PID_ティアラ', 'PID_ディエゴ',
+    'PID_ディートリヒ', 'PID_トビヤス', 'PID_ナジャ', 'PID_ヌディーヌ', 'PID_ノクチュラ', 'PID_ハルヴィン', 'PID_バッカニア',
+    'PID_ピーテル', 'PID_ファビオ', 'PID_フィアナ', 'PID_ベルトラン', 'PID_ペペ', 'PID_ボナパルテ', 'PID_マクシム',
+    'PID_ミカエラ', 'PID_ムウ', 'PID_ライサンダー', 'PID_リリアン', 'PID_ルルディヤー', 'PID_レダ', 'PID_ロレッタ',
+]
 if __name__ == '__main__':
     from isfile import IsFile
     from isschema import Schema
@@ -46,6 +59,12 @@ if __name__ == '__main__':
             for q, tk in enumerate(alt): K.set_ptr(inner + 8 * q, ('s', tk))
             struct.pack_into('<HH', K.data, outer + 16 * m, len(alt), 8); K.set_ptr(outer + 16 * m + 8, ('d', inner))
         struct.pack_into('<HH', K.data, a, len(cond), 16); K.set_ptr(a + 8, ('d', outer))
+    aids = set(); main = [k for k in PP.rows if isinstance(k, str) and k.startswith('PID_') and '_' not in k[4:]]
+    for r in range(inst['count']):
+        for alt in cell(K, inst['rows'] + rs * r, F0) or []:
+            if 'FWT3' in alt: aids |= {x for x in alt if x.startswith('AID_')}
+    p3 = sorted(k for k in main if PP.get(k, 137) in aids)
+    assert p3 == sorted(P3_PIDS), ('P3_PIDS out of date', sorted(set(p3) ^ set(P3_PIDS)))
     before = {}; plan = {}
     for r in range(inst['count']):
         o = inst['rows'] + rs * r; c = cell(K, o, F0) or []
@@ -65,4 +84,4 @@ if __name__ == '__main__':
     for r in range(i2['count']):
         c = cell(K2, i2['rows'] + rs * r, F0) or []
         if r in plan: assert c == plan[r] and c[:len(before[r])] == before[r]; n += len(plan[r]) - len(before[r])
-    print('alternate looks: rows', len(plan), 'alternatives added', n, 'characters', len(PICKS))
+    print('part 3 looks: persons', len(p3)); print('alternate looks: rows', len(plan), 'alternatives added', n, 'characters', len(PICKS))
