@@ -6530,3 +6530,28 @@ Found by comparing every hub table and message file against the game's regular r
 - FW_周回 is written by the hub placement stub (orpheus_roam_code.py) = Elite Enemies boon owned and on AND Clear Data
   Carry-Over boon owned and on AND a non-empty route-clear roster (slots 1-9). With FW_周回 = 0 the user sees exactly
   the report. Not checked: the user's save (boons, roster, FW_周回), the user's build. Asked for the save.
+
+## User's NG+ save: why the vendor had no NG+ rows; boss extra HP stock clears early (owner 2026-12-03; investigation only)
+- User save set (73 files, Dietrich route NG+, latest Auto / Chapter_Dit_1_5; read in its own scratch folder, not kept in the
+  repo). Variables (flag store, name = FNV-1 64 low 32 bits): Elite boon 因果報酬_レベル_3章以降 = 1, Carry-Over boon
+  因果報酬_レベル_4章以降 = 1, both 状態 at default; 兵種_許可_最上 / 兵種_表示_最上 = 1 in the ch 5 saves, absent in
+  Chapter_Dit_1_4: the NG+ test of orpheus_roam_code.py first passed between those saves. FW_周回 / FW_非周回 /
+  FW_オルフェウス電子: absent in all 72 saves.
+- Variable.bin sections vs saves: no variable of section MS限定 (0 of 447, game rows included) is in any of the 72 saves;
+  限定 371/462, 状況 161/234, 共有 97/136, 日時 107/107, ゲーム 0/420. So the mod's FW_ variables (all in MS限定) and the
+  exam level variables 兵種_レベル_* (ゲーム) are not saved: after a load they are at their defaults until the hub stub
+  writes them again (it runs inside the random free-roam placement, 0xFB6950).
+- Shop stock, code: chapter change 0x7183FC -> 0x8AADC0 walks every shop; for each item whose rows have one passing row it
+  runs the restock 0x8B1DA0, which writes the item's sold counter (a variable, low 7 bits) with 0x719980. The buy side
+  0x8A9F20 (from the shop menu 0x1734420 / 0x1737060) returns sum of 在庫数 of the rows passing now - sold, -1 when none
+  pass. Row conditions in both: variable store lookup 0x65CD00, missing variable = true. So the NG+ rows count only when
+  FW_周回 = 1 at that moment; after a save load (or before the stub runs) it is 0 and the vendor shows the normal stock.
+- Boss HP stock (subagent static trace, vanilla code): current stock u8 unit +0x1F0, max +0x1F1. The skill recompute
+  0x6C6CC0 sets max = highest 値 of 効果 11 skills (0x855620) and moves current by the change; 0x6D3E40 sets current = max.
+  In the builder 0x6D7A80 the mod's POST (inside init at 0x6D7C68) runs before 0x6C60F0 (0x6D7D6C), 0x6D3E40 (0x6D8350) and
+  0x6C6CC0 (0x6D8368), so statically the added stock is counted. Death = HP 0 and current 0 everywhere checked; the HP-0
+  sequence 0x7723E0 consumes one stock. Map script API UnitGetHpStock returns current +0x1F0 (0x1199260). Benditz =
+  PID_SC11_06_ベンディッツ (Dispos SC11_06), vanilla stock 1, NG+ target 2. Cause of "3 pips, cleared after 2" not found:
+  open candidates are the map script (vanilla Script/bmap not in the repo), the link-unit group code (0xE8EA74-0xE8EA98
+  forces current to the group's stored count) and spawn paths other than 0x6D7A80. Side finding: ADDSK calls 0x8535A0
+  directly, so the +0x550 cached masks (+0x5A0/+0x5A4/+0x5A8) are not refreshed; the game's own 0x6CC220 does that.
