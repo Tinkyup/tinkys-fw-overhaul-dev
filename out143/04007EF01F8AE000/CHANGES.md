@@ -6773,3 +6773,9 @@ Found by comparing every hub table and message file against the game's regular r
   second run identical. package.sh release: 4 x "problems [] 0", exit 0.
 - Not verified in game: each alternate look (some variants only change one part, e.g. a body or a head); the variant rows'
   other condition keys still apply (Eshmel's hood rows need the male head keys as in the game).
+
+## 1.7 release (owner 2026-12-03)
+- README version 1.6 -> 1.7, previous release 1.6; README lines added for the NG+ exams / licenses, catch-up EXP and the
+  outfit button. Pack: Tinkys FW Overhaul v1.7.zip (package.sh release: 4 x "problems [] 0", exit 0).
+- 1.7 = everything after the 1.6 baseline (b86c544, last entry "Orpheus: unknown Orpheus portrait"): from "Lyrah's defeat /
+  retreat line" through "Per-unit outfit choice: value 5" above. Player changelog: release/changelog_1.7.md.

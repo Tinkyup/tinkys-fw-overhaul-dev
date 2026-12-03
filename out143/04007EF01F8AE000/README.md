@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 1.6** · previous release: 1.5
+**Version: 1.7** · previous release: 1.6
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Maria becomes playable, many story characters can be recruited, all eight Flame Lords join in Part 3, and enemies scale with your army.
 
@@ -144,6 +144,8 @@ If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard 
 - **Clear data keeps your units' gear** *(untested)*: at the end of Part 2 the game used to send every unit's items to the convoy and hand each one a single weapon (Da Mina +1 and the like) *before* writing the clear data, so the clear data only held that weapon. Now the clear data is written first, with each unit's items, mount and battalion, and units that got a record keep their items instead of handing them in, so nothing is duplicated (units the game never records still hand in). The battalions the game lent you at the start of Part 2 are still returned, right after the clear data is written. In Part 3, units joining from the clear data keep their recorded items: "Level up and recruit", the flame lords' join before the Dagda battle and their later join prompts only raise level and stats (and the game's own class change), with no automatic-levelling weapon. The game's lord-weapon step still runs for the lords (if their lord weapon is in storage it is moved to them, plus a Concoction; only with at least 2 free item slots). Not changed: those joins can still swap the battalion for the game's automatic-levelling battalion, and a mount is only changed when the unit's class no longer matches its mount type. Routes cleared on earlier versions recorded only the single weapon.
 - **Part 3 in the clear data** *(untested)*: at the start of every Part 3 chapter your army is copied into the clear data's Part 3 slot (the game has the slot but never fills it), so Carry-Over can use your Part 3 levels and gear. Beating the game returns you to before the final battle, so the final chapter's start is the last point recorded. Clear data from earlier runs is not changed.
 - **NG+ classes:** while the NG+ test holds (Elite Enemies and Clear Data Carry-Over boons on, a route clear in your clear data), master and divine classes are opened in Part 1 through the game's own class permission switches *(untested)*.
+- **NG+ exams and licenses:** in NG+ certification exams have no level requirement (Ideal Lv 1), master and divine exams are open in Parts 1-2, and the Dagsion vendor sells Beginner, Intermediate, Advanced and Master Licenses from the start. The NG+ state is kept in your save.
+- **Catch-up EXP:** a unit below the enemy's level gets +20% EXP per level of difference (up to 500%), and low-level units get up to 300% EXP from their own level (Lv 1), falling to 100% at Lv 21.
 - **Shops:** the Dagsion Armory and Item Shop keep every base-game row as it is (bronze and iron on the game's own chapters); new rows at the end add the Da Mina weapons from chapter 9, the Da Mina Shield from chapter 10, and the Magic Staff and Healing Staff from chapter 11 *(untested)*.
 - **Bonaventure** opens his drill menu (Training Drills, Group Drills) when you talk to him anywhere in Dagsion, at his own spot, wherever he wanders, or after his March pair talk with Tobias, in Parts 1 and 3 *(untested)*. Outside Part 2 the drills need the `Drills In Every Part` folder.
 - **Top crates:** the Da Mina Crate and Da Mina Smithy Box can give any gear in the game, including enemy-only relics *(untested)*.
@@ -164,6 +166,8 @@ If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard 
 - **Strongman duels and side stories** scale with your army too.
 
 ## Items and looks
+
+- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own outfit → own Part 1-2 look → own Part 3 look, and for 17 characters a fifth, alternate look (e.g. Orchel's disguise, Castor's knight armour, Leda dressed up). Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
 
 - **Items:**
   - Weapons last longer.
