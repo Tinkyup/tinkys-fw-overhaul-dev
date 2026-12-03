@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 1.7** · previous release: 1.6
+**Version: 1.7.1** · previous release: 1.7
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Maria becomes playable, many story characters can be recruited, all eight Flame Lords join in Part 3, and enemies scale with your army.
 

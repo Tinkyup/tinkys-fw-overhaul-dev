@@ -6793,3 +6793,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified in game: the order; whether a unit's Part 3 look differs visibly in every class (the rule only shows that a
   Part 3-only row exists for its AID; some rows may change one part only).
 - package.sh release: 4 x "problems [] 0", exit 0 ("part 3 looks: persons 49"); second run of the code script identical.
+
+## 1.7.1 release (owner 2026-12-03)
+- README version 1.7 -> 1.7.1, previous release 1.7. Pack: Tinkys FW Overhaul v1.7.1.zip (package.sh release: 4 x
+  "problems [] 0", exit 0).
+- 1.7.1 = 1.7 plus "Outfit button order" above. Player changelog: release/changelog_1.7.1.md.
