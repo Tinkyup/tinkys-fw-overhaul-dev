@@ -6506,3 +6506,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified in game: the EXP numbers shown after a fight. The other EXP factors (経験_通常補正率 etc., boss / damage
   rates, the 控え補正 for reserves) are unchanged.
 - Order: re-run after any script that rewrites Growth.bin from an older backup (solel_herald_learn.py, add_tier_rows.py...).
+
+## NG+: Beginner / Intermediate / Advanced Licenses from the start (owner 2026-12-03, chose "Yes, all from start"; untested)
+- Owner asked whether the certification vendor was fixed. State before: 帝都ダグシオン_手形屋 Part 1 rows Beginner
+  ['1部','4章以降'], Intermediate ['1部','6章以降'], Advanced and Master ['1部','10章以降']; NG+ Master row
+  ['1部','FW_周回','9章以前'] from master_cert_ng.py (2026-12-02, not yet tested in game).
+- p1rec/cert_licenses_ng.py (backup p1rec/Item.before_certng.bin): three rows added at the end of 帝都ダグシオン_手形屋,
+  copies of the normal Part 1 rows (same stock / restock: 5/3, 3/2, 2/1) with 販売条件 ['1部','FW_周回','3章以前'] /
+  ['1部','FW_周回','5章以前'] / ['1部','FW_周回','9章以前']; from the chapter where the normal row starts, that row takes
+  over. The copied Beginner row's 名前 (MID_Shop_Bill, the shop name the first row carries) is cleared. New row ids =
+  highest id in all shops + 1..3. Existing rows identical; the other 202 shops unchanged; second run "already present".
+- The N章以前 keys are the game's own (main.mem strings 0章以前-13章以前; vanilla Item.bin shop rows use 5章以前 / 9章以前 /
+  10章以前). 3章以前 is in that list but not used by any vanilla table.
+- Not verified in game: the vendor in NG+ chapters 1-9 (FW_周回 is written at hub load, orpheus_roam_code.py).
