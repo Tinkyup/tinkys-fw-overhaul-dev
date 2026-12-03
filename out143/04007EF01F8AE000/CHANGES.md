@@ -6614,3 +6614,14 @@ Found by comparing every hub table and message file against the game's regular r
   the stub's calls are safe. IPS diff: 25 new words, nothing else; no overlap; second run identical; package.sh 4 x
   "problems [] 0", exit 0.
 - Not verified in game: what LvOff shows in Part 1 (in Part 3 it is the panel without the part label).
+
+## One pack with switches, step 1: boons Original Outfits / Original Difficulty (owner 2026-12-03; data only, no effect yet)
+- Owner: consolidate the 4 packs, switch outfits and difficulty changes in game. Decisions (2026-12-03): growths stay the
+  mod's in both modes; Hard Enemies +10 Levels follows the Difficulty switch (folder goes); outfits: AssetTable rows OK,
+  class-change list stays as now (all classes) in both modes, only looks switch; build everything. Design and traces:
+  design/pack_switch_design.md (static analysis).
+- p1rec/switch_boons.py (backups p1rec/bak_switchboons/; based on carry_boon.py): Reward.bin 因果報酬 rows 84 / 85 =
+  copies of the Carry-Over row (one level, cost 0), kind 65 key 5章以降 'Original Outfits' and kind 66 key 6章以降
+  'Original Difficulty', listed after Clear Data Carry-Over (recruit rows follow unchanged, 86-114). Switch ON =
+  因果報酬_レベル_N >= 1 and 因果報酬_状態_N != 1. Achievement.msbt USen / CNzh names and help (3 lines, <= 55 / 24).
+  Every other Reward row unchanged. The hooks that read the switches follow in the next steps; until then the rows do nothing.
