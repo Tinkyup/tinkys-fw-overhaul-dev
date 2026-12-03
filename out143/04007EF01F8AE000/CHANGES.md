@@ -6570,3 +6570,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified in game: that a chapter save now restores FW_周回 (based on the section statistics of the user's 72 saves,
   not on the save writer, whose section filter 0x83BFE0 was not traced). Order: re-run after any script that rewrites
   Variable.bin from an older backup (var_ms_fix.py, var_id_fix.py, mars_dragon_data.py, ...).
+
+## NG+ exam levels read the saved switch in code (owner 2026-12-03, chose "Yes, in code"; untested)
+- 兵種_レベル_* are in section ゲーム, not saved (user's saves: 0 of 420), so the hub-load write (orpheus_roam_code.py) was
+  lost after a load until the stub ran again.
+- p1rec/exam_lv_code.py (base IPS, in place, 68 words, records p1rec/bak_examlv/written.json, IPS backup base.ips): the
+  three reads of the level value (0x676BA0 in 0x676B50, 0x6E6A58 in 0x6E68A0, 0x15BBC34 in 0x15BB540; the readers of the rank
+  table 0x1B70CC0) go through CAP (0x18CE284): FW_周回 = 1 (now saved, var_ng_saved.py) -> min(value, 1), else unchanged.
+  CAP saves / restores x0-x18 and x29 / x30; x16 / x17 unused in the three functions; each saves x30 in its frame. The
+  hub-load writes stay (same result).
+- Checks: words disassembled (site stubs, CAP, key = FNV-1 64 of FW_周回 = 0x94AABBA175749237); IPS diff: 68 new words, no
+  other record changed; no overlap with the other 39 IPS files; second run byte-identical; package.sh release 4 x
+  "problems [] 0", exit 0; all four zips carry the new Variable.bin and base IPS.
+- Not verified in game. Order: in-place script; re-run after any script that rebuilds the base IPS from an older backup.
