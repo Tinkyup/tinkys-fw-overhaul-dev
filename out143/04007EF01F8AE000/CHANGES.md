@@ -6316,3 +6316,25 @@ Found by comparing every hub table and message file against the game's regular r
   4th row, so the last one, White-Magic Zenith, stays there. Magic Heal +10 shows on neither screen.
 - Not changed: making an empty personal row visible needs a new visual on this panel (a plate behind the rows, a placeholder
   text, or a different empty icon). Waiting for the owner's choice. Not seen in game: that the dark tile is there under Herald.
+
+## Solel's Herald of the Games: learned, equippable ability at Lv 1 (owner 2026-12-03; untested)
+- Owner: make Herald of the Games a learned, EQUIPPABLE ability instead of a personal one; learn level Lv 1 (owner's choice).
+  Built like Lechner's Blink of an Eye (lechner_blink.py).
+- p1rec/solel_herald_learn.py (backups p1rec/bak_soherald/, rebuilds Skill / Person / Growth from them):
+  - Skill.bin SID_FW_Solel_herald = clone of SID_[e]FW_Solel_herald with 種類 1 (ability, as the game's Additional Intel
+    SID_補足説明 it was built from), 習得優先 0, icon IconSkill_SID_助太刀 (its display row's). Only those two fields differ from
+    the hidden row: same name / help (MSID_FW_SolHerald / MSID_H_FW_SolHerald, EN 2 lines of 41 / 30, CN unchanged), same
+    付与効果スキル SID_[e]FW_Solel_herald[効果] (Hit+10 / Avo+10 for allies within 2 spaces).
+  - Person.bin PID_ソレル 強制スキル: SID_[e]FW_Solel_herald and the display row SID_[e]FW_disp_Solel removed (no other Person
+    had them; PID_SCXX_08_ソレル never did). The two Skill rows stay, unused.
+  - Growth.bin LID_ソレル: new first row, Lv 1, SID_FW_Solel_herald (54 -> 55 rows, row id 5018 = highest + 1, rows
+    renumbered). Every other learn row compared unchanged.
+  - hidden_display_data.py: Solel's entry removed, so a hidden_display.py re-run leaves his forced list alone. Note: the old
+    builder build_sl_data.py still lists the hidden row; re-running it would put it back.
+- skill_tiers_fix.py run (no families split); check_class_abilities 849 rows, 0 problems; format_check 0 problems.
+- Saves: p1rec/solel_herald_save.py adds SID_FW_Solel_herald to the learned pool of every PID_ソレル record and drops the old
+  rows from any list. No save in the repo has a Solel record (dry run on in143, in205, out175, out205, c5_saves, save2_out,
+  save_pair_out, bak_glsave), so no save was changed here. Run it on the PC's current saves after backing them up.
+- Not verified: the game teaches Lv 1 learn rows when the unit is created; that holds for the base game's 59 Lv 1 personal
+  rows, but no base-game Lv 1 row is a 種類 1 ability (the mod already has one: LID_マーズ SID_残心). His personal section now
+  shows Divine Protection only.

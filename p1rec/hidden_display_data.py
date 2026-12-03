@@ -57,7 +57,7 @@ H = [
  ('PID_イシエト', 'Eishet', 'Mistress and Devotee', '主与信徒', 'When adjacent to Yanjin, grants Prt/Rsl+10.', '与岩进邻接时，耐物·耐魔+10。', B),
  ('PID_ガンシン', 'Yanjin', 'Mistress and Devotee', '主与信徒', 'When adjacent to Eishet, grants Avo+50.', '与伊谢艾特邻接时，回避+50。', B),
  ('PID_マーナ', 'Maria', 'Improvised Encore', '即兴返场', 'After using Song of Passion, Song of Icewater or Song of\nMadness, unit can still attack.', '使用热狂之歌、冷狂之歌或狂骚之歌\n后，仍可进行攻击。', 'IconSkill_SID_至高の閃き＋'),
- ('PID_ソレル', 'Solel', 'Herald of the Games', '竞技宣告者', 'Grants Hit+10 and Avo+10 to allies within\n2 spaces during their combats.', '2格内的同伴在战斗中\n命中+10、回避+10。', 'IconSkill_SID_助太刀'),
+    # ('PID_ソレル', 'Solel', ...) removed 2026-12-03: Herald of the Games is now a learned ability (solel_herald_learn.py)
  ('PID_ジュラ', 'Jurah', 'Abundance', '丰饶', "At start of unit's phase, restores a little HP to unit\nand allies within 2 spaces.", '自己的行动阶段开始时，小幅回复\n自己与周围2格内我方的HP。', 'IconSkill_SID_女神の恩寵'),
  ('PID_マーズ', 'Mars', 'Bringer of War', '战争使者', 'After defeating a foe, grants Str+2 until the end of\nthe map. (Max +10)', '打倒敌人时，力量+2（上限为10）。\n（持续到战斗地图结束）', 'IconSkill_SID_戦神の眼'),
  ('PID_スミルノス', 'Smyrnos', 'Arcane Sovereignty', '魔法之主', 'Grants Rng+1 to attack magic.', '攻击魔法的射程+1。', 'IconSkill_SID_魔力増幅'),
