@@ -23,7 +23,7 @@ The title ID folder is `04007EF01F8AE000`.
 **Switch (Boon of Salvation):** one version for everything. A free switch sits in the Boons of Salvation menu at the Obelisk, right after Clear Data Carry-Over. Get it once (0 karma shards), then turn it on or off whenever you like. Changes apply from the next map or scene. Outfits are chosen per unit with the outfit button instead (see below).
 - **Original Difficulty:** enemies as in the base game: no Hard stat bonuses, no enemy class skills, no extra skill for Hard bosses, Hard +5 levels instead of +10, base-size skirmish forces and maps, and none of the enemy AI changes below. Enemy and unit growth rates stay the mod's. Off (default): everything under *Enemies and difficulty*.
 
-If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard Enemies +10 Levels` folders.
+If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Enemies +10 Levels` and `Perch Voices` folders (Perch Voices is now part of the main patch).
 
 **Saves:** a separate save pack has a Lv 50 army in every chapter-start save and the clear data. You don't need it to play the mod.
 
@@ -179,6 +179,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1` and `Hard 
   - If a run has no saved avatar look (for example a fresh route where he joins from the clear data), Eshmel gets the game's own default look instead of a generic body and helmet portrait *(untested)*.
   - Majide always wears his cape.
   - Castor and Maria have fixed looks.
+- **Perch:** when Eshmel observes a unit as the bird, units react with a voice clip and an expression. Units without a bird clip of their own (most of the added units) play one of their own short voice clips instead. The added units also animate while they talk, like the game's own.
 - **Maps:** large deployment spots on maps in Parts 1 and 2 and on the side-story maps. Every map with deployment spots also has 4 extra normal spots, each checked against the map's terrain *(untested)*. **Skirmishes** have 8 deployment slots instead of 6 *(untested)*.
 
 ---
@@ -220,7 +221,6 @@ Each of these is a separate folder. Turn each one on or off independently.
 | `Crates Roll When Opened` | Optional. In the base game a crate's content is decided when you obtain the crate, so reloading never changes it. With this folder the content is rolled at the moment the crate is opened, so saving before opening and reloading gives a new roll. Applies to every crate. Untested. |
 | `Drills In Every Part` | Needed for Bonaventure's menu in Parts 1 and 3. The base game greys Training Drills and Group Drills out outside Part 2; this removes that Part check for those two, and leaves Group Service out of the menu outside Part 2. Part 2 is unchanged. Untested. |
 | `Drill Level Formula` | Optional. Training Drills target level becomes the average of the 3 highest unit levels (rounded down), clamped 1-99, instead of (average of the top 12) - 2. Applies wherever drills are run, Part 2 included. Untested. |
-| `Perch Voices` | Optional. At the perch, when the camera watches a unit after the bird sings, the game plays that unit's bird clip. The added units have none, so they are silent. With this folder a unit without a bird clip plays one of its own short reaction clips instead (16, 17, 8 or 7, the first that exists). Units that have a bird clip are unchanged. Untested. |
 | `Cavalier Horse Glow Follows Colors` | The Cavalier's horse armour glows in the unit's primary colour instead of the fixed green, and its dissolve edge uses the unit's secondary colour. |
 | `Screen Space Reflections` | Optional graphics patch. The game has a screen space reflection pass that its settings leave switched off; this turns it on everywhere (one instruction). Costs performance. Untested: remove the folder if a scene looks wrong or slows down. |
 | `Screen Space Reflections Max Quality` | Optional, use with `Screen Space Reflections`. Reflections render at 100% of the screen (the game's highest step; default is 50%) and with 64 rays per pixel instead of 32. Heavier. Untested. |

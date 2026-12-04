@@ -7355,3 +7355,23 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/package.sh (previous package.before_retry.sh): py_retry runs those two steps with -X faulthandler and once more on
   any failure. Both steps build their output from other trees and write it at the end (outfit_alt_data.py asserts
   "already applied" if its output were already there), so a retry is safe; a real data error fails twice and stops the build.
+
+## Perch voices always on; four more units get a clip (owner 2026-12-04: "both"; untested)
+- The perch plays V_PTV_<voice>_Bird for the observed unit and picks the expression from the played clip's number
+  (FacilityScene 施設_PTV表情). Checked in the update's voice cue lists (Sound/Data/Voice/data_sound_V_System_*): of the 28
+  units the mod added to the perch, 11 have a _Bird cue (Anna, Aurora, Kalla, Jurah, Smyrnos, Credna, Mars, Gladius,
+  Cleobulus, Myson, Klapka); 13 have none but have clip 16 (Castor, Mahna, Long, Fortuna, Eishet, Gillquils, Shinra,
+  Cirnesh, Cheyenne, Orpheus, Solel, Lyrah, Tahonia); 4 have none of 16 / 17 / 08 / 07 (Ganshin 20 / 30, Lechner 12,
+  Hyoushi 12 / 13 / 26 / 36, Dayan 11 / 12 / 13 / 30). Voice code = Person 識別子 + digit is inferred from the folder names.
+- p1rec/perch_voice_base.py: the 'Perch Voices' routine (perch_voice.py) now in the base IPS, fallback 16, 17, 08, 07,
+  11, 12, 13, 20. Rewritten as a loop over the numbers packed in one register (54 words; the unrolled form needed ~23 gaps
+  and cbz / cbnz reach only +-1 MB). Placed in 0x1790000-0x1870000 away from the old folder's words: only the call site
+  0x14C6820 is shared, so a player who keeps the old folder still gets a working routine. Records
+  p1rec/bak_perchvoice/written.json, old folder IPS kept as bak_perchvoice/option_folder.ips. IPS diff: 54 new words, no
+  existing word changed; second run identical; routine read back (formatter / exists calls, packed list 16..20).
+- Folder 'Perch Voices' removed; README: its row removed, a Perch line under Items and looks, delete-the-old-folder note.
+  (previous README: p1rec/README.before_perchvoice.md)
+- Body motions are not per unit: the perch motions (BirdGreet / BirdFeed / BirdPutArm* / StdReaGood / StdReaBad /
+  EmoTalkAction*) exist only in the shared AE_999F / AE_999M sets, which every unit gets in hub scenes.
+- package.sh release: rc 0, 4 x problems [] 0 (two earlier runs failed in the outfit steps, see the build entry above);
+  the zip has no Perch Voices folder and carries the new IPS.
