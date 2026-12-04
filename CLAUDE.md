@@ -8,7 +8,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 ## Environment (this PC)
 
 - The scripts run in **WSL Ubuntu**. `/home/claude` is a symlink to this folder (`/mnt/c/Fortune's Weave/TinkyFW`), so the absolute paths in the scripts work unchanged.
-- The game dump is at `C:\Fortune's Weave\updates\131072`, which WSL sees as `/mnt/user-data/uploads/131072` through a symlink. It is read-only for us: never write there.
+- The game dump (update) is at `C:\Switch\Fire Emblem Fortune's Weave\updates\131072`, which WSL sees as `/mnt/user-data/uploads/131072` through a symlink. The base game is at `C:\Switch\Fire Emblem Fortune's Weave\base` (exefs, romfs). Both are read-only for us: never write there.
 - Run commands through WSL. PowerShell 5.1 strips embedded double quotes, and the apostrophe in "Fortune's" breaks inline quoting, so put anything non-trivial in a `.sh` file and run `wsl -d Ubuntu -- bash /mnt/c/.../script.sh`.
   - System setup that needs root uses `wsl -d Ubuntu -u root` (sudo asks for a password).
   - Python packages (apt): python3-numpy, python3-zstandard, python3-capstone; Ubuntu 26.04 has Python 3.14.
@@ -18,6 +18,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 - First local build (2026-12-03) of `package.sh release`:
   - It passed: 4 × `problems [] 0`, `exit 0`.
   - The rebuilt "with outfits" zip matches the released v1.6 zip: all 362 entries have the same size and CRC.
+- `capework/` (cape tools: skl.py, ud.py, resdic.py, cape_like_*.py, bird_col.py, fan_col.py, cape_eshmel_grow.py) and `capein/` (its input models) were added by the owner on 2026-12-04.
 - Still missing, but only older scripts use them: `repo/fefw-editor` (`fefw_core`, `fefw_save`, `fefw_layer`), `lord195`, `save143`, `work160`, `animtool`, `asf`, `work155`, `sync193`, `work68`.
 - Build: `cd /home/claude/p1rec && bash package.sh release`. Check that `grep -c "problems \[\] 0"` on the log prints 4 and that the log ends with `exit 0`. Zips go to `/home/claude/deliver195/`.
 
