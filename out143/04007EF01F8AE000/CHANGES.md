@@ -7732,3 +7732,25 @@ Found by comparing every hub table and message file against the game's regular r
   and the bath lines that reference his voiced story lines MID_SC15_08_*. Which clip carries which mood is taken from the
   clip names, as for the other units; not listened to.
 
+## Gladius: recruitable in Part 1 Dagsion as Cruaidín, Renown 11 (owner 2026-12-04, Gladius recruit plan; untested)
+- p1rec/gladius_recruit.py (backups p1rec/bak_gladius_recruit/; idempotent, second run byte-identical; every other table
+  row and text compared unchanged against the backups). Modelled on Shenlo (build_c5_data.py) and the recruit switches.
+  - Reliance.bin スカウト: 9 rows PID_グラディウス (routes 1-9) = copies of Shenlo's (type 0, date flag
+    同期_日付_スカウト可能_メインPC), 名声レベル 11, スカウト終了フラグ [因果報酬_状態_7章以降].
+  - Timeline_Com.bin メインスカウト許可: row 'グラディウス' (copy of Shenlo's row), 72 -> 73 rows.
+  - Recruit switch: Reward.bin 因果報酬 row 114, kind 67, key 7章以降 (copy of Aswan's kind 61 row; kinds 62-64 and 66 are
+    the other switch boons, 65 is unused since the outfit switch was dropped). Achievement.msbt USen / CNzh
+    MATID_Reward_FW_Recruit_67 "Recruit: Gladius" / "招募：古拉迪乌斯" + help (the other recruits' wording).
+  - Hub_000.bin キャラ_A1_1部, Wednesdays, at Fortuna's spot (she uses it on Sundays): グラディウス_FW (every route but
+    Bertrand's, from the Grand Tourney opening, like the other recruits) and グラディウスB_FW (Bertrand's route, once
+    進行_容姿変化_同期_グルジンの姿 is OFF = from Bertrand's chapter 12 by that variable's condition). Both start with
+    the switch gate. 6 script slots per row, so no '!キャラ配置済' (he has no other Hub_000 row).
+  - Scout.msbt USen / CNzh MID_LGV_Scout_Gra_m01-m04 (offer, accepted, declined, Renown too low), cloned from Castor's
+    entries, speaker グラディウス, story references cleared. Scout info card MID_ScoutInfo_Characteristic_Gra already existed.
+- In Part 1 he shows as Cruaidín by the game's own look switch (AID_グルジン / Profile MPID_Gruadin); not seen in game.
+- Not verified: whether Fortuna's spot is near the arena (picked as a spot free on Wednesdays); Bertrand's chapter 12
+  battle hub (Hub_Btl_409, キャラBEL_A1_1部12章) still places the story Gladius, so a Gladius recruited in that chapter's
+  free time can stand there twice; the Part 3 join (Timeline_Part3_Ism, Bertrand route) for a Gladius already in the
+  army, the same case as the other Part 3 units the mod made recruitable earlier.
+- Still to do: Part 1-2 monthly lines (his rows use 月会話) and ending text.
+
