@@ -6954,3 +6954,22 @@ Found by comparing every hub table and message file against the game's regular r
 - Ninae Voices: Hit/Avo+30 vs magic; helper takes half damage from magic (copy of Dilute Magic with value 50;
   vanilla Dilute Magic is 70, '4600', although its text says half).
 - package.sh release: rc 0, 4 x "problems [] 0". Second run byte-identical.
+
+## Prestige abilities, part 6: conditional auras: 7 more (owner 2026-12-04; untested)
+- Same scripts (previous data version prestige_data.before_part6.py). 67 of 89 built, 57 helpers.
+- Aura helpers are copies of Brave Assist's aura (timing 14, 選択対象 2, range 1-2); the row they grant carries its own
+  conditions, as vanilla does: Additional Intel (aura -> timing 4 row with conditions), Spirits' Guidance (aura -> a
+  copy of Spirits' Voices), Royal Guard (aura -> timing 17 damage row), Patch Up (aura -> timing 13 after-combat heal).
+  Conditions are evaluated on the ally who receives the row (inferred from those vanilla rows).
+- Buccar Duty: allies within 2 also take 80% damage when attacked. Scirocco Favor: after combat heals 30% of max HP
+  (effect 10 = % of max HP, as Patch Up 10 / Monkly Havoc 100; was effect 9 flat 10); allies within 2 heal 30%
+  after their own combats (Patch Up model). Smyrnos Dilute (built on ＋＋): allies within 2 get the same magic
+  reduction (his value, 70 / '4600'; the text says "half", as vanilla Dilute Magic). Kalla Grace (built on ＋＋):
+  allies within 2 get Avo+100 Atk+5 vs foes 2+ away. Aurora Star (built on ＋＋): Shld+10 (+20 vs undead) for her
+  and allies within 2. Peppe Snare: allies within 2 get Hunter's Snare (their own Spd roll). Dyan Plan: Hit+30
+  Crit+20 if attacking first, the same for allies within 2.
+- prestige_skills.py: edit type `base_label`. Scirocco's 女神の恩寵 shared its name label MSID_GoddessGrace with
+  Jurah's 女神の恩寵（ジュラ） family (priorities 1 / 2), so raising it to 1 merged it into that family (the tier
+  script stopped on it). His base now uses MSID_FW_GoddessGrace_Scirocco, a new label with the same EN / CN text and
+  template; nothing visible changes.
+- Rebuilt from the committed part 5 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".

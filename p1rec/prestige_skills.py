@@ -41,6 +41,8 @@ TAG = {e[0]: 'FW_P_' + ''.join(c for c in e[3].replace('Prestige ', '') if c.isa
 assert len(set(TAG.values())) == len(TAG), 'duplicate label'
 lab = lambda sid: TAG[sid]
 HELPERS = []
+BASELAB = []; BASELAB_OLD = {}
+FAMILY_BASE = {e[0]: e[1] for e in E}
 def add_alt(row, j, alt):   # data[,] field: add one alternative (outer list = any of)
     cur = S.get(row, j) or []
     if alt not in cur: S.nested(row, j, cur + [alt])
@@ -70,6 +72,10 @@ def apply(sid, P, ed):
             S.num(new, 8, 0); S.num(new, 12, 0)
             S.sptr(new, 0, 'MSID_' + lab(P)); S.sptr(new, 2, 'MSID_H_' + lab(P))
             apply(new, P, hed); HELPERS.append(new)
+        elif x[0] == 'base_label':   # the base gets its own name label (same text): its name was shared with another family
+            b_, new = FAMILY_BASE[P], 'MSID_' + x[1]; cur = S.get(b_, 0)
+            if cur != new: BASELAB_OLD[new] = cur; S.sptr(b_, 0, new)
+            BASELAB.append(new)
         elif x[0] == 'disable':  # an old helper that could stay on the unit: off once the prestige row is owned
             add_alt(x[1], 31, [P])
         else: raise ValueError(x)
@@ -113,6 +119,8 @@ open(G + 'Growth.bin', 'wb').write(K.encode())
 C = zstandard.ZstdCompressor(level=19)
 for lang in ('USen', 'CNzh'):
     p = R + 'Msg/%s/Skill.msbt.zst' % lang; M, _ = msbtx.load(p)
+    for nl in BASELAB:   # new base name label: same text and template as the label it replaces (first run only)
+        if nl not in M.labels: ol = BASELAB_OLD[nl]; M.add(nl, M.texts[M.labels[ol]], ol)
     for sid, base, lid, en, enh, cn, cnh, ed in E:
         for l, txt, tmpl in (('MSID_' + lab(sid), en if lang == 'USen' else cn, S.get(base, 0)),
                              ('MSID_H_' + lab(sid), enh if lang == 'USen' else cnh, S.get(base, 2))):
