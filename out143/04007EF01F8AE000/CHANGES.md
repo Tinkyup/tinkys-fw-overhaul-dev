@@ -7718,3 +7718,17 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/gladius_roster.py (backups p1rec/bak_gladius_roster/{USen,CNzh}/Roster.msbt.zst): diff vs backup only those two
   labels per language; second run byte-identical.
 
+## Gladius: his mod-written lines play his own reaction clips (owner 2026-12-04, Gladius recruit plan; untested)
+- Correction of "Voice for facility lines" (2026-11-28): Gladius does have reaction clips. The update's voice data
+  (Sound/Data/Voice/data_sound_V_System_101-125.elf.zst) holds V_PTV_Gra0_01 .. _40 (every PartVoice number) plus _Bird /
+  _BirdE; facility_voice.py had treated him as clip-less (the game's own lines use only Contempt for him,
+  work155/partvoice.json) and pointed 5 theatre lines at the story line MID_EV14_068_m01_011 ("Hmmm.").
+- p1rec/gladius_voice.py (backups p1rec/bak_gladius_voice/{USen,CNzh}/ of each file it changes): every mod-written line
+  (label not in the update's USen Msg) with speaker グラディウス that pointed at that story line or had no voice at all now
+  has no reference and a PartVoice number by mood (facility_voice.py's mood table and order). 32 lines per language:
+  Stage_Act 3, Stage_Watch 2, Arena_Train 5, Gmap_Wait 4, LikesDislikes 6, Meal 4, Serve 8 (moods n 23, h 9). Texts
+  unchanged (asserted). Second run byte-identical (the plan is decided from the backups).
+- Not changed: his lines with the game's own labels (level up, class change, defeat, Part 3 monthly, explore, gifts, ...)
+  and the bath lines that reference his voiced story lines MID_SC15_08_*. Which clip carries which mood is taken from the
+  clip names, as for the other units; not listened to.
+
