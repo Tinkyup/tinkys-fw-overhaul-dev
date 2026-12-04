@@ -7130,3 +7130,41 @@ Found by comparing every hub table and message file against the game's regular r
 - Not traced: whether [x28+0x60] is the HP before this hit in every case (forecast and real combat use the same
   function, called from 0x79A1E8).
 - Second run of the patch script and of the data scripts: byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
+
+## Prestige abilities, part 13: Fortuna; Lyrah completed (spread code patch; owner 2026-12-04 "i want to pursue them" / "continue"; untested)
+- Traced:
+  - 0x6CC220(unit, &skill) adds a skill or status to a map unit (it walks the unit's skill list +0x6F0). The map-side
+    grant loops call it: 0x748B60 (an action skill's 付与効果 to its target; effect 31 removes through 0x6CCB40),
+    0x763A80 (army loop), and the combat-log loop 0x79A6C0 (entry type 0x0E -> 0x6CC220, 0x0F -> 0x6CCB40).
+  - In combat, 0x79A4DC..0x79A628 walks a row's resolved grant list ([skill+0x18]+0x1C0..+0x1C8, u32 skill numbers)
+    and calls 0x799CC0. That logs 0x0E only when the granted skill has a 周期 (+0x120), else 0x10, which the log loop
+    ignores.
+  - Square -> unit, as the script native GetIndexByPos (0x1196FE0): map [0x220A340] (origin +0x10/+0x11, size
+    +0x12/+0x13, grid +0x60), cell x + z*32, slot byte at cell +8 (1..0xFA), unit = [[0x220A350]+0x38] +
+    (slot-1)*0x8B0, valid when +0x188 is set. Unit X = s8 +0x248 (native GetX 0x119BF60), Z = s8 +0x249 (GetZ,
+    0x119C240), army = [unit+0x1B8]+0x10. 0x756420 uses one unit object for the army pointer, the skill list (+0x6D0)
+    and the position, so it is the same object 0x6CC220 receives.
+  - NOT traced: which code runs the timing-12 dance grant (the trigger runners 0x7962C0 / 0x7998D4 are reached only
+    through a vtable). The part 11 trace says dances run like a combat, i.e. through 0x799CC0 -> log -> 0x6CC220.
+- New p1rec/spread_status_code.py (main IPS, in place; records in p1rec/bak_spread/written.json, first-run IPS backup
+  base.ips; 149 words, hook 0x18F2184):
+  - 0x6CC220 `pacibsp` -> stub. A skill whose 配置確率 (+0x27A) is not 0xF0 -> the game's function, unchanged.
+  - A "spreader" (0xF0): each skill in its grant list goes through 0x6CC220 to every unit on the 4 adjacent squares
+    with the unit's army byte, not to the unit itself. The spreader is never added to a map unit. Returns 1.
+  - The base rows keep their own grants to the target. If a grant path ever bypassed 0x6CC220, only the spread would
+    be lost.
+  - **Order:** in-place script. Run it again after any script that rebuilds the IPS from an older backup (as
+    closecall_anyhp_code.py).
+- prestige_data.py (previous: prestige_data.before_part13.py), SPREAD rows = copy of SID_[e]特別な踊り[演出] (hidden,
+  周期 08 05 寿命 1), timing 0, 表示 4, no effect animation, 配置確率 0xF0:
+  - Fortuna (row 42, new): SID_FW_P_特別な踊り (base SID_特別な踊り（個人）＋＋, Lv 100) co-learns
+    SID_[e]FW_P_特別な踊り[付与]. That is a copy of the 個人極 [付与] row (timing 12, 効果対象 2) that grants the three
+    dance statuses plus SID_[e]FW_P_特別な踊り[拡散] (the same three). The old [付与] is disabled once the prestige is owned.
+  - Lyrah (row 89, completed): SID_FW_P_傀儡糸 grants SID_混乱効果 and SID_[e]FW_P_傀儡糸[拡散] (SID_混乱効果).
+  - Text: "When using Dance, grants all stats +8 for the current phase and restores 30 HP to target ally and allies
+    adjacent to target." / "If unit's magical attack hits, inflicts Confusion on foe and on foes adjacent to it."
+- Not verified: anything in game. Not checked: whether 0x6CC220 honours Confusion's 耐性スキル for adjacent foes; units
+  of other armies (e.g. green allies) next to the target are not included. Fortuna herself is included when she
+  stands next to the danced ally (she is an ally of the same army).
+- prestige_skills.py: 89 prestige rows, 98 helpers; 31 helpers in freed game numbers (54 left). Second run of the
+  patch script and of prestige_skills.py: byte-identical. package.sh release: rc 0, 4 x "problems [] 0".

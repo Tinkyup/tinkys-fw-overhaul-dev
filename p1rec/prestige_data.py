@@ -9,6 +9,12 @@ NOTRIG = ('trig_off',)           # 22-25 -> 'no condition' (as the game's untrig
 NOTRIG2 = ('trig2_off',)         # 26-29 -> 'no condition' (second condition: e.g. Duke's Ambition's Lck roll)
 NOPLUS = ('clr', 1)              # 引数 'MID_Plus(Plus)' (the name's +/++ tag) cleared
 ATK = lambda v: [('num', 57, v), ('num', 58, v)]   # Atk = 物攻 + 魔攻 (as SID_FW_炉心)
+# spreader status (part 13, needs p1rec/spread_status_code.py): when a unit gets it, the code gives its 付与効果 list to the
+# units on the 4 adjacent squares of the same army (not to the unit, and the spreader itself is never kept). Copy of the
+# dance's hidden 演出 status (周期 08 05 寿命 1: a 周期 is what makes an in-combat grant reach the map unit); timing 0
+# (never triggers), hidden (表示 4), no effect animation, marker 配置確率 0xF0.
+SPREAD = lambda new, grants: ('SID_[e]特別な踊り[演出]', new, [('num', 19, 0), ('num', 140, 4), ('clr', 141), ('num', 130, 0xF0),
+                                                        ('strs', 120, grants)])
 E = [
  # -------- part 2 pilot
  ('SID_FW_P_闇討ち', 'SID_闇討ち', 'LID_レダ', 'Prestige Blindside', 'If unit attacks first, cannot be countered\nduring combat.',
@@ -358,9 +364,12 @@ E = [
   '荣耀·死里逃生', '若受到会将HP归0的伤害，\n残留1HP。\n（1张战斗地图中仅限1次）', [NOTRIG, ('num', 130, 0xEF),   # 0xEF: no HP >= 2 minimum (closecall_anyhp_code.py)
    ('helper', 'SID_FW_ucls_レダ[h]', 'SID_[e]FW_P_死にそびれ[済]', [('strs', 3, []), ('num', 83, 0), ('num', 49, 1)]),
    ('strs', 120, ['SID_[e]FW_P_死にそびれ[済]']), ('nested', 31, [['SID_個人スキル無効'], ['SID_[e]FW_P_死にそびれ[済]']])]),
- # Lyrah: always triggers (the spread to adjacent foes is not built)
- ('SID_FW_P_傀儡糸', 'SID_FW_傀儡糸＋', 'PID_FW_ライラー', 'Prestige Strings', "If unit's magical attack hits, inflicts\nConfusion on foe.",
-  '荣耀·傀儡丝', '魔法命中时，\n使敌人陷入混乱状态。', [NOPLUS, NOTRIG, NOTRIG2]),
+ # Lyrah: always triggers; part 13: also grants a spreader (SPREAD, spread_status_code.py) that gives Confusion to the
+ # target's adjacent allies (= her foes)
+ ('SID_FW_P_傀儡糸', 'SID_FW_傀儡糸＋', 'PID_FW_ライラー', 'Prestige Strings', "If unit's magical attack hits, inflicts\nConfusion on foe and on foes adjacent to it.",
+  '荣耀·傀儡丝', '魔法命中时，使敌人及与其\n相邻的敌人陷入混乱状态。', [NOPLUS, NOTRIG, NOTRIG2,
+   ('helper',) + SPREAD('SID_[e]FW_P_傀儡糸[拡散]', ['SID_混乱効果']),
+   ('strs', 120, ['SID_混乱効果', 'SID_[e]FW_P_傀儡糸[拡散]'])]),
  # Maxim: move 2 after Swap / Foul Play (the swapped ally's bonus is not built)
  ('SID_FW_P_瞬転', 'SID_瞬転', 'PID_マクシム', 'Prestige Blink', 'After using Swap or Foul Play, unit and that ally get\nDef+5, Avo+30 until their next phase, and unit can\nmove up to 2 spaces.',
   '荣耀·瞬转', '使用“替换”或“把戏”后，自己与该同伴\n防守+5，回避+30（持续到各自的下一个\n行动阶段），自己可移动2格。', [
@@ -402,5 +411,15 @@ E = [
    ('helper', 'SID_[e]FW_ShaLan', 'SID_[e]FW_P_引き留め役[相手]', [('req', [['SID_[e]FW_tag_Attract', 'SID_FW_P_引き留め役']]),
      ('strs', 120, ['SID_[e]FW_P_引き留め役[相手完了]'])]),
    ('strs', 119, ['SID_[e]FW_引き留め役[可]', 'SID_[e]FW_P_引き留め役[相手]'])]),
+ # -------- part 13 (owner 2026-12-04 "i want to pursue them" / "continue"): spread code (spread_status_code.py)
+ # Fortuna: her dance grant (copy of the 個人極 [付与] row, timing 12, 効果対象 2) also grants a spreader with the same three
+ # statuses, so allies adjacent to the danced ally get them too; the old grant is off once the prestige is owned
+ ('SID_FW_P_特別な踊り', 'SID_特別な踊り（個人）＋＋', 'PID_フォトナ', 'Prestige Dance',
+  'When using Dance, grants all stats +8 for the current\nphase and restores 30 HP to target ally and allies\nadjacent to target.',
+  '荣耀·命运之舞', '对我方使用“跳舞”时，该名我方\n与其相邻的我方所有能力+8（仅限\n该行动阶段），并回复30HP。', [
+   ('helper',) + SPREAD('SID_[e]FW_P_特別な踊り[拡散]', ['SID_[e]特別な踊り（個人極）[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]']),
+   ('helper', 'SID_[e]特別な踊り（個人極）[付与]', 'SID_[e]FW_P_特別な踊り[付与]', [('req', [['SID_FW_P_特別な踊り']]),
+     ('strs', 120, ['SID_[e]特別な踊り（個人極）[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]', 'SID_[e]FW_P_特別な踊り[拡散]'])]),
+   ('strs', 119, ['SID_[e]FW_P_特別な踊り[付与]']), ('disable', 'SID_[e]特別な踊り（個人極）[付与]')]),
 ]
 FAMILY = {e[0]: e[1] for e in E}
