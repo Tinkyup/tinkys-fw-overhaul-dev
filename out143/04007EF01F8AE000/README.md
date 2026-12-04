@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 1.7.1** · previous release: 1.7
+**Version: 1.7.3** · previous release: 1.7.2
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Maria becomes playable, many story characters can be recruited, all eight Flame Lords join in Part 3, and enemies scale with your army.
 
@@ -188,7 +188,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 
 ## Items and looks
 
-- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 17 characters, e.g. Orchel's disguise, Castor's knight armour, Leda dressed up, Credna's mask) → back to class outfit. The first press gives the class outfit. Playable Lyrah: class outfit → Raksha → Lyrah. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
+- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 11 characters: Dietrich without his cloak, one-armed Theodora, hooded Eshmel, Gladius as Gurjin, Benditz without his eyepatch, Tahonia's body double, Fiana as Fatima, Majide with her cloak, Credna's mask, Shenlo as the Herald of Death, and Orchel unmasked in her Part 3 outfit) → back to class outfit. The first press gives the class outfit. Playable Lyrah: class outfit → Raksha → Lyrah. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
 
 - **Items:**
   - Weapons last longer.

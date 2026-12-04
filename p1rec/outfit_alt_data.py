@@ -70,7 +70,8 @@ PICKS = [('AID_ディートリヒマント無し', 'AID_ディートリヒ', 'AI
          ('AID_タホウニア身代わり', 'AID_タホウニア', 'AID_タホウニア', 'PID_タホウニア'),
          ('AID_ファティマ', 'AID_フィアナ', 'AID_フィアナ', 'PID_フィアナ'),
          ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ'),
-         ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール')]   # owner 2026-12-03: Credna's mask (row 2195)
+         ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール'),   # owner 2026-12-03: Credna's mask (row 2195)
+         ('AID_死の宣告者', 'AID_シンラ', 'AID_シンラ', 'PID_シンラ')]   # owner 2026-12-04: Shenlo's Herald of Death (row 2229)
 # Owner 2026-12-04: Orchel's value 5 is her unmasked Part 2 look (ORCHEL_MAXIM below), not a picked variant.
 PIDS = [p[3] for p in PICKS] + ['PID_オルヘル']
 # Owner 2026-12-03 (button order class -> P1-2 -> P3 (skip if none) -> alternate): the main PIDs (no '_' after PID_) whose

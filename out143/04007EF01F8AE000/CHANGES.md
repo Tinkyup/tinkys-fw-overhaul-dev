@@ -7645,3 +7645,27 @@ Found by comparing every hub table and message file against the game's regular r
   Leda's show) and what menus they show; 条件 on ty40/ty41/ty71/ty72 rows (vanilla has 条件 only on ty13/14/16; the
   skip code path is type-independent in 0x891200); フラグスキップ's end-of-list call (virtual +0x50); that the brief map
   visit looks fine; that the new 限定 variables persist in saves (how section 限定 is saved was not checked).
+
+## Released: v1.7.2 as a public GitHub release (owner 2026-12-04; logged when the owner called it "the last release")
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.2, published 2026-12-04T21:13:22Z, asset
+  Tinkys.FW.Overhaul.v1.7.2.zip (102634086 bytes). The zip was the package.sh release build of the state at 63ff59f
+  (enemy growth tiers 757bc56 + per-tutorial skip 63ff59f); the zip was not re-hashed against a rebuild. The tag v1.7.2
+  points at 75c3d0b (remote main), as with v1.7.1, so the tag does not contain the local commits.
+- Player changelog: release/changelog_1.7.2.md. The README version line (1.7.2, previous 1.7.1) was not committed at the time.
+
+## 1.7.3 version (owner 2026-12-04: "make this 1.7.3 since the last release")
+- README version 1.7.3, previous release 1.7.2. 1.7.3 = 1.7.2 plus the per-chapter Part 1 tutorial skip (db0208a).
+- Player changelog: release/changelog_1.7.3.md. Pack: Tinkys FW Overhaul v1.7.3.zip.
+
+## Outfit button: Shenlo's alternate look is the Herald of Death (owner 2026-12-04; untested)
+- Owner: "add Death's Herald as an alt outfit to him". The look: vanilla AssetTable row 2229 [AID_シンラ, AID_死の宣告者]
+  (body CD_106x, head HD_106x, hair null, AC_106x, 容姿 死の宣告者), which the game uses for the enemy PID_WD_シンラ
+  ("The Reaper", Person アセットフラグ AID_死の宣告者, アセット流用 PID_シンラ). It was in design/alt_looks_candidates_en.md
+  (under "Shinra") but not picked.
+- p1rec/outfit_alt_data.py (previous outfit_alt_data.before_shenlo.py): PICKS + ('AID_死の宣告者', 'AID_シンラ', 'AID_シンラ',
+  'PID_シンラ'). Package time: row 2229 gets the alternative [AID_シンラ, FWALT].
+- p1rec/outfit_cycle_code.py re-run (it reads PIDS): "P3 52 ALT 11 ... words 483"; second run identical. Byte diff of the IPS
+  against the copy taken before: only this script's own words changed (its chain branches and the four added compare words).
+- README outfit line corrected: it still said 17 characters with removed examples (dressed up, Orchel's disguise, Castor's
+  knight); now lists the 11.
+
