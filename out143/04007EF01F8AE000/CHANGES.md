@@ -7346,3 +7346,12 @@ Found by comparing every hub table and message file against the game's regular r
   step unchanged; kernel log: same instruction address as an earlier crash today, ip 0x54dfca / 0x54dfd7), so likely an
   intermittent interpreter crash, not a data error (not confirmed). Second run: rc 0, 4 x problems [] 0; the zip's
   USen / EUen / CNzh Bird.msbt are the fixed files.
+
+## Build: one retry for the two outfit steps after random Python failures (2026-12-04)
+- Four package.sh runs today failed in pack_switch_outfit_data.py / outfit_alt_data.py with unchanged inputs: three
+  segmentation faults inside python3.14 (kernel log: _PyEval_EvalFrameDefault+0x11FA / +0x1207, same address each time) and
+  one KeyError inside isschema.Schema on a key it had just checked. The same steps pass on other runs. Cause not found
+  (Python 3.14.4 or this PC / WSL); not a data error.
+- p1rec/package.sh (previous package.before_retry.sh): py_retry runs those two steps with -X faulthandler and once more on
+  any failure. Both steps build their output from other trees and write it at the end (outfit_alt_data.py asserts
+  "already applied" if its output were already there), so a retry is safe; a real data error fails twice and stops the build.
