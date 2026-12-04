@@ -13,6 +13,31 @@ Raksha becomes her Part 1-2 look (value 3, the only value without FWT3 outside e
   body rows (vanilla Dietrich 1665): FWT3 + JID_無職 / デフォルト衣装 / デモ / 拠点, so value 1 (no デフォルト衣装) shows the class
   outfit with her head. Game code (0x7ece40 / 0x7f1ac0, traced 2026-12-03): every matching row is applied in list order, a
   later row's filled field overwrites, an absent field keeps the earlier value, 'null' clears.
+Owner 2026-12-04 (Maria / Castor "exactly the way you fixed lyrah"): MARIA_CASTOR below, run after LYRAH; both leave
+PICKS and join P3_PIDS. Only the FWSW rows are live (Original Outfits is always OFF, so FWSW is always present); rows found
+by content:
+- Maria: class outfit (value 1) -> 104 look (value 3: CD_104 / HR_104 / AE_104F / AF_104 / AC_104, head HD_104) -> 105 look
+  (value 4 and value 0 / cutscenes: CD_105 / HR_105 / ...). Live 105 rows (head [AID_マーナ, FWSW], body [.. FWSW] groups)
+  get FWT3; the no-outfits 104 rows (head, body + on-foot set AB_104FA_W#) get the same alternatives with FWSW + !FWT3
+  (the 104 body row with the 105 body row's groups, so the riding-pose gate SID_歩兵 / !重装移動 / !資格試験 is kept); a new
+  row after the 104 body row gives the 104 body (体モデル, 足音, 鎧(服)材質, no animation) for FWSW + !FWT3 + JID_無職 /
+  デフォルト衣装 / デモ / 拠点 (mounted with her outfit). The Martila row's alternatives SID_[e]FW_mk_MariaLook (her body on
+  a mount; it matched in every class, so value 1 showed no class outfit), 拠点 and デモ get FWT3, and the MariaLook one
+  also デフォルト衣装. Its story Martila alternative (AID_マルティラ) is kept.
+- Castor: class outfit -> Part 1-2 clothes (value 3: CD_110, CD_110(-B) for AID_カストール腰の武器なし) -> the mod's armour
+  CD_348a (value 4 / 0 / cutscenes; owner 2026-12-04 picked CD_348a over the story knight's CD_348d). Live CD_348a rows
+  get FWT3; the CD_110 / CD_110(-B) rows get the same alternatives with FWSW + !FWT3. The story knight row
+  (AID_カストール騎士) is kept.
+- Value 1 has no デフォルト衣装 key: traced 2026-12-04, values 1 / 2 set +0xE2C bit 8 (0x7F0158) and 0x7F0168 then skips the
+  block that adds デフォルト衣装 ([0x2219D38], 0x7F0240) from the class lock (前期 / 後期デフォルト兵種 = 137 classes).
+Owner 2026-12-04 ("fortuna, eishet and solel have no class outfits"): CLASS_BODY below, run after MARIA_CASTOR. Their
+base row ([AID] alone: Fortuna 2198 CD_008, Solel 2181 CD_003, Eishet 2224 CD_103) carried the body, so it won in every
+class. As Lyrah's: 体モデル / 足音 / 鎧(服)材質 move into a new row right after it keyed [AID, JID_無職 / デフォルト衣装 / デモ /
+拠点]. Eishet's on-foot battle set AB_103FA_W# (the base row's only animation) moves into a second new row keyed like the
+game's lord rows and Maria's body row: [AID, JID_無職] / [AID, SID_歩兵, デフォルト衣装, !重装移動, !資格試験] / [AID, デモ] /
+[AID, 拠点] (also the riding-pose fix left open in "Solel, Lyrah, Gladius, Maria: riding pose"). Class bodies: the 60
+female class body models exist as variants a / b (Fortuna, Eishet 体格 1), male ones for 体格 4 as vanilla Dietrich; the
+letter per 体格 is inferred from the files and vanilla use, not traced.
 Not included: Eishet 'Iliana' (AID_イリアナ is only on her normal look row 2223, so it would look the same); Cai (owner: none).
 PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
 and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
@@ -24,8 +49,6 @@ PICKS = [('AID_ディートリヒマント無し', 'AID_ディートリヒ', 'AI
          ('AID_レダおめかし', 'AID_レダ', 'AID_レダ', 'PID_レダ'),
          ('AID_オルヘル変装', 'AID_オルヘル', 'AID_オルヘル', 'PID_オルヘル'),
          ('AID_イシュマールフード', 'AID_イシュマール', 'AID_イシュマール', 'PID_イシュマール'),
-         ('AID_マルティラ', 'AID_マーナ', 'AID_マーナ', 'PID_マーナ'),
-         ('AID_カストール騎士', 'AID_カストール', 'AID_カストール', 'PID_カストール'),
          ('AID_グルジン', 'AID_グラディウス', 'AID_グラディウス', 'PID_グラディウス'),
          ('AID_ベンディッツ眼帯無し', 'AID_ベンディッツ', 'AID_ベンディッツ', 'PID_ベンディッツ'),
          ('AID_オリンピアおめかし', 'AID_オリンピア', 'AID_オリンピア', 'PID_オリンピア'),
@@ -42,11 +65,11 @@ PIDS = [p[3] for p in PICKS]
 # model row. outfit_cycle_code.py reads it; the package-time run below asserts it still matches the table.
 P3_PIDS = [
     'PID_アナトリア', 'PID_アレキサンドラ', 'PID_イオ', 'PID_イニオニ', 'PID_ウルタンド', 'PID_ウーシュラ', 'PID_エスメラルダ',
-    'PID_オリンピア', 'PID_オルヘル', 'PID_カイ', 'PID_カターニャ', 'PID_キリーク', 'PID_ギルキルス', 'PID_ゲイツ',
+    'PID_オリンピア', 'PID_オルヘル', 'PID_カイ', 'PID_カストール', 'PID_カターニャ', 'PID_キリーク', 'PID_ギルキルス', 'PID_ゲイツ',
     'PID_コウカ', 'PID_ゴライアス', 'PID_サラン', 'PID_シモン', 'PID_シロッコ', 'PID_ジャスミン', 'PID_セオドラ',
     'PID_セテス', 'PID_ソフィア', 'PID_タリムーン', 'PID_ダイトウ', 'PID_ダンテ', 'PID_ティアラ', 'PID_ディエゴ',
     'PID_ディートリヒ', 'PID_トビヤス', 'PID_ナジャ', 'PID_ヌディーヌ', 'PID_ノクチュラ', 'PID_ハルヴィン', 'PID_バッカニア',
-    'PID_ピーテル', 'PID_ファビオ', 'PID_フィアナ', 'PID_ベルトラン', 'PID_ペペ', 'PID_ボナパルテ', 'PID_マクシム',
+    'PID_ピーテル', 'PID_ファビオ', 'PID_フィアナ', 'PID_ベルトラン', 'PID_ペペ', 'PID_ボナパルテ', 'PID_マクシム', 'PID_マーナ',
     'PID_ミカエラ', 'PID_ムウ', 'PID_ライサンダー', 'PID_リリアン', 'PID_ルルディヤー', 'PID_レダ', 'PID_ロレッタ', 'PID_FW_ライラー',
 ]
 if __name__ == '__main__':
@@ -99,8 +122,91 @@ if __name__ == '__main__':
         for r in range(I()['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
         K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
         return b
+    def MARIA_CASTOR():
+        inst_ = Schema(K).inst[0]; n = inst_['count']; ro = lambda r: inst_['rows'] + rs * r
+        FN = {f[0]: f for f in t['fields']}
+        conds = [cell(K, ro(r), F0) or [] for r in range(n)]
+        val = lambda r, f: cell(K, ro(r), FN[f])
+        def one(pred):
+            m = [r for r in range(n) if pred(conds[r])]; assert len(m) == 1, m; return m[0]
+        G4 = ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')
+        grp = lambda aid, sw: [[aid, x, sw] for x in G4]
+        # ---- Maria
+        A = 'AID_マーナ'; MK = 'SID_[e]FW_mk_MariaLook'
+        h104 = one(lambda c: c == [[A, '!FWSW']]); h105 = one(lambda c: c == [[A, 'FWSW']])
+        b104 = one(lambda c: c == grp(A, '!FWSW'))
+        b105 = one(lambda c: len(c) == 4 and all(a[0] == A and a[-1] == 'FWSW' for a in c) and ['JID_無職'] == c[0][1:2] and 'SID_歩兵' in c[1])
+        mart = one(lambda c: [A, MK, 'FWSW'] in c)
+        assert (val(h104, '髪モデル'), val(h105, '髪モデル'), val(b104, '体モデル'), val(b105, '体モデル'), val(mart, '体モデル')) == \
+            ('HR_104', 'HR_105', 'CD_104', 'CD_105', 'CD_105'), 'Maria rows changed'
+        assert val(b104, 'アニメ') == val(b105, 'アニメ') == ['AB_104FA_W#'] and h104 < h105 < b104 < b105 < mart
+        set_cond(ro(h104), conds[h104] + [[A, 'FWSW', '!FWT3']])
+        set_cond(ro(h105), [a + ['FWT3'] for a in conds[h105]])
+        set_cond(ro(b104), conds[b104] + [a + ['!FWT3'] for a in conds[b105]])
+        set_cond(ro(b105), [a + ['FWT3'] for a in conds[b105]])
+        fix = {(A, MK, 'FWSW'): [A, MK, 'デフォルト衣装', 'FWSW', 'FWT3'], (A, '拠点', 'FWSW'): [A, '拠点', 'FWSW', 'FWT3'],
+               (A, 'デモ', '!PID_冥将_マリア', 'FWSW'): [A, 'デモ', '!PID_冥将_マリア', 'FWSW', 'FWT3']}
+        assert all(list(k) in conds[mart] for k in fix), conds[mart]
+        set_cond(ro(mart), [fix.get(tuple(a), a) for a in conds[mart]])
+        # ---- Castor
+        C = 'AID_カストール'; W = 'AID_カストール腰の武器なし'
+        c110 = one(lambda c: c == grp(C, '!FWSW')); c348 = one(lambda c: c == grp(C, 'FWSW'))
+        cb110 = one(lambda c: c == [[C, W, '!FWSW']]); cb348 = one(lambda c: c == [[C, W, 'FWSW']])
+        assert [val(r, '体モデル') for r in (c110, c348, cb110, cb348)] == ['CD_110', 'CD_348a', 'CD_110(-B)', 'CD_348a'], 'Castor rows changed'
+        assert c110 < c348 < cb110 < cb348
+        for lo, hi in ((c110, c348), (cb110, cb348)):
+            set_cond(ro(lo), conds[lo] + [a[:-1] + ['FWSW', '!FWT3'] for a in conds[lo]])
+            set_cond(ro(hi), [a + ['FWT3'] for a in conds[hi]])
+        # ---- Maria's 104 body for mounts / hub / cutscene / no class: new row after b104 (body fields only)
+        K2 = IsFile(K.encode()); i2 = Schema(K2).inst[0]
+        maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(n))
+        Merger(K, K2).insert_rows(inst_['name'], None, [i2['rows'] + rs * b104], rs, at_index=b104 + 1)
+        inst_ = Schema(K).inst[0]; nb = b104 + 1
+        for f in t['fields'][1:]:
+            if f[0] in ('体モデル', '足音', '鎧(服)材質'): continue
+            for a in range(ro(nb) + f[3], ro(nb) + f[3] + f[2], 8): K.ptr.pop(a, None)
+            K.data[ro(nb) + f[3]:ro(nb) + f[3] + f[2]] = bytes(f[2])
+        set_cond(ro(nb), [[A, x, 'FWSW', '!FWT3'] for x in G4])
+        struct.pack_into('<H', K.data, ro(nb) + 0x16, maxid + 1)
+        for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
+        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        return dict(h104=h104, h105=h105, b104=b104, b104new=nb, b105=b105 + 1, mart=mart + 1, c110=c110 + 1, c348=c348 + 1,
+                    cb110=cb110 + 1, cb348=cb348 + 1)
+    def CLASS_BODY():
+        FN = {f[0]: f for f in t['fields']}; out = {}
+        BODY = ('体モデル', '足音', '鎧(服)材質')
+        def ins_copy(b, keep, cond):
+            inst_ = Schema(K).inst[0]; ro = lambda r: inst_['rows'] + rs * r
+            maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(inst_['count']))
+            K2 = IsFile(K.encode()); i2 = Schema(K2).inst[0]
+            Merger(K, K2).insert_rows(inst_['name'], None, [i2['rows'] + rs * b], rs, at_index=b + 1)
+            inst_ = Schema(K).inst[0]; o = ro(b + 1)
+            for f in t['fields'][1:]:
+                if f[0] not in keep: clr(o, f)
+            set_cond(o, cond); struct.pack_into('<H', K.data, o + 0x16, maxid + 1)
+            for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
+            K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        def clr(o, f):
+            for a in range(o + f[3], o + f[3] + f[2], 8): K.ptr.pop(a, None)
+            K.data[o + f[3]:o + f[3] + f[2]] = bytes(f[2])
+        for aid, body, anim in (('AID_フォトナ', 'CD_008', None), ('AID_ソレル', 'CD_003', None), ('AID_イシエト', 'CD_103', 'AB_103FA_W#')):
+            inst_ = Schema(K).inst[0]; ro = lambda r: inst_['rows'] + rs * r
+            m = [r for r in range(inst_['count']) if (cell(K, ro(r), F0) or [[]])[0] == [aid]]; assert len(m) == 1, (aid, m); b = m[0]
+            assert cell(K, ro(b), FN['体モデル']) == body, (aid, cell(K, ro(b), FN['体モデル']))
+            if anim: assert cell(K, ro(b), FN['アニメ']) == [anim], cell(K, ro(b), FN['アニメ'])
+            else: assert not any(x.startswith('AB_') for x in cell(K, ro(b), FN['アニメ']) or [])
+            n0 = Schema(K).inst[0]['count']
+            if anim:
+                ins_copy(b, ('アニメ',), [[aid, 'JID_無職'], [aid, 'SID_歩兵', 'デフォルト衣装', '!重装移動', '!資格試験'], [aid, 'デモ'], [aid, '拠点']])
+            ins_copy(b, BODY, [[aid, x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')])
+            inst_ = Schema(K).inst[0]
+            for f in t['fields'][1:]:
+                if f[0] in BODY or (anim and f[0] == 'アニメ'): clr(ro(b), f)
+            assert inst_['count'] == n0 + (2 if anim else 1)
+            out[aid] = b
+        return out
     assert not any('AID_FW_ライラー' in a and '!FWT3' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
-    LB = LYRAH(); inst = Schema(K).inst[0]
+    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); inst = Schema(K).inst[0]
     aids = set(); main = [k for k in PP.rows if isinstance(k, str) and k.startswith('PID_') and '_' not in k[4:].removeprefix('FW_')]
     for r in range(inst['count']):
         for alt in cell(K, inst['rows'] + rs * r, F0) or []:
@@ -126,4 +232,9 @@ if __name__ == '__main__':
     for r in range(i2['count']):
         c = cell(K2, i2['rows'] + rs * r, F0) or []
         if r in plan: assert c == plan[r] and c[:len(before[r])] == before[r]; n += len(plan[r]) - len(before[r])
+    for nm_, r in MC.items(): print('Maria/Castor', nm_, r, cell(K2, i2['rows'] + rs * r, F0))
+    for aid in CB:   # looked up again: later insertions shift the indices CLASS_BODY saw
+        b = next(r for r in range(i2['count']) if (cell(K2, i2['rows'] + rs * r, F0) or [[]])[0] == [aid])
+        for r in range(b, b + (3 if aid == 'AID_イシエト' else 2)):
+            o = i2['rows'] + rs * r; print('class body', r, cell(K2, o, F0), [(f[0], cell(K2, o, f)) for f in t['fields'][1:] if f[0] in ('体モデル', '足音', '鎧(服)材質', 'アニメ', '体格', '頭モデル')])
     print('part 3 looks: persons', len(p3)); print('alternate looks: rows', len(plan), 'alternatives added', n, 'characters', len(PICKS))

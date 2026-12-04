@@ -31,6 +31,12 @@ Registers: MV uses w8 only. FT runs where x0-x18 are dead (0x7F0164 reloads w8, 
 page, set at 0x7EFF70)); it keeps x19-x28 and its own frame. The UI stubs use x8 / x9 / w1 as the replaced code does.
 Owner 2026-12-03: the Original Outfits switch is removed; SWO is fwsw.sw_off (always OFF), so the mod's looks always apply
 (previous version outfit_cycle_code.before_nooutfit.py).
+Owner 2026-12-04 ("the class switch option is greyed out but you can still press it"): the button's look comes from
+0x1496230 (called at 0x16E9AB8, which sets the UI state "Default" when it returns 1, else "Disable"). It tested the same
+availability bits as the enable query (avail & 3 != 0, avail & 4 == 0, then returns avail & 8 == 0). Patched like the enable
+query: after its person / 衣装-hash tests, 0x1496284 'b.eq #0x1496290' -> b 0x1496290, 0x1496290 'tst w8, #8' -> mov w0, #1,
+0x1496294 'cset w0, eq' -> nop (0x1496298 ret). Nothing else branches to 0x1496290 / 0x1496294 (checked 0x1400000-0x1800000).
+Previous version outfit_cycle_code.before_grey.py.
 Base IPS, in place, records in p1rec/bak_ocycle/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -69,9 +75,13 @@ for a, t in ((0x7eff6c, 'ldr x24, [x19, #0x18]'), (0x7eff70, 'adrp x21, #0x220a0
              (0x149d814, 'ldr x9, [x8, #0x570]'), (0x149d828, 'b.ne #0x149d88c'), (0x149d82c, 'adrp x9, #0x220a000'),
              (0x149d838, 'cbz x9, #0x149d868'), (0x149d848, 'cbz x0, #0x149d868'), (0x149d850, 'cmp w8, #1'), (0x149d854, 'b.eq #0x149de0c'), (0x149d858, 'cmp w8, #2'), (0x149d85c, 'b.ne #0x149d868'),
              (0x149d860, 'mov w1, #1'), (0x149d864, 'b #0x149d874'), (0x149d868, 'tst w21, #1'), (0x149d86c, 'mov w8, #1'), (0x149d870, 'cinc w1, w8, ne'), (0x149d874, 'ldr x8, [x19, #0x18]'),
-             (0x149de0c, 'mov w1, #2')):
+             (0x149de0c, 'mov w1, #2'),
+             (0x1496254, 'ldr x9, [x9, #0x188]'), (0x149625c, 'ldr x9, [x9, #0x18]'), (0x1496260, 'ldr x9, [x9, #0x570]'),
+             (0x1496264, 'cbz x9, #0x1496288'), (0x1496284, 'b.eq #0x1496290'), (0x1496288, 'mov w0, wzr'),
+             (0x1496290, 'tst w8, #8'), (0x1496294, 'cset w0, eq'), (0x1496298, 'ret '),
+             (0x16e9ab8, 'bl #0x1496230')):
     chk(a, t)
-for a in (0x7effb8, 0x7f0164, 0x14962f4, 0x149d828, 0x149d850, 0x149d868): assert cover(a) is None, hex(a)
+for a in (0x7effb8, 0x7f0164, 0x14962f4, 0x149d828, 0x149d850, 0x149d868, 0x1496284, 0x1496290, 0x1496294): assert cover(a) is None, hex(a)
 AK = [('L', 'AK'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
       'adrp x19,0x2219000', 'add x19,x19,#0xd98', 'mov x20,x1', 'ldr x8,[x19,#0x18]', 'and x22,x20,#0xfff',
       'ldr x9,[x8,x22,lsl #3]', 'cbz x9,{AKe}', 'mov x10,x9',
@@ -116,6 +126,9 @@ code[0x14962f4] = b(0x14962f4, 0x1496300, False)
 code[0x149d828] = b(0x149d828, labels['UG'], False)
 code[0x149d850] = b(0x149d850, labels['UC'], False)
 code[0x149d868] = b(0x149d868, labels['UC1'], False)
+code[0x1496284] = b(0x1496284, 0x1496290, False)   # display query 0x1496230: no availability bits (as 0x14962F4)
+code[0x1496290] = 0x52800020                       # mov w0, #1
+code[0x1496294] = 0xd503201f                       # nop
 new = {}
 for a, x in code.items():
     o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(struct.pack('<I', x))

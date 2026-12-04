@@ -1,8 +1,8 @@
 # To do once development moves to the owner's PC (owner 2026-12-04)
 
-Nothing here has been started. Owner's wording kept in quotes.
+Owner's wording kept in quotes. Status 2026-12-04: items 1-3 built (untested in game, see CHANGES.md); item 4 findings only, blocked.
 
-## 1. Maria and Castor outfit cycles: same approach as playable Lyrah
+## 1. Maria and Castor outfit cycles: same approach as playable Lyrah — BUILT 2026-12-04 (outfit_alt_data.py MARIA_CASTOR; Castor knight = CD_348a, owner)
 "fix maria and castor exactly the way you fixed lyrah in outfit switching"
 - **Maria:** "class outfit (add if not present), outfit/hair/accessories 104, outfit/hair/accessories 105".
   - The cycle is class outfit → the 104 look (body, hair, accessories) → the 105 look.
@@ -18,7 +18,7 @@ Nothing here has been started. Owner's wording kept in quotes.
   - **Row order matters:** a later matching AssetTable row wins field by field, and `null` clears (0x7ece40 / 0x7f1ac0).
 - **Known issue this fixes:** with the old outfit boon off, Maria's / Castor's alternates looked the same as their normal look (noted 2026-12-03).
 
-## 2. Fortuna, Eishet and Solel have no class outfits
+## 2. Fortuna, Eishet and Solel have no class outfits — BUILT 2026-12-04 (outfit_alt_data.py CLASS_BODY; also Eishet's riding pose)
 - Owner: "fortuna, eishet and solel have no class outfits".
 - The class-outfit step (value 1) shows no class outfit for them.
 - Look at their AssetTable rows:
@@ -26,14 +26,14 @@ Nothing here has been started. Owner's wording kept in quotes.
   - Do generic class body rows exist for their body type (体格)?
 - PIDs: Fortuna `PID_フォトナ`, Eishet `PID_イシエト`, Solel `PID_ソレル`.
 
-## 3. Outfit button looks greyed out but works
+## 3. Outfit button looks greyed out but works — BUILT 2026-12-04 (outfit_cycle_code.py: display query 0x1496230)
 - Owner: "for some units the class switch option is greyed out but you can still press it and make it switch".
 - outfit_cycle_code.py made the button usable for any person with a 衣装 variable:
   - 0x14962F4: the enable query that sets +0xF2.
   - 0x149D828: the toggle gate.
 - The grey look probably comes from a separate display check that still uses the game's availability bits (avail & 3 / avail & 0xC). Not traced: find what draws the disabled state and give it the same condition.
 
-## 4. Capes clipping into mounts
+## 4. Capes clipping into mounts — FINDINGS ONLY 2026-12-04 (CHANGES.md "Capes clipping into mounts: findings only"): "collision markers" = cloth colliders on mount models; pegasi / dragons / elephant / chariot have no Loc_*Col locators; blocked on the missing capework tools (skl.py, ud.py, ...) and in-game testing
 - Owner: "fix units with capes but no collision markers on mounted classes so the cape does not clip into the mount".
 - Starting points (key names found in the vanilla AssetTable conditions; what each key does is not traced):
   - 女性兵前方干渉 (16 alternatives), 女性兵後方干渉 (11), 男性兵前方干渉 (4): look like front / back interference (collision) markers;

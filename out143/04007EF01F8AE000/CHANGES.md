@@ -7168,3 +7168,59 @@ Found by comparing every hub table and message file against the game's regular r
   stands next to the danced ally (she is an ally of the same army).
 - prestige_skills.py: 89 prestige rows, 98 helpers; 31 helpers in freed game numbers (54 left). Second run of the
   patch script and of prestige_skills.py: byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
+
+## Outfit button: Maria and Castor cycle like Lyrah (owner 2026-12-04 to-do; untested)
+- Owner: "fix maria and castor exactly the way you fixed lyrah in outfit switching"; Maria = "class outfit (add if not
+  present), outfit/hair/accessories 104, outfit/hair/accessories 105"; Castor = "class outfit, part1/2 look, knight look"
+  (owner 2026-12-04 picked the knight look = the mod's armour CD_348a, not the story knight's CD_348d).
+- Found: only the FWSW rows are live (Original Outfits is always OFF). Maria's Martila row had an alternative
+  [AID_マーナ, SID_[e]FW_mk_MariaLook, FWSW] (her body on a mount) that matched in every class, so value 1 showed no class
+  outfit; Castor's alternate row (AID_カストール騎士 / FWALT, FWSW) gave CD_348a, the same as his normal look.
+- Traced (game code): values 1 / 2 set +0xE2C bit 8 (0x7F0158); 0x7F0168 then skips the block that adds デフォルト衣装
+  ([0x2219D38], 0x7F0240) from the class lock, so value 1 has no デフォルト衣装 even with 前期 / 後期デフォルト兵種 = 137 classes.
+- p1rec/outfit_alt_data.py (package-time; previous outfit_alt_data.before_mariacastor.py), MARIA_CASTOR step after LYRAH,
+  rows found by content:
+  - Maria: 105 head / body rows get FWT3; the no-outfits 104 head / body rows get FWSW + !FWT3 alternatives (the body row
+    with the 105 body row's groups, so the riding-pose gate is kept); new row after the 104 body row: 104 body only
+    (体モデル, 足音, 鎧(服)材質) for FWSW + !FWT3 + JID_無職 / デフォルト衣装 / デモ / 拠点; the Martila row's MariaLook
+    alternative also needs デフォルト衣装 + FWT3, its 拠点 / デモ ones FWT3.
+  - Castor: CD_348a rows (body groups, 腰の武器なし) get FWT3; CD_110 / CD_110(-B) rows get FWSW + !FWT3 alternatives.
+  - Values: 1 = class outfit; 3 = Maria 104 / Castor CD_110; 4 (and 0 / cutscenes) = Maria 105 / Castor CD_348a.
+  - Both leave PICKS (15 left) and join P3_PIDS (52).
+- p1rec/outfit_cycle_code.py re-run (it reads the two lists). Built table checked row by row (Maria 2228-2235, Castor
+  2248-2256).
+- Not verified in game: the looks per value, Maria's class outfits with her 105 head.
+
+## Fortuna, Eishet, Solel: class outfits (owner 2026-12-04 to-do; untested)
+- Owner: "fortuna, eishet and solel have no class outfits". Their base row ([AID] alone) carried the body (Fortuna CD_008,
+  Solel CD_003, Eishet CD_103), so it won in every class (as Lyrah's row 2218 did).
+- p1rec/outfit_alt_data.py, CLASS_BODY step after MARIA_CASTOR: 体モデル / 足音 / 鎧(服)材質 move into a new row right
+  after the base row keyed [AID, JID_無職 / デフォルト衣装 / デモ / 拠点] (the layout of vanilla Cara's rows 2196-2197).
+  Eishet's on-foot set AB_103FA_W# (her base row's only animation) moves into a second new row keyed [AID, JID_無職] /
+  [AID, SID_歩兵, デフォルト衣装, !重装移動, !資格試験] / [AID, デモ] / [AID, 拠点], which is also the riding-pose fix left
+  open in "Solel, Lyrah, Gladius, Maria: riding pose" (it needed an inserted row; done at package time, no row shift for
+  the data scripts).
+- Class bodies: the 60 female class body models exist as variants a / b (Fortuna, Eishet 体格 1), male models as used by
+  vanilla 体格 4 units (Dietrich). The letter per 体格 is inferred from the files and vanilla use, not traced.
+- Not verified in game.
+
+## Outfit button no longer looks greyed out (owner 2026-12-04 to-do; untested)
+- Owner: "for some units the class switch option is greyed out but you can still press it".
+- Traced: 0x16E9AB8 calls 0x1496230 and sets the button's UI state "Default" (1) or "Disable" (0). 0x1496230 tested the
+  availability bits (avail & 3 != 0, avail & 4 == 0, avail & 8 == 0) that the enable query 0x14962A0 and the toggle no
+  longer test since outfit_cycle_code.py.
+- p1rec/outfit_cycle_code.py (previous outfit_cycle_code.before_grey.py): after its person / 衣装-hash tests, 0x1496284
+  'b.eq' -> b 0x1496290, 0x1496290 -> mov w0, #1, 0x1496294 -> nop. Nothing else branches to the two words (checked
+  0x1400000-0x1800000). 503 words; second run identical; the other in-place records (spread, closecall) intact.
+
+## Capes clipping into mounts: findings only (owner 2026-12-04 to-do; not built)
+- The owner's "collision markers" are the cloth colliders on the mount models (CHANGES 1.4: Cavalier CD_298 HipCol /
+  Spine1Col / Spine2Col; Ornius / Caladrius colliders enlarged or added).
+- Survey of the mount models used in AssetTable (string search, not a parse): every horse armour / tail has the three
+  Loc_C_*Col locators; none on the pegasi (BD_273 / 274, CD_280 / 294 / 296), dragons (BD_275, CD_286 / 295), the
+  elephant CD_284, the chariot CD_278. Birds keep 'col' data on bones (mod-edited). Whether pegasi / dragons carry 'col'
+  on bones needs the bfres user-data parser.
+- Blocked: the capework tools (skl.py, ud.py, bird_col.py, fan_col.py, cape_like_*.py) are not on this PC or in the repo
+  (only resdic.py at the repo root); every earlier pass also needed an in-game look.
+- The vanilla 条件セット sheet (AssetTable sheet 5) flags the characters with capes (追加フラグ マント, per AID, some only
+  in Part 3 / Parts 1-2); kept here as the list to test with.
