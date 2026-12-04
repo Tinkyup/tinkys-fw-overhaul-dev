@@ -6905,3 +6905,27 @@ Found by comparing every hub table and message file against the game's regular r
   - Centurio / Seteth: "every enemy-phase combat"; the first-combat limit (timing 16 / 周期 / 寿命) isn't understood.
   - Gillquils / Theodora / Myson: triggers at stat × 1.5; no trigger code for that has been found.
 - package.sh release: rc 0, 4 x "problems [] 0".
+
+## Prestige abilities, part 4: Juno, Inioni, Seteth, Centurio, Gillquils, Theodora, Myson (owner 2026-12-04; untested)
+- Owner's answers to part 3's open items: Juno "you can use 0"; Inioni "some skills give effect for bld"; Centurio /
+  Seteth "just remove that limitation"; Gillquils / Theodora / Myson "use normal *1".
+- Same scripts (prestige_data.py / prestige_skills.py; backups p1rec/bak_prestige/). 46 of 89 built, 22 helpers.
+  - Juno Mirror: Frozen Mirror's effect 25 at value 0 (vanilla's lowest is 10, so 0 is untested); helper Ddg+30
+    (the old forced Ddg+20 helper requires the base, so it stops).
+  - Inioni Heavy-Bow: Str+7; Bld+5 = effect 21 value 5 (as Heavyweight Class '0500' and Build '0700'); helper bow
+    Rng+1. Stacks with her Ugo's Bow Rng+1 (the forced SID_[e]FW_Inyoni_rng), so Rng+2 with that bow.
+  - Seteth Readiness: vanilla Hunter's Snare layout (timing 3, 立場 2, SID_先制反撃効果) without its conditions or roll:
+    first strike in every enemy-phase combat. 立場 2 = enemy phase is inferred from Hunter's Snare.
+  - Centurio Corundum (built on ＋＋, priority 4): Royal Resolve's half-damage layout (timing 17, 行動 2, effect 25
+    value 50, 効果対象 1) with 立場 2 and no roll; the first-combat buff (timing 16 -> [付与] 寿命 1) is gone. Helper keeps
+    the ＋＋ Def+5. Whether 立場 is checked at timing 17 is not traced.
+  - Gillquils Guard: Royal Guard range 3; trigger stays Def %.
+  - Theodora Resolve: Royal Resolve (Def %) plus a co-learned aura (copy of Gillquils's Royal Guard aura, range 2,
+    using his half-damage helper SID_[e]FW_近衛[護], which has 重複数 1). Burst link to Royal Resolve+ cleared, so
+    Burst doesn't swap it for a version without the aura.
+  - Myson Step (Riddler's Step ＋ is a learned ability, so the prestige is type 1 / equippable, priority 3): Lck % kept;
+    helper Avo+20.
+- Fix: Io's Mov helper and Myson's Avo helper are clones of Wheeled Warrior's helper and could inherit its
+  無効スキル (Prestige Wheels); both now set 無効スキル to [個人スキル無効] explicitly.
+- Rebuilt from the committed part 3 files; a second run is byte-identical. package.sh release: rc 0, 4 x
+  "problems [] 0".
