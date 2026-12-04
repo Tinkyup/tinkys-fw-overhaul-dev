@@ -7709,3 +7709,12 @@ Found by comparing every hub table and message file against the game's regular r
     hidden helper rows (習得優先 0, 表示 bit 15 clear, all checked) moved to other free numbers; no other row changed.
     Unused numbers below 4096 now 194 (not all usable: see "Prestige abilities, part 9").
 
+## Gladius: roster career lines corrected (owner 2026-12-04, Gladius recruit plan; untested)
+- MID_Roster_Career_Gra_005 (the mod's own text; vanilla lines are empty) said he defeats the young Leda. In 1_LED_c04
+  (MID_EV14_068_m01_001 "You lose, kid...", 008, 009, 014 "one doesn't often see the White-Maned Demon backed into a
+  corner") the one he beats is Bertrand. Now "Defeats the young Bertrand and tells him to keep honing his skills." /
+  击败年轻的贝特兰，叮嘱他继续磨练武艺。 Line 003 names his alias: "Enters the Heroic Games at Dagsion as Cruaidín." /
+  以古鲁金之名参加鞑古席翁大剑斗祭。 (MPID_Gruadin).
+- p1rec/gladius_roster.py (backups p1rec/bak_gladius_roster/{USen,CNzh}/Roster.msbt.zst): diff vs backup only those two
+  labels per language; second run byte-identical.
+
