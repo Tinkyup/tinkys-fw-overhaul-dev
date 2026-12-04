@@ -23,7 +23,7 @@ The title ID folder is `04007EF01F8AE000`.
 **Switch (Boon of Salvation):** one version for everything. A free switch sits in the Boons of Salvation menu at the Obelisk, right after Clear Data Carry-Over. Get it once (0 karma shards), then turn it on or off whenever you like. Changes apply from the next map or scene. Outfits are chosen per unit with the outfit button instead (see below).
 - **Original Difficulty:** enemies as in the base game: no Hard stat bonuses, no enemy class skills, no extra skill for Hard bosses, Hard +5 levels instead of +10, base-size skirmish forces and maps, and none of the enemy AI changes below. Enemy and unit growth rates stay the mod's. Off (default): everything under *Enemies and difficulty*.
 
-If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Enemies +10 Levels` and `Perch Voices` folders (Perch Voices is now part of the main patch).
+If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Enemies +10 Levels`, `Perch Voices`, `Class Abilities Follow Class`, `Keep Own Mount` and `Dining Invite Anyone` folders (the last four are now part of the main patch).
 
 **Saves:** a separate save pack has a Lv 50 army in every chapter-start save and the clear data. You don't need it to play the mod.
 
@@ -39,6 +39,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 - **Mounted gauntlets:** a mounted Badhbh Cath can only equip ranged gauntlets (Qiankun Circle, Windfire Rings, Salamander, Cerberus) and attacks with the pegasus throw (rings) or the infantry gun-shooting motion spliced onto the pegasus rider (Salamander, Cerberus, Breidablik; the Salamander/Breidablik crit has her leap off the saddle and flip) *(untested)*.
 - **Stat caps** are raised from 99 to 255 for playable units. Enemies stay at 99.
 - **Build** comes from Str ÷ 4 instead of Str ÷ 5 (code patch, `Build Str per 4`).
+- **Class abilities follow the class:** each unit's unique class ability is taken off the unit while it is in another class and comes back when it returns to its designated class *(experimental)*.
 
 ## Skills
 
@@ -148,6 +149,8 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 - **Shops:** the Dagsion Armory and Item Shop keep every base-game row as it is (bronze and iron on the game's own chapters); new rows at the end add the Da Mina weapons from chapter 9, the Da Mina Shield from chapter 10, and the Magic Staff and Healing Staff from chapter 11 *(untested)*.
 - **Bonaventure** opens his drill menu (Training Drills, Group Drills) when you talk to him anywhere in Dagsion, at his own spot, wherever he wanders, or after his March pair talk with Tobias, in Parts 1 and 3 *(untested)*. Outside Part 2 the drills need the `Drills In Every Part` folder.
 - **Top crates:** the Da Mina Crate and Da Mina Smithy Box can give any gear in the game, including enemy-only relics *(untested)*.
+- **Own mounts kept:** the flame lords enter the Part 3 Dagda battle on the mount they had equipped, with its support, instead of the class default. A unit that leaves the army or comes back keeps its mount, and the mount stays theirs in the party's mount list; swapping or removing a mount in the stable and changing class work as in the base game.
+- **Dining:** the dining menu also lists army units the game normally leaves out because they are in its separate "away" group *(experimental)*.
 
 ## Enemies and difficulty
 
@@ -211,8 +214,6 @@ Each of these is a separate folder. Turn each one on or off independently.
 | `Boons Not Gated` | Boons of Salvation no longer need a number of game clears, in the menu and when buying (code patch). |
 | `Boons Double Bonus` | Every Boon of Salvation level gives twice its listed bonus, and the menu shows the doubled number (code patch). |
 | `Prologue Original Levels` | Hong Hua and Troy join at their original levels (40 and 45) during the prologue; when recruited in Part 1 they still join at level 1 (code patch, experimental). Only affects a playthrough from before they join. |
-| `Class Abilities Follow Class` | **Recommended on.** Each unit's unique class ability is taken off the unit while it is in another class and comes back when it returns to its designated class (code patch, experimental). Without this folder the ability stays listed after a reclass (inactive). |
-| `Keep Own Mount` | **Recommended on.** The flame lords enter the Part 3 Dagda battle on the mount they had equipped, with its support, instead of the class default. Without it the game takes a unit's mount away when the unit is moved out of the army or comes back while the mount is not in the party's mount list. A unit that changes sides keeps its mount and the mount stays theirs in the list. Swapping or removing a mount in the stable and changing class work as in the base game. Small code patch (3 instructions). |
 | `Part 3 Trio From Clear Data` | When Part 3 begins, Eshmel, Hong Hua and Troy take over their record from the Part 2 clear data (levels, stats, learned skills, class, items, mount/battalion), using the game's own clear-data merge. Only if a record for them exists in one of the eight route rosters; otherwise nothing happens. Runs once, at the change into Part 3. Untested. |
 | `Mount Deeds` | Needed for Cai's mount shop (Part 3, wealthy district). A mount deed bought from Cai turns into a new mount in your stable instead of going to the convoy. Without this folder the deeds are just items that do nothing. Untested. |
 | `Battalion Contracts` | Needed for Theodora's battalion shop (Part 3, wealthy district). A contract bought from Theodora turns into that battalion in your army's battalion list instead of going to the convoy. Without this folder the contracts are just items that do nothing. Can be used together with `Mount Deeds`. Untested. |
@@ -224,7 +225,6 @@ Each of these is a separate folder. Turn each one on or off independently.
 | `Cavalier Horse Glow Follows Colors` | The Cavalier's horse armour glows in the unit's primary colour instead of the fixed green, and its dissolve edge uses the unit's secondary colour. |
 | `Screen Space Reflections` | Optional graphics patch. The game has a screen space reflection pass that its settings leave switched off; this turns it on everywhere (one instruction). Costs performance. Untested: remove the folder if a scene looks wrong or slows down. |
 | `Screen Space Reflections Max Quality` | Optional, use with `Screen Space Reflections`. Reflections render at 100% of the screen (the game's highest step; default is 50%) and with 64 rays per pixel instead of 32. Heavier. Untested. |
-| `Dining Invite Anyone` | The dining menu also lists army units the game normally leaves out because they are in its separate "away" group (code patch, experimental). |
 | `Supports x2` | Supports build twice as fast: every support gain is doubled (code patch; losses are not doubled). |
 | `FixedGrowths` | Every level-up uses fixed growth instead of random growth (see its own README). |
 

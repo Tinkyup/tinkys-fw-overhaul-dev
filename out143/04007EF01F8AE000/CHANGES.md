@@ -7397,3 +7397,17 @@ Found by comparing every hub table and message file against the game's regular r
   Part 2 record only joins if none does. Which one exists on a clean run is not settled: the available saves (in205/000)
   hold an Eshmel in UnitPool in every Part but were edited (Lv 50 army).
 - package.sh release: rc 0, 4 x problems [] 0; zip IPS identical to out143.
+
+## Three optional folders now part of Mods (owner 2026-12-04: required, "Merge into Mods")
+- Class Abilities Follow Class (69 words), Keep Own Mount (3), Dining Invite Anyone (1) merged into the base IPS by
+  p1rec/merge_required_folders.py; folders removed (their IPS kept as p1rec/bak_reqmerge/<folder>.ips, the source from now
+  on; first-run base backup bak_reqmerge/base.ips; records bak_reqmerge/written.json). Checked: no byte overlaps the base
+  IPS or any other folder. IPS diff: 73 words added, nothing changed or removed; second run identical.
+- If a builder (exefs/class_abil_patch.py, exefs/keep_mount.py) is run again it recreates its folder: run
+  merge_required_folders.py after it (it takes the new folder IPS and deletes the folder). Also run it after any script
+  that rebuilds the base IPS from an older backup (with perch_voice_base.py and eshmel_level_code.py).
+- README: the three table rows removed; bullets under Classes and growth (class abilities), Units and recruitment (own
+  mounts, dining); the delete-old-folders note lists them. Previous README: p1rec/README.before_reqmerge.md.
+- Groups the owner left as they are: Enemy Levels Whole Army, Enemy Copies Not Deployable (README "required"), Recruit
+  Without Story Switch, Mount Deeds, Battalion Contracts, Authority Manuals, Echo Bundles, Drills In Every Part ("Needed for").
+
