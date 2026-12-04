@@ -7446,3 +7446,69 @@ Found by comparing every hub table and message file against the game's regular r
   0x17EEE24 / 0x17F9104: w10 = 1000.0, fmov s9, w10, back (w10 is overwritten two instructions later at both sites).
   1000 = about 7x the farthest game value (150); a larger number has no code limit but the same 64 rays then cover a
   longer path (coarser steps). Applies to every scene, the 52 included. Not verified in game. README row updated.
+
+## Enemies: growths tiered 400 / 450 / 500, named enemies +10, level and stat caps 255 (owner 2026-12-04; untested)
+- Owner: "Enemy units still have the stats and level cap at 99, remove them as well" / "bump all enemy units growths to
+  tiered 400-450-500 (depending on the size and rank)". Choices: rank + monster size; Balor's dragon 500, Underworld Pillar
+  400; enemy level cap always 255 (not tied to the No Level Cap boon); Original Difficulty ON = the base game's enemy
+  values ("Mod values only"). Named enemies with their own growth: "give them flat +10% growth on each stat, but don't
+  duplicate this if I am using a non-player character in vanilla, like maria and lyrah".
+- Data (p1rec/enemy_tiers.py; backups p1rec/bak_enemytiers/Job.bin, Person.bin; recomputes from them, idempotent, every
+  other cell checked unchanged):
+  - Job.bin generic growth (fields 56-63, used for any stat a person has no own growth for; 0x6D77C0 / 0x6D6EB0) of all
+    123 classes that have one, scaled from the current spread (350; Balor 450, Pillar 340) to the tier, exact total:
+    rank 1-2 (Soldier, Swordsman, Archer ...) 400, rank 3 (Sniper, Guardian ...) 450, rank 4-5 (Swordmaster, The Blade
+    ...) 500; rank 0 monsters by move type: 1 / 5 / 7 / 12 / 13 -> 400, 8 (flyers, dragons) -> 450, 10 / 14 / 15 / 16 ->
+    500; JID_バロール竜 500, JID_冥界の柱 400. Result 41 x 400, 29 x 450, 53 x 500. Cha unchanged.
+  - The base game's HP..Res generic growths (gd/x; JID_FW_マーズ竜 = JID_マーズ竜's) packed for the switch: value/5 in 4
+    bits per stat into fields 65 (+0x174) and 76 (+0x18A), the sight growth cells, 0 in every class before (asserted). The
+    game never asks for growth index 9: the level-up loops use 0..8, the status screen 0..8 / 10 / 11 (table 0x1C1A1A8).
+  - Person.bin: 193 named enemies +10 on each own-growth stat (HP..Cha), and field 96 (sight own growth, +0x22E) = 10 as
+    the marker the switch subtracts; list in bak_enemytiers/buffed.json. Who: no roster flag (フラグ bit 0), a full own
+    growth sheet (all 8 of HP..Res set), seen on an enemy side (Dispos 軍 1, mod over base; Gmap 勢力 メンバー; CmdBtl
+    Member *_E / *_B) or an EN / GM ID, and never on the player side (Dispos 軍 0, CmdBtl *_P / *_A, 進撃固定). Left out:
+    roster rows (the Maria / Lyrah / Solel you field are roster rows), test rows, PID_DN_* (in no table checked; side
+    unknown), rows only on armies 2 / 3, and partial sheets (1-7 stats): PID_EN_* / PID_GM_* encounter monsters, the
+    PID_SL_01 wolves, skeleton soldiers, the low-HP priest; their other stats already use the tiered class growth.
+    替 stand-ins (full sheets copied from the named character) are included.
+  - Order: run after p1rec/enemy_growth.py, which copies its own 2026-12-01 backups back over Job.bin / Person.bin.
+    make_nodiff.py restores Job 56-77 (zeroing the packed cells) and Person growths in the no-difficulty tree; that tree
+    is only an input of pack_switch_dispos_data.py (Dispos), so this does not reach the shipped pack.
+- Growth and stat caps, code (p1rec/enemy_switch_code.py; base IPS in place; bak_enemysw/written.json, base.ips; 162
+  words, stubs in 0x6E0000-0x7D0000):
+  - Growth readers G1 0x6D77EC and G2 0x6D6EB0 ('ldrh wN, [.., #0x21c]', own growth): Original Difficulty OFF -> the
+    game's code. ON -> own growth minus the person's marker (+0x22E), or, when the person has none for that stat, the
+    packed base value for HP..Res (Cha: Job +0x162 as before).
+  - Stat caps: the Person cap reads at C1 0x6DF28C / C2 0x6DF364 (cap getter 0x6DF260) and C3 0x6DEFA0 (stat clamp
+    0x6DEF38): a person without the roster flag gets 255 while Original Difficulty is OFF; roster persons (255 in the
+    data already) and the switch ON keep the stored value (99 for enemies). The class caps are 255 for all classes.
+  - x16 / x17 are written before any read in the three functions (checked to their ret); x30 saved by their prologues;
+    the instruction after each site does not read the flags. All four growth paths and the caps walked in the patched
+    image.
+- Level cap, code (p1rec/enemy_level_cap_code.py + p1rec/level_flow.py; base IPS in place; bak_enemylvcap/written.json,
+  replaced.json, sites.json, base.ips; 828 words, 140 of level_cap_code.py's 175 site words replaced):
+  - A Person has three level pairs: 成長 (fixed +0x1BA / relative +0x1BB), 表示 (+0x1BD / +0x1BE, relative to the growth
+    level), 経験 (+0x1BF / +0x1C0). Relative = army base (state +0x44, + the +0x80 bonus) + offset, clamped 1..99 in every
+    spawn / descriptor builder; the unit setup 0x6D3200 and the auto level-up 0x6D6BE0 clamp again. All must pass enemies.
+  - New routine CP (x0 = person) / CF (w0 = roster byte) at 0x1001048 / 0x1001050: no person or roster person -> CAP
+    (level_cap_code.py's, 0x1003E04: 255 with the No Level Cap boon ON, else 99); else Original Difficulty ON -> CAP;
+    else 255. Saves the flags and x16.
+  - Sites, by the game code (level_flow.py: a register counts only if every path into the site last used it as the base
+    of a Person level-field or unit-field load, with no write in between): REG 60 (person / unit register -> stub calling
+    CP), STASH 13 (the person register was overwritten by the offset load: 18 loads hooked to also load the roster byte
+    into w17 first, 3 of them unit loads [x20+0x1F2] on the player-force paths of 0x803FA0 / 0x8046F0 via
+    [unit+0x188]; x17 unused in those functions except a loop in 0x803FA0 that writes it first; no call / x17 write
+    between load and site on any path), PAIR 59 (a cmp right after its clamp's mov -> 'cmp wN, wM'), WIDGET 8 (level
+    number widgets 0x18C4AE0 / 0x18D7630, max -> 255; display only).
+  - Left on CAP (35): EXP gain / level from EXP (0x8B49F4, 0x8CD5C4), level-up loops (0x7FFA44, 0x177ACE8), the drill,
+    EXP / level-up screens (incl. the EXP-table clamp 0x178B1DC / 0x178B1FC), and clamps of the bare army base (0x9B4914,
+    0x14DB8B0, 0x15622E8, 0x15C71DC, 0x1684270), which passes 99 only when your levels do, i.e. when CAP is already 255.
+  - Checked: within each clamp (sites within 0x40 bytes in one function) all halves are changed or none (a half would
+    turn Lv 99 into 255). Idempotent; --undo gives back the exact previous IPS.
+  - Order: run after level_cap_code.py; to re-run level_cap_code.py, run enemy_level_cap_code.py --undo first (that
+    script asserts its sites are free), then both again.
+- Unknown / not verified: anything in game. Guests and other non-roster allies count as non-roster too (their level can
+  pass 99 like enemies'). Whether some screen or table breaks with enemy levels above 99 is not known beyond the places
+  listed in the level-cap entry. Owner said nothing about Cha: the +10 includes it (own growth HP..Cha).
+- README: Original Difficulty line, Stat caps line, "Enemies grow like your units" rewritten, new "Enemy level cap" line
+  (backup p1rec/README.before_enemytiers.md).
