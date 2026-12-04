@@ -7310,3 +7310,10 @@ Found by comparing every hub table and message file against the game's regular r
 - package.sh release: rc 0, 4 x problems [] 0, "EUen: copied 43 files from USen (checked against the base game)"; the zip
   has Msg/EUen with the same 43 files. Other languages (EUfr / EUde / EUes / EUit / USes / USfr / JPja / KRko / TWzh) still
   show the base game's text for the mod's additions.
+
+## Released: v1.7.1 as a public GitHub release (owner 2026-12-04: "make public release")
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.1, asset Tinkys.FW.Overhaul.v1.7.1.zip (102524765
+  bytes, the package.sh release build of 297f480). Tag v1.7.1 points at the remote main (local commits since the baseline
+  are not pushed). Includes the untested fixes above (Original Difficulty fallback, EUen, Orchel / outfits, capes).
+- Found while doing it: the GitHub repo reports visibility PUBLIC (CLAUDE.md says it must stay private; it holds main.mem,
+  gd/x and the arcs). Not changed; raised with the owner.
