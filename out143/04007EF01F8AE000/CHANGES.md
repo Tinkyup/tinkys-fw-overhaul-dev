@@ -7248,3 +7248,31 @@ Found by comparing every hub table and message file against the game's regular r
   This file-growing method is new (1.4's CD_348a was in place): if one of these units fails to load, this is the cause.
 - Script: capework/cape_eshmel_grow.py, run by capework/cape_grow_run.sh (from the game's models each time; no backup
   needed: none of the five was in the pack). Output Mods/romfs/Character/CD/{115,138,095,117,118}. Untested in game.
+
+## Outfit button: dressed-up looks removed; Orchel in the Lyrah format; Maxim's Part 1-2 look is Jester (owner 2026-12-04; untested)
+- Owner: "Remove all 'dressed up' alt forms, they look no different". outfit_alt_data.py PICKS: AID_レダおめかし,
+  AID_オリンピアおめかし, AID_シロッコおめかし, AID_バッカニアおめかし, AID_ムウおめかし removed (Leda, Olympia, Sirocco, Buccar,
+  Mu now cycle class -> Part 1-2 -> Part 3). Orchel's disguise (AID_オルヘル変装) removed too (her value 5 is below).
+- Owner: Orchel's Part 1-2 look had no mask; "follow the Lyrah format (class - masked with part 1 outfit - unmasked with
+  part 1 outfit - unmasked with part 2 outfit)". Found: AID_オルヘル仮面無し is a global key (Variable.bin: ON while
+  進行_容姿変化_同期_オルヘルが猫の仮面を装着 is OFF), so the story unmasked rows ([AID_オルヘル, AID_オルヘル仮面無し]: head HD_021 /
+  HR_021, body CD_021x; blaze face AF_021e) replaced her masked look (base row: head null + AC_021, body CD_021) at every value.
+  Now (ORCHEL_MAXIM in outfit_alt_data.py): those three rows' alternatives get FWT3; new rows, all with !デモ: unmasked head
+  (copy of the 仮面無し head row + the base row's マスク０-２) for FWT3; body CD_021 for FWT3 + !FWALT + JID_無職 / デフォルト衣装 /
+  拠点; body CD_021x for FWALT + the same; the 仮面無し blaze face for FWT3 + SID_ブレイズ中. Values: 1 class outfit + unmasked
+  head, 3 masked + CD_021, 4 unmasked + CD_021, 5 unmasked + CD_021x. Her Part 3 look (CD_009 / HR_009) and the disguise are
+  no longer on the button. "Part 2 outfit" = CD_021x is read from the story rows (the unmasked rows use it).
+- Owner: Jester (Maxim's Part 1-2 identity; the story's ジェスター persons use MPID_Maxim) "should be with face paint and
+  Mohawk". The Jester head row (HD_028x / HR_028x / AF_028x, 容姿 ジェスター) and its body row matched only AID_ジェスター, a
+  global key ON between 進行_変化_マクシムがジェスターになる and 同期_日付_ジェスターからマクシムに戻る. Both get [AID_マクシム, !FWT3]
+  alternatives (body: + JID_無職 / デフォルト衣装 / 拠点): value 3 is Jester. Value 1 (class outfit) has FWT3 and keeps his head.
+- Cutscenes unchanged: events always have FWT3 and デモ and never FWALT; the story rows keep matching there and the new rows
+  carry !デモ. Checked with a row simulator on the built table (Orchel with the story key on / off, Maxim with / without
+  AID_ジェスター, values 1 / 3 / 4 / 5 and an event): only the intended looks changed, event results identical.
+- outfit_cycle_code.py re-run (PIDS: 9 picks + PID_オルヘル = 10): "P3 52 ALT 10 ... words 479"; second run identical; the
+  spread (149) and closecall (19) records intact. outfit_alt_data.py backup: outfit_alt_data.before_orchel.py.
+- The new blaze row is a copy of the 仮面無し blaze row (表情アニメ AF_021e, 容姿 オルヘル仮面無し豹変) with its condition replaced.
+  A first version copied those two pointer fields by hand into a copy of the Part 3 blaze row; that broke later row
+  inserts (one run: segmentation fault, one: AttributeError in transplant.copy_slots) and was dropped.
+- package.sh release: rc 0, 4 x problems [] 0; simulator on the built single-pack table = the scratch result; blaze face:
+  value 3 null / オルヘル豹変, values 4-5 AF_021e / オルヘル仮面無し豹変, events unchanged (オルヘル３部豹変).

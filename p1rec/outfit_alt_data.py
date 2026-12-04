@@ -39,6 +39,24 @@ game's lord rows and Maria's body row: [AID, JID_無職] / [AID, SID_歩兵, デ
 female class body models exist as variants a / b (Fortuna, Eishet 体格 1), male ones for 体格 4 as vanilla Dietrich; the
 letter per 体格 is inferred from the files and vanilla use, not traced.
 Not included: Eishet 'Iliana' (AID_イリアナ is only on her normal look row 2223, so it would look the same); Cai (owner: none).
+Owner 2026-12-04: the five "dressed up" variants (AID_*おめかし: Leda, Olympia, Sirocco, Buccaneer, Moo) are removed from
+PICKS ("they look no different"); Orchel's disguise (AID_オルヘル変装) too, her value 5 is now ORCHEL_MAXIM's.
+ORCHEL_MAXIM (owner 2026-12-04), run after CLASS_BODY:
+- Maxim ("Jester part 1/2 look ... should be with face paint and Mohawk"): the story Jester rows ([AID_マクシム,
+  AID_ジェスター] head HD_028x / HR_028x / AF_028x, and its body row) get [AID_マクシム, !FWT3] alternatives (body: + JID_無職 /
+  デフォルト衣装 / 拠点). AID_ジェスター is a global key (Variable.bin) only ON between two story dates; !FWT3 = value 3 off events
+  (events always have FWT3), so cutscenes are unchanged.
+- Orchel (Lyrah format: class -> masked + Part 1 outfit -> unmasked + Part 1 outfit -> unmasked + Part 2 outfit):
+  AID_オルヘル仮面無し is a global key (Variable.bin: ON while 進行_容姿変化_同期_オルヘルが猫の仮面を装着 is OFF), so the story
+  unmasked rows ([AID_オルヘル, AID_オルヘル仮面無し] head HD_021 / HR_021, body CD_021x, and its blaze face row) replaced the
+  masked look (base row: head null + AC_021, body CD_021) at every value. Those alternatives get FWT3 (value 3 no longer
+  matches them; events always have FWT3, so cutscenes are unchanged). New rows, all with !デモ (cutscenes unchanged):
+  after her FWT3 quiver row: unmasked head (copy of the 仮面無し head row + the base row's マスク０-２ colours) for FWT3;
+  body CD_021 (copy of her base body row) for FWT3 + !FWALT + JID_無職 / デフォルト衣装 / 拠点; body CD_021x (copy of the
+  仮面無し body row) for FWALT + the same groups; after the blaze rows: the 仮面無し blaze face row for FWT3.
+  Values: 1 class outfit + unmasked head; 3 masked + CD_021; 4 unmasked + CD_021; 5 unmasked + CD_021x. Her Part 3 look
+  (CD_009 / HR_009) and the disguise are no longer reachable from the button. "Part 2 outfit" = CD_021x is read from the
+  story rows (the unmasked rows use it), not confirmed in game.
 PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
 and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
 import sys, struct
@@ -46,20 +64,15 @@ for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.in
 # (variant tag, AID the variant rows use, the character's own AID, main PID)
 PICKS = [('AID_ディートリヒマント無し', 'AID_ディートリヒ', 'AID_ディートリヒ', 'PID_ディートリヒ'),
          ('AID_セオドラ片腕', 'AID_セオドラ', 'AID_セオドラ', 'PID_セオドラ'),
-         ('AID_レダおめかし', 'AID_レダ', 'AID_レダ', 'PID_レダ'),
-         ('AID_オルヘル変装', 'AID_オルヘル', 'AID_オルヘル', 'PID_オルヘル'),
          ('AID_イシュマールフード', 'AID_イシュマール', 'AID_イシュマール', 'PID_イシュマール'),
          ('AID_グルジン', 'AID_グラディウス', 'AID_グラディウス', 'PID_グラディウス'),
          ('AID_ベンディッツ眼帯無し', 'AID_ベンディッツ', 'AID_ベンディッツ', 'PID_ベンディッツ'),
-         ('AID_オリンピアおめかし', 'AID_オリンピア', 'AID_オリンピア', 'PID_オリンピア'),
-         ('AID_シロッコおめかし', 'AID_シロッコ', 'AID_シロッコ', 'PID_シロッコ'),
          ('AID_タホウニア身代わり', 'AID_タホウニア', 'AID_タホウニア', 'PID_タホウニア'),
-         ('AID_バッカニアおめかし', 'AID_バッカニア', 'AID_バッカニア', 'PID_バッカニア'),
          ('AID_ファティマ', 'AID_フィアナ', 'AID_フィアナ', 'PID_フィアナ'),
          ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ'),
-         ('AID_ムウおめかし', 'AID_ムウ', 'AID_ムウ', 'PID_ムウ'),
          ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール')]   # owner 2026-12-03: Credna's mask (row 2195)
-PIDS = [p[3] for p in PICKS]
+# Owner 2026-12-04: Orchel's value 5 is her unmasked Part 2 look (ORCHEL_MAXIM below), not a picked variant.
+PIDS = [p[3] for p in PICKS] + ['PID_オルヘル']
 # Owner 2026-12-03 (button order class -> P1-2 -> P3 (skip if none) -> alternate): the main PIDs (no '_' after PID_) whose
 # Person AID (field 137) appears with FWT3 in a 条件 alternative of the merged AssetTable, i.e. the unit has a Part 3-only
 # model row. outfit_cycle_code.py reads it; the package-time run below asserts it still matches the table.
@@ -205,8 +218,53 @@ if __name__ == '__main__':
             assert inst_['count'] == n0 + (2 if anim else 1)
             out[aid] = b
         return out
+    def ORCHEL_MAXIM():
+        FN = {f[0]: f for f in t['fields']}
+        def rows():
+            i_ = Schema(K).inst[0]; return i_, (lambda r: i_['rows'] + rs * r), [cell(K, i_['rows'] + rs * r, F0) or [] for r in range(i_['count'])]
+        def one(conds, pred):
+            m = [r for r, c in enumerate(conds) if pred(c)]; assert len(m) == 1, m; return m[0]
+        def insert(src, pos, cond, colours_from=None):
+            i_, ro, _ = rows()
+            maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(i_['count']))
+            col = {}
+            if colours_from is not None:
+                for nm in ('マスク０', 'マスク１', 'マスク２'):
+                    f = FN[nm]; a = ro(colours_from) + f[3]; assert not any(x in K.ptr for x in range(a, a + f[2])); col[nm] = bytes(K.data[a:a + f[2]])
+            K2 = IsFile(K.encode()); i2 = Schema(K2).inst[0]
+            Merger(K, K2).insert_rows(i_['name'], None, [i2['rows'] + rs * src], rs, at_index=pos)
+            i_, ro, _ = rows(); o = ro(pos)
+            for nm, raw in col.items(): K.data[o + FN[nm][3]:o + FN[nm][3] + len(raw)] = raw
+            set_cond(o, cond); struct.pack_into('<H', K.data, o + 0x16, maxid + 1)
+            for r in range(i_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
+            K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        # ---- Maxim / Jester
+        M, J = 'AID_マクシム', 'AID_ジェスター'
+        i_, ro, conds = rows()
+        jh = one(conds, lambda c: c == [[M, J]]); jb = one(conds, lambda c: c == [[M, J, x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')])
+        assert (cell(K, ro(jh), FN['頭モデル']), cell(K, ro(jh), FN['髪モデル']), cell(K, ro(jb), FN['体モデル'])) == ('HD_028x', 'HR_028x', 'CD_028'), 'Jester rows changed'
+        set_cond(ro(jh), conds[jh] + [[M, '!FWT3']])
+        set_cond(ro(jb), conds[jb] + [[M, '!FWT3', x] for x in ('JID_無職', 'デフォルト衣装', '拠点')])
+        # ---- Orchel
+        O, U = 'AID_オルヘル', 'AID_オルヘル仮面無し'; GR = ('JID_無職', 'デフォルト衣装', '拠点')
+        i_, ro, conds = rows()
+        base = one(conds, lambda c: c == [[O]]); bb = one(conds, lambda c: c == [[O, x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')])
+        uh = one(conds, lambda c: c == [[O, U]]); ub = one(conds, lambda c: c == [[O, U, x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')])
+        ublz = one(conds, lambda c: c == [[O, U, 'SID_ブレイズ中']]); blz3 = one(conds, lambda c: c == [[O, 'FWT3', 'SID_ブレイズ中']])
+        q3 = one(conds, lambda c: c and all(a[:2] == [O, 'FWT3'] and 'デフォルト衣装' in a for a in c))
+        assert [cell(K, ro(r), FN['体モデル']) for r in (bb, ub)] == ['CD_021', 'CD_021x'] and cell(K, ro(base), FN['アクセサリ']) == ['AC_021(Jnt_C_Head)']
+        assert (cell(K, ro(uh), FN['頭モデル']), cell(K, ro(uh), FN['髪モデル'])) == ('HD_021', 'HR_021') and base < bb < uh < ub < q3 < blz3 and ublz < blz3
+        for r in (uh, ub, ublz): set_cond(ro(r), [a + ['FWT3'] for a in conds[r]])
+        insert(ublz, blz3 + 1, [[O, 'FWT3', '!デモ', 'SID_ブレイズ中']]); new_blz = blz3 + 1   # copy of the 仮面無し blaze row
+        i_, ro, _ = rows(); assert (cell(K, ro(new_blz), FN['表情アニメ']), cell(K, ro(new_blz), FN['容姿'])) == ('AF_021e', 'オルヘル仮面無し豹変')
+        insert(uh, q3 + 1, [[O, 'FWT3', '!デモ']], colours_from=base)
+        insert(bb, q3 + 2, [[O, 'FWT3', '!FWALT', '!デモ', x] for x in GR])
+        insert(ub, q3 + 3, [[O, 'FWALT', '!デモ', x] for x in GR])
+        return dict(jester_head=jh, jester_body=jb, orchel_new=(q3 + 1, q3 + 2, q3 + 3), orchel_blaze=new_blz + 3)
+
     assert not any('AID_FW_ライラー' in a and '!FWT3' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
-    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); inst = Schema(K).inst[0]
+    assert not any('FWALT' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
+    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); OM = ORCHEL_MAXIM(); inst = Schema(K).inst[0]
     aids = set(); main = [k for k in PP.rows if isinstance(k, str) and k.startswith('PID_') and '_' not in k[4:].removeprefix('FW_')]
     for r in range(inst['count']):
         for alt in cell(K, inst['rows'] + rs * r, F0) or []:
@@ -216,7 +274,6 @@ if __name__ == '__main__':
     before = {}; plan = {}
     for r in range(inst['count']):
         o = inst['rows'] + rs * r; c = cell(K, o, F0) or []
-        assert 'FWALT' not in str(c), 'already applied'
         add = []
         for v, base, own, pid in PICKS:
             for alt in c:
@@ -237,4 +294,5 @@ if __name__ == '__main__':
         b = next(r for r in range(i2['count']) if (cell(K2, i2['rows'] + rs * r, F0) or [[]])[0] == [aid])
         for r in range(b, b + (3 if aid == 'AID_イシエト' else 2)):
             o = i2['rows'] + rs * r; print('class body', r, cell(K2, o, F0), [(f[0], cell(K2, o, f)) for f in t['fields'][1:] if f[0] in ('体モデル', '足音', '鎧(服)材質', 'アニメ', '体格', '頭モデル')])
+    print('Orchel / Maxim', OM)
     print('part 3 looks: persons', len(p3)); print('alternate looks: rows', len(plan), 'alternatives added', n, 'characters', len(PICKS))
