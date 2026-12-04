@@ -7375,3 +7375,25 @@ Found by comparing every hub table and message file against the game's regular r
   EmoTalkAction*) exist only in the shared AE_999F / AE_999M sets, which every unit gets in hub scenes.
 - package.sh release: rc 0, 4 x problems [] 0 (two earlier runs failed in the outfit steps, see the build entry above);
   the zip has no Perch Voices folder and carries the new IPS.
+
+## Enemy levels: the prologue's Eshmel no longer counted in Parts 1-2 without the folder (owner 2026-12-04; untested)
+- Report: without "Enemy Levels Whole Army", a new route (no carry-over, no NG+) has Lv 43 enemies with a Lv 1 army;
+  "the game is counting Eshmel from prologue as in the army". The base (top-10 average, 0x122F8E0, stored at game
+  state +0x44) is computed when the Part changes (0x7186AC) and also by timeline type 11 (0x71ACE0); entering Part 1 the
+  prologue's Eshmel (guest) is still counted.
+- p1rec/eshmel_level_code.py (base IPS, in place, run after power_code.py; records bak_eshlevel/written.json, replaced
+  word bak_eshlevel/replaced.json, first-run backup bak_eshlevel/base.ips): 0x122F9B0 (was 'b 0xEA1168', power-score
+  stub) -> 18-word stub at 0x17EA284: skip the unit (0x122FA8C, the loop's next-unit path) when it is a guest (the
+  loop's own 0x8534F0 result, still in w0), its Person roster number (+0x30) is 39 (only PID_イシュマール) and Part
+  ([[0x220AB10]+0x3C]) is 1 or 2; else on to 0xEA1168 as before. w0 not written between 0x122F988 and 0x122F9B0 in
+  vanilla or the folder's code. A recruited (non-guest) Eshmel still counts; Part 3 unchanged. IPS diff: 0x122F9B0
+  changed, 18 words added, nothing else; second run identical.
+- Not verified: in game; that a recruited Eshmel never carries the guest skill (if the join reuses the prologue unit
+  and it stays a guest, he is left out of the average, nothing else changes).
+- Trace for the owner's question (which Eshmel in Part 3), code only: every join (0x1231D40; clear-data join 0x8F4970
+  pre-check 0x8F4550 -> 0x6EC820 over forces 0/4/5/6/7) reuses an existing unit of the character, and the Part 3 import
+  (Timeline_Part3_Ism row 18, type 69, 0x8F3280) skips a record when the pool already has a unit of that character
+  (force != 9, 0x8F381C-0x8F39E8). So there is never a second Eshmel; Part 3 keeps whichever Eshmel unit exists, and the
+  Part 2 record only joins if none does. Which one exists on a clean run is not settled: the available saves (in205/000)
+  hold an Eshmel in UnitPool in every Part but were edited (Lv 50 army).
+- package.sh release: rc 0, 4 x problems [] 0; zip IPS identical to out143.
