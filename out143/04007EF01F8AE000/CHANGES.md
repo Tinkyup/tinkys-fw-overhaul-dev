@@ -6837,3 +6837,32 @@ Found by comparing every hub table and message file against the game's regular r
     hidden_display_data.py lists his Herald again. README Solel line updated.
 - skill_tiers_fix.py: no split families; check_class_abilities: 849 rows, no problems. Second run identical.
 - Not done yet: Cirnesh / Ganshin redesigns, the prestige abilities themselves (later parts).
+
+## Prestige abilities, part 1: tooling + pilot (owner 2026-12-04; untested)
+- Lv 100 learning traced: 0x843d10 is the only learnset level check: unit level (+0x1F2, byte) >= row level (+0x20,
+  byte), unsigned; no 99 cap. The learned pool is rebuilt by 0x856460 (from 0x6c60f0: class change, level set, ...), so
+  units already past 100 get the row at their next refresh. Lv 100+ needs the No Level Cap boon. Not verified: which
+  caller runs on save load.
+- Supersede traced: 0x6ff7c0 links consecutive rows (by skill number) with rising 習得優先 into one family; 0x8535ac
+  overwrites a unit's same-family entry with the higher tier.
+- p1rec/skill_family.py: famkey() = the base's 名前 for prestige rows (prestige_data.FAMILY), else the row's 名前.
+  skill_tiers_fix.py / skill_number_fix.py / tier_groups.py use it (previous versions *.before_prestige.py); without
+  prestige rows the result is identical (re-run: Skill.bin unchanged).
+- p1rec/prestige_data.py (entries) + p1rec/prestige_skills.py (backups p1rec/bak_prestige/; idempotent; runs
+  skill_tiers_fix.py and check_class_abilities.py): clone of the base, new name / help labels MSID(_H)_FW_P_<EnglishName>
+  (msbt labels must be ASCII), edits, 習得優先 base+1 (a base at 0 becomes 1), Lv 100 learnset row, EN + CN text
+  ('Prestige' = 荣耀·).
+- Pilot: Leda Prestige Blindside (no trigger), Zaccone Prestige Hatchet (axe Hit+20, Atk+5, Crit+10), Majiide Prestige
+  Hellbent (axe Str+7, Hit+20, Crit+10). Each is numbered right after its base with priority base+1 (checked).
+- Fixed during the run: an msbt write opened the file before encoding, so a failed encode truncated USen Skill.msbt;
+  restored from bak_prestige and the script now encodes first.
+- Part 2 (same scripts; prestige_skills.py now takes a PID and finds the unit's learnset; edit types trig2_off / clr):
+  18 more, own ability with new numbers / no trigger roll / looser condition: Beltran Requiem (always, Atk+5),
+  Loretta Steadfast (any HP, Avo+30 Ddg+10), Tobias Arts (Atk+7 Crit+10), Lillian Safety (Hit+20 Atk+5), Lysander Racing
+  (Avo+30 AS+4), Lourdija Falcon (AS+6 Crit+15), Olympia Zeal (Crit+20 Atk+5), Nazha Draw (always, Atk+8), Hong Hua Zhu
+  Ming (Hit+20 Mag+5), Catania Squall (AS higher at all; Hit+20 Crit+20), Nuzzo Wisdom (Atk+10 Hit+20), Nathan Rush and
+  Hrih Hands (doubled), Kiroica Tyranny (Atk+7 Crit+25), Gladius Ambition (no Lck roll), Tahonia Python (always, Atk+8),
+  Hyoushi Tongue (every combat: 立場 0), Mars Eyes (no distance condition; ++ tag cleared).
+  All 21 checked by skill number: each sits in its base's tier group, one above the top tier. Untested in game; field
+  meanings inferred from the game's own rows (e.g. 20 立場 3 = attacker side, 22-25 / 26-29 the two conditions).
+- package.sh release (parts 1 + 2): 4 x "problems [] 0", exit 0.

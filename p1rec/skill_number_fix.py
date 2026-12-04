@@ -8,6 +8,8 @@ cannot chain into a neighbour's group."""
 import sys, struct
 sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72')
 from sk import SK
+sys.path.insert(0, '/home/claude/p1rec')
+from skill_family import famkey
 P = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/out143/04007EF01F8AE000/Mods/romfs/GameData/Skill.bin'
 S = SK(P); V = SK('/home/claude/gd/x/GameData/Skill.bin'); PAD = 'SID_[e]FW_zz_exclpad'
 order = [k for k in S.rows if k]; vset = {k for k in V.rows if k}; assert order[-1] == PAD
@@ -24,7 +26,7 @@ if cur: segs.append(cur)
 # families that mix the game's rows and mod rows (a + tier added to one of the game's skills): the whole family moves
 fam_all = {}
 for k in order:
-    if pr[k]: fam_all.setdefault(S.get(k, 0), []).append(k)
+    if pr[k]: fam_all.setdefault(famkey(S, k), []).append(k)
 MOVE_V = set(); segs = []
 inside = {k for sg_ in segs for k in sg_} if False else {k for i, k in enumerate(order[:lastv]) if k not in vset}
 for nm, ks in fam_all.items():
@@ -66,16 +68,16 @@ def vgroups():
         prev = p
     return {tuple(g) for g in out}
 vg = vgroups(); G = groups(byn)
-mixed = [g for g in G if len({S.get(k, 0) for k in g}) > 1 and tuple(g) not in vg and not any(set(g) <= set(x) or set(x) <= set(g) for x in vg)]
+mixed = [g for g in G if len({famkey(S, k) for k in g}) > 1 and tuple(g) not in vg and not any(set(g) <= set(x) or set(x) <= set(g) for x in vg)]
 fam = {}
 for k in order:
-    if k not in vset and pr[k]: fam.setdefault(S.get(k, 0), []).append(k)
+    if k not in vset and pr[k]: fam.setdefault(famkey(S, k), []).append(k)
 split = [(n, ks) for n, ks in fam.items() if len(ks) > 1 and not any(set(ks) <= set(g) for g in G)]
 assert all(ids[k] == num(V, k) for k in order if k in vset and k not in MOVE_V)
 # the game's rows that stayed: their groups must be what they are in the game (apart from the moved members)
 stay = [k for k in byn if k in vset and k not in MOVE_V]
 gs = {tuple(g) for g in groups(stay)}; gv = {tuple(k for k in g if k not in MOVE_V) for g in vg}; gv = {g for g in gv if g}
-newmix = [g for g in gs - gv if len({S.get(k, 0) for k in g}) > 1]
+newmix = [g for g in gs - gv if len({famkey(S, k) for k in g}) > 1]
 print('game rows moved with their family:', sorted(k[4:] for k in MOVE_V)); print('new chains among the game rows left behind:', [[(k[4:], pr[k]) for k in g] for g in newmix])
 print('renumbered', len(new), 'rows:', VMAX + 1, '..', max(new.values()), '| segments placed', len(segs), '| pad', ids[PAD])
 print('groups by number', len(G), '| groups mixing different skills:', [[(k[4:], pr[k]) for k in g] for g in mixed])

@@ -10,6 +10,8 @@ highest number).  Rows are moved whole (bytes, pointer slots, label); the row nu
 import sys, struct, collections
 sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude/p1rec')
 from sk import SK
+sys.path.insert(0, '/home/claude/p1rec')
+from skill_family import famkey
 import tier_groups as T
 G = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/out143/04007EF01F8AE000/Mods/romfs/GameData/'
 P = G + 'Skill.bin'
@@ -22,7 +24,7 @@ vprio = {k: V.get(k, 12) for k in V.rows}
 touched = lambda k: k not in vprio or vprio[k] != S.get(k, 12)
 fam = collections.defaultdict(list)
 for k in names:
-    if S.get(k, 12) > 0: fam[S.get(k, 0)].append(k)
+    if S.get(k, 12) > 0: fam[famkey(S, k)].append(k)
 order = list(names); zero = []
 for nm, mem in fam.items():
     if not any(touched(k) for k in mem): continue                    # the game's own families stay as they are
@@ -62,7 +64,7 @@ assert all(f == '習得優先' and k in zero for k, f in diff) and len(diff) == 
 raw = open(P, 'rb').read(); s_, ds, n1, n2 = struct.unpack_from('<IIII', raw, 0); sl = struct.unpack_from('<%dQ' % n1, raw, 0x20 + ds); assert len(sl) == len(set(sl))
 assert all(struct.unpack_from('<H', S2.K.data, S2.i['rows'] + rs * r + 0x10)[0] == r for r in range(n))
 vg = {tuple(g) for g in T.groups(V)}
-bad = [g for g in T.groups(S2) if tuple(g) not in vg and (len({S2.get(k, 0) for k in g}) > 1 or [S2.get(k, 12) for k in g] != sorted(set(S2.get(k, 12) for k in g)))]
+bad = [g for g in T.groups(S2) if tuple(g) not in vg and (len({famkey(S2, k) for k in g}) > 1 or [S2.get(k, 12) for k in g] != sorted(set(S2.get(k, 12) for k in g)))]
 print('rows', n, 'moved', sum(1 for j, k in enumerate(order) if names[j] != k), 'set to 0:', [k[4:] for k in zero])
 print('groups', len(T.groups(S2)), 'still mixed:', [[(k[4:], S2.get(k, 12)) for k in g] for g in bad])
 print('pad at', order.index(PAD), 'of', n)
