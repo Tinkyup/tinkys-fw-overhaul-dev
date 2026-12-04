@@ -6,13 +6,16 @@ string at [sp+0x48] (data pointer x21, 0x6BB1D0 / 0x6BB224) and loads it with 0x
 files; empty list = not found, 0x6BB270).
 - 0x6BB14C 'adrp x8, 0x1B08000' -> b DA: switch ON -> x8 = 'GameData/DispoN/' (16 bytes, in a padding gap), else the game's
   string; then 0x6BB154.
-- 0x6BB24C 'bl 0x66CC80' -> bl DB: calls 0x66CC80; when the list is empty and the path has 'N' at index 15 (only set by DA),
+- 0x6BB24C 'bl 0x66CC80' -> bl DB: calls 0x66CC80; when the list is empty and the path has 'N' at index 14 (only set by DA),
   that byte becomes 's' (same length, 'GameData/Dispos/') and 0x66CC80 runs again, so a map without a DispoN file loads the
   normal one. romfs GameData/DispoN/ holds the no-difficulty set (pack_switch_dispos_data.py).
 Hard +10 (was the option folder 'Hard Enemies +10 Levels': 0x6D8544 / 0x6D93E4 -> add w1, w1, #5 on the Hard level bonus
 read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only when the switch is OFF (difficulty changes on).
 - 0x6D8544 'b 0x6D85D0' -> b HA: bl SWD; switch OFF -> w1 += 5; b 0x6D85D0. Same at 0x6D93E4 -> 0x6D9470.
   Both return points call 0x6D8F40 at once (x16 / x17 are dead there).
+Fix 2026-12-04 (owner: Original Difficulty, Dietrich chapter 2: no units spawn; a player's save there gets an instant game
+over): the first version tested and wrote index 15, which is the '/' ('GameData/Dispo' = 0-13, 's'/'N' = 14), so the
+fallback never ran and every map without a DispoN file loaded an empty list. Previous script: pack_switch_dispos_code.before_idx14.py.
 Registers: x16 = switch result (unused in 0x6BAFE0; dead at the +10 sites). SWD preserves everything else.
 Base IPS, in place, records in p1rec/bak_pswdispos/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
@@ -46,7 +49,7 @@ for a, t in ((0x6bb144, 'mov x0, x19'), (0x6bb148, 'strb w8, [sp, #0x30]'), (0x6
              (0x6bb244, 'add x0, sp, #0x48'), (0x6bb248, 'strb wzr, [x21, x19]'), (0x6bb24c, 'bl #0x66cc80'),
              (0x6bb258, 'ldp x19, x28, [sp, #0x60]'), (0x6bb270, 'cmp x19, x28')):
     chk(a, t)
-assert mem[0x1b080a2:0x1b080b3] == b'GameData/Dispos/\0' and mem[0x1b17349:0x1b1734e] == b'.bin\0'
+assert mem[0x1b080a2:0x1b080b3] == b'GameData/Dispos/\0' and mem[0x1b080a2 + 14] == ord('s') and mem[0x1b17349:0x1b1734e] == b'.bin\0'
 FN = list(md.disasm(bytes(mem[0x6bafe0:0x6bcb08]), 0x6bafe0))
 assert not any(re.search(r'\b[xw]1[67]\b', i.op_str) for i in FN), 'x16/x17 in 0x6BAFE0'
 # x21 is not written between 0x6BB224 and 0x6BB24C
@@ -67,8 +70,8 @@ DSTR = data(b'GameData/DispoN/\0')
 it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff), 'add x8,x8,#%#x' % (DSTR & 0xfff), 'b @0x6bb154',
       ('L', 'DAo'), 'adrp x8,0x1b08000', 'add x8,x8,#0xa2', 'b @0x6bb154',
       ('L', 'DB'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
-      'ldr x8,[sp,#0x18]', 'ldp x9,x10,[x8]', 'cmp x9,x10', 'b.ne {DBo}', 'ldrb w9,[x21,#15]', 'cmp w9,#0x4e', 'b.ne {DBo}',
-      'mov w9,#0x73', 'strb w9,[x21,#15]', 'ldp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
+      'ldr x8,[sp,#0x18]', 'ldp x9,x10,[x8]', 'cmp x9,x10', 'b.ne {DBo}', 'ldrb w9,[x21,#14]', 'cmp w9,#0x4e', 'b.ne {DBo}',
+      'mov w9,#0x73', 'strb w9,[x21,#14]', 'ldp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
       ('L', 'DBo'), 'ldp x29,x30,[sp],#0x20', 'ret',
       ('L', 'HA'), 'bl {SWD}', 'cbnz w16,{HAo}', 'add w1,w1,#5', ('L', 'HAo'), 'b @0x6d85d0',
       ('L', 'HB'), 'bl {SWD}', 'cbnz w16,{HBo}', 'add w1,w1,#5', ('L', 'HBo'), 'b @0x6d9470'] + sw_sub('SWD', DIFF)

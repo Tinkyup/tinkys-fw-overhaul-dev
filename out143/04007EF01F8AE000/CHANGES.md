@@ -7286,3 +7286,16 @@ Found by comparing every hub table and message file against the game's regular r
 - package.sh release: rc 0, 4 x problems [] 0. Row simulator on the built single-pack table: Orchel v5 = the Part 3 look
   with and without the story key AID_オルヘル仮面無し; v1 / v3 / v4, Maxim and every event result identical to before.
   outfit_cycle_code.py needs no re-run (PIDS unchanged).
+
+## Fix: Original Difficulty, maps without a DispoN file loaded no units (owner 2026-12-04; untested)
+- Owner: with difficulty changes off (Original Difficulty on), Dietrich chapter 2 spawns no enemies or allies. A player's
+  save there (Dietrich route, Part 1 ch 2 = SC12_01, saved before the map) gets an instant game over; that save has
+  因果報酬_レベル_6章以降 = 1 and no 因果報酬_状態_6章以降, i.e. Original Difficulty on (checked by hash in the save).
+- Cause (code): pack_switch_dispos_code.py's fallback DB tested and rewrote byte 15 of the path, but in
+  'GameData/Dispos/' the s / N is byte 14 (byte 15 is '/'). The test never matched, so the fallback never ran and every map
+  with no DispoN file (the 41 whose no-difficulty version equals the normal one; SC12_01 is one) loaded an empty list.
+- Fix: index 14 in both instructions (0x15EF014 ldrb, 0x15F380C strb); the script also asserts byte 14 of the game's
+  string is 's'. IPS diff: exactly these 2 words. Run twice, identical. Previous script:
+  p1rec/pack_switch_dispos_code.before_idx14.py. No save edit needed: the map loads from the file when it starts.
+- package.sh release: rc 0, 4 x problems [] 0; the zip carries the fixed IPS. Not verified in game; maps that do have a
+  DispoN file (e.g. Part 2's SC30 maps) take the unchanged path.
