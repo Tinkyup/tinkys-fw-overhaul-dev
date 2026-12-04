@@ -7669,3 +7669,13 @@ Found by comparing every hub table and message file against the game's regular r
 - README outfit line corrected: it still said 17 characters with removed examples (dressed up, Orchel's disguise, Castor's
   knight); now lists the 11.
 
+## Gladius: class ability Gladiator's Finish works in Swordmaster instead of Shido (owner 2026-12-04; untested)
+- Owner (Gladius recruit plan): "join as lv1 shido - but move class ability to swordmaster". He still joins as Shido.
+- p1rec/gladius_ucls.py (backups p1rec/bak_gladius_ucls/: Skill.bin, USen / CNzh Skill.msbt.zst), in place, idempotent:
+  SID_FW_ucls_グラディウス and SID_[e]FW_ucls_グラディウス 必要スキル first entry SID_[e]FW_job_シドー -> SID_[e]FW_job_ソードマスター
+  (asserted: a Job carries it). MSID_H_FW_UCls_Gra tag EN [Shido] -> [Swordmaster], CN 【侍道】 -> 【刀剑将领】 (the tag of the
+  other Swordmaster abilities, MSID_H_FW_UCls_Guj / _Dit). Diff vs backup: only those two Skill rows and that one label.
+  check_class_abilities.py: 849 rows, problems []. Second run: Skill.bin identical.
+- build_unit_class_abilities3.py takes the class from the person's 兵種 (Shido): run gladius_ucls.py again after any rebuild.
+- README outfit line: "Gladius as Gurjin" -> "Gladius as Cruaidín" (the game's English name, MPID_Gruadin).
+
