@@ -7552,3 +7552,96 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: in game (the prompt's look over the hub, ReserveJumpNextTimeline from these functions, the warp-less
   end of TG12_002/004).
 - package.sh release: rc 0, 4 x problems [] 0; the zip has the 4 hub scripts and System_Hub in USen, EUen and CNzh.
+
+## Part 1 tutorial skip, one prompt per chapter (owner 2026-12-04; untested)
+- Owner: "each chapter should have a free time segment - can just make skipping prompt to skip to the start of free
+  time? resolve all the flags required and rewards and facility unlocks". Decisions: scouting tutorials recruit the target,
+  also the two vanilla failed scouts (Theodora ch5 Sofia, Leda ch4 Catania: speaker of MID_LGV_1LED_TG14_103_m02_004 is
+  カターニャ, checked); world-map one-time results granted; Cai ch3 Nigria Mine + First Delivery, Dietrich ch5 bounty board
+  + Nigria Mine and Leda ch4 tavern show skipped and completed; Theodora ch4 battle still fought, battalion menu kept.
+- p1rec/chapter_skip.py (new; replaces p1rec/tutorial_skip.py, which now only runs it). Outputs:
+  Mods/romfs/Script/hub/Hub_000_{DIT,KAI,SEO,LED}.bin.zst (rebuilt from hubx/*.bin), Mods/romfs/GameData/
+  Timeline_Part1_{Dit,Kai,Seo,Led}.bin (new in Mods; rebuilt from gd/x each run), Variable.bin (backup
+  p1rec/bak_chapskip/Variable.before_chapskip.bin), HubDispos/Hub_000.bin (backup bak_chapskip/Hub_000.before_chapskip.bin),
+  Msg/{USen,CNzh}/System_Hub.msbt.zst (source still bak_tutskip/). Variable.bin / Hub_000.bin are edited in place and
+  check their own state (idempotent; second run: "flags already present", "changed 0 of 9"). Run it after any script that
+  rebuilds those two files from an older backup.
+- Mechanism (checked in code / data):
+  - EntryFlag (0xcd9450 -> 0xdd6160) writes the variable map [[0x220AB10]+0x30] when the name is defined, else creates
+    a variable through 0x82c460. A timeline 条件 that names an undefined variable reads ON (research 0x894BAC), so the 13
+    chapter flags FW_チュートリアル省略_<route><n>章 (DIT 4-6, KAI 3-6, SEO 4-7, LED 4-5) are Variable.bin rows: copies of
+    拠点_進行_初回自由行動 (initial 0, OFF/ON), inserted after 敵対_サラン in section 限定 with the free numbers 1138-1150
+    (next game number 1161); row positions renumbered, game rows unchanged (asserted).
+  - Timeline rows of the skipped phases get 条件 [['!<flag>']] (string[,] as in vanilla Dit row 179). A false 条件 skips
+    the row and the timeline goes on (0x891200 / 0x894B20). Row counts unchanged; every other row equals vanilla (asserted).
+  - World-map tutorial rows (ty16) rewritten in place: lasting commands first, then フラグスキップ(<flag>), then the rest
+    of the original list in order (non-skippers get every command; only the order of the moved commands differs). The
+    row-start scan 0x1576EC0 still finds 通知/コマンド強制, so 機能開放_探索/刃鳴り/おびき寄せ/畑/兵士募集/派兵/拠点興行 are
+    set as in vanilla. ty41/ty40 pairs inside a chapter get the 条件 so a skipper has one world-map visit.
+  - Prompt (System_Hub MID_FW_SkipTutorialChapter: USen "Skip this chapter's tutorials?", CNzh "是否跳过本章的指南？")
+    after the function's SUSPEND / EventStart / SUSPEND (asserted, no object alive there: asserted from ovi). Yes ->
+    CALL FWChap_<n>, EventEnd, RET. FWChap_<n> makes the calls listed below; every call not marked "added" is asserted to
+    exist with the same arguments in the vanilla functions of the skipped segments.
+- Per chapter (rows = timeline rows given the 条件; GM = rewritten ty16 rows, kept commands in brackets):
+  - DIT 4, prompt in TG12_001_m01 at index 7 (after its SetHideNearest(false) / EventStart): SetHideNearest(true),
+    名声の記録 flag, 素朴なゴーシュ x1, JoinPersonScout(PID_ヨーカイ) (added), 魔響石 x40, NoticeNewAction(戦技強化),
+    jump. Rows 113, 115. GM 108 [スポットオン(帝都ダグシオン-アルシネウス大橋)], 109 []. HubDispos イベントDIT_A1_1部4章
+    row 13 (Yokai scout-success area, only condition 加入_ヨーカイ, its script ends with ReserveJumpNextTimeline) gets
+    フラグチェック[拠点_ディートリヒ篇1部4章_行動制限5] in slot 1, so it can't fire in free time and end it.
+  - DIT 5, prompt in TG12_108_m01 (arena; replaces its own prompt): 300 gold, 下級資格手形 x1, 禁止_転職 off,
+    クエスト一覧 and ディートリヒ篇_手配屋チュートリアル済 flags, accept SQID_ディートリヒ篇_挑戦状1, RunQuestDone (added;
+    LED-show order), accept again (= the report, as TG12_003_m05), jump. Rows 150, 151, 153 (ty71), 157-161, 165, 166 (ty72).
+    Hidden Soulrend (owner asked 2026-12-04 that the skip gives it): no extra act is needed, the added RunQuestDone
+    grants it. Traced in main.mem: RunQuestDone 0xce1ea0 -> 0x127fa60(mgr, 0, list, 0); a quest in state 2 with 種類 5
+    (挑戦状1 is 種類 5, checked in Subquest.bin) goes to state 3 at 0x127fde8 and is listed; after the loop the game looks
+    up PID_ディートリヒ (string 0x1b26bff) in the army and, as x1 = 0, calls 0x12844a0(quest, unit) directly (0x1280878).
+    0x12844a0 reads 習得スキル (+0x220), sets every 必要フラグ of that skill (+0xd8, here 使用許可_秘伝・魂打) through
+    0x719980(…, 1), and adds the skill to the unit (0x6ce4a0 / 0x6ce040 by skill kind). It returns without granting if
+    the skill is not in the unit's list at [[unit+0x188]+0x18]+0x3a0 (not identified). The vanilla battle-clear path
+    (0x1281760, from 0x1281440) calls the same 0x12844a0 with Dietrich's unit, so the result matches vanilla. State 2
+    after the accept call is inferred from vanilla Leda (TG14_001_m03 does accept, RunQuestDone, accept, and the type-7
+    branch also needs state 2). Untested in game.
+    GM 156 [スポットオン(ニグリア鉱山), スポットオン(帝都ダグシオン-ニグリア鉱山)], 162 [スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)].
+  - DIT 6, prompt in TG12_106_m01 (Vandahl): jump. GM 198 [both スポットオン]. DIT 7: TG12_004 single prompt as before.
+  - KAI 3, prompt in TG11_002_m01: 名声の記録, accept SQID_カイ篇_初めての納品, 少女の髪留め x1 (added: the quest's
+    delivery item, Subquest.bin), RunQuestDone (added), accept again (report, as FirstDelivery_B01_m02_001), 熟成ゴーシュ x1,
+    JoinPersonScout(PID_グザラン) (added), jump. Rows 76, 80, 81, 83-87, 90, 91, 94. GM 79 [勢力配置(カイ篇_チュートリアル用),
+    2 x スポットオン], 82 [スポットオン], 88 [勢力配置(闘士), 2 x スポットオン] (移動 dropped: the party never left Dagsion).
+    HubDispos イベントKAI_A1_1部3章 row 8 (Guzran scout-success area) gets フラグチェック[拠点_カイ篇1部3章_行動制限6].
+  - KAI 4, prompt in TG11_106_m01 (Vandahl): jump. GM 129 [both スポットオン]. Free-time entry TG11_003_m01 (lessons):
+    flag set -> NoticeNewAction(稽古) only; else prompt "Skip the tutorial?" with the same. HubDispos キャラKAI_A1_1部4章
+    rows 10 (Centurio, !既読済 TG11_003_m02) / 15 (Yokai, 既読済 TG11_003_m02): slot 1 replaced by !FWRead_KAI4 /
+    FWRead_KAI4, a new bool function of Hub_000_KAI = IsActiveFlag(flag) || IsAlreadyRead(TG11_003_m02) (same form as
+    vanilla F5 IsSubQuestBoard_ForMainIcon_Kai_c02, used the same way by イベントKAI_A1_1部2章 rows 0/1).
+  - KAI 5, prompt in TG11_004_Closed_m01 (stable): 300 gold, exam (as above), jump. Rows 153 (capture ty16), 155, 156, 158.
+    GM 152 [2 x スポットオン, 獲得(試供餌/2)]. The capture itself is not granted (no script call found for it).
+  - KAI 6, prompt in TG11_005_m01: accept SQID_カイ篇_お取り寄せ野菜, カイ篇_畑サブクエ依頼済, 試供種 x1, jump. Row 182.
+    GM 180 [both スポットオン], 181 []. The harvest (コマンド進行(そよ風の丘)) is not granted; farming is unlocked.
+  - SEO 4, prompt in TG13_108_m01 (arena): 300 gold, exam, jump. Row 79. TG13_001_m01 (battalion; insert at index 23,
+    after TryFirstFlag; its JMP 19 -> RET re-aimed, +7): flag set -> RunRecruitResult(LID_駆け出し傭兵団E),
+    ShowLegionDeployMenu, RunBattleField(SL_01), SaveReserveEnterEvent(Return_SL_01); flag unset -> vanilla, no prompt.
+  - SEO 5, prompt in c05_TEST_m01: accept SQID_セオドラ篇_仕送り1, クエスト一覧, ヒシバナ x5 (added: the world-map
+    explore result コマンド進行(ネイピアの森/ヒシバナ/5) = the quest's delivery), jump. GM 107 [2 x スポットオン,
+    軍団兵獲得(神官見習いたちE)]. Free-time entry c05_TEST_m07: flag set -> accept 仕送り1 (hand-in), 名声の記録, accept
+    仕送り4, サラミスの菓子 x1, JoinPersonScout(PID_ソフィア) (added); else prompt with the same. HubDispos
+    キャラSEO_A1_1部5章 rows 22-25 (!既読済 TG13_103_m03) get !フラグチェック[flag] in slot 2.
+  - SEO 6, prompt in TG13_106_m01 (Vandahl): RunRecruitResult(LID_下級戦士隊E) (added: the recruit result
+    コマンド進行(レギアの町/下級戦士隊E)), jump. GM 139 [2 x スポットオン, UI表示].
+  - SEO 7, prompt "Skip the tutorial?" in TG13_005_m01 (free-time entry): flag only, no jump. HubDispos
+    キャラSEO_A1_1部7章 row 0 (Bonaparte, !既読済 TG13_005_m01) gets !フラグチェック[flag] in slot 1.
+  - LED 4, prompt in TG14_103_m01: 真紅の薔薇の花束 x1, JoinPersonScout(PID_カターニャ) (added), accept 酒場興行1,
+    クエスト一覧, RunQuestDone 酒場興行1, accept 酒場興行1 (report), 名声の記録, accept 地方興行1 (TG14_001_m01 + m03
+    order), jump. Rows 96, 103. GM 100 [both スポットオン] (103 is skipped whole: 100 already holds 通知(探索)).
+  - LED 5, prompt in TG14_108_m01 (arena): 300 gold, exam, jump. Row 138. LED 6: Vandahl single prompt as before.
+  - Kept from tutorial_skip.py: exam prompts (all routes), Cai arena (ch5), Leda Vandahl, Dietrich TG12_002 / TG12_004.
+- Scout gifts are given as the vanilla scripts give them. Reliance.bin スカウト rows of the four recruits for their own
+  route are 種類 0 (no item), so in vanilla the gift is not used up by those scouts (from the table; not traced in code).
+- Not covered: Cai ch2 bulletin-board guide (c02_LG11_002_m01; ch2 has no free-time phase), Leda drink vendor
+  (TG14_003; the permanent vendor row needs MID_LGV_1LED_TG14_003_m03 read and the common sheet's function scope was
+  not checked), the free-time reminder pop-ups (c04_Tutorial etc.).
+- Not verified: everything in game; hub::JoinPersonScout (no vanilla script imports it; ufunc = Hub_000_Part3
+  JoinPersonCreate renamed; wrapper 0xcd8c20 calls the scout join 0xf889f0 with mode 0 like the scout menu at 0xf8b6d8);
+  RunQuestDone + RunTalkSelectQuestMenuAccept as a report for the type-5 / delivery quests (vanilla does it only for
+  Leda's show) and what menus they show; 条件 on ty40/ty41/ty71/ty72 rows (vanilla has 条件 only on ty13/14/16; the
+  skip code path is type-independent in 0x891200); フラグスキップ's end-of-list call (virtual +0x50); that the brief map
+  visit looks fine; that the new 限定 variables persist in saves (how section 限定 is saved was not checked).

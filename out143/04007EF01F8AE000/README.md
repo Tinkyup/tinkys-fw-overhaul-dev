@@ -170,10 +170,21 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 
 ## Tutorials
 
-- **Skip tutorials in Part 1** *(untested)*: some tutorials start with "Skip the tutorial?". Choose Yes to skip the talks, walking and walk-throughs. You still get the gold or items the tutorial would give, and the story moves on as usual. Choose No to play it as normal.
-  - All routes: Training (the arena; you still get the 300 gold), Certification Exams (you still get the Beginner License, and reclassing opens), and the Vandahl Trading Company.
-  - Dietrich: Boost Combat Arts and Teach Secrets (you still get the Magic Echo Shards).
-  - Skipped tutorials are not added to the Tutorials menu.
+- **Skip Part 1 tutorials** *(untested)*: the first tutorial of a Part 1 chapter asks "Skip this chapter's tutorials?". Choose Yes to go straight to the chapter's free time. You still get what the skipped tutorials give: gold, items, quests and their rewards, recruits, and the world-map commands they unlock. Choose No to play them as normal; some tutorials later in the chapter then ask "Skip the tutorial?" on their own.
+  - Dietrich, chapter 4: renown, the Blade Clash map tutorial, scouting (Yang Jie joins; you get the Rustic Ghosh) and Boost Combat Arts (Magic Echo Shards).
+  - Dietrich, chapter 5: Training (300 gold), the Certification Exam (Beginner License; reclassing opens), and the bounty board: "Dread Warrior Challenge: Borges" is accepted and completed at once, so there is no Nigria Mine trip. Dietrich still learns Hidden Soulrend from it.
+  - Dietrich, chapter 6: the Vandahl Trading Company and the Explore map tutorial. Chapter 7: Teach Secrets.
+  - Cai, chapter 3: renown, "Lost Hair Clip" (accepted and completed at once, no Nigria Mine trip), the map tutorials and scouting (Guzran joins; you get the Mature Ghosh).
+  - Cai, chapter 4: the Vandahl Trading Company, the Explore map tutorial, and the lesson intro at the start of free time.
+  - Cai, chapter 5: the stable, the lure and capture map tutorial (you still get the Goby Leftovers; nothing is captured for you), Training and the Certification Exam.
+  - Cai, chapter 6: the field: "Vegetables for Saramis Guests" is accepted and you get the Leftover Coffee Berries. Nothing is planted for you.
+  - Theodora, chapter 4: Training and the Certification Exam. The battalion tutorial then skips its talks, but you still get the Novice Hunters, assign them and fight the battle.
+  - Theodora, chapter 5: "Send Supplies: Caltrop Flowers" (you get the 5 Caltrop Flowers, and they are handed in at the start of free time), the Explore and Dispatch map tutorial (the Priest Trainees still join), "Send Supplies: White Trout" accepted, and scouting (Sofia joins now; you get the Saraminian Sweets).
+  - Theodora, chapter 6: the Vandahl Trading Company and the recruiting map tutorial (the Rookie Soldiers join). Chapter 7: the barracks intro at the start of free time.
+  - Leda, chapter 4: scouting (Catania joins now; you get the Red-Rose Bouquet), "Dance at the Tavern" (completed at once), "Dance for Yaaman" accepted, and the show and Explore map tutorials.
+  - Leda, chapter 5: Training and the Certification Exam. Chapter 6: the Vandahl Trading Company.
+  - Chapters with only one tutorial (Dietrich 7, Theodora 7, Leda 6) ask "Skip the tutorial?" instead.
+  - With Yes, the world map still opens for a moment so that new places and routes appear. Skipped tutorials are not added to the Tutorials menu.
 
 ## Items and looks
 
