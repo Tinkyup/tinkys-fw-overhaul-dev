@@ -6996,3 +6996,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Fix: Orchel's prestige CN help "对重装特效" -> "对重装有效" (the game's CN term).
 - Rebuilt from the committed part 6 files; second run of both scripts byte-identical. package.sh release: rc 0,
   4 x "problems [] 0".
+
+## Prestige abilities, part 8: Peter, Tiara, Ursula, Anna (owner 2026-12-04; untested)
+- Same scripts (previous data version prestige_data.before_part8.py). 76 of 89 built, 70 helpers.
+- Peter Aim: Rng+1 with any bow (the row's 必要スキル is now just SID_弓); helper Hit+20 with bow combat arts
+  (requires SID_弓 + SID_戦技[攻], as Steady Aim's own condition).
+- Tiara Wit: Rng+1 to assist arts (unchanged) and to black magic (helper requiring SID_黒魔法; the design said
+  "attack magic": SID_黒魔法 is the black-magic marker, assumed to be it); allies within 2 get Tactician's Wit.
+- Ursula Management: storage access aura range 99 (was 2); the old range-2 aura is disabled once owned.
+- Anna Sleight (built on ＋＋): keeps the ＋＋ Foul Play bonuses and its dodge Atk helper; after Foul Play she can
+  also move 2 (effect 32 value 2 in the after-action chain, the same effect as the Hare's Leap / Castor canto).
+- Found for later: Anna's ＋＋ dodge helper SID_[e]妙手（アンナ極）[回避] is a timing 11 / 行動 2 "when unit avoids an
+  attack" trigger, the model for Anatolia's "after a dodge" prestige.
+- Not built yet: Yanghai (act again after a kill: the game's act-again chain is SID_再行動効果 (Revitalize), but no
+  once-per-turn guard is confirmed, and without one kills could chain), Maxim (the swapped ally's bonus needs the
+  swap partner as a target; not found).
+- package.sh release: rc 0, 4 x "problems [] 0". Second run byte-identical.
