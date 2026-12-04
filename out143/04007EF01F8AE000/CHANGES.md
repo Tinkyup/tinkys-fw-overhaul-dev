@@ -7754,3 +7754,14 @@ Found by comparing every hub table and message file against the game's regular r
   army, the same case as the other Part 3 units the mod made recruitable earlier.
 - Still to do: Part 1-2 monthly lines (his rows use 月会話) and ending text.
 
+## Gladius: Part 1-2 monthly hub lines (owner 2026-12-04, Gladius recruit plan; untested)
+- p1rec/gladius_monthly.py (backups p1rec/bak_gladius_monthly/{USen,CNzh}/ of the 15 LG files each; idempotent, second
+  run byte-identical): LG_1_M02-M12 and LG_2_M01-M04, per month the balloon MID_LGA_<p>_M<mm>_Gra_m01 and the talk
+  MID_LGV_..._Gra_m01 (_001, _002), EN + CN, cloned from Castor's entries (speaker グラディウス, story references
+  cleared, PartVoice numbers as Castor's = his own V_PTV_Gra0 clips). Every existing label and text unchanged (checked);
+  4 labels added per file. Lines <= 52 / 24 characters, no Latin letters in CN.
+- Content: terse arena swordsman; 1_09 recalls beating the white-haired boy Bertrand in this arena (the game's duel).
+- Ending: not added. Ending.bin 後日談_表示順 (63 people, base game) has no PID_グラディウス row and
+  MID_END_Solo_Living_Gra_001 is blank in the base game; none of the mod's added recruits has an ending, and the pack
+  carries no Ending.bin / Ending.msbt. Waiting for the owner's decision.
+
