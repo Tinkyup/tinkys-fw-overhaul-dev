@@ -319,5 +319,56 @@ E = [
    ('helper', 'SID_[e]集中[効果]', 'SID_[e]FW_P_流気功[攻撃]', [('strs', 3, []), ('num', 62, 0), ('num', 49, 1)] + ATK(5)),
    ('helper', 'SID_[e]妙手（アンナ極）[回避]', 'SID_[e]FW_P_流気功[回避]', [('strs', 3, []), ('req', [['SID_FW_P_流気功']]), ('strs', 120, ['SID_[e]FW_P_流気功[攻撃]'])]),
    ('strs', 119, ['SID_[e]FW_P_流気功[回避]'])]),
+ # -------- part 9
+ # Fabio: the prestige row is a display row; three aura helpers (ranges 1 / 2 / 3 by Dark Secrets / Dark Secrets+) share one debuff row
+ ('SID_FW_P_闇呼び', 'SID_闇呼び＋＋', 'PID_ファビオ', 'Prestige Calling', 'Inflicts Ddg-10, Avo-20 on adjacent foes.\nDark Secrets extends the range to 2 / 3 spaces.',
+  '荣耀·唤暗', '邻接的敌人必避-10，回避-20。\n装备“暗之秘术”时范围变为\n周围2格／3格。', [NOPLUS, ('num', 19, 0), ('strs', 120, []), ('num', 10, 0), ('num', 40, 3), ('num', 46, 0), ('num', 47, 0),
+   ('helper', 'SID_[e]闇呼び[効果]', 'SID_[e]FW_P_闇呼び[効果]', [('num', 62, -20), ('num', 64, -10)]),
+   ('helper', 'SID_闇呼び', 'SID_[e]FW_P_闇呼び[1]', [('num', 47, 1), ('strs', 120, ['SID_[e]FW_P_闇呼び[効果]']), ('req', [['SID_FW_P_闇呼び']]),
+     ('nested', 31, [['SID_個人スキル無効'], ['SID_闇の秘術'], ['SID_闇の秘術＋']])]),
+   ('helper', 'SID_闇呼び', 'SID_[e]FW_P_闇呼び[2]', [('num', 47, 2), ('strs', 120, ['SID_[e]FW_P_闇呼び[効果]']), ('req', [['SID_FW_P_闇呼び', 'SID_闇の秘術']]),
+     ('nested', 31, [['SID_個人スキル無効'], ['SID_闇の秘術＋']])]),
+   ('helper', 'SID_闇呼び', 'SID_[e]FW_P_闇呼び[3]', [('num', 47, 3), ('strs', 120, ['SID_[e]FW_P_闇呼び[効果]']), ('req', [['SID_FW_P_闇呼び', 'SID_闇の秘術＋']]),
+     ('nested', 31, [['SID_個人スキル無効']])]),
+   ('strs', 119, ['SID_[e]FW_P_闇呼び[1]', 'SID_[e]FW_P_闇呼び[2]', 'SID_[e]FW_P_闇呼び[3]']),
+   ('disable', 'SID_闇呼び'), ('disable', 'SID_闇呼び＋')]),
+ # Yanghai: act again = SID_再行動単発 (as Revitalize's grant), 立場 1 as Revitalize; once per turn = marker until his next phase
+ ('SID_FW_P_破戒僧', 'SID_破戒僧', 'PID_ヨーカイ', 'Prestige Havoc', 'After defeating a foe, unit recovers HP equal\nto max HP and can act again. (Once per turn.)',
+  '荣耀·破戒僧', '打倒敌人时，回复相当于\n自己HP最大值的HP，\n并可再次行动。（每回合1次）', [NOTRIG,
+   ('helper', 'SID_[e]集中[効果]', 'SID_[e]FW_P_破戒僧[済]', [('strs', 3, []), ('num', 62, 0), ('num', 49, 1)]),
+   ('helper', 'SID_FW_炉心', 'SID_[e]FW_P_破戒僧[再行動]', [NOTRIG, ('num', 18, 0), ('num', 20, 1), ('strs', 120, ['SID_再行動単発', 'SID_[e]FW_P_破戒僧[済]']),
+     ('req', [['SID_FW_P_破戒僧', 'SID_撃破済み']]), ('nested', 31, [['SID_個人スキル無効'], ['SID_[e]FW_P_破戒僧[済]']])]),
+   ('strs', 119, ['SID_[e]FW_P_破戒僧[再行動]'])]),
+ # Dietrich: on-crit trigger = timing 19 / 行動 1 (vanilla Ravaging Arts, Razor Fist's grant row); move 2 = effect 32 (as Anna's prestige)
+ ('SID_FW_P_殺意', 'SID_殺意＋＋', 'PID_ディートリヒ', 'Prestige Intent', 'If unit attacks first, grants Crit+30, Atk+5\nduring combat. If unit makes a critical, unit\ncan move up to 2 spaces after combat.',
+  '荣耀·杀意', '若战斗时为先攻，必杀+30，\n攻击力+5。使出必杀的一击时，\n战斗后可移动2格。', [NOPLUS, ('strs', 3, []), ('num', 63, 30)] + ATK(5) + [
+   ('helper', 'SID_FW_ucls_ハルヴィン[h]', 'SID_[e]FW_P_殺意[再移動2]', [('val', 2)]),
+   ('helper', 'SID_[e]剃刀鉄拳[効果]', 'SID_[e]FW_P_殺意[必殺]', [NOTRIG, ('strs', 120, ['SID_[e]FW_P_殺意[再移動2]']), ('req', [['SID_FW_P_殺意']]),
+     ('nested', 31, [['SID_個人スキル無効']])]),
+   ('strs', 119, ['SID_[e]FW_P_殺意[必殺]'])]),
+ # Long: Qi Gong is a forced (Person.bin) skill: the learned prestige switches it off
+ ('SID_FW_P_気功', 'SID_FW_気功', 'PID_ロン', 'Prestige Qi Gong', 'When attacking with gauntlets, the first strike is\nphysical and the follow-up is magical. Unit makes a\nfollow-up regardless of AS.',
+  '荣耀·气功', '装备拳套攻击时，第一击为物理攻击，\n追击视为魔法攻击。\n必定无视攻速进行追击。', [NOTRIG, ('disable', 'SID_FW_気功')]),
+ # Simon: no roll; once per map = a marker status that lasts to the end of the map (周期 01 寿命 0, as Off the Leash / Leda's [h])
+ ('SID_FW_P_死にそびれ', 'SID_死にそびれ', 'PID_シモン', 'Prestige Close Call', "If unit's HP ≥ 2 and damage would reduce it\nto 0, leaves unit with 1 HP. (Once per map.)",
+  '荣耀·死里逃生', '自己的HP在2以上时，\n若受到会将HP归0的伤害，\n残留1HP。（1张战斗地图中仅限1次）', [NOTRIG,
+   ('helper', 'SID_FW_ucls_レダ[h]', 'SID_[e]FW_P_死にそびれ[済]', [('strs', 3, []), ('num', 83, 0), ('num', 49, 1)]),
+   ('strs', 120, ['SID_[e]FW_P_死にそびれ[済]']), ('nested', 31, [['SID_個人スキル無効'], ['SID_[e]FW_P_死にそびれ[済]']])]),
+ # Lyrah: always triggers (the spread to adjacent foes is not built)
+ ('SID_FW_P_傀儡糸', 'SID_FW_傀儡糸＋', 'PID_FW_ライラー', 'Prestige Strings', "If unit's magical attack hits, inflicts\nConfusion on foe.",
+  '荣耀·傀儡丝', '魔法命中时，\n使敌人陷入混乱状态。', [NOPLUS, NOTRIG, NOTRIG2]),
+ # Maxim: move 2 after Swap / Foul Play (the swapped ally's bonus is not built)
+ ('SID_FW_P_瞬転', 'SID_瞬転', 'PID_マクシム', 'Prestige Blink', "After using Swap or Foul Play, grants Def+5,\nAvo+30 until unit's next phase, and unit can\nmove up to 2 spaces.",
+  '荣耀·瞬转', '使用“替换”或“把戏”后，防守+5，\n回避+30，可移动2格。\n（持续到自己的下一个行动阶段）', [
+   ('helper', 'SID_FW_ucls_ハルヴィン[h]', 'SID_[e]FW_P_瞬転[再移動2]', [('val', 2)]),
+   ('helper', 'SID_[e]瞬転[完了付与]', 'SID_[e]FW_P_瞬転[完了付与]', [('strs', 120, ['SID_[e]瞬転[効果]', 'SID_[e]FW_P_瞬転[再移動2]'])]),
+   ('helper', 'SID_[e]瞬転[付与]', 'SID_[e]FW_P_瞬転[付与]', [('req', [['SID_[e]FW_tag_Swap', 'SID_FW_P_瞬転'], ['SID_[e]FW_tag_Trick', 'SID_FW_P_瞬転']]),
+     ('strs', 120, ['SID_[e]FW_P_瞬転[完了付与]'])]),
+   ('strs', 119, ['SID_[e]FW_P_瞬転[付与]']), ('disable', 'SID_[e]瞬転[付与]')]),
+ # Fianna: +10 HP on magic heals (the extra assist-magic use is not built); keeps the cost-0 Lck roll
+ ('SID_FW_P_淑光', 'SID_淑光', 'PID_フィアナ', 'Prestige Light', 'When healing an ally with magic, restores +10 HP.\nAlso reduces magic cost to 0. Trigger % = Lck.',
+  '荣耀·淑光', '使用魔法回复我方时，回复量+10。\n根据幸运%几率发动，\n魔法的使用次数不会减少。', [
+   ('helper', 'SID_治癒の心得', 'SID_[e]FW_P_淑光[回復]', [('val', 10), ('req', [['SID_回復魔法', 'SID_FW_P_淑光']])]),
+   ('strs', 119, ['SID_[e]FW_P_淑光[回復]'])]),
 ]
 FAMILY = {e[0]: e[1] for e in E}

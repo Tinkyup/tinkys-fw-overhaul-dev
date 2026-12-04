@@ -40,7 +40,29 @@ for sg in segs:
     j = next(j for j in range(len(seq) - 1) if pr[seq[j]] == 0 and pr[seq[j + 1]] == 0 and seq[j] not in used and seq[j + 1] not in used and seq[j] in tail and seq[j + 1] in tail)
     used |= {seq[j], seq[j + 1]}; seq[j + 1:j + 1] = sg
 seq.append(PAD); assert sorted(seq) == sorted([k for k in order if k not in vset] + list(MOVE_V)), (len(seq), len(MOVE_V))
-new = {k: VMAX + 1 + n for n, k in enumerate(seq)}; assert max(new.values()) < 4096
+new = {k: VMAX + 1 + n for n, k in enumerate(seq)}
+# 12-bit cap (the game reads skill numbers & 0xFFF): when the mod range would pass 4095, hidden helper rows (習得優先 0,
+# no tier, not a class-ability row = 表示 bit 15 clear) move from the top of the mod range into numbers the game's rows left
+# free when their family moved up (MOVE_V). A 習得優先 0 row cannot join a tier group, only end one: it is taken out of
+# seq only where its two neighbours cannot chain, and put only at a free number no chain crosses. Nothing moves when it fits.
+def chain(a, b): return a is not None and b is not None and pr[a] > 0 and pr[b] > 0 and pr[a] <= pr[b]
+def reloc(over):
+    out = {}; occ = {num(V, x): x for x in vset if x not in MOVE_V}
+    free = sorted(set(num(V, x) for x in MOVE_V) - set(occ))
+    for i in range(len(seq) - 2, 0, -1):
+        if len(out) >= over: break
+        x = seq[i]
+        if pr[x] or S.get(x, 140) & 0x8000 or chain(seq[i - 1], seq[i + 1]): continue
+        for f in free:
+            lo = max([n for n in occ if n < f], default=None); hi = min([n for n in occ if n > f], default=None)
+            if not chain(occ.get(lo), occ.get(hi)): break
+        else: raise SystemExit('no free number left')
+        free.remove(f); occ[f] = x; out[x] = f; del seq[i]
+    assert len(out) == over, (len(out), over)
+    return out
+over = max(new.values()) - 4095; RELOC = reloc(over) if over > 0 else {}
+if RELOC: new = {k: VMAX + 1 + n for n, k in enumerate(seq)}; new.update(RELOC)
+assert max(new.values()) < 4096
 before = {k: [S.get(k, j) for j in range(len(S.F))] for k in order}
 for k, v in new.items(): struct.pack_into('<H', S.K.data, S.o(k) + 0x16, v)
 S.save(P); S = SK(P)
@@ -79,6 +101,6 @@ stay = [k for k in byn if k in vset and k not in MOVE_V]
 gs = {tuple(g) for g in groups(stay)}; gv = {tuple(k for k in g if k not in MOVE_V) for g in vg}; gv = {g for g in gv if g}
 newmix = [g for g in gs - gv if len({famkey(S, k) for k in g}) > 1]
 print('game rows moved with their family:', sorted(k[4:] for k in MOVE_V)); print('new chains among the game rows left behind:', [[(k[4:], pr[k]) for k in g] for g in newmix])
-print('renumbered', len(new), 'rows:', VMAX + 1, '..', max(new.values()), '| segments placed', len(segs), '| pad', ids[PAD])
+print('renumbered', len(new), 'rows:', VMAX + 1, '..', max(new.values()), '| helpers in freed game numbers', len(RELOC), '| segments placed', len(segs), '| pad', ids[PAD])
 print('groups by number', len(G), '| groups mixing different skills:', [[(k[4:], pr[k]) for k in g] for g in mixed])
 print('mod families split over several groups:', [(n, [(k[4:], pr[k], ids[k]) for k in ks]) for n, ks in split][:12], len(split))

@@ -7016,3 +7016,46 @@ Found by comparing every hub table and message file against the game's regular r
   references 流気功３): Avo+40; when she avoids an attack, Atk+5 until her next phase (dodge trigger = copy of Anna's
   Flickering Edge helper, timing 11 / 行動 2; buff = Warrior's Clarity effect row with 重複数 1). Whether a timing 11
   trigger can grant a buff that outlives the combat is not traced. 77 of 89.
+
+## Prestige abilities, part 9: 8 more; skill numbers reach the 12-bit cap (owner 2026-12-04 "finish"; untested)
+- **Skill-number cap.** The game reads skill numbers as 12 bits (& 0xFFF, see "Charge No Battle Scene"), and
+  skill_number_fix.py asserts < 4096. Part 8 ended at 4077 (pad row); part 9 needed about 28 more.
+  - p1rec/skill_number_fix.py (backup skill_number_fix.before_reuse.py): only when the mod range would pass 4095,
+    hidden helper rows (習得優先 0, no tier, 表示 bit 15 clear = not a class-ability row) move from the top of the mod
+    range into numbers the game's own rows left free when their family moved up (MOVE_V).
+  - Rules: a row is taken out only where its two neighbours in number order cannot chain; it is put only at a free
+    number that no tier chain crosses. A 習得優先 0 row can end a tier group but never join one. When everything fits,
+    nothing moves: HEAD's data came out byte-identical.
+  - Part 9 moved 10 helpers (numbers 482-514). The pad row is now 4095, and 73 freed game numbers remain. That is
+    the room left for new rows of any kind. Further additions need rows removed or a code change.
+  - The existing checks pass: no mixed groups, no split families, game groups unchanged, unique numbers, pad highest.
+- 85 of 89 built, 85 helpers (previous data version prestige_data.before_part9.py):
+  - Fabio Calling (on 闇呼び＋＋): Ddg-10 Avo-20. The prestige row is a display row; three aura helpers give range 1
+    / 2 (Dark Secrets equipped) / 3 (Dark Secrets+), each off when a higher one applies, sharing one debuff row.
+  - Yanghai Havoc: full heal after a kill, no roll. Act again: helper (timing 13, 立場 1 as Revitalize) grants
+    SID_再行動単発 (the game's act-again row) and a marker (周期 03 寿命 1, until his next phase). The marker switches
+    the helper off, so it works once per turn.
+  - Dietrich Intent (on 殺意＋＋): attacking first gives Crit+30, Atk+5. On a critical, it grants move 2.
+    - The trigger is timing 19 / 行動 1, the game's "if unit makes a critical" timing (Ravaging Arts). The row is a
+      copy of Razor Fist's timing 19 grant row.
+    - Not traced: whether a move status granted during combat (周期 08 寿命 1) lasts until after combat. Anna's
+      prestige grants it after combat instead.
+  - Long Qi Gong: SID_FW_気功 is a forced (Person.bin) skill. The prestige (no Mag roll) is learned at Lv 100 and
+    switches the forced row off (無効スキル).
+  - Simon Close Call: no roll. Once per map: the row grants a marker lasting to the end of the map (周期 01 寿命 0,
+    as Off the Leash / Leda's map-long rows), and the marker switches the row off.
+    - Not traced: whether an effect-23 row also applies its 付与効果 when it triggers. Command rows do combine an
+      effect with grants (e.g. 冷狂の歌＋＋).
+    - The design's "at any HP" is not built: the HP ≥ 2 condition is not in the row's conditions (likely in code; not
+      traced), so the text keeps "HP ≥ 2".
+  - Lyrah Strings (on 傀儡糸＋, equippable): Confusion on every magical hit. NOT built: the spread to adjacent foes
+    (no game row inflicts a status around the target).
+  - Maxim Blink: after Swap / Foul Play, also move 2 (Anna's prestige chain). NOT built: the bonus to the swapped
+    ally (no target for the swap partner found; the swap commands are effect 30 rows with no grants).
+  - Fianna Light: keeps the cost-0 Lck roll, plus +10 HP on magic heals (Healing Knowledge copy). NOT built: the
+    second assist-magic use (Cooler Heads / Blow & Heal have no data mechanism; the behaviour is tied to their SIDs).
+- Not built (4): Solel (awaits the owner's pick of the personal to move), Moo (growth: the game's Signs of Growth is
+  a flat growth-rate bonus, fields 108-116; "+1 becomes +2 at 25%" has no data field), Fortuna (dance on adjacent
+  allies: the dance grant is timing 12 on the target only), Sarang (needs the drawn ally as a target, as Maxim).
+  Sofia's status removal on heal is also still not built (no row targets the healed ally).
+- Rebuilt from the committed part 8 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
