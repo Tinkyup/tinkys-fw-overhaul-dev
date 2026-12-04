@@ -7111,3 +7111,22 @@ Found by comparing every hub table and message file against the game's regular r
 - Skill numbers: 27 helpers in freed game numbers, pad 4095, 58 freed numbers left.
 - Still not built: Fortuna (dance on adjacent allies), Lyrah's spread, Simon's "any HP": code traces in progress.
 - Rebuilt from the committed part 10 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
+
+## Prestige abilities, part 12: Simon's Close Call at any HP (code patch; owner 2026-12-04; untested)
+- Traced: Close Call / Divine Protection are effect 23. The only handler is case 23 of the effect switch in 0x7A3020
+  (jump table 0x1B78B4C, 16-bit, effects 9..51; the other switch at 0x781D00 sends 23 to its default):
+  - 0x7A3194: damage [x28+0x78], HP [x28+0x60]. Not lethal -> out. Then `cmp w8,#2 / b.lt out` (0x7A31A8): the
+    hard-coded HP >= 2, matching Close Call's text argument "2". Then damage = HP - 1.
+- New p1rec/closecall_anyhp_code.py (main IPS, in place; records in p1rec/bak_closecall/written.json, first-run IPS
+  backup base.ips; 19 words, stub at 0x18EAF64):
+  - 0x7A31A8 -> stub. HP >= 2: the game's path. HP 1 and the skill being run has 配置確率 (+0x27A) == 0xEF:
+    damage = 0, the unit stays at 1 HP. Otherwise: no effect, as the game.
+  - The skill is read the way 0x7A3888 does ([x27] & 0xFFF). 0xEF was unused (rows hold 0 or 0xED; 0xEE is the
+    Charge pack's marker).
+  - **Order:** in-place script. Run it again after any script that rebuilds the IPS from an older backup.
+  - Tools: the assembler needs llvm-mc (apt package llvm, installed 2026-12-04 as root on this PC).
+- prestige_data.py: SID_FW_P_死にそびれ 配置確率 = 0xEF; text drops "HP ≥ 2" ("If damage would reduce unit's HP to 0,
+  leaves unit with 1 HP. (Once per map.)"). Without the patch the marker does nothing (the HP >= 2 rule stays).
+- Not traced: whether [x28+0x60] is the HP before this hit in every case (forecast and real combat use the same
+  function, called from 0x79A1E8).
+- Second run of the patch script and of the data scripts: byte-identical. package.sh release: rc 0, 4 x "problems [] 0".

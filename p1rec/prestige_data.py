@@ -354,8 +354,8 @@ E = [
  ('SID_FW_P_気功', 'SID_FW_気功', 'PID_ロン', 'Prestige Qi Gong', 'When attacking with gauntlets, the first strike is\nphysical and the follow-up is magical. Unit makes a\nfollow-up regardless of AS.',
   '荣耀·气功', '装备拳套攻击时，第一击为物理攻击，\n追击视为魔法攻击。\n必定无视攻速进行追击。', [NOTRIG, ('disable', 'SID_FW_気功')]),
  # Simon: no roll; once per map = a marker status that lasts to the end of the map (周期 01 寿命 0, as Off the Leash / Leda's [h])
- ('SID_FW_P_死にそびれ', 'SID_死にそびれ', 'PID_シモン', 'Prestige Close Call', "If unit's HP ≥ 2 and damage would reduce it\nto 0, leaves unit with 1 HP. (Once per map.)",
-  '荣耀·死里逃生', '自己的HP在2以上时，\n若受到会将HP归0的伤害，\n残留1HP。（1张战斗地图中仅限1次）', [NOTRIG,
+ ('SID_FW_P_死にそびれ', 'SID_死にそびれ', 'PID_シモン', 'Prestige Close Call', "If damage would reduce unit's HP to 0, leaves\nunit with 1 HP. (Once per map.)",
+  '荣耀·死里逃生', '若受到会将HP归0的伤害，\n残留1HP。\n（1张战斗地图中仅限1次）', [NOTRIG, ('num', 130, 0xEF),   # 0xEF: no HP >= 2 minimum (closecall_anyhp_code.py)
    ('helper', 'SID_FW_ucls_レダ[h]', 'SID_[e]FW_P_死にそびれ[済]', [('strs', 3, []), ('num', 83, 0), ('num', 49, 1)]),
    ('strs', 120, ['SID_[e]FW_P_死にそびれ[済]']), ('nested', 31, [['SID_個人スキル無効'], ['SID_[e]FW_P_死にそびれ[済]']])]),
  # Lyrah: always triggers (the spread to adjacent foes is not built)
