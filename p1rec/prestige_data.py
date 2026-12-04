@@ -313,5 +313,11 @@ E = [
    ('helper', 'SID_[e]妙手（アンナ極）[完了付与]', 'SID_[e]FW_P_妙手[完了付与]', [('strs', 120, ['SID_[e]妙手（アンナ極）[効果]2', 'SID_[e]FW_P_妙手[再移動2]'])]),
    ('helper', 'SID_[e]妙手（アンナ極）[付与]', 'SID_[e]FW_P_妙手[付与]', [('req', [['SID_[e]FW_tag_Trick', 'SID_FW_P_妙手']]), ('strs', 120, ['SID_[e]FW_P_妙手[完了付与]'])]),
    ('strs', 119, ['SID_[e]FW_P_妙手[回避]', 'SID_[e]FW_P_妙手[付与]'])]),
+ # Anatolia: dodge trigger = Anna's ＋＋ Flickering Edge helper layout (timing 11, 行動 2); buff until next phase = Warrior's Clarity effect row
+ ('SID_FW_P_流気功', 'SID_流気功３', 'PID_アナトリア', 'Prestige Flow', "Grants Avo+40. When unit avoids an attack, grants\nAtk+5 until unit's next phase.",
+  '荣耀·流气功', '回避+40。在自己回避攻击后，\n攻击力+5。\n（持续到自己的下一个行动阶段）', [('strs', 3, []), ('num', 62, 40),
+   ('helper', 'SID_[e]集中[効果]', 'SID_[e]FW_P_流気功[攻撃]', [('strs', 3, []), ('num', 62, 0), ('num', 49, 1)] + ATK(5)),
+   ('helper', 'SID_[e]妙手（アンナ極）[回避]', 'SID_[e]FW_P_流気功[回避]', [('strs', 3, []), ('req', [['SID_FW_P_流気功']]), ('strs', 120, ['SID_[e]FW_P_流気功[攻撃]'])]),
+   ('strs', 119, ['SID_[e]FW_P_流気功[回避]'])]),
 ]
 FAMILY = {e[0]: e[1] for e in E}

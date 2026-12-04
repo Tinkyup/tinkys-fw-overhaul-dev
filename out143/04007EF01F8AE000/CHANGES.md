@@ -7012,3 +7012,7 @@ Found by comparing every hub table and message file against the game's regular r
   once-per-turn guard is confirmed, and without one kills could chain), Maxim (the swapped ally's bonus needs the
   swap partner as a target; not found).
 - package.sh release: rc 0, 4 x "problems [] 0". Second run byte-identical.
+- Anatolia Flow (built on 流気功３, priority 4; keeps its Burst link to 七星遁甲 and its unlock flag; no other row
+  references 流気功３): Avo+40; when she avoids an attack, Atk+5 until her next phase (dodge trigger = copy of Anna's
+  Flickering Edge helper, timing 11 / 行動 2; buff = Warrior's Clarity effect row with 重複数 1). Whether a timing 11
+  trigger can grant a buff that outlives the combat is not traced. 77 of 89.
