@@ -6929,3 +6929,28 @@ Found by comparing every hub table and message file against the game's regular r
   無効スキル (Prestige Wheels); both now set 無効スキル to [個人スキル無効] explicitly.
 - Rebuilt from the committed part 3 files; a second run is byte-identical. package.sh release: rc 0, 4 x
   "problems [] 0".
+
+## Prestige abilities, part 5: auras, map-wide, canto, markers: 14 more (owner 2026-12-04; untested)
+- Same scripts (previous data version prestige_data.before_part5.py). 60 of 89 built, 40 helpers.
+- Patterns used, each copied from an existing row: aura = timing 14 + 内/外射程 + 付与 helper (Brave Assist); map-wide
+  aura = 外射程 99 (Swashbuckler's Luck+); after-combat move = Hare's Leap's timing 13 helper granting effect 32
+  (value = spaces, SID_FW_ucls_ハルヴィン[h]); armor-effective immunity = marker SID_重装特効無効 (vanilla
+  SID_重装特効 lists it in 無効スキル; All Effects Null co-learns its marker the same way).
+- Gates Assist (built on 助太刀＋): Def+5 Res+5, 3 spaces. Bonaventure Advice: Dex ×1.5 (float 89), 3 spaces.
+  Diego Caretaker (built on 用心棒＋, range 3): no Dex roll. Dante Directions (built on 戦場の作劇＋＋, which already
+  adds Hit/Crit+10): no Cha roll. Alexandra Maiden: Hit/Avo+10 per ally, 3 spaces.
+- Talimun Luck: Lck+10; allies Lck+5 map-wide (reuses Swashbuckler's Luck+'s ally effect, so it can't double with his
+  Burst). Cai Brio: Mov+1; allies Mov+1 map-wide. Eshmel Salvation: range 8; allies within 8 Atk+3.
+  Burst links cleared on Talimun / Eshmel (their Burst versions are weaker than the prestige); kept on Cai
+  (Brio+ Mov+2) and Orchel (Solid and Sturdy+ adds Dex). The co-learned helpers don't depend on the Burst swap
+  (not traced).
+- Nydine Barge: no cavalry requirement; Mov+1 helper. Castor Windstorm (built on ＋＋): AS+4; after combat, move 2.
+  Cheyen Leap (learned type 1, built on 兎跳＋): any unit type; Avo+20 until next phase; old infantry canto helper
+  disabled once owned.
+- Goliath Heavyweight: Bld+10 (effect 21 value 10), Def+5; helper: foe can't follow up at Def %. Orchel Sturdy:
+  Def+5 Res+5, co-learns SID_重装特効無効. Not traced: Goliath and Orchel both have forced SID_個人スキル上書禁止;
+  no table or code reference to it was found (the FNV hash search finds no skill markers at all, not even
+  SID_騎兵), so whether it blocks the supersede is unknown. Check in game.
+- Ninae Voices: Hit/Avo+30 vs magic; helper takes half damage from magic (copy of Dilute Magic with value 50;
+  vanilla Dilute Magic is 70, '4600', although its text says half).
+- package.sh release: rc 0, 4 x "problems [] 0". Second run byte-identical.
