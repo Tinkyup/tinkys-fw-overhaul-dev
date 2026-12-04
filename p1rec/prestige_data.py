@@ -370,5 +370,18 @@ E = [
   '荣耀·淑光', '使用魔法回复我方时，回复量+10。\n根据幸运%几率发动，\n魔法的使用次数不会减少。', [
    ('helper', 'SID_治癒の心得', 'SID_[e]FW_P_淑光[回復]', [('val', 10), ('req', [['SID_回復魔法', 'SID_FW_P_淑光']])]),
    ('strs', 119, ['SID_[e]FW_P_淑光[回復]'])]),
+ # -------- part 10 (owner 2026-12-04: Solel = Divine Awakening already moved in part 0; Moo = flat growth bonus, +10)
+ # Solel: base = his visible personal, the display row (so the tier group drops it once the prestige is owned);
+ # the prestige row is made a working aura (Herald's aura layout, range 99 as Swashbuckler's Luck+); the old hidden aura is switched off
+ ('SID_FW_P_宣告者', 'SID_[e]FW_disp_Solel', 'PID_ソレル', 'Prestige Herald', 'Grants Hit+15 and Avo+15 to all allies during\ntheir combats.',
+  '荣耀·竞技宣告者', '所有同伴在战斗中\n命中+15、回避+15。', [('num', 130, 0), ('num', 8, 10), ('num', 10, 2), ('num', 19, 14), ('num', 37, 2399),
+   ('num', 40, 2), ('num', 46, 1), ('num', 47, 99),
+   ('helper', 'SID_[e]FW_Solel_herald[効果]', 'SID_[e]FW_P_宣告者[効果]', [('num', 61, 15), ('num', 62, 15)]),
+   ('strs', 120, ['SID_[e]FW_P_宣告者[効果]']), ('disable', 'SID_[e]FW_Solel_herald')]),
+ # Moo: Signs of Growth gives growth +20 (fields 108-116); prestige = +20 + the owner's +10 = +30
+ ('SID_FW_P_成長の兆し', 'SID_成長の兆し', 'PID_ムウ', 'Prestige Growth', 'When unit levels up, grants enhanced basic stat\ngrowth (growth rates +30%).',
+  '荣耀·成长的预兆', '等级提升时，\n基本能力更容易成长。\n（成长率+30%）', [
+   ('helper', 'SID_[e]成長の兆し[効果]', 'SID_[e]FW_P_成長の兆し[効果]', [('num', j, 30) for j in range(108, 117)]),
+   ('strs', 119, ['SID_[e]FW_P_成長の兆し[効果]']), ('disable', 'SID_[e]成長の兆し[効果]')]),
 ]
 FAMILY = {e[0]: e[1] for e in E}

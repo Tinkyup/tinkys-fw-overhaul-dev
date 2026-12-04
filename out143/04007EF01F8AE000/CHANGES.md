@@ -7059,3 +7059,21 @@ Found by comparing every hub table and message file against the game's regular r
   allies: the dance grant is timing 12 on the target only), Sarang (needs the drawn ally as a target, as Maxim).
   Sofia's status removal on heal is also still not built (no row targets the healed ally).
 - Rebuilt from the committed part 8 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
+
+## Prestige abilities, part 10: Solel, Moo (owner 2026-12-04; untested)
+- Owner: Solel "divine awakening"; Moo "yes, 10%" (a flat growth bonus instead of the design's +1 -> +2 roll).
+  Solel's swap was already done in part 0 (Divine Awakening learned at Lv 1, Herald back in his personals); part 9's
+  "awaits the owner's pick" was wrong: it came from the design doc's old note, not this log.
+- Same scripts (previous data version prestige_data.before_part10.py). 87 of 89 built, 87 helpers.
+- Solel Herald: Hit/Avo+15 to all allies during their combats (Herald's aura layout, range 99).
+  - Built on his visible personal, the display row SID_[e]FW_disp_Solel (now 習得優先 1, tier group with the
+    prestige at 2), so the tier group drops it once the prestige is owned. The prestige row is the working aura:
+    配置確率 0, 種類 10, timing 14, allies 1-99.
+  - The old hidden aura SID_[e]FW_Solel_herald is switched off by the prestige (無効スキル).
+  - Not traced: whether the stats page drops a display row that loses its tier group.
+- Moo Growth: growth rates +30 (Signs of Growth's +20 plus the owner's +10) on HP and all basic stats, fields
+  108-116. The old +20 row is switched off once the prestige is owned. Applies to levels above Lv 100 (No Level Cap
+  boon).
+- Skill numbers: 15 helpers in freed game numbers, pad 4095, 69 freed numbers left.
+- Still not built: Fortuna, Sarang. Partial: Sofia, Maxim, Fianna, Lyrah, Simon (part 9).
+- Rebuilt from the committed part 9 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
