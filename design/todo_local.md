@@ -33,7 +33,7 @@ Owner's wording kept in quotes. Status 2026-12-04: items 1-3 built (untested in 
   - 0x149D828: the toggle gate.
 - The grey look probably comes from a separate display check that still uses the game's availability bits (avail & 3 / avail & 0xC). Not traced: find what draws the disabled state and give it the same condition.
 
-## 4. Capes clipping into mounts — FINDINGS ONLY 2026-12-04 (CHANGES.md "Capes clipping into mounts: findings only"): "collision markers" = cloth colliders on mount models; pegasi / dragons / elephant / chariot have no Loc_*Col locators; blocked on the missing capework tools (skl.py, ud.py, ...) and in-game testing
+## 4. Capes clipping into mounts — BUILT 2026-12-04 for Gilchris, Klapka, Majide, Nathan, Creek (CHANGES.md "Capes clipping into mounts: Gilchris, ..."; untested). Mounts all have colliders; the fix is the rider cape setup of CD_348a. Other units: owner names them after testing
 - Owner: "fix units with capes but no collision markers on mounted classes so the cape does not clip into the mount".
 - Starting points (key names found in the vanilla AssetTable conditions; what each key does is not traced):
   - 女性兵前方干渉 (16 alternatives), 女性兵後方干渉 (11), 男性兵前方干渉 (4): look like front / back interference (collision) markers;

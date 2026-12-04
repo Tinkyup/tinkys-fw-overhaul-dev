@@ -7224,3 +7224,27 @@ Found by comparing every hub table and message file against the game's regular r
   (only resdic.py at the repo root); every earlier pass also needed an in-game look.
 - The vanilla 条件セット sheet (AssetTable sheet 5) flags the characters with capes (追加フラグ マント, per AID, some only
   in Part 3 / Parts 1-2); kept here as the list to test with.
+
+## Capes clipping into mounts: Gilchris, Klapka, Majide, Nathan, Creek (models; untested)
+- Correction to the findings entry above: parsed with capework/ud.py, every mount model carries 'col' cloth colliders on
+  bones (pegasi BD_273 / 274, CD_280 / 294 / 296; dragons BD_275, CD_286 / 295; elephant CD_284; chariot CD_278; horses).
+  The earlier "no colliders" came from a locator-name search. What differs is the rider's cape: joints without
+  cloth_use_capsule do not collide. Survey of every playable default-outfit body (capework, list given to the owner).
+- Owner picked the units (Gilchris, Klapka, Majide, Nathan, Creek) and the method: CD_348a's setup (Eshmel's values,
+  cape_like_eshmel.py): first chain root cloth_param [0.6, 0.15, 0.5], cloth_param2 [0, 0.3, 1], its cloth_tag kept,
+  cloth_use_capsule; every other cape joint cloth_use_capsule + cloth_radius by depth (first chain 0.02 / 0.06 / 0.07,
+  other chains 0.04 / 0.05 / 0.06 / 0.07); bend limits off. Creek's root keeps its tag 3 and cloth_quiver. Nathan's
+  CD_117 has no cloth_param root (no cloth_tag in the file), so his 6 joints only get capsule + radius.
+- Vanilla: Gilchris CD_115 already had capsule on 16 of 17 joints but radius 0 and the root param [0.3, 0.13]; Klapka
+  CD_138 and Majide CD_095 had records only on the root (and Majide's Mt_12 limit); Nathan CD_117 limits only; Creek
+  CD_118 capsule 0 on Mt_01, nothing on 4 joints.
+- New records cannot fit in place on these files, so the tool adds them: bone user-data / dictionary pointers are in the
+  relocation table even when 0; new arrays, dictionaries, data and missing strings go into the zero padding after
+  section 0 (section 0 extended over it, new pointers added to section 0's relocation entries; the relocation table is
+  the file's last part). Majide's padding is too small (0xEE): his block is at the end of the zero gap between section 3
+  and section 4, pointers listed under section 0 (every section pointer is 0 in these files). Joints with equal records
+  share one array. Checked by the script: old pointers unchanged and still listed, new pointers listed, records read
+  back, dictionaries equal to resdic.build, other bones byte-identical, no other byte before the relocation table differs.
+  This file-growing method is new (1.4's CD_348a was in place): if one of these units fails to load, this is the cause.
+- Script: capework/cape_eshmel_grow.py, run by capework/cape_grow_run.sh (from the game's models each time; no backup
+  needed: none of the five was in the pack). Output Mods/romfs/Character/CD/{115,138,095,117,118}. Untested in game.
