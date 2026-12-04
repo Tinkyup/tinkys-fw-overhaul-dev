@@ -7299,3 +7299,14 @@ Found by comparing every hub table and message file against the game's regular r
   p1rec/pack_switch_dispos_code.before_idx14.py. No save edit needed: the map loads from the file when it starts.
 - package.sh release: rc 0, 4 x problems [] 0; the zip carries the fixed IPS. Not verified in game; maps that do have a
   DispoN file (e.g. Part 2's SC30 maps) take the unchanged path.
+
+## UK English: the mod's text in Msg/EUen (owner 2026-12-04; untested)
+- Owner: "The new added stuff don't have description in UK English, only US English" (screenshot: blank ability name).
+  The mod shipped only Msg/USen and Msg/CNzh; a UK English game reads Msg/EUen, so it showed the base game's files.
+- Checked: for all 43 files the mod ships in Msg/USen, the base game's (update 131072) USen and EUen files are
+  byte-identical. New p1rec/msg_euen.py copies the mod's USen files to Msg/EUen in the single pack (asserts the base files
+  are equal when the dump is present, else that each file is one of the 43 checked); package.sh runs it after building the
+  single-pack tree (previous package.before_euen.sh). out143 is unchanged.
+- package.sh release: rc 0, 4 x problems [] 0, "EUen: copied 43 files from USen (checked against the base game)"; the zip
+  has Msg/EUen with the same 43 files. Other languages (EUfr / EUde / EUes / EUit / USes / USfr / JPja / KRko / TWzh) still
+  show the base game's text for the mod's additions.

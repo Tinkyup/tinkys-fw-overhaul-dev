@@ -21,6 +21,8 @@ ONE=/home/claude/onepack; rm -rf $ONE; mkdir -p $ONE
 cp -r $SRC $ONE/
 P=$ONE/04007EF01F8AE000
 rm -rf "$P/Timeskip looks in Part 1" "$P/Hard Enemies +10 Levels"
+# UK English: Msg/EUen = the mod's Msg/USen (base game EUen = USen for these files; msg_euen.py checks it)
+python3 /home/claude/p1rec/msg_euen.py $P
 python3 /home/claude/p1rec/pack_switch_dispos_data.py $P $ND/w/04007EF01F8AE000
 python3 /home/claude/p1rec/pack_switch_outfit_data.py $SRC /home/claude/excl/04007EF01F8AE000 $P | tail -3
 python3 /home/claude/p1rec/outfit_alt_data.py $P
