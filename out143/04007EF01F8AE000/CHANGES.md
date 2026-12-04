@@ -7276,3 +7276,13 @@ Found by comparing every hub table and message file against the game's regular r
   inserts (one run: segmentation fault, one: AttributeError in transplant.copy_slots) and was dropped.
 - package.sh release: rc 0, 4 x problems [] 0; simulator on the built single-pack table = the scratch result; blaze face:
   value 3 null / オルヘル豹変, values 4-5 AF_021e / オルヘル仮面無し豹変, events unchanged (オルヘル３部豹変).
+
+## Outfit button: Orchel's 4th look is her Part 3 outfit, unmasked (owner 2026-12-04; untested)
+- Owner: "Orchel option 4 should be part 3 outfit unmasked" (was unmasked + CD_021x, the Part 2 outfit).
+- p1rec/outfit_alt_data.py ORCHEL_MAXIM: the new unmasked head row and the new 仮面無し blaze face row get !FWALT (like the
+  CD_021 body row already had); the CD_021x body row for FWALT is no longer added. At value 5 none of the new rows match,
+  so her own Part 3 rows decide: body CD_009, head HD_021 + hair HR_009 (unmasked), 容姿 オルヘル３部, blaze face AF_021e /
+  オルヘル３部豹変 (the same look the simulator gives for events). Values 1 / 3 / 4 unchanged.
+- package.sh release: rc 0, 4 x problems [] 0. Row simulator on the built single-pack table: Orchel v5 = the Part 3 look
+  with and without the story key AID_オルヘル仮面無し; v1 / v3 / v4, Maxim and every event result identical to before.
+  outfit_cycle_code.py needs no re-run (PIDS unchanged).

@@ -51,12 +51,12 @@ ORCHEL_MAXIM (owner 2026-12-04), run after CLASS_BODY:
   unmasked rows ([AID_オルヘル, AID_オルヘル仮面無し] head HD_021 / HR_021, body CD_021x, and its blaze face row) replaced the
   masked look (base row: head null + AC_021, body CD_021) at every value. Those alternatives get FWT3 (value 3 no longer
   matches them; events always have FWT3, so cutscenes are unchanged). New rows, all with !デモ (cutscenes unchanged):
-  after her FWT3 quiver row: unmasked head (copy of the 仮面無し head row + the base row's マスク０-２ colours) for FWT3;
-  body CD_021 (copy of her base body row) for FWT3 + !FWALT + JID_無職 / デフォルト衣装 / 拠点; body CD_021x (copy of the
-  仮面無し body row) for FWALT + the same groups; after the blaze rows: the 仮面無し blaze face row for FWT3.
-  Values: 1 class outfit + unmasked head; 3 masked + CD_021; 4 unmasked + CD_021; 5 unmasked + CD_021x. Her Part 3 look
-  (CD_009 / HR_009) and the disguise are no longer reachable from the button. "Part 2 outfit" = CD_021x is read from the
-  story rows (the unmasked rows use it), not confirmed in game.
+  after her FWT3 quiver row: unmasked head (copy of the 仮面無し head row + the base row's マスク０-２ colours) for FWT3 +
+  !FWALT; body CD_021 (copy of her base body row) for FWT3 + !FWALT + JID_無職 / デフォルト衣装 / 拠点; after the blaze rows:
+  the 仮面無し blaze face row for FWT3 + !FWALT.
+  Values: 1 class outfit + unmasked head; 3 masked + CD_021; 4 unmasked + CD_021; 5 her own Part 3 rows (CD_009, head
+  HD_021 + HR_009, unmasked), since none of the new rows match FWALT. Owner 2026-12-04: "Orchel option 4 should be part 3
+  outfit unmasked" (was unmasked + CD_021x). The disguise is no longer reachable from the button.
 PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
 and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
 import sys, struct
@@ -255,12 +255,11 @@ if __name__ == '__main__':
         assert [cell(K, ro(r), FN['体モデル']) for r in (bb, ub)] == ['CD_021', 'CD_021x'] and cell(K, ro(base), FN['アクセサリ']) == ['AC_021(Jnt_C_Head)']
         assert (cell(K, ro(uh), FN['頭モデル']), cell(K, ro(uh), FN['髪モデル'])) == ('HD_021', 'HR_021') and base < bb < uh < ub < q3 < blz3 and ublz < blz3
         for r in (uh, ub, ublz): set_cond(ro(r), [a + ['FWT3'] for a in conds[r]])
-        insert(ublz, blz3 + 1, [[O, 'FWT3', '!デモ', 'SID_ブレイズ中']]); new_blz = blz3 + 1   # copy of the 仮面無し blaze row
+        insert(ublz, blz3 + 1, [[O, 'FWT3', '!FWALT', '!デモ', 'SID_ブレイズ中']]); new_blz = blz3 + 1   # copy of the 仮面無し blaze row
         i_, ro, _ = rows(); assert (cell(K, ro(new_blz), FN['表情アニメ']), cell(K, ro(new_blz), FN['容姿'])) == ('AF_021e', 'オルヘル仮面無し豹変')
-        insert(uh, q3 + 1, [[O, 'FWT3', '!デモ']], colours_from=base)
+        insert(uh, q3 + 1, [[O, 'FWT3', '!FWALT', '!デモ']], colours_from=base)
         insert(bb, q3 + 2, [[O, 'FWT3', '!FWALT', '!デモ', x] for x in GR])
-        insert(ub, q3 + 3, [[O, 'FWALT', '!デモ', x] for x in GR])
-        return dict(jester_head=jh, jester_body=jb, orchel_new=(q3 + 1, q3 + 2, q3 + 3), orchel_blaze=new_blz + 3)
+        return dict(jester_head=jh, jester_body=jb, orchel_new=(q3 + 1, q3 + 2), orchel_blaze=new_blz + 2)
 
     assert not any('AID_FW_ライラー' in a and '!FWT3' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
     assert not any('FWALT' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
