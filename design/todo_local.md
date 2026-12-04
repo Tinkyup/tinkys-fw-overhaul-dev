@@ -1,0 +1,41 @@
+# To do once development moves to the owner's PC (owner 2026-12-04)
+
+Nothing here has been started. Owner's wording kept in quotes.
+
+## 1. Maria and Castor outfit cycles: same approach as playable Lyrah
+"fix maria and castor exactly the way you fixed lyrah in outfit switching"
+- **Maria:** "class outfit (add if not present), outfit/hair/accessories 104, outfit/hair/accessories 105".
+  - The cycle is class outfit → the 104 look (body, hair, accessories) → the 105 look.
+  - Add a class outfit step if she has none today.
+  - Maria = `PID_マーナ` in outfit_alt_data.py; her current alternate is Martila, `AID_マルティラ`. Check which AssetTable rows use model 104 / 105 before building.
+- **Castor:** "class outift, part1/2 look, knight look".
+  - The cycle is class outfit → Part 1-2 look → knight look (`AID_カストール騎士`, today his alternate step).
+- **How Lyrah was done** (p1rec/outfit_alt_data.py, LYRAH step; CHANGES.md "Outfit switch removed; playable Lyrah"):
+  - **Step 2 rows:** her step-2 look's rows got an alternative keyed `!FWT3`.
+  - **Step 3 rows:** her own rows got `FWT3`.
+  - **Body row:** her body moved into its own row keyed `FWT3` + `JID_無職` / `デフォルト衣装` / `デモ` / `拠点`, so the class outfit shows on value 1.
+  - **Button lists:** she joined `P3_PIDS` and left the alternate list `PICKS`.
+  - **Row order matters:** a later matching AssetTable row wins field by field, and `null` clears (0x7ece40 / 0x7f1ac0).
+- **Known issue this fixes:** with the old outfit boon off, Maria's / Castor's alternates looked the same as their normal look (noted 2026-12-03).
+
+## 2. Fortuna, Eishet and Solel have no class outfits
+- Owner: "fortuna, eishet and solel have no class outfits".
+- The class-outfit step (value 1) shows no class outfit for them.
+- Look at their AssetTable rows:
+  - Is their body row keyed without `デフォルト衣装` (as Lyrah's row 2218 was)?
+  - Do generic class body rows exist for their body type (体格)?
+- PIDs: Fortuna `PID_フォトナ`, Eishet `PID_イシエト`, Solel `PID_ソレル`.
+
+## 3. Outfit button looks greyed out but works
+- Owner: "for some units the class switch option is greyed out but you can still press it and make it switch".
+- outfit_cycle_code.py made the button usable for any person with a 衣装 variable:
+  - 0x14962F4: the enable query that sets +0xF2.
+  - 0x149D828: the toggle gate.
+- The grey look probably comes from a separate display check that still uses the game's availability bits (avail & 3 / avail & 0xC). Not traced: find what draws the disabled state and give it the same condition.
+
+## Also open (from this session)
+- **Prestige abilities:**
+  - 21 of 89 are built (design/prestige_abilities.md; p1rec/prestige_data.py / prestige_skills.py). The rest are tracked in CHANGES.md "Prestige abilities".
+  - Owner's answers: Cirnesh Killing Angle+ = Dex ÷ 2 % effective against armor, Crit+15. Ganshin's Furnace Heart rolls after each combat.
+- **Benditz extra-pip bug:** waiting for the vanilla bmap scripts (p1rec/copy_vanilla_bmap.sh, run on the PC).
+- **Release:** the test zip is still named 1.7.1, but it holds work done after the released 1.7.1. Ask the owner for the version number when releasing.

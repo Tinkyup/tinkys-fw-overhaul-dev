@@ -6,6 +6,8 @@ Current builds are named **v1.6**. The full change log, with every change, its s
 
 ---
 
+**Open to-do list for the owner's PC (2026-12-04): [design/todo_local.md](design/todo_local.md).**
+
 ## 1. Owner's standing rules (keep all of these)
 
 - Be very careful not to give wrong information. **Don't infer**: state what was checked, and label anything not verified.
