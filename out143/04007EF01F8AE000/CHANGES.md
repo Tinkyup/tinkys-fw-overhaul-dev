@@ -7411,3 +7411,38 @@ Found by comparing every hub table and message file against the game's regular r
 - Groups the owner left as they are: Enemy Levels Whole Army, Enemy Copies Not Deployable (README "required"), Recruit
   Without Story Switch, Mount Deeds, Battalion Contracts, Authority Manuals, Echo Bundles, Drills In Every Part ("Needed for").
 
+## Screen Space Reflections: owner reports no visible change (2026-12-04, finding, nothing changed yet)
+- 0xBAC1A0 is gfxa::MainPassGeneral::SetupForwardPass (RTTI of the lambdas it builds). The NOP at 0xBAC3E0 makes it take
+  the Enabled branch (0xBAC3E4 -> 0xBACA98 block: forward-pass lambdas 0x2008520 / 0x20085B0, TaskSSR node 0x2008640 at
+  0xBACDC0, TaskForward::Base 0x20088F8). But the disabled branch (0xBAC4A0 -> 0xBAC6D4 block) also builds a TaskSSR node
+  (0x2008640 at 0xBAC8CC); TaskSSR is built nowhere else. So the bit does not switch the SSR pass on or off by itself; what
+  the two variants differ in is not traced yet.
+- Setting defaults (constructor 0xADF860): RenderResolution 1, RaySamplingCount 32, IntensityMultiplier 1.0 (+0x4B0).
+  The SSR setting is created at 0xABA024 / 0xAC8FA8 (stored at +0x158 of its owner); the reader at 0xBAC3C0 takes it from
+  slot +0x30 of a different list, whose filling is not traced (a null there skips the Enabled branch).
+- Game files (owner: "dig the game files"): romfs Graphics/Settings/**/*.set are MessagePack scene settings with an 'SSR'
+  group (526 files, update over base). SSR Enabled true in 52 scenes (Btl 32, Dng 5, Hub 13 incl. Hub_000_A1 and its
+  A11-A21 variants, Ptd 2), false in 2 (Btl), unset in the rest. Every enabled scene sets its own values:
+  RayMaxDistanceWorld 50-150 (120 most common), GlosinessClip 0-0.8, RenderResolution 1 (50%) or 2 (75%),
+  RaySamplingCount 32 (one 16). So the folder changed nothing in those 52 scenes, and elsewhere SSR ran with the engine
+  defaults (constructor 0xADF860, mapped by type to the files' values): RenderResolution 1, GlosinessClip 0.0,
+  RayMaxDistanceWorld 10.0, RaySamplingCount 32, DepthCompareBias 0.03. A 10-unit ray reach is the likely reason for
+  "no visible change".
+- Fix (p1rec/ssr_on.py, previous ssr_on.before_dist.py; folder now 2 records): constructor default RayMaxDistanceWorld
+  0xADFA04 'mov w8, #10.0' -> 'mov w8, #100.0'. Affects only scenes without their own value (none of the 52 enabled ones).
+  No overlap (used() check). Max Quality folder unchanged (it already overrides RenderResolution -> 3 and ray count -> 64
+  in every scene, the 52 included). README rows rewritten (the old text said the game leaves SSR off; wrong).
+- Not verified in game; whether a scene with no SSR group at all gets a setting object in the slot read at 0xBAC3C0 is
+  not traced (null skips the Enabled branch).
+- Water (owner: "the water had the unused ssr code"): Shaders/Presets/Map.presetb gives the MapWater preset (presets Water,
+  Water_TransAddWaveSpec, Water_Refraction) four passes: Default / Forward -> MapWater, SSR -> MapWater_ssr,
+  TranslucencyDepth -> MapWater_depth (programs in Shaders/map.bfsha). The pass name 'SSR' (0x1B270AE) is drawn by the
+  TaskSSR code (0xB92AA0, material pass draw at 0xB92F94, no condition before it in that function; also 0xB91BE0). So the
+  water's SSR program runs wherever the SSR task runs: already in the 52 scenes, and with the folder in every scene. No
+  separate switch for water found. Not verified in game.
+- Max range (owner: "all ssr at max range possible in the max quality pack"; p1rec/ssr_max.py, previous
+  ssr_max.before_range.py; folder now 10 records): RayMaxDistanceWorld is loaded into s9 at 0xBAC5AC (disabled branch)
+  and 0xBACA98 (enabled branch) and only stored into the pass constant buffers; no CPU limit. Both loads -> stubs
+  0x17EEE24 / 0x17F9104: w10 = 1000.0, fmov s9, w10, back (w10 is overwritten two instructions later at both sites).
+  1000 = about 7x the farthest game value (150); a larger number has no code limit but the same 64 rays then cover a
+  longer path (coarser steps). Applies to every scene, the 52 included. Not verified in game. README row updated.
