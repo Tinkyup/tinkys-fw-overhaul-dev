@@ -6973,3 +6973,26 @@ Found by comparing every hub table and message file against the game's regular r
   script stopped on it). His base now uses MSID_FW_GoddessGrace_Scirocco, a new label with the same EN / CN text and
   template; nothing visible changes.
 - Rebuilt from the committed part 5 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
+
+## Prestige abilities, part 7: Cirnesh / Ganshin base redesigns; 5 more (owner 2026-12-04; untested)
+- p1rec/prestige_base2.py (backups p1rec/bak_prestige_base2/; idempotent; run before prestige_skills.py):
+  - Cirnesh, Killing Angle (learned, Lv 20 / 35): was Crit+15 / +30 if foe attacks first. Now Crit+10 / +15 during
+    combat (立場 0) and effective vs. armored at Dex ÷ 2 %: co-learned SID_[e]FW_殺角[特効] = copy of the game's
+    SID_重装特効 (timing 6, effect 2; foe must have SID_重装; off vs. SID_重装特効無効 / SID_特効無効) with a Dex ÷ 2 roll,
+    requiring either tier. Vanilla abilities co-learn SID_飛行特効 the same way (e.g. SID_攪乱射撃B). Whether a roll on
+    an effectiveness row is honoured is not traced.
+  - Ganshin, Furnace Heart (personal): was Atk+3 Hit+10 if attacking first. Now after each combat (timing 13), at
+    Mag ÷ 2 %, Def/Res ×1.5 until his next phase (helper = Warrior's Clarity's effect row with floats 1.5 and
+    重複数 1).
+  - EN / CN help of the three rows edited in place ("Effective vs. armored." / "对重装有效", the game's wording).
+- 72 of 89 built, 61 helpers (previous data version prestige_data.before_part7.py):
+  - Hurtando Triage (built on 応急手当＋, 3 spaces): allies heal 30% of max HP after their combat and lose status
+    effects (effect 31 + status list in 付与効果, as vanilla SID_強制リブート after combat; list = the mod's Yang Jie
+    cleanse: poison, 虚脱, 凶運, slow, 計封, silence, 移動不能, panic, paralysis).
+  - Credna Hurdle: co-learns SID_障壁回復 (Returning Hurdle's refresh, effect 36 value 1) next to SID_障壁[全].
+  - Sofia Healing: +20 HP. The design's "healing also removes status effects" is NOT built: no vanilla passive that
+    fires on the unit's heal was found (the group-cure staff is an action, timing 17). Needs a trigger to be traced.
+  - Cirnesh Angle (built on 殺角＋): Crit+20, armor-effective at Dex %. Ganshin Furnace: ×2 at Mag %.
+- Fix: Orchel's prestige CN help "对重装特效" -> "对重装有效" (the game's CN term).
+- Rebuilt from the committed part 6 files; second run of both scripts byte-identical. package.sh release: rc 0,
+  4 x "problems [] 0".

@@ -45,7 +45,7 @@ Nothing here has been started. Owner's wording kept in quotes.
 
 ## Also open (from this session)
 - **Prestige abilities:**
-  - 67 of 89 are built (part 6, 2026-12-04) (design/prestige_abilities.md; p1rec/prestige_data.py / prestige_skills.py). The rest are tracked in CHANGES.md "Prestige abilities".
+  - 72 of 89 are built (part 7, 2026-12-04; Sofia's status removal not built) (design/prestige_abilities.md; p1rec/prestige_data.py / prestige_skills.py). The rest are tracked in CHANGES.md "Prestige abilities".
   - Owner's answers: Cirnesh Killing Angle+ = Dex ÷ 2 % effective against armor, Crit+15. Ganshin's Furnace Heart rolls after each combat.
 - **Benditz extra-pip bug:** waiting for the vanilla bmap scripts (p1rec/copy_vanilla_bmap.sh, run on the PC).
 - **Release:** the test zip is still named 1.7.1, but it holds work done after the released 1.7.1. Ask the owner for the version number when releasing.

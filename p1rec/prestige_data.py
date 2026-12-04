@@ -218,7 +218,7 @@ E = [
    ('helper', 'SID_[e]FW_Ludia', 'SID_[e]FW_P_重量級の戦士[追撃禁止]', [('num', 20, 0), ('num', 29, 1006), ('strs', 3, []), ('req', [['SID_FW_P_重量級の戦士']])]),
    ('strs', 119, ['SID_[e]FW_P_重量級の戦士[追撃禁止]'])]),
  ('SID_FW_P_機械の体', 'SID_機械の体', 'PID_オルヘル', 'Prestige Sturdy', 'Grants Def+5, Res+5. Unit is armored but takes\nno extra damage from armor-effective attacks.\nCannot change to cavalry or flying.',
-  '荣耀·坚如磐石', '防守+5，魔防+5。成为重装，\n但不受对重装特效的影响。\n无法成为骑兵和飞行的兵种。', [('strs', 3, []), ('num', 82, 5),
+  '荣耀·坚如磐石', '防守+5，魔防+5。成为重装，\n但不受对重装有效的影响。\n无法成为骑兵和飞行的兵种。', [('strs', 3, []), ('num', 82, 5),
    ('strs', 119, ['SID_重装', 'SID_重装素質', 'SID_重装特効無効'])]),
  ('SID_FW_P_精霊の声', 'SID_精霊の声', 'PID_ニネ', 'Prestige Voices', 'If foe uses magic, grants Hit/Avo+30 to unit\nduring combat. Unit takes half damage from\nmagical attacks.',
   '荣耀·精灵之声', '战斗时，若敌人装备魔法，\n命中·回避+30。\n受到的魔法伤害减半。', [('strs', 3, []), ('num', 61, 30), ('num', 62, 30),
@@ -271,5 +271,24 @@ E = [
    ('helper', 'SID_助太刀', 'SID_[e]FW_P_万全[周囲]', [('strs', 3, []), ('num', 47, 2), ('strs', 120, ['SID_[e]FW_P_万全[効果]']),
      ('req', [['SID_FW_P_万全']])]),
    ('strs', 119, ['SID_[e]FW_P_万全[周囲]'])]),
+ # -------- part 7: Hurtando / Credna / Sophia; Cirnesh / Ganshin on their redesigned bases (prestige_base2.py first)
+ # status removal = effect 31 with the statuses in 付与効果 (vanilla SID_強制リブート after combat; list as the mod's Yang Jie cleanse)
+ ('SID_FW_P_応急手当', 'SID_応急手当＋', 'PID_ウルタンド', 'Prestige Triage', 'After the combat of an ally within 3 spaces,\nrestores 30% of max HP to that ally and\nremoves status effects.',
+  '荣耀·急救', '周围3格内的我方战斗后，\n回复其30%的HP，\n并解除异常状态。', [
+   ('helper', 'SID_[e]応急手当[効果]', 'SID_[e]FW_P_応急手当[効果]', [('val', 30)]),
+   ('helper', 'SID_強制リブート', 'SID_[e]FW_P_応急手当[解除]', [('req', []), ('nested', 31, [['SID_個人スキル無効']]), ('strs', 120, ['SID_毒', 'SID_虚脱', 'SID_凶運', 'SID_鈍化', 'SID_計封', 'SID_魔封', 'SID_移動不能', 'SID_錯乱', 'SID_行動不能'])]),
+   ('strs', 120, ['SID_[e]FW_P_応急手当[効果]', 'SID_[e]FW_P_応急手当[解除]', 'SID_[e]応急手当[地形]'])]),
+ ('SID_FW_P_障壁', 'SID_障壁（クレドナ）', 'PID_クレール', 'Prestige Hurdle', 'Unit takes half damage when attacked. (Canceled\nafter 2 attacks. Recovers every turn.)',
+  '荣耀·神之障壁', '受到的攻击伤害减半。\n受到2次攻击后会被破坏，\n每回合恢复。', [('strs', 3, []), ('strs', 119, ['SID_障壁回復', 'SID_障壁[全]'])]),
+ ('SID_FW_P_治癒の心得', 'SID_治癒の心得', 'PID_ソフィア', 'Prestige Healing', 'When healing an ally with magic,\nrestores +20 HP.',
+  '荣耀·治愈的心得', '使用魔法回复我方时，\n回复量+20。', [('strs', 3, []), ('val', 20)]),
+ ('SID_FW_P_殺角', 'SID_FW_殺角＋', 'PID_チルネシュ', 'Prestige Angle', 'Grants Crit+20 during combat. Effective vs.\narmored. Trigger % = Dex.',
+  '荣耀·绝杀角度', '战斗时，必杀+20。\n根据技巧%几率发动，\n对重装有效。', [NOPLUS, ('num', 63, 20),
+   ('helper', 'SID_[e]FW_殺角[特効]', 'SID_[e]FW_P_殺角[特効]', [('num', 23, 1016), ('req', [['SID_FW_P_殺角']])]),
+   ('strs', 119, ['SID_[e]FW_P_殺角[特効]'])]),
+ ('SID_FW_P_炉心', 'SID_FW_炉心', 'PID_ガンシン', 'Prestige Furnace', "After combat, multiplies unit's Def/Res by 2\nuntil unit's next phase. Trigger % = Mag.",
+  '荣耀·炉心', '战斗后，根据魔力%几率发动。\n防守·魔防变为2倍。\n（持续到自己的下一个行动阶段）', [('num', 23, 1016),
+   ('helper', 'SID_[e]FW_炉心[効果]', 'SID_[e]FW_P_炉心[効果]', [('flt', 92, 2.0), ('flt', 93, 2.0)]),
+   ('strs', 120, ['SID_[e]FW_P_炉心[効果]'])]),
 ]
 FAMILY = {e[0]: e[1] for e in E}
