@@ -7329,3 +7329,20 @@ Found by comparing every hub table and message file against the game's regular r
   numbers unchanged; second run byte-identical. prestige_skills.py sets the same for future runs (previous
   prestige_skills.before_icons.py).
 - package.sh release: rc 0, 4 x problems [] 0; all 89 prestige rows have an icon in the built pack.
+
+## Perch "observe": added units animate like the game's own (owner 2026-12-04; untested)
+- Owner: at the perch in Part 3, the added units don't animate when Eshmel observes them as a bird; only the lips move.
+- Found (Bird.msbt, 74-byte attribute record + AOCM byte per line): all 803 real game lines have attribute byte 69 = 1
+  and AOCM 255; only the game's 8 blank placeholders (Cleobulus / Myson m01_01, m01_02, m03_01, m04_01) have 2 / 254.
+  bird_build.py copied the new lines of 28 units from the placeholder MID_SV_Bird_Cle_m01_01 (and filled the 8), so 392
+  lines per language had 2 / 254. The 7 units built from their own game greeting (Maxim, Centurio, Hong Hua, Nathan, Troy,
+  Aswan, Hrih) already had 1 / 255. The earlier speaker + expression fix did not change these two values.
+  What byte 69 and AOCM do is not traced in game code; the link to "only the lips move" is inferred from the pattern.
+- p1rec/bird_attr_fix.py (in place, backups p1rec/bak_birdattr/): those lines -> 1 / 255 in USen and CNzh (EUen is the
+  package-time copy of USen). Checks vs the backup: labels, texts, attribute strings and styles unchanged; only those two
+  values on 392 lines per language; second run identical. bird_build.py does the same for future runs (previous
+  bird_build.before_attr.py).
+- package.sh release: first run crashed with a segmentation fault inside python3.14 in outfit_alt_data.py (inputs of that
+  step unchanged; kernel log: same instruction address as an earlier crash today, ip 0x54dfca / 0x54dfd7), so likely an
+  intermittent interpreter crash, not a data error (not confirmed). Second run: rc 0, 4 x problems [] 0; the zip's
+  USen / EUen / CNzh Bird.msbt are the fixed files.

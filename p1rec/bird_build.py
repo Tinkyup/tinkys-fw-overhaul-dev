@@ -129,6 +129,11 @@ for lang, col, wrap in (('USen', 0, wrap_en), ('CNzh', 1, wrap_cn)):
             if fget_(i, 3) or fget_(i, 6): continue
             fset_(i, 3, spk); fset_(i, 6, e); nexp += 1
     print(lang, 'speaker + expression set on', nexp, 'lines')
+    # attribute byte 69 / AOCM: 1 / 255 on every real game line, 2 / 254 only on the game's blank placeholders (Cle / Mys)
+    # that the new lines were copied from (bird_attr_fix.py, owner 2026-12-04: added units only moved their lips)
+    for l_, i_ in M.labels.items():
+        if l_.startswith('MID_SV_Bird_') and M.texts[i_].split(b'\0')[0] and M.atr_recs[i_][69] == 2 and M.aocm[i_] == 254:
+            M.atr_recs[i_][69] = 1; M.aocm[i_] = 255
     out = G + 'Msg/%s/Bird.msbt.zst' % lang; open(out, 'wb').write(C.compress(M.encode()))
     M2, _ = msbtx.load(out); V, _ = msbtx.load('/home/claude/msg_in/usen/%s/Bird.msbt.zst' % lang)
     same = sum(1 for l, i in V.labels.items() if M2.texts[M2.labels[l]] == V.texts[i])
