@@ -6825,3 +6825,15 @@ Found by comparing every hub table and message file against the game's regular r
   AC_StemMask, head / hair null) gets an alternative AID_クレール + FWALT. 17 characters, 39 rows / alternatives.
 - p1rec/outfit_cycle_code.py re-run (PIDS now 17; 500 words). package.sh release: 4 x "problems [] 0", exit 0.
 - Not verified in game: the mask with her class outfits.
+
+## Prestige review, part 0: base ability changes and Solel's swap (owner 2026-12-04; untested)
+- Owner approved design/prestige_abilities.md "all with my notes"; Solel: Divine Awakening moves to learned.
+- p1rec/prestige_base.py (backups p1rec/bak_prestige0/; idempotent; then skill_tiers_fix.py):
+  - Maxim's Blink of an Eye Avo+50 -> +30 (SID_[e]瞬転[効果] 回避; Lechner's learned copy shares it); EN / CN help text.
+  - Dante's Stage Directions 5 -> 4 spaces (base, ＋, ＋＋ share one help text; all three set); EN / CN help text.
+  - Eshmel's Light of Salvation 5 -> 4 spaces (range and text argument).
+  - Solel: Person 強制スキル gets SID_[e]FW_Solel_herald + display row SID_[e]FW_disp_Solel back and loses SID_神力の覚醒;
+    new SID_FW_神力の覚醒_習得 (clone, 種類 1, 習得優先 0) is his Lv 1 learned row (was SID_FW_Solel_herald, now unused).
+    hidden_display_data.py lists his Herald again. README Solel line updated.
+- skill_tiers_fix.py: no split families; check_class_abilities: 849 rows, no problems. Second run identical.
+- Not done yet: Cirnesh / Ganshin redesigns, the prestige abilities themselves (later parts).

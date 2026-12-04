@@ -15,8 +15,8 @@ Status: **design only. Nothing has been changed in the game data.** Abilities an
 - Maxim, Blink of an Eye: Avo+50 -> Avo+30.
 - Dante, Stage Directions: 5 -> 4 spaces.
 - Eshmel (Ishmal), Light of Salvation: 5 -> 4 spaces.
-- Cirnesh, Killing Angle: redesigned (row 81).
-- Ganshin, Furnace Heart: redesigned (row 85).
+- Cirnesh, Killing Angle: redesigned (row 81). Owner 2026-12-04: Killing Angle+ (Lv 35) = Dex ÷ 2 % effective against armor, Crit+15 (tiers +10 / +15 / +20).
+- Ganshin, Furnace Heart: redesigned (row 85). Owner 2026-12-04: it rolls after each combat; the boost lasts until his next phase.
 - Solel: Herald back to personal, one personal to learned (row 78, pick pending).
 
 ## Superseding (owner: yes; traced 2026-12-03)
