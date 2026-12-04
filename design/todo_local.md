@@ -45,8 +45,8 @@ Nothing here has been started. Owner's wording kept in quotes.
 
 ## Also open (from this session)
 - **Prestige abilities:**
-  - 87 of 89 are built (part 10, 2026-12-04). Not built: Fortuna, Sarang (need code). Partial: Sofia, Maxim, Fianna, Lyrah, Simon (CHANGES.md part 9). (design/prestige_abilities.md; p1rec/prestige_data.py / prestige_skills.py). The rest are tracked in CHANGES.md "Prestige abilities".
-  - Skill numbers are at the 12-bit cap (pad 4095); 69 freed game numbers left for new rows.
+  - 88 of 89 are built (part 11, 2026-12-04). Not built: Fortuna. Partial: Lyrah (spread), Simon (any HP); code traces in progress. (design/prestige_abilities.md; p1rec/prestige_data.py / prestige_skills.py). The rest are tracked in CHANGES.md "Prestige abilities".
+  - Skill numbers are at the 12-bit cap (pad 4095); 58 freed game numbers left for new rows.
   - Owner's answers: Cirnesh Killing Angle+ = Dex ÷ 2 % effective against armor, Crit+15. Ganshin's Furnace Heart rolls after each combat.
 - **Benditz extra-pip bug:** waiting for the vanilla bmap scripts (p1rec/copy_vanilla_bmap.sh, run on the PC).
 - **Release:** the test zip is still named 1.7.1, but it holds work done after the released 1.7.1. Ask the owner for the version number when releasing.

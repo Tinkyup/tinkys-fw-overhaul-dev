@@ -7077,3 +7077,37 @@ Found by comparing every hub table and message file against the game's regular r
 - Skill numbers: 15 helpers in freed game numbers, pad 4095, 69 freed numbers left.
 - Still not built: Fortuna, Sarang. Partial: Sofia, Maxim, Fianna, Lyrah, Simon (part 9).
 - Rebuilt from the committed part 9 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".
+
+## Prestige abilities, part 11: Sarang; Maxim, Sofia, Fianna completed (owner 2026-12-04 "i want to pursue them"; untested)
+- Traced (main 0x749320, after an action): the action's skill is action record +0x38 & 0xFFF.
+  - If that skill's 継続行動条件 (field 55: string +0x138, resolved +0x140) names a skill the acting unit has
+    (0x8534f0 on unit +0x6D0), the bits of 攻撃 (field 56, +0x148) keep commands open (32 = assist magic, as Draw
+    Back / Cooler Heads; 3 = attack, as the songs). Otherwise the action ends (+0x3180 |= 0x40000).
+  - 0x748560 allows this only for action types 3, 5, 6, 8, 9, 16, 18, 27 (mask 0x8050368). Which type a magic heal
+    is was NOT traced, so Fianna's follow-up relies on magic heals being one of them.
+- Partner target: the mod's Sha Lan "Sisterly Shelter" pattern (SID_[e]FW_ShaLan: timing 4, 効果対象 2, needs the
+  command's tag -> status on the ally with 周期 08 寿命 1, timing 13, which grants the effect to itself). The game's
+  only own grants to an action's target ally are the dance rows (timing 12, 効果対象 2). Swap / Draw Back / heals run
+  like a combat (vanilla Blink of an Eye needs SID_入れ替え at timing 4; Soul Harmony heals at timing 13 after a
+  magic heal).
+- New p1rec/prestige_base3.py (backup p1rec/bak_prestige_base3/; idempotent; run after prestige_base2.py, before
+  prestige_skills.py):
+  - Draw Back's 継続行動条件: SID_引き留め役 -> new hidden marker SID_[e]FW_引き留め役[可] (copy of the empty
+    SID_[e]FW_Maxim_encore), co-learned by Cooler Heads. Without this, Sarang's prestige (which replaces Cooler Heads
+    in its tier group) would lose the follow-up. Only Sarang has Cooler Heads (checked Skill / Person / Job / Growth).
+  - 18 assist spells (Item 種類 6 white magic, 用途 != 1 not attack; skill 効果 20): 継続行動条件 = new marker
+    SID_[e]FW_淑光[再] (copy of the game's act-again status SID_再行動単発, 周期 08 寿命 1, its 同時習得 cleared), 攻撃 =
+    32. Fields 55 / 56 were empty on all 18. Only a unit holding the marker gets the follow-up.
+- prestige_data.py (previous version prestige_data.before_part11.py). 88 of 89 built, 95 helpers:
+  - Sarang Cooler Heads (new): co-learns the Draw Back marker (keeps the assist-magic follow-up). After Draw Back,
+    the drawn ally gets the game's Dew of Protection status SID_加護の露効果 (half damage from attacks, 周期 03 寿命 1).
+  - Maxim Blink: + the swapped ally gets Blink's Def+5 / Avo+30 until their next phase (partner pattern).
+  - Sofia Healing: + after a magic heal, removes the healed ally's status effects (partner pattern; the status
+    grants effect 31 with the cleanse list used by Hurtando's prestige).
+  - Fianna Light: + a second Lck roll when healing (requires SID_回復魔法, as Graceful Light) grants SID_[e]FW_淑光[再]
+    and a once-per-turn marker (周期 03 寿命 1; it switches the roll off). The marker lets her use assist magic again
+    after the heal. The roll only happens on magic heals; any of the 18 assist spells can be the second action.
+    Not traced: whether a status granted at timing 4 still exists when 0x749320 runs.
+- Skill numbers: 27 helpers in freed game numbers, pad 4095, 58 freed numbers left.
+- Still not built: Fortuna (dance on adjacent allies), Lyrah's spread, Simon's "any HP": code traces in progress.
+- Rebuilt from the committed part 10 files; second run byte-identical. package.sh release: rc 0, 4 x "problems [] 0".

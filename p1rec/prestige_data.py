@@ -280,8 +280,12 @@ E = [
    ('strs', 120, ['SID_[e]FW_P_応急手当[効果]', 'SID_[e]FW_P_応急手当[解除]', 'SID_[e]応急手当[地形]'])]),
  ('SID_FW_P_障壁', 'SID_障壁（クレドナ）', 'PID_クレール', 'Prestige Hurdle', 'Unit takes half damage when attacked. (Canceled\nafter 2 attacks. Recovers every turn.)',
   '荣耀·神之障壁', '受到的攻击伤害减半。\n受到2次攻击后会被破坏，\n每回合恢复。', [('strs', 3, []), ('strs', 119, ['SID_障壁回復', 'SID_障壁[全]'])]),
- ('SID_FW_P_治癒の心得', 'SID_治癒の心得', 'PID_ソフィア', 'Prestige Healing', 'When healing an ally with magic,\nrestores +20 HP.',
-  '荣耀·治愈的心得', '使用魔法回复我方时，\n回复量+20。', [('strs', 3, []), ('val', 20)]),
+ ('SID_FW_P_治癒の心得', 'SID_治癒の心得', 'PID_ソフィア', 'Prestige Healing', "When healing an ally with magic, restores +20 HP\nand removes that ally's status effects.",
+  '荣耀·治愈的心得', '使用魔法回复我方时，回复量+20，\n并解除该同伴的异常状态。', [('strs', 3, []), ('val', 20),
+   ('helper', 'SID_[e]FW_ShaLan[done]', 'SID_[e]FW_P_治癒の心得[解除]', [('num', 38, 31),
+     ('strs', 120, ['SID_毒', 'SID_虚脱', 'SID_凶運', 'SID_鈍化', 'SID_計封', 'SID_魔封', 'SID_移動不能', 'SID_錯乱', 'SID_行動不能'])]),
+   ('helper', 'SID_[e]FW_ShaLan', 'SID_[e]FW_P_治癒の心得[付与]', [('req', [['SID_回復魔法', 'SID_FW_P_治癒の心得']]), ('strs', 120, ['SID_[e]FW_P_治癒の心得[解除]'])]),
+   ('strs', 119, ['SID_[e]FW_P_治癒の心得[付与]'])]),
  ('SID_FW_P_殺角', 'SID_FW_殺角＋', 'PID_チルネシュ', 'Prestige Angle', 'Grants Crit+20 during combat. Effective vs.\narmored. Trigger % = Dex.',
   '荣耀·绝杀角度', '战斗时，必杀+20。\n根据技巧%几率发动，\n对重装有效。', [NOPLUS, ('num', 63, 20),
    ('helper', 'SID_[e]FW_殺角[特効]', 'SID_[e]FW_P_殺角[特効]', [('num', 23, 1016), ('req', [['SID_FW_P_殺角']])]),
@@ -358,18 +362,24 @@ E = [
  ('SID_FW_P_傀儡糸', 'SID_FW_傀儡糸＋', 'PID_FW_ライラー', 'Prestige Strings', "If unit's magical attack hits, inflicts\nConfusion on foe.",
   '荣耀·傀儡丝', '魔法命中时，\n使敌人陷入混乱状态。', [NOPLUS, NOTRIG, NOTRIG2]),
  # Maxim: move 2 after Swap / Foul Play (the swapped ally's bonus is not built)
- ('SID_FW_P_瞬転', 'SID_瞬転', 'PID_マクシム', 'Prestige Blink', "After using Swap or Foul Play, grants Def+5,\nAvo+30 until unit's next phase, and unit can\nmove up to 2 spaces.",
-  '荣耀·瞬转', '使用“替换”或“把戏”后，防守+5，\n回避+30，可移动2格。\n（持续到自己的下一个行动阶段）', [
+ ('SID_FW_P_瞬転', 'SID_瞬転', 'PID_マクシム', 'Prestige Blink', 'After using Swap or Foul Play, unit and that ally get\nDef+5, Avo+30 until their next phase, and unit can\nmove up to 2 spaces.',
+  '荣耀·瞬转', '使用“替换”或“把戏”后，自己与该同伴\n防守+5，回避+30（持续到各自的下一个\n行动阶段），自己可移动2格。', [
+   ('helper', 'SID_[e]FW_ShaLan[done]', 'SID_[e]FW_P_瞬転[相手完了]', [('strs', 120, ['SID_[e]瞬転[効果]'])]),
+   ('helper', 'SID_[e]FW_ShaLan', 'SID_[e]FW_P_瞬転[相手]', [('req', [['SID_[e]FW_tag_Swap', 'SID_FW_P_瞬転'], ['SID_[e]FW_tag_Trick', 'SID_FW_P_瞬転']]),
+     ('strs', 120, ['SID_[e]FW_P_瞬転[相手完了]'])]),
    ('helper', 'SID_FW_ucls_ハルヴィン[h]', 'SID_[e]FW_P_瞬転[再移動2]', [('val', 2)]),
    ('helper', 'SID_[e]瞬転[完了付与]', 'SID_[e]FW_P_瞬転[完了付与]', [('strs', 120, ['SID_[e]瞬転[効果]', 'SID_[e]FW_P_瞬転[再移動2]'])]),
    ('helper', 'SID_[e]瞬転[付与]', 'SID_[e]FW_P_瞬転[付与]', [('req', [['SID_[e]FW_tag_Swap', 'SID_FW_P_瞬転'], ['SID_[e]FW_tag_Trick', 'SID_FW_P_瞬転']]),
      ('strs', 120, ['SID_[e]FW_P_瞬転[完了付与]'])]),
-   ('strs', 119, ['SID_[e]FW_P_瞬転[付与]']), ('disable', 'SID_[e]瞬転[付与]')]),
- # Fianna: +10 HP on magic heals (the extra assist-magic use is not built); keeps the cost-0 Lck roll
- ('SID_FW_P_淑光', 'SID_淑光', 'PID_フィアナ', 'Prestige Light', 'When healing an ally with magic, restores +10 HP.\nAlso reduces magic cost to 0. Trigger % = Lck.',
-  '荣耀·淑光', '使用魔法回复我方时，回复量+10。\n根据幸运%几率发动，\n魔法的使用次数不会减少。', [
+   ('strs', 119, ['SID_[e]FW_P_瞬転[付与]', 'SID_[e]FW_P_瞬転[相手]']), ('disable', 'SID_[e]瞬転[付与]')]),
+ # Fianna: +10 HP on magic heals; keeps the cost-0 Lck roll; a second Lck roll grants SID_[e]FW_淑光[再] (prestige_base3.py)
+ ('SID_FW_P_淑光', 'SID_淑光', 'PID_フィアナ', 'Prestige Light', 'When healing an ally with magic, restores +10 HP.\nMagic cost 0, and unit can use assist magic again\n(once per turn). Trigger % = Lck for each.',
+  '荣耀·淑光', '使用魔法回复我方时，回复量+10。\n根据幸运%几率魔法使用次数不减少，\n并可再使用辅助魔法（每回合1次）。', [
+   ('helper', 'SID_[e]集中[効果]', 'SID_[e]FW_P_淑光[済]', [('strs', 3, []), ('num', 62, 0), ('num', 49, 1)]),
+   ('helper', 'SID_淑光', 'SID_[e]FW_P_淑光[再付与]', [('req', [['SID_回復魔法', 'SID_FW_P_淑光']]), ('strs', 120, ['SID_[e]FW_淑光[再]', 'SID_[e]FW_P_淑光[済]']),
+     ('nested', 31, [['SID_個人スキル無効'], ['SID_[e]FW_P_淑光[済]']])]),
    ('helper', 'SID_治癒の心得', 'SID_[e]FW_P_淑光[回復]', [('val', 10), ('req', [['SID_回復魔法', 'SID_FW_P_淑光']])]),
-   ('strs', 119, ['SID_[e]FW_P_淑光[回復]'])]),
+   ('strs', 119, ['SID_[e]FW_P_淑光[回復]', 'SID_[e]FW_P_淑光[再付与]'])]),
  # -------- part 10 (owner 2026-12-04: Solel = Divine Awakening already moved in part 0; Moo = flat growth bonus, +10)
  # Solel: base = his visible personal, the display row (so the tier group drops it once the prestige is owned);
  # the prestige row is made a working aura (Herald's aura layout, range 99 as Swashbuckler's Luck+); the old hidden aura is switched off
@@ -383,5 +393,14 @@ E = [
   '荣耀·成长的预兆', '等级提升时，\n基本能力更容易成长。\n（成长率+30%）', [
    ('helper', 'SID_[e]成長の兆し[効果]', 'SID_[e]FW_P_成長の兆し[効果]', [('num', j, 30) for j in range(108, 117)]),
    ('strs', 119, ['SID_[e]FW_P_成長の兆し[効果]']), ('disable', 'SID_[e]成長の兆し[効果]')]),
+ # -------- part 11 (owner 2026-12-04 "i want to pursue them")
+ # Sarang: Cooler Heads' follow-up now keys on SID_[e]FW_引き留め役[可] (prestige_base3.py), co-learned here too; the drawn
+ # ally gets the game's Dew of Protection status (half damage from attacks, 周期 03 寿命 1) by Sha Lan's partner pattern
+ ('SID_FW_P_引き留め役', 'SID_引き留め役', 'PID_サラン', 'Prestige Cooler Heads', 'After using Draw Back, unit can use assist magic,\nand that ally takes half damage from attacks\nuntil their next phase.',
+  '荣耀·挽留者', '使用“拉近”后，可使用辅助魔法，\n该同伴受到的攻击伤害减半。\n（持续到该同伴的下一个行动阶段）', [
+   ('helper', 'SID_[e]FW_ShaLan[done]', 'SID_[e]FW_P_引き留め役[相手完了]', [('strs', 120, ['SID_加護の露効果'])]),
+   ('helper', 'SID_[e]FW_ShaLan', 'SID_[e]FW_P_引き留め役[相手]', [('req', [['SID_[e]FW_tag_Attract', 'SID_FW_P_引き留め役']]),
+     ('strs', 120, ['SID_[e]FW_P_引き留め役[相手完了]'])]),
+   ('strs', 119, ['SID_[e]FW_引き留め役[可]', 'SID_[e]FW_P_引き留め役[相手]'])]),
 ]
 FAMILY = {e[0]: e[1] for e in E}
