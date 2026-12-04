@@ -7317,3 +7317,15 @@ Found by comparing every hub table and message file against the game's regular r
   are not pushed). Includes the untested fixes above (Original Difficulty fallback, EUen, Orchel / outfits, capes).
 - Found while doing it: the GitHub repo reports visibility PUBLIC (CLAUDE.md says it must stay private; it holds main.mem,
   gd/x and the arcs). Not changed; raised with the owner.
+
+## Prestige abilities: icons of their original skills (owner 2026-12-04; untested)
+- Owner: "do the prestige skills have icons - they should be the same icon as their original skill".
+- Found: the game takes the icon from Skill.bin 表示アイコン (field 154), else from the texture IconSkill_<SID> (Icon_Skill
+  archive, names checked in the update's Layout/Textures/Icon_Skill.arc). 45 of the 89 prestige rows had copied an icon name
+  from their base; the other 44 bases rely on IconSkill_<base SID>, which the prestige SIDs (SID_FW_P_...) don't have, so
+  those 44 had no icon.
+- p1rec/prestige_icons.py (backup p1rec/bak_prestige_icons/Skill.bin): those 44 get 表示アイコン 'IconSkill_<base SID>'
+  (each texture asserted to exist). Checks vs the backup: only field 154 of prestige rows changed; row order and skill
+  numbers unchanged; second run byte-identical. prestige_skills.py sets the same for future runs (previous
+  prestige_skills.before_icons.py).
+- package.sh release: rc 0, 4 x problems [] 0; all 89 prestige rows have an icon in the built pack.

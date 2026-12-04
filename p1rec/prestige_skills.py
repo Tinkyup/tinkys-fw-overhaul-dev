@@ -84,6 +84,7 @@ for sid, base, lid, en, enh, cn, cnh, ed in E:
     if sid not in S.rows: S.clone(base, sid)
     S.sptr(sid, 0, 'MSID_' + lab(sid)); S.sptr(sid, 2, 'MSID_H_' + lab(sid))
     apply(sid, sid, ed)
+    if not S.get(base, 154) and S.get(sid, 154) != 'IconSkill_' + base: S.sptr(sid, 154, 'IconSkill_' + base)   # base icon by SID (prestige_icons.py)
     bp = S.get(base, 12)
     if bp == 0: S.num(base, 12, 1); bp = 1
     S.num(sid, 12, bp + 1)
