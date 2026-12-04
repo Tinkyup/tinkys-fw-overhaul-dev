@@ -168,6 +168,13 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
   - the hidden Hit +30 is removed.
 - **Strongman duels and side stories** scale with your army too.
 
+## Tutorials
+
+- **Skip tutorials in Part 1** *(untested)*: some tutorials start with "Skip the tutorial?". Choose Yes to skip the talks, walking and walk-throughs. You still get the gold or items the tutorial would give, and the story moves on as usual. Choose No to play it as normal.
+  - All routes: Training (the arena; you still get the 300 gold), Certification Exams (you still get the Beginner License, and reclassing opens), and the Vandahl Trading Company.
+  - Dietrich: Boost Combat Arts and Teach Secrets (you still get the Magic Echo Shards).
+  - Skipped tutorials are not added to the Tutorials menu.
+
 ## Items and looks
 
 - **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 17 characters, e.g. Orchel's disguise, Castor's knight armour, Leda dressed up, Credna's mask) → back to class outfit. The first press gives the class outfit. Playable Lyrah: class outfit → Raksha → Lyrah. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.

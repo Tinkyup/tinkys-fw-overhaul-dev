@@ -7512,3 +7512,43 @@ Found by comparing every hub table and message file against the game's regular r
   listed in the level-cap entry. Owner said nothing about Cha: the +10 includes it (own growth HP..Cha).
 - README: Original Difficulty line, Stat caps line, "Enemies grow like your units" rewritten, new "Enemy level cap" line
   (backup p1rec/README.before_enemytiers.md).
+
+## Part 1 tutorial skip prompt (owner 2026-12-04; untested)
+- Owner: a "skip the tutorial?" prompt at Part 1 tutorial segments; Yes = skip but keep the unlocks / rewards. Scope
+  chosen by the owner ("safe group"): arena Training (108) and Certification Exams (109) on all routes, Vandahl Trading
+  Company (106) on all routes, Dietrich's Boost Combat Arts (TG12_002) and Teach Secrets (TG12_004).
+- p1rec/tutorial_skip.py -> Mods/romfs/Script/hub/Hub_000_{DIT,KAI,SEO,LED}.bin.zst (new; built from hubx/*.bin, checked
+  byte-equal to the update's files) and Mods/romfs/Msg/{USen,CNzh}/System_Hub.msbt.zst (new; source = the update's file,
+  copied to p1rec/bak_tutskip/). Rebuilds everything from those sources each run (idempotent).
+- Prompt: inserted at index 3 of the segment's first function (after its SUSPEND / EventStart / SUSPEND, asserted):
+  hub::talk::ShowYesNoDialog("MID_FW_SkipTutorial", "") / IsYesNoDialogResult / JLowZ, same pattern as Hub_000_LED
+  RunUnitClassChangeDance. Yes -> CALL FWSkipTut_<n>, EventEnd, RET. Nothing is constructed before index 3; no jump
+  crosses it (asserted); object-variable info positions shifted. Only the target functions differ from vanilla.
+  Where it appears: arena and Vandahl at the segment start (*_108_m01, *_106_m01); exam when talking to the exam officer
+  (the segment has no start script: timeline 初期位置上書; officer script *_109_m01 / _m02); Dietrich TG12_002_m01 /
+  TG12_004_m01 at the segment start.
+- FWSkipTut_<n> makes only the calls kept from the segment's last function (arguments read and asserted), then
+  hub::ReserveJumpNextTimeline (the call every one of these segments ends with; Hub_000_LED TG14_103_m01 is a vanilla
+  segment-start function that calls it itself):
+  arena: GainGoldFund(300) (both vanilla branches give 300; 施設チュートリアル_Hur is only set during the walk-through
+  and cleared after, so left out); exam: RunItemGainCount("下級資格手形", 1), EntryFlag("禁止_転職", false) (the
+  timeline clears 禁止_転職 again a few rows later); Vandahl: nothing (the tutorial gives nothing; its end trigger needs
+  拠点_ヴァンダル商会取引開示済, a variable only the game code sets, not set here); Boost Combat Arts:
+  RunItemGainCount("魔響石", 40), NoticeNewAction("戦技強化"); Teach Secrets: RunItemGainCount("魔響石", 50),
+  NoticeNewAction("伝授").
+  Left out on Yes: talks, camera, warps (TG12_002/004 warp to the temple), hub::ui::Tutorial pop-ups (those tutorials
+  are not added to the Tutorials menu) and StartFacilityInstruction walk-throughs. TG12_002 Yes also skips the talk with
+  Smyrnos's cat on the way (c06_LG12_006_m01, TG12_002_m02..m05); timeline row 117 still sets 共有_行動_初めてスミルノスと話した.
+- Talk-read checks (HubDispos 既読済 / !既読済) on the skipped talks: all inside the segment's own phase flag, which ends
+  at once, so no NPC stays misplaced. Left out of scope for that reason: Dietrich TG12_001 (renown; its phase continues
+  after the talk and !既読済 TG12_001_m04 keeps a second Dietrich NPC placed), Leda TG14_003 (drink vendor needs
+  MID_LGV_1LED_TG14_003_m03 read for good), and the scout / battle / show / bounty-board segments.
+- Text (System_Hub, attributes copied from MID_ClassTrialMenu_ChangeConfirm): USen "Skip the tutorial?", CNzh
+  "是否跳过指南？" (game's wording: 是否跳过战争篇？, 指南 = Tutorials). UK English gets the USen file through msg_euen.py
+  (base USen and EUen System_Hub are byte-identical, checked).
+- README: new "Tutorials" section (backup p1rec/README.before_tutskip.md). 下級資格手形 = "Beginner License" there:
+  MIID_JuniorLicense, taken from the order of the IIDs in Item.bin (下級, 中級, ...) against JuniorLicense,
+  InterLicense, ... (not checked by a direct link).
+- Not verified: in game (the prompt's look over the hub, ReserveJumpNextTimeline from these functions, the warp-less
+  end of TG12_002/004).
+- package.sh release: rc 0, 4 x problems [] 0; the zip has the 4 hub scripts and System_Hub in USen, EUen and CNzh.
