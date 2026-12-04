@@ -6866,3 +6866,42 @@ Found by comparing every hub table and message file against the game's regular r
   All 21 checked by skill number: each sits in its base's tier group, one above the top tier. Untested in game; field
   meanings inferred from the game's own rows (e.g. 20 立場 3 = attacker side, 22-25 / 26-29 the two conditions).
 - package.sh release (parts 1 + 2): 4 x "problems [] 0", exit 0.
+
+## Prestige abilities, part 3: helper rows; 18 more; Tyranny helper fix (owner 2026-12-04; untested)
+- Found while checking parts 1-2: Kiroica's Tyranny "foe is damaged" half is the Lv 1 learnset helper
+  `SID_[e]暴虐[負傷]` (requires `SID_暴虐`), so it stopped once Prestige Tyranny replaced the base. Fixed: the prestige
+  row now co-learns `SID_[e]FW_P_暴虐[負傷]` (requires the prestige; Atk+7, Crit+25). No other built base had a
+  必要スキル helper (scan of fields 30/31/33/34).
+- prestige_skills.py (previous version prestige_skills.before_part3.py; prestige_data.before_part3.py):
+  - Edit types `helper` (clone a helper row: 種類 0, 習得優先 0, the prestige's name / help labels), `req`
+    (必要スキル), `val` (値), `flt` (float field), `disable` (adds the prestige to an old helper's 無効スキル).
+  - New helpers hang off the prestige row's 同時習得 (119), as vanilla Wheeled Warrior does; each requires the prestige
+    SID. Where the base had its own 119 helper, that helper gets the prestige in 無効スキル (Wheeled Warrior's,
+    Hot-Headed's, Underworld Echo's aura), so the two can't stack if the old one stays on the unit (not traced whether
+    the game removes it).
+  - Lower tiers that list the base in 無効スキル now also list the prestige (Bow Princess, Headlong Rush, Steady Hands,
+    Warrior's Eyes, Spirit of Silver, Python Technique, Hot-Headed helpers). Harmless: supersede already overwrites.
+  - List / value fields are written only when they differ; before this, each re-run appended orphan arrays (same
+    content, file +1 KB). Rebuilt from the committed part 2 files; a second run is byte-identical.
+  - CNzh check allows "HP" (the game's own CN text uses it in 80 skill texts).
+- 18 more (Lv 100 learnset rows; each checked: numbered right after its base, priority base+1, helpers priority 0):
+  Jasmine Counter (Hit+20 Atk+5 if foe attacks first, forced follow-up), Michaela Mettle (Hit+20 Crit+10 vs adjacent;
+  helper: adjacent foe can't follow up), Troja Yun Shou (gauntlets Hit+20 Atk+5; helper: follow-up at Dex %), Daitoh
+  Chance (Atk+10 Crit+15; helper: foe can't follow up at Lck ÷ 2 %), Io Steed (every combat; helper: cavalry Mov+1),
+  Venditz Wheels (charioteer Hit+20 Atk+5 Mov+1), Gujaran Hot-Headed (Hit/Avo/Crit+10 all; built on 気分屋＋＋, the
+  family's top tier, priority 4), Aswan Arrows (++ plus bow Rng+1, effect 3 like Esmeralda's lance range), Noctura
+  Clarity (Avo+30 Ddg+10), Klapka Silver (Def+2 Res+2 per combat, 16 stacks, Def % roll kept), Halvin Adaptability
+  (Hit+2 Avo+2, 30 stacks), Shinra Litany (Str/Mag+3 Def+1 per kill, 5 stacks), Lechner Leash (Mov+1 Atk+2 per kill,
+  5 stacks: so Atk caps at +10, which the design didn't say), Cleobulus Scholar (Mag+10 Res+5, 3 spaces), Orpheus Vigil
+  (aura also Avo+20; own helper for his Avo+20, since his ×1.5 is a forced helper), Marna Echo (Hit/Avo-25, 3
+  spaces), Esmeralda Brawn (Wt 50%, Str+3), Eishet Tide (no Lck roll; heals half).
+  - 値 read as a little-endian s16 shown in hex: Brawn '5000' = 80 (its text says 80%), Tide '2100' = 33 ("a third").
+    Prestige values 50 ('3200').
+  - Field meanings are inferred from the game's own rows: trigger codes 1016 = rand 100, 1017 = rand 200 (÷ 2),
+    1001-1008 = Str/Mag/Dex/Spd/Lck/Def/Res/Cha, 1020 = distance.
+- Not built yet, and why:
+  - Juno: "criticals deal 0 damage" needs effect 25 at value 0, and vanilla's lowest is 10. Not traced.
+  - Inioni: Bld+5 has no stat field; Heavyweight's Bld looks like it's in 値 with effect 0. Not traced.
+  - Centurio / Seteth: "every enemy-phase combat"; the first-combat limit (timing 16 / 周期 / 寿命) isn't understood.
+  - Gillquils / Theodora / Myson: triggers at stat × 1.5; no trigger code for that has been found.
+- package.sh release: rc 0, 4 x "problems [] 0".

@@ -1,6 +1,6 @@
 # Prestige personal abilities (Lv 100): draft for owner review
 
-Status: **design only. Nothing has been changed in the game data.** Abilities and learnsets change only after the owner approves.
+Status: **approved by the owner (2026-12-04, "all with my notes"); being built in parts** (CHANGES.md "Prestige abilities"). Built (39 of 89), by row #: 5, 12, 13, 16, 21, 22, 23, 26, 29, 32, 35, 37, 38, 40, 41, 43, 45, 50, 52, 54, 56, 58, 59, 60, 62, 64, 66, 67, 68, 69, 71, 72, 73, 77, 79, 83, 84, 87, 88. Abilities and learnsets change only after the owner approves.
 
 ## How the list was made
 - **Current ability.** For game units, this is the personal ability (category 10, the same category as Cai's Brio) in the unit's own learnset (`LID_<name>` in Growth.bin, the out143 tree).
