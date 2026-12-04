@@ -33,6 +33,16 @@ Nothing here has been started. Owner's wording kept in quotes.
   - 0x149D828: the toggle gate.
 - The grey look probably comes from a separate display check that still uses the game's availability bits (avail & 3 / avail & 0xC). Not traced: find what draws the disabled state and give it the same condition.
 
+## 4. Capes clipping into mounts
+- Owner: "fix units with capes but no collision markers on mounted classes so the cape does not clip into the mount".
+- Starting points (key names found in the vanilla AssetTable conditions; what each key does is not traced):
+  - 女性兵前方干渉 (16 alternatives), 女性兵後方干渉 (11), 男性兵前方干渉 (4): look like front / back interference (collision) markers;
+  - マント (2) and マント無し (10): cape / no cape.
+- First steps:
+  - List the units whose look has a cape and compare their mounted rows with a unit whose cape doesn't clip.
+  - Then check which rows set those keys, and on which units or classes.
+- Related earlier work: the riding-pose fix for Solel, Lyrah, Gladius, Maria and Eishet (CHANGES.md; eishet_anim_gate_code.py).
+
 ## Also open (from this session)
 - **Prestige abilities:**
   - 21 of 89 are built (design/prestige_abilities.md; p1rec/prestige_data.py / prestige_skills.py). The rest are tracked in CHANGES.md "Prestige abilities".
