@@ -7684,3 +7684,28 @@ Found by comparing every hub table and message file against the game's regular r
   Long, Shenlo, Bertrand) has 255. p1rec/gladius_caps.py (backup p1rec/bak_gladius_caps/Person.bin): PID_グラディウス
   fields 98-106 (HP..Cha) 99 -> 255. Diff vs backup: only those 9 fields. Second run: same result.
 
+## Gladius: Lv 20 / 35 Blows, Not Words; hidden bonds with Bertrand and Mars (owner 2026-12-04, approved numbers; untested)
+- Owner: "design a separate skill and its + version at lv 20 and lv 35" and pair bonuses with Bertrand and Mars; the
+  numbers below were shown and the owner replied "approve".
+- p1rec/gladius_skills.py (backups p1rec/bak_gladius_skills/: Skill.bin, Person.bin, Growth.bin, USen / CNzh Skill.msbt.zst,
+  hidden_display_data.py). Rerun leaves all five data files byte-identical (writes skipped when equal; hidden_display.py
+  only runs while the Gladius display row is missing, because it rewrites every unit's list on each run).
+  - SID_FW_拳語 / SID_FW_拳語＋ "Blows, Not Words" / 以拳代言, clones of SID_怒涛の反撃＋ (立場 4 = foe attacks first, タイミング
+    4): Avo+20 Crit+10 / Avo+30 Crit+20 Atk+5 (物攻 and 魔攻 5). 種類 1, 習得優先 1 / 2, 装備優先 200 / 210, base 無効スキル
+    [[SID_FW_拳語＋]] (as SID_FW_謎歩). Icon IconSkill_SID_熟練の反撃術. Help EN "If foe attacks first, grants Avo+20,
+    Crit+10 to unit / during combat." (+: "Avo+30, Crit+20, Atk+5 / to unit during combat."), CN 若战斗时为后攻，/ 回避+20，必杀+10。
+    (+: 回避+30，必杀+20，攻击力+5。), in the game's Raging Counter wording. Not given a prestige version.
+  - Growth.bin LID_グラディウス: + (20, 0, 0, SID_FW_拳語), (35, 0, 0, SID_FW_拳語＋) (add_rows as in build_c5_data.py).
+  - Bonds, within 2 spaces: markers SID_[e]FW_mk_Gladius / mk_Mars (+[e], 内射程 1 / 外射程 2, clones of mk_Shenlo); Bertrand's
+    marker already had range 2. SID_[e]FW_Gladius_with_Bertrand Crit+20; _Bertrand_with_Gladius Hit+20 Avo+10 (clones of
+    _Bertrand_with_Maxim); _Gladius_with_Mars 守備 rate 1.5; _Mars_with_Gladius 力 rate 1.5 (clones of _Shenlo_with_Baozi;
+    rate fields are float, written as 0x3FC00000). Person 強制スキル: Gladius + mk_Gladius + both; Bertrand + _with_Gladius;
+    Mars + mk_Mars + _with_Gladius (the display rows stay last).
+  - Display rows (hidden_display_data.py): new Gladius_bond "Same Teacher" / 同源之武 (Bertrand: Crit+20; Mars: Def x1.5) and
+    Mars_bond "Giant Hunters" / 猎巨同袍 (Str x1.5); Bertrand_bond keeps its name White-Maned Squire and now lists both bonds
+    (Maxim: Atk+4 Avo+15; Gladius: Hit+20 Avo+10). The two approved names are used as the row names of Gladius and Mars.
+  - Then hidden_display.py, skill_tiers_fix.py (renumbers mod rows; 43 helpers in freed game numbers, pad 4095) and
+    check_class_abilities.py (849 rows, problems []). Numbers: the 12 new rows took 482-514 and 4093-4094; 33 existing
+    hidden helper rows (習得優先 0, 表示 bit 15 clear, all checked) moved to other free numbers; no other row changed.
+    Unused numbers below 4096 now 194 (not all usable: see "Prestige abilities, part 9").
+

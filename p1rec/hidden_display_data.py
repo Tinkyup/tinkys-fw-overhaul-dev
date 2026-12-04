@@ -10,7 +10,7 @@ H = [
  ('PID_ピーテル', 'Peter', 'Brothers of Ribeira', '里贝拉兄弟', 'When Peter and Cai are within 2 spaces of each other,\nboth get Hit+15, Atk+3.', '皮特鲁与凯伊相距2格以内时，\n双方命中+15，攻击力+3。', B),
  ('PID_ウルタンド', 'Ultand', "Aurora's Attendant", '欧若拉的侍从', 'When Ultand and Aurora are within 2 spaces of each other,\nboth get Res+5, and their healing magic restores\n+10 HP.', '乌尔坦德与欧若拉相距2格以内时，\n双方魔防+5，使用魔法回复时\n额外回复10HP。', B),
  ('PID_ベルトラン', 'Bertrand', 'Bloodaxe Reign', '血斧王权', "When equipped with the Bloodaxe, if unit's attack hits,\nrestores 5 HP.", '装备血斧时，攻击命中时，\n自己的HP回复5。', 'IconSkill_Axe'),
- ('PID_ベルトラン', 'Bertrand_bond', 'White-Maned Squire', '白鬃的侍从', 'When Bertrand and Maxim are within 2 spaces of each\nother, both get Atk+4, Avo+15.', '贝特兰与马克西姆相距2格以内时，\n双方攻击力+4，回避+15。', B),
+ ('PID_ベルトラン', 'Bertrand_bond', 'White-Maned Squire', '白鬃的侍从', 'Within 2 spaces of Maxim: Atk+4, Avo+15.\nWithin 2 spaces of Gladius: Hit+20, Avo+10.', '与马克西姆相距2格以内时：\n攻击力+4，回避+15。与古拉迪乌斯\n相距2格以内时：命中+20，回避+10。', B),   # owner 2026-12-04: + Gladius (Same Teacher)
  ('PID_ゲイツ', 'Gaitz', 'Qi Mastery', '气息察知', 'Grants Avo+40 when attacked. Trigger % = Dex.', '受到攻击时，根据（技巧）%几率\n发动。回避+40。', 'IconSkill_SID_雲手'),
  ('PID_マクシム', 'Maxim', 'White-Maned Squire', '白鬃的侍从', 'When Maxim and Bertrand are within 2 spaces of each\nother, both get Atk+4, Avo+15.', '马克西姆与贝特兰相距2格以内时，\n双方攻击力+4，回避+15。', B),
  ('PID_マクシム', 'Maxim_encore', "Jester's Encore", '小丑的返场', 'After using Swap or Foul Play, unit can still attack.', '使用“替换”或“诡计”后，\n仍可进行攻击。', 'IconSkill_SID_瞬転'),
@@ -101,4 +101,6 @@ H = [
  ('PID_レヒネル', 'Lechner_bloodscent', 'Blood Scent', '血腥嗅觉', "If foe's HP is below max, grants Hit+15, Atk+3 during\ncombat.", '战斗时，若敌人的HP未满，\n命中+15，攻击力+3。', 'IconSkill_SID_プライムハント'),
  ('PID_ダヤン', 'Dyan', 'Turncoat', '背叛者', 'If unit attacks first, inflicts Avo-20, Ddg-20 on foe\nduring combat.', '若战斗时为先攻，\n敌人回避-20，必避-20。', 'IconSkill_SID_臨戦態勢'),
  ('PID_オルフェウス', 'Orpheus', 'Found at Last', '终于寻得', 'Within 2 spaces of Anatolia: Mag x1.5.\n(Anatolia gets Avo+20.)', '与爱娜特莉亚相距2格以内时：\n魔力×1.5。（爱娜特莉亚回避+20）', B),
+ ('PID_グラディウス', 'Gladius_bond', 'Same Teacher', '同源之武', 'Within 2 spaces of Bertrand: Crit+20.\nWithin 2 spaces of Mars: Def x1.5.', '与贝特兰相距2格以内时：必杀+20。\n与马兹相距2格以内时：防守×1.5。', B),   # owner 2026-12-04
+ ('PID_マーズ', 'Mars_bond', 'Giant Hunters', '猎巨同袍', 'Within 2 spaces of Gladius: Str x1.5.', '与古拉迪乌斯相距2格以内时：\n力量×1.5。', B),   # owner 2026-12-04
 ]
