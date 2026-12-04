@@ -7679,3 +7679,8 @@ Found by comparing every hub table and message file against the game's regular r
 - build_unit_class_abilities3.py takes the class from the person's 兵種 (Shido): run gladius_ucls.py again after any rebuild.
 - README outfit line: "Gladius as Gurjin" -> "Gladius as Cruaidín" (the game's English name, MPID_Gruadin).
 
+## Gladius: personal stat caps 99 -> 255 (owner 2026-12-04, Gladius recruit plan; untested)
+- He was not among the 73 units of "Stat caps raised from 99 to 255"; every other recruit checked (Aswan, Tahonia, Klapka,
+  Long, Shenlo, Bertrand) has 255. p1rec/gladius_caps.py (backup p1rec/bak_gladius_caps/Person.bin): PID_グラディウス
+  fields 98-106 (HP..Cha) 99 -> 255. Diff vs backup: only those 9 fields. Second run: same result.
+
