@@ -8144,3 +8144,16 @@ Found by comparing every hub table and message file against the game's regular r
   Variant row 2097 stays CD_095. Only the body cell of those rows differs from the backup; a second run changes nothing.
 - Built pack (p1rec/pkg11.log, 4 x problems [] 0, exit 0): own-outfit row 2099 CD_095(-A), variant 2100 CD_095.
 - Not verified in game.
+
+## Dietrich: Blaze Arts need the Ink-Black Wen (owner 2026-12-05, approved "Approve"; untested)
+- Owner: "limit the blaze arts to the ink black wen so he can't use them without it".
+- Found: his Blaze Arts (Skill.bin 種類 3) are SID_影刃 / 影刃（バースト） (必要フラグ 使用許可_影刃), SID_影縛 / 影縛（バースト）
+  and SID_影滅 (no flag); learned by level (Growth LID_ディートリヒ: 影刃 0, 影縛 20, 影滅 35). The Ink-Black Wen
+  (IID_漆黒のグウェン) is not an inventory item; it shows in his relic slot while 連動_ブレイズ固有アイテム表示_ディートリヒ is
+  on. 必要フラグ entries are ANDed (base game: Eshmel's 白鴉烈光槍０ [!3部, 使用許可_白鴉ノ槍] vs １-５ [3部, ...]).
+- p1rec/dietrich_blaze_relic.py (backup p1rec/bak_dietrichrelic/Skill.bin): that variable appended to 必要フラグ of the
+  five rows. Only those cells differ from the backup; a second run changes nothing.
+- NG+: ng_relic.py turns the relic on from the start, so there he keeps the arts. The check is "has the relic", not
+  "has it equipped".
+- Built pack (p1rec/pkg11.log): Skill.bin in the zip equals the tree.
+- Not verified in game.

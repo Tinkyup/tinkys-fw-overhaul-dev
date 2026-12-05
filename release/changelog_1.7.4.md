@@ -9,3 +9,4 @@
 - Enemies can go above level 99 again (the unit setup still capped them at 99, e.g. in New Game+).
 - Credna now appears in Dagsion on Saturdays during Part 1, so she can be recruited there.
 - Majide's default look is cape-less again in every Part (the cape stays on the outfit button).
+- Dietrich's Blaze Arts can only be used once he has the Ink-Black Wen.
