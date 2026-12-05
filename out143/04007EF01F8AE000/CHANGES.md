@@ -8407,3 +8407,21 @@ Found by comparing every hub table and message file against the game's regular r
   サブクエ_妹の形見_クリア済), SC11_10 Leda (ReviveBefore Undying, no condition), and the forced-Undying bosses
   PID_SC12_09_アレキサンドラ_下馬 / PID_SC00_05_リンド. Proposal (needs owner OK): drop these five from boss_stock.json and
   rebuild elite_code.py's table. SC12_15 Anatolia already checks stock in both her Undying condition and her clear.
+
+## Undying no longer wastes HP pips (owner 2026-12-05: "can you code patch it for these undying enemies?"; untested)
+- Owner: bosses with Undying and an HP pip (Dietrich ch. 2 sea monster SC12_01 with Elite Enemies' +1 pip; also SC30_01
+  Kirik, SC11_10 Leda, PID_SC12_09_アレキサンドラ_下馬, PID_SC00_05_リンド) ended the map at the first lethal hit.
+- Traced: unit +0x1F0 = HP pips left (+0x1F1 = at most); the pip revive is mode 1 of the dying sequence 0x7723E0
+  (0x772624: pips - 1, Bmap_HPStock_Heal_Hit). SID_不死身 has no effect type: its index is cached at [[0x216B370]+0x144]
+  (0x22198E4, written 0x7CC08C) and tested with 0x8534F0(unit+0x6D0). The game's dead tests (0x73D10C, 0x772EC4) are
+  HP 0 AND pips 0 AND not Undying. The dying mode is chosen in four identical blocks (builders 0x76D760 / 0x76D9A0 /
+  0x76DCC0 / 0x76DF70, block +0xEC..+0x148): Undying -> 3 (stays at 0 HP), else pips -> 1 (revive), else SID_残留 -> 2,
+  else 0. Undying came first, so a unit with both never used a pip.
+- p1rec/undying_stock_code.py (base IPS in place, bak_undyingstock/written.json + base.ips, idempotent; 96 records, no
+  stub): each block rewritten in its own 24 words with the order pips -> Undying -> SID_残留 -> 0 (same registers and the
+  game's own calls). With no pips left behaviour is the base game's. Always on. Original words asserted; no other
+  record in any patch folder touches them. IPS md5 2e9a28e8e1dc6606bbafb1fc95ccd442.
+- Order: no overlap with other code scripts; run after any script that rebuilds the IPS from an older backup.
+- Not verified: anything in game; that the clear check doesn't fire at 0 HP before the pip revive restores HP (base-game
+  Benditz, 1 pip + clear on HP 0, suggests not); command battles (0x1051820 writes +0x1F0) not checked; battle forecast /
+  AI readers of the Undying index unchanged; player units with Undying + pips also use the pip first (none found).
