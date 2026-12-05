@@ -8020,3 +8020,12 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/throne_sit_fix.py (Hub_000.bin; backup p1rec/bak_thronesit/): 玉座マーズ / 玉座カーラ アニメ再生 -> 固定アニメ再生
   (same slot, same argument). Every other row is equal to the backup; a second run changes nothing.
 - Jurah's and Smyrnos's throne rows have no sitting animation (they stand); unchanged.
+
+## Gladius moved off Fortuna's Part 1 spot (owner 2026-12-05; untested)
+- Owner (screenshot): Gladius and Fortuna stand on the same spot in Dagsion.
+- Found: グラディウス_FW / グラディウスB_FW were made with Fortuna's coordinates (フォトナ_FW, -21.6 62.0 -87.2). Their
+  day tests differ (Wednesday / Sunday), so why both showed on one day is NOT traced. Both have roster numbers (Gladius
+  73, Fortuna 89), and Gladius is not in the roam stub's 29-unit list.
+- p1rec/gladius_spot.py (backup p1rec/bak_gladspot/): both rows -> (-12.88, 59.0, -90.82, angle -86.35), the base
+  game's セオドラ spot. It is shared only with セオドラ (Sunday) and ペペ_FW (Thursday), so it is free on Wednesday. About
+  9 m away. Only those two rows' coordinates differ; a second run changes nothing.
