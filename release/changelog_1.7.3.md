@@ -29,6 +29,7 @@
 - Capes on pegasi (including Fianna's Part 3 outfit) no longer sink into the pegasus's hindquarters; they rest a little higher.
 - Outfit button: before you press it, and in class outfit, units now show their Part 1-2 look in Parts 1-2 and their Part 3 look in Part 3 (until now the Part 3 look was used everywhere). Cutscenes follow the Part the same way. Lyrah stays Lyrah in every Part unless you pick Raksha.
 - Outfit button looks: Eshmel is hooded, Gladius is Cruaidín and Credna is masked in Parts 1-2, and they show their normal look in Part 3. The alternate looks for Dietrich (no cloak), Theodora (one arm) and Fiana (Fatima) are removed.
+- Mars and Kalla stay seated on their thrones when you talk to them or give them a gift.
 
 ### Endings
 - Every unit this mod made recruitable now has an ending in the epilogue: 26 units, including the gods, Solel, Fortuna, Lyrah, Mahna, Anna, Castor, Cleobulus, Myson and Gladius. The gods use the base game's own unused texts; the rest are new, in English and Chinese.

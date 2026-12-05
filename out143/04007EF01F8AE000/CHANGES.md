@@ -8011,3 +8011,12 @@ Found by comparing every hub table and message file against the game's regular r
 - Tag v1.7.3 points at e663733 on branch claude/zen-rubin-6lsua1, so unlike v1.7.1 / v1.7.2 the tag contains the work.
   main is not updated.
 - Release notes: release/changelog_1.7.3.md. Every change in today's entries is untested in game.
+
+## Mars / Kalla stay seated on the throne when talked to or given a gift (owner 2026-12-05; untested)
+- Owner (screenshot): Kalla stands up on her throne after a gift; keep her seated for gifts and recruiting.
+- Found: their throne rows seat them with アニメ再生 IdleSitLoop, which a talk replaces. gods_recruit_inside.py made
+  those rows talkable. The game's own seated talk partners use 固定アニメ再生 IdleSitLoop instead: 占い用アナトリア
+  (自由行動) and Gabriel in the dungeon (月会話).
+- p1rec/throne_sit_fix.py (Hub_000.bin; backup p1rec/bak_thronesit/): 玉座マーズ / 玉座カーラ アニメ再生 -> 固定アニメ再生
+  (same slot, same argument). Every other row is equal to the backup; a second run changes nothing.
+- Jurah's and Smyrnos's throne rows have no sitting animation (they stand); unchanged.
