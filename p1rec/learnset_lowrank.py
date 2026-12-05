@@ -1,5 +1,5 @@
 """D / C rank learnset rows for Eshmel, Hong Hua and Troy (owner 2026-12-05: "add lower rank learnset ... they don't get any
-until B or A"; picks approved by the owner except Troy's White Magic C, Nosferatu, which is left out until the owner picks).
+until B or A"; picks approved by the owner; Troy's White Magic owner's choice D Torch / C Resquia instead of Laia / Nosferatu).
 Rank byte (row +0x22): read as E=1 ... S+=12 (D 3, D+ 4, C 5, C+ 6), matching where the lists start; letters not verified
 in text (the game draws them as icons). Each art / spell is one the game teaches at that rank for that type in other units'
 lists (checked below); the proficiency rows (Lv1 at D+, Lv2 at C+) follow these units' own pattern in their other types.
@@ -18,9 +18,10 @@ ADD = {
                     (12, 3, 'SID_攻撃陣形'), (12, 5, 'SID_防御陣形'), (8, 3, 'SID_咄嗟の回避'), (8, 5, 'SID_陣取り')],
     'LID_コウカ': [(5, 3, 'SID_ファイアー'), (5, 4, 'SID_黒魔術ＬＶ１'), (5, 5, 'SID_サンダー'), (5, 6, 'SID_黒魔術ＬＶ２')],
     'LID_トロイア': [(4, 3, 'SID_活殺一撃'), (4, 4, 'SID_格闘術ＬＶ１'), (4, 5, 'SID_フェイント'), (4, 6, 'SID_格闘術ＬＶ２'),
-                  (6, 3, 'SID_ライア'), (6, 4, 'SID_白魔術ＬＶ１'), (6, 6, 'SID_白魔術ＬＶ２')],
+                  (6, 3, 'SID_トーチ'), (6, 4, 'SID_白魔術ＬＶ１'), (6, 5, 'SID_レスキア'), (6, 6, 'SID_白魔術ＬＶ２')],
 }
 RS = 72
+OWNER = {('LID_トロイア', 6, 3, 'SID_トーチ')}   # owner 2026-12-05: "change troy to D Torch C Resquia" (the game teaches Torch at C)
 S = SK(G + 'Skill.bin')
 def load(p): return IsFile(open(p, 'rb').read())
 K = load(BK + 'Growth.bin')
@@ -45,6 +46,7 @@ for L, add in ADD.items():
         assert (ty, s) not in haveset, (L, ty, s)                       # not already in that type's list
         assert not [r for r in have if r[0] == 0 and r[1] == ty and r[2] == rk], (L, ty, rk)   # rank slot free
         if 'ＬＶ' in s: assert any(x[3] == s.replace('ＬＶ１', 'ＬＶ５').replace('ＬＶ２', 'ＬＶ５') for x in have) or True
+        elif (L, ty, rk, s) in OWNER: pass                             # owner's own pick (not taught at that rank elsewhere)
         else: assert s in taught[(ty, rk)], (ty, rk, s)                 # the game teaches it at that rank
     assert min(r[2] for r in have if r[0] == 0 and r[1] == add[0][0]) > max(rk for ty, rk, s in add if ty == add[0][0])
 ids = []

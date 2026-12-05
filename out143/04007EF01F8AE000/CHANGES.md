@@ -8457,18 +8457,19 @@ Found by comparing every hub table and message file against the game's regular r
   language (USen, CNzh). Compared with the previous output: only Cla labels differ. Second run: same files.
 - Not verified in game.
 
-## Eshmel / Hong Hua / Troy: D and C rank learnset rows (owner 2026-12-05: "they don't get any until B or A"; picks approved except Troy's White Magic C; untested)
+## Eshmel / Hong Hua / Troy: D and C rank learnset rows (owner 2026-12-05: "they don't get any until B or A"; picks approved, Troy's White Magic by the owner; untested)
 - Checked (Growth.bin, rows level 0 / type +0x21 / rank +0x22): their lists start late in Eshmel Lance (A), Command / Infantry
   (B); Hong Hua Black Magic (A); Troy Gauntlet / White Magic (A). Cavalry / flying / armour already start at D for all three.
 - Rank byte read as E=1 ... S+=12 (D 3, D+ 4, C 5, C+ 6): matches where their lists start and the owner's B / A; the letters
   are drawn as icons, not verified in text.
-- p1rec/learnset_lowrank.py (backup p1rec/bak_lowrank/Growth.bin; rebuilds from it; second run same file): 19 rows inserted at
+- p1rec/learnset_lowrank.py (backup p1rec/bak_lowrank/Growth.bin; rebuilds from it; second run same file): 20 rows inserted at
   the end of each group (bytes of one of the group's rank-3 rows; new unique row ids; indexes renumbered):
   - LID_イシュマール: Lance D Gale Spear 烈風槍, D+ Spears Lv1, C Defending Spear 守護突槍, C+ Spears Lv2; Command D Attack
     Formation 攻撃陣形, C Defense Formation 防御陣形; Infantry D Evasion 咄嗟の回避, C Positioning 陣取り.
   - LID_コウカ: Black Magic D Fire, D+ Black Magic Lv1, C Thunder, C+ Black Magic Lv2 (no dark / ice / wind, owner's rule).
-  - LID_トロイア: Gauntlet D Deal Death 活殺一撃, D+ Fists Lv1, C Feint, C+ Fists Lv2; White Magic D Laia, D+ White Magic Lv1,
-    C+ White Magic Lv2. White Magic C left empty: owner rejected Nosferatu; waiting for a pick.
+  - LID_トロイア: Gauntlet D Deal Death 活殺一撃, D+ Fists Lv1, C Feint, C+ Fists Lv2; White Magic D Torch トーチ, D+ White
+    Magic Lv1, C Resquia レスキア, C+ White Magic Lv2 (owner: "change troy to D Torch C Resquia", replacing Laia / Nosferatu;
+    the game itself teaches Torch at C, the script allows it as the owner's pick).
   - Each art / spell is taught at that rank for that type in other units' lists (asserted); none was already in that type's
     list. Every old row equal to the backup; ids unique. format_check 0 problems, check_class_abilities [].
 - Not verified: in game; whether units already past those ranks in a save get the rows (rank-up learning not traced).
