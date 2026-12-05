@@ -8132,3 +8132,15 @@ Found by comparing every hub table and message file against the game's regular r
 - credna_sat_row.py now also gives the A160 row 曜日指定 [月 火 水 木 金 日] (not on Saturdays). Second run: same file.
 - Not verified in game.
 - Build p1rec/pkg11.log: 4 x problems [] 0, exit 0.
+
+## Majide: cape-less look is the default again in every Part (owner 2026-12-05; untested)
+- Owner: "majide: make the cape-less the default look for both part 1 and part 3".
+- Found: the base game's own-outfit row (AID_マジーデ + JID_無職 / デフォルト衣装 / デモ / 拠点) uses CD_095(-A) (no cape); the
+  caped CD_095 comes with AID_マジーデマント有り (outfit button value 5, outfit_alt_data.py 'alt'). The Nov 2026 change
+  "Majide always wears his caped outfit" had set CD_095 on that row and on the four preview rows. He has no Part 3-only
+  outfit row, so the one row covers every Part.
+- p1rec/majide_capeless.py (both AssetTables; backups p1rec/bak_majidecapeless/): rows 2096, 3676, 4555, 5514, 5721 ->
+  CD_095(-A), matched to the base game's rows by every other cell and the nearest index (two base rows are identical).
+  Variant row 2097 stays CD_095. Only the body cell of those rows differs from the backup; a second run changes nothing.
+- Built pack (p1rec/pkg11.log, 4 x problems [] 0, exit 0): own-outfit row 2099 CD_095(-A), variant 2100 CD_095.
+- Not verified in game.
