@@ -39,11 +39,8 @@ def rows(ns):
 ns = load(BK); F = ns['F']; rs, sl = ns['CH']; fr = ns['find_rows']; gs = ns['get_scripts']; ss = ns['set_scripts']
 def one(g, lab):
     r = fr(g, rs, lab); assert len(r) == 1, (g, lab, r); return r[0]
-SIT = ('固定アニメ再生', ['IdleSitLoop'])
-# 1. audience rows of Mars / Kalla: fixed sit
-for g, lab in (('キャラ_A120_1部', '謁見日マーズ'), ('キャラ_A150_1部', '謁見日カーラ')):
-    o = one(g, lab); sc = gs(o, sl); assert ('アニメ再生', ['IdleSitLoop']) in sc, sc
-    ss(o, sl, [SIT if x == ('アニメ再生', ['IdleSitLoop']) else x for x in sc])
+SIT = ('アニメ再生', ['IdleSitLoop'])   # the game's own audience-row sit (fixed sit removed 2026-12-05, see CHANGES)
+# 1. (removed) Mars / Kalla audience rows keep the game's アニメ再生 IdleSitLoop
 # 2. Credna's audience row, cloned from her throne row
 t = one('キャラ_A161_1部', '玉座クレール'); assert F.target(t + 32)[1] == 'PID_クレール'
 n = ns['append_row']('キャラ_A161_1部', rs, t)
@@ -70,7 +67,7 @@ assert gone == sorted([('キャラ_A120_1部', '玉座マーズ', 'PID_マーズ
 assert len(ka[('キャラ_A1_1部', 'クレール仮面', 'PID_クレール')]) == 2
 assert new == [('キャラ_A161_1部', '謁見日クレール', 'PID_クレール')], new
 chg = [k for k in ka if k in kb and sorted(ka[k], key=str) != sorted(kb[k], key=str)]
-assert sorted(chg, key=str) == sorted([('キャラ_A120_1部', '謁見日マーズ', 'PID_マーズ'), ('キャラ_A150_1部', '謁見日カーラ', 'PID_カーラ')], key=str), chg
+assert chg == [], chg
 na, nb_ = load(BK), load(P)
 t0 = na['find_rows']('キャラ_A161_1部', rs, '玉座クレール')[0]; n0 = nb_['find_rows']('キャラ_A161_1部', rs, '謁見日クレール')[0]
 pa, pb = struct.unpack_from('<4f', na['F'].data, t0 + 80), struct.unpack_from('<4f', nb_['F'].data, n0 + 80)

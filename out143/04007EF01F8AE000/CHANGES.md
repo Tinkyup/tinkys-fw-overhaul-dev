@@ -8332,3 +8332,17 @@ Found by comparing every hub table and message file against the game's regular r
   game's date, in new games and NG+. Which story event that date is was not checked. Other lords' NG+ relics unchanged.
 - Not verified: in game; whether an existing NG+ save that already stored オーバーブレイズ許可_ディートリヒ = 1 drops it again
   before that date (更新 2 / 変化 1 re-evaluation not traced).
+
+## Gods' audience rows: fixed sit removed again (owner 2026-12-05 after 1.7.5: "only Jurah is showing up on her day and sunday"; untested)
+- Checked (game code, 0xFD98E0 / 0xFD99A0, the audience gates): Sunday or the god's weekday, plus per god: Smyrnos only from
+  1449/5/8 (packed date compare 0x5A9_05200000), Kalla not while game state +0xF == 4, Mars / Jurah / Credna no extra gate.
+  The patched instructions (0xFD940C, 0xFD9B34) only change index 4's path (disassembled with the IPS applied).
+- Owner's latest save (005/Auto, read from a copy): Dietrich route, 1449/4/13 12:00 (GameSchedule), 拠点_謁見段階_カーラ 1,
+  記録_謁見_回数 2: so Kalla's audience was reachable on this route. Smyrnos before 5/8 has no audience in the base game
+  either (her base throne row also started 1449/5/8).
+- Only the rows changed to 固定アニメ再生 in 1.7.5 (謁見日マーズ / 謁見日カーラ, and the new 謁見日クレール) are missing; Jurah's
+  row (unchanged) works. Why 固定アニメ再生 would stop the row is NOT traced (the game uses it with 施設アクセス可 on
+  占い用アナトリア); reverting is the fix by elimination.
+- p1rec/gods_audience_only.py: Mars / Kalla audience rows keep the game's アニメ再生 IdleSitLoop (now equal to the base rows);
+  謁見日クレール uses アニメ再生 IdleSitLoop. Every other row as before (10545 -> 10537).
+- Side effect: Mars / Kalla may stand up again during the gift / recruit talk after the audience.
