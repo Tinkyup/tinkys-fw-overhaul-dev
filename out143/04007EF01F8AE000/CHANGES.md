@@ -8046,3 +8046,18 @@ Found by comparing every hub table and message file against the game's regular r
   加入_<lord>), and AssetTable 条件 read variables (vanilla AID_ジェスター). That 加入_オルフェウス resolves in an
   AssetTable 条件 is NOT verified.
 - Side effect: as a guest in battle before joining he also shows the data form.
+
+## Maria: weapon idles for lances, axes and gauntlets (owner 2026-12-05; untested)
+- Owner: "maria doesn't have proper wielding idle animation linked for gauntlets, spears and axes".
+- Found:
+  - Her own set has idle clips only in W0 and W4 (update romfs Animation/AB/104FA/W0, W4).
+  - アニメ lists add up row by row (0x7F21B4-0x7F2350 append). The generic rows 3-4 [AB_999FA_W0, AB_999FA_W#] come
+    first. Reasoned, not traced: the most specific set is searched first, or generic W0 would hide every weapon idle.
+  - Her body rows had [AB_104FA_W0, AB_104FA_W#] (2026-12-05 mount fix). With a lance / axe / gauntlets 104FA has no
+    W2 / W3 / W5 idle, so her W0 idle came before the generic AB_999FA_W2 / W3 / W5.
+  - In the base game her W0 sat in the head row, so the same happened there; she uses only swords / bows there.
+- p1rec/outfit_alt_data.py (package-time; previous outfit_alt_data.before_mariaw0gate.py), MARIA_CASTOR:
+  - both body rows back to [AB_104FA_W#], as in the base game;
+  - new row just before b104, アニメ [AB_104FA_W0] only: the body rows' on-foot alternatives, each with
+    !槍 / !斧 / !格闘 (the weapon keys of rows 678 / 679 / 681).
+  - Swords, bows, tomes and no weapon keep her W0 idle as before.

@@ -171,7 +171,13 @@ if __name__ == '__main__':
         # as vanilla pairs [W0, W#] (rows 3-4).
         assert val(h104, 'アニメ') == ['AE_104F', 'AB_104FA_W0'] and val(h105, 'アニメ') == ['AE_105F', 'AB_104FA_W0'], 'Maria anim rows changed'
         set_list(ro(h104), FN['アニメ'], ['AE_104F']); set_list(ro(h105), FN['アニメ'], ['AE_105F'])
-        for r in (b104, b105): set_list(ro(r), FN['アニメ'], ['AB_104FA_W0', 'AB_104FA_W#'])
+        # Owner 2026-12-05 ("maria doesn't have proper wielding idle animation linked for gauntlets, spears and axes"):
+        # her own set has idle clips only in W0 and W4 (update romfs Animation/AB/104FA). Animation lists add up row by row
+        # and the most specific set is searched first (generic rows 3-4 come first), so with [W0, W#] a lance / axe /
+        # gauntlet idle missing from 104FA_W2/W3/W5 fell to her W0 idle instead of the generic AB_999FA_W#. The body rows
+        # keep [W#] (as in the base game); W0 goes into a new row just before b104, gated to the same on-foot cases and
+        # to not holding 槍 / 斧 / 格闘 (row 677-681 weapon keys).
+        for r in (b104, b105): set_list(ro(r), FN['アニメ'], ['AB_104FA_W#'])
         set_cond(ro(h104), conds[h104] + [[A, 'FWSW', '!FWT3']])
         set_cond(ro(h105), [a + ['FWT3'] for a in conds[h105]])
         set_cond(ro(b104), conds[b104] + [a + ['!FWT3'] for a in conds[b105]])
@@ -202,8 +208,22 @@ if __name__ == '__main__':
         struct.pack_into('<H', K.data, ro(nb) + 0x16, maxid + 1)
         for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
         K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
-        return dict(h104=h104, h105=h105, b104=b104, b104new=nb, b105=b105 + 1, mart=mart + 1, c110=c110 + 1, c348=c348 + 1,
-                    cb110=cb110 + 1, cb348=cb348 + 1)
+        # ---- Maria's W0 idle set: new row before b104 (アニメ only)
+        w0cond = [a + ['!槍', '!斧', '!格闘'] for a in cell(K, ro(b104), F0) + cell(K, ro(b105 + 1), F0)]
+        maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(inst_['count']))
+        K2 = IsFile(K.encode()); i2 = Schema(K2).inst[0]
+        Merger(K, K2).insert_rows(inst_['name'], None, [i2['rows'] + rs * b104], rs, at_index=b104)
+        inst_ = Schema(K).inst[0]; w0 = b104
+        for f in t['fields'][1:]:
+            for a in range(ro(w0) + f[3], ro(w0) + f[3] + f[2], 8): K.ptr.pop(a, None)
+            K.data[ro(w0) + f[3]:ro(w0) + f[3] + f[2]] = bytes(f[2])
+        set_list(ro(w0), FN['アニメ'], ['AB_104FA_W0']); set_cond(ro(w0), w0cond)
+        struct.pack_into('<H', K.data, ro(w0) + 0x16, maxid + 1)
+        for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
+        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        assert [x for x in range(inst_['count']) if 'AB_104FA_W0' in (cell(K, ro(x), FN['アニメ']) or []) and any('FWSW' in a for a in cell(K, ro(x), F0) or [])] == [w0]
+        return dict(h104=h104, h105=h105, maria_w0=w0, b104=b104 + 1, b104new=nb + 1, b105=b105 + 2, mart=mart + 2, c110=c110 + 2,
+                    c348=c348 + 2, cb110=cb110 + 2, cb348=cb348 + 2)
     def CLASS_BODY():
         FN = {f[0]: f for f in t['fields']}; out = {}
         BODY = ('体モデル', '足音', '鎧(服)材質')
