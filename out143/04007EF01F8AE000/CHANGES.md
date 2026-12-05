@@ -7765,3 +7765,22 @@ Found by comparing every hub table and message file against the game's regular r
   MID_END_Solo_Living_Gra_001 is blank in the base game; none of the mod's added recruits has an ending, and the pack
   carries no Ending.bin / Ending.msbt. Waiting for the owner's decision.
 
+## Endings for all added recruits (owner 2026-12-05: "add it for all added recruits"; untested)
+- Owner chose to add endings after the Gladius ending question. 26 roster units had no row in Ending.bin
+  後日談_表示順 (base game: 63 people): Anna, Castor, Gladius, Cleobulus, Myson, Mahna, Long, Eishet, Yanjin, Gilchris,
+  Lechner, Shenlo, Churness, Chiara, Baozi, Dyan, Orpheus, Solel, Lyrah (PID_FW_ライラー), Fortuna, Jurah, Mars,
+  Smyrnos, Credna, Kalla, Aurora (all Person rows with a roster number missing from the table).
+- Checked in code (static): 0x19ECD80 builds the epilogue list from that table's own row count (vector at
+  [[0x216AE30]+0x40], one 0xE0 heap entry per row, no fixed-size array); 0x19EF780 builds MID_END_Solo_Living_{識別子}_001
+  (and 1Lost / 1Dead / 2Dead / 2Lost / 3Dead / Pair variants) from the person's identifier and tests the label with
+  0xA60680 before showing it, so variants these units lack are skipped. 後日談_条件 (alternate texts) unchanged.
+- p1rec/recruit_endings.py (always rebuilt from the update's files; no backup needed, the files are new in the pack):
+  - GameData/Ending.bin (new in the pack): 26 rows after PID_コウカ, before the lords' block (Anatolia ... Eshmel),
+    表情(生存時) 喜び; index renumbered, new ids; every other row / table compared equal to the update's file.
+  - Msg/USen + CNzh/Ending.msbt.zst (new in the pack): 20 new texts written in the game's epilogue style (Gladius,
+    Cleobulus, Myson and Anna fill the base game's blank labels; 16 labels added). Jurah, Mars, Smyrnos, Credna, Kalla
+    and Aurora use the base game's own texts, which existed but were never shown. Lines <= 46 / 20 characters.
+  - The texts avoid stating what happens to other characters whose endings vary (e.g. Theodora, Dietrich, Aswan).
+- Not verified: how the epilogue screen handles 89 entries (only the list code was read), and what EUen players see
+  (package.sh copies Msg/USen to EUen through msg_euen.py).
+
