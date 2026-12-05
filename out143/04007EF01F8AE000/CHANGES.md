@@ -8293,3 +8293,15 @@ Found by comparing every hub table and message file against the game's regular r
 - Not changed: base-game rows キャラ_A160 'クレール' (room behind the temple, Mon-Fri) and the masked-Credna quest rows
   (Mon / Wed, IsClairHide); Part 3 temple rows (ISM) and the _FW3部定位置 rows (only once the god has joined).
 - Not verified in game: gods absent on other days; a recruited god still roams.
+
+## Credna: back-room and masked spots removed (owner 2026-12-05: "Remove it bc that is what prevents him from showing up. Same with the masked spots"; untested)
+- p1rec/gods_audience_only.py (same backup bak_godsaudience/Hub_000.bin, rebuilds from it) now also deletes:
+  - the game's row キャラ_A160 'クレール' (room behind the temple; was Mon-Fri after the previous entry);
+  - both masked rows クレール仮面 in キャラ_A1_1部 (Mon !配置パターン 4/2; Wed !拠点_ディートリヒ篇1部4章_行動制限3), which ran
+    IsClairHide / ClairHide (Script/hub/Hub_000_Common: exclamation icon, spot camera, ReloadImmediate).
+  - Checked: 拠点_クレール仮面発見可 appears only in Hub_000_Common (IsClairHide) and Variable.bin (searched the hub scripts,
+    the update's Script folder and gd/x GameData), so nothing else depends on those rows.
+- Result: in Part 1 the only row placing Credna is 謁見日クレール (Saturday / Sunday audience). Rows 10545 -> 10537; every
+  other row equal to the backup; second run gives the same file.
+- Not verified in game: whether these rows were what kept Credna from appearing (owner's diagnosis; the audience also needs
+  credna_audience_code.py).

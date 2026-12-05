@@ -10,8 +10,10 @@ the 謁見日<god> rows show then (施設アクセス可拡張 TempleAudience). 
   talk that follows the audience; the game's own seated talkers use it, see throne_sit_fix.py).
 - New 謁見日クレール (キャラ_A161_1部): a copy of 玉座クレール (same throne position) with 施設アクセス可拡張 [TempleAudience, クレール神殿],
   固定アニメ再生 IdleSitLoop, コリジョンとIK無視, キャラ強制表示. Needs credna_audience_code.py (the code knows 4 gods only).
-- クレール_FW (Saturday Dagsion spot, キャラ_A1_1部) deleted; キャラ_A160 'クレール' (room behind the temple): 曜日指定 Mon-Fri
-  (was Mon-Fri + Sun from credna_sat_row.py), so nothing else places Credna on Saturday / Sunday.
+- クレール_FW (Saturday Dagsion spot, キャラ_A1_1部) deleted; the game's キャラ_A160 'クレール' (room behind the temple) and both
+  masked rows クレール仮面 (キャラ_A1_1部, Mon / Wed, IsClairHide -> ClairHide) deleted (owner: they keep Credna from showing up),
+  so Part 1 places Credna only at the audience. 拠点_クレール仮面発見可 is read only by IsClairHide (checked: hub scripts,
+  game scripts, GameData).
 Run after gods_recruit_inside.py, throne_sit_fix.py, credna_sat_row.py. Backup p1rec/bak_godsaudience/Hub_000.bin; rebuilds
 from it on each run; every other row is compared against it."""
 import os, shutil, struct
@@ -47,12 +49,14 @@ t = one('キャラ_A161_1部', '玉座クレール'); assert F.target(t + 32)[1]
 n = ns['append_row']('キャラ_A161_1部', rs, t)
 F.set_ptr(n + 40, ('s', '謁見日クレール'))
 ss(n, sl, [('施設アクセス可拡張', ['TempleAudience', 'クレール神殿']), SIT, ('コリジョンとIK無視', []), ('キャラ強制表示', [])])
-# 3. A160: Mon-Fri
+# 3. Credna's other Part 1 spots go (owner 2026-12-05: "Remove it bc that is what prevents him from showing up. Same with the
+#    masked spots"): the game's A160 row (room behind the temple) and both masked rows クレール仮面 (Mon / Wed, IsClairHide)
 o = one('キャラ_A160', 'クレール'); assert gs(o, sl) == [('曜日指定', ['月', '火', '水', '木', '金', '日'])], gs(o, sl)
-ss(o, sl, [('曜日指定', ['月', '火', '水', '木', '金'])])
+mk = fr('キャラ_A1_1部', rs, 'クレール仮面'); assert len(mk) == 2 and all(F.target(x + 32)[1] == 'PID_クレール' for x in mk), mk
+ns['delete_rows']('キャラ_A1_1部', rs, mk)
 # 4. deletions (offsets recomputed per group, after the insert)
 for g, lab in (('キャラ_A120_1部', '玉座マーズ'), ('キャラ_A130_1部', '玉座スミルノス'), ('キャラ_A110_1部', '玉座ジュラ'),
-               ('キャラ_A150_1部', '玉座カーラ'), ('キャラ_A161_1部', '玉座クレール'), ('キャラ_A1_1部', 'クレール_FW')):
+               ('キャラ_A150_1部', '玉座カーラ'), ('キャラ_A161_1部', '玉座クレール'), ('キャラ_A1_1部', 'クレール_FW'), ('キャラ_A160', 'クレール')):
     ns['delete_rows'](g, rs, [one(g, lab)])
 open(P, 'wb').write(F.encode())
 # check against the backup
@@ -61,10 +65,12 @@ key = lambda r: (r[0], r[1], r[2])
 ka = {}; [ka.setdefault(key(r), []).append(r) for r in A]; kb = {}; [kb.setdefault(key(r), []).append(r) for r in B]
 gone = sorted(set(ka) - set(kb), key=str); new = sorted(set(kb) - set(ka), key=str)
 assert gone == sorted([('キャラ_A120_1部', '玉座マーズ', 'PID_マーズ'), ('キャラ_A130_1部', '玉座スミルノス', 'PID_スミルノス'), ('キャラ_A110_1部', '玉座ジュラ', 'PID_ジュラ'),
-                       ('キャラ_A150_1部', '玉座カーラ', 'PID_カーラ'), ('キャラ_A161_1部', '玉座クレール', 'PID_クレール'), ('キャラ_A1_1部', 'クレール_FW', 'PID_クレール')], key=str), gone
+                       ('キャラ_A150_1部', '玉座カーラ', 'PID_カーラ'), ('キャラ_A161_1部', '玉座クレール', 'PID_クレール'), ('キャラ_A1_1部', 'クレール_FW', 'PID_クレール'),
+                       ('キャラ_A160', 'クレール', 'PID_クレール'), ('キャラ_A1_1部', 'クレール仮面', 'PID_クレール')], key=str), gone
+assert len(ka[('キャラ_A1_1部', 'クレール仮面', 'PID_クレール')]) == 2
 assert new == [('キャラ_A161_1部', '謁見日クレール', 'PID_クレール')], new
 chg = [k for k in ka if k in kb and sorted(ka[k], key=str) != sorted(kb[k], key=str)]
-assert sorted(chg, key=str) == sorted([('キャラ_A120_1部', '謁見日マーズ', 'PID_マーズ'), ('キャラ_A150_1部', '謁見日カーラ', 'PID_カーラ'), ('キャラ_A160', 'クレール', 'PID_クレール')], key=str), chg
+assert sorted(chg, key=str) == sorted([('キャラ_A120_1部', '謁見日マーズ', 'PID_マーズ'), ('キャラ_A150_1部', '謁見日カーラ', 'PID_カーラ')], key=str), chg
 na, nb_ = load(BK), load(P)
 t0 = na['find_rows']('キャラ_A161_1部', rs, '玉座クレール')[0]; n0 = nb_['find_rows']('キャラ_A161_1部', rs, '謁見日クレール')[0]
 pa, pb = struct.unpack_from('<4f', na['F'].data, t0 + 80), struct.unpack_from('<4f', nb_['F'].data, n0 + 80)
