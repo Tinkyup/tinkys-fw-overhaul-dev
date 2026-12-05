@@ -8425,3 +8425,22 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: anything in game; that the clear check doesn't fire at 0 HP before the pip revive restores HP (base-game
   Benditz, 1 pip + clear on HP 0, suggests not); command battles (0x1051820 writes +0x1F0) not checked; battle forecast /
   AI readers of the Undying index unchanged; player units with Undying + pips also use the pip first (none found).
+
+## Credna's temple: audience receptionist added (owner 2026-12-05: Credna on his throne on Sat but "no audience options"; untested)
+- Traced: the audience is offered by each temple's receptionist row <god>謁見受付 (persons PID_拠点_謁見受付 / 2 / 3 / 4), not
+  by the god: its RegisterTempleAudience <temple> runs Script/hub/Hub_000_Common F41, which asks
+  hub::unique::GetCanTempleAudienceState (native 0xEE32B0 -> 0xFD93F0 temple index -> 0xFD9550 state) and adds the access
+  event RunTempleAudience (state 1: "Do you desire an audience?" + Accept; 0 / 2: priest lines m01 / m03). Credna's temple
+  (キャラ_A161_1部) never had a receptionist row, so nothing offered his audience. The native path for index 4 was
+  re-read with the IPS applied (0xFD940C chain -> (1<<32)|4 for クレール神殿; 0xFD9B34 -> Saturday; 0xFD95EC / 0xFD9BB8
+  DEFAULT -> 謁見段階_クレール).
+- p1rec/gods_audience_only.py (same backup, rebuilds from it): new row クレール謁見受付 in キャラ_A161_1部, a copy of
+  マーズ謁見受付 (same person PID_拠点_謁見受付2, position 46.93 / 2.649 / 16.678 / 4.062; the five temples share one
+  interior, e.g. the shop priest rows are at the same coordinates in all of them), group-name field set to
+  キャラ_A161_1部, scripts [施設アクセス可拡張 TempleAudience クレール神殿, -, -, RegisterTempleAudience クレール神殿,
+  施設アイコン付与 TempleAudience クレール神殿]. Rows 10545 -> 10538; every other row compared equal; second run same file.
+- Also checked for the owner's Sunday report (Kalla missing): game-state byte +0xF (Kalla's extra gate) is the route
+  (table 0x1FD9B08: 4 = Leda), so it does not apply on Dietrich's route; 拠点_謁見利用ハッシュ値 is cleared whenever the date
+  changes (0x920E80 -> 0xD6C570). By the code, Kalla's Sunday audience should be open on Dietrich's route; cause of the
+  report not found (needs a save / what was seen).
+- Not verified: in game (receptionist shows, audience runs for Credna, Saturday and Sunday).
