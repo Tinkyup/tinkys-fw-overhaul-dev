@@ -8061,3 +8061,21 @@ Found by comparing every hub table and message file against the game's regular r
   - new row just before b104, アニメ [AB_104FA_W0] only: the body rows' on-foot alternatives, each with
     !槍 / !斧 / !格闘 (the weapon keys of rows 678 / 679 / 681).
   - Swords, bows, tomes and no weapon keep her W0 idle as before.
+
+## Eshmel: no longer "Absent" in the dining menu (owner 2026-12-05: "only fix it for eshmel"; untested)
+- Owner: guest Eshmel (not recruited, Part 1) shows "Absent" and can't be invited to meals, though he was standing in
+  Dagsion.
+- Traced (game code): the facility unit flags (entry +0x30) are built in 0x148E480. The menu cell 0x15A7B00 (called from
+  0x161B204 / 0x161B84C) shows MID_Menu_Cause_NotPerson_Absence ("Absent") for bit 0. Bit 0 has two sources:
+  - 0x148E5E4: the unit's squad (entry +0x38) is not the current squad (部隊編成_部隊数, 0x1357D00 / 0x13577E0);
+  - 0x148E77C: force 8 (bit 2 = guest per 0x8534F0, else 0x40) and the person is not in the list
+    [[0x2286EB8]+0x38] (matched by [person+0x18]+0x688).
+  - What that list holds is NOT established. Which source set the bit for Eshmel is not known.
+- p1rec/eshmel_dining_code.py (base IPS, in place; records p1rec/bak_eshdining/written.json, first-run backup
+  bak_eshdining/base.ips):
+  - 0x148E7E8 (adrp x8; reached by every path after all flag bits) -> b to a stub at 0x832724, 21 words;
+  - the stub clears bit 0 when the unit's person roster byte +0x30 is 39 (only PID_イシュマール) and Part != 3;
+  - then it runs the replaced adrp and returns to 0x148E7EC.
+  - Diff against the backup: only the 21 new words; a second run gives the same IPS (md5 f9a341d1...).
+- Other guests keep the game's rule. Whether the meal scene itself works for a unit the game marked absent is not
+  verified.

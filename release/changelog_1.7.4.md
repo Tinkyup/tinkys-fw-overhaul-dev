@@ -5,3 +5,4 @@
 - Gladius has his own spot in Dagsion instead of sharing Fortuna's.
 - Orpheus shows his unknown portrait in meals before he joins, matching his data form.
 - Maria uses proper idle poses when holding a lance, axe or gauntlets.
+- Eshmel can be invited to meals before he is recruited (no longer shown as Absent).
