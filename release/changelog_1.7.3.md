@@ -20,6 +20,9 @@
 - New scout talk and Part 1-2 monthly talks in English and Chinese. His hub lines now play his own voice clips.
 - His roster history now names Bertrand as the young fighter he defeated, and uses the Cruaidín alias.
 
+### Fixes
+- Maria no longer stands inside her mount: her on-foot idle animation is only used on foot.
+
 ### Endings
 - Every unit this mod made recruitable now has an ending in the epilogue: 26 units, including the gods, Solel, Fortuna, Lyrah, Mahna, Anna, Castor, Cleobulus, Myson and Gladius. The gods use the base game's own unused texts; the rest are new, in English and Chinese.
 

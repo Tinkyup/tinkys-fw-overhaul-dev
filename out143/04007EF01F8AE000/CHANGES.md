@@ -7822,3 +7822,18 @@ Found by comparing every hub table and message file against the game's regular r
   support cells 3200.
   - Pre-existing (not changed): 9 unique ids are shared between clear records in the input (e.g. Fabio / Dietrich). The 3
     new ids are unique.
+
+## Maria on mounts still clipping: her idle animation set gated to on-foot (owner 2026-12-05; untested)
+- Report: "Maria On mounts is still broken - clipping" (after the 2026-12-03 riding-pose fix).
+- Found:
+  - Her head rows (AID_マーナ, FWSW / FWT3) carry アニメ [AE_104F / AE_105F, AB_104FA_W0] with no on-foot test.
+  - The update's Animation/AB/104FA/W0 holds IdleLoop / IdleStart / IdleDLoop / IdleDStart / BlazeArts1, i.e. on-foot
+    idle clips. The lords' W0 sets with the same ungated pattern (Cai 017MA, Theodora 022FA) hold Blaze-art clips only.
+  - So in mounted classes she played the standing idle. The 12-03 fix gated only AB_104FA_W#.
+- p1rec/outfit_alt_data.py (package-time; previous outfit_alt_data.before_mariaw0.py), MARIA_CASTOR:
+  - AB_104FA_W0 removed from both head rows;
+  - put in front of W# in her two body rows (on foot in the default outfit (SID_歩兵, !重装移動, !資格試験), no class,
+    cutscenes, hub), the same [W0, W#] pairing as the base game's rows 3-4.
+- Built pack checked: AB_104FA_W0 is only in those two rows. Rows 5558-5564 (empty 条件) are the base game's and unchanged.
+- Side effect: her W0 BlazeArts1 clip is no longer used while mounted or in a class outfit.
+- Not verified in game.

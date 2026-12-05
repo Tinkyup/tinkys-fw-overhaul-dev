@@ -30,6 +30,8 @@ by content:
   (AID_カストール騎士) is kept.
 - Value 1 has no デフォルト衣装 key: traced 2026-12-04, values 1 / 2 set +0xE2C bit 8 (0x7F0158) and 0x7F0168 then skips the
   block that adds デフォルト衣装 ([0x2219D38], 0x7F0240) from the class lock (前期 / 後期デフォルト兵種 = 137 classes).
+Owner 2026-12-05 (Maria still clips on mounts): in MARIA_CASTOR, AB_104FA_W0 (her on-foot idle clips) moves from the
+head rows into the SID_歩兵-gated body rows (previous version: outfit_alt_data.before_mariaw0.py).
 Owner 2026-12-04 ("fortuna, eishet and solel have no class outfits"): CLASS_BODY below, run after MARIA_CASTOR. Their
 base row ([AID] alone: Fortuna 2198 CD_008, Solel 2181 CD_003, Eishet 2224 CD_103) carried the body, so it won in every
 class. As Lyrah's: 体モデル / 足音 / 鎧(服)材質 move into a new row right after it keyed [AID, JID_無職 / デフォルト衣装 / デモ /
@@ -104,6 +106,11 @@ if __name__ == '__main__':
             for q, tk in enumerate(alt): K.set_ptr(inner + 8 * q, ('s', tk))
             struct.pack_into('<HH', K.data, outer + 16 * m, len(alt), 8); K.set_ptr(outer + 16 * m + 8, ('d', inner))
         struct.pack_into('<HH', K.data, a, len(cond), 16); K.set_ptr(a + 8, ('d', outer))
+    def set_list(o, f, vals):            # string[] field: (count u16, 8 u16, -> count string pointers)
+        a = o + f[3]; assert f[1] == 'string[]'; K.ptr.pop(a + 8, None)
+        inner = K.append(bytes(8 * len(vals)))
+        for q, tk in enumerate(vals): K.set_ptr(inner + 8 * q, ('s', tk))
+        struct.pack_into('<HH', K.data, a, len(vals), 8); K.set_ptr(a + 8, ('d', inner))
     from transplant import Merger
     def LYRAH():
         _c = [Schema(K).inst[0]]
@@ -154,6 +161,13 @@ if __name__ == '__main__':
         assert (val(h104, '髪モデル'), val(h105, '髪モデル'), val(b104, '体モデル'), val(b105, '体モデル'), val(mart, '体モデル')) == \
             ('HR_104', 'HR_105', 'CD_104', 'CD_105', 'CD_105'), 'Maria rows changed'
         assert val(b104, 'アニメ') == val(b105, 'アニメ') == ['AB_104FA_W#'] and h104 < h105 < b104 < b105 < mart
+        # Owner 2026-12-05 ("Maria on mounts is still broken - clipping"): AB_104FA_W0 holds her on-foot idle clips
+        # (IdleLoop / IdleStart / IdleDLoop / IdleDStart; Cai's / Theodora's W0 hold Blaze-art clips only), and the head
+        # rows gave it in every class. Moved in front of W# in the two body rows (SID_歩兵-gated for the default outfit),
+        # as vanilla pairs [W0, W#] (rows 3-4).
+        assert val(h104, 'アニメ') == ['AE_104F', 'AB_104FA_W0'] and val(h105, 'アニメ') == ['AE_105F', 'AB_104FA_W0'], 'Maria anim rows changed'
+        set_list(ro(h104), FN['アニメ'], ['AE_104F']); set_list(ro(h105), FN['アニメ'], ['AE_105F'])
+        for r in (b104, b105): set_list(ro(r), FN['アニメ'], ['AB_104FA_W0', 'AB_104FA_W#'])
         set_cond(ro(h104), conds[h104] + [[A, 'FWSW', '!FWT3']])
         set_cond(ro(h105), [a + ['FWT3'] for a in conds[h105]])
         set_cond(ro(b104), conds[b104] + [a + ['!FWT3'] for a in conds[b105]])
