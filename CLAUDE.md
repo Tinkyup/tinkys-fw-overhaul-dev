@@ -24,7 +24,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 
 ## Git / GitHub / cloud sessions
 
-- The project is the private repo **strawpedro/tinkys-fw-overhaul-dev** (baseline pushed on 2026-12-03). It must stay **private**: it contains game data and code (`main.mem`, `gd/x`, the arcs).
+- The project repo is **Tinkyup/tinkys-fw-overhaul-dev** (baseline pushed on 2026-12-03 as strawpedro/tinkys-fw-overhaul-dev; GitHub redirects the old name). It is **public** by the owner's decision (2026-12-05), although it contains game data and code (`main.mem`, `gd/x`, the arcs).
 - Ignored by `.gitignore`: the build outputs (`deliver195/`, `excl/`, `nodiff/`), caches, and `repo/fefw-editor/.git_upstream/` (that folder's upstream clone history, kept on disk only).
 - On this PC, git and gh run in WSL. gh is logged in as strawpedro; the token is stored in plain text in WSL `~/.config/gh/hosts.yml`. Commits use the GitHub noreply address.
 - In a **cloud session**: run `bash cloud_setup.sh` from the repo root. It links `/home/claude` to the checkout and installs numpy, zstandard, capstone and zip. Then build with `package.sh` as usual.
