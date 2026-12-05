@@ -8381,3 +8381,29 @@ Found by comparing every hub table and message file against the game's regular r
   from Dagsion and tutorial mode (Dietrich 4 / 6, Cai 4 / 5 / 6, Theodora 5 / 6, Leda 4). World-map command unlocks are
   variables 機能開放_<command> (table 0x222CE98, filled at 0x826708; set by the row-start scan 0x1576EC0 via 0x8266B0 /
   0x719980), so those rows could also be skipped with the unlocks set by the hub skip function, if needed.
+
+## Boss extra HP pip cleared the map one pip early: revive condition fixed (owner 2026-12-05; untested)
+- Owner: Benditz (Cai, SC11_06): the map cleared when the original pip broke, the extra pip unused; same on the
+  Dietrich ch. 2 sea monster (SC12_01). Extra pips come only from Elite Enemies NG+ (elite_code.py, boss_stock.json,
+  vanilla + 1); Benditz's base-game Person row has SID_ストック１, the mod's Hard rows (DID_FW_Hard_*, 83-88) hold no
+  stock skill, the sea monster has none in the base game.
+- Cause (base-game map scripts, read with asf/dis3.py): SC11_06 / SC11_11 / SC13_12 register
+  EventEntryReviveAfter("StockDamageEvent", boss, Force_Enemy, "condition_Revive", boss); StockDamageEvent gives the
+  boss SID_不死身_自動削除 (Undying) and BattleComplete "condition_Clear" (boss on the map, HP 0) ends the map at the
+  next lethal hit. No script defines condition_Revive; each defines an unused condition_DraRevive (boss on the map and
+  UnitGetHpStock == 0), the form SC30_01 uses for Lin / Januarius with the same call. With one pip both are equal;
+  with more, Undying came after the first revive.
+- p1rec/stock_revive_fix.py (built from the game's update scripts; bak_stockrevive/ holds the decompressed source and
+  output; idempotent): the condition string -> "condition_DraRevive" in Mods/romfs/Script/bmap/SC11_06, SC11_11,
+  SC13_12 .bin.zst (new files in the pack). In-place byte patch (asf.py cannot write modules with enums): one inline
+  string, header body length +3; checked that the output re-loads (asf2) with every function, instruction and table
+  equal to the source except that one string-table entry. SC11_11 names its boss "SC11_11_ゼンゼル" without PID_ (base
+  game); effect unknown.
+- Native (not fully traced): EntryReviveAfter(funcName, pid, force, conditionFunc, any arg) (decl 0x1B240C4, registered
+  0x11961D0) -> 0x118E220 -> generic entry 0x118D740 (type 0x12), condition stored as a string in the event record;
+  the routine that evaluates it was not found. The fix uses an existing condition function in the base game's own form.
+- Not fixed (a script cannot): SC12_01 sea monster (Person forced SID_不死身, clear on boss HP 0, no revive event; no
+  script native removes forced skills or sets pips), SC30_01 Kirik (Undying on revive gated only by
+  サブクエ_妹の形見_クリア済), SC11_10 Leda (ReviveBefore Undying, no condition), and the forced-Undying bosses
+  PID_SC12_09_アレキサンドラ_下馬 / PID_SC00_05_リンド. Proposal (needs owner OK): drop these five from boss_stock.json and
+  rebuild elite_code.py's table. SC12_15 Anatolia already checks stock in both her Undying condition and her clear.
