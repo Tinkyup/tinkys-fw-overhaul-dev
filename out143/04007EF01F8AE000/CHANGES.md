@@ -7941,3 +7941,64 @@ Found by comparing every hub table and message file against the game's regular r
   back down to z -0.85. 6 bytes per file, in place; new files Mods/romfs/Character/BD/273a, 273b, 273x.
 - Affects every rider's cape on a pegasus (Pegasus Knight, Badhbh Cath, Bucephalus).
 - Not verified in game: whether it is enough, or too high close to the rider's back.
+
+## Outfit button: default looks follow the Part; cutscenes too; Lyrah always Lyrah (owner 2026-12-05; untested)
+- Owner: "for the outfit switch, it should show default part 1/2 look in part 1/2, and default part 3 look in part 3";
+  then "Cutscenes should follow part" and "Lyrah - still Lyrah default regardless of part".
+- Found:
+  - The per-person key FWT3 (Part 3 look) was added when v == 4, or v != 3 and (Original Outfits OFF or Part == 3).
+  - Original Outfits has been always OFF since 12-03 (sw_off), so FWT3 was on for v 0 / 1 / 2 / 5 in every Part, and
+    in cutscenes. Every default look was the Part 3 look.
+- p1rec/outfit_cycle_code.py (previous outfit_cycle_code.before_partdefault.py; in place, its own records only):
+  - FWT3 = v == 4 or v == 5, or (v != 3 and (person is PID_FW_ライラー or Part == 3)).
+    - Part: [[0x220AB10]+0x3C] == 3, the game's own test at 0x96C578.
+    - Lyrah: low 32 bits of her 衣装 hash (衣装_FW_ライラー).
+  - Values 3 / 4 (forced Part 1-2 / Part 3) unchanged.
+  - Value 5 (alternate looks, built with FWT3 on) keeps FWT3, so Orchel's Part 3 alternate etc. are unchanged.
+  - During events v 3-5 count as 2 (as before). 2 now follows the Part, so cutscenes show Part 1-2 looks in Parts
+    1-2 and Part 3 looks in Part 3; Lyrah stays Lyrah in cutscenes.
+- Checks:
+  - "P3 52 ALT 11 ... words 491"; a second run gives the same IPS (md5 7c51db41...).
+  - The 346 changed IPS records are all this script's (written.json).
+  - FT stub disassembled from the IPS and walked through its gap branches.
+- README outfit-button line updated.
+- Not verified in game: looks per Part for untouched units; cutscenes now use the Part 1-2 rows in Parts 1-2 (the
+  game's own looks there).
+
+## Outfit button: per-character Part 1-2 / Part 3 looks; three alternates removed (owner 2026-12-05; untested)
+- Owner's picks:
+  - Removed: Dietrich without cloak, Theodora one arm, Fiana as Fatima.
+  - Part 1-2 look / Part 3 look:
+    - Eshmel: hooded / normal.
+    - Gladius: Cruaidín / unmasked.
+    - Credna: masked / unmasked.
+    - Orchel: masked outfit / Part 3 outfit (already so).
+    - Maria: 104 / Martila 105 (already so).
+  - Normal look as default in every Part: Benditz, Tahonia, Majide, Shenlo.
+- p1rec/outfit_alt_data.py (previous outfit_alt_data.before_partlooks.py; package-time):
+  - PICKS gain a mode.
+  - 'alt' (value 5, FWALT as before): Benditz, Tahonia, Majide, Shenlo.
+  - 'p12': Eshmel, Gladius, Credna. Every alternative holding the story variant tag gets a copy with the tag ->
+    !FWT3 + !デモ (own AID added). Cutscene-only alternatives (デモ) are not copied, so cutscenes keep the story's own
+    variant keys.
+  - The variant is their Part 1-2 look: value 3, and the default (values 0-2) in Parts 1-2. It includes the head in
+    class outfit.
+  - P12_PIDS join P3_PIDS, so value 4 (normal look) stays reachable.
+- p1rec/outfit_cycle_code.py re-run (reads PIDS / P3_PIDS): "P3 55 ALT 5 ... words 476"; a second run gives the same
+  IPS (md5 721c317c...).
+- README outfit-button line updated.
+- Orchel:
+  - Her three ORCHEL_MAXIM rows (unmasked head, CD_021 body, blaze face) were keyed FWT3 + !FWALT. They overrode her
+    Part 3 outfit, so her Part 3 default was unmasked + CD_021.
+  - Now FWT3 + FWALT: the Part 3 default (and value 4) is her Part 3 outfit, and value 5 is unmasked + her Part 1
+    outfit.
+- Built pack checked with assetsim (hub, own outfit), Part 1-2 / Part 3 / alternate:
+  - Orchel: CD_021 masked / CD_009 + HD_021 + HR_009 / CD_021 + HD_021.
+  - Maria: CD_104 / CD_105.
+  - Gladius: HR_119x + AC_119x mask / HR_119.
+  - Credna: masked / HD_006.
+  - Eshmel: hood rows carry the !FWT3 + !デモ copies (his head and body keys are random-appearance tags).
+  - Alternates: Benditz HD_096q, Tahonia CD_113w, Shenlo CD_106x.
+  - Dietrich / Theodora / Fiana: no FWALT rows.
+- package.sh release: 4 x "problems [] 0", exit 0.
+- Not verified in game.

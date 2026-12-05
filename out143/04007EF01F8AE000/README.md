@@ -190,7 +190,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 
 ## Items and looks
 
-- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 11 characters: Dietrich without his cloak, one-armed Theodora, hooded Eshmel, Gladius as Cruaidín, Benditz without his eyepatch, Tahonia's body double, Fiana as Fatima, Majide with her cloak, Credna's mask, Shenlo as the Herald of Death, and Orchel unmasked in her Part 3 outfit) → back to class outfit. The first press gives the class outfit. Playable Lyrah: class outfit → Raksha → Lyrah. Cutscenes keep the game's looks. The 3D preview now shows master and divine classes in Parts 1-2 too.
+- **Outfit button (class change and exam screens):** each unit cycles through class outfit → own Part 1-2 look → own Part 3 look (for characters who have one) → alternate look (for 5 characters: Benditz without his eyepatch, Tahonia's body double, Majide with her cloak, Shenlo as the Herald of Death, and Orchel unmasked in her Part 1 outfit) → back to class outfit. The first press gives the class outfit. Before you press it, and in class outfit, a unit shows its Part 1-2 look (head) in Parts 1-2 and its Part 3 look in Part 3; cutscenes follow the Part the same way. Part 1-2 / Part 3 looks: Eshmel hooded / normal, Gladius as Cruaidín / unmasked, Credna masked / unmasked, Orchel masked in her Part 1 outfit / her Part 3 outfit, Maria in her Part 1 dress / as Martila. Playable Lyrah: class outfit → Raksha → Lyrah; she shows as Lyrah in every Part unless you pick Raksha. The 3D preview now shows master and divine classes in Parts 1-2 too.
 
 - **Items:**
   - Weapons last longer.

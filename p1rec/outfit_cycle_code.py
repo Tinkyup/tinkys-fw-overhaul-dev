@@ -37,6 +37,15 @@ availability bits as the enable query (avail & 3 != 0, avail & 4 == 0, then retu
 query: after its person / 衣装-hash tests, 0x1496284 'b.eq #0x1496290' -> b 0x1496290, 0x1496290 'tst w8, #8' -> mov w0, #1,
 0x1496294 'cset w0, eq' -> nop (0x1496298 ret). Nothing else branches to 0x1496290 / 0x1496294 (checked 0x1400000-0x1800000).
 Previous version outfit_cycle_code.before_grey.py.
+Owner 2026-12-05 ("for the outfit switch, it should show default part 1/2 look in part 1/2, and default part 3 look in
+part 3"): FWT3 = v == 4 or v == 5, or v != 3 and Part == 3 (the always-OFF Original Outfits test is gone, so v 0 / 1 / 2
+follow the Part; 3 / 4 stay the forced Part 1-2 / Part 3 looks; 5 (alternate looks, built with FWT3 on) unchanged). While
+an event runs FWT3 is added as before (always), so cutscene looks do not change. Previous version
+outfit_cycle_code.before_partdefault.py.
+Owner 2026-12-05 follow-up: "Cutscenes should follow part" - while an event runs v 3-5 count as 2 again (as before), and
+2 now follows the Part, so cutscenes show Part 1-2 looks in Parts 1-2 and Part 3 looks in Part 3. "Lyrah - still Lyrah
+default regardless of part": PID_FW_ライラー (衣装 hash, low 32 bits) gets FWT3 whenever v != 3 (3 = Raksha), in every
+Part and in cutscenes.
 Base IPS, in place, records in p1rec/bak_ocycle/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -92,6 +101,13 @@ AK = [('L', 'AK'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'str w22,[sp,#0x30]', 'add x0,x19,#0x30', 'add x1,sp,#0x30', 'bl @0x7da440',
       ('L', 'AKd'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 MV = [('L', 'MV'), 'ldrb w8,[x0,#0x20]', 'cmp w8,#3', 'b.lo {MVo}', 'cmp w8,#5', 'b.hi {MVo}', 'mov w8,#2', ('L', 'MVo'), 'b @0x7effbc']
+def chain(pids, lab):   # x9 = the person's 衣装 hash; low 32 bits compared (unique over every Person row, checked below)
+    out = []
+    for pid in pids:
+        h = fnv('衣装_' + pid.split('_', 1)[1]) & 0xffffffff
+        out += ['movz w10,#%#x' % (h & 0xffff), 'movk w10,#%#x,lsl #16' % (h >> 16), 'cmp w9,w10', 'b.eq {%s}' % lab]
+    return out
+LYR = chain(['PID_FW_ライラー'], 'FTa')   # Lyrah: always her Lyrah look unless 3 (Raksha)
 FT = [('L', 'FT'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str wzr,[sp,#0x10]',
       'ldr x10,[x19,#0x18]', 'ldr x11,[x10,#0x570]', 'cbz x11,{FTv}',
       'mov w0,#0x28', 'bl @0x9b0840', 'mov x1,x0', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{FTv}', 'ldr x0,[x8,#0x30]',
@@ -101,17 +117,12 @@ FT = [('L', 'FT'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str wzr,[sp,#0x10]
       ('L', 'FTv'), 'adrp x8,0x2273000', 'ldr x8,[x8,#0x900]', 'cbz x8,{FTd}', 'ldr w9,[sp,#0x10]', 'cmp w9,#3', 'b.lo {FTd}',
       'mov w9,#2', 'str w9,[sp,#0x10]',
       ('L', 'FTd'), 'ldr w9,[sp,#0x10]', 'cmp w9,#5', 'b.ne {FTe}'] + mov64(1, fnv('FWALT')) + ['bl {AK}',
-      ('L', 'FTe'), 'ldr w9,[sp,#0x10]', 'cmp w9,#4', 'b.eq {FTa}', 'cmp w9,#3', 'b.eq {FTo}',
-      'bl {SWO}', 'cbz w16,{FTa}', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{FTo}', 'ldr w9,[x8,#0x3c]', 'cmp w9,#3',
+      ('L', 'FTe'), 'ldr w9,[sp,#0x10]', 'cmp w9,#4', 'b.eq {FTa}', 'cmp w9,#5', 'b.eq {FTa}', 'cmp w9,#3', 'b.eq {FTo}',
+      'ldr x9,[x19,#0x18]', 'ldr x9,[x9,#0x570]'] + LYR + [
+      'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{FTo}', 'ldr w9,[x8,#0x3c]', 'cmp w9,#3',
       'b.ne {FTo}',
       ('L', 'FTa')] + mov64(1, fnv('FWT3')) + ['bl {AK}',
       ('L', 'FTo'), 'ldp x29,x30,[sp],#0x20', 'ldr w8,[x22,#0xe2c]', 'b @0x7f0168']
-def chain(pids, lab):   # x9 = the person's 衣装 hash; low 32 bits compared (unique over every Person row, checked below)
-    out = []
-    for pid in pids:
-        h = fnv('衣装_' + pid.split('_', 1)[1]) & 0xffffffff
-        out += ['movz w10,#%#x' % (h & 0xffff), 'movk w10,#%#x,lsl #16' % (h >> 16), 'cmp w9,w10', 'b.eq {%s}' % lab]
-    return out
 UI = [('L', 'UG'), 'ldr x9,[x8,#0x570]', 'cbz x9,{UGn}', 'b @0x149d82c', ('L', 'UGn'), 'b @0x149d88c',
       ('L', 'UC'), 'cmp w8,#1', 'b.eq {UC3}', 'cmp w8,#3', 'b.eq {UCp}', 'cmp w8,#4', 'b.eq {UCq}', 'b {UC1}',
       ('L', 'UCp'), 'ldr x9,[x19,#0x18]', 'ldr x9,[x9,#0x570]'] + chain(P3_PIDS, 'UC4') + [

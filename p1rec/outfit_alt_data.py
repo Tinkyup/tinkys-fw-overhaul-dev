@@ -43,7 +43,9 @@ letter per 体格 is inferred from the files and vanilla use, not traced.
 Not included: Eishet 'Iliana' (AID_イリアナ is only on her normal look row 2223, so it would look the same); Cai (owner: none).
 Owner 2026-12-04: the five "dressed up" variants (AID_*おめかし: Leda, Olympia, Sirocco, Buccaneer, Moo) are removed from
 PICKS ("they look no different"); Orchel's disguise (AID_オルヘル変装) too, her value 5 is now ORCHEL_MAXIM's.
-ORCHEL_MAXIM (owner 2026-12-04), run after CLASS_BODY:
+ORCHEL_MAXIM (owner 2026-12-04), run after CLASS_BODY. Owner 2026-12-05 ("Orchel: part1 masked outfit as part 1 default, part 3
+outfit as part 3 default"): the three new rows below need FWALT instead of !FWALT, so value 4 / the Part 3 default is her
+Part 3 outfit (rows [O, FWT3]: CD_009, HD_021, HR_009, AC_009) and value 5 is unmasked + her Part 1 outfit CD_021.
 - Maxim ("Jester part 1/2 look ... should be with face paint and Mohawk"): the story Jester rows ([AID_マクシム,
   AID_ジェスター] head HD_028x / HR_028x / AF_028x, and its body row) get [AID_マクシム, !FWT3] alternatives (body: + JID_無職 /
   デフォルト衣装 / 拠点). AID_ジェスター is a global key (Variable.bin) only ON between two story dates; !FWT3 = value 3 off events
@@ -64,18 +66,20 @@ and P3_PIDS (the persons whose value may reach 4), checked against the table her
 import sys, struct
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p)
 # (variant tag, AID the variant rows use, the character's own AID, main PID)
-PICKS = [('AID_ディートリヒマント無し', 'AID_ディートリヒ', 'AID_ディートリヒ', 'PID_ディートリヒ'),
-         ('AID_セオドラ片腕', 'AID_セオドラ', 'AID_セオドラ', 'PID_セオドラ'),
-         ('AID_イシュマールフード', 'AID_イシュマール', 'AID_イシュマール', 'PID_イシュマール'),
-         ('AID_グルジン', 'AID_グラディウス', 'AID_グラディウス', 'PID_グラディウス'),
-         ('AID_ベンディッツ眼帯無し', 'AID_ベンディッツ', 'AID_ベンディッツ', 'PID_ベンディッツ'),
-         ('AID_タホウニア身代わり', 'AID_タホウニア', 'AID_タホウニア', 'PID_タホウニア'),
-         ('AID_ファティマ', 'AID_フィアナ', 'AID_フィアナ', 'PID_フィアナ'),
-         ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ'),
-         ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール'),   # owner 2026-12-03: Credna's mask (row 2195)
-         ('AID_死の宣告者', 'AID_シンラ', 'AID_シンラ', 'PID_シンラ')]   # owner 2026-12-04: Shenlo's Herald of Death (row 2229)
+# Owner 2026-12-05 (per character, which look is Part 1-2 / Part 3): removed Dietrich without cloak, Theodora one arm,
+# Fiana as Fatima. Mode 'p12' = the variant is the character's Part 1-2 look (value 3, and the default in Parts 1-2):
+# alternatives get V -> !FWT3 + !デモ (cutscenes keep the story's own variant keys), no value 5. Mode 'alt' = value 5
+# (FWALT) as before; their default is the normal look in every Part.
+PICKS = [('AID_イシュマールフード', 'AID_イシュマール', 'AID_イシュマール', 'PID_イシュマール', 'p12'),   # Eshmel: hooded P1-2, normal P3
+         ('AID_グルジン', 'AID_グラディウス', 'AID_グラディウス', 'PID_グラディウス', 'p12'),            # Gladius: Cruaidin P1-2, unmasked P3
+         ('AID_ベンディッツ眼帯無し', 'AID_ベンディッツ', 'AID_ベンディッツ', 'PID_ベンディッツ', 'alt'),
+         ('AID_タホウニア身代わり', 'AID_タホウニア', 'AID_タホウニア', 'PID_タホウニア', 'alt'),
+         ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ', 'alt'),
+         ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール', 'p12'),                  # Credna: masked P1-2, unmasked P3
+         ('AID_死の宣告者', 'AID_シンラ', 'AID_シンラ', 'PID_シンラ', 'alt')]
 # Owner 2026-12-04: Orchel's value 5 is her unmasked Part 2 look (ORCHEL_MAXIM below), not a picked variant.
-PIDS = [p[3] for p in PICKS] + ['PID_オルヘル']
+PIDS = [p[3] for p in PICKS if p[4] == 'alt'] + ['PID_オルヘル']
+P12_PIDS = [p[3] for p in PICKS if p[4] == 'p12']   # value 4 must stay reachable (normal look in Parts 1-2)
 # Owner 2026-12-03 (button order class -> P1-2 -> P3 (skip if none) -> alternate): the main PIDs (no '_' after PID_) whose
 # Person AID (field 137) appears with FWT3 in a 条件 alternative of the merged AssetTable, i.e. the unit has a Part 3-only
 # model row. outfit_cycle_code.py reads it; the package-time run below asserts it still matches the table.
@@ -87,7 +91,7 @@ P3_PIDS = [
     'PID_ディートリヒ', 'PID_トビヤス', 'PID_ナジャ', 'PID_ヌディーヌ', 'PID_ノクチュラ', 'PID_ハルヴィン', 'PID_バッカニア',
     'PID_ピーテル', 'PID_ファビオ', 'PID_フィアナ', 'PID_ベルトラン', 'PID_ペペ', 'PID_ボナパルテ', 'PID_マクシム', 'PID_マーナ',
     'PID_ミカエラ', 'PID_ムウ', 'PID_ライサンダー', 'PID_リリアン', 'PID_ルルディヤー', 'PID_レダ', 'PID_ロレッタ', 'PID_FW_ライラー',
-]
+] + P12_PIDS
 if __name__ == '__main__':
     from isfile import IsFile
     from isschema import Schema
@@ -95,7 +99,7 @@ if __name__ == '__main__':
     from sk import SK
     T = sys.argv[1]; G = T + '/Mods/romfs/GameData/'
     PP = SK(G + 'Person.bin')
-    for v, base, own, pid in PICKS: assert PP.get(pid, 137) == own, (pid, PP.get(pid, 137))
+    for v, base, own, pid, mode in PICKS: assert PP.get(pid, 137) == own, (pid, PP.get(pid, 137))
     K = IsFile(open(G + 'AssetTable.bin', 'rb').read()); S = Schema(K); inst = S.inst[0]; t = S.types[inst['type']]
     rs = t['rs']; F0 = t['fields'][0]; assert F0[0] == '条件'; cpos = F0[-1]
     def set_cond(o, cond):
@@ -270,29 +274,33 @@ if __name__ == '__main__':
         assert [cell(K, ro(r), FN['体モデル']) for r in (bb, ub)] == ['CD_021', 'CD_021x'] and cell(K, ro(base), FN['アクセサリ']) == ['AC_021(Jnt_C_Head)']
         assert (cell(K, ro(uh), FN['頭モデル']), cell(K, ro(uh), FN['髪モデル'])) == ('HD_021', 'HR_021') and base < bb < uh < ub < q3 < blz3 and ublz < blz3
         for r in (uh, ub, ublz): set_cond(ro(r), [a + ['FWT3'] for a in conds[r]])
-        insert(ublz, blz3 + 1, [[O, 'FWT3', '!FWALT', '!デモ', 'SID_ブレイズ中']]); new_blz = blz3 + 1   # copy of the 仮面無し blaze row
+        insert(ublz, blz3 + 1, [[O, 'FWT3', 'FWALT', '!デモ', 'SID_ブレイズ中']]); new_blz = blz3 + 1   # copy of the 仮面無し blaze row
         i_, ro, _ = rows(); assert (cell(K, ro(new_blz), FN['表情アニメ']), cell(K, ro(new_blz), FN['容姿'])) == ('AF_021e', 'オルヘル仮面無し豹変')
-        insert(uh, q3 + 1, [[O, 'FWT3', '!FWALT', '!デモ']], colours_from=base)
-        insert(bb, q3 + 2, [[O, 'FWT3', '!FWALT', '!デモ', x] for x in GR])
+        insert(uh, q3 + 1, [[O, 'FWT3', 'FWALT', '!デモ']], colours_from=base)
+        insert(bb, q3 + 2, [[O, 'FWT3', 'FWALT', '!デモ', x] for x in GR])
         return dict(jester_head=jh, jester_body=jb, orchel_new=(q3 + 1, q3 + 2), orchel_blaze=new_blz + 2)
 
     assert not any('AID_FW_ライラー' in a and '!FWT3' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
-    assert not any('FWALT' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
+    assert not any('FWALT' in a or ('!FWT3' in a and '!デモ' in a and any(x in a for x in ('AID_イシュマール', 'AID_グラディウス', 'AID_クレール'))) for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
     LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); OM = ORCHEL_MAXIM(); inst = Schema(K).inst[0]
     aids = set(); main = [k for k in PP.rows if isinstance(k, str) and k.startswith('PID_') and '_' not in k[4:].removeprefix('FW_')]
     for r in range(inst['count']):
         for alt in cell(K, inst['rows'] + rs * r, F0) or []:
             if 'FWT3' in alt: aids |= {x for x in alt if x.startswith('AID_')}
     p3 = sorted(k for k in main if PP.get(k, 137) in aids)
-    assert p3 == sorted(P3_PIDS), ('P3_PIDS out of date', sorted(set(p3) ^ set(P3_PIDS)))
+    assert sorted(set(p3) | set(P12_PIDS)) == sorted(P3_PIDS), ('P3_PIDS out of date', sorted((set(p3) | set(P12_PIDS)) ^ set(P3_PIDS)))
     before = {}; plan = {}
     for r in range(inst['count']):
         o = inst['rows'] + rs * r; c = cell(K, o, F0) or []
         add = []
-        for v, base, own, pid in PICKS:
+        for v, base, own, pid, mode in PICKS:
             for alt in c:
                 if v not in alt: continue
-                new = [('FWALT' if tk == v else own if tk == base else tk) for tk in alt]
+                if mode == 'alt': new = [('FWALT' if tk == v else own if tk == base else tk) for tk in alt]
+                else:
+                    new = []
+                    for tk in alt: new += ['!FWT3', '!デモ'] if tk == v else [own if tk == base else tk]
+                    if 'デモ' in alt: continue          # a cutscene-only alternative: cutscenes keep the story's keys
                 if own not in new: new.append(own)
                 add.append(new)
         if add: before[r] = c; plan[r] = c + add
