@@ -88,6 +88,25 @@ for g in gts:
     assert not any(OPN in ('JMP',) for OPN in [])
     assert all(asf.OPS[ins[0]][0] not in ('JMP', 'JZ', 'JNZ', 'JLowZ', 'JLowNZ', 'JS', 'JNS', 'JP', 'JNP') for ins in g['bc']), 'jump in GroupTalk'
     g['bc'] = g['bc'][:at[0] + 1] + [[OP['PshV8'], 0], [OP['CALL'], fwb]] + g['bc'][at[0] + 1:]
+# Owner 2026-12-05: Kalla still stands up on her throne after accepting a gift / forming a bond (throne_sit_fix.py made the
+# throne rows 固定アニメ再生 IdleSitLoop = SetFixedScriptAnim(true) + SetIdleMotionAtRandomFrame). Traced: the fixed flag
+# (character +0xB8 bit 0x80, set only by 0xCF3500) is read by IsIdleForAnimation (0xCE95A0); the gift runs natively
+# (TalkSelectGiftSeqProc, reaction talk::Seq 0x1025660) and returns her to the plain idle. Fix (reasoned, NOT traced: that
+# the gift sequence has ended when BasicTalkAccess returns, as the seller shops already assume): BasicTalk also calls
+# FWSit(hash) after FWShop; if the unit talked to is the one placed by row 玉座カーラ / 玉座マーズ, SetIdleMotionAtRandomFrame
+# (hash, "IdleSitLoop") again (the script function the row command itself uses).
+assert uname(m['ufuncs'][126]) == b'SetIdleMotionAtRandomFrame' and m['ufuncs'][126][1]['params'] == [(78, None, 0), (5, STR, 0)]
+sitbc = [[OP['SUSPEND']], [OP['PSF'], 8], [OP['PGA'], S('IdleSitLoop')], [OP['PSF'], 4], [OP['CALLSYS'], 6], [OP['PSF'], 4], [OP['ALLOC'], 1, 7],
+         [OP['PSF'], 4], [OP['CALLSYS'], 7], [OP['VAR'], 8], [OP['PshV8'], 0], [OP['GETOBJ'], 2], [OP['CALL'], 126], [OP['RET'], 0]]
+sitanim = add_func('FWSitAnim', VOID, [U64], sitbc, 16, ovt=[(STR, 8), (STR, 4)], onheap=1, ovi=[(5, 4, 1), (9, 4, 0)])
+sit = [[OP['SUSPEND']]]
+for n, lab in enumerate(['玉座カーラ', '玉座マーズ']):
+    h = hashfn('FWHThr%d' % n, lab); call = [[OP['PshV8'], 0], [OP['CALL'], sitanim]]
+    sit += [[OP['CALL'], h], [OP['CpyRtoV8'], 2], [OP['CMPu64'], 2, 0], [OP['JNZ'], len(call)]] + call
+sit += [[OP['RET'], 0]]
+fwsit = add_func('FWSit', VOID, [U64], sit, 4)
+at = [j for j, ins in enumerate(bt['bc']) if ins == [OP['CALL'], fw]]; assert len(at) == 1
+bt['bc'] = bt['bc'][:at[0] + 1] + [[OP['PshV8'], 0], [OP['CALL'], fwsit]] + bt['bc'][at[0] + 1:]
 raw = asf.dump(m)
 chk = asf.load.__call__  # reload through a temp file to prove the result parses
 open('/tmp/HubXml_Character.fw.bin', 'wb').write(raw); m2 = asf.load('/tmp/HubXml_Character.fw.bin')

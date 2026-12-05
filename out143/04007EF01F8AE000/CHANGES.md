@@ -8157,3 +8157,27 @@ Found by comparing every hub table and message file against the game's regular r
   "has it equipped".
 - Built pack (p1rec/pkg11.log): Skill.bin in the zip equals the tree.
 - Not verified in game.
+
+## Kalla / Mars: sit back down after a gift or new bond on the throne (owner 2026-12-05; untested)
+- Owner: Kalla still stands on her throne when she accepts a gift and forms a bond (after throne_sit_fix.py).
+- Traced (game code / scripts):
+  - Hub.bin スクリプト変換 maps 固定アニメ再生 -> FixedSetIdleMotionAtRandomFrame (HubXml_Character) =
+    SetFixedScriptAnim(true) + SetIdleMotionAtRandomFrame. The native SetFixedScriptAnim (0xCF3500) sets character
+    +0xB8 bit 0x80 through 0xCC5F30; nothing else sets or clears 0x80 (all 15 callers of 0xCC5F30 checked).
+  - The only reader of that bit on a character is IsIdleForAnimation (0xCE95A0, registered at 0xCF57AC): it returns
+    true, so talks don't wait for her idle. The other +0xB8 bit-7 readers (0x66674C, 0x667A44, 0x718858, 0xA1EEF4,
+    0xFE0934, 0x146103C) copy a different object's flags into game state +0x5C (read by the Retire menu help 0x188BD60).
+  - Talk: BasicTalk -> BasicTalkAccess -> TalkAccessSelectMenu -> hub::character::StartSelectMenu (native). Gifts run
+    in TalkSelectGiftSeqProc (steps from 0x1025080; reaction talk::Seq at 0x1025660, result 0x1025BC0). Which call
+    there resets her pose is NOT found.
+- Change: p1rec/roam_shops.py (previous roam_shops.before_thronetalk.py; previous output
+  p1rec/bak_thronetalk/HubXml_Character.bin.zst):
+  - New FWSitAnim(hash) calls the game's SetIdleMotionAtRandomFrame(hash, "IdleSitLoop"), built like FWDay*.
+  - New FWSit(hash): if the unit talked to is the one placed by row 玉座カーラ or 玉座マーズ (FWHThr0/1 via
+    TryGetHandleLabel, as the seller checks), calls FWSitAnim.
+  - BasicTalk calls FWSit(hash) right after FWShop. 187 functions; the file reloads and re-dumps identically.
+- Not verified:
+  - That the gift sequence has ended when BasicTalkAccess returns (the seller shops already rely on this order).
+  - That the game's function re-applies the pose: it skips when IsIdleMotionName(handle, "IdleSitLoop") is still
+    true, so if the gift plays a standing motion without changing her idle name, this does not help.
+- Not tested in game.

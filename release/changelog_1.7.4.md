@@ -10,3 +10,4 @@
 - Credna now appears in Dagsion on Saturdays during Part 1, so she can be recruited there.
 - Majide's default look is cape-less again in every Part (the cape stays on the outfit button).
 - Dietrich's Blaze Arts can only be used once he has the Ink-Black Wen.
+- Kalla and Mars sit back down on their thrones after a gift or a new bond.
