@@ -7887,3 +7887,45 @@ Found by comparing every hub table and message file against the game's regular r
   changes nothing. README "Part 1 recruiting" line updated.
 - Not verified in game: that a throne row with 自由行動 offers the scout talk; Kalla without 月会話 (no monthly talk
   there).
+
+## Anna joins the random free-roam placement; recruits' "missing" whereabouts set to Dagsion (owner 2026-12-05; untested)
+- Owner: "When does Anna start appearing? Make her able to roam in part1"; "You should let them bypass the missing state
+  bc that prevents them from showing up in dagsion" (seen around April-May 1449). Asked; chose "Join random placement".
+- Traced (game code):
+  - hub::PushSituationIgnorePerson = native 0xCE29A0 (binding table entry 0x224D678); it adds the person to the list
+    at [[0x2233E08]+0x38] (0xFB4840).
+  - 0xFB3D60 (the per-character check, also behind hub::IsEnableSituation via 0xCD83C0 -> 0xFB4A40) scans that list at
+    0xFB3FB0; a match returns 0 (0xFB41D4), the same as whereabouts "Null".
+  - The random placement skips a character when 0xFB3D60 returns 0 (0xFB6950 / 0xFB6954).
+  - So the base game's list (Anna, Miwai; Script/hub/Hub_000 Initialize) takes a character out of random placement.
+    Anna never roamed; only her own row (Fridays, from the Grand Festival) placed her. Her 行方不明 entry was not
+    what hid her.
+  - Consequence: adding other recruits to that list (the first idea) would have stopped them roaming. Not done.
+- p1rec/recruit_situation.py (replaces credna_situation.py; idempotent):
+  - New file Script/hub/Hub_000.bin.zst from the game's script: Initialize pushes only PID_ミワイ. Everything else in
+    the script is unchanged; reload round-trips.
+  - Situation.bin (backup p1rec/bak_recruitsit/Situation.bin): 7 entries 行方不明 -> 帝都ダグシオン (cell copied from
+    Jurah's row):
+    - Anna 1449/1/1, 2部 1450/1/1, 3部 1454/1/1;
+    - Credna 1449/12/14;
+    - Aswan 1449/1/1 and 1449/11/29;
+    - Hong Hua 2部 1450/1/1 (her 3部 entry has no place).
+    Every other cell is equal to the backup.
+  - Not changed: Cleobulus's village stays, Centurio's January trip, Kalla's / Credna's temples until 1449/3/1.
+- Anna's random placement stays gated by the roam stub (roam_switch_code.py: recruit switch ON, Grand Festival
+  started), until she joins.
+- Not verified in game:
+  - Anna appearing on random days.
+  - Her shops (Part 1 V外伝 A30, Part 3 A30 weekday rows) on a day the random placement has put her elsewhere.
+    Whether one character can get both is not traced.
+  - Whether an existing save keeps an old whereabouts result. The 11-27 Credna Part 3 edit did not help, but that
+    edit was on her 3部 row, not her 行方不明 row.
+- Credna in Part 1, checked for the owner's report:
+  - Base-game masked rows クレール仮面: Monday (!配置パターン 4/2) and Wednesday (not during Dietrich ch.4
+    restriction 3). They show no name (キャラ名上書き null).
+  - IsClairHide (Script/hub/Hub_000_Common) = 拠点_クレール仮面発見可 ON and date 1449/3/7 - 1449/9/27; the owner's
+    004/Auto has the flag at 1.
+  - Plus クレール_FW on Saturdays, random placement from the festival, and her throne from 1449/9/28.
+  - Her whereabouts were already Dagsion from 1449/3/1, so nothing blocked her in April-May.
+  - Correction to what I told the owner: 進行_開始_ダグシオン大剣闘祭_開催 is in scope 日時 (date-driven). The 0 read
+    from the save does not show it is off in game.
