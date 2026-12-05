@@ -7,3 +7,4 @@
 - Maria uses proper idle poses when holding a lance, axe or gauntlets.
 - Eshmel can be invited to meals before he is recruited (no longer shown as Absent).
 - Enemies can go above level 99 again (the unit setup still capped them at 99, e.g. in New Game+).
+- Credna can be found in Dagsion on Saturdays during Part 1 again.

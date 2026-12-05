@@ -8104,3 +8104,18 @@ Found by comparing every hub table and message file against the game's regular r
   - Read back: 0x6D357C -> stub (mov x0,x22; bl CP 0x1001048; mov w10,w0); 0x6D35AC = cmp w8,w10.
   - Effect: enemies (non-roster persons) get 255 there unless Original Difficulty is ON. Your units get CAP, as before.
 - Not verified in game.
+
+## Credna never shows on Saturdays in Part 1 (owner 2026-12-05; untested)
+- Owner (Dietrich NG+, Part 1 ch. 4, 1449/3/27): Credna is nowhere; Kalla / Mars / Jurah / Smyrnos can be found; Dagsion
+  checked on a Saturday. Save checked: festival on, scout flag on, recruit switch unset (= on like the others), whereabouts
+  Dagsion, March monthly label present; scout rows and save flags match Kalla's.
+- Cause (from the data, not traced in code): her only Part 1 talk row, the mod's クレール_FW (キャラ_A1_1部, Saturdays), had
+  '!キャラ配置済 クレール'. The game's キャラ配置済 argument names a row, as in the game's own 'キャラ配置済 玉座クレール'
+  (throne guards) and '!キャラ配置済 謁見日カーラ'. The game's row キャラ_A160 'クレール' (PID_クレール, no scripts, unchanged
+  from vanilla) has no condition, so the Saturday row was skipped every time.
+- Change: p1rec/credna_sat_row.py (Hub_000.bin; backup p1rec/bak_crednasat/Hub_000.bin) drops that one script; now
+  [!フラグチェック 因果報酬_状態_3章以前, フラグチェック 進行_開始_ダグシオン大剣闘祭_開催, 曜日指定 土, 自由行動, 月会話].
+  No other Part 1 Credna row falls on Saturday (masked rows: Monday / Wednesday). Every other キャラ row is unchanged
+  (checked against the backup by PID, name and scripts); a second run changes nothing.
+- Build p1rec/pkg10.log: 4 x problems [] 0, exit 0.
+- Not verified in game.
