@@ -7788,3 +7788,37 @@ Found by comparing every hub table and message file against the game's regular r
 - README: Gladius recruit line (after Orpheus), recruit switches 29 -> 30 units, endings line. Player changelog
   release/changelog_1.7.3.md: Gladius and Endings sections.
 
+
+## Saves: clear data Lv 99 + Solel / Lyrah / Gladius added (owner 2026-12-05; p1rec/cd_lv99.py, then sl_save.py + cd_lv99.py --supports; untested in game)
+- Input: user zip `000 (2).zip` (slot 000). Output: `000 cleardata Lv99.zip`, next to the input in the emulator's save
+  folder. The input zip and the live 000 folder were not touched. 31 files with clear data changed. Auto - Copy,
+  Auto.bak and Chapter_Seo_1_1.bak have empty clear data and are byte-identical to the input; so is Global.
+- Stat formula: gains = Σ over level-ups 1→99 of (personal growth + class growth (Job 67-75) + growth of the carried
+  mount at bond 5 (乗り物 fields 115-123) + skill growth (Skill 108-116; conditions 引数1 1015 = level, 比較 4 ≥ / 5 <))
+  ÷ 100; the remainder goes to the progress byte; exp 9800; current HP = max HP. Checked first against the input: it
+  reproduced 85 of the 86 Lv 50/71 records exactly (stats and progress bytes; this covers the Chariot / Elephant path
+  bonuses and Mu's Growth Signs). The exception is Gilchris (Lv 71, stats above the formula), who is recalculated like
+  everyone else. No stat reached a cap (255).
+- New records: copied from a same-class clear record (Aurora → Solel The Trident, Jura → Lyrah The Avatar, Guzran →
+  Gladius Swordmaster). The script sets the person id and a new unique id, removes the battalion, and runs clean()
+  (c5_save.py). Learned list = the template's, minus the template's own non-generic LID entries and personal (kind 10)
+  skills, plus the unit's own LID. Masteries are 2560 ×13, as every record. Item extras are copied from a roster
+  record that has the same item.
+  - Solel: Shining Spear+5, Pilum+3, White-Plume Amulet+3, Concoction, 19 spells. Arts: Holy Spear, Brilliant Strike,
+    Frozen-Spear Slice, Flowing Spear, Lend Magic. Skills: Augury+, Spearfaire, White-Magic Mastery, Magic Fend,
+    Evasion+.
+  - Lyrah: Silver Sword+3, Magic Staff, Black-Wing Amulet+3, Concoction, 10 spells including Drowned Legion and
+    Beckoning. Arts: Mystic Blow, Magic Combo, Hexblade, Lend Magic. Skills: Puppet Strings+, Black-Magic Mastery,
+    Resistant Armor+, Magic Fend, Close-Call Evasion.
+  - Gladius: Igneous Greatsword+3, Killing Edge+3, Hunter's Ring, Sacred Gem, Concoction, 8 spells. Arts: Skysplit,
+    Furious Strike, Twin Blades, Windsweep, Astra. Skills: Blows, Not Words+, Swordfaire, Ravaging Arts, Close
+    Quarters+, Evasion+.
+  - Their personal / prestige skills (kind 10: Prestige Herald, Prestige Strings, Duke's Ambition, Prestige Ambition)
+    are in the learned list. No existing record equips a kind-10 skill.
+- Supports: Auto already had the 89-unit tables. The other 30 files still had 87-unit tables, which sl_save.py
+  converted (new pairs at 3200). Every pair with any of the three = 3200 in every copy.
+- Checks: every existing record (army and clear) is unchanged apart from the stat / level / exp / HP bytes. The output
+  re-reads equal to what was written. Independent verify: 89 records per file, all Lv 99 with the expected values, all
+  support cells 3200.
+  - Pre-existing (not changed): 9 unique ids are shared between clear records in the input (e.g. Fabio / Dietrich). The 3
+    new ids are unique.
