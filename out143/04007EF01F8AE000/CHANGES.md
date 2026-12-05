@@ -8119,3 +8119,16 @@ Found by comparing every hub table and message file against the game's regular r
   (checked against the backup by PID, name and scripts); a second run changes nothing.
 - Build p1rec/pkg10.log: 4 x problems [] 0, exit 0.
 - Not verified in game.
+
+## Credna follow-up: the game's A160 row off on Saturdays (owner 2026-12-05; untested)
+- Owner retest with the build above (Dietrich NG+ ch. 4, 1449/4/2): still nowhere on Saturday or Monday.
+  - Checked: the April monthly label MID_LGV_1_M04_Cla_m01 exists; the placement gate 0xFB3D60 builds it, then
+    0xFB4CD0 asks the status resolver 0x911A00. For a unit not in the army the status is 1 (2 if the Person variable at
+    data +0x438 is set; 0 = no person = never placed). Status 1 compares a location from 0x910F00 with the current area.
+  - Credna's Situation rows match Kalla's / Mars's in form (区分 0 is what 54 Dagsion residents have). The masked rows
+    are not free-roam rows.
+  - Hypothesis (reasoned, NOT traced): the game's row キャラ_A160 'クレール' (the room behind her temple A161, no
+    scripts) places her there every day, so her location is not Dagsion and the free-roam rows (自由行動) are refused.
+- credna_sat_row.py now also gives the A160 row 曜日指定 [月 火 水 木 金 日] (not on Saturdays). Second run: same file.
+- Not verified in game.
+- Build p1rec/pkg11.log: 4 x problems [] 0, exit 0.
