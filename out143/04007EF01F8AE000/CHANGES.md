@@ -8473,3 +8473,13 @@ Found by comparing every hub table and message file against the game's regular r
   - Each art / spell is taught at that rank for that type in other units' lists (asserted); none was already in that type's
     list. Every old row equal to the backup; ids unique. format_check 0 problems, check_class_abilities [].
 - Not verified: in game; whether units already past those ranks in a save get the rows (rank-up learning not traced).
+
+## v1.7.6 released (owner 2026-12-05: "once done this change, release as 1.7.6 on github")
+- GitHub release v1.7.6 (tag at a090993, README 1.7.6), published 2026-12-05T22:54:39Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.6
+- Asset Tinkys.FW.Overhaul.v1.7.6.zip, 106216168 bytes; build log p1rec/pkg22.log: 4 x "problems [] 0", exit 0. The zip's
+  Hub_000.bin, Growth.bin and USen GiftReaction.msbt.zst equal the tree.
+- Notes: release/changelog_1.7.6.md. Contents (all untested in game at release): Dietrich's Wen from the story; gods' audience
+  rows back to the game's sit; Credna's audience row slots, receptionist and seated gift / recruit lines; Cai ch3 / Dietrich
+  ch5 tutorial-skip world-map fix; boss pip fixes (map scripts + Undying code); D / C learnset rows for Eshmel, Hong Hua, Troy.
+- Branch claude/zen-rubin-6lsua1 pushed (a090993); main not updated.
