@@ -8305,3 +8305,10 @@ Found by comparing every hub table and message file against the game's regular r
   other row equal to the backup; second run gives the same file.
 - Not verified in game: whether these rows were what kept Credna from appearing (owner's diagnosis; the audience also needs
   credna_audience_code.py).
+
+## v1.7.5 released (owner 2026-12-05: "Push to release as 1.7.5")
+- GitHub release v1.7.5 (tag at 65b0965, README 1.7.5): https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.5
+- Asset Tinkys.FW.Overhaul.v1.7.5.zip, 106169444 bytes; build log p1rec/pkg16.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.7.5.md. Contents (all untested in game at release): Kalla / Mars gestures by Part; seated
+  through audience; gods only at audiences; Credna's Saturday audience; gods out of random roaming; Credna's back-room and
+  masked spots removed.
