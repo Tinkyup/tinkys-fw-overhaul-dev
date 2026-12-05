@@ -8346,3 +8346,15 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/gods_audience_only.py: Mars / Kalla audience rows keep the game's アニメ再生 IdleSitLoop (now equal to the base rows);
   謁見日クレール uses アニメ再生 IdleSitLoop. Every other row as before (10545 -> 10537).
 - Side effect: Mars / Kalla may stand up again during the gift / recruit talk after the audience.
+
+## Credna's Saturday audience row: commands in the right slots (owner 2026-12-05: Credna still missing on Sat 4/14; untested)
+- Cause (checked in data): a Hub_000.bin character row has 6 script slots, 1-3 conditions and 4-6 actions. In the base
+  game 施設アクセス可拡張 is only ever in slot 1 and アニメ再生 / コリジョンとIK無視 / キャラ強制表示 only in slots 4-6. The
+  謁見日クレール row (gods_audience_only.py, set_scripts fills from slot 1) had アニメ再生, コリジョンとIK無視 and キャラ強制表示
+  in slots 2-4, so two actions sat in condition slots and the row placed nobody (same failure as the old seller rows).
+- Likely also the real reason for the 1.7.5 report: the Mars / Kalla rows written with 固定アニメ再生 were packed the same
+  way; the revert put the base rows back. Not re-tested with 固定アニメ再生 in slot 4.
+- p1rec/gods_audience_only.py (same backup, rebuilds from it): 謁見日クレール = [施設アクセス可拡張 TempleAudience クレール神殿,
+  -, -, アニメ再生 IdleSitLoop, コリジョンとIK無視, キャラ強制表示], the layout of 謁見日マーズ / 謁見日カーラ (asserted for
+  both). Position = the base game's 玉座クレール (A161). Rows 10545 -> 10537 as before.
+- Owner: Mars and Kalla now sit and stay seated after gifting.

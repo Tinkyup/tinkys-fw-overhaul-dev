@@ -45,7 +45,9 @@ SIT = ('アニメ再生', ['IdleSitLoop'])   # the game's own audience-row sit (
 t = one('キャラ_A161_1部', '玉座クレール'); assert F.target(t + 32)[1] == 'PID_クレール'
 n = ns['append_row']('キャラ_A161_1部', rs, t)
 F.set_ptr(n + 40, ('s', '謁見日クレール'))
-ss(n, sl, [('施設アクセス可拡張', ['TempleAudience', 'クレール神殿']), SIT, ('コリジョンとIK無視', []), ('キャラ強制表示', [])])
+# slots 1-3 are conditions, 4-6 actions (the game's 謁見日マーズ / カーラ layout; owner 2026-12-05: Credna still missing
+# with the actions packed into slots 2-4)
+ss(n, sl, [('施設アクセス可拡張', ['TempleAudience', 'クレール神殿']), None, None, SIT, ('コリジョンとIK無視', []), ('キャラ強制表示', [])])
 # 3. Credna's other Part 1 spots go (owner 2026-12-05: "Remove it bc that is what prevents him from showing up. Same with the
 #    masked spots"): the game's A160 row (room behind the temple) and both masked rows クレール仮面 (Mon / Wed, IsClairHide)
 o = one('キャラ_A160', 'クレール'); assert gs(o, sl) == [('曜日指定', ['月', '火', '水', '木', '金', '日'])], gs(o, sl)
@@ -73,5 +75,8 @@ t0 = na['find_rows']('キャラ_A161_1部', rs, '玉座クレール')[0]; n0 = n
 pa, pb = struct.unpack_from('<4f', na['F'].data, t0 + 80), struct.unpack_from('<4f', nb_['F'].data, n0 + 80)
 assert pa == pb, (pa, pb)
 print('new row', kb[new[0]][0][3]); print('position (same as the throne row):', pb)
+for g, lab in (('キャラ_A120_1部', '謁見日マーズ'), ('キャラ_A161_1部', '謁見日クレール')):
+    o = nb_['find_rows'](g, rs, lab)[0]; lay = [(nb_['s'](o + so) if (o + so) in nb_['F'].ptr else None) for so, ao in sl]
+    assert lay == ['施設アクセス可拡張', None, None, 'アニメ再生', 'コリジョンとIK無視', 'キャラ強制表示'], (lab, lay)
 for k in chg: print('changed', k, kb[k][0][3])
 print('rows', len(A), '->', len(B))
