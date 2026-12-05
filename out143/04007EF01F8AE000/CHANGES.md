@@ -8312,3 +8312,23 @@ Found by comparing every hub table and message file against the game's regular r
 - Notes: release/changelog_1.7.5.md. Contents (all untested in game at release): Kalla / Mars gestures by Part; seated
   through audience; gods only at audiences; Credna's Saturday audience; gods out of random roaming; Credna's back-room and
   masked spots removed.
+
+## Dietrich: Ink-Black Wen only from the story, also in NG+; 影刃 (Moving Shadow) unlocked with it (owner 2026-12-05; untested)
+- Owner: "dietrich on save data carry over has blaze art from the start but not the default blaze art - why? make him not
+  get in black wen until in story later (and unlock everything that he's learned then)".
+- Found (Variable.bin, mod vs gd/x base game):
+  - The Wen shows while 連動_ブレイズ固有アイテム表示_ディートリヒ is on = オーバーブレイズ許可_ディートリヒ. Base game: that follows
+    only 同期_日付_オーバーブレイズ許可_ディートリヒ (date flag 1449/3/8 15:00). The mod had added [FW_周回] and the boon
+    group (ng_relic.py, 2026-12-02) and 初期値 1 (2026-11-23 replay change) -> Wen from the start in Carry-Over.
+  - EN names (Msg USen MSID_ShadowBlade / Bind / Destruction): 影刃 Moving Shadow, 影縛 Stifling Shadow, 影滅 Ruinous Shadow.
+  - 影刃 / 影刃（バースト） also need 使用許可_影刃 (必要フラグ), which follows only 同期_日付_使用許可_影刃 (same date, 1449/3/8
+    15:00). 影縛 / 影滅 have no flag (learned at Lv 20 / 35), so with the Wen and a carried level he had those two only.
+- p1rec/dietrich_wen_story.py (in place, idempotent; backup p1rec/bak_dietrichwen/Variable.bin):
+  - オーバーブレイズ許可_ディートリヒ = the base game's row again (条件 date flag only, 初期値 0; compared with gd/x).
+  - 使用許可_影刃 条件 + OR group [オーバーブレイズ許可_ディートリヒ]: 影刃 unlocks whenever he has the Wen.
+  - Rows compared with the backup: only those two differ. ng_relic.py no longer lists Dietrich.
+- Order: run after ng_relic.py and credna_audience_code.py (which rebuilds Variable.bin from its own backup).
+- Effect: Dietrich gets the Wen (and with it 影刃 plus whatever 影縛 / 影滅 his level has learned) on 1449/3/8 15:00, the base
+  game's date, in new games and NG+. Which story event that date is was not checked. Other lords' NG+ relics unchanged.
+- Not verified: in game; whether an existing NG+ save that already stored オーバーブレイズ許可_ディートリヒ = 1 drops it again
+  before that date (更新 2 / 変化 1 re-evaluation not traced).

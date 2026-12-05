@@ -16,7 +16,8 @@ def byname(X):
     return X
 V = byname(SK(G)); J = [j for j, f in enumerate(V.F) if f[0] == '条件'][0]
 NG = [['FW_周回'], ['因果報酬_レベル_3章以降', '!因果報酬_状態_3章以降', '因果報酬_レベル_4章以降', '!因果報酬_状態_4章以降']]
-LORDS = ['カイ', 'ディートリヒ', 'セオドラ', 'レダ', 'ベルトラン', 'タリムーン', 'オルヘル', 'アナトリア', 'イシュマール']
+# Dietrich left out (owner 2026-12-05: Wen only from the story; dietrich_wen_story.py)
+LORDS = ['カイ', 'セオドラ', 'レダ', 'ベルトラン', 'タリムーン', 'オルヘル', 'アナトリア', 'イシュマール']
 names = ['オーバーブレイズ許可_' + l for l in LORDS] + ['連動_ブレイズ固有アイテム表示_ベルトラン_文様', '連動_ブレイズ固有アイテム表示_オルヘル_機械']
 before = {k: [cell(V.K, V.o(k), f) for f in V.F] for k in V.rows}
 for n in names:
