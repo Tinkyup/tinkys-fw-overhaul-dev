@@ -8204,3 +8204,24 @@ Found by comparing every hub table and message file against the game's regular r
 - Not changed: their monthly talks (LG_1_M02..LG_3_M06) and recruit talks (Scout, 12) also start with gestures
   (EmoTalk*, EmoProud*, PoseHandWaistStart ...). Not reported as standing; left as they are.
 - Not verified: that the gesture is what stands her up (the FWSit re-sit from the previous entry stays in either case).
+
+## Kalla / Mars: gestures only off the throne; recruit lines too (owner 2026-12-05; untested)
+- Owner: no gesture only when on the throne, with gestures when standing elsewhere; apply to the recruiting lines too.
+- Checked:
+  - Hub rows (Hub_000): in Part 1 every row of theirs that offers a talk (月会話 / gift / scout) is the throne row 玉座カーラ /
+    玉座マーズ (IdleSitLoop); 謁見日 rows are seated temple-audience access; the Leda-route rows use story talks (会話).
+    Part 3: カーラ / マーズ_FW3部定位置 (Dagsion free roam) and キャラISM_A150 / A120_3部 (temple), all standing.
+  - Line codes: GiftReaction / ScoutInfo use the Profile 施設会話用識別子 (Cai Kai0 -> Kai1 in Part 3 by a Profile row with
+    条件 3部); Scout and the monthly talks use the Person 識別子 (no digit). So the switch is done in the message lines.
+  - Base game pattern: two versions of a line with message conditions (attribute strings 0-2), e.g. GiftReaction
+    MID_GiftReaction_Gratitude_MORE_Bon_m01_001 [!セオドラ篇, !3部] / _002 [セオドラ篇, 3部], both with a talk start.
+- p1rec/throne_gestures.py (replaces throne_gift_still.py; backups p1rec/bak_thronegift/<lang>_<file>.msbt.zst, the
+  GiftReaction ones from before throne_gift_still.py ran; rebuilds from them on each run; run after hubfill/run_gods.py):
+  - GiftReaction, 8 per language: _001 gets condition !3部 and 拠点_会話開始(アクセス先, ); new _002 = the original line with
+    condition 3部 (gesture kept). 880 -> 888 labels.
+  - Scout MID_LGV_Scout_Car / Mar_m01..m04: block _001.._00n becomes the !3部 version (first line 拠点_会話開始(アクセス先, ),
+    later talk-start gestures removed); new _00(n+1).._00(2n) = the original lines with condition 3部. 2379 -> 2395 labels.
+  - USen and CNzh; diffed against the backups: texts equal, only the listed attribute strings differ; added lines are
+    exact copies plus the condition. EUen is copied from USen by package.sh.
+- Not verified: that the game plays sub-lines past a skipped one in Scout (base Scout does it, e.g. Ale m02_002 / _003
+  with route conditions) and that the gestures caused the standing. Monthly talks are unchanged.
