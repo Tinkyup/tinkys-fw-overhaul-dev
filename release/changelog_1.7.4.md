@@ -1,0 +1,5 @@
+## Tinky's FW Overhaul 1.7.4
+
+### Fixes
+- Mars and Kalla stay seated on their thrones when you talk to them or give them a gift.
+- Gladius has his own spot in Dagsion instead of sharing Fortuna's.
