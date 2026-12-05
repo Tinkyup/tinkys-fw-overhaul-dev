@@ -8358,3 +8358,26 @@ Found by comparing every hub table and message file against the game's regular r
   -, -, アニメ再生 IdleSitLoop, コリジョンとIK無視, キャラ強制表示], the layout of 謁見日マーズ / 謁見日カーラ (asserted for
   both). Position = the base game's 玉座クレール (A161). Rows 10545 -> 10537 as before.
 - Owner: Mars and Kalla now sit and stay seated after gifting.
+
+## Tutorial skip: Cai ch. 3 / Dietrich ch. 5 no longer stuck on the world map (owner 2026-12-05: "cannot move to any node"; untested)
+- Cause (strongly indicated by code + data, the stuck state itself not seen in a save): in Cai ch. 3 the world-map stretch is
+  row 78 (ty40: locks every open node; only a row's goal stays selectable, 0x135AF60 / 0x157FCC4), the tutorial-mode rows
+  79 (goal Granada) and 82 (goal Nigria Mine, type 6), row 88 (goal Dagsion) and row 89 (ty41 unlock). A ty16 row only
+  finishes when the party reaches its goal; the skip's フラグスキップ (0x155AD64) ends the command list but does not mark the
+  goal reached, and in tutorial mode (区間フラグ Gmap_自由行動チュートリアル中) with the talks / forced commands gone the
+  party could not move on. Dietrich ch. 5 has the same layout (155 lock, 156 tutorial row to the mine, 162 back to
+  Dagsion, 163 unlock).
+- p1rec/chapter_skip.py (previous chapter_skip.before_gmfix.py; only the timeline step was re-run, the hub scripts,
+  Variable.bin and Hub_000.bin were not rebuilt): with the chapter flag set the whole stretch is passed over: Cai rows 78,
+  79, 82, 89 and Dietrich rows 155, 156, 163 get 条件 [!FW_チュートリアル省略_<route><n>章] (the rows between already had it).
+  The skipped rows' lasting commands go first in the last world-map row of the stretch (no tutorial mode, goal Dagsion):
+  Cai 88 + スポットオン(ニグリア鉱山), (帝都ダグシオン-ニグリア鉱山), (グランナダ砦跡-ニグリア鉱山); Dietrich 162 +
+  スポットオン(ニグリア鉱山), (帝都ダグシオン-ニグリア鉱山). The skipped tutorial rows had no 通知 / コマンド強制 (no command
+  unlocks lost). Dropped for a skipper: 勢力配置(カイ篇_チュートリアル用/グランナダ砦跡) (row 88 places the regular force there).
+- Without the lock the party can walk freely; row 88 / 162 (場所 Nigria Mine, goal Dagsion) finishes on reaching Dagsion.
+  Not verified: whether 場所 moves the party to Nigria first (either way the roads home are open), and that a duplicate
+  スポットオン on an already open spot is silent for players who don't skip.
+- Not changed, same risk not checked in game: the other skipped chapters whose world-map tutorial row has a goal away
+  from Dagsion and tutorial mode (Dietrich 4 / 6, Cai 4 / 5 / 6, Theodora 5 / 6, Leda 4). World-map command unlocks are
+  variables 機能開放_<command> (table 0x222CE98, filled at 0x826708; set by the row-start scan 0x1576EC0 via 0x8266B0 /
+  0x719980), so those rows could also be skipped with the unlocks set by the hub skip function, if needed.

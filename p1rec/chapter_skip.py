@@ -283,17 +283,20 @@ def build_route(route):
     for e, mode, acts in done: print('   ', mode, e, acts)
 
 # ------------------------------------------------------------------------------------------------ timelines
-COND = {'DIT': {5: [150, 151, 153, 157, 158, 159, 160, 161, 165, 166], 4: [113, 115]},
-        'KAI': {3: [76, 80, 81, 83, 84, 85, 86, 87, 90, 91, 94], 5: [153, 155, 156, 158], 6: [182]},
+# Owner 2026-12-05: Cai ch. 3 skip left the party stuck on the world map (no node selectable). The tutorial-mode rows
+# (79 / 82, Dietrich 156) only finish when the party reaches their goal, and フラグスキップ does not mark it reached, while
+# the ty40 lock (78 / 155) keeps every other node shut. A skipper now passes the whole locked stretch (lock, tutorial
+# rows, unlock); its lasting スポットオン move to the last world-map row of the stretch (88 / 162: no tutorial mode, goal
+# Dagsion). Previous version: chapter_skip.before_gmfix.py.
+COND = {'DIT': {5: [150, 151, 153, 155, 156, 157, 158, 159, 160, 161, 163, 165, 166], 4: [113, 115]},
+        'KAI': {3: [76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 94], 5: [153, 155, 156, 158], 6: [182]},
         'SEO': {4: [79]},
         'LED': {4: [96, 103], 5: [138]}}
 GM = {'DIT': [(108, 4, ['スポットオン(帝都ダグシオン-アルシネウス大橋)']), (109, 4, []),
-              (156, 5, ['スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)']),
-              (162, 5, ['スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)']),
+              (162, 5, ['スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)'], ['スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)']),
               (198, 6, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)'])],
-      'KAI': [(79, 3, ['勢力配置(カイ篇_チュートリアル用/グランナダ砦跡)', 'スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)']),
-              (82, 3, ['スポットオン(グランナダ砦跡-ニグリア鉱山)']),
-              (88, 3, ['勢力配置(PID_兵種_闘士_男_汎用グレー/グランナダ砦跡)', 'スポットオン(ゴーラ草原帯)', 'スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)']),
+      'KAI': [(88, 3, ['勢力配置(PID_兵種_闘士_男_汎用グレー/グランナダ砦跡)', 'スポットオン(ゴーラ草原帯)', 'スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)'],
+               ['スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)', 'スポットオン(グランナダ砦跡-ニグリア鉱山)']),
               (129, 4, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)']),
               (152, 5, ['スポットオン(エリッサ平原)', 'スポットオン(帝都ダグシオン-エリッサ平原)', '獲得(試供餌/2)']),
               (180, 6, ['スポットオン(そよ風の丘)', 'スポットオン(帝都ダグシオン-そよ風の丘)']), (181, 6, [])],
@@ -320,11 +323,13 @@ def build_timeline(route):
             inner = K.append(bytes(16)); struct.pack_into('<HH', K.data, inner, 1, 8); K.set_ptr(inner + 8, ('d', strs(['!' + FL(route, ch)])))
             struct.pack_into('<HH', K.data, o + 56, 1, 16); K.set_ptr(o + 64, ('d', inner))
             log.append((r, cell(K, o, F['種類']), 'cond'))
-    for r, ch, kept in GM[route]:
+    for g in GM[route]:
+        r, ch, kept = g[:3]; extra = g[3] if len(g) > 3 else []   # extra: lasting commands of the skipped rows before it
         o = row(r); assert cell(K, o, F['種類']) == 16 and cell(K, o, F['条件']) == [], (route, r)
         old = cell(K, o, F['引数']); rest = list(old)
         for c in kept: assert c in rest, (route, r, c); rest.remove(c)
-        new = kept + ['フラグスキップ(%s)' % FL(route, ch)] + rest
+        for c in extra: assert c not in old, (route, r, c)
+        new = extra + kept + ['フラグスキップ(%s)' % FL(route, ch)] + rest
         struct.pack_into('<HH', K.data, o + 40, len(new), 8); K.set_ptr(o + 48, ('d', strs(new)))
         log.append((r, 16, 'list +%d' % (len(new) - len(old))))
     out = K.encode(); open(R + 'GameData/' + fn, 'wb').write(out)
