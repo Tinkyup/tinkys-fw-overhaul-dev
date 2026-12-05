@@ -8249,3 +8249,31 @@ Found by comparing every hub table and message file against the game's regular r
 - roam_shops.py: the FWSit block removed (file restored from roam_shops.before_thronetalk.py, now deleted); its output
   is byte-identical to the pre-FWSit build p1rec/bak_thronetalk/HubXml_Character.bin.zst (183 functions).
 - throne_gestures.py stays: the gift and recruit lines it splits are the ones shown after the audience.
+
+## Credna's temple audience: code patch, progress variable, lines (owner 2026-12-05: "create audience function on his god day"; untested)
+- Owner approved the code patch and new lines (AskUserQuestion: "Go ahead").
+- Traced (game code), the audience knows 4 gods:
+  - 0xFD93F0 temple -> index (inline name compares; 0 Jurah, 1 Mars, 2 Smyrnos, 3 Kalla; else not found, and callers
+    such as RunTempleAudience 0xEE3480 stop);
+  - 0xFD99A0 audience day (Sunday any god; else per-index weekday);
+  - 3 pointer tables 0x203A848 (拠点_謁見段階_<god>), 0x203A868 (Jun/Mar/Smi/Car: message code), 0x203A888 (謁見日<god>:
+    hub row label), loaded at 11 sites with `cmp wI,#3 ; b.hi DEFAULT`, DEFAULT = "" (0x1AD8517);
+  - 拠点_謁見利用ハッシュ値 holds 1 << index (bit 4 fits); 0x101A448 (other caller of 0xFD93F0) only tests index 2.
+- p1rec/credna_audience_code.py (IPS in place, 80 records, bak_crednaaud/written.json, base copy bak_crednaaud/base.ips;
+  re-run after any script that rebuilds the base IPS from an older backup):
+  - 0xFD940C -> trampoline: 18-byte クレール神殿 -> (1<<32)|4; 15-byte names continue at 0xFD9414; else 0xFD9514.
+  - 0xFD9B34 -> trampoline: index 3 -> 0xFD9B3C (Kalla); index 4 -> audience day on weekday 6 (Saturday).
+  - the 11 DEFAULT pairs (reached only for index > 3, now only 4) load Credna's strings instead of "": 謁見段階_クレール,
+    Cla, 謁見日クレール (in free gaps). Checked per site: only its b.hi jumps to DEFAULT, nothing to DEFAULT+4, an
+    unconditional branch before DEFAULT. Second run gives the same IPS.
+  - Variable.bin: 謁見段階_クレール (copy of 拠点_謁見段階_カーラ, 最大値 6), number 936 (free between 935 and 937), after
+    拠点_謁見利用ハッシュ値; backup bak_crednaaud/Variable.bin; all other rows equal; numbers unique and sorted.
+- p1rec/credna_audience_text.py (Msg USen / CNzh Audience.msbt, built from the base file each run): Talk1_Cla_m01..m06
+  (+ Footer) and Talk2_Cla_m01..m06, 42 entries per language, each a clone of Kalla's entry with the same label (same line
+  counts, '○' markers and footer); speaker field 3 = クレール, expression field 6 from Credna's portrait set, reaction clip
+  on each block's first line from Credna's clips. New text in Credna's base-game voice (EN <= 54 / CN <= 20 per line,
+  2 lines; no Latin letters in CN). Base entries unchanged (checked).
+- Hub row 謁見日クレール: gods_audience_only.py (previous entry).
+- Not verified: everything in game (the audience screen, topics, gift / recruit after it, Saturday and Sunday).
+  No date gate: the base game's throne row for Credna started 1449/9/28 (before that, Part 1 has Credna's masked rows on
+  Mondays / Wednesdays); the audience row has no date condition.
