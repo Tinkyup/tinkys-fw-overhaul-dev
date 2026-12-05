@@ -7837,3 +7837,29 @@ Found by comparing every hub table and message file against the game's regular r
 - Built pack checked: AB_104FA_W0 is only in those two rows. Rows 5558-5564 (empty 条件) are the base game's and unchanged.
 - Side effect: her W0 BlazeArts1 clip is no longer used while mounted or in a class outfit.
 - Not verified in game.
+
+## Orpheus: data form by army key instead of a variable (owner 2026-12-05; untested)
+- Report: "Orpheus showed up in data form but on a different day shows up in normal form again".
+- Found:
+  - His data-form 条件 tested FW_オルフェウス電子.
+  - That is a Variable.bin row in section MS限定: the sections are the game's variable scopes, enum
+    VariableConst::Scope, names at 0x1FDBBF0, MS限定 = 16.
+  - The variable is not kept in the save. It is written only by the hub stub's random-placement branch, so a look
+    resolved before that write sees 0.
+- Traced (game code):
+  - The look resolver uses the unit's keys (0x7EC460) when the unit pool holds his unit. Those include the army key
+    青軍 / 赤軍 / 黄軍 / 緑軍, added via 0x7F0580.
+  - Otherwise it uses the person's keys (0x7EFCC0). Neither 0x7EFCC0 nor its callees (0x7EEF00, 0x7EF320, 0x7EF4C0,
+    0x7EF640, 0x7EC200, 0x7F7860, 0x860EE0, 0x9B0840, 0x97A320) reach 0x7F0580.
+  - Callers of 0x7F0580: 0x7EC460, 0x7EEC40, 0x7F1480, 0x13658A0.
+- Saves (slots 000-005): Orpheus's unit is absent from the pool in Part 1 saves before joining (pools of 0-7) and
+  present after.
+- The base game tests 青軍 in 条件 itself (row 992 [拠点, 青軍]).
+- p1rec/orpheus_army_key.py (both AssetTables; backups p1rec/bak_orpheusarmy/):
+  - rows 6185 / 6195 / 6196, alternative [AID_オルフェウス, FW_オルフェウス電子(, Spine)] -> [AID_オルフェウス, !青軍(, Spine)];
+  - every other cell is equal to the backup; a second run changes nothing.
+  - Different key sets hash differently, so the look cache (0x7ECE40) can't serve an old result.
+  - The stub still writes the variable; nothing reads it now.
+- Run order: after orpheus_keyword.py / orpheus_portrait.py / lyrah_newpid.py (they rebuild AssetTables from older
+  backups).
+- Not verified in game. In battles where he is an enemy (赤軍) he also shows the data form.

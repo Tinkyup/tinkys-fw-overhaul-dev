@@ -22,6 +22,7 @@
 
 ### Fixes
 - Maria no longer stands inside her mount: her on-foot idle animation is only used on foot.
+- Orpheus keeps his data form every day until he joins your army (it no longer depends on a setting that reset between days).
 
 ### Endings
 - Every unit this mod made recruitable now has an ending in the epilogue: 26 units, including the gods, Solel, Fortuna, Lyrah, Mahna, Anna, Castor, Cleobulus, Myson and Gladius. The gods use the base game's own unused texts; the rest are new, in English and Chinese.
