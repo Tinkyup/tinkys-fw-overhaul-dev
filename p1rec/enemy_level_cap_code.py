@@ -85,6 +85,11 @@ for a, v in SITES:
     if v[0] == 'L' and v[1] == 'w3':
         nx = list(md.disasm(bytes(mem[a + 4:a + 0x24]), a + 4))
         if any(i.mnemonic == 'bl' and int(i.op_str[1:], 16) in (0x18c4ae0, 0x18d7630) for i in nx): cls[a] = ('WIDGET',)
+# Owner 2026-12-05 (NG+: enemies still Lv 99 with a Lv 100+ army): the unit setup's own clamp 0x6D357C / 0x6D35AC
+# (clamp(descriptor level [x1+0x58], 1, 99) -> w21 -> set level at 0x6D35F8) was missing from level_cap_sites.json.
+# level_flow finds no person-field load there, but x22 = [x1] (the descriptor's person, stored to unit +0x188 at
+# 0x6D324C) is only read between 0x6D3228 and 0x6D35AC (checked), so the mov is REG on x22; its cmp becomes PAIR below.
+if 0x6d357c not in cls: cls[0x6d357c] = ('REG', 'x22', 'P')
 for a in (0x178b1fc,):   # EXP gauge screen: EXP-table size clamp (table[min(size, 99) - 1]) whose mov 0x178b1dc stays on CAP
     cls.pop(a, None)
 STASH_SITES = [0x73dc00, 0x7e0248, 0x7e04fc, 0x7e06d8, 0x7e08b8, 0x7e09bc, 0x804614, 0x80462c, 0x804980, 0x805138, 0x9b489c, 0x14db85c, 0x1562288]
@@ -122,6 +127,13 @@ for a, v in SITES:   # PAIR
                 if q < a and ('x' + M[1:]) in F.regs_written(fi[q]): ok = False
             if ok and l in cls and cls[l][0] in ('REG', 'STASH'): cls[a] = ('PAIR', M)
             break
+# 0x6D35AC 'cmp w8,#99' is 12 words after its mov 0x6D357C (w10): checked by the loop below (straight-line, w10 unwritten)
+if cls.get(0x6d357c, ('',))[0] == 'REG' and 0x6d35ac not in cls:
+    fi, pr = F.func(fstart(0x6d35ac))
+    for q in range(0x6d3580, 0x6d35b0, 4):
+        assert pr[q] == [q - 4], hex(q)
+        assert q == 0x6d35ac or 'x10' not in F.regs_written(fi[q]), hex(q)
+    cls[0x6d35ac] = ('PAIR', 'w10')
 # partner check: sites within 0x40 bytes of each other in one function (a clamp's mov / cmp) are all aware or all left
 groups = collections.defaultdict(list)
 for a, v in SITES:
@@ -129,7 +141,7 @@ for a, v in SITES:
     partner = [q for q, w in SITES if q != a and abs(q - a) <= 0x40 and fstart(q) == fstart(a) and not (q in cls and cls[q][0] == 'WIDGET')]
     for q in partner: assert AWARE(a) == AWARE(q), ('clamp half', hex(a), cls.get(a), hex(q), cls.get(q))
 cnt = collections.Counter(cls[a][0] if a in cls else 'left' for a, _ in SITES)
-assert cnt == {'REG': 60, 'PAIR': 59, 'STASH': 13, 'WIDGET': 8, 'left': 35}, cnt
+assert cnt == {'REG': 61, 'PAIR': 60, 'STASH': 13, 'WIDGET': 8, 'left': 35}, cnt
 for a in stash_loads: assert cover(a) is None, ('stash load already patched', hex(a))
 # ---- code
 G = make_gaps2(gapasm)(0x1000000, 0x1100000)

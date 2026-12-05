@@ -56,7 +56,7 @@ def farify(items):
             far += ['%s %s{s%d}' % (INV[op], head, q[0]), 'b ' + tgt, ('L', 's%d' % q[0])]; q[0] += 1
         else: far.append(it)
     return far
-G = Gaps(0x1000000, 0x1600000)
+G = Gaps(0x1000000, 0x1a00000)
 LV, ST = fnv1('因果報酬_レベル_2章以降'), fnv1('因果報酬_状態_2章以降')
 SZ = 0x230
 save = ['sub sp,sp,#%#x' % SZ] + ['stp x%d,x%d,[sp,#%#x]' % (r, r + 1, 8 * (r - 1)) for r in range(1, 19, 2)] + \

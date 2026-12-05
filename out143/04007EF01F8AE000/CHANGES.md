@@ -8079,3 +8079,28 @@ Found by comparing every hub table and message file against the game's regular r
   - Diff against the backup: only the 21 new words; a second run gives the same IPS (md5 f9a341d1...).
 - Other guests keep the game's rule. Whether the meal scene itself works for a unit the game marked absent is not
   verified.
+
+## Enemy levels above 99: the unit setup's own clamp was missed (owner 2026-12-05; untested)
+- Owner (Dietrich NG+, Part 1 ch. 4): enemies stay at Lv 99 while the army averages 100+. Owner's save
+  (uploads/acf330b3-Auto): No Level Cap boon level 1, state not stored (= ON); army 7 units at Lv 102-103.
+- Traced:
+  - Base: 0x122FBC0 averages the top units and clamps to BattleField レベル only when 最小 != 0 (0 on all 62 rows), and
+    the power-score stub caps at 255. Stored at game state +0x44 (0x7186C0 / 0x71AD18).
+  - The unit setup 0x6D3200 clamps the descriptor level ([x1+0x58], w25) to 1..99 at 0x6D357C 'mov w10,#99' /
+    0x6D35AC 'cmp w8,#99' / csel -> w21, the level set at 0x6D35F8. Both words were unpatched: level_cap_sites.json
+    did not list them, though level_cap_code.py's notes name 0x6D35AC. So every spawned unit was cut to 99.
+  - A scan of the patched image for other '#99' in the unit / spawn code found only 0x6CB440 (percent rounding).
+- Change (base IPS; backups p1rec/bak_setupcap/ = IPS, sites list; previous scripts *.before_setupcap.py):
+  - level_cap_sites.json: + 0x6D357C ['L','w10'], 0x6D35AC ['C','w8',0] (177 sites).
+  - level_cap_code.py: gap window 0x1000000-0x1600000 -> 0x1000000-0x1A00000 (the old window was full; CAP stays at
+    0x1003E04).
+  - enemy_level_cap_code.py: 0x6D357C classified REG on x22 by hand (x22 = [x1], the descriptor's person, stored to
+    unit +0x188 at 0x6D324C, only read up to 0x6D35AC). 0x6D35AC is PAIR 'cmp w8,w10'; the script asserts the span is
+    straight-line with w10 unwritten. Counts REG 61 / PAIR 60 / STASH 13 / WIDGET 8 / left 35.
+  - Rerun in the documented order: enemy_level_cap_code.py --undo, level_cap_code.py, enemy_level_cap_code.py.
+- Checks:
+  - IPS md5 c4f3a3f6...; a second run of enemy_level_cap_code.py gives the same file.
+  - Every record that differs from bak_setupcap/base.ips belongs to the two scripts' old or new record lists.
+  - Read back: 0x6D357C -> stub (mov x0,x22; bl CP 0x1001048; mov w10,w0); 0x6D35AC = cmp w8,w10.
+  - Effect: enemies (non-roster persons) get 255 there unless Original Difficulty is ON. Your units get CAP, as before.
+- Not verified in game.
