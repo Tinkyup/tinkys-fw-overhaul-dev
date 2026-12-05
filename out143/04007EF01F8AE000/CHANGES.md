@@ -7784,3 +7784,7 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: how the epilogue screen handles 89 entries (only the list code was read), and what EUen players see
   (package.sh copies Msg/USen to EUen through msg_euen.py).
 
+## 1.7.3: Gladius and the endings go into 1.7.3 (owner 2026-12-05)
+- README: Gladius recruit line (after Orpheus), recruit switches 29 -> 30 units, endings line. Player changelog
+  release/changelog_1.7.3.md: Gladius and Endings sections.
+

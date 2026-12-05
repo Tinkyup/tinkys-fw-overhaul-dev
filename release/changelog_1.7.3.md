@@ -10,3 +10,16 @@
 
 ### Outfits
 - Shenlo's outfit button now has an alternate look: his armored, masked Herald of Death look.
+
+### Gladius
+- Gladius can be recruited in Part 1 as Cruaidín: Dagsion, Wednesdays, Renown 11. On Bertrand's route he appears from chapter 12. He has a "Recruit: Gladius" switch in the Boons of Salvation menu like the other added recruits.
+- He joins at level 1 as Shido. His class ability, Gladiator's Finish, now works in Swordmaster instead of Shido.
+- New skills: Blows, Not Words at Lv 20 (if the foe attacks first: Avo+20, Crit+10) and Blows, Not Words+ at Lv 35 (Avo+30, Crit+20, Atk+5).
+- Hidden bonds within 2 spaces: Bertrand (Same Teacher: Gladius Crit+20; Bertrand Hit+20, Avo+10) and Mars (Giant Hunters: Gladius Def ×1.5; Mars Str ×1.5).
+- Stat caps raised to 255.
+- New scout talk and Part 1-2 monthly talks in English and Chinese. His hub lines now play his own voice clips.
+- His roster history now names Bertrand as the young fighter he defeated, and uses the Cruaidín alias.
+
+### Endings
+- Every unit this mod made recruitable now has an ending in the epilogue: 26 units, including the gods, Solel, Fortuna, Lyrah, Mahna, Anna, Castor, Cleobulus, Myson and Gladius. The gods use the base game's own unused texts; the rest are new, in English and Chinese.
+
