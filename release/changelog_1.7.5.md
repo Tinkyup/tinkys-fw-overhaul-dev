@@ -2,3 +2,5 @@
 
 ### Fixes
 - Kalla and Mars no longer make standing gestures in gift and recruit talks while seated on their thrones (Part 3 keeps the gestures).
+- Mars and Kalla stay seated on their thrones during the audience, including the gift and recruit talk after it.
+- The gods only appear at their temples on their audience days (their holy day and Sunday).

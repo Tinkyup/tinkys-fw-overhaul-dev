@@ -8225,3 +8225,27 @@ Found by comparing every hub table and message file against the game's regular r
     exact copies plus the condition. EUen is copied from USen by package.sh.
 - Not verified: that the game plays sub-lines past a skipped one in Scout (base Scout does it, e.g. Ale m02_002 / _003
   with route conditions) and that the gestures caused the standing. Monthly talks are unchanged.
+
+## Gods only at their audience; Mars / Kalla seated through it; throne talk removed (owner 2026-12-05; untested)
+- Owner: "your throne talk never worked, if there is no audience option they are not reachable. The gift and recruit
+  options show up after audience talk"; "Stop them from roaming on the other days, they will be absent on the other days
+  and only available on the god day and Sunday"; Credna should get an audience on the god day.
+- Correction to gods_recruit_inside.py (a215fba) and roam_shops.py FWSit (0d0a02a): the throne rows' 自由行動 / 月会話 never
+  gave a talk (owner's test), so the BasicTalk re-sit never ran for gifts either; gifts / recruiting follow the audience.
+- Traced (game code): the audience day is decided by 0xFD99A0: weekday 0 (Sunday) for every god, else Jurah 4 (Thu),
+  Mars 2 (Tue), Smyrnos 3 (Wed, plus a date check), Kalla 5 (Fri, plus a situation check); any other god index -> no.
+  The temple -> index map 0xFD93F0 compares the name inline: ジュラ神殿 0, マーズ神殿 1, スミルノス神殿 2, カーラ神殿 3.
+- p1rec/gods_audience_only.py (Hub_000.bin; backup p1rec/bak_godsaudience/Hub_000.bin; rebuilds from it; run after
+  gods_recruit_inside.py, throne_sit_fix.py, credna_sat_row.py):
+  - deleted the Part 1 throne rows 玉座マーズ / 玉座スミルノス / 玉座ジュラ / 玉座カーラ / 玉座クレール; their guards
+    (キャラ配置済 玉座<god>, 2 per temple) stay in the file and no longer show;
+  - 謁見日マーズ / 謁見日カーラ: アニメ再生 IdleSitLoop -> 固定アニメ再生 IdleSitLoop (seated through the audience's gift /
+    recruit talk; 謁見日ジュラ / 謁見日スミルノス have no animation command and are unchanged);
+  - new 謁見日クレール (キャラ_A161_1部), copied from 玉座クレール (position 49.999 / 21.98 / -37.305 checked equal):
+    施設アクセス可拡張 [TempleAudience, クレール神殿], 固定アニメ再生 IdleSitLoop, コリジョンとIK無視, キャラ強制表示. It only
+    shows once the code knows Credna (credna_audience_code.py, next entry);
+  - deleted クレール_FW (Credna's Saturday Dagsion spot); キャラ_A160 'クレール' 曜日指定 Mon-Fri.
+  - Checked against the backup with pointers and row indexes masked: 6 rows gone, 1 new, 3 changed, all others equal.
+- roam_shops.py: the FWSit block removed (file restored from roam_shops.before_thronetalk.py, now deleted); its output
+  is byte-identical to the pre-FWSit build p1rec/bak_thronetalk/HubXml_Character.bin.zst (183 functions).
+- throne_gestures.py stays: the gift and recruit lines it splits are the ones shown after the audience.
