@@ -7863,3 +7863,27 @@ Found by comparing every hub table and message file against the game's regular r
 - Run order: after orpheus_keyword.py / orpheus_portrait.py / lyrah_newpid.py (they rebuild AssetTables from older
   backups).
 - Not verified in game. In battles where he is an enemy (赤軍) he also shows the data form.
+
+## Gods recruited inside their temples; outside holy-day rows removed (owner 2026-12-05; untested)
+- Report: "gods availability should match when they are available for audience (Jurah's temple is available for
+  audience but Jurah is not there for some reason)". Owner: it was on her god day; chose "Recruit inside".
+- Cause, reasoned and not traced in code:
+  - On the holy day the outside row from 2026-11-24 (<god>_FW in キャラ_A1_1部, 曜日指定 = Facility 吉曜) places the god
+    in front of the temple.
+  - The audience row inside (謁見日<god>, キャラ_A1x0_1部) then does not show, which assumes one placement per character
+    per day.
+  - The 11-24 claim that the base game shows a character inside and outside at once was not checked in code.
+- p1rec/gods_recruit_inside.py (Hub_000.bin; backup p1rec/bak_godsinside/Hub_000.bin):
+  - deleted マーズ_FW / スミルノス_FW / ジュラ_FW / カーラ_FW;
+  - throne rows: 玉座マーズ / 玉座スミルノス / 玉座ジュラ get 自由行動 + 月会話; 玉座カーラ gets 自由行動 only, because its
+    six script slots allow one more.
+  - Recruiting goes through the Reliance scout rows, which keep their switch / Renown / flag gates.
+  - Dropped with the outside rows: the Grand Festival gate.
+  - On audience days the audience row is used. Jurah's / Mars's / Kalla's throne rows skip that day; Smyrnos's throne
+    row (from 1449/5/8) and audience row are both the game's.
+  - Credna keeps クレール_FW (Saturdays): her temple has no audience row and her throne row starts 1449/9/28.
+  - Aurora is unchanged: no audience row.
+- Every other キャラ row in the file is unchanged (checked by label and scripts against the backup); a second run
+  changes nothing. README "Part 1 recruiting" line updated.
+- Not verified in game: that a throne row with 自由行動 offers the scout talk; Kalla without 月会話 (no monthly talk
+  there).
