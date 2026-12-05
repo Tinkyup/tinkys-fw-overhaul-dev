@@ -8277,3 +8277,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: everything in game (the audience screen, topics, gift / recruit after it, Saturday and Sunday).
   No date gate: the base game's throne row for Credna started 1449/9/28 (before that, Part 1 has Credna's masked rows on
   Mondays / Wednesdays); the audience row has no date condition.
+
+## Gods out of the random free-roam placement (owner 2026-12-05: "They are currently roaming too ... remove them from roaming spots too"; untested)
+- Checked (Hub_000.bin, mod and base): in Part 1 the only Dagsion rows for Jurah / Mars / Smyrnos / Kalla are their
+  audience rows (plus story-chapter rows LED_/DIT_, untouched). So their roaming is the game's random placement (whereabouts
+  帝都ダグシオン in Situation.bin); 0xFB6950 asks 0xFB3D60 per character (see roam_switch_code.py).
+- p1rec/gods_roam_block_code.py (IPS in place; bak_godroam/written.json keeps its records and the hook bytes it replaced,
+  restored on each run; base copy bak_godroam/base.ips):
+  - 0xFB6950 -> bl new stub: PID hash (0x7AC700, FNV-1 64) low 32 bits equal to PID_ジュラ / マーズ / スミルノス / カーラ /
+    クレール and not on the player side (0x6EC820, mask 0xF1) -> 0 (not placed); otherwise b to the previous target (the
+    roam_switch stub 0x1706EA4) with registers and x30 as they came.
+  - The 32-bit compare was checked against all 3246 PID strings in Person.bin: no other PID matches.
+  - 52 records, 8 gaps (0x16B2FA4-0x16EAA64; 12 free gaps left in the binary). Second run: same IPS.
+- Order: run after roam_switch_code.py (it rebuilds the IPS from bak_roamgate and drops this hook); in-place otherwise.
+- Not changed: base-game rows キャラ_A160 'クレール' (room behind the temple, Mon-Fri) and the masked-Credna quest rows
+  (Mon / Wed, IsClairHide); Part 3 temple rows (ISM) and the _FW3部定位置 rows (only once the god has joined).
+- Not verified in game: gods absent on other days; a recruited god still roams.
