@@ -8189,3 +8189,18 @@ Found by comparing every hub table and message file against the game's regular r
   HubXml_Character.bin.zst equal the tree.
 - Tag v1.7.4 points at e172fe9 on branch claude/zen-rubin-6lsua1 (README version 1.7.4). main is not updated.
 - Release notes: release/changelog_1.7.4.md. Every change in it is untested in game.
+
+## Kalla / Mars gift reactions: no standing gesture (owner 2026-12-05; untested)
+- Owner: Kalla's gift talk is mod-made; maybe it gives her a motion that needs her standing.
+- Checked: the base game's GiftReaction entries for Car / Mar are empty placeholders (no attributes). hubfill
+  (p1rec/hubfill/run_gods.py, engine.py) cloned the attributes from another unit's gift line, so each _m01_001 starts
+  with 拠点_会話開始(アクセス先, , EmoLaughLow / EmoTouchNeck / EmoFistPumpHigh / EmoConfident): standing gestures.
+  The base game never passes a seated motion to 拠点_会話開始 (all hub talk starts scanned); it has a no-motion form,
+  拠点_会話開始(アクセス先, ) (LG_1SEO_c06 MID_LGV_1SEO_c06_B04_m01_001).
+- p1rec/throne_gift_still.py (backups p1rec/bak_thronegift/<lang>_GiftReaction.msbt.zst; rebuilds from them each run;
+  run after hubfill/run_gods.py): the 8 Car / Mar gift reactions (BIRTHDAY / LESS / MORE / NORMAL) in USen and CNzh get
+  拠点_会話開始(アクセス先, ). Diffed against the backup: texts equal, only these 8 attribute strings per language changed.
+  EUen is copied from USen by package.sh.
+- Not changed: their monthly talks (LG_1_M02..LG_3_M06) and recruit talks (Scout, 12) also start with gestures
+  (EmoTalk*, EmoProud*, PoseHandWaistStart ...). Not reported as standing; left as they are.
+- Not verified: that the gesture is what stands her up (the FWSit re-sit from the previous entry stays in either case).
