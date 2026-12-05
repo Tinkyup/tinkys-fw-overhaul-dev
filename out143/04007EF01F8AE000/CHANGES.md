@@ -8181,3 +8181,11 @@ Found by comparing every hub table and message file against the game's regular r
   - That the game's function re-applies the pose: it skips when IsIdleMotionName(handle, "IdleSitLoop") is still
     true, so if the gift plays a standing motion without changing her idle name, this does not help.
 - Not tested in game.
+
+## Released: v1.7.4 as a public GitHub release (owner 2026-12-05: "Release it on GitHub once build passes")
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.4, published 2026-12-05T08:31:59Z, marked latest,
+  asset Tinkys.FW.Overhaul.v1.7.4.zip (106119861 bytes, same size as the local build): the package.sh release build of
+  e172fe9 (p1rec/pkg12.log: 4 x "problems [] 0", exit 0). The zip's main IPS (c4f3a3f6...), Hub_000.bin, Skill.bin and
+  HubXml_Character.bin.zst equal the tree.
+- Tag v1.7.4 points at e172fe9 on branch claude/zen-rubin-6lsua1 (README version 1.7.4). main is not updated.
+- Release notes: release/changelog_1.7.4.md. Every change in it is untested in game.
