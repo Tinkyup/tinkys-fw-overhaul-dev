@@ -8002,3 +8002,12 @@ Found by comparing every hub table and message file against the game's regular r
   - Dietrich / Theodora / Fiana: no FWALT rows.
 - package.sh release: 4 x "problems [] 0", exit 0.
 - Not verified in game.
+
+## Released: v1.7.3 as a public GitHub release (owner 2026-12-05: "Release the most latest version")
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.3, published 2026-12-05T03:42:41Z, asset
+  Tinkys.FW.Overhaul.v1.7.3.zip (106112365 bytes): the package.sh release build of c9af9c3 (4 x "problems [] 0", exit 0).
+  Commits after it change only notes and the outfit script's record list. The zip's main IPS has md5 721c317c..., the
+  same as the tree.
+- Tag v1.7.3 points at e663733 on branch claude/zen-rubin-6lsua1, so unlike v1.7.1 / v1.7.2 the tag contains the work.
+  main is not updated.
+- Release notes: release/changelog_1.7.3.md. Every change in today's entries is untested in game.
