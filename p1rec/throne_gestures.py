@@ -1,12 +1,12 @@
-"""Kalla / Mars: no standing gesture while they sit on their thrones, the gestures kept where they stand (owner 2026-12-05).
+"""Kalla / Mars / Credna (Cla, added 2026-12-05: he stood up after a gift / recruit at his audience): no standing gesture while they sit on their thrones, the gestures kept where they stand (owner 2026-12-05).
 Every Part 1 row of theirs that offers a talk (monthly / gift / recruit) is the throne row 玉座カーラ / 玉座マーズ (IdleSitLoop);
 their Part 3 rows (Dagsion free roam, temple ISM_A1x0_3部) stand. hubfill/run_gods.py gave their gift lines (the base game's are
 empty placeholders) and the mod's scout lines start with standing gestures, 拠点_会話開始(アクセス先, , Emo...).
 Base game pattern used: a line in two versions with message conditions, played by whichever holds (GiftReaction
 MID_GiftReaction_Gratitude_MORE_Bon_m01_001 [!セオドラ篇, !3部] / _002 [セオドラ篇, 3部]; condition slots = attribute strings 0-2).
-- GiftReaction (8 per language): _001 gets condition !3部 and 拠点_会話開始(アクセス先, ) (the base game's no-motion form,
+- GiftReaction (12 per language): _001 gets condition !3部 and 拠点_会話開始(アクセス先, ) (the base game's no-motion form,
   LG_1SEO_c06 MID_LGV_1SEO_c06_B04_m01_001); new _002 = the original line (same text and attributes) with condition 3部.
-- Scout (MID_LGV_Scout_Car / Mar_m01..m04): each block _001.._00n becomes the !3部 version (first line 拠点_会話開始(アクセス先, ),
+- Scout (MID_LGV_Scout_Car / Mar / Cla_m01..m04): each block _001.._00n becomes the !3部 version (first line 拠点_会話開始(アクセス先, ),
   talk-start commands on later lines removed); new _00(n+1).._00(2n) = the original lines with condition 3部.
 Backups p1rec/bak_thronegift/<lang>_<file>.msbt.zst (GiftReaction ones made by the earlier throne_gift_still.py, taken before it
 ran); rebuilt from them on every run. Run after hubfill/run_gods.py and the scout builders."""
@@ -22,9 +22,9 @@ def fset(M, i, k, v):
 def nf(M, i): return [fget(M, i, k) for k in range(len(M.atr_pos))]
 def blocks(M, fn):
     if fn == 'GiftReaction':
-        return [['MID_GiftReaction_Gratitude_%s_%s_m01_001' % (k, c)] for c in ('Car', 'Mar') for k in ('BIRTHDAY', 'LESS', 'MORE', 'NORMAL')]
+        return [['MID_GiftReaction_Gratitude_%s_%s_m01_001' % (k, c)] for c in ('Car', 'Mar', 'Cla') for k in ('BIRTHDAY', 'LESS', 'MORE', 'NORMAL')]
     out = []
-    for c in ('Car', 'Mar'):
+    for c in ('Car', 'Mar', 'Cla'):
         for m in ('m01', 'm02', 'm03', 'm04'):
             b = []; n = 1
             while 'MID_LGV_Scout_%s_%s_%03d' % (c, m, n) in M.labels: b.append('MID_LGV_Scout_%s_%s_%03d' % (c, m, n)); n += 1

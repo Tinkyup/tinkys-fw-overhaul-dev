@@ -8444,3 +8444,15 @@ Found by comparing every hub table and message file against the game's regular r
   changes (0x920E80 -> 0xD6C570). By the code, Kalla's Sunday audience should be open on Dietrich's route; cause of the
   report not found (needs a save / what was seen).
 - Not verified: in game (receptionist shows, audience runs for Credna, Saturday and Sunday).
+
+## Credna: no standing gesture in his gift / recruit lines in Part 1 (owner 2026-12-05: he stands up on the throne after a gift or recruiting, like Kalla / Mars did; untested)
+- Checked: Credna's GiftReaction (BIRTHDAY / LESS / MORE / NORMAL _Cla_m01_001) and Scout (MID_LGV_Scout_Cla_m01..m04) lines open
+  with standing talk-start gestures (EmoLaughLow, EmoFistPumpHigh, EmoTalkMiddleStart, PoseHandWaistStart ...), the same form
+  Kalla's / Mars's had before throne_gestures.py. Kalla / Mars now stay seated (owner) although the FWSit re-sit
+  (roam_shops.py) no longer fires: it tests the throne rows 玉座カーラ / 玉座マーズ, which gods_audience_only.py deleted. So
+  the gesture-free lines are what keeps them seated (inferred from the owner's tests, not traced).
+- p1rec/throne_gestures.py (previous throne_gestures.before_credna.py; same backups bak_thronegift/, rebuilds from them):
+  'Cla' added next to 'Car' / 'Mar'. Same split: Part 1 (!3部) line with 拠点_会話開始(アクセス先, ) and later talk-start
+  gestures removed; Part 3 (3部) copy with the original gestures. GiftReaction 888 -> 892, Scout 2395 -> 2403 labels per
+  language (USen, CNzh). Compared with the previous output: only Cla labels differ. Second run: same files.
+- Not verified in game.
