@@ -8029,3 +8029,20 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/gladius_spot.py (backup p1rec/bak_gladspot/): both rows -> (-12.88, 59.0, -90.82, angle -86.35), the base
   game's セオドラ spot. It is shared only with セオドラ (Sunday) and ペペ_FW (Thursday), so it is free on Wednesday. About
   9 m away. Only those two rows' coordinates differ; a second run changes nothing.
+
+## Orpheus: unknown portrait in meals before he joins (owner 2026-12-05; untested)
+- Owner: not recruited yet; in Dagsion talks he has the "unknown Orpheus" portrait (intended), in meals the data-form
+  model (intended) but his normal portrait (wrong).
+- Reasoned from earlier traces (CHANGES 2026-12-03 / 12-05), the meal path was not traced again:
+  - the talk face (0x114DAA0) takes the unit's keys whenever the pool holds a unit of his (any force but 9);
+  - unit keys always carry an army key, 青軍 for every force but 1 / 2 / 3 (0x7F0580);
+  - as a dining guest he has such a unit, so [AID_オルフェウス, !青軍] fails for the face.
+  The meal model passes that test (it shows the data form), so it does not use those keys.
+- p1rec/orpheus_unjoined.py (both AssetTables; backups p1rec/bak_orpheusunjoined/; run after orpheus_army_key.py):
+  rows 6185 / 6195 / 6196 keep their alternatives and also get [AID_オルフェウス, !加入_オルフェウス(, Spine)].
+  Data form, Vision material and the unknown portrait then hold while he has not joined, whatever his army key.
+  Every other cell equals the backup; a second run changes nothing.
+- 加入_<name> is the game's per-character joined variable (made at 0x6877xx; vanilla Variable.bin 条件 read
+  加入_<lord>), and AssetTable 条件 read variables (vanilla AID_ジェスター). That 加入_オルフェウス resolves in an
+  AssetTable 条件 is NOT verified.
+- Side effect: as a guest in battle before joining he also shows the data form.
