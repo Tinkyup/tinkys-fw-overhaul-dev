@@ -26,6 +26,7 @@
 - Mars, Smyrnos, Jurah and Kalla are now recruited inside their temples, on their throne. They no longer stand outside on their holy day, which had kept them away from their own audience.
 - Anna now walks around Dagsion in Part 1 like the other added recruits (from the Grand Festival, while her recruit switch is on), not only on Fridays.
 - Credna, Aswan and Hong Hua no longer drop out of Dagsion when the story marks them as away (Credna from mid-December 1449, Aswan from late November 1449, Hong Hua in Parts 2-3).
+- Capes on pegasi (including Fianna's Part 3 outfit) no longer sink into the pegasus's hindquarters; they rest a little higher.
 
 ### Endings
 - Every unit this mod made recruitable now has an ending in the epilogue: 26 units, including the gods, Solel, Fortuna, Lyrah, Mahna, Anna, Castor, Cleobulus, Myson and Gladius. The gods use the base game's own unused texts; the rest are new, in English and Chinese.

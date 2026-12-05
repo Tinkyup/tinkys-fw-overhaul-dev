@@ -7929,3 +7929,15 @@ Found by comparing every hub table and message file against the game's regular r
   - Her whereabouts were already Dagsion from 1449/3/1, so nothing blocked her in April-May.
   - Correction to what I told the owner: 進行_開始_ダグシオン大剣闘祭_開催 is in scope 日時 (date-driven). The 0 read
     from the save does not show it is off in game.
+
+## Pegasi: hip collider larger and longer, so capes ride higher over the rump (owner 2026-12-05; untested)
+- Owner: Fianna's Part 3 outfit (CD_037y, cape 38 cloth bones, 15 body colliders) on the pegasus: "Cape sinks into the
+  hip of the horse a bit, make it flow a bit higher".
+- Found (game files; this also answers the 12-04 open question: the pegasi DO carry 'col' user data on bones):
+  - BD_273a / 273b / 273x have 21 colliders and the same skeleton and mesh.
+  - Jnt_C_Hip [0.26, -0.2] is a capsule from the hip 0.2 backwards; it covers the rump only to about z -0.7.
+  - Behind that there is no collider: back top 1.43 / 1.385 / 1.30 at z -0.65 / -0.75 / -0.85.
+- capework/pegasus_col.py: Jnt_C_Hip col -> [0.28, -0.42] in all three. Collider top now about 0.12-0.20 above the
+  back down to z -0.85. 6 bytes per file, in place; new files Mods/romfs/Character/BD/273a, 273b, 273x.
+- Affects every rider's cape on a pegasus (Pegasus Knight, Badhbh Cath, Bucephalus).
+- Not verified in game: whether it is enough, or too high close to the rider's back.
