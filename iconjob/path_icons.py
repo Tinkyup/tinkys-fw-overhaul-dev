@@ -54,6 +54,7 @@ def local_bg(a):
     for q in np.unique(k):
         m = bgm & (k == q); bg[k == q] = np.median(rgb[m] if m.any() else rgb[bgm], 0)
     return bg
+FIG_THIN = {}
 def figure(icon, seeds, cut=None):
     """cream picture of a vanilla skill icon (same style): core = pure cream pixels (distance < 40); 8-connected pieces
     holding one of the `seeds` (y, x) are kept; `cut(y, x)` removes background art that touches the figure; the kept
@@ -62,14 +63,23 @@ def figure(icon, seeds, cut=None):
     yy, xx = np.mgrid[0:40, 0:40]
     if cut is not None: t[cut(yy, xx)] = 0
     core = (np.sqrt(((a[..., :3] - CREAM) ** 2).sum(-1)) < 40) & (t > 0); keep = np.zeros(core.shape, bool)
+    thin = np.zeros(core.shape, bool)   # pieces that vanish under a 3x3 erosion (1-2 px streaks): not smoothed
     for sy, sx in seeds:
-        assert core[sy, sx], (icon, sy, sx); st = [(sy, sx)]; keep[sy, sx] = True
+        assert core[sy, sx], (icon, sy, sx); st = [(sy, sx)]; pc = np.zeros(core.shape, bool); pc[sy, sx] = True
         while st:
             cy, cx = st.pop()
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
                     ny, nx = cy + dy, cx + dx
-                    if 0 <= ny < 40 and 0 <= nx < 40 and core[ny, nx] and not keep[ny, nx]: keep[ny, nx] = True; st.append((ny, nx))
+                    if 0 <= ny < 40 and 0 <= nx < 40 and core[ny, nx] and not pc[ny, nx]: pc[ny, nx] = True; st.append((ny, nx))
+        er = pc.copy()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1): er &= np.roll(np.roll(pc, dy, 0), dx, 1)
+        keep |= pc
+        if not er.any(): thin |= pc
+    thin_rim = thin.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1): thin_rim |= np.roll(np.roll(thin, dy, 0), dx, 1)
     rim = keep.copy()
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
@@ -80,6 +90,7 @@ def figure(icon, seeds, cut=None):
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
             inner &= np.roll(np.roll(keep | (rim & (t > 0.2)), dy, 0), dx, 1)
+    FIG_THIN[icon] = m * thin_rim
     return m, np.where(inner | (rim & ~keep & (t > 0.2) & np.roll(keep, 1, 0) & np.roll(keep, -1, 0)), np.maximum(t, 0.35), 1.0)
 def smooth(m, k=4, sigma=1.6):
     """smoother silhouette: upsample k x (bilinear), Gaussian blur (sigma in fine pixels), smoothstep around 0.5,
@@ -147,11 +158,12 @@ ICONS = {   # (source icon, seed points (y, x) of the pieces to keep, cut)
     'IconSkill_SID_FW_神鸵兵の道': ('IconSkill_SID_再移動（駝）', [(20, 15)], None),                  # Caladrius mount head
     'IconSkill_SID_FW_舞者の道': ('IconSkill_SID_神舞', [(30, 20), (16, 22), (12, 6), (27, 2), (24, 35), (34, 8)],
                                   lambda y, x: (y <= 1) | ((y <= 12) & (x >= 10))),                 # dancer, head, sparkles; light arch cut
-    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30)], None)}       # hammer head + handle
+    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30), (16, 2), (30, 17), (37, 15), (38, 35)], None)}
+    # hammer head + handle + fist, and the source's effect streaks (left vertical, lower-left diagonals, by the fist)
 def build():
     ref = SK['IconSkill_SID_戦象兵の道']; out = {}
     for name, (src, seeds, cut) in ICONS.items():
-        m, detail = figure(src, seeds, cut); img = compose(np.minimum(smooth(m), detail)); data = encode(img, ref.size)
+        m, detail = figure(src, seeds, cut); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])); data = encode(img, ref.size)
         back = np.array(bc7view.decode(data, 40, 40, 1), int); err = (np.abs(back - img.astype(int)).max(), round(float(np.abs(back - img.astype(int)).mean()), 2))
         out[name] = (data, img, back, err)
     return out

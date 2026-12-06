@@ -8912,3 +8912,6 @@ Found by comparing every hub table and message file against the game's regular r
   encoder now refits endpoints by least squares (mean channel error 0.75-0.89, max 35-45).
 - Rewritten by iconjob/add_path_icons.py (Icon_Skill.arc.zst, 552 textures, 549 originals byte-identical; second run
   identical). Preview deliver195/path icons preview.png. Build pkg41: 4 x problems [] 0, exit 0.
+- Follow-up (owner: "Blacksmith's path hammer is missing the effect on the bottom left"): the source's effect streaks kept
+  (left vertical streak, lower-left diagonal streaks, the small one by the fist; seeds added); pieces that vanish under a
+  3x3 erosion (1-2 px streaks) are drawn from the source coverage, not smoothed away. Build pkg42: 4 x problems [] 0, exit 0.
