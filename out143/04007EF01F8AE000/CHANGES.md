@@ -9182,3 +9182,20 @@ Found by comparing every hub table and message file against the game's regular r
 - Simulated on the built table, Parts 2 / 3, with and without the king AID: value 1 class body; 3 CD_018 / HD_018 (Part 1);
   4 CD_018y / HD_018y (Part 3); 5 CD_018v (king); Part 2 cutscene with the king AID -> king, Part 3 cutscene -> Part 3 look.
 - Build pkg53: 4 x problems [] 0, exit 0 (zip "Tinkys FW Overhaul v1.8.2.zip" rebuilt locally; not released).
+
+## Saves: Part 3 army takes the Lv 99 clear records (owner 2026-12-06; untested in game)
+- Owner: "why for my save the lv99 army are not being written in part 3 chapter start data?". Answer (save read + earlier
+  traces): cd_lv99.py changed only the clear-data records (89, Lv 99); each save's army is its own copy (Part_Ism_3 /
+  Chapter_Ism_3_3 Lv 50-81, Chapter_Ism_3_1 Lv 50), and the game copies records into the army only when it creates a
+  unit in Parts 1-2 (Carry-Over), never into units already in the army. Choices: "Edit the Part 3 saves", "Whole record".
+- p1rec/p3_army_from_cd.py <in> <out> <names>: every army unit with a record is replaced by a relocated copy of the record
+  object (as ClearData join copies a record into a unit, 0x8F4740); kept from the army unit: unique id, flags word +6..+10
+  (squad bits, state), squad number +70, tail unit number (2 units have no tail). Checks: other units and all clear
+  records unchanged; each replaced unit = its record apart from the kept bytes; output re-read equal.
+- Input: slot 000 = the 'clear data no squads' output. Files: Chapter_Ism_3_1 / 3_2 / 3_3, Part_Ism_3, Route_Ism: 86 of 86
+  army units -> Lv 99 records. Auto not changed (army Lv 71-83, Part not identified). Solel / Lyrah / Gladius are only in
+  the clear data (not in these armies), not added. Zip '000 Part 3 army Lv99.zip' (Obelisk account folder).
+- Found while checking (not changed yet): the Part 3 clear-data store (cleardata_gear_code.py patch B, 0x7186AC) runs only
+  when the chapter-change routine 0x718380 sees [state+0x40] change (w24 = 0 path, 0x7183D4-0x718404; the Eshmel trace
+  calls this the Part change), not at every Part 3 chapter as its docstring / README say. Slot 9 is empty in every slot
+  000 file; whether those saves predate the patch is not known.
