@@ -8593,3 +8593,25 @@ Found by comparing every hub table and message file against the game's regular r
 - README outfit line: 6 alternates, "Bertrand as King of Brezarant" (the game's English name, USen text "King of
   Brezarant"); previous README p1rec/README.before_bertrandalt.md.
 - Not verified: in game; the package-time step asserts its own table checks during the build.
+
+## Part 2: per-chapter copies get their base-game starting items back (owner 2026-12-06, "Vanilla items"; untested)
+- Owner: "all guests units only have a weapon lootbox in their inventory" (Part 2 Ch1: Theodora, Dante).
+- Code trace (2026-12-06, vanilla addresses, checked against the main IPS):
+  - 初期アイテム are added only by unit setup 0x6D3200 (loop 0x6D36B4, add-item 0x6D3F40), always on a unit just reset
+    by 0x6C4B30.
+  - Part 2 deploy loop 0x741740: row flag bit 4 -> 0x6EC820(row person, 0x50); found = existing unit reused, no setup;
+    else a separate copy is built from the row (0x743040 -> 0x6D7A80 -> 0x6D3200). The lookups compare the exact
+    person, so PID_SC30_00_ゲイツ never matches your PID_ゲイツ unit.
+  - With the guest mirror, Unit::Merge 0x6E47A0 mode 1 copies the army unit's item slots over the copy's (the gate
+    0x6E4C60 not fully decoded).
+  - So the 2026-11-24 entry's "those items pile up in their inventories" is not supported by the code; no save or
+    in-game evidence was found either.
+- p1rec/part2_guest_items.py (backup p1rec/bak_p2items/Person.bin; rebuilds from it): the 61 PID_SC30_* rows whose
+  初期アイテム was one weapon box get the base game's list again (e.g. Theodora: マハマドゥの槍, 手槍＋２, 調合薬). Diff
+  vs backup: only those lists; second run identical.
+- The code patch the owner also chose (skip 初期アイテム for a copy whose character is in the army) is not added: no
+  case found where it changes the outcome, and as traced it would also strip the enemy rival copies. Owner 2026-12-06:
+  "don't add".
+- Order: run after guest_copy_personals.py (that script rebuilds Person.bin from its own older backup).
+- Not verified: in game; which call removes the copies at map end (a convoy-duplicate risk already noted for the guest
+  mirror, unchanged here).
