@@ -9083,3 +9083,16 @@ Found by comparing every hub table and message file against the game's regular r
   records; every record of every p1rec/bak_*/written.json present. pkg48 (second attempt; the first stopped on this step's
   own assert, empty list read as [] not None, fixed): 4 x "problems [] 0", exit 0.
 - Not verified in game.
+
+## Orpheus: data form in hub activities after joining (owner 2026-12-06; untested in game)
+- Owner: "orpheus is showing in data form in hub activities like perch and dining even after I recruited him".
+- Cause (reasoned from the 12-05 traces; the meal / perch look path itself not traced): those activities resolve his
+  look from key sets with no army key (person keys 0x7EFCC0 never reach 0x7F0580), so the alternative
+  [AID_オルフェウス, !青軍] of rows 6185 / 6195 / 6196 matched there whether or not he had joined.
+- p1rec/orpheus_hub_join.py (both AssetTables; backups p1rec/bak_orpheushub/; run after orpheus_unjoined.py): that
+  alternative -> [AID_オルフェウス, FW_オルフェウス電子(, Spine)]. The hub stub (orpheus_roam_code.py) writes that variable on
+  every hub load: 1 while he is not on the player side, 0 once he is; a change also invalidates the look cache
+  (0x7ECE40). [AID_オルフェウス, !加入_オルフェウス] (orpheus_unjoined.py) is kept for battles / roaming before he joins.
+  Only those 3 条件 per file differ from the backup; second run changes nothing.
+- Not verified: that 加入_オルフェウス resolves in a 条件. If it does not, his data form before joining outside the hub
+  rests on the variable again (the 12-05 "normal on a different day" case).
