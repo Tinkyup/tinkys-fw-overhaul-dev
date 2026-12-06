@@ -8494,3 +8494,35 @@ Found by comparing every hub table and message file against the game's regular r
 ## Kalla missing from Sunday audiences: not a bug, closed (owner 2026-12-06)
 - Owner: "Kalla is because I already had the audience that week". Matches the code traced earlier (0xFD9550 returns 4 when
   the god's used bit is set). No change made.
+
+## Added units: learnset variety / synergy swaps, 10 units, 28 rows (owner 2026-12-06: audit, "Draft all", "Approve, update save"; untested)
+- Audit (read only): 33 added units (roster 65-91, 100-105). Lists the mod wrote (76-91) compared slot by slot (type + rank)
+  with the vanilla roster lists (gd/x); vanilla units already share a median 62% of their used weapon slots with their
+  closest vanilla list. Near-copies: Hyoushi / Nuzzo 18/21, Solel / Aurora 18/22, Lyrah / Smyrnos 17/22, Eishet's
+  gauntlets = Tahonia's, Maria / Lechner / Hyoushi / Nuzzo one gauntlet set. Synergy gaps: Anna's Sleight of Hand needs
+  Foul Play (only from Trickster mastery, JID_トリックスター); Gilchris Def kit with Luck Fend / Lend Luck; Yanjin's Ward
+  Arrow repeats her class Silence; Gladius crit class without a crit art; Chiara's class Dex gain without a Dex art.
+- p1rec/learnset_variety.py + learnset_variety.json (backup p1rec/bak_variety/Growth.bin; rebuilds from it; second run same
+  file, md5 a88c9450): in-place swap of the skill pointer (+40) of 28 existing rows, type / rank / ids unchanged:
+  - LID_ヒョウシ: Axe C Helm Splitter -> Crash; Fist D Deal Death -> Feint, C Fading Blow -> Knockout, B Razor Fist ->
+    Battle Rush; Command C / A / S Lend Strength / + / ++ -> Lend Luck / + / ++.
+  - LID_ソレル: Lance C Holy Spear -> Protective Spear, B Frozen-Spear Slice -> Graceful Blow; Infantry C Steady Shot ->
+    Avoid Fatality, S Infantry Canto -> Avoid Fatality+; Command C / B / S Lend Magic / + / ++ -> Lend Luck / + / ++.
+  - LID_ライラー: Sword A Heat Haze -> Greater Hexblade; Command C / A Counter Mages / + -> Rein / Rein+.
+  - LID_イシエト: Fist C Jack Hit -> Feint, A Saving Fist -> Revival.
+  - LID_マーナ: Fist D Deal Death -> Cautious Blow, C Fading Blow -> Feint.
+  - LID_ギルキルス: Armor S Luck Fend -> Defense Fend; Command D / A Lend Luck / + -> Lend Defense / +.
+  - LID_ガンシン: Bow A Ward Arrow -> Spirit Bow.  LID_チェイエン: Bow B Arrowcrack -> Spiral Shot.
+  - LID_アンナ: Command D Counter Snipers -> Foul Play.  LID_グラディウス: Sword D Skysplit -> Sunder.
+  - Each new art is taught at that type / rank in another list and not already in that type of the list (asserted).
+    Rows compared to the backup: only those 28 pointers differ. check_class_abilities [], format_check 0 problems.
+  - The story / enemy rows sharing these LIDs change too (Hyoushi 4 rows, Maria 8, Gilchris 3, the others 2 each).
+- Saves: p1rec/learnset_variety_save.py <in> <out> (copies, never writes to the input): in every record of these persons,
+  each old art is replaced by its new one in all skill lists (learned pool, equipped lists); dropped if the new one is
+  already there. A list is only rewritten if rebuilding its ids gives back its stored bytes.
+- Not verified: in game; whether the game itself would teach a changed row to a unit already past its rank (not traced),
+  which is why the saves are swapped; rank letters (D = 3) are assumed.
+  - Run 2026-12-06 on copies of the owner's slots 000-007 (emulator save folder; input untouched): 232 saves read, 194
+    changed, 5377 lists rewritten, 46 files byte-identical; rescan: no old art left in any record (352 Gilchris, 351 each
+    Anna / Maria / Eishet / Yanjin / Chiara / Hyoushi, 66 Solel, 66 Lyrah, 64 Gladius records). Output
+    `000-007 learnset swaps.zip` next to the slots.
