@@ -9391,3 +9391,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.8.4.zip, 149958955 bytes; build log p1rec/pkg64.log: 4 x "problems [] 0", exit 0.
 - Notes: release/changelog_1.8.4.md (Enemy Level Bonus boon, 73 more weapon handles, Maria song with weapons, Eshmel
   recruit look). The player's Eshmel save fix is not in the notes (sent separately).
+
+## Correction: "models that already have a colour mask" (2026-12-06, owner asked about the weapons' colour textures)
+- The 73-model weapon handle entry excluded W1_100*, W2_020*, W2_300, W3_300, W6_000 and W7_000 as already having a colour
+  mask. Checked in the update romfs: their Mat_Wep uses Dress_ColorMask / Dress_ColorMaskEM, but only W6_000 has a _CM
+  texture (slot 0xC06202D8); the others carry BC / MU / NM (/ EM) only. Across all 188 vanilla weapon models the textures
+  are BC / MU / NM, 35 EM, 1 CM (W6_000), 1 BY / EY (W8_165). The handle script makes each _CM itself from the detected
+  grip; nothing was extracted. The five without a CM are not changed yet.

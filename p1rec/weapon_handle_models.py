@@ -57,8 +57,8 @@ for kind, ids in (('sword', 'W1_003 W1_000 W1_001 W1_004 W1_005'), ('lance', 'W2
 # owner 2026-12-06 ("extend the weapon handle color fix to all weapons that have a handle"): every other sword / lance /
 # axe / bow / gauntlet model an AssetTable row puts in hand, except the monster weapons (W1_507 giant, W1_509L/R Titanis,
 # W3_510/W3_510x golem: pre-tinted, weapon_colour_guard.py), the dungeon prop W8_001, models no row uses (W1_300-302,
-# W2_301, W4_300_Bw, W5_300), arrows / quivers, and the models that already have a colour mask (W1_100*, W2_020*, W2_300,
-# W3_300, W6_000, W7_000). Glowing ones (shader DressEM) become Dress_ColorMaskEM (the game's own variant, W3_300).
+# W2_301, W4_300_Bw, W5_300), arrows / quivers, and the models whose material already uses a colour-mask shader (W1_100*,
+# W2_020*, W2_300, W3_300, W6_000, W7_000; correction 2026-12-06: of these only W6_000 has a _CM texture, the rest have none). Glowing ones (shader DressEM) become Dress_ColorMaskEM (the game's own variant, W3_300).
 EXTRA = {'sword': 'W1_006 W1_007 W1_009 W1_010 W1_011 W1_012 W1_013 W1_014 W1_015 W1_016 W1_017 W1_018 W1_019 W1_020 W1_021 W1_022 W1_023 W1_024 W1_025',
          'lance': 'W2_005 W2_006 W2_007 W2_008 W2_009 W2_010 W2_011 W2_012 W2_013 W2_014 W2_015 W2_016 W2_017 W2_018 W2_019 W2_021 W2_022 W2_023 W2_024',
          'axe': 'W3_005 W3_006 W3_007 W3_008 W3_009 W3_010 W3_011 W3_012 W3_013 W3_014 W3_015 W3_016 W3_017 W3_018 W3_020 W3_021 W3_022 W3_023 W3_024 W3_025 W3_026 W3_027',
