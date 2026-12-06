@@ -9019,3 +9019,16 @@ Found by comparing every hub table and message file against the game's regular r
   - Also affects Mars's / Lyrah's dragon class icons (Icon_Job, same self-pointing method, add_mars_icon.py): not changed;
     if they also show blank, the Icon_Job dictionary rule needs tracing in code.
   - Build pkg47: 4 x problems [] 0, exit 0; the zip has no Icon_Skill.arc. Untested in game.
+
+## Stats page: a personal ability shown twice (Dante) (owner 2026-12-06; untested in game)
+- Owner (CN screenshot, Dante Lv 71): personal rows 战场剧作家, 战场剧作家, 尖刻剧评.
+- Cause (data and code checked): the save holds only SID_戦場の作劇 (learned list); his equipped SID_追加演出＋
+  (Dramatic Effect＋) has 同時習得スキル SID_戦場の作劇＋＋ (vanilla data; SID_追加演出 gives ＋), so at runtime the unit
+  list unit+0x6F0 has two personal-type skills (種類 10) with the same name (tiers share the name string). Vanilla has one
+  personal row, so it never showed; pslots.py's rows 2-3 take the 2nd / 3rd personal-type skill.
+- p1rec/pslots.py (previous pslots.before_dedupe.py; in place, re-run): the personal scan skips a 種類-10 skill whose name
+  pointer (Skill +0x20) equals the first or last one already counted. Dante: Stage Directions, 尖刻剧评, empty.
+  IPS: 10219 records, no overlaps, every bak_*/written.json record present; scan disassembled and read back.
+- Not changed: the Abilities menu / battle unit window personal sections (kind-10 walk 0x6D9940, ability_views_code.py)
+  may show the tier too; not checked on screen.
+- Build pkg47: 4 x problems [] 0, exit 0.

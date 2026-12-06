@@ -7,7 +7,9 @@ bak_pslots/orig.json on re-run):
       row+0x48 / row+0x50 (the page object has no spare field).
   page update 0x163EC40: after the personal row is drawn (0x163FF2C), the stub draws the extra rows with the unit's 2nd /
       3rd personal-type skill (Skill +0x68 == 10, from the same list unit+0x6F0 the game scans for the 1st), then the
-      unit's hidden-ability display rows (Skill +0x27A == 0xED, hidden_display.py; owner 2026-12-02), or blank. A unit with
+      unit's hidden-ability display rows (Skill +0x27A == 0xED, hidden_display.py; owner 2026-12-02), or blank.
+      Personal-type skills with the same name as one already counted (tiers, e.g. SID_戦場の作劇 + SID_戦場の作劇＋＋ granted
+      by SID_追加演出＋) are skipped (2026-12-06; previous pslots.before_dedupe.py). A unit with
       no personal gets its first display row in row 0.
   destructor 0x163B7A0 (0x163BD74): deletes the extra rows before the personal row.
   help cursor 0x16474A0: list buffer 0x420 -> 0x4E0 (13 entries); "L_Page00/L_Person01", "/L_Person02" after L_Person00.
@@ -87,7 +89,12 @@ it += [('L', 'row'), 'mov x22,x20', 'cbz w25,{r0}', 'add x8,x20,#0x40', 'ldr x22
        'ldrh w8,[x19,#0x720]', 'and w8,w8,#0x400', 'cbz w8,{pb}',
        'ldr x8,[x19,#0x6f0]', 'ldr x9,[x19,#0x6f8]',
        ('L', 'sa'), 'cmp x8,x9', 'b.hs {pb}', 'ldr w12,[x8]', 'and x13,x12,#0xfff', 'ldr x13,[x11,x13,lsl #3]',
-       'ldrb w13,[x13,#0x68]', 'cmp w13,#0xa', 'b.ne {na}', 'cmp w24,w25', 'b.eq {fa}', 'add w24,w24,#1',
+       'ldrb w10,[x13,#0x68]', 'cmp w10,#0xa', 'b.ne {na}',
+       # 2026-12-06 (Dante showed Stage Directions twice: SID_追加演出＋ grants SID_戦場の作劇＋＋ via 同時習得, and tiers share
+       # one name): a personal-type skill whose name pointer (Skill +0x20) equals the first or the last one counted is skipped
+       'ldr x10,[x13,#0x20]', 'cbz w24,{nf}', 'cmp x10,x14', 'b.eq {na}', 'cmp x10,x15', 'b.eq {na}',
+       ('L', 'nf'), 'cbnz w24,{nl}', 'mov x14,x10', ('L', 'nl'), 'mov x15,x10',
+       'cmp w24,w25', 'b.eq {fa}', 'add w24,w24,#1',
        ('L', 'na'), 'add x8,x8,#4', 'b {sa}',
        ('L', 'fa'), 'cbz w25,{next}', 'mov w21,w12', 'b {draw}',
        ('L', 'pb'), 'sub w24,w25,w24', 'mov w26,#0', 'ldr x8,[x19,#0x6f0]', 'ldr x9,[x19,#0x6f8]',
