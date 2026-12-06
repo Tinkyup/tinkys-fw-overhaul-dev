@@ -9501,3 +9501,11 @@ Found by comparing every hub table and message file against the game's regular r
   deployment path it would have applied the bonus twice and kept it in the group's stored units, stacking on restarts.
 - Not verified in game. Units already stored in an existing skirmish group were made without the bonus; they get it
   when deployed, so a restart now shows it. package.sh release (pkg70): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
+
+## v1.8.5 released (owner 2026-12-06: "Release")
+- GitHub release v1.8.5 (tag at 1c06b20, README 1.8.5), published 2026-12-06T23:26:05Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.5
+- Asset Tinkys.FW.Overhaul.v1.8.5.zip, 149964063 bytes; build log p1rec/pkg71.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.5.md (Enemy Level Bonus: real levels, units with SID_難易度_無効, slider crash and display
+  fixes; water reflections in the SSR folder; Original Difficulty note). README boon lines rewritten (previous
+  p1rec/README.before_185.md). Branch claude/zen-rubin-6lsua1 pushed; main not updated.
