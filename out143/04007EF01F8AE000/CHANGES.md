@@ -9473,3 +9473,13 @@ Found by comparing every hub table and message file against the game's regular r
   level byte +0x1F2 += w16 (max 255) and 0x6D8F40(unit, w16) for the stats; then the replaced 'ldp x23, x8, [x19, #0x10]'.
   The game's +5 is not added to skirmish units. Independent of the other code scripts (own records only); second run
   identical. Not verified in game. package.sh release (pkg69): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
+
+## Finding: dungeon enemies already get the Enemy Level Bonus (2026-12-06, owner: "make it apply to dungeon enemies too"; no code change)
+- Traced: the hub encounter steps 0xDBA670 (0xDBC100 + 0xDBC720: request with the dungeon level from 0xF7B6C0 at
+  request +0x38) and 0xDBA6C0 (each request entry of type 1 = enemy -> 0x1051820(entry, 1)). 0x1051820 builds a new unit
+  with 0x6D8AD0 (0x6D3200 inside copies [[0x220AB10]+0xD] into unit +0x270, 0x6D3574), sets w25 = 1 on that path
+  (0x1051B30) and, for type 1, calls 0x6D9300 (0x1051CD4) = the second Hard bonus function, whose Hard branch is the HB
+  stub (pack_switch_dispos_code.py): boon value added to the stats and, since 1c9e8dd, the level. So dungeon enemies on
+  Hard get it like story enemies (the game's +5 stats as well). The hub model builder 0xCC79A0 (0xCC6F50 path) only picks
+  the symbol's look by level.
+- Inferred from code, not verified in game; the early exit at 0x6D9348-0x6D9364 (same test as 0x6D8460's) was not traced.
