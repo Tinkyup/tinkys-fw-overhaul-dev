@@ -9257,3 +9257,17 @@ Found by comparing every hub table and message file against the game's regular r
   "every Part 3 chapter" was wrong); the game-clear store overwrites every unit still in the army.
 - README "Part 3 in the clear data" rewritten. Not verified: nothing between the final battle and label 31 changes units;
   what 0x8F2280 (called after the restore) writes. Build pkg56: 4 x problems [] 0, exit 0.
+
+## Maria: her own idles only with magic or nothing equipped (owner 2026-12-06; untested in game)
+- Owner: "maria's bow and sword idle are always her unique idle which should only apply when she has magic equipped.
+  this causes severe clipping".
+- Found (update romfs Animation/AB/104FA has only W0 and W4): her body rows' AB_104FA_W# added her own bow idle (W4) for
+  bows; the W0 row was not gated against 剣 / 弓, so swords fell to her W0 idle; the no-outfits Part 3 look rows
+  ([AID_マーナ, 3部, SID_[e]FW_mk_MariaLook, ...], merged into the pack) carried AB_104FA_W0 / AB_104FA_W# with no weapon gate.
+  Weapon keys (rows 677-684): 剣 槍 斧 弓 格闘 黒魔 白魔 特殊.
+- p1rec/outfit_alt_data.py MARIA_CASTOR (package-time; previous outfit_alt_data.before_mariamagic.py): W0 row gated
+  !剣 !槍 !斧 !弓 !格闘 !特殊 (so magic or nothing); body rows b104 / b105 lose AB_104FA_W# (field zeroed); the Part 3 look
+  rows lose their AB_104FA entries and their conditions (with the same gate) are added to the W0 row (17 alternatives).
+  Bows / swords now use the generic AB_999FA sets. Rows 5559-5565 (empty 条件, CD_104/105 with 104FA sets; not known what
+  uses them) not changed.
+- Build pkg58: 4 x problems [] 0, exit 0; built table checked (rows above).

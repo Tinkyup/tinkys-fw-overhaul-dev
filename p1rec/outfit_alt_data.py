@@ -71,6 +71,8 @@ Previous version outfit_alt_data.before_bertp1.py.
 LYRAH_DRAGON (owner 2026-12-06, screenshot: dragon form drawn as a stretched human figure), after the PICKS alternatives:
 every alternative with AID_FW_ライラー gets !JID_FW_ライラー竜 (not those naming JID_FW_ライラー竜), so her outfit rows no
 longer override the dragon class rows 659 / 660. Previous version outfit_alt_data.before_lyrdragon.py.
+MARIA_CASTOR, owner 2026-12-06 (unique idle only with magic or nothing equipped): W0 row also !剣 / !弓; body rows lose AB_104FA_W# (her own bow idle W4); the no-outfits Part 3 look rows lose their AB_104FA entries (W0 joins the gated row). Previous version
+outfit_alt_data.before_mariamagic.py.
 MARIA_CASTOR, owner 2026-12-06 (after a song / dance she went back to her unarmed unique idle, weapons clipping): her W0
 idle row also tests !特殊 (the song items are kind 7). Previous version outfit_alt_data.before_mariasong.py.
 BERTRAND, owner 2026-12-06 follow-up (Part 3 showed the king at values 3 and 5): all king alternatives of row 1722 (also the
@@ -194,7 +196,11 @@ if __name__ == '__main__':
         # gauntlet idle missing from 104FA_W2/W3/W5 fell to her W0 idle instead of the generic AB_999FA_W#. The body rows
         # keep [W#] (as in the base game); W0 goes into a new row just before b104, gated to the same on-foot cases and
         # to not holding 槍 / 斧 / 格闘 (row 677-681 weapon keys).
-        for r in (b104, b105): set_list(ro(r), FN['アニメ'], ['AB_104FA_W#'])
+        # owner 2026-12-06 ("maria's bow and sword idle are always her unique idle which should only apply when she has magic
+        # equipped"): AB_104FA_W# only adds her own bow idle (104FA has W0 and W4 only), so the body rows get no animation
+        # set (field zeroed, like an empty vanilla list); bows fall to the generic AB_999FA_W4. W0 comes from the row below.
+        for r in (b104, b105):
+            fa = FN['アニメ']; K.ptr.pop(ro(r) + fa[3] + 8, None); K.data[ro(r) + fa[3]:ro(r) + fa[3] + fa[2]] = bytes(fa[2])
         set_cond(ro(h104), conds[h104] + [[A, 'FWSW', '!FWT3']])
         set_cond(ro(h105), [a + ['FWT3'] for a in conds[h105]])
         set_cond(ro(b104), conds[b104] + [a + ['!FWT3'] for a in conds[b105]])
@@ -230,7 +236,9 @@ if __name__ == '__main__':
         # to clip"): + !特殊. The look's weapon keys come from the item at unit+0x7A0 (0x7EC58C -> 0x7F0E40 reads its 種類 +0x48 /
         # アセットフラグ +0x1B8; kind 7 -> 特殊, row 684 puts W8_000 in hand); her songs are the kind-7 song items (inferred: that
         # field holds the song / dance item afterwards). With 特殊 she now uses the dancer / generic idles like other dancers.
-        w0cond = [a + ['!槍', '!斧', '!格闘', '!特殊'] for a in cell(K, ro(b104), F0) + cell(K, ro(b105 + 1), F0)]
+        # owner 2026-12-06 ("maria's bow and sword idle are always her unique idle which should only apply when she has magic
+        # equipped"): + !剣 / !弓, so W0 is only for magic (黒魔 / 白魔) or nothing equipped.
+        w0cond = [a + ['!剣', '!槍', '!斧', '!弓', '!格闘', '!特殊'] for a in cell(K, ro(b104), F0) + cell(K, ro(b105 + 1), F0)]
         maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(inst_['count']))
         K2 = IsFile(K.encode()); i2 = Schema(K2).inst[0]
         Merger(K, K2).insert_rows(inst_['name'], None, [i2['rows'] + rs * b104], rs, at_index=b104)
@@ -242,6 +250,21 @@ if __name__ == '__main__':
         struct.pack_into('<H', K.data, ro(w0) + 0x16, maxid + 1)
         for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
         K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
+        # owner 2026-12-06 (same request): the Part 3 look rows from the no-outfits tree ([AID_マーナ, 3部, MariaLook marker, ...],
+        # merged by pack_switch_outfit_data.py) carry AB_104FA_W0 / AB_104FA_W# ungated. Those entries are taken out and
+        # their conditions, with the same weapon gate, become further alternatives of the W0 row.
+        MKL = 'SID_[e]FW_mk_MariaLook'; extra = []
+        for x in range(inst_['count']):
+            an = cell(K, ro(x), FN['アニメ']) or []; cx = cell(K, ro(x), F0) or []
+            if x == w0 or not any(a.startswith('AB_104FA_') for a in an): continue
+            if not cx or not all(MKL in a and '3部' in a for a in cx): continue
+            keep = [a for a in an if not a.startswith('AB_104FA_')]
+            if keep: set_list(ro(x), FN['アニメ'], keep)
+            else:
+                fa = FN['アニメ']; K.ptr.pop(ro(x) + fa[3] + 8, None); K.data[ro(x) + fa[3]:ro(x) + fa[3] + fa[2]] = bytes(fa[2])
+            extra += [a + ['!剣', '!槍', '!斧', '!弓', '!格闘', '!特殊'] for a in cx if a + ['!剣', '!槍', '!斧', '!弓', '!格闘', '!特殊'] not in extra]
+        assert extra, 'Part 3 Maria look rows not found'
+        set_cond(ro(w0), w0cond + extra)
         assert [x for x in range(inst_['count']) if 'AB_104FA_W0' in (cell(K, ro(x), FN['アニメ']) or []) and any('FWSW' in a for a in cell(K, ro(x), F0) or [])] == [w0]
         return dict(h104=h104, h105=h105, maria_w0=w0, b104=b104 + 1, b104new=nb + 1, b105=b105 + 2, mart=mart + 2, c110=c110 + 2,
                     c348=c348 + 2, cb110=cb110 + 2, cb348=cb348 + 2)
