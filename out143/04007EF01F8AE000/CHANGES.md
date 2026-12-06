@@ -8948,8 +8948,8 @@ Found by comparing every hub table and message file against the game's regular r
   replaced in place (same size; a full list rewrite was rejected: the list parser reads the count byte 0x41 as a phantom
   id and a rewrite would re-encode the section); snapshot check.
 - Saves: Obelisk Chamber slots 000 (input = the class-path Lv 99 output, "000 class paths Lv99.zip") and 001-005, plus the
-  emulator's own slot (user/nand/.../04007EF01F8AE000/000). Slots 006 / 007 had no Caladrius Nydine with 5 arts and no
-  change needed for the learnset swap was checked only for the arts pass. Outputs `000-005 Nydine arts.zip` next to the
+  emulator's own slot (user/nand/.../04007EF01F8AE000/000). Slot 006 has no Nydine. Slot 007 (Nydine as Camel Knight /
+  Priest, 2 arts) gets the learnset swap only: `007 Nydine arts.zip` (15 lists, she now equips Lightning Axe, Enrage). Outputs `000-005 Nydine arts.zip` next to the
   Obelisk slots and `000 Nydine arts.zip` next to the emulator slot; inputs untouched. Result: Caladrius Nydine equips
   Barging Order, Power Spike, War Master's Strike, Enrage; her Blacksmith record equips Lightning Axe, Battleblade Strike,
   Barging Order.
