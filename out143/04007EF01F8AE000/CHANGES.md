@@ -8490,3 +8490,7 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: the cause. Code that touches enemy levels / the level number widgets: "Enemies: growths tiered ..." above
   (enemy_level_cap_code.py: enemy cap 255 while Original Difficulty is OFF; WIDGET sites 0x18C4AE0 / 0x18D7630). If it shows
   up again, a save from just before the map is needed.
+
+## Kalla missing from Sunday audiences: not a bug, closed (owner 2026-12-06)
+- Owner: "Kalla is because I already had the audience that week". Matches the code traced earlier (0xFD9550 returns 4 when
+  the god's used bit is set). No change made.
