@@ -8750,3 +8750,11 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/outfit_alt_data.py (previous outfit_alt_data.before_speed.py): the set is built once per line (5 lines). Same
   result: the list is replaced only after the whole expression is evaluated. Other scripts with the same line (carry_boon,
   elite_boon, majide_capeless, nolvcap_boon, orpheus_army_key, orpheus_unjoined) are not in the package path; unchanged.
+
+## Build: make_exclude.py finds the Lyrah copy rows by their first condition (2026-12-06)
+- package.sh (pkg30) stopped in make_exclude.py: `assert INS == list(range(2218, 2222))` got [2218..2222]. It took every
+  AssetTable row mentioning AID_FW_ライラー as one of the four rows lyrah_newpid.py inserted; the Lyrah dragon look row 2222
+  now has the alternative [AID_FW_ライラー, JID_FW_ライラー竜] (lyrah_dragon_data.py).
+- p1rec/make_exclude.py (previous make_exclude.before_lyrahdragon.py): inserted rows = first alternative starting with
+  AID_FW_ライラー. Run on the source: rows edited 28, appended 9 + Part 3 looks 4; the no-outfits AssetTable has the three
+  Lyrah dragon alternatives (rows 659, 660, 2222).

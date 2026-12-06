@@ -28,7 +28,9 @@ nV = V.i['count']; rs = V.t['rs']
 NO_OUTFIT_VANILLA = {2223, 2224, 2226, 2241, 2242, 2244, 3723, 5550, 5635, 5889}
 # rows the include pack inserted inside the vanilla range (lyrah_newpid.py: AID_FW_ライラー copies of 2210-2213 at
 # 2218-2221); every include row after them sits 4 further down than its vanilla / timeskip row
-INS = [r for r in range(M.i['count']) if 'AID_FW_ライラー' in str(rw(M, r)[0])]
+# (2026-12-06: first alternative starting with AID_FW_ライラー; lyrah_dragon_data.py added [AID_FW_ライラー, JID_FW_ライラー竜] as a
+# later alternative of the game's Lyrah dragon look row 2222, which is an edited row, not an inserted one)
+INS = [r for r in range(M.i['count']) if (rw(M, r)[0] or [[None]])[0][0] == 'AID_FW_ライラー']
 assert INS == list(range(2218, 2222)), INS
 mv = lambda m: m - sum(1 for x in INS if x < m)          # include row -> vanilla / timeskip row
 vm = lambda v: v + (len(INS) if v >= INS[0] else 0)      # vanilla row -> include row (P3 below uses vanilla numbers)
