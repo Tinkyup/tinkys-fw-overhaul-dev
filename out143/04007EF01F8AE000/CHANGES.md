@@ -8824,3 +8824,19 @@ Found by comparing every hub table and message file against the game's regular r
   (also the stat numbers) is not changed, so stats keep their size. 1- and 2-digit levels are also drawn at 0.8.
 - Not changed: level numbers in other layouts with their own text boxes (world map squad list, unit select dialog, battle
   EXP screen, class list, etc.; listed in the session scan). Not tested in game.
+
+## Ability help text re-wrapped by real letter width (owner 2026-12-06: text "a bit contracted or stretched to fit in the UI"; untested)
+- Cause (measured, not traced in code): the skill help box (Common.arc Common_UnitInfoStatus T_Help, 346 wide, System font
+  at 22.0) holds 1101 units of the System font (height 70). The mod's help text was wrapped by character count (55 EN /
+  24 CN); with proportional letters 127 EN and 14 CN mod help texts had a line wider than the box, so the game squeezed it.
+  Vanilla: 1 line over per language (MSID_H_Clair3). Widths read from base romfs Font __System.bffnt / __System_CNzh.bffnt
+  (+ __System_Ext) by the new p1rec/fontw/ffnt.py (CWDH + CMAP; kerning ignored, so widths are upper bounds).
+- Skill names were measured too: none wider than any skill name box found (skill list 192 @ 24.5, equip menu, learn result,
+  map popups), EN or CN; vanilla widest names 508 EN / 384 CN units.
+- New p1rec/help_wrap.py (in place; backups p1rec/bak_helpwrap/<lang>_Skill.msbt.zst): only mod-added/changed help texts
+  over the limits (EN 1101 units and <= 55 chars; CN 1104 units = 24 full-width, the owner's limit; <= 3 lines) get new line
+  breaks; words / characters unchanged (checked against the backup). EN greedy word wrap, "Trigger % = X[ ÷ 2]", "N
+  space(s)", "N HP", "(min. N)" never split; CN packs clauses (split after 。，、；：）】), never splits digits. Result: 115 EN
+  + 5 CN re-wrapped; second run identical.
+- Left as they are (still 4 lines at the real width, need shorter wording; proposed to the owner, not applied):
+  MSID_H_FW_UCls_Sar / Sci / Fot / Nuz / Kou / Che / Die / Oly / Naz / Smi.
