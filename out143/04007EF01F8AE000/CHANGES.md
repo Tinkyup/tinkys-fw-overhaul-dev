@@ -9384,3 +9384,10 @@ Found by comparing every hub table and message file against the game's regular r
   With the 'Boons Double Bonus' folder the menu shows double the value; the real bonus reads レベル, so it is not doubled.
 - README: Original Difficulty line, Hard line, new boon line. package.sh release (pkg63): 4 x "problems [] 0", exit 0; the
   zip's IPS and Reward.bin equal out143's.
+
+## v1.8.4 released (owner 2026-12-06: "push to release next version")
+- GitHub release v1.8.4 (tag at 2499591, README 1.8.4), published 2026-12-06T20:43:56Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.4
+- Asset Tinkys.FW.Overhaul.v1.8.4.zip, 149958955 bytes; build log p1rec/pkg64.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.4.md (Enemy Level Bonus boon, 73 more weapon handles, Maria song with weapons, Eshmel
+  recruit look). The player's Eshmel save fix is not in the notes (sent separately).
