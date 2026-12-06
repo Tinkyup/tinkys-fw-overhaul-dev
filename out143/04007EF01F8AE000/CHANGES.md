@@ -8822,6 +8822,8 @@ Found by comparing every hub table and message file against the game's regular r
   only Common.arc holds it. The parents' L_Num overrides set position only (basic usage flag 8; Border / B_Help use 16 for
   size), so the scale applies on all of them (flag meanings read from the override data, not from a spec). Common_StatusNum
   (also the stat numbers) is not changed, so stats keep their size. 1- and 2-digit levels are also drawn at 0.8.
+- Owner 2026-12-06 "Rescale level number to 90%": SC 0.8 -> 0.9 (same script; still 6 bytes vs backup; second run
+  identical). Not tested in game.
 - Not changed: level numbers in other layouts with their own text boxes (world map squad list, unit select dialog, battle
   EXP screen, class list, etc.; listed in the session scan). Not tested in game.
 

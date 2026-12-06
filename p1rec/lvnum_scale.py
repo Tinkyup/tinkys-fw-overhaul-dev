@@ -11,7 +11,7 @@ shrinks toward the middle of its box. Same-size in-place edit of the archive; ba
 (first run); idempotent; diffs against the backup (only those 8 bytes may differ)."""
 import sys, os, struct, shutil, zstandard
 sys.path.insert(0, '/home/claude/exefs'); import sarc, bflyt
-SC = 0.8
+SC = 0.9
 Z = '/home/claude/out143/04007EF01F8AE000/Mods/romfs/Layout/Common.arc.zst'; BK = '/home/claude/p1rec/bak_lvscale/'
 os.makedirs(BK, exist_ok=True)
 if not os.path.exists(BK + 'Common.arc.zst'): shutil.copy(Z, BK + 'Common.arc.zst')
@@ -25,7 +25,8 @@ assert len(hits) == 1; p = hits[0]
 assert b[p + 9] == 0, 'origin'
 assert struct.unpack_from('<ff', b, p + 0x4c) == (136.0, 40.0)
 F32 = struct.unpack('<f', struct.pack('<f', SC))[0]
-assert struct.unpack_from('<ff', b, p + 0x44) in ((1.0, 1.0), (F32, F32))
+OLD = [struct.unpack('<f', struct.pack('<f', v))[0] for v in (0.8,)]   # earlier value (owner 2026-12-06: 0.8 -> 0.9)
+assert struct.unpack_from('<ff', b, p + 0x44) in [(1.0, 1.0), (F32, F32)] + [(v, v) for v in OLD]
 struct.pack_into('<ff', d, s + p + 0x44, SC, SC)
 assert len(d) == len(orig)
 diff = [i for i in range(len(d)) if d[i] != orig[i]] if d != orig else []
