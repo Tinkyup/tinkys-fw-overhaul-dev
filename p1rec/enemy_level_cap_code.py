@@ -148,8 +148,13 @@ G = make_gaps2(gapasm)(0x1000000, 0x1100000)
 core = [('L', 'CP'), 'cbz x0,{cap}', 'ldrb w0,[x0,#0x31]',
         ('L', 'CF'), 'and w0,w0,#1', 'cbnz w0,{cap}',
         'sub sp,sp,#0x20', 'stp x16,x30,[sp]', 'mrs x16,nzcv', 'str x16,[sp,#0x10]', 'bl {elc}', 'mov w0,w16',
-        'ldr x16,[sp,#0x10]', 'msr nzcv,x16', 'ldp x16,x30,[sp]', 'add sp,sp,#0x20',
-        'cbnz w0,{cap}', 'mov w0,#0xff', 'ret', ('L', 'cap'), 'b @%#x' % CAP] + sw_sub('elc', DIFF)
+        # owner 2026-12-06 (guest Theodora Lv 255 with Lv 1 stats, switch OFF): in game the flags were lost through
+        # this path (probe: 0x6D37A0 saw 'not lo' with w9 = 1 < cap). The decision is now made before the flags are
+        # restored, and nothing but loads / b / ret follows the msr, the same shape as CAP (whose identical save works).
+        'cbnz w0,{on}', 'mov w0,#0xff',
+        'ldr x16,[sp,#0x10]', 'msr nzcv,x16', 'ldp x16,x30,[sp]', 'add sp,sp,#0x20', 'ret',
+        ('L', 'on'), 'ldr x16,[sp,#0x10]', 'msr nzcv,x16', 'ldp x16,x30,[sp]', 'add sp,sp,#0x20',
+        ('L', 'cap'), 'b @%#x' % CAP] + sw_sub('elc', DIFF)
 labels, code = G.assemble(core); CP, CF = labels['CP'], labels['CF']
 G2 = make_gaps2(gapasm)(0x1100000, 0x1500000)   # site stubs use only b / bl: any window
 replaced = {}

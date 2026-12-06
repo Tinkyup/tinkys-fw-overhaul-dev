@@ -8526,3 +8526,24 @@ Found by comparing every hub table and message file against the game's regular r
     changed, 5377 lists rewritten, 46 files byte-identical; rescan: no old art left in any record (352 Gilchris, 351 each
     Anna / Maria / Eishet / Yanjin / Chiara / Hyoushi, 66 Solel, 66 Lyrah, 64 Gladius records). Output
     `000-007 learnset swaps.zip` next to the slots.
+
+## Enemy level cap: flags lost through the non-roster path (owner 2026-12-06; probes run in game, fix untested)
+- Report (a user, Dietrich Part 2, Original Difficulty OFF, Carry-Over + Elite Enemies on): guest Theodora (copy row
+  PID_SC30_0x_セオドラ: no roster flag, 相対成長 +1) shows Lv 255 with Lv 1 stats (HP 30 + Guardian 3); "not there in 1.7.1".
+  Owner: "level cap removal for enemies might be having issues when original difficulty switch is at OFF".
+- Probe 1 (deliver195/levelprobe, diagnostic IPS: the non-roster OFF return 255 -> 100 + index of the calling stub):
+  she showed 107 = the CP call of the 0x6D379C stub ('mov w10,#99' of the setup's shown-level clamp, 0x6D3200).
+  On her path (固定表示 0, 相対表示 0) w9 = clamp(level, 1, cap) <= 105 before the 0x6D3798 compare (106), so 107 meant
+  the compare's 'lo' was lost before the csel at 0x6D37A0.
+- Probe 2 (deliver195/levelprobe2: 0x6D37A0 csel -> (lo ? 100 : 0) + min(w9, 99)): she showed 1 = w9 1 with lo clear,
+  so the flags were lost across the 0x6D379C stub's CP call. The same compare / CP call / flag-use pattern sets the real
+  level at 0x6D3578-0x6D35B0 (csinc gt / csel lt): a lost 'gt' gives target 1 -> no level-ups -> Lv 1 stats.
+- Code reading does not show the loss: CP (0x1001048) saved NZCV (mrs/msr) around the Original Difficulty check, which
+  saves x0-x15 / x17 / x18, and the lookup 0x65CD00 only reads. The one structural difference from CAP (0x1003E04, the
+  same mrs/msr save, works for roster units) was a conditional branch (cbnz w0) right after the msr. **Not verified:**
+  why the flags are lost in game (the emulator was not identified; this is the leading guess).
+- p1rec/enemy_level_cap_code.py (pre-change IPS: scratchpad only; the script rebuilds its own records): the non-roster
+  path now decides first ('cbnz w0,on' / 'mov w0,#0xff'), then restores NZCV, then only ldp / add / ret (OFF) or
+  ldp / add / b CAP (ON), the shape of CAP. Results unchanged: OFF 255, ON CAP; roster -> CAP. Second run identical
+  (IPS md5 61fcf2e2). Test IPS: deliver195/levelfixtest/.
+- Not verified: in game (Theodora should get army base + 1 with matching stats and level).
