@@ -8758,3 +8758,14 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/make_exclude.py (previous make_exclude.before_lyrahdragon.py): inserted rows = first alternative starting with
   AID_FW_ライラー. Run on the source: rows edited 28, appended 9 + Part 3 looks 4; the no-outfits AssetTable has the three
   Lyrah dragon alternatives (rows 659, 660, 2222).
+
+## v1.8.0 released (owner 2026-12-06: "Push release as 1.8.0")
+- GitHub release v1.8.0 (tag at b686cc4, README 1.8.0), published 2026-12-06T08:50:41Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.0
+- Asset Tinkys.FW.Overhaul.v1.8.0.zip, 108336476 bytes; build log p1rec/pkg32.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.0.md. Contents (all untested in game at release): Lyrah's dragon form on a fatal blow;
+  Orpheus voice clips cut from his EV18_037 story lines (EN / JP, with lip-sync); perch random happy clips for the added
+  units without a bird clip. Build fixes: outfit_alt_data.py speed, make_exclude.py Lyrah row test.
+- The first `gh release create` with the short target b686cc4 was refused (HTTP 422, target_commitish invalid); the full
+  hash worked.
+- Branch claude/zen-rubin-6lsua1 pushed (b686cc4); main not updated.
