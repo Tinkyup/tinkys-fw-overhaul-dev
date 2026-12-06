@@ -9398,3 +9398,21 @@ Found by comparing every hub table and message file against the game's regular r
   texture (slot 0xC06202D8); the others carry BC / MU / NM (/ EM) only. Across all 188 vanilla weapon models the textures
   are BC / MU / NM, 35 EM, 1 CM (W6_000), 1 BY / EY (W8_165). The handle script makes each _CM itself from the detected
   grip; nothing was extracted. The five without a CM are not changed yet.
+
+## Water reflections: add the draw call the game leaves out (2026-12-06, owner: "this mod works but the water ssr in my mod does not work")
+- Owner sent a working PC-runtime mod (nxrt mod API DLL, water_ssr.c / waterssr.cpp; kept in the session scratchpad, not
+  in the repo). Its checked bytes (108 bytes at 0xB92FA4, vtable words 0x2005808 / 0x2005810 = 0xB939B0 / 0xB939C0) equal
+  our main.mem, so it targets the same code.
+- Correction of the 2026-12-04 water note ("the water's SSR program runs wherever the SSR task runs"): wrong. The TaskSSR
+  draw 0xB92AA0 looks up pass 'SSR' (0xB92FA0), runs the collector 0xA86500 on the list [x26+0x58] (0xB92FD0) and
+  destroys its filter (0xB92FD4-0xB93008), but never calls the dispatcher 0xA86A90; callers.py: 0xA86A90 has 12 callers,
+  none in 0xB92AA0. Every other function that calls the collector and the dispatcher does collect -> cleanup ->
+  dispatcher(list, context) (e.g. 0xB6FBCC / 0xB6FC04, 0xB7E83C / 0xB7E874). So MapWater_ssr never ran, with or without
+  our folders.
+- Fix in the `Screen Space Reflections` folder (p1rec/ssr_on.py, previous ssr_on.before_water.py; folder 2 -> 8 records):
+  0xB9300C `ldr x0,[x21,#8]` (where all three cleanup paths meet) -> b 0x197BAC8: ldr x0,[x26,#0x58]; mov x1,x21;
+  bl 0xA86A90; ldr x0,[x21,#8]; b 0xB93010. x21 / x26 are callee-saved; no caller-saved register is live there. Stub
+  from fwsw.make_gaps2 0x1900000-0x1A00000 (0x1790000-0x1870000 had no gap left). Second run identical; no overlap
+  with any other IPS (used()). Unlike the PC mod, the call does not depend on which filter cleanup path was taken.
+- README row updated (previous p1rec/README.before_waterssr.md). Not verified in game on Switch; the PC mod making the
+  same call is reported working by the owner. package.sh release (pkg65): 4 x "problems [] 0", exit 0; the zip's SSR IPS equals out143's.
