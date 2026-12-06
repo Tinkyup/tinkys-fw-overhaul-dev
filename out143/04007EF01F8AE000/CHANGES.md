@@ -8937,3 +8937,22 @@ Found by comparing every hub table and message file against the game's regular r
   match the source), thin parts' faint tails strengthened (sqrt); the dancer's pale-grey arch rule is skipped there (it
   had zeroed the pale streak tails). Vertical streak now full height; diagonal streaks and corner rays as in the source.
   Build pkg43: 4 x problems [] 0, exit 0.
+
+## Nydine: Spike unequipped, Lightning Axe replaces Spike (owner 2026-12-06; untested in game)
+- Owner: "Unequip one for nydine" (Caladrius lost Combat Arts +1; she had 5 arts equipped) and "give nydine lightning axe in
+  axe proficiency"; session choice "Replace Spike (rank 3)". Approved learnset change.
+- p1rec/nydine_arts.py <in> <out>: Caladrius Nydine records with > 4 equipped arts lose Spike (SID_スパイク / ＋; "High
+  Hit.", covered by Power Spike "High Mt/Hit.") from the equipped list only; snapshot check.
+- p1rec/nydine_laxe.py (backup p1rec/bak_nydlaxe/Growth.bin): Growth.bin LID_ヌディーヌ row (Lv 0, axe, rank 3) SID_スパイク ->
+  SID_雷斧 (only that pointer differs, all lists compared). --saves: every Nydine record SID_スパイク -> SID_雷斧, ＋ -> ＋,
+  replaced in place (same size; a full list rewrite was rejected: the list parser reads the count byte 0x41 as a phantom
+  id and a rewrite would re-encode the section); snapshot check.
+- Saves: Obelisk Chamber slots 000 (input = the class-path Lv 99 output, "000 class paths Lv99.zip") and 001-005, plus the
+  emulator's own slot (user/nand/.../04007EF01F8AE000/000). Slots 006 / 007 had no Caladrius Nydine with 5 arts and no
+  change needed for the learnset swap was checked only for the arts pass. Outputs `000-005 Nydine arts.zip` next to the
+  Obelisk slots and `000 Nydine arts.zip` next to the emulator slot; inputs untouched. Result: Caladrius Nydine equips
+  Barging Order, Power Spike, War Master's Strike, Enrage; her Blacksmith record equips Lightning Axe, Battleblade Strike,
+  Barging Order.
+- Also made: deliver195/magic combat arts.md (owner: list of all magic combat arts on weapons and who can learn them) -
+  arts whose granted skills include SID_魔法攻撃効果: learned ones with every playable learner and rank (Growth.bin via
+  Person.bin learn lists), weapon-granted ones with their weapons (Item.bin 使用スキル).
