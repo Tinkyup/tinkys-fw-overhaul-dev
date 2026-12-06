@@ -66,9 +66,9 @@ def build(texs, template, order=None, nodes=None):
     struct.pack_into('<Q',out,0x40,0x58)
     for i in range(N): struct.pack_into('<Q',out,0x198+8*i,brti_at+0x2a8*i)
     e1=[(0x28,1,1,0),(0x38,1,2,0)]
-    left=N; o=0x198
-    while left:
-        c=min(255,left); e1.append((o,1,c,0)); o+=8*c; left-=c
+    full,rest=divmod(N,255); o=0x198   # full runs of 255 pointers share one entry (repeat count), as the game's files do
+    if full: e1.append((o,full,255,0)); o+=8*255*full
+    if rest: e1.append((o,1,rest,0))
     e1.append((dict_at+0x10,N+1,1,1))
     e1.append((brti_at+0x60,N,3,0x2a8//8-3))
     e1.append((brti_at+0x80,N,2,0x2a8//8-2))

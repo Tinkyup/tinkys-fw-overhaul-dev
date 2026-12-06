@@ -8867,3 +8867,23 @@ Found by comparing every hub table and message file against the game's regular r
   traced. No-difficulty reference tree: these are mod skills, so make_nodiff.py (base-game skills' growths only) leaves
   them; growth rates are not switched in game (owner's choice).
 - README: class growth paths line.
+
+## Class path icons (owner 2026-12-06: "Make sure they have proper icons"; untested in game)
+- Cause: the three new path rows (class_paths.py) have no 表示アイコン, and the game then looks for IconSkill_<SID>, which
+  did not exist -> blank icon. The vanilla Elephant / Charioteer paths use IconSkill_SID_戦象兵の道 / 戦車兵の道 (by ID).
+- Looked at (decoded, first time textures were viewed in this project): the two vanilla path icons are a cream picture of the
+  class's mount (elephant head / horse head) on brown diagonal stripes. New iconjob/bc7view.py (stdlib BC7 decoder, RGBA,
+  Tegra block-linear tiling, PNG writer). Note: the GOB sector order that matches the game's data is
+  x/32*256 + (y%8)/4*128 + (x%32)/16*64 + (y%4)/2*32 + (y%2)*16 + x%16 (bytes; found from the data's empty blocks).
+- New iconjob/path_icons.py (builds the pictures) + iconjob/add_path_icons.py (writes Mods/romfs/Layout/Textures/
+  Icon_Skill.arc.zst, new to the mod; source = the update's file, never modified; rebuilds each run; second run identical):
+  - IconSkill_SID_FW_神鸵兵の道 = the Caladrius mount head from IconSkill_SID_再移動（駝） (the game's （駝） icons);
+    IconSkill_SID_FW_舞者の道 = the dancer from IconSkill_SID_神舞; IconSkill_SID_FW_鍛冶師の道 = the hammer from
+    IconSkill_SID_業師 (Makeshift). Cream pieces cut out by colour (largest pieces, thin light streaks dropped), put on a
+    brown background rebuilt from both vanilla path icons (median per stripe diagonal), Charioteer icon's corner alpha.
+  - Encoded BC7 mode 6 (own encoder), BRTI copied from IconSkill_SID_戦象兵の道 (40x40, BC7 sRGB, 3072 bytes); max decode
+    error per channel 35 / 46 / 35. 549 originals byte-identical; 552 textures.
+  - Preview: deliver195/path icons preview.png (not shipped).
+- iconjob/bntx3.py fix (previous: bntx3.before_rltgroup.py): full runs of 255 texture pointers now share one relocation
+  entry (repeat count), as the game's files do; before, files over 510 textures did not rebuild identically. Now
+  Icon_Skill / Icon_Job / Icon_Item / Icon_System all rebuild byte-identical; add_mars_icon.py output unchanged.
