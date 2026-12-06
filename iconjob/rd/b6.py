@@ -27,6 +27,23 @@ def clean(a, sym, key, thr=60, grow=2, extra=None):
         p = np.pad(out[..., :3], ((1, 1), (1, 1), (0, 0)), mode='edge'); s = sum(p[dy:dy + N, dx:dx + N] for dy in range(3) for dx in range(3)) / 9
         out[..., :3] = np.where(m[..., None], s, out[..., :3])
     return out
+import redesign as RD
+_G0 = (RD.GX.copy(), RD.GY.copy())
+def zoom(fn, s, cx=20, cy=20):
+    """Style pass: draw a design's symbol s times larger about (cx, cy) (every shape primitive reads the global grid)."""
+    def f():
+        gx, gy = cx + (_G0[0] - cx) / s, cy + (_G0[1] - cy) / s
+        RD.GX, RD.GY = gx, gy; g = globals(); g['GX'], g['GY'] = gx, gy
+        try: return fn()
+        finally: RD.GX, RD.GY = _G0; g['GX'], g['GY'] = _G0
+    return f
+def streak(p0, p1, w=2.4):   # long tapered motion streak, thin at p0
+    return tline(np.linspace(p0, p1, 12), 0.4, w)
+def rays(img, cx, cy, n=12, alpha=0.18, r0=4, r1=30, w=3.0, off=0):   # soft light rays behind a figure
+    m = np.zeros(GX.shape, bool)
+    for i in range(n):
+        a = np.radians(off + i * 360 / n); m |= tline([(cx + r0 * np.cos(a), cy + r0 * np.sin(a)), (cx + r1 * np.cos(a), cy + r1 * np.sin(a))], w, 0.6)
+    return paint(img, down(m), CREAM, alpha)
 BADGE = np.zeros((N, N), bool); BADGE[22:, 23:] = True   # bottom-right '+' badge of the "+" source icons
 CL = {
     '狩猟の歌': ('radial', dict(thr=70)),
@@ -134,12 +151,19 @@ def d_headsmans_finish():  # Battlemaster: crit +15 damage, effective vs armored
     img = paint(img, down(line(R(bez((10, 5.5), (7, 12), (7, 16.5), (10, 23.5))), 0.9)), dark(img, 0.75), 0.75)
     img = paint(img, down(star4(32, 8, 5.5, 0.18)), CREAM)
     return img
-def d_tumblers_exit():     # Battlemaster/Infantry: move 3 after combat -> leaping arc arrow over three steps (olive)
+def d_tumblers_exit():     # Battlemaster/Infantry: moves again after combat, crit after a kill -> acrobat in a leap with a somersault streak (olive)
     img = base('ucls_ハルヴィン')
-    arc = bez((7, 30), (9, 6), (29, 4), (31, 23))
-    A = line(arc, 3.2) | poly([(25.5, 21), (36.5, 21), (31, 29.5)])
-    steps = ellipse(7, 35, 3.2, 1.8) | ellipse(19, 35, 3.2, 1.8) | ellipse(31, 35, 3.2, 1.8)
-    img = paint(img, down(A | steps), CREAM)
+    img = paint(img, down(tline(bez((34, 39), (5, 41), (2, 15), n=40), 4.5, 0.6)), CREAM, 0.5)
+    head = circle(30.5, 7.5, 4.4)
+    torso = poly(np.concatenate([bez((25, 10.5), (29, 11), (33, 14), (32, 16)), [(24.5, 26)], bez((24.5, 26), (19, 26), (16, 24), (16.5, 21))]))
+    arms = tline([(30, 13.5), (36, 18), (39.5, 14)], 4.4, 3.2) | tline([(26.5, 12), (19, 9), (14, 2.5)], 4.4, 3.2)
+    legs = tline([(19, 23.5), (10, 22), (3, 26.5)], 5.6, 3.6) | tline([(21.5, 24.5), (16.5, 32), (9, 36.5)], 5.6, 3.6)
+    F = head | torso | arms | legs
+    img = paint(img, down(F), CREAM)
+    dk = dark(img, 0.65)
+    img = paint(img, down(line([(27, 14), (21.5, 22.5)], 0.9) | line([(17, 22), (23.5, 24.8)], 0.9) | line([(29.5, 12.5), (32.5, 14.5)], 0.8)), dk, 0.75)
+    img = paint(img, down(streak((1, 8), (12, 12), 2.4) | streak((23, 39), (33, 33), 2.2)), CREAM, 0.8)
+    img = paint(img, down(star4(35, 30, 4.5, 0.2)), CREAM)
     return img
 def d_immovable_blade():   # Castle Knight: Shld+3 to allies, sure hit -> sword driven into a castle stone block (dark red)
     img = base('ucls_ダイトウ')
@@ -164,28 +188,36 @@ def d_crimson_requiem():   # Druid: hits inflict Slow; survive at 1 HP -> rose w
     img = paint(img, down(head | stem | leaf | sep | pet), CREAM)
     img = paint(img, down(det & head), dark(img, 0.7), 0.9)
     return img
-def d_unseen_arrow():      # Bow Knight: cannot be countered, Slow -> arrow fading to nothing behind (blue)
+def d_unseen_arrow():      # Bow Knight: cannot be countered, Slow -> arrow whose tail fades into long streaks (blue)
     img = base('ucls_リリアン')
     R = lambda p: rot(p, 20, 20, 40)
-    head = poly(R([(36, 20), (27, 14.5), (29, 20), (27, 25.5)]))
-    sh = line(R([(15, 20), (29, 20)]), 2.6)
+    head = poly(R([(39, 20), (28, 13), (30.5, 20), (28, 27)]))
+    sh = line(R([(12, 20), (31, 20)]), 3.2)
     img = paint(img, down(head | sh), CREAM)
-    for i, (x0, x1, al) in enumerate(((10, 13.5, 0.75), (5.5, 8.5, 0.5), (1.5, 4, 0.28))):
-        img = paint(img, down(line(R([(x0, 20), (x1, 20)]), 2.6)), CREAM, al)
-    for i, (x, al) in enumerate(((9, 0.45),)):
-        fl = poly(R([(x, 20), (x - 4, 14.5), (x + 1, 14.5), (x + 5, 20), (x + 1, 25.5), (x - 4, 25.5)]))
-        img = paint(img, down(fl), CREAM, al)
-    for (a, b) in (((22, 10), (30, 10)), ((20, 30), (27, 30))):
-        img = paint(img, down(line(R([a, b]), 1.4)), CREAM, 0.55)
+    img = paint(img, down(line(R([(30, 20), (36, 20)]), 0.9)), dark(img, 0.7), 0.7)
+    fl = poly(R([(9, 20), (3, 13), (9, 13.5), (15, 20), (9, 26.5), (3, 27)]))
+    img = paint(img, down(fl), CREAM, 0.45)
+    for (a, b, w, al) in (((-2, 20), (11, 20), 3.0, 0.6), ((2, 11), (22, 11), 2.2, 0.55), ((0, 29), (19, 29), 2.2, 0.55), ((10, 6), (24, 6), 1.6, 0.4)):
+        img = paint(img, down(tline(R(np.linspace(a, b, 10)), 0.4, w)), CREAM, al)
     return img
-def d_kings_road():        # Shadow Seeker: -2 terrain cost, avoid -> winding road to a bright horizon (olive)
+def d_kings_road():        # Shadow Seeker: -2 terrain cost, avoid -> roadside milestone with a carved crown, road curving away (olive)
     img = base('ucls_ペペ')
-    c = bez((20, 40), (34, 28), (6, 21), (21, 10), n=60)
-    road = tline(c, 17, 3.0)
+    c = bez((44, 44), (26, 30), (40, 18), (25, 6), n=60)
+    road = tline(c, 20, 2.5)
+    img = paint(img, down(road), CREAM, 0.7)
+    dk = dark(img, 0.6)
     dash = np.zeros(GX.shape, bool)
-    for i in range(0, 52, 8): dash |= tline(c[i:i + 5], 1.8, 1.0)
-    img = paint(img, down(road), CREAM); img = paint(img, down(dash & road), dark(img, 0.75), 0.95)
-    img = paint(img, down(star4(21, 6, 5.5, 0.2) | star4(33, 11, 3, 0.25)), CREAM)
+    for i in range(0, 50, 9): dash |= tline(c[i:i + 5], 1.6, 0.8)
+    img = paint(img, down(dash & road), dk, 0.6)
+    st = rect(4, 19, 21, 36) | ellipse(12.5, 19.5, 8.5, 7)
+    base_ = poly([(1, 40), (3, 35), (22, 35), (24, 40)])
+    img = paint(img, down(dil(st | base_, 0.9)), dk, 0.6)
+    img = paint(img, down(st | base_), CREAM)
+    img = paint(img, down(rect(17.5, 16, 21, 35) & st), dk, 0.22)
+    crown = poly([(7, 29), (6.5, 19.5), (10, 23.5), (12.5, 17), (15, 23.5), (18.5, 19.5), (18, 29)]) | rect(7, 30, 18, 32)
+    img = paint(img, down(crown | line([(4, 35.2), (21, 35.2)], 1.0)), dk, 0.9)
+    img = paint(img, down(circle(12.5, 26, 1.2)), CREAM)
+    img = paint(img, down(star4(31, 4.5, 4, 0.22) | star4(6, 6, 3.5, 0.25)), CREAM)
     return img
 def d_unstoppable():       # Great Knight: sure hit, no crits taken -> charging ram's head with curled horns (red, horizontal)
     img = base('ucls_ライサンダー')
@@ -194,7 +226,7 @@ def d_unstoppable():       # Great Knight: sure hit, no crits taken -> charging 
                                   bez((33, 25), (28, 25), (25, 28), (21, 33)), bez((21, 33), (17, 34), (13, 30), (11, 24))])))
     th = np.radians(np.linspace(-100, -100 - 330, 80)); r = np.linspace(8.5, 3.2, 80)
     horn = tline(R(np.stack([15 + r * np.cos(th), 18 + r * np.sin(th)], 1)), 5.2, 2.6)
-    sp = line([(1.5, 9), (8, 9)], 2.0) | line([(1.5, 33), (8, 33)], 2.0) | line([(1.5, 21), (5, 21)], 1.6)
+    sp = streak((0, 7), (13, 8), 2.4) | streak((0, 33), (13, 31), 2.4) | streak((0, 20), (8, 20), 2.0)
     dk = dark(img, 0.6)
     img = paint(img, down(head | sp), CREAM)
     img = paint(img, down(dil(horn, 0.9) & head), dk, 0.9)
@@ -212,16 +244,20 @@ def d_sure_footed_steed(): # Orichaldia: -2 terrain cost, no crits taken -> hors
     img = paint(img, down(U), CREAM); img = paint(img, down(holes), dark(img, 0.7), 0.95)
     img = paint(img, down(star4(20, 7, 5, 0.2) | star4(33, 33, 3.5, 0.25) | star4(7, 33, 3.5, 0.25)), CREAM)
     return img
-def d_profit_margin():     # Trickster: Lck+2 per kill -> coin stack with a rising arrow (dark teal, horizontal)
+def d_profit_margin():     # Trickster: Lck+2 per kill, halves foe's Hit -> bulging coin purse tied with a cord, coins spilling (dark teal)
     img = base('ucls_アンナ')
-    dk = dark(img, 0.8); C = np.zeros(GX.shape, bool); sep = np.zeros(GX.shape, bool)
-    for i in range(4):
-        y = 33 - 5 * i; C |= ellipse(13, y, 9, 3.2) | rect(4, y - 5, 22, y); 
-        if i: sep |= line(bez((4, y), (13, y + 4.4), (22, y)), 0.9)
-    top = ellipse(13, 13, 9, 3.2); C |= top
-    face = (ellipse(13, 13, 6.6, 2.0) & ~ellipse(13, 13, 5.2, 1.2))
-    arw = line([(24, 30), (28, 22), (31, 25), (34.5, 13)], 2.6) | poly([(30.5, 13.5), (37.5, 8), (37.5, 16.5)])
-    img = paint(img, down(C | arw), CREAM); img = paint(img, down((sep | face) & C), dk, 0.95)
+    bag = poly(np.concatenate([bez((16, 12), (6, 17), (3, 30), (9, 35)), bez((9, 35), (14, 38.5), (24, 38.5), (29, 35)), bez((29, 35), (34, 30), (31, 17), (23, 12))]))
+    top = poly(np.concatenate([bez((16.5, 12), (12, 7), (11, 3), (14, 2.5)), [(17, 5), (19.5, 1.5), (22, 5), (25, 2.5)], bez((25, 2.5), (28, 3), (27, 8), (22.5, 12))]))
+    coins = ellipse(31, 35.5, 5.2, 2.6, -10) | ellipse(35, 29.5, 3.6, 3.8) | ellipse(26, 38.5, 4.6, 2.2, 5)
+    img = paint(img, down(bag | top | coins), CREAM)
+    dk = dark(img, 0.6)
+    cord = line([(14.5, 12), (24.5, 12)], 2.0)
+    folds = line(bez((17, 14), (13, 22), (12, 32)), 0.9) | line(bez((22, 14), (25, 22), (25, 31)), 0.9) | line(bez((15, 6), (16.5, 9), (17, 11)), 0.8) | line(bez((23.5, 6), (22.5, 9), (22, 11)), 0.8)
+    rims = (ellipse(31, 35.5, 5.2, 2.6, -10) & ~ellipse(31, 35.3, 4.0, 1.6, -10)) | (ellipse(35, 29.5, 3.6, 3.8) & ~ellipse(35, 29.5, 2.4, 2.6)) | line([(22, 36.4), (30, 37.0)], 0.0)
+    img = paint(img, down(folds & bag), dk, 0.8); img = paint(img, down(dil(coins, 0.8) & bag & ~coins), dk, 0.9)
+    img = paint(img, down(rims), dk, 0.75); img = paint(img, down(cord), dk, 0.95)
+    img = paint(img, down(tline([(24, 12), (29, 15), (30.5, 20)], 2.0, 1.4) | circle(30.6, 21, 1.5)), CREAM)
+    img = paint(img, down(star4(9, 9, 6, 0.18) | star4(36, 21, 3.0, 0.25)), CREAM)
     return img
 def d_drunken_fist():      # War Monk: free healing, avoid -> tilted sake gourd with a cord (teal burst)
     img = base('ucls_ヨーカイ')
@@ -273,7 +309,7 @@ def d_rolling_fortress():  # Charioteer: no crits taken, counter at any range ->
     img = paint(img, down(T), CREAM); img = paint(img, down(det), dk, 0.95)
     img = paint(img, down(dil(wh, 1.0)), dk, 0.9); img = paint(img, down(wh), CREAM)
     img = paint(img, down(circle(14, 32.5, 1.6) | circle(26, 32.5, 1.6)), dk, 0.95)
-    img = paint(img, down(line([(1.5, 18), (6.5, 18)], 1.8) | line([(1.5, 25), (6, 25)], 1.8)), CREAM)
+    img = paint(img, down(streak((0, 17), (8, 17), 2.2) | streak((0, 24), (7, 24), 2.0)), CREAM, 0.85)
     return img
 def d_unending_vigil():    # The Eternal: heal after combat, no follow-up taken -> lit candle on a dish (dark teal ring)
     img = base('ucls_イシエト')
@@ -295,25 +331,44 @@ def d_kings_order():       # King's Order: allies within 2 spaces act again -> r
     img = paint(img, glow(G, 1.6) * 1.2, (255, 150, 120), 0.8); img = paint(img, G, CREAM)
     img = paint(img, down(circle(20, 25.5, 2.2) | line([(9, 30.2), (31, 30.2)], 0.9)), (170, 40, 40), 0.95)
     return img
-def d_iron_litany():       # Iron Litany: Str+2, Mag+2 per kill -> loop of prayer beads with a tassel (dark teal)
+def d_iron_litany():       # Iron Litany: Str+2, Mag+2 per kill -> stone wayside cross bound with iron bands, softly glowing (dark teal)
     img = base('鉄経')
-    B = np.zeros(GX.shape, bool)
-    for i in range(14):
-        a = np.radians(90 + i * 360 / 14 + 360 / 28)
-        B |= circle(20 + 11 * np.cos(a), 16.5 + 11 * np.sin(a), 2.35)
-    B |= circle(20, 28.5, 2.9)
-    tas = poly([(20, 30), (24, 38), (16, 38)])
-    img = paint(img, down(B | tas), CREAM)
-    img = paint(img, down(line([(20, 33), (20, 37.5)], 0.8)), dark(img, 0.7), 0.8)
-    return img
-def d_huntress_tally():    # Bow Adept: strikes first, Dex+2 per kill -> tally marks under an arrow (blue)
-    img = base('ucls_チェイエン')
-    T = np.zeros(GX.shape, bool)
-    for x in (11, 17, 23, 29): T |= line([(x, 18), (x, 35)], 2.8)
-    sl = line([(6, 32), (34, 21)], 2.8)
-    ar = line([(6, 9), (29, 9)], 2.6) | poly([(36, 9), (28, 4.5), (28, 13.5)]) | poly([(4, 4.5), (9, 4.5), (12, 9), (9, 13.5), (4, 13.5), (7, 9)])
+    X = rect(16.5, 2, 23.5, 34) | rect(6, 10, 34, 17)
+    st = poly([(10, 39.5), (12, 33.5), (28, 33.5), (30, 39.5)])
+    G = down(X | st)
+    img = paint(img, glow(G, 2.6) * 1.2, CREAM, 0.35)
+    img = paint(img, G, CREAM)
     dk = dark(img, 0.6)
-    img = paint(img, down(T), CREAM); img = paint(img, down(dil(sl, 1.0) & T), dk, 0.95); img = paint(img, down(sl | ar), CREAM)
+    bands = rect(16.5, 24.5, 23.5, 27.5) | rect(10.5, 10, 13.5, 17) | rect(26.5, 10, 29.5, 17)
+    inner = rect(16.5, 25.6, 23.5, 26.4) | rect(11.6, 10, 12.4, 17) | rect(27.6, 10, 28.4, 17)
+    img = paint(img, down(bands), dk, 0.9); img = paint(img, down(inner), CREAM, 0.5)
+    chips = line([(6, 13), (8, 14)], 0.8) | line([(21.5, 31), (23.5, 30)], 0.8) | line([(12, 36.5), (28, 36.5)], 0.9) | line([(18, 5), (19.5, 7)], 0.8)
+    img = paint(img, down(chips), dk, 0.6)
+    img = paint(img, down((rect(21.5, 2, 23.5, 34) | rect(6, 15, 34, 17)) & X), dk, 0.18)
+    img = paint(img, down(star4(20, 13.5, 3.2, 0.3)), dk, 0.55)
+    return img
+def d_huntress_tally():    # Bow Adept: strikes first, Dex+2 per kill -> leather quiver full of arrows, tally notches cut in its strap (blue)
+    img = base('ucls_チェイエン')
+    R = lambda p: rot(p, 18, 22, -20)
+    tube = poly(R(np.concatenate([[(11, 14), (25, 14)], bez((25, 14), (25.5, 30), (24, 38), (18, 39.5)), bez((18, 39.5), (12, 38), (10.5, 30), (11, 14))])))
+    dk = dark(img, 0.6)
+    sc = R(bez((25, 16), (40, 18), (38, 34), (24.5, 34), n=60))
+    strap = tline(sc, 3.6, 3.6)
+    img = paint(img, down(dil(strap, 0.9)), dk, 0.6); img = paint(img, down(strap), CREAM)
+    notch = np.zeros(GX.shape, bool)
+    for k in (14, 20, 26, 32, 38):
+        p = sc[k]; d = sc[k + 1] - sc[k - 1]; n = np.array([-d[1], d[0]]) / np.hypot(*d) * 1.5; notch |= line([p - n, p + n], 0.9)
+    img = paint(img, down(notch & strap), dk, 0.95)
+    arrows = np.zeros(GX.shape, bool); fl = []
+    for x, h in ((13.5, 4), (18, 0.5), (22.5, 3)):
+        arrows |= line(R([(x, 14), (x, h + 6)]), 1.8)
+        f = poly(R([(x, h), (x - 2.6, h + 3), (x - 2.6, h + 8), (x, h + 6), (x + 2.6, h + 8), (x + 2.6, h + 3)])); arrows |= f; fl.append(f)
+    img = paint(img, down(arrows), CREAM)
+    img = paint(img, down(line(R([(13.5, 3), (13.5, 11)]), 0.7) | line(R([(18, -0.5), (18, 7.5)]), 0.7) | line(R([(22.5, 2), (22.5, 10)]), 0.7)), dk, 0.8)
+    img = paint(img, down(dil(tube, 0.9) & ~tube), dk, 0.8)
+    img = paint(img, down(tube), CREAM)
+    img = paint(img, down(line(R([(11, 17.5), (25, 17.5)]), 1.1) | line(R([(11.3, 33), (24.7, 33)]), 1.1) | line(R([(14, 20.5), (14, 30.5)]), 0.8) | line(R([(22, 20.5), (22, 30.5)]), 0.8)), dk, 0.85)
+    img = paint(img, down(star4(7, 31, 4.5, 0.2)), CREAM)
     return img
 def d_cheap_shot():        # Cheap Shot: halves foe's Def -> shield broken in two halves (crimson)
     img = base('奇手')
@@ -325,14 +380,22 @@ def d_cheap_shot():        # Cheap Shot: halves foe's Def -> shield broken in tw
     img = paint(img, down(S), CREAM)
     img = paint(img, down(star4(20, 3.5, 4, 0.25)), CREAM)
     return img
-def d_solomons_key():      # Solomon's Key: act again after healing -> ornate key with a sparkle (green)
+def d_solomons_key():      # Solomon's Key: acts again after healing -> glowing talisman disc on a chain, engraved with a seal (green)
     img = base('王鍵')
-    bow = ring(12.5, 12.5, 6.4, 3.4)
-    for a in (45 + 180, 45 + 90, 45 - 90): r = np.radians(a); bow |= circle(12.5 + 7.6 * np.cos(r), 12.5 + 7.6 * np.sin(r), 2.4)
-    sh = line([(17, 17), (33, 33)], 3.4)
-    teeth = line([(30.5, 30.5), (35, 26)], 3.2) | line([(26, 26), (29.5, 22.5)], 3.0)
-    img = paint(img, down(bow | sh | teeth), CREAM)
-    img = paint(img, down(star4(31, 9, 5.5, 0.2) | star4(8, 31, 3.5, 0.25)), CREAM)
+    ch = np.zeros(GX.shape, bool)
+    for a, b in (((4, -1), (18, 10.5)), ((36, -1), (22, 10.5))):
+        for t in np.linspace(0, 1, 6)[:-1]:
+            p = np.array(a) + (np.array(b) - a) * (t + 0.1); ch |= ring(*p, 1.4, 1.1)
+    G = down(circle(20, 25, 12.5))
+    img = paint(img, glow(G, 2.4) * 1.5, CREAM, 0.55)
+    img = paint(img, down(ch | ring(20, 11.5, 2.0, 1.4)), CREAM)
+    img = paint(img, G, CREAM)
+    dk = dark(img, 0.6)
+    seal = ring(20, 25, 10.4, 1.0) | ring(20, 25, 3.2, 0.9) | (star4(20, 25, 9, 0.2) & ~circle(20, 25, 3.7)) | (poly(rot(np.array([(20, 19), (21, 24), (20, 31), (19, 24)]), 20, 25, 45)) & ~circle(20, 25, 3.7))
+    dots = np.zeros(GX.shape, bool)
+    for i in range(4): a = np.radians(45 + 90 * i); dots |= circle(20 + 7.4 * np.cos(a), 25 + 7.4 * np.sin(a), 0.9)
+    img = paint(img, down(seal | dots), dk, 0.9)
+    img = paint(img, down(star4(32, 9, 4, 0.22) | star4(7, 33, 3, 0.25)), CREAM)
     return img
 def d_divine_awakening():  # Divine Awakening: all stats up -> halo ring with two small wings and rays (red burst, generic Enemy icon)
     img = base('神力の覚醒_習得')
@@ -353,12 +416,12 @@ def d_divine_awakening():  # Divine Awakening: all stats up -> halo ring with tw
     img = paint(img, down(halo | rays), CREAM)
     img = paint(img, down(star4(20, 34, 4.5, 0.22)), CREAM)
     return img
-DESIGNS = [('狩猟の歌', d_hunting_chant), ('cls_ホーリーランサー', d_sacred_vigil), ('cls_踊り子', d_encore_step),
-           ('cls_ジ・アプサラス', d_celestial_rhythm), ('cls_セーレ', d_blessed_flight), ('cls_ザ・ブレイド', d_blade_gods_edge),
+DESIGNS = [('狩猟の歌', zoom(d_hunting_chant, 1.06, 20, 22)), ('cls_ホーリーランサー', zoom(d_sacred_vigil, 1.1, 20, 20)), ('cls_踊り子', zoom(d_encore_step, 1.06, 20, 22)),
+           ('cls_ジ・アプサラス', zoom(d_celestial_rhythm, 1.15, 20, 20)), ('cls_セーレ', zoom(d_blessed_flight, 1.15, 20, 20)), ('cls_ザ・ブレイド', zoom(d_blade_gods_edge, 1.06, 20, 20)),
            ('ucls_ベルトラン', d_headsmans_finish), ('ucls_ハルヴィン', d_tumblers_exit), ('ucls_ダイトウ', d_immovable_blade),
-           ('ucls_コウカ', d_crimson_requiem), ('ucls_リリアン', d_unseen_arrow), ('ucls_ペペ', d_kings_road),
-           ('ucls_ライサンダー', d_unstoppable), ('ucls_キリーク', d_sure_footed_steed), ('ucls_アンナ', d_profit_margin),
-           ('ucls_ヨーカイ', d_drunken_fist), ('ucls_クレール', d_forge_hammer), ('ucls_セテス', d_bishops_blessing),
-           ('ucls_ベンディッツ', d_rolling_fortress), ('ucls_イシエト', d_unending_vigil), ('王命', d_kings_order),
+           ('ucls_コウカ', zoom(d_crimson_requiem, 1.15, 19, 21)), ('ucls_リリアン', d_unseen_arrow), ('ucls_ペペ', d_kings_road),
+           ('ucls_ライサンダー', d_unstoppable), ('ucls_キリーク', zoom(d_sure_footed_steed, 1.1, 20, 20)), ('ucls_アンナ', d_profit_margin),
+           ('ucls_ヨーカイ', zoom(d_drunken_fist, 1.08, 20, 21)), ('ucls_クレール', zoom(d_forge_hammer, 1.06, 20, 20)), ('ucls_セテス', zoom(d_bishops_blessing, 1.12, 20, 19)),
+           ('ucls_ベンディッツ', d_rolling_fortress), ('ucls_イシエト', zoom(d_unending_vigil, 1.08, 20, 19)), ('王命', d_kings_order),
            ('鉄経', d_iron_litany), ('ucls_チェイエン', d_huntress_tally), ('奇手', d_cheap_shot), ('王鍵', d_solomons_key),
            ('神力の覚醒_習得', d_divine_awakening)]

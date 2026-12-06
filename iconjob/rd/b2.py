@@ -30,18 +30,22 @@ def mapstyle(srcname, F, ow=2.0):     # map status style: coloured fill, dark ou
     return paint(img, down(F), fill)
 def noplus(a):                       # paint over the source's '+' badge so clean_bg removes it with the picture
     a = a.copy(); a[26:39, 26:39, :3] = CREAM; return a
+def streak(p0, p1, p2, w=2.6):        # long tapered motion stroke
+    return tline(bez(p0, p1, p2, n=24), w, 0.5)
 def closed(pts): pts = np.asarray(pts, float); return np.vstack([pts, pts[:1]])
 
 # ---------------- designs
-def d_sleight_of_hand():    # Anna: buffs after Foul Play -> three fanned playing cards, front card with a diamond (teal streaks)
+def d_sleight_of_hand():    # Anna: buffs after Foul Play -> a dagger flipped through the air, long arc streaks (teal streaks)
     a = src('IconSkill_SID_影晦まし'); a[..., :3] = paint(a.copy(), down(poly([(3, 3), (24, 3), (24, 27), (38, 38), (38, 41), (3, 41)])), CREAM)[..., :3]
     img = clean_h(a, CREAM, thr=80, grow=2)
-    M = np.zeros(GX.shape, bool)
-    for deg in (-28, 28, 0):
-        c = rrect(20, 18, 14, 20, 2.2); c = rot(c, 20, 35, deg); M = over(M, poly(c), 1.3)
-    dia = poly([(20, 12), (24, 18), (20, 24), (16, 18)])
-    sp = star4(33, 7, 5, 0.2)
-    img = paint(img, down((M & ~dia) | sp), CREAM)
+    R = lambda p: rot(p, 20, 20, -40)
+    D = poly(R([(20, -1), (24, 5), (23.6, 23), (16.4, 23), (16, 5)])) | poly(R(rrect(20, 24.5, 18, 3.6, 1.5)))
+    D |= poly(R(rrect(20, 30.5, 4.6, 9, 1.8))) | circle(*R([(20, 36.5)])[0], 3.0)
+    cuts = line(R([(20, 5), (20, 21)]), 1.2) | line(R([(18.5, 28.5), (21.5, 30)]), 0.9) | line(R([(18.5, 31.5), (21.5, 33)]), 0.9)
+    arc = streak((9, 37), (1, 22), (10, 7), 3.0) | streak((31, 4), (40, 16), (31, 32), 3.0)
+    sp = star4(33, 33, 4.5, 0.2)
+    img = paint(img, down(arc), CREAM, 0.75)
+    img = paint(img, down((D & ~cuts) | sp), CREAM)
     return img
 
 def d_moonlit_refrain():    # song buff -> beamed eighth notes under a small crescent moon (blue rings)
@@ -56,36 +60,59 @@ def d_moonlit_refrain():    # song buff -> beamed eighth notes under a small cre
 
 def d_dragons_descent():    # Bau Lord: Str+3, Def+2 -> lance diving down between dragon wings (dark dragon frame)
     img = clean_bg(src('IconDragon^q'), CREAM, 'ring')
-    L = line([(20, 3), (20, 25)], 3.2) | poly([(15.5, 24), (24.5, 24), (20, 37)])
-    W = np.zeros(GX.shape, bool)
+    L = line([(20, 1), (20, 25)], 3.6) | poly([(15, 23.5), (25, 23.5), (20, 38)])
+    W = np.zeros(GX.shape, bool); bones = np.zeros(GX.shape, bool)
     for sgn in (-1, 1):
         X = lambda p: [(20 + sgn * (x - 20), y) for x, y in p]
-        pts = np.concatenate([X(bez((22, 10), (27, 4), (36, 4))), X([(34.5, 16)]), X(bez((34.5, 16), (32, 12.5), (29, 16))),
+        pts = np.concatenate([X(bez((22, 10), (27, 3.5), (36, 3.5))), X([(34.5, 16)]), X(bez((34.5, 16), (32, 12.5), (29, 16))),
                               X(bez((29, 16), (27, 13), (24, 19)))])
         W |= poly(pts)
-    img = paint(img, down(over(W, L, 1.0)), CREAM)
+        bones |= line(X([(25, 9.5), (32, 6)]), 1.0) | line(X([(25.5, 12), (31.5, 13)]), 1.0)
+    img = paint(img, down(over(W & ~bones, L, 1.0)), CREAM)
+    img = paint(img, down(line([(20, 26.5), (20, 33)], 1.0)), (90, 80, 72), 0.7)
     return img
 
-def d_quick_fingers():      # Trickster: Lck, Hit, Avo -> open hand snatching a flipped coin (olive)
-    img = clean_bg(src('IconSkill_SID_悪運'), CREAM, 'ring', thr=70)
-    palm = poly(rrect(20, 31, 19, 14, 4.5))
-    fing = line([(12.5, 27), (10, 17.5)], 3.8) | line([(17.5, 26), (16.5, 15)], 3.8) | line([(22.5, 26), (23.5, 15)], 3.8) | line([(27.5, 27), (30, 18.5)], 3.6)
-    thumb = line([(12, 33), (6, 26.5)], 4.0)
-    H = palm | fing | thumb
-    coin = circle(20, 7, 5.0) & ~ring(20, 7, 3.0, 1.1)
-    mot = line([(8, 4), (12.5, 5.5)], 1.8) | line([(7, 9), (12, 9)], 1.8) | line([(27.5, 5.5), (32, 4)], 1.8) | line([(28, 9), (33, 9)], 1.8)
-    img = paint(img, down(H | coin | mot), CREAM)
+def d_quick_fingers():      # Trickster: Lck, Hit, Avo -> a gloved hand palming a cut gem, glint and sleight streak (olive)
+    img = clean_bg(src('IconSkill_SID_悪運'), CREAM, 'ring', thr=70, grow=3)
+    R = lambda p: rot(np.asarray(p, float) + (0, 3), 20, 27, -15)
+    palm = poly(R(rrect(20, 29, 17, 14, 4.5)))
+    fing = np.zeros(GX.shape, bool)
+    for x0, x1, top in ((13.4, 12.8, 17), (17.8, 17.6, 14.5), (22.2, 22.5, 14.5), (26.6, 27.4, 16.5)):
+        fing |= line(R([(x0, 27), (x1, top)]), 4.3)
+    thumb = line(R([(12.5, 32), (7, 24.5)]), 4.4)
+    cuff = poly(R(rrect(20, 38.5, 19, 6, 1.6)))
+    splits = line(R([(15.6, 26), (15.3, 18)]), 0.9) | line(R([(20, 26), (20, 16)]), 0.9) | line(R([(24.4, 26), (24.7, 17)]), 0.9)
+    H = over(palm | fing | thumb, cuff, 1.0)
+    cuffline = line(R([(12, 38.5), (28, 38.5)]), 1.0)
+    gem = poly([(15, 2), (25, 2), (28.5, 6.5), (20, 16), (11.5, 6.5)])
+    facets = line([(12, 6.5), (28, 6.5)], 1.0) | line([(15, 2.3), (17.5, 6.5), (20, 15)], 1.0) | line([(25, 2.3), (22.5, 6.5), (20, 15)], 1.0)
+    st = streak((3, 22), (3, 12), (9, 4), 2.6)
+    sp = star4(31, 15, 5, 0.18)
+    img = paint(img, down(st), CREAM, 0.7)
+    img = paint(img, down((H & ~splits & ~cuffline) & ~dil(gem, 1.5)), CREAM)
+    img = paint(img, down((gem & ~facets) | sp), CREAM)
     return img
 
-def d_undying_might():      # The Eternal: HP+10, Str+3 -> ankh, the sign of everlasting life (red rays)
-    img = clean_bg(noplus(src('IconSkill_SID_鉄血＋')), CREAM, 'radial', thr=70, grow=3)
-    loop = ellipse(20, 11.5, 6.6, 8.2) & ~ellipse(20, 12, 3.0, 4.6)
-    bar = poly([(7, 18.5), (33, 18.5), (33, 23), (7, 23)]) | poly([(5.5, 17), (8, 20.75), (5.5, 24.5)]) | poly([(34.5, 17), (32, 20.75), (34.5, 24.5)])
-    stem = poly([(17.6, 22), (22.4, 22), (24.5, 37), (15.5, 37)])
-    sp = star4(32, 8, 4.5, 0.2) | star4(8.5, 31, 3.2, 0.25)
-    img = paint(img, down(loop | bar | stem | sp), CREAM)
+def d_undying_might():      # The Eternal: HP+10, Str+3 -> a phoenix rising out of flames, wings raised (red rays)
+    img = clean_bg(noplus(src('IconSkill_SID_鉄血＋')), CREAM, 'radial', thr=110, grow=3)
+    W = np.zeros(GX.shape, bool); cuts = np.zeros(GX.shape, bool)
+    for sgn in (-1, 1):
+        X = lambda p: [(20 + sgn * (x - 20), y) for x, y in p]
+        W |= poly(np.concatenate([X(bez((23, 18), (27, 9), (33, 4), (39, 2))), X([(38, 8), (40, 11), (36, 14.5), (37.5, 18), (32, 20.5), (32.5, 24)]), X([(23.5, 24)])]))
+        cuts |= line(X([(25.5, 18.5), (35, 7.5)]), 1.1) | line(X([(26, 21), (34.5, 14.5)]), 1.1) | line(X([(26, 23), (31, 20.5)]), 1.1)
+    body = ellipse(20, 21.5, 3.8, 7.5)
+    head = circle(20, 11, 3.4) | poly([(22.8, 9.8), (27.5, 11.5), (22.8, 13.2)])
+    crest = tline([(18.6, 8.5), (14.5, 2)], 2.4, 0.7) | tline([(20.3, 8), (19, 0.5)], 2.4, 0.7)
+    eye = circle(21.2, 10.5, 0.75)
+    fl = poly(np.concatenate([[(5, 41)], bez((5, 35), (8, 32), (10, 27)), bez((10, 27), (12, 31.5), (14, 32.5), (15.5, 30.5)),
+                              bez((15.5, 30.5), (17, 33), (18.5, 33), (20, 29.5)), bez((20, 29.5), (21.5, 33), (23, 33), (24.5, 30.5)),
+                              bez((24.5, 30.5), (26, 32.5), (28, 31.5), (30, 27)), bez((30, 27), (32, 32), (35, 35), (35, 41))]))
+    finner = line(bez((12, 40), (13, 36), (15, 34.5)), 1.1) | line(bez((28, 40), (27, 36), (25, 34.5)), 1.1) | line([(20, 41), (20, 35.5)], 1.1)
+    Bd = body | head | crest
+    B = over(W & ~cuts, Bd, 1.1)
+    img = paint(img, down(fl & ~finner & ~dil(body, 1.2)), CREAM)
+    img = paint(img, down(B & ~eye), CREAM)
     return img
-
 def d_rune_blade():         # Valkyrium: Mag+2, Spd+2 -> upright sword with glowing rune cuts (dark red panes)
     img = clean_bg(src('IconSkill_SID_至高の閃き'), CREAM, 'diag', thr=70)
     S = poly([(20, 2), (23.6, 6.5), (23.4, 26), (16.6, 26), (16.4, 6.5)])
@@ -99,14 +126,15 @@ def d_rune_blade():         # Valkyrium: Mag+2, Spd+2 -> upright sword with glow
 def d_ever_ready():         # Shido: Spd+2, Crit+10 -> katana half drawn from its scabbard, glint on the blade (blue rays)
     img = clean_bg(src('IconSkill_SID_臨戦態勢'), CREAM, 'radial', thr=70)
     R = lambda p: rot(p, 20, 20, 45)
-    pts_sc = R(rrect(20, 28.5, 5.6, 20, 2.0)); pts_bl = R([(18.6, 18.8), (21.4, 18.8), (21.4, 13.4), (18.6, 13.4)])
-    pts_gd = R(rrect(20, 12, 11, 2.8, 1.1)); pts_gp = R(rrect(20, 3.5, 4.4, 13, 1.6))
-    S = poly(pts_sc) | poly(pts_bl) | poly(pts_gd) | poly(pts_gp)
+    S = poly(R(rrect(20, 29.5, 7.2, 23, 2.6))) | poly(R([(18.3, 18.4), (21.7, 18.4), (21.7, 13.6), (18.3, 13.6)]))
+    S |= poly(R(rrect(20, 12, 13.5, 3.4, 1.4))) | poly(R(rrect(20, 2.5, 5.4, 15, 2.0)))
     cuts = np.zeros(GX.shape, bool)
-    for y in (0, 3.5, 7):
-        cuts |= line(R([(18.2, y - 1), (21.8, y + 1)]), 0.9)
-    cuts |= line(R([(17.2, 19.8), (22.8, 19.8)]), 0.9)
-    (gx, gy), = R([(20, 16)]); sp = star4(gx + 4, gy + 4, 6, 0.16)
+    for y in (-2, 2, 6):
+        cuts |= line(R([(17.8, y - 1.2), (22.2, y + 1.2)]), 1.0) | line(R([(22.2, y - 1.2), (17.8, y + 1.2)]), 1.0)
+    cuts |= line(R([(16.6, 20.5), (23.4, 20.5)]), 1.0) | line(R([(18.8, 23), (18.8, 39)]), 0.9)
+    (gx, gy), = R([(20, 16)]); sp = star4(gx + 4, gy + 4, 7, 0.15)
+    st = streak((3, 22), (8, 14), (16, 8), 2.4) | streak((22, 36), (30, 32), (36, 24), 2.4)
+    img = paint(img, down(st), CREAM, 0.7)
     img = paint(img, down((S & ~cuts) | sp), CREAM)
     return img
 
@@ -131,10 +159,12 @@ def d_berserkers_feast():   # Battlemaster: Bld+6, heals on hit -> meat drumstic
 
 def d_legion_shield():      # Castle Knight: magic damage x0.7, +1 gambit use -> a wall of three tower shields (dark red)
     img = clean_bg(src('IconSkill_SID_猛盾'), CREAM, 'diag')
-    l = poly(rrect(9.5, 19, 11, 22, 2.5)); r = poly(rrect(30.5, 19, 11, 22, 2.5)); m = poly(rrect(20, 21, 13.5, 27, 3))
+    l = poly(rrect(9, 19, 12, 24, 2.5)); r = poly(rrect(31, 19, 12, 24, 2.5)); m = poly(rrect(20, 21.5, 15, 30, 3))
     M = over(l | r, m, 1.4)
-    boss = ring(20, 21, 3.2, 1.6) | ring(9.5, 19, 2.2, 1.3) | ring(30.5, 19, 2.2, 1.3)
-    img = paint(img, down(M & ~boss), CREAM)
+    rims = line(closed(rrect(20, 21.5, 11, 26, 2)), 1.0) | line(closed(rrect(9, 19, 8, 20, 1.6)), 0.9) | line(closed(rrect(31, 19, 8, 20, 1.6)), 0.9)
+    boss = ring(20, 21.5, 3.0, 1.4) | line([(20, 9.5), (20, 18)], 1.0) | line([(20, 25), (20, 33.5)], 1.0)
+    img = paint(img, down(M & ~boss & ~(rims & M)), CREAM)
+    img = paint(img, down(rims & l & ~dil(m, 1.4) | rims & r & ~dil(m, 1.4)), (110, 45, 45), 0.0)
     return img
 
 def d_sea_tyrant():         # Sentinel: heals on defeat, effective vs. flying -> trident rising from a wave (green)
@@ -181,57 +211,72 @@ def d_crowds_darling():     # Dancer: Cha up, Confusion on hit -> heart lit by t
 
 def d_twin_tomes():         # Caladrius: sure hit, white magic uses x2 -> two tomes side by side (olive)
     img = clean_bg(src('IconSkill_SID_安全策'), CREAM, 'ring', thr=70, grow=3)
-    b1 = rrect(14, 21, 13, 22, 1.5, -12); b2 = rrect(26.5, 19, 13, 22, 1.5, 12)
+    b1 = rrect(13.5, 21, 14, 25, 1.6, -12); b2 = rrect(27, 19, 14, 25, 1.6, 12)
     M = over(poly(b1), poly(b2), 1.4)
-    sp1 = line(rot([(23.5, 9), (23.5, 29)], 26.5, 19, 12), 1.0)
-    (cx, cy), = rot([(28, 18)], 26.5, 19, 12)
-    cross = line(rot([(28, 14), (28, 22)], 26.5, 19, 12), 1.8) | line(rot([(24.8, 17.2), (31.2, 17.2)], 26.5, 19, 12), 1.8)
-    img = paint(img, down(M & ~sp1 & ~cross), CREAM)
+    R2 = lambda p: rot(p, 27, 19, 12); R1 = lambda p: rot(p, 13.5, 21, -12)
+    cuts = line(R2([(23.2, 7), (23.2, 31)]), 1.1) | line(R1([(9.7, 9), (9.7, 33)]), 1.1)
+    cuts |= line(R2([(28.5, 13), (28.5, 25)]), 2.0) | line(R2([(24.8, 17), (32.2, 17)]), 2.0)
+    cuts |= line(R2([(25, 29), (32, 29)]), 0.9) | line(R1([(11.5, 31), (18.5, 31)]), 0.9) | line(R1([(11.5, 13), (18.5, 13)]), 0.9)
+    sp = star4(35, 5, 4, 0.2)
+    img = paint(img, down((M & ~cuts) | sp), CREAM)
     return img
 
-def d_careful_nurse():      # Wiseman: free healing, no crits taken -> heart with a healer's cross (teal rays)
+def d_careful_nurse():      # Wiseman: free healing, no crits taken -> heart glowing with a healing light (teal rays)
     img = clean_bg(src('IconSkill_White^q'), CREAM, 'radial', thr=70, grow=3)
-    H = poly(heart_pts(20, 21, 15.5))
-    cross = poly(rrect(20, 19.5, 4.2, 13, 0.8)) | poly(rrect(20, 19.5, 13, 4.2, 0.8))
-    sp = star4(33, 7, 4.5, 0.2)
-    img = paint(img, down((H & ~cross) | sp), CREAM)
+    H = poly(heart_pts(20, 21, 16.5))
+    star = star4(20, 19, 9, 0.2)
+    shine = line(bez((9, 13), (9.5, 9), (13, 8)), 1.5)
+    sp = star4(34, 6, 4.5, 0.2) | star4(5.5, 33, 3.2, 0.25)
+    img = paint(img, glow(down(H), 1.8) * 0.9, CREAM, 0.5)
+    img = paint(img, down((H & ~star & ~shine) | sp), CREAM)
+    img = paint(img, down(star & ~star4(20, 19, 5.5, 0.2)), (150, 190, 175), 0.5)
     return img
 
-def d_time_slip():          # The Apsara: attacks first, follow-up before counter -> tilted hourglass with motion arcs (blue rays)
+def d_time_slip():          # The Apsara: attacks first, follow-up before counter -> tilted hourglass swept by motion streaks (blue rays)
     img = clean_bg(src('IconSkill_SID_臨戦態勢'), CREAM, 'radial', thr=70)
-    R = lambda p: rot(p, 20, 20, -25)
-    bars = poly(R(rrect(20, 5, 20, 3.6, 1.4))) | poly(R(rrect(20, 35, 20, 3.6, 1.4)))
-    glass = np.concatenate([bez((12.5, 7), (12.5, 16), (19, 18), (19, 20)), bez((19, 20), (19, 22), (12.5, 24), (12.5, 33)),
-                            bez((27.5, 33), (27.5, 24), (21, 22), (21, 20)), bez((21, 20), (21, 18), (27.5, 16), (27.5, 7))])
-    G = line(R(closed(glass)), 2.2)
-    sand = poly(R(np.concatenate([[(14, 31.5)], bez((15.5, 27), (20, 25), (24.5, 27)), [(26, 31.5)]]))) | poly(R([(16, 10), (24, 10), (20, 15)]))
+    R = lambda p: rot((np.asarray(p, float) - 20) * 1.06 + 20, 20, 20, -25)
+    bars = poly(R(rrect(20, 5, 21, 4, 1.5))) | poly(R(rrect(20, 35, 21, 4, 1.5)))
+    posts = np.zeros(GX.shape, bool)
+    glass = np.concatenate([bez((13, 7), (13, 16), (19, 18), (19, 20)), bez((19, 20), (19, 22), (13, 24), (13, 33)),
+                            bez((27, 33), (27, 24), (21, 22), (21, 20)), bez((21, 20), (21, 18), (27, 16), (27, 7))])
+    G = line(R(closed(glass)), 2.4)
+    sand = poly(R(np.concatenate([[(14.5, 31.5)], bez((16, 27), (20, 25), (24, 27)), [(25.5, 31.5)]]))) | poly(R([(16, 10), (24, 10), (20, 15)]))
     sand |= line(R([(20, 18), (20, 26)]), 1.0)
-    arcs = line(bez((5, 14), (3, 22), (7, 30)), 2.0) | line(bez((34, 10), (37, 18), (34.5, 26)), 2.0)
-    img = paint(img, down(bars | G | sand | arcs), CREAM)
+    st = streak((6, 39), (0, 26), (4, 12), 2.8) | streak((35, 1), (40, 14), (36, 28), 2.8)
+    img = paint(img, down(st), CREAM, 0.75)
+    img = paint(img, down(bars | G | sand | posts), CREAM)
     return img
 
-def d_heavy_draw():         # Bow Adept: bow damage x1.5 -> fully drawn bow with a nocked arrow (dark teal)
+def d_heavy_draw():         # Bow Adept: bow damage x1.5 -> heavy bow drawn to full, arrow nocked, with a power streak (dark teal)
     img = clean_bg(src('IconSkill_SID_血の騒ぎ'), CREAM, 'vert', thr=70, grow=3)
-    R = lambda p: rot(p, 20, 20, -45)
-    limb = R(bez((5, 25), (9, 5), (31, 5), (35, 25)))
-    B = tline(limb[:20], 2.0, 3.8) | tline(limb[19:], 3.8, 2.0)
-    S = line(R([(5, 25), (20, 34), (35, 25)]), 1.3)
-    A = line(R([(20, 36), (20, 4)]), 2.2) | poly(R([(16, 8), (20, 0.5), (24, 8)]))
-    A |= poly(R([(20, 31), (16.5, 34), (16.5, 38), (20, 35)])) | poly(R([(20, 31), (23.5, 34), (23.5, 38), (20, 35)]))
-    img = paint(img, down(B | S | A), CREAM)
+    R = lambda p: rot((np.asarray(p, float) - 20) * 1.08 + 20, 20, 20, -45)
+    limb = R(bez((4, 26), (8, 4), (32, 4), (36, 26)))
+    B = tline(limb[:20], 2.4, 5.4) | tline(limb[19:], 5.4, 2.4)
+    grip = line(R([(20, 5.5), (20, 8.5)]), 6.5)
+    S = line(R([(4, 26), (20, 35), (36, 26)]), 1.4)
+    A = line(R([(20, 37), (20, 4)]), 2.8) | poly(R([(15.5, 8), (20, -0.5), (24.5, 8)]))
+    A |= poly(R([(20, 31), (16, 34.5), (16, 39), (20, 35.5)])) | poly(R([(20, 31), (24, 34.5), (24, 39), (20, 35.5)]))
+    cuts = line(R([(20, 6), (20, 8)]), 0.0)
+    st = streak(tuple(R([(26, 34)])[0]), tuple(R([(26, 22)])[0]), tuple(R([(25, 9)])[0]), 2.2)
+    img = paint(img, down(st), CREAM, 0.6)
+    img = paint(img, down(B | grip | S | A), CREAM)
+    img = paint(img, down(line(limb[3:17], 0.9) | line(limb[23:37], 0.9)), (60, 80, 80), 0.6)
     return img
 
-def d_supply_line():        # Valkyrium: magic uses x2, heals -> supply crate in 3/4 view (teal rays)
+def d_supply_line():        # Valkyrium: magic uses x2, heals -> a chalice overflowing with light (teal rays)
     img = clean_bg(src('IconSkill_Black^q'), CREAM, 'radial', thr=70, grow=3)
-    front = poly([(6, 17), (26, 17), (26, 35), (6, 35)])
-    top = poly([(6, 17), (14, 9), (34, 9), (26, 17)]); side = poly([(26, 17), (34, 9), (34, 27), (26, 35)])
-    edges = line([(6, 17), (26, 17), (34, 9)], 1.2) | line([(26, 17), (26, 35)], 1.2)
-    planks = line([(8, 23), (24, 23)], 1.0) | line([(8, 29), (24, 29)], 1.0) | line([(8.5, 19.5), (23.5, 32.5)], 2.6)
-    frame = line(closed([(8, 19), (24, 19), (24, 33), (8, 33)]), 1.0)
-    M = front | top | side
-    img = paint(img, down(M & ~edges & ~frame), CREAM)
-    img = paint(img, down((planks & front) & ~edges & ~frame), (95, 120, 115), 0.75)
-    img = paint(img, down(side & ~edges), (60, 100, 98), 0.25)
+    bowl = poly(np.concatenate([[(6.5, 9)], bez((6.5, 9), (7, 22), (13, 25), (20, 25)), bez((20, 25), (27, 25), (33, 22), (33.5, 9))]))
+    stem = poly([(18.3, 24), (21.7, 24), (21.2, 33), (18.8, 33)]) | ellipse(20, 28.5, 3.6, 2.0)
+    base = poly(np.concatenate([[(11, 38.5)], bez((11, 38.5), (13, 34), (17, 33), (20, 33)), bez((20, 33), (23, 33), (27, 34), (29, 38.5))]))
+    mouth = ellipse(20, 9, 13.2, 2.6)
+    band = line(bez((8, 15), (20, 18.5), (32, 15)), 1.2) | line(bez((9.5, 19.5), (20, 22.5), (30.5, 19.5)), 1.0)
+    spill = drop(6, 15.5, 1.6) | drop(34, 19, 1.4)
+    light = poly([(14, 8), (26, 8), (32, -2), (8, -2)])
+    sp = star4(20, 3.5, 5, 0.2) | star4(35, 30, 3.2, 0.25) | star4(5, 28, 3.0, 0.25)
+    img = paint(img, down(light), CREAM, 0.35)
+    C = (bowl | stem | base) & ~band
+    img = paint(img, down(C | spill | sp), CREAM)
+    img = paint(img, down(mouth), (95, 135, 125)); img = paint(img, down(ellipse(20, 9.8, 9, 1.2)), CREAM, 0.8)
     return img
 
 def d_song_of_warding():    # Mana: Underworld Boon to allies -> music note in front of a shield (purple orb, combat art)
@@ -244,26 +289,33 @@ def d_song_of_warding():    # Mana: Underworld Boon to allies -> music note in f
     img = paint(img, glow(G, 1.6) * 1.2, (255, 90, 160), 0.9); img = paint(img, G, (255, 236, 240)); img = paint(img, down(core), (255, 120, 150))
     return img
 
-def d_ember_mark():         # magic hit inflicts Def/Res Shift -> flame inside a branding seal ring (map status style)
-    fl = poly(np.concatenate([bez((20, 33), (12, 32), (11, 24), (15, 18)), bez((15, 18), (15.5, 22), (17, 23), (18, 21.5)),
-                              bez((18, 21.5), (17, 16), (19, 12), (22, 8)), bez((22, 8), (22.5, 14), (29, 18), (28, 26)),
-                              bez((28, 26), (27.5, 31), (24, 33), (20, 33))]))
-    core = poly(np.concatenate([bez((20.5, 31), (17, 30), (17.5, 26), (20, 23)), bez((20, 23), (21, 26), (24.5, 26.5), (24, 29)), bez((24, 29), (23.5, 31), (22, 31.2), (20.5, 31))]))
-    F = ring(20, 20, 15.5, 3.2) | (fl & ~core)
-    return mapstyle('OnMap_IconBadStatus_Invert^q', F)
-
-def d_tyrants_command():    # Great Knight: Atk+3 attacking first, acts again after a kill -> armoured gauntlet pointing forward (red rays)
-    img = clean_bg(noplus(src('IconSkill_SID_攻撃陣形＋')), CREAM, 'radial', thr=70, grow=3)
-    cuff = poly([(2.5, 12.5), (11.5, 16), (11.5, 33), (2.5, 36.5)])
-    hand = poly(rrect(18.5, 25, 13, 15, 3.5))
-    curl = poly(rrect(24, 24.5, 7, 4.6, 2.1)) | poly(rrect(23.5, 29, 7, 4.6, 2.1)) | poly(rrect(22.5, 33.2, 6, 4.2, 2.0))
-    idx = poly(rrect(28.5, 18.8, 18, 5.4, 2.6))
-    thumb = poly(rrect(19, 14.5, 9, 4.8, 2.3))
-    M = over(cuff, hand, 1.1)
-    for p in (curl, thumb, idx): M = over(M, p, 1.0)
-    cuts = line([(30.5, 16), (30.5, 21.6)], 1.1) | line([(7, 15.5), (7, 33.5)], 1.1)
-    img = paint(img, down(M & ~cuts), CREAM)
+def d_ember_mark():         # magic hit inflicts Def/Res Shift -> a flame with a branded rune cut into it, sparks rising
+    # background and frame: vanilla IconSkill_SID_ぶっ壊し (crimson radial), picture cleaned out; the source texture
+    # (OnMap_IconBadStatus_Invert) is a map status glyph with no background, owner: match the other icons' background.
+    img = clean_bg(src('IconSkill_SID_ぶっ壊し'), CREAM, 'radial', thr=90, grow=3)
+    fl = poly(np.concatenate([bez((20, 39), (8, 38), (6, 27), (12, 18)), bez((12, 18), (12.5, 23), (14.5, 24.5), (16, 22.5)),
+                              bez((16, 22.5), (14, 15), (18, 8), (23, 2)), bez((23, 2), (23, 10), (34, 16), (32, 28)),
+                              bez((32, 28), (31, 36), (26, 39), (20, 39))]))
+    rune = line([(20.5, 20), (20.5, 35)], 2.0) | line([(20.5, 27), (15, 21.5)], 2.0) | line([(20.5, 27), (26, 21.5)], 2.0)
+    sparks = star4(8, 9, 3.5, 0.25) | circle(31, 7, 1.3) | circle(35, 13, 1.0) | circle(6, 16, 1.0)
+    img = paint(img, glow(down(fl), 1.8), (255, 170, 140), 0.5)
+    img = paint(img, down((fl & ~rune) | sparks), CREAM)
+    img = paint(img, down(rune & dil(fl, 0)), (150, 25, 60), 0.9)
     return img
+
+def d_tyrants_command():    # Great Knight: Atk+3 attacking first, acts again after a kill -> a horned great helm (red rays)
+    img = clean_bg(noplus(src('IconSkill_SID_攻撃陣形＋')), CREAM, 'radial', thr=70, grow=3)
+    helm = poly(np.concatenate([[(10, 39)], [(9.5, 18)], bez((9.5, 18), (9.5, 7), (15, 5), (20, 5)), bez((20, 5), (25, 5), (30.5, 7), (30.5, 18)), [(30, 39)]]))
+    horns = tline(bez((11, 14), (3, 14), (2, 8), (4, 1), n=20), 5.0, 1.2) | tline(bez((29, 14), (37, 14), (38, 8), (36, 1), n=20), 5.0, 1.2)
+    slit = line([(11.5, 20), (28.5, 20)], 2.4) | line([(20, 20), (20, 31)], 1.4)
+    holes = np.zeros(GX.shape, bool)
+    for x in (14, 16.5, 23.5, 26):
+        for y in (25, 28.5): holes |= circle(x, y, 0.8)
+    ridge = line([(20, 6), (20, 17)], 1.0) | line([(10, 34), (30, 34)], 1.2)
+    img = paint(img, down(over(helm, horns & ~helm, 0) & ~slit & ~holes & ~ridge | horns), CREAM)
+    img = paint(img, down(line(bez((12, 17), (12, 9), (17, 7)), 1.2) & helm), (140, 60, 60), 0.6)
+    return img
+
 def d_pilgrims_fist():      # Awakened: Mag-4 aura, heals on defeat -> raised fist with prayer beads at the wrist (dark red)
     img = clean_bg(src('IconSkill_SID_技の呪縛'), CREAM, 'radial', thr=80, grow=3)
     F = poly(rrect(20, 16, 21, 19, 4.5))
@@ -291,11 +343,20 @@ def d_scholars_rebuke():    # magic hit inflicts Res-5 -> open book struck by a 
     img = paint(img, down((B & ~lines) | rod | burst), CREAM)
     return img
 
-def d_flawless_plan():      # Hit+20, Crit+10 attacking first -> bold check mark inside a ring, small sparkle (blue rays)
+def d_flawless_plan():      # Hit+20, Crit+10 attacking first -> brass drafting dividers standing on a sealed parchment (blue rays)
     img = clean_bg(src('IconSkill_SID_臨戦態勢'), CREAM, 'radial', thr=70)
-    C = ring(19, 22, 14, 3.2) | line([(11.5, 22), (17.5, 28.5), (28.5, 14)], 4.6)
-    sp = star4(33, 7, 5.5, 0.18)
-    img = paint(img, down(over(C, sp, 1.2)), CREAM)
+    sheet_ = poly(np.concatenate([[(3, 39)], bez((3, 27), (12, 24), (22, 27)), bez((22, 27), (30, 29.5), (37, 25)), [(37.5, 38.5)]]))
+    curl = line(bez((3, 27.5), (12, 24.5), (22, 27.5)), 0.0)
+    lines = line(bez((7, 32), (14, 30.5), (20, 32)), 1.1) | line(bez((7, 35.5), (14, 34), (20, 35.5)), 1.1)
+    seal = circle(29.5, 33.5, 4.6)
+    sealcut = ring(29.5, 33.5, 2.8, 0.9) | star4(29.5, 33.5, 2.2, 0.3)
+    P = (sheet_ & ~lines & ~dil(seal, 1.1)) | (seal & ~sealcut)
+    legs = tline([(20, 6), (9.5, 33)], 4.0, 1.4) | tline([(20, 6), (30.5, 33)], 4.0, 1.4)
+    hinge = circle(20, 6.5, 4.2); knob = line([(20, 2), (20, -1)], 3.0)
+    arc = line(bez((13.2, 22), (20, 25.5), (26.8, 22)), 1.6)
+    D = legs | hinge | knob | arc
+    img = paint(img, down(P & ~dil(D, 1.1)), CREAM)
+    img = paint(img, down((D & ~circle(20, 6.5, 1.4)) | star4(33, 9, 5, 0.18)), CREAM)
     return img
 
 def d_augury():             # halves foe's Hit -> crystal ball with an eye inside, on a stand (red-brown)

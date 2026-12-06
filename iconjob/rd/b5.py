@@ -29,6 +29,8 @@ def head(tip, back, w):   # triangular arrowhead: tip point, a point behind it o
 def gap(front, back, w=1.0): return back & ~dil(front, w)
 def bg_dark(img):   # a dark tone of the cleaned background, for cut-in details
     a = img[..., 3] > 200; l = img[..., :3].mean(-1); return np.median(img[..., :3][a & (l < np.percentile(l[a], 30))], 0)
+def streak(x0, y0, x1, y1, w):   # long tapered motion stroke, thick at (x0, y0)
+    return tline(np.linspace((x0, y0), (x1, y1), 14), w, 0.3)
 def S(key): return src(INV_SRC[key])
 import json
 INV_SRC = {f['key']: f['src'] for f in json.load(open('/home/claude/iconjob/rd/inventory.json'))}
@@ -40,7 +42,7 @@ def d_crackshot():         # Crackshot: Long Rng, no follow-up -> arrow striking
     tgt = ring(cx, cy, 8.6, 2.4) | ring(cx, cy, 4.3, 2.2) | circle(cx, cy, 1.6)
     shaft = line([(7.5, 32.5), (cx - 1, cy + 1)], 2.4)
     fl = poly([(7.5, 32.5), (4.5, 31), (6, 29), (10.5, 28.5)]) | poly([(7.5, 32.5), (9, 35.5), (11, 34), (11.5, 29.5)])
-    trail = line([(4, 23), (9, 18)], 1.6) | line([(15, 36), (20, 31)], 1.6)
+    trail = streak(9, 19.5, 1, 27.5, 2.2) | streak(18, 32, 11, 39, 2.2)
     A = (tgt & ~dil(shaft, 1.0)) | shaft | fl | trail
     return paint(img, down(A), CREAM)
 
@@ -61,7 +63,7 @@ def d_iron_charge():       # Great Knight: Str+2, Def+3 -> heavy lance couched b
     lance = poly(R([(17, -2), (22.5, 24), (11.5, 24)])) | poly(R([(9, 24), (25, 24), (23, 28), (11, 28)])) | line(R([(17, 28), (17, 36)]), 3.2)
     sh = poly(np.concatenate([[(22, 21)], bez((22, 21), (29, 19), (36, 21)), bez((36, 21), (37, 31), (29, 38)), bez((29, 38), (21, 31), (22, 21))]))
     emb = line([(29, 23.5), (29, 34.5)], 1.6) | line([(25, 27), (33, 27)], 1.6)
-    sl = line([(2, 15), (9, 15)], 2.0) | line([(2, 20), (6, 20)], 2.0) | line([(20, 3), (27, 3)], 2.0)
+    sl = streak(11, 13, 1, 23, 2.4) | streak(16, 6, 6, 16, 2.0) | streak(24, 3, 18, 9, 1.8)
     A = gap(sh, lance | sl, 1.3) | sh
     img = paint(img, down(A), CREAM); img = paint(img, down(emb & sh), dk, 0.9)
     return img
@@ -102,16 +104,17 @@ def d_enlightened_flow():  # Awakened: Mag+2, Spd+2, Res+2 -> lotus with a shini
     orb = circle(20, 6.5, 2.6) | star4(20, 6.5, 6, 0.2)
     return paint(img, down(A | orb), CREAM)
 
-def d_yin_yang():          # Yin-Yang Reversal: swaps Str and Mag -> yin-yang with two circling arrows (round red art)
-    img = clean_bg(S('陰陽転'), CREAM, 'radial', thr=80)
-    cx, cy, r = 20, 20, 9.5
+def d_yin_yang():          # Yin-Yang Reversal: swaps Str and Mag -> large engraved yin-yang turning in two swirling streaks (round red art)
+    img = clean_bg(S('陰陽転'), CREAM, 'radial', thr=80); dk = bg_dark(img)
+    cx, cy, r = 20, 20, 12
     disk = circle(cx, cy, r)
     wht = (disk & (GX < cx) & ~circle(cx, cy + r / 2, r / 2)) | circle(cx, cy - r / 2, r / 2)
-    wht = (wht & ~circle(cx, cy - r / 2, 1.6)) | circle(cx, cy + r / 2, 1.6)
-    A = wht | ring(cx, cy, r, 1.8)
-    a1 = arc(cx, cy, 14.6, 200, 315); a2 = arc(cx, cy, 14.6, 20, 135)
-    A |= line(a1[:-4], 2.4) | line(a2[:-4], 2.4) | head(a1[-1], a1[-6], 3.0) | head(a2[-1], a2[-6], 3.0)
-    return paint(img, down(A), CREAM)
+    wht = (wht & ~circle(cx, cy - r / 2, 2.0)) | circle(cx, cy + r / 2, 2.0)
+    A = wht | ring(cx, cy, r, 2.0)
+    sw = tline(arc(cx, cy, 16, 200, 300), 0.4, 3.4) | tline(arc(cx, cy, 16, 20, 120), 0.4, 3.4)
+    img = paint(img, glow(down(A), 1.6) * 0.6, (255, 200, 170), 0.6)
+    img = paint(img, down(A | sw), CREAM); img = paint(img, down(ring(cx, cy, r - 2.2, 0.8) & wht), dk, 0.5)
+    return img
 
 def d_blazing_pursuit():   # Naja: ignores terrain, -2 move cost -> fireball comet with a long flame tail (navy / maroon)
     img = clean_bg(S('ucls_ナジャ'), CREAM, 'adiag', thr=70); dk = bg_dark(img)
@@ -158,16 +161,18 @@ def d_piercing_shot():     # Pieter: effective vs. armored -> arrow driven throu
     img = paint(img, down(A), CREAM); img = paint(img, down(ridge & H & ~dil(shaft, 1.1)), dk, 0.75)
     return img
 
-def d_shadow_feint():      # Diego: Confusion, follow-up before counter -> arrow swerving around a small shield (maroon radial)
-    img = clean_bg(S('ucls_ディエゴ'), CREAM, 'radial', thr=130, grow=3)
-    sh = poly(np.concatenate([[(12, 21)], bez((12, 21), (17, 19.5), (22, 21)), bez((22, 21), (22.5, 30), (17, 35)), bez((17, 35), (11.5, 30), (12, 21))]))
-    path = bez((3, 34), (2, 10), (27, 2), (31, 26))
-    dv = path[-1] - path[-3]; dv = dv / np.hypot(*dv); tip = path[-1] + dv * 5.5
-    shaft = tline(path, 1.8, 2.6); hd = head(tip, path[-1], 3.4)
-    fl = poly([(3, 34), (0.6, 30.5), (2.4, 29.2), (3.9, 30.5)]) | poly([(3, 34), (5.6, 30.2), (4, 29.4), (2.9, 30.6)])
-    trail = line([(26, 32), (27, 36)], 1.5) | line([(36, 24), (38, 28)], 1.5)
-    emb = line([(17, 23.5), (17, 31)], 1.4)
-    img = paint(img, down((sh & ~emb) | shaft | hd | fl), CREAM)
+def d_shadow_feint():      # Diego: Confusion, follow-up before counter -> sword thrust straight through a decoy silhouette dissolving into smoke (maroon radial)
+    img = clean_bg(S('ucls_ディエゴ'), CREAM, 'radial', thr=130, grow=3); dk = bg_dark(img)
+    dec = circle(17, 11, 5.2) | poly(np.concatenate([[(2, 41)], bez((2, 41), (3, 22), (11, 19)), [(23, 19)], bez((23, 19), (31, 22), (32, 41))]))
+    holes = np.zeros(GX.shape, bool)
+    for (x, y, r) in ((27, 22, 2.6), (30, 28, 3.0), (25, 31, 2.0), (31, 35, 2.4), (21, 9, 1.6), (22.5, 14, 1.8), (28, 39, 2.2)): holes |= circle(x, y, r)
+    smoke = circle(33.5, 17, 2.2) | circle(36, 12.5, 1.6) | circle(35, 25, 1.8) | circle(38, 21, 1.2) | circle(25, 4.5, 1.6) | circle(28, 2, 1.0)
+    R = lambda p: rot(p, 22, 24, 62) * [-1, 1] + [40, 0]
+    sw = poly(R([(20, -9), (23.2, -4.5), (23, 26), (17, 26)])) | poly(R([(13, 26), (27, 26), (27, 28.8), (13, 28.8)])) | line(R([(20, 28.8), (20, 35)]), 3.0) | circle(*R([(20, 36.6)])[0], 2.2)
+    fuller = line(R([(20, 0), (20, 23)]), 0.9)
+    D = dec & ~holes & ~dil(sw, 1.2)
+    img = paint(img, down(D), CREAM, 0.6); img = paint(img, down(smoke), CREAM, 0.4)
+    img = paint(img, down(sw), CREAM); img = paint(img, down(fuller & sw), dk, 0.6)
     return img
 
 def d_arts_master():       # Tobias: +2 combat arts, durability 0 -> open technique scroll with arts sparkles (maroon)
@@ -193,13 +198,19 @@ def d_fools_luck():        # Io: avoids / hits by Lck -> four-leaf clover (teal 
     sp = star4(34, 6.5, 4.5, 0.2)
     return paint(img, down(L | stem | sp), CREAM)
 
-def d_trick_sleeve():      # Talimoon: Silence on hit, durability 0 -> magician's top hat with a sparkle above (brown)
-    img = clean_bg(S('ucls_タリムーン'), CREAM, 'radial', thr=90)
-    brim = ell(20, 32, 16, 3.6)
-    crown = poly(np.concatenate([[(12, 31.5)], bez((12, 31.5), (13, 20), (10.5, 11)), bez((10.5, 11), (20, 9), (29.5, 11)), bez((29.5, 11), (27, 20), (28, 31.5))]))
-    band = poly([(11.6, 24), (28.4, 24), (28.2, 27), (11.8, 27)])
-    sp = star4(33, 6, 5.5, 0.2) | star4(6, 18, 2.8, 0.25)
-    img = paint(img, down(brim | crown | sp), CREAM); img = paint(img, down(band & crown), bg_dark(img), 0.85)
+def d_trick_sleeve():      # Talimoon: Silence on hit, durability 0 -> hidden blade springing from a leather wrist bracer, with a glint (brown radial)
+    img = clean_bg(S('ucls_タリムーン'), CREAM, 'radial', thr=90); dk = bg_dark(img)
+    arm = tline([(-3, 43), (17, 23)], 9.5, 10.5)
+    fist = ell(20.5, 18.5, 7.0, 6.0, -45)
+    br = poly([(0.5, 31), (10.5, 21), (19, 29.5), (9, 39.5)])
+    lace = line([(4.5, 31.5), (12.5, 29.5)], 1.0) | line([(6.5, 27.5), (8.5, 35.5)], 1.0) | line([(8.5, 27.5), (16.5, 25.5)], 1.0) | line([(10.5, 23.5), (12.5, 31.5)], 1.0)
+    edges = line([(0.5, 31), (9, 39.5)], 1.1) | line([(10.5, 21), (19, 29.5)], 1.1)
+    knuck = line([(17, 13.5), (25.5, 22)], 1.0) | line([(14.6, 17.4), (19.6, 12.4)], 0.9) | line([(17.6, 20.4), (22.6, 15.4)], 0.9)
+    blade = poly([(20.2, 25.6), (23.8, 29.2), (36.5, 13), (39.5, 6.5), (33, 9.5)])
+    A = (arm | fist | br) & ~dil(blade, 1.0)
+    img = paint(img, down(A), CREAM); img = paint(img, down((edges | lace | knuck) & A), dk, 0.8)
+    img = paint(img, down(blade), CREAM); img = paint(img, down(line([(22.4, 27.0), (36, 11)], 0.8)), dk, 0.5)
+    img = paint(img, down(star4(31, 6, 6, 0.15) | streak(29, 33, 36, 26, 1.8)), CREAM)
     return img
 
 def d_forest_hermit():     # Troia: terrain cost -2, heals +8 -> pine tree with healing sparkles (olive radial)
@@ -210,43 +221,64 @@ def d_forest_hermit():     # Troia: terrain cost -2, heals +8 -> pine tree with 
     img = paint(img, down(T & ~tiers), CREAM); img = paint(img, down(sp), CREAM)
     return img
 
-def d_archmage():          # Smirnos: attacks first, magic follow-up -> wizard hat with stars (navy)
+def d_archmage():          # Smirnos: attacks first, magic follow-up -> gnarled staff topped by a blazing crystal, arcane sparks and rays (navy)
     img = clean_bg(S('ucls_スミルノス'), CREAM, 'vert', thr=170, grow=3); dk = bg_dark(img)
-    brim = ell(20, 32, 17, 4.2)
-    cone = poly(np.concatenate([[(10, 32)], bez((10, 32), (15, 20), (19, 9)), bez((19, 9), (22, 4), (31, 6)), bez((31, 6), (25, 9), (24, 14)), bez((24, 14), (26, 23), (30, 32))]))
-    band = poly([(10.8, 27), (29.4, 27), (30.5, 30.5), (9.8, 30.5)])
-    st = star4(20.5, 19, 4.2, 0.25)
-    A = (brim | cone) & ~gap(band, np.ones_like(brim), 0) 
-    img = paint(img, down((brim | cone) & ~band & ~st), CREAM); img = paint(img, down(band & ~dil(brim & ~cone, 0)), CREAM, 0.0)
-    img = paint(img, down(band), dk, 0.0)
-    img = paint(img, down(star4(7, 9, 4.5, 0.2) | star4(34, 17, 3.2, 0.25) | star4(5, 21, 2.6, 0.25)), CREAM)
+    c = bez((4, 41), (12, 30), (14, 27), (22, 16), n=30); c = c + np.stack([0.9 * np.sin(np.linspace(0, 9, 30)), 0.9 * np.cos(np.linspace(0, 7, 30))], 1)
+    staff = tline(c, 5.0, 3.6) | circle(9.5, 33, 2.4) | circle(16.5, 24, 2.2)
+    claws = tline(bez((21, 17), (19, 11), (23, 6)), 2.6, 1.2) | tline(bez((22, 16), (29, 16), (33, 12)), 2.6, 1.2)
+    cr = poly(rot([(27, 1.5), (31, 10), (27, 18), (23, 10)], 27, 10, 45))
+    facet = line(rot([(27, 1.5), (27, 18)], 27, 10, 45), 0.9) | line(rot([(23, 10), (31, 10)], 27, 10, 45), 0.9)
+    rays = np.zeros(GX.shape, bool)
+    for a in (-170, -135, -95, -10, 30, 70):
+        t = np.radians(a); rays |= streak(27 + 8 * np.cos(t), 10 + 8 * np.sin(t), 27 + 17 * np.cos(t), 10 + 17 * np.sin(t), 2.0)
+    sp = star4(10, 12, 4.5, 0.2) | star4(35, 26, 3.5, 0.22) | star4(28, 30, 2.4, 0.25)
+    img = paint(img, glow(down(cr | rays), 2.0) * 0.9, (150, 190, 255), 0.7)
+    img = paint(img, down(staff | claws | rays | sp), CREAM); img = paint(img, down(cr), CREAM)
+    img = paint(img, down(line(c[3:26], 0.8) & staff), dk, 0.45); img = paint(img, down(facet & cr), (150, 180, 230), 0.8)
     return img
 
-def d_sages_riddle():      # Myson: halves foe's Hit, Res+3 to allies -> jigsaw puzzle piece with a small sparkle (maroon radial)
-    img = clean_bg(S('ucls_ミュソン'), CREAM, 'radial', thr=130, grow=2)
-    x0, y0, x1, y1 = 8, 12, 28, 32
-    P = rrect(x0, y0, x1, y1, 1.6)
-    P |= circle((x0 + x1) / 2, y0 - 2.6, 4.0) | rrect((x0 + x1) / 2 - 2.4, y0 - 2, (x0 + x1) / 2 + 2.4, y0 + 1, 0)
-    P |= circle(x1 + 2.6, (y0 + y1) / 2, 4.0) | rrect(x1 - 1, (y0 + y1) / 2 - 2.4, x1 + 2, (y0 + y1) / 2 + 2.4, 0)
-    P &= ~circle((x0 + x1) / 2, y1 + 1.2, 4.0) & ~circle(x0 - 1.2, (y0 + y1) / 2, 4.0)
-    sp = star4(33, 7, 5, 0.2)
-    return paint(img, down(P | sp), CREAM)
+def d_sages_riddle():      # Myson: halves foe's Hit, Res+3 to allies -> sphinx head in profile with a striped headdress, a sparkle for the riddle (maroon radial)
+    img = clean_bg(S('ucls_ミュソン'), CREAM, 'radial', thr=130, grow=2); dk = bg_dark(img)
+    hood = poly(np.concatenate([[(22, 7.5)], bez((22, 7.5), (19, 2), (11, 3)), bez((11, 3), (4, 5), (4, 15)), bez((4, 15), (3, 28), (0, 41)), [(15, 41), (16, 22)]]))
+    face = poly(np.concatenate([[(15.5, 7.5), (22, 7.5)], bez((22, 7.5), (23.5, 12), (28, 18)), [(29, 20), (25.8, 21), (26.8, 23), (25.2, 24.2), (26.2, 26.2)],
+                                bez((26.2, 26.2), (25, 30), (20.5, 30)), [(16.5, 29), (15.5, 14)]]))
+    beard = poly([(20.5, 29.5), (24.5, 29.5), (24, 38.5), (21, 38.5)])
+    lap = poly([(13, 18), (17.5, 22), (19, 41), (12, 41)])
+    F = face | beard; L = lap
+    H = hood & ~dil(F | L, 1.1)
+    L2 = L & ~dil(F, 1.1)
+    stripes = np.zeros(GX.shape, bool)
+    for k in range(5): stripes |= line([(1, 12 + k * 6), (16, 10.5 + k * 6)], 1.6)
+    lstr = line([(12.5, 27), (18.5, 27.5)], 1.4) | line([(12.2, 33), (18.8, 33.5)], 1.4)
+    band = line(bez((15.5, 7.2), (19, 6.6), (22.2, 7.5)), 1.4)
+    eye = ell(20.8, 13.2, 2.0, 0.9); brow = line([(18.5, 11), (22.8, 11.3)], 1.0)
+    img = paint(img, down(H | L2 | F), CREAM)
+    img = paint(img, down((stripes & H) | (lstr & L2) | ((eye | brow | band) & F)), dk, 0.8)
+    img = paint(img, down(star4(32, 8, 6.5, 0.17) | star4(34, 31, 3.2, 0.25)), CREAM)
+    return img
 
-def d_war_gods_tempo():    # Mars: counters at any range, phys damage 80% -> upright sword ringed by a counter arrow (blue ring)
-    img = clean_bg(S('ucls_マーズ'), CREAM, 'ring', thr=80)
-    sw = poly([(20, 3.5), (22.4, 7), (22.2, 25), (17.8, 25), (17.6, 7)]) | rrect(12.5, 25, 27.5, 27.8, 1.0) | line([(20, 27.8), (20, 33)], 2.8) | circle(20, 34.4, 2.0)
-    a = arc(20, 20, 14, -60, 230)
-    rg = line(a[:-4], 2.6) | head(a[-1], a[-5], 3.2)
-    A = gap(sw, rg, 1.2) | sw
-    return paint(img, down(A), CREAM)
+def d_war_gods_tempo():    # Mars: counters at any range, phys damage 80% -> round buckler and a sword swung up into an impact burst (blue ring)
+    img = clean_bg(S('ucls_マーズ'), CREAM, 'ring', thr=80); dk = bg_dark(img)
+    R = lambda p: rot(p, 24, 16, 45)
+    sw = poly(R([(24, -6), (26.8, -2), (26.6, 20), (21.4, 20)])) | poly(R([(16, 20), (32, 20), (32, 23), (16, 23)])) | line(R([(24, 23), (24, 29)]), 3.0) | circle(*R([(24, 30.6)])[0], 2.2)
+    fuller = line(R([(24, -1), (24, 17)]), 1.0)
+    sh = circle(12, 28.5, 10.5)
+    shd = ring(12, 28.5, 7.8, 1.0) | circle(12, 28.5, 2.6)
+    burst = poly([(33 + (8.5 if i % 2 == 0 else 2.6) * np.cos(np.radians(22.5 * i)), 7 + (8.5 if i % 2 == 0 else 2.6) * np.sin(np.radians(22.5 * i))) for i in range(16)])
+    A = gap(sw, sh, 1.2) | sw
+    img = paint(img, down(burst), CREAM, 0.75); img = paint(img, down(A), CREAM)
+    img = paint(img, down((shd & sh & ~dil(sw, 1.2)) | (fuller & sw)), dk, 0.75)
+    return img
 
-def d_undertow():          # Undertow: Slow on hit -> whirlpool spiral pulling inward (dark teal)
-    img = clean_bg(S('引潮'), CREAM, 'ring', thr=230, grow=3)
-    t = np.linspace(0.6, 4.1 * np.pi, 300); r = 1.0 + 1.12 * t
+def d_undertow():          # Undertow: Slow on hit -> heavy whirlpool, a tapered current dragging inward (dark teal)
+    img = clean_bg(S('引潮'), CREAM, 'ring', thr=230, grow=3); dk = bg_dark(img)
+    t = np.linspace(0.8, 4.2 * np.pi, 300); r = 0.8 + 1.15 * t
     sp = np.stack([20 + r * np.cos(t), 21 + r * np.sin(t) * 0.92], 1)
-    A = tline(sp, 1.6, 3.6)
-    drops = circle(33, 6, 1.4) | circle(36, 10, 1.0) | circle(6, 35, 1.2)
-    return paint(img, down(A | drops), CREAM)
+    A = tline(sp, 1.2, 6.0)
+    eng = line(sp[150:], 0.8)
+    drops = circle(33, 3, 1.4) | circle(37.5, 4, 1.0)
+    img = paint(img, down(A | drops), CREAM); img = paint(img, down(eng & A), dk, 0.55)
+    return img
 
 def d_royal_guard():       # Royal Guard: unit and allies take half damage -> crown over crossed spears (blue ring)
     img = clean_bg(S('近衛'), CREAM, 'ring', thr=80)
@@ -276,7 +308,7 @@ def d_mad_dogs_run():      # Lechner: passes foes, acts again after a kill -> sn
     D = (head_ & ~mouth) | jaw | teeth
     eye = ell(23, 14.5, 1.6, 1.1, 15); brow = line([(20, 12.4), (25.8, 13.8)], 1.1); nose = circle(35, 16.8, 1.3)
     wr = line([(28.5, 13.5), (30.5, 15.5)], 0.9)
-    sl = line([(1.5, 14), (6.5, 14)], 1.8) | line([(1, 19), (5, 19)], 1.8) | line([(2, 24), (6, 24)], 1.8)
+    sl = streak(8, 13, 0, 13, 2.2) | streak(8, 19, 0, 19, 2.2) | streak(9, 25, 2, 25, 2.0)
     img = paint(img, down(D | sl), CREAM); img = paint(img, down((eye | brow | nose | wr) & D), dk, 0.9)
     return img
 
@@ -294,11 +326,20 @@ def d_hares_leap():        # Hare's Leap: moves 2 after combat -> leaping hare w
     img = paint(img, down((H & ~eye) | trail), CREAM)
     return img
 
-def d_glib_tongue():       # Glib Tongue: foe cannot follow up -> speech bubble with three dots (maroon radial)
-    img = clean_bg(S('巧舌'), CREAM, 'radial', thr=110)
-    b = ell(20, 17.5, 16, 11.5) | poly([(10, 24), (17, 27), (7, 35.5)])
-    dots = circle(12.5, 17.5, 2.4) | circle(20, 17.5, 2.4) | circle(27.5, 17.5, 2.4)
-    return paint(img, down(b & ~dots), CREAM)
+def d_glib_tongue():       # Glib Tongue: foe cannot follow up -> serpent rearing with a forked tongue (maroon radial)
+    img = clean_bg(S('巧舌'), CREAM, 'radial', thr=110); dk = bg_dark(img)
+    body = tline(bez((19, 15), (6, 20), (8, 31), (22, 29)), 7.0, 5.6) | tline(bez((22, 29), (34, 27), (34, 37), (20, 40)), 5.6, 3.5)
+    headm = ell(25, 12, 7.4, 5.0, 12)
+    jaw = poly([(28, 13), (33.5, 14.5), (31.5, 17.5), (24, 16.5)])
+    H = body | headm
+    eye = ell(26.5, 9.8, 1.4, 0.9, 12); mouth = line([(27.5, 14.4), (32.2, 15.4)], 0.9)
+    tongue = line([(32, 15.2), (35.5, 16.4)], 1.2) | line([(35.5, 16.4), (38, 14.6)], 1.1) | line([(35.5, 16.4), (38, 18.6)], 1.1)
+    scales = np.zeros(GX.shape, bool)
+    for t in np.linspace(0.15, 0.9, 6):
+        p = bez((19, 15), (6, 20), (8, 31), (22, 29))[int(t * 39)]; scales |= line([(p[0] - 1.6, p[1] - 0.8), (p[0] + 1.6, p[1] + 0.8)], 0.8)
+    img = paint(img, down(H | tongue), CREAM); img = paint(img, down(((eye | mouth) & H) | (scales & body)), dk, 0.8)
+    img = paint(img, down(star4(8, 7, 4, 0.22)), CREAM)
+    return img
 
 def d_long_vigil():        # Long Vigil: Def/Res x1.5 within 5 spaces -> watchtower under a crescent moon (maroon ring)
     img = clean_bg(S('久候'), CREAM, 'ring', thr=80)
@@ -312,17 +353,22 @@ def d_long_vigil():        # Long Vigil: Def/Res x1.5 within 5 spaces -> watchto
     sp = star4(34, 22, 3.2, 0.25) | star4(5, 24, 2.6, 0.25)
     return paint(img, down(T | moon | sp), CREAM)
 
-def d_herald():            # Herald of the Games: Hit/Avo+10 to allies -> fanfare trumpet with a hanging banner (orange)
-    img = clean_bg(S('Solel_herald'), CREAM, 'diag', thr=90)
-    R = lambda p: rot(p, 18, 20, -25)
-    tube = poly(R([(4, 18.7), (24, 18.7), (24, 21.3), (4, 21.3)])) | poly(R([(2, 16.6), (4.5, 16.6), (4.5, 23.4), (2, 23.4)]))
-    bell = poly(R(np.concatenate([[(23, 18.8)], bez((23, 18.8), (29, 18), (33, 11.5)), [(33, 28.5)], bez((33, 28.5), (29, 22), (23, 21.2))])))
-    p8 = R([(8, 21.3)])[0]; p21 = R([(21, 21.3)])[0]; pm = R([(14.5, 21.3)])[0]
-    ban = poly([p8, p21, (p21[0], p21[1] + 12), (pm[0], pm[1] + 8.5), (p8[0], p8[1] + 12)])
-    emb = star4(pm[0], pm[1] + 5, 3.2, 0.3)
-    waves = line(arc(30.5, 11, 5.5, -75, -15), 1.8) | line(arc(30.5, 11, 9, -68, -22), 1.8)
-    A = gap(tube | bell, ban, 1.2) | tube | bell
-    img = paint(img, down((A & ~emb) | waves), CREAM)
+def d_herald():            # Herald of the Games: Hit/Avo+10 to allies -> arena gate arch, portcullis half raised, two pennants on top (orange)
+    img = clean_bg(S('Solel_herald'), CREAM, 'diag', thr=90); dk = bg_dark(img)
+    wall = rrect(3, 14, 37, 42, 0.5) | poly([(3, 14), (3, 10.5), (7.5, 10.5), (7.5, 14)]) | poly([(32.5, 14), (32.5, 10.5), (37, 10.5), (37, 14)]) | poly([(17.5, 14), (17.5, 10.5), (22.5, 10.5), (22.5, 14)])
+    opening = circle(20, 26, 9.5) | rrect(10.5, 26, 29.5, 43, 0)
+    grille = np.zeros(GX.shape, bool)
+    for x in (13, 17.5, 22.5, 27): grille |= line([(x, 15), (x, 29)], 1.6) | poly([(x - 1.4, 29), (x + 1.4, 29), (x, 32)])
+    grille |= line([(10, 21), (30, 21)], 1.4) | line([(10, 26.5), (30, 26.5)], 1.4)
+    grille &= opening
+    blocks = line([(3, 19), (10, 19)], 0.9) | line([(30, 19), (37, 19)], 0.9) | line([(3, 25), (10.5, 25)], 0.9) | line([(29.5, 25), (37, 25)], 0.9) | line([(3, 31), (10.5, 31)], 0.9) | line([(29.5, 31), (37, 31)], 0.9) \
+        | line([(6.5, 19), (6.5, 25)], 0.9) | line([(33.5, 25), (33.5, 31)], 0.9) | line([(6.5, 31), (6.5, 37)], 0.9) | line([(33.5, 19), (33.5, 14)], 0.9)
+    key = poly([(18, 15.6), (22, 15.6), (21.2, 17.8), (18.8, 17.8)])
+    poles = line([(5.2, 11), (5.2, 0)], 1.6) | line([(34.8, 11), (34.8, 0)], 1.6)
+    pen = poly(np.concatenate([[(6, 0.5)], bez((6, 0.5), (11, 1), (16, 3)), bez((16, 3), (11, 5), (6, 6.5))])) | poly(np.concatenate([[(34, 0.5)], bez((34, 0.5), (29, 1), (24, 3)), bez((24, 3), (29, 5), (34, 6.5))]))
+    W = wall & ~opening
+    img = paint(img, down(W | poles | pen), CREAM); img = paint(img, down(grille), CREAM, 0.9)
+    img = paint(img, down((blocks | key | ring(20, 26, 9.5 + 1.4, 1.0)) & W), dk, 0.75)
     return img
 
 DESIGNS = [('神射', d_crackshot), ('cls_ドルイド', d_dark_insight), ('cls_グレートナイト', d_iron_charge), ('cls_バトルモンク', d_iron_body),

@@ -8986,3 +8986,18 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: that the game finds textures appended with self-pointing dictionary nodes (same method as the path icons
   and Mars's class icon); if the path icons show in game, these will too.
 - Build pkg44: 4 x problems [] 0, exit 0.
+- Follow-up, style pass (owner: "The three purple / With no background icons - they are status condition icons, design
+  them to match the other icons' background and style"; "some of them feel a bit too on the nose and too modern. The
+  setting of the game is fantasy and a little medieval. Inspect base game icons and bring the new icons in line"):
+  - Brief from a sheet of 252 vanilla skill icons: big figures cropped at the edges, figurative medieval subjects (figures,
+    arms / fists, beasts, weapons, armour, tomes, banners), long tapered motion streaks, bursts and rays, engraved inner
+    lines and shading in the background colour; no UI pictograms (check marks, speech bubbles, refresh arrows, charts,
+    loudspeakers, emoji hands, jigsaw, top hat, cards, coin stacks, crates) and no literal puns.
+  - All 7 design files redone by the same agents (about 60 icons redrawn, the rest enlarged / engraved / given long
+    streaks), then two more cross-batch passes (hooded figures, tomes, hands with light, canine heads, dancers, horns,
+    knives, maps, candles, targets, bows; the Undying Might ankh became a phoenix).
+  - Status-icon sources (OnMap_IconBadStatus_*, no background) now drawn on a cleaned vanilla skill-icon background with
+    its frame: Puppet Strings on IconSkill_SID_剣術ＬＶ１ (navy), Ember Mark on IconSkill_SID_ぶっ壊し (crimson), Reversing
+    Palm on IconSkill_SID_抵抗 (purple; alpha equal to it).
+  - Re-installed with iconjob/rd/install.py (same names / rows); sheet.py passes on all 7 files. Preview:
+    deliver195/icon redesign all v2.png. Build pkg46: 4 x problems [] 0, exit 0. Untested in game.
