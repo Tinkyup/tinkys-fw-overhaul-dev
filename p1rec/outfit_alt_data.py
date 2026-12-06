@@ -147,7 +147,7 @@ if __name__ == '__main__':
         set_cond(ro(b + 1), [['AID_FW_ライラー', 'FWT3', x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')])
         struct.pack_into('<H', K.data, ro(b + 1) + 0x16, maxid + 1)
         for r in range(I()['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
-        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
         return b
     def MARIA_CASTOR():
         inst_ = Schema(K).inst[0]; n = inst_['count']; ro = lambda r: inst_['rows'] + rs * r
@@ -209,7 +209,7 @@ if __name__ == '__main__':
         set_cond(ro(nb), [[A, x, 'FWSW', '!FWT3'] for x in G4])
         struct.pack_into('<H', K.data, ro(nb) + 0x16, maxid + 1)
         for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
-        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
         # ---- Maria's W0 idle set: new row before b104 (アニメ only)
         w0cond = [a + ['!槍', '!斧', '!格闘'] for a in cell(K, ro(b104), F0) + cell(K, ro(b105 + 1), F0)]
         maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(inst_['count']))
@@ -222,7 +222,7 @@ if __name__ == '__main__':
         set_list(ro(w0), FN['アニメ'], ['AB_104FA_W0']); set_cond(ro(w0), w0cond)
         struct.pack_into('<H', K.data, ro(w0) + 0x16, maxid + 1)
         for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
-        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+        K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
         assert [x for x in range(inst_['count']) if 'AB_104FA_W0' in (cell(K, ro(x), FN['アニメ']) or []) and any('FWSW' in a for a in cell(K, ro(x), F0) or [])] == [w0]
         return dict(h104=h104, h105=h105, maria_w0=w0, b104=b104 + 1, b104new=nb + 1, b105=b105 + 2, mart=mart + 2, c110=c110 + 2,
                     c348=c348 + 2, cb110=cb110 + 2, cb348=cb348 + 2)
@@ -239,7 +239,7 @@ if __name__ == '__main__':
                 if f[0] not in keep: clr(o, f)
             set_cond(o, cond); struct.pack_into('<H', K.data, o + 0x16, maxid + 1)
             for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
-            K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+            K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
         def clr(o, f):
             for a in range(o + f[3], o + f[3] + f[2], 8): K.ptr.pop(a, None)
             K.data[o + f[3]:o + f[3] + f[2]] = bytes(f[2])
@@ -278,7 +278,7 @@ if __name__ == '__main__':
             for nm, raw in col.items(): K.data[o + FN[nm][3]:o + FN[nm][3] + len(raw)] = raw
             set_cond(o, cond); struct.pack_into('<H', K.data, o + 0x16, maxid + 1)
             for r in range(i_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
-            K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + [sl for sl in K.ptr if sl not in set(K.slot_order)]
+            K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
         # ---- Maxim / Jester
         M, J = 'AID_マクシム', 'AID_ジェスター'
         i_, ro, conds = rows()

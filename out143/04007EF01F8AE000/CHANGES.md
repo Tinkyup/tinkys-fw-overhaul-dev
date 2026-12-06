@@ -8742,3 +8742,11 @@ Found by comparing every hub table and message file against the game's regular r
   and the survive stays available; whether the model, size refit and breath animation switch as for Mars; after loading
   a suspend save while she is a dragon, the survive could fire once more before the next phase check sets the stamp.
 - README: Lyrah's line describes the dragon form.
+
+## Build: outfit_alt_data.py no longer stalls the package (2026-12-06)
+- package.sh builds pkg28 / pkg29 sat for 15+ minutes at 100% CPU in outfit_alt_data.py (stack dumped with SIGABRT through
+  -X faulthandler: line 281, insert() for ORCHEL_MAXIM). Its pointer-order line built set(K.slot_order) once for every
+  pointer of the AssetTable (quadratic), on every row insert.
+- p1rec/outfit_alt_data.py (previous outfit_alt_data.before_speed.py): the set is built once per line (5 lines). Same
+  result: the list is replaced only after the whole expression is evaluated. Other scripts with the same line (carry_boon,
+  elite_boon, majide_capeless, nolvcap_boon, orpheus_army_key, orpheus_unjoined) are not in the package path; unchanged.
