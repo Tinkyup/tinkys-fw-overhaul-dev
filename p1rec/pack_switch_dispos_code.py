@@ -17,6 +17,8 @@ read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only
   Both return points call 0x6D8F40 at once (x16 / x17 are dead there).
   Owner 2026-12-06: the boon's levels (w16) are also added to the unit's level byte +0x1F2 (max 255), so the shown level
   rises too; the game's own Hard bonus stays stats only, as in the base game. Previous version .before_reallv.py.
+  Owner 2026-12-06: units with SID_難易度_無効 (skip all difficulty changes) get the boon's levels too (IA / IB at the early
+  exits 0x6D84C4 / 0x6D9364), nothing else. Previous version .before_immune.py.
 Fix 2026-12-04 (owner: Original Difficulty, Dietrich chapter 2: no units spawn; a player's save there gets an instant game
 over): the first version tested and wrote index 15, which is the '/' ('GameData/Dispo' = 0-13, 's'/'N' = 14), so the
 fallback never ran and every map without a DispoN file loaded an empty list. Previous script: pack_switch_dispos_code.before_idx14.py.
@@ -42,7 +44,7 @@ wr(RECS)
 sys.path.insert(0, '/home/claude/p1rec')
 from fwsw import sw_sub, DIFF, el_sub
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
-import gapasm
+import gapasm, fwsw
 from gapasm import *
 def chk(a, txt):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str) == txt, (hex(a), i.mnemonic, i.op_str)
@@ -62,7 +64,7 @@ assert not [i for i in FN if 0x6bb228 <= i.address < 0x6bb24c and re.match(r'[xw
 for a, rb, ret in ((0x6d8544, 0x6d8540, 0x6d85d0), (0x6d93e4, 0x6d93e0, 0x6d9470)):
     chk(rb, 'ldr w1, [x0, #0x20]'); chk(a, 'b #%#x' % ret); chk(ret, 'mov x0, x19'); chk(ret + 4, 'bl #0x6d8f40')
 FOLDER = R + 'Hard Enemies +10 Levels/exefs/%s.ips' % bid
-for a in (0x6bb14c, 0x6bb24c, 0x6d8544, 0x6d93e4): assert cover(a) is None, hex(a)
+for a in (0x6bb14c, 0x6bb24c, 0x6d8544, 0x6d93e4, 0x6d84c4, 0x6d9364): assert cover(a) is None, hex(a)
 G = Gaps(0x1400000, 0x1c00000)
 code = {}
 def data(bs):
@@ -78,6 +80,21 @@ def LV(t):
     return ['ldrb w17,[x19,#0x1f2]', 'add w17,w17,w16', 'cmp w17,#0xff', 'b.ls {%sk}' % t, 'mov w17,#0xff',
             ('L', t + 'k'), 'strb w17,[x19,#0x1f2]']
 chk(0x6d8480, 'mov x19, x0'); chk(0x6d931c, 'mov x19, x0')
+# Owner 2026-12-06 ("slider is not working at all", wild wolf in a skirmish): 0x6D8460 / 0x6D9300 return at once when the
+# unit has SID_難易度_無効 (skill table 0x22197A0 +0x1FC, filled at 0x7CC638; +0x1F4 弱体, +0x1F8 強化) - checked at
+# 0x6D84C0 / 0x6D9360 'bl 0x849E00; tbnz w0, #0, <epilogue>'. Those units (e.g. wild monsters) never reached HA / HB.
+# IA / IB: the exit still goes to the epilogue, but on Hard (unit +0x270 == 2, set before both calls) the boon's levels
+# are added to the level byte and 0x6D8F40(unit, w16) gives the stats; no game +5, no Hard skill (they stay vanilla
+# otherwise). x30 saved by both prologues; return value unused by every caller (0x6D834C, 0x73E704, 0x7448DC, 0x1051CD8).
+def IMM(t, cont, out, ELVA):
+    return [('L', t), 'and w9,w0,#1', 'cbnz w9,{%sy}' % t, 'b @%#x' % cont,
+            ('L', t + 'y'), 'ldrb w8,[x19,#0x270]', 'cmp w8,#2', 'b.ne {%so}' % t, 'bl @%#x' % ELVA, 'cbz w16,{%so}' % t] + LV(t) + [
+            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'o'), 'mov w0,#1', 'b @%#x' % out]
+chk(0x6d84c0, 'bl #0x849e00'); chk(0x6d84c4, 'tbnz w0, #0, #0x6d8abc'); chk(0x6d84c8, 'add x1, x29, #0x1c')
+chk(0x6d9360, 'bl #0x849e00'); chk(0x6d9364, 'tbnz w0, #0, #0x6d94f0'); chk(0x6d9368, 'sub x1, x29, #4')
+chk(0x6d8abc, 'ldp x20, x19, [sp, #0x30]'); chk(0x6d94f0, 'ldp x20, x19, [sp, #0x30]')
+chk(0x6d8464, 'stp x29, x30, [sp, #-0x40]!'); chk(0x6d9308, 'stp x29, x30, [sp, #0x10]')
+assert struct.unpack_from('<Q', mem, 0x216b370)[0] == 0x22197a0 and bytes(mem[0x1abe8bc:0x1abe8bc + len('SID_難易度_無効'.encode()) + 1]) == 'SID_難易度_無効'.encode() + b'\0'
 it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff), 'add x8,x8,#%#x' % (DSTR & 0xfff), 'b @0x6bb154',
       ('L', 'DAo'), 'adrp x8,0x1b08000', 'add x8,x8,#0xa2', 'b @0x6bb154',
       ('L', 'DB'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
@@ -87,10 +104,16 @@ it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff),
       ('L', 'HA'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HA') + ['b @0x6d85d0',
       ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HB') + ['b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV')
 labels, c2 = G.assemble(it); code.update(c2)
+# IA / IB in the denser 0x1900000 area (the 0x1400000 chain is too spread out for their conditional branches)
+G2 = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000)
+l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, labels['ELV']) + IMM('IB', 0x6d9368, 0x6d94f0, labels['ELV']))
+assert not set(c3) & set(code); code.update(c3); labels.update(l2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)
 code[0x6d8544] = b(0x6d8544, labels['HA'], False)
 code[0x6d93e4] = b(0x6d93e4, labels['HB'], False)
+code[0x6d84c4] = b(0x6d84c4, labels['IA'], False)
+code[0x6d9364] = b(0x6d9364, labels['IB'], False)
 new = {}
 for a, x in code.items():
     o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(struct.pack('<I', x))

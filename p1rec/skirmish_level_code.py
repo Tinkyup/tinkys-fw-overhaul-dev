@@ -10,7 +10,12 @@ Hook 0x9A39D8 (both build paths meet; the unit at sp is complete and not yet cop
   then the replaced instruction, back to 0x9A39DC. The game's own Hard +5 is not added (skirmish units never had it).
 x30 is saved by the prologue (0x9A38E4); caller-saved registers are dead at 0x9A39D8 (x1 is set at 0x9A39DC, x8 by the
 replaced load). el_sub pushes below sp, the unit lies above it.
-Base IPS, in place, records p1rec/bak_skirmlv/written.json (first-run IPS backup base.ips)."""
+Base IPS, in place, records p1rec/bak_skirmlv/written.json (first-run IPS backup base.ips).
+RETIRED 2026-12-06 (ENABLED = False: the script only removes its records): skirmish units are deployed by 0x73DF60
+(0x13664C0 collects the group's stored units, group +0x238), which copies each onto the map (0x6C5460), sets +0x270 and
+calls 0x6D8460, so they get the bonus at deployment (HA, or IA for SID_難易度_無効 units, pack_switch_dispos_code.py).
+This creation hook would have added it a second time and stored it in the group's units (stacking on every restart)."""
+ENABLED = False
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_skirmlv/'; os.makedirs(BK, exist_ok=True)
@@ -28,6 +33,8 @@ def wr(rs):
     for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
+if not ENABLED:
+    json.dump([], open(WR, 'w')); print('removed; records 0'); raise SystemExit
 sys.path.insert(0, '/home/claude/p1rec')
 from fwsw import el_sub
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')

@@ -9483,3 +9483,21 @@ Found by comparing every hub table and message file against the game's regular r
   Hard get it like story enemies (the game's +5 stats as well). The hub model builder 0xCC79A0 (0xCC6F50 path) only picks
   the symbol's look by level.
 - Inferred from code, not verified in game; the early exit at 0x6D9348-0x6D9364 (same test as 0x6D8460's) was not traced.
+
+## Fix: Enemy Level Bonus skipped units with SID_難易度_無効 (wild monsters); skirmish creation hook retired (2026-12-06, owner: "slider is not working at all" - same Lv 106 wolf after restarting the battle)
+- Found in code: 0x6D8460 / 0x6D9300 first test whether the unit has the skill in table 0x22197A0 +0x1FC (filled at
+  0x7CC638 from 'SID_難易度_無効'; +0x1F4 = SID_難易度_弱体, +0x1F8 = SID_難易度_強化) and if so return at once
+  (0x6D84C4 / 0x6D9364 'tbnz w0, #0, <epilogue>'), before the Hard branch where HA / HB sit. So such units never got the
+  game's Hard bonus or the boon. The wolf's unchanged stats over three builds fit this (inferred: that it has the skill).
+- Skirmish deployment: 0x727654 -> 0x73DF60 collects the encounter group's stored units (0x13664C0 walks group +0x238,
+  stride 0x8B0) and for each copies it onto the map (0x6C5460), sets +0x270 from [[0x220AB10]+0xD] and calls 0x6D8460.
+  So skirmish units get the bonus at deployment, on every (re)start.
+- p1rec/pack_switch_dispos_code.py (previous .before_immune.py; in place, 198 -> 246 words): 0x6D84C4 / 0x6D9364 -> IA /
+  IB (fwsw.make_gaps2 0x1900000-0x1A00000; the 0x1400000 chain is too spread out for conditional branches): not immune ->
+  back to 0x6D84C8 / 0x6D9368; immune -> on Hard (unit +0x270 == 2) the boon's levels to the level byte (max 255) and
+  0x6D8F40(unit, w16), then w0 = 1 and the original epilogue. No game +5 and no Hard skill for them. Return value unused
+  by all four callers; x30 saved by both prologues. IPS read back; second run identical.
+- p1rec/skirmish_level_code.py retired (ENABLED = False: removes its 101 records; 0x9A39D8 back to the original). With the
+  deployment path it would have applied the bonus twice and kept it in the group's stored units, stacking on restarts.
+- Not verified in game. Units already stored in an existing skirmish group were made without the bonus; they get it
+  when deployed, so a restart now shows it. package.sh release (pkg70): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
