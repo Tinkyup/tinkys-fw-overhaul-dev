@@ -65,7 +65,8 @@ chk(0x76ef30, 'ldr x1, [x2, #0x250]'); chk(0x76ef40, 'bl #0x6e18c0'); chk(0x6e19
 chk(0x6dec54, 'ldr x2, [x0, #0x198]'); chk(0x6dec64, 'ldr x2, [x0, #0x190]'); chk(0x6dcf60, 'ldrsh w9, [x19, #0x1ec]')
 chk(0x11e0fe0, 'ldrh w0, [x8, #0x1a]'); chk(0x677188, 'adrp x8, #0x2209000'); chk(0x67718c, 'add x8, x8, #0xa00')
 chk(0x849574, 'ldr x10, [x11, #0x60]'); chk(0x8495b0, 'ldr x11, [x11, #0x58]'); chk(0x849650, 'ldr x8, [x11, #0x18]')
-G = Gaps(0x1400000, 0x1700000)
+sys.path.insert(0, '/home/claude/p1rec'); import gapasm, fwsw
+G = fwsw.make_gaps2(gapasm)(0x1400000, 0x1700000)   # 2026-12-06 (Lyrah part 4): whole free gaps; 7-word gaps ran out
 # Army numbers (owner 2026-12-02: the moved foe showed a yellow bar): 0x1867C58 picks the bar colour from the unit's
 # army byte ([unit+0x1B8]+0x10): 0 Color_Player, 2 Color_Third (yellow, neutrals), 3 Color_Ally (green), else Color_Enemy.
 ALLY, THIRD = 3, 2
@@ -75,6 +76,7 @@ for h, flag in HOOKS.items():
     n = 'S%x' % h
     items += [('L', n), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'mov w0,#%d' % flag, 'bl {BK}',
               'mov w0,#%d' % flag, 'ldr x1,[sp,#0x10]', 'bl {MD}',
+              'mov w0,#%d' % flag, 'ldr x1,[sp,#0x10]', 'bl {LD}',
               'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'b @%#x' % ORIG]
 # helpers
 HH = [('L', 'H'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str x0,[sp,#0x10]', 'str wzr,[sp,#0x18]', 'add x0,sp,#0x18',
@@ -165,45 +167,64 @@ LK = [('L', 'LK'), 'cbz x0,{LKz}', 'ldr x10,[x0,#0x60]', 'ldr x9,[x0,#0x70]', 'c
 # (0 = not used on this map). A later check always has a higher stamp, so a check whose stamp is <= the stored one can
 # only come after a rewind to before the transform: then the stamp is cleared and he can transform again. He changes
 # back at the Player Phase start of turn (stamp turn + 4), so a rewind into his dragon turns keeps the right end.
-MD = [('L', 'MD'), 'sub sp,sp,#%#x' % MDF, 'stp x29,x30,[sp]', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
-      'stp x23,x24,[sp,#0x30]', 'mov w23,w0', 'str x1,[sp,#0x40]',
-      'adrp x8,0x220a000', 'ldr x8,[x8,#0x338]', 'cbz x8,{MDo}', 'ldrb w24,[x8,#0x18]', 'ldrh w22,[x8,#0x1a]',
-      'lsl w9,w22,#4', 'add w9,w9,w24,lsl #1', 'cmp w23,#0', 'cinc w9,w9,eq', 'str w9,[sp,#0x48]', 'str w22,[sp,#0x4c]',
-      'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{MDo}', 'ldr x8,[x8,#0x38]', 'cbz x8,{MDo}', 'add x21,x8,#0x80,lsl #12']
-MD += mov64(0, VT) + ['bl {VG}', 'cbz x0,{MDo}', 'mov x19,x0',
-      'cbz w23,{MDf}', 'cbnz w24,{MDf}', 'cmp w22,#1', 'b.ne {MDf}', 'str wzr,[x19,#0x20]',
-      ('L', 'MDf'), 'ldr x22,[x21,#0x7be0]',
-      ('L', 'MDl'), 'cbz x22,{MDo}', 'ldr x8,[x22,#0x188]', 'cbz x8,{MDo}', 'ldrb w9,[x22,#0x828]', 'cbz w9,{MDn}',
-      'ldr x0,[x8,#8]', 'cbz x0,{MDn}', 'bl @0x7ac700'] + mov64(9, PM) + ['cmp x0,x9', 'b.eq {MDy}',
-      ('L', 'MDn'), 'ldr x22,[x22,#0x1b0]', 'b {MDl}',
-      ('L', 'MDy'), 'ldr w20,[x19,#0x20]', 'ldr w10,[sp,#0x48]', 'ldr x8,[x22,#0x198]', 'cbnz x8,{MDm}',
-      # not transformed: stamp at or after this check -> rewound, clear it
-      'cbz w20,{MDc}', 'cmp w10,w20', 'b.hi {MDo}', 'str wzr,[x19,#0x20]',
-      ('L', 'MDc'), 'ldrsh w9,[x22,#0x1ec]', 'cmp w9,#0', 'b.le {MDo}',
-      'strb wzr,[sp,#0x50]', 'mov x0,x22', 'add x1,sp,#0x50', 'mov w2,#1', 'bl @0x6dec50',
-      'ldrsh w9,[x22,#0x1ec]', 'add w9,w9,w9,lsl #1', 'cmp w9,w0', 'b.ge {MDo}',
-      ] + mov64(0, SM) + ['bl {H}', 'cbz w0,{MDb}', 'adrp x8,0x2209000', 'ldr x8,[x8,#0x9f0]', 'ldr x8,[x8,#0x40]',
-      'ldr x2,[x8,w0,uxtw #3]', 'cbz x2,{MDb}', 'ldr x8,[x2,#0x250]', 'cbz x8,{MDb}',
-      'ldr x0,[sp,#0x40]', 'mov x1,x22', 'mov w3,#1', 'bl @0x76ed40', 'b {MDs}',
-      ('L', 'MDb'), 'adrp x8,0x2209000', 'ldr x0,[x8,#0xa00]'] + mov64(1, JM) + ['bl {LK}', 'cbz x0,{MDo}',
-      'str x0,[sp,#%#x]' % (FK + 0x250), 'mov x0,#0', 'mov x1,x22', 'add x2,sp,#%#x' % FK, 'mov w3,#1', 'bl @0x76ed40',
-      ('L', 'MDs'), 'ldr w8,[sp,#0x48]', 'str w8,[x19,#0x20]', 'b {MDo}',
-      # transformed: unknown start (e.g. after loading) -> start counting now; change back at Player Phase start of turn
-      # stamp turn + 4
-      ('L', 'MDm'), 'cbnz w20,{MDk}', 'str w10,[x19,#0x20]', 'mov w20,w10',
-      ('L', 'MDk'), 'cbz w23,{MDo}', 'cbnz w24,{MDo}', 'lsr w8,w20,#4', 'add w8,w8,#4', 'ldr w9,[sp,#0x4c]', 'cmp w9,w8', 'b.lo {MDo}']
-MD += mov64(0, SM) + ['bl {H}', 'cbz w0,{MDq}', 'adrp x8,0x2209000', 'ldr x8,[x8,#0x9f0]',
-      'ldr x8,[x8,#0x40]', 'ldr x2,[x8,w0,uxtw #3]', 'cbz x2,{MDq}', 'ldr x0,[sp,#0x40]', 'mov x1,x22', 'mov w3,#0',
-      'bl @0x76ed40', 'b {MDo}',
-      ('L', 'MDq'), 'str xzr,[sp,#%#x]' % (FK + 0x250), 'mov x0,#0', 'mov x1,x22', 'add x2,sp,#%#x' % FK, 'mov w3,#0',
-      'bl @0x76ed40',
-      ('L', 'MDo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x21,x22,[sp,#0x20]', 'ldp x23,x24,[sp,#0x30]',
-      'ldp x29,x30,[sp]', 'add sp,sp,#%#x' % MDF, 'ret']
-labels, code = G.assemble(items + B + HH + HAS + VG + LK + MD)
+# ---------------- part 4: Lyrah's dragon form (owner 2026-12-06: "transforms into dragon whenever she receives a fatal blow";
+# choices: survive, full HP as the dragon, once per map, 3 of her phases, own stats, size 2; data lyrah_dragon_data.py).
+# The same routine as Mars's (dragon(..., lyr=True), labels LD*), for the player unit whose person key hashes to
+# PID_FW_ライラー, variable FW_ライラー竜化, skill SID_[e]FW_Lyrah_竜化, class JID_FW_ライラー竜. Differences:
+#  - Trigger: current HP == 1 at a phase start / end check (instead of 3 * HP < max HP). Her hidden skill
+#    SID_[e]FW_Lyrah_竜化守り (effect 23, marker 0xF1, closecall_anyhp_code.py) leaves her at 1 HP from a fatal blow while
+#    the stamp is 0, so a fatal blow is checked at the end of the phase it happened in. A phase that ends with her at
+#    exactly 1 HP from a normal hit also counts (not told apart).
+#  - After the transform call: current HP (s16 +0x1EC) = max HP (0x6DEC50(unit, &0, 1)); her dragon class has her own
+#    class's stats, so the value is the same before and after the class swap.
+def dragon(VT, PM, SM, JM, lyr):
+    MD = [('L', 'MD'), 'sub sp,sp,#%#x' % MDF, 'stp x29,x30,[sp]', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
+          'stp x23,x24,[sp,#0x30]', 'mov w23,w0', 'str x1,[sp,#0x40]',
+          'adrp x8,0x220a000', 'ldr x8,[x8,#0x338]', 'cbz x8,{MDo}', 'ldrb w24,[x8,#0x18]', 'ldrh w22,[x8,#0x1a]',
+          'lsl w9,w22,#4', 'add w9,w9,w24,lsl #1', 'cmp w23,#0', 'cinc w9,w9,eq', 'str w9,[sp,#0x48]', 'str w22,[sp,#0x4c]',
+          'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{MDo}', 'ldr x8,[x8,#0x38]', 'cbz x8,{MDo}', 'add x21,x8,#0x80,lsl #12']
+    MD += mov64(0, VT) + ['bl {VG}', 'cbz x0,{MDo}', 'mov x19,x0',
+          'cbz w23,{MDf}', 'cbnz w24,{MDf}', 'cmp w22,#1', 'b.ne {MDf}', 'str wzr,[x19,#0x20]',
+          ('L', 'MDf'), 'ldr x22,[x21,#0x7be0]',
+          ('L', 'MDl'), 'cbz x22,{MDo}', 'ldr x8,[x22,#0x188]', 'cbz x8,{MDo}', 'ldrb w9,[x22,#0x828]', 'cbz w9,{MDn}',
+          'ldr x0,[x8,#8]', 'cbz x0,{MDn}', 'bl @0x7ac700'] + mov64(9, PM) + ['cmp x0,x9', 'b.eq {MDy}',
+          ('L', 'MDn'), 'ldr x22,[x22,#0x1b0]', 'b {MDl}',
+          ('L', 'MDy'), 'ldr w20,[x19,#0x20]', 'ldr w10,[sp,#0x48]', 'ldr x8,[x22,#0x198]', 'cbnz x8,{MDm}',
+          # not transformed: stamp at or after this check -> rewound, clear it
+          'cbz w20,{MDc}', 'cmp w10,w20', 'b.hi {MDo}', 'str wzr,[x19,#0x20]',
+          ('L', 'MDc'), 'ldrsh w9,[x22,#0x1ec]', 'cmp w9,#0', 'b.le {MDo}',
+          ] + (['ldrsh w9,[x22,#0x1ec]', 'cmp w9,#1', 'b.ne {MDo}'] if lyr else [
+          'strb wzr,[sp,#0x50]', 'mov x0,x22', 'add x1,sp,#0x50', 'mov w2,#1', 'bl @0x6dec50',
+          'ldrsh w9,[x22,#0x1ec]', 'add w9,w9,w9,lsl #1', 'cmp w9,w0', 'b.ge {MDo}',
+          ]) + mov64(0, SM) + ['bl {H}', 'cbz w0,{MDb}', 'adrp x8,0x2209000', 'ldr x8,[x8,#0x9f0]', 'ldr x8,[x8,#0x40]',
+          'ldr x2,[x8,w0,uxtw #3]', 'cbz x2,{MDb}', 'ldr x8,[x2,#0x250]', 'cbz x8,{MDb}',
+          'ldr x0,[sp,#0x40]', 'mov x1,x22', 'mov w3,#1', 'bl @0x76ed40', 'b {MDs}',
+          ('L', 'MDb'), 'adrp x8,0x2209000', 'ldr x0,[x8,#0xa00]'] + mov64(1, JM) + ['bl {LK}', 'cbz x0,{MDo}',
+          'str x0,[sp,#%#x]' % (FK + 0x250), 'mov x0,#0', 'mov x1,x22', 'add x2,sp,#%#x' % FK, 'mov w3,#1', 'bl @0x76ed40',
+          ('L', 'MDs'), 'ldr w8,[sp,#0x48]', 'str w8,[x19,#0x20]'] + ([
+          'strb wzr,[sp,#0x50]', 'mov x0,x22', 'add x1,sp,#0x50', 'mov w2,#1', 'bl @0x6dec50', 'strh w0,[x22,#0x1ec]'] if lyr else []) + [
+          'b {MDo}',
+          # transformed: unknown start (e.g. after loading) -> start counting now; change back at Player Phase start of turn
+          # stamp turn + 4
+          ('L', 'MDm'), 'cbnz w20,{MDk}', 'str w10,[x19,#0x20]', 'mov w20,w10',
+          ('L', 'MDk'), 'cbz w23,{MDo}', 'cbnz w24,{MDo}', 'lsr w8,w20,#4', 'add w8,w8,#4', 'ldr w9,[sp,#0x4c]', 'cmp w9,w8', 'b.lo {MDo}']
+    MD += mov64(0, SM) + ['bl {H}', 'cbz w0,{MDq}', 'adrp x8,0x2209000', 'ldr x8,[x8,#0x9f0]',
+          'ldr x8,[x8,#0x40]', 'ldr x2,[x8,w0,uxtw #3]', 'cbz x2,{MDq}', 'ldr x0,[sp,#0x40]', 'mov x1,x22', 'mov w3,#0',
+          'bl @0x76ed40', 'b {MDo}',
+          ('L', 'MDq'), 'str xzr,[sp,#%#x]' % (FK + 0x250), 'mov x0,#0', 'mov x1,x22', 'add x2,sp,#%#x' % FK, 'mov w3,#0',
+          'bl @0x76ed40',
+          ('L', 'MDo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x21,x22,[sp,#0x20]', 'ldp x23,x24,[sp,#0x30]',
+          'ldp x29,x30,[sp]', 'add sp,sp,#%#x' % MDF, 'ret']
+    if lyr:
+        MD = [(x[0], 'LD' + x[1][2:]) if isinstance(x, tuple) else x.replace('{MD', '{LD') for x in MD]
+    return MD
+MD = dragon(VT, PM, SM, JM, False)
+LD = dragon(fnv('FW_ライラー竜化'), fnv('PID_FW_ライラー'), fnv('SID_[e]FW_Lyrah_竜化'), fnv('JID_FW_ライラー竜'), True)
+labels, code = G.assemble(items + B + HH + HAS + VG + LK + MD + LD)
 new = {}
 for a, x in code.items():
     o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(x if isinstance(x, bytes) else struct.pack('<I', x))
 for h in HOOKS:
     new[h + 0x100] = bytearray(struct.pack('<I', b(h, labels['S%x' % h], True)))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print('BK at', hex(labels['BK']), 'words', len(code), {hex(h): hex(labels['S%x' % h]) for h in HOOKS})
+print('BK at', hex(labels['BK']), 'MD', hex(labels['MD']), 'LD', hex(labels['LD']), 'words', len(code), {hex(h): hex(labels['S%x' % h]) for h in HOOKS})

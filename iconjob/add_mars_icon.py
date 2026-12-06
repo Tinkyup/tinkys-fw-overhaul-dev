@@ -24,7 +24,11 @@ assert [nd[3] for nd in nodes[1:]] == [t.name for t in T]
 assert bntx3.build(T, x, order, nodes=[list(v) for v in nodes]) == x, 'rebuild differs'
 src = {t.name: t for t in T}
 new = []
-for a, b in (('JID_マーズ竜', 'JID_FW_マーズ竜'), ('JID_マーズ竜_Clr', 'JID_FW_マーズ竜_Clr')):
+# owner 2026-12-06: Lyrah's dragon form (lyrah_dragon_data.py) JID_FW_ライラー竜 = the game's JID_ライラー竜_３部 icon; the game
+# has no JID_ライラー竜_３部_Clr, so _Clr = JID_ライラー竜_オルヘル_Clr (the Orchel-route Lyrah dragon class; not viewed).
+PAIRS = (('JID_マーズ竜', 'JID_FW_マーズ竜'), ('JID_マーズ竜_Clr', 'JID_FW_マーズ竜_Clr'),
+         ('JID_ライラー竜_３部', 'JID_FW_ライラー竜'), ('JID_ライラー竜_オルヘル_Clr', 'JID_FW_ライラー竜_Clr'))
+for a, b in PAIRS:
     t = copy.copy(src[a.encode()]); t.brti = bytearray(t.brti); t.name = b.encode(); new.append(t)
 T2 = T + new
 nodes2 = [list(v) for v in nodes]
@@ -35,7 +39,8 @@ arc = resarc(d, doff, s, e, out)
 open(OUT, 'wb').write(zstandard.ZstdCompressor(level=19, write_checksum=True).compress(arc))
 # check: re-read, originals byte-identical (data), names and count
 d2, doff2, s2, e2 = unsarc(OUT); y = bytes(d2[doff2 + s2:doff2 + e2]); T3 = textures(y)
-assert len(T3) == len(T) + 2
+assert len(T3) == len(T) + len(PAIRS)
 for a, b in zip(T, T3): assert a.name == b.name and bytes(a.data) == bytes(b.data) and a.size == b.size
-print('textures', len(T3), [t.name.decode() for t in T3[-2:]], 'data equal to', [bytes(T3[-2].data) == bytes(src['JID_マーズ竜'.encode()].data), bytes(T3[-1].data) == bytes(src['JID_マーズ竜_Clr'.encode()].data)])
+for (a, b), t in zip(PAIRS, T3[len(T):]): assert t.name.decode() == b and bytes(t.data) == bytes(src[a.encode()].data), b
+print('textures', len(T3), [t.name.decode() for t in T3[len(T):]], 'data equal to their sources')
 print('BRTD/RLT 4K aligned', struct.unpack_from('<I', y, 0x18)[0] % 0x1000 == 0, 'size', len(y))
