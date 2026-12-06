@@ -9291,3 +9291,18 @@ Found by comparing every hub table and message file against the game's regular r
   +0x7C kept only when it equals a 武器色 value set by some AssetTable row (read at run time: 0x1, 0xFF5656B8,
   0xFF6084AB, 0xFF799962, 0xFF8BD4E6, 0xFFA2768C, 0xFFA97C5B, 0xFFAB8888), else +0x38 (マスク０). Second run same IPS.
 - Build pkg59: 4 x problems [] 0, exit 0.
+
+## Saves: Gilchris at max bond with his Ferghanan Horse, slot 000 (owner 2026-12-06; untested in game)
+- Owner: "max out gilchris bond with the ferghanan horse that is assigned to him in my auto, and apply this to every
+  chapter start save and the clear data".
+- Slot 000 Auto (saved 19:21): army Gilchris (Great Knight, unit number 7) rides RID_汗血馬 serial 24, companions
+  (roster 0, 0x108B) and (81 = Gilchris, 17 points). Every other file: no mount on any of his records.
+- p1rec/gil_ferghanan.py (eshmel_monoceros.py rules; bond max 140): per file his army unit gets the list's Ferghanan
+  serial 24 (else one he owns, else an unowned one, else a copy of the Auto horse with an unused serial), owner = his
+  unit number, entry (81, 140), other companion entries kept; same horse on his clear-data record (owner-0 copy where he
+  is not in the army). Results: Auto / Part 2-3 chapters, Part / Route files serial 24; Seo 1_7-1_9 an unowned
+  Ferghanan serial 4; Ism 3_1 and Seo 1_6 had none in the list -> copy added; Seo 1_1-1_5 (no party list) on the unit
+  only (as Eshmel's); Part 1 files where he is not recruited: clear record only.
+- Checks on all 31 files: every other unit object equal (position-independent copies), each party list changed in
+  exactly one entry, his records at 140. Global, the 'Auto - Copy' files and .bak copied as is.
+  Output '000 Gilchris horse bond.zip' next to the Obelisk slots; slot folder not touched.
