@@ -73,6 +73,8 @@ every alternative with AID_FW_ライラー gets !JID_FW_ライラー竜 (not tho
 longer override the dragon class rows 659 / 660. Previous version outfit_alt_data.before_lyrdragon.py.
 MARIA_CASTOR, owner 2026-12-06 (unique idle only with magic or nothing equipped): W0 row also !剣 / !弓; body rows lose AB_104FA_W# (her own bow idle W4); the no-outfits Part 3 look rows lose their AB_104FA entries (W0 joins the gated row). Previous version
 outfit_alt_data.before_mariamagic.py.
+MARIA_CASTOR, owner 2026-12-06 (songs with a weapon): head rows and the Part 3 look row also list AB_104cFA_W0 (song only,
+maria_song_set.py). Previous version outfit_alt_data.before_mariasongset.py.
 MARIA_CASTOR, owner 2026-12-06 (after a song / dance she went back to her unarmed unique idle, weapons clipping): her W0
 idle row also tests !特殊 (the song items are kind 7). Previous version outfit_alt_data.before_mariasong.py.
 BERTRAND, owner 2026-12-06 follow-up (Part 3 showed the king at values 3 and 5): all king alternatives of row 1722 (also the
@@ -189,7 +191,9 @@ if __name__ == '__main__':
         # rows gave it in every class. Moved in front of W# in the two body rows (SID_歩兵-gated for the default outfit),
         # as vanilla pairs [W0, W#] (rows 3-4).
         assert val(h104, 'アニメ') == ['AE_104F', 'AB_104FA_W0'] and val(h105, 'アニメ') == ['AE_105F', 'AB_104FA_W0'], 'Maria anim rows changed'
-        set_list(ro(h104), FN['アニメ'], ['AE_104F']); set_list(ro(h105), FN['アニメ'], ['AE_105F'])
+        # owner 2026-12-06 (songs did not play with a weapon equipped): + AB_104cFA_W0, the song-only battle set
+        # (maria_song_set.py: BlazeArts1/2 = AB_104FA_W0_BlazeArts1, nothing else), ungated on her head rows.
+        set_list(ro(h104), FN['アニメ'], ['AE_104F', 'AB_104cFA_W0']); set_list(ro(h105), FN['アニメ'], ['AE_105F', 'AB_104cFA_W0'])
         # Owner 2026-12-05 ("maria doesn't have proper wielding idle animation linked for gauntlets, spears and axes"):
         # her own set has idle clips only in W0 and W4 (update romfs Animation/AB/104FA). Animation lists add up row by row
         # and the most specific set is searched first (generic rows 3-4 come first), so with [W0, W#] a lance / axe /
@@ -259,6 +263,7 @@ if __name__ == '__main__':
             if x == w0 or not any(a.startswith('AB_104FA_') for a in an): continue
             if not cx or not all(MKL in a and '3部' in a for a in cx): continue
             keep = [a for a in an if not a.startswith('AB_104FA_')]
+            if 'AB_104FA_W0' in an: keep.append('AB_104cFA_W0')   # song-only set (see the head rows above)
             if keep: set_list(ro(x), FN['アニメ'], keep)
             else:
                 fa = FN['アニメ']; K.ptr.pop(ro(x) + fa[3] + 8, None); K.data[ro(x) + fa[3]:ro(x) + fa[3] + fa[2]] = bytes(fa[2])

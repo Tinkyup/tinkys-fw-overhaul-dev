@@ -9315,3 +9315,15 @@ Found by comparing every hub table and message file against the game's regular r
 - Notes: release/changelog_1.8.3.md (weapon handles in the unit colour, Part 3 clear data written after beating the
   game, Maria idle fixes, Bertrand Part 3 outfit button). Save edits (Solel, Gilchris horse, Part 3 Lv 99 army) are
   owner-only and not in the notes. README: weapon handle line added (tested), Maria idle line added (untested).
+
+## Maria: song animation with a weapon equipped (owner 2026-12-06; untested in game)
+- Owner: "when she uses songs with weapons equipped, the animation does not fire (with nothing but moonstone equipped,
+  the animation works as usual)". Her song clip BlazeArts1 exists only in AnimSet row AB_104FA_W0, and that row is gated
+  off whenever a weapon is equipped (the idle fix, `!剣 !槍 !斧 !弓 !格闘 !特殊`).
+- New AnimSet row AB_104cFA_W0 (`p1rec/maria_song_set.py`, backup `p1rec/AnimSet.before_mariasongset.bin`): a copy of
+  AB_104FA_W0 with every clip field emptied except BlazeArts1 / BlazeArts2 = `AB_104FA_W0_BlazeArts1` (explicit clip
+  name, the form the game's own rows use). Idempotent; every other row equals the backup.
+- `p1rec/outfit_alt_data.py` (package time, backup `.before_mariasongset.py`): her ungated head rows list it after the
+  face set: rows 2235 / 2236 `AE_104F|AE_105F, AB_104cFA_W0`; the Part 3 MariaLook row that keeps AB_104FA_W0 out
+  of the body list also gets it (6213 `AE_105F, AB_104cFA_W0`). Checked in the built table (pkg61/pkg62).
+- Not verified: that the game takes a battle clip from a set that only fills the BlazeArts slots (no idles).
