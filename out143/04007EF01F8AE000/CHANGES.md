@@ -9362,3 +9362,25 @@ Found by comparing every hub table and message file against the game's regular r
 - Player's slot 000 (bugged_eshmel_save.zip): Chapter_Kai_1_9, 1_10, 1_11, 1_12, Part_Kai_2 changed. Checks: re-read name
   / look as above, class / level / stats / items / skills / counters unchanged, every other unit unchanged
   (position-independent). Other 27 files byte-identical. Output: `deliver195/test/Eshmel fixed saves.zip` (not in git).
+
+## Enemy Level Bonus boon: a slider for the mod's extra Hard levels (owner 2026-12-06; untested in game)
+- Owner: "separate the enemy additional levels feature and add a modifier in the boon menu that controls the additional
+  levels enemies get (make a slider into that boon, 1 as increment)"; chose the mod's extra on top of the game's Hard +5,
+  0..+20, default +5 (as before); Original Difficulty no longer changes it (before: Original Difficulty ON -> +0 extra).
+- Data `p1rec/enemy_level_boon.py` (backups `p1rec/bak_enemylv/`): Reward.bin 因果報酬 kind 68 (key 8章以降) rows 85-105
+  = levels 1..21, 値 0..20, 演算 2, 報酬名 MID_Sys_Increase_Value ('+' + number), cost 0, after Original Difficulty; the
+  31 recruit rows behind move down (position field renumbered, everything else equal to the backup, checked). Achievement
+  USen / CNzh 'Enemy Level Bonus' / '敌军等级加成' + help (3 lines, 51 / 41 / 48 and 15 / 20 / 13 chars). Idempotent.
+- Reader `fwsw.el_sub` (backup `fwsw.before_enemylv.py`): not bought / missing -> 5, else レベル - 1 (max 20), 状態 == 1
+  (OFF) -> 0. `p1rec/pack_switch_dispos_code.py` (backup `.before_enemylv.py`): the Hard bonus sites 0x6D8544 / 0x6D93E4
+  now do `bl el_sub; add w1,w1,w16` instead of the Original-Difficulty-gated +5. Re-run, second run identical.
+- Menu `p1rec/enemy_level_boon_code.py` (in place, records `p1rec/bak_enemylvc/written.json`, 106): vtable slots 39 / 40
+  of ObeliskCausationMenuItem (words 0x2153918 / 0x2153920, RELR-relocated, were the 'return 0' defaults) -> stubs that
+  step レベル +1 / -1 (clamped 1..21) for kind 68 and return 1; other kinds return 0 as before. A (0x19636E0 in the buy
+  handler) for kind 68 -> +1 with wrap (21 -> 1), return 0xD, no buy dialog. Not set steps from level 6 (+5). Write
+  0x719980, redraw 0x19658C0 + 0x1965380 as the game's toggle. First patch of vtable words in this mod.
+- Inferred, not verified: slot 39 = Right / 40 = Left and that the boon menu's controller asks the row (0x1A25C10 /
+  0x1A25C90 path, the config gauges' mechanism); that the variables of never-bought kind 68 exist (as for 66 / 67).
+  With the 'Boons Double Bonus' folder the menu shows double the value; the real bonus reads レベル, so it is not doubled.
+- README: Original Difficulty line, Hard line, new boon line. package.sh release (pkg63): 4 x "problems [] 0", exit 0; the
+  zip's IPS and Reward.bin equal out143's.

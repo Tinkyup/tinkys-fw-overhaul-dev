@@ -12,6 +12,8 @@ files; empty list = not found, 0x6BB270).
 Hard +10 (was the option folder 'Hard Enemies +10 Levels': 0x6D8544 / 0x6D93E4 -> add w1, w1, #5 on the Hard level bonus
 read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only when the switch is OFF (difficulty changes on).
 - 0x6D8544 'b 0x6D85D0' -> b HA: bl SWD; switch OFF -> w1 += 5; b 0x6D85D0. Same at 0x6D93E4 -> 0x6D9470.
+  Owner 2026-12-06 (Enemy Level Bonus boon, enemy_level_boon.py): HA / HB now add fwsw.el_sub's value instead (not set: 5,
+  else the boon's 0..20, OFF: 0), whatever Original Difficulty is. Previous version pack_switch_dispos_code.before_enemylv.py.
   Both return points call 0x6D8F40 at once (x16 / x17 are dead there).
 Fix 2026-12-04 (owner: Original Difficulty, Dietrich chapter 2: no units spawn; a player's save there gets an instant game
 over): the first version tested and wrote index 15, which is the '/' ('GameData/Dispo' = 0-13, 's'/'N' = 14), so the
@@ -36,7 +38,7 @@ def wr(rs):
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
 sys.path.insert(0, '/home/claude/p1rec')
-from fwsw import sw_sub, DIFF
+from fwsw import sw_sub, DIFF, el_sub
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
 import gapasm
 from gapasm import *
@@ -73,8 +75,8 @@ it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff),
       'ldr x8,[sp,#0x18]', 'ldp x9,x10,[x8]', 'cmp x9,x10', 'b.ne {DBo}', 'ldrb w9,[x21,#14]', 'cmp w9,#0x4e', 'b.ne {DBo}',
       'mov w9,#0x73', 'strb w9,[x21,#14]', 'ldp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
       ('L', 'DBo'), 'ldp x29,x30,[sp],#0x20', 'ret',
-      ('L', 'HA'), 'bl {SWD}', 'cbnz w16,{HAo}', 'add w1,w1,#5', ('L', 'HAo'), 'b @0x6d85d0',
-      ('L', 'HB'), 'bl {SWD}', 'cbnz w16,{HBo}', 'add w1,w1,#5', ('L', 'HBo'), 'b @0x6d9470'] + sw_sub('SWD', DIFF)
+      ('L', 'HA'), 'bl {ELV}', 'add w1,w1,w16', 'b @0x6d85d0',
+      ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16', 'b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV')
 labels, c2 = G.assemble(it); code.update(c2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)

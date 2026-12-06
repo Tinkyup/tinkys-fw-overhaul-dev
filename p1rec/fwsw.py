@@ -75,3 +75,20 @@ def make_gaps2(gapasm_mod):
             for a in out: assert struct.unpack_from('<I', mem, a)[0] == 0, hex(a)
             return labels, out
     return Gaps2
+
+# ---- owner 2026-12-06: Enemy Level Bonus boon (enemy_level_boon.py: kind 68, key 8章以降, rows = levels 1..21, 値 0..20).
+ENEMYLV = '8章以降'
+def el_sub(label):
+    """w16 = the mod's extra Hard enemy levels: not bought / variable missing -> 5 (the old default), else レベル - 1
+    (at most 20); 状態 == 1 (OFF) -> 0. Every other register preserved (as sw_sub), flags clobbered."""
+    L = lambda s: label + s
+    look = lambda name, miss: mov64(9, fnv(name)) + [
+        'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{%s}' % miss, 'str x9,[sp,#0xa0]', 'str xzr,[sp,#0xa8]',
+        'ldr x0,[x8,#0x30]', 'add x1,sp,#0xa0', 'bl @0x65cd00']
+    return ([('L', label), 'stp x29,x30,[sp,#-0xc0]!', 'mov x29,sp'] + ['stp %s,%s,[sp,#%#x]' % s for s in SV] +
+            ['mov w9,#5', 'str w9,[sp,#0xb0]'] +
+            look('因果報酬_レベル_' + ENEMYLV, L('o')) + ['cbz x0,{%s}' % L('o'), 'ldr w9,[x0,#0x20]', 'cbz w9,{%s}' % L('o'),
+             'sub w9,w9,#1', 'cmp w9,#20', 'b.ls {%s}' % L('c'), 'mov w9,#20', ('L', L('c')), 'str w9,[sp,#0xb0]'] +
+            look('因果報酬_状態_' + ENEMYLV, L('o')) + ['cbz x0,{%s}' % L('o'), 'ldr w9,[x0,#0x20]', 'cmp w9,#1', 'b.ne {%s}' % L('o'),
+             'str wzr,[sp,#0xb0]', ('L', L('o')), 'ldr w16,[sp,#0xb0]'] +
+            ['ldp %s,%s,[sp,#%#x]' % s for s in SV] + ['ldp x29,x30,[sp],#0xc0', 'ret'])
