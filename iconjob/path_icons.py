@@ -39,13 +39,13 @@ def background():
             out[y, x, :3] = med[q]
     out[..., 3] = CH[..., 3]
     return out
-def coverage(a, bg):
+def coverage(a, bg, grey_cut=True):
     """source cream coverage 0..1: projection of each pixel on the line from the local background colour to the cream
     (keeps the source's anti-aliased rim); pale grey light-ray pixels (bright but not warm) count 0."""
     rgb = a[..., :3]; d = CREAM - bg
     t = np.clip(((rgb - bg) * d).sum(-1) / np.maximum((d * d).sum(-1), 1), 0, 1)
     warm = rgb[..., 0] - rgb[..., 2]; lum = rgb.mean(-1)
-    t[(lum > 170) & (warm < 32)] = 0
+    if grey_cut: t[(lum > 170) & (warm < 32)] = 0
     return t * (a[..., 3] / 255)
 def local_bg(a):
     """per x-y diagonal (stripe direction) median of the clearly non-cream pixels"""
@@ -55,14 +55,24 @@ def local_bg(a):
         m = bgm & (k == q); bg[k == q] = np.median(rgb[m] if m.any() else rgb[bgm], 0)
     return bg
 FIG_THIN = {}
-def figure(icon, seeds, cut=None):
+def er_all(k):
+    e = k.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1): e &= np.roll(np.roll(k, dy, 0), dx, 1)
+    d = e.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1): d |= np.roll(np.roll(e, dy, 0), dx, 1)
+    return d   # opening: the thick parts
+def figure(icon, seeds, cut=None, exact=False):
     """cream picture of a vanilla skill icon (same style): core = pure cream pixels (distance < 40); 8-connected pieces
     holding one of the `seeds` (y, x) are kept; `cut(y, x)` removes background art that touches the figure; the kept
     pieces plus a 1-pixel rim take the source coverage (soft anti-aliased edge)."""
-    a = np.array(bc7view.decode_any(SK[icon]), float); t = coverage(a, local_bg(a))
+    a = np.array(bc7view.decode_any(SK[icon]), float); t = coverage(a, local_bg(a), not exact)
     yy, xx = np.mgrid[0:40, 0:40]
     if cut is not None: t[cut(yy, xx)] = 0
     core = (np.sqrt(((a[..., :3] - CREAM) ** 2).sum(-1)) < 40) & (t > 0); keep = np.zeros(core.shape, bool)
+    if exact:   # clean anti-aliased source: pieces grown through coverage >= 0.35 (keeps fading streak tails), source values
+        core = (t >= 0.35) | ((t >= 0.2) & (yy >= 26) & (xx <= 22))   # lower-left corner: the fanned effect rays too
     thin = np.zeros(core.shape, bool)   # pieces that vanish under a 3x3 erosion (1-2 px streaks): not smoothed
     for sy, sx in seeds:
         assert core[sy, sx], (icon, sy, sx); st = [(sy, sx)]; pc = np.zeros(core.shape, bool); pc[sy, sx] = True
@@ -85,6 +95,10 @@ def figure(icon, seeds, cut=None):
         for dx in (-1, 0, 1):
             rim |= np.roll(np.roll(keep, dy, 0), dx, 1)
     rim &= ~(core & ~keep)          # pixels of dropped pieces stay out
+    if exact:
+        m = np.clip(t * rim, 0, 1)
+        m = np.where(keep & ~er_all(keep), np.sqrt(m), m)   # streaks / thin parts: faint tails strengthened (sqrt) to show on the stripes
+        FIG_THIN[icon] = m; return m, np.ones_like(m)
     m = np.clip(np.where(keep, np.maximum(t, 0.9), t) * rim, 0, 1)
     inner = keep.copy()             # pixels whose 8 neighbours are all figure: the source's own inner lines are kept
     for dy in (-1, 0, 1):
@@ -158,12 +172,12 @@ ICONS = {   # (source icon, seed points (y, x) of the pieces to keep, cut)
     'IconSkill_SID_FW_神鸵兵の道': ('IconSkill_SID_再移動（駝）', [(20, 15)], None),                  # Caladrius mount head
     'IconSkill_SID_FW_舞者の道': ('IconSkill_SID_神舞', [(30, 20), (16, 22), (12, 6), (27, 2), (24, 35), (34, 8)],
                                   lambda y, x: (y <= 1) | ((y <= 12) & (x >= 10))),                 # dancer, head, sparkles; light arch cut
-    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30), (16, 2), (30, 17), (37, 15), (38, 35)], None)}
+    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30), (16, 2), (30, 17), (37, 15), (38, 35)], None, True)}
     # hammer head + handle + fist, and the source's effect streaks (left vertical, lower-left diagonals, by the fist)
 def build():
     ref = SK['IconSkill_SID_戦象兵の道']; out = {}
-    for name, (src, seeds, cut) in ICONS.items():
-        m, detail = figure(src, seeds, cut); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])); data = encode(img, ref.size)
+    for name, (src, seeds, cut, *ex) in ICONS.items():
+        m, detail = figure(src, seeds, cut, bool(ex and ex[0])); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])); data = encode(img, ref.size)
         back = np.array(bc7view.decode(data, 40, 40, 1), int); err = (np.abs(back - img.astype(int)).max(), round(float(np.abs(back - img.astype(int)).mean()), 2))
         out[name] = (data, img, back, err)
     return out

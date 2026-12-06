@@ -8931,3 +8931,9 @@ Found by comparing every hub table and message file against the game's regular r
   Preview deliver195/icon redesign pilot.png (top: current, bottom: new).
 - Not traced: whether a combat art row can show an Icon_Skill texture through 表示アイコン (vanilla arts only name Icon_System
   textures); new art icons would go into Icon_System.arc.
+- Follow-up 2 (owner: "Hammer streaks are still not showing full. Same with the actual hammer"): the hammer uses a new exact
+  mode (figure(..., exact=True)): pieces grown from the seeds through source coverage >= 0.35 (>= 0.2 in the lower-left
+  corner for the fanned effect rays), source coverage values kept (no smoothing, so the head / neck / fist outline and gaps
+  match the source), thin parts' faint tails strengthened (sqrt); the dancer's pale-grey arch rule is skipped there (it
+  had zeroed the pale streak tails). Vertical streak now full height; diagonal streaks and corner rays as in the source.
+  Build pkg43: 4 x problems [] 0, exit 0.
