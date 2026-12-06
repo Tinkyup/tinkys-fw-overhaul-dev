@@ -9281,3 +9281,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Input: copy of Obelisk slot 000 Auto (written 2026-12-06 18:59). Solel: Lv 99, unit number 25, army 88 -> 89. The save
   has no 加入_ソレル variable (no table defines it); the hub recruit check reads the joined state from the army (bits
   0x02 / 0x04 of 0x911A00; not re-traced). Output '000 Auto Solel.zip' next to the Obelisk slots; slot not touched.
+
+## Weapon handles: magenta fixed - the weapon-colour word is not 0 for normal units (owner test 2026-12-06; untested in game)
+- Owner: "all the handles are just showing the default pink"; same magenta on every unit (screenshot pixel ~ 207,39,203).
+- Diagnostic (deliver195/test/weapon colour test.zip, not committed): Mat_Wep R0 = green when colour +0x7C != 0, red
+  otherwise; Iron Sword matb default blue. Owner: "the handles are green now" -> +0x7C holds a non-zero default for
+  normal units (the magenta), so the != 0 test always kept it.
+- p1rec/weapon_colour_code.py (previous weapon_colour_code.before_whitelist.py; in place, bak_wepcol/written.json):
+  +0x7C kept only when it equals a 武器色 value set by some AssetTable row (read at run time: 0x1, 0xFF5656B8,
+  0xFF6084AB, 0xFF799962, 0xFF8BD4E6, 0xFFA2768C, 0xFFA97C5B, 0xFFAB8888), else +0x38 (マスク０). Second run same IPS.
+- Build pkg59: 4 x problems [] 0, exit 0.

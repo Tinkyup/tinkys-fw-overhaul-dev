@@ -8,6 +8,11 @@ from the layout), which is 0 on almost every row (set on golem / spell rows).
 Patch (base IPS, records bak_wepcol/written.json): 0x10A742C 'add x3,x21,#0x7c' -> b stub: x3 = +0x7C when that word is not
 0 (golems etc. keep their weapon colour), else +0x38 (the unit's first colour マスク０); back to 0x10A7430. w8 is free there
 (0x10A7430-0x10A7438 do not read it; the bl clobbers it). Shields use Mat_Acc and already get マスク０-２.
+Owner test 2026-12-06 (diagnostic: green if +0x7C != 0, red otherwise -> handles green): +0x7C is NOT 0 for normal units
+(it holds a default; the magenta first seen in game), so the != 0 test always kept it. Now +0x7C is used only when it
+equals a 武器色 value some AssetTable row sets (read from the mod's table at run time: spell / golem colours, and 1 from
+weapon_colour_guard.py), else +0x38. w9 is free there too (caller-saved, clobbered by the bl). Previous version
+weapon_colour_code.before_whitelist.py.
 In place; run again after any script that rebuilds the IPS."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -36,8 +41,20 @@ chk(0x10a7394, 'ldr x21, [x0, #8]'); chk(0x10a73b0, 'add x3, x21, #0x38'); chk(H
 chk(0x10a7430, 'mov w2, #7'); chk(0x10a7434, 'mov x0, x19'); chk(0x10a7438, 'bl #0xbee6a0')
 assert cover(H) is None, hex(H)
 G = Gaps(0x1500000, 0x1600000)
-labels, code = G.assemble([('L', 'S'), 'ldr w8,[x21,#0x7c]', 'add x3,x21,#0x7c', 'cbnz w8,{K}', 'add x3,x21,#0x38',
-                           ('L', 'K'), 'b @0x10a7430'])
+sys.path[:0] = ['/home/claude', '/home/claude/gd', '/home/claude/work72']
+from isfile import IsFile
+from isschema import Schema
+from dump import cell
+_K = IsFile(open(R + 'Mods/romfs/GameData/AssetTable.bin', 'rb').read()); _i = Schema(_K).inst[0]; _t = Schema(_K).types[_i['type']]
+_f = next(f for f in _t['fields'] if f[0] == '武器色')
+WC = sorted({cell(_K, _i['rows'] + _t['rs'] * r, _f) for r in range(_i['count'])} - {None, 0})
+assert 0 < len(WC) <= 12, WC
+items = [('L', 'S'), 'ldr w8,[x21,#0x7c]', 'add x3,x21,#0x7c']
+for v in WC:
+    items += ['mov w9,#%#x' % (v & 0xffff)] + (['movk w9,#%#x,lsl #16' % (v >> 16)] if v >> 16 else []) + ['cmp w8,w9', 'b.eq {K}']
+items += ['add x3,x21,#0x38', ('L', 'K'), 'b @0x10a7430']
+print('weapon colours kept:', [hex(v) for v in WC])
+labels, code = G.assemble(items)
 code[H] = b(H, labels['S'], False)
 new = {}
 for a, x in code.items():
@@ -47,4 +64,4 @@ cur = open(BP, 'rb').read(); RB = {}; p = 5
 while cur[p:p + 4] != b'EEOF':
     a, n = struct.unpack_from('>IH', cur, p); p += 6; RB[a] = cur[p:p + n]; p += n
 i = next(md.disasm(RB[H + 0x100], H)); assert i.mnemonic == 'b' and int(i.op_str.lstrip('#'), 16) == labels['S']
-print(hex(H), '->', hex(labels['S']), [(lambda j: j.mnemonic + ' ' + j.op_str)(next(md.disasm(RB[labels['S'] + 4 * k + 0x100], labels['S'] + 4 * k))) for k in range(5)])
+print(hex(H), '->', hex(labels['S']), [(lambda j: j.mnemonic + ' ' + j.op_str)(next(md.disasm(RB[labels['S'] + 4 * k + 0x100], labels['S'] + 4 * k))) for k in range(4)])
