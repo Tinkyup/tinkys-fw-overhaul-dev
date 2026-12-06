@@ -42,19 +42,39 @@ chk(0x14c6838, 'mov x1, x20'); chk(0x14c683c, 'bl #0xa488e0'); chk(0x14c6840, 't
 assert bytes(mem[0x1adb8c3:0x1adb8c3 + 14]) == b'V_PTV_%s_Bird\0' and bytes(mem[0x1af1c69:0x1af1c69 + 14]) == b'V_PTV_%s_%02d\0'
 chk(0x1621c68, 'adrp x0, #0x1b1c000'); chk(0x1621c70, 'mov w2, w20'); chk(0x1621c74, 'bl #0x7abde0')   # same formatter with (fmt, string, number)
 assert cover(SITE) is None, 'site already patched in the base IPS'
-FALLBACK = (16, 17, 8, 7, 11, 12, 13, 20)
-PACK = sum(n << (8 * k) for k, n in enumerate(FALLBACK)); assert all(0 < n < 100 for n in FALLBACK) and len(FALLBACK) <= 8
-EXISTS = ['adrp x8,0x216b000', 'ldr x8,[x8,#0x4a8]', 'ldr x0,[x8]', 'cbz x0,{out}', 'mov x1,x20', 'bl @0xa488e0', 'and w0,w0,#1', 'cbnz w0,{out}']
-# loop form (the unrolled form needed ~23 gaps; cbz / cbnz reach only +-1 MB and few gaps are left): x21 holds the clip
-# numbers one per byte, lowest first; a zero byte ends the list.
-items = ['stp x29,x30,[sp,#-0x30]!', 'stp x19,x20,[sp,#0x10]', 'str x21,[sp,#0x20]', 'mov x29,sp', 'mov x19,x1',
-         'bl @0x7abde0', 'mov x20,x0'] + EXISTS
-items += ['movz x21,#%#x' % (PACK & 0xffff)] + ['movk x21,#%#x,lsl #%d' % ((PACK >> s) & 0xffff, s) for s in (16, 32, 48)]
-items += [('L', 'loop'), 'and w2,w21,#0xff', 'cbz w2,{fail}', 'lsr x21,x21,#8',
-          'adrp x0,0x1af1000', 'add x0,x0,#0xc69', 'mov x1,x19', 'bl @0x7abde0', 'mov x20,x0'] + EXISTS + ['b {loop}']
-items += [('L', 'fail'), 'adrp x0,0x1adb000', 'add x0,x0,#0x8c3', 'mov x1,x19', 'bl @0x7abde0', 'mov x20,x0',
-          ('L', 'out'), 'mov x0,x20', 'ldr x21,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
-WIN = (0x1790000, 0x1870000)   # a window with enough free gaps that all lie within cbz / cbnz reach of each other
+# Owner 2026-12-06 ("they don't have all the reactions like Anna does"; "generate bird voice clips for the ones lacking them
+# using their existing voice files as base"): every _Bird cue in the game (92, all data_sound_V_System_*.elf) is one cue
+# that picks at random among the unit's own clips 11, 15, 16, 17, 18, 36, 37, 38, 40 (no own audio); the expression follows
+# the played clip's number (施設_PTV表情). The routine now does the same for units without a _Bird cue: one random pick
+# from those nine (RandomGetInt 0xB46B50, the script native "as_s32 RandomGetInt(as_s32 max)": w0 = max -> w0 in
+# [0, max), the game's own xorshift under its mutex), then the first existing of the nine in order, then 12, 13, 20, 08, 07.
+CHECK_RAND = 0xb46b50
+chk(0xb46b50, 'pacibsp '); chk(0xb46ba8, 'and w21, w9, #0x7fffffff'); chk(0xb46bb0, 'sdiv w8, w21, w19'); chk(0xb46bb4, 'msub w0, w8, w19, w21')
+assert bytes(mem[0x1b36aef:0x1b36aef + 32]) == b'as_s32 RandomGetInt(as_s32 max)\0'
+HAPPY = (11, 15, 16, 17, 18, 36, 37, 38, 40)
+REST = (12, 13, 20, 8, 7)
+FALLBACK = HAPPY + REST
+P8 = lambda ns: sum(n << (8 * k) for k, n in enumerate(ns))
+PACK1, PACK2 = P8(FALLBACK[:8]), P8(FALLBACK[8:]); assert len(FALLBACK) <= 16 and all(0 < n < 100 for n in FALLBACK)
+PICK = P8(HAPPY[:8])
+def movk(reg, v): return ['movz %s,#%#x' % (reg, v & 0xffff)] + ['movk %s,#%#x,lsl #%d' % (reg, (v >> s) & 0xffff, s) for s in (16, 32, 48) if (v >> s) & 0xffff]
+# 60 words of gaps are free in the window: one shared existence check (ex, tail call into 0xA488E0; returns x0 = 0 when the
+# sound manager is null), the random pick goes in front of the ordered list (x21 byte 0), and no separate fail path: when no
+# name exists the game's code after the call drops it (0x14C6840) whatever it is, as it did with the _Bird name.
+EX = ['adrp x8,0x216b000', 'ldr x8,[x8,#0x4a8]', 'ldr x0,[x8]', 'cbz x0,{exr}', 'mov x1,x20', 'b @0xa488e0', ('L', 'exr'), 'ret']
+LIST1 = P8(HAPPY[:7]) << 8                     # byte 0 = the random pick, then 11 15 16 17 18 36 37
+LIST2 = P8(HAPPY[7:] + REST)                   # 38 40 12 13 20 08 07
+assert LIST2 < 1 << 56 and LIST1 < 1 << 64
+items = ['stp x29,x30,[sp,#-0x30]!', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x29,sp', 'mov x19,x1',
+         'bl @0x7abde0', 'mov x20,x0', 'bl {ex}', 'and w0,w0,#1', 'cbnz w0,{out}']
+items += ['mov w0,#9', 'bl @%#x' % CHECK_RAND] + movk('x9', PICK) + ['lsl w10,w0,#3', 'lsr x9,x9,x10', 'and w9,w9,#0xff',
+          'mov w11,#40', 'cmp w0,#8', 'csel w9,w11,w9,eq'] + movk('x21', LIST1) + ['orr x21,x21,x9'] + movk('x22', LIST2)
+items += [('L', 'loop'), 'and w2,w21,#0xff', 'cbnz w2,{try}', 'cbz x22,{out}', 'mov x21,x22', 'mov x22,xzr', 'b {loop}',
+          ('L', 'try'), 'lsr x21,x21,#8', 'adrp x0,0x1af1000', 'add x0,x0,#0xc69', 'mov x1,x19', 'bl @0x7abde0', 'mov x20,x0',
+          'bl {ex}', 'and w0,w0,#1', 'cbz w0,{loop}',
+          ('L', 'out'), 'mov x0,x20', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret',
+          ('L', 'ex')] + EX
+WIN = (0x1680000, 0x1870000)   # owner 2026-12-06 longer routine: was (0x1790000, 0x1870000); a window with enough free gaps that all lie within cbz / cbnz reach of each other
 G = Gaps(*WIN)
 # keep clear of the removed option folder's words: a player who leaves the old folder installed would otherwise load two
 # patches writing different words at the same addresses
@@ -80,12 +100,16 @@ words = sorted((a for a in code if a != SITE), key=lambda a: (order[gap_of(a)], 
 dis = [next(md.disasm(struct.pack('<I', code[a]), a), None) for a in words]
 assert all(dis), 'undecodable word'
 txt = [t.mnemonic + ' ' + t.op_str for t in dis]
-assert sum(1 for t in txt if t.startswith('bl #0x7abde0')) == 3 and sum(1 for t in txt if t.startswith('bl #0xa488e0')) == 2, txt
-k = [i for i, t in enumerate(txt) if t.startswith('mov x21') or t.startswith('movk x21')]
-val = 0
-for i in k:
-    t = dis[i]; imm = int(t.op_str.split('#')[1].split(',')[0], 0); sh = int(t.op_str.split('lsl #')[1]) if 'lsl' in t.op_str else 0
-    val = (val & ~(0xffff << sh)) | (imm << sh) if t.mnemonic == 'movk' else imm << sh
-seen = [(val >> (8 * j)) & 0xff for j in range(8)]
-assert [x for x in seen if x] == list(FALLBACK), seen
+assert sum(1 for t in txt if t.startswith('bl #0x7abde0')) == 2 and sum(1 for t in txt if t.startswith('b #0xa488e0')) == 1, txt
+assert sum(1 for t in txt if t.startswith('bl #0xb46b50')) == 1, txt
+def regval(r):
+    val = 0
+    for t in dis:
+        if t.mnemonic in ('mov', 'movz', 'movk') and t.op_str.startswith(r + ',') and '#' in t.op_str:
+            imm = int(t.op_str.split('#')[1].split(',')[0], 0); sh = int(t.op_str.split('lsl #')[1]) if 'lsl' in t.op_str else 0
+            val = (val & ~(0xffff << sh)) | (imm << sh) if t.mnemonic == 'movk' else imm << sh
+    return val
+bytes_of = lambda v: [x for x in ((v >> (8 * j)) & 0xff for j in range(8)) if x]
+assert bytes_of(regval('x21')) + bytes_of(regval('x22')) == list(FALLBACK), (bytes_of(regval('x21')), bytes_of(regval('x22')))   # x21 byte 0 (the pick) is 0 here
+assert bytes_of(regval('x9')) == list(HAPPY[:8])
 print('perch voices in base IPS: routine', hex(START), 'words', len(new), 'fallback', FALLBACK, 'option folder removed' if not os.path.isdir(OPT) else '')

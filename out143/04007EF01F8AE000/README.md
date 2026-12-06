@@ -203,7 +203,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
   - If a run has no saved avatar look (for example a fresh route where he joins from the clear data), Eshmel gets the game's own default look instead of a generic body and helmet portrait *(untested)*.
   - Majide always wears his cape.
   - Castor and Maria have fixed looks.
-- **Perch:** when Eshmel observes a unit as the bird, units react with a voice clip and an expression. Units without a bird clip of their own (most of the added units) play one of their own short voice clips instead. The added units also animate while they talk, like the game's own.
+- **Perch:** when Eshmel observes a unit as the bird, units react with a voice clip and an expression. Units without a bird clip of their own (most of the added units) pick one of their own happy voice clips at random each time, the way the game's bird clips work, so their voice and expression vary like everyone else's. The added units also animate while they talk, like the game's own.
 - **Maps:** large deployment spots on maps in Parts 1 and 2 and on the side-story maps. Every map with deployment spots also has 4 extra normal spots, each checked against the map's terrain *(untested)*. **Skirmishes** have 8 deployment slots instead of 6 *(untested)*.
 
 ---

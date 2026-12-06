@@ -8625,3 +8625,32 @@ Found by comparing every hub table and message file against the game's regular r
   guest copies' personal abilities; Part 2 per-chapter starting items back; deploy-spot overlaps on 9 maps; Bertrand's
   King of Brezarant alternate look; learnset variety swaps for 10 added units.
 - Branch claude/zen-rubin-6lsua1 pushed (8846858); main not updated.
+
+## Perch: added units without a bird clip react with varied clips like the game's own (owner 2026-12-06; untested)
+- Owner: the added units "don't have all the reactions like Anna does when you press A to sing"; then "Can you generate
+  bird voice clips for the ones lacking them using their existing voice files as base?".
+- Found (all 9 data_sound_V_System_*.elf, read as ELF: symbols s_voiceData_V_PTV_<code>_Bird, relocations to the cue
+  strings): the game has 92 _Bird cues and every one is a single 9-entry cue (528-byte entries, 4752 bytes) over the unit's
+  own clips V_PTV_<code>_11, 15, 16, 17, 18, 36, 37, 38, 40; no _Bird audio file exists (stream/V_EN|V_JP/.../PTV has only
+  _01 .. _40). These are the 喜び clips of 施設_PTV表情 except 19. The expression follows the played clip's number, so a
+  _Bird unit varies its clip, face and lip-sync each time. The 2026-12-04 fallback always tried 16 first, so the units
+  without a _Bird cue gave one fixed reaction. Whether the cue picks at random was not read from the cue fields (taken
+  from the game's use of the 9 clips; not verified).
+- No new sound data: a cue built from the unit's own clips is exactly what the game's _Bird cues are, so the routine does it
+  in code instead of adding cues to the sound ELF (no writer for that format exists here).
+- p1rec/perch_voice_base.py (previous perch_voice_base.before_random.py; base IPS, in place, its own records only):
+  _Bird cue if it exists (unchanged), else one random pick among the nine (RandomGetInt 0xB46B50, the script native
+  "as_s32 RandomGetInt(as_s32 max)": the game's xorshift under its mutex, w0 = max -> [0, max)), then the first existing of
+  the nine in order, then 12, 13, 20, 08, 07. No name exists: the game's code after the call drops it (0x14C6840), as with
+  the _Bird name before. 58 words in 10 gaps (window widened to 0x1680000-0x1870000; cbz / cbnz reach asserted by gapasm).
+- Checks: chk() on the call site, formatter strings and RandomGetInt's code; IPS diff vs the copy taken before: 59 records
+  changed, all in bak_perchvoice/written.json (old routine's records all replaced); second run identical (md5 4aaae493).
+  Routine run offline in a small instruction interpreter over the patched image (formatter / exists / random stubbed,
+  exists returns junk above bit 0) for 20 codes x 9 picks with the real cue list (8564 cue names from the ELFs):
+  Cas0 Mna0 Lon0 Fot0 Ish0 Gil0 Shi0 Cir0 Che0 Orp0 Sol0 Lyr0 Tah0 -> pick r gives 11 15 16 17 18 36 37 38 40;
+  Gan0 20, Lec0 12, Hyo0 36, Day0 11 for every pick; Ann0 / Kai0 _Bird; unknown code -> nonexistent name; null sound manager
+  -> no exists call. sp and x19-x29 restored in every run.
+- Limits: Yanjin (20 / 30), Lechner (12), Baozi (12 / 13 / 26 / 36) and Dayan (11 / 12 / 13 / 30) have only those clips, so
+  they still give one reaction; Cirnesh and Chiara have cues but no audio files (silent, as before). New audio for them
+  would need new sound files and cues (not done).
+- README perch line updated (previous p1rec/README.before_perchrand.md).
