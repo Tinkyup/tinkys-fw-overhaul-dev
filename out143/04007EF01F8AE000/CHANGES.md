@@ -9211,3 +9211,30 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/outfit_alt_data.py MARIA_CASTOR (package-time; previous outfit_alt_data.before_mariasong.py): that row also !特殊.
 - Simulated on the built table (Dancer, default outfit): 剣 / nothing -> AB_104FA_W0 as before; 槍 / 特殊 -> no 104FA W0 (dancer
   AB_380FA / generic sets). Build pkg54: 4 x problems [] 0, exit 0.
+
+## Generic weapons: handle in the unit's first colour (owner 2026-12-06: "all of them"; untested in game)
+- Owner: "All tiers generic weapons - can you make their handle part to be the character's primary color like on class
+  mounts"; scope "all of them" (swords, lances, axes, bows, gauntlets, shields; tiers Wooden / Bronze / Iron / Da Mina /
+  Silver: W1_003/000/001/004/005, W2_002/000/001/003/004, W3_002/000/001/003/004, W4_002/000/001/003/004_Bw,
+  W5_002/000/001/003/004, S_002/000/001/003/004).
+- Code, p1rec/weapon_colour_code.py (base IPS, in place, records bak_wepcol/written.json): CharacterBuilder::
+  CommitMaterialParams callback 0x10A7320 (only caller of the ChangeColor setters 0xBEE6A0 / 0xBEE840 / 0xBEE9E0; runs
+  over the 12 model slots incl. Loc_L/R_Weapon) gives Mat_Wep only R0 from colour +0x7C (= 武器色, 18th colour field;
+  inferred from the layout). 0x10A742C 'add x3,x21,#0x7c' -> stub 0x155B124: +0x7C when that word != 0, else +0x38
+  (マスク０). Shields (Mat_Acc) already get マスク０-２.
+- Guard, p1rec/weapon_colour_guard.py (both AssetTables, backups bak_wepcol/asset<n>.bin): rows with the game's
+  pre-tinted monster weapons (W1_507 giant, W1_509L/R Titanis, W3_510 / W3_510x golem) and 武器色 0 -> 0x00000001 so the
+  fallback skips them: rows 934, 936, 937, 4169, 4172, 4173, 4174, 6136. Assumes a later row with 武器色 0 does not
+  override (merge rule not traced).
+- Models, p1rec/weapon_handle_models.py <romfs out root> (+ p1rec/bfresw.py, wh_render.py previews; built from the
+  update romfs; re-runs rebuild from the game's file when the mod copy already has the mask: second run identical):
+  the game loads <id>.matb (0xAE9AF0); per model a <id>_CM texture (red = handle) added to the embedded BNTX (builder
+  reproduces every vanilla BNTX byte for byte; in the bfres only external-file size, last relocation section size, RLT
+  offset and file size change), BC handle texels neutralised and lifted (colour multiplies), matb shader Dress ->
+  Dress_ColorMask (weapons), ChangeColorR0/G0/B0 params + CM texture entry (slot hash 0xC06202D8, as W6_000 / CD_298).
+  Handle found from mesh geometry (thin segment around the hand at the model origin, then the dominant material).
+  Doubtful picks: W2_002 / W3_000 (wood at the hand, not the wraps), W2_003 (strip shares texels with the lower shaft),
+  W2_001 / W3_001 (long shaft), W5_000 (sleeve, not the bar), S_002 (only 4 strap blocks), S_003 (grey back face);
+  shields have no modelled grip: their inner face is used. Preview sheet: scratchpad whandle/prev/sheet.png.
+- Tools installed (apt, root): python3-pil, astcenc. Not verified in game: that the tint shows, that the added texture
+  loads, the shader blend. Build pkg55: 4 x problems [] 0, exit 0; 60 files under Mods/romfs/Character/W, S.
