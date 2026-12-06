@@ -8840,3 +8840,6 @@ Found by comparing every hub table and message file against the game's regular r
   + 5 CN re-wrapped; second run identical.
 - Left as they are (still 4 lines at the real width, need shorter wording; proposed to the owner, not applied):
   MSID_H_FW_UCls_Sar / Sci / Fot / Nuz / Kou / Che / Die / Oly / Naz / Smi.
+- Owner approved the shorter wording for those 10 ("Approve", 2026-12-06): new p1rec/help_reword.py (in place, idempotent;
+  backup p1rec/bak_helpreword/USen_Skill.msbt.zst; only the 10 labels differ from it; each fits 3 lines at 1101 units).
+  Run after help_wrap.py; help_wrap.py skips these labels in its word check. EN only (the CN texts already fit).

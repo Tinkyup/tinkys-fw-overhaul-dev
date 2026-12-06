@@ -92,6 +92,7 @@ def wrap_cn(F, lim, nch, ls):
             out[-1] += rest[:j]; rest = rest[j:]; out.append([])
     return [l for l in out if l]
 def enc(ls): return b'\n'.join(b''.join(t[1] for t in l) for l in ls) + b'\x00'
+REWORD = set(re.findall(r"^'(MSID_H_[^']+)':", open('/home/claude/p1rec/help_reword.py').read(), re.M))   # owner-approved new wording
 report = {}
 for lang, (F, lim, nch) in CFG.items():
     fn = M + lang + '/Skill.msbt.zst'
@@ -112,6 +113,7 @@ for lang, (F, lim, nch) in CFG.items():
     B, _ = msbtx.load(BK + lang + '_Skill.msbt.zst'); N, _ = msbtx.load(fn)
     assert B.labels == N.labels
     for l, i in B.labels.items():
+        if lang == 'USen' and l in REWORD: continue
         if l in plan or B.texts[i] != N.texts[i]:   # this run's or an earlier run's re-wrap
             a = plain(tokens(B.texts[i])); c = plain(tokens(N.texts[i]))
             j = ' ' if lang == 'USen' else ''
