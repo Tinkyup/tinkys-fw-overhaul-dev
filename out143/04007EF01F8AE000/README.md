@@ -203,7 +203,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia (their capes no longer take the spear); Yanjin keeps his Diviner motions as The Avatar *(untested)*.
 - **Character looks:**
   - Eshmel is hooded in Parts 1 and 2 and unhooded in Part 3 (the game's own rule).
-  - If a run has no saved avatar look (for example a fresh route where he joins from the clear data), Eshmel gets the game's own default look instead of a generic body and helmet portrait *(untested)*.
+  - Eshmel keeps his look when he is recruited without carry-over (he showed as a generic unit with a helmet portrait): he takes your saved avatar look, or the game's own default look if there is none *(untested)*. An Eshmel already saved with the generic look stays that way.
   - Majide always wears his cape.
   - Castor and Maria have fixed looks.
   - Maria uses her own idle poses only with magic or nothing equipped; with a sword, lance, axe, bow or gauntlet, and after a song or dance, she uses the standard idles *(untested)*.

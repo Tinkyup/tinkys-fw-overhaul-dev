@@ -9339,3 +9339,18 @@ Found by comparing every hub table and message file against the game's regular r
   picked instead of the grip (W1_013 W1_018 W1_020 W1_022); script cannot handle yet (W3_023 mixed texture hashes,
   W4_016_Bw and W5_015 two materials). Excluded on purpose: monster weapons (W1_507, W1_509L/R, W3_510/x), dungeon prop
   W8_001, unused models, arrows / quivers, models that already have a colour mask.
+
+## Eshmel: generic body when recruited without carry-over (player report via owner 2026-12-06; untested in game)
+- Player save (original difficulty, no carry-over): Eshmel in Chapter_Kai_1_9..1_12 has no look (tail `00 05`, gender 0).
+- Cause (code): a join without a clear-data record builds a fresh unit (0x1231D40 / 0x1231B80 -> 0x6D9E50 / 0x6D9C40 ->
+  0x6C4B30 zeroes the look -> 0x6D3200). 0x6D3200's look block runs only for a person with an asset link
+  (`ldr x8,[x22,#0x270]; cbz` at 0x6D3250) and PID_イシュマール (Person row 39) has none, so the look stays 0 and
+  0x7EEF00 adds no 男/頭部 token. eshmel_look_code.py (1.5) hooks SetPerson 0x6DE600, which this path never calls.
+  Save 0x71E500 / load 0x71E820 copy the look only when the gender byte is set, so a blank Eshmel never heals.
+- `p1rec/eshmel_join_look_code.py` (in place, records `p1rec/bak_eshjoin/written.json`, IPS backup `bak_eshjoin/base.ips`):
+  0x6D33A4 (common exit of the look block) -> stub at 0x14E82A4..: the 1.5 logic with the unit in x19 (avatar-type
+  person root +0x1B9 == 3 and gender 0 -> stored avatar look [0x220AB10]+0xB0 +0x90..+0x94, else gender 1 / rest 0),
+  then the original `cbz x21`. 41 words. Idempotent (same IPS md5 on both runs).
+- Order: run after eshmel_look_code.py and recruit_boons_code.py (they rebuild the IPS from older backups).
+- Not fixed: an Eshmel already saved blank (the player's Cai saves) stays blank; options (load-time copy, display-time
+  hook, save edit) not done, waiting for the owner. The player's Seodora run has no save after Eshmel joined.
