@@ -8956,3 +8956,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Also made: deliver195/magic combat arts.md (owner: list of all magic combat arts on weapons and who can learn them) -
   arts whose granted skills include SID_魔法攻撃効果: learned ones with every playable learner and rank (Growth.bin via
   Person.bin learn lists), weapon-granted ones with their weapons (Item.bin 使用スキル).
+- Follow-up (owner: "Only in 000 slot, replace one of nydine's equipped art to be lightning axe"): p1rec/nydine_laxe_equip.py
+  on the slot 000 output above: Caladrius Nydine's equipped Enrage (SID_レイジアップ, Str after combat; least useful for her
+  magic build) -> SID_雷斧, same position, equipped list only (27 records; learned list unchanged, Lightning Axe already
+  learned). Now equips Barging Order, Power Spike, War Master's Strike, Lightning Axe. Output `000 Nydine Lightning Axe.zip`
+  next to the Obelisk slots (supersedes the 000 folder of `000-005 Nydine arts.zip`). Snapshot check passed.
