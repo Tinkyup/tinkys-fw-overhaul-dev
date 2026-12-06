@@ -4,9 +4,11 @@ The game's two path icons (Icon_Skill.arc IconSkill_SID_戦象兵の道 / 戦車
 game finds an ability's icon by IconSkill_<SID> when 表示アイコン is empty; the new path rows had no such texture (blank).
 New pictures, same style: the background is rebuilt from both vanilla icons (median colour of the non-cream pixels along
 each x-y diagonal, the stripe direction; alpha = the Charioteer icon's, whose figure does not touch the corners); the
-figure is the outline of the class's own icon (Icon_Job.arc JID_<class>男 / 女, 32x32 RGBA) scaled to fit, filled with
-the vanilla cream, soft edge. Encoded as BC7 mode 6 (one subset, 7-bit endpoints + p-bits, 4-bit indices; all four p-bit
-pairs tried per block) in the same tiled layout; checked by decoding with bc7view.py (max channel error printed).
+figure is cut from a vanilla icon of the same cream-on-stripes style (figure(): pieces chosen by seed points, background
+art cut, source anti-aliased coverage on a 1-pixel rim), its silhouette smoothed (smooth(): 4x supersample, blur,
+smoothstep, area average) and the source's inner lines kept (owner 2026-12-06: dancer missing head and sparkles; icons
+"not as smooth as the two existing ones"; v1 = path_icons.before_v2.py). Encoded as BC7 mode 6 (one subset, 7-bit endpoints + p-bits, 4-bit indices; all four p-bit
+pairs tried per block, endpoints refit by least squares) in the same tiled layout; checked by decoding with bc7view.py (max channel error printed).
 Writes previews (PNG) only; add_path_icons.py puts them into the archive."""
 import sys, struct, numpy as np
 sys.path[:0] = ['/home/claude', '/home/claude/iconjob']
@@ -37,27 +39,62 @@ def background():
             out[y, x, :3] = med[q]
     out[..., 3] = CH[..., 3]
     return out
-def figure(icon, keep=1, core_at=0.5):
-    """cream picture of a vanilla skill icon (same style): mask by distance to the cream colour, then only the `keep`
-    largest connected pieces (drops faint hearts / sparkles / stripe highlights)."""
-    a = np.array(bc7view.decode_any(SK[icon]), float)
-    dist = np.sqrt(((a[..., :3] - CREAM) ** 2).sum(-1)); m = np.clip(1 - (dist - 25) / 70, 0, 1) * (a[..., 3] / 255)
-    core = m > core_at; lab = np.zeros(core.shape, int); n = 0
-    for y in range(40):
-        for x in range(40):
-            if core[y, x] and not lab[y, x]:
-                n += 1; st = [(y, x)]; lab[y, x] = n
-                while st:
-                    cy, cx = st.pop()
-                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        ny, nx = cy + dy, cx + dx
-                        if 0 <= ny < 40 and 0 <= nx < 40 and core[ny, nx] and not lab[ny, nx]: lab[ny, nx] = n; st.append((ny, nx))
-    def thick(k):   # thin streaks (light rays) are never part of the picture
-        ys, xs = np.nonzero(lab == k); return min(np.ptp(ys), np.ptp(xs)) + 1 > 3
-    sizes = sorted(((lab == k).sum(), k) for k in range(1, n + 1) if thick(k))[::-1]; ok = np.isin(lab, [k for _, k in sizes[:keep]])
-    grow = ok.copy()   # include the soft rim next to the kept pieces
-    grow[1:] |= ok[:-1]; grow[:-1] |= ok[1:]; grow[:, 1:] |= ok[:, :-1]; grow[:, :-1] |= ok[:, 1:]
-    return m * grow
+def coverage(a, bg):
+    """source cream coverage 0..1: projection of each pixel on the line from the local background colour to the cream
+    (keeps the source's anti-aliased rim); pale grey light-ray pixels (bright but not warm) count 0."""
+    rgb = a[..., :3]; d = CREAM - bg
+    t = np.clip(((rgb - bg) * d).sum(-1) / np.maximum((d * d).sum(-1), 1), 0, 1)
+    warm = rgb[..., 0] - rgb[..., 2]; lum = rgb.mean(-1)
+    t[(lum > 170) & (warm < 32)] = 0
+    return t * (a[..., 3] / 255)
+def local_bg(a):
+    """per x-y diagonal (stripe direction) median of the clearly non-cream pixels"""
+    rgb = a[..., :3]; yy, xx = np.mgrid[0:40, 0:40]; k = xx - yy
+    bgm = (np.sqrt(((rgb - CREAM) ** 2).sum(-1)) > 90) & (a[..., 3] > 200); bg = np.zeros_like(rgb)
+    for q in np.unique(k):
+        m = bgm & (k == q); bg[k == q] = np.median(rgb[m] if m.any() else rgb[bgm], 0)
+    return bg
+def figure(icon, seeds, cut=None):
+    """cream picture of a vanilla skill icon (same style): core = pure cream pixels (distance < 40); 8-connected pieces
+    holding one of the `seeds` (y, x) are kept; `cut(y, x)` removes background art that touches the figure; the kept
+    pieces plus a 1-pixel rim take the source coverage (soft anti-aliased edge)."""
+    a = np.array(bc7view.decode_any(SK[icon]), float); t = coverage(a, local_bg(a))
+    yy, xx = np.mgrid[0:40, 0:40]
+    if cut is not None: t[cut(yy, xx)] = 0
+    core = (np.sqrt(((a[..., :3] - CREAM) ** 2).sum(-1)) < 40) & (t > 0); keep = np.zeros(core.shape, bool)
+    for sy, sx in seeds:
+        assert core[sy, sx], (icon, sy, sx); st = [(sy, sx)]; keep[sy, sx] = True
+        while st:
+            cy, cx = st.pop()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = cy + dy, cx + dx
+                    if 0 <= ny < 40 and 0 <= nx < 40 and core[ny, nx] and not keep[ny, nx]: keep[ny, nx] = True; st.append((ny, nx))
+    rim = keep.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            rim |= np.roll(np.roll(keep, dy, 0), dx, 1)
+    rim &= ~(core & ~keep)          # pixels of dropped pieces stay out
+    m = np.clip(np.where(keep, np.maximum(t, 0.9), t) * rim, 0, 1)
+    inner = keep.copy()             # pixels whose 8 neighbours are all figure: the source's own inner lines are kept
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            inner &= np.roll(np.roll(keep | (rim & (t > 0.2)), dy, 0), dx, 1)
+    return m, np.where(inner | (rim & ~keep & (t > 0.2) & np.roll(keep, 1, 0) & np.roll(keep, -1, 0)), np.maximum(t, 0.35), 1.0)
+def smooth(m, k=4, sigma=1.6):
+    """smoother silhouette: upsample k x (bilinear), Gaussian blur (sigma in fine pixels), smoothstep around 0.5,
+    area-average back to 40 x 40 -> rounded, anti-aliased edges instead of pixel steps."""
+    H, W = m.shape; ys = (np.arange(H * k) + 0.5) / k - 0.5; xs = (np.arange(W * k) + 0.5) / k - 0.5
+    def lerp(a, c, axis):
+        i0 = np.clip(np.floor(c).astype(int), 0, a.shape[axis] - 1); i1 = np.clip(i0 + 1, 0, a.shape[axis] - 1)
+        w = np.clip(c - np.floor(c), 0, 1); w = w[:, None] if axis == 0 else w[None, :]
+        return np.take(a, i0, axis) * (1 - w) + np.take(a, i1, axis) * w
+    u = lerp(lerp(m, ys, 0), xs, 1)
+    r = int(3 * sigma); g = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); g /= g.sum()
+    pad = np.pad(u, r, mode='edge')
+    u = np.apply_along_axis(lambda v: np.convolve(v, g, 'valid'), 0, pad); u = np.apply_along_axis(lambda v: np.convolve(v, g, 'valid'), 1, u)
+    u = np.clip((u - 0.35) / 0.3, 0, 1); u = u * u * (3 - 2 * u)
+    return u.reshape(H, k, W, k).mean((1, 3))
 def compose(mask):
     img = BG.copy(); m = mask[..., None]
     img[..., :3] = img[..., :3] * (1 - m) + CREAM * m
@@ -77,6 +114,17 @@ def enc_block(px):   # px: 16x4 uint8
             pal = np.array([((64 - w) * v0 + w * v1 + 32) >> 6 for w in bc7view.W[4]], float)
             d = ((p[:, None, :] - pal[None]) ** 2).sum(-1); idx = d.argmin(1); err = d.min(1).sum()
             if best is None or err < best[0]: best = (err, e0, e1, p0, p1, idx)
+    for _ in range(4):   # refit endpoints to the chosen indices (least squares), keep if better
+        w = np.array([bc7view.W[4][i] for i in best[5]], float) / 64; A = np.stack([1 - w, w], 1)
+        sol = np.linalg.lstsq(A, p, rcond=None)[0]; improved = False
+        for p0 in (0, 1):
+            for p1 in (0, 1):
+                e0 = np.clip(np.round((sol[0] - p0) / 2), 0, 127).astype(int); e1 = np.clip(np.round((sol[1] - p1) / 2), 0, 127).astype(int)
+                v0 = e0 * 2 + p0; v1 = e1 * 2 + p1
+                pal = np.array([((64 - w_) * v0 + w_ * v1 + 32) >> 6 for w_ in bc7view.W[4]], float)
+                d = ((p[:, None, :] - pal[None]) ** 2).sum(-1); idx = d.argmin(1); err = d.min(1).sum()
+                if err < best[0]: best = (err, e0, e1, p0, p1, idx); improved = True
+        if not improved: break
     _, e0, e1, p0, p1, idx = best
     if idx[0] >= 8: e0, e1, p0, p1, idx = e1, e0, p1, p0, 15 - idx
     v = 1 << 6; pos = 7
@@ -95,14 +143,16 @@ def encode(img, size):
             a = bc7view.gob_addr(bx * 16, by, W // 4 * 16, 1); out[a:a + 16] = enc_block(px)
     return bytes(out)
 BG = background()
-ICONS = {'IconSkill_SID_FW_神鸵兵の道': ('IconSkill_SID_再移動（駝）', 1, 0.5),   # Caladrius mount head (the （駝） icons)
-         'IconSkill_SID_FW_舞者の道': ('IconSkill_SID_神舞', 1, 0.85),            # dancing figure (stricter: light rays apart)
-         'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', 4, 0.5)}           # hammer head + handle pieces (Makeshift)
+ICONS = {   # (source icon, seed points (y, x) of the pieces to keep, cut)
+    'IconSkill_SID_FW_神鸵兵の道': ('IconSkill_SID_再移動（駝）', [(20, 15)], None),                  # Caladrius mount head
+    'IconSkill_SID_FW_舞者の道': ('IconSkill_SID_神舞', [(30, 20), (16, 22), (12, 6), (27, 2), (24, 35), (34, 8)],
+                                  lambda y, x: (y <= 1) | ((y <= 12) & (x >= 10))),                 # dancer, head, sparkles; light arch cut
+    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30)], None)}       # hammer head + handle
 def build():
     ref = SK['IconSkill_SID_戦象兵の道']; out = {}
-    for name, (src, keep, core_at) in ICONS.items():
-        img = compose(figure(src, keep, core_at)); data = encode(img, ref.size)
-        back = np.array(bc7view.decode(data, 40, 40, 1), int); err = np.abs(back - img.astype(int)).max()
+    for name, (src, seeds, cut) in ICONS.items():
+        m, detail = figure(src, seeds, cut); img = compose(np.minimum(smooth(m), detail)); data = encode(img, ref.size)
+        back = np.array(bc7view.decode(data, 40, 40, 1), int); err = (np.abs(back - img.astype(int)).max(), round(float(np.abs(back - img.astype(int)).mean()), 2))
         out[name] = (data, img, back, err)
     return out
 if __name__ == '__main__':

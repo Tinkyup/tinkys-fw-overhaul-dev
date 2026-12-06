@@ -8902,3 +8902,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Found, not changed: Nydine (Caladrius) has 5 equipped arts in 27 unit copies (Barging Order, Power Spike, Spike, War
   Master's Strike, Enrage); 13 units with no art-slot ability equip exactly 4, so 5 is one over now that Combat Arts +1 is
   gone. Loretta (JID_天翼兵, without her Celestial Trooper +2) also has 5 (older). How the game treats extra arts: not traced.
+
+## Icons: class path icons v2 (owner 2026-12-06; untested in game)
+- Owner: "Dancer's path icon is missing the head and sparkles. The 3 new icons are also not as smooth as the two existing ones".
+- iconjob/path_icons.py (v1 kept as path_icons.before_v2.py): pieces now chosen by seed points (dancer body, head, raised
+  arm and 3 sparkles; hammer head + handle + fist, without the diagonal spark streak v1 kept; Caladrius mount head); the
+  light arch above the dancer cut; source anti-aliased coverage on a 1-pixel rim (pale grey ray pixels never count);
+  silhouette smoothed (4x supersample, blur, smoothstep, area average) with the source's inner lines kept; BC7 mode 6
+  encoder now refits endpoints by least squares (mean channel error 0.75-0.89, max 35-45).
+- Rewritten by iconjob/add_path_icons.py (Icon_Skill.arc.zst, 552 textures, 549 originals byte-identical; second run
+  identical). Preview deliver195/path icons preview.png. Build pkg41: 4 x problems [] 0, exit 0.
