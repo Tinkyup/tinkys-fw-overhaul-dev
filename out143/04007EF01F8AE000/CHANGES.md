@@ -9163,3 +9163,10 @@ Found by comparing every hub table and message file against the game's regular r
   dragon (voice Mar2 / Lyr2) and 鎧(服)材質 MarDragon / LyrDragon (IdleStart roar cue in AB_527TX / AB_530TX_W8), so these
   should already play with the dragon model (research; not heard in game).
 - Build pkg51: 4 x problems [] 0, exit 0.
+
+## v1.8.2 released (owner 2026-12-06: "push to next version")
+- GitHub release v1.8.2 (tag at 454a728, README 1.8.2), published 2026-12-06T16:58:26Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.2
+- Asset Tinkys.FW.Overhaul.v1.8.2.zip, 108799984 bytes; build log p1rec/pkg52.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.2.md (everything since 1.8.1: class growth paths, transform clips, icon redesign, learnsets,
+  Lyrah / Orpheus / Bertrand / Dante fixes, clear data without squad numbers, help-text wrap, level number size).
