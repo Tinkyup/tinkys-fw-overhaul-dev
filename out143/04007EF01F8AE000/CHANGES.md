@@ -8581,3 +8581,15 @@ Found by comparing every hub table and message file against the game's regular r
   - 33 moves, 67 cells changed, all 配置X / 配置Z / サイズ (checked against the backups); second run identical; no pair
     left. The 替 stand-in pairs overlap as in the base game (only one spawns).
 - Not verified: in game; that every group named with a lord suffix is really one-per-route (taken from the names).
+
+## Outfit button: Bertrand's alternate look is the King of Brezarant (owner 2026-12-06; untested)
+- Owner: "add bertrand part 2 outfit (king, not timeskip) as his alt". The look: vanilla AssetTable row 1722, story variant
+  AID_ベルトランブレザラント王 (body CD_018v, head HD_018x, hair HR_018v; body only for JID_無職 / デフォルト衣装 / デモ / 拠点,
+  as the game keys it). Not his Part 3 (timeskip) rows (3部, CD_018y / HD_018y).
+- p1rec/outfit_alt_data.py (previous outfit_alt_data.before_bertrand.py; package-time): PICKS + ('AID_ベルトランブレザラント王',
+  'AID_ベルトラン', 'AID_ベルトラン', 'PID_ベルトラン', 'alt'): value 5 (FWALT).
+- p1rec/outfit_cycle_code.py re-run (reads PIDS): "P3 55 ALT 6 ... words 481"; second run identical (IPS md5 c05b4725);
+  the 78 changed IPS records are all this script's (bak_ocycle/written.json).
+- README outfit line: 6 alternates, "Bertrand as King of Brezarant" (the game's English name, USen text "King of
+  Brezarant"); previous README p1rec/README.before_bertrandalt.md.
+- Not verified: in game; the package-time step asserts its own table checks during the build.

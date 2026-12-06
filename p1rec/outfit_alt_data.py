@@ -76,7 +76,9 @@ PICKS = [('AID_イシュマールフード', 'AID_イシュマール', 'AID_イ�
          ('AID_タホウニア身代わり', 'AID_タホウニア', 'AID_タホウニア', 'PID_タホウニア', 'alt'),
          ('AID_マジーデマント有り', 'AID_マジーデ', 'AID_マジーデ', 'PID_マジーデ', 'alt'),
          ('AID_クレール仮面', 'AID_クレール', 'AID_クレール', 'PID_クレール', 'p12'),                  # Credna: masked P1-2, unmasked P3
-         ('AID_死の宣告者', 'AID_シンラ', 'AID_シンラ', 'PID_シンラ', 'alt')]
+         ('AID_死の宣告者', 'AID_シンラ', 'AID_シンラ', 'PID_シンラ', 'alt'),
+         # owner 2026-12-06: "add bertrand part 2 outfit (king, not timeskip) as his alt" (row 1722: CD_018v / HD_018x / HR_018v)
+         ('AID_ベルトランブレザラント王', 'AID_ベルトラン', 'AID_ベルトラン', 'PID_ベルトラン', 'alt')]
 # Owner 2026-12-04: Orchel's value 5 is her unmasked Part 2 look (ORCHEL_MAXIM below), not a picked variant.
 PIDS = [p[3] for p in PICKS if p[4] == 'alt'] + ['PID_オルヘル']
 P12_PIDS = [p[3] for p in PICKS if p[4] == 'p12']   # value 4 must stay reachable (normal look in Parts 1-2)
