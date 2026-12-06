@@ -8654,3 +8654,36 @@ Found by comparing every hub table and message file against the game's regular r
   they still give one reaction; Cirnesh and Chiara have cues but no audio files (silent, as before). New audio for them
   would need new sound files and cues (not done).
 - README perch line updated (previous p1rec/README.before_perchrand.md).
+
+## Orpheus: voice clips made from his own story lines (owner 2026-12-06; untested)
+- Owner: "Can you locate Orpheus voice audio files and generate new ones as voice lines using the base game audio as the base".
+- Found:
+  - The sound data has his 40 cues V_PTV_Orp0_01 .. _40 (data_sound_V_System_151-175.elf; the _16 record has the same layout
+    as Anna's, only the hash differs), but no audio and no lip-sync exist for them in the base game or the update.
+  - His only recorded lines: cutscene EV18_037 (his message to Anatolia), MID_EV18_037_m01_025 / 026 / 029 / 030, EN and
+    JP (base romfs Sound/stream/V_EN|V_JP/V/<lang>/MID/EV18/037/), 4.4-8.0 s each.
+  - Audio format (read from the game's files): Switch OPUS, header 0x80000001, mono, 48 kHz, pre-skip 120, data chunk
+    0x80000004 of packets [u32 BE length][u32 BE encoder final range][Opus packet], 20 ms frames. Lip-sync (.lips): float
+    pairs (time, mouth) every 40 ms.
+- New tools: libopus0 + opus-tools installed in WSL (apt, Ubuntu repository); orpvoice/swopus.py reads / writes that
+  format through libopus (ctypes). Round trip on the 8 source lines: same length (+20 ms padding).
+- p1rec/orpheus_voice.py (rebuilds all its output each run; second run byte-identical):
+  - Six phrases per language cut at the pauses (loudness scan), leaving out the parts naming Anatolia, Nuwa, Solomon:
+    intro "My name is Orpheus." / 僕の名はオルフェウス。; hope "I hope your journey has been safe thus far." /
+    無事に旅立つことができたのだろうか。; listen "If you are listening to this," / これを聞いているということは; wait "I will
+    continue to wait for you." / 僕は待っている。; think "Waiting for..." / 君がここへ……; longing "when you come..." /
+    僕は君のことをずっと待っていた。 (the JP longing phrase means "I have waited for you all along"; the EN line has no
+    equivalent without a name). Phrase-to-text match taken from the pause order and the msbt text, not listened to.
+  - Each of the 40 numbers gets a phrase by its PartVoice name (MOOD table: greetings intro / hope, calling listen,
+    thought think / longing, resolve / yes / reply wait, delight / gratitude hope...). Perch picks (11 15 16 17 18 36 37 38
+    40) cover all six phrases.
+  - 10 ms fade in, 40 ms fade out; level matched to the median voiced RMS of 200 game PTV clips per language (gain
+    1.03-1.69), peak limit 0.89. Lip-sync from loudness (v = 0.789 * rms + 0.049, fitted on 1780 frames of the game's own
+    clips, correlation 0.77).
+  - Output: Mods/romfs/Sound/stream/V_EN|V_JP/V/<lang>/PTV/Orp0/V_<lang>_PTV_Orp0_NN.opus and
+    Mods/romfs/Sound/lipsync/V/<lang>/PTV/Orp0/*.lips (160 files, 2.2 MB). Previews (WAV per phrase + clip number list):
+    deliver195/orpheus voice preview/ (not in the pack).
+- Effect: his lines that already carry a PartVoice number (perch, gifts, world-map, likes...) should now speak; lines with
+  PartVoice 0 (arena, class change, defeat, hub chats) stay silent. Cue -> file path is inferred from the game's layout
+  (every unit's PTV audio sits under its cue name), not traced in code. Not verified in game: that the clips play, the
+  cut points, the volume, and how a cutscene recording sounds as a reaction.
