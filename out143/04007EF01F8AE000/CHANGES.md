@@ -9146,3 +9146,20 @@ Found by comparing every hub table and message file against the game's regular r
   005 2952/3096, emulator 000 2460/2580 (slot 006 empty, 007 no clear data). Recount after: 0 flag bits, all +70 = 0xFF.
   Zips: '000-005 clear data no squads.zip' (Obelisk account folder), '000 clear data no squads.zip' (next to emulator 000).
 - Build pkg51 (with the dragon clip below): 4 x problems [] 0, exit 0.
+
+## Dragons: transform clip (owner 2026-12-06; untested in game)
+- Owner: "dragons should have entrance clip, dragon cry and their voice should distort". Choices: "Story for Mars, Lliana
+  for Lyrah"; "Transform only"; roar: "Effect sound only" (no code roar for now).
+- Traced: ProcUnitMorph (0x76ED40, flag [proc+0xA8] bit 0 = on) fade-out 0x773E70 plays [skill + (on ? 0x2F8 : 0x310)],
+  fade-in 0x774030 plays [skill + (on ? 0x310 : 0x2F8)] via ProcUnitFade 0x76E9D0; skill runtime = file layout, so +0x2F8
+  発動エフェクト (141), +0x310 命中エフェクト (144). Both were empty on the two morph skills: a plain fade.
+- p1rec/dragon_morph_fx.py (Skill.bin in place, backup bak_dragonfx/Skill.bin): SID_[e]FW_Mars_竜化 命中
+  Field_Gim_SC12_17_MarsTransform_Done (story effect, no start effect exists); SID_[e]FW_Lyrah_竜化 発動
+  Transform_Lliana_Start, 命中 Transform_Lliana_Hit. Run after any script that rebuilds Skill.bin from an older backup.
+- p1rec/dragon_morph_fx_code.py (in place; bak_dragonfx/written.json, base.ips): loads 'ldr x2,[x8,x9]' at 0x773E90 /
+  0x774064 -> stubs 'ldr; csel x2,x2,xzr,ne; b back' (flags from tst w9,#1): no effect when changing back.
+- Not verified: whether a Field_Gim_ (map gimmick) effect shows when attached to a unit by ProcUnitFade; whether the
+  Lliana effects carry a sound. Cry / voice: the dragon rows (658 / 2189 Mars, 659 / 660 / 2222 Lyrah) resolve 容姿 to the
+  dragon (voice Mar2 / Lyr2) and 鎧(服)材質 MarDragon / LyrDragon (IdleStart roar cue in AB_527TX / AB_530TX_W8), so these
+  should already play with the dragon model (research; not heard in game).
+- Build pkg51: 4 x problems [] 0, exit 0.
