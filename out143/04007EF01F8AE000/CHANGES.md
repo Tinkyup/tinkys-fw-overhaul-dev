@@ -8483,3 +8483,10 @@ Found by comparing every hub table and message file against the game's regular r
   rows back to the game's sit; Credna's audience row slots, receptionist and seated gift / recruit lines; Cai ch3 / Dietrich
   ch5 tutorial-skip world-map fix; boss pip fixes (map scripts + Undying code); D / C learnset rows for Eshmel, Hong Hua, Troy.
 - Branch claude/zen-rubin-6lsua1 pushed (a090993); main not updated.
+
+## Lv 255 wolves in "Searching for the Sunset" (夕日を探して): not reproduced, closed (owner 2026-12-06)
+- Earlier report: the wolves on that map showed Lv 255. Owner 2026-12-06: "I can't replicate lvl 255- it could be a display
+  error. The wolves don't have lvl 255 stats". No change made; no save examined.
+- Not verified: the cause. Code that touches enemy levels / the level number widgets: "Enemies: growths tiered ..." above
+  (enemy_level_cap_code.py: enemy cap 255 while Original Difficulty is OFF; WIDGET sites 0x18C4AE0 / 0x18D7630). If it shows
+  up again, a save from just before the map is needed.
