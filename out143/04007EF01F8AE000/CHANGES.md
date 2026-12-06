@@ -8561,3 +8561,23 @@ Found by comparing every hub table and message file against the game's regular r
   and each starts with its old list. Second run identical (Person.bin md5 22c3a4ff).
 - Not verified: in game; whether every helper skill behaves on a copy as on the roster unit (they key on the skill, not
   the person, as far as the data shows; not traced in code).
+
+## Overlapping deployment spots repaired (owner 2026-12-06, "Repair all"; untested)
+- Report: Part 2 Ch1 (Dietrich route, SC30_00): Dante and Theodora shared a spot. Theodora's 2x2 (Player_Dit / _Kai /
+  _Led, anchor (9, 1)) covered the main group's small spots Player#6 (9, 1) and #7 (9, 2).
+- Scan (rows by group label + index; a pair counts when the footprints share a tile, the rows are not the same
+  character, the groups are not route alternatives (same name, different lord suffix) and the pair did not overlap in
+  the base game): 9 maps had overlaps (SC13_00, SC13_02, SC30_00-08 except 02 and 04), from the 2x2 spots (2026-11-23) and the extra spots (2026-11-26) placed on tiles
+  of guest groups (PlGest*) or named rows.
+- p1rec/deploy_overlap_fix.py (backups p1rec/bak_deployovl/<file>.bin; rebuilds from them; report.json there): the
+  empty spot of a pair moves (both empty: the one the mod added or moved) to the nearest free tile that is valid ground,
+  unused by any row of the file and within 6 steps of its group (deploy/lib.py valid, deploy/build.py lenient walk, as in
+  the 2026-11-26 spot edit); size kept. Two named rows: the one the mod moved / resized goes back to its base-game tile
+  and size. *_Display twins get the same move where the row matches.
+  - SC13_00 Player1#0 (Theodora, 2x2 over Tobias / Bonaventure) -> base game (19, 7) normal size; SC13_02 Player_Orh#1
+    and Player_Seo#0 (11, 12) -> normal size; Player1_Orh#1, Player1_Seo#0 / #1 moved.
+  - SC30_00 Player#6 -> (8, 0), #7 -> (9, 0); SC30_01 6 moves, SC30_03 7, SC30_05 6, SC30_06 4, SC30_07 1, SC30_08 2
+    (the PlGestBel_Bel 2x2 spots and the main groups' spots on guest tiles).
+  - 33 moves, 67 cells changed, all 配置X / 配置Z / サイズ (checked against the backups); second run identical; no pair
+    left. The 替 stand-in pairs overlap as in the base game (only one spawns).
+- Not verified: in game; that every group named with a lord suffix is really one-per-route (taken from the names).
