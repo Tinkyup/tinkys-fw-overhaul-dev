@@ -13,7 +13,10 @@ set = +5). Checked in code (patched image):
 - A (slot 25, 0x19636C0 'buy next level') for kind 68: 0x19636E0 'adrp x22,#0x2238000' -> AH: kind 68 -> step +1, wrapping
   +20 -> +0, return 0xD (the toggle's 'handled' code) through the epilogue 0x19640BC; other kinds: the original instruction.
   So no buy dialog for this boon (it costs 0); the toggle (ON / OFF) is unchanged. Not set (レベル 0) steps from +5.
-Records p1rec/bak_enemylvc/written.json (in place; IPS backup base.ips)."""
+Records p1rec/bak_enemylvc/written.json (in place; IPS backup base.ips).
+- 2026-12-06 crash on PC (ObeliskChamber): slot stubs reached only through the vtable were never lifted; the A hook's
+  other-kinds path now calls them directly (harmless for kinds other than 68) so they are known functions. The crash
+  also showed the controller 0x1A25C10 (lr 0x1A25C78) does call slot 39 on this menu."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_enemylvc/'; os.makedirs(BK, exist_ok=True)
@@ -72,7 +75,12 @@ items = [
     # A
     ('L', 'AH'), 'ldrb w8,[x0,#0x60]', 'cmp w8,#%d' % KIND, 'b.ne {Ao}',
     'mov x19,x0', 'mov w20,#1', 'mov w21,#1', 'bl {STEP}', 'mov w0,#0xd', 'b @0x19640bc',
-    ('L', 'Ao'), 'adrp x22,0x2238000', 'b @0x19636e4']
+    # Other kinds: call R39 / L40 directly (for a kind other than 68 they only set w8 / w0 and return 0). ObeliskChamber's
+    # setup lifts only code reached by a direct branch; the stubs were reached only through the vtable words, so the
+    # first Right press crashed ('indirect call to an address that is not a known function (0x710196bcd4)', owner's
+    # log 2026-12-06). x19 is saved by the prologue (0x19636D8) and set to x0 by the game at 0x19636F0 anyway.
+    ('L', 'Ao'), 'mov x19,x0', 'bl {R39}', 'mov x0,x19', 'bl {L40}', 'mov x0,x19',
+    'adrp x22,0x2238000', 'b @0x19636e4']
 labels, code = G.assemble(items)
 code[0x19636e0] = b(0x19636e0, labels['AH'], False)
 new = {}

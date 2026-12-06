@@ -9416,3 +9416,16 @@ Found by comparing every hub table and message file against the game's regular r
   with any other IPS (used()). Unlike the PC mod, the call does not depend on which filter cleanup path was taken.
 - README row updated (previous p1rec/README.before_waterssr.md). Not verified in game on Switch; the PC mod making the
   same call is reported working by the owner. package.sh release (pkg65): 4 x "problems [] 0", exit 0; the zip's SSR IPS equals out143's.
+
+## Fix: Enemy Level Bonus slider crashed on PC (2026-12-06, owner: "game crashed when trying to use the slider you added")
+- Owner's ObeliskChamber 0.3.6 log: "GUEST TRAP: indirect call to an address that is not a known function
+  (0x710196bcd4)" = the slot 39 stub R39, called from the menu controller 0x1A25C10 (lr 0x1A25C78). So the controller
+  does reach slot 39 on the boon menu (was unverified). Cause: the runtime's setup lifts patched code it reaches by
+  branches from known code; R39 / L40 were reached only through the vtable words 0x2153918 / 0x2153920, so they were
+  never lifted. (Inferred from the trap message; the setup's discovery rules are not documented to us.)
+- Fix (p1rec/enemy_level_boon_code.py, previous enemy_level_boon_code.before_lift.py; in place, records 106 -> 112): the
+  A hook's other-kinds path (kind != 68) now does mov x19,x0; bl R39; mov x0,x19; bl L40; mov x0,x19 before the original
+  instruction. For kinds other than 68 both stubs only set w8 / w0 and return 0, so nothing changes in game; x19 is saved
+  by the prologue (0x19636D8) and set to x0 by the game at 0x19636F0. Stub addresses unchanged (R39 0x196BCD4, L40
+  0x196D0F0); IPS diff: only those words. Second run identical.
+- Not verified in game that the runtime now lifts the stubs (needs the owner's test after Set up re-runs). package.sh release (pkg66): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
