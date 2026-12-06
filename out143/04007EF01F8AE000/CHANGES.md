@@ -8547,3 +8547,17 @@ Found by comparing every hub table and message file against the game's regular r
   ldp / add / b CAP (ON), the shape of CAP. Results unchanged: OFF 255, ON CAP; roster -> CAP. Second run identical
   (IPS md5 61fcf2e2). Test IPS: deliver195/levelfixtest/.
 - Not verified: in game (Theodora should get army base + 1 with matching stats and level).
+
+## Guest copies get their character's mod personal abilities (owner 2026-12-06, "Approve all"; untested)
+- Owner: "why Theodora only has 1 personal when the mod gave another one?" The mod's personals are forced skills
+  (Person 強制スキル: SID_[e]FW_<name>..., display rows SID_[e]FW_disp_*, OB_ / mk_ helpers, pair-bonus _with_ variants)
+  on the roster rows only; story copies fighting on your side (e.g. PID_SC30_0x_セオドラ) lacked them.
+- p1rec/guest_copy_personals.py (backup p1rec/bak_guestpersonal/Person.bin; rebuilds from it): for every copy with no
+  roster flag whose アセット流用 chain ends at a roster character and that is placed on Dispos 軍 0 and never on 軍 1, each
+  forced skill of the roster row that the vanilla row lacks (gd/x) and the copy lacks is appended in the roster row's
+  order. 133 copies of 32 characters, 510 skills; includes the four vanilla-named additions (Cai SID_献身の天冠, Orchel
+  SID_オルヘル隣接, Solel SID_神威の肉体 / SID_魂の漲り). No copy was excluded by the 軍 1 rule. Entries are data[] 16 bytes
+  (pointer at +0, 8 zero bytes, as all 4132 vanilla entries). Checked against the backup: only those 133 lists differ
+  and each starts with its old list. Second run identical (Person.bin md5 22c3a4ff).
+- Not verified: in game; whether every helper skill behaves on a copy as on the roster unit (they key on the skill, not
+  the person, as far as the data shows; not traced in code).
