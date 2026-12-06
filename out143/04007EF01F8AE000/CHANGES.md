@@ -9112,3 +9112,17 @@ Found by comparing every hub table and message file against the game's regular r
   龙形态时击破敌人后HP全回复。/ 均根据（魅力÷2）%几率发动。"
 - ORDER: run again after scripts that rebuild Skill.bin from older backups (class_paths.py, prestige_*.py).
 - Still open (known limits): heals from allies, staves or Resire in the same phase can still cancel the transform.
+
+## Lyrah: dragon form drawn as a stretched human figure (owner 2026-12-06; untested in game)
+- Owner (screenshot): "dragon model is messed up, due to making it 2x2?". Not the size: in the built AssetTable her outfit
+  rows (2219-2227: Raksha alternative [AID_FW_ライラー, !FWT3] with body CD_102 / head + hair null / AE_102F / head
+  accessory; the Lyrah rows with head HD_012, hair, AE_012F, accessory) come after the dragon class rows 659 / 660 and
+  override them field by field. The game's own dragon Lyrah is a separate person (PID_竜化_ライラー), so it never hit this.
+- p1rec/outfit_alt_data.py (package-time; previous outfit_alt_data.before_lyrdragon.py): new step LYRAH_DRAGON after the
+  PICKS alternatives: every alternative with AID_FW_ライラー gets !JID_FW_ライラー竜, except those naming the dragon class
+  (row 2228, her dragon look). Rows 2219-2227 changed; assert: every AID_FW_ライラー alternative has one of the two.
+- Simulated on the built table (assetsim.py): dragon class, Part 2 values 1 / 3 / 5 -> body CD_530, head null, anims
+  AB_532TX_W0 + AB_530TX_W8; Part 3 -> CD_530x; human form Part 2 default unchanged (CD_102 Raksha).
+- Not checked: Mars's player dragon gets his row 2190 [AID_マーズ] head HD_004 / hair / AC_004 the same way (head model is
+  'null' in the dragon row, later overridden); no report of it.
+- Build pkg50: 4 x problems [] 0, exit 0.

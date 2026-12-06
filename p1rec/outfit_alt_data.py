@@ -68,6 +68,9 @@ events), so value 3 is his Part 1 look in Part 2 too while values 0-2 / cutscene
 rows ([AID_ベルトラン, FWT3]: head HD_018y, hair HR_018k, body CD_018y, quiver; not the cutscene face row, not the
 sword-animation row) get !FWALT, so value 5 (FWT3 + FWALT) is the king look instead of being overridden by them.
 Previous version outfit_alt_data.before_bertp1.py.
+LYRAH_DRAGON (owner 2026-12-06, screenshot: dragon form drawn as a stretched human figure), after the PICKS alternatives:
+every alternative with AID_FW_ライラー gets !JID_FW_ライラー竜 (not those naming JID_FW_ライラー竜), so her outfit rows no
+longer override the dragon class rows 659 / 660. Previous version outfit_alt_data.before_lyrdragon.py.
 PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
 and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
 import sys, struct
@@ -348,18 +351,32 @@ if __name__ == '__main__':
                 if own not in new: new.append(own)
                 add.append(new)
         if add: before[r] = c; plan[r] = c + add
+    # LYRAH_DRAGON (owner 2026-12-06, screenshot: her dragon form drew as a stretched human figure): her outfit rows
+    # (Raksha / Lyrah looks, animations, accessories) come after the dragon class rows 659 / 660 and override them field by
+    # field; the game's own dragon Lyrah is a separate person, so its rows never needed this. Every alternative with
+    # AID_FW_ライラー gets !JID_FW_ライラー竜, except the alternatives that name the dragon class itself (her dragon look row).
+    DRG = 'JID_FW_ライラー竜'; DR = set()
+    def nodrg(c): return [a + ['!' + DRG] if ('AID_FW_ライラー' in a and DRG not in a and '!' + DRG not in a) else a for a in c]
+    for r in range(inst['count']):
+        c = plan[r] if r in plan else (cell(K, inst['rows'] + rs * r, F0) or [])
+        n_ = nodrg(c)
+        if n_ != c:
+            if r not in plan: before[r] = c
+            plan[r] = n_; DR.add(r)
     for r, cond in plan.items(): set_cond(inst['rows'] + rs * r, cond)
     open(G + 'AssetTable.bin', 'wb').write(K.encode())
     K2 = IsFile(open(G + 'AssetTable.bin', 'rb').read()); i2 = Schema(K2).inst[0]
     n = 0
     for r in range(i2['count']):
         c = cell(K2, i2['rows'] + rs * r, F0) or []
-        if r in plan: assert c == plan[r] and c[:len(before[r])] == before[r]; n += len(plan[r]) - len(before[r])
+        if r in plan: assert c == plan[r] and (r in DR or c[:len(before[r])] == before[r]); n += len(plan[r]) - len(before[r])
+        assert all(DRG in a or '!' + DRG in a for a in c if 'AID_FW_ライラー' in a), (r, c)
     for nm_, r in MC.items(): print('Maria/Castor', nm_, r, cell(K2, i2['rows'] + rs * r, F0))
     for aid in CB:   # looked up again: later insertions shift the indices CLASS_BODY saw
         b = next(r for r in range(i2['count']) if (cell(K2, i2['rows'] + rs * r, F0) or [[]])[0] == [aid])
         for r in range(b, b + (3 if aid == 'AID_イシエト' else 2)):
             o = i2['rows'] + rs * r; print('class body', r, cell(K2, o, F0), [(f[0], cell(K2, o, f)) for f in t['fields'][1:] if f[0] in ('体モデル', '足音', '鎧(服)材質', 'アニメ', '体格', '頭モデル')])
     print('Orchel / Maxim', OM)
+    print('Lyrah dragon exclusion rows', sorted(DR))
     print('Bertrand', BT, [cell(K2, i2['rows'] + rs * r, F0) for r in [BT['king']] + BT['p3']])
     print('part 3 looks: persons', len(p3)); print('alternate looks: rows', len(plan), 'alternatives added', n, 'characters', len(PICKS))
