@@ -9096,3 +9096,19 @@ Found by comparing every hub table and message file against the game's regular r
   Only those 3 条件 per file differ from the backup; second run changes nothing.
 - Not verified: that 加入_オルフェウス resolves in a 条件. If it does not, his data form before joining outside the hub
   rests on the variable again (the 12-05 "normal on a different day" case).
+
+## Lyrah: Beckoner's Embrace heal only in dragon form (owner 2026-12-06; untested in game)
+- Owner: "when lyrah hp drops to 1, the healing triggered in the same enemy round making her never able to transform -
+  the healing should only trigger AFTER she transforms".
+- Cause (data + beckon_code.py part 4 read): the fatal blow leaves her at 1 HP (SID_[e]FW_Lyrah_竜化守り); the transform
+  runs only if HP == 1 at the phase start / end hooks (0x729240 / 0x7296DC). Beckoner's Embrace (SID_FW_ucls_ライラー,
+  clone of SID_破戒僧: after combat, 100% max HP, also in the Enemy Phase) healed her to full after a counter-kill first.
+- p1rec/lyrah_heal_dragon.py (in place; backups p1rec/bak_lyrheal/): its 必要スキル [[SID_[e]FW_job_ジ・アヴァタール,
+  SID_撃破済み]] -> [[SID_ナバテア竜, SID_撃破済み]] (class skill of JID_FW_ライラー竜). Partly traced: while transformed
+  the skill set is built from the morph class (+0x198, 0x6C6CC0), so the Avatar marker is absent and the dragon class's
+  skills present. Def/Res Shift half unchanged (Avatar). Only that cell differs from the backup; second run same file.
+- Help text: EN "[The Avatar] If unit's magical attack hits, inflicts / Def/Res Shift. Dragon form: after defeating a
+  foe, / recovers HP equal to max HP. Trigger % = Cha ÷ 2."; CN "【圣转神将】魔法命中时使敌人陷入防转状态。/
+  龙形态时击破敌人后HP全回复。/ 均根据（魅力÷2）%几率发动。"
+- ORDER: run again after scripts that rebuild Skill.bin from older backups (class_paths.py, prestige_*.py).
+- Still open (known limits): heals from allies, staves or Resire in the same phase can still cancel the transform.
