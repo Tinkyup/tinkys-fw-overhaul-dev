@@ -9126,3 +9126,23 @@ Found by comparing every hub table and message file against the game's regular r
 - Not checked: Mars's player dragon gets his row 2190 [AID_マーズ] head HD_004 / hair / AC_004 the same way (head model is
   'null' in the dragon row, later overridden); no report of it.
 - Build pkg50: 4 x problems [] 0, exit 0.
+
+## Clear data: no squad numbers (owner 2026-12-06; untested in game)
+- Owner: "remove ALL Squad number references on my units in all my clear data - make the game not write squad number to
+  clear data".
+- Traced: squad number unit+0x1F5 (0-based, 0xFF = none, as the game's remove-from-squad 0x97FB34 / 0x1767C30 writes);
+  unit+0x1A0 bits 0x100000 in squad / 0x80000 leader; readers 'flags & 0x100000 ? [0x1F5] : -1' (0x97F43C, 0x12347BC).
+  Serializer 0x6E29C0: +0x1A0 -> record +6 (u32; fefw_core 'flags' byte +8 = its third byte: 0x10 member, 0x08 leader),
+  +0x1F5 -> record +70. Battle band no (unit+0x7BD) is saved only when record +5 = 1 (0 in every record).
+- Code, p1rec/cd_nosquad_code.py (in place; records bak_cdnosquad/written.json, base.ips): store-all 0x8F1D50 -> 0x8F9640
+  makes records by the full unit copy 0x6C5460 then 'bl 0x6D1200' (x0 = record) at 0x8F978C (Part 3 slot-9 overwrite) and
+  0x8F97B4 (new record); both -> bl stub 0x15553C4: clear bits 0x180000 of [x0+0x1A0], strb 0xFF to [x0+0x1F5], b 0x6D1200.
+  Merged records (slots 1-8, 0x6E47A0) never copy either field. Not verified: 0x8F1F20 (from 0x9CC22C) also copies a unit
+  into game state +0xA8; not known to be clear data. Run after any script that rebuilds the IPS from an older backup.
+- Saves, p1rec/cd_nosquad_save.py <in> <out>: every clear record: +8 &= ~0x18, +70 = 0xFF, plus cd_lv99.clean() (tail unit
+  number 0, squad tag 00 00 00 00 00 FF FF; already so). Check: unpacked payload differs only at those bytes; repack re-read.
+  Live army untouched. Input = the live slots (equal to the 000-005 Sha Lan... outputs except a newer 005/Auto).
+  Clear records with squad data before / total: 000 2720/2848, 001 2706/2838, 002 2460/2580, 003 2460/2580, 004 2720/2848,
+  005 2952/3096, emulator 000 2460/2580 (slot 006 empty, 007 no clear data). Recount after: 0 flag bits, all +70 = 0xFF.
+  Zips: '000-005 clear data no squads.zip' (Obelisk account folder), '000 clear data no squads.zip' (next to emulator 000).
+- Build pkg51 (with the dragon clip below): 4 x problems [] 0, exit 0.
