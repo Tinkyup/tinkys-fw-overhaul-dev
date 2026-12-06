@@ -9001,3 +9001,21 @@ Found by comparing every hub table and message file against the game's regular r
     Palm on IconSkill_SID_抵抗 (purple; alpha equal to it).
   - Re-installed with iconjob/rd/install.py (same names / rows); sheet.py passes on all 7 files. Preview:
     deliver195/icon redesign all v2.png. Build pkg46: 4 x problems [] 0, exit 0. Untested in game.
+- FIX (owner: "none of the new icons are showing", screenshot: Dante's class ability Endless Script blank): every texture
+  these scripts appended had a Japanese name and a self-pointing _DIC node. Checked: under the standard ResDic rule
+  (bit (n&7) of byte len-1-(n>>3)) all 481 vanilla and all 501 pre-RD mod names of Icon_System resolve (ASCII names,
+  dictionary fully rebuilt by resdic.build, which reproduces the vanilla one exactly), the 7 Japanese-named art textures
+  did not. (The vanilla Icon_Skill / Icon_Job / Icon_Item dictionaries, Japanese names, resolve under no rule tried:
+  UTF-8 / CP932 / UTF-16 / UTF-32 keys, from the end or the start, LSB or MSB first; how the game reads those is not traced.)
+  - iconjob/rd/install.py (previous install.before_ascii.py): all 164 families + the 3 class path icons go into
+    Icon_System only, as IconRD_<nnn>^q (nnn = family index in rd/inventory.json) / IconRD_PathCaladrius / PathDancer /
+    PathSmith ^q, RGBA8 (BRTI of IconSkill_Enemy^q), whole _DIC rebuilt; checked: every one of the 668 names resolves
+    to its own index, the 501 originals keep their data, every Skill.bin 表示アイコン resolves in Icon_System (+^q) or the
+    vanilla Icon_Skill (except the 12 vanilla miasma rows, IconBadStatus_Miasma, which use neither archive).
+  - Skill.bin 表示アイコン: the 221 rows -> IconRD_<nnn>; SID_FW_神鸵兵の道 / 舞者の道 / 鍛冶師の道 (no icon field before,
+    looked up by ID) -> IconRD_Path*. Second run byte-identical.
+  - iconjob/add_path_icons.py retired (previous add_path_icons.before_ascii.py): it now removes the mod's Icon_Skill.arc
+    (the mod did not ship it before the path icons), so the game uses its own.
+  - Also affects Mars's / Lyrah's dragon class icons (Icon_Job, same self-pointing method, add_mars_icon.py): not changed;
+    if they also show blank, the Icon_Job dictionary rule needs tracing in code.
+  - Build pkg47: 4 x problems [] 0, exit 0; the zip has no Icon_Skill.arc. Untested in game.
