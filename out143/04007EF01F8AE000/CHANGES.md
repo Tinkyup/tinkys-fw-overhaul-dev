@@ -8769,3 +8769,23 @@ Found by comparing every hub table and message file against the game's regular r
 - The first `gh release create` with the short target b686cc4 was refused (HTTP 422, target_commitish invalid); the full
   hash worked.
 - Branch claude/zen-rubin-6lsua1 pushed (b686cc4); main not updated.
+
+## Dungeon enemy levels traced (owner 2026-12-06: "check if dungeon enemies can go above level 99"; investigation only)
+- Dungeon enemies are placed in HubDispos/Dng_*.bin (37 files) as roaming symbols with an encounter list of PID_DN_*
+  phantoms (250 rows; 237 are 相対成長 +10). The hub script starts the fight with BeginEncounter (ProcHubSeqEncounterBegin,
+  steps from 0xDB9F38); its first step reaches the unit builder 0xCC6F50 (0xDBD7B0 -> 0xDBC100 -> 0x10E4870 -> 0x10E2950).
+- Builder 0xCC6F50 (level part 0xCC7A80-0xCC7C1C): a relative-level person normally gets army base (state +0x44) +
+  battlefield 相対 ([state+0x10]+0x80) + 相対成長. If 0xF7B6C0 returns a level (bit 32 set), a relative person gets that
+  level + 相対成長 instead, clamped at 0xCC7ADC / 0xCC7AE8: both already patched by enemy_level_cap_code.py (CP: 255 for
+  non-roster persons while Original Difficulty is OFF).
+- 0xF7B6C0: looks up the current dungeon row by hashed name (table [0x2209D60]) and calls 0xE00BA0(row, [state+0xF],
+  [state+0x3C], [state+0x40]). 0xE00BA0: the row's 条件 is parsed (0xE00D20) into (route, part, chapter) entries; on a
+  match the level = army base + that entry's 相対レベル (row +0x48, s8 list); otherwise by [state+0x3C]: 0 / 1 / 2 ->
+  the fixed values 0部 / 1部 / 2部 (row +0x50 / +0x51 / +0x52); 3 -> army base + the single 相対レベル (row +0x53) when it
+  is >= -99. No 99 clamp in 0xE00BA0 / 0xF7B6C0. [state+0x3C] = Part is inferred from the 条件 triples (e.g. ISM 3 1 =
+  Dagsion unmanned in Part 3), not traced to its writer.
+- Base data (the mod does not ship Dungeon.bin): every real dungeon has Part 3 = base +0..+5; Part 1 fixed levels 3-35
+  outside the listed story chapters (13 listed entries over 9 dungeons); 0部 / 2部 are 0 everywhere.
+- So: Part 3 dungeons and the listed Part 1 story visits scale with the army and can pass 99 (base + 0..5 + the
+  phantom's +10, up to 255) once the army base is high enough; Part 1 visits outside the listed chapters use the fixed
+  level (+10) and do not scale. Not tested in game.
