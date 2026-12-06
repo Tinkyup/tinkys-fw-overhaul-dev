@@ -9271,3 +9271,13 @@ Found by comparing every hub table and message file against the game's regular r
   Bows / swords now use the generic AB_999FA sets. Rows 5559-5565 (empty 条件, CD_104/105 with 104FA sets; not known what
   uses them) not changed.
 - Build pkg58: 4 x problems [] 0, exit 0; built table checked (rows above).
+
+## Saves: Solel joins the army in slot 000 Auto (owner 2026-12-06; untested in game)
+- Owner: "can you make solel join my army in my 000 auto save".
+- p1rec/army_add_from_cd.py <in> <out> PID_...: appends a copy of the character's clear-roster record to UnitPool
+  (core.copy_unit; the record object equals an army unit except uid / flags / squad / tail number, see p3_army_from_cd.py);
+  new unique id (86 of 88 army units already have a uid different from their record), flags 0, squad 0xFF, lowest free
+  unit number. Checks: other army units and every record unchanged, new unit = record except those bytes, re-read equal.
+- Input: copy of Obelisk slot 000 Auto (written 2026-12-06 18:59). Solel: Lv 99, unit number 25, army 88 -> 89. The save
+  has no 加入_ソレル variable (no table defines it); the hub recruit check reads the joined state from the army (bits
+  0x02 / 0x04 of 0x911A00; not re-traced). Output '000 Auto Solel.zip' next to the Obelisk slots; slot not touched.
