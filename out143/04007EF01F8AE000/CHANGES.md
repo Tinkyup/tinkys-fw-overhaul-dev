@@ -9199,3 +9199,15 @@ Found by comparing every hub table and message file against the game's regular r
   when the chapter-change routine 0x718380 sees [state+0x40] change (w24 = 0 path, 0x7183D4-0x718404; the Eshmel trace
   calls this the Part change), not at every Part 3 chapter as its docstring / README say. Slot 9 is empty in every slot
   000 file; whether those saves predate the patch is not known.
+
+## Maria: no unarmed idle after a song / dance (owner 2026-12-06; untested in game)
+- Owner: "after maria uses a song or dances, her pose reverted back to her unique idle animation when she has nothing
+  equipped. causing weapons to clip".
+- Traced: the unit look (0x7EC464) adds weapon keys from the item at unit+0x7A0 (Item table [0x22099F8]+0x40): 0x7F0E40
+  reads 種類 (+0x48; 0 剣, 1 槍, ..., 7 特殊 via the key table at 0x2219C18) and アセットフラグ (+0x1B8). Her songs are copies of
+  the enemy songs, whose items IID_武器_*の歌 / 女神の舞 are kind 7. Inferred, not traced: after a song / dance +0x7A0
+  holds that item, so her keys have 特殊 (row 684: W8_000 in hand) and no weapon-type key, and her W0 idle row (gated only
+  !槍 / !斧 / !格闘) matched.
+- p1rec/outfit_alt_data.py MARIA_CASTOR (package-time; previous outfit_alt_data.before_mariasong.py): that row also !特殊.
+- Simulated on the built table (Dancer, default outfit): 剣 / nothing -> AB_104FA_W0 as before; 槍 / 特殊 -> no 104FA W0 (dancer
+  AB_380FA / generic sets). Build pkg54: 4 x problems [] 0, exit 0.

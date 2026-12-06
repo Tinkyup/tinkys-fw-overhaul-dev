@@ -71,6 +71,8 @@ Previous version outfit_alt_data.before_bertp1.py.
 LYRAH_DRAGON (owner 2026-12-06, screenshot: dragon form drawn as a stretched human figure), after the PICKS alternatives:
 every alternative with AID_FW_ライラー gets !JID_FW_ライラー竜 (not those naming JID_FW_ライラー竜), so her outfit rows no
 longer override the dragon class rows 659 / 660. Previous version outfit_alt_data.before_lyrdragon.py.
+MARIA_CASTOR, owner 2026-12-06 (after a song / dance she went back to her unarmed unique idle, weapons clipping): her W0
+idle row also tests !特殊 (the song items are kind 7). Previous version outfit_alt_data.before_mariasong.py.
 BERTRAND, owner 2026-12-06 follow-up (Part 3 showed the king at values 3 and 5): all king alternatives of row 1722 (also the
 AID_ベルトランブレザラント王 ones, not only the Part 2 story-flag one) get !FWP12. Previous version
 outfit_alt_data.before_bertking.py.
@@ -224,7 +226,11 @@ if __name__ == '__main__':
         for r in range(inst_['count']): struct.pack_into('<H', K.data, ro(r) + 0x10, r)
         K.slot_order = [sl for sl in K.slot_order if sl in K.ptr] + (lambda so: [sl for sl in K.ptr if sl not in so])(set(K.slot_order))
         # ---- Maria's W0 idle set: new row before b104 (アニメ only)
-        w0cond = [a + ['!槍', '!斧', '!格闘'] for a in cell(K, ro(b104), F0) + cell(K, ro(b105 + 1), F0)]
+        # owner 2026-12-06 ("after maria uses a song or dances, her pose reverted back to her unique idle ... causing weapons
+        # to clip"): + !特殊. The look's weapon keys come from the item at unit+0x7A0 (0x7EC58C -> 0x7F0E40 reads its 種類 +0x48 /
+        # アセットフラグ +0x1B8; kind 7 -> 特殊, row 684 puts W8_000 in hand); her songs are the kind-7 song items (inferred: that
+        # field holds the song / dance item afterwards). With 特殊 she now uses the dancer / generic idles like other dancers.
+        w0cond = [a + ['!槍', '!斧', '!格闘', '!特殊'] for a in cell(K, ro(b104), F0) + cell(K, ro(b105 + 1), F0)]
         maxid = max(struct.unpack_from('<H', K.data, ro(r) + 0x16)[0] for r in range(inst_['count']))
         K2 = IsFile(K.encode()); i2 = Schema(K2).inst[0]
         Merger(K, K2).insert_rows(inst_['name'], None, [i2['rows'] + rs * b104], rs, at_index=b104)
