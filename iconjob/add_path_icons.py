@@ -4,6 +4,7 @@ did not exist (blank icon). This adds those three textures to Layout/Textures/Ic
 archive before; source = the update's own file, never modified), built by path_icons.py: the vanilla path style (cream
 picture on the brown stripes of IconSkill_SID_戦象兵の道 / 戦車兵の道) with the Caladrius mount head, a dancer and a hammer
 taken from vanilla icons of the same style.
+Also appends the redesigned ability icons from rd/install.py rd_textures() (--partial: only the batches that exist).
 Each new texture = the BRTI of IconSkill_SID_戦象兵の道 (40x40 BC7 sRGB, same size 3072, one mip) with its own name and
 data; appended after the 549 originals, which stay byte-identical; dictionary handled as add_mars_icon.py does (original
 nodes kept, new entries self-pointing). Rebuilds from the source each run."""
@@ -28,6 +29,11 @@ built = path_icons.build(); new = []
 for name, (data, img, back, err) in built.items():
     assert name.encode() not in src and len(data) == base.size
     t = copy.copy(base); t.brti = bytearray(base.brti); t.name = name.encode(); t.data = data; new.append(t)
+# redesigned ability icons (rd/install.py, owner 2026-12-06), after the three path icons
+sys.path.insert(0, '/home/claude/iconjob/rd'); import install as rdi
+for name, data in rdi.rd_textures('--partial' not in sys.argv):
+    assert name.encode() not in src and len(data) == base.size
+    t = copy.copy(base); t.brti = bytearray(base.brti); t.name = name.encode(); t.data = data; new.append(t)
 T2 = T + new; nodes2 = [list(v) for v in nodes]
 for t in new:
     idx = len(nodes2); nodes2.append([len(t.name) * 8, idx, idx, t.name])
@@ -38,4 +44,5 @@ d2, doff2, s2, e2 = unsarc(OUT); y = bytes(d2[doff2 + s2:doff2 + e2]); T3 = text
 assert len(T3) == len(T) + len(new)
 for a, b in zip(T, T3): assert a.name == b.name and bytes(a.data) == bytes(b.data) and a.size == b.size
 for t, b in zip(new, T3[len(T):]): assert t.name == b.name and bytes(t.data) == bytes(b.data)
-print('textures', len(T3), [(t.name.decode(), built[t.name.decode()][3]) for t in T3[len(T):]], '(name, max decode error)')
+print('textures', len(T3), [(t.name.decode(), built[t.name.decode()][3]) for t in T3[len(T):] if t.name.decode() in built], '(name, max decode error)',
+      'redesigned', len(new) - len(built))

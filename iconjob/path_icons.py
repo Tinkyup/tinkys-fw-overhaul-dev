@@ -63,7 +63,7 @@ def er_all(k):
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1): d |= np.roll(np.roll(e, dy, 0), dx, 1)
     return d   # opening: the thick parts
-def figure(icon, seeds, cut=None, exact=False):
+def figure(icon, seeds, cut=None, exact=False, streaks=None):
     """cream picture of a vanilla skill icon (same style): core = pure cream pixels (distance < 40); 8-connected pieces
     holding one of the `seeds` (y, x) are kept; `cut(y, x)` removes background art that touches the figure; the kept
     pieces plus a 1-pixel rim take the source coverage (soft anti-aliased edge)."""
@@ -97,7 +97,7 @@ def figure(icon, seeds, cut=None, exact=False):
     rim &= ~(core & ~keep)          # pixels of dropped pieces stay out
     if exact:
         m = np.clip(t * rim, 0, 1)
-        m = np.where(keep & ~er_all(keep), np.sqrt(m), m)   # streaks / thin parts: faint tails strengthened (sqrt) to show on the stripes
+        if streaks is not None: m = np.where(streaks(yy, xx), t, m)   # effect streaks: the source's coverage unchanged
         FIG_THIN[icon] = m; return m, np.ones_like(m)
     m = np.clip(np.where(keep, np.maximum(t, 0.9), t) * rim, 0, 1)
     inner = keep.copy()             # pixels whose 8 neighbours are all figure: the source's own inner lines are kept
@@ -172,12 +172,13 @@ ICONS = {   # (source icon, seed points (y, x) of the pieces to keep, cut)
     'IconSkill_SID_FW_神鸵兵の道': ('IconSkill_SID_再移動（駝）', [(20, 15)], None),                  # Caladrius mount head
     'IconSkill_SID_FW_舞者の道': ('IconSkill_SID_神舞', [(30, 20), (16, 22), (12, 6), (27, 2), (24, 35), (34, 8)],
                                   lambda y, x: (y <= 1) | ((y <= 12) & (x >= 10))),                 # dancer, head, sparkles; light arch cut
-    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30), (16, 2), (30, 17), (37, 15), (38, 35)], None, True)}
+    'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30), (16, 2), (30, 17), (37, 15), (38, 35)], None, True,
+                                    lambda y, x: ((y >= 22) & (x <= 22) & (x + y >= 40)) | ((x <= 5) & (y >= 12)))}
     # hammer head + handle + fist, and the source's effect streaks (left vertical, lower-left diagonals, by the fist)
 def build():
     ref = SK['IconSkill_SID_戦象兵の道']; out = {}
     for name, (src, seeds, cut, *ex) in ICONS.items():
-        m, detail = figure(src, seeds, cut, bool(ex and ex[0])); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])); data = encode(img, ref.size)
+        m, detail = figure(src, seeds, cut, bool(ex and ex[0]), ex[1] if len(ex) > 1 else None); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])); data = encode(img, ref.size)
         back = np.array(bc7view.decode(data, 40, 40, 1), int); err = (np.abs(back - img.astype(int)).max(), round(float(np.abs(back - img.astype(int)).mean()), 2))
         out[name] = (data, img, back, err)
     return out

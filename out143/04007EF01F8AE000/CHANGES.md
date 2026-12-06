@@ -8961,3 +8961,28 @@ Found by comparing every hub table and message file against the game's regular r
   magic build) -> SID_雷斧, same position, equipped list only (27 records; learned list unchanged, Lightning Axe already
   learned). Now equips Barging Order, Power Spike, War Master's Strike, Lightning Axe. Output `000 Nydine Lightning Axe.zip`
   next to the Obelisk slots (supersedes the 000 folder of `000-005 Nydine arts.zip`). Snapshot check passed.
+
+## Icons: every borrowed ability icon redesigned (owner 2026-12-06; untested in game)
+- Owner: "Pilot looks good finish the rest". 164 families / 221 Skill.bin rows (iconjob/rd/inventory.py -> inventory.json;
+  a family = base, ＋, ＋＋, P_ prestige and [h] rows, which share one icon; SID_FW_P_宣告者 joined to SID_FW_Solel_herald).
+  Left out (not borrowed: they show their own vanilla base skill's icon): tiers / prestige of vanilla skills, Fortune's
+  Dance, Goddess's Favor (Jurah), the Mahna songs (vanilla 熱狂の歌 etc. use IconBlazeArts_HellPoint) - so the pilot's
+  Song of Passion design is not installed.
+- Designs: iconjob/rd/pilot.py (7 pilot) + rd/b1..b6.py (157, drawn by six parallel design agents with redesign.py's
+  drawer, each on the cleaned background of the icon the ability showed before; then a cross-batch pass redrew 30 that
+  repeated another batch's symbol: fans, horseshoes, wheels, hourglasses, towers, hammers, dice, lances, crowns, tridents,
+  feathers, paws, banners, afterimages, speech bubbles, cards, bows, targets, eyes, snowflakes, mountains, croziers).
+  Check: rd/sheet.py (40x40x4, alpha / frame equal to the source's except map-status icons). Preview sheets:
+  deliver195/icon redesign all.png (all 164) and icon redesign pilot.png.
+- Install: iconjob/rd/install.py (backups p1rec/bak_rdicons/Icon_System.arc.zst, Skill.bin):
+  - abilities (157): IconSkill_RD_<family key>, BC7 40x40, appended to Icon_Skill.arc by iconjob/add_path_icons.py (now
+    552 + 157 = 709 textures; 549 originals byte-identical);
+  - combat arts (7: Crackshot, Hunting / Defense / Prayer Chant, Song of Warding, Yin-Yang Reversal, King's Order):
+    IconRD_<key>^q, RGBA8 40x40 (BRTI of IconSkill_Enemy^q, data padded to 12288 like it) appended to Icon_System.arc
+    (501 -> 508; originals byte-identical), because vanilla arts only name Icon_System textures;
+  - Skill.bin 表示アイコン of the 221 rows -> the new name; vs backup only those cells differ. Second run byte-identical.
+- ORDER: install.py edits Skill.bin in place - run it again after any script that rebuilds Skill.bin from an older backup
+  (class_paths.py, prestige_skills.py / prestige_icons.py). add_path_icons.py also pulls the redesigned textures.
+- Not verified: that the game finds textures appended with self-pointing dictionary nodes (same method as the path icons
+  and Mars's class icon); if the path icons show in game, these will too.
+- Build pkg44: 4 x problems [] 0, exit 0.

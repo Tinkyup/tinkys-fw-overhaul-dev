@@ -1,0 +1,1863 @@
+[
+{
+"key": "流気功",
+"rows": [
+"SID_FW_P_流気功"
+],
+"kind": 10,
+"name": "Prestige Flow",
+"help": "Grants Avo+40. When unit avoids an attack,\ngrants Atk+5 until unit's next phase.",
+"src": "IconSkill_FlowQigong^q",
+"sys": true
+},
+{
+"key": "妙手",
+"rows": [
+"SID_妙手（アンナ）",
+"SID_妙手（アンナ）＋",
+"SID_妙手（アンナ）＋＋",
+"SID_FW_P_妙手"
+],
+"kind": 10,
+"name": "Sleight of Hand",
+"help": "After using Foul Play, grants Atk+3,\nAvo+15, Crit+10 until unit's next phase.",
+"src": "IconSkill_SID_影晦まし",
+"sys": false
+},
+{
+"key": "氷鏡の加護",
+"rows": [
+"SID_氷鏡の加護（ジュラ）",
+"SID_FW_P_氷鏡の加護"
+],
+"kind": 10,
+"name": "Frozen Mirror",
+"help": "Unit takes 25% damage when attacked\nwith a critical. Grants Ddg+20.",
+"src": "IconSkill_Barrier^q",
+"sys": true
+},
+{
+"key": "軽身回避＋２０",
+"rows": [
+"SID_軽身回避＋２０"
+],
+"kind": 11,
+"name": "Nimble Avo ",
+"help": "Grants Avo#.",
+"src": "IconSkill_SID_格闘回避＋１０",
+"sys": false
+},
+{
+"key": "神射",
+"rows": [
+"SID_FW_神射"
+],
+"kind": 2,
+"name": "Crackshot",
+"help": "Long Rng. Cannot make a follow-up.",
+"src": "IconCombatArts_Bow^q",
+"sys": true
+},
+{
+"key": "狩猟の歌",
+"rows": [
+"SID_FW_狩猟の歌"
+],
+"kind": 2,
+"name": "Hunting Chant",
+"help": "Grants Atk# to all allies through the\nend of the next turn. (Once per map.)",
+"src": "IconSkill_Enemy^q",
+"sys": true
+},
+{
+"key": "月下の余韻",
+"rows": [
+"SID_FW_月下の余韻",
+"SID_FW_P_月下の余韻"
+],
+"kind": 10,
+"name": "Underworld Echo",
+"help": "Inflicts Hit-15, Avo-15 on foes within\n2 spaces.",
+"src": "IconSkill_SID_闇呼び",
+"sys": false
+},
+{
+"key": "月下の余韻曲",
+"rows": [
+"SID_FW_月下の余韻曲",
+"SID_FW_月下の余韻曲＋"
+],
+"kind": 1,
+"name": "Moonlit Refrain",
+"help": "After playing a song, grants Atk+3, Hit+10,\nAvo+20 until unit's next phase.",
+"src": "IconSkill_SID_暗月",
+"sys": false
+},
+{
+"key": "cls_バトルマスター",
+"rows": [
+"SID_FW_cls_バトルマスター"
+],
+"kind": 11,
+"name": "Warrior's Momentum",
+"help": "[Battlemaster] Grants Str+2, Crit+10.",
+"src": "IconSkill_SID_歴戦の強者",
+"sys": false
+},
+{
+"key": "cls_フォートレス",
+"rows": [
+"SID_FW_cls_フォートレス"
+],
+"kind": 11,
+"name": "Bulwark",
+"help": "[Castle Knight] Grants HP+5, Def+3.",
+"src": "IconSkill_SID_猛盾",
+"sys": false
+},
+{
+"key": "cls_ドルイド",
+"rows": [
+"SID_FW_cls_ドルイド"
+],
+"kind": 11,
+"name": "Dark Insight",
+"help": "[Druid] Grants Mag+3, Hit+10.",
+"src": "IconSkill_Black^q",
+"sys": true
+},
+{
+"key": "cls_ホーリーランサー",
+"rows": [
+"SID_FW_cls_ホーリーランサー"
+],
+"kind": 11,
+"name": "Sacred Vigil",
+"help": "[Sentinel] Grants Def+2, Res+3.",
+"src": "IconSkill_SID_守護騎士の務め",
+"sys": false
+},
+{
+"key": "cls_ボウナイト",
+"rows": [
+"SID_FW_cls_ボウナイト"
+],
+"kind": 11,
+"name": "Mounted Archery",
+"help": "[Bow Knight] Grants Spd+2, Hit+10.",
+"src": "IconSkill_SID_車上の弓術",
+"sys": false
+},
+{
+"key": "cls_ドラゴンマスター",
+"rows": [
+"SID_FW_cls_ドラゴンマスター"
+],
+"kind": 11,
+"name": "Dragon's Descent",
+"help": "[Bau Lord] Grants Str+3, Def+2.",
+"src": "IconDragon^q",
+"sys": true
+},
+{
+"key": "cls_シャドーシーカー",
+"rows": [
+"SID_FW_cls_シャドーシーカー"
+],
+"kind": 11,
+"name": "Unseen Step",
+"help": "[Shadow Seeker] Grants Avo+15, Crit+10.",
+"src": "IconSkill_SID_影晦まし",
+"sys": false
+},
+{
+"key": "cls_聖天翼兵",
+"rows": [
+"SID_FW_cls_聖天翼兵"
+],
+"kind": 11,
+"name": "Skyward Grace",
+"help": "[Celestial Trooper] Grants Spd+2, Res+2, Avo+10.",
+"src": "IconSkill_SID_飛行再移動",
+"sys": false
+},
+{
+"key": "cls_グレートナイト",
+"rows": [
+"SID_FW_cls_グレートナイト"
+],
+"kind": 11,
+"name": "Iron Charge",
+"help": "[Great Knight] Grants Str+2, Def+3.",
+"src": "IconSkill_SID_突撃体勢",
+"sys": false
+},
+{
+"key": "cls_踊り子",
+"rows": [
+"SID_FW_cls_踊り子"
+],
+"kind": 11,
+"name": "Encore Step",
+"help": "[Dancer] Grants Cha+3, Avo+15.",
+"src": "IconSkill_Dance^q",
+"sys": true
+},
+{
+"key": "cls_オリハルディア",
+"rows": [
+"SID_FW_cls_オリハルディア"
+],
+"kind": 11,
+"name": "Orichalcum Drive",
+"help": "[Orichaldia] Grants Str+2, Spd+2.",
+"src": "IconSkill_SID_黄金騎走",
+"sys": false
+},
+{
+"key": "cls_カラドリオス",
+"rows": [
+"SID_FW_cls_カラドリオス"
+],
+"kind": 11,
+"name": "Healing Wings",
+"help": "[Caladrius] Grants Mag+2, Res+2, Avo+10.",
+"src": "IconSkill_SID_治癒の心得",
+"sys": false
+},
+{
+"key": "cls_ソードマスター",
+"rows": [
+"SID_FW_cls_ソードマスター"
+],
+"kind": 11,
+"name": "Edge Mastery",
+"help": "[Swordmaster] Grants Spd+2, Crit+15.",
+"src": "IconSkill_Sword^q",
+"sys": true
+},
+{
+"key": "cls_トリックスター",
+"rows": [
+"SID_FW_cls_トリックスター"
+],
+"kind": 11,
+"name": "Quick Fingers",
+"help": "[Trickster] Grants Lck+5, Hit+10, Avo+10.",
+"src": "IconSkill_SID_悪運",
+"sys": false
+},
+{
+"key": "cls_ワイズマン",
+"rows": [
+"SID_FW_cls_ワイズマン"
+],
+"kind": 11,
+"name": "Sage's Grace",
+"help": "[Wiseman] Grants Mag+2, Res+3.",
+"src": "IconSkill_White^q",
+"sys": true
+},
+{
+"key": "cls_ザ・トライデント",
+"rows": [
+"SID_FW_cls_ザ・トライデント"
+],
+"kind": 11,
+"name": "Trident's Aegis",
+"help": "[The Trident] Grants Def+3, Res+3.",
+"src": "IconSkill_SID_防御陣形",
+"sys": false
+},
+{
+"key": "cls_バトルモンク",
+"rows": [
+"SID_FW_cls_バトルモンク"
+],
+"kind": 11,
+"name": "Iron Body",
+"help": "[War Monk] Grants Str+2, Res+2, Avo+10.",
+"src": "IconSkill_Fist^q",
+"sys": true
+},
+{
+"key": "cls_ジ・アプサラス",
+"rows": [
+"SID_FW_cls_ジ・アプサラス"
+],
+"kind": 11,
+"name": "Celestial Rhythm",
+"help": "[The Apsara] Grants Spd+2, Cha+3, Avo+15.",
+"src": "IconSkill_SID_特別な踊り",
+"sys": false
+},
+{
+"key": "cls_ジ・アヴァタール",
+"rows": [
+"SID_FW_cls_ジ・アヴァタール"
+],
+"kind": 11,
+"name": "Divine Channel",
+"help": "[The Avatar] Grants Mag+3, Res+3.",
+"src": "IconSkill_SID_魔力増幅",
+"sys": false
+},
+{
+"key": "cls_ジ・エターナル",
+"rows": [
+"SID_FW_cls_ジ・エターナル"
+],
+"kind": 11,
+"name": "Undying Might",
+"help": "[The Eternal] Grants HP+10, Str+3.",
+"src": "IconSkill_SID_鉄血＋",
+"sys": false
+},
+{
+"key": "cls_マスターアーチ",
+"rows": [
+"SID_FW_cls_マスターアーチ"
+],
+"kind": 11,
+"name": "Deadeye",
+"help": "[Bow Adept] Grants Dex+3, Hit+15, Crit+5.",
+"src": "IconSkill_Bow^q",
+"sys": true
+},
+{
+"key": "cls_ウァテス",
+"rows": [
+"SID_FW_cls_ウァテス"
+],
+"kind": 11,
+"name": "Curse Weaver",
+"help": "[Ovate] Grants Mag+2, Hit+10.",
+"src": "IconSkill_SID_技の呪縛",
+"sys": false
+},
+{
+"key": "cls_鍛冶師",
+"rows": [
+"SID_FW_cls_鍛冶師"
+],
+"kind": 11,
+"name": "Forge-Hardened",
+"help": "[Blacksmith] Grants Str+2, Def+3.",
+"src": "IconSkill_Axe^q",
+"sys": true
+},
+{
+"key": "cls_セーレ",
+"rows": [
+"SID_FW_cls_セーレ"
+],
+"kind": 11,
+"name": "Blessed Flight",
+"help": "[Seere] Grants Res+3, Avo+10.",
+"src": "IconSkill_SID_救世の光",
+"sys": false
+},
+{
+"key": "cls_戦象兵",
+"rows": [
+"SID_FW_cls_戦象兵"
+],
+"kind": 11,
+"name": "Trampling March",
+"help": "[Elephant Rider] Grants HP+10, Def+3.",
+"src": "IconSkill_SID_戦象の装脚",
+"sys": false
+},
+{
+"key": "cls_ヴァルキュリウム",
+"rows": [
+"SID_FW_cls_ヴァルキュリウム"
+],
+"kind": 11,
+"name": "Rune Blade",
+"help": "[Valkyrium] Grants Mag+2, Spd+2.",
+"src": "IconSkill_SID_至高の閃き",
+"sys": false
+},
+{
+"key": "cls_バイヴ・カハ",
+"rows": [
+"SID_FW_cls_バイヴ・カハ"
+],
+"kind": 11,
+"name": "Raven's Hex",
+"help": "[Badhbh Cath] Grants Mag+2, Avo+10.",
+"src": "IconSkill_SID_闇呼び",
+"sys": false
+},
+{
+"key": "cls_ハイエピタフ",
+"rows": [
+"SID_FW_cls_ハイエピタフ"
+],
+"kind": 11,
+"name": "Arcane Saddle",
+"help": "[High Savant] Grants Mag+2, Dex+2.",
+"src": "IconSkill_SID_入れ知恵",
+"sys": false
+},
+{
+"key": "cls_覚者",
+"rows": [
+"SID_FW_cls_覚者"
+],
+"kind": 11,
+"name": "Enlightened Flow",
+"help": "[Awakened] Grants Mag+2, Spd+2, Res+2.",
+"src": "IconSkill_FlowQigong^q",
+"sys": true
+},
+{
+"key": "cls_ザ・ブレイド",
+"rows": [
+"SID_FW_cls_ザ・ブレイド"
+],
+"kind": 11,
+"name": "Blade God's Edge",
+"help": "[The Blade] Grants Str+3, Crit+15.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "cls_戦車兵",
+"rows": [
+"SID_FW_cls_戦車兵"
+],
+"kind": 11,
+"name": "Wheel Fury",
+"help": "[Charioteer] Grants Str+2, Def+2, Hit+10.",
+"src": "IconSkill_Rush^q",
+"sys": true
+},
+{
+"key": "cls_シドー",
+"rows": [
+"SID_FW_cls_シドー"
+],
+"kind": 11,
+"name": "Ever Ready",
+"help": "[Shido] Grants Spd+2, Crit+10.",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "気功",
+"rows": [
+"SID_FW_気功",
+"SID_FW_P_気功"
+],
+"kind": 10,
+"name": "Qi Gong",
+"help": "When attacking with gauntlets, the first strike is\nphysical and the follow-up is magical. Unit makes\na follow-up regardless of AS. Trigger % = Mag.",
+"src": "IconSkill_FlowQigong^q",
+"sys": true
+},
+{
+"key": "逆掌",
+"rows": [
+"SID_FW_逆掌",
+"SID_FW_逆掌＋"
+],
+"kind": 1,
+"name": "Reversing Palm",
+"help": "If unit's gauntlet attack hits, inflicts Str/Mag\nShift on foe. Trigger % = Mag.",
+"src": "OnMap_IconBadStatus_Invert^q",
+"sys": true
+},
+{
+"key": "陰陽転",
+"rows": [
+"SID_FW_陰陽転"
+],
+"kind": 2,
+"name": "Yin-Yang Reversal",
+"help": "Inflicts Str/Mag Shift on self.\nStr/Mag Shift: Swaps Str and Mag.",
+"src": "IconCombatArts_Fist^q",
+"sys": true
+},
+{
+"key": "ucls_ベルトラン",
+"rows": [
+"SID_FW_ucls_ベルトラン"
+],
+"kind": 11,
+"name": "Headsman's Finish",
+"help": "[Battlemaster] If unit makes a critical, deals +15\ndamage. Attacks are effective vs. armored.",
+"src": "IconSkill_SID_直撃",
+"sys": false
+},
+{
+"key": "ucls_マクシム",
+"rows": [
+"SID_FW_ucls_マクシム",
+"SID_FW_ucls_マクシム[h]"
+],
+"kind": 11,
+"name": "Duelist's Read",
+"help": "[Battlemaster] After defeating a foe, grants\nAvo+30 through unit's next combat. If unit attacks\nfirst, unit cannot be countered. Trigger % = Spd.",
+"src": "IconSkill_SID_影晦まし",
+"sys": false
+},
+{
+"key": "ucls_ミカエラ",
+"rows": [
+"SID_FW_ucls_ミカエラ"
+],
+"kind": 11,
+"name": "Red Harvest",
+"help": "[Battlemaster] Unit recovers HP equal to a third of\nthe damage they deal. Trigger % = Str. Deals at\nleast 8 damage.",
+"src": "IconSkill_SID_鉄血＋",
+"sys": false
+},
+{
+"key": "ucls_シモン",
+"rows": [
+"SID_FW_ucls_シモン"
+],
+"kind": 11,
+"name": "Gambler's Edge",
+"help": "[Battlemaster] Multiplies damage dealt by 2.\nTrigger % = Lck ÷ 2. Reduces weapon durability\ncost to 0. Trigger % = Lck.",
+"src": "IconSkill_SID_血の騒ぎ",
+"sys": false
+},
+{
+"key": "ucls_ムウ",
+"rows": [
+"SID_FW_ucls_ムウ"
+],
+"kind": 11,
+"name": "Beast Tamer's Grit",
+"help": "[Battlemaster] Attacks are effective vs. beasts.\nUnit can counter at any range during combat.\nTrigger % = Spd.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_ナジャ",
+"rows": [
+"SID_FW_ucls_ナジャ"
+],
+"kind": 11,
+"name": "Blazing Pursuit",
+"help": "[Battlemaster] Ignores the effects of foe's favorable\nterrain. Applies -2 to terrain movement cost\n(min. 1).",
+"src": "IconSkill_SID_猪突猛進",
+"sys": false
+},
+{
+"key": "ucls_ハルヴィン",
+"rows": [
+"SID_FW_ucls_ハルヴィン",
+"SID_FW_ucls_ハルヴィン[h]"
+],
+"kind": 11,
+"name": "Tumbler's Exit",
+"help": "[Battlemaster] [Infantry] After combat, unit can\nmove up to 3 spaces. After defeating a foe, grants\nCrit+20 through unit's next combat.",
+"src": "IconSkill_SID_歩行再移動",
+"sys": false
+},
+{
+"key": "ucls_ノクチュラ",
+"rows": [
+"SID_FW_ucls_ノクチュラ"
+],
+"kind": 11,
+"name": "Crowd's Roar",
+"help": "[Battlemaster] If unit's attack hits, inflicts\nConfusion on foe. Trigger % = Spd ÷ 2. Unit\navoids foe's attack. Trigger % = Spd ÷ 2.",
+"src": "IconSkill_SID_舞台演出家",
+"sys": false
+},
+{
+"key": "ucls_マジーデ",
+"rows": [
+"SID_FW_ucls_マジーデ"
+],
+"kind": 11,
+"name": "Berserker's Feast",
+"help": "[Battlemaster] Grants Bld+6. If unit's attack hits,\nrestores 6 HP to unit.",
+"src": "IconSkill_SID_ピュトーンの流儀",
+"sys": false
+},
+{
+"key": "ucls_カストール",
+"rows": [
+"SID_FW_ucls_カストール",
+"SID_FW_ucls_カストール[h]"
+],
+"kind": 11,
+"name": "Veteran's Banner",
+"help": "[Battlemaster] Grants Atk+3 to allies within\n2 spaces. If damage would reduce unit's HP to 0,\nleaves unit with 1 HP. Trigger % = Def.",
+"src": "IconSkill_SID_攻撃陣形＋",
+"sys": false
+},
+{
+"key": "ucls_ゴライアス",
+"rows": [
+"SID_FW_ucls_ゴライアス"
+],
+"kind": 11,
+"name": "Colossus Smash",
+"help": "[Castle Knight] Deals at least 10 damage. Unit\ncannot suffer a critical attack.",
+"src": "IconSkill_SID_抑えつけ＋",
+"sys": false
+},
+{
+"key": "ucls_バッカニア",
+"rows": [
+"SID_FW_ucls_バッカニア",
+"SID_FW_ucls_バッカニア[h]"
+],
+"kind": 11,
+"name": "Shield Captain",
+"help": "[Castle Knight] After combat, grants Shld+5 until\nunit's next phase. Grants Ddg+15 to allies within 2\nspaces.",
+"src": "IconSkill_SID_引き締め",
+"sys": false
+},
+{
+"key": "ucls_ダイトウ",
+"rows": [
+"SID_FW_ucls_ダイトウ",
+"SID_FW_ucls_ダイトウ[h]"
+],
+"kind": 11,
+"name": "Immovable Blade",
+"help": "[Castle Knight] Grants Shld+3 to allies within 2\nspaces. Guaranteed to hit. Trigger % = Str ÷ 2.",
+"src": "IconSkill_SID_攻撃陣形＋",
+"sys": false
+},
+{
+"key": "ucls_ジャスミン",
+"rows": [
+"SID_FW_ucls_ジャスミン"
+],
+"kind": 11,
+"name": "Palma Bulwark",
+"help": "[Castle Knight] After combat, restores 15 HP to\nunit. Trigger % = Def. Attacks are effective vs.\ncavalry.",
+"src": "IconSkill_SID_女神の恩寵",
+"sys": false
+},
+{
+"key": "ucls_セントリオン",
+"rows": [
+"SID_FW_ucls_セントリオン"
+],
+"kind": 11,
+"name": "Legion Shield",
+"help": "[Castle Knight] Reduces damage from magical\nattacks to 70%. Grants +1 use to gambits.",
+"src": "IconSkill_SID_猛盾",
+"sys": false
+},
+{
+"key": "ucls_ティアラ",
+"rows": [
+"SID_FW_ucls_ティアラ",
+"SID_FW_ucls_ティアラ[h]"
+],
+"kind": 11,
+"name": "Field Tactician",
+"help": "[Druid] Inflicts Res-4 on foes within 2 spaces.\nGrants +1 use to gambits.",
+"src": "IconSkill_SID_陽動＋",
+"sys": false
+},
+{
+"key": "ucls_ダンテ",
+"rows": [
+"SID_FW_ucls_ダンテ"
+],
+"kind": 11,
+"name": "Endless Script",
+"help": "[Druid] Halves foe's Hit during combat.\nTrigger % = Cha. After defeating a foe, grants\nCha+2 until the end of the map. (Max +10)",
+"src": "IconSkill_SID_冒険王の英運＋",
+"sys": false
+},
+{
+"key": "ucls_ファビオ",
+"rows": [
+"SID_FW_ucls_ファビオ"
+],
+"kind": 11,
+"name": "Anatomist's Cut",
+"help": "[Druid] Deals at least 8 damage. If unit makes a\ncritical, deals +10 damage.",
+"src": "IconSkill_SID_抑えつけ＋",
+"sys": false
+},
+{
+"key": "ucls_コウカ",
+"rows": [
+"SID_FW_ucls_コウカ"
+],
+"kind": 11,
+"name": "Crimson Requiem",
+"help": "[Druid] Magical hits inflict Slow on foe.\nTrigger % = Mag ÷ 2. If damage would reduce HP\nto 0, leaves unit with 1 HP. Trigger % = Lck.",
+"src": "IconSkill_SID_速さの呪縛",
+"sys": false
+},
+{
+"key": "ucls_ウルタンド",
+"rows": [
+"SID_FW_ucls_ウルタンド"
+],
+"kind": 11,
+"name": "Shepherd's Mercy",
+"help": "[Sentinel] Grants Rng+1 to healing magic. At start\nof unit's phase, restores a little HP to unit.",
+"src": "IconSkill_SID_無事の祈り＋",
+"sys": false
+},
+{
+"key": "ucls_エスメラルダ",
+"rows": [
+"SID_FW_ucls_エスメラルダ"
+],
+"kind": 11,
+"name": "Sea-Tyrant's Might",
+"help": "[Sentinel] After defeating a foe, restores 12 HP to\nunit. Attacks are effective vs. flying.",
+"src": "IconSkill_SID_破戒の法",
+"sys": false
+},
+{
+"key": "ucls_ニネ",
+"rows": [
+"SID_FW_ucls_ニネ"
+],
+"kind": 11,
+"name": "Spirit Breath",
+"help": "[Sentinel] Attacks are effective vs. undead. When\nhealing an ally with magic, restores +10 HP.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_サラン",
+"rows": [
+"SID_FW_ucls_サラン"
+],
+"kind": 11,
+"name": "Elder Sister's Ward",
+"help": "[Sentinel] When healing an ally with magic,\nreduces magic cost to 0. Trigger % = Res. Unit\ncannot suffer a follow-up. Trigger % = Def.",
+"src": "IconSkill_White^q",
+"sys": true
+},
+{
+"key": "ucls_ピーテル",
+"rows": [
+"SID_FW_ucls_ピーテル"
+],
+"kind": 11,
+"name": "Piercing Shot",
+"help": "[Bow Knight] Attacks are effective vs. armored.\nReduces weapon durability cost to 0.\nTrigger % = Dex.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_リリアン",
+"rows": [
+"SID_FW_ucls_リリアン"
+],
+"kind": 11,
+"name": "Unseen Arrow",
+"help": "[Bow Knight] If unit attacks first, unit cannot be\ncountered. Trigger % = Dex. If unit's attack hits,\ninflicts Slow on foe. Trigger % = Dex ÷ 2.",
+"src": "IconSkill_SID_狩人の待ち伏せ",
+"sys": false
+},
+{
+"key": "ucls_キロイカ",
+"rows": [
+"SID_FW_ucls_キロイカ"
+],
+"kind": 11,
+"name": "Raider's Advance",
+"help": "[Bow Knight] If foe is on favorable terrain, ignores\nthose terrain effects. Reduces damage from\nphysical attacks to 80%.",
+"src": "IconSkill_SID_猪突猛進",
+"sys": false
+},
+{
+"key": "ucls_ゲイツ",
+"rows": [
+"SID_FW_ucls_ゲイツ"
+],
+"kind": 11,
+"name": "Cliffside Fang",
+"help": "[Bau Lord] Attacks are effective vs. dragons. After\ndefeating a foe, grants Atk+5 through unit's next\ncombat.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_ザーコネ",
+"rows": [
+"SID_FW_ucls_ザーコネ"
+],
+"kind": 11,
+"name": "Vulture's Dive",
+"help": "[Bau Lord] When equipped with an axe, multiplies\ndamage dealt by 1.5. Trigger % = Str ÷ 2. Attacks\nare effective vs. flying.",
+"src": "IconSkill_SID_血の騒ぎ",
+"sys": false
+},
+{
+"key": "ucls_ネイサン",
+"rows": [
+"SID_FW_ucls_ネイサン"
+],
+"kind": 11,
+"name": "Red Bau's Dive",
+"help": "[Bau Lord] Attacks are effective vs. cavalry. Unit\ncannot suffer a follow-up during combat.\nTrigger % = Def.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_ディエゴ",
+"rows": [
+"SID_FW_ucls_ディエゴ"
+],
+"kind": 11,
+"name": "Shadow Feint",
+"help": "[Shadow Seeker] Hits inflict Confusion on foe.\nTrigger % = Dex ÷ 2. Unit's follow-up occurs\nbefore foe's counter. Trigger % = Spd.",
+"src": "IconSkill_SID_陽動",
+"sys": false
+},
+{
+"key": "ucls_ペペ",
+"rows": [
+"SID_FW_ucls_ペペ"
+],
+"kind": 11,
+"name": "King's Road",
+"help": "[Shadow Seeker] Applies -2 to movement cost for\nterrain (cannot be reduced below 1). Unit avoids\nfoe's attack. Trigger % = Lck ÷ 2.",
+"src": "IconSkill_SID_黄金騎走",
+"sys": false
+},
+{
+"key": "ucls_ヌッツォ",
+"rows": [
+"SID_FW_ucls_ヌッツォ"
+],
+"kind": 11,
+"name": "Desert Ghost",
+"help": "[Shadow Seeker] If unit's attack hits, inflicts\nSilence on foe. Trigger % = Spd ÷ 2. Applies -2 to\nterrain movement cost (min. 1).",
+"src": "IconSkill_SID_影晦まし",
+"sys": false
+},
+{
+"key": "ucls_ロレッタ",
+"rows": [
+"SID_FW_ucls_ロレッタ"
+],
+"kind": 11,
+"name": "Sky Drill",
+"help": "[Celestial Trooper] Unit can equip +2 combat arts.\nAt start of unit's phase, restores a little HP to unit.",
+"src": "IconSkill_SID_大技",
+"sys": false
+},
+{
+"key": "ucls_カターニャ",
+"rows": [
+"SID_FW_ucls_カターニャ",
+"SID_FW_ucls_カターニャ[h]"
+],
+"kind": 11,
+"name": "Gathering Gale",
+"help": "[Celestial Trooper] After combat, grants Spd+1\nuntil the end of the map. (Max +5) Grants Mov+1.",
+"src": "IconSkill_SID_加速＋",
+"sys": false
+},
+{
+"key": "ucls_アレキサンドラ",
+"rows": [
+"SID_FW_ucls_アレキサンドラ"
+],
+"kind": 11,
+"name": "Bucephalus's Charge",
+"help": "[Celestial Trooper] If unit attacks first, unit cannot\nbe countered. Trigger % = Spd ÷ 2. After combat,\nrestores 10 HP to unit.",
+"src": "IconSkill_SID_突撃体勢",
+"sys": false
+},
+{
+"key": "ucls_トビヤス",
+"rows": [
+"SID_FW_ucls_トビヤス"
+],
+"kind": 11,
+"name": "Arts Master",
+"help": "[Great Knight] Unit can equip +2 combat arts.\nReduces weapon durability cost to 0.\nTrigger % = Str.",
+"src": "IconSkill_SID_大技",
+"sys": false
+},
+{
+"key": "ucls_ライサンダー",
+"rows": [
+"SID_FW_ucls_ライサンダー"
+],
+"kind": 11,
+"name": "Unstoppable",
+"help": "[Great Knight] Guaranteed to hit.\nTrigger % = Spd ÷ 2. Unit cannot suffer a critical\nattack.",
+"src": "IconSkill_SID_俺は止まらねぇ",
+"sys": false
+},
+{
+"key": "ucls_クラプカ",
+"rows": [
+"SID_FW_ucls_クラプカ"
+],
+"kind": 11,
+"name": "Field Marshal",
+"help": "[Great Knight] Grants Hit+10 and Atk+2 to allies\nwithin 2 spaces.",
+"src": "IconSkill_SID_攻撃陣形＋",
+"sys": false
+},
+{
+"key": "ucls_ウーシュラ",
+"rows": [
+"SID_FW_ucls_ウーシュラ"
+],
+"kind": 11,
+"name": "Quartermaster",
+"help": "[Dancer] Reduces weapon durability cost to 0.\nTrigger % = Lck. Reduces Wt of unit's equipment\nto 50%.",
+"src": "IconSkill_SID_業師",
+"sys": false
+},
+{
+"key": "ucls_レダ",
+"rows": [
+"SID_FW_ucls_レダ",
+"SID_FW_ucls_レダ[h]"
+],
+"kind": 11,
+"name": "Crowd's Darling",
+"help": "[Dancer] After defeating a foe, grants Cha+2 until\nthe end of the map. (Max +10) If unit's attack hits,\ninflicts Confusion on foe. Trigger % = Cha ÷ 2.",
+"src": "IconSkill_SID_加速",
+"sys": false
+},
+{
+"key": "ucls_マーナ",
+"rows": [
+"SID_FW_ucls_マーナ"
+],
+"kind": 11,
+"name": "Diva",
+"help": "[Dancer] Unit can equip +2 combat arts. Unit\navoids foe's attack. Trigger % = Cha ÷ 2.",
+"src": "IconSkill_SID_大技",
+"sys": false
+},
+{
+"key": "ucls_ルルディヤー",
+"rows": [
+"SID_FW_ucls_ルルディヤー"
+],
+"kind": 11,
+"name": "Golden Flurry",
+"help": "[Orichaldia] Multiplies damage dealt by 1.3.\nTrigger % = Spd. Applies -2 to movement cost for\nterrain (cannot be reduced below 1).",
+"src": "IconSkill_SID_血の騒ぎ",
+"sys": false
+},
+{
+"key": "ucls_イオ",
+"rows": [
+"SID_FW_ucls_イオ"
+],
+"kind": 11,
+"name": "Fool's Luck",
+"help": "[Orichaldia] Unit avoids foe's attack.\nTrigger % = Lck ÷ 2. Guaranteed to hit.\nTrigger % = Lck ÷ 2.",
+"src": "IconSkill_Miracle^q",
+"sys": true
+},
+{
+"key": "ucls_キリーク",
+"rows": [
+"SID_FW_ucls_キリーク"
+],
+"kind": 11,
+"name": "Sure-Footed Steed",
+"help": "[Orichaldia] Applies -2 to movement cost for\nterrain (cannot be reduced below 1). Unit cannot\nsuffer a critical attack.",
+"src": "IconSkill_SID_黄金騎走",
+"sys": false
+},
+{
+"key": "ucls_カイ",
+"rows": [
+"SID_FW_ucls_カイ"
+],
+"kind": 11,
+"name": "Flame Warden",
+"help": "[Caladrius] Attacks are effective vs. undead.\nReduces damage from magical attacks to 70%.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_ヌディーヌ",
+"rows": [
+"SID_FW_ucls_ヌディーヌ"
+],
+"kind": 11,
+"name": "Twin Tomes",
+"help": "[Caladrius] Guaranteed to hit. Trigger % = Mag.\nMultiplies white magic uses by 2.",
+"src": "IconSkill_SID_安全策",
+"sys": false
+},
+{
+"key": "ucls_ディートリヒ",
+"rows": [
+"SID_FW_ucls_ディートリヒ"
+],
+"kind": 11,
+"name": "Lone Wolf",
+"help": "[Swordmaster] Unit can counter at any range\nduring combat. Trigger % = Dex. Unit avoids foe's\nattack. Trigger % = Spd ÷ 2.",
+"src": "IconSkill_SID_戦神の眼",
+"sys": false
+},
+{
+"key": "ucls_グザラン",
+"rows": [
+"SID_FW_ucls_グザラン"
+],
+"kind": 11,
+"name": "On a Roll",
+"help": "[Swordmaster] If unit makes a critical, deals +15\ndamage. After defeating a foe, grants Atk+6\nthrough unit's next combat.",
+"src": "IconSkill_SID_直撃",
+"sys": false
+},
+{
+"key": "ucls_タリムーン",
+"rows": [
+"SID_FW_ucls_タリムーン"
+],
+"kind": 11,
+"name": "Trick up the Sleeve",
+"help": "[Trickster] If unit's attack hits, inflicts Silence on\nfoe. Trigger % = Lck ÷ 2. Reduces weapon\ndurability cost to 0. Trigger % = Lck.",
+"src": "IconSkill_SID_一発勝負",
+"sys": false
+},
+{
+"key": "ucls_アンナ",
+"rows": [
+"SID_FW_ucls_アンナ",
+"SID_FW_ucls_アンナ[h]"
+],
+"kind": 11,
+"name": "Profit Margin",
+"help": "[Trickster] After defeating a foe, grants Lck+2\nuntil the end of the map. (Max +10) Halves foe's\nHit during combat. Trigger % = Lck.",
+"src": "IconSkill_SID_加速",
+"sys": false
+},
+{
+"key": "ucls_オリンピア",
+"rows": [
+"SID_FW_ucls_オリンピア"
+],
+"kind": 11,
+"name": "Upstage",
+"help": "[Wiseman] Magical hits inflict Confusion on foe.\nTrigger % = Cha ÷ 2. If damage would reduce HP\nto 0, leaves unit with 1 HP. Trigger % = Cha.",
+"src": "IconSkill_SID_至高の閃き",
+"sys": false
+},
+{
+"key": "ucls_ソフィア",
+"rows": [
+"SID_FW_ucls_ソフィア"
+],
+"kind": 11,
+"name": "Careful Nurse",
+"help": "[Wiseman] When healing an ally with magic,\nreduces magic cost to 0. Trigger % = Res. Unit\ncannot suffer a critical attack.",
+"src": "IconSkill_White^q",
+"sys": true
+},
+{
+"key": "ucls_イシュマール",
+"rows": [
+"SID_FW_ucls_イシュマール"
+],
+"kind": 11,
+"name": "Radiance",
+"help": "[The Cavalier] In enemy's phase, unit attacks first\nduring combat. Trigger % = Cha ÷ 2. Grants\nRes+3 to allies within 2 spaces.",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "ucls_アウロラ",
+"rows": [
+"SID_FW_ucls_アウロラ"
+],
+"kind": 11,
+"name": "Star Shield",
+"help": "[The Trident] Reduces damage from physical\nattacks to 80%. At start of unit's phase, restores a\nlittle HP to unit.",
+"src": "IconSkill_SID_猛盾",
+"sys": false
+},
+{
+"key": "ucls_トロイア",
+"rows": [
+"SID_FW_ucls_トロイア"
+],
+"kind": 11,
+"name": "Forest Hermit",
+"help": "[War Monk] Applies -2 to movement cost for\nterrain (cannot be reduced below 1). When\nhealing an ally with magic, restores +8 HP.",
+"src": "IconSkill_SID_黄金騎走",
+"sys": false
+},
+{
+"key": "ucls_ヨーカイ",
+"rows": [
+"SID_FW_ucls_ヨーカイ"
+],
+"kind": 11,
+"name": "Drunken Fist",
+"help": "[War Monk] When healing an ally with magic,\nreduces magic cost to 0. Trigger % = Lck. Unit\navoids foe's attack. Trigger % = Lck ÷ 2.",
+"src": "IconSkill_White^q",
+"sys": true
+},
+{
+"key": "ucls_ロン",
+"rows": [
+"SID_FW_ucls_ロン"
+],
+"kind": 11,
+"name": "Iron Palm",
+"help": "[The Godhand] Deals at least 8 damage. Unit\ncannot suffer a follow-up during combat.\nTrigger % = Spd.",
+"src": "IconSkill_SID_抑えつけ＋",
+"sys": false
+},
+{
+"key": "ucls_フォトナ",
+"rows": [
+"SID_FW_ucls_フォトナ"
+],
+"kind": 11,
+"name": "Time Slip",
+"help": "[The Apsara] Attacks first in enemy's phase.\nWhen attacking first, follow-up occurs before foe's\ncounter. Trigger % = Spd ÷ 2 (each).",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "ucls_カーラ",
+"rows": [
+"SID_FW_ucls_カーラ"
+],
+"kind": 11,
+"name": "Huntress's Arrowhead",
+"help": "[The Apsara] When equipped with a bow, grants\nRng+1. After combat, grants Dex+1 until the end\nof the map. (Max +5)",
+"src": "IconSkill_Bow^q",
+"sys": true
+},
+{
+"key": "ucls_ジュラ",
+"rows": [
+"SID_FW_ucls_ジュラ",
+"SID_FW_ucls_ジュラ[h]"
+],
+"kind": 11,
+"name": "Glacier",
+"help": "[The Avatar] Inflicts Spd-3 on foes within\n2 spaces. Unit cannot suffer a follow-up during\ncombat. Trigger % = Res.",
+"src": "IconSkill_SID_陽動＋",
+"sys": false
+},
+{
+"key": "ucls_スミルノス",
+"rows": [
+"SID_FW_ucls_スミルノス"
+],
+"kind": 11,
+"name": "Archmage",
+"help": "[The Avatar] Attacks first in enemy's phase. With\nmagic equipped, makes a follow-up regardless of\nAS. Trigger % = Mag ÷ 2 (each).",
+"src": "IconSkill_SID_魔力増幅＋",
+"sys": false
+},
+{
+"key": "ucls_クレール",
+"rows": [
+"SID_FW_ucls_クレール"
+],
+"kind": 11,
+"name": "Forge Hammer",
+"help": "[The Eternal] Attacks are effective vs. armored.\nReduces Wt of unit's equipment to 50%.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "ucls_タホウニア",
+"rows": [
+"SID_FW_ucls_タホウニア"
+],
+"kind": 11,
+"name": "Coiled Strike",
+"help": "[The Eternal] Unit can counter at any range\nduring combat. Trigger % = Str. If unit makes a\ncritical, deals +12 damage.",
+"src": "IconSkill_SID_戦神の眼",
+"sys": false
+},
+{
+"key": "ucls_イニオニ",
+"rows": [
+"SID_FW_ucls_イニオニ"
+],
+"kind": 11,
+"name": "Heavy Draw",
+"help": "[Bow Adept] When equipped with a bow,\nmultiplies damage dealt by 1.5.\nTrigger % = Str ÷ 2. Deals at least 8 damage.",
+"src": "IconSkill_SID_血の騒ぎ",
+"sys": false
+},
+{
+"key": "ucls_アスワン",
+"rows": [
+"SID_FW_ucls_アスワン"
+],
+"kind": 11,
+"name": "Queen's Command",
+"help": "[Bow Adept] Grants +1 use to gambits. If unit\nattacks first, unit cannot be countered.\nTrigger % = Dex.",
+"src": "IconSkill_SID_前線計略術",
+"sys": false
+},
+{
+"key": "ucls_クレオブロス",
+"rows": [
+"SID_FW_ucls_クレオブロス"
+],
+"kind": 11,
+"name": "Stern Lecture",
+"help": "[Druid] If unit's magical attack hits, inflicts Silence\non foe. Trigger % = Mag ÷ 2. Unit cannot suffer a\ncritical attack.",
+"src": "IconSkill_SID_入れ知恵",
+"sys": false
+},
+{
+"key": "ucls_ミュソン",
+"rows": [
+"SID_FW_ucls_ミュソン",
+"SID_FW_ucls_ミュソン[h]"
+],
+"kind": 11,
+"name": "Sage's Riddle",
+"help": "[Dancer] Halves foe's Hit during combat.\nTrigger % = Mag. Grants Res+3 to allies within 2\nspaces.",
+"src": "IconSkill_SID_攻撃陣形＋",
+"sys": false
+},
+{
+"key": "ucls_オルヘル",
+"rows": [
+"SID_FW_ucls_オルヘル"
+],
+"kind": 11,
+"name": "Divinium Plating",
+"help": "[Blacksmith] Reduces damage from physical\nattacks to 80%. Reduces damage from magical\nattacks to 80%.",
+"src": "IconSkill_SID_猛盾",
+"sys": false
+},
+{
+"key": "ucls_セテス",
+"rows": [
+"SID_FW_ucls_セテス"
+],
+"kind": 11,
+"name": "Bishop's Blessing",
+"help": "[Seere] When healing an ally with magic, restores\n+12 HP. Grants Rng+1 to healing magic.",
+"src": "IconSkill_SID_治癒の心得",
+"sys": false
+},
+{
+"key": "ucls_セオドラ",
+"rows": [
+"SID_FW_ucls_セオドラ"
+],
+"kind": 11,
+"name": "Elephant's Weight",
+"help": "[Elephant Rider] In enemy's phase, unit attacks\nfirst during combat. Trigger % = Def ÷ 2. Grants\nBld+5.",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "ucls_ボナパルテ",
+"rows": [
+"SID_FW_ucls_ボナパルテ"
+],
+"kind": 11,
+"name": "Supply Line",
+"help": "[Valkyrium] Multiplies black and white magic uses\nby 2. At start of unit's phase, restores a little HP to\nunit.",
+"src": "IconSkill_Black^q",
+"sys": true
+},
+{
+"key": "ucls_フィアナ",
+"rows": [
+"SID_FW_ucls_フィアナ"
+],
+"kind": 11,
+"name": "Raven's Shadow",
+"help": "[Badhbh Cath] Halves foe's Hit during combat.\nTrigger % = Mag. When unit avoids an attack,\nrestores 8 HP to unit.",
+"src": "IconSkill_SID_冒険王の英運＋",
+"sys": false
+},
+{
+"key": "ucls_シロッコ",
+"rows": [
+"SID_FW_ucls_シロッコ"
+],
+"kind": 11,
+"name": "Whirlwind",
+"help": "[High Savant] With magic equipped, makes a\nfollow-up regardless of AS. Trigger % = Mag ÷ 2.\nIgnores the effects of foe's favorable terrain.",
+"src": "IconSkill_SID_鎧葬流",
+"sys": false
+},
+{
+"key": "ucls_アナトリア",
+"rows": [
+"SID_FW_ucls_アナトリア"
+],
+"kind": 11,
+"name": "Meridian Flame",
+"help": "[Awakened] When attacking, fills the Blaze Gauge\nby +1. Trigger % = Mag. Grants Avo+10 to allies\nwithin 2 spaces.",
+"src": "IconSkill_FlowQigong^q",
+"sys": true
+},
+{
+"key": "ucls_マーズ",
+"rows": [
+"SID_FW_ucls_マーズ"
+],
+"kind": 11,
+"name": "War God's Tempo",
+"help": "[The Blade] Unit can counter at any range during\ncombat. Trigger % = Dex. Reduces damage from\nphysical attacks to 80%.",
+"src": "IconSkill_SID_戦神の眼",
+"sys": false
+},
+{
+"key": "ucls_ベンディッツ",
+"rows": [
+"SID_FW_ucls_ベンディッツ"
+],
+"kind": 11,
+"name": "Rolling Fortress",
+"help": "[Charioteer] Unit cannot suffer a critical attack.\nUnit can counter at any range during combat.\nTrigger % = Dex.",
+"src": "IconSkill_SID_鋼玉の守護",
+"sys": false
+},
+{
+"key": "ucls_グラディウス",
+"rows": [
+"SID_FW_ucls_グラディウス"
+],
+"kind": 11,
+"name": "Gladiator's Finish",
+"help": "[Swordmaster] If unit makes a critical, deals +12\ndamage. After defeating a foe, restores 10 HP to\nunit.",
+"src": "IconSkill_SID_直撃",
+"sys": false
+},
+{
+"key": "冥護の歌",
+"rows": [
+"SID_FW_冥護の歌（マーナ）"
+],
+"kind": 2,
+"name": "Song of Warding",
+"help": "Grants Underworld Boon to allies in range\nfor 1 turn.",
+"src": "IconBlazeArts_HellPoint^q",
+"sys": true
+},
+{
+"key": "守りの歌",
+"rows": [
+"SID_FW_守りの歌"
+],
+"kind": 2,
+"name": "Defense Chant",
+"help": "Grants Def# to all allies through the\nend of the next turn.",
+"src": "IconSkill_Enemy^q",
+"sys": true
+},
+{
+"key": "祈りの歌",
+"rows": [
+"SID_FW_祈りの歌"
+],
+"kind": 2,
+"name": "Prayer Chant",
+"help": "Grants Res# to all allies through the\nend of the next turn.",
+"src": "IconSkill_Enemy^q",
+"sys": true
+},
+{
+"key": "献潮",
+"rows": [
+"SID_FW_献潮",
+"SID_FW_P_献潮"
+],
+"kind": 10,
+"name": "Devoted Tide",
+"help": "Unit recovers HP equal to a third of the damage\nthey deal. Trigger % = Lck.",
+"src": "IconSkill_SID_救世の光",
+"sys": false
+},
+{
+"key": "引潮",
+"rows": [
+"SID_FW_引潮",
+"SID_FW_引潮＋"
+],
+"kind": 1,
+"name": "Undertow",
+"help": "If unit's attack hits, inflicts Slow on foe.\nTrigger % = Str ÷ 2.",
+"src": "IconSkill_SID_速さの呪縛",
+"sys": false
+},
+{
+"key": "ucls_イシエト",
+"rows": [
+"SID_FW_ucls_イシエト"
+],
+"kind": 11,
+"name": "Unending Vigil",
+"help": "[The Eternal] After combat, restores a little HP.\nUnit cannot suffer a follow-up during combat.\nTrigger % = Lck.",
+"src": "IconSkill_SID_救世の光",
+"sys": false
+},
+{
+"key": "炉心",
+"rows": [
+"SID_FW_炉心",
+"SID_FW_P_炉心"
+],
+"kind": 10,
+"name": "Furnace Heart",
+"help": "After combat, multiplies unit's Def/Res by 1.5\nuntil unit's next phase. Trigger % = Mag ÷ 2.",
+"src": "IconSkill_SID_速さの呪縛",
+"sys": false
+},
+{
+"key": "燼印",
+"rows": [
+"SID_FW_燼印",
+"SID_FW_燼印＋"
+],
+"kind": 1,
+"name": "Ember Mark",
+"help": "If unit's magical attack hits, inflicts Def/Res\nShift on foe. Trigger % = Mag.",
+"src": "OnMap_IconBadStatus_Invert^q",
+"sys": true
+},
+{
+"key": "ucls_ガンシン",
+"rows": [
+"SID_FW_ucls_ガンシン"
+],
+"kind": 11,
+"name": "Silent Liturgy",
+"help": "[The Avatar] Deals at least 8 damage. If unit's\nmagical attack hits, inflicts Silence on foe.\nTrigger % = Mag ÷ 2.",
+"src": "IconSkill_SID_抑えつけ＋",
+"sys": false
+},
+{
+"key": "不壊の核",
+"rows": [
+"SID_FW_不壊の核",
+"SID_FW_不壊の核＋"
+],
+"kind": 1,
+"name": "Unbroken Core",
+"help": "If damage would reduce unit's HP to 0, leaves\nunit with 1 HP. Trigger % = Mag ÷ 2.",
+"src": "IconSkill_SID_悪運＋",
+"sys": false
+},
+{
+"key": "近衛",
+"rows": [
+"SID_FW_近衛",
+"SID_FW_P_近衛"
+],
+"kind": 10,
+"name": "Royal Guard",
+"help": "Unit and allies within 2 spaces take half damage\nwhen attacked. Trigger % = Def.",
+"src": "IconSkill_SID_防御陣形",
+"sys": false
+},
+{
+"key": "王命",
+"rows": [
+"SID_FW_王命"
+],
+"kind": 2,
+"name": "King's Order",
+"help": "Allows allies within 2 spaces to act again.\n(Once per map.)",
+"src": "IconCombatArts_Special^q",
+"sys": true
+},
+{
+"key": "血の代償",
+"rows": [
+"SID_FW_血の代償",
+"SID_FW_血の代償＋"
+],
+"kind": 1,
+"name": "Price in Flesh",
+"help": "If foe attacks first, unit makes a\nfollow-up regardless of AS during\ncombat. Trigger % = Def ÷ 2.",
+"src": "IconSkill_SID_血の騒ぎ",
+"sys": false
+},
+{
+"key": "ucls_ギルキルス",
+"rows": [
+"SID_FW_ucls_ギルキルス[h]",
+"SID_FW_ucls_ギルキルス"
+],
+"kind": 0,
+"name": "Tyrant's Command",
+"help": "[Great Knight] If unit attacks first, grants Atk+3\nduring combat. After defeating a foe, allows unit to\nact again. Trigger % = Def ÷ 2.",
+"src": "IconSkill_SID_攻撃陣形＋",
+"sys": false
+},
+{
+"key": "放犬",
+"rows": [
+"SID_FW_放犬[h]",
+"SID_FW_放犬",
+"SID_FW_P_放犬"
+],
+"kind": 0,
+"name": "Off the Leash",
+"help": "After defeating a foe, grants Mov+1 until\nthe end of the map. (Max +3)",
+"src": "IconSkill_SID_加速＋",
+"sys": false
+},
+{
+"key": "弄び",
+"rows": [
+"SID_FW_弄び",
+"SID_FW_弄び＋"
+],
+"kind": 1,
+"name": "Play with Prey",
+"help": "If unit's attack hits, inflicts Mov-1 on foe.\n[Infantry] After combat, unit can move up\nto 2 spaces.",
+"src": "IconSkill_SID_影晦まし",
+"sys": false
+},
+{
+"key": "ucls_レヒネル",
+"rows": [
+"SID_FW_ucls_レヒネル"
+],
+"kind": 11,
+"name": "Mad Dog's Run",
+"help": "[The Calamity] Unit can move through foe's space.\nAfter defeating a foe, allows unit to act again.\nTrigger % = Spd ÷ 2.",
+"src": "IconSkill_SID_すり抜け",
+"sys": false
+},
+{
+"key": "鉄経",
+"rows": [
+"SID_FW_鉄経[h]",
+"SID_FW_鉄経",
+"SID_FW_P_鉄経"
+],
+"kind": 0,
+"name": "Iron Litany",
+"help": "After defeating a foe, grants Str+2, Mag+2\nuntil the end of the map. (Max +10)",
+"src": "IconSkill_SID_加速＋",
+"sys": false
+},
+{
+"key": "忿怒相",
+"rows": [
+"SID_FW_忿怒相",
+"SID_FW_忿怒相＋"
+],
+"kind": 1,
+"name": "Wrathful Visage",
+"help": "[Gauntlets] If unit attacks first, swaps unit's Str\nand Mag and unit makes a follow-up regardless of\nAS during combat. Trigger % = Mag ÷ 2.",
+"src": "IconSkill_SID_ピュトーンの流儀",
+"sys": false
+},
+{
+"key": "ucls_シンラ",
+"rows": [
+"SID_FW_ucls_シンラ[h]",
+"SID_FW_ucls_シンラ"
+],
+"kind": 0,
+"name": "Pilgrim's Fist",
+"help": "[Awakened] Inflicts Mag-4 on foes within\n2 spaces. After defeating a foe, restores 10 HP to\nunit.",
+"src": "IconSkill_SID_技の呪縛",
+"sys": false
+},
+{
+"key": "殺角",
+"rows": [
+"SID_FW_殺角",
+"SID_FW_殺角＋",
+"SID_FW_P_殺角"
+],
+"kind": 1,
+"name": "Killing Angle",
+"help": "Grants Crit+10 during combat. Effective vs.\narmored. Trigger % = Dex ÷ 2.",
+"src": "IconSkill_SID_直撃",
+"sys": false
+},
+{
+"key": "ucls_チルネシュ",
+"rows": [
+"SID_FW_ucls_チルネシュ"
+],
+"kind": 11,
+"name": "Warden's Volley",
+"help": "[Shadow Seeker] Attacks are effective vs. cavalry.\nGrants Avo+10 to allies within 2 spaces.",
+"src": "IconSkill_SID_秘伝の技",
+"sys": false
+},
+{
+"key": "兎跳",
+"rows": [
+"SID_FW_兎跳",
+"SID_FW_兎跳＋",
+"SID_FW_P_兎跳"
+],
+"kind": 1,
+"name": "Hare's Leap",
+"help": "[Infantry] After combat, unit can move up\nto 2 spaces.",
+"src": "IconSkill_SID_歩行再移動",
+"sys": false
+},
+{
+"key": "ucls_チェイエン",
+"rows": [
+"SID_FW_ucls_チェイエン"
+],
+"kind": 11,
+"name": "Huntress's Tally",
+"help": "[Bow Adept] In enemy's phase, unit attacks first.\nTrigger % = Dex ÷ 2. After defeating a foe, grants\nDex+2 until the end of the map. (Max +10)",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "学頭",
+"rows": [
+"SID_FW_学頭[h]",
+"SID_FW_学頭",
+"SID_FW_P_学頭"
+],
+"kind": 0,
+"name": "Chief Scholar",
+"help": "Grants Mag+5 to allies within 2 spaces.",
+"src": "IconSkill_SID_魔力増幅",
+"sys": false
+},
+{
+"key": "叱責",
+"rows": [
+"SID_FW_叱責",
+"SID_FW_叱責＋"
+],
+"kind": 1,
+"name": "Scholar's Rebuke",
+"help": "If unit's magical attack hits, inflicts Res-5\non foe.",
+"src": "IconSkill_SID_技の呪縛",
+"sys": false
+},
+{
+"key": "詭弁",
+"rows": [
+"SID_FW_詭弁[h]",
+"SID_FW_詭弁"
+],
+"kind": 0,
+"name": "Sophist's Gaze",
+"help": "Inflicts Hit-10 on foes within 2 spaces.",
+"src": "IconSkill_SID_技の呪縛",
+"sys": false
+},
+{
+"key": "謎歩",
+"rows": [
+"SID_FW_謎歩",
+"SID_FW_謎歩＋",
+"SID_FW_P_謎歩"
+],
+"kind": 1,
+"name": "Riddler's Step",
+"help": "Unit takes half damage when attacked.\nTrigger % = Lck ÷ 2.",
+"src": "IconSkill_SID_悪運",
+"sys": false
+},
+{
+"key": "巧舌",
+"rows": [
+"SID_FW_巧舌",
+"SID_FW_P_巧舌"
+],
+"kind": 10,
+"name": "Glib Tongue",
+"help": "If unit attacks first, foe cannot make\na follow-up during combat.",
+"src": "IconSkill_SID_熟練の反撃術",
+"sys": false
+},
+{
+"key": "奇手",
+"rows": [
+"SID_FW_奇手",
+"SID_FW_奇手＋"
+],
+"kind": 1,
+"name": "Cheap Shot",
+"help": "Halves foe's Def when attacking.\nTrigger % = Lck ÷ 2.",
+"src": "IconSkill_SID_直撃",
+"sys": false
+},
+{
+"key": "ucls_ヒョウシ",
+"rows": [
+"SID_FW_ucls_ヒョウシ"
+],
+"kind": 11,
+"name": "Sucker Punch",
+"help": "[War Monk] In enemy's phase, unit attacks first\nduring combat. Trigger % = Lck. Unit cannot\nsuffer a critical attack.",
+"src": "IconSkill_SID_後の先",
+"sys": false
+},
+{
+"key": "万全",
+"rows": [
+"SID_FW_万全",
+"SID_FW_P_万全"
+],
+"kind": 10,
+"name": "Flawless Plan",
+"help": "If unit attacks first, grants Hit+20,\nCrit+10 to unit during combat.",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "断筋",
+"rows": [
+"SID_FW_断筋",
+"SID_FW_断筋＋"
+],
+"kind": 1,
+"name": "Hamstring",
+"help": "[Sword] If unit's attack hits, inflicts Spd-4\non foe.",
+"src": "IconSkill_SID_速さの呪縛",
+"sys": false
+},
+{
+"key": "ucls_ダヤン",
+"rows": [
+"SID_FW_ucls_ダヤン"
+],
+"kind": 11,
+"name": "King's Retinue",
+"help": "[Shadow Seeker] If an ally is within 2 spaces,\ngrants Crit+10 to unit. Grants Dex+3.",
+"src": "IconSkill_SID_攻撃陣形",
+"sys": false
+},
+{
+"key": "久候",
+"rows": [
+"SID_FW_久候",
+"SID_FW_P_久候",
+"SID_FW_久候[h]"
+],
+"kind": 10,
+"name": "Long Vigil",
+"help": "Multiplies Def/Res of unit and allies within\n5 spaces by 1.5.",
+"src": "IconSkill_SID_鋼玉の守護",
+"sys": false
+},
+{
+"key": "王鍵",
+"rows": [
+"SID_FW_王鍵",
+"SID_FW_王鍵＋"
+],
+"kind": 1,
+"name": "Solomon's Key",
+"help": "After healing an ally with magic, allows unit\nto act again. Trigger % = Lck ÷ 2.",
+"src": "IconSkill_SID_超活性の効能",
+"sys": false
+},
+{
+"key": "ucls_オルフェウス",
+"rows": [
+"SID_FW_ucls_オルフェウス[h]",
+"SID_FW_ucls_オルフェウス"
+],
+"kind": 0,
+"name": "Steward of Solomon",
+"help": "[Wiseman] Allies within 2 spaces cannot suffer a\ncritical attack. Unit cannot be silenced.",
+"src": "IconSkill_SID_悪運",
+"sys": false
+},
+{
+"key": "預兆",
+"rows": [
+"SID_FW_預兆",
+"SID_FW_預兆＋"
+],
+"kind": 1,
+"name": "Augury",
+"help": "Halves foe's Hit during combat.\nTrigger % = Lck ÷ 2.",
+"src": "IconSkill_SID_冒険王の英運＋",
+"sys": false
+},
+{
+"key": "ucls_ソレル",
+"rows": [
+"SID_FW_ucls_ソレル"
+],
+"kind": 11,
+"name": "Imperial Decree",
+"help": "[The Trident] In enemy's phase, unit attacks first.\nTrigger % = Lck ÷ 2. Grants Res+3 to allies\nwithin 2 spaces.",
+"src": "IconSkill_SID_臨戦態勢",
+"sys": false
+},
+{
+"key": "傀儡糸",
+"rows": [
+"SID_FW_傀儡糸",
+"SID_FW_傀儡糸＋",
+"SID_FW_P_傀儡糸"
+],
+"kind": 1,
+"name": "Puppet Strings",
+"help": "If unit's magical attack hits, inflicts Confusion\non foe. Trigger % = Cha ÷ 2.",
+"src": "OnMap_IconBadStatus_Confusion^q",
+"sys": true
+},
+{
+"key": "ucls_ライラー",
+"rows": [
+"SID_FW_ucls_ライラー"
+],
+"kind": 11,
+"name": "Beckoner's Embrace",
+"help": "[The Avatar] After defeating a foe, recovers HP\nequal to max HP. If unit's magical attack hits,\ninflicts Def/Res Shift. Trigger % = Cha ÷ 2.",
+"src": "IconSkill_SID_破戒の法",
+"sys": false
+},
+{
+"key": "Solel_herald",
+"rows": [
+"SID_FW_Solel_herald",
+"SID_FW_P_宣告者"
+],
+"kind": 1,
+"name": "Herald of the Games",
+"help": "Grants Hit+10 and Avo+10 to allies within\n2 spaces during their combats.",
+"src": "IconSkill_SID_助太刀",
+"sys": false
+},
+{
+"key": "神力の覚醒_習得",
+"rows": [
+"SID_FW_神力の覚醒_習得"
+],
+"kind": 1,
+"name": "Divine Awakening",
+"help": "Grants Str/Mag/Dex/Spd/Lck/Def/Res#.",
+"src": "IconSkill_Enemy^q",
+"sys": true
+},
+{
+"key": "拳語",
+"rows": [
+"SID_FW_拳語",
+"SID_FW_拳語＋"
+],
+"kind": 1,
+"name": "Blows, Not Words",
+"help": "If foe attacks first, grants Avo+20, Crit+10 to unit\nduring combat.",
+"src": "IconSkill_SID_熟練の反撃術",
+"sys": false
+}
+]
