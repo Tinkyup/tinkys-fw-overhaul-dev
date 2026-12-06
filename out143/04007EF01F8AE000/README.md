@@ -198,7 +198,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
   - Weapons last longer.
   - New item: *Solel's Permission*.
   - In Part 2, lootboxes replace the weapons you used to get each chapter.
-- **Weapon handles:** the generic weapons of every tier (Wooden, Bronze, Iron, Da Mina, Silver: swords, lances, axes, bows, gauntlets and shields) take the unit's primary colour on the grip, like the class mounts' armour.
+- **Weapon handles:** the generic weapons of every tier (Wooden, Bronze, Iron, Da Mina, Silver: swords, lances, axes, bows, gauntlets and shields) take the unit's primary colour on the grip, like the class mounts' armour. 73 more swords, lances, axes, bows and gauntlets with a wrapped grip or shaft do too *(untested)*.
 - **Capes on mounts** *(untested)*: capes are worn in every mounted class; the Guardian body's cape uses Eshmel's cloth setup, and the Ornius birds and their armour have fitted colliders so a rider's cape rests on the bird instead of passing through it.
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia (their capes no longer take the spear); Yanjin keeps his Diviner motions as The Avatar *(untested)*.
 - **Character looks:**

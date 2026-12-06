@@ -9327,3 +9327,15 @@ Found by comparing every hub table and message file against the game's regular r
   face set: rows 2235 / 2236 `AE_104F|AE_105F, AB_104cFA_W0`; the Part 3 MariaLook row that keeps AB_104FA_W0 out
   of the body list also gets it (6213 `AE_105F, AB_104cFA_W0`). Checked in the built table (pkg61/pkg62).
 - Not verified: that the game takes a battle clip from a set that only fills the BlazeArts slots (no idles).
+
+## Weapon handles: every other generic-type weapon with a grip (owner 2026-12-06: "extend the weapon handle color fix to all weapons that have a handle"; untested in game)
+- `p1rec/weapon_handle_models.py` (backup `.before_all.py`): EXTRA list of 88 sword / lance / axe / bow / gauntlet
+  models an AssetTable row puts in hand; DressEM (glowing) materials become Dress_ColorMaskEM (the game's own variant,
+  W3_300) with the CM texture placed before the _EM entry; Mat_Wep3 accepted (the game compares 7 chars). A model that
+  fails is logged and skipped. `p1rec/bfresw.py` (backup `.before_uvfmt.py`): UV formats unorm16 / snorm16 x2 too.
+- Run to scratch with previews; 73 installed into Mods/romfs/Character/W (all new files; list and skips in
+  `p1rec/bak_whall/installed.json`). The weapon-colour stub already applies the unit colour to any Mat_Wep* material.
+- Skipped: no grip found (W1_006 W1_010 W1_014 W1_017 W1_024 W3_022 W4_014_Bw W4_018_Bw); preview showed the blade
+  picked instead of the grip (W1_013 W1_018 W1_020 W1_022); script cannot handle yet (W3_023 mixed texture hashes,
+  W4_016_Bw and W5_015 two materials). Excluded on purpose: monster weapons (W1_507, W1_509L/R, W3_510/x), dungeon prop
+  W8_001, unused models, arrows / quivers, models that already have a colour mask.

@@ -54,6 +54,19 @@ for kind, ids in (('sword', 'W1_003 W1_000 W1_001 W1_004 W1_005'), ('lance', 'W2
     for tier, i in zip(TIERS, ids.split()):
         rel = f'Character/S/{i[2:]}/{i}' if kind == 'shield' else f'Character/W/{i}/{i}'
         MODELS.append((i, rel, kind, tier))
+# owner 2026-12-06 ("extend the weapon handle color fix to all weapons that have a handle"): every other sword / lance /
+# axe / bow / gauntlet model an AssetTable row puts in hand, except the monster weapons (W1_507 giant, W1_509L/R Titanis,
+# W3_510/W3_510x golem: pre-tinted, weapon_colour_guard.py), the dungeon prop W8_001, models no row uses (W1_300-302,
+# W2_301, W4_300_Bw, W5_300), arrows / quivers, and the models that already have a colour mask (W1_100*, W2_020*, W2_300,
+# W3_300, W6_000, W7_000). Glowing ones (shader DressEM) become Dress_ColorMaskEM (the game's own variant, W3_300).
+EXTRA = {'sword': 'W1_006 W1_007 W1_009 W1_010 W1_011 W1_012 W1_013 W1_014 W1_015 W1_016 W1_017 W1_018 W1_019 W1_020 W1_021 W1_022 W1_023 W1_024 W1_025',
+         'lance': 'W2_005 W2_006 W2_007 W2_008 W2_009 W2_010 W2_011 W2_012 W2_013 W2_014 W2_015 W2_016 W2_017 W2_018 W2_019 W2_021 W2_022 W2_023 W2_024',
+         'axe': 'W3_005 W3_006 W3_007 W3_008 W3_009 W3_010 W3_011 W3_012 W3_013 W3_014 W3_015 W3_016 W3_017 W3_018 W3_020 W3_021 W3_022 W3_023 W3_024 W3_025 W3_026 W3_027',
+         'bow': 'W4_005_Bw W4_006_Bw W4_007_Bw W4_008_Bw W4_009_Bw W4_010_Bw W4_011_Bw W4_013_Bw W4_014_Bw W4_015_Bw W4_016_Bw W4_017_Bw W4_018_Bw',
+         'gauntlet': 'W5_005 W5_006 W5_007 W5_008 W5_009 W5_010 W5_011 W5_012 W5_013 W5_014 W5_015 W5_016 W5_017 W5_019 W5_020'}
+for kind, ids in EXTRA.items():
+    for i in ids.split(): MODELS.append((i, f'Character/W/{i}/{i}', kind, 'Other'))
+SHADER = {b'Dress': b'Dress_ColorMask', b'DressEM': b'Dress_ColorMaskEM'}
 COLTOL = 12.0; SLICE = 0.005; MAXSKIP = 0.08; CAP = 0.6; VOTE = 0.15; MUW = 60.0
 # REACH: radius around the grip axis inside which wider surface ends the grip (guard, pommel, head). Gauntlets: the grip
 # bar sits inside the shell, so only parts within 4.5 cm of the bar count (the shell around the fist does not).
@@ -311,16 +324,17 @@ def process(mid, rel, kind, tier, out_root, prev_dir):
     # ---- matb
     mb = B.matb_parse(mb_raw); assert len(mb['mats']) == 1
     mt = mb['mats'][0]; mname = B._cs(mt['name'])
-    assert mname == (b'Mat_Acc' if kind == 'shield' else b'Mat_Wep'), mname
-    assert mt['shader'] == (b'Dress_ColorMask' if kind == 'shield' else b'Dress'), mt['shader']
+    assert (mname == b'Mat_Acc') if kind == 'shield' else mname.startswith(b'Mat_Wep'), mname   # the game matches 7 chars (Mat_Wep3)
+    assert (mt['shader'] == b'Dress_ColorMask') if kind == 'shield' else mt['shader'] in SHADER, mt['shader']
     assert not any(p[0].startswith(b'ChangeColor') for p in mt['params'])
     hashes = {e[0x2c:0x34] for e in mt['texs']}; assert len(hashes) == 1, 'texture entries carry different file hashes'
-    assert [B._cs(e[4:0x2c]) for e in mt['texs']] == [bcn.encode(), mun.encode(), nmn.encode()]
-    mt['shader'] = b'Dress_ColorMask'
+    tn = [B._cs(e[4:0x2c]) for e in mt['texs']]
+    assert tn[:3] == [bcn.encode(), mun.encode(), nmn.encode()] and all(t.endswith(b'_EM') for t in tn[3:]) and len(tn) <= 4, tn
+    if kind != 'shield': mt['shader'] = SHADER[mt['shader']]
     newp = [(b'ChangeColor%s0' % ch, [round(float(v), 3) for v in dflt], None) for ch in (b'R', b'G', b'B')]
     at = next((i for i, p in enumerate(mt['params']) if p[0].startswith((b'Dissolve', b'Emission'))), len(mt['params']))
     mt['params'] = mt['params'][:at] + newp + mt['params'][at:]
-    mt['texs'] = mt['texs'] + [B.matb_tex_entry(CM_SLOT, cmn.encode(), hashes.pop())]
+    mt['texs'] = mt['texs'][:3] + [B.matb_tex_entry(CM_SLOT, cmn.encode(), hashes.pop())] + mt['texs'][3:]   # BC MU NM CM (EM), as CD_298
     nm_raw = B.matb_build(mb)
     # ---- checks
     checks = verify(d, nd, x, bx, mb_raw, nm_raw, mid, mask, maskd, log)
@@ -364,7 +378,7 @@ def verify(d, nd, x, bx, mb_raw, nm_raw, mid, mask, maskd, log):
     m0, m1 = B.matb_parse(mb_raw), B.matb_parse(nm_raw)
     assert B.matb_build(m0) == mb_raw and B.matb_build(m1) == nm_raw
     a, b = m0['mats'][0], m1['mats'][0]
-    assert b['texs'][:3] == a['texs'] and [p for p in b['params'] if not p[0].startswith(b'ChangeColor')] == a['params']
+    assert b['texs'][:3] + b['texs'][4:] == a['texs'] and [p for p in b['params'] if not p[0].startswith(b'ChangeColor')] == a['params']
     out.append('matb re-parsed; old params and texture entries unchanged')
     log.extend(out); return out
 
@@ -409,7 +423,9 @@ def main():
     for mid, rel, kind, tier in MODELS:
         if only and mid not in only: continue
         print('==', mid, tier, kind, flush=True)
-        log, checks, pv = process(mid, rel, kind, tier, out_root, prev)
+        try: log, checks, pv = process(mid, rel, kind, tier, out_root, prev)
+        except Exception as e:
+            import traceback; print('   FAILED', mid, type(e).__name__, e); traceback.print_exc(limit=2); report[mid] = dict(kind=kind, failed=repr(e)); continue
         for l in log: print('  ', l)
         report[mid] = dict(kind=kind, tier=tier, log=log); tiles.append(pv)
     if prev:
