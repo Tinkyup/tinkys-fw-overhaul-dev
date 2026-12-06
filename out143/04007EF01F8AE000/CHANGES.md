@@ -8812,3 +8812,15 @@ Found by comparing every hub table and message file against the game's regular r
 - Notes: release/changelog_1.8.1.md. Contents (untested in game at release): dungeon encounters scale with the army on
   every visit (dungeon_scale_code.py).
 - Branch claude/zen-rubin-6lsua1 pushed (fe98acc); main not updated.
+
+## Level number drawn smaller (owner 2026-12-06: 3-digit levels cover other words; "Unit info view for example. Scale it down a bit"; untested)
+- New p1rec/lvnum_scale.py (backup p1rec/bak_lvscale/Common.arc.zst, first run; idempotent, same-size in-place edit):
+  Common.arc blyt/Common_UnitInfoLv.bflyt part L_Num (the level number, layout Common_StatusNum, box 136x40, origin centre)
+  scale 1.0 x 1.0 -> 0.8 x 0.8. Diff vs backup: 6 bytes (the two floats); second run identical.
+- Checked: Common_UnitInfoLv is the level part of Common_UnitInfoFull / UnitInfo / UnitInfoSimple / UnitInfoStatus
+  (L_LvGroup), Battle_UnitInfoSimple and Common_UnitCommand / Battle_CmdBtl_ActionUnit (L_Lv), Common_UnitInfoLv_BeforAfter;
+  only Common.arc holds it. The parents' L_Num overrides set position only (basic usage flag 8; Border / B_Help use 16 for
+  size), so the scale applies on all of them (flag meanings read from the override data, not from a spec). Common_StatusNum
+  (also the stat numbers) is not changed, so stats keep their size. 1- and 2-digit levels are also drawn at 0.8.
+- Not changed: level numbers in other layouts with their own text boxes (world map squad list, unit select dialog, battle
+  EXP screen, class list, etc.; listed in the session scan). Not tested in game.
