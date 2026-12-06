@@ -1,0 +1,90 @@
+"""One pack, step 2 (owner 2026-12-03; design/pack_switch_design.md 2.1 / 2.6): the Original Difficulty switch (boon kind 66,
+fwsw.py) selects the no-difficulty map files and turns off the Hard +10 levels.
+Dispos (checked in code): the map-file loader 0x6BAFE0 (callers 0x7266AC map setup, 0x865B90, 0x16DA000 battle hint) builds
+'GameData/Dispos/' (16 bytes at 0x1B080A2, copied with one ldp at 0x6BB154) + name + '.bin' (0x1B17349), copies it into the
+string at [sp+0x48] (data pointer x21, 0x6BB1D0 / 0x6BB224) and loads it with 0x66CC80(&path, sret x8 = [sp+0x60] list of
+files; empty list = not found, 0x6BB270).
+- 0x6BB14C 'adrp x8, 0x1B08000' -> b DA: switch ON -> x8 = 'GameData/DispoN/' (16 bytes, in a padding gap), else the game's
+  string; then 0x6BB154.
+- 0x6BB24C 'bl 0x66CC80' -> bl DB: calls 0x66CC80; when the list is empty and the path has 'N' at index 14 (only set by DA),
+  that byte becomes 's' (same length, 'GameData/Dispos/') and 0x66CC80 runs again, so a map without a DispoN file loads the
+  normal one. romfs GameData/DispoN/ holds the no-difficulty set (pack_switch_dispos_data.py).
+Hard +10 (was the option folder 'Hard Enemies +10 Levels': 0x6D8544 / 0x6D93E4 -> add w1, w1, #5 on the Hard level bonus
+read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only when the switch is OFF (difficulty changes on).
+- 0x6D8544 'b 0x6D85D0' -> b HA: bl SWD; switch OFF -> w1 += 5; b 0x6D85D0. Same at 0x6D93E4 -> 0x6D9470.
+  Owner 2026-12-06 (Enemy Level Bonus boon, enemy_level_boon.py): HA / HB now add fwsw.el_sub's value instead (not set: 5,
+  else the boon's 0..20, OFF: 0), whatever Original Difficulty is. Previous version pack_switch_dispos_code.before_enemylv.py.
+  Both return points call 0x6D8F40 at once (x16 / x17 are dead there).
+Fix 2026-12-04 (owner: Original Difficulty, Dietrich chapter 2: no units spawn; a player's save there gets an instant game
+over): the first version tested and wrote index 15, which is the '/' ('GameData/Dispo' = 0-13, 's'/'N' = 14), so the
+fallback never ran and every map without a DispoN file loaded an empty list. Previous script: pack_switch_dispos_code.before_idx14.py.
+Registers: x16 = switch result (unused in 0x6BAFE0; dead at the +10 sites). SWD preserves everything else.
+Base IPS, in place, records in p1rec/bak_pswdispos/written.json (first-run IPS backup base.ips)."""
+import os, sys, json, struct, shutil, re
+R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
+BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_pswdispos/'; os.makedirs(BK, exist_ok=True)
+if not os.path.exists(BK + 'base.ips'): shutil.copy(BP, BK + 'base.ips')
+WR = BK + 'written.json'
+cur = open(BP, 'rb').read(); RECS = {}; p = 5
+while cur[p:p + 4] != b'EEOF':
+    a, n = struct.unpack_from('>IH', cur, p); p += 6; RECS[a] = bytearray(cur[p:p + n]); p += n
+for a in (json.load(open(WR)) if os.path.exists(WR) else []): RECS.pop(a, None)
+def cover(addr):
+    o = addr + 0x100
+    return next((a for a, v in RECS.items() if a <= o < a + len(v)), None)
+def wr(rs):
+    o = bytearray(b'IPS32')
+    for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
+    open(BP, 'wb').write(bytes(o + b'EEOF'))
+wr(RECS)
+sys.path.insert(0, '/home/claude/p1rec')
+from fwsw import sw_sub, DIFF, el_sub
+sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
+import gapasm
+from gapasm import *
+def chk(a, txt):
+    i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str) == txt, (hex(a), i.mnemonic, i.op_str)
+# ---- Dispos loader
+for a, t in ((0x6bb144, 'mov x0, x19'), (0x6bb148, 'strb w8, [sp, #0x30]'), (0x6bb14c, 'adrp x8, #0x1b08000'), (0x6bb150, 'add x8, x8, #0xa2'),
+             (0x6bb154, 'ldp x9, x8, [x8]'), (0x6bb158, 'stur x9, [sp, #0x31]'), (0x6bb15c, 'stur x8, [sp, #0x39]'),
+             (0x6bb1d0, 'orr x21, x8, #1'), (0x6bb224, 'mov x21, x0'), (0x6bb230, 'mov x0, x21'), (0x6bb240, 'add x8, sp, #0x60'),
+             (0x6bb244, 'add x0, sp, #0x48'), (0x6bb248, 'strb wzr, [x21, x19]'), (0x6bb24c, 'bl #0x66cc80'),
+             (0x6bb258, 'ldp x19, x28, [sp, #0x60]'), (0x6bb270, 'cmp x19, x28')):
+    chk(a, t)
+assert mem[0x1b080a2:0x1b080b3] == b'GameData/Dispos/\0' and mem[0x1b080a2 + 14] == ord('s') and mem[0x1b17349:0x1b1734e] == b'.bin\0'
+FN = list(md.disasm(bytes(mem[0x6bafe0:0x6bcb08]), 0x6bafe0))
+assert not any(re.search(r'\b[xw]1[67]\b', i.op_str) for i in FN), 'x16/x17 in 0x6BAFE0'
+# x21 is not written between 0x6BB224 and 0x6BB24C
+assert not [i for i in FN if 0x6bb228 <= i.address < 0x6bb24c and re.match(r'[xw]21\b', i.op_str)]
+# ---- Hard +10 sites (the option folder's records)
+for a, rb, ret in ((0x6d8544, 0x6d8540, 0x6d85d0), (0x6d93e4, 0x6d93e0, 0x6d9470)):
+    chk(rb, 'ldr w1, [x0, #0x20]'); chk(a, 'b #%#x' % ret); chk(ret, 'mov x0, x19'); chk(ret + 4, 'bl #0x6d8f40')
+FOLDER = R + 'Hard Enemies +10 Levels/exefs/%s.ips' % bid
+for a in (0x6bb14c, 0x6bb24c, 0x6d8544, 0x6d93e4): assert cover(a) is None, hex(a)
+G = Gaps(0x1400000, 0x1c00000)
+code = {}
+def data(bs):
+    g = G.G[G.i]; G.i += 1; bs = bs.ljust(28, b'\0'); assert len(bs) <= 28
+    for k in range(7):
+        assert struct.unpack_from('<I', mem, g + 4 * k)[0] == 0; code[g + 4 * k] = struct.unpack_from('<I', bs, 4 * k)[0]
+    return g
+DSTR = data(b'GameData/DispoN/\0')
+it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff), 'add x8,x8,#%#x' % (DSTR & 0xfff), 'b @0x6bb154',
+      ('L', 'DAo'), 'adrp x8,0x1b08000', 'add x8,x8,#0xa2', 'b @0x6bb154',
+      ('L', 'DB'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
+      'ldr x8,[sp,#0x18]', 'ldp x9,x10,[x8]', 'cmp x9,x10', 'b.ne {DBo}', 'ldrb w9,[x21,#14]', 'cmp w9,#0x4e', 'b.ne {DBo}',
+      'mov w9,#0x73', 'strb w9,[x21,#14]', 'ldp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
+      ('L', 'DBo'), 'ldp x29,x30,[sp],#0x20', 'ret',
+      ('L', 'HA'), 'bl {ELV}', 'add w1,w1,w16', 'b @0x6d85d0',
+      ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16', 'b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV')
+labels, c2 = G.assemble(it); code.update(c2)
+code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
+code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)
+code[0x6d8544] = b(0x6d8544, labels['HA'], False)
+code[0x6d93e4] = b(0x6d93e4, labels['HB'], False)
+new = {}
+for a, x in code.items():
+    o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(struct.pack('<I', x))
+RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
+print('DispoN string', hex(DSTR), 'DA', hex(labels['DA']), 'DB', hex(labels['DB']), 'HA', hex(labels['HA']), 'HB', hex(labels['HB']),
+      'SWD', hex(labels['SWD']), 'words', len(new))

@@ -15,6 +15,8 @@ read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only
   Owner 2026-12-06 (Enemy Level Bonus boon, enemy_level_boon.py): HA / HB now add fwsw.el_sub's value instead (not set: 5,
   else the boon's 0..20, OFF: 0), whatever Original Difficulty is. Previous version pack_switch_dispos_code.before_enemylv.py.
   Both return points call 0x6D8F40 at once (x16 / x17 are dead there).
+  Owner 2026-12-06: the boon's levels (w16) are also added to the unit's level byte +0x1F2 (max 255), so the shown level
+  rises too; the game's own Hard bonus stays stats only, as in the base game. Previous version .before_reallv.py.
 Fix 2026-12-04 (owner: Original Difficulty, Dietrich chapter 2: no units spawn; a player's save there gets an instant game
 over): the first version tested and wrote index 15, which is the '/' ('GameData/Dispo' = 0-13, 's'/'N' = 14), so the
 fallback never ran and every map without a DispoN file loaded an empty list. Previous script: pack_switch_dispos_code.before_idx14.py.
@@ -69,14 +71,21 @@ def data(bs):
         assert struct.unpack_from('<I', mem, g + 4 * k)[0] == 0; code[g + 4 * k] = struct.unpack_from('<I', bs, 4 * k)[0]
     return g
 DSTR = data(b'GameData/DispoN/\0')
+# Owner 2026-12-06 ("Make it raise the real level too"): the slider's levels (w16, not the game's own Hard bonus in w1)
+# are also added to the unit's level byte (+0x1F2), capped at 255 (the mod's enemy level cap). x19 = the unit at both
+# sites (0x6D8480 / 0x6D931C 'mov x19, x0'); w17 is dead there like w16 (0x6D8F40 is called next).
+def LV(t):
+    return ['ldrb w17,[x19,#0x1f2]', 'add w17,w17,w16', 'cmp w17,#0xff', 'b.ls {%sk}' % t, 'mov w17,#0xff',
+            ('L', t + 'k'), 'strb w17,[x19,#0x1f2]']
+chk(0x6d8480, 'mov x19, x0'); chk(0x6d931c, 'mov x19, x0')
 it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff), 'add x8,x8,#%#x' % (DSTR & 0xfff), 'b @0x6bb154',
       ('L', 'DAo'), 'adrp x8,0x1b08000', 'add x8,x8,#0xa2', 'b @0x6bb154',
       ('L', 'DB'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
       'ldr x8,[sp,#0x18]', 'ldp x9,x10,[x8]', 'cmp x9,x10', 'b.ne {DBo}', 'ldrb w9,[x21,#14]', 'cmp w9,#0x4e', 'b.ne {DBo}',
       'mov w9,#0x73', 'strb w9,[x21,#14]', 'ldp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
       ('L', 'DBo'), 'ldp x29,x30,[sp],#0x20', 'ret',
-      ('L', 'HA'), 'bl {ELV}', 'add w1,w1,w16', 'b @0x6d85d0',
-      ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16', 'b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV')
+      ('L', 'HA'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HA') + ['b @0x6d85d0',
+      ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HB') + ['b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV')
 labels, c2 = G.assemble(it); code.update(c2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)

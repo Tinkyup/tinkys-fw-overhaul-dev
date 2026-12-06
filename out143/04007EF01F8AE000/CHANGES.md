@@ -9445,3 +9445,18 @@ Found by comparing every hub table and message file against the game's regular r
 ## Note: Original Difficulty and the enemy level bonus (2026-12-06)
 - Player reports: Original Difficulty ON still gives Hard enemies +10 levels. That is the current design (game +5 and the
   Enemy Level Bonus default +5). Owner asked again and chose to keep it: for vanilla levels, set the boon to +0 or switch it OFF.
+
+## Enemy Level Bonus raises the real level too (2026-12-06, owner: "i put the level to +20 and enemy levels did not change" / "Make it raise the real level too")
+- Found in code: the Hard bonus routine 0x6D8F40(unit, n) adds growth x n / 100 to each of the 9 stats (+0x1D4..+0x1E4)
+  and never writes the level byte (+0x1F2). So the game's Hard +5 (variable 0x2B) and the boon's value were stat-only
+  "levels": the shown level never changed, in the base game as well. The boon itself was read correctly.
+- Order checked: main map spawn 0x743040 -> 0x6D7A80: the unit is created at 0x6D7C68 (0x6D3200 sets the level,
+  0x6D35DC / 0x6D37B4), the Hard bonus 0x6D8460 runs after it (0x6D8348, enemy forces 1 / 2). Other callers: deploy
+  loops 0x73E700 / 0x7448D8 (after 0x6C5460 builds the unit), command battles 0x1051CD4 -> 0x6D9300.
+- Change (p1rec/pack_switch_dispos_code.py, previous .before_reallv.py; in place, 184 -> 198 words): HA / HB also add the
+  boon's value (w16) to [x19+0x1F2], capped at 255 (the mod's enemy level cap); the game's own +5 stays stat-only.
+  x19 = unit at both sites (checked 'mov x19, x0' at 0x6D8480 / 0x6D931C); w17 dead like w16. The stub chain was laid
+  out again (139 words differ, 14 added, none removed; cover() checks passed). Second run identical.
+- Effects not traced: anything that reads an enemy's level after spawn sees the higher level (EXP the player gets for a
+  kill, level-based checks); skills from learnsets are not added for the extra levels (learned at creation).
+  Not verified in game. package.sh release (pkg68): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
