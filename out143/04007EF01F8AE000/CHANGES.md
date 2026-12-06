@@ -9441,3 +9441,7 @@ Found by comparing every hub table and message file against the game's regular r
   (checked in the IPS). Second run identical.
 - Not verified in game. There is no slider graphic: the value is the row's "+N" text. A never-set boon (level 0) is drawn
   by the game's not-bought path; its real bonus is +5 until it is first changed. package.sh release (pkg67): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
+
+## Note: Original Difficulty and the enemy level bonus (2026-12-06)
+- Player reports: Original Difficulty ON still gives Hard enemies +10 levels. That is the current design (game +5 and the
+  Enemy Level Bonus default +5). Owner asked again and chose to keep it: for vanilla levels, set the boon to +0 or switch it OFF.
