@@ -8654,6 +8654,13 @@ Found by comparing every hub table and message file against the game's regular r
   they still give one reaction; Cirnesh and Chiara have cues but no audio files (silent, as before). New audio for them
   would need new sound files and cues (not done).
 - README perch line updated (previous p1rec/README.before_perchrand.md).
+- Owner follow-up: Anna also plays reaction animations when Eshmel sings. Checked: the perch motions (BirdFeed /
+  BirdPutArm* / EmoTalkAction*) are in the shared AE_999F / AE_999M sets and in some story characters' own sets (AE_020M,
+  027F, 029M, 038M, 043M, 050yF, 093F, 100F ...; the 2026-12-04 note "only in AE_999F / AE_999M" was incomplete), but not in
+  Anna's AE_163F, nor in Castor AE_110M, Orpheus AE_162M, Mahna AE_105F, Long AE_144M: Anna has no motion file the others
+  lack. Lip-sync is mouth only (time / value pairs). What starts the sing animation was not found in code (perch function
+  0x1468060 reads three strings from an object found from the played voice, not decoded). Open until tested with this
+  change (the varied clips are the remaining difference found).
 
 ## Orpheus: voice clips made from his own story lines (owner 2026-12-06; untested)
 - Owner: "Can you locate Orpheus voice audio files and generate new ones as voice lines using the base game audio as the base".
