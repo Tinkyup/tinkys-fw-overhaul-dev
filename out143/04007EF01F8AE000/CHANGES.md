@@ -8887,3 +8887,18 @@ Found by comparing every hub table and message file against the game's regular r
 - iconjob/bntx3.py fix (previous: bntx3.before_rltgroup.py): full runs of 255 texture pointers now share one relocation
   entry (repeat count), as the game's files do; before, files over 510 textures did not rebuild identically. Now
   Icon_Skill / Icon_Job / Icon_Item / Icon_System all rebuild byte-identical; add_mars_icon.py output unchanged.
+
+## Saves: class path stats for the clear data (owner 2026-12-06; untested in game)
+- Request: "In my 000 save folder, recalculate affect units' lv99 stats for all clear data saves"; folder = "inside obelisk
+  chamber folder": ObeliskChamber-0.2.0/save/account/0100000000000000706d635257464546/000 (32 saves with clear data: 89
+  records, all Lv 99). The emulator's own slot (user/nand/.../04007EF01F8AE000/000) still has Lv 50/71 clear data with 86
+  records; not used.
+- New p1rec/cd_paths_lv99.py <in> <out> (imports cd_lv99.py; never writes the input): clear records in JID_カラドリオス /
+  下馬 / 踊り子 / 鍛冶師 get cd_lv99's stat formula with today's data (class_paths.py rows included); level / exp kept
+  (asserted 99); snapshot check: no other record or byte changed. Same result in all 32 files:
+  Cai HP+3 Str+5 Mag+8 Spd+6 Res+6; Nydine HP+3 Str+6 Mag+8 Spd+5 Res+5; Ursula / Leda / Mna / Myson Dex+5 Spd+8
+  Lck+5 or +6 Cha+8; Orchel HP+3 Str+8 Mag+8 Dex+8 (55 level-ups x the bonus).
+- Output `000 class paths Lv99.zip` (000/ + 36 files) next to the slot; slot 000 untouched (md5 compared).
+- Found, not changed: Nydine (Caladrius) has 5 equipped arts in 27 unit copies (Barging Order, Power Spike, Spike, War
+  Master's Strike, Enrage); 13 units with no art-slot ability equip exactly 4, so 5 is one over now that Combat Arts +1 is
+  gone. Loretta (JID_天翼兵, without her Celestial Trooper +2) also has 5 (older). How the game treats extra arts: not traced.
