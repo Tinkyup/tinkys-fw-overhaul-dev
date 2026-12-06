@@ -158,6 +158,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 
 - **Enemy levels follow your army:**
   - Story battles and skirmishes in every part use the average of your 10 highest-level units.
+  - Dungeon encounters follow it too on every visit: the average of your 10 highest-level units plus the dungeon's own small bonus (+0 to +5), instead of a fixed level outside the story visits. With Original Difficulty ON, dungeons keep the game's levels.
   - They update as your army changes, and the world map shows the real level *(code patch, untested)*.
 - **Smarter enemies** *(untested)*: enemies now use the combat art of the weapon they carry (Killing Edge, Longbow, Levin Sword and the rest), enemies with a battalion use its gambit (and their arts), and staff carriers heal their allies. 119 enemies across 38 maps; no new skills or items were handed out.
 - **Enemies no longer wait forever** *(untested)*: on story and side-story maps, enemies that held position until you came in reach now also move out from turn 4, like the game already does on some maps (bosses, guards, escaping and area-locked enemies keep their orders).

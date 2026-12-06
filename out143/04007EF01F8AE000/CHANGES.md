@@ -8789,3 +8789,18 @@ Found by comparing every hub table and message file against the game's regular r
 - So: Part 3 dungeons and the listed Part 1 story visits scale with the army and can pass 99 (base + 0..5 + the
   phantom's +10, up to 255) once the army base is high enough; Part 1 visits outside the listed chapters use the fixed
   level (+10) and do not scale. Not tested in game.
+
+## Dungeon encounters scale on every visit (owner 2026-12-06: "Can you make the static level encounters scale as well"; untested)
+- New p1rec/dungeon_scale_code.py (base IPS, in place; records p1rec/bak_dgscale/written.json, first-run IPS backup
+  bak_dgscale/base.ips; 87 words incl. the fwsw switch subroutine, stub 0x1755E2C, fwsw.make_gaps2 0x1700000-0x1A00000):
+  - 0xE00C90 (start of 0xE00BA0's no-match fallback, both entries) -> stub. Original Difficulty OFF: dungeon level = army
+    base ([[0x220AB10]+0x44]) + the row's single 相対レベル (+0x53, the value Part 3 uses: +0..+5 on every real dungeon)
+    when it is >= -99; else, and with Original Difficulty ON, the game's path (fixed 0部 / 1部 / 2部, Part 3 rule).
+    Listed story visits keep their own entries (they never reach the fallback); Part 3 gives the same result as before.
+  - Checked: x16 unused in 0xE00BA0; x30 restored from its own frame; the function's instructions at the hook, the
+    branch sources and the return path asserted. IPS diff: 87 new records, none removed or changed; read back through
+    the chain branches; second run identical.
+  - Effect: free Part 1 visits (fixed 3-35 before) now use army base + 0..5, and the phantoms add their +10, so they can
+    pass 99 like the others (cap already patched). Not tested in game.
+  - **Order:** in-place script; run again after any script that rebuilds the IPS from an older backup.
+- README: the "Enemy levels follow your army" list has a dungeon line.
