@@ -8615,3 +8615,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Order: run after guest_copy_personals.py (that script rebuilds Person.bin from its own older backup).
 - Not verified: in game; which call removes the copies at map end (a convoy-duplicate risk already noted for the guest
   mirror, unchanged here).
+
+## v1.7.7 released (owner 2026-12-06: "Push to GitHub as 1.7.7")
+- GitHub release v1.7.7 (tag at 8846858, README 1.7.7), published 2026-12-06T06:42:21Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.7.7
+- Asset Tinkys.FW.Overhaul.v1.7.7.zip, 106221132 bytes; build log p1rec/pkg27.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.7.7.md (names checked against the USen Person / Skill text: Baozi = ヒョウシ, Mahna = マーナ).
+  Contents (untested in game at release, except the guest level fix, confirmed by the owner): enemy level cap flag fix;
+  guest copies' personal abilities; Part 2 per-chapter starting items back; deploy-spot overlaps on 9 maps; Bertrand's
+  King of Brezarant alternate look; learnset variety swaps for 10 added units.
+- Branch claude/zen-rubin-6lsua1 pushed (8846858); main not updated.
