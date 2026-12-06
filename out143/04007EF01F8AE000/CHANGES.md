@@ -9429,3 +9429,15 @@ Found by comparing every hub table and message file against the game's regular r
   by the prologue (0x19636D8) and set to x0 by the game at 0x19636F0. Stub addresses unchanged (R39 0x196BCD4, L40
   0x196D0F0); IPS diff: only those words. Second run identical.
 - Not verified in game that the runtime now lifts the stubs (needs the owner's test after Set up re-runs). package.sh release (pkg66): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
+
+## Fix: Enemy Level Bonus value did not change on screen (2026-12-06, owner: "don't i need to buy this first? there is no sliders and i cannot buy this")
+- By design the boon is not bought: A / Right / Left change its level directly (no buy dialog), and never set = +5.
+- Found in code: the step routine redrew only the ON/OFF icon (0x19658C0) and 0x1965380. The row's value text is drawn
+  by the item's slot 55 (0x19643A0, word 0x2153998): it reads the current-level row (0x9EC300(kind, level)) and the next
+  one, prints their values and calls slot 58 (0x1965060) and 0x1965380 itself. So the level could change while the row
+  still showed the old (not bought) values.
+- Fix (p1rec/enemy_level_boon_code.py; in place, records 112 -> 115): STEP ends with mov x0,x19; bl 0x19643A0. The stubs
+  moved (R39 0x196C46C, L40 0x196D0F8, AH 0x19791F0); vtable words and the direct calls point to the new addresses
+  (checked in the IPS). Second run identical.
+- Not verified in game. There is no slider graphic: the value is the row's "+N" text. A never-set boon (level 0) is drawn
+  by the game's not-bought path; its real bonus is +5 until it is first changed. package.sh release (pkg67): 4 x "problems [] 0", exit 0; zip IPS equals out143's.

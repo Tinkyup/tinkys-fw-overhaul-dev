@@ -46,6 +46,7 @@ chk(0x874dc0, 'mov w0, wzr'); chk(0x874dc4, 'ret'); chk(0x874dd0, 'mov w0, wzr')
 chk(0x1a25c70, 'ldr x8, [x8, #0x138]'); chk(0x1a25cf0, 'ldr x8, [x8, #0x140]')
 chk(0x19636e0, 'adrp x22, #0x2238000'); chk(0x19636e4, 'ldrb w20, [x0, #0x60]'); chk(0x19640bc, 'ldp x20, x19, [sp, #0x1b0]')
 chk(0x19636d8, 'stp x20, x19, [sp, #0x1b0]'); chk(0x19636d4, 'stp x22, x21, [sp, #0x1a0]')
+assert struct.unpack_from('<Q', mem, VT + 55 * 8)[0] == 0x19643a0; chk(0x19643c4, 'mov x20, x0'); chk(0x1964aac, 'ldr x8, [x8, #0x1d0]')
 chk(0x19641a4, 'bl #0x719980'); chk(0x19641ac, 'bl #0x19658c0'); chk(0x19641c4, 'bl #0x1965380'); chk(0x196410c, 'ldr x8, [x23, #0x620]')
 for a in (S39, S39 + 4, S40, S40 + 4, 0x19636e0): assert cover(a) is None, hex(a)
 sys.path.insert(0, '/home/claude/p1rec'); import gapasm, fwsw
@@ -63,6 +64,9 @@ items = [
     ('L', 'Sset'), 'mov x0,x22', 'mov w1,w8', 'bl @0x719980',
     'mov x0,x19', 'bl @0x19658c0',
     'ldr x8,[x19,#8]', 'ldr x8,[x8,#0x150]', 'cmp x8,x19', 'cset w1,eq', 'mov x0,x19', 'bl @0x1965380',
+    # full row refresh = the item's own slot 55 (0x19643A0: current / next level rows, value text, calls slot 58 and
+    # 0x1965380); without it the value on screen did not follow the change (owner 2026-12-06: "there is no sliders").
+    'mov x0,x19', 'bl @0x19643a0',
     ('L', 'So'), 'ldr x22,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ret',
     # slots 39 / 40
     ('L', 'R39'), 'ldrb w8,[x0,#0x60]', 'cmp w8,#%d' % KIND, 'b.eq {R39g}', 'mov w0,wzr', 'ret',
