@@ -71,6 +71,9 @@ Previous version outfit_alt_data.before_bertp1.py.
 LYRAH_DRAGON (owner 2026-12-06, screenshot: dragon form drawn as a stretched human figure), after the PICKS alternatives:
 every alternative with AID_FW_ライラー gets !JID_FW_ライラー竜 (not those naming JID_FW_ライラー竜), so her outfit rows no
 longer override the dragon class rows 659 / 660. Previous version outfit_alt_data.before_lyrdragon.py.
+BERTRAND, owner 2026-12-06 follow-up (Part 3 showed the king at values 3 and 5): all king alternatives of row 1722 (also the
+AID_ベルトランブレザラント王 ones, not only the Part 2 story-flag one) get !FWP12. Previous version
+outfit_alt_data.before_bertking.py.
 PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
 and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
 import sys, struct
@@ -319,7 +322,10 @@ if __name__ == '__main__':
         KING = ['AID_ベルトラン', '2部', '進行_変化_第二部_ベルトランの姿を視認した']
         m = [r for r, c in enumerate(conds) if KING in c]; assert len(m) == 1, m; king = m[0]
         assert cell(K, ro(king), FN['体モデル']) == 'CD_018v' and any('AID_ベルトランブレザラント王' in a for a in conds[king])
-        set_cond(ro(king), [a + ['!FWP12'] if a == KING else a for a in conds[king]])
+        # owner 2026-12-06 (Part 3: "shows 2 part 2 (king) outfits", no Part 1 look): the king alternatives keyed on
+        # AID_ベルトランブレザラント王 (+ JID_無職 / デフォルト衣装 / デモ / 拠点) matched value 3 too once he carries that key;
+        # every king alternative now gets !FWP12 (FWP12 is never added during events, so cutscenes keep the king)
+        set_cond(ro(king), [a + ['!FWP12'] if (a == KING or 'AID_ベルトランブレザラント王' in a) else a for a in conds[king]])
         # his own Part 3 rows (every alternative starts [AID_ベルトラン, FWT3]); not the cutscene face row (デモ only)
         p3 = [r for r, c in enumerate(conds) if c and all(a[:2] == ['AID_ベルトラン', 'FWT3'] for a in c) and c != [['AID_ベルトラン', 'FWT3', 'デモ']]]
         got = [(cell(K, ro(r), FN['頭モデル']), cell(K, ro(r), FN['髪モデル']), cell(K, ro(r), FN['体モデル']), cell(K, ro(r), FN['アクセサリ'])) for r in p3]

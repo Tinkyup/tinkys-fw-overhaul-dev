@@ -9170,3 +9170,15 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.8.2.zip, 108799984 bytes; build log p1rec/pkg52.log: 4 x "problems [] 0", exit 0.
 - Notes: release/changelog_1.8.2.md (everything since 1.8.1: class growth paths, transform clips, icon redesign, learnsets,
   Lyrah / Orpheus / Bertrand / Dante fixes, clear data without squad numbers, help-text wrap, level number size).
+
+## Outfit button: Bertrand's Part 1 look at value 3 in Part 3 (owner 2026-12-06; untested in game)
+- Owner: "betrand is not showing any part 1 outfits in part 3 outfit switch - it shows 2 part 2 (king) outfits".
+- Cause (built AssetTable, assetsim): row 1722 (king look) also matches [AID_ベルトラン, AID_ベルトランブレザラント王,
+  JID_無職 / デフォルト衣装 / デモ / 拠点]. No Person row carries that AID, so the story presumably adds it once he is king
+  (inferred, not traced); value 3 (own outfit, デフォルト衣装, no FWT3) then matched the king. The 12-06 fix had given
+  !FWP12 only to the Part 2 story-flag alternative.
+- p1rec/outfit_alt_data.py BERTRAND (package-time; previous outfit_alt_data.before_bertking.py): every alternative of row
+  1722 gets !FWP12. FWP12 is only added at value 3 outside events, so cutscenes keep the king.
+- Simulated on the built table, Parts 2 / 3, with and without the king AID: value 1 class body; 3 CD_018 / HD_018 (Part 1);
+  4 CD_018y / HD_018y (Part 3); 5 CD_018v (king); Part 2 cutscene with the king AID -> king, Part 3 cutscene -> Part 3 look.
+- Build pkg53: 4 x problems [] 0, exit 0 (zip "Tinkys FW Overhaul v1.8.2.zip" rebuilt locally; not released).
