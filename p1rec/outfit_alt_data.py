@@ -61,6 +61,13 @@ Part 3 outfit (rows [O, FWT3]: CD_009, HD_021, HR_009, AC_009) and value 5 is un
   Values: 1 class outfit + unmasked head; 3 masked + CD_021; 4 unmasked + CD_021; 5 her own Part 3 rows (CD_009, head
   HD_021 + HR_009, unmasked), since none of the new rows match FWALT. Owner 2026-12-04: "Orchel option 4 should be part 3
   outfit unmasked" (was unmasked + CD_021x). The disguise is no longer reachable from the button.
+BERTRAND (owner 2026-12-06: "defaults: part 1 look in part 1, part 2 look in part 2, part 3 look in part 3"; his Part 1
+look was missing from the button), run after ORCHEL_MAXIM. The vanilla Part 2 king alternative [AID_ベルトラン, 2部,
+進行_変化_第二部_ベルトランの姿を視認した] (row 1722) gets !FWP12 (outfit_cycle_code.py adds FWP12 at value 3 outside
+events), so value 3 is his Part 1 look in Part 2 too while values 0-2 / cutscenes keep the king in Part 2. His own Part 3
+rows ([AID_ベルトラン, FWT3]: head HD_018y, hair HR_018k, body CD_018y, quiver; not the cutscene face row, not the
+sword-animation row) get !FWALT, so value 5 (FWT3 + FWALT) is the king look instead of being overridden by them.
+Previous version outfit_alt_data.before_bertp1.py.
 PIDS (the persons whose 衣装 value may reach 5) are the main PID of each character; outfit_cycle_code.py reads them from here,
 and P3_PIDS (the persons whose value may reach 4), checked against the table here before the alternatives are added."""
 import sys, struct
@@ -302,9 +309,24 @@ if __name__ == '__main__':
         insert(bb, q3 + 2, [[O, 'FWT3', 'FWALT', '!デモ', x] for x in GR])
         return dict(jester_head=jh, jester_body=jb, orchel_new=(q3 + 1, q3 + 2), orchel_blaze=new_blz + 2)
 
+    def BERTRAND():   # owner 2026-12-06: Part 1 look at value 3 in every Part; king (row 1722) at value 5
+        FN = {f[0]: f for f in t['fields']}
+        i_ = Schema(K).inst[0]; ro = lambda r: i_['rows'] + rs * r
+        conds = [cell(K, ro(r), F0) or [] for r in range(i_['count'])]
+        KING = ['AID_ベルトラン', '2部', '進行_変化_第二部_ベルトランの姿を視認した']
+        m = [r for r, c in enumerate(conds) if KING in c]; assert len(m) == 1, m; king = m[0]
+        assert cell(K, ro(king), FN['体モデル']) == 'CD_018v' and any('AID_ベルトランブレザラント王' in a for a in conds[king])
+        set_cond(ro(king), [a + ['!FWP12'] if a == KING else a for a in conds[king]])
+        # his own Part 3 rows (every alternative starts [AID_ベルトラン, FWT3]); not the cutscene face row (デモ only)
+        p3 = [r for r, c in enumerate(conds) if c and all(a[:2] == ['AID_ベルトラン', 'FWT3'] for a in c) and c != [['AID_ベルトラン', 'FWT3', 'デモ']]]
+        got = [(cell(K, ro(r), FN['頭モデル']), cell(K, ro(r), FN['髪モデル']), cell(K, ro(r), FN['体モデル']), cell(K, ro(r), FN['アクセサリ'])) for r in p3]
+        assert got == [('HD_018y', 'HR_018y', None, ['AC_018y(Jnt_C_Head)']), (None, 'HR_018k', None, []), (None, None, 'CD_018y', []),
+                       (None, None, None, ['null(Loc_C_Quiver)'])], (p3, got)
+        for r in p3: set_cond(ro(r), [a + ['!FWALT'] for a in conds[r]])
+        return dict(king=king, p3=p3)
     assert not any('AID_FW_ライラー' in a and '!FWT3' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
     assert not any('FWALT' in a or ('!FWT3' in a and '!デモ' in a and any(x in a for x in ('AID_イシュマール', 'AID_グラディウス', 'AID_クレール'))) for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
-    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); OM = ORCHEL_MAXIM(); inst = Schema(K).inst[0]
+    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); OM = ORCHEL_MAXIM(); BT = BERTRAND(); inst = Schema(K).inst[0]
     aids = set(); main = [k for k in PP.rows if isinstance(k, str) and k.startswith('PID_') and '_' not in k[4:].removeprefix('FW_')]
     for r in range(inst['count']):
         for alt in cell(K, inst['rows'] + rs * r, F0) or []:
@@ -339,4 +361,5 @@ if __name__ == '__main__':
         for r in range(b, b + (3 if aid == 'AID_イシエト' else 2)):
             o = i2['rows'] + rs * r; print('class body', r, cell(K2, o, F0), [(f[0], cell(K2, o, f)) for f in t['fields'][1:] if f[0] in ('体モデル', '足音', '鎧(服)材質', 'アニメ', '体格', '頭モデル')])
     print('Orchel / Maxim', OM)
+    print('Bertrand', BT, [cell(K2, i2['rows'] + rs * r, F0) for r in [BT['king']] + BT['p3']])
     print('part 3 looks: persons', len(p3)); print('alternate looks: rows', len(plan), 'alternatives added', n, 'characters', len(PICKS))

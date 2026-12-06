@@ -9057,3 +9057,29 @@ Found by comparing every hub table and message file against the game's regular r
   - Output: `000-005 Sha Lan Eishet Mahna Long arts.zip` next to the Obelisk slots; `000 Sha Lan Eishet Mahna Long
     arts.zip` next to the emulator slot. They include every earlier change to those slots this session.
 - Builds pkg45-47: 4 x problems [] 0, exit 0.
+
+## Outfit button: Bertrand's Part 1 look back at value 3 in Part 2; king alternate no longer hidden (owner 2026-12-06; untested in game)
+- Owner: "bertrand has the king alt outfit now, but his part 1 look is not in the rotation anymore?"; then "defaults: part 1
+  look in part 1, part 2 look in part 2, part 3 look in part 3".
+- Found (built AssetTable + assetsim-style simulation, row-order rule of 12-03):
+  - The vanilla row 1722 alternative [AID_ベルトラン, 2部, 進行_変化_第二部_ベルトランの姿を視認した] gives the king look in
+    Part 2 at every value without FWT3 (0-3), so value 3 never showed his Part 1 look there (true before the 12-06 alternate too).
+  - Value 5 adds FWT3 as well, so his later Part 3 rows 1723 (head) / 1727 (body) overrode the king row: value 5 showed
+    his Part 3 look, not the king.
+- p1rec/outfit_cycle_code.py (previous outfit_cycle_code.before_bertp1.py; in place, records p1rec/bak_ocycle/written.json,
+  IPS before this run p1rec/bak_ocycle/before_bertp1.ips): value 3 outside events also adds the per-person key FWP12.
+  Events count 3 as 2, so cutscenes never get it. "P3 55 ALT 6 ... words 488"; second run identical (IPS md5 ac37e223...).
+- p1rec/outfit_alt_data.py (previous outfit_alt_data.before_bertp1.py; package-time): new step BERTRAND (after ORCHEL_MAXIM):
+  - row 1722's 2部 alternative gets !FWP12 (only row in the table that tests FWP12);
+  - his own FWT3 rows 1723 (head HD_018y), 1724 (hair HR_018k), 1727 (body CD_018y), 1728 (quiver) get !FWALT in every
+    alternative. Not 1725 (cutscene face) nor 1726 (sword animation). Rows found by content, asserted.
+- Simulated (hub, body / head / hair), outside cutscenes:
+  - Part 1: values 0 / 1 / 3 CD_018 (Part 1), 4 CD_018y (Part 3), 5 CD_018v + HD_018x + HR_018v (king).
+  - Part 2 (flag set): 0 / 1 king (as vanilla), 3 Part 1 look (was king), 4 Part 3, 5 king (was Part 3).
+  - Part 3: 0 / 1 Part 3, 3 Part 1, 4 Part 3, 5 king (was Part 3).
+  - Cutscenes: unchanged (Part 1 / king / Part 3).
+- Checks: built AssetTable vs the previous build: only rows 1722-1724 / 1727 / 1728 differ, all Bertrand's
+  ([AID_ベルトラン, ...]); FWP12 only in row 1722. IPS: 320 changed records, all in bak_ocycle/written.json; no overlapping
+  records; every record of every p1rec/bak_*/written.json present. pkg48 (second attempt; the first stopped on this step's
+  own assert, empty list read as [] not None, fixed): 4 x "problems [] 0", exit 0.
+- Not verified in game.

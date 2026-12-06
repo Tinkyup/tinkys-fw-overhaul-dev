@@ -46,6 +46,11 @@ Owner 2026-12-05 follow-up: "Cutscenes should follow part" - while an event runs
 2 now follows the Part, so cutscenes show Part 1-2 looks in Parts 1-2 and Part 3 looks in Part 3. "Lyrah - still Lyrah
 default regardless of part": PID_FW_ライラー (衣装 hash, low 32 bits) gets FWT3 whenever v != 3 (3 = Raksha), in every
 Part and in cutscenes.
+Owner 2026-12-06 (Bertrand: "defaults: part 1 look in part 1, part 2 look in part 2, part 3 look in part 3", and his
+Part 1 look missing from the button): value 3 outside events also adds the per-person key FWP12 (FTp). Only rows that
+test FWP12 see it: outfit_alt_data.py gives the vanilla Part 2 king alternative [AID_ベルトラン, 2部, 進行_変化_第二部_
+ベルトランの姿を視認した] (row 1722) a !FWP12, so value 3 shows his Part 1 look in Part 2 too. During events v 3 counts
+as 2, so FWP12 is never added in cutscenes. Previous version outfit_cycle_code.before_bertp1.py.
 Base IPS, in place, records in p1rec/bak_ocycle/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -117,12 +122,13 @@ FT = [('L', 'FT'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str wzr,[sp,#0x10]
       ('L', 'FTv'), 'adrp x8,0x2273000', 'ldr x8,[x8,#0x900]', 'cbz x8,{FTd}', 'ldr w9,[sp,#0x10]', 'cmp w9,#3', 'b.lo {FTd}',
       'mov w9,#2', 'str w9,[sp,#0x10]',
       ('L', 'FTd'), 'ldr w9,[sp,#0x10]', 'cmp w9,#5', 'b.ne {FTe}'] + mov64(1, fnv('FWALT')) + ['bl {AK}',
-      ('L', 'FTe'), 'ldr w9,[sp,#0x10]', 'cmp w9,#4', 'b.eq {FTa}', 'cmp w9,#5', 'b.eq {FTa}', 'cmp w9,#3', 'b.eq {FTo}',
+      ('L', 'FTe'), 'ldr w9,[sp,#0x10]', 'cmp w9,#4', 'b.eq {FTa}', 'cmp w9,#5', 'b.eq {FTa}', 'cmp w9,#3', 'b.eq {FTp}',
       'ldr x9,[x19,#0x18]', 'ldr x9,[x9,#0x570]'] + LYR + [
       'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{FTo}', 'ldr w9,[x8,#0x3c]', 'cmp w9,#3',
       'b.ne {FTo}',
       ('L', 'FTa')] + mov64(1, fnv('FWT3')) + ['bl {AK}',
-      ('L', 'FTo'), 'ldp x29,x30,[sp],#0x20', 'ldr w8,[x22,#0xe2c]', 'b @0x7f0168']
+      ('L', 'FTo'), 'ldp x29,x30,[sp],#0x20', 'ldr w8,[x22,#0xe2c]', 'b @0x7f0168',
+      ('L', 'FTp')] + mov64(1, fnv('FWP12')) + ['bl {AK}', 'b {FTo}']   # value 3 outside events: forced Part 1-2 look key
 UI = [('L', 'UG'), 'ldr x9,[x8,#0x570]', 'cbz x9,{UGn}', 'b @0x149d82c', ('L', 'UGn'), 'b @0x149d88c',
       ('L', 'UC'), 'cmp w8,#1', 'b.eq {UC3}', 'cmp w8,#3', 'b.eq {UCp}', 'cmp w8,#4', 'b.eq {UCq}', 'b {UC1}',
       ('L', 'UCp'), 'ldr x9,[x19,#0x18]', 'ldr x9,[x9,#0x570]'] + chain(P3_PIDS, 'UC4') + [
