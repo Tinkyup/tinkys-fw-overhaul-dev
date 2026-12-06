@@ -9354,3 +9354,11 @@ Found by comparing every hub table and message file against the game's regular r
 - Order: run after eshmel_look_code.py and recruit_boons_code.py (they rebuild the IPS from older backups).
 - Not fixed: an Eshmel already saved blank (the player's Cai saves) stays blank; options (load-time copy, display-time
   hook, save edit) not done, waiting for the owner. The player's Seodora run has no save after Eshmel joined.
+
+## Saves: player's blank Eshmel given his look (owner 2026-12-06: "edit his saves directly"; untested in game)
+- `p1rec/eshmel_save_look.py <in dir> <out dir>` (never edits in place): adds the name / look block of the same save
+  set's prologue Eshmel (Route_Ism: name 'Eshmel', look 01 00 00 00 00, his stored avatar look too) to every Eshmel
+  record without one. Format copied from that record (`03 08 00 07 Eshmel 00` + look, before `05 <count>`), +16 bytes.
+- Player's slot 000 (bugged_eshmel_save.zip): Chapter_Kai_1_9, 1_10, 1_11, 1_12, Part_Kai_2 changed. Checks: re-read name
+  / look as above, class / level / stats / items / skills / counters unchanged, every other unit unchanged
+  (position-independent). Other 27 files byte-identical. Output: `deliver195/test/Eshmel fixed saves.zip` (not in git).
