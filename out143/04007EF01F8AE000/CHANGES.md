@@ -8804,3 +8804,11 @@ Found by comparing every hub table and message file against the game's regular r
     pass 99 like the others (cap already patched). Not tested in game.
   - **Order:** in-place script; run again after any script that rebuilds the IPS from an older backup.
 - README: the "Enemy levels follow your army" list has a dungeon line.
+
+## v1.8.1 released (owner 2026-12-06: "Push to a new version")
+- GitHub release v1.8.1 (tag at fe98acc, README 1.8.1), published 2026-12-06T09:10:42Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.1
+- Asset Tinkys.FW.Overhaul.v1.8.1.zip, 108338684 bytes; build log p1rec/pkg34.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.1.md. Contents (untested in game at release): dungeon encounters scale with the army on
+  every visit (dungeon_scale_code.py).
+- Branch claude/zen-rubin-6lsua1 pushed (fe98acc); main not updated.
