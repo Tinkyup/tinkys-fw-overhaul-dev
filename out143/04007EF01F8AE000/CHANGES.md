@@ -9238,3 +9238,22 @@ Found by comparing every hub table and message file against the game's regular r
   shields have no modelled grip: their inner face is used. Preview sheet: scratchpad whandle/prev/sheet.png.
 - Tools installed (apt, root): python3-pil, astcenc. Not verified in game: that the tint shows, that the added texture
   loads, the shader blend. Build pkg55: 4 x problems [] 0, exit 0; 60 files under Mods/romfs/Character/W, S.
+
+## Clear data: Part 3 slot written after beating the game (owner 2026-12-06; untested in game)
+- Owner: "Make it write units and inventory mounts battalions to part 3 clear data (DROP and NEVER write the squad number)
+  after beating the game".
+- Traced (research + re-check): Part 3 timeline エンディング ends with type 75 -> ProcMainSeq label 31 -> 0x6677F0 (then
+  MID_Clear_Message "Clear data saved..."). 0x6677F0 (only when snapshot 4, the final-battle snapshot, is valid) restores
+  it with 0x8B3D20(4, 0) and tail-calls 0x880A00 -> 0x87BF30(.., 1, 2) = the slot's Auto save. Snapshot (de)serialize sets
+  [[0x222EB08]+0x21] = 1, so GameUserData skips the clear-data member (+0xB0; save 0x71C9D4, load 0x71DC7C): clear data
+  written before the restore survives and is saved in Auto (not in Route / Part / Chapter files).
+- Mounts / battalions / items are unit fields copied by the record copy 0x6C5460 (mount +0x758, battalion slot +0x798..
+  (inferred), item block +0x33C); owner's Theodora roster: 23 of 89 records with a mount, 55 with a battalion.
+- p1rec/cd_gameclear_code.py (base IPS, in place, records bak_cdgameclear/written.json; run after cleardata_gear_code.py):
+  0x667854 'mov w0,#4' (right before the restore) -> bl GC (0x1560944, 83 words): UnitSupplyPart23's army walk (walk()
+  loaded from cleardata_gear_code.py) calls the slot-9 helper 0x186094C (0x8F9640(clear data +0x898, unit, 9)); then
+  'mov w0,#4', ret. Squad numbers: both record paths already go through cd_nosquad_code.py's stub. Second run same IPS.
+- The Part-change store (cleardata_gear_code patch B) is kept: it writes once when Part 3 begins (its docstring's
+  "every Part 3 chapter" was wrong); the game-clear store overwrites every unit still in the army.
+- README "Part 3 in the clear data" rewritten. Not verified: nothing between the final battle and label 31 changes units;
+  what 0x8F2280 (called after the restore) writes. Build pkg56: 4 x problems [] 0, exit 0.
