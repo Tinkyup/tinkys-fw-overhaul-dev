@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 1.8.2** · previous release: 1.8.1
+**Version: 1.8.3** · previous release: 1.8.2
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Maria becomes playable, many story characters can be recruited, all eight Flame Lords join in Part 3, and enemies scale with your army.
 
@@ -198,6 +198,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
   - Weapons last longer.
   - New item: *Solel's Permission*.
   - In Part 2, lootboxes replace the weapons you used to get each chapter.
+- **Weapon handles:** the generic weapons of every tier (Wooden, Bronze, Iron, Da Mina, Silver: swords, lances, axes, bows, gauntlets and shields) take the unit's primary colour on the grip, like the class mounts' armour.
 - **Capes on mounts** *(untested)*: capes are worn in every mounted class; the Guardian body's cape uses Eshmel's cloth setup, and the Ornius birds and their armour have fitted colliders so a rider's cape rests on the bird instead of passing through it.
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia (their capes no longer take the spear); Yanjin keeps his Diviner motions as The Avatar *(untested)*.
 - **Character looks:**
@@ -205,6 +206,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
   - If a run has no saved avatar look (for example a fresh route where he joins from the clear data), Eshmel gets the game's own default look instead of a generic body and helmet portrait *(untested)*.
   - Majide always wears his cape.
   - Castor and Maria have fixed looks.
+  - Maria uses her own idle poses only with magic or nothing equipped; with a sword, lance, axe, bow or gauntlet, and after a song or dance, she uses the standard idles *(untested)*.
 - **Perch:** when Eshmel observes a unit as the bird, units react with a voice clip and an expression. Units without a bird clip of their own (most of the added units) pick one of their own happy voice clips at random each time, the way the game's bird clips work, so their voice and expression vary like everyone else's. The added units also animate while they talk, like the game's own.
 - **Maps:** large deployment spots on maps in Parts 1 and 2 and on the side-story maps. Every map with deployment spots also has 4 extra normal spots, each checked against the map's terrain *(untested)*. **Skirmishes** have 8 deployment slots instead of 6 *(untested)*.
 
