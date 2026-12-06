@@ -9460,3 +9460,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Effects not traced: anything that reads an enemy's level after spawn sees the higher level (EXP the player gets for a
   kill, level-based checks); skills from learnsets are not added for the extra levels (learned at creation).
   Not verified in game. package.sh release (pkg68): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
+
+## Enemy Level Bonus for skirmish enemies (2026-12-06, owner: "still not working ... at +40" on a wild Lv 106 wolf / "It was a skirmish")
+- "+40" in the menu = the Boons Double Bonus folder doubling the shown value; the reader uses レベル (+20).
+- Checked in code: skirmish units are built by 0x1364AA0 -> 0x9A38E0 in a scratch unit on the stack (0x6D8AD0 type 1 /
+  0x6DE600 type 2) and copied into the list. 0x9A38E0, 0x6D8AD0, 0x6D2FF0, 0x6D8D30, 0x6D9C40 never call the Hard bonus
+  (0x6D8460 / 0x6D9300 / 0x6D8F40), so skirmish units never had Hard's bonus (base game too). Variable 0x2B is
+  難易度_強化_レベル差 (0x2A 難易度_弱体_レベル差), present in the vanilla and mod Variable.bin.
+- New p1rec/skirmish_level_code.py (base IPS, in place, 101 records, p1rec/bak_skirmlv/written.json, IPS backup base.ips):
+  0x9A39D8 (both build paths meet; unit at sp complete, not yet copied) -> stub 0x197EE4C: Hard only
+  ([[0x220AB10]+0xD] == 2, the byte deploy loops copy into unit +0x270), w16 = fwsw.el_sub copy (0x1989494); if != 0:
+  level byte +0x1F2 += w16 (max 255) and 0x6D8F40(unit, w16) for the stats; then the replaced 'ldp x23, x8, [x19, #0x10]'.
+  The game's +5 is not added to skirmish units. Independent of the other code scripts (own records only); second run
+  identical. Not verified in game. package.sh release (pkg69): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
