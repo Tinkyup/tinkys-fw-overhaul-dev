@@ -9032,3 +9032,28 @@ Found by comparing every hub table and message file against the game's regular r
 - Not changed: the Abilities menu / battle unit window personal sections (kind-10 walk 0x6D9940, ability_views_code.py)
   may show the tier too; not checked on screen.
 - Build pkg47: 4 x problems [] 0, exit 0.
+
+## Learnsets: Sha Lan Frozen Spears, Eishet Underworld Viscera, Mahna Hexblades, Long Magic Combo / Mystic Blow (owner 2026-12-06; approved; untested in game)
+- Owner: "Sha lan should learn the two frozen spears / Eishet should also learn underworld viscera" (choices "Replace
+  ranks 3 and 5", "Lv 1, extra row"); "Mahna should learn both hexblades / Long should learn magic combo and mystic blow"
+  (choices "Add as extra rows" for both; ranks as the vanilla lists use them).
+- p1rec/shalan_eishet_learn.py (Growth.bin, always from backup p1rec/bak_shaeish/Growth.bin; second run same file):
+  - LID_サラン lance rank 3 Tempest Spear -> Frozen Spear (SID_氷槍), rank 5 Protective Spear -> Frozen-Spear Slice.
+  - LID_イシエト + row Lv 1 SID_冥府の臓物 (copy of Mahna's row; her class Eternal has axe 5 / cap 11).
+  - LID_マーナ + sword 7 Hexblade (after Mist Reaper), + sword 9 Greater Hexblade (after Dark Ray).
+  - LID_ロン + fist 7 Mystic Blow (after Spirit Fist), + fist 9 Magic Combo (after Assassin's Fist).
+  - New rows copy the list's own row at that type / rank (pointers +8 / +40 only), new unique row ids, lists renumbered.
+    Checks: every other list decodes equal to the backup; indices, list names, unique ids. The story / enemy PIDs that
+    share these LIDs change too.
+- Saves (copies; inputs untouched), on top of the slot 000 Lightning Axe output and the 001-005 / 007 / emulator Nydine
+  outputs:
+  - p1rec/shalan_eishet_saves.py: Sha Lan's old ids swapped in place (tag 67) in learned / equipped lists (106-110 per
+    slot); Eishet's learned list + Underworld Viscera (26-27 records per slot).
+  - p1rec/mahna_long_saves.py: a record gets Hexblade / Mystic Blow only if it already learned its list's rank-7 art
+    (Mist Reaper / Spirit Fist), Greater Hexblade / Magic Combo only with the rank-9 art (Dark Ray / Assassin's Fist):
+    mastery exp -> rank not decoded. 52-54 lists per slot.
+  - Snapshot check in both (only those lists of those units differ). Slots 006 (Global only) / 007 (early chapters, no
+    such units) unchanged.
+  - Output: `000-005 Sha Lan Eishet Mahna Long arts.zip` next to the Obelisk slots; `000 Sha Lan Eishet Mahna Long
+    arts.zip` next to the emulator slot. They include every earlier change to those slots this session.
+- Builds pkg45-47: 4 x problems [] 0, exit 0.
