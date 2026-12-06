@@ -9306,3 +9306,12 @@ Found by comparing every hub table and message file against the game's regular r
 - Checks on all 31 files: every other unit object equal (position-independent copies), each party list changed in
   exactly one entry, his records at 140. Global, the 'Auto - Copy' files and .bak copied as is.
   Output '000 Gilchris horse bond.zip' next to the Obelisk slots; slot folder not touched.
+
+## v1.8.3 released (owner 2026-12-06: "fixed, push this to release")
+- Owner confirmed the weapon handles show the unit colour ("fixed") after the whitelist fix (3c8c238).
+- GitHub release v1.8.3 (tag at 8143cd7, README 1.8.3), published 2026-12-06T19:36:46Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.3
+- Asset Tinkys.FW.Overhaul.v1.8.3.zip, 117700538 bytes; build log p1rec/pkg60.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.3.md (weapon handles in the unit colour, Part 3 clear data written after beating the
+  game, Maria idle fixes, Bertrand Part 3 outfit button). Save edits (Solel, Gilchris horse, Part 3 Lv 99 army) are
+  owner-only and not in the notes. README: weapon handle line added (tested), Maria idle line added (untested).
