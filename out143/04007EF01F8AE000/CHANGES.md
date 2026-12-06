@@ -8915,3 +8915,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Follow-up (owner: "Blacksmith's path hammer is missing the effect on the bottom left"): the source's effect streaks kept
   (left vertical streak, lower-left diagonal streaks, the small one by the fist; seeds added); pieces that vanish under a
   3x3 erosion (1-2 px streaks) are drawn from the source coverage, not smoothed away. Build pkg42: 4 x problems [] 0, exit 0.
+
+## Icons: redesign of borrowed ability icons - pilot (owner 2026-12-06; preview only, nothing in the game files yet)
+- Owner: "redesign all abilities' icons that used borrowed icons. The redesign should be on point and clear and smooth";
+  choices: pilot of 8 first, "Match source family" (keep each borrowed icon's colours / frame, new symbol).
+- Inventory (Skill.bin mod rows with a name, field 表示アイコン): 197 rows show an unrelated vanilla ability's icon (145 distinct
+  designs once tiers / Prestige / [h] share: 82 unique-class, 22 class, 41 personal/other); ~30 more designs use generic
+  icons from Icon_System.arc (IconSkill_Sword / Bow / Black / White, IconBlazeArts_HellPoint songs, IconSkill_Enemy,
+  OnMap_IconBadStatus_*); 86 rows show their own base skill's icon (tiers / Prestige; vanilla does the same) - not counted.
+  Icon_System names carry the suffix ^q and are RGBA 40x40 (fmt 0x0b06); Icon_Skill ones BC7 (0x2006).
+- New iconjob/redesign.py: background of the borrowed icon with its picture refilled along its structure (diagonal /
+  radial / ring / vertical key), new symbol from an 8x-supersampled vector drawer. Pilot: Edge Mastery (sword + crit gleam),
+  Healing Wings (wings + sparkle), Divinium Plating (breastplate), Quartermaster (sword + infinity), Whirlwind (tornado),
+  Devoted Tide (wave + heart), Puppet Strings (marionette, map-status style), Song of Passion (note + flame, art orb).
+  Preview deliver195/icon redesign pilot.png (top: current, bottom: new).
+- Not traced: whether a combat art row can show an Icon_Skill texture through 表示アイコン (vanilla arts only name Icon_System
+  textures); new art icons would go into Icon_System.arc.
