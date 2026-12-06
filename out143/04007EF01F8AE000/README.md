@@ -33,6 +33,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 
 - **Dismounted classes** have the same growth rates as their mounted versions.
 - **Charioteer** growths are raised to 80. **Priest's** growth total is lowered to 60.
+- **Class growth paths:** like Elephant Rider's Path, three classes gain growth from level 45: *Caladrius's Path* (HP+5, Str+10, Mag+15, Spd+10, Res+10), *Dancer's Path* (Dex+10, Spd+15, Lck+10, Cha+15) and *Blacksmith's Path* (HP+5, Str+15, Mag+15, Dex+15). Caladrius no longer has Combat Arts +1 *(untested)*.
 - **Every class is a default class** for every unit. Units keep their default outfit in every class unless you pick another look with the outfit button.
 - **Class abilities:** every unit has its own unique class ability, shown under the class category, for its signature class (the class it has in the save pack). Each combines two mechanics picked for that character, e.g. Halvin as Battlemaster *Tumbler's Exit* (move 3 after combat; a kill grants Crit+20 for the next combat), Fortuna as The Apsara *Time Slip* (attacks first on enemy phase; follows up before the counter), Anatolia as Awakened *Meridian Flame* (extra Blaze Gauge when attacking; Avo aura). It stops working if the unit changes class *(untested)*.
 - **White magic** can be used by Caladrius, Badhbh Cath, Blacksmith and The Cavalier. **Dancer** can use black magic. Badhbh Cath can also use gauntlets and Valkyrium swords.

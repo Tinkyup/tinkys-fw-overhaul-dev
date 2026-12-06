@@ -8845,3 +8845,25 @@ Found by comparing every hub table and message file against the game's regular r
 - Owner approved the shorter wording for those 10 ("Approve", 2026-12-06): new p1rec/help_reword.py (in place, idempotent;
   backup p1rec/bak_helpreword/USen_Skill.msbt.zst; only the 10 labels differ from it; each fits 3 lines at 1101 units).
   Run after help_wrap.py; help_wrap.py skips these labels in its word check. EN only (the CN texts already fit).
+
+## Class growth paths: Caladrius, Dancer, Blacksmith; Caladrius loses Combat Arts +1 (owner 2026-12-06; approved; untested)
+- Request: "add caladrius' path (mag, spd focused), dancer's path (spd, cha focused) and blacksmith's path (str, mag, dex
+  focused) for each class based on war elephant. Remove combat art +1 for caladrius". Approved numbers: Dancer / Blacksmith
+  as proposed; Caladrius "+15 mag, +10 str, +10 spd, +5 HP, +10 Res"; removal "Approve".
+- Model read: SID_戦象兵の道 (Elephant Rider's Path) + SID_[e]戦象兵の道[LV45]: timing 2, 引数1 1015 (level) 比較 4 (>=) 45,
+  growth HP/Str/Dex/Def/Res +10 (Skill fields 108-118); base-game rows, unchanged. Condition codes as logged in
+  "Saves: clear data Lv 99" (formula reproduced 85 of 86 records); before/after-level-up timing not traced.
+- New p1rec/class_paths.py (backups p1rec/bak_classpaths/: Skill.bin, Job.bin, USen/CNzh Skill.msbt.zst; always rebuilds
+  from them): clones of both rows per class, growth fields set, condition kept; help label MSID_H_ElephantRoad (same text);
+  new names MSID_FW_CaladriusRoad / DancerRoad / BlacksmithRoad = Caladrius's Path / 神鸵兵之道, Dancer's Path / 舞者之道,
+  Blacksmith's Path / 锻造师之道.
+  - SID_FW_神鸵兵の道: HP 5, Str 10, Mag 15, Spd 10, Res 10. SID_FW_舞者の道: Dex 10, Spd 15, Lck 10, Cha 15.
+    SID_FW_鍛冶師の道: HP 5, Str 15, Mag 15, Dex 15 (each +50 total, as the Elephant's).
+  - Job 所持スキル: path after the last named ability on JID_カラドリオス / JID_カラドリオス下馬 / JID_踊り子 / JID_鍛冶師;
+    SID_戦技装備＋１ removed from both Caladrius rows. skill_tiers_fix [] 0, check_class_abilities [] (849 rows).
+  - Checks vs backup: only those 4 Job lists differ; Skill.bin has the 6 new rows and every old row unchanged.
+- Not done / not verified: saves. A Caladrius unit with 2 more arts equipped than its new limit was not checked (the
+  emulator save slots were not found on this PC; the pack ships no saves); how the game treats extra equipped arts was not
+  traced. No-difficulty reference tree: these are mod skills, so make_nodiff.py (base-game skills' growths only) leaves
+  them; growth rates are not switched in game (owner's choice).
+- README: class growth paths line.
