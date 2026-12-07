@@ -9723,3 +9723,13 @@ Found by comparing every hub table and message file against the game's regular r
 - sc0013_levels.py (backup bak_sc0013/): the 16 PID_SC00_13_* rows back to the base game's 3 / 4 / 5. The rest of the blanket
   +10 is unchanged, waiting for the owner.
 - package.sh release: 4 x problems [] 0, exit 0 (pkg83.log). exefs changed: Set up needed. Not tested in game.
+
+## Blanket +10 enemy level offset removed; prestige always supersedes (2026-12-07; owner: "1. Yes 2. Yes prestige always supersedes?")
+- p1rec/enemy_offset_base.py (backup and row list bak_offset10/): 2003 Person rows 相対成長 back to the base game's value (each
+  was exactly +10). Kept at +10: the player's summons (Leda's beast, Anatolia's two Titanis, PID_FW_召喚_マミー) and the five
+  PID_竜化_* rows. Not touched: rows the base game has at a fixed level (duels, side stories) and the Part 1 map rows.
+  Guest copies and neutral characters with the same +10 drop too.
+- p1rec/prestige_supersede.py (backup bak_supersede/): all 130 lower tiers (種類 10 / 1) of the 89 prestige abilities now list the
+  prestige in 無効スキル (83 added; 47 had it). No prestige grants or needs one of them (checked). Run after prestige_skills.py.
+- Only those cells differ from the backups; second runs identical. package.sh release: 4 x problems [] 0, exit 0
+  (pkg84.log); synced, no further exefs change. Not tested in game.
