@@ -9551,3 +9551,17 @@ Found by comparing every hub table and message file against the game's regular r
   lsl #1 ; b back (fwsw.make_gaps2 0x1900000-0x1A00000). At 0x9EC2E4 (w0 from [x0]) the kind goes to w16 (the getter
   returns at once). Flags not live after any site (checked). The apply-routine records are unchanged. 66 words; folder
   43 -> 77 records. Stubs read back. Not verified in game.
+
+## Map preview enemy level includes the Enemy Level Bonus (2026-12-07, owner: "the levels are working but in map preview it is not updated")
+- Found in code: the battle hint / map preview 0x16DA000 -> 0x15C7180 prints one enemy level in pane 'T_Lv', computed from
+  the battle row, not from units: fixed level (+0x112) or the army base ([[0x220AB10]+0x44]) + offset (+0x111), clamped
+  1..99 (0x15C71D8-0x15C71F4 -> w21; printed at 0x15C722C). Same formula at 0x16840E0 (0x168426C-0x168427C -> w1, passed
+  to 0x1683430; caller and screen not identified). Neither adds the Hard bonus (units only, HC / HD).
+- New p1rec/preview_level_code.py (base IPS, in place, 120 words, records p1rec/bak_prevlv/written.json, first-run IPS
+  backup base.ips): 0x15C71D8 / 0x168426C 'cmp w8, #1' -> PA / PB: difficulty byte != 0 (Hard; Lunatic) and boon value
+  (own fwsw.el_sub copy) != 0 -> level += boon, clamp 1..255, continue after the game's clamp; else the replaced cmp.
+  x16 / x17 unused in both functions (checked), x30 saved by both prologues. Stubs read back; second run identical; no
+  overlap with any folder IPS. Order: run again after any script that rebuilds the base IPS from an older backup.
+- package.sh release (pkg73, also covers the Solel and Boons Double Bonus fixes): 4 x "problems [] 0", exit 0; zip IPS
+  (base and folder) and Hub_000 equal out143's.
+- Inferred that this 'T_Lv' pane is the preview the owner means; not verified in game.
