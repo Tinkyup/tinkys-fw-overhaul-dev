@@ -9956,3 +9956,13 @@ Found by comparing every hub table and message file against the game's regular r
 ## Iron Shield: front emblems take the unit colour (owner 2026-12-07: "Just Iron"; untested in game)
 - weapon_handle_models.py ACCENT gets S_001 (the orange discs and sun); S_001 rebuilt, S_003 / S_004 output unchanged. The other shields in
   the mock-ups (S_005-S_008, S_098, S_099) and S_306 keep the game's colours by the owner's choice. Build log pkg104.log. No exefs change.
+
+## Counter at any range with a melee gauntlet: animation slots corrected, Tahonia and Mu (owner 2026-12-07: "Tahonia coiled strike when countering from more than 1 range with gauntlet there is no animations"; untested in game)
+- The 2026-11-26 row AB_993FA_W5 only filled AttackR, assumed to be the ranged attack. It is the running strike (battle motion 走; clips
+  have Signal_Hit, no Signal_Shoot). Clips with Signal_Shoot are AttackM* and AttackS*; the gauntlet rows have no AttackM clip.
+- New p1rec/anyrange_gauntlet.py (backup bak_anyrange/): AttackM1-3 / MC and AttackS1-3 / SC = the advanced-class punches; AttackR empty again.
+  Diff: only those 9 fields of that row; second run identical. Rings and guns keep their own clips (the AssetTable rows exclude them).
+- Inferred from the clips and from Mars's range-2 case (2026-11-23), not from code: which of the two slot groups the game takes (both
+  filled). Not known: how a punch clip plays from 2+ spaces. Build log pkg105.log. No exefs change.
+- Found, not changed: Brave-Assist Stance and Caretaker Stance help says 2 spaces, the mod's ＋ tiers they grant reach 3; with the Lv 100
+  prestige (already 3 spaces, switches the ＋ tier off) Patch-Up / Brave-Assist / Caretaker Stance add nothing.
