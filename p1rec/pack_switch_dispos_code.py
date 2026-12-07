@@ -64,7 +64,7 @@ assert not [i for i in FN if 0x6bb228 <= i.address < 0x6bb24c and re.match(r'[xw
 for a, rb, ret in ((0x6d8544, 0x6d8540, 0x6d85d0), (0x6d93e4, 0x6d93e0, 0x6d9470)):
     chk(rb, 'ldr w1, [x0, #0x20]'); chk(a, 'b #%#x' % ret); chk(ret, 'mov x0, x19'); chk(ret + 4, 'bl #0x6d8f40')
 FOLDER = R + 'Hard Enemies +10 Levels/exefs/%s.ips' % bid
-for a in (0x6bb14c, 0x6bb24c, 0x6d8544, 0x6d93e4, 0x6d84c4, 0x6d9364): assert cover(a) is None, hex(a)
+for a in (0x6bb14c, 0x6bb24c, 0x6d8544, 0x6d93e4, 0x6d84c4, 0x6d9364, 0x6d84ec, 0x6d938c): assert cover(a) is None, hex(a)
 G = Gaps(0x1400000, 0x1c00000)
 code = {}
 def data(bs):
@@ -83,13 +83,31 @@ chk(0x6d8480, 'mov x19, x0'); chk(0x6d931c, 'mov x19, x0')
 # Owner 2026-12-06 ("slider is not working at all", wild wolf in a skirmish): 0x6D8460 / 0x6D9300 return at once when the
 # unit has SID_難易度_無効 (skill table 0x22197A0 +0x1FC, filled at 0x7CC638; +0x1F4 弱体, +0x1F8 強化) - checked at
 # 0x6D84C0 / 0x6D9360 'bl 0x849E00; tbnz w0, #0, <epilogue>'. Those units (e.g. wild monsters) never reached HA / HB.
-# IA / IB: the exit still goes to the epilogue, but on Hard (unit +0x270 == 2, set before both calls) the boon's levels
-# are added to the level byte and 0x6D8F40(unit, w16) gives the stats; no game +5, no Hard skill (they stay vanilla
-# otherwise). x30 saved by both prologues; return value unused by every caller (0x6D834C, 0x73E704, 0x7448DC, 0x1051CD8).
-def IMM(t, cont, out, ELVA):
+# IA / IB: immune units on Hard or Lunatic (unit +0x270 != 0, set before both calls) get the boon's levels on the level
+# byte and 0x6D8F40(unit, w16) for the stats; no game bonus, no Hard skill (they stay vanilla otherwise). Old max HP is
+# taken first (0x6DEC50, as 0x6D84D8 / 0x6D9378 do, into w20 - callee-saved in both prologues) and they then continue at the
+# game's HP fix-up (0x6D8A4C / 0x6D9480), so current HP rises with max HP. Not applied (Normal, boon 0): original epilogue.
+# x30 saved by both prologues; return value unused by every caller (0x6D834C, 0x73E704, 0x7448DC, 0x1051CD8).
+# Fix 2026-12-07 (owner: "nothing changes" with the boon OFF vs +20): the difficulty byte is 0 = Normal, 1 = Hard,
+# 2 = Lunatic (unused, empty text): checked in the lower-difficulty dialog 0x169BA10 (current byte 1 shows MID_Difficulty_Hard,
+# 2 MID_Difficulty_Lunatic; new = byte - 1, names table 0x20B7D88 = Normal / Hard / Lunatic). 0x6D8460 / 0x6D9300 give Hard
+# no bonus at all (0x6D84EC / 0x6D938C 'cbnz w8' -> HP fix-up); only Lunatic reaches the 強化 branch, so HA / HB and the old
+# 'cmp w8,#2' in IA / IB never ran in play. HC / HD replace those cbnz: Hard -> boon levels + stats, then the HP fix-up.
+# Previous version .before_hardidx.py.
+def IMM(t, cont, out, hp, ELVA, pre):
     return [('L', t), 'and w9,w0,#1', 'cbnz w9,{%sy}' % t, 'b @%#x' % cont,
-            ('L', t + 'y'), 'ldrb w8,[x19,#0x270]', 'cmp w8,#2', 'b.ne {%so}' % t, 'bl @%#x' % ELVA, 'cbz w16,{%so}' % t] + LV(t) + [
-            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'o'), 'mov w0,#1', 'b @%#x' % out]
+            ('L', t + 'y'), 'ldrb w8,[x19,#0x270]', 'cbz w8,{%so}' % t, 'bl @%#x' % ELVA, 'cbz w16,{%so}' % t] + pre + [
+            'mov x0,x19', 'bl @0x6dec50', 'mov w20,w0'] + LV(t) + [
+            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', 'b @%#x' % hp, ('L', t + 'o'), 'mov w0,#1', 'b @%#x' % out]
+def HARD(t, normal, hp, ELVA):
+    return [('L', t), 'cbnz w8,{%sy}' % t, 'b @%#x' % normal, ('L', t + 'y'), 'bl @%#x' % ELVA, 'cbz w16,{%so}' % t] + LV(t) + [
+            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'o'), 'b @%#x' % hp]
+chk(0x6d84d8, 'bl #0x6dec50'); chk(0x6d84e0, 'mov w20, w0'); chk(0x6d84e4, 'cmp w8, #2'); chk(0x6d84e8, 'b.eq #0x6d851c')
+chk(0x6d84ec, 'cbnz w8, #0x6d8a4c'); chk(0x6d84f0, 'mov w0, #0x2a'); chk(0x6d8a4c, 'add x1, x29, #0x1c'); chk(0x6d8a60, 'subs w8, w0, w20')
+chk(0x6d9378, 'bl #0x6dec50'); chk(0x6d9380, 'mov w20, w0'); chk(0x6d9384, 'cmp w8, #2'); chk(0x6d9388, 'b.eq #0x6d93bc')
+chk(0x6d938c, 'cbnz w8, #0x6d9480'); chk(0x6d9390, 'mov w0, #0x2a'); chk(0x6d9480, 'add x1, x29, #0x18'); chk(0x6d9494, 'subs w8, w0, w20')
+chk(0x6d8470, 'stp x20, x19, [sp, #0x30]'); chk(0x6d9310, 'stp x20, x19, [sp, #0x30]')
+assert bytes(mem[0x1af6e09:0x1af6e1d]) == b'MID_Difficulty_Hard\0' and struct.unpack_from('<3Q', mem, 0x20b7d88) == (0x1adf675, 0x1af6e09, 0x1b2875a)
 chk(0x6d84c0, 'bl #0x849e00'); chk(0x6d84c4, 'tbnz w0, #0, #0x6d8abc'); chk(0x6d84c8, 'add x1, x29, #0x1c')
 chk(0x6d9360, 'bl #0x849e00'); chk(0x6d9364, 'tbnz w0, #0, #0x6d94f0'); chk(0x6d9368, 'sub x1, x29, #4')
 chk(0x6d8abc, 'ldp x20, x19, [sp, #0x30]'); chk(0x6d94f0, 'ldp x20, x19, [sp, #0x30]')
@@ -106,7 +124,9 @@ it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff),
 labels, c2 = G.assemble(it); code.update(c2)
 # IA / IB in the denser 0x1900000 area (the 0x1400000 chain is too spread out for their conditional branches)
 G2 = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000)
-l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, labels['ELV']) + IMM('IB', 0x6d9368, 0x6d94f0, labels['ELV']))
+PA = ['add x1,x29,#0x1c', 'mov w2,#1', 'strb wzr,[x29,#0x1c]']; PB = ['sub x1,x29,#4', 'mov w2,#1', 'sturb wzr,[x29,#-4]']
+l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, 0x6d8a4c, labels['ELV'], PA) + IMM('IB', 0x6d9368, 0x6d94f0, 0x6d9480, labels['ELV'], PB) +
+                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELV']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']))
 assert not set(c3) & set(code); code.update(c3); labels.update(l2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)
@@ -114,6 +134,8 @@ code[0x6d8544] = b(0x6d8544, labels['HA'], False)
 code[0x6d93e4] = b(0x6d93e4, labels['HB'], False)
 code[0x6d84c4] = b(0x6d84c4, labels['IA'], False)
 code[0x6d9364] = b(0x6d9364, labels['IB'], False)
+code[0x6d84ec] = b(0x6d84ec, labels['HC'], False)
+code[0x6d938c] = b(0x6d938c, labels['HD'], False)
 new = {}
 for a, x in code.items():
     o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(struct.pack('<I', x))

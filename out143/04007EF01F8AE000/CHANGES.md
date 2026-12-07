@@ -9509,3 +9509,26 @@ Found by comparing every hub table and message file against the game's regular r
 - Notes: release/changelog_1.8.5.md (Enemy Level Bonus: real levels, units with SID_難易度_無効, slider crash and display
   fixes; water reflections in the SSR folder; Original Difficulty note). README boon lines rewritten (previous
   p1rec/README.before_185.md). Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Fix: Enemy Level Bonus never ran on Hard - difficulty byte 1 = Hard, not 2 (2026-12-07, owner: Lv 106 commander unchanged; "nothing changes" with the boon OFF vs +20)
+- Found in code: the difficulty byte ([[0x220AB10]+0xD], copied to unit +0x270) is 0 = Normal, 1 = Hard, 2 = Lunatic.
+  Checked in the lower-difficulty dialog 0x169BA10: current byte 1 shows MID_Difficulty_Hard, 2 MID_Difficulty_Lunatic, and
+  the new value is byte - 1 (names table 0x20B7D88 = Normal / Hard / Lunatic); 0 = "already lowest". Lunatic's System.msbt
+  texts are empty (unused). Person 難易度差分 slots are indexed by the same byte (pack_switch_diffrows_code.py), slot 1 = Hard.
+- So in 0x6D8460 / 0x6D9300: Normal (0) -> variable 0x2A (弱体), Hard (1) -> no bonus at all (0x6D84EC / 0x6D938C
+  'cbnz w8' straight to the HP fix-up), Lunatic (2) -> variable 0x2B (強化, the "+5") and the SID_難易度_強化 grant.
+  Consequences found: the game's Hard has no level bonus; HA / HB, the old 'cmp w8,#2' in IA / IB, the old "Hard Enemies
+  +10 Levels" folder (variable 0x2B) and the Hard grant at 0x6D85D8 (pack_switch_hard_code.py) only run on Lunatic, so
+  never in play. Earlier notes calling 0x2B "the game's Hard +5" were wrong. Not changed here: the 0x6D85D8 grant.
+- p1rec/pack_switch_dispos_code.py (previous .before_hardidx.py; in place, 246 -> 298 words): new HC / HD at 0x6D84EC /
+  0x6D938C (Hard): boon levels on the level byte (max 255) + 0x6D8F40(unit, w16), then the game's HP fix-up (0x6D8A4C /
+  0x6D9480, w20 = old max HP from 0x6D84E0 / 0x6D9380), so current HP rises with max HP. IA / IB now apply on Hard and
+  Lunatic (+0x270 != 0), take the old max HP first (0x6DEC50 with the same arguments as 0x6D84C8 / 0x6D9368, into w20,
+  callee-saved) and continue at the HP fix-up instead of the epilogue. Normal unchanged. HA / HB unchanged (Lunatic only).
+  IPS read back (87 words differ, none removed); second run identical.
+- p1rec/enemy_level_boon.py (previous .before_hardidx.py): help text without "on top of the +5": USen "Extra levels for
+  enemies on Hard." / CNzh "困难难度下敌军追加的等级。" (lines 2-3 unchanged). README boon and Hard lines corrected (previous
+  p1rec/README.before_hardidx.md).
+- package.sh release (pkg72): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
+- Not verified in game. Not checked: whether the Hard buff multipliers in the README (SID_FW_難易度_強化 from the classes'
+  敵軍スキル lists) depend on the difficulty.

@@ -5,7 +5,8 @@ Reward.bin 因果報酬: kind 68 (key 8章以降, static name list 0x1FD9C48[68-
 = levels 1..21, 値 0..20 (the extra levels = レベル - 1), 演算 2, 報酬名 MID_Sys_Increase_Value ('+' + number, as the
 game's +1 / +2 boons), cost 0, クリア数 0, key on the first row only, ids consecutive (as the game's multi-level boons).
 Placed right after Original Difficulty (6章以降); the rows behind it move down (+0x10 = row position renumbered).
-Not bought (レベル 0) = the default +5 (enemy_level_boon_code.py / fwsw.el_sub). Achievement.msbt USen / CNzh name + help.
+2026-12-07: help text no longer says 'on top of the +5' (the game gives Hard no level bonus; its +5 variable is for the
+unused Lunatic difficulty; see pack_switch_dispos_code.py). Not bought (レベル 0) = the default +5 (enemy_level_boon_code.py / fwsw.el_sub). Achievement.msbt USen / CNzh name + help.
 Backups p1rec/bak_enemylv/. Idempotent (a run on its own output changes nothing)."""
 import sys, struct, os, shutil, zstandard
 sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude/gd')
@@ -75,8 +76,8 @@ assert [new[r][:8] for r in me] == [['MATID_Reward_' + TAG, 'MID_Sys_Increase_Va
 assert all(struct.unpack_from('<H', K.data, rows + rs * r + 0x10)[0] == r for r in range(cnt))
 print('rows', me[0], '-', me[-1], 'of', cnt, new[me[0]])
 # ---- text
-TX = {'USen': ('Enemy Level Bonus', 'Extra levels for enemies on Hard, on top of the +5.\nLeft / Right or A: change by 1 (0 to 20).\nNot set: +5. OFF: +0. Applies from the next map.'),
-      'CNzh': ('敌军等级加成', '困难难度下敌军在+5级之外追加\n的等级，左右键或确认键调整（0～20）。\n未设定时+5，关闭时为0。')}
+TX = {'USen': ('Enemy Level Bonus', 'Extra levels for enemies on Hard.\nLeft / Right or A: change by 1 (0 to 20).\nNot set: +5. OFF: +0. Applies from the next map.'),
+      'CNzh': ('敌军等级加成', '困难难度下敌军追加的等级。\n左右键或确认键调整（0～20）。\n未设定时+5，关闭时为0。')}
 C = zstandard.ZstdCompressor(level=19)
 for lang, (name, hlp) in TX.items():
     lim = 55 if lang == 'USen' else 24
