@@ -9760,3 +9760,14 @@ Found by comparing every hub table and message file against the game's regular r
 - Owner also asked to model Fianna on Sha Lan's personal (SID_引き留め役, PID_サラン): fianna_react_code.py already uses that
   mechanism (攻撃 32 on the action's skill); the owner's exe (07:31) predates it. No change.
 - package.sh release: see pkg86.log; synced; no further exefs change. Not tested in game.
+
+## Monsters back to 400 / 450 / 500; the older x1.2 on enemy growths removed (2026-12-07; owner: "Monsters shouldn't drop as they are not over leveled / Remove the 20% boost from older mod")
+- p1rec/enemy_growth_lower.py extended (previous enemy_growth_lower.before_monsters.py; same backups bak_growthlower/). Both tables
+  were first put back from those backups, then the script was run twice with the same result; no other cell differs.
+- Job.bin: 39 monster classes (rank 0 except JID_無職) keep 400 / 450 / 500 (18 / 5 / 16); 85 others 300 / 350 / 400 (23 / 24 / 38).
+- Person.bin: 325 non-monster rows without the roster flag whose own growths were the base game's x1.2 are back to the base
+  game's values (named enemies, and soldier / bandit / mage rows such as PID_DN_*; list bak_growthlower/x12.json). Two of them,
+  PID_WD_エスメラルダ代理 and PID_WD_ミカエラ代理, are placed on both sides.
+- Kept at x1.2: 192 monster rows, and 86 rows placed only on the player's side (guests). Lyrah's dragon PID_SC00_14_ライラー竜
+  counts as a monster and also keeps its +10, so 192 of the 193 named enemies lost the +10.
+- README updated (previous p1rec/README.before_growthmonsters.md). package.sh release: see pkg87.log; no exefs change. Not tested in game.
