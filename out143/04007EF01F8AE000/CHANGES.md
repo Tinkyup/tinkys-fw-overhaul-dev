@@ -9550,4 +9550,4 @@ Found by comparing every hub table and message file against the game's regular r
   rebuilds from the backup, idempotent): those 8 stubs become ldrb kind [row+0x38] ; cmp #68 ; ldrb 値 ; b.eq back ;
   lsl #1 ; b back (fwsw.make_gaps2 0x1900000-0x1A00000). At 0x9EC2E4 (w0 from [x0]) the kind goes to w16 (the getter
   returns at once). Flags not live after any site (checked). The apply-routine records are unchanged. 66 words; folder
-  41 -> 77 records. Stubs read back. Not verified in game.
+  43 -> 77 records. Stubs read back. Not verified in game.
