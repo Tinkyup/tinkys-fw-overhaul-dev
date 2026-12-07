@@ -9906,3 +9906,15 @@ Found by comparing every hub table and message file against the game's regular r
   every caller). The game's own rolled skills with the same effects have both bits set, or flash through a helper row.
 - Unchanged, flash through a helper row: Python Technique, Direct Hit, Unifier's Majesty, Divine Forge.
 - Run it again after any script that rebuilds those rows. Not tested in game. Build log pkg99.log. No exefs change.
+
+## Icons: the bonds and the other personal-ability rows redesigned (2026-12-07; owner: "there are still icons that use duplicated other skills - like the bond icons?")
+- The 2026-12-06 redesign skipped SID_[e] rows, so the display rows under Personal Abilities still borrowed icons (all bonds: Silver Maiden's).
+- 86 new icons, same toolkit: iconjob/rd/bonds.py (23 bonds, one shared amber background) and personals.py (63). Partners whose bond has the
+  same name share its icon. Preview: deliver195/icon redesign bonds and personals.png.
+- iconjob/rd/install2.py (backups p1rec/bak_rdicons2/): textures IconRD_B00-22 / IconRD_P00-62 appended to Icon_System (668 -> 754, the 668
+  unchanged, every name resolves); Skill.bin 表示アイコン of 98 display rows and 140 helper rows (second halves, status rows, hidden effects:
+  now the icon of the ability with the same name). Only that field differs (diffed). Second run identical.
+- Herald of the Games uses its own redesigned icon, Qi Mastery the game's Qi Mastery icon, Rampage the game's Rampage icon.
+- Not changed: prestige abilities (icon of the skill they upgrade, as decided 2026-12-06), Bulwark Stance (the game's stance icon), Beckoned
+  (the game's Confusion map icon), Abyssal Vigor's status row.
+- Run install2.py again after hidden_display.py. If install.py is run again, delete bak_rdicons2/Icon_System.arc.zst first. Not tested in game. Build log pkg100.log. No exefs change.
