@@ -9918,3 +9918,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Not changed: prestige abilities (icon of the skill they upgrade, as decided 2026-12-06), Bulwark Stance (the game's stance icon), Beckoned
   (the game's Confusion map icon), Abyssal Vigor's status row.
 - Run install2.py again after hidden_display.py. If install.py is run again, delete bak_rdicons2/Icon_System.arc.zst first. Not tested in game. Build log pkg100.log. No exefs change.
+
+## Fix: Original Difficulty, maps without a DispoN file still loaded no units (owner 2026-12-07; untested)
+- Owner: Talimun's paralogue (SCXX_05) on Theodora's route: nothing spawns, automatic game over.
+- Found (code): the fallback of pack_switch_dispos_code.py (DB) never runs, also after the 2026-12-04 index-14 fix: 0x66CC80
+  always puts the requested path in its list first (0x66CCBC), without checking that the file exists, so the list is
+  never empty. With Original Difficulty on, every map without a DispoN file loaded no units: SCXX_01 / 03 / 04 / 05 / 07,
+  SC12_01, SC12_12, KL_01, KL_02, M000, M001, T001, Tr022E_2, Tr022E_4, and *_Display / test files (49 files in all).
+- Fix (data): p1rec/pack_switch_dispos_data.py (previous .before_full.py) now writes every map file to DispoN: 41 identical
+  to the normal set, 8 the mod doesn't ship from the base game; 171 files = the update's list. No code change (DB stays,
+  does nothing; note added in pack_switch_dispos_code.py).
+- package.sh release (pkg101): exit 0, 4 x problems [] 0; mods folder synced (49 files, no exefs change).
+- NOT confirmed as the owner's cause: none of the 177 distinct saves readable on this PC has Original Difficulty bought
+  (因果報酬_レベル_6章以降 absent; other boons are found by the same search), and none is from the failing battle. With the
+  switch off this map loads Dispos/SCXX_05.bin, which this fix does not change.

@@ -22,6 +22,8 @@ read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only
 Fix 2026-12-04 (owner: Original Difficulty, Dietrich chapter 2: no units spawn; a player's save there gets an instant game
 over): the first version tested and wrote index 15, which is the '/' ('GameData/Dispo' = 0-13, 's'/'N' = 14), so the
 fallback never ran and every map without a DispoN file loaded an empty list. Previous script: pack_switch_dispos_code.before_idx14.py.
+The fallback never runs: 0x66CC80 always lists the requested path itself (found 2026-12-07). DispoN holds every map file instead
+(pack_switch_dispos_data.py); DB is left in place and does nothing.
 Registers: x16 = switch result (unused in 0x6BAFE0; dead at the +10 sites). SWD preserves everything else.
 Base IPS, in place, records in p1rec/bak_pswdispos/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
