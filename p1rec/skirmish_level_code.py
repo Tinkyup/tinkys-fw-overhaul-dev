@@ -22,8 +22,12 @@ Changes from the retired version: difficulty byte != 0 (Hard = 1, Lunatic = 2; t
 current HP follows max HP: old max = 0x6DEC50(unit, &zero byte, 1) before, new max after 0x6D8F40, current HP (s16
 +0x1EC) += the increase, at most the new max. Own 0x20-byte frame below sp (the unit lies at the old sp, x23); w16 and the
 old max kept there across the calls. Groups made before this version keep their units without the boon (and the deploy
-call no longer adds it), until new encounters appear. Previous version .before_store.py."""
-ENABLED = True
+call no longer adds it), until new encounters appear. Previous version .before_store.py.
+RETIRED AGAIN 2026-12-07 (owner: still 20 levels less): the world map troop plate reads the troop's own level field
+(group +0x50, GmapTroopInfo 0x102E8E4), not its units, so storing the bonus in the units didn't change it and made
+older troops fight without it. The plate now adds it at display (preview_level_code.py PC) and deployment adds it to
+every troop again (pack_switch_dispos_code.py back to ELV; the ELVD version is kept as .elvd_unused.py)."""
+ENABLED = False
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_skirmlv/'; os.makedirs(BK, exist_ok=True)

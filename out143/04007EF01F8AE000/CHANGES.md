@@ -9614,3 +9614,17 @@ Found by comparing every hub table and message file against the game's regular r
   p1rec/bak_ssrmax_removed/. p1rec/ssr_max.py marked RETIRED (running it would recreate the folder).
 - The owner's water reflections now work in their own SSR folder (not part of this repo); the DLL test build is not needed.
 - package.sh release: 4 x problems [] 0, exit 0 (pkg76.log); the zip has no Max Quality entries.
+
+## World map troop plate level: fixed at display; stored-units change undone (2026-12-07; owner: "the level thing is still not fixed tho? still showing 20 levels less")
+- Traced (the earlier entry traced the wrong screen: 0x1681E20 / 0x16819C0 are menu::CorpsSelectDialog): the world map
+  troop plate ("动物群 LV 106") is gameui::control::GmapTroopInfo (vtable 0x203F440). 0x102E720 sets 'T_NumLv' from the
+  troop's own level field: 0x102E8E4 'ldr w21, [x8, #0x50]' (x8 = troop) -> 0x159F690 at 0x102E91C. It never reads the
+  troop's units, so the stored-units change could not affect it.
+- preview_level_code.py (backup .before_plate.py): new site PC at 0x102E8E4: the replaced load, then on Hard (difficulty
+  byte != 0) with boon w16 != 0: w21 += w16, at most 255; back to 0x102E8E8. Gap window moved to 0xD00000-0xE00000.
+- Undone: skirmish_level_code.py ENABLED = False again (its records removed); pack_switch_dispos_code.py restored from
+  .before_skirmstore.py (no ELVD; the ELVD version kept as .elvd_unused.py). Every troop gets the bonus at deployment
+  again (as in 1.8.6), so troops made before and after show and fight at the same level.
+- Run order: skirmish_level_code.py, pack_switch_dispos_code.py, preview_level_code.py (IPS md5
+  62b63b09432396858037c4e33df2cd18 after two runs). package.sh release: 4 x problems [] 0, exit 0 (pkg77.log).
+- Not tested in game.

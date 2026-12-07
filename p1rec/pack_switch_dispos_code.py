@@ -113,30 +113,20 @@ chk(0x6d9360, 'bl #0x849e00'); chk(0x6d9364, 'tbnz w0, #0, #0x6d94f0'); chk(0x6d
 chk(0x6d8abc, 'ldp x20, x19, [sp, #0x30]'); chk(0x6d94f0, 'ldp x20, x19, [sp, #0x30]')
 chk(0x6d8464, 'stp x29, x30, [sp, #-0x40]!'); chk(0x6d9308, 'stp x29, x30, [sp, #0x10]')
 assert struct.unpack_from('<Q', mem, 0x216b370)[0] == 0x22197a0 and bytes(mem[0x1abe8bc:0x1abe8bc + len('SID_難易度_無効'.encode()) + 1]) == 'SID_難易度_無効'.encode() + b'\0'
-# Owner 2026-12-07 (world map enemy preview still Lv 106): encounter (skirmish) units now get the boon once, in the group's
-# stored units, when the encounter is made (skirmish_level_code.py, re-enabled), so every world-map screen reading them
-# shows it. Their deployment (0x73DF60 -> 'bl 0x6D8460' at 0x73E700, return address 0x73E704) must then not add it again:
-# ELVD = ELV, then w16 = 0 when 0x6D8460's saved return address ([x29, #8], frame record of its prologue 0x6D8464 /
-# 0x6D8474) is 0x73E704 (computed with adrp / add, so it follows the load address). Used by HA / HC / IA (0x6D8460 only);
-# HB / HD / IB (0x6D9300: command battles, dungeons) keep ELV. x9 saved; x17 and flags clobbered (dead at all three
-# sites, like w16). Previous version .before_skirmstore.py.
-chk(0x6d8474, 'mov x29, sp'); chk(0x73e700, 'bl #0x6d8460'); chk(0x73e704, 'ldrb w8, [x23, #0x1a2]')
-ELVD = [('L', 'ELVD'), 'stp x29,x30,[sp,#-0x20]!', 'str x9,[sp,#0x10]', 'bl {ELV}', 'ldr x9,[x29,#8]', 'adrp x17,0x73e000',
-        'add x17,x17,#0x704', 'cmp x9,x17', 'csel w16,wzr,w16,eq', 'ldr x9,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ret']
 it = [('L', 'DA'), 'bl {SWD}', 'cbz w16,{DAo}', 'adrp x8,%#x' % (DSTR & ~0xfff), 'add x8,x8,#%#x' % (DSTR & 0xfff), 'b @0x6bb154',
       ('L', 'DAo'), 'adrp x8,0x1b08000', 'add x8,x8,#0xa2', 'b @0x6bb154',
       ('L', 'DB'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
       'ldr x8,[sp,#0x18]', 'ldp x9,x10,[x8]', 'cmp x9,x10', 'b.ne {DBo}', 'ldrb w9,[x21,#14]', 'cmp w9,#0x4e', 'b.ne {DBo}',
       'mov w9,#0x73', 'strb w9,[x21,#14]', 'ldp x0,x8,[sp,#0x10]', 'bl @0x66cc80',
       ('L', 'DBo'), 'ldp x29,x30,[sp],#0x20', 'ret',
-      ('L', 'HA'), 'bl {ELVD}', 'add w1,w1,w16'] + LV('HA') + ['b @0x6d85d0',
-      ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HB') + ['b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV') + ELVD
+      ('L', 'HA'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HA') + ['b @0x6d85d0',
+      ('L', 'HB'), 'bl {ELV}', 'add w1,w1,w16'] + LV('HB') + ['b @0x6d9470'] + sw_sub('SWD', DIFF) + el_sub('ELV')
 labels, c2 = G.assemble(it); code.update(c2)
 # IA / IB in the denser 0x1900000 area (the 0x1400000 chain is too spread out for their conditional branches)
 G2 = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000)
 PA = ['add x1,x29,#0x1c', 'mov w2,#1', 'strb wzr,[x29,#0x1c]']; PB = ['sub x1,x29,#4', 'mov w2,#1', 'sturb wzr,[x29,#-4]']
-l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, 0x6d8a4c, labels['ELVD'], PA) + IMM('IB', 0x6d9368, 0x6d94f0, 0x6d9480, labels['ELV'], PB) +
-                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELVD']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']))
+l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, 0x6d8a4c, labels['ELV'], PA) + IMM('IB', 0x6d9368, 0x6d94f0, 0x6d9480, labels['ELV'], PB) +
+                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELV']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']))
 assert not set(c3) & set(code); code.update(c3); labels.update(l2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)
