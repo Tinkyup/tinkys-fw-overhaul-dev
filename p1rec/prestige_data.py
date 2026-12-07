@@ -66,6 +66,7 @@ E = [
  ('SID_FW_P_戦神の眼', 'SID_戦神の眼＋＋', 'PID_マーズ', 'Prestige Eyes', 'Grants Avo+40 during combat. Grants Rng+1\nwhen equipped with a sword.',
   '荣耀·军神之眼', '战斗时，回避+40。\n装备剑时，射程+1。', [NOPLUS, NOTRIG, ('strs', 3, [])]),
  # -------- part 3: helper rows (cloned helpers hang off the prestige row's 同時習得 119, as vanilla Wheeled Warrior;
+# co-learned tiers (another skill's 同時習得 grants ＋ / ＋＋, outside the learned-list supersede) get 'disable' too (owner approved 2026-12-07)
  # each requires the prestige SID; an old 119 helper of the base gets the prestige in 無効スキル)
  ('SID_FW_P_熟練の反撃術', 'SID_熟練の反撃術', 'PID_ジャスミン', 'Prestige Counter', 'If foe attacks first, grants Hit+20, Atk+5 to\nunit during combat. Unit makes a follow-up\nregardless of AS.',
   '荣耀·熟练的反击术', '若战斗时为后攻，命中+20，\n攻击力+5，可无视攻速\n进行追击。', [('strs', 3, []), ('num', 61, 20)] + ATK(5) + [('strs', 120, ['SID_強制追撃効果'])]),
@@ -94,7 +95,7 @@ E = [
    ('strs', 119, ['SID_[e]FW_P_車上の戦闘術[効果]']), ('disable', 'SID_[e]車上の戦闘術[効果]')]),
  ('SID_FW_P_気分屋', 'SID_気分屋＋＋', 'PID_グザラン', 'Prestige Hot-Headed', 'Grants Hit+10, Avo+10, Crit+10 during combat.',
   '荣耀·随心所欲', '战斗时，命中+10，\n回避+10，必杀+10。', [('strs', 3, []), ('num', 19, 4), ('num', 61, 10), ('num', 62, 10), ('num', 63, 10),
-   ('strs', 119, []), ('disable', 'SID_[e]気分屋[効果＋１０]')]),
+   ('strs', 119, []), ('disable', 'SID_[e]気分屋[効果＋１０]'), ('disable', 'SID_気分屋'), ('disable', 'SID_気分屋＋'), ('disable', 'SID_気分屋＋＋')]),
  ('SID_FW_P_弓姫', 'SID_弓姫＋＋', 'PID_アスワン', 'Prestige Arrows', 'When equipped with a bow, grants Hit+20,\nAtk+5, Crit+15, Rng+1.',
   '荣耀·弓姬', '装备弓时，命中+20，\n攻击力+5，必杀+15，\n射程+1。', [NOPLUS,
    ('helper', 'SID_[e]FW_Esmeralda_rng', 'SID_[e]FW_P_弓姫[射程]', [('strs', 3, []), ('req', [['SID_FW_P_弓姫', 'SID_弓']])]),
@@ -172,7 +173,7 @@ E = [
  ('SID_FW_P_助太刀', 'SID_助太刀＋', 'PID_ゲイツ', 'Prestige Assist', 'Grants Def+5, Res+5 to allies within 3 spaces.',
   '荣耀·帮手', '周围3格内的我方\n防守+5，魔防+5。', [('strs', 3, []), ('num', 47, 3),
    ('helper', 'SID_[e]助太刀[効果]', 'SID_[e]FW_P_助太刀[効果]', [('strs', 3, []), ('num', 81, 5), ('num', 82, 5)]),
-   ('strs', 120, ['SID_[e]FW_P_助太刀[効果]'])]),
+   ('strs', 120, ['SID_[e]FW_P_助太刀[効果]']), ('disable', 'SID_助太刀'), ('disable', 'SID_助太刀＋')]),
  ('SID_FW_P_入れ知恵', 'SID_入れ知恵', 'PID_ボナパルテ', 'Prestige Advice', 'Multiplies Dex of allies within 3 spaces by 1.5.',
   '荣耀·出谋划策', '周围3格内的我方\n技巧变为1.5倍。', [('strs', 3, []), ('num', 47, 3),
    ('helper', 'SID_[e]入れ知恵[効果]', 'SID_[e]FW_P_入れ知恵[効果]', [('strs', 3, []), ('num', 78, 0), ('flt', 89, 1.5)]),
@@ -180,11 +181,11 @@ E = [
  ('SID_FW_P_用心棒', 'SID_用心棒＋', 'PID_ディエゴ', 'Prestige Caretaker', 'Allies within 3 spaces cannot suffer a\nfollow-up during combat.',
   '荣耀·保镖', '周围3格内的我方战斗时，\n不会受到追击。', [('num', 47, 3),
    ('helper', 'SID_[e]用心棒[付与]', 'SID_[e]FW_P_用心棒[付与]', [NOTRIG2]),
-   ('strs', 120, ['SID_[e]FW_P_用心棒[付与]', 'SID_[e]用心棒[予測]'])]),
+   ('strs', 120, ['SID_[e]FW_P_用心棒[付与]', 'SID_[e]用心棒[予測]']), ('disable', 'SID_用心棒'), ('disable', 'SID_用心棒＋')]),
  ('SID_FW_P_戦場の作劇', 'SID_戦場の作劇＋＋', 'PID_ダンテ', 'Prestige Directions', 'Grants Ddg/Avo+10, Hit/Crit+10 to allies\nwithin 4 spaces during their combats.',
   '荣耀·战场剧作家', '周围4格内的我方在战斗时，\n必避·回避+10，\n命中·必杀+10。', [
    ('helper', 'SID_[e]戦場の作劇＋＋[付与]', 'SID_[e]FW_P_戦場の作劇[付与]', [NOTRIG]),
-   ('strs', 120, ['SID_[e]FW_P_戦場の作劇[付与]'])]),
+   ('strs', 120, ['SID_[e]FW_P_戦場の作劇[付与]']), ('disable', 'SID_戦場の作劇'), ('disable', 'SID_戦場の作劇＋'), ('disable', 'SID_戦場の作劇＋＋')]),
  ('SID_FW_P_白銀の乙女', 'SID_白銀の乙女', 'PID_アレキサンドラ', 'Prestige Maiden', 'Grants Hit/Avo+10 to unit for each ally\nwithin 3 spaces.',
   '荣耀·白银少女', '周围3格内每有1名我方，\n自己的命中·回避+10。', [('num', 47, 3),
    ('helper', 'SID_[e]白銀の乙女[効果]', 'SID_[e]FW_P_白銀の乙女[効果]', [('strs', 3, []), ('num', 61, 10), ('num', 62, 10)]),
@@ -286,7 +287,7 @@ E = [
   '荣耀·急救', '周围3格内的我方战斗后，\n回复其30%的HP，\n并解除异常状态。', [
    ('helper', 'SID_[e]応急手当[効果]', 'SID_[e]FW_P_応急手当[効果]', [('val', 30)]),
    ('helper', 'SID_強制リブート', 'SID_[e]FW_P_応急手当[解除]', [('req', []), ('nested', 31, [['SID_個人スキル無効']]), ('strs', 120, ['SID_毒', 'SID_虚脱', 'SID_凶運', 'SID_鈍化', 'SID_計封', 'SID_魔封', 'SID_移動不能', 'SID_錯乱', 'SID_行動不能'])]),
-   ('strs', 120, ['SID_[e]FW_P_応急手当[効果]', 'SID_[e]FW_P_応急手当[解除]', 'SID_[e]応急手当[地形]'])]),
+   ('strs', 120, ['SID_[e]FW_P_応急手当[効果]', 'SID_[e]FW_P_応急手当[解除]', 'SID_[e]応急手当[地形]']), ('disable', 'SID_応急手当'), ('disable', 'SID_応急手当＋')]),
  ('SID_FW_P_障壁', 'SID_障壁（クレドナ）', 'PID_クレール', 'Prestige Hurdle', 'Unit takes half damage when attacked. (Canceled\nafter 2 attacks. Recovers every turn.)',
   '荣耀·神之障壁', '受到的攻击伤害减半。\n受到2次攻击后会被破坏，\n每回合恢复。', [('strs', 3, []), ('strs', 119, ['SID_障壁回復', 'SID_障壁[全]'])]),
  ('SID_FW_P_治癒の心得', 'SID_治癒の心得', 'PID_ソフィア', 'Prestige Healing', "When healing an ally with magic, restores +20 HP\nand removes that ally's status effects.",
@@ -344,7 +345,7 @@ E = [
    ('helper', 'SID_闇呼び', 'SID_[e]FW_P_闇呼び[3]', [('num', 47, 3), ('strs', 120, ['SID_[e]FW_P_闇呼び[効果]']), ('req', [['SID_FW_P_闇呼び', 'SID_闇の秘術＋']]),
      ('nested', 31, [['SID_個人スキル無効']])]),
    ('strs', 119, ['SID_[e]FW_P_闇呼び[1]', 'SID_[e]FW_P_闇呼び[2]', 'SID_[e]FW_P_闇呼び[3]']),
-   ('disable', 'SID_闇呼び'), ('disable', 'SID_闇呼び＋')]),
+   ('disable', 'SID_闇呼び'), ('disable', 'SID_闇呼び＋'), ('disable', 'SID_闇呼び＋＋')]),
  # Yanghai: act again = SID_再行動単発 (as Revitalize's grant), 立場 1 as Revitalize; once per turn = marker until his next phase
  ('SID_FW_P_破戒僧', 'SID_破戒僧', 'PID_ヨーカイ', 'Prestige Havoc', 'After defeating a foe, unit recovers HP equal\nto max HP and can act again. (Once per turn.)',
   '荣耀·破戒僧', '打倒敌人时，回复相当于\n自己HP最大值的HP，\n并可再次行动。（每回合1次）', [NOTRIG,

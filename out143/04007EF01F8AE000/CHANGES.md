@@ -9670,3 +9670,14 @@ Found by comparing every hub table and message file against the game's regular r
   (3, 5, 6, 8, 9, 16, 18, 27). Diagnostic for the owner: SID_[e]FW_P_淑光[再付与] (表示 15) now has an icon, so it shows
   when its Lck roll grants the marker.
 - package.sh release: 4 x problems [] 0, exit 0 (pkg80.log); synced to the ObeliskChamber mods folder. Not tested in game.
+
+## Prestige: co-learned base tiers switched off once the prestige is owned (2026-12-07; owner: "why the prestige did not supercede the base" (Dante); fix approved: "approved on the fix")
+- Cause (data checked; the code path that adds co-learned skills not traced): the ＋ / ＋＋ tiers of 6 prestige families
+  are not learnset rows but 同時習得 of another skill (Dante 追加演出 / ＋ -> 戦場の作劇＋ / ＋＋; Fabio 闇の秘術＋ ->
+  闇呼び＋＋; Guzaran 気分は上々 / ＋ -> 気分屋＋ / ＋＋; Urtand / Gates / Diego stance effects -> 応急手当＋ / 助太刀＋ /
+  用心棒＋), so the learned-list supersede never replaces them and both showed (and likely both worked).
+- prestige_data.py (backup .before_cotier.py): 'disable' (prestige SID added to 無効スキル, as already done for Fabio's
+  闇呼び / ＋) on 13 rows: 戦場の作劇 / ＋ / ＋＋, 闇呼び＋＋, 気分屋 / ＋ / ＋＋, 応急手当 / ＋, 助太刀 / ＋, 用心棒 / ＋.
+  Skill.bin diff: exactly those 13 fields; second run identical. Only the unit owning the prestige is affected.
+- Not verified: whether a switched-off tier also disappears from the skill list (its effect stops: 0x849E00 treats a
+  skill whose 無効スキル matches as not owned). Not tested in game.
