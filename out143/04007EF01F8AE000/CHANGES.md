@@ -9608,3 +9608,9 @@ Found by comparing every hub table and message file against the game's regular r
 - Run order: skirmish_level_code.py, pack_switch_dispos_code.py, preview_level_code.py (all idempotent; IPS md5
   4f8836aceea18592ce669a329317feac after two runs). package.sh release: 4 x problems [] 0, exit 0 (pkg75.log).
 - Not tested in game.
+
+## Screen Space Reflections Max Quality removed (2026-12-07; owner: "remove max quality bc it wasn't doing anything")
+- Folder out143/.../Screen Space Reflections Max Quality deleted (git rm), README row removed. Last IPS kept in
+  p1rec/bak_ssrmax_removed/. p1rec/ssr_max.py marked RETIRED (running it would recreate the folder).
+- The owner's water reflections now work in their own SSR folder (not part of this repo); the DLL test build is not needed.
+- package.sh release: 4 x problems [] 0, exit 0 (pkg76.log); the zip has no Max Quality entries.

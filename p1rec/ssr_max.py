@@ -1,3 +1,4 @@
+# RETIRED 2026-12-07: the owner removed the Max Quality folder ("it wasn't doing anything"); its last IPS is in p1rec/bak_ssrmax_removed/. Running this script would recreate it.
 """Code patch 'Screen Space Reflections Max Quality': two instructions in the SSR path of the post-process setup
 (0xBAC1A0), used together with 'Screen Space Reflections'.
  - RenderResolution: 0xBAC480 `ldr w9, [x8, x9]` -> `mov w9, #3`. The code accepts 0..3 = 25% / 50% / 75% / 100% of
