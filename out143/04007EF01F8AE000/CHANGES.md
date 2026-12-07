@@ -9932,3 +9932,6 @@ Found by comparing every hub table and message file against the game's regular r
 - NOT confirmed as the owner's cause: none of the 177 distinct saves readable on this PC has Original Difficulty bought
   (因果報酬_レベル_6章以降 absent; other boons are found by the same search), and none is from the failing battle. With the
   switch off this map loads Dispos/SCXX_05.bin, which this fix does not change.
+- Update (same day): cause confirmed from the owner's save (another PC, slot 007 Auto: Theodora chapter 11, 1449/9/18, paralogue
+  open): 因果報酬_レベル_6章以降 = 1, no 因果報酬_状態_6章以降 = Original Difficulty ON. No save edit needed. Sent as a small zip with
+  only the DispoN folder (deliver195/Original Difficulty map fix.zip). Fix itself not yet tested in game.
