@@ -13,6 +13,9 @@ otherwise the action ends (+0x3180 |= 0x40000). 0x748560 allows this only for ac
   継続行動条件 = new marker SID_[e]FW_淑光[再] (copy of the game's act-again status SID_再行動単発: 周期 08 寿命 1, its
   同時習得 SID_再行動効果 cleared), 攻撃 = 32 (assist magic, as Draw Back). Only a unit holding the marker gets the
   follow-up; her prestige grants it at a Lck roll when healing (prestige_data.py). Field 55 / 56 were empty on all 18.
+2026-12-07 (owner: "still cannot use white magic again even though it gets triggered"): a cast from the magic list is action
+  type 4 with action skill 0 (0x7930C0), so the spells' fields were never read. They are empty again; the marker itself has
+  攻撃 = 32 and 配置確率 = 0xEC for fianna_react_code.py.
 Backups p1rec/bak_prestige_base3/ (first run). Idempotent."""
 import sys, os, shutil
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p)
@@ -38,10 +41,13 @@ setl(AG, 119, [])
 SP = [k for k in S.rows if k and S.get(k, 8) == 0 and S.get(k, 38) == 20 and S.get(k, 124) in I.rows
       and I.get(S.get(k, 124), 4) == 6 and I.get(S.get(k, 124), 5) != 1]
 assert len(SP) == 18, SP
-for k in SP:
+for k in SP:   # 2026-12-07: not read for spells (a cast has action skill 0), back to the base game's empty fields
     assert S.get(k, 55) in (None, '', AG) and S.get(k, 56) in (0, 32), (k, S.get(k, 55), S.get(k, 56))
-    if S.get(k, 55) != AG: S.sptr(k, 55, AG)
-    S.num(k, 56, 32)
+    if S.get(k, 55): S.K.ptr.pop(S.o(k) + S.F[55][3], None)
+    S.num(k, 56, 0)
+PJ = next(j for j, f in enumerate(S.F) if f[3] == 0x27a); assert S.F[PJ][0] == '配置確率', S.F[PJ]
+assert not [k for k in S.rows if k and k != AG and S.get(k, PJ) == 0xEC]
+S.num(AG, 56, 32); S.num(AG, PJ, 0xEC)   # fianna_react_code.py finds the marker by +0x27A and makes it the action's skill
 S.save(G + 'Skill.bin')
 S2 = SK(G + 'Skill.bin')
 print('Draw Back 55:', S2.get('SID_引き留め役', 119), S2.get('SID_引き寄せ', 55), S2.get('SID_引き寄せ', 56))

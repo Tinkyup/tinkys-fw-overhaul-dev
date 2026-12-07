@@ -9733,3 +9733,17 @@ Found by comparing every hub table and message file against the game's regular r
   prestige in 無効スキル (83 added; 47 had it). No prestige grants or needs one of them (checked). Run after prestige_skills.py.
 - Only those cells differ from the backups; second runs identical. package.sh release: 4 x problems [] 0, exit 0
   (pkg84.log); synced, no further exefs change. Not tested in game.
+
+## Fianna's prestige: the second assist-magic use now opens (2026-12-07; owner: "fianna with prestige still cannot use white magic again even though it gets triggered")
+- Cause (code): a spell cast from the magic list is action type 4 with action skill 0 (0x7930C0), so the 継続行動条件 / 攻撃 set on the
+  18 spell rows in part 11 was never read; and 0x7484F0 ("the unit may go on") did not accept type 4.
+- prestige_base3.py (previous .before_react.py): the 18 spell rows are back to empty fields 55 / 56; the marker SID_[e]FW_淑光[再]
+  has 攻撃 32 and 配置確率 0xEC. Skill.bin backup bak_react/Skill.bin; only those cells differ; second run identical.
+- fianna_react_code.py (in place; bak_react/base.ips, written.json; run after the other code scripts): 0x763E54 -> stub (after a
+  spell, the marker is removed from the unit and becomes the action's skill); 0x748500 mask 0x368 -> 0x378. One extra cast per
+  marker. The marker's 周期 08 runs out only in 0x7641A0, after this point; combat grants go to +0x550 (0x79A6C0 -> 0x6CC220).
+- Second run identical. package.sh release: 4 x problems [] 0, exit 0 (pkg85.log); synced. exefs changed: Set up needed.
+  Not tested in game.
+- Owner's screenshots of Dante / Bertrand "still having 2" personal rows: the installed FILL stub (pslots.py), run in a small
+  interpreter with their rows (same tier groups 46 / 39), lists only the prestige and the display row. The screenshots match the
+  version before the 07:31 Set up; not confirmed, waiting for a recheck.
