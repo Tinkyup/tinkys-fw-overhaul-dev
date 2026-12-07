@@ -24,6 +24,7 @@ monster, mounted move type, armour move type 3) or the row's first weapon (bow, 
 melee), one skill per tier reached (ROLES table), added with the game's 0x8535A0 to the unit's skill list (+0x550) by
 the skill's index (Skill +0x10, found in the Skill table [0x22099F0]); bosses (boss_stock.json: the 90 SID_撃破対象 rows,
 target = their highest HP stock from forced skills and difficulty rows + 1, at most 3) get SID_ストック<target>.
+Owner 2026-12-07: the bow role's Lv 99 skill (Great Sniper Evasion) only for named enemies.
 In place; drops its own earlier records (bak_elite/written.json)."""
 import os, sys, struct, json, shutil
 sys.path.insert(0, '/home/claude/exefs'); sys.path.insert(0, '/home/claude/p1rec')
@@ -118,6 +119,9 @@ ROLES = [['SID_力＋３', 'SID_追撃防御', 'SID_絶対追撃'], ['SID_守備
          ['SID_命中＋２０', 'SID_反撃射撃', 'SID_狙撃大回避'], ['SID_魔力＋２', 'SID_魔防の大防御', 'SID_多重反撃術'],
          ['SID_魔防＋５', 'SID_魔防の大防御', 'SID_聖盾'], ['SID_速さ＋３', 'SID_必殺守備[敵]', 'SID_直前防御'],
          ['SID_HP＋１０', 'SID_守備の大防御']]
+# generic soldiers that stand in for a named enemy (own growth list or boss flag, but a soldier's name)
+STANDIN = ['PID_SC11_12_リリアン代理', 'PID_SC14_13_リリアン_代理', 'PID_SC12_15_ハルヴィン代理', 'PID_SC13_12_ピーテル代理', 'PID_SC14_12_ピーテル代理',
+           'PID_SC30_00_レダ替', 'PID_SC30_05_ウーシュラ替']
 import sys as _s; _s.path.insert(0, '/home/claude'); _s.path.insert(0, '/home/claude/work72'); _s.path.insert(0, '/home/claude/gd')
 from sk import SK as _SK
 from dump import key as _key
@@ -149,7 +153,12 @@ POST = [('L', 'PO'), 'str x30,[sp,#0x50]',
 for ri_, sk_ in enumerate(ROLES):
     POST += ['cmp w21,#%d' % ri_, 'b.ne {POr%d}' % ri_]
     for ti_, sid_ in enumerate(sk_):
-        POST += ['cmp w23,#%d' % (ti_ + 1), 'b.lo {POb}'] + mov64(0, fnv(sid_)) + ['mov x1,x19', 'bl {AS}']
+        POST += ['cmp w23,#%d' % (ti_ + 1), 'b.lo {POb}']
+        if sid_ == 'SID_狙撃大回避':   # named enemies only: a boss (boss table) or own growth list (person +0x130), and no stand-in
+            POST += ['ldr x9,[x19,#0x188]', 'cbz x9,{POb}', 'ldr x0,[x9,#8]', 'cbz x0,{POb}', 'bl @0x7ac700']
+            for pid_ in STANDIN: POST += mov64(9, fnv(pid_)) + ['cmp x0,x9', 'b.eq {POb}']
+            POST += ['ldr x9,[x19,#0x188]', 'ldr x9,[x9,#0x130]', 'cbnz x9,{POgs}', 'bl {BQ}', 'cbz w0,{POb}', ('L', 'POgs')]
+        POST += mov64(0, fnv(sid_)) + ['mov x1,x19', 'bl {AS}']
     POST += ['b {POb}', ('L', 'POr%d' % ri_)]
 POST += [('L', 'POb'),
         # boss HP stock +1: target stock from the boss table

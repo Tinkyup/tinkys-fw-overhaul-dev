@@ -9987,3 +9987,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Elite Enemies (elite_code.py): a Lv 99+ enemy whose first weapon is a bow gets Great Sniper Evasion (狙撃大回避: Avo+100 in combat from 2+ spaces, always).
   About half of the Shadow Seekers on the maps carry a bow first. Every other bow class on foot gets it too.
 - elite_code.py was started by accident while reading it: the IPS and bak_elite/written.json were restored from git (md5 c322252d, same as the last build).
+
+## Enemy Avo: Great Sniper Evasion for named enemies only, enemy Evasion flat 10%, Nimble Avo +10 (2026-12-07; owner: "none of the normal no named enemies should get great sniper evasion. remove it from shadow seekers / evasion should trigger at a flat rate. nimble avo can stay, reduce it to +10"; Evasion choice: "10%, enemies only"; untested in game)
+- p1rec/elite_code.py (previous .before_sniper.py): the bow role's Lv 99 skill only when the person has an own growth list (+0x130) or is in the boss
+  table; 7 generic stand-ins (PID list STANDIN) excluded. The others get nothing at Lv 99 instead. 2549 words (2475 before), nothing
+  outside the elite block changed. Order: skill_limit_code.py after it (done).
+- New p1rec/avo_tuning.py (backups bak_avotuning/; design in its docstring): Great Sniper Evasion off on enemy Shadow Seekers (also bosses that Elite
+  Enemies promotes to it); Nimble Avo 20 -> 10 (your units too); new SID_FW_敵_咄嗟の回避 (10%) in 7 classes' 敵軍スキル; an Evasion / Evasion+ an enemy
+  learned itself also runs at 10% (its help still shows the Lck rate). Your units' Evasion unchanged. Original Difficulty: unchanged.
+- Checked: the installed check walked with 13 persons (4 named get it, 2 generic and 7 stand-ins do not); data scripts run twice, same result.
+- README Elite Enemies line updated. Build log pkg107.log. exefs changed: Set up needed.
