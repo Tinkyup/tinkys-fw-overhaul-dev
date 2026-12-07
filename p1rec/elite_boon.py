@@ -61,8 +61,8 @@ K = IsFile(open(P, 'rb').read()); S, x, t = inst(); F = t['fields']
 print('order', [(r, key(K, x['rows'] + rs * r), K.data[x['rows'] + rs * r + 0x38]) for r in range(79, 85)])
 r = [r for r in range(x['count']) if key(K, x['rows'] + rs * r) == SUF][0]
 print('row', r, 'of', x['count'], [cell(K, x['rows'] + rs * r, f) for f in F])
-TX = {'USen': ('Elite Enemies', 'With clear data: elite enemies (classes, weapons,\nskills, boss HP), power-scaled levels, rival copies,\nboss spoils, and x20 karma shards per chapter.'),
-      'CNzh': ('精英敌人', '有通关数据时：精英敌人（职阶、武器、技能、\n首领HP）、按战力调整等级、敌方复制体、\n首领掉落武器、每章因果碎片×20。')}
+TX = {'USen': ('Elite Enemies', 'With clear data: elite enemies (classes, weapons,\nskills, boss HP), stats matched to your team, rivals,\nboss spoils, and x20 karma shards per chapter.'),
+      'CNzh': ('精英敌人', '有通关数据时：精英敌人（职阶、武器、技能、\n首领HP）、能力值与出击部队相当、敌方复制体、\n首领掉落武器、每章因果碎片×20。')}
 C = zstandard.ZstdCompressor(level=19)
 for lang, (name, hlp) in TX.items():
     assert max(len(l) for l in hlp.split('\n')) <= (55 if lang == 'USen' else 24)

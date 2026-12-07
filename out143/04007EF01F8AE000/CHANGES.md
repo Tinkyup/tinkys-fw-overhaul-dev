@@ -9771,3 +9771,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Kept at x1.2: 192 monster rows, and 86 rows placed only on the player's side (guests). Lyrah's dragon PID_SC00_14_ライラー竜
   counts as a monster and also keeps its +10, so 192 of the 193 named enemies lost the +10.
 - README updated (previous p1rec/README.before_growthmonsters.md). package.sh release: see pkg87.log; no exefs change. Not tested in game.
+
+## Enemy stats matched to the deployed army; power score switched off (2026-12-07; owner: "Redesign power rating - enemy's rating (stats total) should be dynamically matched with deployed army's average total rating, instead of adding 5 levels for unique weapons etc"; choices: scale stats, humans match / offsets on top / monsters not matched, stats with gear, gate as before)
+- p1rec/army_match_code.py (base IPS in place; 542 words in 0xF00000-0xFFF000; bak_armymatch/ = base.ips, written.json, replaced.json,
+  labels.json, Achievement backups; design and addresses in its docstring). Run after power_code.py and eshmel_level_code.py.
+  To re-run either of those, put the word in replaced.json back first.
+- The power stub's 0xEA448C 'cbnz w0' -> nop: the top-10 average uses plain levels (owner's save: 118 -> 111). Monsters get the
+  lower level too; their stats are otherwise untouched.
+- Only Str..Res counts as the rating; HP is scaled by the same ratio. Rival copies are matched as well. Enemies whose person has
+  the roster flag are never changed (a command battle can move the player's real unit to the enemy side).
+- Checked: hooks at unpatched words; the installed words run in an interpreter with fake units (targets reached within rounding,
+  second run same, boon +20, turn 2 / Elite OFF no change, monsters / roster persons unchanged, x19-x29 and sp kept, spawn and
+  command-battle paths). Second script run gives the same IPS (md5 f40c1c3f...).
+- Not known: battlefield level offsets (deep dungeon floors) are not added on top; in the preparations the enemies still show
+  their unmatched stats; a reinforcement uses the units on the map at that moment.
+- Elite Enemies help text (elite_boon.py, previous .before_armymatch.py; only its text part was run) and README line updated
+  (previous README.before_armymatch.md). package.sh release: see pkg88.log. exefs changed: Set up needed. Not tested in game.
