@@ -9850,4 +9850,14 @@ Found by comparing every hub table and message file against the game's regular r
   the combat, full log) and the 3 aura hooks. Second run of all scripts identical.
 - Not tested in game. Not traced: whether Fortuna's rewind restores the HP of a unit outside the combat, when his map HP bar refreshes.
   The forecast does not show his share. exefs changed: Set up needed. Build log pkg94.log.
-- Defense Stance for Buccar: asked by the owner, nothing changed yet (learnset change, needs approval).
+- Defense Stance for Buccar: asked by the owner, then replaced by Bulwark Stance (next entry).
+
+## Buccar: new combat art Bulwark Stance (2026-12-07; owner: "give him bulwark stance - incoming damage reduced to 20%", "redirected damage - 50%", "approve last")
+- Until his next phase he takes 20% damage when attacked; damage redirected to him by Prestige Duty is halved (rounded up). Infantry only
+  (Castle Knight has 歩兵 + 重装), used on himself, no limit. Learned at armor rank 11 as an extra row after Defense Fend.
+- New p1rec/bulwark_stance.py (backups bak_bulwark/): SID_FW_城壁の構え (clone of Defense Stance), SID_[e]FW_城壁の構え[効果] (clone of Dew of
+  Protection, value 20, marker 配置確率 0xF4), text, Growth.bin. No other Skill row changed (diffed). Run help_wrap.py after it.
+- duty_redirect_code.py (previous .before_bulwark.py): halves the redirected damage with the 0xF4 status; now 180 words.
+- Saves: p1rec/bulwark_saves.py, records of Buccar that know Defense Fend get the art in the learned list (not equipped). 211 files in
+  slots 000-007; snapshot check (nothing else changed). 007/Auto has no Buccar record. Output only: `000-007 Buccar Bulwark Stance.zip` next to the slots.
+- Checked: interpreter cases with the stance; second run identical. Not tested in game. Set up needed. Build log pkg95.log.

@@ -9,6 +9,7 @@ Markers 配置確率 (+0x27A): 0xF2 the aura row, 0xF3 the effect row (prestige_
 Patch: 0x79AB1C (after the HP loop) -> D: per side, sum the capped damage of the strikes it received right after its 0xF3 row took
 effect; the unit of the same army (army 3 counted as 0, as 0x79A7DC) with the 0xF2 row and HP > 1 loses that much, down to 1 HP (+0x1EE cleared as
 0x7A2950 does). 0x72EF68 / 0x72F72C / 0xEF73AC -> an 0xF2 row of a unit with HP <= 1 is not treated as an aura.
+Owner 2026-12-07: with Bulwark Stance (bulwark_stance.py, status marker 0xF4) he loses half of that, rounded up.
 Base IPS in place, records bak_redirect/written.json. Run any time after the other code scripts."""
 import os, sys, json, struct, shutil, subprocess
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -64,7 +65,10 @@ D = [('L', 'D'), 'mov w9,#0x2c0e', 'ldrb w8,[x19,x9]', 'ubfx w8,w8,#0,#1', 'cbnz
      'ldr x14,[x8,#0x6f0]', 'ldr x15,[x8,#0x6f8]',
      ('L', 'sl'), 'cmp x14,x15', 'b.hs {nu}', 'ldr w16,[x14],#4', 'and x16,x16,#0xfff', 'ldr x16,[x17,x16,lsl #3]', 'cbz x16,{sl}',
      'ldrb w16,[x16,#0x27a]', 'cmp w16,#0xf2', 'b.ne {sl}',
-     'sub w10,w10,w6', 'cmp w10,#1', 'csinc w10,w10,wzr,gt', 'ldrh w11,[x8,#0x1ee]', 'cmp w11,w10', 'b.eq {st}', 'strh wzr,[x8,#0x1ee]',
+     # Bulwark Stance (0xF4 status in his list): half of it, rounded up
+     'ldr x14,[x8,#0x6f0]', ('L', 'bl'), 'cmp x14,x15', 'b.hs {pay}', 'ldr w16,[x14],#4', 'and x16,x16,#0xfff', 'ldr x16,[x17,x16,lsl #3]',
+     'cbz x16,{bl}', 'ldrb w16,[x16,#0x27a]', 'cmp w16,#0xf4', 'b.ne {bl}', 'add w6,w6,#1', 'lsr w6,w6,#1',
+     ('L', 'pay'), 'sub w10,w10,w6', 'cmp w10,#1', 'csinc w10,w10,wzr,gt', 'ldrh w11,[x8,#0x1ee]', 'cmp w11,w10', 'b.eq {st}', 'strh wzr,[x8,#0x1ee]',
      ('L', 'st'), 'strh w10,[x8,#0x1ec]', 'b {ns}',
      ('L', 'nu'), 'add x8,x8,#0x8b0', 'sub w9,w9,#1', 'cbnz w9,{u}',
      ('L', 'ns'), 'add w7,w7,#1', 'cmp w7,#4', 'b.ne {side}', ('L', 'out'), 'mov x0,x19', 'b @%#x' % (HD + 4)]
