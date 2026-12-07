@@ -9541,3 +9541,13 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/solel_p3.py (backup p1rec/Hub_000.before_solelp3.bin): his row copied into キャラ_A30_3部 as ソレル_FW3部, same spot
   80.0 / 4.5 / 184.5, facing 2.1, same scripts (フラグチェック FW_周回, !キャラ配置済 ソレル, 自由行動, 月会話). Part 1 row kept.
   Every other 配置 row compared unchanged (10538 -> 10539). Idempotent. Not verified in game.
+
+## Boons Double Bonus no longer doubles the Enemy Level Bonus value in the menu (2026-12-07, owner: "in the boons it shows +40 because of double boon so pls fix")
+- The folder doubled 値 (row +0x3A) at the menu's seven print sites (0x9ECAE0, 0x1963AE4, 0x19645F0, 0x19647C8, 0x19647F8,
+  0x1964890, 0x1964964) and in the getter 0x9EC2E4 (3-word stubs, made 2026-11-26 without a script). The Enemy Level Bonus
+  (kind 68) is read from its レベル (fwsw.el_sub), so its real value was never doubled; only the text was.
+- New p1rec/boons_double_code.py (folder IPS backup p1rec/bak_dblboon/folder.ips, own records bak_dblboon/written.json;
+  rebuilds from the backup, idempotent): those 8 stubs become ldrb kind [row+0x38] ; cmp #68 ; ldrb 値 ; b.eq back ;
+  lsl #1 ; b back (fwsw.make_gaps2 0x1900000-0x1A00000). At 0x9EC2E4 (w0 from [x0]) the kind goes to w16 (the getter
+  returns at once). Flags not live after any site (checked). The apply-routine records are unchanged. 66 words; folder
+  41 -> 77 records. Stubs read back. Not verified in game.
