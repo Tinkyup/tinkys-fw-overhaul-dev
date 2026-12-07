@@ -9830,3 +9830,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked: installed words run in an interpreter together with the game's branch code 0x763EA8-0x763F54 (game functions faked): Swap,
   Swap twice, no free tile, Encore without the prestige, another unit's canto, auto battle, AI side. Second script run gives the same
   IPS. Not tested in game. exefs changed: Set up needed. Build log pkg92.log.
+
+## v1.8.8 released (owner 2026-12-07: "hotfix to github")
+- GitHub release v1.8.8 (tag at a296b17, README 1.8.8), published 2026-12-07T16:55:32Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.8
+- Asset Tinkys.FW.Overhaul.v1.8.8.zip, 156323183 bytes; build log p1rec/pkg93.log: 4 x "problems [] 0", exit 0.
+- Contains tier_drop_code.py and blink_move_code.py (both not tested in game). Notes: release/changelog_1.8.8.md.
+- Branch claude/zen-rubin-6lsua1 pushed; main not updated.
