@@ -9573,3 +9573,18 @@ Found by comparing every hub table and message file against the game's regular r
 - Notes: release/changelog_1.8.6.md (Enemy Level Bonus on Hard + HP, map preview level, Boons Double Bonus display,
   Solel in Part 3; correction: the base game gives Hard no extra levels). Branch claude/zen-rubin-6lsua1 pushed; main not
   updated.
+
+## Test build: owner's water reflection DLL for ObeliskChamber (2026-12-07, owner: "can you compile it for me"; not part of the mod)
+- Source: the owner's water_ssr.c (from waterssr.zip). Its header nxrt/mod_api.h was not available (not in the zip, the
+  EmblemWeave 0.1.31 tree, source.zip or ObeliskChamber's tools/build/sdk; no public copy found), so the API layout was
+  read from ObeliskChamber 0.2.0 fefw_rt.dll: loader 0x4A0C80 fills the struct at mod record +0x20 (version 6, size 0xD0,
+  +0x08 main base, +0x10 game id, 23 function slots) and calls nxmod_init at 0x4A104E. Slots used by water_ssr.c, each
+  identified by behaviour: +0x18 log (finds the mod by &api), +0x40 call_guest (copies the 0x370-byte context, checks fn),
+  +0x48 is_mapped (page range), +0x50 on_frame, +0x58 is_function (0x44C190 lookup), +0x60 make_function ('mod.fn.'),
+  +0x68 make_writable (page protection); +0x20 / +0x28 / +0x30 hook_inline / hook_mid / hook_entry, +0x70 edit_file.
+  Context: x[0..30] at i*8, sp at +0xF8.
+- Built with ObeliskChamber's own zig 0.17.0 (x86_64-windows-gnu, -O2): WaterReflections.dll exports nxmod_init only,
+  imports KERNEL32 + UCRT. Package tmp_scratch/waterdll/Water Reflections DLL test.zip (not in the repo): the DLL in
+  mods/Water Reflections/exefs plus a Screen Space Reflections folder without the water records (0xBAC3E0 and 0xADFA04
+  only), since the DLL's own 108-byte check covers 0xB9300C and declines while our water hook is there.
+- Not verified in game. The reconstructed header (tmp_scratch/waterdll/include/nxrt/mod_api.h) names only those slots.
