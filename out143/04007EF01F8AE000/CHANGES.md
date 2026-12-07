@@ -9895,3 +9895,14 @@ Found by comparing every hub table and message file against the game's regular r
 - SID_[e]FW_Gaitz had no name / icon and 表示 4 (the 13 rolled hidden skills made visible earlier did not include it): now the name,
   help and icon of his display row and 表示 7. Not tested in game.
 - Same cause, not changed: 15 rolled second halves of unique class abilities (SID_[e]FW_ucls_*, 表示 4). Build log pkg98.log. No exefs change.
+
+## Trigger icons for every mod ability with a Trigger % (2026-12-07; owner: "yes turn the flash on for all , should have icons too")
+- The earlier count (15 second halves) was too low: it missed the "÷ 2" rolls and the shown first halves. Now 80 rows: 71 unique class
+  ability rows of 57 units, plus Royal Guard (2 rows), Raksha's Veil, Killing / Prestige Angle (effective part), the extra rolls of Makeshift+ / ++ (3) and Menace+.
+- New p1rec/trigger_flash.py (backup bak_flash/): 表示 bits 0 + 1 on; second halves take the icon of the ability's shown half (they had
+  their source skill's icon). Only name / help / 表示 / icon fields differ (diffed). Second run identical.
+- Game code: the +0x2F2 readers that test bits 0 / 1 (0x7B4F30, 0x7B5060, 0x7B74D4, 0x7B7C90, 0x7BA94C, 0x80DE10, 0x9253F0, 0x925520,
+  0x9255D4, 0xE464FC, 0x1060120, 0x10F6EB8, 0x10FD398-0x10FDCB8, 0x1872D2C) look like battle / map presentation (read around each test, not
+  every caller). The game's own rolled skills with the same effects have both bits set, or flash through a helper row.
+- Unchanged, flash through a helper row: Python Technique, Direct Hit, Unifier's Majesty, Divine Forge.
+- Run it again after any script that rebuilds those rows. Not tested in game. Build log pkg99.log. No exefs change.
