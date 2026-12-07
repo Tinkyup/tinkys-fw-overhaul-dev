@@ -9966,3 +9966,7 @@ Found by comparing every hub table and message file against the game's regular r
   filled). Not known: how a punch clip plays from 2+ spaces. Build log pkg105.log. No exefs change.
 - Found, not changed: Brave-Assist Stance and Caretaker Stance help says 2 spaces, the mod's ＋ tiers they grant reach 3; with the Lv 100
   prestige (already 3 spaces, switches the ＋ tier off) Patch-Up / Brave-Assist / Caretaker Stance add nothing.
+
+## Tahonia and Mu: counters from 2+ spaces with a melee gauntlet use the running strike (2026-12-07; owner: "use running strikes for tahonia and mu long range counters?"; untested in game)
+- p1rec/anyrange_gauntlet.py (previous .before_run.py): the 8 AttackM / AttackS slots of AB_993FA_W5 = AB_998FA_W5_AttackR (it has the Jump,
+  RootMoved and Hit events). Criticals too, so no critical animation from 2+ spaces. Build log pkg106.log. No exefs change.
