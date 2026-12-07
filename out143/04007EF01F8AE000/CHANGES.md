@@ -9817,3 +9817,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Build log pkg91.log.
 - Maxim (owner: "after swapping he cannot move, just can attack an enemy is in range"), traced, not changed: after Swap his Encore
   (攻撃 3) makes 0x7484F0 true, so 0x763EAC opens the command menu and the move-again check (0x763EF8 / 0x74A500) is never reached.
+
+## Maxim's Prestige Blink: move up to 2 after Swap / Foul Play, then attack (2026-12-07; owner chose this over "move only" / "attack only")
+- Cause: see the Maxim line above. The player's next state after an action is 0xD (menu) when Encore applies and 4 (choose a tile) only
+  when it does not, so the canto from Prestige Blink was never offered before the attack.
+- New p1rec/blink_move_code.py (base IPS in place, 137 words, stubs in 0xE00000-0xEFF000, bak_blinkmove/; design in its docstring; run
+  any time after the other code scripts): with the Blink move status the game's own canto runs first, and the menu after it keeps the
+  commands Encore opens. The move comes once per turn: a second Swap in the same turn opens the menu only, and there is no further
+  canto after the attack. No free tile: menu at once, as before. AI-controlled units and auto battle: unchanged.
+- Skill.bin: SID_[e]FW_P_瞬転[再移動2] 配置確率 0 -> 0xEB (marker the code looks for; also in prestige_data.py, previous version
+  prestige_data.before_blinkmove.py). No other field changed (diffed against the backup). Text unchanged.
+- Checked: installed words run in an interpreter together with the game's branch code 0x763EA8-0x763F54 (game functions faked): Swap,
+  Swap twice, no free tile, Encore without the prestige, another unit's canto, auto battle, AI side. Second script run gives the same
+  IPS. Not tested in game. exefs changed: Set up needed. Build log pkg92.log.

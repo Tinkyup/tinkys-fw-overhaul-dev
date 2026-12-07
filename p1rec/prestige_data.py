@@ -380,7 +380,7 @@ E = [
    ('helper', 'SID_[e]FW_ShaLan[done]', 'SID_[e]FW_P_瞬転[相手完了]', [('strs', 120, ['SID_[e]瞬転[効果]'])]),
    ('helper', 'SID_[e]FW_ShaLan', 'SID_[e]FW_P_瞬転[相手]', [('req', [['SID_[e]FW_tag_Swap', 'SID_FW_P_瞬転'], ['SID_[e]FW_tag_Trick', 'SID_FW_P_瞬転']]),
      ('strs', 120, ['SID_[e]FW_P_瞬転[相手完了]'])]),
-   ('helper', 'SID_FW_ucls_ハルヴィン[h]', 'SID_[e]FW_P_瞬転[再移動2]', [('val', 2)]),
+   ('helper', 'SID_FW_ucls_ハルヴィン[h]', 'SID_[e]FW_P_瞬転[再移動2]', [('val', 2), ('num', 130, 0xEB)]),
    ('helper', 'SID_[e]瞬転[完了付与]', 'SID_[e]FW_P_瞬転[完了付与]', [('strs', 120, ['SID_[e]瞬転[効果]', 'SID_[e]FW_P_瞬転[再移動2]'])]),
    ('helper', 'SID_[e]瞬転[付与]', 'SID_[e]FW_P_瞬転[付与]', [('req', [['SID_[e]FW_tag_Swap', 'SID_FW_P_瞬転'], ['SID_[e]FW_tag_Trick', 'SID_FW_P_瞬転']]),
      ('strs', 120, ['SID_[e]FW_P_瞬転[完了付与]'])]),
