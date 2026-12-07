@@ -236,11 +236,12 @@ E = [
    ('strs', 119, ['SID_[e]FW_P_精霊の声[魔防]'])]),
  # -------- part 6: conditional auras. Aura helper = copy of Brave Assist's aura (timing 14, 選択対象 2); the granted row
  # carries its own conditions (vanilla Additional Intel / Spirits' Guidance / Royal Guard / Patch Up shapes)
- ('SID_FW_P_守護騎士の務め', 'SID_守護騎士の務め', 'PID_バッカニア', 'Prestige Duty', 'Reduces damage to 80% when unit or an ally\nwithin 2 spaces is attacked.',
-  '荣耀·守护骑士的职责', '自身与周围2格内的我方\n受到攻击时，受到的伤害\n减少至80%。', [('strs', 3, []),
-   ('helper', 'SID_守護騎士の務め', 'SID_[e]FW_P_守護騎士の務め[効果]', [('strs', 3, []), ICON('SID_守護騎士の務め')]),
+ # owner 2026-12-07: damage redirect (needs p1rec/duty_redirect_code.py; markers 配置確率 0xF2 = aura row, 0xF3 = effect row)
+ ('SID_FW_P_守護騎士の務め', 'SID_守護騎士の務め', 'PID_バッカニア', 'Prestige Duty', 'Reduces damage to 80% when attacked. Allies within\n2 spaces take half damage; unit takes the other\nhalf. (Leaves unit with at least 1 HP.)',
+  '荣耀·守护骑士的职责', '自己受到的伤害减少至80%。\n周围2格内的我方受到的伤害减半，\n另一半由自己承受（HP至少保留1）。', [('strs', 3, []),
+   ('helper', 'SID_守護騎士の務め', 'SID_[e]FW_P_守護騎士の務め[効果]', [('strs', 3, []), ICON('SID_守護騎士の務め'), ('val', 50), ('num', 130, 0xF3)]),
    ('helper', 'SID_助太刀', 'SID_[e]FW_P_守護騎士の務め[周囲]', [('strs', 3, []), ('num', 47, 2), ('strs', 120, ['SID_[e]FW_P_守護騎士の務め[効果]']),
-     ('req', [['SID_FW_P_守護騎士の務め']])]),
+     ('req', [['SID_FW_P_守護騎士の務め']]), ('num', 130, 0xF2)]),
    ('strs', 119, ['SID_[e]FW_P_守護騎士の務め[周囲]'])]),
  ('SID_FW_P_女神の恩寵', 'SID_女神の恩寵', 'PID_シロッコ', 'Prestige Favor', 'After combat, restores 30% of max HP to unit.\nAllies within 2 spaces also recover 30% of\nmax HP after their combat.',
   '荣耀·女神的恩宠', '战斗后，自己的HP回复30%。\n周围2格内的我方战斗后，\n其HP也回复30%。', [('base_label', 'FW_GoddessGrace_Scirocco'), ('strs', 3, []), ('num', 38, 10), ('val', 30),

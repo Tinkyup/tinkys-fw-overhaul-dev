@@ -9837,3 +9837,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.8.8.zip, 156323183 bytes; build log p1rec/pkg93.log: 4 x "problems [] 0", exit 0.
 - Contains tier_drop_code.py and blink_move_code.py (both not tested in game). Notes: release/changelog_1.8.8.md.
 - Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Buccar's Prestige Duty: damage redirect (2026-12-07; owner: "can you make buccar's prestige a damage redirect?", "approve")
+- Design approved: Buccar still takes 80% when attacked. Allies within 2 take half damage when attacked (was 80%); Buccar loses the
+  other half after the combat (his Def / Res / 80% don't apply to it), never below 1 HP. At 1 HP the aura is off until he is healed.
+- No vanilla redirect exists (all vanilla Skill help texts and the effect types in use were searched).
+- Skill.bin: SID_[e]FW_P_守護騎士の務め[効果] value 80 -> 50, 配置確率 0xF3; [周囲] 配置確率 0xF2 (markers). No other field changed (diffed).
+  Help text EN / CN. prestige_data.py (previous prestige_data.before_redirect.py), then help_wrap.py.
+- New p1rec/duty_redirect_code.py (base IPS in place, 166 words, stubs in 0xE00000-0xEFF000, bak_redirect/; trace and design in its
+  docstring; run any time after the other code scripts). Hooks 0x79AB1C (combat commit) and the aura readers 0x72EF68 / 0x72F72C / 0xEF73AC.
+- Checked: installed words run in an interpreter: 16 combat cases (hits, miss, not triggered, floor, 1 / 2 / 0 HP, other army, Buccar in
+  the combat, full log) and the 3 aura hooks. Second run of all scripts identical.
+- Not tested in game. Not traced: whether Fortuna's rewind restores the HP of a unit outside the combat, when his map HP bar refreshes.
+  The forecast does not show his share. exefs changed: Set up needed. Build log pkg94.log.
+- Defense Stance for Buccar: asked by the owner, nothing changed yet (learnset change, needs approval).

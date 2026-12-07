@@ -68,7 +68,7 @@ Status: **approved by the owner (2026-12-04, "all with my notes"); being built i
 | 27 | Simon (`PID_シモン`) | Close Call: survive at 1 HP (trigger = Lck) | **Prestige Close Call:** always triggers once per map at any HP. | Unbroken Core (once-per-map: **New**) |
 | 28 | Fianna (`PID_フィアナ`) | Graceful Light: healing magic cost 0 (trigger = Lck) | **Prestige Light:** healing restores +10 HP; after using assist magic, unit can use assist magic one more time. Trigger % = Lck. (Base Graceful Light keeps its cost-0 trigger.) | Healing Knowledge / Cooler Heads (extra assist) |
 | 29 | Leda (`PID_レダ`) | Blindside: can't be countered if attacking first (trigger = Spd) | **Prestige Blindside:** always triggers. | Blindside |
-| 30 | Buccaneer (`PID_バッカニア`) | Guardian's Duty: damage reduced when attacked | **Prestige Duty:** same reduction for allies within 2 spaces. | Royal Guard (aura) |
+| 30 | Buccaneer (`PID_バッカニア`) | Guardian's Duty: damage reduced when attacked | **Prestige Duty:** own damage 80%; allies within 2 spaces take half damage, he takes the other half (at least 1 HP left; off at 1 HP). (Owner 2026-12-07; was: same reduction for allies.) | Royal Guard (aura) |
 | 31 | Scirocco (`PID_シロッコ`) | Goddess's Favor: restores HP after combat | **Prestige Favor:** restores 30% max HP after combat to unit and allies within 2 spaces. | Patch Up |
 | 32 | Olympia (`PID_オリンピア`) | Competitive Zeal: Crit with magic | **Prestige Zeal:** Crit+20, Atk+5 with magic. | Competitive Zeal |
 | 33 | Moo (`PID_ムウ`) | Signs of Growth: better growth on level-up | **Prestige Growth:** on level-up, each +1 stat gain has a 25% chance to become +2. | **New** (growth roll) |
