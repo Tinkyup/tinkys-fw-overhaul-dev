@@ -9801,3 +9801,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Notes: release/changelog_1.8.7.md. README: outdated Boons Double Bonus sentence removed from the Enemy Level Bonus entry.
 - The 18 unpushed commits were rewritten to the GitHub noreply address before the push (same content; the old ones are kept
   locally in refs/original). Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Prestige replaces the base for Bertrand, Maxim, Goliath, Gates, Dante (2026-12-07; owner: "I leveled to 100 and Prestige Requiem is STILL not replacing or superseding Requiem Style")
+- CORRECTION: the note that the owner's earlier screenshots predated the 07:31 Set up was wrong. They are from 07:40 / 07:41, and that
+  build has the row hiding (its patched ranges match commit 6301526). The hiding did not work for these units.
+- Save 007/Auto: these five have base and prestige both learned; the other prestige owners the game levelled have only the prestige
+  (doubles on Lv 99 clear-data units come from edited saves). Their skill numbers are 3106-3126 (all in 3104-3135, one 32-bit word of the
+  skill bitset). Tier data is right in every committed Skill.bin, by header +0x16 and by +0x10. No mod code found that writes the
+  skill table. Root cause NOT found.
+- New p1rec/tier_drop_code.py (base IPS in place, 217 words in 0xE00000-0xEFF000, bak_tierdrop/; design in its docstring): at the end of
+  the unit skill list rebuild (0x6C86D4) the lower tiers are removed when the prestige is in the list, found by name hash; no tier
+  group or fixed number used. Also covers SID_冒険王の英運 (same number range). Display and effects both read this list. Saves unchanged.
+- Checked: installed words run in an interpreter with test lists (all 6 families, no prestige, unrelated personals, empty list, two
+  hash-table sizes); x19-x30 and sp kept; second script run gives the same IPS. Not tested in game. exefs changed: Set up needed.
+- Build log pkg91.log.
+- Maxim (owner: "after swapping he cannot move, just can attack an enemy is in range"), traced, not changed: after Swap his Encore
+  (攻撃 3) makes 0x7484F0 true, so 0x763EAC opens the command menu and the move-again check (0x763EF8 / 0x74A500) is never reached.
