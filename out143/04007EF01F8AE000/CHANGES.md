@@ -9970,3 +9970,20 @@ Found by comparing every hub table and message file against the game's regular r
 ## Tahonia and Mu: counters from 2+ spaces with a melee gauntlet use the running strike (2026-12-07; owner: "use running strikes for tahonia and mu long range counters?"; untested in game)
 - p1rec/anyrange_gauntlet.py (previous .before_run.py): the 8 AttackM / AttackS slots of AB_993FA_W5 = AB_998FA_W5_AttackR (it has the Jump,
   RootMoved and Hit events). Criticals too, so no critical animation from 2+ spaces. Build log pkg106.log. No exefs change.
+
+## Patch-Up / Brave-Assist / Caretaker Stance: +1 range on the base or the prestige ability (2026-12-07; owner: "approve on the stances (just make them add +1 range on whichever personal they have at the time - if have base then 2->3 if have prestige the 3->4)"; untested in game)
+- New p1rec/stance_range.py (backups bak_stancerange/; run after prestige_data.py / prestige_skills.py; design in its docstring): 3 hidden
+  rows SID_[e]FW_P_x[構え] (range 4, need the prestige row, switch its own range-3 aura off), granted by the stance's status next to the ＋ tier.
+- Checked in code: 必要 / 無効スキル only test the unit's skill bit set (0x849E00), so the two rows naming each other is no loop. Not checked: a
+  passive with a minimum range (no game aura has one), so a 4-only ring was not used.
+- Text EN / CN: "by 1 space", naming both abilities; 引数0 2 -> 3. Skill.bin diff: 3 new rows and 10 cells; 53 rows renumbered by
+  skill_number_fix.py, pad still 4095. Second run identical. No save change needed. Build log pkg106.log. No exefs change.
+
+## Finding: enemy Shadow Seekers / Tricksters are very hard to hit (2026-12-07; owner: "why are enemy shadow seekers and tricksters impossible to hit?"; nothing changed)
+- Code: base Avo = attack speed + bonuses (0x79EFB8, 0x6E0970: Spd - weight over Str / 5); physical Hit = weapon Hit + Dex, magic Hit = weapon Hit +
+  (Dex + Lck) / 2 (0x6E06E0).
+- Job.bin: Shadow Seeker has the highest Spd of the rank-4 classes, Trickster the third; growths 80 / 70 (game 55 / 50). Mod's Nimble Avo +20 is a
+  class skill, so enemies have it. Shadow Seeker enemies also have Evasion (Avo+100, Lck / 2 %).
+- Elite Enemies (elite_code.py): a Lv 99+ enemy whose first weapon is a bow gets Great Sniper Evasion (狙撃大回避: Avo+100 in combat from 2+ spaces, always).
+  About half of the Shadow Seekers on the maps carry a bow first. Every other bow class on foot gets it too.
+- elite_code.py was started by accident while reading it: the IPS and bak_elite/written.json were restored from git (md5 c322252d, same as the last build).
