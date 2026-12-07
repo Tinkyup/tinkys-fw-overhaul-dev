@@ -9792,3 +9792,12 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/enemy_growth_lower.py (previous .before_guests.py): the 86 Person rows placed only on the player's side are back to the
   base game's growths (411 rows in all now). Only their growth cells changed; none has the roster flag, so no army unit changed.
   Monster rows keep theirs. Second run identical. package.sh release: see pkg89.log; no exefs change. Not tested in game.
+
+## v1.8.7 released (owner 2026-12-07: "can you release it")
+- GitHub release v1.8.7 (tag at 84dfccd, README 1.8.7), published 2026-12-07T16:13:28Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.7
+- Asset Tinkys.FW.Overhaul.v1.8.7.zip, 156319523 bytes (+6.3 MB = the new Layout/Battle.arc.zst); build log p1rec/pkg90.log:
+  4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.7.md. README: outdated Boons Double Bonus sentence removed from the Enemy Level Bonus entry.
+- The 18 unpushed commits were rewritten to the GitHub noreply address before the push (same content; the old ones are kept
+  locally in refs/original). Branch claude/zen-rubin-6lsua1 pushed; main not updated.
