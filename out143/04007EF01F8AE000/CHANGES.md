@@ -9532,3 +9532,12 @@ Found by comparing every hub table and message file against the game's regular r
 - package.sh release (pkg72): 4 x "problems [] 0", exit 0; zip IPS equals out143's.
 - Not verified in game. Not checked: whether the Hard buff multipliers in the README (SID_FW_難易度_強化 from the classes'
   敵軍スキル lists) depend on the difficulty.
+
+## Solel stands at the Summit in Part 3 too (2026-12-07, owner: "solel is not spawning in part 3 like lyrah and gladius")
+- Found in Hub_000: Lyrah's and Gladius's rows are in キャラ_A1_1部 (shown in Part 3 as well, per the owner); Solel's row
+  was moved to キャラ_A30_1部 (solel_summit.py), and the Summit has a separate Part 3 group キャラ_A30_3部 with its own copy
+  of the two gate guards at the same spots (77.0 / 83.0, 4.5, 180), so Part 3 does not use the 1部 group there (inferred
+  from that duplicate guard pair and the report).
+- p1rec/solel_p3.py (backup p1rec/Hub_000.before_solelp3.bin): his row copied into キャラ_A30_3部 as ソレル_FW3部, same spot
+  80.0 / 4.5 / 184.5, facing 2.1, same scripts (フラグチェック FW_周回, !キャラ配置済 ソレル, 自由行動, 月会話). Part 1 row kept.
+  Every other 配置 row compared unchanged (10538 -> 10539). Idempotent. Not verified in game.
