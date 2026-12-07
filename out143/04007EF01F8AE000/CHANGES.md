@@ -9878,3 +9878,11 @@ Found by comparing every hub table and message file against the game's regular r
 - The separate skill_limit mod must not be installed next to this one (it would overwrite the 8 undying-stock words).
 - License text in the pack (Licenses/), credit in the README. Before a public release the owner decides about the GPL-3.0 terms.
 - Not tested in game. The patch's author lists battles with skills >= 4096 and EmblemWeave as untested. Set up needed. Build log pkg96.log.
+
+## v1.9.0 released (owner 2026-12-07: "release it 1.9.0")
+- GitHub release v1.9.0 (tag at 1a0a37c, README 1.9.0), published 2026-12-07T19:54:10Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.0
+- Asset Tinkys.FW.Overhaul.v1.9.0.zip, 156359048 bytes; build log p1rec/pkg97.log: 4 x "problems [] 0", exit 0.
+- Contains the Prestige Duty redirect, Bulwark Stance and the skill_limit patch (none tested in game). The owner was told about the
+  skill_limit patch's GPL-3.0 terms before asking for the release; license, credit and source are included. Notes: release/changelog_1.9.0.md.
+- Branch claude/zen-rubin-6lsua1 pushed; main not updated.
