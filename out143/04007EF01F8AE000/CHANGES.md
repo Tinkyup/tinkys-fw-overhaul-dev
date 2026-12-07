@@ -9886,3 +9886,5 @@ Found by comparing every hub table and message file against the game's regular r
 - Contains the Prestige Duty redirect, Bulwark Stance and the skill_limit patch (none tested in game). The owner was told about the
   skill_limit patch's GPL-3.0 terms before asking for the release; license, credit and source are included. Notes: release/changelog_1.9.0.md.
 - Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+- Owner after the release (2026-12-07), asked to test v1.9.0 (load a save, abilities, a battle, save and reload): "it worked". Not stated
+  whether that includes Buccar's redirect / Bulwark Stance, rewind or an undying boss.
