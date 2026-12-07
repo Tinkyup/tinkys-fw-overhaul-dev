@@ -9888,3 +9888,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Branch claude/zen-rubin-6lsua1 pushed; main not updated.
 - Owner after the release (2026-12-07), asked to test v1.9.0 (load a save, abilities, a battle, save and reload): "it worked". Not stated
   whether that includes Buccar's redirect / Bulwark Stance, rewind or an undying boss.
+
+## Qi Mastery: Avo+40 -> +20 (Long and Gaitz); Gaitz's trigger icon (2026-12-07; owner: "Qi mastery is too OP", "approve (why gaitz does not have the icon flash when it's triggerd")
+- New p1rec/qi_mastery.py (backups bak_qi/): SID_気の熟知 and SID_[e]FW_Gaitz 回避 40 -> 20, 引数0 '+20'; trigger % = Dex unchanged. Help text
+  of Gaitz's display row EN / CN (hidden_display_data.py, previous .before_qi.py).
+- SID_[e]FW_Gaitz had no name / icon and 表示 4 (the 13 rolled hidden skills made visible earlier did not include it): now the name,
+  help and icon of his display row and 表示 7. Not tested in game.
+- Same cause, not changed: 15 rolled second halves of unique class abilities (SID_[e]FW_ucls_*, 表示 4). Build log pkg98.log. No exefs change.

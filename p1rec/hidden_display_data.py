@@ -11,7 +11,7 @@ H = [
  ('PID_ウルタンド', 'Ultand', "Aurora's Attendant", '欧若拉的侍从', 'When Ultand and Aurora are within 2 spaces of each other,\nboth get Res+5, and their healing magic restores\n+10 HP.', '乌尔坦德与欧若拉相距2格以内时，\n双方魔防+5，使用魔法回复时\n额外回复10HP。', B),
  ('PID_ベルトラン', 'Bertrand', 'Bloodaxe Reign', '血斧王权', "When equipped with the Bloodaxe, if unit's attack hits,\nrestores 5 HP.", '装备血斧时，攻击命中时，\n自己的HP回复5。', 'IconSkill_Axe'),
  ('PID_ベルトラン', 'Bertrand_bond', 'White-Maned Squire', '白鬃的侍从', 'Within 2 spaces of Maxim: Atk+4, Avo+15.\nWithin 2 spaces of Gladius: Hit+20, Avo+10.', '与马克西姆相距2格以内时：\n攻击力+4，回避+15。与古拉迪乌斯\n相距2格以内时：命中+20，回避+10。', B),   # owner 2026-12-04: + Gladius (Same Teacher)
- ('PID_ゲイツ', 'Gaitz', 'Qi Mastery', '气息察知', 'Grants Avo+40 when attacked. Trigger % = Dex.', '受到攻击时，根据（技巧）%几率\n发动。回避+40。', 'IconSkill_SID_雲手'),
+ ('PID_ゲイツ', 'Gaitz', 'Qi Mastery', '气息察知', 'Grants Avo+20 when attacked. Trigger % = Dex.', '受到攻击时，根据（技巧）%几率\n发动。回避+20。', 'IconSkill_SID_雲手'),
  ('PID_マクシム', 'Maxim', 'White-Maned Squire', '白鬃的侍从', 'When Maxim and Bertrand are within 2 spaces of each\nother, both get Atk+4, Avo+15.', '马克西姆与贝特兰相距2格以内时，\n双方攻击力+4，回避+15。', B),
  ('PID_マクシム', 'Maxim_encore', "Jester's Encore", '小丑的返场', 'After using Swap or Foul Play, unit can still attack.', '使用“替换”或“诡计”后，\n仍可进行攻击。', 'IconSkill_SID_瞬転'),
  ('PID_ゴライアス', 'Goliath', 'Rampage', '暴走', 'After defeating a foe, unit can move again up to\n3 spaces and gets Atk+5 until unit\'s next phase.', '打倒敌人时，可再移动3格，\n且攻击力+5。\n（持续到自己的下一个行动阶段）', 'IconSkill_SID_暴走'),
