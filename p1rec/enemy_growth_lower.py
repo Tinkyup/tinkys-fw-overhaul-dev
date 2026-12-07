@@ -7,7 +7,8 @@ bak_enemytiers/buffed.json): -10 on each own growth set, marker 0. In place, com
 - Monster classes (rank 0 except JID_無職) keep 400 / 450 / 500; monster persons (monster class, or no class and a monster word in
   the ID) keep their growths, also Lyrah's dragon PID_SC00_14_ライラー竜 (one of the 193: its +10 and marker stay).
 - Every other person without the roster flag whose own growths are the base game's x1.2: back to the base game's values. Rows
-  placed only on the player's side (Dispos 軍 0, CmdBtl P / A, 進撃固定; guests) keep theirs. List: bak_growthlower/x12.json."""
+  placed only on the player's side (Dispos 軍 0, CmdBtl P / A, 進撃固定; guests) too, since the owner's "Remove 20% on guests too
+  (NOT army units)" (2026-12-07); army units have the roster flag and are never touched. List: bak_growthlower/x12.json."""
 import sys, os, shutil, json, collections
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p)
 from sk import SK
@@ -43,7 +44,7 @@ for k in L:
 src = open('/home/claude/p1rec/enemy_tiers.py').read(); ns = {}
 exec(src[src.index('import sys, os, shutil'):src.index("for f in ('Job.bin', 'Person.bin'):")] +
      src[src.index('# ---- who gets +10'):src.index("P0 = SK(BK + 'Person.bin'); P = SK")], ns)
-side = ns['side']; PV = SK('/home/claude/gd/x/GameData/Person.bin'); x12 = []; kept = []; both = []; mons = 0
+side = ns['side']; PV = SK('/home/claude/gd/x/GameData/Person.bin'); x12 = []; guests = []; both = []; mons = 0
 for k in P0.rows:
     if not k or k not in PV.rows or P0.get(k, 3) & 1: continue
     a = [wp.get((k, 87 + i), P0.get(k, 87 + i)) or 0 for i in range(9)]; b = [PV.get(k, 87 + i) or 0 for i in range(9)]
@@ -51,12 +52,11 @@ for k in P0.rows:
     if monster(k): mons += 1; continue
     sd = side.get(k, set())
     if sd & {'m0', 'cP', 'cA'}:
-        if not sd & {'m1', 'gmap', 'cE', 'cB'}: kept.append(k); continue
-        both.append(k)
+        (both if sd & {'m1', 'gmap', 'cE', 'cB'} else guests).append(k)
     x12.append(k)
     for i in range(9): wp[k, 87 + i] = b[i]
-json.dump({'removed': x12, 'player side only, kept': kept, 'on both sides, removed': both}, open(BK + 'x12.json', 'w'), ensure_ascii=False, indent=0)
-print('x1.2 removed', len(x12), '(on both sides', len(both), both[:60], ') kept player-side', len(kept), 'kept monsters', mons)
+json.dump({'removed': x12, 'of these, player side only (guests)': guests, 'of these, on both sides': both}, open(BK + 'x12.json', 'w'), ensure_ascii=False, indent=0)
+print('x1.2 removed', len(x12), '(on both sides', len(both), both[:60], ') guests', len(guests), 'kept monsters', mons)
 for T, W, f in ((J, want, 'Job.bin'), (P, wp, 'Person.bin')):
     for (k, j), v in W.items(): T.num(k, j, v)
     T.save(G + f); A, B = SK(BK + f), SK(G + f); assert list(A.rows) == list(B.rows)

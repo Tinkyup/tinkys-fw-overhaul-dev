@@ -9787,3 +9787,8 @@ Found by comparing every hub table and message file against the game's regular r
   their unmatched stats; a reinforcement uses the units on the map at that moment.
 - Elite Enemies help text (elite_boon.py, previous .before_armymatch.py; only its text part was run) and README line updated
   (previous README.before_armymatch.md). package.sh release: see pkg88.log. exefs changed: Set up needed. Not tested in game.
+
+## The x1.2 on guests' growths removed too (2026-12-07; owner: "Remove 20% on guests too (NOT army units)")
+- p1rec/enemy_growth_lower.py (previous .before_guests.py): the 86 Person rows placed only on the player's side are back to the
+  base game's growths (411 rows in all now). Only their growth cells changed; none has the roster flag, so no army unit changed.
+  Monster rows keep theirs. Second run identical. package.sh release: see pkg89.log; no exefs change. Not tested in game.
