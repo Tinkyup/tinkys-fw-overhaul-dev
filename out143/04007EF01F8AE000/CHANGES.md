@@ -9935,3 +9935,11 @@ Found by comparing every hub table and message file against the game's regular r
 - Update (same day): cause confirmed from the owner's save (another PC, slot 007 Auto: Theodora chapter 11, 1449/9/18, paralogue
   open): 因果報酬_レベル_6章以降 = 1, no 因果報酬_状態_6章以降 = Original Difficulty ON. No save edit needed. Sent as a small zip with
   only the DispoN folder (deliver195/Original Difficulty map fix.zip). Fix itself not yet tested in game.
+
+## v1.9.1 released (owner 2026-12-07: "yes")
+- GitHub release v1.9.1 (tag at 1872ee5, README 1.9.1), published 2026-12-07T22:33:28Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.1
+- Asset Tinkys.FW.Overhaul.v1.9.1.zip, 156648976 bytes; build log p1rec/pkg102.log: 4 x "problems [] 0", exit 0. Compared with the released
+  1.9.0 zip: 49 DispoN files added; Skill.bin, Icon_System, Skill.msbt (USen / EUen / CNzh), README and CHANGES changed; no exefs change.
+- Contains the Original Difficulty map fix, Qi Mastery +20, the trigger icons and the 86 new icons (none tested in game).
+  Notes: release/changelog_1.9.1.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
