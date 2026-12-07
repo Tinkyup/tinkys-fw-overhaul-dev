@@ -9943,3 +9943,12 @@ Found by comparing every hub table and message file against the game's regular r
   1.9.0 zip: 49 DispoN files added; Skill.bin, Icon_System, Skill.msbt (USen / EUen / CNzh), README and CHANGES changed; no exefs change.
 - Contains the Original Difficulty map fix, Qi Mastery +20, the trigger icons and the 86 new icons (none tested in game).
   Notes: release/changelog_1.9.1.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Shields: coloured front accents take the unit colour, Silver and Da Mina (owner 2026-12-07: "silver shield does not follow unit color"; untested in game)
+- Checked every Character/S model: the five generic shields only had a mask on the inner face (S_002: strap blocks), so the Silver Shield's
+  blue front inlay and the Da Mina Shield's red trim never changed. Wooden and Bronze have no coloured accent on the front.
+- p1rec/weapon_handle_models.py (previous .before_shieldfront.py): ACCENT = hue / chroma ranges per shield, added to the mask, lifted by their
+  own mean brightness. S_003 and S_004 rebuilt from the game's files; S_000 / S_001 / S_002 output byte-identical to before. Script checks passed.
+- No colour mask (game colours): S_005 Amulet, S_006 Resist, S_007 Agony, S_008 Juneau, S_099 Zephyrus, S_098 (Jasmine), S_306 (Soldier class).
+  The game's own masks: S_322 / 322x / 322l, S_350, S_352, S_388, S_390 (armour / cavalry class shields). Not changed. Mock-ups of
+  accents for Iron and S_005-S_099: deliver195/shield colours.png; waiting for the owner.

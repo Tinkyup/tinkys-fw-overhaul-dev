@@ -67,6 +67,9 @@ EXTRA = {'sword': 'W1_006 W1_007 W1_009 W1_010 W1_011 W1_012 W1_013 W1_014 W1_01
 for kind, ids in EXTRA.items():
     for i in ids.split(): MODELS.append((i, f'Character/W/{i}/{i}', kind, 'Other'))
 SHADER = {b'Dress': b'Dress_ColorMask', b'DressEM': b'Dress_ColorMaskEM'}
+# owner 2026-12-07 ("silver shield does not follow unit color"): coloured accents of a shield (front included) take the unit colour too.
+# id -> list of (hue from, hue to in Lab degrees, least chroma, least L, most L). Previous version .before_shieldfront.py.
+ACCENT = {'S_004': [(200, 290, 13, 0, 75)], 'S_003': [(-20, 50, 20, 0, 60)]}
 COLTOL = 12.0; SLICE = 0.005; MAXSKIP = 0.08; CAP = 0.6; VOTE = 0.15; MUW = 60.0
 # REACH: radius around the grip axis inside which wider surface ends the grip (guard, pommel, head). Gauntlets: the grip
 # bar sits inside the shell, so only parts within 4.5 cm of the bar count (the shell around the fist does not).
@@ -229,6 +232,11 @@ def detect_shield(ry, rx, rt, rp, rw, pos, uv, tri, bc, mu, log):
                f'{len(pick)} islands, {sum(feats[i][1] for i in pick) * 1e4:.0f} cm2')
     return sel
 
+def accent_mask(bc, spec):
+    L = lab(bc[..., :3] / 255.0); C = np.hypot(L[..., 1], L[..., 2]); h = np.degrees(np.arctan2(L[..., 2], L[..., 1])); m = np.zeros(bc.shape[:2], bool)
+    for a, b, c, lo, hi in spec: m |= ((h - a) % 360 <= b - a) & (C >= c) & (L[..., 0] >= lo) & (L[..., 0] <= hi)
+    return m
+
 # ------------------------------------------------------------------ texture work
 def box_down(a, w, h):
     return np.asarray(Image.fromarray(a.astype(np.float32), 'F').resize((w, h), Image.BOX))
@@ -277,6 +285,10 @@ def process(mid, rel, kind, tier, out_root, prev_dir):
     ry, rx, rt, rp, rw = rasterise(pos, uv, tri, W, H)
     if kind == 'shield': sel = detect_shield(ry, rx, rt, rp, rw, pos, uv, tri, bc, mu, log); info = None
     else: sel, info = detect_grip(ry, rx, rp, rw, bc, mu, log, reach=REACH.get(kind, 0.15), vote=VOTEK.get(kind))
+    acc = np.zeros((H, W), bool)
+    if mid in ACCENT:
+        a_ = accent_mask(bc, ACCENT[mid]); acc[ry[~sel], rx[~sel]] = True; acc &= a_
+        acc[ry[sel], rx[sel]] = False; sel = sel | acc[ry, rx]; log.append(f'accent texels {int(acc.sum())}')
     covered = np.zeros((H, W), bool); covered[ry, rx] = True
     mask = np.zeros((H, W), bool); mask[ry[sel], rx[sel]] = True
     # texels shared (mirrored or reused UVs) with unselected surface elsewhere: they get the colour there too
@@ -293,12 +305,17 @@ def process(mid, rel, kind, tier, out_root, prev_dir):
     # ---- BC: neutral + lifted on the handle
     bcf = bc.astype(np.float32) / 255
     g = bcf[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
-    gm = float(g[mask].mean()); ng = np.clip(max(0.62, gm) * (np.maximum(g, 1e-3) / gm) ** 0.85, 0.04, 1.0)
+    gm = float(g[mask & ~acc].mean()) if (mask & ~acc).any() else float(g[mask].mean())
+    if acc.any():      # accents: lifted by their own mean brightness (the gutter around them too)
+        near = acc.copy()
+        for _ in range(3): q = near.copy(); q[1:] |= near[:-1]; q[:-1] |= near[1:]; q[:, 1:] |= near[:, :-1]; q[:, :-1] |= near[:, 1:]; near = q
+        gm = np.where(acc | (near & maskd & ~mask), float(g[acc].mean()), gm)
+    ng = np.clip(np.maximum(0.62, gm) * (np.maximum(g, 1e-3) / gm) ** 0.85, 0.04, 1.0)
     keep_chroma = 0.2
     neu = ng[..., None] * (1 - keep_chroma) + bcf[..., :3] * (ng / np.maximum(g, 1e-3))[..., None] * keep_chroma
     nbc = bcf.copy(); nbc[maskd, :3] = np.clip(neu[maskd], 0, 1)
     dflt = np.clip(bcf[mask, :3].mean(0) / np.maximum(nbc[mask, :3].mean(0), 1e-3), 0, 1)
-    log.append(f'handle mean luminance {gm:.3f} -> {float((nbc[mask, :3] @ np.array([0.299, 0.587, 0.114])).mean()):.3f}; default ChangeColorR0 {[round(float(v), 3) for v in dflt]}')
+    log.append(f'handle mean luminance {float(g[mask].mean()):.3f} -> {float((nbc[mask, :3] @ np.array([0.299, 0.587, 0.114])).mean()):.3f}; default ChangeColorR0 {[round(float(v), 3) for v in dflt]}')
     # ---- mip images
     orig_lv = []; new_lv = []; chg = []; cm_lv = []
     cm0 = np.zeros((H, W, 4), np.float32); cm0[..., 3] = 255; cm0[maskd, 0] = 255
