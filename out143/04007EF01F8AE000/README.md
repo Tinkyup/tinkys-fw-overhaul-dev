@@ -169,7 +169,7 @@ If you used an earlier version, delete its `Timeskip looks in Part 1`, `Hard Ene
 - **Captains carry potions** *(untested)*: every General, Commander and boss carries one healing item that scales with the story (Vulnerary early in Part 1, Concoction later in Part 1 and in Part 2, Elixir late in Part 3; Commanders one step up) and drinks it at 74% HP or less. It is not dropped.
 - **Hard bosses:** every chapter boss gets one extra skill on Hard that fits their class (e.g. Relentless Pursuit for swordsmen, Great Sniper Evasion for archers) *(untested)*.
 - **Hard difficulty:**
-  - enemies get HP ×1.5, Str/Mag/Def/Res ×1.25, Dex/Spd ×1.2; extra levels come from the `Enemy Level Bonus` boon (+5 unless you set it; raises the shown level and the stats);
+  - enemies get HP ×1.5 (other stats are not multiplied); extra levels come from the `Enemy Level Bonus` boon (+5 unless you set it; raises the shown level and the stats);
   - the hidden Hit +30 is removed.
 - **Strongman duels and side stories** scale with your army too.
 

@@ -9693,3 +9693,17 @@ Found by comparing every hub table and message file against the game's regular r
   テルマエ (dining rows in the table use 拠点 + 食堂). Not tested in game.
 - package.sh release (with the prestige change above): 4 x problems [] 0, exit 0 (pkg81.log); synced to the ObeliskChamber
   mods folder (no exefs change).
+
+## Enemy levels in the owner's Part 3 fight explained; Hard buff HP only; Underworld Generals +10 -> +0 (2026-12-07; owner: "i have extra levels to off, why is this fight with enemies at level 133? My avg team lvl is 111" / "disable the stats boost except for HP, where does the +10 for shenlo come from?"; choices: "Hard multipliers", "Set to +0")
+- Checked on the owner's latest Auto (ObeliskChamber save 000/Auto, 06:30; read only): top 10 army levels 116, 112,
+  111 x3, 110 x5 = 111.1. Enemy Level Bonus: 因果報酬_レベル_8章以降 = 1 -> +0. Elite Enemies (3章以降) bought, state not
+  stored (= ON), route clears present (Route_Ism, Route2_Seo), so the power score applies: level + 5 per class tier
+  ahead + best weapon (forge, unique), computed from the save: top-10 power average 118.1. Shenlo (PID_冥将_シンラ)
+  相対成長 +10 -> 128. The fight showed 133: 5 levels NOT explained (not traced; the save is not from that battle).
+- Shenlo's +10: vanilla Person has 相対成長 0 on every 冥将 row; the mod's oldest base (in143, before this log) already
+  had 10 on all 37. Origin not recorded.
+- p1rec/hard_hp_only.py (backups p1rec/bak_hardhp/; idempotent; diffs vs backups): SID_FW_難易度_強化 Str / Mag / Dex / Spd /
+  Def / Res -> x1.0 (HP x1.5 kept); the 37 冥将 Person rows 相対成長 10 -> 0. Exactly those cells changed. Run it after
+  pack_switch_hard_data.py (that one rebuilds the row from an older backup).
+- README Hard line: "HP ×1.5 (other stats are not multiplied)" (previous p1rec/README.before_hardhp.md).
+- package.sh release: 4 x problems [] 0, exit 0 (pkg82.log); synced. Not tested in game.
