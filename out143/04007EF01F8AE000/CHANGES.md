@@ -9628,3 +9628,12 @@ Found by comparing every hub table and message file against the game's regular r
 - Run order: skirmish_level_code.py, pack_switch_dispos_code.py, preview_level_code.py (IPS md5
   62b63b09432396858037c4e33df2cd18 after two runs). package.sh release: 4 x problems [] 0, exit 0 (pkg77.log).
 - Not tested in game.
+
+## Battle EXP screen: level number drawn smaller (2026-12-07; owner: "the level number is also overflowing next to the exp bar")
+- New p1rec/exp_lvnum_font.py (base / backup p1rec/bak_explv/Battle.arc.zst = the update's romfs Layout/Battle.arc.zst;
+  the mod had no Battle.arc before; idempotent, same-size in-place edit). Battle.arc blyt/Battle_Exp_StatusNum.bflyt (the
+  L_Lv part of Battle_Exp, used by no other layout): text pane T_Lv_Num (box 79 x 84, origin centre) font size
+  39.2 x 56.0 -> 31.36 x 44.8 (x 0.8). Font size, not pane scale: anim Battle_Exp_StatusNum_LvUp animates T_Lv_Num's
+  scale 1.0 -> 1.4 -> 1.0 and would reset a pane scale after the first level-up. Diff vs the base: 7 bytes in those 8.
+- New file in the pack: Mods/romfs/Layout/Battle.arc.zst. package.sh release: 4 x problems [] 0, exit 0 (pkg78.log).
+- Not tested in game.
