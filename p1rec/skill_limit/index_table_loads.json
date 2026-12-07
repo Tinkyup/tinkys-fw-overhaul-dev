@@ -1,0 +1,532 @@
+[
+ {
+  "addr": "0x71006c6210",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a4 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006c6310",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006c6748",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006c9e40",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006caec0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197e0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006cb958",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x221987c (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006cbb54",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x221987c (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006cbc64",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x221987c (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006cbcb4",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x2219860 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006d4df4",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x2219944 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006d4ef8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x2219944 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71006df124",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x221997c (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71007551ec",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x2219820 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7100768d5c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7100768dc8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7100768e3c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x710091bafc",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197e0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71009a3bcc",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c4 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x710121fee8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71012243d4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7101231b2c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a4 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7101245668",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7101245848",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7101245a28",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x7101245c28",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71012aadc0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22198c0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71012ceff8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71012cf058",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71012cf0b4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71012cf154",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197c8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015a5e94",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015b38a8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199e8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015b3928",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015b39b8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015d1a48",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015d1b68",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015d1c8c",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015d1d74",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015df1a4",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e0280",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e031c",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199e8 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e03d4",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e045c",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e04cc",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e0588",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e0764",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015e37b0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22199cc (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015ec040",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71015ec0a8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x710163b560",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197e4 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x710163b59c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22198e4 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71017e77b4",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ },
+ {
+  "addr": "0x71017e7ad4",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "table-derived-index-mask",
+  "confidence": "high",
+  "note": "value loaded from the runtime skill-index table main+0x22197a0 (written at init by 0x7caea0 as raw u16 row index); masks it to a row index."
+ }
+]

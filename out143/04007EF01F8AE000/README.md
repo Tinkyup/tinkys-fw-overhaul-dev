@@ -267,3 +267,8 @@ Each of these is a separate folder. Turn each one on or off independently.
 - Leda's beast still lasts 3 turns.
 - Stats above 99 may not fit the status screen's two-digit boxes.
 - Cutscenes are untouched, except for Maria's.
+- The mod includes the `skill_limit` patch (up to 32768 skills). Don't install the separate `skill_limit` mod next to it: the two overwrite each other's code.
+
+## Credits
+
+- `skill_limit` patch (skill limit 4096 to 32768), licensed under GPL-3.0: see `Licenses/skill_limit GPL-3.0.txt`. Its source and the changes made for this mod are in this project's GitHub repository, `p1rec/skill_limit/` and `p1rec/skill_limit_code.py`.

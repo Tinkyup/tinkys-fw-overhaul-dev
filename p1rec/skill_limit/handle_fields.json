@@ -1,0 +1,442 @@
+[
+ {
+  "addr": "0x710084abac",
+  "old": "0x713ffd3f",
+  "new": "0x7211413f",
+  "old_asm": "cmp w9, #0xfff",
+  "new_asm": "tst w9, #0xffff8000",
+  "rule": "compare-whole-handle",
+  "confidence": "high",
+  "note": "save writer 0x84ab90: vanilla 'h > 0xfff' (any modifier/counter bit set -> 'c' raw form). Repacked: any bit above the 15-bit index. Pair with 0x84abb0 (b.hi->b.ne). Only valid if the writer sees REPACKED handles (the save-converter DLL converts the raw 'c' word, not the handle read at [x0]); if the DLL instead feeds a vanilla-layout copy, skip both words."
+ },
+ {
+  "addr": "0x710084abb0",
+  "old": "0x54000288",
+  "new": "0x54000281",
+  "old_asm": "b.hi #0x710084ac00",
+  "new_asm": "b.ne #0x710084ac00",
+  "rule": "compare-whole-handle",
+  "confidence": "high",
+  "note": "flag consumer of 0x84abac: tst sets Z only, so b.hi (C&!Z) must become b.ne. Must be applied together with 0x84abac."
+ },
+ {
+  "addr": "0x710085756c",
+  "old": "0x530d114a",
+  "new": "0x530a114a",
+  "old_asm": "ubfiz w10, w10, #0x13, #5",
+  "new_asm": "ubfiz w10, w10, #0x16, #5",
+  "rule": "field-encode-shift",
+  "confidence": "high",
+  "note": "0x856aa0: level=min(ret,9) shifted into bits 19-23, then and #0xff07ffff (0x8575a8/0x857628, mask-helper site) + orr into the UnitSkill word (0x8575ac/0x85762c). Repacked level field = bits 22-26."
+ },
+ {
+  "addr": "0x71008575f4",
+  "old": "0x530d114a",
+  "new": "0x530a114a",
+  "old_asm": "ubfiz w10, w10, #0x13, #5",
+  "new_asm": "ubfiz w10, w10, #0x16, #5",
+  "rule": "field-encode-shift",
+  "confidence": "high",
+  "note": "0x856aa0: level=min(ret,9) shifted into bits 19-23, then and #0xff07ffff (0x8575a8/0x857628, mask-helper site) + orr into the UnitSkill word (0x8575ac/0x85762c). Repacked level field = bits 22-26."
+ },
+ {
+  "addr": "0x71006d21b4",
+  "old": "0x3314196a",
+  "new": "0x3311196a",
+  "old_asm": "bfi w10, w11, #0xc, #7",
+  "new_asm": "bfi w10, w11, #0xf, #7",
+  "rule": "other-bfi-field",
+  "confidence": "high",
+  "note": "handle_sites 'other' bfi-field#12,#7: 7-bit modifier field write, bits 12-18 -> 15-21"
+ },
+ {
+  "addr": "0x71007481e8",
+  "old": "0x33141969",
+  "new": "0x33111969",
+  "old_asm": "bfi w9, w11, #0xc, #7",
+  "new_asm": "bfi w9, w11, #0xf, #7",
+  "rule": "other-bfi-field",
+  "confidence": "high",
+  "note": "handle_sites 'other' bfi-field#12,#7: 7-bit modifier field write, bits 12-18 -> 15-21"
+ },
+ {
+  "addr": "0x71011a116c",
+  "old": "0x3314196a",
+  "new": "0x3311196a",
+  "old_asm": "bfi w10, w11, #0xc, #7",
+  "new_asm": "bfi w10, w11, #0xf, #7",
+  "rule": "other-bfi-field",
+  "confidence": "high",
+  "note": "handle_sites 'other' bfi-field#12,#7: 7-bit modifier field write, bits 12-18 -> 15-21"
+ },
+ {
+  "addr": "0x71011a1404",
+  "old": "0x3314196a",
+  "new": "0x3311196a",
+  "old_asm": "bfi w10, w11, #0xc, #7",
+  "new_asm": "bfi w10, w11, #0xf, #7",
+  "rule": "other-bfi-field",
+  "confidence": "high",
+  "note": "handle_sites 'other' bfi-field#12,#7: 7-bit modifier field write, bits 12-18 -> 15-21"
+ },
+ {
+  "addr": "0x7100853808",
+  "old": "0x330d116a",
+  "new": "0x330a116a",
+  "old_asm": "bfi w10, w11, #0x13, #5",
+  "new_asm": "bfi w10, w11, #0x16, #5",
+  "rule": "other-bfi-field",
+  "confidence": "high",
+  "note": "UnitSkillList::Add duplicate: level field write, bits 19-23 -> 22-26"
+ },
+ {
+  "addr": "0x710085774c",
+  "old": "0x330811ed",
+  "new": "0x330511ed",
+  "old_asm": "bfi w13, w15, #0x18, #5",
+  "new_asm": "bfi w13, w15, #0x1b, #5",
+  "rule": "other-bfi-field",
+  "confidence": "high",
+  "note": "counter update 0x857680: counter field write, bits 24-28 -> 27-31 (the ubfx #24,#5 read at 0x857738 is a subfield-extract row for the mask helper)"
+ },
+ {
+  "addr": "0x7100853824",
+  "old": "0x1203694a",
+  "new": "0x1200694a",
+  "old_asm": "and w10, w10, #0xe0ffffff",
+  "new_asm": "and w10, w10, #0x7ffffff",
+  "rule": "other-clear-counter",
+  "confidence": "high",
+  "note": "UnitSkillList::Add: clear counter field (vanilla keeps padding 29-31). Repacked counter = bits 27-31 -> keep 0..26. Paired test 0x85381c ands #0x1f000000 is a subfield row (mask helper) -> #0xf8000000."
+ },
+ {
+  "addr": "0x7100732f3c",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, base x8=[x24(GOT 0x216a8c0)]+0x40"
+ },
+ {
+  "addr": "0x7100780250",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, base [x28(GOT 0x216a8c0)]+0x40"
+ },
+ {
+  "addr": "0x71007a3adc",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, SkillFile via main+0x22099f0"
+ },
+ {
+  "addr": "0x71007baf30",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, base [x21(GOT 0x216a8c0)]+0x40"
+ },
+ {
+  "addr": "0x710091b8d4",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, base [x20(GOT 0x216a8c0)]+0x40"
+ },
+ {
+  "addr": "0x7100ef7da0",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, base [x22(GOT 0x216a8c0)]+0x40"
+ },
+ {
+  "addr": "0x71015e4b60",
+  "old": "0x92402d0a",
+  "new": "0x9240390a",
+  "old_asm": "and x10, x8, #0xfff",
+  "new_asm": "and x10, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "other mask-0xfff: rows-index, SkillFile via main+0x22099f0"
+ },
+ {
+  "addr": "0x7100960424",
+  "old": "0x12002def",
+  "new": "0x120039ef",
+  "old_asm": "and w15, w15, #0xfff",
+  "new_asm": "and w15, w15, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "other mask-0xfff: find loop over unit skill vector (+0x450), compares index with w11 (bitset bit index)"
+ },
+ {
+  "addr": "0x71012b2698",
+  "old": "0x12002d6b",
+  "new": "0x1200396b",
+  "old_asm": "and w11, w11, #0xfff",
+  "new_asm": "and w11, w11, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "other mask-0xfff: find loop over unit skill vector +0x5d0, index compare vs SkillData+0x10&0xfff"
+ },
+ {
+  "addr": "0x71012b3210",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012b4fd0",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012b65d0",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012b8490",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012b8bf0",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012ba630",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012bc950",
+  "old": "0x12002d8c",
+  "new": "0x1200398c",
+  "old_asm": "and w12, w12, #0xfff",
+  "new_asm": "and w12, w12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71012bda58",
+  "old": "0x12002d6b",
+  "new": "0x1200396b",
+  "old_asm": "and w11, w11, #0xfff",
+  "new_asm": "and w11, w11, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x71018f16e8",
+  "old": "0x12002dad",
+  "new": "0x120039ad",
+  "old_asm": "and w13, w13, #0xfff",
+  "new_asm": "and w13, w13, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "same pattern (unit skill vector +0x5d0 find)"
+ },
+ {
+  "addr": "0x7100762b5c",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "[x9+0x38] & 0xfff, null test then SkillFile GOT rows lookup"
+ },
+ {
+  "addr": "0x7100781d50",
+  "old": "0x72002d3f",
+  "new": "0x7200393f",
+  "old_asm": "tst w9, #0xfff",
+  "new_asm": "tst w9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "null test of UnitSkill read from vector [x9+0x1c0], followed by bitset ubfx #5,#7 on same word"
+ },
+ {
+  "addr": "0x7100781dc8",
+  "old": "0x92402d89",
+  "new": "0x92403989",
+  "old_asm": "and x9, x12, #0xfff",
+  "new_asm": "and x9, x12, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index; same word tested tst #0x1f000000 at 0x781de0 and ubfx #19,#5 at 0x781de8"
+ },
+ {
+  "addr": "0x71007a316c",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0 loaded 1 insn before"
+ },
+ {
+  "addr": "0x71007a3440",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a347c",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a34c4",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a3510",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a3590",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a362c",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a369c",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a37cc",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "high",
+  "note": "rows-index, GOT 0x216a8c0"
+ },
+ {
+  "addr": "0x71007a3148",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "[main+0x216b370 obj +0x3c] & 0xfff stored to stack and passed to 0x7a0930 (index-copy, same flow as the rows-index decodes of [x27] below)"
+ },
+ {
+  "addr": "0x71007a3400",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "[obj+0x38] & 0xfff -> stack -> 0x7a0930 (index-copy)"
+ },
+ {
+  "addr": "0x71007a341c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "other-decode",
+  "confidence": "medium",
+  "note": "[obj+0x34] & 0xfff -> stack -> 0x7a0930 (index-copy)"
+ }
+]

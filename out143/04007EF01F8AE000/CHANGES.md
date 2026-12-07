@@ -9861,3 +9861,20 @@ Found by comparing every hub table and message file against the game's regular r
 - Saves: p1rec/bulwark_saves.py, records of Buccar that know Defense Fend get the art in the learned list (not equipped). 211 files in
   slots 000-007; snapshot check (nothing else changed). 007/Auto has no Buccar record. Output only: `000-007 Buccar Bulwark Stance.zip` next to the slots.
 - Checked: interpreter cases with the stance; second run identical. Not tested in game. Set up needed. Build log pkg95.log.
+
+## Skill limit 4096 -> 32768: third-party skill_limit patch merged (2026-12-07; owner: "analyze this increased skill limit patch and work the code into my mod so the mod's skill limit is also increased")
+- Source: the owner's skill_limit.zip (GPL-3.0). Word lists, LICENSE and notes in p1rec/skill_limit/; none of its scripts were run.
+- Checked: all 4655 old words match main.mem; the shipped .ips equals the word lists. Scan of the game for skill-field instructions
+  not in the patch (ubfx 5/7, 12/7, 19/5, 24/5, bfxil 0/12): none. 504 #0xfff masks are not in the patch: none sits near a load of the
+  skill table; the 20 in functions the patch touches are mastery-exp lookups (+0x1C, three of them read in full), name-hash buckets and one array page offset.
+- New p1rec/skill_limit_code.py (bak_skilllimit/): 4647 of its words in the base IPS; the other 8 are replaced by undying_stock_code.py,
+  whose moved masks are widened instead. 27 skill masks of our own scripts and the Gentler Burst test widened; 7 look-alike masks
+  (outfit / animation name-hash buckets) left alone.
+- **Order: run it LAST, after any other code script** (they still write #0xfff). package.sh now runs it with --check and stops if it was
+  forgotten (previous package.before_skilllimit.sh).
+- **New code reads a skill index with & 0x7fff**, not & 0xfff; a new skill mask's script must be added to OWN in skill_limit_code.py.
+- skill_number_fix.py (previous .before_skilllimit.py): still fills the freed game numbers first; when they run out, numbers go above 4095.
+  Skill.bin is unchanged (highest number 4095), so no skill above 4095 is in use yet.
+- The separate skill_limit mod must not be installed next to this one (it would overwrite the 8 undying-stock words).
+- License text in the pack (Licenses/), credit in the README. Before a public release the owner decides about the GPL-3.0 terms.
+- Not tested in game. The patch's author lists battles with skills >= 4096 and EmblemWeave as untested. Set up needed. Build log pkg96.log.

@@ -1,0 +1,1592 @@
+[
+ {
+  "addr": "0x710068f4a0",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x2219760+0x2c of the static skill index table (GOT main+0x216b368); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x710068f91c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x80 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71006c73e8",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40, x9 loaded at 0x6c7284 in 0x6c7068 before the branch to this chunk); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(ARG8,#4)}+0x0) | add(ARG8,#4)}+0x0) | add"
+ },
+ {
+  "addr": "0x71006c7438",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40, x9 loaded at 0x6c7284 in 0x6c7068 before the branch to this chunk); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(ARG8,#4)}+0x0) | add(ARG8,#4)}+0x0) | add"
+ },
+ {
+  "addr": "0x71006c7498",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40, x9 loaded at 0x6c7284 in 0x6c7068 before the branch to this chunk); src: LDW(ARG8[add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(...,#2)},#2)},#2)},#2)}"
+ },
+ {
+  "addr": "0x71006c78e8",
+  "old": "0x92402d8c",
+  "new": "0x9240398c",
+  "old_asm": "and x12, x12, #0xfff",
+  "new_asm": "and x12, x12, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x570)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c7aa0",
+  "old": "0x92402d8c",
+  "new": "0x9240398c",
+  "old_asm": "and x12, x12, #0xfff",
+  "new_asm": "and x12, x12, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x450)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c7b38",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006c7d5c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Add 0x8535a0"
+ },
+ {
+  "addr": "0x71006c7dd4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Add 0x8535a0"
+ },
+ {
+  "addr": "0x71006c7e6c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c7ebc",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c7f4c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c7f9c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c7ffc",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x6f0)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c805c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Add 0x8535a0"
+ },
+ {
+  "addr": "0x71006c80ec",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c813c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c819c",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x6f0)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c8214",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Add 0x8535a0"
+ },
+ {
+  "addr": "0x71006c828c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Add 0x8535a0"
+ },
+ {
+  "addr": "0x71006c832c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c837c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c840c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c845c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c84bc",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x6f0)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c8538",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG28 | G[216b370]=>22197a0 | Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | ; table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Add 0x8535a0"
+ },
+ {
+  "addr": "0x71006c85cc",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c861c",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c867c",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x6f0)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c8754",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c87a4",
+  "old": "0x92402c00",
+  "new": "0x92403800",
+  "old_asm": "and x0, x0, #0xfff",
+  "new_asm": "and x0, x0, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW({LDW(...+0x0) | add(...,#4)}+0x0) | add(LDX(...+0x6f0),#4)}+0x0) | add(LDX(ARG19+"
+ },
+ {
+  "addr": "0x71006c8804",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG19+0x6f0)[{Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add({Kxzr | add(... (Unit skill-list vector element)"
+ },
+ {
+  "addr": "0x71006c8bfc",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1cc of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006c8c60",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1d0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006c93c8",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xd4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006c9428",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xd8 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006c9abc",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1e0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca340",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca3a4",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca408",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1b4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca6c0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca714",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca760",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x40 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca7f0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca844",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca8d8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca928",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006ca9c0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006caa14",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006caa98",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006caaf8",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cab44",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cabc8",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cac28",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cac74",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xb4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cad3c",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x168 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cae00",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x168 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71006caf60",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cafb4",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cb490",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cb4e4",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cb538",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xe0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd13c",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xdc of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd1f8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xdc of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd2b8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xdc of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd320",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xc8 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd3e8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xe0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd434",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xe0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd4a0",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xc4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd518",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x17c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd574",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x180 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd5c4",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x178 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd788",
+  "old": "0x92402d48",
+  "new": "0x92403948",
+  "old_asm": "and x8, x10, #0xfff",
+  "new_asm": "and x8, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x160 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd7dc",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xcc of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006cd82c",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xd0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006dea3c",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x16c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71006deacc",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x154 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x7100761eb8",
+  "old": "0x92402d29",
+  "new": "0x92403929",
+  "old_asm": "and x9, x9, #0xfff",
+  "new_asm": "and x9, x9, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "[x9+0x38]&0xfff indexes SkillFile rows (adrp 0x7102209000+0x9f0 instance, +0x40) then reads SkillData+0xfa"
+ },
+ {
+  "addr": "0x7100768ce0",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x28 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7100776954",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x10 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to Unit has-skill 0x6c9ce0 (list7 mask ubfx #5,#7 of [x1], tail-calls 0x849e00)"
+ },
+ {
+  "addr": "0x7100777248",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x10 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to Unit has-skill 0x6c9ce0 (list7 mask ubfx #5,#7 of [x1], tail-calls 0x849e00)"
+ },
+ {
+  "addr": "0x71007772c0",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(ARG20+0x28)"
+ },
+ {
+  "addr": "0x7100777684",
+  "old": "0x12002d19",
+  "new": "0x12003919",
+  "old_asm": "and w25, w8, #0xfff",
+  "new_asm": "and w25, w8, #0x7fff",
+  "rule": "idx16-mask",
+  "confidence": "high",
+  "note": "ldrh SkillData+0x10 (SD = SkillFile rows[(x20+0x28)&0xfff] or item row +0xc0 SkillData*) &0xfff stored to lambda +0x18 (vtable main+0x1fd49b0); operator() 0x783bc0 passes it as w2 to 0x783c50 which does w2&0xfff -> SkillFile rows (0x783c74)"
+ },
+ {
+  "addr": "0x7100777fdc",
+  "old": "0x12002d4a",
+  "new": "0x1200394a",
+  "old_asm": "and w10, w10, #0xfff",
+  "new_asm": "and w10, w10, #0x7fff",
+  "rule": "idx16-mask",
+  "confidence": "high",
+  "note": "ldrh SkillData+0x10 (x10 has SkillData +0x68/+0x69/+0x112 fields) &0xfff -> [sp,#0x6c]; &[sp,#0x6c] passed as x1 to 0x75b400 whose entry does [x1]&0xfff -> SkillFile rows (0x75b438)"
+ },
+ {
+  "addr": "0x71007785f4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "idx16-mask",
+  "confidence": "high",
+  "note": "ldrh (row+0xc0 SkillData*)+0x10 &0xfff -> [sp,#0x6c] -> x1 of 0x75b400 (entry decodes [x1]&0xfff via SkillFile rows)"
+ },
+ {
+  "addr": "0x7100781de0",
+  "old": "0x7208119f",
+  "new": "0x7205119f",
+  "old_asm": "tst w12, #0x1f000000",
+  "new_asm": "tst w12, #0xf8000000",
+  "rule": "field-mask",
+  "confidence": "high",
+  "note": "tst counter field (bits 24-28) of Unit+0x570 skill-vector element w12 (same w12 decoded &0xfff -> SkillFile rows at 0x781dc8, claimed by handle_arith)"
+ },
+ {
+  "addr": "0x7100781de8",
+  "old": "0x53135d8c",
+  "new": "0x5316698c",
+  "old_asm": "ubfx w12, w12, #0x13, #5",
+  "new_asm": "ubfx w12, w12, #0x16, #5",
+  "rule": "field-bitfield-extract",
+  "confidence": "high",
+  "note": "ubfx stack field (19,5) of the same Unit+0x570 UnitSkill element, compared with SkillData+0x119 cap"
+ },
+ {
+  "addr": "0x7100790af8",
+  "old": "0x12144d29",
+  "new": "0x12114129",
+  "old_asm": "and w9, w9, #0xfffff000",
+  "new_asm": "and w9, w9, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x7100793278",
+  "old": "0x12144d29",
+  "new": "0x12114129",
+  "old_asm": "and w9, w9, #0xfffff000",
+  "new_asm": "and w9, w9, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x71007955bc",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x7a5a20 (calls UnitSkillList::Add on obj+0x1a8 with the same x1)"
+ },
+ {
+  "addr": "0x71007955e0",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x7a5a20 (calls UnitSkillList::Add on obj+0x1a8 with the same x1)"
+ },
+ {
+  "addr": "0x71007a38d4",
+  "old": "0x53135d09",
+  "new": "0x53166909",
+  "old_asm": "ubfx w9, w8, #0x13, #5",
+  "new_asm": "ubfx w9, w8, #0x16, #5",
+  "rule": "field-bitfield-extract",
+  "confidence": "high",
+  "note": "ubfx stack field (19,5) of [x27] UnitSkill; same w8 decoded &0xfff -> SkillFile rows at 0x7a38e4 (handle_arith)"
+ },
+ {
+  "addr": "0x71007a6674",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0xdc of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71007b8a00",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x148 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71007b8b2c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x124 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x6cebe0 (UnitSkill API)"
+ },
+ {
+  "addr": "0x71007bc4e0",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1a4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71007bc550",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1a4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71007bc7e4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x124 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x6cebe0 (UnitSkill API)"
+ },
+ {
+  "addr": "0x710084fd1c",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x710085381c",
+  "old": "0x7208114c",
+  "new": "0x7205114c",
+  "old_asm": "ands w12, w10, #0x1f000000",
+  "new_asm": "ands w12, w10, #0xf8000000",
+  "rule": "field-mask",
+  "confidence": "high",
+  "note": "UnitSkillList::Add 0x8535a0: ands counter field #0x1f000000 on vector element, partner of 0x853824 and #0xe0ffffff (-> #0x07ffffff)"
+ },
+ {
+  "addr": "0x71009a3c28",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x24 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x6cc220 (UnitSkill API)"
+ },
+ {
+  "addr": "0x71010518d8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71010519b4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x6cc220 (UnitSkill API); UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101051a5c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101051af0",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101052900",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to 0x6cc220 (UnitSkill API); UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101052920",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71011a5ad8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1a4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71011a5d54",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1a4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101223f70",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101223fa0",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101223fc4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x40 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x7101224248",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x120 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x710123e7d4",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x44 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x710123e800",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x144 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x710123e81c",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x4c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList::Has 0x8534f0"
+ },
+ {
+  "addr": "0x71012583b0",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(ARG0+0x38)"
+ },
+ {
+  "addr": "0x710125845c",
+  "old": "0x92402d08",
+  "new": "0x92403908",
+  "old_asm": "and x8, x8, #0xfff",
+  "new_asm": "and x8, x8, #0x7fff",
+  "rule": "rows-index-mask",
+  "confidence": "high",
+  "note": "masked value indexes SkillFile rows[] (base = *(*(GOT main+0x216a8c0))+0x40); src: LDW(LDX(ARG20+0x0)+0x38)"
+ },
+ {
+  "addr": "0x710129951c",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x71012b19cc",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x120 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71012b1d50",
+  "old": "0x72002e31",
+  "new": "0x72003a31",
+  "old_asm": "ands w17, w17, #0xfff",
+  "new_asm": "ands w17, w17, #0x7fff",
+  "rule": "idx-null-test",
+  "confidence": "medium",
+  "note": "ands Unit+0x750 & 0xfff as null test (Unit+0x750 is a UnitSkill word: decoded via rows at 0x7bc3e0, written from idx16 at 0x6c88d4); x9 has Unit fields +0x250/+0x1b8/+0x248/+0x258"
+ },
+ {
+  "addr": "0x71012b4c88",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x71012c0850",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x2219760+0x2c of the static skill index table (GOT main+0x216b368); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71012c0c98",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x2219760+0x2c of the static skill index table (GOT main+0x216b368); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71012c2340",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x2219760+0x2c of the static skill index table (GOT main+0x216b368); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71012c2618",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x2219760+0x2c of the static skill index table (GOT main+0x216b368); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71012cbed0",
+  "old": "0x12144d09",
+  "new": "0x12114109",
+  "old_asm": "and w9, w8, #0xfffff000",
+  "new_asm": "and w9, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x71012ccffc",
+  "old": "0x12144d09",
+  "new": "0x12114109",
+  "old_asm": "and w9, w8, #0xfffff000",
+  "new_asm": "and w9, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x71012cda9c",
+  "old": "0x12144d09",
+  "new": "0x12114109",
+  "old_asm": "and w9, w8, #0xfffff000",
+  "new_asm": "and w9, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x7101365c90",
+  "old": "0x12002d09",
+  "new": "0x12003909",
+  "old_asm": "and w9, w8, #0xfff",
+  "new_asm": "and w9, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x24 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015a4b44",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015b99ac",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015bc440",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x15c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c01ec",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x70 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c0440",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x70 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c083c",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x70 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c0a8c",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x70 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c0b84",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x70 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c0f58",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x70 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015c3320",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 load whose base is (on some paths) the static skill index table main+0x22197a0 (GOT main+0x216b370): LDW({ARG27 | G[216b370]=>22197a0}+0x0); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015d7a58",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1c0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015df06c",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1b4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015dfc40",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1b4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015dfd50",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015e067c",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1b4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015e22d0",
+  "old": "0x92402d2a",
+  "new": "0x9240392a",
+  "old_asm": "and x10, x9, #0xfff",
+  "new_asm": "and x10, x9, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x22c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015e23c8",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015e35d0",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1b4 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015e3638",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x22c of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71015e7a78",
+  "old": "0x92402d4b",
+  "new": "0x9240394b",
+  "old_asm": "and x11, x10, #0xfff",
+  "new_asm": "and x11, x10, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x1c0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x710162ed54",
+  "old": "0x92402d09",
+  "new": "0x92403909",
+  "old_asm": "and x9, x8, #0xfff",
+  "new_asm": "and x9, x8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x24 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71017e878c",
+  "old": "0x12002d09",
+  "new": "0x12003909",
+  "old_asm": "and w9, w8, #0xfff",
+  "new_asm": "and w9, w8, #0x7fff",
+  "rule": "sktbl-got-index-mask",
+  "confidence": "high",
+  "note": "u32 slot main+0x22197a0+0x0 of the static skill index table (GOT main+0x216b370); table written by 0x7caea0 from SkillData+0x10; masked value goes by &slot to UnitSkillList IsActive/Has-confirm 0x849e00 ([x0]&0xfff -> SkillFile rows)"
+ },
+ {
+  "addr": "0x71018e9448",
+  "old": "0x53135d08",
+  "new": "0x53166908",
+  "old_asm": "ubfx w8, w8, #0x13, #5",
+  "new_asm": "ubfx w8, w8, #0x16, #5",
+  "rule": "field-bitfield-extract",
+  "confidence": "high",
+  "note": "ubfx stack field (19,5) of [x20+0x448] UnitSkill; &[x20+0x448] is x1 of 0x18dc3a0 whose entry decodes [x1]&0xfff via SkillFile rows (0x18dc3ec)"
+ },
+ {
+  "addr": "0x7101a2e278",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x7101a2f414",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x7101a2fbf4",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x7101a30bb4",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ },
+ {
+  "addr": "0x7101a311dc",
+  "old": "0x12144d08",
+  "new": "0x12114108",
+  "old_asm": "and w8, w8, #0xfffff000",
+  "new_asm": "and w8, w8, #0xffff8000",
+  "rule": "idx-clear",
+  "confidence": "high",
+  "note": "and #0xfffff000 = \"no SkillData\" branch of an index encode: the other branch writes bfxil #0,#12 of SkillData+0x10 into the same handle word (global holders *(main+0x220d148)+0x30 / *(main+0x220d168)+0x38, record +0x28, stack slot [sp,#0x68]); must clear bits 0-14 under the repack"
+ }
+]

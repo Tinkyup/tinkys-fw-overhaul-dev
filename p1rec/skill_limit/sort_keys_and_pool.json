@@ -1,0 +1,42 @@
+[
+ {
+  "addr": "0x7101702c24",
+  "old": "0x72002f3b",
+  "new": "0x72003b3b",
+  "old_asm": "ands w27, w25, #0xfff",
+  "new_asm": "ands w27, w25, #0x7fff",
+  "rule": "legionpool-index-mask",
+  "confidence": "high",
+  "note": "w27 = skill index loaded from the LegionPool per-level u32 vector (filled with idx16&0xfff, patched); ands #0xfff -> #0x7fff so index multiples of 4096 do not read as 0/none."
+ },
+ {
+  "addr": "0x71008ef1fc",
+  "old": "0x0b183108",
+  "new": "0x0b183d08",
+  "old_asm": "add w8, w8, w24, lsl #12",
+  "new_asm": "add w8, w8, w24, lsl #15",
+  "rule": "battleskill-sortkey",
+  "confidence": "high",
+  "note": "BattleSkills::Add sort key = SD+0x73<<24|SD+0x72<<16|action<<12 + idx16; action<<12 -> <<15 keeps (prio,order,action,idx) order exact for idx<32768. Wrap edge (0x73==0xff && 0x72==0xff && action 2) does not occur: no vanilla skill row has it (vanilla max 0x73=21, 0x72=2)."
+ },
+ {
+  "addr": "0x7100849d14",
+  "old": "0x2a093108",
+  "new": "0x2a094108",
+  "old_asm": "orr w8, w8, w9, lsl #12",
+  "new_asm": "orr w8, w8, w9, lsl #16",
+  "rule": "compare-sortkey",
+  "confidence": "medium",
+  "note": "0x849c10 compare-UI sort key = flags|rec+0x22<<20|rec+0x20<<12|idx16 (rec = Growth.bin 技能習得 row: +0x20 level, +0x21 type, +0x22 skill level). level<<12 -> <<16 so idx (15 bit, 0-14, bit15 spare) no longer carries into level. Needs level<=63 (vanilla max 60). Pairs with 0x849d0c. Display order only."
+ },
+ {
+  "addr": "0x7100849d0c",
+  "old": "0x2a085128",
+  "new": "0x2a085928",
+  "old_asm": "orr w8, w9, w8, lsl #20",
+  "new_asm": "orr w8, w9, w8, lsl #22",
+  "rule": "compare-sortkey",
+  "confidence": "medium",
+  "note": "rec+0x22 (skill level, vanilla max 12, needs <=15) <<20 -> <<22 so it clears level<<16 (bits 16-21); stays below flag bits 26/27 (bits 22-25). Display order only."
+ }
+]

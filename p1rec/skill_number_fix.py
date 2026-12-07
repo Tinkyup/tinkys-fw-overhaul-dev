@@ -56,13 +56,12 @@ def reloc(over):
         for f in free:
             lo = max([n for n in occ if n < f], default=None); hi = min([n for n in occ if n > f], default=None)
             if not chain(occ.get(lo), occ.get(hi)): break
-        else: raise SystemExit('no free number left')
+        else: return out   # no free number left: the rest goes above 4095 (skill_limit_code.py: 15-bit numbers)
         free.remove(f); occ[f] = x; out[x] = f; del seq[i]
-    assert len(out) == over, (len(out), over)
     return out
 over = max(new.values()) - 4095; RELOC = reloc(over) if over > 0 else {}
 if RELOC: new = {k: VMAX + 1 + n for n, k in enumerate(seq)}; new.update(RELOC)
-assert max(new.values()) < 4096
+assert max(new.values()) < 32768   # was 4096 before skill_limit_code.py (2026-12-07)
 before = {k: [S.get(k, j) for j in range(len(S.F))] for k in order}
 for k, v in new.items(): struct.pack_into('<H', S.K.data, S.o(k) + 0x16, v)
 S.save(P); S = SK(P)

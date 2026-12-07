@@ -1,0 +1,112 @@
+[
+ {
+  "addr": "0x710084abd8",
+  "old": "0xb4000508",
+  "new": "0xb4000a48",
+  "old_asm": "cbz x8, #0x84ac78",
+  "new_asm": "cbz x8, #0x84ad20",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: 'C' path, null SkillFile row: was cbz -> 0x84ac78 (4 inline zero-byte stores + ret). Now goes straight to the shared 4-byte writer at 0x84ad20 with w8 = 0 (x8 is the null row pointer), which writes the same 4 zero bytes and returns. Frees 0x84ac78.. for the conversion block."
+ },
+ {
+  "addr": "0x710084ac78",
+  "old": "0xb9801428",
+  "new": "0xb9400009",
+  "old_asm": "ldrsw x8, [x1, #0x14]",
+  "new_asm": "ldr w9, [x0]",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: conversion block (reached only from 0x84ad1c, 'c' path): w9 = repacked handle h"
+ },
+ {
+  "addr": "0x710084ac7c",
+  "old": "0x11000509",
+  "new": "0x530f7d28",
+  "old_asm": "add w9, w8, #1",
+  "new_asm": "lsr w8, w9, #0xf",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: w8 = h >> 15 = mod|stack|counter (17 bits) of the repacked layout"
+ },
+ {
+  "addr": "0x710084ac80",
+  "old": "0xb9001429",
+  "new": "0x33144109",
+  "old_asm": "str w9, [x1, #0x14]",
+  "new_asm": "bfi w9, w8, #0xc, #0x11",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: w9 bits 12..28 = h bits 15..31 (fields back to vanilla positions 12/19/24); bits 0..11 stay = index low 12 bits"
+ },
+ {
+  "addr": "0x710084ac84",
+  "old": "0xf9400429",
+  "new": "0x12007128",
+  "old_asm": "ldr x9, [x1, #8]",
+  "new_asm": "and w8, w9, #0x1fffffff",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: clear bits 29..31 (h bits 12..14 / unused in vanilla): w8 = (h & 0xfff) | ((h >> 3) & 0x1ffff000) = vanilla raw word"
+ },
+ {
+  "addr": "0x710084ac88",
+  "old": "0x3828693f",
+  "new": "0x14000026",
+  "old_asm": "strb wzr, [x9, x8]",
+  "new_asm": "b #0x84ad20",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: write w8 as the u32 raw word (4 bytes, shared tail) and return"
+ },
+ {
+  "addr": "0x710084ad1c",
+  "old": "0xb9400008",
+  "new": "0x17ffffd7",
+  "old_asm": "ldr w8, [x0]",
+  "new_asm": "b #0x84ac78",
+  "rule": "save-writer",
+  "confidence": "high",
+  "note": "save format: 'c' path after the 4 hash bytes: was ldr w8,[x0] (raw handle, repacked layout) -> branch to the conversion block"
+ },
+ {
+  "addr": "0x710084adf4",
+  "old": "0x2a0b214a",
+  "new": "0x5315516a",
+  "old_asm": "orr w10, w10, w11, lsl #8",
+  "new_asm": "lsl w10, w11, #0xb",
+  "rule": "save-reader",
+  "confidence": "high",
+  "note": "save format: legacy tag 2 raw word: was orr w10,w10,w11,lsl #8 (b0|b1<<8). Builds raw<<3 directly: b1<<11 (b0 = raw bits 0..7 only feeds bits 3..10, which the final bfxil #0,#15 overwrites, so it is dropped)"
+ },
+ {
+  "addr": "0x710084ae10",
+  "old": "0x2a0c414a",
+  "new": "0x2a0c4d4a",
+  "old_asm": "orr w10, w10, w12, lsl #16",
+  "new_asm": "orr w10, w10, w12, lsl #19",
+  "rule": "save-reader",
+  "confidence": "high",
+  "note": "save format: legacy tag 2: b2<<16 -> b2<<19 (raw<<3)"
+ },
+ {
+  "addr": "0x710084ae14",
+  "old": "0x2a086148",
+  "new": "0x2a086d48",
+  "old_asm": "orr w8, w10, w8, lsl #24",
+  "new_asm": "orr w8, w10, w8, lsl #27",
+  "rule": "save-reader",
+  "confidence": "high",
+  "note": "save format: legacy tag 2: b3<<24 -> b3<<27 (raw<<3; raw bits 29..31 fall off, as in the DLL). out = raw<<3, then lookup 0x7ccaa0 and the shared bfxil w8,w9,#0,#15 at 0x84ae38 inserts the 15-bit index: out = ((raw<<3) & 0xffff8000) | idx"
+ },
+ {
+  "addr": "0x710084aea8",
+  "old": "0xb9000268",
+  "new": "0x531d7108",
+  "old_asm": "str w8, [x19]",
+  "new_asm": "lsl w8, w8, #3",
+  "rule": "save-reader",
+  "confidence": "high",
+  "note": "save format: 'c' path: was str w8,[x19] (an intermediate store of the raw word; the final str at 0x84ae44 writes out anyway). Now raw<<3, then b 0x84ae38: bfxil #0,#15 inserts the index -> out = ((raw<<3) & 0xffff8000) | idx"
+ }
+]

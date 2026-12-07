@@ -1,0 +1,3575 @@
+[
+ {
+  "addr": "0x710068f4c8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710068f520",
+  "old": "0xd3452d28",
+  "new": "0xd3453928",
+  "old_asm": "ubfx x8, x9, #5, #7",
+  "new_asm": "ubfx x8, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71006c6218",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c6318",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c6754",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c7b48",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c8c00",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c8c68",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c93cc",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c9430",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c9ac4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c9cec",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006c9e48",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca348",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca3b0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca414",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca6c8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca720",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca76c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca7f8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca850",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca8e0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca934",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ca9c8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006caa20",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006caa9c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cab00",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cab4c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cabcc",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cac30",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cac7c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cad44",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006caec8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006caf68",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cafc0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb064",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb0bc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb1a4",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb25c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb2c4",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb370",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb498",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb4f0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb544",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb718",
+  "old": "0xd3452e11",
+  "new": "0xd3453a11",
+  "old_asm": "ubfx x17, x16, #5, #7",
+  "new_asm": "ubfx x17, x16, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cb960",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cbb5c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cbc68",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cbcbc",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cbd5c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cc678",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd144",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd204",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd2c4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd324",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd3f4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd440",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd4a8",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd51c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd57c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd5cc",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd78c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd7e4",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd834",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006cd8f0",
+  "old": "0xd3452d2c",
+  "new": "0xd345392c",
+  "old_asm": "ubfx x12, x9, #5, #7",
+  "new_asm": "ubfx x12, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d20cc",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d2234",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d2430",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d2458",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d2670",
+  "old": "0xd3452dcd",
+  "new": "0xd34539cd",
+  "old_asm": "ubfx x13, x14, #5, #7",
+  "new_asm": "ubfx x13, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x430 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71006d4dfc",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d4f04",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d50b8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d84a0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d933c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006d9b88",
+  "old": "0xd3452d28",
+  "new": "0xd3453928",
+  "old_asm": "ubfx x8, x9, #5, #7",
+  "new_asm": "ubfx x8, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006dea44",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006dead8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006df12c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e02bc",
+  "old": "0xd3452daf",
+  "new": "0xd34539af",
+  "old_asm": "ubfx x15, x13, #5, #7",
+  "new_asm": "ubfx x15, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e02e8",
+  "old": "0xd3452d8d",
+  "new": "0xd345398d",
+  "old_asm": "ubfx x13, x12, #5, #7",
+  "new_asm": "ubfx x13, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e038c",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e03b8",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e075c",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e1128",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006e15e0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ea60c",
+  "old": "0xd3452d6d",
+  "new": "0xd345396d",
+  "old_asm": "ubfx x13, x11, #5, #7",
+  "new_asm": "ubfx x13, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ea63c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006eee48",
+  "old": "0xd3452d4c",
+  "new": "0xd345394c",
+  "old_asm": "ubfx x12, x10, #5, #7",
+  "new_asm": "ubfx x12, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006eee74",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006fdf88",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006fdfe0",
+  "old": "0xd3452d6b",
+  "new": "0xd345396b",
+  "old_asm": "ubfx x11, x11, #5, #7",
+  "new_asm": "ubfx x11, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71006fec74",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006fed74",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006fee34",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006fef34",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006feff4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71006ff0f4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710070884c",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x7100708854; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x7100708854"
+  ]
+ },
+ {
+  "addr": "0x71007089ec",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71007089f4; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x71007089f4"
+  ]
+ },
+ {
+  "addr": "0x710074812c",
+  "old": "0x12002d09",
+  "new": "0x12003909",
+  "old_asm": "and w9, w8, #0xfff",
+  "new_asm": "and w9, w8, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x7100748148",
+  "feeds_sites": [
+   "0x7100748148"
+  ]
+ },
+ {
+  "addr": "0x7100748be8",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100748c70",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710074c4a8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710074c520",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007794c0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x21+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007795fc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x21+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100781d60",
+  "old": "0xd3452d2c",
+  "new": "0xd345392c",
+  "old_asm": "ubfx x12, x9, #5, #7",
+  "new_asm": "ubfx x12, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x24+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100781f3c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x24+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710078d71c",
+  "old": "0xd3452d4c",
+  "new": "0xd345394c",
+  "old_asm": "ubfx x12, x10, #5, #7",
+  "new_asm": "ubfx x12, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x11+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710078d958",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710078f6c4",
+  "old": "0xd3452d6d",
+  "new": "0xd345396d",
+  "old_asm": "ubfx x13, x11, #5, #7",
+  "new_asm": "ubfx x13, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x12+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710078f8c8",
+  "old": "0xd3452d4c",
+  "new": "0xd345394c",
+  "old_asm": "ubfx x12, x10, #5, #7",
+  "new_asm": "ubfx x12, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x11+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710078fa48",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710078fb6c",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710079239c",
+  "old": "0xd3452d6d",
+  "new": "0xd345396d",
+  "old_asm": "ubfx x13, x11, #5, #7",
+  "new_asm": "ubfx x13, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x12+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100792474",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x11+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100792be4",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007968f8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100798fb4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100799cec",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710079a178",
+  "old": "0x53052d2a",
+  "new": "0x5305392a",
+  "old_asm": "ubfx w10, w9, #5, #7",
+  "new_asm": "ubfx w10, w9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x268 src=masked_0xfff"
+ },
+ {
+  "addr": "0x710079becc",
+  "old": "0xd3452c43",
+  "new": "0xd3453843",
+  "old_asm": "ubfx x3, x2, #5, #7",
+  "new_asm": "ubfx x3, x2, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x18+0x1a0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710079fadc",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710079fe80",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a0724",
+  "old": "0xd3452daf",
+  "new": "0xd34539af",
+  "old_asm": "ubfx x15, x13, #5, #7",
+  "new_asm": "ubfx x15, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a0744",
+  "old": "0xd3452d8d",
+  "new": "0xd345398d",
+  "old_asm": "ubfx x13, x12, #5, #7",
+  "new_asm": "ubfx x13, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a095c",
+  "old": "0xd3452d4e",
+  "new": "0xd345394e",
+  "old_asm": "ubfx x14, x10, #5, #7",
+  "new_asm": "ubfx x14, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a09ac",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a0c64",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a0d74",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a2a4c",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a2a6c",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a2dfc",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a2f50",
+  "old": "0xd3452d6d",
+  "new": "0xd345396d",
+  "old_asm": "ubfx x13, x11, #5, #7",
+  "new_asm": "ubfx x13, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a3de4",
+  "old": "0xd3452daf",
+  "new": "0xd34539af",
+  "old_asm": "ubfx x15, x13, #5, #7",
+  "new_asm": "ubfx x15, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a3ef4",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a4054",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a415c",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a4334",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a443c",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a5664",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a56fc",
+  "old": "0xd3452dcf",
+  "new": "0xd34539cf",
+  "old_asm": "ubfx x15, x14, #5, #7",
+  "new_asm": "ubfx x15, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a5748",
+  "old": "0xd3452d8e",
+  "new": "0xd345398e",
+  "old_asm": "ubfx x14, x12, #5, #7",
+  "new_asm": "ubfx x14, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007a587c",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x208 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007b7928",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71007b7a50",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100849780",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008498cc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008499dc",
+  "old": "0xd3452d6b",
+  "new": "0xd345396b",
+  "old_asm": "ubfx x11, x11, #5, #7",
+  "new_asm": "ubfx x11, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x18 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x7100849c74",
+  "old": "0xd3452e88",
+  "new": "0xd3453a88",
+  "old_asm": "ubfx x8, x20, #5, #7",
+  "new_asm": "ubfx x8, x20, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710084a3b0",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x430 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008534f8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100853570",
+  "old": "0xd3452d8d",
+  "new": "0xd345398d",
+  "old_asm": "ubfx x13, x12, #5, #7",
+  "new_asm": "ubfx x13, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008535cc",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100853720",
+  "old": "0xd3452e95",
+  "new": "0xd3453a95",
+  "old_asm": "ubfx x21, x20, #5, #7",
+  "new_asm": "ubfx x21, x20, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100853848",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100853afc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x2+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100853d60",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854328",
+  "old": "0xd3452d88",
+  "new": "0xd3453988",
+  "old_asm": "ubfx x8, x12, #5, #7",
+  "new_asm": "ubfx x8, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008543ac",
+  "old": "0xd3452dcd",
+  "new": "0xd34539cd",
+  "old_asm": "ubfx x13, x14, #5, #7",
+  "new_asm": "ubfx x13, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854848",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008548c8",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854ab0",
+  "old": "0xd3452d6a",
+  "new": "0xd345396a",
+  "old_asm": "ubfx x10, x11, #5, #7",
+  "new_asm": "ubfx x10, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854b00",
+  "old": "0xd3452e95",
+  "new": "0xd3453a95",
+  "old_asm": "ubfx x21, x20, #5, #7",
+  "new_asm": "ubfx x21, x20, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x19+0x0 src=unknown; index source not resolved statically"
+ },
+ {
+  "addr": "0x7100854b88",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854bb0",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854c54",
+  "old": "0xd3452d6d",
+  "new": "0xd345396d",
+  "old_asm": "ubfx x13, x11, #5, #7",
+  "new_asm": "ubfx x13, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x20 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854c98",
+  "old": "0xd3452db6",
+  "new": "0xd34539b6",
+  "old_asm": "ubfx x22, x13, #5, #7",
+  "new_asm": "ubfx x22, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x20 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x7100854cf4",
+  "old": "0xd3452dab",
+  "new": "0xd34539ab",
+  "old_asm": "ubfx x11, x13, #5, #7",
+  "new_asm": "ubfx x11, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100854d68",
+  "old": "0xd3452d28",
+  "new": "0xd3453928",
+  "old_asm": "ubfx x8, x9, #5, #7",
+  "new_asm": "ubfx x8, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set+clear list=x19+0x20 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100855014",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008555c0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008565d0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x25+0x60 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008567a8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x25+0x60 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100856a44",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x25+0x60 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100856af0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008574c0",
+  "old": "0xd3452d0b",
+  "new": "0xd345390b",
+  "old_asm": "ubfx x11, x8, #5, #7",
+  "new_asm": "ubfx x11, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008577ac",
+  "old": "0xd3452d69",
+  "new": "0xd3453969",
+  "old_asm": "ubfx x9, x11, #5, #7",
+  "new_asm": "ubfx x9, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=x0+0x20 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100857ab8",
+  "old": "0xd3452d8a",
+  "new": "0xd345398a",
+  "old_asm": "ubfx x10, x12, #5, #7",
+  "new_asm": "ubfx x10, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100857f28",
+  "old": "0xd3452d3a",
+  "new": "0xd345393a",
+  "old_asm": "ubfx x26, x9, #5, #7",
+  "new_asm": "ubfx x26, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x20+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710085e324",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-lambda-mask",
+  "confidence": "high",
+  "note": "bit->handle lambda 0x85e2f0: h = (SkillFile.table[idx] ? u16@row+0x10 & 0x7fff : 0). Handle = bare index (modifier fields 0) = repacked handle bits 0-14; consumers do rows[h] with no further mask (0x15acaa0 second half ldrsw+rows[], inner functor)."
+ },
+ {
+  "addr": "0x710085f930",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x710085f950; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x710085f950"
+  ]
+ },
+ {
+  "addr": "0x710085fa94",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710085fbc0",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710085fc0c",
+  "old": "0xd3452d28",
+  "new": "0xd3453928",
+  "old_asm": "ubfx x8, x9, #5, #7",
+  "new_asm": "ubfx x8, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71008b4b7c",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71008b4b90; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x71008b4b90"
+  ]
+ },
+ {
+  "addr": "0x71008b4c5c",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71008b4c70; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x71008b4c70"
+  ]
+ },
+ {
+  "addr": "0x710091abf0",
+  "old": "0xd3452d29",
+  "new": "0xd3453929",
+  "old_asm": "ubfx x9, x9, #5, #7",
+  "new_asm": "ubfx x9, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x24+0x6d0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710091adb4",
+  "old": "0xd3452d29",
+  "new": "0xd3453929",
+  "old_asm": "ubfx x9, x9, #5, #7",
+  "new_asm": "ubfx x9, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710091b314",
+  "old": "0xd3452d29",
+  "new": "0xd3453929",
+  "old_asm": "ubfx x9, x9, #5, #7",
+  "new_asm": "ubfx x9, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710091b648",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710091b718",
+  "old": "0xd3452d29",
+  "new": "0xd3453929",
+  "old_asm": "ubfx x9, x9, #5, #7",
+  "new_asm": "ubfx x9, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710091b7b0",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710091b884",
+  "old": "0xd3452d6b",
+  "new": "0xd345396b",
+  "old_asm": "ubfx x11, x11, #5, #7",
+  "new_asm": "ubfx x11, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710091b904",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710091bb04",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x24+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71009261e8",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710092624c",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x550 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100958b30",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x610 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100959170",
+  "old": "0xd3452dac",
+  "new": "0xd34539ac",
+  "old_asm": "ubfx x12, x13, #5, #7",
+  "new_asm": "ubfx x12, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x430 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x710095b450",
+  "old": "0xd3452d8b",
+  "new": "0xd345398b",
+  "old_asm": "ubfx x11, x12, #5, #7",
+  "new_asm": "ubfx x11, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x430 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x7100960494",
+  "old": "0xd3452dcd",
+  "new": "0xd34539cd",
+  "old_asm": "ubfx x13, x14, #5, #7",
+  "new_asm": "ubfx x13, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71009604f0",
+  "old": "0xd3452d8b",
+  "new": "0xd345398b",
+  "old_asm": "ubfx x11, x12, #5, #7",
+  "new_asm": "ubfx x11, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x7100960564",
+  "old": "0xd3452dee",
+  "new": "0xd34539ee",
+  "old_asm": "ubfx x14, x15, #5, #7",
+  "new_asm": "ubfx x14, x15, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x7100e8b0cc",
+  "old": "0xd3452d4c",
+  "new": "0xd345394c",
+  "old_asm": "ubfx x12, x10, #5, #7",
+  "new_asm": "ubfx x12, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x11+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8b178",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8b230",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8bfe0",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8c08c",
+  "old": "0xd3452d0b",
+  "new": "0xd345390b",
+  "old_asm": "ubfx x11, x8, #5, #7",
+  "new_asm": "ubfx x11, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8c21c",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8c2c4",
+  "old": "0xd3452d0b",
+  "new": "0xd345390b",
+  "old_asm": "ubfx x11, x8, #5, #7",
+  "new_asm": "ubfx x11, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8c46c",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8ca60",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8cbb0",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100e8d260",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100ec510c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7100ec5520",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71010684f8",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71011a0d68",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71011a0fb0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71011a10d0",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=clear list=x19+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71011a135c",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x21+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71011e1df4",
+  "old": "0xd3452d28",
+  "new": "0xd3453928",
+  "old_asm": "ubfx x8, x9, #5, #7",
+  "new_asm": "ubfx x8, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x18 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71011e1f48",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71011e1f74",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x18 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710122ff28",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=sp+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710122ff60",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=sp+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012394b0",
+  "old": "0x12002d29",
+  "new": "0x12003929",
+  "old_asm": "and w9, w9, #0xfff",
+  "new_asm": "and w9, w9, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71012394b8; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x71012394b8"
+  ]
+ },
+ {
+  "addr": "0x710123ea94",
+  "old": "0xd3452dcf",
+  "new": "0xd34539cf",
+  "old_asm": "ubfx x15, x14, #5, #7",
+  "new_asm": "ubfx x15, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012aadc8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b19d4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b1fd4",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6e0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b204c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6e0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b2540",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b25c4",
+  "old": "0xd3452dcd",
+  "new": "0xd34539cd",
+  "old_asm": "ubfx x13, x14, #5, #7",
+  "new_asm": "ubfx x13, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b2654",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012b2a48",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b2b50",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b2c44",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x40 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b2d88",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b3148",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b31d4",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012b4ef0",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b4f94",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012b64ec",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b6594",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012b83c8",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b8454",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012b8b28",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012b8bb4",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012ba568",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012ba5f4",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012bc458",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012bc888",
+  "old": "0xd3452dae",
+  "new": "0xd34539ae",
+  "old_asm": "ubfx x14, x13, #5, #7",
+  "new_asm": "ubfx x14, x13, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012bc914",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012bd530",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012bd960",
+  "old": "0xd3452dcd",
+  "new": "0xd34539cd",
+  "old_asm": "ubfx x13, x14, #5, #7",
+  "new_asm": "ubfx x13, x14, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012bda14",
+  "old": "0xd3452d48",
+  "new": "0xd3453948",
+  "old_asm": "ubfx x8, x10, #5, #7",
+  "new_asm": "ubfx x8, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71012bf36c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x21+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c0858",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x240 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c0ca0",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x240 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c1264",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71012c1270; same word is also an index-encode mask",
+  "feeds_sites": [
+   "0x71012c1270"
+  ]
+ },
+ {
+  "addr": "0x71012c2348",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x240 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c2620",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x240 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c3a84",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c6360",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c656c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c6778",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c6908",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71012c7d48",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101365c98",
+  "old": "0x53052d09",
+  "new": "0x53053909",
+  "old_asm": "ubfx w9, w8, #5, #7",
+  "new_asm": "ubfx w9, w8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015a4b4c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015a5e9c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015b18e4",
+  "old": "0xd3452d19",
+  "new": "0xd3453919",
+  "old_asm": "ubfx x25, x8, #5, #7",
+  "new_asm": "ubfx x25, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=sp+0x10 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71015b1a00",
+  "old": "0xd3452d19",
+  "new": "0xd3453919",
+  "old_asm": "ubfx x25, x8, #5, #7",
+  "new_asm": "ubfx x25, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=sp+0x10 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71015b38b0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015b3930",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015b39c0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015b4fe4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015b76e0",
+  "old": "0xd3452d18",
+  "new": "0xd3453918",
+  "old_asm": "ubfx x24, x8, #5, #7",
+  "new_asm": "ubfx x24, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x19+0x20 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71015b77b8",
+  "old": "0xd3452d3c",
+  "new": "0xd345393c",
+  "old_asm": "ubfx x28, x9, #5, #7",
+  "new_asm": "ubfx x28, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x19+0x20 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71015b99b4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x26+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015bc448",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x23+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c01f4",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x40 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c0448",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c0844",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x40 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c0a94",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x40 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c0b8c",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x40 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c0f60",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015c3328",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x28+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d02b8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d03a0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d1a50",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d1b70",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d1c94",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d1d7c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015d2ba4",
+  "old": "0xd3452d3a",
+  "new": "0xd345393a",
+  "old_asm": "ubfx x26, x9, #5, #7",
+  "new_asm": "ubfx x26, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x21+0x0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71015d2dfc",
+  "old": "0xd3452d3a",
+  "new": "0xd345393a",
+  "old_asm": "ubfx x26, x9, #5, #7",
+  "new_asm": "ubfx x26, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x21+0x0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71015d7a60",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015deef4",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x11+0x430 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015df074",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015df1ac",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x21+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015dfc48",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015dfd5c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x24+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e0288",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e0324",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e03dc",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e0468",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e04d4",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e0590",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e0684",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e076c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x26+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e22d8",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e23d0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x23+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e35dc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e3644",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e37b8",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x21+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e4b8c",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e5284",
+  "old": "0xd3452d2b",
+  "new": "0xd345392b",
+  "old_asm": "ubfx x11, x9, #5, #7",
+  "new_asm": "ubfx x11, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e7a80",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015e93ac",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x11+0x430 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015ec048",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015ec0b0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015ee564",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015ee884",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015ef620",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=index_only list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71015ef9f4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x10+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101611b34",
+  "old": "0xd3452d6c",
+  "new": "0xd345396c",
+  "old_asm": "ubfx x12, x11, #5, #7",
+  "new_asm": "ubfx x12, x11, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101611b94",
+  "old": "0xd3452d8d",
+  "new": "0xd345398d",
+  "old_asm": "ubfx x13, x12, #5, #7",
+  "new_asm": "ubfx x13, x12, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x1+0x4f0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101611de0",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x2+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710162ed5c",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71016301a4",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101630ea8",
+  "old": "0x53052d4b",
+  "new": "0x5305394b",
+  "old_asm": "ubfx w11, w10, #5, #7",
+  "new_asm": "ubfx w11, w10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=None src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710163518c",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710163556c",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710163594c",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101635bdc",
+  "old": "0xd3452e95",
+  "new": "0xd3453a95",
+  "old_asm": "ubfx x21, x20, #5, #7",
+  "new_asm": "ubfx x21, x20, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=x19+0x0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101644b24",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x5b0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x710170bfd4",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x22+0x490 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71017e77bc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71017e7adc",
+  "old": "0xd3452d09",
+  "new": "0xd3453909",
+  "old_asm": "ubfx x9, x8, #5, #7",
+  "new_asm": "ubfx x9, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x19+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71017e8794",
+  "old": "0x53052d09",
+  "new": "0x53053909",
+  "old_asm": "ubfx w9, w8, #5, #7",
+  "new_asm": "ubfx w9, w8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x20+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71017f8ec8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71017f8edc",
+  "feeds_sites": [
+   "0x71017f8edc"
+  ]
+ },
+ {
+  "addr": "0x71017fbde8",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x71017fbdfc",
+  "feeds_sites": [
+   "0x71017fbdfc"
+  ]
+ },
+ {
+  "addr": "0x7101859878",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71018598e8",
+  "old": "0xd3452d4b",
+  "new": "0xd345394b",
+  "old_asm": "ubfx x11, x10, #5, #7",
+  "new_asm": "ubfx x11, x10, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x23+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x71018626d4",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101866b4c",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x8+0x6d0 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101874868",
+  "old": "0x12002d08",
+  "new": "0x12003908",
+  "old_asm": "and w8, w8, #0xfff",
+  "new_asm": "and w8, w8, #0x7fff",
+  "rule": "bitset-B-source-and",
+  "confidence": "high",
+  "note": "upstream index mask of family-B lsr #5 site(s) 0x710187487c",
+  "feeds_sites": [
+   "0x710187487c"
+  ]
+ },
+ {
+  "addr": "0x71018cfec0",
+  "old": "0xd3452d19",
+  "new": "0xd3453919",
+  "old_asm": "ubfx x25, x8, #5, #7",
+  "new_asm": "ubfx x25, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=set list=sp+0x0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x71018f16a0",
+  "old": "0xd3452d2a",
+  "new": "0xd345392a",
+  "old_asm": "ubfx x10, x9, #5, #7",
+  "new_asm": "ubfx x10, x9, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "medium",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x0+0x5b0 src=ldrh(u16 field); source is the SkillData u16 idx (+0x10): correct only if bits 12-14 of that u16 are pure index (loader stores idx16=i; verify no other writer sets flags there)"
+ },
+ {
+  "addr": "0x7101a2bb04",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ },
+ {
+  "addr": "0x7101a2bbc4",
+  "old": "0xd3452d0a",
+  "new": "0xd345390a",
+  "old_asm": "ubfx x10, x8, #5, #7",
+  "new_asm": "ubfx x10, x8, #5, #0xa",
+  "rule": "bitset-A-ubfx",
+  "confidence": "high",
+  "note": "word index (id>>5)&0x7f -> &0x3ff; kind=test list=x9+0x200 src=ldr(u32 field)"
+ }
+]
