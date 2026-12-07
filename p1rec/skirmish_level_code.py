@@ -14,8 +14,16 @@ Base IPS, in place, records p1rec/bak_skirmlv/written.json (first-run IPS backup
 RETIRED 2026-12-06 (ENABLED = False: the script only removes its records): skirmish units are deployed by 0x73DF60
 (0x13664C0 collects the group's stored units, group +0x238), which copies each onto the map (0x6C5460), sets +0x270 and
 calls 0x6D8460, so they get the bonus at deployment (HA, or IA for SID_難易度_無効 units, pack_switch_dispos_code.py).
-This creation hook would have added it a second time and stored it in the group's units (stacking on every restart)."""
-ENABLED = False
+This creation hook would have added it a second time and stored it in the group's units (stacking on every restart).
+RE-ENABLED 2026-12-07 (owner: the world map enemy preview still shows Lv 106 while the battle shows 126): the preview's
+units are the group's stored units (0x1365C20 picks the leader from group +0x238), made here. So the boon now goes into the
+stored units once, at creation, and the deployment call (0x73E700) no longer adds it (pack_switch_dispos_code.py ELVD).
+Changes from the retired version: difficulty byte != 0 (Hard = 1, Lunatic = 2; the old '== 2' never matched Hard), and
+current HP follows max HP: old max = 0x6DEC50(unit, &zero byte, 1) before, new max after 0x6D8F40, current HP (s16
++0x1EC) += the increase, at most the new max. Own 0x20-byte frame below sp (the unit lies at the old sp, x23); w16 and the
+old max kept there across the calls. Groups made before this version keep their units without the boon (and the deploy
+call no longer adds it), until new encounters appear. Previous version .before_store.py."""
+ENABLED = True
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_skirmlv/'; os.makedirs(BK, exist_ok=True)
@@ -45,15 +53,22 @@ chk(0x9a38e4, 'stp x29, x30, [sp, #-0x60]!'); chk(0x9a3990, 'mov x0, sp'); chk(0
 chk(0x9a39b0, 'mov x0, sp'); chk(0x9a39bc, 'bl #0x6d8ad0'); chk(0x9a39c0, 'b #0x9a39d8'); chk(0x9a39d4, 'bl #0x6de600')
 chk(0x9a39d8, 'ldp x23, x8, [x19, #0x10]'); chk(0x9a39dc, 'mov x1, sp'); chk(0x9a39e0, 'cmp x23, x8')
 chk(0x6d8f40, 'cbz w1, #0x6d92ec'); chk(0x6d84dc, 'ldrb w8, [x19, #0x270]'); chk(0x6d84e4, 'cmp w8, #2')
+chk(0x6d84c8, 'add x1, x29, #0x1c'); chk(0x6d84cc, 'mov w2, #1'); chk(0x6d84d8, 'bl #0x6dec50'); chk(0x6d8a68, 'ldrsh w9, [x19, #0x1ec]')
 chk(0x73e6f4, 'ldrb w8, [x8, #0xd]'); chk(0x73e6f8, 'strb w8, [x23, #0x270]')
 assert cover(0x9a39d8) is None
 sys.path.insert(0, '/home/claude/p1rec'); import gapasm, fwsw
-G = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000)
+G = fwsw.make_gaps2(gapasm)(0x900000, 0xa00000)    # 2026-12-07: the 0x1900000 window is full
 items = [('L', 'SK'), 'mov x23,sp',
-         'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{SKo}', 'ldrb w8,[x8,#0xd]', 'cmp w8,#2', 'b.ne {SKo}',
+         'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{SKo}', 'ldrb w8,[x8,#0xd]', 'cbz w8,{SKo}',
          'bl {SKV}', 'cbz w16,{SKo}',
-         'ldrb w9,[x23,#0x1f2]', 'add w9,w9,w16', 'cmp w9,#0xff', 'b.ls {SKk}', 'mov w9,#0xff',
+         'sub sp,sp,#0x20', 'str w16,[sp,#8]',
+         'add x1,sp,#0x10', 'mov w2,#1', 'strb wzr,[sp,#0x10]', 'mov x0,x23', 'bl @0x6dec50', 'str w0,[sp,#0xc]',
+         'ldr w16,[sp,#8]', 'ldrb w9,[x23,#0x1f2]', 'add w9,w9,w16', 'cmp w9,#0xff', 'b.ls {SKk}', 'mov w9,#0xff',
          ('L', 'SKk'), 'strb w9,[x23,#0x1f2]', 'mov x0,x23', 'mov w1,w16', 'bl @0x6d8f40',
+         'add x1,sp,#0x10', 'mov w2,#1', 'strb wzr,[sp,#0x10]', 'mov x0,x23', 'bl @0x6dec50',
+         'ldr w9,[sp,#0xc]', 'subs w9,w0,w9', 'b.le {SKh}', 'ldrsh w10,[x23,#0x1ec]', 'add w10,w10,w9', 'cmp w10,w0',
+         'csel w10,w10,w0,le', 'strh w10,[x23,#0x1ec]',
+         ('L', 'SKh'), 'add sp,sp,#0x20',
          ('L', 'SKo'), 'ldp x23,x8,[x19,#0x10]', 'b @0x9a39dc'] + el_sub('SKV')
 labels, code = G.assemble(items)
 code[0x9a39d8] = b(0x9a39d8, labels['SK'], False)

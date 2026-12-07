@@ -9588,3 +9588,23 @@ Found by comparing every hub table and message file against the game's regular r
   mods/Water Reflections/exefs plus a Screen Space Reflections folder without the water records (0xBAC3E0 and 0xADFA04
   only), since the DLL's own 108-byte check covers 0xB9300C and declines while our water hook is there.
 - Not verified in game. The reconstructed header (tmp_scratch/waterdll/include/nxrt/mod_api.h) names only those slots.
+
+## World map enemy preview shows the Enemy Level Bonus on Hard (2026-12-07; owner: "on the overworld it is still showing lvl 106 when in the battle it shows correctly level126", "it shows in the world map preview of the enemies")
+- Traced in code: the world map troop preview (0x16819C0) makes one entry per troop (vtable 0x20B2DD0) with the leader
+  unit from 0x1365C20, which picks it from the group's stored units (group +0x238). Those units are made by 0x1364AA0 ->
+  0x9A38E0 and get the bonus only when deployed (0x73DF60 -> 'bl 0x6D8460' at 0x73E700, on a copy), so the preview showed
+  the level without it. 0x13664C0 (deployment) collects only the +0x238 list. The second list (+0x258, lambda 0x9A46F0) is
+  not read by the preview or by this deployment and is unchanged.
+- skirmish_level_code.py re-enabled and rewritten (backup .before_store.py, records bak_skirmlv/written.json): at 0x9A39D8,
+  difficulty byte != 0 (Hard) and boon w16 != 0 -> level += w16 (max 255), 0x6D8F40(unit, w16), current HP += the max-HP
+  increase (at most the new max). Stored once in the group's units, at creation. Its gap window moved to 0x900000-0xA00000
+  (0x1900000 window full).
+- pack_switch_dispos_code.py (backup .before_skirmstore.py): new ELVD = ELV, but w16 = 0 when 0x6D8460's saved return
+  address is 0x73E704 (the encounter deployment), so those units don't get it a second time. HA / IA / HC use ELVD;
+  HB / HD / IB (0x6D9300) keep ELV.
+- The battle hint T_Lv (preview_level_code.py) computes from the battle row, not from units: unchanged, no double count.
+- Known limits: troops created before this version keep units without the bonus and deploy without it (until new
+  encounters appear); changing the slider later doesn't change troops already on the map.
+- Run order: skirmish_level_code.py, pack_switch_dispos_code.py, preview_level_code.py (all idempotent; IPS md5
+  4f8836aceea18592ce669a329317feac after two runs). package.sh release: 4 x problems [] 0, exit 0 (pkg75.log).
+- Not tested in game.
