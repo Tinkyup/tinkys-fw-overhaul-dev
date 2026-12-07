@@ -69,7 +69,7 @@ for kind, ids in EXTRA.items():
 SHADER = {b'Dress': b'Dress_ColorMask', b'DressEM': b'Dress_ColorMaskEM'}
 # owner 2026-12-07 ("silver shield does not follow unit color"): coloured accents of a shield (front included) take the unit colour too.
 # id -> list of (hue from, hue to in Lab degrees, least chroma, least L, most L). Previous version .before_shieldfront.py.
-ACCENT = {'S_004': [(200, 290, 13, 0, 75)], 'S_003': [(-20, 50, 20, 0, 60)]}
+ACCENT = {'S_001': [(35, 80, 22, 30, 90)], 'S_004': [(200, 290, 13, 0, 75)], 'S_003': [(-20, 50, 20, 0, 60)]}
 COLTOL = 12.0; SLICE = 0.005; MAXSKIP = 0.08; CAP = 0.6; VOTE = 0.15; MUW = 60.0
 # REACH: radius around the grip axis inside which wider surface ends the grip (guard, pommel, head). Gauntlets: the grip
 # bar sits inside the shell, so only parts within 4.5 cm of the bar count (the shell around the fist does not).

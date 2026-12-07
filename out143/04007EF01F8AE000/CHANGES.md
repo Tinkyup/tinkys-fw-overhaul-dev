@@ -9952,3 +9952,7 @@ Found by comparing every hub table and message file against the game's regular r
 - No colour mask (game colours): S_005 Amulet, S_006 Resist, S_007 Agony, S_008 Juneau, S_099 Zephyrus, S_098 (Jasmine), S_306 (Soldier class).
   The game's own masks: S_322 / 322x / 322l, S_350, S_352, S_388, S_390 (armour / cavalry class shields). Not changed. Mock-ups of
   accents for Iron and S_005-S_099: deliver195/shield colours.png; waiting for the owner.
+
+## Iron Shield: front emblems take the unit colour (owner 2026-12-07: "Just Iron"; untested in game)
+- weapon_handle_models.py ACCENT gets S_001 (the orange discs and sun); S_001 rebuilt, S_003 / S_004 output unchanged. The other shields in
+  the mock-ups (S_005-S_008, S_098, S_099) and S_306 keep the game's colours by the owner's choice. Build log pkg104.log. No exefs change.
