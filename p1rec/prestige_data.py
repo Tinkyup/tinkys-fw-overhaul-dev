@@ -15,6 +15,9 @@ ATK = lambda v: [('num', 57, v), ('num', 58, v)]   # Atk = 物攻 + 魔攻 (as S
 # (never triggers), hidden (表示 4), no effect animation, marker 配置確率 0xF0.
 SPREAD = lambda new, grants: ('SID_[e]特別な踊り[演出]', new, [('num', 19, 0), ('num', 140, 4), ('clr', 141), ('num', 130, 0xF0),
                                                         ('strs', 120, grants)])
+# Owner 2026-12-07: helper rows cloned from a base row keep its empty 表示アイコン; the game then shows no icon for
+# them (the empty field works only under the base's own SID, inferred from the data). ICON sets the base's icon name.
+ICON = lambda base: ('str', 154, 'IconSkill_' + base)
 E = [
  # -------- part 2 pilot
  ('SID_FW_P_闇討ち', 'SID_闇討ち', 'LID_レダ', 'Prestige Blindside', 'If unit attacks first, cannot be countered\nduring combat.',
@@ -234,7 +237,7 @@ E = [
  # carries its own conditions (vanilla Additional Intel / Spirits' Guidance / Royal Guard / Patch Up shapes)
  ('SID_FW_P_守護騎士の務め', 'SID_守護騎士の務め', 'PID_バッカニア', 'Prestige Duty', 'Reduces damage to 80% when unit or an ally\nwithin 2 spaces is attacked.',
   '荣耀·守护骑士的职责', '自身与周围2格内的我方\n受到攻击时，受到的伤害\n减少至80%。', [('strs', 3, []),
-   ('helper', 'SID_守護騎士の務め', 'SID_[e]FW_P_守護騎士の務め[効果]', [('strs', 3, [])]),
+   ('helper', 'SID_守護騎士の務め', 'SID_[e]FW_P_守護騎士の務め[効果]', [('strs', 3, []), ICON('SID_守護騎士の務め')]),
    ('helper', 'SID_助太刀', 'SID_[e]FW_P_守護騎士の務め[周囲]', [('strs', 3, []), ('num', 47, 2), ('strs', 120, ['SID_[e]FW_P_守護騎士の務め[効果]']),
      ('req', [['SID_FW_P_守護騎士の務め']])]),
    ('strs', 119, ['SID_[e]FW_P_守護騎士の務め[周囲]'])]),
@@ -267,7 +270,7 @@ E = [
    ('strs', 119, ['SID_[e]FW_P_神秘の加護[冥魔]', 'SID_[e]FW_P_神秘の加護[周囲]'])]),
  ('SID_FW_P_狩人の待ち伏せ', 'SID_狩人の待ち伏せ', 'PID_ペペ', 'Prestige Snare', "In enemy's phase, if foe is damaged, unit and\nallies within 2 spaces attack first during\ncombat. Trigger % = Spd.",
   '荣耀·猎人的埋伏', '敌方阶段中，若敌人已受伤，\n自身与周围2格内的我方根据\n速度%几率变为先攻。', [('strs', 3, []),
-   ('helper', 'SID_狩人の待ち伏せ', 'SID_[e]FW_P_狩人の待ち伏せ[効果]', [('strs', 3, [])]),
+   ('helper', 'SID_狩人の待ち伏せ', 'SID_[e]FW_P_狩人の待ち伏せ[効果]', [('strs', 3, []), ICON('SID_狩人の待ち伏せ')]),
    ('helper', 'SID_助太刀', 'SID_[e]FW_P_狩人の待ち伏せ[周囲]', [('strs', 3, []), ('num', 47, 2), ('strs', 120, ['SID_[e]FW_P_狩人の待ち伏せ[効果]']),
      ('req', [['SID_FW_P_狩人の待ち伏せ']])]),
    ('strs', 119, ['SID_[e]FW_P_狩人の待ち伏せ[周囲]'])]),
@@ -385,9 +388,9 @@ E = [
  ('SID_FW_P_淑光', 'SID_淑光', 'PID_フィアナ', 'Prestige Light', 'When healing an ally with magic, restores +10 HP.\nMagic cost 0, and unit can use assist magic again\n(once per turn). Trigger % = Lck for each.',
   '荣耀·淑光', '使用魔法回复我方时，回复量+10。\n根据幸运%几率魔法使用次数不减少，\n并可再使用辅助魔法（每回合1次）。', [
    ('helper', 'SID_[e]集中[効果]', 'SID_[e]FW_P_淑光[済]', [('strs', 3, []), ('num', 62, 0), ('num', 49, 1)]),
-   ('helper', 'SID_淑光', 'SID_[e]FW_P_淑光[再付与]', [('req', [['SID_回復魔法', 'SID_FW_P_淑光']]), ('strs', 120, ['SID_[e]FW_淑光[再]', 'SID_[e]FW_P_淑光[済]']),
+   ('helper', 'SID_淑光', 'SID_[e]FW_P_淑光[再付与]', [ICON('SID_淑光'), ('req', [['SID_回復魔法', 'SID_FW_P_淑光']]), ('strs', 120, ['SID_[e]FW_淑光[再]', 'SID_[e]FW_P_淑光[済]']),
      ('nested', 31, [['SID_個人スキル無効'], ['SID_[e]FW_P_淑光[済]']])]),
-   ('helper', 'SID_治癒の心得', 'SID_[e]FW_P_淑光[回復]', [('val', 10), ('req', [['SID_回復魔法', 'SID_FW_P_淑光']])]),
+   ('helper', 'SID_治癒の心得', 'SID_[e]FW_P_淑光[回復]', [ICON('SID_淑光'), ('val', 10), ('req', [['SID_回復魔法', 'SID_FW_P_淑光']])]),
    ('strs', 119, ['SID_[e]FW_P_淑光[回復]', 'SID_[e]FW_P_淑光[再付与]'])]),
  # -------- part 10 (owner 2026-12-04: Solel = Divine Awakening already moved in part 0; Moo = flat growth bonus, +10)
  # Solel: base = his visible personal, the display row (so the tier group drops it once the prestige is owned);

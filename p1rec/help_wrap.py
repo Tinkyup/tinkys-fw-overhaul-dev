@@ -98,6 +98,7 @@ for lang, (F, lim, nch) in CFG.items():
     fn = M + lang + '/Skill.msbt.zst'
     if not os.path.exists(BK + lang + '_Skill.msbt.zst'): shutil.copy(fn, BK + lang + '_Skill.msbt.zst')
     S, _ = msbtx.load(fn); VS, _ = msbtx.load(VMSG + lang + '/Skill.msbt.zst')
+    PRE, _ = msbtx.load(fn)   # this run's input: the check below compares against it (the first-run backup predates later text edits)
     vt = {l: VS.texts[i] for l, i in VS.labels.items()}
     plan = {}; fail = []
     for l, i in S.labels.items():
@@ -110,19 +111,21 @@ for lang, (F, lim, nch) in CFG.items():
     for l, b in plan.items(): S.texts[S.labels[l]] = b
     open(fn, 'wb').write(C.compress(S.encode()))
     # checks against the backup
-    B, _ = msbtx.load(BK + lang + '_Skill.msbt.zst'); N, _ = msbtx.load(fn)
-    assert B.labels == N.labels
+    B = PRE; N, _ = msbtx.load(fn)
+    # labels added after the backup (e.g. MSID_FW_*Road, 2026-12) are allowed; texts are matched by label, not index
+    assert set(B.labels) <= set(N.labels), sorted(set(B.labels) - set(N.labels))[:5]
+    NT = {l: N.texts[j] for l, j in N.labels.items()}
     for l, i in B.labels.items():
         if lang == 'USen' and l in REWORD: continue
-        if l in plan or B.texts[i] != N.texts[i]:   # this run's or an earlier run's re-wrap
-            a = plain(tokens(B.texts[i])); c = plain(tokens(N.texts[i]))
+        if l in plan or B.texts[i] != NT[l]:   # this run's or an earlier run's re-wrap
+            a = plain(tokens(B.texts[i])); c = plain(tokens(NT[l]))
             j = ' ' if lang == 'USen' else ''
             a2 = re.sub(r'-\n', '-', B.texts[i].split(b'\x00')[0].decode('utf8', 'replace')) if False else None
             sq = lambda b: b''.join(t[1] for t in tokens(b) if t[0] != 'n')
-            if lang == 'CNzh': assert sq(B.texts[i]) == sq(N.texts[i]), l
-            else: assert re.sub(b' ', b'', sq(B.texts[i])) == re.sub(b' ', b'', sq(N.texts[i])), l
-            assert not too_wide(F, lim, nch, lines_of(tokens(N.texts[i]))), l
-        else: assert B.texts[i] == N.texts[i], l
+            if lang == 'CNzh': assert sq(B.texts[i]) == sq(NT[l]), l
+            else: assert re.sub(b' ', b'', sq(B.texts[i])) == re.sub(b' ', b'', sq(NT[l])), l
+            assert not too_wide(F, lim, nch, lines_of(tokens(NT[l]))), l
+        else: assert B.texts[i] == NT[l], l
     report[lang] = (len(plan), fail)
     print(lang, 'rewrapped', len(plan), 'cannot fit in 3 lines', len(fail))
     for l, x in fail: print('   ', l, x)

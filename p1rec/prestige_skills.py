@@ -60,6 +60,9 @@ def apply(sid, P, ed):
             if (S.get(sid, 39) or []) != [struct.pack('<h', x[1]).hex()]: S.val(sid, x[1])
         elif x[0] == 'flt':
             assert S.F[x[1]][1] == 'float', x; struct.pack_into('<f', S.K.data, S.o(sid) + S.F[x[1]][3], x[2])
+        elif x[0] == 'str':   # string field (e.g. 154 表示アイコン); written only when it differs
+            assert S.F[x[1]][1] == 'string', x
+            if S.get(sid, x[1]) != x[2]: S.sptr(sid, x[1], x[2])
         elif x[0] == 'trig_off':
             S.num(sid, 22, 3); S.num(sid, 23, 0); S.num(sid, 24, 0); S.num(sid, 25, 0)
         elif x[0] == 'trig2_off':

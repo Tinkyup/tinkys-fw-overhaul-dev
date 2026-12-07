@@ -9642,3 +9642,31 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/sync_mods.sh: after package.sh, copies the built pack (/home/claude/onepack, the zip's content) into
   C:\Switch\Fire Emblem Fortune's Weave\ObeliskChamber-0.2.0\mods. Only changed files are copied, nothing there is
   deleted, and it reports whether Set up must run again (any exefs change).
+
+## Prestige aura icons on allies; Fianna's assist follow-up: diagnosis so far (2026-12-07; owner: "some prestige aura skills don't have the icon when trigged on allies"; "fianna's prestige skill does not work on the use assist magic again part (the magic doesn't go down part works)")
+- Cause (from the data, the game's icon lookup itself not traced): rows cloned from a base ability keep its empty
+  表示アイコン (154). Vanilla base rows (e.g. SID_守護騎士の務め) show an icon with that field empty, so the game
+  apparently falls back to IconSkill_<own SID>; for a helper SID such as SID_[e]FW_P_守護騎士の務め[効果] that icon
+  doesn't exist. The prestige rows themselves already set IconSkill_SID_<base> explicitly.
+- Scan: mod-added Skill rows with no icon and 表示 != 4 (4 = hidden, as the vanilla hidden helpers): 12. Fixed the 4
+  prestige ones: SID_[e]FW_P_守護騎士の務め[効果] (Buccar, aura on allies), SID_[e]FW_P_狩人の待ち伏せ[効果] (Peppe,
+  aura on allies), SID_[e]FW_P_淑光[回復] and SID_[e]FW_P_淑光[再付与] (Fianna) -> IconSkill_SID_<base>. Not changed (not
+  prestige): SID_[e]FW_溺者の軍勢, SID_[e]FW_ucls_ヒョウシ / ダヤン / オルフェウス, SID_[e]FW_誘引1-4.
+  Other prestige aura rows without an icon are hidden in vanilla too (白銀の乙女[効果] 表示 4 = vanilla; 軍師の才 / 神秘の
+  加護[冥魔] helpers 表示 4).
+- prestige_skills.py: new edit type ('str', field, text) (backup .before_icon.py); prestige_data.py ICON(base)
+  (backup .before_icon.py). Skill.bin diff vs before: exactly those 4 fields; second run identical.
+- help_wrap.py must run after prestige_skills.py (prestige_skills writes the prestige help with its own line breaks, which
+  undid help_wrap's width re-wrap of 7 EN rows). Its check compared against its first-run backup, which predates later
+  edits (3 new MSID_FW_*Road labels, Lyrah's reworded class help), so it stopped. Now it compares against this run's
+  input (backup .before_newlabels.py). Result: both Skill.msbt identical to the committed ones. It reports
+  MSID_H_FW_UCls_Lyr (EN) as too wide for 3 lines (pre-existing, not changed).
+- Fianna (traced, cause NOT found yet): 0x749320 (after an action) takes the action's skill (record +0x38 & 0xFFF); if
+  its 継続行動条件 (the 18 assist spells incl. SID_ライブ: SID_[e]FW_淑光[再]) is in the unit's skill bitset
+  (0x8534F0 on unit +0x6D0) AND that skill's own 必要 / 無効スキル pass against the same bitset (0x849E00), the 攻撃 bits
+  (32 = assist magic) keep commands open. The marker's lifetime (周期 08 寿命 1) is the same as vanilla canto's
+  SID_[e]歩行再移動[効果] (read after the action), so it likely survives. Still open: whether a status granted at
+  timing 4 enters the +0x6D0 bitset before the check, and whether a magic heal's action type is in 0x748560's mask
+  (3, 5, 6, 8, 9, 16, 18, 27). Diagnostic for the owner: SID_[e]FW_P_淑光[再付与] (表示 15) now has an icon, so it shows
+  when its Lck roll grants the marker.
+- package.sh release: 4 x problems [] 0, exit 0 (pkg80.log); synced to the ObeliskChamber mods folder. Not tested in game.
