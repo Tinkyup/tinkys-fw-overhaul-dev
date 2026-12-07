@@ -9637,3 +9637,8 @@ Found by comparing every hub table and message file against the game's regular r
   scale 1.0 -> 1.4 -> 1.0 and would reset a pane scale after the first level-up. Diff vs the base: 7 bytes in those 8.
 - New file in the pack: Mods/romfs/Layout/Battle.arc.zst. package.sh release: 4 x problems [] 0, exit 0 (pkg78.log).
 - Not tested in game.
+
+## Build sync into the owner's ObeliskChamber mods folder (2026-12-07; owner chose "option 1")
+- New p1rec/sync_mods.sh: after package.sh, copies the built pack (/home/claude/onepack, the zip's content) into
+  C:\Switch\Fire Emblem Fortune's Weave\ObeliskChamber-0.2.0\mods. Only changed files are copied, nothing there is
+  deleted, and it reports whether Set up must run again (any exefs change).
