@@ -9707,3 +9707,19 @@ Found by comparing every hub table and message file against the game's regular r
   pack_switch_hard_data.py (that one rebuilds the row from an older backup).
 - README Hard line: "HP ×1.5 (other stats are not multiplied)" (previous p1rec/README.before_hardhp.md).
 - package.sh release: 4 x problems [] 0, exit 0 (pkg82.log); synced. Not tested in game.
+
+## Personal rows: lower tiers hidden on every screen; Shenlo's map back to base-game level offsets (2026-12-07; owner: "you did not fix dante's personal skills? it shows 3 copies including prestige" / "i restarted the battle but enemies are still level 130+")
+- Display cause: the unit's runtime list (+0x6F0) holds several tiers (Dante: learned base and prestige, plus ＋＋ from the
+  equipped 追加演出＋); the mod's 2nd / 3rd personal rows list each. 無効スキル (the earlier fix) does not hide a row.
+  The learned list of some saves keeps the base next to the prestige; why is not traced.
+- ability_views_code.py (kind-10 walk 0x6D9940: battle window, Abilities menu, unit panel) and pslots.py (Stats page; row 0
+  now always redrawn): a personal-type skill is skipped when the list has a higher 習得優先 (+0x6C) personal-type skill of
+  the same tier group ([skill+0x18]+0x468). Display only. Previous versions .before_tierhide.py, IPS and records in
+  bak_tierhide/. Walk stubs and FILL now in the 0xD00000 window (0x1500000 is full). No overlaps, no other script's words
+  changed (0x15ECBF0 is pslots' own hook), reachable stub words walked clean, second run identical. Order as before.
+- Levels, CORRECTION to the entry above: the Shenlo of that fight is PID_SC00_13_シンラ, not PID_冥将_シンラ. 118 (top-10 power
+  average) + 15 = 133, nothing unexplained. Base game +5; the older mod base (in143) has a blanket +10 on 相対成長 of about
+  2000 persons (EN 620, DN 237, SC00 180, SC30 146, others).
+- sc0013_levels.py (backup bak_sc0013/): the 16 PID_SC00_13_* rows back to the base game's 3 / 4 / 5. The rest of the blanket
+  +10 is unchanged, waiting for the owner.
+- package.sh release: 4 x problems [] 0, exit 0 (pkg83.log). exefs changed: Set up needed. Not tested in game.

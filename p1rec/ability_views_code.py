@@ -15,7 +15,10 @@ Patch (base IPS, records in bak_abilview/written.json):
   0x6D9A90 'cmp x21,w11,sxtw' -> stub C: loop end test; when pass 1 of a kind-10 walk (w23 == 0x400) ends, restart the
       loop at index 0 with w23 = 0x10000 (pass 2). w23 is only 1 << kind & 0xFFFF in the game, so 0x10000 never occurs.
 Result for kind 10: personal-type skills in list order, then display rows in list order. Other kinds: one pass, as the
-game. Display rows are inert skills (種類 0, no timing, no effect)."""
+game. Display rows are inert skills (種類 0, no timing, no effect).
+2026-12-07 (Dante showed Stage Directions, the prestige and Stage Directions again): pass 1 of the kind-10 walk skips a
+skill when the unit's list also has a higher tier of it: personal type (+0x68 == 10), same tier group ([skill+0x18]+0x468,
+0x6FF7C0), higher 習得優先 (+0x6C). Display only. Previous version .before_tierhide.py."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_abilview/'
@@ -61,13 +64,20 @@ chk(C, 'cmp x21, w11, sxtw'); chk(C + 4, 'b.ge #0x6d9adc'); chk(0x6d9a98, 'ldr w
 assert struct.unpack_from('<I', mem, C)[0] == ENC['cmp x21,w11,sxtw'][0] and struct.unpack_from('<I', mem, A)[0] == ENC['tst w8,#0xffff'][0]
 # x13 / w13 is not used anywhere in the walk (0x6D9940-0x6D9B24), so the stubs may use it
 import re
-assert not any(re.search(r'\b[xw]13\b', i.op_str) for i in md.disasm(bytes(mem[0x6d9940:0x6d9b28]), 0x6d9940))
+assert not any(re.search(r'\b[xw]1[34567]\b', i.op_str) for i in md.disasm(bytes(mem[0x6d9940:0x6d9b28]), 0x6d9940))
 for h in (A, B, C): assert cover(h) is None, hex(h)
-G = Gaps(0x600000, 0x1a00000)
+sys.path.insert(0, '/home/claude/p1rec')
+import fwsw
+G = fwsw.make_gaps2(gapasm)(0xd00000, 0xe00000)
 items = [('L', 'SA'), 'tst w8,#0xffff', 'b.ne {Ago}', 'cmp w11,#0x400', 'b.eq {Ago}', 'b @0x6d9afc',
          ('L', 'Ago'), 'b @0x6d9a48',
          ('L', 'SB'), 'cmp w23,#16,lsl #12', 'b.eq {B2}',
-         'ldrb w13,[x11,#0x68]', 'lsr w13,w23,w13', 'and w13,w13,#1', 'cbnz w13,{Bok}', 'b @0x6d9a80',
+         'ldrb w13,[x11,#0x68]', 'lsr w13,w23,w13', 'and w13,w13,#1', 'cbnz w13,{Bt}', 'b @0x6d9a80',
+         ('L', 'Bt'), 'cmp w23,#0x400', 'b.ne {Bok}', 'ldrb w13,[x11,#0x6c]', 'cbz w13,{Bok}', 'ldr x14,[x11,#0x18]',
+         'ldr w14,[x14,#0x468]', 'mov x15,x8',
+         ('L', 'Blp'), 'cmp x15,x9', 'b.hs {Bok}', 'ldr w16,[x15],#4', 'and x16,x16,#0xfff', 'ldr x16,[x12,x16,lsl #3]',
+         'ldrb w17,[x16,#0x6c]', 'cmp w17,w13', 'b.ls {Blp}', 'ldrb w17,[x16,#0x68]', 'cmp w17,#0xa', 'b.ne {Blp}',
+         'ldr x16,[x16,#0x18]', 'ldr w16,[x16,#0x468]', 'cmp w16,w14', 'b.ne {Blp}', 'b @0x6d9a80',
          ('L', 'B2'), 'ldrb w13,[x11,#0x68]', 'cmp w13,#0xa', 'b.eq {Bno}', 'ldrb w13,[x11,#0x27a]', 'cmp w13,#0xed', 'b.eq {Bok}',
          ('L', 'Bno'), 'b @0x6d9a80',
          ('L', 'Bok'), 'b @0x6d9ab4',

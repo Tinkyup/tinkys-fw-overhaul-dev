@@ -46,6 +46,9 @@ def word(a):
     return bytes(RECS[ra][a + 0x100 - ra:a + 0x104 - ra]) if ra is not None else bytes(mem[a:a + 4])
 def chk(a, t):
     i = next(md.disasm(word(a), a)); assert (i.mnemonic + ' ' + i.op_str) == t, (hex(a), i.mnemonic, i.op_str)
+sys.path.insert(0, '/home/claude/p1rec')
+import fwsw
+G2 = fwsw.make_gaps2(gapasm)(0xd00000, 0xdff000)   # FILL only: the 0x1500000 window is full (2026-12-07)
 G = Gaps(0x1500000, 0x1600000); code = {}; inplace = {}
 def put(items):
     labels, c = G.assemble(items); code.update(c); return labels
@@ -90,13 +93,19 @@ it += [('L', 'row'), 'mov x22,x20', 'cbz w25,{r0}', 'add x8,x20,#0x40', 'ldr x22
        'ldr x8,[x19,#0x6f0]', 'ldr x9,[x19,#0x6f8]',
        ('L', 'sa'), 'cmp x8,x9', 'b.hs {pb}', 'ldr w12,[x8]', 'and x13,x12,#0xfff', 'ldr x13,[x11,x13,lsl #3]',
        'ldrb w10,[x13,#0x68]', 'cmp w10,#0xa', 'b.ne {na}',
+       # 2026-12-07: skip it when the list also has a higher tier (personal type, same group [skill+0x18]+0x468, higher +0x6C),
+       # as in ability_views_code.py; row 0 is now always redrawn (the game's own scan takes the first tier in the list)
+       'ldrb w0,[x13,#0x6c]', 'cbz w0,{tk}', 'ldr x1,[x13,#0x18]', 'ldr w1,[x1,#0x468]', 'ldr x2,[x19,#0x6f0]',
+       ('L', 'tl'), 'cmp x2,x9', 'b.hs {tk}', 'ldr w3,[x2],#4', 'and x3,x3,#0xfff', 'ldr x3,[x11,x3,lsl #3]',
+       'ldrb w4,[x3,#0x6c]', 'cmp w4,w0', 'b.ls {tl}', 'ldrb w4,[x3,#0x68]', 'cmp w4,#0xa', 'b.ne {tl}',
+       'ldr x3,[x3,#0x18]', 'ldr w3,[x3,#0x468]', 'cmp w3,w1', 'b.eq {na}', 'b {tl}', ('L', 'tk'),
        # 2026-12-06 (Dante showed Stage Directions twice: SID_追加演出＋ grants SID_戦場の作劇＋＋ via 同時習得, and tiers share
        # one name): a personal-type skill whose name pointer (Skill +0x20) equals the first or the last one counted is skipped
        'ldr x10,[x13,#0x20]', 'cbz w24,{nf}', 'cmp x10,x14', 'b.eq {na}', 'cmp x10,x15', 'b.eq {na}',
        ('L', 'nf'), 'cbnz w24,{nl}', 'mov x14,x10', ('L', 'nl'), 'mov x15,x10',
        'cmp w24,w25', 'b.eq {fa}', 'add w24,w24,#1',
        ('L', 'na'), 'add x8,x8,#4', 'b {sa}',
-       ('L', 'fa'), 'cbz w25,{next}', 'mov w21,w12', 'b {draw}',
+       ('L', 'fa'), 'mov w21,w12', 'b {draw}',
        ('L', 'pb'), 'sub w24,w25,w24', 'mov w26,#0', 'ldr x8,[x19,#0x6f0]', 'ldr x9,[x19,#0x6f8]',
        ('L', 'sb'), 'cmp x8,x9', 'b.hs {blank}', 'ldr w12,[x8]', 'and x13,x12,#0xfff', 'ldr x13,[x11,x13,lsl #3]',
        'ldrb w13,[x13,#0x27a]', 'cmp w13,#0xed', 'b.ne {nb}', 'cmp w26,w24', 'b.eq {fb}', 'add w26,w26,#1',
@@ -112,7 +121,7 @@ it += [('L', 'row'), 'mov x22,x20', 'cbz w25,{r0}', 'add x8,x20,#0x40', 'ldr x22
        ('L', 'next'), 'add w25,w25,#1', 'cmp w25,#2', 'b.ls {row}',
        ('L', 'done'), 'ldp x19,x20,[sp,#0x10]', 'ldp x21,x22,[sp,#0x20]', 'ldp x23,x24,[sp,#0x30]', 'ldp x25,x26,[sp,#0x40]',
        'ldp x29,x30,[sp],#0x60', 'ldr x23,[x27,#0x428]', 'b @0x163ff30']
-L = put([('L', 'FILL')] + it); setw(0x163ff2c, b(0x163ff2c, L['FILL'], False))
+L, c_ = G2.assemble([('L', 'FILL')] + it); code.update(c_); setw(0x163ff2c, b(0x163ff2c, L['FILL'], False))
 # ---- 3) destructor
 chk(0x163bd74, 'ldr x0, [x19, #0x510]'); chk(0x163bd78, 'str xzr, [x19, #0x510]')
 it = ['ldr x0,[x19,#0x510]', 'cbz x0,{out}']
