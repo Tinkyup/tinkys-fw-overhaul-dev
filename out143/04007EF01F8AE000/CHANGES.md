@@ -9747,3 +9747,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Owner's screenshots of Dante / Bertrand "still having 2" personal rows: the installed FILL stub (pslots.py), run in a small
   interpreter with their rows (same tier groups 46 / 39), lists only the prestige and the display row. The screenshots match the
   version before the 07:31 Set up; not confirmed, waiting for a recheck.
+
+## Enemy growths lowered to 300 / 350 / 400, named enemies' +10 removed (2026-12-07; owner: "The level is fixed but enemies are having ridiculous stats"; choices "A bit stronger", "Remove it")
+- Cause: the 2026-12-04 tiers (400 / 450 / 500 + class bonus about 90) against playable own growths of 245-445 (median 385).
+- p1rec/enemy_growth_lower.py (backups bak_growthlower/; in place; idempotent): Job.bin generic growth of 124 classes -100 in total,
+  same spread (41 x 300, 29 x 350, 54 x 400; Balor's dragon 400, Underworld Pillar 300); Person.bin 193 named enemies -10 per
+  own growth, marker field 96 = 0. No other cell differs. Run after enemy_tiers.py. Original Difficulty keeps its values.
+- Calculated (base + class + growth x level; not read in game), Lv 121: Swordmaster HP 157 (with x1.5), Str 96, Spd 124, Def 60;
+  Shenlo (PID_SC00_13_シンラ) Mag about 159, Res about 142. 189 of the 193 named enemies still have the mod's older x1.2 on
+  the base game's growths; not changed. Stats are set when a map's enemies are made: a battle in progress keeps the old ones.
+- README "Enemies grow like your units" updated (previous p1rec/README.before_growthlower.md).
+- Owner also asked to model Fianna on Sha Lan's personal (SID_引き留め役, PID_サラン): fianna_react_code.py already uses that
+  mechanism (攻撃 32 on the action's skill); the owner's exe (07:31) predates it. No change.
+- package.sh release: see pkg86.log; synced; no further exefs change. Not tested in game.
