@@ -9681,3 +9681,15 @@ Found by comparing every hub table and message file against the game's regular r
   Skill.bin diff: exactly those 13 fields; second run identical. Only the unit owning the prestige is affected.
 - Not verified: whether a switched-off tier also disappears from the skill list (its effect stops: 0x849E00 treats a
   skill whose 無効スキル matches as not owned). Not tested in game.
+
+## Enemy Shenlo / Baozi underworld look in Part 3 Ishmael-route cutscenes (2026-12-07; owner: "enemy shenlo is looking normal, check", 3_ISM_c03 pre-battle scene)
+- Cause (data; the scene's actor PID not traced): the game gives the look through [AID_x, AID_x冥将] (the Ism timeline sets
+  AID_x冥将 for the whole route). look_pid_fix.py had added !SID_x本人 / !PID_x to that group for the recruited unit
+  (People tab, bath, dining), which also excludes the cutscene actor. In battle the enemy (PID_冥将_シンラ) keeps the look
+  (the owner's battle screenshot shows the underworld portrait).
+- p1rec/look_demo_fix.py: one more group [AID_x, AID_x冥将, デモ, !拠点, !テルマエ] on Shenlo's and Baozi's look rows, in
+  Mods and Timeskip looks in Part 1 AssetTable. Backups p1rec/bak_lookdemo_main.bin / bak_lookdemo_ts.bin; idempotent;
+  only those 2 rows differ. Not verified: that this scene carries the デモ tag, and that dining / bath scenes carry 拠点 /
+  テルマエ (dining rows in the table use 拠点 + 食堂). Not tested in game.
+- package.sh release (with the prestige change above): 4 x problems [] 0, exit 0 (pkg81.log); synced to the ObeliskChamber
+  mods folder (no exefs change).
