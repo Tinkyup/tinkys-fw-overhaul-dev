@@ -9565,3 +9565,11 @@ Found by comparing every hub table and message file against the game's regular r
 - package.sh release (pkg73, also covers the Solel and Boons Double Bonus fixes): 4 x "problems [] 0", exit 0; zip IPS
   (base and folder) and Hub_000 equal out143's.
 - Inferred that this 'T_Lv' pane is the preview the owner means; not verified in game.
+
+## v1.8.6 released (owner 2026-12-07: "release as 1.8.6")
+- GitHub release v1.8.6 (tag at 6e11d7c, README 1.8.6), published 2026-12-07T03:57:20Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.8.6
+- Asset Tinkys.FW.Overhaul.v1.8.6.zip, 149967781 bytes; build log p1rec/pkg74.log: 4 x "problems [] 0", exit 0.
+- Notes: release/changelog_1.8.6.md (Enemy Level Bonus on Hard + HP, map preview level, Boons Double Bonus display,
+  Solel in Part 3; correction: the base game gives Hard no extra levels). Branch claude/zen-rubin-6lsua1 pushed; main not
+  updated.
