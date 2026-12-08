@@ -10390,3 +10390,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Not checked: Nydine's black magic animation on The Cavalier's mount; whether hub training offers her black magic there (0x94FF3C is not changed); whether Talimun's
   "durability cost 0" also saves magic uses.
 - package.sh not run for this entry.
+
+## Sirocco's class ability also in The Blade and The Avatar (owner 2026-12-08: "I missed Sirocco, add The Blade and The Avatar"; untested in game; after 1.9.7)
+- p1rec/class_pairs.py: 73 units, 24 pairs; marker SID_[e]FW_job_..＋ハイエピタフ on High Savant (dismounted too), The Blade and The Avatar; it took over one more unused
+  SID_FW_cls_* row (8 left), no skill number changed. Second run gives the same files; format_check 0 problems. No exefs change.
+- Whirlwind's follow-up needs magic equipped. The Blade has no black or white magic (-1), so only the terrain half works there.
