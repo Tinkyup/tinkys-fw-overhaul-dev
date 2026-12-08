@@ -10217,3 +10217,8 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/kings_order_fix.py: SID_FW_王命 表示 7 -> 3, as all order arts (号令). Read in code: without bit 4 a skill of this kind is played on the map (0x7B3D50, 0x7B755C:
   0x7BAA40 with w1 = 1 = no battle scene; the "Charge No Battle Scene" entries above have that value the wrong way round).
 - It had a battle scene but no 戦闘モーション, a likelier cause of the stall than the reopened menu. One cell; second run identical. Build log pkg129.log. No exefs change.
+
+## Lechner immune to curse and Burst (owner 2026-12-08: "Lechner has burst effects, he should not be affected by curse"; untested in game)
+- New p1rec/lechner_curse_immune.py (bak_lechcurse/): PID_レヒネル 強制スキル += SID_汚染無効 (gauge gain x0 from cursed weapons and arts, 0x6CD760 / 0x6CD880),
+  SID_バースト無効 (cannot Burst), both as Eishet / Yanjin, and SID_増強無効_バースト (no max-HP loss from Bursts he already had, 0x6DF11C). Enemy Lechners unchanged.
+- Forced skills, so no save edits. One cell; second run identical. Build log pkg130.log. No exefs change.

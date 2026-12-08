@@ -171,7 +171,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Eishet:** dark magic and axes, healing from the damage she deals. New spells: *Drowned Legion* (summons three mummies) and *Abyssal Vigor* (Str+8).
 - **Yanjin:** a dark mage who hardens after combat and can survive lethal damage. Next to each other, Yanjin gets Avo+50 and Eishet Prt/Rsl+10.
 - **Gilchris:** *Royal Guard* can halve damage for him and allies within 2 spaces (Def %). *King's Order* lets allies within 2 spaces act again, once per map.
-- **Lechner:** gains Mov with each kill, slows foes he hits and can move after combat.
+- **Lechner:** gains Mov with each kill, slows foes he hits and can move after combat. Cursed weapons don't fill his Blaze gauge and he can't Burst.
 - **Shenlo:** a fist fighter who knows all eight Kunlun spells, two of which the base game never hands out.
 - **Churness and Chiara:** twins who get Hit and Avo beside each other and beside allies.
 - **Baozi:** stops foes from following up when he attacks first, and can halve their Def.
