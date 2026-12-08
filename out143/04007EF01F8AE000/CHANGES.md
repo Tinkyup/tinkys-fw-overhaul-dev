@@ -10179,3 +10179,8 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/overblaze_leda_avo.py rewritten (replaces the foe's-strikes condition above): the row is timing 2 without conditions, like the game's Celestial Flow. Shown on
   the stat screens, counts in every combat during Overblaze. Read in code: unit+0x2AC, used by the screens and by 0x79EE00.
 - Bertrand's and Orchel's Hit+50 are still in-combat rows. Build log pkg126.log. No exefs change by this script.
+
+## Bertrand's and Orchel's Overblaze Hit+50 are permanent bonuses too (owner 2026-12-08: "what about bertrand and orchel's hit +50 bonuses?" / "when they exit overblaze, their stats should revert back to normal"; untested in game)
+- p1rec/overblaze_leda_avo.py renamed overblaze_flat.py, now all three rows: timing 2, no condition but SID_ブレイズ中.
+- Checked in code: leaving Overblaze (0x6CC640) removes SID_ブレイズ中 and rebuilds all permanent bonuses from zero (0x6CF3B0), so every Overblaze boost ends with it.
+  After Underworld Madness a Burst doesn't end Overblaze (base game), so the boosts stay. Build log pkg127.log. No exefs change by this script.
