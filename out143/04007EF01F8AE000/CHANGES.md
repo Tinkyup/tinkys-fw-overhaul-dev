@@ -10212,3 +10212,8 @@ Found by comparing every hub table and message file against the game's regular r
   on the map (Omen and Break go first, low HP after). 0x820128: GuardLoop can be replaced by a normal idle. 0x6E0F64: idle refresh when a status runs out at phase start.
 - The arts need infantry; the base game has GuardLoop clips for all foot weapon types. Patch-Up / Brave-Assist / Caretaker Stance and Clear Mind are not included.
 - Checked in a small interpreter; second run identical; skill_limit_code.py --check ok. Build log pkg128.log. Set up needed. Order: after summon_match_code.py, then skill_limit_code.py.
+
+## King's Order skips the battle scene (owner 2026-12-08: "make king's order skip animation like the other order skills"; untested in game)
+- p1rec/kings_order_fix.py: SID_FW_王命 表示 7 -> 3, as all order arts (号令). Read in code: without bit 4 a skill of this kind is played on the map (0x7B3D50, 0x7B755C:
+  0x7BAA40 with w1 = 1 = no battle scene; the "Charge No Battle Scene" entries above have that value the wrong way round).
+- It had a battle scene but no 戦闘モーション, a likelier cause of the stall than the reopened menu. One cell; second run identical. Build log pkg129.log. No exefs change.
