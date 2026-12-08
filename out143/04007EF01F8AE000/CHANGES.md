@@ -10312,3 +10312,12 @@ Found by comparing every hub table and message file against the game's regular r
 
 ## Eshmel: primary colour = his eye yellow (owner 2026-12-08: "Eshmel's primary color should be brighter and match his eye color"; untested in game)
 - New p1rec/eshmel_eye.py (bak_esheye/): AssetTable [AID_イシュマール, 男 / 女] マスク０ FFD54A -> FFFF87 in both AssetTable.bin files (4 bytes each). FFFF87 is the bright part of his iris (HD_Ism*_EBC); the iris also has orange F7CF87 and teal 5FB3B3. Run after eshmel_swap.py.
+
+## Waist hoops follow the skirt: Mu, Olympia, Noctula, JID_バトルモンク bodies (owner 2026-12-08: "look into all potential clipping of the models like olympia and mu's waist metal cage on top of their skirt train"; untested in game)
+- Cause: the hoops hang from the hips / spine (cloth chains Ql / Qr, colliding with the legs only), while the game's clips lift the skirt with Jnt_C_SkirtA0..H0 (up to 100 degrees in runs), so the skirt goes through the metal.
+- New p1rec/waist_cage.py (+ bindpose.py): hoop vertices now follow the side skirt bones SkirtC0 / F0 (lower links of the blade on CD_050y: skirt cloth joint Sk_20 / Sk_50), turned out 6 degrees and moved out 1.5 cm (at most 6 cm at the far end). They no longer swing on their own.
+  CD_048y, 050, 050y, 090y, 376a-d, 377a / b / x, from the game dump; second run identical. About 41 MB of new files. The same models are used in story scenes. No exefs change.
+- Share of the metal inside the skirt, posed with the game's clips (67-100 poses each, no cloth simulation): Mu 19% -> 3%, Olympia 27% -> 4%, her Part 3 outfit 23% -> 2%, Noctula 12% -> 2%, 377a 15% -> 1%, 376a 6% -> 0% (female clips). Left over: mostly fast runs.
+- Survey: the 807 models named in AssetTable.bin; only those with skirt bones are tested, for parts near the hips that are outside the skirt at rest and inside it in motion (10 poses). Not covered: capes, hair, weapons, arms, legs through skirts, necks.
+  Also flagged, not changed (small parts that the game's cloth simulation moves, so the posed test is less reliable): female Trident CD_423a / b front tassel (47-49%), Bonaparte CD_042y side ties, Ron CD_144 belt cord, young Leda CD_023w bow, CD_107q, Goliath CD_029 rear chain piece, Cai CD_017y pouch, Majide (AID_マジーデ) CD_095 wrist chain, Dancer CD_381 wrist veils.
+  CD_412b gave a hand / finger hit, not looked at.
