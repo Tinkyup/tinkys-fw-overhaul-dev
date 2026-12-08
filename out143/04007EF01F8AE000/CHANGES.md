@@ -10233,3 +10233,7 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/cavalier_cloth_colour.py: CD_298 / CD_298m colour mask, cloth moved from the red channel (first colour) to the green one (second colour), where the plates already are. All 12 mips; nothing else in the files changed.
   Run after w_armor/armor_colour.py. The rider's armour and cape are not changed (plates second colour, cape first).
 - cavalier_glow.py: DissolveEdgeColor from the first colour (3 instructions changed, same addresses). Glow was already the first colour. Set up needed. Build log pkg132.log.
+
+## Eshmel's primary and secondary colours swapped (owner 2026-12-08; untested in game)
+- New p1rec/eshmel_swap.py (bak_eshswap/): the two AssetTable rows AID_イシュマール 男 / 女: primary F0F7F9 -> gold FFD54A, secondary gold -> F0F7F9; both AssetTable.bin files. Second run identical.
+  eshmel_colors.py restores an old backup: don't run it again. The fixed scene rows are unchanged. Build log pkg132.log. No exefs change.
