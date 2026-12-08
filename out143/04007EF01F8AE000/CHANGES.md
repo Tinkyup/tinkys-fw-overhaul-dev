@@ -10130,3 +10130,12 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/overblaze_anyhp.py (backup bak_obanyhp/): HP condition removed from the 11 SID_[e]FW_OB_* rows (33 cells). README line changed.
 - Same cause, found, not changed: Myson's Last Word (Lck x1.5 "HP <= 50%") always runs. Smyrnos's Channels (20 rows "Mag >= N", timing 2, Atk+1 each)
   probably always give +20: 0x902300 -> 0x902E60 has the same missing test; not traced whether weapon skills go through it.
+
+## Diego: third personal Pinpoint Arrow / 精准之矢 (owner 2026-12-08: "halves enemies' avoid with arrow attacks and arts" / "apply a debuff on enemies so allies can take advantage of it too" / "approve diego"; untested in game)
+- New p1rec/pinpoint_arrow.py (backups bak_pinpoint/; design in its docstring): 5 rows SID_[e]FW_Pinpoint*, SID_[e]FW_disp_Diego_arrow. With a bow: foe's Avo x0.5 in
+  his combats; on a hit the foe keeps Avo x0.5 until his next phase (Encloser's duration). Not halved again while the debuff is on.
+- Only PID_ディエゴ (強制スキル), so no save edits; his story / enemy copies don't have it. Entry also in hidden_display_data.py. Icon IconRD_P63, appended to
+  Icon_System (iconjob/rd/personals.py, previous .before_pinpoint.py); the other textures unchanged.
+- Checked in code: the combat Avo (0x79EE00) reads the permanent Avo multiplier (unit+0x2B0), filled from timing-2 rows like Numb's Hit. Not checked: a second strike
+  in the same combat after the debuff lands (might count both halvings); Avo+100 effects before or after the halving.
+- Skill.bin: 5 new rows, no other cell changed, skill numbers reassigned; second run identical. Build log pkg121.log (with the Overblaze change). No exefs change.

@@ -108,6 +108,9 @@ def fish(): return P(np.concatenate([bez((5, 20), (12, 9), (23, 10), (29, 19)), 
 def scent(): return drop(11, 22, 1.25) | np.any([L(np.concatenate([bez((21, y), (24, y - 4), (27.5, y)), bez((27.5, y), (31, y + 4), (35, y))]), 2.3) for y in (12, 20, 28)], 0)
 def twoface():
     f = P(np.concatenate([bez((7, 7), (20, 3), (33, 7)), bez((33, 7), (35, 27), (20, 37)), bez((20, 37), (5, 27), (7, 7))])); left = f & (GX < 19.4) & ~ellipse(13.4, 16, 3, 2.1, 15) & ~L(bez((12, 25), (15, 29.5), (20, 30)), 1.7); r = f & (GX > 20.6); return left | r & ~(grow_m(~f | (GX < 20.6), 1.5) == False) | ellipse(26.6, 16, 3, 2.1, -15) & r | L(bez((21.5, 27), (25, 25), (28, 29)), 1.7)
+def pinpoint():   # Diego's Pinpoint Arrow (2026-12-08)
+    Q = lambda p: rot(p, 20, 20, 45); a = L(Q([(20, 8), (20, 39)]), 2.4) | P(Q([(20, -4), (25.4, 8.6), (20, 6), (14.6, 8.6)])) | np.any([L(Q([(20, y), (20 + d * 4.6, y + 4.6)]), 2) for y in (31, 35.4) for d in (-1, 1)], 0)
+    return cut(a, ring(20, 20, 13.5, 2.8) | ring(20, 20, 6.6, 2.4), 1.4)
 DESIGNS = [(n, (lambda b, f: lambda: icon(b, f()))(b, f)) for n, b, f in [
  ("Hell's-Eye", 'navy', hells_eye), ('Strategic Withdrawal', 'blue', withdraw), ('Bloodaxe Reign', 'magenta', axe), ("Jester's Encore", 'indigo', jester), ('Scathing Review', 'red', review), ("Tyrant's Bane", 'magenta', bane), ('Vivisection', 'dteal', scalpel), ("Sea-Tyrant's Reach", 'aqua', harpoon),
  ('Maiden of Divinium', 'green', core), ("Worrier's Instinct", 'brown', worry), ('Shield of the Church', 'azure', church), ("Death's Beckoning", 'dteal', scythe), ('Unbowed Queen', 'red', queen), ('Counterplot', 'brown', counterplot), ('Unparalleled Barrier', 'navy', wall), ('Folk Hero', 'olive', medal),
@@ -116,5 +119,5 @@ DESIGNS = [(n, (lambda b, f: lambda: icon(b, f()))(b, f)) for n, b, f in [
  ('Abundance', 'olive', wheat), ('Bringer of War', 'red', mars), ('Arcane Sovereignty', 'indigo', arcane), ('Divine Forge', 'teal', forge), ('Guiding Star', 'navy', guiding), ('Unkillable', 'brown', unkillable), ('Drunken Sermon', 'teal', beads), ('Tilt at Giants', 'blue', windmill),
  ("Unifier's Majesty", 'bone', sceptre), ('Crowd-Pleaser', 'olive', crowd), ('Second Helping', 'green', bowl), ('Name for Herself', 'dteal', podium), ('Ornius Companion', 'olive', ornius), ('Prey on the Weak', 'magenta', talon), ('Rival Hunter', 'blue', crosshair), ("Centurion's Chariot", 'streak', chariot),
  ("Ugo's Curse", 'teal', cursedbow), ('Palma Stand', 'teal', palm), ("Bucephalus's Bond", 'azure', winghoof), ("Apostate's Insight", 'dteal', tomb), ('Queen Regnant', 'bone', scarab), ('Last Word', 'indigo', speech), ("Raider's Retreat", 'streak', retreat), ('Hard Sell', 'teal', tag),
- ('Grand Fan Discipline', 'red', warfan), ('Python Coil', 'green', coil), ('Cull the Weak', 'brown', cleaver), ('First Blood', 'red', firstblood), ('Slippery', 'aqua', fish), ('Blood Scent', 'magenta', scent), ('Turncoat', 'bone', twoface)]]
+ ('Grand Fan Discipline', 'red', warfan), ('Python Coil', 'green', coil), ('Cull the Weak', 'brown', cleaver), ('First Blood', 'red', firstblood), ('Slippery', 'aqua', fish), ('Blood Scent', 'magenta', scent), ('Turncoat', 'bone', twoface), ('Pinpoint Arrow', 'azure', pinpoint)]]
 if __name__ == '__main__': preview(DESIGNS, sys.argv[1])

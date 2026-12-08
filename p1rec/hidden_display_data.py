@@ -23,6 +23,7 @@ H = [
  ('PID_オルヘル', 'Orchel', 'Maiden of Divinium', '神铁圣女', 'During Overblaze, grants Str/Mag/Def/Res+5.', '圣焰爆发中，\n力量·魔力·防守·魔防+5。', 'IconSkill_MechanicalBody_Plus'),
  ('PID_オルヘル', 'Orchel_bond', "Orchel's Devotee", '欧露赫露的信徒', 'When adjacent to Diego, grants Hit+20, Atk+4.', '与迪雅各邻接时，命中+20，\n攻击力+4。', B),
  ('PID_ディエゴ', 'Diego', "Orchel's Devotee", '欧露赫露的信徒', 'When adjacent to Orchel, grants Avo+20, Atk+4.\n(Orchel gets Hit+20, Atk+4.)', '与欧露赫露邻接时，回避+20，\n攻击力+4。（欧露赫露命中+20，\n攻击力+4）', B),
+ ('PID_ディエゴ', 'Diego_arrow', 'Pinpoint Arrow', '精准之矢', "When equipped with a bow, halves foe's Avo during\ncombat. If unit's attack hits, halves foe's Avo until\nunit's next phase.", '装备弓战斗时，敌人的回避减半。\n命中时，使该敌人的回避减半。\n（持续到自己的下一个行动阶段）', 'IconRD_P63'),   # pinpoint_arrow.py
  ('PID_ロレッタ', 'Loretta', "Worrier's Instinct", '忧虑本能', "If unit's HP ≤ 50%, grants Avo+25, Hit+10 during\ncombat.", '战斗时，若自己的HP在50%以下，\n回避+25，命中+10。', 'IconSkill_SID_鉄血＋'),
  ('PID_セテス', 'Seteth', 'Shield of the Church', '教会之盾', "[Cavalry] For the first combat in enemy's phase, grants\nShld+5. After that combat, restores some HP to unit.", '【骑兵】在敌方行动阶段中，第1次\n战斗时防御力+5。该次战斗后，\n回复自己的HP（中幅）。', 'IconSkill_SID_鋼玉の守護'),
  ('PID_ニネ', 'Ninae', "Death's Beckoning", '引至冥府', "If unit's attack hits, inflicts max HP-5 on foe.", '攻击命中时，敌人的HP上限-5。', 'IconSkill_SID_精霊の声'),

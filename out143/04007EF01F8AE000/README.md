@@ -110,6 +110,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 - **Mars's dragon form:** once per map, when he is below a third of his HP at the start or end of a phase, he becomes his dragon for 3 turns with his own stats.
 - **Buccar's *Bulwark Stance*:** a new combat art. Until his next phase he takes 20% damage when attacked.
 - **Eshmel, Hong Hua and Troy** also learn skills at ranks D and C in skill types that start at B or A in the base game.
+- **Diego** has a third personal ability, *Pinpoint Arrow*: with a bow, the foe's Avo is halved during combat. If he hits, it stays halved for everyone until his next phase.
 - **Where you see them:** the Stats page and Abilities menu show up to 3 personal and 4 class abilities (base: 1 and 3). Added abilities have their own icons and text in English and Chinese.
 
 ### Flame Lords
