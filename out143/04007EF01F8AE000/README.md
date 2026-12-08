@@ -264,6 +264,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 
 ## Shops and items
 
+- **Arc weapons are effective against undead:** Smoldering Sword, Star Spear, Shining Spear, Dagda's Club, Credna's Mallet, Idah's Bow, Kalla's Bow, Smyrnos's Channels and Windfire Rings, forged versions included.
 - **Forged weapons last longer:** 20% to 100% more durability, depending on the forge level.
 - **Ugo's Bow** weighs 10 instead of 50.
 - **Dagsion shops** also sell Da Mina weapons (from chapter 9), the Da Mina Shield (10), and the Magic Staff and Healing Staff (11). Outside New Game+, the certification vendor sells 5 Master Licenses per chapter from chapter 10.

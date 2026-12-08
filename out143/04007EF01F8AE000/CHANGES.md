@@ -10115,3 +10115,10 @@ Found by comparing every hub table and message file against the game's regular r
   15 cells in the 3 prestige rows, skill numbers reassigned by skill_tiers_fix.py. Second run identical.
 - New p1rec/skill_loop_check.py in package.sh (source and pack): stops the build on any such loop. Old Skill.bin: these three; base game: none; now: none.
   Build log pkg119.log. No exefs change.
+
+## Arc weapons effective vs. undead (owner 2026-12-08: "can you make the arcs effective against undead"; untested in game)
+- New p1rec/arc_undead.py (backup bak_arcundead/Item.bin; design in its docstring): SID_冥魔有効 (as Seraphim) added to 装備スキル of the 9 Arc weapons
+  and their forged versions, 38 rows: マーズの熱剣, アウロラの星槍, ソレルの輝槍, ダグザの棍棒, クレールの大槌, イデアの弓, カーラの聖弓, スミルノスの雷甲, 風火輪.
+- Not changed: the story-event Shining Spear (_SCXX_08), Arc shields / wand / accessories, Hero's Relics, dark weapons, Zalmoxis, Mahadu's Spear.
+  Help texts unchanged: the game's physical weapons never name their effectiveness there.
+- Item.bin diff: only those 38 cells; second run identical. README line added. Build log pkg120.log. No exefs change.
