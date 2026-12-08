@@ -10189,3 +10189,8 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/overblaze_sure_hit.py (backups bak_obsurehit/; design in its docstring): SID_必中攻撃 on Cai's two （バースト） rows and SID_冥炎星, Orchel's SID_シュトラール /
   SID_ランツェ, Anatolia's 9 Dragon Strike stages with threshold >= 6. Help says "Guaranteed to hit." (EN / CN).
 - SID_SC* copies untouched; the story-map person PID_SC13_12_カイ also holds SID_冥炎弾（バースト） and gets it. Second run identical. Build log pkg128.log.
+
+## Gilchris's King's Order: no menu afterwards, Dance effect (owner 2026-12-08: "Gilchris king's order has a stall and looks a bit off"; untested in game)
+- New p1rec/kings_order_fix.py (backup bak_kingsorder/): SID_FW_王命 攻撃 3 -> 0, 命中エフェクト MartialArts_StatusUP_00 -> Rod_Dance (the game's Dance).
+- Read in code: 攻撃 3 without 継続行動条件 always reopened his command menu after the skill (0x7484F0 / 0x749320). Not confirmed that this is the stall the owner saw.
+- Side effect: he can't attack after King's Order any more (its help never offered that). Build log pkg128.log.
