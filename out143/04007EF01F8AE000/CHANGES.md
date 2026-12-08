@@ -10286,3 +10286,10 @@ Found by comparing every hub table and message file against the game's regular r
   Run last, after the other divine / Cavalier colour scripts. Second run skips all; on three models checked, every byte outside the two textures is the game's.
 - The shimmer itself is unchanged, so lit and faint patches still differ in brightness. Without the glow option folders the glow stays green and its faint patches now show the primary colour instead of cyan.
 - Build log pkg139.log. No exefs change.
+
+## v1.9.6 released (owner 2026-12-08: "continue and push to release")
+- GitHub release v1.9.6 (tag at 21267f3, README 1.9.6), published 2026-12-08T19:36:06Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.6
+- Asset Tinkys.FW.Overhaul.v1.9.6.zip, 366306878 bytes; build log p1rec/pkg140.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.5 zip: nothing removed, AC_422a / 423b added, 70 changed files, all from the entries above.
+- Contains the three changes since 1.9.5 (none tested in game). Notes: release/changelog_1.9.6.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+- File size (owner: "Is it possible to reduce file size"): divine bodies 198.5 MB, Cavalier + mount 44.2, weapons 39.8, other bodies 31.3 (CD) + 8.6 (BD), helmets 11.0. zstd level 22 gains nothing. Possible: put the recoloured textures in shared .bntx files
+  and ship .matb files that name them instead of whole bodies. The texture getter 0xB4A960 (path, name) loads path + '.bntx', but whether the .matb loader does the same was not read, and the character materials sampled only do this with character_default. Not tried.
