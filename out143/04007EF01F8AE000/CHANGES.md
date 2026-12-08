@@ -10321,3 +10321,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Survey: the 807 models named in AssetTable.bin; only those with skirt bones are tested, for parts near the hips that are outside the skirt at rest and inside it in motion (10 poses). Not covered: capes, hair, weapons, arms, legs through skirts, necks.
   Also flagged, not changed (small parts that the game's cloth simulation moves, so the posed test is less reliable): female Trident CD_423a / b front tassel (47-49%), Bonaparte CD_042y side ties, Ron CD_144 belt cord, young Leda CD_023w bow, CD_107q, Goliath CD_029 rear chain piece, Cai CD_017y pouch, Majide (AID_マジーデ) CD_095 wrist chain, Dancer CD_381 wrist veils.
   CD_412b gave a hand / finger hit, not looked at.
+
+## v1.9.7 released (owner 2026-12-08: "push to 1.9.7", cage fix included: "yes it should", then "push it")
+- GitHub release v1.9.7 (tag at 672c2ec, README 1.9.7), published 2026-12-08T21:07:56Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.7
+- Asset Tinkys.FW.Overhaul.v1.9.7.zip, 432544075 bytes; build log p1rec/pkg143.log: 4 x "problems [] 0", exit 0. Compared with the first 1.9.7 draft zip: nothing removed, the 11 waist hoop models added, only CHANGES.md changed.
+- Contains the five changes since 1.9.6 (none tested in game). Notes: release/changelog_1.9.7.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
