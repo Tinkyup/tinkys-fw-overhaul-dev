@@ -10258,3 +10258,8 @@ Found by comparing every hub table and message file against the game's regular r
   -> second colour; dark plates join it and are lifted so the tint shows, as on the Cavalier; also The Avatar's cream robes and grey parts and The Trident's red cloth. Gold, bronze and crystals unchanged. 'preview FILE' draws the textures.
 - divine_glow.py: the armour stub also writes DissolveEdgeColor = the first colour (option folder "Divine Glow Follows Colors"). Interpreter tests and skill_limit_code.py --check ok; second run identical. Set up needed.
 - Not changed: the generic soldiers' helmets (AC_412a-429b) keep their own plume / plate colours. Build log pkg135.log.
+
+## Divine classes: contrast back, generic soldiers' helmets recoloured (owner 2026-12-08: "I don't want less contrast", "Recolour generic soldiers helmets"; untested in game)
+- divine_armor_colour.py: the parts the game tinted no longer all share the second colour. Main cloth and dark armour stay second; the parts that had another colour take the first (The Apsaras / The Trident: first and third,
+  the classes where the game already tints body parts with the third colour as cloth); The Blade's lace hem first. Table MAP in the script. The Cavalier itself (owner's own table) is unchanged.
+- 14 helmets of generic soldiers, Character/AC/412a-421b, 426a-429b: same rule; Cavalier helmets plume and plates second colour. 422a / 423b (Trident) unchanged: their cloth keeps the first colour like the body's. No exefs change. Build log pkg136.log.
