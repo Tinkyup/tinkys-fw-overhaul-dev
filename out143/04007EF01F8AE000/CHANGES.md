@@ -10279,3 +10279,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Likely cause: the particles' texture laser_smoke_noise_rainbow_00 is coloured (blue faint areas, coloured fringes). The game's pure green tint hid that; the white constants + unit colour let it through. Shader itself not read.
 - divine_glow.py: that texture in the folder's ModelSet.ptcl -> grey, from its green channel (what the game's green showed); alpha unchanged; mean error 1.5 / 255. The _Red sets in the file share the texture: still red, slightly different brightness pattern.
 - The code patch is byte-identical. Second run identical. Build log pkg138.log. No exefs change.
+
+## Divine classes: cyan paint under the glow lines takes the primary colour (owner 2026-12-08, screenshot of the Cavalier's mount: "there is still this uneveness in the glow"; untested in game)
+- Cause: the armour glow shimmers in patches; where it fades, the base colour texture shows, and it is painted cyan there (mount: median 64DDE4). This is what the owner saw, not the particle texture of the entry above (that change stays).
+- New p1rec/glow_lines_colour.py (main mod): that paint -> grey in _BC, first colour in _CM. 68 models: CD_298 / 298m, 426a-d, 427a-b, the 44 bodies and 14 helmets of divine_armor_colour.py, AC_422a / 423b (new in the mod).
+  Run last, after the other divine / Cavalier colour scripts. Second run skips all; on three models checked, every byte outside the two textures is the game's.
+- The shimmer itself is unchanged, so lit and faint patches still differ in brightness. Without the glow option folders the glow stays green and its faint patches now show the primary colour instead of cyan.
+- Build log pkg139.log. No exefs change.

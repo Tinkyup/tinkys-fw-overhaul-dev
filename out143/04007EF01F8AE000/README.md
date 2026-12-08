@@ -304,7 +304,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
   - Alternate looks: Benditz without his eyepatch, Tahonia's body double, Majide with a cloak, Shenlo as the Herald of Death, Bertrand as King of Brezarant, and Orchel unmasked.
   - Until you press it, units show their Part 1-2 look in Parts 1-2 and their Part 3 look in Part 3. Lyrah always shows as Lyrah unless you pick Raksha.
 - **Class previews:** the 3D preview also shows master and divine classes in Parts 1 and 2.
-- **Unit colours:** weapon grips, the front of the Iron, Da Mina and Silver Shields, and the divine classes' armour follow the unit's colours. The main cloth and dark armour of the divine classes take the secondary colour, accents the primary or third colour; gold and bronze parts keep theirs.
+- **Unit colours:** weapon grips, the front of the Iron, Da Mina and Silver Shields, and the divine classes' armour follow the unit's colours. The main cloth and dark armour of the divine classes take the secondary colour, accents the primary or third colour, and the paint under the glowing lines the primary; gold and bronze parts keep theirs.
 - **Capes** are worn in every mounted class and rest on the mount.
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia, and Yanjin keeps the Diviner motions as The Avatar.
 
