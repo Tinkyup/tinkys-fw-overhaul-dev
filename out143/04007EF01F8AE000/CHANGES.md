@@ -10146,3 +10146,10 @@ Found by comparing every hub table and message file against the game's regular r
   Myson's HP on every Lck read. Data: PID_ミュソン field 96 = 2, row SID_[e]FW_Myson_lastword Lck x1.0. enemy_named.py keeps the 2 (previous .before_lastword.py).
 - Checked: read back, no other IPS word changed, second run identical, skill_limit_code.py --check ok. Until Set up is run on ObeliskChamber, Last Word does nothing.
 - New p1rec/smyrnos_text.py: the English help names the Atk bonus (the Chinese one already did). Build log pkg122.log. exefs changed: Set up needed.
+
+## v1.9.4 released (owner 2026-12-08: "after you fix 1 and 2 release")
+- GitHub release v1.9.4 (tag at d9a722c, README 1.9.4), published 2026-12-08T04:14:40Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.4
+- Asset Tinkys.FW.Overhaul.v1.9.4.zip, 156675085 bytes; build log p1rec/pkg122.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.3 zip: no file added or
+  removed; IPS, AssetTable / Item / Job / Person / Skill.bin, Icon_System, Skill.msbt (USen / EUen / CNzh), Item.msbt (USen / EUen), README and CHANGES changed.
+- Contains everything since 1.9.3 (none tested in game). Notes: release/changelog_1.9.4.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
