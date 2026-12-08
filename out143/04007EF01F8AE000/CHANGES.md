@@ -10067,5 +10067,15 @@ Found by comparing every hub table and message file against the game's regular r
   Seekers (無効スキル) and this one has a sword (the Lv 99 bow skill needs a bow first). The hidden class list has Evasion (Avo+100, 10% when attacked).
 - p1rec/avo_tuning.py (previous .before_ssspd.py): Job 60 80 -> 50 for JID_シャドーシーカー (generic enemies; base game 55; the points are not given to
   other stats, class total 400 -> 370); Skill SID_軽身回避＋２０ 引数 MID_SkillPlus_20 -> _10 (the effect was already +10). Only these two cells differ.
-- Estimate for that enemy: Spd about 115, about 122 when Elite Enemies' matching spreads the total again (its other stats then rise about 6%).
+- Estimate for that enemy with Elite Enemies' matching: Spd about 110, Avo about 130, its other stats about 8% higher.
 - Original Difficulty values (fields 65 / 76) unchanged. The Calamity has the same spread as the old one (Spd 80): not changed.
+
+## Tahonia as a Battlemaster keeps her own outfit (owner 2026-12-08: "her default outfit is replaced by the class alt"; untested in game)
+- The game's own AssetTable row [AID_タホウニア, JID_バトルマスター, !デモ, !拠点] -> CD_114y comes after her body row (CD_114) and replaced it in battle.
+- p1rec/outfit_alt_data.py TAHONIA() (package time; previous .before_tahonia.py): the row also needs !デフォルト衣装, so CD_114y is her class outfit
+  (button value 1) only. Cutscenes and the hub never used the row. No other character has such a row.
+
+## Finding: stat matching in skirmishes and dungeons (2026-12-08; owner's question; nothing changed, not tested in game)
+- Skirmish: all its units are put on the map at map start (0x727654 -> 0x73DF60 -> 0x744700), so the turn 1 hook 0x72923C covers them.
+- Dungeon encounter: 0xDBC720 adds your party (0xED4230: type 0, +0x4C bit 0, the entries CV averages) and the enemies; 0xDBA6C0 builds each enemy with
+  0x1051820, which holds the command battle hook 0x1052884. Monsters are not matched in either; the phantoms' 相対成長 (+10) is added on top.

@@ -367,9 +367,14 @@ if __name__ == '__main__':
                        (None, None, None, ['null(Loc_C_Quiver)'])], (p3, got)
         for r in p3: set_cond(ro(r), [a + ['!FWALT'] for a in conds[r]])
         return dict(king=king, p3=p3)
+    def TAHONIA():   # owner 2026-12-08: "when in battle master class, her default outfit is replaced by the class alt": the game's own row
+        # (Battlemaster -> CD_114y outside cutscenes and the hub) comes after her body row CD_114; now only without デフォルト衣装 (value 1, class outfit)
+        i_ = Schema(K).inst[0]; C = ['AID_タホウニア', 'JID_バトルマスター', '!デモ', '!拠点']
+        m = [r for r in range(i_['count']) if (cell(K, i_['rows'] + rs * r, F0) or []) == [C]]; assert len(m) == 1, m
+        assert cell(K, i_['rows'] + rs * m[0], t['fields'][1]) == 'CD_114y'; set_cond(i_['rows'] + rs * m[0], [C + ['!デフォルト衣装']])
     assert not any('AID_FW_ライラー' in a and '!FWT3' in a for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
     assert not any('FWALT' in a or ('!FWT3' in a and '!デモ' in a and any(x in a for x in ('AID_イシュマール', 'AID_グラディウス', 'AID_クレール'))) for r in range(inst['count']) for a in cell(K, inst['rows'] + rs * r, F0) or []), 'already applied'
-    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); OM = ORCHEL_MAXIM(); BT = BERTRAND(); inst = Schema(K).inst[0]
+    LB = LYRAH(); MC = MARIA_CASTOR(); CB = CLASS_BODY(); OM = ORCHEL_MAXIM(); BT = BERTRAND(); TAHONIA(); inst = Schema(K).inst[0]
     aids = set(); main = [k for k in PP.rows if isinstance(k, str) and k.startswith('PID_') and '_' not in k[4:].removeprefix('FW_')]
     for r in range(inst['count']):
         for alt in cell(K, inst['rows'] + rs * r, F0) or []:
