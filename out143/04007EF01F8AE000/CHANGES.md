@@ -10445,3 +10445,6 @@ Found by comparing every hub table and message file against the game's regular r
 - Sword and axe checked too (owner: "also check axe and sword"; every W1 / W3 clip of 378FA / 998FA / 999FA, 149 poses, no further change): sleeve inside the forearm, average 9 -> 3 %, skirt inside
   the thighs 5 -> 2.5 %. Sleeves against skirt / hips (11 poses) 0-1 %. Left: skirt in wide or bent-leg poses (about 10-12 %: sword critical hit, parries, axe backstep), two sword poses where the
   sleeve did not improve (ParryR, AttackC), handle ends touching the weapon-hand sleeve. Part 1 outfit at most 5 % in one axe pose.
+- Sleeve limits 20 -> 25 degrees (owner: "it should still look natural"; replaces the 20 above; untested in game). In the model 20 holds the sleeve as a fixed bell; at 25 it droops with the arm; from 30 the
+  wrist shows through the side; collision alone barely helps. Sleeve inside the forearm, 15 fist / sword / axe poses, average: game 9.1 %, 20 deg 4.2, 25 deg 5.0, 30 deg 6.2, 35 deg 7.4, collision only 8.9.
+  The cloth movement values (cloth_param) are the game's.
