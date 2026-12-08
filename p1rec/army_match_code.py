@@ -17,6 +17,9 @@ match and level offsets + the Enemy Level Bonus boon add on top, monsters not ma
 4. Where: 0x72923C (phase start, before the jump at 0x729240) on Player Phase of turn 1: every unit of armies 1 and 2 (the two
    Hard's bonus covers); 0x74206C (map row spawned, after elite / rival code) when the turn is >= 1: reinforcements;
    0x1052884 (command battle unit finished, before the game refills its HP), request type 1.
+5. Guests (owner 2026-12-08: "guest units are now too underpowered"; choice "Match to your army"): player-side persons without the roster
+   flag are raised to A (no level offset, no boon), never lowered: army 0 at 1., rows spawned at 0x74235C while a turn runs, and the
+   not-enemy requests of a command battle. Monster classes (summons) and roster persons are skipped as above. Army 3 (AI allies) is not.
 In place; records bak_armymatch/written.json, replaced word replaced.json. Run after power_code.py / eshmel_level_code.py."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -43,7 +46,7 @@ import gapasm, fwsw
 from fwsw import fnv, mov64, el_sub
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str) == t, (hex(a), i.mnemonic, i.op_str)
-chk(0x72923c, 'mov w1, wzr'); chk(0x729240, 'bl #0x84cf60'); chk(0x74206c, 'str x0, [sp, #0x90]'); chk(0x742070, 'mov x20, x28')
+chk(0x72923c, 'mov w1, wzr'); chk(0x729240, 'bl #0x84cf60'); chk(0x74206c, 'str x0, [sp, #0x90]'); chk(0x742070, 'mov x20, x28'); chk(0x74235c, 'str x0, [sp, #0x90]'); chk(0x742360, 'mov x20, x28')
 chk(0x1052884, 'add x1, sp, #0x10'); chk(0x1052880, 'bl #0x6c99f0'); chk(0x1052888, 'mov w2, #1'); chk(0x10528e4, 'ldrb w8, [x23, #0x4c]')
 chk(0x1337b34, 'ldrb w8, [x8, #0x10]'); chk(0x1337b38, 'cmp w8, #0'); chk(0x6defa4, 'ldrsh w11, [x11, #0x1d4]'); chk(0x6d8f58, 'ldp x2, x3, [x0, #0x188]')
 chk(0x1051858, 'adrp x1, #0x216d000'); chk(0x1051864, 'ldr x1, [x1, #0x7a0]'); chk(0x1051868, 'bl #0x6ec820'); chk(0xdba6e0, 'add x8, x8, #0x968')
@@ -86,12 +89,12 @@ CV = PRO('CV') + ['mov w20,#0', 'mov w21,#0', 'adrp x8,0x2256000', 'ldrb w9,[x8,
      'adrp x1,0x216d000', 'ldr x1,[x1,#0x7a0]', 'bl @0x6ec820', 'cbz x0,{CVn}', 'bl {RT}', 'add w20,w20,w0', 'add w21,w21,#1',
      ('L', 'CVn'), 'add x19,x19,#0x58', 'b {CVl}',
      ('L', 'CVd'), 'cbz w21,{CVz}', 'udiv w0,w20,w21', 'b {CVo}', ('L', 'CVz'), 'mov w0,#0', ('L', 'CVo')] + EPI
-# MA(x0 enemy, w1 = A). x19 unit, w20 target, x21 person, w22 loop, w23 offset, w24 N (no gear), w25 G (gear) / growth, w26 old max HP
-MA = PRO('MA') + ['cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,x0', 'mov w20,w1', 'ldr x21,[x19,#0x188]', 'cbz x21,{MAo}',
+# MA(x0 unit, w1 = A, w2 = 1 for a guest: target A without offsets, only ever raised). x19 unit, w20 target, x21 person, w22 loop, w23 offset, w24 N (no gear), w25 G (gear) / growth, w26 old max HP
+MA = PRO('MA') + ['str w2,[sp,#0x50]', 'cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,x0', 'mov w20,w1', 'ldr x21,[x19,#0x188]', 'cbz x21,{MAo}',
      'ldrb w8,[x21,#0x31]', 'and w8,w8,#1', 'cbnz w8,{MAo}', 'ldr x8,[x19,#0x190]', 'cbz x8,{MAo}', 'ldrb w8,[x8,#0x31]', 'cbz w8,{MAo}',
      'ldr x8,[x19,#0x198]', 'cbnz x8,{MAo}', 'ldrb w8,[x19,#0x324]', 'cbnz w8,{MAo}',
      # level offset
-     'mov w23,#0', 'ldrb w8,[x21,#0x1ba]', 'cbnz w8,{MAb}', 'ldrsb w23,[x21,#0x1bb]',
+     'ldr w8,[sp,#0x50]', 'cbnz w8,{MAs}', 'mov w23,#0', 'ldrb w8,[x21,#0x1ba]', 'cbnz w8,{MAb}', 'ldrsb w23,[x21,#0x1bb]',
      ('L', 'MAb'), 'ldrb w8,[x19,#0x270]', 'cbz w8,{MAg}', 'bl {ELV}', 'add w23,w23,w16',
      ('L', 'MAg'), 'cbz w23,{MAs}', 'mov w25,#0', 'mov w22,#1',
      ('L', 'MAgl'), 'strb w22,[sp,#0x60]', 'mov x0,x19', 'add x1,sp,#0x60', 'ldp x2,x3,[x19,#0x188]', 'mov w4,#1', 'bl @0x6d77c0',
@@ -104,7 +107,7 @@ MA = PRO('MA') + ['cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,x0', 'mov w20,w1', 'l
      'strb w22,[sp,#0x60]'] + STAT('x19', 1) + ['add w25,w25,w0', 'add w22,w22,#1', 'cmp w22,#8', 'b.lo {MAl}',
      'cbz w24,{MAo}',
      # own total wanted = target - gear part, within N/4 .. 4N
-     'sub w8,w25,w24', 'sub w20,w20,w8', 'lsr w9,w24,#2', 'add w9,w9,#1', 'cmp w20,w9', 'csel w20,w9,w20,lt',
+     'sub w8,w25,w24', 'sub w20,w20,w8', 'ldr w9,[sp,#0x50]', 'cbz w9,{MAk}', 'cmp w20,w24', 'b.le {MAo}', ('L', 'MAk'), 'lsr w9,w24,#2', 'add w9,w9,#1', 'cmp w20,w9', 'csel w20,w9,w20,lt',
      'lsl w9,w24,#2', 'cmp w20,w9', 'csel w20,w9,w20,gt', 'mov w22,#0',
      ('L', 'MAw'), 'add x8,sp,#0x68', 'ldrh w9,[x8,w22,uxtw #1]', 'mul w10,w9,w20', 'add w10,w10,w24,lsr #1', 'udiv w10,w10,w24', 'sub w10,w10,w9',
      'add x8,x19,w22,uxtw #1', 'ldrsh w9,[x8,#0x1d4]', 'add w10,w10,w9', 'mov w9,#0xff', 'cmp w10,w9', 'csel w10,w9,w10,gt',
@@ -117,21 +120,27 @@ MA = PRO('MA') + ['cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,x0', 'mov w20,w1', 'l
 S1 = PRO('S1') + ['str x0,[sp,#0x70]', 'adrp x8,0x220a000', 'ldr x8,[x8,#0x338]', 'cbz x8,{S1o}', 'ldrb w9,[x8,#0x18]', 'cbnz w9,{S1o}',
      'ldrh w9,[x8,#0x1a]', 'cmp w9,#1', 'b.ne {S1o}', 'bl {E}', 'cbz w0,{S1o}', 'bl {AV}', 'cbz w0,{S1o}', 'mov w20,w0',
      'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'ldr x8,[x8,#0x38]', 'add x21,x8,#0x80,lsl #12', 'ldr x19,[x21,#0x7bf8]', 'mov w22,#1',
-     ('L', 'S1l'), 'cbz x19,{S1n}', 'mov x0,x19', 'mov w1,w20', 'bl {MA}', 'ldr x19,[x19,#0x1b0]', 'b {S1l}',
-     ('L', 'S1n'), 'cbz w22,{S1o}', 'mov w22,#0', 'ldr x19,[x21,#0x7c10]', 'b {S1l}',
+     ('L', 'S1l'), 'cbz x19,{S1n}', 'mov x0,x19', 'mov w1,w20', 'mov w2,#0', 'bl {MA}', 'ldr x19,[x19,#0x1b0]', 'b {S1l}',
+     ('L', 'S1n'), 'cbz w22,{S1g}', 'mov w22,#0', 'ldr x19,[x21,#0x7c10]', 'b {S1l}',
+     ('L', 'S1g'), 'ldr x19,[x21,#0x7be0]',   # army 0: guests (MA skips the roster persons)
+     ('L', 'S1h'), 'cbz x19,{S1o}', 'mov x0,x19', 'mov w1,w20', 'mov w2,#1', 'bl {MA}', 'ldr x19,[x19,#0x1b0]', 'b {S1h}',
      ('L', 'S1o'), 'ldr x0,[sp,#0x70]'] + EPI[:-1] + ['mov w1,wzr', 'b @0x729240']
 # S2: map row spawned (x0 = unit or 0, must survive). Only while a map turn runs, armies 1 / 2
 S2 = PRO('S2') + ['str x0,[sp,#0x70]', 'cbz x0,{S2o}', 'mov x19,x0', 'ldr x8,[x19,#0x1b8]', 'cbz x8,{S2o}', 'ldrb w8,[x8,#0x10]', 'sub w8,w8,#1',
      'cmp w8,#1', 'b.hi {S2o}', 'adrp x8,0x220a000', 'ldr x8,[x8,#0x338]', 'cbz x8,{S2o}', 'ldrh w9,[x8,#0x1a]', 'cbz w9,{S2o}',
-     'bl {E}', 'cbz w0,{S2o}', 'bl {AV}', 'mov w1,w0', 'mov x0,x19', 'bl {MA}',
+     'bl {E}', 'cbz w0,{S2o}', 'bl {AV}', 'mov w1,w0', 'mov x0,x19', 'mov w2,#0', 'bl {MA}',
      ('L', 'S2o'), 'ldr x0,[sp,#0x70]'] + EPI[:-1] + ['str x0,[sp,#0x90]', 'b @0x742070']
+# S4: player-side map row spawned (a guest; the mirror of your own unit is already applied). Only while a map turn runs
+S4 = PRO('S4') + ['str x0,[sp,#0x70]', 'cbz x0,{S4o}', 'mov x19,x0', 'adrp x8,0x220a000', 'ldr x8,[x8,#0x338]', 'cbz x8,{S4o}', 'ldrh w9,[x8,#0x1a]',
+     'cbz w9,{S4o}', 'bl {E}', 'cbz w0,{S4o}', 'bl {AV}', 'mov w1,w0', 'mov x0,x19', 'mov w2,#1', 'bl {MA}',
+     ('L', 'S4o'), 'ldr x0,[sp,#0x70]'] + EPI[:-1] + ['str x0,[sp,#0x90]', 'b @0x742360']
 # S3: command battle unit done (x20 = unit, x23 = request)
-S3 = ['ldr w8,[x23,#0x40]', 'cmp w8,#1', 'b.ne {S3o}', 'bl {E}', 'cbz w0,{S3o}', 'bl {CV}', 'mov w1,w0', 'mov x0,x20', 'bl {MA}',
+S3 = ['bl {E}', 'cbz w0,{S3o}', 'bl {CV}', 'mov w1,w0', 'mov x0,x20', 'ldr w8,[x23,#0x40]', 'cmp w8,#1', 'cset w2,ne', 'bl {MA}',
       ('L', 'S3o'), 'add x1,sp,#0x10', 'b @0x1052888']
 S3 = [('L', 'S3')] + S3
 G = fwsw.make_gaps2(gapasm)(0xf00000, 0xfff000)
-labels, code = G.assemble(S1 + S2 + S3 + MA + AV + CV + RT + E + el_sub('ELV'))
-code[0x72923c] = b(0x72923c, labels['S1'], False); code[0x74206c] = b(0x74206c, labels['S2'], False); code[0x1052884] = b(0x1052884, labels['S3'], False)
+labels, code = G.assemble(S1 + S2 + S4 + S3 + MA + AV + CV + RT + E + el_sub('ELV'))
+code[0x72923c] = b(0x72923c, labels['S1'], False); code[0x74206c] = b(0x74206c, labels['S2'], False); code[0x1052884] = b(0x1052884, labels['S3'], False); code[0x74235c] = b(0x74235c, labels['S4'], False)
 new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))

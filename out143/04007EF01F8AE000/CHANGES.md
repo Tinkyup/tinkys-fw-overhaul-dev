@@ -10005,3 +10005,14 @@ Found by comparing every hub table and message file against the game's regular r
   removed; IPS, AnimSet / Job / Skill.bin, shields S_001 / S_003 / S_004, Skill.msbt (USen / EUen / CNzh), README and CHANGES changed.
 - Contains the shield colours, the long-range gauntlet counters, the stance ranges and the enemy Avo changes (none tested in game).
   Notes: release/changelog_1.9.2.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Guests raised to the deployed army's average stats (2026-12-08; owner: "guest units are now too underpowered"; choice "Match to your army"; untested in game)
+- Cause: yesterday's removal of the x1.2 on 86 guest rows (Str..Res growth median 330 -> 275, army units 335) and of +10 levels on 14 of them, while
+  human enemies are matched to the army. Growths and levels stay as they are.
+- p1rec/army_match_code.py (previous .before_guests.py; design in its docstring, point 5): 542 -> 600 words, new hook 0x74235C (player-side map
+  row spawned). Raise only, target = the plain average (no level offset, no Enemy Level Bonus). Same gate as the enemies (Elite Enemies ON + a route
+  clear). Persons with the roster flag are skipped, so a real character lent as a guest (PID without _SCxx_) is not raised either.
+- Not done: army 3 (AI allies such as Klapka, citizens) on maps. In command battles every request that is not an enemy is covered.
+- Checked: installed words in the interpreter (weak / strong guest, summon, own units, late arrival, deployment, Elite off, turn 2, boon +20,
+  command battle types 0 / 2 / 3, registers kept); enemy results as before; no IPS word outside this script's changed. Order:
+  skill_limit_code.py after it (done). README line added. Build log pkg109.log. exefs changed: Set up needed.
