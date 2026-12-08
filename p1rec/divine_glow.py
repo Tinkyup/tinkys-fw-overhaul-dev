@@ -1,0 +1,51 @@
+"""Owner 2026-12-08: "Can divine class particle effect take the unit's color like the mount". Option folder 'Divine Glow Follows Colors' (code patch + one particle file).
+The divine classes' particles are Model_Legend_HandA / LineA / LineB / RoundA / RadialA / RadialB (AssetTable アセット情報, オーラ詳細), all in Effect/Particle/ModelSet.ptcl, coloured by three
+constants (emitter data +0x3C0 / +0x3D0 / +0x3E0: green; the game's own _Red copies differ only there). File: those RGB -> white in the six green sets, alpha and everything else unchanged.
+Code: 0x1115304 (CharacterAura ChangeViewMode, makes each aura effect's handle) -> a stub that, for names 'Model_Legend...' of at most 20 characters (so not _Red), writes the emitters' tint
+(+0xD0..0xD8, copied to the particle set's colour every frame at 0xBE16B0, 1,1,1 by default) = the unit's first colour: the object's root (+0x2E0) -> CharacterBuilder module (as 0x1114740)
+-> appearance (+0x188) -> +0x38, gamma-converted and scaled so the brightest channel is 1, as in cavalier_glow.py. No builder / appearance / black colour: the game's green."""
+import os, sys, glob, struct
+sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
+from gapasm import *
+import gapasm, fwsw, zstandard
+NAME = 'Divine Glow Follows Colors'
+# ---- particle file (from the game update; base copy is identical)
+raw = zstandard.ZstdDecompressor().decompressobj().decompress(open('/mnt/user-data/uploads/131072/romfs/Effect/Particle/ModelSet.ptcl.zst', 'rb').read()); P = bytearray(raw); o = 0x60; seen = []
+while True:
+    assert P[o:o + 4] == b'ESET'; child, nxt, _, data = struct.unpack_from('<4I', P, o + 8); n = P[o + data:].split(b'Model_', 1)[1].split(b'\0')[0].decode(); e = o + child; assert P[e:e + 4] == b'EMTR'
+    d = e + struct.unpack_from('<I', P, e + 0x14)[0]
+    if not n.endswith('_Red'):
+        seen.append(n)
+        for k, blue in ((0x3c0, .0787), (0x3d0, .1732), (0x3e0, .1732)):
+            r, g, bl = struct.unpack_from('<3f', P, d + k); assert r == 0 and g == 1 and abs(bl - blue) < 1e-3, (n, r, g, bl); struct.pack_into('<3f', P, d + k, 1, 1, 1)
+    if nxt == 0xffffffff: break
+    o += nxt
+assert sorted(seen) == ['Legend_HandA', 'Legend_LineA', 'Legend_LineB', 'Legend_RadialA', 'Legend_RadialB', 'Legend_RoundA'] and len(P) == len(raw)
+D = R + NAME + '/romfs/Effect/Particle/'; os.makedirs(D, exist_ok=True); open(D + 'ModelSet.ptcl.zst', 'wb').write(zstandard.ZstdCompressor(level=19).compress(bytes(P)))
+print('ptcl', seen, 'bytes changed', sum(x != y for x, y in zip(raw, P)))
+# ---- code
+for f in glob.glob(R + NAME + '/exefs/*.ips'): os.remove(f)
+def chk(a, t):
+    i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str) == t, (hex(a), i.mnemonic, i.op_str)
+SITE = 0x1115304
+for a, t in ((SITE, 'bl #0x14cff90'), (0x11152f8, 'mov x1, x3'), (0x1115264, 'ldr x0, [x23, #8]'), (0x1115284, 'add x22, x24, #0x19'), (0x1115280, 'ldr x9, [x24, #0x28]'), (0x1114744, 'ldr x8, [x8, #0x2e0]'),
+             (0x111475c, 'ldr x23, [x23, #0xef0]'), (0x1114768, 'ldp x11, x8, [x22, #0x1f8]'), (0x1113bc4, 'ldp x26, x20, [x0, #0x188]'), (0x10a73b0, 'add x3, x21, #0x38'), (0xbe16b0, 'ldr x8, [x19, #0xd0]'),
+             (0xbdfc14, 'str q1, [x19, #0xd0]'), (0xbee770, 'ldr x8, [x8, #0xa70]'), (0xbee798, 'bl #0x1a428b0'), (0x14d071c, 'ldr w10, [x8, #0x24]'), (0x14d0728, 'add x11, x8, #0x28')): chk(a, t)
+def const(reg, v): return ['movz x%d,#%#x' % (reg, v & 0xffff)] + ['movk x%d,#%#x,lsl #%d' % (reg, v >> k & 0xffff, k) for k in (16, 32, 48) if v >> k & 0xffff]
+C = [('L', 'S'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp d8,d9,[sp,#0x30]', 'stp d10,d11,[sp,#0x40]', 'str x19,[sp,#0x50]', 'cbz x1,{out}',
+     'ldrb w8,[x24,#0x18]', 'and w9,w8,#1', 'cbnz w9,{lg}', 'lsr w10,w8,#1', 'add x11,x24,#0x19', 'b {nm}', ('L', 'lg'), 'ldr x10,[x24,#0x20]', 'ldr x11,[x24,#0x28]', ('L', 'nm'),
+     'cmp x10,#0x14', 'b.hi {out}', 'cmp x10,#0xc', 'b.lo {out}', 'ldr x8,[x11]'] + const(9, struct.unpack('<Q', b'Model_Le')[0]) + ['cmp x8,x9', 'b.ne {out}', 'ldr w8,[x11,#8]'] + \
+    const(9, struct.unpack('<I', b'gend')[0]) + ['cmp w8,w9', 'b.ne {out}',
+     'ldr x8,[x23,#8]', 'cbz x8,{green}', ('L', 'up'), 'mov x9,x8', 'ldr x8,[x8,#0x2e0]', 'cbnz x8,{up}',
+     'adrp x10,0x216b000', 'ldr x10,[x10,#0xef0]', 'ldr w10,[x10]', 'ldr x11,[x9,#0x1f8]', 'ldr x12,[x9,#0x200]', ('L', 'ml'), 'cmp x11,x12', 'b.eq {green}', 'ldr w13,[x11]', 'cmp w13,w10', 'b.eq {mf}',
+     'add x11,x11,#0x10', 'b {ml}', ('L', 'mf'), 'ldr x11,[x11,#8]', 'cbz x11,{green}', 'ldr x19,[x11,#0x188]', 'cbz x19,{green}', 'adrp x8,0x216c000', 'ldr x8,[x8,#0xa70]', 'ldr s11,[x8]']
+for k, reg in enumerate(('s8', 's9', 's10')):
+    C += ['ldrb w8,[x19,#%#x]' % (0x38 + k), 'ucvtf s0,w8', 'movz w9,#0x437f,lsl #16', 'fmov s1,w9', 'fdiv s0,s0,s1', 'fmov s1,s11', 'bl @0x1a428b0', 'fmov %s,s0' % reg]
+C += ['fmaxnm s0,s8,s9', 'fmaxnm s0,s0,s10', 'fcmp s0,#0.0', 'b.le {green}', 'fdiv s8,s8,s0', 'fdiv s9,s9,s0', 'fdiv s10,s10,s0', 'b {set}',
+      ('L', 'green'), 'fmov s8,wzr', 'fmov s9,#1.0', 'movz w8,#0x5810', 'movk w8,#0x3e31,lsl #16', 'fmov s10,w8', ('L', 'set'),
+      'ldr x1,[sp,#0x18]', 'ldr w2,[sp,#0x20]', 'ldr w8,[x1,#0x10]', 'cmp w8,w2', 'b.ne {out}', 'ldr w8,[x1,#0x24]', 'add x9,x1,#0x28', ('L', 'el'), 'cbz w8,{out}', 'ldr x10,[x9]', 'cbz x10,{en}',
+      'str s8,[x10,#0xd0]', 'str s9,[x10,#0xd4]', 'str s10,[x10,#0xd8]', ('L', 'en'), 'add x9,x9,#8', 'sub w8,w8,#1', 'b {el}',
+      ('L', 'out'), 'ldr x19,[sp,#0x50]', 'ldp d10,d11,[sp,#0x40]', 'ldp d8,d9,[sp,#0x30]', 'ldp x2,x3,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'b @0x14cff90']
+G = fwsw.make_gaps2(gapasm)(0x1200000, 0x12ff000); labels, code = G.assemble(C); code[SITE] = b(SITE, labels['S'], True)
+U = used(); assert not any((a + k) in U for a in code for k in range(4)), 'overlap'
+write_ips(NAME, code); print(len(code), 'records, stub', hex(labels['S']), 'gaps', G.i)

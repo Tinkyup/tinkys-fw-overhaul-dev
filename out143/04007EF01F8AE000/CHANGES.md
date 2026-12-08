@@ -10222,3 +10222,9 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/lechner_curse_immune.py (bak_lechcurse/): PID_レヒネル 強制スキル += SID_汚染無効 (gauge gain x0 from cursed weapons and arts, 0x6CD760 / 0x6CD880),
   SID_バースト無効 (cannot Burst), both as Eishet / Yanjin, and SID_増強無効_バースト (no max-HP loss from Bursts he already had, 0x6DF11C). Enemy Lechners unchanged.
 - Forced skills, so no save edits. One cell; second run identical. Build log pkg130.log. No exefs change.
+
+## Option folder "Divine Glow Follows Colors" (owner 2026-12-08: "Can divine class particle effect take the unit's color like the mount"; untested in game)
+- New p1rec/divine_glow.py (design in its docstring). Romfs: Effect/Particle/ModelSet.ptcl, the three colour constants of the six green Model_Legend_* sets -> white (108 bytes); the _Red sets untouched.
+- Code (141 records): 0x1115304 -> stub that tints those particles (emitter +0xD0) with the unit's first colour, brightest channel scaled to 1; the game's green if there is no colour.
+- Only AssetTable's オーラ詳細 uses these particles (ZView, Combat, Hub, Demo), so cutscene models in a divine class get the colour too. The classes' critical-attack effects (CombatBtlAttackC4xx) are not changed.
+- Checked in a small interpreter (normal, _Red, other effects, no colour; registers kept); second run identical; skill_limit_code.py --check ok. Build log pkg131.log. Set up needed.
