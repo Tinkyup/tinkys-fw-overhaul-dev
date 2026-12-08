@@ -304,7 +304,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
   - Alternate looks: Benditz without his eyepatch, Tahonia's body double, Majide with a cloak, Shenlo as the Herald of Death, Bertrand as King of Brezarant, and Orchel unmasked.
   - Until you press it, units show their Part 1-2 look in Parts 1-2 and their Part 3 look in Part 3. Lyrah always shows as Lyrah unless you pick Raksha.
 - **Class previews:** the 3D preview also shows master and divine classes in Parts 1 and 2.
-- **Unit colours:** weapon grips, the front of the Iron, Da Mina and Silver Shields, and The Cavalier's armour plates follow the unit's colours.
+- **Unit colours:** weapon grips, the front of the Iron, Da Mina and Silver Shields, and the divine classes' armour follow the unit's colours. Divine class cloth and dark armour take the secondary colour; gold and bronze parts keep theirs.
 - **Capes** are worn in every mounted class and rest on the mount.
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia, and Yanjin keeps the Diviner motions as The Avatar.
 
@@ -366,7 +366,7 @@ Each of these is a separate folder that you can turn on or off. "Instead of" com
 | `Drills In Every Part` | Needed for Bonaventure's menu in Parts 1 and 3. The base game greys Training Drills and Group Drills out outside Part 2; this removes that Part check for those two, and leaves Group Service out of the menu outside Part 2. Part 2 is unchanged. |
 | `Drill Level Formula` | Optional. Training Drills target level becomes the average of the 3 highest unit levels (rounded down), clamped 1-99, instead of (average of the top 12) - 2. Applies wherever drills are run, Part 2 included. |
 | `Cavalier Horse Glow Follows Colors` | The Cavalier's horse armour and rider armour glow in the unit's primary colour instead of the fixed green, and so do their dissolve edges. |
-| `Divine Glow Follows Colors` | The glowing particles and the armour glow of the divine classes take the unit's primary colour instead of the fixed green. |
+| `Divine Glow Follows Colors` | The glowing particles, the armour glow and the dissolve edge of the divine classes take the unit's primary colour instead of the fixed green. |
 | `Screen Space Reflections` | Optional graphics patch. The base game uses screen space reflections only in some scenes (32 battle maps, 13 Dagsion and hub scenes, 7 others). This turns them on in every scene; scenes that had none use a reflection distance of 100 (the game's own scenes use 50-150). It also turns on the water reflections the game has but never draws. Costs performance; remove the folder if a scene looks wrong or slows down. |
 | `Supports x2` | Supports build twice as fast: every support gain is doubled (losses are not doubled). |
 | `FixedGrowths` | Every level-up uses fixed growth instead of random growth (see its own README). |

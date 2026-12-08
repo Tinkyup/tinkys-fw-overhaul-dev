@@ -10251,3 +10251,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Black first colour: stays green, like the particles. The _Red particles belong to CD_170 / 174 / 177 / 001x, whose armour glow is already red: unchanged. DissolveEdgeColor not written here (only cavalier_glow.py does).
 - Nothing else found in code that writes a character's EmissionColor (the other references to the string set up scenery materials). Map-drawn models use the same routine: not checked whether the glow shows there.
 - Checked in a small interpreter (names in and out of range, helmet, weapon, black, empty; registers kept); second run identical; skill_limit_code.py --check ok. Build log pkg134.log. Set up needed.
+
+## The other seven divine classes follow the Cavalier (owner 2026-12-08: "the other 7 divine classes should follow cavalier - armor cloth secondary, glow dissolve primary"; untested in game)
+- Asked which parts and told the size (about +190 MB): owner chose "Dark plates + cloth", gold / bronze stays.
+- New p1rec/divine_armor_colour.py (main mod): CD_412-423, 428, 429, 44 models built from the game update's files; only the colour mask and base colour textures change. Everything the game tinted (first / second / third colour)
+  -> second colour; dark plates join it and are lifted so the tint shows, as on the Cavalier; also The Avatar's cream robes and grey parts and The Trident's red cloth. Gold, bronze and crystals unchanged. 'preview FILE' draws the textures.
+- divine_glow.py: the armour stub also writes DissolveEdgeColor = the first colour (option folder "Divine Glow Follows Colors"). Interpreter tests and skill_limit_code.py --check ok; second run identical. Set up needed.
+- Not changed: the generic soldiers' helmets (AC_412a-429b) keep their own plume / plate colours. Build log pkg135.log.
