@@ -10400,3 +10400,11 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/class_pairs.py: Sirocco = High Savant + The Avatar (still 73 units, 24 pairs). Skill.bin, Job.bin and both Skill msbt were put back to their state
   before Sirocco and the script run again, so no three-class marker is left. EN / CN help texts name the two classes. Second run gives the same files;
   format_check 0 problems. No exefs change.
+
+## Paired class abilities: the help text names only the current class (owner 2026-12-08: "can it still only show the current class they are in"; untested in game; after 1.9.7)
+- p1rec/class_help.py (backups and records in bak_clshelp/; the docstring has the design). 148 new texts each in Skill.msbt USen / CNzh (73 units, one per class), the
+  others compared: unchanged. Skill.bin: one unused SID_FW_cls_* row became SID_[e]FW_clshelp (7 left); no skill number and no other row changed.
+- Code: 0x6D9A38 -> stub (129 words with the hook): when a unit's class abilities are listed, the label for its class goes into the ability's row in memory (Skill +0x30).
+- Checked in a small interpreter: 3330 cases, 0 bad, registers kept. Second run gives the same files; format_check 0 problems. Set up needed.
+- Run after class_pairs.py and after the other code scripts (it runs skill_limit_code.py itself).
+- Not checked: help boxes that don't list the unit's abilities first (0x6FE1E0 has 14 callers) show the last viewed class or all classes.

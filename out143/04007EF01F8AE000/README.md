@@ -79,7 +79,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 
 ## Skills
 
-- **Unique class abilities:** every unit has one of its own, tied to one class. For 73 units it also works in a paired class (Anatolia and Eshmel: two), such as Battlemaster and The Eternal or Druid and The Avatar. It is active only in the classes its description names. Examples:
+- **Unique class abilities:** every unit has one of its own, tied to one class. For 73 units it also works in a paired class (Anatolia and Eshmel: two), such as Battlemaster and The Eternal or Druid and The Avatar. It is active only in those classes, and its description names the one the unit is in. Examples:
   - Halvin, Battlemaster / The Eternal, *Tumbler's Exit:* move 3 after combat; a kill grants Crit+20 for the next combat.
   - Tahonia, Battlemaster / The Eternal, *Coiled Strike:* counter at any range (Str %); criticals deal +12 damage.
   - Nydine, Caladrius / The Cavalier, *Twin Tomes:* guaranteed to hit (Mag %); can use black and white magic, with twice the uses (doesn't stack with the class's own).

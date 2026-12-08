@@ -1,7 +1,7 @@
 ## Tinky's FW Overhaul 1.9.8
 
 ### Class abilities
-- The unique class abilities of 73 units now also work in a paired class, such as Battlemaster and The Eternal, Druid and The Avatar, or Swordmaster and The Blade. Anatolia and Eshmel have two paired classes. Each ability's description names its classes.
+- The unique class abilities of 73 units now also work in a paired class, such as Battlemaster and The Eternal, Druid and The Avatar, or Swordmaster and The Blade. Anatolia and Eshmel have two paired classes. An ability's description names only the class the unit is in (English and Chinese).
 - Nydine's **Twin Tomes** now lets her use both black and white magic, with twice the uses of each. It works in Caladrius and The Cavalier.
 - The descriptions of **Twin Tomes** and **Supply Line** now say that their extra magic uses don't stack with the class's own.
 
