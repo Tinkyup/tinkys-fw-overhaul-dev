@@ -1,5 +1,5 @@
 """Counter at any range with a melee gauntlet (Tahonia's Coiled Strike, Mu): owner 2026-12-07 "there is no animations".
-AnimSet row AB_993FA_W5 (2026-11-26; used only by the AssetTable rows for Mu / Battlemaster and Tahonia / The Eternal with a gauntlet that is
+AnimSet row AB_993FA_W5 (2026-11-26; used only by the AssetTable rows for Mu and Tahonia, both Battlemaster (Tahonia: The Eternal until tahonia_battlemaster.py), with a gauntlet that is
 not a ring or a gun) only filled AttackR. AttackR is the running strike (battle motion 走; its clips have Signal_Hit, no Signal_Shoot), not
 the ranged attack: that is AttackM* (魔, Signal_Shoot) or AttackS* (射, Signal_Shoot). Gauntlet rows have no AttackM clips, and AttackS is the
 ring throw. Now AttackM1-3 / MC and AttackS1-3 / SC = the advanced-class running strike AB_998FA_W5_AttackR (owner 2026-12-07 "use

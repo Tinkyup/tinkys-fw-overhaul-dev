@@ -10023,3 +10023,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.9.3.zip, 156668246 bytes; build log p1rec/pkg110.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.2 zip: only the IPS,
   README and CHANGES changed.
 - Contains the guest matching (not tested in game). Notes: release/changelog_1.9.3.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Tahonia's class ability Coiled Strike moved to Battlemaster (2026-12-08; owner: "move tahonia class ability to battlemaster"; untested in game)
+- p1rec/tahonia_battlemaster.py (backups bak_tahbm/): marker SID_[e]FW_job_ジ・エターナル -> SID_[e]FW_job_バトルマスター on both rows, help tag [Battlemaster] /
+  【战斗将领】, and the AssetTable row (main + Timeskip option) for the running strike on a counter from 2+ spaces now needs Battlemaster. Effects unchanged.
+- Order: again after mars_dragon_data.py / lyrah_dragon_data.py (they rebuild Skill.bin / AssetTable.bin from older backups).
+- Her recruit class was already Battlemaster. Saves not touched: where she is The Eternal the ability is off until she reclasses. Build log pkg111.log.
+  exefs unchanged.
