@@ -10425,3 +10425,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Values picked with a small cloth model written for this (gravity, linked chains, the files' colliders), not the game's simulation. Share of cape vertices behind the saddle more
   than 2 cm inside the armour, idle: Kiroika 57 -> 0 %, Seteth on Seere 42 -> 0, on The Cavalier 35 -> 13, Tobias Part 3 28 -> 0, Klapka 24 -> 0, Eshmel f 23 -> 1, m 13 -> 2.
 - Left as they are: short skirts (the parts inside the mount are under the saddle), bright pegasus and dragon riders (clean), legs inside the Ornius's wings (the game's own pose).
+
+## Gilchris's batch uses the mount fix instead of Eshmel's cape values (owner 2026-12-08: "i want the previous batch with gilchris and others to adopt this fix instead"; untested in game; after 1.9.8)
+- Replaces the 2026-12-04 entry (Gilchris, Klapka, Majide, Nathan, Creek) and the CD_043y line of the entry above. The capes keep the game's own movement values and bend limits;
+  the mounts' colliders (capework/armour_col.py) hold them up.
+- Gilchris CD_115 and Nathan CD_117: removed from the pack, the game's own models are used again.
+- Klapka CD_138, Majide CD_095, Creek CD_118, Tobias Part 3 CD_043y: the game has cape collision off on all or some joints, and without it the mount cannot hold the cape (Klapka's
+  falls through the horse in the model). cape_eshmel_grow.py --collide: cloth_use_capsule 1 on every cape joint, cloth_radius at least 0.03 (Tobias 0.07), nothing else.
+- Run: capework/cape_grow_run.sh (always from the game's models). Updating over an older install: the old files CD/115 and CD/117 must go, or the old cape values stay.
+- armour_col.py, The Cavalier (CD_298 / 298m) tuned again: Loc_C_HipCol [0.40, -0.20], Jnt_L/R_Hip radius 0.32. In the model Seteth there 13 -> 0 %, Eshmel f and m 0 %.
+  Still visible in the model: a small tip of the rear plate through Tobias's Part 3 cape on The Cavalier.

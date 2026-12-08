@@ -20,10 +20,14 @@ share one array + dictionary (read-only data). The old records stay where they a
 If section 0's padding is too small (Majide's CD_095: 0xEE bytes), the block goes at the end of the zero gap between
 section 3 (0x120 zero bytes, a runtime placeholder) and section 4; every section pointer is 0 in these files, so all
 sections relocate against the file base, and the pointers are listed under section 0 like the others.
-Usage: cape_eshmel_grow.py SRC DST CHAIN_TAG...   (CHAIN_TAG e.g. '__Mt_' matched against bone names)"""
+--collide R (2026-12-08): collision only. Every cape joint keeps all its own records (cloth_param, limits ...); it gets
+cloth_use_capsule 1 and a cloth_radius of at least R. Movement values stay the game's.
+Usage: cape_eshmel_grow.py [--collide R] SRC DST CHAIN_TAG...   (CHAIN_TAG e.g. '__Mt_' matched against bone names)"""
 import sys, struct, re, os, zstandard
 sys.path.insert(0, '/home/claude/capework')
 import skl, ud, resdic
+COLL = None
+if sys.argv[1] == '--collide': COLL = float(sys.argv[2]); del sys.argv[1:3]
 src, dst, pats = sys.argv[1], sys.argv[2], sys.argv[3:]
 d = skl.load(src); B, _, _ = skl.bones(d)
 assert d[:4] == b'FRES' and struct.unpack_from('<I', d, 0x1C)[0] == len(d)
@@ -60,6 +64,10 @@ for k, js in chains.items():
     top = min(n for n, _ in js)
     for n, b in js:
         dep = n - top; old = cur[b['name']]
+        if COLL is not None:
+            recs = [(nm, t, v) for nm, (t, v) in old.items() if nm not in ('cloth_use_capsule', 'cloth_radius')]
+            plan[b['name']] = recs + [('cloth_use_capsule', 0, [1]), ('cloth_radius', 1, [max(COLL, old.get('cloth_radius', (1, [0]))[1][0])])]
+            continue
         if k == first and dep == 0:
             recs = [('cloth_param', 1, [0.6, 0.15, 0.5]), ('cloth_param2', 1, [0.0, 0.3, 1.0])]
             recs += [(nm, t, v) for nm, (t, v) in old.items() if nm == 'cloth_tag']

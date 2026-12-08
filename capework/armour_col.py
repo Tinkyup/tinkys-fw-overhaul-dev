@@ -3,23 +3,24 @@ Owner 2026-12-08: "check all units that have mounted class in their class abilit
 Measured on the game's files: the armours repeat the bare horse's colliders. The armour stands 0.02-0.15 above them over the rump
 and nothing covers it behind z -0.76 (the armour ends at about z -1.0).
   Loc_C_HipCol   [0.37, 0.08] (CD_288: [0.32, 0.16]) -> wider and running backwards (negative length, as on the pegasi)
-  Jnt_L/R_Hip    [0.22, +-0.3] -> radius 0.28 (armour flanks)
+  Jnt_L/R_Hip    [0.22, +-0.3] -> radius 0.28, CD_298 0.32 (armour flanks)
   CD_296 / 296f  Jnt_C_Spine2 [0.32, 0.22] -> radius 0.40 (Fianna's long skirt against the barding)
 Two floats per collider, in place; a third value is kept. Source: the mod's CD_298 / 298m (backup in bak_armourcol/), the update's
 romfs for the others. After any script that rewrites CD_298 / 298m (cavalier_*.py, glow_lines_colour.py): delete bak_armourcol/, run again.
 Values picked with a small cloth model (neighbouring chains linked, hanging by gravity on the colliders), not the game's simulation.
-Also here: CD_043y (Tobias, Part 3 outfit) gets Eshmel's cape values with cape_eshmel_grow.py."""
-import sys, struct, zstandard, os, shutil, subprocess
+The riders' capes keep the game's movement values; cape_grow_run.sh switches collision on where the game has it off."""
+import sys, struct, zstandard, os, shutil
 sys.path.insert(0, '/home/claude/capework')
 import skl, ud
 SRC = '/mnt/user-data/uploads/131072/romfs/Character/CD/'
 OUT = '/home/claude/out143/04007EF01F8AE000/Mods/romfs/Character/CD/'
 BAK = '/home/claude/capework/bak_armourcol/'; os.makedirs(BAK, exist_ok=True)
 A, B_ = (0.40, -0.25), (0.42, -0.35)
-HIP = {'288': (0.37, -0.25), '289': B_, '290': (0.43, -0.35), '291': A, '292': B_, '293': B_, '298': (0.40, -0.10)}   # 298: longer ones made Eshmel's cape bunch up at the sides in the model
+HIP = {'288': (0.37, -0.25), '289': B_, '290': (0.43, -0.35), '291': A, '292': B_, '293': B_, '298': (0.40, -0.20)}   # 298: longer ones with flanks at 0.28 made Eshmel's cape bunch up at the sides in the model
 JOB = {}
 for k, v in HIP.items():
-    for m in (k, k + 'm'): JOB[m] = {'Loc_C_HipCol': v, 'Jnt_L_Hip': (0.28, 0.3), 'Jnt_R_Hip': (0.28, -0.3)}
+    r = 0.32 if k == '298' else 0.28
+    for m in (k, k + 'm'): JOB[m] = {'Loc_C_HipCol': v, 'Jnt_L_Hip': (r, 0.3), 'Jnt_R_Hip': (r, -0.3)}
 for m in ('296', '296f'): JOB[m] = {'Jnt_C_Spine2': (0.40, 0.22)}
 VAN = {'Jnt_L_Hip': (0.22, 0.3), 'Jnt_R_Hip': (0.22, -0.3), 'Jnt_C_Spine2': (0.32, 0.22)}
 for m, new in JOB.items():
@@ -40,5 +41,3 @@ for m, new in JOB.items():
     if diff or not os.path.exists(dst):
         os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, 'wb').write(zstandard.ZstdCompressor(level=19).compress(bytes(d)))
     assert bytes(skl.load(dst)) == bytes(d); print(fn, 'bytes changed', len(diff), log)
-r = subprocess.run(['python3', '/home/claude/capework/cape_eshmel_grow.py', SRC + '043y/CD_043y.bfres.zst', OUT + '043y/CD_043y.bfres.zst', '__Mt_'], check=True, capture_output=True, text=True)
-print('CD_043y', r.stdout.splitlines()[-1])
