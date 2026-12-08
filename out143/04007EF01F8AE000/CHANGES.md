@@ -10309,3 +10309,6 @@ Found by comparing every hub table and message file against the game's regular r
 - All 39 effects the divine AttackC / AttackSC / AttackMC clips start. 269 green colour sets -> grey + tint, 17 green lights, 35 coloured textures -> their green channel; 60 emitters (white, black, rocks, dust, cracks) keep their own colour. No colour table, animation or timing changed.
 - Four new hooks: 0x10ABCF8, 0x10AC118 (tint), 0x5BBFA8 (per-emitter opt-out, by a marker byte that is 0 in all 738 particle files of the game), 0xBEB248 (light colour). Read back from the IPS.
 - Not checked: how each shader uses the coloured textures (assumed to multiply the colour). If one looks too weak or too strong in game, take its texture out of GREY.
+
+## Eshmel: primary colour = his eye yellow (owner 2026-12-08: "Eshmel's primary color should be brighter and match his eye color"; untested in game)
+- New p1rec/eshmel_eye.py (bak_esheye/): AssetTable [AID_イシュマール, 男 / 女] マスク０ FFD54A -> FFFF87 in both AssetTable.bin files (4 bytes each). FFFF87 is the bright part of his iris (HD_Ism*_EBC); the iris also has orange F7CF87 and teal 5FB3B3. Run after eshmel_swap.py.
