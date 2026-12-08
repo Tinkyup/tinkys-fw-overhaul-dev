@@ -32,6 +32,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 |---|---|---|
 | **Original Difficulty** | Free | ON gives you the base game's enemies: no HP bonus, no added class skills or boss skills, base growths and caps of 99, base AI, and base-size skirmishes. Off by default. Your own units keep the mod's changes. Applies from the next map. |
 | **Enemy Level Bonus** | Free | Extra levels for enemies on Hard, from +0 to +20 (Left / Right or A to change). **It is +5 until you change it**, also with Original Difficulty ON. The base game adds no levels on Hard; for that, set it to +0 or switch it OFF. |
+| **Enemy HP x1.5** | Free | Enemies on Hard have 1.5 times their HP. **It is on until you turn it off**: buy it, then switch it OFF. It does nothing while Original Difficulty is ON. Applies from the next map. |
 | **No Level Cap** | 10000 karma shards | Your units can level past 99, up to 255. |
 | **Elite Enemies** | 1000 karma shards | Stronger enemies for New Game+. See *New Game+*. |
 | **Clear Data Carry-Over** | Free | Characters join with their record from your clear data. See *New Game+*. |
@@ -207,7 +208,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Levels follow your army.** The base game also uses the average of your 10 highest-level units, but holds it inside a range for each chapter. The mod removes that range.
   - Side stories, strongman duels, skirmishes and every dungeon visit scale as well.
   - Enemies can go past level 99, up to 255.
-- **HP ×1.5 on Hard** (up to 255), only while Original Difficulty is OFF. Normal has no HP bonus, like the base game. Characters who can join your army don't get it.
+- **HP ×1.5 on Hard** (up to 255), only while Original Difficulty is OFF. The Enemy HP x1.5 boon turns it off. Normal has no HP bonus, like the base game. Characters who can join your army don't get it.
 - **Growths:** enemies have the base game's growths, with three exceptions: generic Shadow Seekers have Spd 35 (base: 55), and the Balor dragon and the Underworld Pillar have growths (base: none).
 - **Class skills:** enemies in intermediate classes get one extra skill and those in higher classes two, by class (for example Counterflurry and Dexterity Fend for Swordmasters).
 - **Evasion** triggers at a flat 10% for enemies.

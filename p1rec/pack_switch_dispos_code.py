@@ -44,7 +44,7 @@ def wr(rs):
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
 sys.path.insert(0, '/home/claude/p1rec')
-from fwsw import sw_sub, DIFF, el_sub
+from fwsw import sw_sub, DIFF, el_sub, off_sub, ENEMYHP
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
 import gapasm, fwsw
 from gapasm import *
@@ -102,6 +102,8 @@ chk(0x6d8480, 'mov x19, x0'); chk(0x6d931c, 'mov x19, x0')
 # half of the HP without gear (0x6DEC50 flag 0, after the boon's levels) goes into the stat block +0x1D4 (as 0x6D8F40, max 255).
 # Both callers then run the game's HP fix-up, so current HP rises too. Called on Hard (HC / HD) and for SID_難易度_無効 units
 # when the difficulty byte is not 0 (IA / IB). Normal and the unused Lunatic branch: nothing. Previous version .before_hardhp.py.
+# Owner 2026-12-08 (Enemy HP x1.5 boon, enemy_hp_boon.py): HPX also does nothing when that boon is switched OFF (HPB). Previous version
+# .before_hpboon.py.
 def IMM(t, cont, out, hp, ELVA, pre):
     return [('L', t), 'and w9,w0,#1', 'cbnz w9,{%sy}' % t, 'b @%#x' % cont,
             ('L', t + 'y'), 'ldrb w8,[x19,#0x270]', 'cbz w8,{%so}' % t] + pre + [
@@ -112,7 +114,7 @@ def HARD(t, normal, hp, ELVA):
             'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'o'), 'bl {HPX}', 'b @%#x' % hp]
 def HPX(SWDA):
     return [('L', 'HPX'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'ldr x8,[x19,#0x188]', 'cbz x8,{HPo}', 'ldrb w8,[x8,#0x31]',
-            'and w8,w8,#1', 'cbnz w8,{HPo}', 'bl @%#x' % SWDA, 'cbnz w16,{HPo}', 'strb wzr,[sp,#0x18]', 'add x1,sp,#0x18', 'mov x0,x19',
+            'and w8,w8,#1', 'cbnz w8,{HPo}', 'bl @%#x' % SWDA, 'cbnz w16,{HPo}', 'bl {HPB}', 'cbnz w16,{HPo}', 'strb wzr,[sp,#0x18]', 'add x1,sp,#0x18', 'mov x0,x19',
             'mov w2,#0', 'bl @0x6dec50', 'cmp w0,#0', 'b.le {HPo}', 'ldrsh w8,[x19,#0x1d4]', 'add w8,w8,w0,lsr #1', 'mov w9,#0xff',
             'cmp w8,w9', 'csel w8,w9,w8,gt', 'strh w8,[x19,#0x1d4]', ('L', 'HPo'), 'ldp x29,x30,[sp],#0x20', 'ret']
 chk(0x6d84d8, 'bl #0x6dec50'); chk(0x6d84e0, 'mov w20, w0'); chk(0x6d84e4, 'cmp w8, #2'); chk(0x6d84e8, 'b.eq #0x6d851c')
@@ -139,7 +141,7 @@ labels, c2 = G.assemble(it); code.update(c2)
 G2 = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000)
 PA = ['add x1,x29,#0x1c', 'mov w2,#1', 'strb wzr,[x29,#0x1c]']; PB = ['sub x1,x29,#4', 'mov w2,#1', 'sturb wzr,[x29,#-4]']
 l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, 0x6d8a4c, labels['ELV'], PA) + IMM('IB', 0x6d9368, 0x6d94f0, 0x6d9480, labels['ELV'], PB) +
-                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELV']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']) + HPX(labels['SWD']))
+                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELV']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']) + HPX(labels['SWD']) + off_sub('HPB', ENEMYHP))
 assert not set(c3) & set(code); code.update(c3); labels.update(l2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)

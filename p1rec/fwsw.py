@@ -92,3 +92,15 @@ def el_sub(label):
             look('因果報酬_状態_' + ENEMYLV, L('o')) + ['cbz x0,{%s}' % L('o'), 'ldr w9,[x0,#0x20]', 'cmp w9,#1', 'b.ne {%s}' % L('o'),
              'str wzr,[sp,#0xb0]', ('L', L('o')), 'ldr w16,[sp,#0xb0]'] +
             ['ldp %s,%s,[sp,#%#x]' % s for s in SV] + ['ldp x29,x30,[sp],#0xc0', 'ret'])
+
+# ---- owner 2026-12-08: Enemy HP x1.5 boon (enemy_hp_boon.py: kind 69, key 9章以降).
+ENEMYHP = '9章以降'
+def off_sub(label, key):
+    """w16 = 1 only when 因果報酬_状態_<key> == 1 (bought and switched OFF); never bought / variable missing / ON -> 0.
+    Every other register preserved (as sw_sub), flags clobbered."""
+    L = lambda s: label + s
+    return ([('L', label), 'stp x29,x30,[sp,#-0xc0]!', 'mov x29,sp'] + ['stp %s,%s,[sp,#%#x]' % s for s in SV] + ['str wzr,[sp,#0xb0]'] +
+            mov64(9, fnv('因果報酬_状態_' + key)) + ['adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{%s}' % L('o'), 'str x9,[sp,#0xa0]',
+             'str xzr,[sp,#0xa8]', 'ldr x0,[x8,#0x30]', 'add x1,sp,#0xa0', 'bl @0x65cd00', 'cbz x0,{%s}' % L('o'), 'ldr w9,[x0,#0x20]',
+             'cmp w9,#1', 'b.ne {%s}' % L('o'), 'str w9,[sp,#0xb0]', ('L', L('o')), 'ldr w16,[sp,#0xb0]'] +
+            ['ldp %s,%s,[sp,#%#x]' % s for s in SV] + ['ldp x29,x30,[sp],#0xc0', 'ret'])

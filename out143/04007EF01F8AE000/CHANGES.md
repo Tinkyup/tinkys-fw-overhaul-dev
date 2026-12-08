@@ -10298,3 +10298,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Which outfit: not confirmed by the owner; taken as his own (CD_133). Posed with the game's clips (chest bone as reference), his chin / jaw cut the collar's front panel and front wires; class bodies: only Shadow Seeker checked, at rest, no contact.
 - CD_133 has no hideable part, so the (-A) / (-B) rows can't help. New p1rec/dyan_collar.py: front of the collar up to 3.5 cm lower and 1.5 cm further out (CD_133_Dress, ShadowModel: positions, normals, tangents); all else is the game's. Second run identical.
 - 355 poses (sword / bow clips 372MA, 998MA, 999MA without hit and dodge): 163 touched the collar before, 19 after, all in fast moves (mostly the parries). The model is also used in his story scenes. No exefs change.
+
+## Enemy HP x1.5 boon (owner 2026-12-08: "create a boon switch that toggles enemies HP *1.5 on/off"; untested in game)
+- New p1rec/enemy_hp_boon.py (bak_enemyhp/): Reward.bin 因果報酬 kind 69 (key 9章以降), one free row after the Enemy Level Bonus; Achievement USen / CNzh name + help. Other rows unchanged except their position. Run after enemy_level_boon.py (its check now accepts this row).
+- Not bought or ON = x1.5 as before (like the recruit switches); bought and OFF = no bonus. To turn it off: buy it (free), then switch it OFF. Still Hard only, and Original Difficulty ON still removes it.
+- fwsw.off_sub reads 因果報酬_状態_9章以降; pack_switch_dispos_code.py (previous .before_hpboon.py; 332 -> 385 words): HPX also skips when it is 1. IPS read back, only this script's words differ; second run identical; skill_limit_code.py --check ok. Set up needed.

@@ -70,7 +70,7 @@ old = [[cell(K0, x0['rows'] + rs * r, f) for f in F] + [key(K0, x0['rows'] + rs 
 new = [[cell(K, rows + rs * r, f) for f in F] + [key(K, rows + rs * r), K.data[rows + rs * r + 0x16]] for r in range(cnt)]
 me = [r for r in range(cnt) if K.data[rows + rs * r + 0x38] == KIND]
 if KIND not in [K0.data[x0['rows'] + rs * r + 0x38] for r in range(x0['count'])]:
-    assert [new[r] for r in range(cnt) if r not in me] == old, 'other rows changed'
+    assert [new[r] for r in range(cnt) if r not in me and K.data[rows + rs * r + 0x38] != 69] == old, 'other rows changed'   # 69 = enemy_hp_boon.py
 assert len(me) == N and me == list(range(me[0], me[0] + N)) and key(K, rows + rs * (me[0] - 1)) == AFTER
 assert [new[r][:8] for r in me] == [['MATID_Reward_' + TAG, 'MID_Sys_Increase_Value', 'MATID_H_Reward_' + TAG, KIND, 2, j, 0, 0] for j in range(N)]
 assert all(struct.unpack_from('<H', K.data, rows + rs * r + 0x10)[0] == r for r in range(cnt))
