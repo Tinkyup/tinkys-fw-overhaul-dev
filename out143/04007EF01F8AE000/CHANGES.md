@@ -10237,3 +10237,10 @@ Found by comparing every hub table and message file against the game's regular r
 ## Eshmel's primary and secondary colours swapped (owner 2026-12-08; untested in game)
 - New p1rec/eshmel_swap.py (bak_eshswap/): the two AssetTable rows AID_イシュマール 男 / 女: primary F0F7F9 -> gold FFD54A, secondary gold -> F0F7F9; both AssetTable.bin files. Second run identical.
   eshmel_colors.py restores an old backup: don't run it again. The fixed scene rows are unchanged. Build log pkg132.log. No exefs change.
+
+## Cavalier rider colours match the mount (owner 2026-12-08: "Rider armor plate and cape should also match, same as glow and dissolve edge"; untested in game)
+- New p1rec/cavalier_rider_colour.py (bak_cavrider/; run after w_armor/armor_colour.py): CD_426a-d / 427a-b colour mask, cloth and cape from the first colour to the second, where the plates already were. Only that texture changed.
+- Glow and dissolve edge: cavalier_glow.py already reaches the mounted rider (read in code: 0x10A28D0 runs the colour routine on each of the unit's part objects, body and horse armour separately; this answers the 1.4 "not known").
+  On foot it did not: its marker is now also on the two dismounted rows (JID_ザ・キャバリアー下馬 男 / 女, !デモ), both AssetTable.bin files. No code change.
+- Not changed: the generic soldiers' helmets (AC_426a / 427b, material Mat_Acc: plume first colour, green glow); Bertrand's own scar and tattoo colours replace the marker, so his glow stays green.
+  A glowing personal outfit (Mat_Dress) worn while the dismounted Cavalier row applies would take the colour too; not checked whether one exists. Build log pkg133.log.
