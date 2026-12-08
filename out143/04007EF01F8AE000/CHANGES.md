@@ -10326,3 +10326,15 @@ Found by comparing every hub table and message file against the game's regular r
 - GitHub release v1.9.7 (tag at 672c2ec, README 1.9.7), published 2026-12-08T21:07:56Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.7
 - Asset Tinkys.FW.Overhaul.v1.9.7.zip, 432544075 bytes; build log p1rec/pkg143.log: 4 x "problems [] 0", exit 0. Compared with the first 1.9.7 draft zip: nothing removed, the 11 waist hoop models added, only CHANGES.md changed.
 - Contains the five changes since 1.9.6 (none tested in game). Notes: release/changelog_1.9.7.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Part 2: Master and Divine rows in the exam and reclass views (owner 2026-12-08: "in part 2 the classes only have 3 rows"; untested in game; after 1.9.7)
+- Both menus take their rows from 0x96C600 (highest 兵種_表示_* that is set); no Part test in it or in the list builder 0x1613460. The switches were only
+  written by the hub stub (orpheus_roam_code.py) and the Variable.bin 条件. The save with three rows was not found: every Part 2 save on the owner's PC
+  stores 許可 / 表示 最上 / 神将 = 1, so why they were off there is not known.
+- p1rec/part2_class_rows_code.py (base IPS, in place, 158 words, bak_part2rows/written.json): 0x96C610 -> stub. In Part 2, while a 表示 switch is 0: FW_周回 set,
+  or both 許可 switches set, or the hub stub's NG+ test (both boons on, a route-clear roster; also writes FW_周回 = 1) -> 許可 / 表示 最上 / 神将 = 1.
+  Parts 1 and 3 unchanged. Second run gives the same IPS; all 17348 earlier records unchanged. Re-run after scripts that rebuild the base IPS.
+- Preview models: the five records of classchange_preview_code.py drop the Part test altogether (present in the IPS), so they cover Part 2.
+- Not changed: no shop sells a license with a Part 2 condition (all rows are 1部 or 3部).
+- RNC Classes Pack: the menus list every class with Job +0x1F8 set up to the highest row, whatever the unit's default class list says. The pack's
+  classes are not in our 前期 / 後期デフォルト兵種 lists.
