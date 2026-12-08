@@ -10174,3 +10174,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked in code: Manage Blaze / Underworld Madness (効果 34) and a filled gauge (効果 33) both enter through 0x6CCF50 -> 0x6CBD20, which adds SID_ブレイズ中 and
   refreshes the stats (0x6CF3B0 -> 0x6C60F0). No difference found for Cha x1.5. Not confirmed that the Avo is what the owner missed.
 - Same test, not changed: SID_[e]FW_Anatolia (Meridian Surge, Avo+15 / Atk+4). Build log pkg125.log. No exefs change by this script.
+
+## Leda's Overblaze Avo+50 is a permanent bonus (owner 2026-12-08: "shouldn't her avoid get a flat +50 ?"; untested in game)
+- p1rec/overblaze_leda_avo.py rewritten (replaces the foe's-strikes condition above): the row is timing 2 without conditions, like the game's Celestial Flow. Shown on
+  the stat screens, counts in every combat during Overblaze. Read in code: unit+0x2AC, used by the screens and by 0x79EE00.
+- Bertrand's and Orchel's Hit+50 are still in-combat rows. Build log pkg126.log. No exefs change by this script.
