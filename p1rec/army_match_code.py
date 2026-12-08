@@ -23,6 +23,7 @@ match and level offsets + the Enemy Level Bonus boon add on top, monsters not ma
 6. Monsters (owner 2026-12-08: "Make skirmishes and dungeons match stats too for enemies . You can restore all growths in that case"): enemies whose
    class rank is 0 are matched too, on every map, but only ever raised ([sp+0x54] = 1: Balor's dragon is above A), and not when their own Spd is 0
    (Underworld Pillar: everything would go into Def / Res). Guests of rank 0 (your summons) are still skipped. Previous .before_monsters.py.
+   Owner 2026-12-08 ("Match to -30%", taken as monsters only): their target is 70% of A, offsets on top. Previous .before_mon70.py.
 In place; records bak_armymatch/written.json, replaced word replaced.json. Run after power_code.py / eshmel_level_code.py."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -95,7 +96,7 @@ CV = PRO('CV') + ['mov w20,#0', 'mov w21,#0', 'adrp x8,0x2256000', 'ldrb w9,[x8,
 # MA(x0 unit, w1 = A, w2 = 1 for a guest: target A without offsets, only ever raised). x19 unit, w20 target, x21 person, w22 loop, w23 offset, w24 N (no gear), w25 G (gear) / growth, w26 old max HP
 MA = PRO('MA') + ['str w2,[sp,#0x50]', 'cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,x0', 'mov w20,w1', 'ldr x21,[x19,#0x188]', 'cbz x21,{MAo}',
      'ldrb w8,[x21,#0x31]', 'and w8,w8,#1', 'cbnz w8,{MAo}', 'ldr x8,[x19,#0x190]', 'cbz x8,{MAo}', 'ldrb w8,[x8,#0x31]', 'cbnz w8,{MAj}', 'cbnz w2,{MAo}',
-     ('L', 'MAj'), 'cmp w8,#0', 'cset w8,eq', 'str w8,[sp,#0x54]',
+     ('L', 'MAj'), 'cmp w8,#0', 'cset w8,eq', 'str w8,[sp,#0x54]', 'cbz w8,{MAr}', 'mov w9,#70', 'mul w20,w20,w9', 'mov w9,#100', 'udiv w20,w20,w9', ('L', 'MAr'),
      'ldr x8,[x19,#0x198]', 'cbnz x8,{MAo}', 'ldrb w8,[x19,#0x324]', 'cbnz w8,{MAo}',
      # level offset
      'ldr w8,[sp,#0x50]', 'cbnz w8,{MAs}', 'mov w23,#0', 'ldrb w8,[x21,#0x1ba]', 'cbnz w8,{MAb}', 'ldrsb w23,[x21,#0x1bb]',

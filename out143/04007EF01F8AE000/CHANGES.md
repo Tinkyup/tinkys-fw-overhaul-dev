@@ -10090,3 +10090,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Estimates at Lv 122 with an army average of 613 (unmatched with the old growths -> matched): wolf total 446 -> 613; small Atlas Bear Spd 135 -> 196; Roc Spd
   148 -> 185; large Titanis Def 163 -> 197; Giant HP 183 -> 255. Hard's HP x1.5 comes on top (max 255).
 - Without Elite Enemies or a route clear, enemies are weaker than in 1.9.3. Army 3 (AI allies) is not matched, so its generic units are weaker too.
+
+## Monsters matched to 70% of the army's average (owner 2026-12-08: "Match to -30%", taken as monsters only; untested in game)
+- p1rec/army_match_code.py (previous .before_mon70.py): a rank 0 enemy's target is A x 70 / 100; level offsets and the boon still come on top, still only
+  ever raised. Human enemies and guests keep 100%. Read back; only this script's words differ; second run identical.
+- Estimates at Lv 122, average 613: total 429; wolf Spd 96, small Atlas Bear Spd 137, Roc Spd 130, large Titanis Def 138, Giant HP 180 (before Hard's x1.5).
