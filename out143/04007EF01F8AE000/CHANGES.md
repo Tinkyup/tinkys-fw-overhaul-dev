@@ -10408,3 +10408,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked in a small interpreter: 3330 cases, 0 bad, registers kept. Second run gives the same files; format_check 0 problems. Set up needed.
 - Run after class_pairs.py and after the other code scripts (it runs skill_limit_code.py itself).
 - Not checked: help boxes that don't list the unit's abilities first (0x6FE1E0 has 14 callers) show the last viewed class or all classes.
+
+## v1.9.8 released (owner 2026-12-08: "build 1.9.8 release to github after")
+- GitHub release v1.9.8 (tag at 623f8f7), published 2026-12-08T23:15:33Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.8
+- Asset Tinkys.FW.Overhaul.v1.9.8.zip, 432618450 bytes; build log p1rec/pkg145.log: 4 x "problems [] 0", exit 0. Compared with the 1.9.7 zip: nothing removed, the two option folders and two HubDispos files added.
+- Contains everything logged after 1.9.7 above (none tested in game). Notes: release/changelog_1.9.8.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
