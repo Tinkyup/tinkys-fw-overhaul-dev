@@ -10159,3 +10159,11 @@ Found by comparing every hub table and message file against the game's regular r
   tier's 同時習得スキル, so no save edits. Same condition as the damage (SID_魔腕使用): Earthen Throw, Earthen Hurl, Dazzling Comet. Dazzling Comet and the Overblaze
   versions always hit anyway. New help texts (EN / CN). The story copies PID_SC00_05 / SC11_12 / SC14_13_セオドラ have Direct Hit and get it too.
 - Not checked: whether the name shows twice when both rolls succeed. Second run identical. Build log pkg123.log. No exefs change by this script.
+
+## Smyrnos's Channels: average of Str and Mag, half physical / half magical damage (owner 2026-12-08: "combined str and mag" / "split the damage output" / "B"; untested in game)
+- New p1rec/channels_code.py (bak_channels/; design in its docstring): 122 words. Physical attacks: Atk (Str + Mag) / 2 + Mt, damage Atk - (Def + Res) / 2. Thoron
+  Gauntlet and other attacks that count as magical: as before, with Atk+1 per 5 Mag (the 20 ThunderFist rows: 物攻 1 -> 0, 魔攻 kept). Gambits unchanged.
+- Checked with a small interpreter over the patched code (stat getter and attack type stubbed): Str 30, Mag 40, Mt 21 vs. Def 30 / Res 20 = Atk 56, damage 31; all four
+  Channels; other weapons, magical attacks and gambits as before. No other IPS word changed; second run identical; skill_limit_code.py --check ok.
+- Effects that change the foe's defence for one attack count half here. Not checked: whether a detailed forecast panel still lists only Def.
+- Weapon and Thoron Gauntlet help rewritten (EN / CN). Order: after smyrnos_text.py. Build log pkg124.log. exefs changed: Set up needed.

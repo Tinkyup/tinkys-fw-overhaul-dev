@@ -266,6 +266,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 
 ## Shops and items
 
+- **Smyrnos's Channels** use the average of Str and Mag, and half of the damage is physical, half magical. *Thoron Gauntlet* is still fully magical and gets Atk+1 for every 5 Mag (max +20).
 - **Arc weapons are effective against undead:** Smoldering Sword, Star Spear, Shining Spear, Dagda's Club, Credna's Mallet, Idah's Bow, Kalla's Bow, Smyrnos's Channels and Windfire Rings, forged versions included.
 - **Forged weapons last longer:** 20% to 100% more durability, depending on the forge level.
 - **Ugo's Bow** weighs 10 instead of 50.
