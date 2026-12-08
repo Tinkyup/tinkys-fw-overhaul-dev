@@ -10346,3 +10346,16 @@ Found by comparing every hub table and message file against the game's regular r
   license seller beside the exam proctor, only while FW_周回 is set. All other rows compared: unchanged. Hub_Btl_409 and Dagsion in Part 2 have no proctor: no seller.
 - Read in code: the access check 0x101B140 has no Part test for Shop and ends in the same shop lookup as the drink vendor both places already have.
 - Not checked: the two spots on screen. Saves without the two NG+ boons (the owner's Theodora Part 2 chapter saves) have no FW_周回: no seller there.
+
+## Faster Renown, Better Gifts, favorite / disliked gifts in the Gifts help (owner 2026-12-08: "Faster Renown : approved", "Better gifts: approved - can you make it so it lists each unit's favorite gifts and disliked gifts"; untested in game; after 1.9.7)
+- p1rec/gift_renown.py (backups and base records in bak_gifthelp/); the docstring has the details. Re-run after changes to Profile.bin, gift items or
+  System_Hub.msbt, and after scripts that rebuild the base IPS. Second run gives the same files. Set up needed.
+- New option folder 'Faster Renown' (5 words): 0x8B8A34, the entry of the Renown gain routine (15 callers), doubles positive gains. Proposed as "each level
+  needs half the points"; not done in the table, because an old save would jump levels on loading and lose the skipped levels' rewards and unlocks
+  (they are only written when a gain changes the level, 0x7188A0). Same speed. Quest reward lists still show the undoubled number.
+- New option folder 'Better Gifts' (1 word): 0x102623C doubles the points of a given gift. Best 65 -> 130, normal 40 -> 80, birthday 70 -> 140 (before the
+  gift's own grade bonus), disliked stays 0. With Supports x2 the two multiply.
+- Read in code (0x981DE0): a named favorite and any gift of a liked type (more liked than disliked tags) give the same points.
+- Base mod: 0xEB2804 -> stub (39 words): the help box of the Gifts command shows the active profile's favorites and dislikes. 212 new texts each in
+  System_Hub USen / CNzh; the 573 others compared: unchanged. Other languages keep the game's help. At most 3 lines of 36 (EN) / 16 (CN).
+  Favorites that did not fit are left out for 11 people in English and 2 in Chinese (the script prints them). Not checked: the box on screen.

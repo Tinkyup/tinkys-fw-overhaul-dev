@@ -188,6 +188,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 ### Life with the added units
 
 - They have gifts, likes and dislikes, bonds, dining, bath, theatre and monthly talks, in English and Chinese. Lines use clips of their own voices where the game has any; Churness and Chiara are silent.
+- The **Gifts** command's help box lists that person's favorite gifts and dislikes (English and Chinese). When space runs out, a favorite is left out.
 - 26 units that have no ending in the base game get one. The gods use the game's own unused texts.
 - **Bonaventure** opens his drill menu when you talk to him in Parts 1 and 3 (needs `Drills In Every Part`).
 - **Perch:** the added units react to Eshmel's song with a voice clip and an expression.
@@ -369,6 +370,8 @@ Each of these is a separate folder that you can turn on or off. "Instead of" com
 | `Cavalier Horse Glow Follows Colors` | The Cavalier's horse armour and rider armour glow in the unit's primary colour instead of the fixed green, and so do their dissolve edges. |
 | `Divine Glow Follows Colors` | The glowing particles, the armour glow, the dissolve edge and the critical-attack effects of the divine classes take the unit's primary colour instead of the fixed green. |
 | `Screen Space Reflections` | Optional graphics patch. The base game uses screen space reflections only in some scenes (32 battle maps, 13 Dagsion and hub scenes, 7 others). This turns them on in every scene; scenes that had none use a reflection distance of 100 (the game's own scenes use 50-150). It also turns on the water reflections the game has but never draws. Costs performance; remove the folder if a scene looks wrong or slows down. |
+| `Faster Renown` | Every Renown gain is doubled (losses are not). |
+| `Better Gifts` | Gifts give twice the support points. Can be used together with `Supports x2`. |
 | `Supports x2` | Supports build twice as fast: every support gain is doubled (losses are not doubled). |
 | `FixedGrowths` | Every level-up uses fixed growth instead of random growth (see its own README). |
 
