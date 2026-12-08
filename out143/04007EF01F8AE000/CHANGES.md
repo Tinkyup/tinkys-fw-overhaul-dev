@@ -10270,3 +10270,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.9.5.zip, 365548451 bytes; build log p1rec/pkg137.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.4 zip: no file removed; added the
   divine class bodies and helmets and the folder "Divine Glow Follows Colors"; 21 changed files, all from the entries above.
 - Contains everything since 1.9.4 (none tested in game). Notes: release/changelog_1.9.5.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Divine classes: cyan glow tips and rims take the first colour (owner 2026-12-08: "the cyan endings on the glowing part of the divine classes to glow primary color"; untested in game)
+- Found (decoded textures): every divine body's and helmet's emission mask (_EM) is grey, so EmissionColor alone tints the glow evenly. The cyan comes from the base colour (_BC), painted cyan (about 70 / 165 / 178)
+  under the glow and in a rim up to ~16 px outside the glow mask, where the colour mask (_CM) is 0, so neither the unit colour nor divine_glow.py's EmissionColor reaches it. It shows where the emission fades.
+- New p1rec/divine_glow_tips.py (main mod): cyan base-colour pixels (min(G, B) - R > 15, G > 60) inside the glow or within 16 px of it, not tinted with the second / third colour -> grey of their brightest channel,
+  colour mask red channel (first colour) = a weight ramping to 1 at min(G, B) - R = 60. CD_412-423, 426-429 (50 bodies), AC_412-421, 426-429 (14 helmets), Cavalier mount CD_298 / 298m (cyan test only; its _EM is BC3).
+  All mips, only changed ASTC 8x8 blocks re-encoded, file sizes and every byte outside _BC / _CM unchanged. ASTC leaves a few hundred faintly cyan pixels per texture.
+- Idempotent through bak_glowtips/done.json (SHA-1 of each written file); second run wrote nothing. Run after divine_armor_colour.py, cavalier_cloth_colour.py and cavalier_rider_colour.py. Previous models: git.
+- With the option folder "Divine Glow Follows Colors" off, the glow stays green but these former cyan parts now show the first colour. Cloud session: astcenc 5.2.0 (ARM release) via the ASTCENC variable.
+- Build: the cloud package.sh stopped at msg_euen.py (Audience.msbt, added by the Credna audience change, is not in its no-dump checked list; the game dump is needed to check it). Not built; build on the PC.
