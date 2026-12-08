@@ -5,6 +5,8 @@ only, not with Original Difficulty): the enemy marker.
 - SID_軽身回避＋２０: 回避 20 -> 10, 引数0 +10.
 - New SID_FW_敵_咄嗟の回避 (Evasion, flat 10%) replaces SID_咄嗟の回避 in the 敵軍スキル of 7 classes. Evasion / Evasion+ an enemy learned itself: off with MK;
   they bring the hidden SID_[e]FW_敵_咄嗟の回避 (10%, needs MK, off next to the class's one). Units without MK: no change.
+- Owner 2026-12-08 ("enemy shadow seeker is still too overtuned", "shows +20 in text but the effect is +10"): the name's suffix 引数 -> MID_SkillPlus_10;
+  Shadow Seeker's enemy Spd growth (Job 60, generic enemies) 80 -> 50 (base game 55), not given to other stats. Run after enemy_growth_lower.py.
 Backups bak_avotuning/. Idempotent. Runs skill_tiers_fix.py and check_class_abilities.py."""
 import sys, os, shutil, subprocess
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/p1rec'): sys.path.insert(0, p)
@@ -21,6 +23,7 @@ def ls(X, k, j, v):
     if (X.get(k, j) or []) != v: X.strs(k, j, v)
 nes(g, 31, [[m, MK]])
 S.num(n, 62, 10); ls(S, n, 3, ['+10'])
+if S.get(n, 1) != 'MID_SkillPlus_10': S.sptr(n, 1, 'MID_SkillPlus_10')
 for k in (VIS, HID):
     if k not in S.rows: S.clone(EV, k)
     S.num(k, 12, 0); S.num(k, 23, 1016); S.num(k, 24, 5); S.num(k, 25, 10); ls(S, k, 3, ['10', '+100']); ls(S, k, 119, [])
@@ -31,6 +34,7 @@ for k in (EV, EV + '＋'):
 S.save(G + 'Skill.bin')
 for k in J.rows:
     if k and EV in (J.get(k, 16) or []): J.strs(k, 16, [VIS if x == EV else x for x in J.get(k, 16)])
+assert J.F[60][0] == '速さ' and J.get('JID_シャドーシーカー', 60) in (80, 50); J.num('JID_シャドーシーカー', 60, 50)
 J.save(G + 'Job.bin')
 for s in (['skill_tiers_fix.py'], ['check_class_abilities.py', R]):
     r = subprocess.run([sys.executable, '/home/claude/p1rec/' + s[0]] + s[1:], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-800:]

@@ -10061,3 +10061,11 @@ Found by comparing every hub table and message file against the game's regular r
 - Compatibility with the five mods in Compatibility/ (RuntimePatcher 0.5.1, QoL, Classes Pack, Underworld Aura, FEFW_SE), read from files and
   code, not run: no clashing IDs or files; all plugins read the skill-index width from 0x849660. One shared hook address: FEFW_SE's
   map_phase_start 0x72923C = army_match_code.py's S1 (FEFW_SE has a check that skips it). Not changed.
+
+## Enemy Shadow Seeker Spd growth 80 -> 50; Nimble Avo's name shows +10 (owner 2026-12-08: "enemy shadow seeker is still too overtuned"; untested in game)
+- Owner's screenshot (Lv 122): Avo 171 = attack speed 151 + Swords Lv 3 10 + Nimble Avo 10. No Great Sniper Evasion: it is off on enemy Shadow
+  Seekers (無効スキル) and this one has a sword (the Lv 99 bow skill needs a bow first). The hidden class list has Evasion (Avo+100, 10% when attacked).
+- p1rec/avo_tuning.py (previous .before_ssspd.py): Job 60 80 -> 50 for JID_シャドーシーカー (generic enemies; base game 55; the points are not given to
+  other stats, class total 400 -> 370); Skill SID_軽身回避＋２０ 引数 MID_SkillPlus_20 -> _10 (the effect was already +10). Only these two cells differ.
+- Estimate for that enemy: Spd about 115, about 122 when Elite Enemies' matching spreads the total again (its other stats then rise about 6%).
+- Original Difficulty values (fields 65 / 76) unchanged. The Calamity has the same spread as the old one (Spd 80): not changed.
