@@ -10263,3 +10263,10 @@ Found by comparing every hub table and message file against the game's regular r
 - divine_armor_colour.py: the parts the game tinted no longer all share the second colour. Main cloth and dark armour stay second; the parts that had another colour take the first (The Apsaras / The Trident: first and third,
   the classes where the game already tints body parts with the third colour as cloth); The Blade's lace hem first. Table MAP in the script. The Cavalier itself (owner's own table) is unchanged.
 - 14 helmets of generic soldiers, Character/AC/412a-421b, 426a-429b: same rule; Cavalier helmets plume and plates second colour. 422a / 423b (Trident) unchanged: their cloth keeps the first colour like the body's. No exefs change. Build log pkg136.log.
+
+## v1.9.5 released (owner 2026-12-08: "release")
+- GitHub release v1.9.5 (tag at 4986115, README 1.9.5), published 2026-12-08T15:15:31Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.5
+- Asset Tinkys.FW.Overhaul.v1.9.5.zip, 365548451 bytes; build log p1rec/pkg137.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.4 zip: no file removed; added the
+  divine class bodies and helmets and the folder "Divine Glow Follows Colors"; 21 changed files, all from the entries above.
+- Contains everything since 1.9.4 (none tested in game). Notes: release/changelog_1.9.5.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
