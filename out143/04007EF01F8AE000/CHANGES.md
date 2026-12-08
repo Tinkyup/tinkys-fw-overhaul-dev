@@ -10442,3 +10442,6 @@ Found by comparing every hub table and message file against the game's regular r
 - Cloth model, 12 poses of the Battlemaster's animation sets: sleeve vertices inside the forearm 7-12 -> 2-5 %; skirt inside the thighs, fist idle 15 -> 1 %, critical hit (start) 11 -> 11 %.
 - The model file is used in every class, the hub and cutscenes wherever he wears this outfit. Gauntlet models still overlap the wide sleeves. Part 1 outfit CD_054: clean in the same poses, not changed.
 - Run: capework/halvin_sleeves.sh (always from the game's model). cape_eshmel_grow.py: new option --limit A; output for the other capes unchanged.
+- Sword and axe checked too (owner: "also check axe and sword"; every W1 / W3 clip of 378FA / 998FA / 999FA, 149 poses, no further change): sleeve inside the forearm, average 9 -> 3 %, skirt inside
+  the thighs 5 -> 2.5 %. Sleeves against skirt / hips (11 poses) 0-1 %. Left: skirt in wide or bent-leg poses (about 10-12 %: sword critical hit, parries, axe backstep), two sword poses where the
+  sleeve did not improve (ParryR, AttackC), handle ends touching the weapon-hand sleeve. Part 1 outfit at most 5 % in one axe pose.
