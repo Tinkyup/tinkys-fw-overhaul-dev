@@ -10372,3 +10372,21 @@ Found by comparing every hub table and message file against the game's regular r
   Not on the story copy PID_SCXX_08_ソレル.
 - D: IID_FW_瘴気払いの水 Purifying Water, last row of 帝都ダグシオン_道具屋, ['3部'], 500, unlimited. Effect Reserve_RodCircle_Start (Fortify's cast circle, with
   its sound), played by the same routine as Fortify's own. One use. Only usable in battle (0x6EAC70).
+
+## Class abilities also work in a paired class; Twin Tomes opens both magic types (owner 2026-12-08: list, additions, "approve"; untested in game; after 1.9.7)
+- p1rec/class_pairs.py (backups bak_clspair/; the docstring has the details, the U table has every unit). 72 units, 23 class pairs; a unit keeps its ability only
+  in the classes named in its help tag. Second run gives the same files; format_check 0 problems. Saves not touched.
+- Pairs: Battlemaster, Castle Knight, Blacksmith + The Eternal; Druid, Wiseman, Awakened (Shenlo), Valkyrium, Badhbh Cath, Trickster (Talimun) + The Avatar; Shadow
+  Seeker, Bow Knight, Bow Adept, Trickster (Anna) + The Calamity; Sentinel + The Trident; Great Knight, Orichaldia, Seere, Caladrius + The Cavalier; Dancer + The
+  Apsara; War Monk + The Godhand; Swordmaster + The Blade; Anatolia: Awakened + The Avatar + The Godhand; Eshmel: The Cavalier + Sentinel + The Trident.
+  From the divine side: Eishet (Battlemaster), Yanjin / Lyrah (Druid), Lechner (Shadow Seeker), Long (War Monk).
+- Each pair has an empty marker SID_[e]FW_job_<class>＋<class> on both classes (dismounted rows too). The markers took over 23 of the 32 unused SID_FW_cls_* rows, so no
+  skill number changed (highest still 4095); 9 of those rows are left. Lyrah's dragon-form part has no class marker and is as before.
+- Tahonia's running strike (AssetTable, main + Timeskip option) also for The Eternal.
+- Twin Tomes: black and white magic uses x2, and both types usable. p1rec/twin_tomes_code.py (bak_twintomes/; 521 words; after the other code scripts, then
+  skill_limit_code.py): where the game reads a class's weapon value, black / white magic counts as 0 (usable) for Nydine while the class has her marker. In practice: black
+  magic in The Cavalier. Checked in a small interpreter (882 cases, registers kept), no other IPS word changed, second run identical. Set up needed.
+- Read in code: magic-use multipliers don't add up, the highest counts (0x85E9A0). Twin Tomes and Supply Line say so. In The Avatar (x3) Supply Line's x2 adds nothing.
+- Not checked: Nydine's black magic animation on The Cavalier's mount; whether hub training offers her black magic there (0x94FF3C is not changed); whether Talimun's
+  "durability cost 0" also saves magic uses.
+- package.sh not run for this entry.

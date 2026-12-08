@@ -79,9 +79,10 @@ These are added to the Boons of Salvation menu at the Obelisk.
 
 ## Skills
 
-- **Unique class abilities:** every unit has one of its own, tied to one class. It is active only in that class, which its description names. Examples:
-  - Halvin, Battlemaster, *Tumbler's Exit:* move 3 after combat; a kill grants Crit+20 for the next combat.
-  - Tahonia, Battlemaster, *Coiled Strike:* counter at any range (Str %); criticals deal +12 damage.
+- **Unique class abilities:** every unit has one of its own, tied to one class. For 72 units it also works in a paired class (Anatolia and Eshmel: two), such as Battlemaster and The Eternal or Druid and The Avatar. It is active only in the classes its description names. Examples:
+  - Halvin, Battlemaster / The Eternal, *Tumbler's Exit:* move 3 after combat; a kill grants Crit+20 for the next combat.
+  - Tahonia, Battlemaster / The Eternal, *Coiled Strike:* counter at any range (Str %); criticals deal +12 damage.
+  - Nydine, Caladrius / The Cavalier, *Twin Tomes:* guaranteed to hit (Mag %); can use black and white magic, with twice the uses (doesn't stack with the class's own).
   - Fortuna, The Apsara, *Time Slip:* attacks first in the enemy's phase; follow-ups come before the counter.
 - **Prestige abilities:** 89 units learn a stronger version of their own ability at Lv 100. It replaces the lower versions and needs the No Level Cap boon. Example: Buccar's *Prestige Duty* halves the damage allies within 2 spaces take, and Buccar takes the other half.
 - **Trigger rates follow stats.** Most abilities with a fixed chance in the base game use a stat instead:
