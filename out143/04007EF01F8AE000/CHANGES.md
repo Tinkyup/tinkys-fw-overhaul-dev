@@ -9997,3 +9997,11 @@ Found by comparing every hub table and message file against the game's regular r
   learned itself also runs at 10% (its help still shows the Lck rate). Your units' Evasion unchanged. Original Difficulty: unchanged.
 - Checked: the installed check walked with 13 persons (4 named get it, 2 generic and 7 stand-ins do not); data scripts run twice, same result.
 - README Elite Enemies line updated. Build log pkg107.log. exefs changed: Set up needed.
+
+## v1.9.2 released (owner 2026-12-08: "release")
+- GitHub release v1.9.2 (tag at 615f776, README 1.9.2), published 2026-12-08T00:14:01Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.2
+- Asset Tinkys.FW.Overhaul.v1.9.2.zip, 156667175 bytes; build log p1rec/pkg108.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.1 zip: no file added or
+  removed; IPS, AnimSet / Job / Skill.bin, shields S_001 / S_003 / S_004, Skill.msbt (USen / EUen / CNzh), README and CHANGES changed.
+- Contains the shield colours, the long-range gauntlet counters, the stance ranges and the enemy Avo changes (none tested in game).
+  Notes: release/changelog_1.9.2.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
