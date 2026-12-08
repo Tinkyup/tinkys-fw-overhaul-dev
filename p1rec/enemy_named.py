@@ -11,5 +11,6 @@ P = SK(F); assert P.F[96][0] == '視界' and P.F[96][3] == 0x22e and L <= set(P.
 for k in P.rows:
     if not k: continue
     assert k not in L or not (P.get(k, 3) or 0) & 1
-    if P.get(k, 96) != (k in L): P.num(k, 96, int(k in L))
-P.save(F); P = SK(F); assert {k for k in P.rows if k and P.get(k, 96)} == L; print('named enemies', len(L))
+    v = 2 if k == 'PID_ミュソン' else int(k in L)   # 2 = Last Word (cond_stats_code.py)
+    if P.get(k, 96) != v: P.num(k, 96, v)
+P.save(F); P = SK(F); assert {k for k in P.rows if k and P.get(k, 96) == 1} == L; print('named enemies', len(L))

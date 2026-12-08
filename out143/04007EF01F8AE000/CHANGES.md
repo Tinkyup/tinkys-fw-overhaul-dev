@@ -10139,3 +10139,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked in code: the combat Avo (0x79EE00) reads the permanent Avo multiplier (unit+0x2B0), filled from timing-2 rows like Numb's Hit. Not checked: a second strike
   in the same combat after the debuff lands (might count both halvings); Avo+100 effects before or after the halving.
 - Skill.bin: 5 new rows, no other cell changed, skill numbers reassigned; second run identical. Build log pkg121.log (with the Overblaze change). No exefs change.
+
+## Last Word and Smyrnos's Channels: conditions work (owner 2026-12-08: "1. make the condition work" / "2. yes"; untested in game)
+- Confirmed: the equipped weapon's skills are in the unit's skill set (0x6C7714), so the Channels gave all 20 tiers (+20 Atk) at any Mag. Myson's Lck x1.5 always ran.
+- New p1rec/cond_stats_code.py (bak_condstat/; design in its docstring): 34 words. 0x902EAC calls the game's condition-testing check 0x84A160; 0x6DF050 tests
+  Myson's HP on every Lck read. Data: PID_ミュソン field 96 = 2, row SID_[e]FW_Myson_lastword Lck x1.0. enemy_named.py keeps the 2 (previous .before_lastword.py).
+- Checked: read back, no other IPS word changed, second run identical, skill_limit_code.py --check ok. Until Set up is run on ObeliskChamber, Last Word does nothing.
+- New p1rec/smyrnos_text.py: the English help names the Atk bonus (the Chinese one already did). Build log pkg122.log. exefs changed: Set up needed.
