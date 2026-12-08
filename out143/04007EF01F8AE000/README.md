@@ -133,8 +133,9 @@ These are added to the Boons of Salvation menu at the Obelisk.
 
 - **Guaranteed hits in Overblaze:** Anatolia's Dragon Strikes and the attacking Blaze Arts of Cai and Orchel can't miss.
 - **In Overblaze**, these eight lords ignore the foe's Underworld Boon and Offset Curse.
-- **Leda's summoned beast** has much higher stats. Its claw has Mt 24, Hit 100, Crit 25 (base: 12, 85, 10) and Giant Slalom has Mt 24 (base: 14). It still lasts 3 turns.
-- **Anatolia's summons** (Sandstorm Battalion, Hulking Help) have better stats and weapons.
+- **Leda's summoned beast:** its claw has Mt 24, Hit 100, Crit 25 (base: 12, 85, 10) and Giant Slalom has Mt 24 (base: 14). It still lasts 3 turns.
+- **Anatolia's summons** (Sandstorm Battalion, Hulking Help) have better weapons.
+- **Summons match their summoner:** Str to Res add up to 80% of the summoner's current total with gear for Sandstorm Battalion and Drowned Legion, and 100% for Hulking Help and Leda's beast. HP scales along.
 
 ---
 

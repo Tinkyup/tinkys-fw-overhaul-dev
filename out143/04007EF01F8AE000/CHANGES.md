@@ -10200,3 +10200,9 @@ Found by comparing every hub table and message file against the game's regular r
   the game's own summon timer removes it. The old countdown stays as the one-at-a-time gate and fallback. 0x772840: persons without a 帰還エフェクト use Bmap_Summon_Destory.
 - Side effect: it also vanishes when Lyrah falls or leaves (0x75BC00), like the mummies. skill_limit_code.py now expects 2 skill masks in beckon_code.py.
 - Checked by running the patched words in a small interpreter (game calls stubbed); second run identical; skill_limit_code.py --check ok. Build log pkg128.log. Set up needed.
+
+## Summons match the summoner's rating (owner 2026-12-08: "Mummy and sand battalion summons should match to 80% self rating, while the hunking help and summon of leda's overblaze should match to 100% self rating"; untested in game)
+- New p1rec/summon_match_code.py (bak_summonmatch/; design in its docstring): 116 words, hook 0x75F43C. Target = the summoner's Str..Res total with gear at the cast x %;
+  HP..Res of the summon scaled by one ratio (1/4 .. 8), up or down. No boon gate, any side. % in Person.bin field 96 (enemy_named.py, previous .before_summon.py), 4 cells.
+- Checked in a small interpreter: summoner total 217 -> 173 / 174 (80%, scaled up / down), 217 (100%); other persons unchanged. Build log pkg128.log. Set up needed.
+- Order: after beckon_code.py, then skill_limit_code.py.
