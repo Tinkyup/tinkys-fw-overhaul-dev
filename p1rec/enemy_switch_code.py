@@ -14,7 +14,8 @@ Caps (Person cap +0x232 + 2*stat, the lower of it and the class cap +0x14C is us
   A person without the roster flag (フラグ +0x31 bit 0) gets cap 255 while Original Difficulty is OFF; roster persons
   (already 255 in the data) and the switch ON keep the stored value (99 for every non-roster person).
 Registers: x16 / x17 are not used by the three functions (checked to their ret); x30 is saved by each function's
-prologue; the instruction after each site does not read the flags."""
+prologue; the instruction after each site does not read the flags.
+2026-12-08: the +0x22E marker is no longer subtracted (no person has the +10 any more); enemy_named.py uses the cell. Previous .before_marker.py."""
 import os, sys, json, struct, shutil
 sys.path.insert(0, '/home/claude/p1rec'); sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
 import gapasm
@@ -66,12 +67,12 @@ unpack = lambda dst, idx, lo, hi: ['ldrh w%s,[%s]' % (dst, lo), 'ldrh w17,[%s]' 
                                    'lsl w17,%s,#2' % idx, 'lsr w%s,w%s,w17' % (dst, dst), 'and w%s,w%s,#15' % (dst, dst),
                                    'add w%s,w%s,w%s,lsl #2' % (dst, dst, dst)]
 G1 = ['ldrh w9,[x9,#0x21c]', 'bl {%s}' % SW, 'cbz w16,{g1off}',
-      'cbz w9,{g1gen}', 'ldrh w16,[x2,#0x22e]', 'sub w9,w9,w16', 'b @0x6d77fc',
+      'cbz w9,{g1gen}', 'ldrh w16,[x2,#0x22e]', 'mov w9,w9', 'b @0x6d77fc',
       ('L', 'g1gen'), 'cmp w8,#8', 'b.hs {g1cls}'] + unpack('9', 'w8', 'x3,#0x174', 'x3,#0x18a') + ['b @0x6d77fc',
       ('L', 'g1off'), 'cbz w9,{g1cls}', 'b @0x6d77fc',
       ('L', 'g1cls'), 'add x9,x3,x8,lsl #1', 'ldrh w9,[x9,#0x162]', 'b @0x6d77fc']
 G2 = ['ldrh w8,[x8,#0x21c]', 'bl {%s}' % SW, 'cbz w16,{g2off}',
-      'cbz w8,{g2gen}', 'ldr x16,[x19,#0x188]', 'ldrh w16,[x16,#0x22e]', 'sub w8,w8,w16', 'b @0x6d6ec0',
+      'cbz w8,{g2gen}', 'ldr x16,[x19,#0x188]', 'ldrh w16,[x16,#0x22e]', 'mov w8,w8', 'b @0x6d6ec0',
       ('L', 'g2gen'), 'cmp x21,#8', 'b.hs {g2cls}', 'ldr x16,[sp,#0x40]'] + unpack('8', 'w21', 'x16,#0x12', 'x16,#0x28') + ['b @0x6d6ec0',
       ('L', 'g2off'), 'cbz w8,{g2cls}', 'b @0x6d6ec0',
       ('L', 'g2cls'), 'ldr x8,[sp,#0x40]', 'ldrh w8,[x8,x21,lsl #1]', 'b @0x6d6ec0']

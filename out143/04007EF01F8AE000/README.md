@@ -234,7 +234,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 - The Flame Lords have their Blaze relics from the start, except Dietrich, who gets his from the story.
 
 **Elite Enemies:**
-- **Stats match your team.** At the start of turn 1, every enemy's Str-to-Res total is set to the average of the units you deployed, gear included, and HP scales with it. Monsters are matched to 70% of that average and only ever raised, and the Underworld Pillar is left alone. Map level offsets and the Enemy Level Bonus count on top. Reinforcements, skirmishes, dungeons and command battles are matched too.
+- **Stats match your team.** At the start of turn 1, every enemy's Str-to-Res total is matched to the average of the units you deployed, gear included, and HP scales with it: 100% of it for named enemies, generals and bosses, 90% for other human enemies, 80% for monsters. Monsters are only ever raised, and the Underworld Pillar is left alone. Map level offsets and the Enemy Level Bonus count on top. Reinforcements, skirmishes, dungeons and command battles are matched too.
 - **Guests match too:** a guest below that average is raised to it, never lowered.
 - **Classes:** at least intermediate from Lv 20, advanced from Lv 35, master from Lv 45. Named characters with their own level list keep their class.
 - **Weapons:** bronze from Lv 5, iron 15, Da Mina 30, silver 40, then silver +1 / +2 / +3 at 50 / 55 / 60. Unique weapons and drops stay.

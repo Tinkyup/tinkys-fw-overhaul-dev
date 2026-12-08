@@ -10095,3 +10095,12 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/army_match_code.py (previous .before_mon70.py): a rank 0 enemy's target is A x 70 / 100; level offsets and the boon still come on top, still only
   ever raised. Human enemies and guests keep 100%. Read back; only this script's words differ; second run identical.
 - Estimates at Lv 122, average 613: total 429; wolf Spd 96, small Atlas Bear Spd 137, Roc Spd 130, large Titanis Def 138, Giant HP 180 (before Hard's x1.5).
+
+## Matching by enemy type: monsters 80%, human enemies 90%, named / generals / bosses 100% (owner 2026-12-08: "make them 80% and make enemies with class 90% (named captains generals and bosses still 100%)"; untested in game)
+- p1rec/army_match_code.py (previous .before_pct.py; 623 words): target = A x 80% for rank 0 classes, 90% for the others, 100% for persons marked 1 at +0x22E.
+  Level offsets and the boon on top; monsters still only raised; guests 100%.
+- New p1rec/enemy_named.py + named_enemies.json: marks 283 persons (Person field 96): SID_将星 / SID_大将星 / SID_撃破対象 in 強制スキル, or a name of their own.
+  16 of them are in a monster class (Dagda, Lyrah's and Mars's dragons, the Atlas Bear boss, ...). 62 others with boss-like data but a soldier's name and no
+  such skill (stand-ins for a missing character, for example) count as normal enemies. Order: enemy_growth_restore.py, then this.
+- p1rec/enemy_switch_code.py (previous .before_marker.py): no longer subtracts +0x22E from own growths with Original Difficulty ON (the +10 is gone).
+- Read back; only the two code scripts' words differ; second run identical.
