@@ -10270,3 +10270,7 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.9.5.zip, 365548451 bytes; build log p1rec/pkg137.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.4 zip: no file removed; added the
   divine class bodies and helmets and the folder "Divine Glow Follows Colors"; 21 changed files, all from the entries above.
 - Contains everything since 1.9.4 (none tested in game). Notes: release/changelog_1.9.5.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Lechner, Mars, Fortuna: primary and third colours swapped (owner 2026-12-08: "swap their primary and tertiary"; untested in game)
+- New p1rec/colour_swap13.py (bak_swap13/): AssetTable rows AID_レヒネル (373332 <-> 6A58A2), AID_マーズ (344C64 <-> A85643), AID_フォトナ (CF885A <-> EBEB70), both AssetTable.bin files, 18 bytes each. Second run identical.
+- The fixed scene rows are unchanged. Their own outfits have no colour mask for the unit colours (the masks in CD_004 / CD_008 are body markings, Skin_Make). Build log pkg138.log. No exefs change.
