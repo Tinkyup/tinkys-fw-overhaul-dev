@@ -10293,3 +10293,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Contains the three changes since 1.9.5 (none tested in game). Notes: release/changelog_1.9.6.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
 - File size (owner: "Is it possible to reduce file size"): divine bodies 198.5 MB, Cavalier + mount 44.2, weapons 39.8, other bodies 31.3 (CD) + 8.6 (BD), helmets 11.0. zstd level 22 gains nothing. Possible: put the recoloured textures in shared .bntx files
   and ship .matb files that name them instead of whole bodies. The texture getter 0xB4A960 (path, name) loads path + '.bntx', but whether the .matb loader does the same was not read, and the character materials sampled only do this with character_default. Not tried.
+
+## Dyan: front of his own outfit's collar lowered (owner 2026-12-08: "Dyan face clips into his neck piece of his outfit"; untested in game)
+- Which outfit: not confirmed by the owner; taken as his own (CD_133). Posed with the game's clips (chest bone as reference), his chin / jaw cut the collar's front panel and front wires; class bodies: only Shadow Seeker checked, at rest, no contact.
+- CD_133 has no hideable part, so the (-A) / (-B) rows can't help. New p1rec/dyan_collar.py: front of the collar up to 3.5 cm lower and 1.5 cm further out (CD_133_Dress, ShadowModel: positions, normals, tangents); all else is the game's. Second run identical.
+- 355 poses (sword / bow clips 372MA, 998MA, 999MA without hit and dodge): 163 touched the collar before, 19 after, all in fast moves (mostly the parries). The model is also used in his story scenes. No exefs change.
