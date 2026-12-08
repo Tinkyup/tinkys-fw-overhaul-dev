@@ -10122,3 +10122,11 @@ Found by comparing every hub table and message file against the game's regular r
 - Not changed: the story-event Shining Spear (_SCXX_08), Arc shields / wand / accessories, Hero's Relics, dark weapons, Zalmoxis, Mahadu's Spear.
   Help texts unchanged: the game's physical weapons never name their effectiveness there.
 - Item.bin diff: only those 38 cells; second run identical. README line added. Build log pkg120.log. No exefs change.
+
+## Overblaze boosts of the Flame Lords at any HP (owner 2026-12-08: "some lords' overblaze bonus applies when they are full HP, why?" / "Keep x1.5 at any HP (meaning hit and avo bonus too)"; untested in game)
+- Cause (code): permanent stat rows (timing 2) are added up by 0x902540 -> 0x903520, which only runs 0x849E00 (必要 / 無効スキル). 引数１ / 比較 / 引数２ are not
+  tested there; outside combat only the growth sum tests them (0x6E99F0 -> 0x84A160). So the x1.5 of all 8 lords always ran for the whole Overblaze;
+  the in-combat Hit+50 (Bertrand, Orchel) and Avo+50 (Leda) did need HP < 50%.
+- New p1rec/overblaze_anyhp.py (backup bak_obanyhp/): HP condition removed from the 11 SID_[e]FW_OB_* rows (33 cells). README line changed.
+- Same cause, found, not changed: Myson's Last Word (Lck x1.5 "HP <= 50%") always runs. Smyrnos's Channels (20 rows "Mag >= N", timing 2, Atk+1 each)
+  probably always give +20: 0x902300 -> 0x902E60 has the same missing test; not traced whether weapon skills go through it.

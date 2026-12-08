@@ -116,7 +116,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 
 - **Blaze Arts** that the base game unlocks through the story are learned by level, all by Lv 35. Dietrich still needs the Ink-Black Wen for his.
 - **Anatolia's Dragon Strikes** are more accurate, and her and Eshmel's arts work outside their story chapters. Eshmel's *Light of Salvation* reaches 4 spaces instead of 2.
-- **Overblaze below 50% HP** adds a boost on top of the usual +3 to all stats:
+- **Overblaze** adds a boost at any HP, on top of the usual +3 to all stats:
 
   | Lord | Bonus |
   |---|---|
