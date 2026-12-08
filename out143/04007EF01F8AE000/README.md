@@ -177,13 +177,19 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Churness and Chiara:** twins who get Hit and Avo beside each other and beside allies.
 - **Baozi:** stops foes from following up when he attacks first, and can halve their Def.
 - **Dyan:** attacks first with Hit+20 and Crit+10, and lowers Spd with swords.
-- **Orpheus:** Def/Res ×1.5 for himself and allies within 5 spaces, and he may act again after healing.
+- **Orpheus:** Def/Res ×1.5 for himself and allies within 5 spaces, and he may act again after healing. After he acts, miasma within 2 spaces of him disappears.
 - **Cleobulus:** a mage who gives allies within 2 spaces Mag+5. **Myson** lowers the Hit of foes within 2 spaces and can halve damage.
 - **Gladius:** *Blows, Not Words* (Lv 20 and 35) gives Avo and Crit when the foe attacks first. He has bonds with Bertrand and Mars.
-- **Solel:** lances and white magic. He survives a lethal hit at 1 HP (if he had 2 or more), restores HP every turn, gives allies within 2 spaces Hit/Avo+10, and can learn to halve the foe's Hit.
+- **Solel:** lances and white magic. He survives a lethal hit at 1 HP (if he had 2 or more), restores HP every turn, gives allies within 2 spaces Hit/Avo+10, and can learn to halve the foe's Hit. After he acts, miasma within 2 spaces of him disappears.
 - **Lyrah:** dark magic that can confuse foes.
   - *Dragon form:* once per map, a lethal hit leaves her at 1 HP, and she then becomes a dragon with full HP for 3 turns.
   - *Beckoning:* makes a non-boss foe fight for you under AI control for 3 turns, then it vanishes like a summon. It also vanishes if Lyrah falls. One foe at a time.
+
+### Clearing miasma in battle
+
+- **Purifying Water** (500 gold, Dagsion's item shop in Part 3): any unit can use it. When that unit's action ends, miasma within 2 spaces disappears.
+- **Solel** and **Orpheus** do the same after every action.
+- The help text of Blaze Arts and gambits that clear miasma says so (English and Chinese).
 
 ### Life with the added units
 

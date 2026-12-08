@@ -10359,3 +10359,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Base mod: 0xEB2804 -> stub (39 words): the help box of the Gifts command shows the active profile's favorites and dislikes. 212 new texts each in
   System_Hub USen / CNzh; the 573 others compared: unchanged. Other languages keep the game's help. At most 3 lines of 36 (EN) / 16 (CN).
   Favorites that did not fit are left out for 11 people in English and 2 in Chinese (the script prints them). Not checked: the box on screen.
+
+## New ways to clear miasma in battle (owner 2026-12-08: "create new ways to remove miasma like Eshmel's blaze arts"; "1. keep vanilla 2. A yes add; B No; C yes; D yes (what effect you plan to take, fortify?)"; untested in game; after 1.9.7)
+- p1rec/miasma_clear.py (backups bak_miasma/; the docstring has the details). Data and texts only, no exefs change. Second run gives the same files;
+  format_check 0 problems. Miasma's own effects and Restore are unchanged.
+- Read in code: 0x7641A0 (a unit's action ends) runs every row with timing 21 in the unit's full skill list, permanent or temporary -> 0x91ACC0 places the
+  row's terrain around the unit. An item of 用途 5 adds its 付与スキル through 0x6CC220 (0x8BA440); 周期 08 runs out only after the placement.
+- A: 24 help texts get "Clears miasma."; 12 shared by a Blaze Art's normal and Overblaze row get "In Overblaze, clears miasma." (only the Overblaze row
+  does); Ruler's / Storm Awakening (Overblaze) get their own line. Flash / Reason Awakening: no room (3 full lines). 10 gambit texts are shared with
+  battalions' gambits that don't clear it, so the clearing rows have new labels <label>_FWMz (USen / CNzh; other languages show no help there).
+- C: SID_[e]FW_瘴気払い (hidden, permanent) in 強制スキル of PID_ソレル / PID_オルフェウス; text in their display abilities (hidden_display_data.py too).
+  Not on the story copy PID_SCXX_08_ソレル.
+- D: IID_FW_瘴気払いの水 Purifying Water, last row of 帝都ダグシオン_道具屋, ['3部'], 500, unlimited. Effect Reserve_RodCircle_Start (Fortify's cast circle, with
+  its sound), played by the same routine as Fortify's own. One use. Only usable in battle (0x6EAC70).

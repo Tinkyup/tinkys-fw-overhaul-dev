@@ -58,7 +58,7 @@ H = [
  ('PID_イシエト', 'Eishet', 'Mistress and Devotee', '主与信徒', 'When adjacent to Yanjin, grants Prt/Rsl+10.', '与岩进邻接时，耐物·耐魔+10。', B),
  ('PID_ガンシン', 'Yanjin', 'Mistress and Devotee', '主与信徒', 'When adjacent to Eishet, grants Avo+50.', '与伊谢艾特邻接时，回避+50。', B),
  ('PID_マーナ', 'Maria', 'Improvised Encore', '即兴返场', 'After using Song of Passion, Song of Icewater or Song of\nMadness, unit can still attack.', '使用热狂之歌、冷狂之歌或狂骚之歌\n后，仍可进行攻击。', 'IconSkill_SID_至高の閃き＋'),
- ('PID_ソレル', 'Solel', 'Herald of the Games', '竞技宣告者', 'Grants Hit+10 and Avo+10 to allies within\n2 spaces during their combats.', '2格内的同伴在战斗中\n命中+10、回避+10。', 'IconSkill_SID_助太刀'),   # back 2026-12-04 (prestige_base.py: Herald personal again)
+ ('PID_ソレル', 'Solel', 'Herald of the Games', '竞技宣告者', 'Grants Hit+10 and Avo+10 to allies within\n2 spaces during their combats.\nAfter unit acts, clears miasma within 2 spaces.', '2格内的同伴在战斗中\n命中+10、回避+10。\n行动后，驱散2格内的瘴气。', 'IconSkill_SID_助太刀'),   # back 2026-12-04 (prestige_base.py: Herald personal again)
  ('PID_ジュラ', 'Jurah', 'Abundance', '丰饶', "At start of unit's phase, restores a little HP to unit\nand allies within 2 spaces.", '自己的行动阶段开始时，小幅回复\n自己与周围2格内我方的HP。', 'IconSkill_SID_女神の恩寵'),
  ('PID_マーズ', 'Mars', 'Bringer of War', '战争使者', 'After defeating a foe, grants Str+2 until the end of\nthe map. (Max +10)', '打倒敌人时，力量+2（上限为10）。\n（持续到战斗地图结束）', 'IconSkill_SID_戦神の眼'),
  ('PID_スミルノス', 'Smyrnos', 'Arcane Sovereignty', '魔法之主', 'Grants Rng+1 to attack magic.', '攻击魔法的射程+1。', 'IconSkill_SID_魔力増幅'),
@@ -101,7 +101,7 @@ H = [
  ('PID_レヒネル', 'Lechner', 'King and Hound', '王与猎犬', 'Within 2 spaces of Gilchris: Crit+15, Avo+15.', '与吉尔奇鲁斯相距2格以内时：\n必杀+15，回避+15。', B),
  ('PID_レヒネル', 'Lechner_bloodscent', 'Blood Scent', '血腥嗅觉', "If foe's HP is below max, grants Hit+15, Atk+3 during\ncombat.", '战斗时，若敌人的HP未满，\n命中+15，攻击力+3。', 'IconSkill_SID_プライムハント'),
  ('PID_ダヤン', 'Dyan', 'Turncoat', '背叛者', 'If unit attacks first, inflicts Avo-20, Ddg-20 on foe\nduring combat.', '若战斗时为先攻，\n敌人回避-20，必避-20。', 'IconSkill_SID_臨戦態勢'),
- ('PID_オルフェウス', 'Orpheus', 'Found at Last', '终于寻得', 'Within 2 spaces of Anatolia: Mag x1.5.\n(Anatolia gets Avo+20.)', '与爱娜特莉亚相距2格以内时：\n魔力×1.5。（爱娜特莉亚回避+20）', B),
+ ('PID_オルフェウス', 'Orpheus', 'Found at Last', '终于寻得', 'Within 2 spaces of Anatolia: Mag x1.5.\n(Anatolia gets Avo+20.)\nAfter unit acts, clears miasma within 2 spaces.', '与爱娜特莉亚相距2格以内时：\n魔力×1.5。（爱娜特莉亚回避+20）\n行动后，驱散2格内的瘴气。', B),
  ('PID_グラディウス', 'Gladius_bond', 'Same Teacher', '同源之武', 'Within 2 spaces of Bertrand: Crit+20.\nWithin 2 spaces of Mars: Def x1.5.', '与贝特兰相距2格以内时：必杀+20。\n与马兹相距2格以内时：防守×1.5。', B),   # owner 2026-12-04
  ('PID_マーズ', 'Mars_bond', 'Giant Hunters', '猎巨同袍', 'Within 2 spaces of Gladius: Str x1.5.', '与古拉迪乌斯相距2格以内时：\n力量×1.5。', B),   # owner 2026-12-04
 ]
