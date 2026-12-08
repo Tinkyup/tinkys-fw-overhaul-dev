@@ -10303,3 +10303,9 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/enemy_hp_boon.py (bak_enemyhp/): Reward.bin 因果報酬 kind 69 (key 9章以降), one free row after the Enemy Level Bonus; Achievement USen / CNzh name + help. Other rows unchanged except their position. Run after enemy_level_boon.py (its check now accepts this row).
 - Not bought or ON = x1.5 as before (like the recruit switches); bought and OFF = no bonus. To turn it off: buy it (free), then switch it OFF. Still Hard only, and Original Difficulty ON still removes it.
 - fwsw.off_sub reads 因果報酬_状態_9章以降; pack_switch_dispos_code.py (previous .before_hpboon.py; 332 -> 385 words): HPX also skips when it is 1. IPS read back, only this script's words differ; second run identical; skill_limit_code.py --check ok. Set up needed.
+
+## Divine classes: critical-attack effects in the unit's colour (owner 2026-12-08: "Divine class crit animation still takes particle effects that are green ish , can you make it match unit's primary color?"; untested in game)
+- p1rec/divine_glow.py extended (its docstring has the details); same option folder 'Divine Glow Follows Colors', now with nine CombatBtlAttack*C4xx.ptcl files (about 21 MB). ModelSet.ptcl unchanged. Set up needed.
+- All 39 effects the divine AttackC / AttackSC / AttackMC clips start. 269 green colour sets -> grey + tint, 17 green lights, 35 coloured textures -> their green channel; 60 emitters (white, black, rocks, dust, cracks) keep their own colour. No colour table, animation or timing changed.
+- Four new hooks: 0x10ABCF8, 0x10AC118 (tint), 0x5BBFA8 (per-emitter opt-out, by a marker byte that is 0 in all 738 particle files of the game), 0xBEB248 (light colour). Read back from the IPS.
+- Not checked: how each shader uses the coloured textures (assumed to multiply the colour). If one looks too weak or too strong in game, take its texture out of GREY.
