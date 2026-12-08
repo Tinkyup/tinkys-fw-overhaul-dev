@@ -10413,3 +10413,15 @@ Found by comparing every hub table and message file against the game's regular r
 - GitHub release v1.9.8 (tag at 623f8f7), published 2026-12-08T23:15:33Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.8
 - Asset Tinkys.FW.Overhaul.v1.9.8.zip, 432618450 bytes; build log p1rec/pkg145.log: 4 x "problems [] 0", exit 0. Compared with the 1.9.7 zip: nothing removed, the two option folders and two HubDispos files added.
 - Contains everything logged after 1.9.7 above (none tested in game). Notes: release/changelog_1.9.8.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Mounted classes: long capes no longer sink into the armour (owner 2026-12-08: "check all units that have mounted class in their class ability pool and find any clipping into the mount and fix"; untested in game; after 1.9.8)
+- Checked: the 23 units with a class ability in a mounted class, default and Part 3 outfits plus the class outfits, posed with the game's own 999 riding clips (idle, run)
+  together with the mount and its armour. Not checked: class-specific clips, attacks with the cloth model, unit body scale.
+- Found: the horse armours repeat the bare horse's cloth colliders, so capes rested on the horse's back inside the armour, and nothing covers the armour's rear end.
+- capework/armour_col.py (CD_298 / 298m backup in capework/bak_armourcol/): CD_288-293, 298 and their m files: Loc_C_HipCol larger and longer to the rear, Jnt_L/R_Hip radius
+  0.22 -> 0.28. CD_296 / 296f (Badhbh Cath): Jnt_C_Spine2 radius 0.32 -> 0.40 for Fianna's skirt. Only these floats changed. Second run gives the same files.
+  After a script that rewrites CD_298 / 298m: delete bak_armourcol/ and run it again.
+- CD_043y (Tobias, Part 3 outfit): Eshmel's cape values (cape_eshmel_grow.py, as for Gilchris and the others). This one also affects him on foot.
+- Values picked with a small cloth model written for this (gravity, linked chains, the files' colliders), not the game's simulation. Share of cape vertices behind the saddle more
+  than 2 cm inside the armour, idle: Kiroika 57 -> 0 %, Seteth on Seere 42 -> 0, on The Cavalier 35 -> 13, Tobias Part 3 28 -> 0, Klapka 24 -> 0, Eshmel f 23 -> 1, m 13 -> 2.
+- Left as they are: short skirts (the parts inside the mount are under the saddle), bright pegasus and dragon riders (clean), legs inside the Ornius's wings (the game's own pose).
