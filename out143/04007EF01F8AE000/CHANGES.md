@@ -10397,6 +10397,6 @@ Found by comparing every hub table and message file against the game's regular r
 - Whirlwind's follow-up needs magic equipped. The Blade has no black or white magic (-1), so only the terrain half works there.
 
 ## Sirocco: The Blade removed again (owner 2026-12-08: "okay then remove the blade from him"; untested in game; after 1.9.7)
-- p1rec/class_pairs.py: Sirocco = High Savant + The Avatar (still 73 units, 24 pairs). Skill.bin, Job.bin and both Skill msbt were put back to commit 32b400f
-  (before Sirocco) and the script run again, so no three-class marker is left. EN / CN help texts name the two classes. Second run gives the same files;
+- p1rec/class_pairs.py: Sirocco = High Savant + The Avatar (still 73 units, 24 pairs). Skill.bin, Job.bin and both Skill msbt were put back to their state
+  before Sirocco and the script run again, so no three-class marker is left. EN / CN help texts name the two classes. Second run gives the same files;
   format_check 0 problems. No exefs change.

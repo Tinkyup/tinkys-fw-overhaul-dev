@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 1.9.7**
+**Version: 1.9.8**
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Dozens of story characters become recruitable, all eight Flame Lords join as main lords in Part 3, and enemies scale with your army.
 
@@ -245,6 +245,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 - Solel (at the Summit) and Lyrah (in the eastern streets) can be recruited from chapter 1. Before the route's recruiting day this needs `Recruit Without Story Switch`.
 - Master and divine classes and their exams are open in Parts 1 and 2, and exams have no level requirement.
 - The Dagsion certification vendor sells every license from the start.
+- Part 2: the exam and reclass menus show the Master and Divine rows, and a license seller with unlimited stock stands beside the exam proctor in the war camp (chapters 2 to 4) and in Megaera (chapter 1).
 - The Flame Lords have their Blaze relics from the start, except Dietrich, who gets his from the story.
 
 **Elite Enemies:**
