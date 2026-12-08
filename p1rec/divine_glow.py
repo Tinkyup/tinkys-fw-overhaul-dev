@@ -3,7 +3,10 @@ The divine classes' particles are Model_Legend_HandA / LineA / LineB / RoundA / 
 constants (emitter data +0x3C0 / +0x3D0 / +0x3E0: green; the game's own _Red copies differ only there). File: those RGB -> white in the six green sets, alpha and everything else unchanged.
 Code: 0x1115304 (CharacterAura ChangeViewMode, makes each aura effect's handle) -> a stub that, for names 'Model_Legend...' of at most 20 characters (so not _Red), writes the emitters' tint
 (+0xD0..0xD8, copied to the particle set's colour every frame at 0xBE16B0, 1,1,1 by default) = the unit's first colour: the object's root (+0x2E0) -> CharacterBuilder module (as 0x1114740)
--> appearance (+0x188) -> +0x38, gamma-converted and scaled so the brightest channel is 1, as in cavalier_glow.py. No builder / appearance / black colour: the game's green."""
+-> appearance (+0x188) -> +0x38, gamma-converted and scaled so the brightest channel is 1, as in cavalier_glow.py. No builder / appearance / black colour: the game's green.
+Armour glow (owner 2026-12-08: "Change the other divine classes glow to match the particle effect colors"): 0x10A7420 (last Mat_Acc colour call of 0x10A7320, which the game runs on each of a unit's 12 part objects)
+-> a second stub: when the body model (appearance +0xB8, path, name after the last '/') is CD_412..CD_429 - the names that pick these particles in AssetTable アセット情報 - every Mat_Dress* / Mat_Acc* material of the part
+gets EmissionColor = the same colour (material vtable +0x40, as the game's ChangeColor calls). Covers the Cavalier (rider, horse armour), helmets and Bertrand too; black colour: left green."""
 import os, sys, glob, struct
 sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
 from gapasm import *
@@ -46,6 +49,24 @@ C += ['fmaxnm s0,s8,s9', 'fmaxnm s0,s0,s10', 'fcmp s0,#0.0', 'b.le {green}', 'fd
       'ldr x1,[sp,#0x18]', 'ldr w2,[sp,#0x20]', 'ldr w8,[x1,#0x10]', 'cmp w8,w2', 'b.ne {out}', 'ldr w8,[x1,#0x24]', 'add x9,x1,#0x28', ('L', 'el'), 'cbz w8,{out}', 'ldr x10,[x9]', 'cbz x10,{en}',
       'str s8,[x10,#0xd0]', 'str s9,[x10,#0xd4]', 'str s10,[x10,#0xd8]', ('L', 'en'), 'add x9,x9,#8', 'sub w8,w8,#1', 'b {el}',
       ('L', 'out'), 'ldr x19,[sp,#0x50]', 'ldp d10,d11,[sp,#0x40]', 'ldp d8,d9,[sp,#0x30]', 'ldp x2,x3,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'b @0x14cff90']
-G = fwsw.make_gaps2(gapasm)(0x1200000, 0x12ff000); labels, code = G.assemble(C); code[SITE] = b(SITE, labels['S'], True)
+SITE2 = 0x10a7420
+for a, t in ((SITE2, 'bl #0xbee9e0'), (0x10a7410, 'add x3, x21, #0x40'), (0x10a7418, 'mov x0, x19'), (0x1113c0c, 'ldrb w8, [x26, #0xb8]'), (0x1113c10, 'ldp x11, x10, [x26, #0xc0]'), (0x1113c14, 'add x9, x26, #0xb9'),
+             (0x109f474, 'stp x9, x25, [sp, #0x30]'), (0xbee6d8, 'ldp x21, x22, [x8, #0x138]'), (0xbee710, 'ldrb w9, [x8, #0x178]'), (0xbee730, 'ldr x8, [x8, #0x188]'), (0xbee7e0, 'ldr x3, [x8, #0x40]')): chk(a, t)
+assert bytes(mem[0x1b14dd1:0x1b14dd1 + 14]) == b'EmissionColor\0'
+C += [('L', 'T'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x22,x23,[sp,#0x10]', 'stp x24,x25,[sp,#0x20]', 'stp d8,d9,[sp,#0x30]', 'stp d10,d11,[sp,#0x40]', 'bl @0xbee9e0',
+      'ldrb w8,[x21,#0xb8]', 'and w9,w8,#1', 'cbnz w9,{tl}', 'lsr w10,w8,#1', 'add x11,x21,#0xb9', 'b {tn}', ('L', 'tl'), 'ldr x10,[x21,#0xc0]', 'ldr x11,[x21,#0xc8]', ('L', 'tn'),
+      'add x12,x11,x10', 'mov x13,x12', ('L', 'sl'), 'cmp x13,x11', 'b.eq {sd}', 'sub x14,x13,#1', 'ldrb w9,[x14]', 'cmp w9,#0x2f', 'b.eq {sd}', 'mov x13,x14', 'b {sl}', ('L', 'sd'),
+      'sub x12,x12,x13', 'cmp x12,#6', 'b.lo {tout}', 'ldr w8,[x13]'] + const(9, struct.unpack('<I', b'CD_4')[0]) + ['cmp w8,w9', 'b.ne {tout}',
+      'ldrb w8,[x13,#4]', 'ldrb w9,[x13,#5]', 'sub w9,w9,#0x30', 'cmp w9,#9', 'b.hi {tout}', 'cmp w8,#0x32', 'b.eq {tgo}', 'cmp w8,#0x31', 'b.ne {tout}', 'cmp w9,#2', 'b.lo {tout}', ('L', 'tgo'),
+      'adrp x8,0x216c000', 'ldr x8,[x8,#0xa70]', 'ldr s11,[x8]']
+for k, reg in enumerate(('s8', 's9', 's10')):
+    C += ['ldrb w8,[x21,#%#x]' % (0x38 + k), 'ucvtf s0,w8', 'movz w9,#0x437f,lsl #16', 'fmov s1,w9', 'fdiv s0,s0,s1', 'fmov s1,s11', 'bl @0x1a428b0', 'fmov %s,s0' % reg]
+C += ['fmaxnm s0,s8,s9', 'fmaxnm s0,s0,s10', 'fcmp s0,#0.0', 'b.le {tout}', 'fdiv s8,s8,s0', 'fdiv s9,s9,s0', 'fdiv s10,s10,s0',
+      'ldr x8,[x19,#0xf0]', 'ldr x8,[x8,#0x18]', 'ldr x22,[x8,#0x138]', 'ldr x23,[x8,#0x140]', ('L', 'mt'), 'cmp x22,x23', 'b.eq {tout}', 'ldr x24,[x22]', 'add x22,x22,#0x10', 'cbz x24,{mt}',
+      'ldrb w8,[x24,#0x178]', 'and w9,w8,#1', 'cbnz w9,{ul}', 'lsr w10,w8,#1', 'add x11,x24,#0x179', 'b {un}', ('L', 'ul'), 'ldr x10,[x24,#0x180]', 'ldr x11,[x24,#0x188]', ('L', 'un'), 'cmp x10,#7', 'b.lo {mt}', 'ldr x8,[x11]'] + \
+     const(9, struct.unpack('<Q', b'Mat_Dres')[0]) + ['cmp x8,x9', 'b.eq {hit}', 'lsl x8,x8,#8'] + const(9, struct.unpack('<Q', b'\0Mat_Acc')[0]) + ['cmp x8,x9', 'b.ne {mt}', ('L', 'hit'),
+      'fmov s0,s8', 'mov v0.s[1],v9.s[0]', 'mov v0.s[2],v10.s[0]', 'fmov s1,#1.0', 'mov v0.s[3],v1.s[0]', 'ldr x8,[x24]', 'ldr x8,[x8,#0x40]', 'mov x0,x24', 'adrp x1,0x1b14000', 'add x1,x1,#0xdd1', 'mov w2,#0xd', 'blr x8', 'b {mt}',
+      ('L', 'tout'), 'ldp d10,d11,[sp,#0x40]', 'ldp d8,d9,[sp,#0x30]', 'ldp x24,x25,[sp,#0x20]', 'ldp x22,x23,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'ret']
+G = fwsw.make_gaps2(gapasm)(0x1200000, 0x12ff000); labels, code = G.assemble(C); code[SITE] = b(SITE, labels['S'], True); code[SITE2] = b(SITE2, labels['T'], True)
 U = used(); assert not any((a + k) in U for a in code for k in range(4)), 'overlap'
 write_ips(NAME, code); print(len(code), 'records, stub', hex(labels['S']), 'gaps', G.i)

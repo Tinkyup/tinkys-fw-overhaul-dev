@@ -10244,3 +10244,10 @@ Found by comparing every hub table and message file against the game's regular r
   On foot it did not: its marker is now also on the two dismounted rows (JID_ザ・キャバリアー下馬 男 / 女, !デモ), both AssetTable.bin files. No code change.
 - Not changed: the generic soldiers' helmets (AC_426a / 427b, material Mat_Acc: plume first colour, green glow); Bertrand's own scar and tattoo colours replace the marker, so his glow stays green.
   A glowing personal outfit (Mat_Dress) worn while the dismounted Cavalier row applies would take the colour too; not checked whether one exists. Build log pkg133.log.
+
+## Divine classes: armour glow in the particles' colour (owner 2026-12-08: "Change the other divine classes glow to match the particle effect colors"; untested in game)
+- divine_glow.py (option folder "Divine Glow Follows Colors", now 302 records): second hook 0x10A7420 -> when the body model is CD_412-429 (the names that pick the green particles in AssetTable アセット情報), the Mat_Dress / Mat_Acc
+  materials of each part get EmissionColor = the unit's first colour, same conversion as the particles. No marker needed, so with this folder on it also covers Bertrand, the generic soldiers' helmets and the Cavalier (rider and horse).
+- Black first colour: stays green, like the particles. The _Red particles belong to CD_170 / 174 / 177 / 001x, whose armour glow is already red: unchanged. DissolveEdgeColor not written here (only cavalier_glow.py does).
+- Nothing else found in code that writes a character's EmissionColor (the other references to the string set up scenery materials). Map-drawn models use the same routine: not checked whether the glow shows there.
+- Checked in a small interpreter (names in and out of range, helmet, weapon, black, empty; registers kept); second run identical; skill_limit_code.py --check ok. Build log pkg134.log. Set up needed.
