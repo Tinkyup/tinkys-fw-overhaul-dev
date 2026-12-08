@@ -180,7 +180,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Solel:** lances and white magic. He survives a lethal hit at 1 HP (if he had 2 or more), restores HP every turn, gives allies within 2 spaces Hit/Avo+10, and can learn to halve the foe's Hit.
 - **Lyrah:** dark magic that can confuse foes.
   - *Dragon form:* once per map, a lethal hit leaves her at 1 HP, and she then becomes a dragon with full HP for 3 turns.
-  - *Beckoning:* makes a non-boss foe fight for you under AI control for 3 turns. One foe at a time.
+  - *Beckoning:* makes a non-boss foe fight for you under AI control for 3 turns, then it vanishes like a summon. It also vanishes if Lyrah falls. One foe at a time.
 
 ### Life with the added units
 

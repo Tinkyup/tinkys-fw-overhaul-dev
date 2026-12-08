@@ -10194,3 +10194,9 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/kings_order_fix.py (backup bak_kingsorder/): SID_FW_王命 攻撃 3 -> 0, 命中エフェクト MartialArts_StatusUP_00 -> Rod_Dance (the game's Dance).
 - Read in code: 攻撃 3 without 継続行動条件 always reopened his command menu after the skill (0x7484F0 / 0x749320). Not confirmed that this is the stall the owner saw.
 - Side effect: he can't attack after King's Order any more (its help never offered that). Build log pkg128.log.
+
+## Beckoned units vanish like the mummies (owner 2026-12-08: "Lyrah beckoned units should vanish like the mummies after 3 rounds"; untested in game)
+- p1rec/beckon_code.py (previous .before_life.py, IPS before: bak_beckon/ips.before_life.ips): after the Transfer the unit gets +0x829 = Lyrah's index and SID_召喚寿命, so
+  the game's own summon timer removes it. The old countdown stays as the one-at-a-time gate and fallback. 0x772840: persons without a 帰還エフェクト use Bmap_Summon_Destory.
+- Side effect: it also vanishes when Lyrah falls or leaves (0x75BC00), like the mummies. skill_limit_code.py now expects 2 skill masks in beckon_code.py.
+- Checked by running the patched words in a small interpreter (game calls stubbed); second run identical; skill_limit_code.py --check ok. Build log pkg128.log. Set up needed.

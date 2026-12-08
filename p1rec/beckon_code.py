@@ -70,6 +70,9 @@ G = fwsw.make_gaps2(gapasm)(0x1400000, 0x1700000)   # 2026-12-06 (Lyrah part 4):
 # Army numbers (owner 2026-12-02: the moved foe showed a yellow bar): 0x1867C58 picks the bar colour from the unit's
 # army byte ([unit+0x1B8]+0x10): 0 Color_Player, 2 Color_Third (yellow, neutrals), 3 Color_Ally (green), else Color_Enemy.
 ALLY, THIRD = 3, 2
+chk(0x75f420, 'strb w8, [x19, #0x829]'); chk(0x75f424, 'ldr w8, [x22, #0x1c8]'); chk(0x75f438, 'bl #0x6cc220'); chk(0x75f2ec, 'adrp x22, #0x216b000'); chk(0x75f2f0, 'ldr x22, [x22, #0x370]')
+# Exit effect: 0x772840 (unit with +0x829 leaves) takes the person's 帰還エフェクト; persons without one get the game's own Bmap_Summon_Destory (0x1B2E4BE)
+chk(0x772840, 'ldr x2, [x8, #0x2a0]'); chk(0x76d0b4, 'adrp x20, #0x1b2e000'); chk(0x76d0b8, 'add x20, x20, #0x4be')
 ST, BOSS = fnv('SID_[e]FW_誘引'), fnv('SID_撃破対象'); MK = [fnv('SID_[e]FW_誘引%d' % i) for i in (1, 2, 3, 4)]
 items = []
 for h, flag in HOOKS.items():
@@ -109,7 +112,7 @@ B += ['cbz w25,{P2}', 'cbnz w26,{P2}', 'cmp w22,#1', 'b.ne {P1}', 'str wzr,[x19,
       ('L', 'P1'), 'ldr w8,[x19,#0x20]', 'cmp w8,#0', 'b.le {P2}',
       'ldr w8,[x20,#0x20]', 'strb w8,[sp,#0x78]', 'add x0,sp,#0x78', 'bl @0x6ec380', 'cbz x0,{Pz}',
       'ldr x8,[x0,#0x188]', 'cbz x8,{Pz}', 'ldr x8,[x0,#0x1b8]', 'cbz x8,{Pz}', 'ldrb w8,[x8,#0x10]', 'cmp w8,#%d' % ALLY,
-      'b.ne {Pz}', 'ldr w8,[x19,#0x20]', 'subs w8,w8,#1', 'str w8,[x19,#0x20]', 'b.ne {out}',
+      'b.ne {Pz}', 'ldrb w8,[x0,#0x829]', 'cbz w8,{Pz}', 'ldr w8,[x19,#0x20]', 'subs w8,w8,#1', 'str w8,[x19,#0x20]', 'b.ne {out}',
       'ldr w0,[x20,#0x20]', 'bl @0x11a4b90', 'b {out}',
       ('L', 'Pz'), 'str wzr,[x19,#0x20]', 'b {out}']
 # part 2: one enemy with the status -> ally army (only when nothing is beckoned)
@@ -121,6 +124,14 @@ B += [('L', 'FL'), 'cmp w23,#1', 'b.ne {F3}', 'ldr x21,[x24,#%#x]' % (0x7be0 + 0
       'add x0,x21,#0x6d0', 'ldr w1,[sp,#0x64]', 'bl {HAS}', 'cbnz w0,{N3}',
       'mov w0,w22', 'mov w1,#%d' % ALLY, 'bl @0x119e1b0',
       'ldrb w8,[x21,#0x828]', 'cbnz w8,{SI}', 'mov w8,w22', ('L', 'SI'), 'str w8,[x20,#0x20]', 'mov w8,#4', 'str w8,[x19,#0x20]',
+      # owner 2026-12-08 ("Lyrah beckoned units should vanish like the mummies after 3 rounds"): what ProcSummon gives a summon (0x75F414-0x75F438):
+      # +0x829 = the summoner's index (Lyrah, army 0) and the status SID_召喚寿命. The game ends it at the start of the unit's own phase, with the summons' exit.
+      # The count above stays as the "one at a time" gate and the fallback (4th Player Phase start), only for a unit that still has the link.
+      'ldr x23,[x24,#0x7be0]', ('L', 'Ll'), 'cbz x23,{Lz}', 'ldr x8,[x23,#0x188]', 'cbz x8,{Lz}', 'ldr x0,[x8,#8]', 'cbz x0,{Ln}', 'bl @0x7ac700'] + mov64(9, fnv('PID_FW_ライラー')) + [
+      'cmp x0,x9', 'b.eq {Ly}', ('L', 'Ln'), 'ldr x23,[x23,#0x1b0]', 'b {Ll}',
+      ('L', 'Ly'), 'ldrb w8,[x23,#0x828]', 'strb w8,[x21,#0x829]',
+      ('L', 'Lz'), 'adrp x8,0x216b000', 'ldr x8,[x8,#0x370]', 'ldr w8,[x8,#0x1c8]', 'and w8,w8,#0x7fff', 'str w8,[sp,#0x70]',
+      'mov x0,x21', 'add x1,sp,#0x70', 'bl @0x6cc220',
       'b {out}',
       ('L', 'N3'), 'ldr x21,[x21,#0x1b0]', 'b {C3}',
       ('L', 'NF'), 'cmp w23,#%d' % THIRD, 'b.eq {out}', 'mov w23,#%d' % THIRD, 'b {FL}',
@@ -220,7 +231,9 @@ def dragon(VT, PM, SM, JM, lyr):
     return MD
 MD = dragon(VT, PM, SM, JM, False)
 LD = dragon(fnv('FW_ライラー竜化'), fnv('PID_FW_ライラー'), fnv('SID_[e]FW_Lyrah_竜化'), fnv('JID_FW_ライラー竜'), True)
-labels, code = G.assemble(items + B + HH + HAS + VG + LK + MD + LD)
+VE = [('L', 'VE'), 'ldr x2,[x8,#0x2a0]', 'cbnz x2,{VEo}', 'adrp x2,0x1b2e000', 'add x2,x2,#0x4be', ('L', 'VEo'), 'b @0x772844']
+labels, code = G.assemble(items + B + HH + HAS + VG + LK + MD + LD + VE)
+assert cover(0x772840) is None; code[0x772840] = b(0x772840, labels['VE'], False)
 new = {}
 for a, x in code.items():
     o = a + 0x100; assert cover(a) is None, hex(a); new[o] = bytearray(x if isinstance(x, bytes) else struct.pack('<I', x))
