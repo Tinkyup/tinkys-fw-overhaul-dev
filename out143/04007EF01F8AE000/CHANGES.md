@@ -10153,3 +10153,9 @@ Found by comparing every hub table and message file against the game's regular r
 - Asset Tinkys.FW.Overhaul.v1.9.4.zip, 156675085 bytes; build log p1rec/pkg122.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.3 zip: no file added or
   removed; IPS, AssetTable / Item / Job / Person / Skill.bin, Icon_System, Skill.msbt (USen / EUen / CNzh), Item.msbt (USen / EUen), README and CHANGES changed.
 - Contains everything since 1.9.3 (none tested in game). Notes: release/changelog_1.9.4.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Direct Hit also gives Hit +30 / +40 / +50 on its own Str roll (owner 2026-12-08: "add to direct hit effect: separate str roll, hit +30/40/50"; untested in game)
+- New p1rec/direct_hit_hit.py (backups bak_directhit/): rows SID_[e]直撃[命中], （改）, （極）, clones of the game's SID_[e]勝利の風[命中] (timing 8, roll of 100 < Str), in each
+  tier's 同時習得スキル, so no save edits. Same condition as the damage (SID_魔腕使用): Earthen Throw, Earthen Hurl, Dazzling Comet. Dazzling Comet and the Overblaze
+  versions always hit anyway. New help texts (EN / CN). The story copies PID_SC00_05 / SC11_12 / SC14_13_セオドラ have Direct Hit and get it too.
+- Not checked: whether the name shows twice when both rolls succeed. Second run identical. Build log pkg123.log. No exefs change by this script.
