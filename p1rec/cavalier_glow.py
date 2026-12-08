@@ -6,7 +6,7 @@ parameter name and an rgba vector).
 Patch: the third Mat_Dress call (0x10A73DC, bl 0xBEE9E0) goes to a routine that makes the original call, then, only
 when the appearance data carries the marker (scar colour or tattoo colour 0x464C5743, set on the two mounted
 Cavalier rows; a character's own scar or tattoo row replaces one of the two, only Bertrand has both), finds the Mat_Dress material and writes EmissionColor with the unit's first colour and
-DissolveEdgeColor with its second colour, each gamma-converted like the game does and scaled so its brightest channel is 1.
+DissolveEdgeColor with the same colour (owner 2026-12-08; was its second colour), each gamma-converted like the game does and scaled so its brightest channel is 1.
 The routine is an ordinary function with its own frame, called with bl."""
 import os, glob, sys, struct
 sys.path.insert(0, '/home/claude/exefs'); os.chdir('/home/claude/exefs')
@@ -46,9 +46,9 @@ def colour(base, tag):
     for k, reg in enumerate(('s8', 's9', 's10')):
         it += ['ldrb w8,[x21,#%#x]' % (base + k), 'ucvtf s0,w8', 'movz w9,#0x437f,lsl #16', 'fmov s1,w9', 'fdiv s0,s0,s1', 'fmov s1,s11', 'bl @0x1a428b0', 'fmov %s,s0' % reg]
     return it + ['fmaxnm s0,s8,s9', 'fmaxnm s0,s0,s10', 'fcmp s0,#0.0', 'b.le {raw%s}' % tag, 'fdiv s8,s8,s0', 'fdiv s9,s9,s0', 'fdiv s10,s10,s0', ('L', 'raw' + tag)] + VEC
-# glow = the unit's first colour (appearance +0x38), dissolve edge = its second colour (+0x3c)
+# glow and dissolve edge = the unit's first colour (appearance +0x38)
 items += colour(0x38, 'a') + ['ldr x8,[x24]', 'ldr x8,[x8,#0x40]', 'mov x0,x24', 'adrp x1,0x1b14000', 'add x1,x1,#0xdd1', 'mov w2,#0xd', 'blr x8']
-items += colour(0x3c, 'b')
+items += colour(0x38, 'b')
 items += const('x9', u64(b'Dissolve')) + ['str x9,[sp,#0x50]'] + const('x9', u64(b'EdgeColo')) + ['str x9,[sp,#0x58]', 'movz w9,#0x72', 'str w9,[sp,#0x60]']
 items += ['ldr x8,[x24]', 'ldr x8,[x8,#0x40]', 'mov x0,x24', 'add x1,sp,#0x50', 'mov w2,#0x11', 'blr x8']
 items += [('L', 'out'), 'ldp d10,d11,[sp,#0x38]', 'ldp d8,d9,[sp,#0x28]', 'ldr x24,[sp,#0x20]', 'ldp x22,x23,[sp,#0x10]', 'ldp x29,x30,[sp],#0x70', 'ret']

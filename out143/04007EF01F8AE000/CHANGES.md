@@ -10228,3 +10228,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Code (141 records): 0x1115304 -> stub that tints those particles (emitter +0xD0) with the unit's first colour, brightest channel scaled to 1; the game's green if there is no colour.
 - Only AssetTable's オーラ詳細 uses these particles (ZView, Combat, Hub, Demo), so cutscene models in a divine class get the colour too. The classes' critical-attack effects (CombatBtlAttackC4xx) are not changed.
 - Checked in a small interpreter (normal, _Red, other effects, no colour; registers kept); second run identical; skill_limit_code.py --check ok. Build log pkg131.log. Set up needed.
+
+## Cavalier mount colours (owner 2026-12-08: "armor plates secondary, cloth secondary, glow primary, dissolve edge primary"; untested in game)
+- New p1rec/cavalier_cloth_colour.py: CD_298 / CD_298m colour mask, cloth moved from the red channel (first colour) to the green one (second colour), where the plates already are. All 12 mips; nothing else in the files changed.
+  Run after w_armor/armor_colour.py. The rider's armour and cape are not changed (plates second colour, cape first).
+- cavalier_glow.py: DissolveEdgeColor from the first colour (3 instructions changed, same addresses). Glow was already the first colour. Set up needed. Build log pkg132.log.
