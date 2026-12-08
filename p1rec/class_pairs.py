@@ -1,6 +1,6 @@
 """Owner 2026-12-08: class abilities also work in a paired class ("if a character in that class with the class abilities reclass to the
 other class, they keep the class ability ONLY in that target class"); list approved ("approve") with the additions Anatolia + The
-Godhand, Talimun + The Avatar, Anna + The Calamity, Cai / Nydine + The Cavalier; then "I missed Sirocco, add The Blade and The Avatar". 73 units, 24 pairs.
+Godhand, Talimun + The Avatar, Anna + The Calamity, Cai / Nydine + The Cavalier; then "I missed Sirocco, add The Blade and The Avatar", "remove the blade from him". 73 units, 24 pairs.
 The stub at 0x6C7014 (class_abil_patch.py) reads only the first skill of the first 必要スキル group, so a second OR group would not
 work. Per pair a new empty marker SID_[e]FW_job_<class>＋<class> goes into 所持スキル (Job field 14) of every Job that has one of the
 classes' own markers (dismounted rows too), and the units' rows ask for it in place of the old marker.
@@ -23,7 +23,7 @@ U={('BM','ET'):'ベルトラン マクシム ミカエラ シモン ムウ ナ�
  ('SS','CA'):'ディエゴ ペペ ヌッツォ チルネシュ ダヤン',('CA','SS'):'レヒネル',('SE','TR'):'ウルタンド エスメラルダ ニネ サラン',('GK','CV'):'トビヤス ライサンダー クラプカ ギルキルス',
  ('DA','AP'):'ウーシュラ レダ マーナ ミュソン',('BK','CA'):'ピーテル リリアン キロイカ',('BA','CA'):'イニオニ アスワン チェイエン',('WM','GH'):'トロイア ヨーカイ ヒョウシ',('GH','WM'):'ロン',
  ('WI','AV'):'オリンピア ソフィア オルフェウス',('OR','CV'):'ルルディヤー イオ キリーク',('SM','BL'):'ディートリヒ グザラン グラディウス',('AW','AV'):'シンラ',('AW','AV','GH'):'アナトリア',
- ('BS','ET'):'オルヘル',('SR','CV'):'セテス',('VA','AV'):'ボナパルテ',('BC','AV'):'フィアナ',('CV','SE','TR'):'イシュマール',('TK','AV'):'タリムーン',('TK','CA'):'アンナ',('CL','CV'):'カイ ヌディーヌ',('HS','BL','AV'):'シロッコ'}
+ ('BS','ET'):'オルヘル',('SR','CV'):'セテス',('VA','AV'):'ボナパルテ',('BC','AV'):'フィアナ',('CV','SE','TR'):'イシュマール',('TK','AV'):'タリムーン',('TK','CA'):'アンナ',('CL','CV'):'カイ ヌディーヌ',('HS','AV'):'シロッコ'}
 U={u:p for p,l in U.items() for u in l.split()}
 EN={'BM':'Battlemaster','ET':'The Eternal','DR':'Druid','AV':'The Avatar','CK':'Castle Knight','SS':'Shadow Seeker','CA':'The Calamity','SE':'Sentinel','TR':'The Trident','GK':'Great Knight','CV':'The Cavalier','DA':'Dancer','AP':'The Apsara','BK':'Bow Knight','BA':'Bow Adept','WM':'War Monk','GH':'The Godhand','WI':'Wiseman','OR':'Orichaldia','SM':'Swordmaster','BL':'The Blade','AW':'Awakened','BS':'Blacksmith','SR':'Seere','VA':'Valkyrium','BC':'Badhbh Cath','TK':'Trickster','CL':'Caladrius','HS':'High Savant'}
 CN={'BM':'战斗将领','ET':'永霸神将','DR':'德鲁伊','AV':'圣转神将','CK':'要塞','SS':'探影者','CA':'绝祸神将','SE':'圣枪师','GK':'英勇骑士','CV':'烈骏神将','DA':'舞者','BK':'弓骑士','BA':'宗师射手','WM':'武僧','GH':'破拳神将','WI':'贤士','OR':'奥利哈铁骑','SM':'刀剑将领','AW':'觉者','BS':'锻造师','SR':'系尔','VA':'瓦尔基里姆','BC':'巴伊波·卡哈','TK':'欺诈师','CL':'神鸵兵','HS':'高阶墓志铭'}
@@ -60,8 +60,8 @@ OWN = {'マクシム': ("[Battlemaster/The Eternal] Defeating a foe grants\nAvo+
  'イシュマール': (None, '【烈骏神将／圣枪师／岚枪神将】敌方行动阶段中，\n根据（魅力÷2）%几率发动。自己变为先攻。\n周围2格内的我方魔防+3。'),
  'ヌディーヌ': ("[Caladrius/The Cavalier] Guaranteed to hit.\nTrigger % = Mag. Can use black and white magic. Uses\nare multiplied by 2. (Doesn't stack with class's own)",
    '【神鸵兵／烈骏神将】根据魔力%几率发动。\n必定命中。可使用黑魔法与白魔法，\n使用次数变为2倍。（不与兵种自身的倍率叠加）'),
- 'シロッコ': ("[High Savant/The Blade/The Avatar] With magic, makes a\nfollow-up regardless of AS. Trigger % = Mag ÷ 2.\nIgnores the effects of foe's favorable terrain.",
-   '【高阶墓志铭／刃辉神将／圣转神将】装备魔法时，\n根据（魔力÷2）%几率发动。可无视攻速进行追击。\n若敌人处于有利地形，无视该地形的影响。'),
+ 'シロッコ': ("[High Savant/The Avatar] With magic, makes a follow-up\nregardless of AS. Trigger % = Mag ÷ 2.\nIgnores the effects of foe's favorable terrain.",
+   '【高阶墓志铭／圣转神将】装备魔法时，\n根据（魔力÷2）%几率发动。可无视攻速进行追击。\n若敌人处于有利地形，无视该地形的影响。'),
  'ボナパルテ': ("[Valkyrium/The Avatar] Multiplies black and white\nmagic uses by 2 (doesn't stack with class's own). At\nstart of unit's phase, restores a little HP to unit.",
    '【瓦尔基里姆／圣转神将】黑魔法与白魔法的\n使用次数变为2倍。（不与兵种自身的倍率叠加）\n自己的行动阶段开始时，小幅回复自己的HP。')}
 O = '/home/claude/out143/04007EF01F8AE000/'; R = O + 'Mods/romfs/'; BK = '/home/claude/p1rec/bak_clspair/'; os.makedirs(BK, exist_ok=True)
