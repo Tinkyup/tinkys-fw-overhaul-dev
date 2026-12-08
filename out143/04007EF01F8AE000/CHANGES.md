@@ -10030,3 +10030,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Order: again after mars_dragon_data.py / lyrah_dragon_data.py (they rebuild Skill.bin / AssetTable.bin from older backups).
 - Her recruit class was already Battlemaster. Saves not touched: where she is The Eternal the ability is off until she reclasses. Build log pkg111.log.
   exefs unchanged.
+
+## README rewritten as a comparison with the base game (2026-12-08; owner: "rewrite readme comparing strictly to Vanilla/base game"; text only)
+- No comparisons with older mod versions, no upgrade notes; the per-line "untested" tags became one sentence at the top that points here.
+- Numbers compared with gd/x/GameData: Job.bin (growth totals, weapon types, class unlocks), Person.bin (growths, caps), Skill.bin, Item.bin, Variable.bin,
+  Growth.bin learnsets, Reliance.bin recruit rows (Renown). The rest comes from this log.
+- Outdated lines dropped or corrected: Priest growth "lowered" (base 50, mod 60); dismounted growths (same as mounted in the base game too); +10 growths (nearly
+  every playable unit, not only added ones); Da Mina Crate (base contents; the Chaos Loot Crate has the big table); Part 2 lootboxes (gone since 1.7.7); Orpheus's voice;
+  Solel without Thanatos; Lyrah's dark-only black magic; gods only at audiences; Majide's cape; Royal Guard's range.
+- Finding: SID_FW_難易度_強化 (HP x1.5) is in every class's 敵軍スキル, and the class lists are picked by army, not by difficulty (2026-12-03 entry), so
+  enemies should have HP x1.5 on every difficulty, not only Hard. The README says "enemies". Not tested in game; nothing changed.
