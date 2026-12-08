@@ -14,6 +14,7 @@ SRC=/home/claude/out143/04007EF01F8AE000; OUT=/home/claude/deliver195
 # the retry covers any failure; a real data error fails the second run too and stops the build.
 py_retry() { python3 -X faulthandler "$@" || { rc=$?; echo "py_retry: exit $rc, running again: $1" >&2; python3 -X faulthandler "$@"; }; }
 python3 /home/claude/p1rec/check_class_abilities.py $SRC/Mods/romfs
+python3 /home/claude/p1rec/skill_loop_check.py $SRC/Mods/romfs   # a 必要 / 無効スキル loop crashes the game
 python3 /home/claude/p1rec/skill_limit_code.py --check   # 15-bit skill numbers: must be the last code script run
 python3 /home/claude/p1rec/format_check.py $SRC
 # no-outfits reference tree (input of the outfit merge)
@@ -35,6 +36,7 @@ python3 /home/claude/p1rec/pack_switch_dispos_data.py $P $ND/w/04007EF01F8AE000
 py_retry /home/claude/p1rec/pack_switch_outfit_data.py $SRC /home/claude/excl/04007EF01F8AE000 $P | tail -3
 py_retry /home/claude/p1rec/outfit_alt_data.py $P
 python3 /home/claude/p1rec/check_class_abilities.py $P/Mods/romfs
+python3 /home/claude/p1rec/skill_loop_check.py $P/Mods/romfs   # a 必要 / 無効スキル loop crashes the game
 python3 /home/claude/p1rec/format_check.py $P
 V=$(grep -m1 -o 'Version: [0-9.]*' $SRC/README.md | cut -d' ' -f2)
 if [ "$1" = release ]; then T="v$V"; else T="v${V} wip"; fi

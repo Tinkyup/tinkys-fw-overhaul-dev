@@ -9974,7 +9974,8 @@ Found by comparing every hub table and message file against the game's regular r
 ## Patch-Up / Brave-Assist / Caretaker Stance: +1 range on the base or the prestige ability (2026-12-07; owner: "approve on the stances (just make them add +1 range on whichever personal they have at the time - if have base then 2->3 if have prestige the 3->4)"; untested in game)
 - New p1rec/stance_range.py (backups bak_stancerange/; run after prestige_data.py / prestige_skills.py; design in its docstring): 3 hidden
   rows SID_[e]FW_P_x[構え] (range 4, need the prestige row, switch its own range-3 aura off), granted by the stance's status next to the ＋ tier.
-- Checked in code: 必要 / 無効スキル only test the unit's skill bit set (0x849E00), so the two rows naming each other is no loop. Not checked: a
+- WRONG, caused a crash (fixed 2026-12-08, see "Stance crash"): "必要 / 無効スキル only test the unit's skill bit set (0x849E00), so the two rows
+  naming each other is no loop". Not checked: a
   passive with a minimum range (no game aura has one), so a 4-only ring was not used.
 - Text EN / CN: "by 1 space", naming both abilities; 引数0 2 -> 3. Skill.bin diff: 3 new rows and 10 cells; 53 rows renumbered by
   skill_number_fix.py, pad still 4095. Second run identical. No save change needed. Build log pkg106.log. No exefs change.
@@ -10104,3 +10105,13 @@ Found by comparing every hub table and message file against the game's regular r
   such skill (stand-ins for a missing character, for example) count as normal enemies. Order: enemy_growth_restore.py, then this.
 - p1rec/enemy_switch_code.py (previous .before_marker.py): no longer subtracts +0x22E from own growths with Original Difficulty ON (the +10 is gone).
 - Read back; only the two code scripts' words differ; second run identical.
+
+## Stance crash: Patch-Up / Brave-Assist / Caretaker Stance with the prestige ability (owner 2026-12-08: "game crashes whenever someone uses aura extending art (diego with caretaker stance)"; fix untested in game)
+- In the released 1.9.2 and 1.9.3. Crash log: 0x849E00 <-> 0x855580 until the stack was full. 0x849E00 also evaluates the own 必要 / 無効スキル of every
+  listed skill the unit has; the prestige row and the stance's range-4 row named each other. Only with the Lv 100 prestige ability.
+- p1rec/stance_range.py (previous .before_loop.py): the prestige row is now a marker (timing 0, no range) that co-learns the new hidden aura
+  SID_[e]FW_P_x[周囲] (3 spaces); the stance's SID_[e]FW_P_x[構え] (4 spaces) switches that aura off. Same layout as SID_FW_P_闇呼び.
+- Checked on the data with a model of 0x849E00, all three families: base 2, base + stance 3, prestige 3, prestige + stance 4. Skill.bin: 3 new rows,
+  15 cells in the 3 prestige rows, skill numbers reassigned by skill_tiers_fix.py. Second run identical.
+- New p1rec/skill_loop_check.py in package.sh (source and pack): stops the build on any such loop. Old Skill.bin: these three; base game: none; now: none.
+  Build log pkg119.log. No exefs change.

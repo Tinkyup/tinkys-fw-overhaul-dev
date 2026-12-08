@@ -1,8 +1,10 @@
 """Owner 2026-12-07: "approve on the stances (just make them add +1 range on whichever personal they have at the time - if have base
 then 2->3 if have prestige the 3->4)". Patch-Up / Brave-Assist / Caretaker Stance (Ultand, Gaitz, Diego).
-Base: unchanged, the stance status grants the + tier (3 spaces). Prestige: the status also grants a hidden row
-SID_[e]FW_P_x[構え] = clone of the prestige row with 外射程 4, 種類 0, 習得優先 0, 必要スキル = the prestige row; the prestige row gets it in
-無効スキル, so only one of the two auras runs (both tests read the unit's skill bit set: 0x849E00).
+Base: unchanged, the stance status grants the + tier (3 spaces). Prestige: the prestige row is a marker (timing 0, no range) that
+co-learns the hidden aura SID_[e]FW_P_x[周囲] (range 3); the status also grants SID_[e]FW_P_x[構え] (range 4). Both need the marker;
+[周囲] has [構え] in 無効スキル, so only one aura runs. Layout as SID_FW_P_闇呼び.
+Never let two rows name each other in 必要 / 無効スキル: 0x849E00 evaluates the named skill's own lists too, so it recurses until the
+stack is full (crash 2026-12-08, first version of this script: stance_range.before_loop.py). Checked by skill_loop_check.py.
 Text USen / CNzh: "by 1 space". Backups bak_stancerange/ (first run). Idempotent. Runs skill_tiers_fix.py and check_class_abilities.py.
 Order: after prestige_data.py / prestige_skills.py (they rebuild the prestige rows)."""
 import sys, os, shutil, subprocess, struct, zstandard
@@ -16,13 +18,20 @@ FAM = {'応急手当': ('FirstAidFormation', 'Patch Up', 'Prestige Triage', '急
        '用心棒': ('BodyguardFormation', 'Caretaker', 'Prestige Caretaker', '保镖')}
 S = SK(P); NEW = []
 for x, t in FAM.items():
-    pr, new, st, art = 'SID_FW_P_' + x, 'SID_[e]FW_P_%s[構え]' % x, 'SID_[e]%sの構え[効果]' % x, 'SID_%sの構え' % x; NEW.append(new)
-    assert S.get('SID_' + x, 47) == 2 and S.get('SID_%s＋' % x, 47) == 3 and S.get(pr, 47) == 3 and S.get(pr, 46) == 1
-    if new not in S.rows: S.clone(pr, new)
-    S.num(new, 8, 0); S.num(new, 12, 0); S.num(new, 47, 4)
-    if S.get(new, 30) != [[pr]]: S.nested(new, 30, [[pr]])
-    if [new] not in S.get(pr, 31): S.nested(pr, 31, S.get(pr, 31) + [[new]])
-    if S.get(new, 31) != [['SID_個人スキル無効']]: S.nested(new, 31, [['SID_個人スキル無効']])
+    pr, new, st, art = 'SID_FW_P_' + x, 'SID_[e]FW_P_%s[構え]' % x, 'SID_[e]%sの構え[効果]' % x, 'SID_%sの構え' % x; near = 'SID_[e]FW_P_%s[周囲]' % x; NEW += [new, near]
+    assert S.get('SID_' + x, 47) == 2 and S.get('SID_%s＋' % x, 47) == 3 and (S.get(pr, 46), S.get(pr, 47)) in ((1, 3), (0, 0))
+    for k in (new, near):
+        if k not in S.rows: S.clone(pr if S.get(pr, 47) else new, k)
+    for k, far, off in ((new, 4, []), (near, 3, [[new]])):
+        S.num(k, 8, 0); S.num(k, 12, 0); S.num(k, 19, 14); S.num(k, 46, 1); S.num(k, 47, far)
+        if S.get(k, 30) != [[pr]]: S.nested(k, 30, [[pr]])
+        if S.get(k, 31) != [['SID_個人スキル無効']] + off: S.nested(k, 31, [['SID_個人スキル無効']] + off)
+        if S.get(pr, 120) and S.get(k, 120) != S.get(pr, 120): S.strs(k, 120, S.get(pr, 120))
+    assert S.get(new, 120) and S.get(new, 120) == S.get(near, 120)
+    for j in (19, 46, 47): S.num(pr, j, 0)
+    if S.get(pr, 120): S.strs(pr, 120, [])
+    if S.get(pr, 119) != [near]: assert not S.get(pr, 119); S.strs(pr, 119, [near])
+    if S.get(pr, 31) != [['SID_個人スキル無効']]: S.nested(pr, 31, [['SID_個人スキル無効']])
     if S.get(st, 119) != ['SID_%s＋' % x, new]: S.strs(st, 119, ['SID_%s＋' % x, new])
     for k in (st, art):
         if S.get(k, 3) != ['3']: S.strs(k, 3, ['3'])
@@ -36,11 +45,11 @@ for n, lang in enumerate(('USen', 'CNzh')):
             assert n == 0 or not any(z.isascii() and z.isalpha() for z in v[n])
             M.texts[M.labels[lab]] = v[n].encode() + b'\0'
     open(p, 'wb').write(zstandard.ZstdCompressor(level=19).compress(M.encode()))
-for s in (['skill_tiers_fix.py'], ['check_class_abilities.py', R]):
+for s in (['skill_tiers_fix.py'], ['check_class_abilities.py', R], ['skill_loop_check.py', R]):
     r = subprocess.run([sys.executable, '/home/claude/p1rec/' + s[0]] + s[1:], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-800:]
     print(r.stdout.strip()[-400:])
 A, B = SK(BK + 'GameData_Skill.bin'), SK(P); num = lambda T, k: struct.unpack_from('<H', T.K.data, T.o(k) + 0x16)[0]
-assert set(B.rows) - set(A.rows) == set(NEW) and not set(A.rows) - set(B.rows)
+assert set(NEW) <= set(B.rows) - set(A.rows) and not set(A.rows) - set(B.rows)
 for k in B.rows:
     if k and k in A.rows:
         for j in range(len(B.F)):
