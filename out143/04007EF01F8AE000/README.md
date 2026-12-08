@@ -203,7 +203,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
   - Side stories, strongman duels, skirmishes and every dungeon visit scale as well.
   - Enemies can go past level 99, up to 255.
 - **HP ×1.5 on Hard** (up to 255), only while Original Difficulty is OFF. Normal has no HP bonus, like the base game. Characters who can join your army don't get it.
-- **Growths:** generic human enemies grow at a total of 300 / 350 / 400 by class tier, and monsters at 400 / 450 / 500 by size (base: roughly 260 to 300). Named human enemies keep the base game's growths.
+- **Growths:** enemies have the base game's growths, with three exceptions: generic Shadow Seekers have Spd 35 (base: 55), and the Balor dragon and the Underworld Pillar have growths (base: none).
 - **Class skills:** enemies in intermediate classes get one extra skill and those in higher classes two, by class (for example Counterflurry and Dexterity Fend for Swordmasters).
 - **Evasion** triggers at a flat 10% for enemies.
 - **Hard bosses:** every chapter boss has one extra skill that fits their class.
@@ -234,7 +234,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 - The Flame Lords have their Blaze relics from the start, except Dietrich, who gets his from the story.
 
 **Elite Enemies:**
-- **Stats match your team.** At the start of turn 1, every human enemy's Str-to-Res total is set to the average of the units you deployed, gear included, and HP scales with it. Map level offsets and the Enemy Level Bonus count on top. Reinforcements and command battles are matched too; monsters aren't.
+- **Stats match your team.** At the start of turn 1, every enemy's Str-to-Res total is set to the average of the units you deployed, gear included, and HP scales with it. Monsters are only ever raised to it, and the Underworld Pillar is left alone. Map level offsets and the Enemy Level Bonus count on top. Reinforcements, skirmishes, dungeons and command battles are matched too.
 - **Guests match too:** a guest below that average is raised to it, never lowered.
 - **Classes:** at least intermediate from Lv 20, advanced from Lv 35, master from Lv 45. Named characters with their own level list keep their class.
 - **Weapons:** bronze from Lv 5, iron 15, Da Mina 30, silver 40, then silver +1 / +2 / +3 at 50 / 55 / 60. Unique weapons and drops stay.

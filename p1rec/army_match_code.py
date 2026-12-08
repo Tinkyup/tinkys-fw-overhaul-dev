@@ -20,6 +20,9 @@ match and level offsets + the Enemy Level Bonus boon add on top, monsters not ma
 5. Guests (owner 2026-12-08: "guest units are now too underpowered"; choice "Match to your army"): player-side persons without the roster
    flag are raised to A (no level offset, no boon), never lowered: army 0 at 1., rows spawned at 0x74235C while a turn runs, and the
    not-enemy requests of a command battle. Monster classes (summons) and roster persons are skipped as above. Army 3 (AI allies) is not.
+6. Monsters (owner 2026-12-08: "Make skirmishes and dungeons match stats too for enemies . You can restore all growths in that case"): enemies whose
+   class rank is 0 are matched too, on every map, but only ever raised ([sp+0x54] = 1: Balor's dragon is above A), and not when their own Spd is 0
+   (Underworld Pillar: everything would go into Def / Res). Guests of rank 0 (your summons) are still skipped. Previous .before_monsters.py.
 In place; records bak_armymatch/written.json, replaced word replaced.json. Run after power_code.py / eshmel_level_code.py."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -91,7 +94,8 @@ CV = PRO('CV') + ['mov w20,#0', 'mov w21,#0', 'adrp x8,0x2256000', 'ldrb w9,[x8,
      ('L', 'CVd'), 'cbz w21,{CVz}', 'udiv w0,w20,w21', 'b {CVo}', ('L', 'CVz'), 'mov w0,#0', ('L', 'CVo')] + EPI
 # MA(x0 unit, w1 = A, w2 = 1 for a guest: target A without offsets, only ever raised). x19 unit, w20 target, x21 person, w22 loop, w23 offset, w24 N (no gear), w25 G (gear) / growth, w26 old max HP
 MA = PRO('MA') + ['str w2,[sp,#0x50]', 'cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,x0', 'mov w20,w1', 'ldr x21,[x19,#0x188]', 'cbz x21,{MAo}',
-     'ldrb w8,[x21,#0x31]', 'and w8,w8,#1', 'cbnz w8,{MAo}', 'ldr x8,[x19,#0x190]', 'cbz x8,{MAo}', 'ldrb w8,[x8,#0x31]', 'cbz w8,{MAo}',
+     'ldrb w8,[x21,#0x31]', 'and w8,w8,#1', 'cbnz w8,{MAo}', 'ldr x8,[x19,#0x190]', 'cbz x8,{MAo}', 'ldrb w8,[x8,#0x31]', 'cbnz w8,{MAj}', 'cbnz w2,{MAo}',
+     ('L', 'MAj'), 'cmp w8,#0', 'cset w8,eq', 'str w8,[sp,#0x54]',
      'ldr x8,[x19,#0x198]', 'cbnz x8,{MAo}', 'ldrb w8,[x19,#0x324]', 'cbnz w8,{MAo}',
      # level offset
      'ldr w8,[sp,#0x50]', 'cbnz w8,{MAs}', 'mov w23,#0', 'ldrb w8,[x21,#0x1ba]', 'cbnz w8,{MAb}', 'ldrsb w23,[x21,#0x1bb]',
@@ -105,9 +109,9 @@ MA = PRO('MA') + ['str w2,[sp,#0x50]', 'cbz x0,{MAo}', 'cbz w1,{MAo}', 'mov x19,
      'mov w24,#0', 'mov w25,#0', 'mov w22,#1',
      ('L', 'MAl'), 'strb w22,[sp,#0x60]'] + STAT('x19', 0) + ['add w24,w24,w0', 'add x8,sp,#0x68', 'strh w0,[x8,w22,uxtw #1]',
      'strb w22,[sp,#0x60]'] + STAT('x19', 1) + ['add w25,w25,w0', 'add w22,w22,#1', 'cmp w22,#8', 'b.lo {MAl}',
-     'cbz w24,{MAo}',
+     'cbz w24,{MAo}', 'ldr w8,[sp,#0x54]', 'cbz w8,{MAp}', 'ldrh w8,[sp,#0x70]', 'cbz w8,{MAo}', ('L', 'MAp'),
      # own total wanted = target - gear part, within N/4 .. 4N
-     'sub w8,w25,w24', 'sub w20,w20,w8', 'ldr w9,[sp,#0x50]', 'cbz w9,{MAk}', 'cmp w20,w24', 'b.le {MAo}', ('L', 'MAk'), 'lsr w9,w24,#2', 'add w9,w9,#1', 'cmp w20,w9', 'csel w20,w9,w20,lt',
+     'sub w8,w25,w24', 'sub w20,w20,w8', 'ldp w9,w8,[sp,#0x50]', 'orr w9,w9,w8', 'cbz w9,{MAk}', 'cmp w20,w24', 'b.le {MAo}', ('L', 'MAk'), 'lsr w9,w24,#2', 'add w9,w9,#1', 'cmp w20,w9', 'csel w20,w9,w20,lt',
      'lsl w9,w24,#2', 'cmp w20,w9', 'csel w20,w9,w20,gt', 'mov w22,#0',
      ('L', 'MAw'), 'add x8,sp,#0x68', 'ldrh w9,[x8,w22,uxtw #1]', 'mul w10,w9,w20', 'add w10,w10,w24,lsr #1', 'udiv w10,w10,w24', 'sub w10,w10,w9',
      'add x8,x19,w22,uxtw #1', 'ldrsh w9,[x8,#0x1d4]', 'add w10,w10,w9', 'mov w9,#0xff', 'cmp w10,w9', 'csel w10,w9,w10,gt',

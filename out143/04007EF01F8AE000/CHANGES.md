@@ -10079,3 +10079,14 @@ Found by comparing every hub table and message file against the game's regular r
 - Skirmish: all its units are put on the map at map start (0x727654 -> 0x73DF60 -> 0x744700), so the turn 1 hook 0x72923C covers them.
 - Dungeon encounter: 0xDBC720 adds your party (0xED4230: type 0, +0x4C bit 0, the entries CV averages) and the enemies; 0xDBA6C0 builds each enemy with
   0x1051820, which holds the command battle hook 0x1052884. Monsters are not matched in either; the phantoms' 相対成長 (+10) is added on top.
+
+## Monsters matched to your army too; enemy growths back to the base game's (owner 2026-12-08: "Make skirmishes and dungeons match stats too for enemies . You can restore all growths in that case"; untested in game)
+- p1rec/army_match_code.py (previous .before_monsters.py; 611 words): enemies with a rank 0 class are matched as well, on every map (story maps too: with
+  the base growths they would otherwise be far weaker than before). Only ever raised; skipped when their own Spd is 0 (Underworld Pillar).
+  Your summons are still skipped. Gate unchanged (Elite Enemies ON + a route clear). Read back; only this script's words differ; second run identical.
+- New p1rec/enemy_growth_restore.py (backups bak_growthrestore/): 120 Job rows (fields 56-63) and 196 Person rows (87-96) back to the base game's values.
+  Not restored: Balor's dragon and the Underworld Pillar (no growths in the base game), Shadow Seeker Spd 35 (base 55; same share as the 50 before; that
+  line moved here from avo_tuning.py, previous .before_restore.py), your summons. Run last, after enemy_tiers.py / enemy_growth_lower.py.
+- Estimates at Lv 122 with an army average of 613 (unmatched with the old growths -> matched): wolf total 446 -> 613; small Atlas Bear Spd 135 -> 196; Roc Spd
+  148 -> 185; large Titanis Def 163 -> 197; Giant HP 183 -> 255. Hard's HP x1.5 comes on top (max 255).
+- Without Elite Enemies or a route clear, enemies are weaker than in 1.9.3. Army 3 (AI allies) is not matched, so its generic units are weaker too.
