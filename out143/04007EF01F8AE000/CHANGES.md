@@ -10435,3 +10435,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Run: capework/cape_grow_run.sh (always from the game's models). Updating over an older install: the old files CD/115 and CD/117 must go, or the old cape values stay.
 - armour_col.py, The Cavalier (CD_298 / 298m) tuned again: Loc_C_HipCol [0.40, -0.20], Jnt_L/R_Hip radius 0.32. In the model Seteth there 13 -> 0 %, Eshmel f and m 0 %.
   Still visible in the model: a small tip of the rear plate through Tobias's Part 3 cape on The Cavalier.
+
+## Halvin's Part 3 outfit: sleeves stay round the forearms (owner 2026-12-08: "what about halvin in battlemaster. the sleeves clip etc"; untested in game; after 1.9.8)
+- CD_054y: the sleeve ends are four loose flaps per arm (Gl / Hl / Il / Jl and right) with collision off and no bend limits, so with raised arms (fist stance, punches) they hang through the forearm.
+- Sleeve flaps: cloth_use_capsule 1, cloth_radius 0.02, y and z bend limits +-20 degrees (the game's sleeves on CD_113 have the same setup with 30). Skirt flaps (El / Er / Fl / Fr): collision only, radius 0.02.
+- Cloth model, 12 poses of the Battlemaster's animation sets: sleeve vertices inside the forearm 7-12 -> 2-5 %; skirt inside the thighs, fist idle 15 -> 1 %, critical hit (start) 11 -> 11 %.
+- The model file is used in every class, the hub and cutscenes wherever he wears this outfit. Gauntlet models still overlap the wide sleeves. Part 1 outfit CD_054: clean in the same poses, not changed.
+- Run: capework/halvin_sleeves.sh (always from the game's model). cape_eshmel_grow.py: new option --limit A; output for the other capes unchanged.

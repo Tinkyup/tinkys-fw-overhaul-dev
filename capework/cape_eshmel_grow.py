@@ -22,12 +22,14 @@ section 3 (0x120 zero bytes, a runtime placeholder) and section 4; every section
 sections relocate against the file base, and the pointers are listed under section 0 like the others.
 --collide R (2026-12-08): collision only. Every cape joint keeps all its own records (cloth_param, limits ...); it gets
 cloth_use_capsule 1 and a cloth_radius of at least R. Movement values stay the game's.
-Usage: cape_eshmel_grow.py [--collide R] SRC DST CHAIN_TAG...   (CHAIN_TAG e.g. '__Mt_' matched against bone names)"""
+--collide R --limit A: also bend limits of +-A degrees (y and z) on every named joint, as the game's sleeves on CD_113 have (30).
+Usage: cape_eshmel_grow.py [--collide R [--limit A]] SRC DST CHAIN_TAG...   (CHAIN_TAG e.g. '__Mt_' matched against bone names)"""
 import sys, struct, re, os, zstandard
 sys.path.insert(0, '/home/claude/capework')
 import skl, ud, resdic
-COLL = None
+COLL = LIMIT = None
 if sys.argv[1] == '--collide': COLL = float(sys.argv[2]); del sys.argv[1:3]
+if sys.argv[1] == '--limit': assert COLL is not None; LIMIT = float(sys.argv[2]); del sys.argv[1:3]
 src, dst, pats = sys.argv[1], sys.argv[2], sys.argv[3:]
 d = skl.load(src); B, _, _ = skl.bones(d)
 assert d[:4] == b'FRES' and struct.unpack_from('<I', d, 0x1C)[0] == len(d)
@@ -56,7 +58,7 @@ chains = {}
 for b in cape: k, n = chain(b); chains.setdefault(k, []).append((n, b))
 cur = {b['name']: {n: (t, v) for n, t, v, _ in ud.userdata(d, b['off'])} for b in cape}
 roots = [k for k, js in chains.items() if 'cloth_param' in cur[min(js, key=lambda x: x[0])[1]['name']]]
-assert len(roots) <= 1, roots
+assert len(roots) <= 1 or COLL is not None, roots
 first = roots[0] if roots else None
 LIM = ('cloth_y_limited', 'cloth_y_angle', 'cloth_z_limited', 'cloth_z_angle')
 plan = {}
@@ -66,6 +68,7 @@ for k, js in chains.items():
         dep = n - top; old = cur[b['name']]
         if COLL is not None:
             recs = [(nm, t, v) for nm, (t, v) in old.items() if nm not in ('cloth_use_capsule', 'cloth_radius')]
+            if LIMIT: recs = [r for r in recs if r[0] not in LIM] + [('cloth_y_limited', 0, [1]), ('cloth_y_angle', 1, [-LIMIT, LIMIT]), ('cloth_z_limited', 0, [1]), ('cloth_z_angle', 1, [-LIMIT, LIMIT])]
             plan[b['name']] = recs + [('cloth_use_capsule', 0, [1]), ('cloth_radius', 1, [max(COLL, old.get('cloth_radius', (1, [0]))[1][0])])]
             continue
         if k == first and dep == 0:
