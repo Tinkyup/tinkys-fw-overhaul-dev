@@ -10167,3 +10167,10 @@ Found by comparing every hub table and message file against the game's regular r
   Channels; other weapons, magical attacks and gambits as before. No other IPS word changed; second run identical; skill_limit_code.py --check ok.
 - Effects that change the foe's defence for one attack count half here. Not checked: whether a detailed forecast panel still lists only Def.
 - Weapon and Thoron Gauntlet help rewritten (EN / CN). Order: after smyrnos_text.py. Build log pkg124.log. exefs changed: Set up needed.
+
+## Leda's Overblaze Avo+50 when she can't counter (owner 2026-12-08: "Leda did not get the overblaze boost when she uses control over blaze to enter over blaze"; untested in game)
+- Her SID_[e]FW_OB_Leda_combat needed own strikes (1026 >= 1 on 対象 3), so it was off in any combat where she can't strike. New p1rec/overblaze_leda_avo.py
+  (bak_obledaavo/): tests the foe's strikes, as the game's Steadfast. One cell.
+- Checked in code: Manage Blaze / Underworld Madness (効果 34) and a filled gauge (効果 33) both enter through 0x6CCF50 -> 0x6CBD20, which adds SID_ブレイズ中 and
+  refreshes the stats (0x6CF3B0 -> 0x6C60F0). No difference found for Cha x1.5. Not confirmed that the Avo is what the owner missed.
+- Same test, not changed: SID_[e]FW_Anatolia (Meridian Surge, Avo+15 / Atk+4). Build log pkg125.log. No exefs change by this script.
