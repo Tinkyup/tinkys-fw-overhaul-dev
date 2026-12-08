@@ -10040,3 +10040,24 @@ Found by comparing every hub table and message file against the game's regular r
   Solel without Thanatos; Lyrah's dark-only black magic; gods only at audiences; Majide's cape; Royal Guard's range.
 - Finding: SID_FW_難易度_強化 (HP x1.5) is in every class's 敵軍スキル, and the class lists are picked by army, not by difficulty (2026-12-03 entry), so
   enemies should have HP x1.5 on every difficulty, not only Hard. The README says "enemies". Not tested in game; nothing changed.
+
+## Enemy HP x1.5: Hard only, only with Original Difficulty OFF (owner 2026-12-08; untested)
+- Found in code: the bonus never worked. Stat multipliers are summed only by 0x902540 (one caller, 0x6C8CA8), which takes skills with
+  タイミング (Skill +0x73) == 2; SID_FW_難易度_強化 has 0 (so did the older SID_難易度_強化 edits). Its x1.25 / x1.2 stats (until
+  2026-12-07) never applied either. Nothing in the skill loader changes +0x73. Corrects the finding in the README entry above.
+- Not fixed through the skill: the class lists depend on the army, not the difficulty, and max HP would rise after current HP is set.
+- p1rec/pack_switch_dispos_code.py (previous .before_hardhp.py; in place, 298 -> 332 words): new HPX, called after the Enemy Level
+  Bonus on Hard (HC / HD) and for SID_難易度_無効 units when the difficulty byte is not 0 (IA / IB, which now also run with the boon
+  at 0): Original Difficulty OFF and no roster flag -> half of the HP without gear is added to the stat block +0x1D4 (max 255);
+  the game's HP fix-up then raises current HP. Roster persons are skipped so nobody joins with the bonus. Elite Enemies' stat
+  matching scales HP from that raised value. IPS read back; only this script's words differ; second run identical.
+- The skill row and the class entries stay in the data; they do nothing.
+- README: HP line; the "hidden Hit +30 on Hard" claim removed (that grant is on the unused Lunatic branch, see 2026-12-07).
+
+## Add-on for the RNC Classes Pack: growths and stat caps (owner 2026-12-08: "sure"; untested)
+- addons/classes_pack_balance.py -> addons/Classes Pack Balance/ and addons/Classes Pack Balance.zip (separate from the pack, not in the
+  release zip): a RuntimePatcher manifest that patches the pack's 14 Job rows: growth totals 60 / 80 / 100 / 140 by rank, stat caps 255 (the
+  runtime writes 99), and the packed base-game enemy growths of the cloned class (fields 65 / 76).
+- Compatibility with the five mods in Compatibility/ (RuntimePatcher 0.5.1, QoL, Classes Pack, Underworld Aura, FEFW_SE), read from files and
+  code, not run: no clashing IDs or files; all plugins read the skill-index width from 0x849660. One shared hook address: FEFW_SE's
+  map_phase_start 0x72923C = army_match_code.py's S1 (FEFW_SE has a check that skips it). Not changed.

@@ -202,7 +202,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Levels follow your army.** The base game also uses the average of your 10 highest-level units, but holds it inside a range for each chapter. The mod removes that range.
   - Side stories, strongman duels, skirmishes and every dungeon visit scale as well.
   - Enemies can go past level 99, up to 255.
-- **HP ×1.5** for enemies. The base game has no HP bonus; on Hard it gives enemies a hidden Hit+30, which the mod removes.
+- **HP ×1.5 on Hard** (up to 255), only while Original Difficulty is OFF. Normal has no HP bonus, like the base game. Characters who can join your army don't get it.
 - **Growths:** generic human enemies grow at a total of 300 / 350 / 400 by class tier, and monsters at 400 / 450 / 500 by size (base: roughly 260 to 300). Named human enemies keep the base game's growths.
 - **Class skills:** enemies in intermediate classes get one extra skill and those in higher classes two, by class (for example Counterflurry and Dexterity Fend for Swordmasters).
 - **Evasion** triggers at a flat 10% for enemies.

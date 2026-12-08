@@ -96,14 +96,25 @@ chk(0x6d8480, 'mov x19, x0'); chk(0x6d931c, 'mov x19, x0')
 # no bonus at all (0x6D84EC / 0x6D938C 'cbnz w8' -> HP fix-up); only Lunatic reaches the 強化 branch, so HA / HB and the old
 # 'cmp w8,#2' in IA / IB never ran in play. HC / HD replace those cbnz: Hard -> boon levels + stats, then the HP fix-up.
 # Previous version .before_hardidx.py.
+# Owner 2026-12-08: "Enemy HP x1.5 should be Hard only, only when Original difficulty is OFF". The skill row SID_FW_難易度_強化 never
+# worked: 0x902540 (the only stat sum, one caller) takes rows with タイミング (+0x73) == 2, that row has 0. HPX does it here instead:
+# Original Difficulty OFF and the person without the roster flag (+0x31 bit 0: may be / become your real unit, as army_match_code.py):
+# half of the HP without gear (0x6DEC50 flag 0, after the boon's levels) goes into the stat block +0x1D4 (as 0x6D8F40, max 255).
+# Both callers then run the game's HP fix-up, so current HP rises too. Called on Hard (HC / HD) and for SID_難易度_無効 units
+# when the difficulty byte is not 0 (IA / IB). Normal and the unused Lunatic branch: nothing. Previous version .before_hardhp.py.
 def IMM(t, cont, out, hp, ELVA, pre):
     return [('L', t), 'and w9,w0,#1', 'cbnz w9,{%sy}' % t, 'b @%#x' % cont,
-            ('L', t + 'y'), 'ldrb w8,[x19,#0x270]', 'cbz w8,{%so}' % t, 'bl @%#x' % ELVA, 'cbz w16,{%so}' % t] + pre + [
-            'mov x0,x19', 'bl @0x6dec50', 'mov w20,w0'] + LV(t) + [
-            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', 'b @%#x' % hp, ('L', t + 'o'), 'mov w0,#1', 'b @%#x' % out]
+            ('L', t + 'y'), 'ldrb w8,[x19,#0x270]', 'cbz w8,{%so}' % t] + pre + [
+            'mov x0,x19', 'bl @0x6dec50', 'mov w20,w0', 'bl @%#x' % ELVA, 'cbz w16,{%sh}' % t] + LV(t) + [
+            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'h'), 'bl {HPX}', 'b @%#x' % hp, ('L', t + 'o'), 'mov w0,#1', 'b @%#x' % out]
 def HARD(t, normal, hp, ELVA):
     return [('L', t), 'cbnz w8,{%sy}' % t, 'b @%#x' % normal, ('L', t + 'y'), 'bl @%#x' % ELVA, 'cbz w16,{%so}' % t] + LV(t) + [
-            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'o'), 'b @%#x' % hp]
+            'mov x0,x19', 'mov w1,w16', 'bl @0x6d8f40', ('L', t + 'o'), 'bl {HPX}', 'b @%#x' % hp]
+def HPX(SWDA):
+    return [('L', 'HPX'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'ldr x8,[x19,#0x188]', 'cbz x8,{HPo}', 'ldrb w8,[x8,#0x31]',
+            'and w8,w8,#1', 'cbnz w8,{HPo}', 'bl @%#x' % SWDA, 'cbnz w16,{HPo}', 'strb wzr,[sp,#0x18]', 'add x1,sp,#0x18', 'mov x0,x19',
+            'mov w2,#0', 'bl @0x6dec50', 'cmp w0,#0', 'b.le {HPo}', 'ldrsh w8,[x19,#0x1d4]', 'add w8,w8,w0,lsr #1', 'mov w9,#0xff',
+            'cmp w8,w9', 'csel w8,w9,w8,gt', 'strh w8,[x19,#0x1d4]', ('L', 'HPo'), 'ldp x29,x30,[sp],#0x20', 'ret']
 chk(0x6d84d8, 'bl #0x6dec50'); chk(0x6d84e0, 'mov w20, w0'); chk(0x6d84e4, 'cmp w8, #2'); chk(0x6d84e8, 'b.eq #0x6d851c')
 chk(0x6d84ec, 'cbnz w8, #0x6d8a4c'); chk(0x6d84f0, 'mov w0, #0x2a'); chk(0x6d8a4c, 'add x1, x29, #0x1c'); chk(0x6d8a60, 'subs w8, w0, w20')
 chk(0x6d9378, 'bl #0x6dec50'); chk(0x6d9380, 'mov w20, w0'); chk(0x6d9384, 'cmp w8, #2'); chk(0x6d9388, 'b.eq #0x6d93bc')
@@ -128,7 +139,7 @@ labels, c2 = G.assemble(it); code.update(c2)
 G2 = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000)
 PA = ['add x1,x29,#0x1c', 'mov w2,#1', 'strb wzr,[x29,#0x1c]']; PB = ['sub x1,x29,#4', 'mov w2,#1', 'sturb wzr,[x29,#-4]']
 l2, c3 = G2.assemble(IMM('IA', 0x6d84c8, 0x6d8abc, 0x6d8a4c, labels['ELV'], PA) + IMM('IB', 0x6d9368, 0x6d94f0, 0x6d9480, labels['ELV'], PB) +
-                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELV']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']))
+                     HARD('HC', 0x6d84f0, 0x6d8a4c, labels['ELV']) + HARD('HD', 0x6d9390, 0x6d9480, labels['ELV']) + HPX(labels['SWD']))
 assert not set(c3) & set(code); code.update(c3); labels.update(l2)
 code[0x6bb14c] = b(0x6bb14c, labels['DA'], False)
 code[0x6bb24c] = b(0x6bb24c, labels['DB'], True)
