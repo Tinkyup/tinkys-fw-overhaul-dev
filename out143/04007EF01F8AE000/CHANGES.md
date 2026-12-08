@@ -10206,3 +10206,9 @@ Found by comparing every hub table and message file against the game's regular r
   HP..Res of the summon scaled by one ratio (1/4 .. 8), up or down. No boon gate, any side. % in Person.bin field 96 (enemy_named.py, previous .before_summon.py), 4 cells.
 - Checked in a small interpreter: summoner total 217 -> 173 / 174 (80%, scaled up / down), 217 (100%); other persons unchanged. Build log pkg128.log. Set up needed.
 - Order: after beckon_code.py, then skill_limit_code.py.
+
+## Guarding pose during defensive stances (owner 2026-12-08: "when unit uses defensive stances, they should enter guarding idle animation until the effect is over"; untested in game)
+- New p1rec/stance_idle_code.py (bak_stanceidle/; design in its docstring): 117 words. 0x81F600: a unit with the status of Defense / Resist / Bulwark Stance idles in GuardLoop
+  on the map (Omen and Break go first, low HP after). 0x820128: GuardLoop can be replaced by a normal idle. 0x6E0F64: idle refresh when a status runs out at phase start.
+- The arts need infantry; the base game has GuardLoop clips for all foot weapon types. Patch-Up / Brave-Assist / Caretaker Stance and Clear Mind are not included.
+- Checked in a small interpreter; second run identical; skill_limit_code.py --check ok. Build log pkg128.log. Set up needed. Order: after summon_match_code.py, then skill_limit_code.py.
