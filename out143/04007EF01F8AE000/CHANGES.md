@@ -10274,3 +10274,8 @@ Found by comparing every hub table and message file against the game's regular r
 ## Lechner, Mars, Fortuna: primary and third colours swapped (owner 2026-12-08: "swap their primary and tertiary"; untested in game)
 - New p1rec/colour_swap13.py (bak_swap13/): AssetTable rows AID_レヒネル (373332 <-> 6A58A2), AID_マーズ (344C64 <-> A85643), AID_フォトナ (CF885A <-> EBEB70), both AssetTable.bin files, 18 bytes each. Second run identical.
 - The fixed scene rows are unchanged. Their own outfits have no colour mask for the unit colours (the masks in CD_004 / CD_008 are body markings, Skin_Make). Build log pkg138.log. No exefs change.
+
+## Divine glow folder: blue-green at the faint ends of the particles (owner 2026-12-08: "why do they have a bit of blueish green at the end of their glows"; fix untested in game)
+- Likely cause: the particles' texture laser_smoke_noise_rainbow_00 is coloured (blue faint areas, coloured fringes). The game's pure green tint hid that; the white constants + unit colour let it through. Shader itself not read.
+- divine_glow.py: that texture in the folder's ModelSet.ptcl -> grey, from its green channel (what the game's green showed); alpha unchanged; mean error 1.5 / 255. The _Red sets in the file share the texture: still red, slightly different brightness pattern.
+- The code patch is byte-identical. Second run identical. Build log pkg138.log. No exefs change.

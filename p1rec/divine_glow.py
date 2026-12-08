@@ -1,6 +1,6 @@
 """Owner 2026-12-08: "Can divine class particle effect take the unit's color like the mount". Option folder 'Divine Glow Follows Colors' (code patch + one particle file).
 The divine classes' particles are Model_Legend_HandA / LineA / LineB / RoundA / RadialA / RadialB (AssetTable アセット情報, オーラ詳細), all in Effect/Particle/ModelSet.ptcl, coloured by three
-constants (emitter data +0x3C0 / +0x3D0 / +0x3E0: green; the game's own _Red copies differ only there). File: those RGB -> white in the six green sets, alpha and everything else unchanged.
+constants (emitter data +0x3C0 / +0x3D0 / +0x3E0: green; the game's own _Red copies differ only there). File: those RGB -> white in the six green sets, alpha unchanged; the texture -> grey (see below; the _Red sets share it, so their red now follows its green channel instead of its red one).
 Code: 0x1115304 (CharacterAura ChangeViewMode, makes each aura effect's handle) -> a stub that, for names 'Model_Legend...' of at most 20 characters (so not _Red), writes the emitters' tint
 (+0xD0..0xD8, copied to the particle set's colour every frame at 0xBE16B0, 1,1,1 by default) = the unit's first colour: the object's root (+0x2E0) -> CharacterBuilder module (as 0x1114740)
 -> appearance (+0x188) -> +0x38, gamma-converted and scaled so the brightest channel is 1, as in cavalier_glow.py. No builder / appearance / black colour: the game's green.
@@ -24,6 +24,15 @@ while True:
     if nxt == 0xffffffff: break
     o += nxt
 assert sorted(seen) == ['Legend_HandA', 'Legend_LineA', 'Legend_LineB', 'Legend_RadialA', 'Legend_RadialB', 'Legend_RoundA'] and len(P) == len(raw)
+# ---- its texture laser_smoke_noise_rainbow_00 (BC3): coloured fringes and blue faint areas, which the game's pure green hid -> grey = its green channel; alpha unchanged (owner 2026-12-08: "a bit of blueish green at the end of their glows")
+import numpy as np, bfresw
+q = P.find(b'BNTX'); x = bytes(P[q:q + struct.unpack_from('<I', P, q + 0x1c)[0]]); tx, = bfresw.bntx_parse(x)['texs']; assert tx.name == b'laser_smoke_noise_rainbow_00' and tx.fmt == 0x1c06 and x.count(tx.data) == 1
+bl = np.frombuffer(tx.data, np.uint8).reshape(-1, 16).copy(); e6 = (bl[:, 8:12].copy().view('<u2').astype(int) >> 5 & 63) * 255 / 63; sh = 2 * np.arange(16)
+pal = lambda e: np.stack([e[:, 0], e[:, 1], (2 * e[:, 0] + e[:, 1]) / 3, (e[:, 0] + 2 * e[:, 1]) / 3], -1)
+g = np.take_along_axis(pal(e6), bl[:, 12:16].copy().view('<u4').astype(int) >> sh & 3, 1)          # the 16 green values of every block, tiling order doesn't matter
+c5 = np.rint(np.stack([g.max(1), g.min(1)], -1) * 31 / 255).astype(int); c6 = c5 * 2 + (c5 >> 4); ix = np.abs(g[:, :, None] - pal(c6 * 255 / 63)[:, None]).argmin(-1)
+bl[:, 8:12] = (c5 << 11 | c6 << 5 | c5).astype('<u2').view(np.uint8).reshape(-1, 4); bl[:, 12:16] = (ix << sh).sum(1).astype('<u4').view(np.uint8).reshape(-1, 4)
+k = q + x.find(tx.data); P[k:k + len(tx.data)] = bl.tobytes(); assert len(P) == len(raw); print('texture grey, mean error %.2f / 255' % np.abs(np.take_along_axis(pal(c6 * 255 / 63), ix, 1) - g).mean())
 D = R + NAME + '/romfs/Effect/Particle/'; os.makedirs(D, exist_ok=True); open(D + 'ModelSet.ptcl.zst', 'wb').write(zstandard.ZstdCompressor(level=19).compress(bytes(P)))
 print('ptcl', seen, 'bytes changed', sum(x != y for x, y in zip(raw, P)))
 # ---- code
