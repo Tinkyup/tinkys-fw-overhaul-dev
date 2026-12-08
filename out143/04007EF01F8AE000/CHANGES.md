@@ -10016,3 +10016,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked: installed words in the interpreter (weak / strong guest, summon, own units, late arrival, deployment, Elite off, turn 2, boon +20,
   command battle types 0 / 2 / 3, registers kept); enemy results as before; no IPS word outside this script's changed. Order:
   skill_limit_code.py after it (done). README line added. Build log pkg109.log. exefs changed: Set up needed.
+
+## v1.9.3 released (owner 2026-12-08: "release")
+- GitHub release v1.9.3 (tag at 8dade3f, README 1.9.3), published 2026-12-08T00:25:39Z, latest:
+  https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.3
+- Asset Tinkys.FW.Overhaul.v1.9.3.zip, 156668246 bytes; build log p1rec/pkg110.log: 4 x "problems [] 0", exit 0. Compared with the released 1.9.2 zip: only the IPS,
+  README and CHANGES changed.
+- Contains the guest matching (not tested in game). Notes: release/changelog_1.9.3.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
