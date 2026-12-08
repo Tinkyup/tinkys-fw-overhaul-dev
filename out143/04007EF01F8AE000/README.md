@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 1.9.6**
+**Version: 1.9.7**
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Dozens of story characters become recruitable, all eight Flame Lords join as main lords in Part 3, and enemies scale with your army.
 
