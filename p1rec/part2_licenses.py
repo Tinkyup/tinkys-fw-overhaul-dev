@@ -2,7 +2,7 @@
 No shop sells licenses in Part 2 and the Part 2 hubs have no license seller. Their exam proctors stand in the war camp (Hub_200
 キャラ_A1, chapters 2-4) and in Megaera (Hub_Btl_012 キャラ_A1_2部, chapter 1).
 Item.bin: four rows at the end of 帝都ダグシオン_手形屋, copies of its Part 1 rows 0 / 1 / 2 / 3 (Beginner, Intermediate, Advanced,
-Master; same stock and restock) with 販売条件 ['2部','FW_周回'].
+Master; stock unlimited, owner 2026-12-08) with 販売条件 ['2部','FW_周回'].
 Hub_200.bin / Hub_Btl_012.bin (new in the mod, from the update's files): one row each, the Dagsion license seller
 (PID_拠点_手形屋受付) beside the proctor, with Dagsion's scripts (slots 1-3 conditions, slot 4 action): 施設アクセス可拡張 Shop,
 施設アクセス可 ClassExaminer, フラグチェック FW_周回 | 施設開始拡張. Access check 0x101B140: Shop has no Part test and ends in the same
@@ -35,6 +35,7 @@ if not have:
         for r, v in ptrs.items(): K.ptr[o + r] = v
     for k in range(4):
         o = blk + RS * (n + k); struct.pack_into('<H', K.data, o + 0x10, n + k); struct.pack_into('<H', K.data, o + 0x16, nid + k)
+        K.data[o + FL[7][3]] = K.data[o + FL[8][3]] = 0      # 在庫数 / 章補給 0 / 0 = unlimited (the game's wooden weapons)
         K.ptr.pop(o + FL[0][3], None); struct.pack_into('<Q', K.data, o + FL[0][3], 0)      # 名前: only a shop's first row has it
         a = o + FL[2][3]; K.ptr.pop(a + 8, None); arr = K.append(bytes(8 * len(COND)))
         for m, x in enumerate(COND): K.set_ptr(arr + 8 * m, ('s', x))
@@ -45,7 +46,7 @@ A, _ = shops(IsFile(open(BK + 'Item.bin', 'rb').read())); B, _ = shops(IsFile(op
 for s in A:
     if s != SHOP: assert A[s][3] == B[s][3], s
 new = B[SHOP][3]; k0 = A[SHOP][1]; assert new[:k0] == A[SHOP][3] and len(new) == k0 + 4
-for (src, it), r in zip(ADD, new[k0:]): assert r[0] is None and r[1] == new[src][1] and r[3:] == new[src][3:] and r[2] == COND; print('added', r)
+for (src, it), r in zip(ADD, new[k0:]): assert r[0] is None and r[1] == new[src][1] and r[3:7] == new[src][3:7] and r[7:] == [0, 0] and r[2] == COND; print('added', r)
 # other tables of Item.bin
 def tabs(f):
     K = IsFile(open(f, 'rb').read()); sc = Schema(K); out = {}

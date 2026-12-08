@@ -10340,8 +10340,8 @@ Found by comparing every hub table and message file against the game's regular r
   classes are not in our 前期 / 後期デフォルト兵種 lists.
 
 ## Part 2: license sellers in NG+ (owner 2026-12-08: "add licenses to a Part 2 shop", NG+ only; untested in game; after 1.9.7)
-- p1rec/part2_licenses.py (backup bak_part2lic/Item.bin): Item.bin 帝都ダグシオン_手形屋 +4 rows ['2部','FW_周回'], copies of the Part 1 rows (Beginner 5 / +3,
-  Intermediate 3 / +2, Advanced 2 / +1, Master 5 / +5 per chapter). Other shops and tables compared: unchanged.
+- p1rec/part2_licenses.py (backup bak_part2lic/Item.bin): Item.bin 帝都ダグシオン_手形屋 +4 rows ['2部','FW_周回'], copies of the Part 1 rows with unlimited stock
+  (在庫数 0 / 章補給 0; owner: "make the licences stock infinite for the part 2 sellers"). Other shops and tables compared: unchanged.
 - HubDispos/Hub_200.bin (war camp, chapters 2-4) and Hub_Btl_012.bin (Megaera, chapter 1) are new in the mod: the update's files plus one row each, Dagsion's
   license seller beside the exam proctor, only while FW_周回 is set. All other rows compared: unchanged. Hub_Btl_409 and Dagsion in Part 2 have no proctor: no seller.
 - Read in code: the access check 0x101B140 has no Part test for Shop and ends in the same shop lookup as the drink vendor both places already have.
