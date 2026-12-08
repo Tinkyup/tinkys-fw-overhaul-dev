@@ -10184,3 +10184,8 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/overblaze_leda_avo.py renamed overblaze_flat.py, now all three rows: timing 2, no condition but SID_ブレイズ中.
 - Checked in code: leaving Overblaze (0x6CC640) removes SID_ブレイズ中 and rebuilds all permanent bonuses from zero (0x6CF3B0), so every Overblaze boost ends with it.
   After Underworld Madness a Burst doesn't end Overblaze (base game), so the boosts stay. Build log pkg127.log. No exefs change by this script.
+
+## Overblaze Blaze Arts of Anatolia, Cai and Orchel always hit (owner 2026-12-08: "make the overblazed blaze arts always hit for Anatolia, Cai and Orchel"; untested in game)
+- New p1rec/overblaze_sure_hit.py (backups bak_obsurehit/; design in its docstring): SID_必中攻撃 on Cai's two （バースト） rows and SID_冥炎星, Orchel's SID_シュトラール /
+  SID_ランツェ, Anatolia's 9 Dragon Strike stages with threshold >= 6. Help says "Guaranteed to hit." (EN / CN).
+- SID_SC* copies untouched; the story-map person PID_SC13_12_カイ also holds SID_冥炎弾（バースト） and gets it. Second run identical. Build log pkg128.log.
