@@ -1,6 +1,6 @@
 """run fixer.py for every flagged (unit, body) in survey.pkl: groups with >= 40 vertices and idle body > 3 % / mount > 2 % or attack > 10 %"""
 import pickle, collections, subprocess, sys, os
-X = pickle.load(open('/home/claude/blendwork/survey.pkl', 'rb'))
+X = pickle.load(open(os.environ.get('SURVEY', '/home/claude/blendwork/survey.pkl'), 'rb'))
 R = collections.defaultdict(list)
 for x in X:
     u, j, W = x['key']; bd = (x['look'].get('体モデル') or '').split('(')[0]

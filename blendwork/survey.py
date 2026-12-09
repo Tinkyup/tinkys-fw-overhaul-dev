@@ -121,7 +121,8 @@ def one_(key):
             H = np.concatenate(H)
             np.savez_compressed('/home/claude/blendwork/dump/%s_%s_%s_%s_%02d.npz' % (u, j[4:], W, name, frac * 100), body=T1.astype('f4'), cape=T2.astype('f4'), mount=Tm.astype('f4'), lance=np.zeros((0, 3, 3), 'f4'), hit=H.astype('f4'))
         for g, js in G.items():
-            jn = {n for _, _, n in js}; deep = {n for n in jn if depthd.get(n, 0) >= 2}
+            jn = {n for _, _, n in js}; hasv = {x for n_ in mn for x in set(n_.tolist()) if x in jn}
+            t_ = next((t for t in (2, 1, 0) if any(depthd.get(n, 0) >= t for n in hasv)), 2); deep = {n for n in jn if depthd.get(n, 0) >= t_}   # owner 2026-12-09, Halvin: chains whose skin sits on the first 1-2 bones count from there
             isg = [np.isin(n_, list(jn)) for n_ in mn]; isd = [np.isin(n_, list(deep)) for n_ in mn]
             body = np.concatenate([q[s[2][~ig[s[2]].any(1)]] for q, s, ig in zip(Qm, b.sh, isg)]); cv = np.concatenate([q[idd] for q, idd in zip(Qm, isd)])
             ctri = np.concatenate([q[s[2][ig[s[2]].any(1)]] for q, s, ig in zip(Qm, b.sh, isg)])

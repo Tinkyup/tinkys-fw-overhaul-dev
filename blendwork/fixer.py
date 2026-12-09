@@ -51,7 +51,8 @@ if __name__ == '__main__':
     unit, body, gs = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
     keys = [k for k, L in D['looks'].items() if k[0] == unit and (L.get('体モデル') or '').split('(')[0] == body]
     b = survey.B_(body); U = udm(b)
-    k0 = keys[0]; L0 = D['looks'][k0]; c = survey.clipf(survey.sets_of(L0.get('anim')), k0[2], 'IdleLoop'); d, A, M = c; W = b.pose(d, A, 0)
+    c = next(c for c in (survey.clipf(survey.sets_of(D['looks'][k].get('anim')), k[2], 'IdleLoop') for k in keys) if c)   # first look with an idle clip
+    d, A, M = c; W = b.pose(d, A, 0)
     base = run(keys, body, {}); s0 = score(base); print('base', s0, flush=True)
     C = {}
     for g in gs:

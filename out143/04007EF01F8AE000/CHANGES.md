@@ -10792,3 +10792,31 @@ Found by comparing every hub table and message file against the game's regular r
 - Model on the written file (999MG idle with BD_272b + CD_287): 20-26 % of the panel inside the saddle, hidden behind the saddle front.
   Options shown to the owner (blendwork/cai_hang.png): A this, B 35 degrees forward, C straight down k 0.2.
 - capework/mount_variant.py call updated; blendwork/cai_tuck.py variant tester. Built in pkg172 (4 x problems [] 0).
+
+## Blender pass: the 16 outfits the first survey missed (owner 2026-12-09: "halvin battlemaster - a lot of clipping"; untested in game)
+- Cause: blendwork/survey.py counted only vertices on joints at depth >= 2 of a cloth chain. Outfits with 2-joint chains skinned to joint 00 (Halvin's
+  CD_054y and 15 others) measured empty. Now the depth threshold is the highest of 2 / 1 / 0 that has skinned vertices. Re-survey (survey_t.pkl):
+  13 flagged: イニオニ CD_097y, オリンピア CD_050y, カーラ CD_007, グラディウス CD_119, ザーコネ CD_094, シンラ CD_106, セテス CD_040, チェイエン CD_125,
+  ヌディーヌ CD_093y, ハルヴィン CD_054y, ベンディッツ CD_096, ミカエラ CD_049y, リリアン CD_044y.
+- fixer.py on each (fixall16.log; Seteth failed first: his first look has no idle clip, so fixer.py now takes the first look that has one).
+  Then blendwork/greedy.py for the 8 with no passing fix: adds allowed single changes one at a time (top 6, up to 4 steps, no group more than 5 worse).
+- Threshold for these 13 lowered from 30 % to 20 % better in the model (pickfix2.py LATE; my decision under the owner's "decide yourself" for this
+  pass: Halvin, whom the owner reported, reached 27 %). Same look policy otherwise. Written (fixes.json -> capework/clothfix.py, p1rec/clothfix_rows.py):
+  - ハルヴィン CD_054y -> CD_054r (ジ・エターナル, バトルマスター): lower tassels Jl_ / Jr_ turned out 10 deg. 1724 -> 1257.
+  - ヌディーヌ CD_093y -> CD_093r (カラドリオス, カラドリオス下馬, ザ・キャバリアー, ザ・キャバリアー下馬): left strip Sl_ out 10 deg, colliders near the skirt x1.5. 1729 -> 1371.
+  - オリンピア CD_050y -> CD_050r (ジ・アヴァタール, ワイズマン): right cape Mr_ out 20 deg, spine / left clavicle / left arm colliders x1.5. 737 -> 532.
+  - カーラ CD_007 -> CD_z07 (ジ・アプサラス): Bk_00 out 10 deg (the greedy steps also tried a 10-deg lift; the later turn replaced it), Ig_ stiffness x2 (capped at 1.0), right arm colliders x1.5. 316 -> 230.
+  - リリアン CD_044y -> CD_044r (ザ・カラミティ, ボウナイト, ボウナイト下馬): back strips Sb_ out 20 deg, skirt stiffness 0.12 -> 0.24. 417 -> 325.
+  - チェイエン CD_125 -> CD_z25 (ザ・カラミティ, マスターアーチ): right strip Rr_ stiffness 0.35 -> 0.7. 378 -> 88.
+  - グラディウス CD_119 -> CD_z19 (ザ・ブレイド, ソードマスター): Sw_00 turned (<= 20 deg), hip / spine / left thigh colliders x1.5. 35 -> 15.
+  - ベンディッツ CD_096 -> CD_z96 (戦車兵): left flap Al_ out 10 deg. 36 -> 5.
+  - ミカエラ CD_049y -> CD_049r (ジ・エターナル, バトルマスター): back sash Bs_00 / Bs_10 out 20 deg. 52 -> 25.
+  - イニオニ CD_097y -> CD_097r (ザ・カラミティ, マスターアーチ): Ad_ stiffness 0.2 -> 0.4. 29 -> 20.
+  Classes per copy as printed by buildfix.py (unit's class-ability classes that wear the body).
+- Not changed: ザーコネ CD_094 (best 4 %), シンラ CD_106 (19 %), セテス CD_040 (best allowed combo not within policy; 21 % with a skirt-group change).
+- p1rec/clothfix_rows.py: a game row with the same condition but no 体モデル no longer blocks the new row (Bendits' JID_戦車兵 row only sets
+  his quiver accessory). Rows: 68 new in both AssetTables.
+- Previous picks / fixes kept (picks.before16.json, fixes.before16.json in blendwork/); Bonaventure's hand pick re-added after pickfix2.
+
+## v1.9.9b (owner 2026-12-09: "Release as 1.9.9b after")
+- README Version 1.9.9b; p1rec/package.sh version pattern now allows a letter suffix ([0-9.]*[a-z]*). Player notes: release/changelog_1.9.9b.md.

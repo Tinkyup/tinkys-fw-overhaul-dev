@@ -18,7 +18,7 @@ for k, P in F.items():
     added = 0
     for cond, body in NEW:
         T = SK(P); R = rows(T); names = [f[0].replace('\n', ' ') for f in T.F]; bm = names.index('体モデル'); rs = T.t['rs']; m = T.i['count']
-        if any(x[0] == cond for x in R): continue
+        if any(x[0] == cond and x[bm] == body for x in R): continue   # a game row with the same condition but no body (Bendits: accessory only) does not count
         tm = next(r for r in range(len(R)) if R[r][0] and R[r][bm] and all(v in (0, None, [], '', 0.0) for j, v in enumerate(R[r]) if j not in (0, bm)))
         Merger(T.K, IsFile(open(P, 'rb').read())).insert_rows('アセットテーブル', None, [T.i['rows'] + rs * tm], rs)
         U = SK.__new__(SK); U.K = T.K; U.reload(); U.log = []; U.rows = {'x': U.i['rows'] + rs * m}; U.nested('x', 0, cond); U.sptr('x', bm, body); U.save(P); added += 1
