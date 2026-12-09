@@ -10470,3 +10470,10 @@ Found by comparing every hub table and message file against the game's regular r
   through x0 (= sp in the game's code). The owner's crash file matches: last function 0x6D9B00, lr 0x6D9A3C, x0 a heap pointer. Not only enemies: any unit with such an empty list.
 - Fix: the stub ends with 'mov x0,sp' (130 words). Checked on the patched code: after the hook the function reads x0, x8, x11, x19 and sp before setting them; the stub now leaves all five right.
   Only class_help.py's records changed. Second run identical; skill_limit_code.py --check ok. Build log pkg148.log. Set up needed.
+
+## Ludia's Part 3 cape on the mount (owner 2026-12-09: "ludia cape clips into the mount in seere animation"; fix untested in game)
+- Her Orichaldia idle (Seere's clips, ludia_idle.py): the armour's back came through the cape hem. The owner's screenshot matches the model. CD_036y has collision on only at the last joint
+  of each cape chain (the last two in the middle one); same fix as Klapka, Majide and Creek.
+- capework/cape_grow_run.sh: CD_036y (new in the pack, from the game's model): cloth_use_capsule 1 on every cape joint, cloth_radius at least 0.04, nothing else.
+- Cloth model, cape vertices more than 1 cm inside horse or armour: standing idle 6-14 -> 0-3 %, low-HP idle 2-4 -> 0 %, shared riding idle and run (999FC) 1-2 -> 0 %. On foot (lance idle and run,
+  sword idle) it hangs the same. The file is used wherever she wears this outfit. Attacks not checked. Build log pkg149.log. No exefs change.
