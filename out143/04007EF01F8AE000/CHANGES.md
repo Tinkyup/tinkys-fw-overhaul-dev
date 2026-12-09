@@ -10839,3 +10839,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Not checked: looks beyond the first 2 per copy, clips other than IdleLoop / Attack1; the model's 2 steps per frame is an assumption.
 
 ## v1.9.9c (owner: twitch fix release; name 1.9.9c chosen by me as the next after 1.9.9b)
+
+## Halvin: second personal Juggler (owner 2026-12-09: "add a personal ability at level 1 -Juggler / cannot use range-1 axes. When using throwing axes, AS+5"; untested in game)
+- New p1rec/halvin_juggler.py (backups p1rec/bak_juggler/; design in its docstring). Only PID_ハルヴィン 強制スキル, so she has it from her first level and in every save
+  without edits; her story / enemy copies don't have it.
+- Ban: Item.bin 禁止スキル = SID_[e]FW_disp_Halvin_juggle (the display row doubles as the marker) on all 77 axes with 外射程 1. The equip check (main 0x6EEEC0, used for the
+  mounted-gauntlet ban) refuses an item when the unit has one of its forbidden skills. Rng 1-2 axes (the 21 with 所持スキル SID_投擲斧, plus golem rows) stay usable.
+- AS: SID_[e]FW_Halvin_juggle, a clone of Prestige Hatchet (timing 2, 必要スキル [['SID_斧']], sealed by SID_個人スキル無効) with AS +5 and its other stats cleared. As she can
+  only equip throwing axes, "axe equipped" means "throwing axe equipped".
+- Display: second personal row (clone of SID_[e]FW_disp_Halvin, icon IconSkill_Axe), entry in hidden_display_data.py.
+  - EN "Juggler": "Unit cannot use axes with Rng 1. Grants AS+5 when / equipped with a throwing axe."
+  - CN 「杂耍艺人」: 「无法使用射程1的斧。／装备投掷斧时，攻速+5。」
+- Checked: Skill.bin 2 new rows, no old cell changed; Item.bin only the 77 禁止スキル cells; Person.bin only her forced list; second run byte-identical; skill_tiers_fix,
+  check_class_abilities (problems []), skill_loop_check ok. Not checked: the owner's saves (not reachable from this PC session); a record already holding a range-1 axe
+  keeps it in the inventory, unusable by her. No exefs change.

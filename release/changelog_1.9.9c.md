@@ -1,5 +1,8 @@
 ## Tinky's FW Overhaul 1.9.9c
 
+### Changes
+- Halvin: new personal ability Juggler. She can't use axes with Rng 1, and gets AS+5 when equipped with a throwing axe. If she carries a Rng 1 axe in an existing save, trade it away.
+
 ### Fixes
 - Fixed cloth twitching on several outfits after the 1.9.9 cloth changes. The outfit changes that caused it were taken back, so those outfits look as before: Cai (on foot and Cavalier), Tialla, Lilian, Io, Gaitz, Lysander on foot, Fabio and Leda.
 - Gladius: his cloth fix stays, without the twitching.

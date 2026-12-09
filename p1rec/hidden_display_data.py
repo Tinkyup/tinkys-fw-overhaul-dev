@@ -50,6 +50,7 @@ H = [
  ('PID_サラン', 'ShaLan', 'Sisterly Shelter', '姐姐的庇护', 'After using Draw Back or Swap on an ally, grants\nPrt/Rsl+5 to that ally until their next phase.', '对我方使用“拉近”或“替换”后，\n该名我方的耐物·耐魔+5。（持续\n到其下一个行动阶段）', 'IconSkill_SID_結界'),
  ('PID_ダイトウ', 'Dadao', 'Self-Proclaimed Protector', '自封护卫', 'When Dadao and Anatolia are within 2 spaces of each\nother, both get Atk+4, Prt+4.', '大刀与爱娜特莉亚相距2格以内时，\n双方攻击力+4，耐物+4。', B),
  ('PID_ハルヴィン', 'Halvin', "Acrobat's Tumble", '杂技翻滚', "[Infantry] Can move through foe's space. Grants Avo+10\nwhen foe attacks first.", '【步兵】可穿越敌人所在方格进行\n移动。若战斗时敌人为先攻，\n回避+10。', 'IconSkill_SID_すり抜け'),
+ ('PID_ハルヴィン', 'Halvin_juggle', 'Juggler', '杂耍艺人', 'Unit cannot use axes with Rng 1. Grants AS+5 when\nequipped with a throwing axe.', '无法使用射程1的斧。\n装备投掷斧时，攻速+5。', 'IconSkill_Axe'),   # halvin_juggler.py
  ('PID_イシュマール', 'Eshmel', 'Sol', '太阳', 'When unit\'s spear attack hits, recovers HP equal to\n50% of the damage dealt. Trigger % = Cha.', '长枪攻击命中时，根据（魅力）%\n几率发动，以所造成伤害的50%\n回复HP。', 'IconSkill_SID_烈日'),
  ('PID_コウカ', 'HongHua', 'Two Hearts', '双心', "If unit's HP ≤ 50%, grants Mag+4, and magic attacks\nrestore HP equal to 50% of the damage dealt.", '若自己的HP在50%以下，魔力+4，\n且魔法攻击命中时以所造成伤害的\n50%回复HP。', 'IconSkill_SID_魔力増幅＋'),
  ('PID_トロイア', 'Troy', 'Sage of the Forests', '森林贤者', "At start of unit's phase, restores a little HP. If unit\nis on favorable terrain, grants Atk/Shld+4 during\ncombat.", '自己的行动阶段开始时，小幅回复\nHP。战斗时，若处于有利地形，\n攻击力·防御力+4。', 'IconSkill_SID_順応'),
