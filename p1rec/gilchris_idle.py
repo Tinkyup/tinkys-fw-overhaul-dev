@@ -22,7 +22,7 @@ F = {'AnimSet.bin': D + 'Mods/romfs/GameData/AnimSet.bin', 'AssetTable.bin': D +
      'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
 for k, p in F.items():
     if not os.path.exists(BK + k): shutil.copy(p, BK + k)
-TURN = {'W1': 27, 'W2': 27, 'W3': 22}; SLOTS = ('IdleLoop', 'IdleStart')
+TURN = {'W1': 21, 'W2': 27, 'W3': 22}; SLOTS = ('IdleLoop', 'IdleStart')
 PAR = {'Jnt_C_Hip': 'Loc_C_Trans', 'Jnt_C_Spine1': 'Jnt_C_Hip', 'Jnt_C_Spine2': 'Jnt_C_Spine1', 'Jnt_C_Neck': 'Jnt_C_Spine2', 'Jnt_L_Clavicle': 'Jnt_C_Spine2', 'Jnt_R_Clavicle': 'Jnt_C_Spine2',
        'Jnt_L_Arm1': 'Jnt_L_Clavicle', 'Jnt_R_Arm1': 'Jnt_R_Clavicle'}
 SHARE = {'Jnt_C_Spine1': .5, 'Jnt_C_Spine2': 1., 'Jnt_L_Clavicle': 1., 'Jnt_R_Clavicle': 1.}      # world turn of each bone as a share of TURN; neck and arms 0

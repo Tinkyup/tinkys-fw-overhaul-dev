@@ -10477,3 +10477,17 @@ Found by comparing every hub table and message file against the game's regular r
 - capework/cape_grow_run.sh: CD_036y (new in the pack, from the game's model): cloth_use_capsule 1 on every cape joint, cloth_radius at least 0.04, nothing else.
 - Cloth model, cape vertices more than 1 cm inside horse or armour: standing idle 6-14 -> 0-3 %, low-HP idle 2-4 -> 0 %, shared riding idle and run (999FC) 1-2 -> 0 %. On foot (lance idle and run,
   sword idle) it hangs the same. The file is used wherever she wears this outfit. Attacks not checked. Build log pkg149.log. No exefs change.
+
+## Gilchris's cape no longer sinks into the mount (owner 2026-12-09: "gilchris cape now completely sinks"; fix untested in game)
+- Corrects the entries 'Mounted classes: long capes no longer sink into the armour', "Gilchris's batch uses the mount fix" and the model numbers in the Great Knight entry: they came from a cloth
+  model that let capes rest on the armour's colliders. Read in the game code: a rider's cape only meets the rider's own body (list 0) and, if cloth_param2's third value is above 0, the bare
+  horse body (list 1, 0x109EAE0). Armour colliders never reach it. Parser 0xA67080, step 0xA68640, collision 0xA6B020 / 0xA69E40, collider update 0xA6A920 (third col value 1 = axis reversed).
+- So Gilchris (CD_115), Klapka (CD_138) and Majide (CD_095), whose capes lack that value, sank once Eshmel's values were taken off. The owner's three screenshots (sinking, earlier sideways cape,
+  Ludia's hem) all come out the same in a new model written after the game's cloth step (no bend limits, no wind).
+- capework/cape_eshmel_grow.py --mount: cloth_param2 [0, 0.3, 1] on the cape's first joint. cape_grow_run.sh: CD_115 (back in the pack), 138, 095 with it, collision on every joint, radius at
+  least 0.06. Movement values (cloth_param) stay the game's. Creek, Tobias Part 3, Ludia Part 3: unchanged, already have the value.
+- armour_col.py and its output removed: CD_288-293 and m files, 296, 296f out of the pack, CD_298 / 298m back to their state before it (= commit 6f90bdb).
+- gilchris_idle.py: sword idle turn 27 -> 21 degrees (27 let the cape slide to the right side). Sword / lance / axe idle loop, hem off centre: 2-16 / 0-3 / 7-12 cm.
+- Model, cape vertices more than 2 cm inside the mount: Gilchris idle 70 -> 0-1 %, Klapka 47-50 -> 0, Majide 0. Ludia, Creek, Tobias 0. On foot (sword idle) the three capes hang as in the game.
+- Left: on normal cavalry Gilchris's cape hangs 9-51 cm to the left depending on weapon, Klapka's on the Great Knight 40-50 cm (twisted riding idles). Small overlaps on Lysander Part 3, Sirocco Part 3,
+  Lilian's Bow Knight outfit, Bonaparte and Fianna; the same change looked worse there. Build log pkg150.log. No exefs change.
