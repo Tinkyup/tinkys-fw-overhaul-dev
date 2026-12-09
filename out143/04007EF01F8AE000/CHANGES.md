@@ -10864,3 +10864,5 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked: only the two rows added (copies of the source rows apart from the condition), second run byte-identical. Not verified in game: that the preview resolves
   the weapon model through AssetTable with the unit's tags, and that the later row's 右手 wins over row [AID_銀の斧] (the mod's other last-row overrides rely on
   the same order).
+- Follow-up (owner 2026-12-09: "make her brigand and warrior hold a hand axe"; untested in game): two more rows from the same script, copies of [AID_手斧] (W3_005):
+  [AID_ハルヴィン, AID_鉄の斧, JID_ブリガンド] (Brigand's preview weapon is IID_鉄の斧) and [AID_ハルヴィン, AID_銀の斧, JID_ウォーリアー]. Second run byte-identical.

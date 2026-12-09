@@ -2,7 +2,7 @@
 
 ### Changes
 - Halvin: new personal ability Juggler. She can't use axes with Rng 1, and gets AS+5 when equipped with a throwing axe. If she carries a Rng 1 axe in an existing save, trade it away.
-- Halvin: on the class change screen she holds a Short Axe as Battlemaster and a Sagaris as The Eternal.
+- Halvin: on the class change screen she holds a Hand Axe as Brigand and Warrior, a Short Axe as Battlemaster and a Sagaris as The Eternal.
 
 ### Fixes
 - Fixed cloth twitching on several outfits after the 1.9.9 cloth changes. The outfit changes that caused it were taken back, so those outfits look as before: Cai (on foot and Cavalier), Tialla, Lilian, Io, Gaitz, Lysander on foot, Fabio and Leda.
