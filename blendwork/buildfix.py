@@ -19,7 +19,7 @@ for k, v in P.items():
     assert not rad, (k, 'cloth_radius not writable')
     new = body[:-1] + 'r' if body[-1] == 'y' else 'CD_z' + body[4:]
     assert len(new) == len(body)
-    jids = sorted({j for (uu, j, W), L in D['looks'].items() if uu == u and (L.get('体モデル') or '').split('(')[0] == body and (u, j) not in TAKEN})
+    jids = sorted({j for (uu, j, W), L in D['looks'].items() if uu == u and (L.get('体モデル') or '').split('(')[0] in (body, new) and (u, j) not in TAKEN})
     out.append({'unit': u, 'src': body, 'new': new, 'jids': jids, 'Q': {r: q.tolist() for r, q in c.get('Q', {}).items()}, 'stiff': st,
                 'bcol': {n: [float(x) for x in rl] for n, rl in c.get('bcol', {}).items()}, 'model': [v['base'], v['after']], 'pick': v['pick']})
 json.dump(out, open('/home/claude/blendwork/fixes.json', 'w'), ensure_ascii=False, indent=1)

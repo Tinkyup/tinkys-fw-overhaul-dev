@@ -10741,3 +10741,9 @@ Found by comparing every hub table and message file against the game's regular r
   マジーデ have none, so their rows stay unconditional (a Part 3 row would have added an empty Part 3 step to the outfit button; the
   first build stopped on the P3_PIDS check).
 - Not built until the whole pass was done (owner); built once with this entry (pkg169.log: 4 x problems [] 0, exit 0).
+
+## Blender pass: Bonaventure's cape (owner 2026-12-09: "Yes apply cape fix"; untested in game)
+- ボナパルテ CD_042y -> CD_042r (ジ・アヴァタール, ヴァルキュリウム, ヴァルキュリウム下馬): cape roots Mt_00 / Mt_10 lifted 20 deg (fixer.py ('Mt_', 'up', 20);
+  within the 20-deg policy). Model, written file: cape Mt_ score 70 -> 11. His waist strip Ca_ and front flap Ap_ unchanged (no fix helped).
+  Added to picks.json by hand (the 30 % rule had skipped him: his total is dominated by Ca_ / Ap_).
+- buildfix.py now also matches looks that already wear the copy (units.pkl is rebuilt from the patched AssetTable).
