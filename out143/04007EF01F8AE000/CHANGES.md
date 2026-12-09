@@ -10991,3 +10991,12 @@ Found by comparing every hub table and message file against the game's regular r
 - ORDER: stack_pct_code.py and min_one_code.py in place; run again after any code script that rebuilds the IPS from an older backup;
   skill_limit_code.py stays last.
 - Not verified in game; the stack count of a skill that is present but inactive (e.g. sealed) is still counted.
+
+## Mov +1 per 50 Spd (owner 2026-12-09: "bake into game code calculation: give mov+1 for every 50 spd"; untested)
+- p1rec/mov_spd_code.py (new; in place, bak_movspd/written.json, 23 words, stub in 0x900000-0x9ff000). Hook 0x6DF0A0 in the stat
+  getter 0x6DEF30 ('add w20,w8,w9', the with-bonus path): for stat id 10 (Mov) adds Spd / 50 rounded down, Spd = 0x6DEC50(unit, &4, 1)
+  (shown Spd with gear / skills). Ids checked: Job.bin order ... Spd 4 ... Mov 10, and the 4 id maps at 0x1FCE4B8 keep 4 / 10. The game's
+  clamp after it is unchanged (Mov min 0, max 255). All units, players and enemies. Raw Mov (withBonus 0) unchanged.
+- ORDER: in place; run again after any code script that rebuilds the IPS from an older backup; skill_limit_code.py stays last (--check ok).
+  Build pkg187.log: 4 x problems [] 0, exit 0.
+- Not verified in game: that every Mov read (movement range, UI) goes through this getter with withBonus set.

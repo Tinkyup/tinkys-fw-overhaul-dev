@@ -1,0 +1,1 @@
+cd /home/claude/p1rec && python3 mov_spd_code.py && md5sum /home/claude/out143/04007EF01F8AE000/Mods/exefs/*.ips > /tmp/ms && python3 mov_spd_code.py >/dev/null && md5sum -c /tmp/ms && python3 skill_limit_code.py --check
