@@ -10577,3 +10577,11 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/mount_cloth_code.py --off (new switch): removes its records (bak_mountcloth/written.json now empty) and stops. IPS = 18196 records; against v1.9.8 the only change left is class_help.py's crash fix.
   skill_limit_code.py --check ok; no record on an ObeliskChamber inline site. Second run identical. Not removed: the data edits (Ludia's CD_036y cape collision flag, idles), which use the game's own collision.
 - To rework: test one setting at a time in game; don't trust the offline model for stiffness or the mount colliders.
+
+## Mount cloth, second attempt, step 1: only the game's own mount-collision switch (owner 2026-12-09: "can you reattempt it then?"; to be checked in game)
+- New p1rec/mount_cloth_lite.py (bak_mountlite/; mount_cloth_code.py stays --off): hook 0xA6B80C -> S (97 words, 0xA27168). For a rider's model (bone Jnt_?_Clav*), each cloth
+  group gets +0x83 = 1, the value the game itself sets when cloth_param2[2] > 0 (0xA67904); 0xA6B020 then also tests it against the mount's colliders (tbz w23,#0 at 0xA6B0D0).
+  Left alone: groups the game keeps collision-free (+0x82 != 0), groups already on, and groups below Jnt_?_Skir* / Jnt_?_Apro* (skirts, aprons).
+  No radius, stiffness, friction or position change (the first attempt changed all four and the capes stood out stiff).
+- No ObeliskChamber inline site hit; skill_limit_code.py --check ok; second run identical.
+- Next steps only after the owner's in-game check: skirts, then anything still clipping, one setting at a time.
