@@ -10545,3 +10545,15 @@ Found by comparing every hub table and message file against the game's regular r
 - GitHub release v1.9.9 (tag at 83ffe11), published 2026-12-09T04:27:19Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9
 - Asset Tinkys.FW.Overhaul.v1.9.9.zip, 441000749 bytes; build log p1rec/pkg155.log: 4 x "problems [] 0", exit 0; the zip's IPS equals the working one.
 - Contains everything logged after 1.9.8 above (none tested in game). Notes: release/changelog_1.9.9.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
+
+## Mount cloth: no skirts sticking out flat (owner 2026-12-09: "No reshaping mesh / Follow your recommendation"; untested in game; after 1.9.9)
+- Renders of the worst leg / hip cases showed that some per-outfit settings of 1.9.9 (radius 0.2) and the default skirt setting (first joint a point) make skirt panels stand out
+  flat or point upward over the mount (Noctula on the pegasus BD_273b, Kara on fliers, Cleobulus on the Paladin horse).
+- Check (f2/f6 in the cloth model, all 126 Part 3 default outfits on every mount idle): a group "sticks out" when a chain points more than 100 degrees from straight down, 30 more
+  than the game's own result, with 30 cm of air under its tip. 1018 such group-cases (53 groups) before; for the 33 Part 3 groups that did it, 4 radii x 2 capsule modes x 3 stiffnesses
+  were tried; picked: fewest stick-out cases, shake under 0.1. Those 33 groups: about 1100 -> 130 cases. Five Part 1 / class rows changed the same way (CD_019, 047, 090, 427b Kl_/Kr_),
+  three removed (CD_024, 030 Sa_, 354a, back to the default).
+- mount_cloth_table.pkl now 194 rows (was 174); mount_cloth_code.py rerun (1331 words, same windows). Interpreter: 218 table hits, no wrong value. Before / after renders of four
+  outfits: hanging down instead of flat; Cleobulus's hem still flares on the Paladin horse.
+- Leg and hip clipping: on the fliers (BD_270-272) the rider's legs sit inside the wing mesh in the game's own pose; left as is (no mesh changes, owner's decision).
+- Build log pkg156.log. Set up needed.
