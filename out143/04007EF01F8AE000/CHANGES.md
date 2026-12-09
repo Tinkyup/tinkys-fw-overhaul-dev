@@ -10903,3 +10903,20 @@ Found by comparing every hub table and message file against the game's regular r
   条件 rows and rows 88 / 152 / 180 / 181 equals vanilla (the script's own check).
 - Same leading-'*' rewrite still in: Dietrich 4 (108, 109) / 5 (162) / 6 (198), Cai 3 (88) / 5 (152) / 6 (180, 181),
   Theodora 5 (107) / 6 (139), Leda 4 (100). Not reported stuck; not changed.
+
+## Tutorial skip: no world-map row or lock is touched in any chapter (owner 2026-12-09: "can you make sure being stuck in tutorial skip is eliminated in ALL routes and chapters ?"; untested)
+- Correction to the entry above: commands ahead of a list's first '*' do occur in vanilla (Cai rows 79, 88; Dietrich 148), so that
+  layout is not a cause. The known cause stays the 12-05 one: フラグスキップ ends a world-map row's command list without marking its
+  goal reached, and in tutorial mode (Gmap_自由行動チュートリアル中) behind a ty40 lock the party can't move on.
+- p1rec/chapter_skip.py (previous chapter_skip.before_allgm.py): every world-map rewrite removed (GM lists empty) and no ty16 / ty40
+  / ty41 row gets a 条件 any more. All world-map stretches play as in vanilla for skippers, including Cai 3 / Dietrich 5 (the 12-05
+  stretch skip is undone: the trip to Nigria Mine is walked). Still skipped by 条件: hub rows and quests (Dietrich 4: 113, 115;
+  5: 150, 151, 153, 165, 166; Cai 3: 76, 90, 91, 94; 5: 155, 156, 158; Theodora 4: 79; Leda 4: 96; 5: 138) and the mine dungeons
+  with their flag rows (Dietrich 158-160, Cai 84-86).
+- Prompt grants dropped because the vanilla world-map rows now give them: Theodora 5 ヒシバナ x5 (row 107 コマンド進行), Theodora 6
+  RunRecruitResult(下級戦士隊E) (row 139). Hub_000_SEO rebuilt (build_route('SEO')); timelines of all four routes rebuilt; the script
+  checks every other row equals vanilla. Other hub scripts, Variable.bin, Hub_000.bin unchanged (not re-run).
+- Effect for a skipper: the world-map tutorial talks and forced commands of Dietrich 4 (Blade Clash tutorial battle at Arsineus
+  Bridge) / 5 / 6, Cai 3 / 4 / 5 / 6, Theodora 5 / 6 and Leda 4 now show; the hub tutorials stay skipped.
+- Kept duplicates (already there before, not from this change): Cai 6 試供種 (prompt + row 179). Not checked in game: a save already
+  standing inside a world-map tutorial row (it should read the row from the new file on load; not traced).

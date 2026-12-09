@@ -105,13 +105,13 @@ job('SEO', s + '001_m01', 'flag_only', None, [
     ('recruit', 'LID_駆け出し傭兵団E'), ('legionmenu',), ('battle', 'SL_01'), ('reserve', 'Return_SL_01')],
     [s + '001_m01'], at=23, chk=FL('SEO', 4))
 job('SEO', 'MID_LGV_1SEO_c05_TEST_m01', 'prompt', MIDC, [
-    ('accept', 'SQID_セオドラ篇_仕送り1'), ('flag', '機能開放_冒険手帳_クエスト一覧', True), ('+item', 'ヒシバナ', 5),
+    ('accept', 'SQID_セオドラ篇_仕送り1'), ('flag', '機能開放_冒険手帳_クエスト一覧', True),
     ('+flag', FL('SEO', 5), True), ('jump',)], ['MID_LGV_1SEO_c05_TEST_m01'])
 job('SEO', 'MID_LGV_1SEO_c05_TEST_m07', 'flag_or_prompt', MID1, [
     ('accept', 'SQID_セオドラ篇_仕送り1'), ('flag', '機能開放_冒険手帳_名声の記録', True), ('accept', 'SQID_セオドラ篇_仕送り4'),
     ('item', 'サラミスの菓子', 1), ('+scout', 'PID_ソフィア'), ('+flag', FL('SEO', 5), True)],
     ['MID_LGV_1SEO_c05_TEST_m07'], chk=FL('SEO', 5))
-job('SEO', s + '106_m01', 'prompt', MIDC, [('+recruit', 'LID_下級戦士隊E'), ('+flag', FL('SEO', 6), True), ('jump',)],
+job('SEO', s + '106_m01', 'prompt', MIDC, [('+flag', FL('SEO', 6), True), ('jump',)],
     [s + '106_m05'])
 job('SEO', s + '005_m01', 'prompt', MID1, [('+flag', FL('SEO', 7), True)], [s + '005_m01'])
 # --- Leda
@@ -288,23 +288,18 @@ def build_route(route):
 # the ty40 lock (78 / 155) keeps every other node shut. A skipper now passes the whole locked stretch (lock, tutorial
 # rows, unlock); its lasting スポットオン move to the last world-map row of the stretch (88 / 162: no tutorial mode, goal
 # Dagsion). Previous version: chapter_skip.before_gmfix.py.
-COND = {'DIT': {5: [150, 151, 153, 155, 156, 157, 158, 159, 160, 161, 163, 165, 166], 4: [113, 115]},
-        'KAI': {3: [76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 94], 5: [153, 155, 156, 158], 6: [182]},
+# Owner 2026-12-09: "make sure being stuck in tutorial skip is eliminated in ALL routes and chapters". The skip no longer
+# touches any world-map row (ty16) or world-map lock (ty40 / ty41): every chapter's world-map stretch plays as in vanilla, so
+# each goal is reached the normal way (tutorial talks and forced commands included). Only hub rows (ty13 / ty14 / ty71 /
+# ty72) and the variable rows around the skipped dungeon are skipped. Dropped from the prompts because the vanilla world-map
+# rows now give them: Theodora 5 ヒシバナ x5, Theodora 6 下級戦士隊E. Cai 3 / Dietrich 5 (12-05 stretch fix) are vanilla
+# on the world map again too: the trip to Nigria Mine is walked, the mine dungeon (Cai row 85, Dietrich row 159) skipped.
+# Previous versions: chapter_skip.before_allgm.py, chapter_skip.before_kai4gm.py.
+COND = {'DIT': {5: [150, 151, 153, 158, 159, 160, 165, 166], 4: [113, 115]},
+        'KAI': {3: [76, 84, 85, 86, 90, 91, 94], 5: [155, 156, 158]},
         'SEO': {4: [79]},
-        'LED': {4: [96, 103], 5: [138]}}
-GM = {'DIT': [(108, 4, ['スポットオン(帝都ダグシオン-アルシネウス大橋)']), (109, 4, []),
-              (162, 5, ['スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)'], ['スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)']),
-              (198, 6, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)'])],
-      'KAI': [(88, 3, ['勢力配置(PID_兵種_闘士_男_汎用グレー/グランナダ砦跡)', 'スポットオン(ゴーラ草原帯)', 'スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)'],
-               ['スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)', 'スポットオン(グランナダ砦跡-ニグリア鉱山)']),
-              (152, 5, ['スポットオン(エリッサ平原)', 'スポットオン(帝都ダグシオン-エリッサ平原)', '獲得(試供餌/2)']),
-              (180, 6, ['スポットオン(そよ風の丘)', 'スポットオン(帝都ダグシオン-そよ風の丘)']), (181, 6, [])],
-      'SEO': [(107, 5, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)', '軍団兵獲得(神官見習いたちE)']),
-              (139, 6, ['スポットオン(レギアの町)', 'スポットオン(帝都ダグシオン-中スポット010-レギアの町)', 'UI表示'])],
-      'LED': [(100, 4, ['スポットオン(ヤーマン村)', 'スポットオン(帝都ダグシオン-ヤーマン村)'])]}
-# Owner 2026-12-09: Cai ch. 4 stuck at the Search tutorial (world map, goal Napier Woods). Row 129 (ty16, tutorial mode, goal
-# Napier Woods) is left as in vanilla for everyone: the skip no longer rewrites it (the rewrite also put commands ahead of the
-# list's leading '*', a layout no vanilla row has). Previous version: chapter_skip.before_kai4gm.py.
+        'LED': {4: [96], 5: [138]}}
+GM = {'DIT': [], 'KAI': [], 'SEO': [], 'LED': []}
 TLF = {'DIT': 'Dit', 'KAI': 'Kai', 'SEO': 'Seo', 'LED': 'Led'}
 
 def build_timeline(route):
