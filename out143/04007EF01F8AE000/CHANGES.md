@@ -10937,3 +10937,8 @@ Found by comparing every hub table and message file against the game's regular r
 - ORDER: in place; run again after any code script that rebuilds the IPS from an older backup.
 - Not known / not verified: whether the carriage is placed before or after the battle-prep swap (the average is taken when it is
   placed; with no deployed unit yet it keeps the table values); the HP shown in the terrain info; anything in game.
+
+## v1.9.9d released (owner 2026-12-09: "release as 1.9.9d")
+- GitHub release v1.9.9d (https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9d), target 9613090; asset "Tinkys FW Overhaul v1.9.9d.zip"
+  from build log pkg183.log (4 x problems [] 0, exit 0). Notes: release/changelog_1.9.9d.md (NG+ carriage scaling, bear / protector icons,
+  tutorial skip no longer touches world-map steps).
