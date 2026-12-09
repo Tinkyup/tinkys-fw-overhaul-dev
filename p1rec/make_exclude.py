@@ -71,6 +71,17 @@ assert all(rw(X, r) == rw(M, r) for r in edited + extra + INS)
 assert all(rw(X, m) == rw(V, mv(m)) for m in range(nM_v) if m not in edited and m not in INS)
 for k, (r, conds) in enumerate(P3):
     got = rw(X, X.i['count'] - len(P3) + k); assert got[0] == conds and got[1:] == rw(M, vm(r))[1:]
+# mount-only outfit copies (mount_variant_rows.py, 2026-12-09): the include rows hold no Part token (mod looks = Part 3 looks
+# everywhere); here they get '3部', so pack_switch_outfit_data.py turns the pair into FWT3 (worn exactly with the Part 3 look)
+bmi = [f[0].replace('\n', ' ') for f in X.F].index('体モデル'); MV = []
+for r in range(X.i['count']):
+    q = rw(X, r)
+    if q[bmi] in ('CD_037q', 'CD_045q'): MV.append((r, [c + ['3部'] for c in q[0]]))
+for r, conds in MV:
+    X.rows = {'x': X.i['rows'] + X.t['rs'] * r}; X.log = getattr(X, 'log', []); X.nested('x', 0, conds)
+if MV:
+    X.save(G + 'AssetTable.bin'); X = SK(G + 'AssetTable.bin')
+    for r, conds in MV: assert rw(X, r)[0] == conds and rw(X, r)[1:] == rw(M, r)[1:], r
 
 P = SK(G + 'Person.bin'); PV = SK(VAN + 'Person.bin')
 for k in P.rows:

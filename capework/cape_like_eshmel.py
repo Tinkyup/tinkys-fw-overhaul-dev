@@ -23,9 +23,9 @@ cape = [b for b in B if 'ClothCD__M_' in b['name']]
 def recs(b):
     o = b['off']; udp, dic = struct.unpack_from('<QQ', d, o + 8); n = struct.unpack_from('<H', d, o + 0x32)[0]
     return udp, dic, {skl.sstr(d, struct.unpack_from('<Q', d, udp + 0x40 * k)[0]): k for k in range(n)}
-RAD = {'M_01': 0.02, 'M_02': 0.06, 'M_03': 0.07, 'M_04': 0.07}
+RAD = {'M_01': 0.02, 'M_02': 0.09, 'M_03': 0.10, 'M_04': 0.10}   # 2026-12-09 owner "castor on great knight also just needs a teeny higher": depth 2+ (the part on the horse) +0.03; model: cape behind the saddle 1.5-2.5 cm higher
 def radius(name):
-    return RAD.get(name[-4:], {'0': 0.04, '1': 0.05, '2': 0.06, '3': 0.07, '4': 0.07}[name[-1]])
+    return RAD.get(name[-4:], {'0': 0.04, '1': 0.05, '2': 0.09, '3': 0.10, '4': 0.10}[name[-1]])
 info = {b['name']: recs(b) for b in cape}
 s_rad = rename(b'cloth_y_limited', b'cloth_radius'); s_par = rename(b'cloth_y_angle', b'cloth_param')
 # 'cloth_tag' string: in the record of M_01 that falls out of use (its two pointer fields are zeroed, the text goes after them)

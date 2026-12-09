@@ -10585,3 +10585,35 @@ Found by comparing every hub table and message file against the game's regular r
   No radius, stiffness, friction or position change (the first attempt changed all four and the capes stood out stiff).
 - No ObeliskChamber inline site hit; skill_limit_code.py --check ok; second run identical.
 - Next steps only after the owner's in-game check: skirts, then anything still clipping, one setting at a time.
+
+## Cai higher on the Ornius; Fianna's ribbons on Badhbh Cath and Lysander's cape on the Great Knight (owner 2026-12-09; untested in game)
+- Owner: "the gilchris fix is pretty good"; "fix lysandre clipping in great knight"; "fix fianna ribbons in Badhbh Cath (make it closer to each other to avoid clipping with
+  flapping wings of the pegasus, make it sit floating a bit on the hip of the pegasus like cai on caladrius"; "lift cai's cape a bit higher on ornius".
+- Cai: the 1.4 bird colliders (bird_col.py) were still in the pack, unchanged. capework/ornius_lift.py (bak_orniuslift/): BD_270a / 270b (Ornius class birds) Jnt_C_Hip col
+  [0.49, 0.15] -> [0.60, 0.15], Jnt_C_Tail [0.33, 0.34] -> [0.36, 0.34]. Caladrius (BD_272b) untouched. Cloth model, Cai CD_017y riding idle: hem about 9 cm higher, cape
+  vertices inside the bird 1.6-2.4 % -> 0. Every rider's cape on those two birds rests higher.
+- Fianna / Lysander: an edit of CD_037y / CD_045y would also change them on foot (cloth model: Fianna's ribbons would stand out behind her), so each gets a copy used only
+  on that mount. capework/mount_variant.py (from the update's romfs): CD_037q = CD_037y with the ribbon roots Rl_00 / Rr_00 turned (ribbons straight back, level) and
+  stiffness 0.07 -> 0.4; CD_045q = CD_045y with the cape roots Ml_00 / Mt_10 / Mr_20 turned back (50 degrees from vertical) and stiffness 0.05 -> 0.1. Only those bone
+  rotations, the stiffness floats and the model name (+ its dictionary) change; inverse bind matrices kept so the cloth mesh turns with its root. matb copied.
+  p1rec/mount_variant_rows.py (bak_mountvariant/): two new last AssetTable rows (both copies), [AID_フィアナ, デフォルト衣装, JID_バイヴ・カハ, FWT3] -> CD_037q and
+  [AID_ライサンダー, デフォルト衣装, JID_グレートナイト, FWT3] -> CD_045q.
+- Cloth model: Fianna's ribbon tips 4-14 cm apart behind her, 3-18 cm above the pegasus hip collider, none near the wings (was 3 % of ribbon vertices within 3 cm).
+  Lysander's cape inside horse + unicorn armour 10 % -> 3-5 %; the left flap swings out a little to the side.
+- Not verified: that the game loads a model under a new name (new animation names did load: AB_991MD), and that it skins with the stored inverse matrices.
+
+## Great Knight capes after Gilchris's fix; Castor a little higher (owner 2026-12-09; untested in game)
+- Owner: "castor on great knight also just needs a teeny higher / can you model all units cape fixes for great knight mount after gilchris".
+- Modelled (Temp gcloth model, step-1 mount collision, BD_266a + CD_290 + BD_Tail01, 999MD / 999FD idle W1 / W2, frames 0 and 0.5) the 57 units with a
+  cape who can ride the Great Knight in their own outfit. Measure: % of cape vertices more than 2 cm inside the horse / armour.
+- Gilchris's values (cape collision on every cape joint, radius at least 0.06; capework/cape_grow_run.sh, cape_eshmel_grow.py --collide 0.06) added for
+  the capes the model showed inside and that it cleared without the cape standing out (game -> fixed, W2 frame 0):
+  CD_009 Olhel 11.2 -> 0.6, CD_092y Catania 3.5 -> 0, CD_139 4.4 -> 0.1, CD_040 Seteth 8.2 -> 0.9 (Mt_ and Ma_ chains),
+  CD_124 22.0 -> 3.2, CD_143 18.1 -> 3.6, CD_020y Talimun 2.8 -> 0, CD_088y Io 0.5 -> 0.
+  Not done: Bertrand CD_018y (4.5 -> 0) and Leda CD_023y (4.2 -> 0): cape_eshmel_grow.py finds no room in their files for the new records.
+  Not done, the fix did not help in the model or made it worse: Theodora CD_022y, Daito CD_053y, Dayan CD_133, Diego CD_038y, Maxim CD_028y, Mars CD_004,
+  Tahounia CD_114, Bonaparte CD_042y, Zenzel CD_126 (56 -> 6, but the cape stands out sideways), Jura CD_002 and Olympia CD_050y (skirt-like, left alone).
+  Not modelled (model error): CD_099y, CD_034y, CD_046y, CD_144.
+- Castor CD_348a: capework/cape_like_eshmel.py radii of the lower cape joints (depth 2+, the part lying on the horse) 0.06 / 0.07 -> 0.09 / 0.10.
+  Model: cape behind the saddle 1.5-2.5 cm higher, still 0 inside. Rerun on the game's file; the pack file before matched the old script output byte for byte.
+- These are cape collision changes, so they also apply on foot (same as Gilchris).
