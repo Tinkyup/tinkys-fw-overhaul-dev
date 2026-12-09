@@ -3,7 +3,7 @@ permanent stat"; "prestige ones should change too"; "approve, prestige should ma
 Code half (data half: stack_pct_data.py). Traced:
 - Timing-2 skill stats are summed per skill entry by two lambdas: 0x903520 (base stats HP..Mov: flat s16 at Skill +0x180.., float x at
   +0x198..+0x1C0) and 0x902E60 (combat Atk..AS: flat +0x14A.., float +0x15C..+0x17C). The flat value is multiplied by the stack count
-  (entry word bits 19-23, + 1; madd), the float multiplier is applied once whatever the stack count (ldr s0,[skill,#off]; fmul s0,s0,s1).
+  (entry word bits 22-26 since skill_limit_code.py, 19-23 in the base game; + 1; madd), the float multiplier is applied once whatever the stack count (ldr s0,[skill,#off]; fmul s0,s0,s1).
 - 0x6DEF30 (unit stat): mult > 1 -> stat = own stat x mult + flat skill bonus (the multiplier is not applied to the flat bonuses).
 This script: each of the 20 'ldr s0,[xN,#off]' sites -> 'bl T_k'; T_k loads the float, puts the skill in x16 and jumps to C:
 if 重複数 (Skill +0x119) == 5, s0 = 1 + (s0 - 1) x stacks, else unchanged. Only rows with 重複数 5 and a float other than 1 are affected
@@ -42,7 +42,7 @@ items = []
 for k, (a, r, o) in enumerate(SITES):
     items += [('L', 'T%d' % k), 'ldr s0,[%s,#%#x]' % (r, o), 'mov x16,%s' % r, 'b {C}']
 items += [('L', 'C'), 'stp x9,x10,[sp,#-0x20]!', 'stp d1,d2,[sp,#0x10]', 'ldrb w9,[x16,#0x119]', 'cmp w9,#5', 'b.ne {Co}',
-          'ldr w9,[x19]', 'ubfx w9,w9,#19,#5', 'add w9,w9,#1', 'scvtf s1,w9', 'fmov s2,#1.0', 'fsub s0,s0,s2', 'fmul s0,s0,s1',
+          'ldr w9,[x19]', 'ubfx w9,w9,#22,#5', 'add w9,w9,#1', 'scvtf s1,w9', 'fmov s2,#1.0', 'fsub s0,s0,s2', 'fmul s0,s0,s1',
           'fadd s0,s0,s2', ('L', 'Co'), 'ldp d1,d2,[sp,#0x10]', 'ldp x9,x10,[sp],#0x20', 'ret']
 G = fwsw.make_gaps2(gapasm)(0x600000, 0x6ff000)
 labels, code = G.assemble(items)

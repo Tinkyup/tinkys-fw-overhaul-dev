@@ -10976,3 +10976,18 @@ Found by comparing every hub table and message file against the game's regular r
   Build pkg185.log: 4 x problems [] 0, exit 0.
 - ORDER: in place; run again after any code script that rebuilds the IPS from an older backup.
 - Not verified in game.
+
+## % stacking: at least +1 per stack; stack count fixed for the 15-bit skill layout (owner 2026-12-09: "i meant +1 per stack" / "hit avo atk crit should use after calculation stat in the permanent side"; untested)
+- FIX (stack_pct_code.py, committed earlier today, never released): its stub read the stack count from handle bits 19-23 (base game);
+  skill_limit_code.py moves it to bits 22-26 (handle_masks.json patches the lambda's own 'ubfx #0x13' -> '#0x16' at 0x9035C8 etc.), so the
+  multiplier used the wrong bits. Now ubfx #22. pkg184 / pkg185 had the wrong bits.
+- Hit / Avo / Atk / Crit: checked in code, no change needed. The combat reads apply the multiplier to the calculated permanent value
+  (unit block +0x284..: Hit 0x6E070C = weapon Hit + (Dex + Lck) / 2 or Dex; Atk 0x6E0410 = Str/Mag + might + bonuses), not to a base stat.
+- p1rec/min_one_code.py rewritten (previous min_one_code.before_perstack.py; in place, bak_minone/written.json, 381 words): at each of the
+  38 sites the stub counts N = stacks of the unit's skills with 重複数 5 and a multiplier for that stat (unit list +0x6F0..+0x6F8, index
+  & 0x7FFF, stacks bits 22-26 + 1) and gives max(value x mult + flat, value + flat + max(N, 1)). x30 saved around the call; x16 / x17 used
+  (no use within 400 bytes of any site). skill_limit_code.py --check: ok (the stub's mask is already 0x7FFF). Build pkg186.log: 4 x
+  problems [] 0, exit 0.
+- ORDER: stack_pct_code.py and min_one_code.py in place; run again after any code script that rebuilds the IPS from an older backup;
+  skill_limit_code.py stays last.
+- Not verified in game; the stack count of a skill that is present but inactive (e.g. sealed) is still counted.
