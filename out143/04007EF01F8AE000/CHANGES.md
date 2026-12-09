@@ -10889,3 +10889,17 @@ Found by comparing every hub table and message file against the game's regular r
 - iconjob/rd/vdesigns.py bear3 (Leda's Guardian Bear: snarling profile, ear, open mouth with fangs) and protector3 (Self-Proclaimed Protector: helmed warrior
   behind a round shield) replace bear2 / protector2. Re-ran restyle_install.py (only IconRD_B13 and IconRD_B16 change). Build pkg179.log: 4 x problems [] 0, exit 0.
   Not in the published v1.9.9c asset.
+
+## Tutorial skip: Cai ch. 4 world-map Search tutorial left as in vanilla (owner 2026-12-09: "Cai chapter 4 festival of the strong I can't get past the search tutorial no matter what"; untested)
+- Owner's screenshot: world map, party at Dagsion, objective "Head to Napier Woods", the Search panel open (Enceladus Bridge), NG+ (avg Lv 56).
+  Whether the chapter skip was taken is not known; the save was not available.
+- Timeline_Part1_Kai row 129 (ty16, 区間フラグ Gmap_自由行動チュートリアル中, goal type 4 Napier Woods; vanilla list starts with '*', then
+  スポットオン / camera / talk m01 / 通知(探索), '*', talk m02 (arrival) / コマンド強制(探索) / talk m03) was rewritten by the skip to
+  [2 x スポットオン, フラグスキップ(...), '*', ...]: commands ahead of the leading '*' (no vanilla row has that layout; how the game
+  splits the list on '*' was not traced) and, for a skipper, the 12-05 risk (フラグスキップ does not mark the goal reached in
+  tutorial mode). Cause not confirmed either way.
+- p1rec/chapter_skip.py (previous chapter_skip.before_kai4gm.py): the (129, KAI 4) rewrite removed, so row 129 is vanilla for
+  everyone (a skipper sees the short Search tutorial). Only build_timeline('KAI') re-run; every Kai row other than the skip's
+  条件 rows and rows 88 / 152 / 180 / 181 equals vanilla (the script's own check).
+- Same leading-'*' rewrite still in: Dietrich 4 (108, 109) / 5 (162) / 6 (198), Cai 3 (88) / 5 (152) / 6 (180, 181),
+  Theodora 5 (107) / 6 (139), Leda 4 (100). Not reported stuck; not changed.

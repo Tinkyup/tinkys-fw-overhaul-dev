@@ -297,12 +297,14 @@ GM = {'DIT': [(108, 4, ['スポットオン(帝都ダグシオン-アルシネ�
               (198, 6, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)'])],
       'KAI': [(88, 3, ['勢力配置(PID_兵種_闘士_男_汎用グレー/グランナダ砦跡)', 'スポットオン(ゴーラ草原帯)', 'スポットオン(ニグリア鉱山-そよ風の丘-帝都ダグシオン)'],
                ['スポットオン(ニグリア鉱山)', 'スポットオン(帝都ダグシオン-ニグリア鉱山)', 'スポットオン(グランナダ砦跡-ニグリア鉱山)']),
-              (129, 4, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)']),
               (152, 5, ['スポットオン(エリッサ平原)', 'スポットオン(帝都ダグシオン-エリッサ平原)', '獲得(試供餌/2)']),
               (180, 6, ['スポットオン(そよ風の丘)', 'スポットオン(帝都ダグシオン-そよ風の丘)']), (181, 6, [])],
       'SEO': [(107, 5, ['スポットオン(ネイピアの森)', 'スポットオン(帝都ダグシオン-ネイピアの森)', '軍団兵獲得(神官見習いたちE)']),
               (139, 6, ['スポットオン(レギアの町)', 'スポットオン(帝都ダグシオン-中スポット010-レギアの町)', 'UI表示'])],
       'LED': [(100, 4, ['スポットオン(ヤーマン村)', 'スポットオン(帝都ダグシオン-ヤーマン村)'])]}
+# Owner 2026-12-09: Cai ch. 4 stuck at the Search tutorial (world map, goal Napier Woods). Row 129 (ty16, tutorial mode, goal
+# Napier Woods) is left as in vanilla for everyone: the skip no longer rewrites it (the rewrite also put commands ahead of the
+# list's leading '*', a layout no vanilla row has). Previous version: chapter_skip.before_kai4gm.py.
 TLF = {'DIT': 'Dit', 'KAI': 'Kai', 'SEO': 'Seo', 'LED': 'Led'}
 
 def build_timeline(route):
