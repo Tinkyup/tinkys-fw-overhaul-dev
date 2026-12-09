@@ -10448,3 +10448,10 @@ Found by comparing every hub table and message file against the game's regular r
 - Sleeve limits 20 -> 25 degrees (owner: "it should still look natural"; replaces the 20 above; untested in game). In the model 20 holds the sleeve as a fixed bell; at 25 it droops with the arm; from 30 the
   wrist shows through the side; collision alone barely helps. Sleeve inside the forearm, 15 fist / sword / axe poses, average: game 9.1 %, 20 deg 4.2, 25 deg 5.0, 30 deg 6.2, 35 deg 7.4, collision only 8.9.
   The cloth movement values (cloth_param) are the game's.
+
+## Ludia on the Orichaldia: upright-lance idle (owner 2026-12-09: "i had asked you to change ludia's idle pose in orichalcum because the spear pieces through her cape- possible to fix?"; untested in game; after 1.9.8)
+- Replaces Bardinger's idle for her (1.4 entry 'Orichaldia lance, second approach'). In the cloth model that idle does not cross the Part 3 cape CD_036y, but the shaft runs 9-18 cm beside its flare.
+  Seere's idle holds the lance upright in front, 27-34 cm away. (The class's own idle AB_392FC and the shared AB_998FC / AB_999FC idles do cross the cape.)
+- AnimSet.bin: new row AB_992FC_W2 (four idle slots = 'AB_394FC_W2&'); Seere's critical hit is not taken over. AssetTable.bin, both copies: row 6193 AB_354FC_W# -> AB_992FC_W2.
+- Getting into the ready pose (IdleDStart) the lance passes through the horse for a moment, as on Seere in the game. Lance only; applies in every outfit, not inside dungeons. Creek keeps Bardinger's idle (56 cm clear).
+- Script: p1rec/ludia_idle.py, after orichaldia_idle.py. Backups p1rec/bak_ludiaidle/.
