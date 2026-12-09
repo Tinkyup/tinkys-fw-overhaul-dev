@@ -10620,3 +10620,21 @@ Found by comparing every hub table and message file against the game's regular r
 
 ## Jurah and Smyrnos: primary and third colours swapped (owner 2026-12-09: "swap jurah and smyrnos primary and tertiary colors"; untested in game)
 - New p1rec/colour_swap14.py (bak_swap14/), same method as colour_swap13.py: AssetTable rows AID_ジュラ (2A2551 <-> 7EAED5), AID_スミルノス (2E2E2E <-> 3E3879), both AssetTable.bin files, 12 bytes each. Second run identical. Their other rows hold no colours. Build log pkg162.log. No exefs change.
+
+## Fianna / Lysander mount copies: white in game fixed; ribbons flowing; Lysander's cape collision (owner 2026-12-09 after testing; untested in game)
+- Owner: "your lysandre fix made the model all white???? and you did not fix the clipping / same issue with fianna with the color losing also her
+  ribbons now sit too high and they should be flowing".
+- Cause of the white (checked on the game's files): each texture name in a .matb is followed by an 8-byte key. The low word is the model file's
+  key (same for every texture of a file), the high word is CRC32 of the texture name without its _BC/_MU/_NM suffix. The copies kept CD_037y's /
+  CD_045y's keys, so the game looked for the textures under the old file. The low word is a CRC32 of a string with the model name followed by 13
+  fixed bytes: across 394 game .matb files, any two same-length names differ by the CRC's linear part of (name1 XOR name2) + 13 zero bytes
+  (1108 pairs, 0 misses), so the copy's key is derived from its source's.
+- capework/mount_variant.py now renames every CD_037y / CD_045y string in the copy (model, shapes, materials, the embedded CD_xxx.bntx and its
+  texture names; 13 each), as the game's own copy CD_290m has it, rebuilds the 5 dictionaries holding them (resdic.build reproduces the game's
+  own dictionaries byte for byte), and writes the .matb with the new texture names and keys.
+- Fianna (CD_037q): ribbons 70 degrees from straight down (was 90), stiffness 0.25 (was 0.4; game 0.07). Model: tips 34-41 cm apart (game 64),
+  at the top of the pegasus back.
+- Lysander (CD_045q): Gilchris's cape collision (radius 0.06, capsule, every cape joint) on top of the turned roots. cape_eshmel_grow.py finds
+  no room in this file, so it is done in place: on each cape joint the records cloth_z_limited [0] / cloth_z_angle (the z bend limit, off) become
+  cloth_radius [0.06] / cloth_use_capsule [1] (Mt_13 already had the capsule record). Model, Great Knight (unicorn armour) idle, 4 frames:
+  cape inside horse + armour 2.5-4.7 % -> 0 %; the left side swings out a little more.
