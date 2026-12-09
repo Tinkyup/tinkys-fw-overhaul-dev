@@ -12,6 +12,12 @@ behind her), so each gets a copy used only on that mount (AssetTable rows: mount
             Third round (owner: left arm and elbow clip into the cape): collision back on Ml_ (still not turned); model: Ml_ vertices more than
             1 cm inside his own body 14-18 % -> 1-3 %, but the twitch came back in game (owner). Fourth round: Ml_ without collision again;
             instead his left arm colliders Jnt_L_Arm1 / Arm2 radius 0.055 -> 0.12 (length 0.24 kept); model: 2-5 %.
+            Blender pass (owner: "blender a model so its cape and cloth do not clip with anything"; blendwork/, 30 poses: idle, run, guard,
+            Attack1/2/C, damage, charge): the 50-degree turn put the cape where the lance rests in the idle (25 cm behind his back), and the
+            armour can't be met by the cape at all (game code, see CHANGES.md). Now: Mt_10 / Mr_20 turned to 35 degrees (Qs3), stiffness the
+            game's (0.05), collision on Mt_, thicker left arm, and the cape's side corners shortened in the mesh (meshedit.corner: below 1.1 m,
+            at |x| >= 0.20 the height above the hem x 0.4, fading to unchanged at |x| <= 0.05). Model: idle lance 0 crossings, cape in the
+            armour idle 0-2 %, all 30 poses mean 0.6 % (max 11 %, AttackC end); lance still crosses in 3 attack poses.
 Both first copies showed white in game (owner 2026-12-09): only the model name had changed, while the .matb still keyed the textures to the
 old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own copy CD_290m, and the .matb keys are recomputed.
   CD_027q = Ultand's Part 3 outfit CD_027y as Sentinel (owner 2026-12-09: lance poking through the cape, picked "A": the lance lies on top
@@ -102,7 +108,7 @@ def collide(d, pat, R):
         v = ud.userdata(d, o); assert [x[3] for x in resdic.read(d, dic)[1:]] == [x[0] for x in v]; n += 1
         print('  ', bn['name'], [(x[0], x[2]) for x in v if x[0] in ('cloth_radius', 'cloth_use_capsule', 'cloth_param')])
     assert n
-def make(src, new, Q, stiff, coll=None, cols=None):
+def make(src, new, Q, stiff, coll=None, cols=None, mesh=None):
     learn(src); SRCNAME[new] = src
     d = skl.load(SRC + src[3:] + '/' + src + '.bfres.zst'); d0 = bytes(d); B, _, _ = skl.bones(d); bn = {b['name']: b for b in B}
     nt = 0
@@ -121,6 +127,9 @@ def make(src, new, Q, stiff, coll=None, cols=None):
         for name, ty, v, dp in ud.userdata(d, bn[bname]['off']):
             if name == 'col': print('  col', bname, [round(x, 3) for x in v[:2]], '->', rl); struct.pack_into('<2f', d, dp, *rl); k += 1
         assert k == 1, (bname, k)
+    if mesh:   # bind-pose mesh edit (blendwork/meshedit.py)
+        sys.path.insert(0, '/home/claude/blendwork'); import meshedit
+        print('  mesh', mesh[0], mesh[1:], 'vertices moved', getattr(meshedit, mesh[0])(d, *mesh[1:]))
     diff = sum(1 for i in range(len(d)) if d[i] != d0[i]); print(new, 'bytes changed', diff)
     os.makedirs(OUT + new[3:], exist_ok=True); open(OUT + new[3:] + '/' + new + '.bfres.zst', 'wb').write(zstandard.ZstdCompressor(level=19).compress(bytes(d)))
     m = bytearray(zstandard.ZstdDecompressor().decompress(open(SRC + src[3:] + '/' + src + '.matb.zst', 'rb').read(), max_output_size=1 << 20)); m0 = bytes(m)
@@ -134,7 +143,8 @@ if __name__ == '__main__':
     import pickle
     Q = pickle.load(open('/mnt/c/Users/cheng/AppData/Local/Temp/mvQ.pkl', 'rb'))
     make('CD_037y', 'CD_037q', Q['CD_037y'], 0.25)
-    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.12, 0.24), 'Jnt_L_Arm2': (0.12, 0.24)})   # cape collision on the middle chain; left arm colliders thicker
+    make('CD_045y', 'CD_045q', Q['CD_045y'], None, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.12, 0.24), 'Jnt_L_Arm2': (0.12, 0.24)},
+         ('corner', '__M[ltr]_', 0.05, 0.20, 1.1, 0.4))   # Blender pass: cape turned 35 degrees, side corners shortened
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
     make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8)   # Cai on Caladrius and the Ornius classes
 

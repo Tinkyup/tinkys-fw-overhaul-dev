@@ -10683,3 +10683,18 @@ Found by comparing every hub table and message file against the game's regular r
   W1 / W2: front panel more than 2 cm inside 38-65 % -> 0-1 %. The armoured-Ornius collider change (ornius_lift.py, second round) stays.
 - Lysander CD_045q: no collision on the left chain Ml_ again (it brought the twitch back). Instead his left arm colliders Jnt_L_Arm1 /
   Arm2 radius 0.055 -> 0.12 (length 0.24 kept; make(..., cols=)). Model: Ml_ vertices more than 1 cm inside his body 14-18 % -> 2-5 %.
+
+## Blender pass, unit 1: Lysander on the Great Knight (owner 2026-12-09: "I want you to blender a model so its cape and cloth do not clip with anything. Can do one at a time"; untested in game)
+- Setup: Blender 5.0.1 in WSL (apt, root). New blendwork/: vtxw.py (vertex positions written in place, attribute _p0; self-test: one
+  vertex moved, read back exact, 3 bytes changed), meshedit.py (bind-pose edits picked by strongest skin bone), pose_export.py (poses rider
+  + mount + armour + lance from the game's clips, settles the cloth, measures, saves meshes; copies are skinned with the source's stored
+  inverse binds, as the game does), bl_render.py (Blender headless, Workbench). Python 3.14's multiprocessing starts workers fresh
+  (forkserver): settings must travel with each job.
+- Lysander CD_045q, 30 poses (idle, run, guard, Attack1/2/C, damage, charge): the 50-degree cape turn (first round) put the cape where the
+  lance rests in the idle, about 25 cm behind his back; and the cape can never meet the unicorn's armour (only the bare horse's colliders,
+  see "Gilchris's cape no longer sinks"). Now: Mt_10 / Mr_20 turned 35 degrees (Qs3), stiffness the game's 0.05, collision on Mt_ only,
+  left arm colliders 0.12 (fourth round), and the cape's side corners shortened in the mesh (meshedit.corner '__M[ltr]_' 0.05 0.20 1.1
+  0.4: 1644 + 169 shadow vertices). No horse collider change (raising the horse's hip collider pushed the cape into the lance).
+- Model on the written file: idle lance crossings 0 (was 0-4); cape more than 2 cm in the armour, idle 0-2 %, mean over 30 poses 0.6 %
+  (max 11 % at the end of AttackC); lance still crosses the cape in 3 attack poses (Attack1 / AttackC start, DamageN end). Cape inside his
+  body: mostly the collar band under the fur, as in the game file.
