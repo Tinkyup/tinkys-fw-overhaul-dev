@@ -37,6 +37,8 @@ def wr(rs):
     for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
+if "--off" in sys.argv:          # owner 2026-12-09, first in-game look (screenshots): capes stiff / floating over the mount -> code removed until reworked
+    json.dump([], open(WR, "w")); print("mount cloth code removed:", len(RECS), "records left"); sys.exit(0)
 sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
 import gapasm, fwsw
 from gapasm import *

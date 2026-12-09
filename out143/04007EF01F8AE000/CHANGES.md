@@ -10570,3 +10570,10 @@ Found by comparing every hub table and message file against the game's regular r
 
 ## v1.9.9 release zip replaced (owner 2026-12-09: "push this and replace the release zip")
 - Asset Tinkys.FW.Overhaul.v1.9.9.zip replaced with the pkg157 build (441002736 bytes): ObeliskChamber inline-site fix above, and the skirt stick-out fix (ffd6ef7). Tag v1.9.9 not moved (still 83ffe11).
+
+## Mount cloth code taken out (owner 2026-12-09: "the capes look weird on almost all units", 12 screenshots; first in-game look at it)
+- Until the ObeliskChamber fix above, Set up dropped the whole Mods IPS in 1.9.9, so none of the mount-cloth code (2026-12-08/09 entries above) had run in game before.
+  In game: capes held out stiff, floating above the mount's back or flaring to the side (Great Knight, Paladin, normal horses), skirts sticking out in front. The offline cloth model does not match the game.
+- p1rec/mount_cloth_code.py --off (new switch): removes its records (bak_mountcloth/written.json now empty) and stops. IPS = 18196 records; against v1.9.8 the only change left is class_help.py's crash fix.
+  skill_limit_code.py --check ok; no record on an ObeliskChamber inline site. Second run identical. Not removed: the data edits (Ludia's CD_036y cape collision flag, idles), which use the game's own collision.
+- To rework: test one setting at a time in game; don't trust the offline model for stiffness or the mount colliders.
