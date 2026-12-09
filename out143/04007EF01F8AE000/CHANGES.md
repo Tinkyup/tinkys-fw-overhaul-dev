@@ -10965,3 +10965,14 @@ Found by comparing every hub table and message file against the game's regular r
 - ORDER: stack_pct_code.py in place; run again after any code script that rebuilds the IPS from an older backup.
 - Not verified: anything in game (stack count read for these rows, the Hit/Avo/Crit/Atk multiplier's effect, rounding: the stat is
   truncated, so +5% of a small stat can be +0).
+
+## Stat multipliers: at least +1 (owner 2026-12-09: "result min should be +1", after the % stacking change; untested)
+- Reading taken: a multiplier above x1 raises the stat by at least 1 in total (not per stack).
+- Traced: every stat read (base stats 0x6DEF30, Hit / Avo / Crit and the other combat reads 0x6E0410.., and 36 inlined copies) does
+  'fcmp mult,1.0; b.le; scvtf s1,own; scvtf s2,flat; fmadd s0,s1,s0,s2; b <fcvtzs>' (38 sites, found by pattern, asserted).
+- p1rec/min_one_code.py (new; in place, bak_minone/written.json, 364 words in gaps 0x1500000-0x15FF000): each fmadd -> stub
+  s0 = max(own x mult + flat, own + flat + 1), then back. s1 / s2 are dead after the merge point (the other path sets s1 differently and
+  never s2). Applies to every multiplier above x1 (Fellow Mediators x2 etc. unchanged unless the stat is 0). Second run identical.
+  Build pkg185.log: 4 x problems [] 0, exit 0.
+- ORDER: in place; run again after any code script that rebuilds the IPS from an older backup.
+- Not verified in game.
