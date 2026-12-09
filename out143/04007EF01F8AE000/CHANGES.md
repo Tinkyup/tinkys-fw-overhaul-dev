@@ -10820,3 +10820,5 @@ Found by comparing every hub table and message file against the game's regular r
 
 ## v1.9.9b (owner 2026-12-09: "Release as 1.9.9b after")
 - README Version 1.9.9b; p1rec/package.sh version pattern now allows a letter suffix ([0-9.]*[a-z]*). Player notes: release/changelog_1.9.9b.md.
+- Released: branch claude/zen-rubin-6lsua1 pushed (d809111); GitHub release v1.9.9b (tag at d809111, Latest) with Tinkys.FW.Overhaul.v1.9.9b.zip
+  (pkg173 build, 612357777 bytes) and release/changelog_1.9.9b.md as notes.
