@@ -10557,3 +10557,13 @@ Found by comparing every hub table and message file against the game's regular r
   outfits: hanging down instead of flat; Cleobulus's hem still flares on the Paladin horse.
 - Leg and hip clipping: on the fliers (BD_270-272) the rider's legs sit inside the wing mesh in the game's own pose; left as is (no mesh changes, owner's decision).
 - Build log pkg156.log. Set up needed.
+
+## Whole main code patch was left out by ObeliskChamber: mount-cloth hook moved (owner 2026-12-09: "YOU BROKE THE OUTFIT SWITCH AND WEAPON HANDLE COLOR"; bug in the released 1.9.9; fix untested in game)
+- Cause, from the owner's ObeliskChamber-0.2.0/setup.log: "Mods left out: Mods/exefs/DB93...ips patches 0xa686ec, where this release has a main.sites inline site: the two cannot be combined."
+  ObeliskChamber.sites lists 177 inline sites of main; 0xA686EC is one of its 60 fps cloth-step fixes. Set up then drops the whole Mods IPS, so every code feature in it was off
+  (outfit button, weapon handle colour fallback -> the old magenta, and all the rest). Option folders were still applied. In 1.9.9 since the stiffness hook Q (mount_cloth_code.py, 2026-12-09).
+- Fix, p1rec/mount_cloth_code.py: hook Q moved to 0xA686D4 ('fneg s0,s3', after 'fcsel s15' at 0xA686D0; Q now ends with that fneg). Q only uses w10-w12 / s1 / flags, all dead there
+  (w8, w9 live and untouched; s1 is set again at 0xA686D8; x1 unchanged since entry). Same behaviour.
+- New check at the end of mount_cloth_code.py: no record of the IPS may cover any inline site in ObeliskChamber.sites (run when the file exists). All IPS files of the mod
+  checked against the 177 sites: no hits now. Second run identical.
+- Rule for code scripts: read the owner's ObeliskChamber.sites and keep off every inline site; one hit disables the whole IPS file.

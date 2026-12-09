@@ -13,7 +13,7 @@ Owner 2026-12-09 "I want 0 clipping on idle at the very least": +0x83 is now 3 |
  (radius 0 / 0.06 / 0.12 / 0.2, stiffness game / 0.15 / 0.3 / 0.7). Default: skirts and aprons radius 0, the rest 0.12. Per outfit and group a table (TABLE, from the
  idle survey on all 20 mounts) gives other values: S hashes the skeleton's bone names and the group name (HASH below) and looks the key up.
 Before that, 2026-12-09 "New cd133 still clipping": Dyan's cape (model with the bone CD_133_Body, group below Jnt_C_Mant*) gets +0x83 = 11: T also tests its first joint as a capsule, and
- 0xA686EC -> Q (0xA68640, s15 = the group's stiffness for this frame, x1 = colliders): with the mount's list filled, stiffness >= 0.15 (game 0.05). Other units: it lifts too much.
+ 0xA686D4 (fneg s0,s3; moved from 0xA686EC on 2026-12-09, an ObeliskChamber inline site) -> Q (0xA68640, s15 = the group's stiffness for this frame, x1 = colliders): with the mount's list filled, stiffness >= 0.15 (game 0.05). Other units: it lifts too much.
 On foot the mount's collider list is empty, so nothing changes. Idempotent; run any time after the other code scripts. Backup bak_mountcloth/."""
 import os, sys, json, struct, shutil, subprocess, pickle
 TABLE = pickle.load(open('/home/claude/p1rec/mount_cloth_table.pkl', 'rb'))   # key -> +0x83 value
@@ -43,7 +43,7 @@ from gapasm import *
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 H1, H2, H3 = 0xa6b80c, 0xa6b13c, 0xa6b0c4; chk(H3, 'bl #0xa69e40'); chk(0xa68bf4, 'tbnz w8, #0, #0xa68c14'); chk(H1, 'bl #0xa67080'); chk(H2, 'bl #0xa69e40'); chk(0xa6b03c, 'stp x20, x19, [sp, #0x50]'); chk(0xa68c08, 'ldrb w2, [x20, #0x83]')
-H4 = 0xa686ec; chk(H4, 'ldr s1, [x20, #0x8c]'); chk(0xa686d0, 'fcsel s15, s0, s1, ne')
+H4 = 0xa686d4; chk(H4, 'fneg s0, s3'); chk(0xa686d0, 'fcsel s15, s0, s1, ne'); chk(0xa686d8, 'fmov s1, w9')   # not 0xa686ec: an inline site of ObeliskChamber (main.sites), whose Set up then leaves out the whole IPS
 for a in (H1, H2, H3, H4): assert cover(a) is None
 w4 = lambda r, s: ['movz w%d,#%#x' % (r, struct.unpack('<H', s[:2])[0]), 'movk w%d,#%#x,lsl #16' % (r, struct.unpack('<H', s[2:])[0])]
 f4 = lambda r, v: w4(r, struct.pack('<f', v))
@@ -81,7 +81,7 @@ items = [('L', 'S'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,
     ('L', 'te'), 'ldp x29,x30,[sp],#0x40', 'ret', ('L', 'tn'), 'b @0xa69e40',
     ('L', 'O'), 'ldr x9,[sp,#0x50]', 'ldrb w9,[x9,#0x82]', 'lsr w9,w9,#1', 'cbz w9,{tn}', 'ret',
     ('L', 'Q'), 'ldrb w12,[x20,#0x83]', 'lsr w10,w12,#1', 'cbz w10,{qe}', 'ubfx w12,w12,#5,#2', 'cbz w12,{qe}', 'ldp x10,x11,[x1,#0x30]', 'cmp x10,x11', 'b.eq {qe}',
-    'cmp w12,#2', 'b.eq {q2}', 'b.hi {q3}'] + f4(10, .15) + ['b {qs}', ('L', 'q2')] + f4(10, .3) + ['b {qs}', ('L', 'q3')] + f4(10, .7) + [('L', 'qs'), 'fmov s1,w10', 'fmaxnm s15,s15,s1', ('L', 'qe'), 'ldr s1,[x20,#0x8c]', 'ret']
+    'cmp w12,#2', 'b.eq {q2}', 'b.hi {q3}'] + f4(10, .15) + ['b {qs}', ('L', 'q2')] + f4(10, .3) + ['b {qs}', ('L', 'q3')] + f4(10, .7) + [('L', 'qs'), 'fmov s1,w10', 'fmaxnm s15,s15,s1', ('L', 'qe'), 'fneg s0,s3', 'ret']
 KEYS = sorted(TABLE.items()); VALS = sorted(set(TABLE.values())); used_lo = []
 def chunk_items(ks, nxt):
     it = []
@@ -115,3 +115,11 @@ for a, x in code.items(): assert cover(a) is None, hex(a); new[a + 0x100] = byte
 n0 = len(RECS); RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
 print('window', hex(lo), 'S', hex(L['S']), 'T', hex(L['T']), 'O', hex(L['O']), 'Q', hex(L['Q']), 'words', len(new), 'table', len(KEYS), 'entries in', len(TL), 'windows', [hex(a) for a in addrs], 'earlier records', n0)
 r = subprocess.run([sys.executable, '/home/claude/p1rec/skill_limit_code.py', '--check'], capture_output=True, text=True); print(r.stdout[-300:].strip(), r.stderr[-600:]); assert r.returncode == 0
+# ObeliskChamber (the owner's runtime) leaves out a whole IPS that patches one of its inline sites (main.sites): check every record
+SITES = '/mnt/c/Switch/Fire Emblem Fortune\'s Weave/ObeliskChamber-0.2.0/ObeliskChamber.sites'
+if os.path.exists(SITES):
+    import re as _re
+    _s = [int(x, 16) - 0x7100000000 for x in _re.findall(r'^inline (0x[0-9a-f]+)', open(SITES).read(), _re.M)]
+    _hit = [hex(s) for s in _s if any(cover(s + k) is not None for k in range(4))]
+    assert not _hit, ('records on ObeliskChamber inline sites', _hit)
+    print('ObeliskChamber inline sites clear:', len(_s))
