@@ -10455,3 +10455,12 @@ Found by comparing every hub table and message file against the game's regular r
 - AnimSet.bin: new row AB_992FC_W2 (four idle slots = 'AB_394FC_W2&'); Seere's critical hit is not taken over. AssetTable.bin, both copies: row 6193 AB_354FC_W# -> AB_992FC_W2.
 - Getting into the ready pose (IdleDStart) the lance passes through the horse for a moment, as on Seere in the game. Lance only; applies in every outfit, not inside dungeons. Creek keeps Bardinger's idle (56 cm clear).
 - Script: p1rec/ludia_idle.py, after orichaldia_idle.py. Backups p1rec/bak_ludiaidle/.
+
+## Gilchris's cape on the Great Knight, King's Order effect (owner 2026-12-09: "the cape is too much to the side / king's order has no effects (make it use effects like 暴虐的号令?)"; untested in game)
+- Cape: the heavy-cavalry idle (AB_999MD) twists his torso, so the long cape (CD_115) slides off the left flank. The owner's screenshot matches that idle in the model; 1.9.8 does the same.
+  New p1rec/gilchris_idle.py (bak_gilidle/, run after ludia_idle.py): clips AB_991MD_W1..W3 IdleLoop / IdleStart, torso turned straight by 27 / 27 / 22 degrees, head, shield and weapon
+  directions kept (hands move 6-9 cm). AnimSet rows AB_991MD_W1..3; AssetTable row 6197 (both copies): AID_ギルキルス + 重騎移動 + デフォルト衣装.
+- Model check: hem 41-46 cm left -> 0-20 cm when the cape settles from straight behind. Swung 20 degrees or more to a side it still ends on that side. Low-HP idle and his other
+  mounts (normal cavalry, AB_999MC) unchanged. The mount cape survey of 2026-12-08 posed the Great Knight with AB_999MC clips, not AB_999MD.
+- King's Order: kings_order_fix.py put 命中エフェクト Rod_Dance, which is only in CombatMagic.bprop (battle scene), not in the map effect list (data_effect.elf). Back to
+  MartialArts_StatusUP_00, as all 号令 arts. Read in code: 0x75F100 and 0x7B4FA4 play this cell without looking at 効果. Build log pkg147.log. No exefs change.
