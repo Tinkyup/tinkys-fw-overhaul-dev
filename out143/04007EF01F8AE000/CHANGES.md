@@ -10942,3 +10942,26 @@ Found by comparing every hub table and message file against the game's regular r
 - GitHub release v1.9.9d (https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9d), target 9613090; asset "Tinkys FW Overhaul v1.9.9d.zip"
   from build log pkg183.log (4 x problems [] 0, exit 0). Notes: release/changelog_1.9.9d.md (NG+ carriage scaling, bear / protector icons,
   tutorial skip no longer touches world-map steps).
+
+## Stacking stat abilities: % of the unit's own stat per stack (owner 2026-12-09: "can you make any +2 stat a flat +5% (on the base) instead? maxed at +25%? Same applies for crit, hit and avo, use the permanent stat"; "prestige ones should change too"; "approve, prestige should make the % higher tho"; untested)
+- Reading taken: every stat of the stacking rows below (also the +1 / +3 ones, approved as listed) -> +5% per stack, Prestige +8% per stack
+  (the 8 is ours: "higher" gave no number), 5 stacks (max +25% / +40%). Mov stays flat (Prestige Leash Mov+1). Not changed: base-game
+  Crescendo, Spirit of Silver, Adaptability (not in the approved list).
+- Traced in code: timing-2 stats are summed per skill entry by 0x903520 (base stats; flat Skill +0x180.., float +0x198..+0x1C0) and
+  0x902E60 (combat Atk..AS; flat +0x14A.., float +0x15C..+0x17C). Flat values are multiplied by the stack count (entry word bits 19-23,
+  + 1); the float multiplier was applied once, whatever the stack count. 0x6DEF30 (unit stat): multiplier > 1 -> own stat x multiplier +
+  flat skill bonuses (the multiplier doesn't touch other skills' flat bonuses). How the combat multipliers (Atk, Hit, Avo, Crit) are
+  applied in combat was not traced.
+- p1rec/stack_pct_code.py (new; in place, bak_stackpct/written.json, 112 words in gaps 0x600000-0x6FF000): the 20 'ldr s0,[skill,#off]'
+  sites -> bl T_k -> C: if 重複数 (+0x119) == 5, multiplier = 1 + (m - 1) x stacks. Gate verified by the data script: the only rows with
+  重複数 5 and a multiplier other than 1 are the 19 below. Second run byte-identical.
+- p1rec/stack_pct_data.py (new; backups bak_stackpct/): 19 effect rows, flat stat 0, float 1.05 / 1.08, 重複数 5:
+  Mars, Nydine, Iron Litany, Anna (Profit Margin), Leda (Crowd's Darling), Dante (Endless Script), Cheyenne (Huntress's Tally), Catania
+  (Name for Herself, Crit; Gathering Gale, Spd), Kara (Huntress's Arrowhead), Accelerate / Accelerate+, Devil's Luck / Devil's Luck+,
+  Meridian Expansion (max HP) at 5%; Prestige Litany (Str/Mag/Def), Prestige Leash (Atk), Prestige Silver (Def/Res, was 16 stacks),
+  Prestige Adaptability (Hit/Avo, was 30 stacks) at 8%. Help texts EN + CN (17 labels; base-game Accelerate / Devil's Luck / Meridian
+  Expansion lose their value tags; Leda EN drops "on foe" to fit 3 lines; CN uses 持续到地图结束 where the line was full).
+  hidden_display_data.py: Mars / Nydine / Catania texts. Only those 19 rows changed; second run identical. Build pkg184.log: 4 x problems [] 0, exit 0.
+- ORDER: stack_pct_code.py in place; run again after any code script that rebuilds the IPS from an older backup.
+- Not verified: anything in game (stack count read for these rows, the Hit/Avo/Crit/Atk multiplier's effect, rounding: the stat is
+  truncated, so +5% of a small stat can be +0).
