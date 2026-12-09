@@ -8,7 +8,7 @@ sys.path.insert(0, '/home/claude/capework')
 import skl, ud
 NEW = {'Jnt_C_Hip': (0.60, 0.15), 'Jnt_C_Tail': (0.36, 0.34)}
 OUT = '/home/claude/out143/04007EF01F8AE000/Mods/romfs/Character/BD/'; BK = '/home/claude/capework/bak_orniuslift/'; os.makedirs(BK, exist_ok=True)
-for k in ('270a', '270b'):
+for k in ('270a', '270b', '271a', '271b'):   # 271a / 271b: the armoured Ornius class (騎甲駝兵), added 2026-12-09 (owner: Cai's cape clipping with the saddle; model 1.6-3.4 % -> 0)
     fn = 'BD_%s.bfres.zst' % k; dst = OUT + k + '/' + fn
     if not os.path.exists(BK + fn): shutil.copy(dst, BK + fn)
     d = skl.load(BK + fn); d0 = bytes(d); B, _, _ = skl.bones(d); n = 0

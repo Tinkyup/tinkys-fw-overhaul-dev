@@ -10647,3 +10647,17 @@ Found by comparing every hub table and message file against the game's regular r
   (26 degrees out before). Model: shaft crossings 2 -> 0; none for a shaft 3 cm thick around it (5 cm: 4 triangles still touch).
 - AssetTable row [AID_ウルタンド, デフォルト衣装, JID_ホーリーランサー] -> CD_027q (p1rec/mount_variant_rows.py; no-outfits table: '3部' added by
   make_exclude.py -> FWT3). Other Sentinel animations (walk, attacks) not modelled.
+
+## Second round after testing: Lysander, Fianna, Ultand, Cai (owner 2026-12-09; untested in game)
+- Owner: "lyrandre - the left side of the cape is twitching, right side of the cape clips with the spear handle / fianna a bit higher . clips
+  with horse feather a bit / ultand still clips a bit / cai front train clipping with the saddle" (colours of the copies are back).
+- Lysander CD_045q: cape collision only on the middle chain Mt_ (on Mr_ it pushed the right flap into the lance: model 4 crossings, 16-32 for
+  a 3 cm shaft); left chain Ml_ back to the game's (not turned, stiffness 0.05). Model, 4 frames: 0 % inside, lance crossings 0 (3 cm shaft:
+  0 / 0 / 12 / 0). The twitching itself cannot be seen in the model (it settles to rest); taking the turn and collision off the left chain is
+  a guess at its cause.
+- Fianna CD_037q: ribbons 80 degrees from straight down (was 70), stiffness 0.25. Model: tips 29-31 cm apart, wing contacts 0 (70: 1.3 %).
+- Ultand CD_027q: root Mt_30 15 degrees from straight down, heading in toward the centre of her back (was straight down). Model: no crossing
+  for a shaft 5 cm thick (was 4 triangles).
+- Cai: the screenshot is the armoured Ornius (BD_271a, blue chest plate). Model, Cai CD_017y on BD_271a + CD_281, 999MG idle W1 / W2:
+  cape inside 1.6-3.4 % -> 0 with the Ornius values. capework/ornius_lift.py now also covers BD_271a / BD_271b (Hip [0.49, 0.15] ->
+  [0.60, 0.15], Tail [0.33, 0.34] -> [0.36, 0.34]; 7 bytes each; backups added to bak_orniuslift/).

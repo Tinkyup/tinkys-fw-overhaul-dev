@@ -2,18 +2,19 @@
 clipping with flapping wings of the pegasus, make it sit floating a bit on the hip of the pegasus like cai on caladrius)".
 Changing the outfit files themselves would change the cloth on foot too (checked in the cloth model: Fianna's ribbons would stand out
 behind her), so each gets a copy used only on that mount (AssetTable rows: mount_variant_rows.py):
-  CD_037q = Fianna's Part 3 outfit CD_037y, ribbon chains Rl_ / Rr_: root turned to point back, 70 degrees from straight down (they hung
+  CD_037q = Fianna's Part 3 outfit CD_037y, ribbon chains Rl_ / Rr_: root turned to point back, 80 degrees from straight down (70 hung onto the feathers in game, owner 2026-12-09) (they hung
             down and out into the wing roots), stiffness (cloth_param[1]) 0.07 -> 0.25. (First try 2026-12-09: 90 degrees and 0.4 stood out
             flat and too high in game, owner.) Cloth model, Badhbh Cath idle: tips 34-41 cm apart (game 64), at the pegasus back.
   CD_045q = Lysander's Part 3 outfit CD_045y, cape chains Ml_ / Mt_ / Mr_: root turned back to 50 degrees from vertical, heading x 0.3
             of the game's, stiffness 0.05 -> 0.1. Cloth model, Great Knight (unicorn armour) idle: cape vertices inside horse + armour
-            10 % -> 3-5 %; with Gilchris's cape collision on top (radius at least 0.06, cape_eshmel_grow.py): 0 % (owner: still clipped in game).
+            10 % -> 3-5 %; with Gilchris's cape collision on top (radius 0.06): 0 %. Second round (owner: left side twitching, right side clipping the lance):
+            collision on the middle chain Mt_ only and the left chain Ml_ not turned; model: 0 % inside, the lance clear of the cape.
 Both first copies showed white in game (owner 2026-12-09): only the model name had changed, while the .matb still keyed the textures to the
 old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own copy CD_290m, and the .matb keys are recomputed.
   CD_027q = Ultand's Part 3 outfit CD_027y as Sentinel (owner 2026-12-09: lance poking through the cape, picked "A": the lance lies on top
             of the cape). In the Sentinel lance idle (AB_386FA_W2_IdleLoop) the shaft runs from her right hand up behind her and crossed the
-            cape's right edge (chain Mt_3x, which drapes over her right arm). Root Mt_30 turned to hang straight down (was 26 degrees out).
-            Cloth model: shaft crossings 2 -> 0, no crossing for a shaft 3 cm thick around it (5 cm: 4 triangles still touch).
+            cape's right edge (chain Mt_3x, which drapes over her right arm). Root Mt_30 turned 15 degrees from straight down, heading in toward her back's centre
+            (first try, straight down, still clipped a little in game). Cloth model: shaft crossings 2 -> 0, also none for a shaft 5 cm thick.
             Stiffness unchanged.
 Only bone rotations (3 floats per root), one stiffness float per chain and the model's name string (+ its dictionary) change; the
 stored inverse bind matrices stay, so the cloth mesh turns with its root bone. Source: the update's romfs (read-only)."""
@@ -119,6 +120,6 @@ if __name__ == '__main__':
     import pickle
     Q = pickle.load(open('/mnt/c/Users/cheng/AppData/Local/Temp/mvQ.pkl', 'rb'))
     make('CD_037y', 'CD_037q', Q['CD_037y'], 0.25)
-    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__M[ltr]_', 0.06))   # + Gilchris's cape collision (radius 0.06)
+    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__Mt_', 0.06))   # + Gilchris's cape collision on the middle chain only (radius 0.06)
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
 
