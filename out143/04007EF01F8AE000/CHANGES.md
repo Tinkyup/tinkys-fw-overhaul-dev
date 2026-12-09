@@ -10754,3 +10754,16 @@ Found by comparing every hub table and message file against the game's regular r
   colours, the Blender pass and Bonaventure's cape. Tag v1.9.9 not moved.
 - Release notes rewritten for this build. The "Mounted units" lines now describe the game's own collision switch (the earlier per-outfit code was taken out),
   and the line about Dyan's cape was dropped (that fix lived in the removed mount_cloth_code.py). Old notes kept in /tmp/oldnotes.md only.
+
+## Cai's front panel tucked, Lysander's left flap (owner 2026-12-09: "cai can you make the front tunic fabric tug behind the saddle / lysander left cape puffing up looks off , no clipping with the arm anymore tho"; untested in game)
+- Cai CD_017q (Caladrius): the front panel (skirt chains Sk_0x / Sk_7x) was turned 90 degrees forward and lay over the saddle front. Now turned 90 degrees
+  the other way (back, under him, behind the saddle front; Q 'CD_017y_tuck' from blendwork/cai_tuck.py, same mount-frame method), skirt stiffness
+  (cloth_param[1] on Sk_00) 0.8 -> 0.3, and the skirt group collides with the bird (cloth_param2[2] on Sk_00 0 -> 1). His colliders unchanged.
+  Model on the written file, Caladrius with the 999MG idle clip (the 999MB clips carry no bird track), W1 / W2 frames 0 and 0.5: panel more than 2 cm
+  inside bird + armour 0-2.3 %; tip about 17 cm in front of his hip (was about 38-40 cm, over the saddle front).
+- Lysander CD_045q: the left arm colliders at 0.12 (fourth round) held the left flap Ml_ out. Now Jnt_L_Arm1 / Arm2 radius 0.10 and the Ml_ group
+  stiffness (cloth_param[1] on Ml_00) 0.05 -> 0.02. Model W2 idle: flap mean distance from his body 0.38 / 0.44 m -> 0.36 / 0.39 m (0.055 colliders:
+  0.34 / 0.31), height lift over the 0.055 colliders about 10 cm -> 3-6 cm; flap triangles inside his body 18 / 14 -> 21 / 18 (0.055: 63 / 67).
+  Arm2's radius had no effect in the model; only Arm1 moves the flap.
+- capework/mount_variant.py: make(..., stiffs=, mount=) added; Q now read from capework/mvQ.pkl (copy of Temp/mvQ.pkl plus CD_017y_tuck). Re-run
+  mount_variant.py; the build (pkg171) packs the new files.

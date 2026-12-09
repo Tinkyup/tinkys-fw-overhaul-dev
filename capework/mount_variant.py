@@ -110,7 +110,7 @@ def collide(d, pat, R):
         v = ud.userdata(d, o); assert [x[3] for x in resdic.read(d, dic)[1:]] == [x[0] for x in v]; n += 1
         print('  ', bn['name'], [(x[0], x[2]) for x in v if x[0] in ('cloth_radius', 'cloth_use_capsule', 'cloth_param')])
     assert n
-def make(src, new, Q, stiff, coll=None, cols=None, mesh=None):
+def make(src, new, Q, stiff, coll=None, cols=None, mesh=None, stiffs=None, mount=None):
     learn(src); SRCNAME[new] = src
     d = skl.load(SRC + src[3:] + '/' + src + '.bfres.zst'); d0 = bytes(d); B, _, _ = skl.bones(d); bn = {b['name']: b for b in B}
     nt = 0
@@ -129,6 +129,16 @@ def make(src, new, Q, stiff, coll=None, cols=None, mesh=None):
         for name, ty, v, dp in ud.userdata(d, bn[bname]['off']):
             if name == 'col': print('  col', bname, [round(x, 3) for x in v[:2]], '->', rl); struct.pack_into('<2f', d, dp, *rl); k += 1
         assert k == 1, (bname, k)
+    for bname, sv in (stiffs or {}).items():   # cloth_param[1] (stiffness) on another chain root
+        k = 0
+        for name, ty, v, dp in ud.userdata(d, bn[bname]['off']):
+            if name == 'cloth_param': print('  cloth_param', bname, [round(x, 3) for x in v], '-> stiffness', sv); struct.pack_into('<f', d, dp + 4, sv); k += 1
+        assert k == 1, (bname, k)
+    for bname in (mount or ()):   # cloth_param2[2] > 0: the chain group collides with the mount
+        k = 0
+        for name, ty, v, dp in ud.userdata(d, bn[bname]['off']):
+            if name == 'cloth_param2': assert len(v) == 3, v; print('  cloth_param2', bname, [round(x, 3) for x in v], '-> mount 1.0'); struct.pack_into('<f', d, dp + 8, 1.); k += 1
+        assert k == 1, (bname, k)
     if mesh:   # bind-pose mesh edit (blendwork/meshedit.py)
         sys.path.insert(0, '/home/claude/blendwork'); import meshedit
         print('  mesh', mesh[0], mesh[1:], 'vertices moved', getattr(meshedit, mesh[0])(d, *mesh[1:]))
@@ -143,11 +153,11 @@ def make(src, new, Q, stiff, coll=None, cols=None, mesh=None):
     open(OUT + new[3:] + '/' + new + '.matb.zst', 'wb').write(zstandard.ZstdCompressor(level=19).compress(bytes(m)))
 if __name__ == '__main__':
     import pickle
-    Q = pickle.load(open('/mnt/c/Users/cheng/AppData/Local/Temp/mvQ.pkl', 'rb'))
+    Q = pickle.load(open('/home/claude/capework/mvQ.pkl', 'rb'))   # copy of Temp/mvQ.pkl + 'CD_017y_tuck' (blendwork/cai_tuck.py)
     make('CD_037y', 'CD_037q', Q['CD_037y'], 0.25)
-    make('CD_045y', 'CD_045q', Q['CD_045y'], None, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.12, 0.24), 'Jnt_L_Arm2': (0.12, 0.24)},
-         ('corner', '__M[ltr]_', 0.05, 0.20, 1.1, 0.4))   # Blender pass: cape turned 35 degrees, side corners shortened
+    make('CD_045y', 'CD_045q', Q['CD_045y'], None, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.10, 0.24), 'Jnt_L_Arm2': (0.10, 0.24)},
+         ('corner', '__M[ltr]_', 0.05, 0.20, 1.1, 0.4), {'Jnt_C_ClothCD1__Ml_00': 0.02})   # Blender pass: cape turned 35 degrees, side corners shortened; 2026-12-09: left arm 0.12 -> 0.10 + left flap stiffness 0.02 (it puffed out)
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
-    make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8, None, {'Jnt_C_Hip': (0.195, 0.06), 'Jnt_C_Spine1': (0.195, 0.05), 'Jnt_L_Leg1': (0.1275, 0.34),
-         'Loc_L_Leg2Col': (0.096, 0.38)})   # Cai on Caladrius and the Ornius classes; Blender pass: hip ribbons Rb_ kept off his hip / left thigh
+    make('CD_017y', 'CD_017q', Q['CD_017y_tuck'], 0.3, None, {'Jnt_C_Hip': (0.195, 0.06), 'Jnt_C_Spine1': (0.195, 0.05), 'Jnt_L_Leg1': (0.1275, 0.34),
+         'Loc_L_Leg2Col': (0.096, 0.38)}, mount=['Jnt_C_ClothCD1__Sk_00'])   # 2026-12-09: front panel turned 90 deg back (tucked under him, behind the saddle front), skirt stiffness 0.3, skirt collides with the bird; Cai on Caladrius and the Ornius classes; Blender pass: hip ribbons Rb_ kept off his hip / left thigh
 
