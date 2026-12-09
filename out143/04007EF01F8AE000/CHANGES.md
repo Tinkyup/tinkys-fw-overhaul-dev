@@ -10767,3 +10767,20 @@ Found by comparing every hub table and message file against the game's regular r
   Arm2's radius had no effect in the model; only Arm1 moves the flap.
 - capework/mount_variant.py: make(..., stiffs=, mount=) added; Q now read from capework/mvQ.pkl (copy of Temp/mvQ.pkl plus CD_017y_tuck). Re-run
   mount_variant.py; the build (pkg171) packs the new files.
+
+## Clear data: Part 2 records keep the units' items (owner 2026-12-09: "skip should record inventory of units the same way a normal clear does", chose "B, strip after the save"; untested in game)
+- Owner's save pack: Seo and Cai route records (both Part 2 skipped) held 0 regular items; all 30 Seo records the same, army units kept their gear.
+- Traced: skip blocks 2部開始スキップ / 2部中断スキップ run type 66 (setup, 0x89BB90), type 65 (growth, 0x89B8E0 -> 0x6DBEA0 per army unit:
+  level up, auto-growth stats / weapon EXP, class; only unequips unusable items), type 68 (UnitSupplyPart23::End), then 2部クリア (type 46 store).
+  End calls 0x719EC0 first (both modes: 0x133114C / 0x1331B34): 0x8A4AE0 walks the army and hands every unit's 6 item slots to the convoy
+  (0x715640(unit + 0x33C) at 0x8A4B50), then the convoy is copied into another store (0x719B20 switch, copy loop, 0x719CC0 restore). This runs
+  on every path, so records never had items; cleardata_gear_code.py (2026-12-02) only removed the later strip 0x6DC780 (its "keeps gear" was
+  never tested in game). The higher weapon EXP of skip records comes from the type 65 growth step (vanilla).
+- p1rec/cd_keepgear_code.py (base IPS, in place, records bak_keepgear/written.json; run after cleardata_gear_code.py and after any
+  script that rebuilds the IPS): 0x8A4B50 'bl 0x715640' -> bl KG (0x159EC44, 38 words). Only when 0x8A4AE0 was called from 0x719EC0 (saved
+  return address low 32 bits = 0x719EE0): a lord (0x6DC600) or a unit the store will record (not skill [[0x216B370]+0x1AC] & 0xFFF via
+  0x8534F0 on +0x6D0, not Person +0x31 bit 3, the store's own two skips) keeps its items; everyone else hands in as before. The store records
+  the items; the post-store strip SU then keeps them too (lord, or record found), so no item is handed in after the convoy copy.
+  Second run same IPS. Its 0xFFF skill mask is widened by skill_limit_code.py (OWN keepgear: 1; 0x8F9678 is in the
+  third-party list too), so skill_limit_code.py runs after it, as after every code script. Build pkg172: 4 x problems [] 0.
+- Not verified: in game; whether anything between End and the store reads unit items; 0x719A4C's caller (0x8A4AE0 unchanged there).
