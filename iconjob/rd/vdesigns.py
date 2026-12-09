@@ -211,3 +211,25 @@ if __name__ == '__main__':
             for y in range(40):
                 for x in range(40): al = im[y, x, 3] / 255; C[r * 88 + t * 44 + y][c * 44 + x] = tuple(int(im[y, x, j] * al + 40 * (1 - al)) for j in range(3)) + (255,)
     bc7view.png(sys.argv[1], C, 3)
+# owner 2026-12-09 "middle row - the human and the bear look off": both redrawn
+def bear3():   # Leda's Guardian Bear: a bear's head in profile, snarling, ear back, the heavy neck cut by the frame
+    head = P(np.concatenate([[(2, 42)], bez((2, 42), (2, 28), (6, 18), (12, 13)), bez((12, 13), (17, 8), (24, 8), (28, 12)), bez((28, 12), (31, 14), (35, 15), (38, 16)),
+                             bez((38, 16), (41, 17), (41, 21), (38, 22)), [(29, 23), (26, 25), (36, 26)], bez((36, 26), (36, 29), (31, 30), (26, 30)), bez((26, 30), (25, 35), (26, 39), (27, 42))]))
+    ear = circle(13.5, 10.5, 4.6) & ~circle(14, 11, 2)
+    nose = ellipse(39.3, 18.4, 2, 1.7)
+    teeth = P([(31, 22.4), (32, 24.6), (33, 22.2)]) | P([(35, 22), (35.8, 24), (36.6, 21.8)])
+    fur = np.any([L(bez((x, y), (x - 2, y + 4), (x - 1, y + 8)), .8) for x, y in ((12, 26), (17, 31), (8, 33))], 0)
+    mouth = P([(27, 22.6), (39.6, 21.4), (37.6, 28.2), (24.6, 26)])
+    main = (head | ear) & ~ellipse(26, 15.4, 1.6, 1.1, -15) & ~fur & ~mouth & ~(grow_m(nose, .7) & ~nose) | teeth
+    return vicon('brown', main, shade=half(head, (6, 10), (34, 40), 1), deep=nose | (circle(14, 11, 2) & ear),
+                 ghost=ellipse(22, 24, 18, 17) & ~grow_m(main, 1.2), streaks=rays(38, 24, 5, 12, (-30, 0, 30, 60), 1.6) & ~grow_m(main, 1))
+def protector3():   # Self-Proclaimed Protector: a helmed warrior, chest out, a round shield braced across his body
+    helm = P(np.concatenate([[(20, 15)], bez((20, 15), (19, 5), (25, 2), (28, 2)), bez((28, 2), (32, 2), (37, 5), (36, 15)), [(30, 17), (26, 17)]]))
+    slit = P([(22, 9), (34, 9), (34, 11), (29, 11), (29, 15), (27, 15), (27, 11), (22, 11)])
+    body = P(np.concatenate([[(17, 42)], bez((17, 42), (16, 30), (18, 21), (24, 18)), [(32, 18)], bez((32, 18), (39, 21), (41, 27), (42, 42))])) | ellipse(21, 21, 6, 4, -20) | ellipse(36, 21, 6, 4, 20)
+    sh = circle(14, 29, 12); rim = sh & ~circle(14, 29, 10); boss = circle(14, 29, 3)
+    main = cut(sh, cut(helm & ~slit, body, 1.1), 1.3)
+    return vicon('amber', main & ~(grow_m(rim, 0) & ~rim) & ~(circle(14, 29, 10) & ~circle(14, 29, 9.2)) & ~(circle(14, 29, 3.8) & ~boss),
+                 shade=half(main & ~sh, (28, 0), (30, 42), 1) | half(sh, (4, 18), (24, 40), 1), ghost=ellipse(26, 18, 16, 16) & ~grow_m(main, 1.2),
+                 streaks=rays(28, 10, 10, 16, (-160, -130, -50, -20), 1.6) & ~grow_m(main, 1))
+REDRAW["Leda's Guardian Bear"] = bear3; REDRAW['Self-Proclaimed Protector'] = protector3; NEW['Self-Proclaimed Protector'] = protector3

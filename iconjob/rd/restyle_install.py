@@ -43,5 +43,6 @@ open(OUT, 'wb').write(zstandard.ZstdCompressor(level=19, write_checksum=True).co
 d2, o2, s2, e2 = unsarc(OUT); T2 = textures(bytes(d2[o2 + s2:o2 + e2])); assert [(t.name, bytes(t.data)) for t in T2] == [(t.name, bytes(t.data)) for t in T + new]
 Z = {t.name: bytes(t.data) for t in textures(x)}; other = [t.name for t in T2 if t.name in Z and t.name.decode()[:-2] not in want and bytes(t.data) != Z[t.name]]
 assert not other, other
-print('textures', len(T), '+', len(new), '| replaced', changed, '| redrawn', sum(1 for n in want if n != JUG) - changed + len(new) - 1 + len([1 for k in vdesigns.REDRAW]), '| kept as before', len(kept))
+nred = sum(1 for n in bonds.DESIGNS + personals.DESIGNS if n[0] in vdesigns.REDRAW)
+print('textures', len(T), '+', len(new), '| replaced', changed, '| redrawn', nred, '| shading pass', changed - nred - len(kept), '| kept as before', len(kept))
 for k in kept: print('  kept', k)

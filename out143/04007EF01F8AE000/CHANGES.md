@@ -10873,8 +10873,8 @@ Found by comparing every hub table and message file against the game's regular r
 - iconjob/rd/vstyle.py: the style layer (vicon) and the 8 pilot designs (Juggler, Acrobat's Tumble, Sisterly Shelter, Time Weave, Last Word, Adoptive Father,
   Leda's Guardian Bear, Found at Last). iconjob/rd/vdesigns.py: 32 more bond / personal icons whose subject was a flat pictogram, redrawn (people, blades, helms,
   beasts, objects). iconjob/rd/restyle.py: the other icons keep their design and get the shading pass (each paint call recorded and replayed with the two-tone
-  shading, echo and bloom; checked that the plain replay reproduces the old image). 36 ability icons drawn without paint calls (they already had the 12-06
-  shaded look) are unchanged.
+  shading, echo and bloom; checked that the plain replay reproduces the old image). Correction (same day): 159 of the 164 ability icons are drawn
+  without paint calls (they already had the 12-06 shaded look) and are unchanged; the pass changed 5 ability icons and the 48 bond / personal icons not redrawn.
 - iconjob/rd/restyle_install.py (backup p1rec/bak_restyle/Icon_System.arc.zst): pixel data of IconRD_000-163, IconRD_B00-22, IconRD_P00-63 replaced in place (names,
   order and sizes unchanged; no other texture changed); new IconRD_P64^q = Juggler (dictionary rebuilt, every name resolves). Second run byte-identical.
   Juggler's rows take it through hidden_display_data.py + halvin_juggler.py (re-run). Class path icons unchanged.
@@ -10884,3 +10884,8 @@ Found by comparing every hub table and message file against the game's regular r
 ## v1.9.9c released (owner 2026-12-09: "wait for icons then publish")
 - GitHub release v1.9.9c (https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9c), target 8c5d8f5; asset "Tinkys FW Overhaul v1.9.9c.zip" from build log
   pkg178.log (4 x problems [] 0, exit 0). Notes: release/changelog_1.9.9c.md (twitch fix, Juggler, Halvin's preview axes, icon restyle).
+
+## Icons follow-up: bear and protector redrawn (owner 2026-12-09: "middle row - the human and the bear look off"; untested in game)
+- iconjob/rd/vdesigns.py bear3 (Leda's Guardian Bear: snarling profile, ear, open mouth with fangs) and protector3 (Self-Proclaimed Protector: helmed warrior
+  behind a round shield) replace bear2 / protector2. Re-ran restyle_install.py (only IconRD_B13 and IconRD_B16 change). Build pkg179.log: 4 x problems [] 0, exit 0.
+  Not in the published v1.9.9c asset.
