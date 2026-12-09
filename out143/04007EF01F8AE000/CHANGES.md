@@ -10567,3 +10567,6 @@ Found by comparing every hub table and message file against the game's regular r
 - New check at the end of mount_cloth_code.py: no record of the IPS may cover any inline site in ObeliskChamber.sites (run when the file exists). All IPS files of the mod
   checked against the 177 sites: no hits now. Second run identical.
 - Rule for code scripts: read the owner's ObeliskChamber.sites and keep off every inline site; one hit disables the whole IPS file.
+
+## v1.9.9 release zip replaced (owner 2026-12-09: "push this and replace the release zip")
+- Asset Tinkys.FW.Overhaul.v1.9.9.zip replaced with the pkg157 build (441002736 bytes): ObeliskChamber inline-site fix above, and the skirt stick-out fix (ffd6ef7). Tag v1.9.9 not moved (still 83ffe11).
