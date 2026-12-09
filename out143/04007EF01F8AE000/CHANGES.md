@@ -10920,3 +10920,20 @@ Found by comparing every hub table and message file against the game's regular r
   Bridge) / 5 / 6, Cai 3 / 4 / 5 / 6, Theodora 5 / 6 and Leda 4 now show; the hub tutorials stay skipped.
 - Kept duplicates (already there before, not from this change): Cai 6 試供種 (prompt + row 179). Not checked in game: a save already
   standing inside a world-map tutorial row (it should read the row from the new file on load; not traced).
+
+## NG+: Cai ch. 3 carriage (SC11_03) scales with your army (owner 2026-12-09: "carriage is too weak in NG+"; "option 1 . make it scale to 70% player rating in terms of HP and Def/Res"; untested)
+- The carriage is terrain TID_乗合馬車 (Terrain.bin: 種類 10, HP 50, 比率 0, 物防 10, 魔防 10); only Dispos SC11_03 targets it (enemy AI
+  AI_MI/MV_TerrainDestroyTID). In NG+ the enemies are army-matched Lv 50+ units, so 50 HP / 10 Def went in one or two hits.
+- Reading taken for "player rating": the army rating army_match_code.py uses (deployed units: army list 0, roster persons), per stat.
+  Carriage max HP = 70% of their average max HP, Def / Res = 70% of their average Def / Res (stats with gear), never below 50 / 10 / 10,
+  at most 255. Only with Elite Enemies bought and ON and a route clear (power_code.py's gate).
+- Traced: 0x7D5B60 places a terrain object; 種類 10 with 比率 0 takes HP from TerrainData +0x3E at 0x7D610C, stored as max / current HP
+  (instance +0xB / +0xC, u8) at 0x7D6124/8; the instance keeps the row pointer (+0x30). Where Def / Res (+0x40 / +0x41) are read in
+  combat was not found, so the stub writes them into the TerrainData row (heap data relocated at load, so writable: inferred).
+- p1rec/carriage_code.py (new; in place, records bak_carriage/written.json, 245 words in gaps 0x800000-0x8FF000): 0x7D610C -> stub:
+  row 名前 == "MTID_SharedCarriage" (unique in Terrain.bin, asserted) -> row Def / Res set back to 10 / 10, then if the gate is ON and
+  there is at least one deployed unit, HP / Def / Res as above; other terrain unchanged. Second run byte-identical. Build pkg182.log:
+  4 x problems [] 0, exit 0 (skill_limit_code.py --check passed).
+- ORDER: in place; run again after any code script that rebuilds the IPS from an older backup.
+- Not known / not verified: whether the carriage is placed before or after the battle-prep swap (the average is taken when it is
+  placed; with no deployed unit yet it keeps the table values); the HP shown in the terrain info; anything in game.
