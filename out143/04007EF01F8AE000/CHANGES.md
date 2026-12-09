@@ -10464,3 +10464,9 @@ Found by comparing every hub table and message file against the game's regular r
   mounts (normal cavalry, AB_999MC) unchanged. The mount cape survey of 2026-12-08 posed the Great Knight with AB_999MC clips, not AB_999MD.
 - King's Order: kings_order_fix.py put 命中エフェクト Rod_Dance, which is only in CombatMagic.bprop (battle scene), not in the map effect list (data_effect.elf). Back to
   MartialArts_StatusUP_00, as all 号令 arts. Read in code: 0x75F100 and 0x7B4FA4 play this cell without looking at 効果. Build log pkg147.log. No exefs change.
+
+## Crash on viewing a unit's stats (owner 2026-12-09: "I am getting a crash whenever i press y trying to look at an enemy unit's stats"; fix untested in game; the bug is in the released 1.9.8)
+- Cause: class_help.py's stub at 0x6D9A38 (new in 1.9.8) left its own value in x0. When the unit has no skill of the kind asked for, 0x6D9940 exits through 0x6D9AFC, which calls
+  through x0 (= sp in the game's code). The owner's crash file matches: last function 0x6D9B00, lr 0x6D9A3C, x0 a heap pointer. Not only enemies: any unit with such an empty list.
+- Fix: the stub ends with 'mov x0,sp' (130 words). Checked on the patched code: after the hook the function reads x0, x8, x11, x19 and sp before setting them; the stub now leaves all five right.
+  Only class_help.py's records changed. Second run identical; skill_limit_code.py --check ok. Build log pkg148.log. Set up needed.

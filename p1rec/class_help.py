@@ -65,7 +65,8 @@ def chk(a, t):
 H = 0x6d9a38; chk(H, 'ldrh w8, [x19, #0x720]'); chk(0x6d9960, 'mov x19, x0'); chk(0x6d9a34, 'stp x8, x2, [sp]'); assert cover(H) is None
 td = open('/home/claude/p1rec/tier_drop_code.py', encoding='utf-8').read(); exec(td[td.index('LOOK = ['):td.index('TBL = [')])
 TBL = ['adrp x0,0x2209000', 'add x0,x0,#0x9f0']
-# x20-x23 are saved by 0x6D9940 and not set yet at H; w11 (kind mask) is still needed after it
+# x20-x23 are saved by 0x6D9940 and not set yet at H; w11 (kind mask) is still needed after it; x0 = sp too: the empty-list exit (0x6D9AFC) calls through it
+# (missing in 1.9.8: crash on a unit without skills of the kind asked for, owner 2026-12-09)
 items = [('L', 'S'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x24,x25,[sp,#0x10]', 'stp x26,x11,[sp,#0x20]',
          'ldr x20,[x19,#0x190]', 'cbz x20,{out}', 'ldr x20,[x20,#0x18]', 'cbz x20,{out}'] + fwsw.mov64(1, fwsw.fnv(CAR)) + TBL + ['bl {LOOK}', 'cbz x0,{out}',
          'ldrh w8,[x0,#0x38]', 'ldr x21,[x0,#0x40]', 'cbz x21,{out}', 'add x22,x21,x8,lsl #3', 'ldr x23,[x19,#0x6f0]', 'ldr x24,[x19,#0x6f8]',
@@ -76,7 +77,7 @@ items = [('L', 'S'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x24,x25,[sp,
          'ldur x0,[x26,#-16]', 'bl @0x7ac700', 'mov x1,x0'] + TBL + ['bl {LOOK}', 'cbz x0,{tn}', 'ldrh w10,[x0,#0x10]', 'and w10,w10,#0x7fff',
          'ldp x8,x9,[x20]', 'lsr w12,w10,#5', 'sub x9,x9,x8', 'cmp x12,x9,asr #2', 'b.hs {tn}', 'ldr w8,[x8,x12,lsl #2]', 'lsr w8,w8,w10', 'and w8,w8,#1', 'cbz w8,{tn}',
          'ldur x8,[x26,#-8]', 'str x8,[x25,#0x30]', 'b {lp}',
-         ('L', 'out'), 'ldp x26,x11,[sp,#0x20]', 'ldp x24,x25,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ldrh w8,[x19,#0x720]', 'ret'] + LOOK
+         ('L', 'out'), 'ldp x26,x11,[sp,#0x20]', 'ldp x24,x25,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'mov x0,sp', 'ldrh w8,[x19,#0x720]', 'ret'] + LOOK
 for lo in range(0x900000, 0x1900000, 0x100000):   # one 1 MB window (conditional branches)
     G = fwsw.make_gaps2(gapasm)(lo, lo + 0xff000)
     if sum(G.cap[g] - 1 for g in G.G) > sum(isinstance(i, str) for i in items) + 10: break
