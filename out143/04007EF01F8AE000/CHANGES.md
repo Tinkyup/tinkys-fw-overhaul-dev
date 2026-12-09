@@ -10747,3 +10747,10 @@ Found by comparing every hub table and message file against the game's regular r
   within the 20-deg policy). Model, written file: cape Mt_ score 70 -> 11. His waist strip Ca_ and front flap Ap_ unchanged (no fix helped).
   Added to picks.json by hand (the 30 % rule had skipped him: his total is dominated by Ca_ / Ap_).
 - buildfix.py now also matches looks that already wear the copy (units.pkl is rebuilt from the patched AssetTable).
+
+## v1.9.9 release zip replaced again (owner 2026-12-09: "Push to replace 1.9.9")
+- Branch claude/zen-rubin-6lsua1 pushed (12 commits since 3fe3a04). Asset Tinkys.FW.Overhaul.v1.9.9.zip replaced with the pkg170 build (574745092 bytes):
+  mount cloth step 1 (game's own switch), the mount copies (Fianna, Lysander, Ultand, Cai), Great Knight capes after Gilchris's fix, Castor, Jurah / Smyrnos
+  colours, the Blender pass and Bonaventure's cape. Tag v1.9.9 not moved.
+- Release notes rewritten for this build. The "Mounted units" lines now describe the game's own collision switch (the earlier per-outfit code was taken out),
+  and the line about Dyan's cape was dropped (that fix lived in the removed mount_cloth_code.py). Old notes kept in /tmp/oldnotes.md only.
