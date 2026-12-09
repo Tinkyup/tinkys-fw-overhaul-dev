@@ -158,6 +158,6 @@ if __name__ == '__main__':
     make('CD_045y', 'CD_045q', Q['CD_045y'], None, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.10, 0.24), 'Jnt_L_Arm2': (0.10, 0.24)},
          ('corner', '__M[ltr]_', 0.05, 0.20, 1.1, 0.4), {'Jnt_C_ClothCD1__Ml_00': 0.02})   # Blender pass: cape turned 35 degrees, side corners shortened; 2026-12-09: left arm 0.12 -> 0.10 + left flap stiffness 0.02 (it puffed out)
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
-    make('CD_017y', 'CD_017q', Q['CD_017y_tuck'], 0.3, None, {'Jnt_C_Hip': (0.195, 0.06), 'Jnt_C_Spine1': (0.195, 0.05), 'Jnt_L_Leg1': (0.1275, 0.34),
-         'Loc_L_Leg2Col': (0.096, 0.38)}, mount=['Jnt_C_ClothCD1__Sk_00'])   # 2026-12-09: front panel turned 90 deg back (tucked under him, behind the saddle front), skirt stiffness 0.3, skirt collides with the bird; Cai on Caladrius and the Ornius classes; Blender pass: hip ribbons Rb_ kept off his hip / left thigh
+    make('CD_017y', 'CD_017q', Q['CD_017y_hang20'], 0.3, None, {'Jnt_C_Hip': (0.195, 0.06), 'Jnt_C_Spine1': (0.195, 0.05), 'Jnt_L_Leg1': (0.1275, 0.34),
+         'Loc_L_Leg2Col': (0.096, 0.38)}, ('shorten', '__Sk_[07]', 0.90, 0.35), mount=['Jnt_C_ClothCD1__Sk_00'])   # 2026-12-09: front panel hangs 20 deg forward behind the saddle front, shortened in the mesh (below y 0.90 x0.35), skirt stiffness 0.3, skirt collides with the bird (the 90 deg fold back was rejected); Cai on Caladrius and the Ornius classes; Blender pass: hip ribbons Rb_ kept off his hip / left thigh
 

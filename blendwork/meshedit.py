@@ -26,3 +26,13 @@ def corner(d, hl, x0, x1, y1, k):
         sel = np.nonzero(c & (p[:, 1] < y1) & (s > 0))[0]; q = p.copy(); q[sel, 1] = y1 - (y1 - p[sel, 1]) * (1 - (1 - k) * s[sel])
         vtxw.set_pos(d, slot, q, sel); moved[n] = len(sel)
     return moved
+def shorten(d, hl, y1, k):
+    """shorten a hanging panel: vertices whose strongest bone matches hl and that sit below y1 have their height below y1 compressed by k
+    (Cai's front panel, owner 2026-12-09). Returns vertices moved per shape."""
+    S = vtxw.pos_slots(d); MB = main_bone(d); moved = {}
+    for n, slot in S.items():
+        if n not in MB: continue
+        p = vtxw.get_pos(d, slot); c = np.array([bool(re.search(hl, x)) for x in MB[n]])
+        sel = np.nonzero(c & (p[:, 1] < y1))[0]; q = p.copy(); q[sel, 1] = y1 - (y1 - p[sel, 1]) * k
+        vtxw.set_pos(d, slot, q, sel); moved[n] = len(sel)
+    return moved

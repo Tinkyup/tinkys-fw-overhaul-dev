@@ -10,7 +10,13 @@ BC = {'Jnt_C_Hip': [0.195, 0.06], 'Jnt_C_Spine1': [0.195, 0.05], 'Jnt_L_Leg1': [
 S0 = ('Jnt_C_ClothCD1__Sk_00', 'Jnt_C_ClothCD1__Sk_01'); S7 = ('Jnt_C_ClothCD1__Sk_70', 'Jnt_C_ClothCD1__Sk_71')
 OUT = '/home/claude/blendwork/caiv'
 def job(a):
-    tag, th, s, w, xt, mc = a[:6]; fr = a[6] if len(a) > 6 else 0; m = 'CD_017y'; b = Body(m, VA(m)); mt = Body('BD_272b'); AR = [Body('CD_287')]; d, A, M = clip(('999MG', w, 'IdleLoop'))
+    tag, th, s, w, xt, mc = a[:6]; fr = a[6] if len(a) > 6 else 0; shk = a[7] if len(a) > 7 else None; m = 'CD_017y'; b = Body(m, VA(m))
+    if shk:   # bind-pose shortening of the panel (as meshedit would write it): below y1, height compressed toward y1 by k
+        y1, kk = shk; mn0 = b.main(); sh2 = []
+        for (n_, p_, t_, i_, w_), m_ in zip(b.sh, mn0):
+            c_ = np.array([('__Sk_0' in x or '__Sk_7' in x) for x in m_]) & (p_[:, 1] < y1); p_ = p_.copy(); p_[c_, 1] = y1 - (y1 - p_[c_, 1]) * kk; sh2.append((n_, p_, t_, i_, w_))
+        b.sh = sh2
+    mt = Body('BD_272b'); AR = [Body('CD_287')]; d, A, M = clip(('999MG', w, 'IdleLoop'))
     o = step1(m); u = udm(b)
     for r in ('Jnt_C_ClothCD1__Sk_00', 'Jnt_C_ClothCD1__Sk_70'):
         cp = list(u[r].get('cloth_param', u['Jnt_C_ClothCD1__Sk_00']['cloth_param'])); cp[1] = s; o[r] = {**o.get(r, {}), 'cloth_param': cp}
@@ -33,6 +39,6 @@ def job(a):
     return tag, round(float((dd > .02).mean() * 100), 1), round(float(v[:, 2].max() - hip[2]), 3), round(float(v[:, 1].min() - hip[1]), 3)
 if __name__ == '__main__':
     import shutil; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-    V = [(t + w + str(fr), th, s, w, 0., mc, fr) for t, th, s, mc in [('file90_', 'CD_017y', .8, 0), ('tuck_', 'CD_017y_tuck', .3, 1)] for w in ('W1', 'W2') for fr in (0, .5)]
+    V = [(t, th, s, 'W2', 0., mc, 0, sk) for t, th, s, mc, sk in [('a_game', 0, .05, 0, None), ('b_0k5', 0, .3, 1, (.9, .5)), ('c_0k35', 0, .3, 1, (.9, .35)), ('d_20k5', 20, .3, 1, (.9, .5)), ('e_20k35', 20, .3, 1, (.9, .35)), ('f_0k5g', 0, .05, 0, (.9, .5)), ('g_35k35', 35, .3, 1, (.9, .35)), ('h_0k2', 0, .3, 1, (.9, .2))]]
     with mp.Pool(8) as P:
         for r in P.map(job, V): print(r, flush=True)

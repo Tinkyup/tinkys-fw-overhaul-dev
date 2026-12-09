@@ -10784,3 +10784,11 @@ Found by comparing every hub table and message file against the game's regular r
   Second run same IPS. Its 0xFFF skill mask is widened by skill_limit_code.py (OWN keepgear: 1; 0x8F9678 is in the
   third-party list too), so skill_limit_code.py runs after it, as after every code script. Build pkg172: 4 x problems [] 0.
 - Not verified: in game; whether anything between End and the store reads unit items; 0x719A4C's caller (0x8A4AE0 unchanged there).
+
+## Cai's front panel: hang 20 degrees forward, shortened (owner 2026-12-09: "do NOT fold it like that??? Looks messy", then "A for cai"; untested in game)
+- The tuck above (panel turned back under him) is rejected and replaced. CD_017q now: Q 'CD_017y_hang20' (panel turned 20 degrees forward from
+  hanging straight down, capework/mvQ.pkl), skin vertices of Sk_0x / Sk_7x below y 0.90 shortened to 35 % of their distance (blendwork/meshedit.py
+  shorten(), mesh op ('shorten', '__Sk_[07]', 0.90, 0.35)), skirt stiffness 0.3, bird collision on (cloth_param2[2] on Sk_00 = 1). Colliders unchanged.
+- Model on the written file (999MG idle with BD_272b + CD_287): 20-26 % of the panel inside the saddle, hidden behind the saddle front.
+  Options shown to the owner (blendwork/cai_hang.png): A this, B 35 degrees forward, C straight down k 0.2.
+- capework/mount_variant.py call updated; blendwork/cai_tuck.py variant tester. Built in pkg172 (4 x problems [] 0).
