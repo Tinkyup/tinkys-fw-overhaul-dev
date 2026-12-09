@@ -10526,3 +10526,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Cloth model, male idle / run clips, 39 poses on horse, heavy horse and mounts F, G, I: cape vertices inside the mount at worst 34.5% -> 0% on the heavy horse, 10% -> 0% on I, 0% on the others.
 - The same setting for every unit was tried and dropped: 387 other cases lifted over 10 cm (now 1).
 - Interpreter: only CD_133 Mt_ gets 11, all other groups as before, stiffness raised only with a mount, registers kept. Second run identical; skill_limit_code.py --check ok. Attacks not checked. Build log pkg153.log. Set up needed.
+
+## Mount cloth: a setting per outfit (owner 2026-12-09: "I want 0 clipping on idle at the very least"; untested in game)
+- Real combinations listed from AssetTable / Job / AnimSet (assetsim rules): 98 playable units, 20 mount + armour pairs, each class's own idle clips (AB_998MC, AB_354/392/394/426/368/384/396... ,
+  AB_999MD/F/FE/MG/FG/MI). The earlier surveys used only the AB_999 clips. Own outfits (Part 1 and Part 3 models) and the class outfits on their own mount.
+- mount_cloth_code.py: group +0x83 = 3 | all-capsule <<2 | radius index <<3 | stiffness index <<5 (radius 0 / 0.06 / 0.12 / 0.2; stiffness game / 0.15 / 0.3 / 0.7, only while the mount's
+  collider list is filled). Defaults as before (skirts and aprons radius 0, the rest 0.12, first joint a point). New: S hashes the skeleton's bone names (first and last 4 bytes of each)
+  and the group name and looks the key up in a table of 174 entries (p1rec/mount_cloth_table.pkl; chain in two more gap windows, 0x745628 and 0x604148). 1213 words. Dyan's entry of
+  the last fix is now a table row (same values).
+- Table built from the cloth model (idle frame 0, 16816 cases on all 20 mounts plus 4852 on the birds, 19 settings per group); a group gets a row only when it clears more cases,
+  costs 15% less and no case gets worse. Own-outfit idle cases clean, now -> with the table: capes, hair, ties 9034 -> 9579 of 11063; skirts and aprons 1842 -> 3341 of 10455.
+  Cloth pinned under the rider's thighs and seat is not counted. Renders of 10 changed groups looked natural (nothing stood out flat or up).
+- Not fixed: skirts and dresses whose low part is the legs' own mesh (no cloth), these need model edits; attacks and runs not checked.
+- Interpreter (o35): every rider group gets the expected value, 199 table hits (colour variants with the same skeleton share a row), no mount model flagged; T radius, capsule, Q stiffness per index.
+  Second run identical; skill_limit_code.py --check ok. Build log pkg154.log. Set up needed.
