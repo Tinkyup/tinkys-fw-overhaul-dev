@@ -10880,3 +10880,7 @@ Found by comparing every hub table and message file against the game's regular r
   Juggler's rows take it through hidden_display_data.py + halvin_juggler.py (re-run). Class path icons unchanged.
 - ORDER: run restyle_install.py after install.py / install2.py / pinpoint_arrow.py, then halvin_juggler.py. Previews: deliver195/icon restyle pilot.png,
   icon restyle bonds and personals.png, icon restyle abilities.png.
+
+## v1.9.9c released (owner 2026-12-09: "wait for icons then publish")
+- GitHub release v1.9.9c (https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9c), target 8c5d8f5; asset "Tinkys FW Overhaul v1.9.9c.zip" from build log
+  pkg178.log (4 x problems [] 0, exit 0). Notes: release/changelog_1.9.9c.md (twitch fix, Juggler, Halvin's preview axes, icon restyle).
