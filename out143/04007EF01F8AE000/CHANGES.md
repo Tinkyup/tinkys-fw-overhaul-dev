@@ -10638,3 +10638,12 @@ Found by comparing every hub table and message file against the game's regular r
   no room in this file, so it is done in place: on each cape joint the records cloth_z_limited [0] / cloth_z_angle (the z bend limit, off) become
   cloth_radius [0.06] / cloth_use_capsule [1] (Mt_13 already had the capsule record). Model, Great Knight (unicorn armour) idle, 4 frames:
   cape inside horse + armour 2.5-4.7 % -> 0 %; the left side swings out a little more.
+
+## Ultand as Sentinel: lance on top of the cape (owner 2026-12-09: "can you fix ultand in sentinel spear poking through the cape?", picked "A"; untested in game)
+- Cloth model, Sentinel lance idle AB_386FA_W2_IdleLoop (her own Part 3 outfit CD_027y): the lance (W2 models lie along Z, +-1.1 m, gripped at
+  Loc_R_Weapon) runs from her right hand up behind her and crossed the cape's right edge (chain Mt_3x, draped over her right arm).
+  The cape cannot collide with weapons: its colliders are the body's own bones, and no bone lies along the lance.
+- New Sentinel-only copy CD_027q (capework/mount_variant.py, same method as Fianna / Lysander): root Mt_30 turned to hang straight down
+  (26 degrees out before). Model: shaft crossings 2 -> 0; none for a shaft 3 cm thick around it (5 cm: 4 triangles still touch).
+- AssetTable row [AID_ウルタンド, デフォルト衣装, JID_ホーリーランサー] -> CD_027q (p1rec/mount_variant_rows.py; no-outfits table: '3部' added by
+  make_exclude.py -> FWT3). Other Sentinel animations (walk, attacks) not modelled.

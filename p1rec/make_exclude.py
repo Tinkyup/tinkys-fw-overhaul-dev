@@ -76,7 +76,7 @@ for k, (r, conds) in enumerate(P3):
 bmi = [f[0].replace('\n', ' ') for f in X.F].index('体モデル'); MV = []
 for r in range(X.i['count']):
     q = rw(X, r)
-    if q[bmi] in ('CD_037q', 'CD_045q'): MV.append((r, [c + ['3部'] for c in q[0]]))
+    if q[bmi] in ('CD_037q', 'CD_045q', 'CD_027q'): MV.append((r, [c + ['3部'] for c in q[0]]))
 for r, conds in MV:
     X.rows = {'x': X.i['rows'] + X.t['rs'] * r}; X.log = getattr(X, 'log', []); X.nested('x', 0, conds)
 if MV:

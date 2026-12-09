@@ -10,6 +10,11 @@ behind her), so each gets a copy used only on that mount (AssetTable rows: mount
             10 % -> 3-5 %; with Gilchris's cape collision on top (radius at least 0.06, cape_eshmel_grow.py): 0 % (owner: still clipped in game).
 Both first copies showed white in game (owner 2026-12-09): only the model name had changed, while the .matb still keyed the textures to the
 old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own copy CD_290m, and the .matb keys are recomputed.
+  CD_027q = Ultand's Part 3 outfit CD_027y as Sentinel (owner 2026-12-09: lance poking through the cape, picked "A": the lance lies on top
+            of the cape). In the Sentinel lance idle (AB_386FA_W2_IdleLoop) the shaft runs from her right hand up behind her and crossed the
+            cape's right edge (chain Mt_3x, which drapes over her right arm). Root Mt_30 turned to hang straight down (was 26 degrees out).
+            Cloth model: shaft crossings 2 -> 0, no crossing for a shaft 3 cm thick around it (5 cm: 4 triangles still touch).
+            Stiffness unchanged.
 Only bone rotations (3 floats per root), one stiffness float per chain and the model's name string (+ its dictionary) change; the
 stored inverse bind matrices stay, so the cloth mesh turns with its root bone. Source: the update's romfs (read-only)."""
 import sys, os, struct, zstandard, shutil, numpy as np
@@ -97,8 +102,8 @@ def make(src, new, Q, stiff, coll=None):
         struct.pack_into('<3f', d, b['srt_off'] + 12, *e); print(new, r, [round(x, 4) for x in b['r'][:3]], '->', [round(x, 4) for x in e])
         n = 0
         for name, ty, v, dp in ud.userdata(d, b['off']):
-            if name == 'cloth_param': struct.pack_into('<f', d, dp + 4, stiff); n += 1; print('  cloth_param', [round(x, 3) for x in v], '-> stiffness', stiff)
-        assert n == 1, (r, n)
+            if name == 'cloth_param' and stiff is not None: struct.pack_into('<f', d, dp + 4, stiff); n += 1; print('  cloth_param', [round(x, 3) for x in v], '-> stiffness', stiff)
+        assert n == (0 if stiff is None else 1), (r, n)
     rename(d, src.encode(), new.encode())
     if coll: collide(d, *coll)
     diff = sum(1 for i in range(len(d)) if d[i] != d0[i]); print(new, 'bytes changed', diff)
@@ -115,4 +120,5 @@ if __name__ == '__main__':
     Q = pickle.load(open('/mnt/c/Users/cheng/AppData/Local/Temp/mvQ.pkl', 'rb'))
     make('CD_037y', 'CD_037q', Q['CD_037y'], 0.25)
     make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__M[ltr]_', 0.06))   # + Gilchris's cape collision (radius 0.06)
+    make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
 
