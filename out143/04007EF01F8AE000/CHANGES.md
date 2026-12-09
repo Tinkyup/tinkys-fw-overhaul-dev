@@ -10540,3 +10540,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Not fixed: skirts and dresses whose low part is the legs' own mesh (no cloth), these need model edits; attacks and runs not checked.
 - Interpreter (o35): every rider group gets the expected value, 199 table hits (colour variants with the same skeleton share a row), no mount model flagged; T radius, capsule, Q stiffness per index.
   Second run identical; skill_limit_code.py --check ok. Build log pkg154.log. Set up needed.
+
+## v1.9.9 released (owner 2026-12-09: "can you release the current finished build to git first")
+- GitHub release v1.9.9 (tag at 83ffe11), published 2026-12-09T04:27:19Z, latest: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9
+- Asset Tinkys.FW.Overhaul.v1.9.9.zip, 441000749 bytes; build log p1rec/pkg155.log: 4 x "problems [] 0", exit 0; the zip's IPS equals the working one.
+- Contains everything logged after 1.9.8 above (none tested in game). Notes: release/changelog_1.9.9.md. Branch claude/zen-rubin-6lsua1 pushed; main not updated.
