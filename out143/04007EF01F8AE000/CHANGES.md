@@ -10866,3 +10866,17 @@ Found by comparing every hub table and message file against the game's regular r
   the same order).
 - Follow-up (owner 2026-12-09: "make her brigand and warrior hold a hand axe"; untested in game): two more rows from the same script, copies of [AID_手斧] (W3_005):
   [AID_ハルヴィン, AID_鉄の斧, JID_ブリガンド] (Brigand's preview weapon is IID_鉄の斧) and [AID_ハルヴィン, AID_銀の斧, JID_ウォーリアー]. Second run byte-identical.
+
+## Icons: restyled to the game's look, custom Juggler icon (owner 2026-12-09: "draw a matching custom one for Juggler / also all icons you designed are a bit too cartoonish, can you redesign them to fit the existing icons' theme"; untested in game)
+- Reference: sheets of the game's skill icons (iconjob/rd/vansheet.py). Their look: big figures / objects at an angle, often cut by the frame; cream with a
+  second, background-mixed tone on the shadow side; a faded echo of the subject behind it; tapered streaks and a soft bloom; no UI-style pictograms.
+- iconjob/rd/vstyle.py: the style layer (vicon) and the 8 pilot designs (Juggler, Acrobat's Tumble, Sisterly Shelter, Time Weave, Last Word, Adoptive Father,
+  Leda's Guardian Bear, Found at Last). iconjob/rd/vdesigns.py: 32 more bond / personal icons whose subject was a flat pictogram, redrawn (people, blades, helms,
+  beasts, objects). iconjob/rd/restyle.py: the other icons keep their design and get the shading pass (each paint call recorded and replayed with the two-tone
+  shading, echo and bloom; checked that the plain replay reproduces the old image). 36 ability icons drawn without paint calls (they already had the 12-06
+  shaded look) are unchanged.
+- iconjob/rd/restyle_install.py (backup p1rec/bak_restyle/Icon_System.arc.zst): pixel data of IconRD_000-163, IconRD_B00-22, IconRD_P00-63 replaced in place (names,
+  order and sizes unchanged; no other texture changed); new IconRD_P64^q = Juggler (dictionary rebuilt, every name resolves). Second run byte-identical.
+  Juggler's rows take it through hidden_display_data.py + halvin_juggler.py (re-run). Class path icons unchanged.
+- ORDER: run restyle_install.py after install.py / install2.py / pinpoint_arrow.py, then halvin_juggler.py. Previews: deliver195/icon restyle pilot.png,
+  icon restyle bonds and personals.png, icon restyle abilities.png.
