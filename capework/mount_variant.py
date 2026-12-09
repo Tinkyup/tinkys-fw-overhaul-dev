@@ -10,7 +10,8 @@ behind her), so each gets a copy used only on that mount (AssetTable rows: mount
             10 % -> 3-5 %; with Gilchris's cape collision on top (radius 0.06): 0 %. Second round (owner: left side twitching, right side clipping the lance):
             collision on the middle chain Mt_ only and the left chain Ml_ not turned; model: 0 % inside, the lance clear of the cape.
             Third round (owner: left arm and elbow clip into the cape): collision back on Ml_ (still not turned); model: Ml_ vertices more than
-            1 cm inside his own body 14-18 % -> 1-3 %.
+            1 cm inside his own body 14-18 % -> 1-3 %, but the twitch came back in game (owner). Fourth round: Ml_ without collision again;
+            instead his left arm colliders Jnt_L_Arm1 / Arm2 radius 0.055 -> 0.12 (length 0.24 kept); model: 2-5 %.
 Both first copies showed white in game (owner 2026-12-09): only the model name had changed, while the .matb still keyed the textures to the
 old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own copy CD_290m, and the .matb keys are recomputed.
   CD_027q = Ultand's Part 3 outfit CD_027y as Sentinel (owner 2026-12-09: lance poking through the cape, picked "A": the lance lies on top
@@ -18,7 +19,7 @@ old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own
             cape's right edge (chain Mt_3x, which drapes over her right arm). Root Mt_30 turned 15 degrees from straight down, heading in toward her back's centre
             (first try, straight down, still clipped a little in game). Cloth model: shaft crossings 2 -> 0, also none for a shaft 5 cm thick.
             Stiffness unchanged.
-  CD_017q = Cai's Part 3 outfit CD_017y on the Ornius classes (owner 2026-12-09: "front train" clipping with the saddle). The front
+  CD_017q = Cai's Part 3 outfit CD_017y on Caladrius and the Ornius classes (owner 2026-12-09: "front train" clipping with the saddle). The front
             tunic panel is skinned to skirt chains Sk_0x / Sk_7x and sat inside the saddle (model: 38-65 % of their vertices more than 2 cm
             inside bird + armour). Roots Sk_00 / Sk_70 turned 90 degrees from straight down (pointing forward over the saddle), skirt stiffness
             (cloth_param[1] on Sk_00, the whole skirt) 0.05 -> 0.8. Model, armoured Ornius idle W1 / W2: 0 %.
@@ -101,7 +102,7 @@ def collide(d, pat, R):
         v = ud.userdata(d, o); assert [x[3] for x in resdic.read(d, dic)[1:]] == [x[0] for x in v]; n += 1
         print('  ', bn['name'], [(x[0], x[2]) for x in v if x[0] in ('cloth_radius', 'cloth_use_capsule', 'cloth_param')])
     assert n
-def make(src, new, Q, stiff, coll=None):
+def make(src, new, Q, stiff, coll=None, cols=None):
     learn(src); SRCNAME[new] = src
     d = skl.load(SRC + src[3:] + '/' + src + '.bfres.zst'); d0 = bytes(d); B, _, _ = skl.bones(d); bn = {b['name']: b for b in B}
     nt = 0
@@ -115,6 +116,11 @@ def make(src, new, Q, stiff, coll=None):
     assert stiff is None or nt >= 1, nt   # cloth_param sits on the group's first root only (Cai's Sk_70 has none)
     rename(d, src.encode(), new.encode())
     if coll: collide(d, *coll)
+    for bname, rl in (cols or {}).items():   # body collider radius / length (bone user data 'col')
+        k = 0
+        for name, ty, v, dp in ud.userdata(d, bn[bname]['off']):
+            if name == 'col': print('  col', bname, [round(x, 3) for x in v[:2]], '->', rl); struct.pack_into('<2f', d, dp, *rl); k += 1
+        assert k == 1, (bname, k)
     diff = sum(1 for i in range(len(d)) if d[i] != d0[i]); print(new, 'bytes changed', diff)
     os.makedirs(OUT + new[3:], exist_ok=True); open(OUT + new[3:] + '/' + new + '.bfres.zst', 'wb').write(zstandard.ZstdCompressor(level=19).compress(bytes(d)))
     m = bytearray(zstandard.ZstdDecompressor().decompress(open(SRC + src[3:] + '/' + src + '.matb.zst', 'rb').read(), max_output_size=1 << 20)); m0 = bytes(m)
@@ -128,7 +134,7 @@ if __name__ == '__main__':
     import pickle
     Q = pickle.load(open('/mnt/c/Users/cheng/AppData/Local/Temp/mvQ.pkl', 'rb'))
     make('CD_037y', 'CD_037q', Q['CD_037y'], 0.25)
-    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__M[lt]_', 0.06))   # + Gilchris's cape collision on the left and middle chains (radius 0.06)
+    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.12, 0.24), 'Jnt_L_Arm2': (0.12, 0.24)})   # cape collision on the middle chain; left arm colliders thicker
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
-    make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8)   # Cai on the Ornius classes
+    make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8)   # Cai on Caladrius and the Ornius classes
 

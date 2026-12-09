@@ -10674,3 +10674,12 @@ Found by comparing every hub table and message file against the game's regular r
   than 1 cm inside his own body 14-18 % -> 1-3 %; lance crossings unchanged (0). The left-side twitch (second round) may come back with it.
 - Fianna CD_037q: left ribbon 85 degrees from straight down, right 75 (were 80 / 80). Model: no wing contact.
 - mount_variant.make: the stiffness check now allows Q roots without their own cloth_param (Cai's Sk_70).
+
+## Fourth round: Cai on Caladrius, Lysander's twitch (owner 2026-12-09; untested in game)
+- Owner: "I do NOT see an improvement on Cai? it is still clipping with saddle on CALADRIUS / for Lysandre the twitching is back, can you
+  figure a different collision point".
+- Cai: the screenshots were Caladrius (JID_カラドリオス, BD_272b + CD_287), not the armoured Ornius I had assumed in the second and third
+  rounds. The CD_017q row now also covers JID_カラドリオス (mount_variant_rows.py updates the earlier row in place). Model, Caladrius idle
+  W1 / W2: front panel more than 2 cm inside 38-65 % -> 0-1 %. The armoured-Ornius collider change (ornius_lift.py, second round) stays.
+- Lysander CD_045q: no collision on the left chain Ml_ again (it brought the twitch back). Instead his left arm colliders Jnt_L_Arm1 /
+  Arm2 radius 0.055 -> 0.12 (length 0.24 kept; make(..., cols=)). Model: Ml_ vertices more than 1 cm inside his body 14-18 % -> 2-5 %.
