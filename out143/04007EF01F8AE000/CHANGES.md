@@ -11000,3 +11000,8 @@ Found by comparing every hub table and message file against the game's regular r
 - ORDER: in place; run again after any code script that rebuilds the IPS from an older backup; skill_limit_code.py stays last (--check ok).
   Build pkg187.log: 4 x problems [] 0, exit 0.
 - Not verified in game: that every Mov read (movement range, UI) goes through this getter with withBonus set.
+
+## Dagda's Club: refining adds Hit (owner 2026-12-09: "can you make it add hit too"; untested)
+- p1rec/dagda_hit.py (backup p1rec/Item.before_dagdahit.bin; idempotent; diff = 3 cells): Item 命中 of IID_ダグザの棍棒＋１ / ＋２ / ＋３
+  5 -> 15 / 25 / 35 (+10 per refine; my pick, the owner gave no amount: no weapon in the game gains Hit on refining, 113 chains checked).
+  The unrefined club and IID_ダグザの闇棍棒 keep 5. Build pkg188.log: 4 x problems [] 0, exit 0.
