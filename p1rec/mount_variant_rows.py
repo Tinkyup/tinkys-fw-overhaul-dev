@@ -14,7 +14,8 @@ from transplant import Merger
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_mountvariant/'; os.makedirs(BK, exist_ok=True)
 F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin', 'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
 NEW = [([['AID_フィアナ', 'デフォルト衣装', 'JID_バイヴ・カハ']], 'CD_037q'), ([['AID_ライサンダー', 'デフォルト衣装', 'JID_グレートナイト']], 'CD_045q'),
-       ([['AID_ウルタンド', 'デフォルト衣装', 'JID_ホーリーランサー']], 'CD_027q')]   # Ultand as Sentinel (2026-12-09)
+       ([['AID_ウルタンド', 'デフォルト衣装', 'JID_ホーリーランサー']], 'CD_027q'),   # Ultand as Sentinel (2026-12-09)
+       ([['AID_カイ', 'デフォルト衣装', 'JID_飛駝兵'], ['AID_カイ', 'デフォルト衣装', 'JID_騎甲駝兵']], 'CD_017q')]   # Cai on the Ornius classes (2026-12-09)
 def rows(T): return [[cell(T.K, T.i['rows'] + T.t['rs'] * r, f) for f in T.F] for r in range(T.i['count'])]
 for k, P in F.items():
     if not os.path.exists(BK + k): shutil.copy(P, BK + k)

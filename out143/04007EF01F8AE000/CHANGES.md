@@ -10661,3 +10661,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Cai: the screenshot is the armoured Ornius (BD_271a, blue chest plate). Model, Cai CD_017y on BD_271a + CD_281, 999MG idle W1 / W2:
   cape inside 1.6-3.4 % -> 0 with the Ornius values. capework/ornius_lift.py now also covers BD_271a / BD_271b (Hip [0.49, 0.15] ->
   [0.60, 0.15], Tail [0.33, 0.34] -> [0.36, 0.34]; 7 bytes each; backups added to bak_orniuslift/).
+
+## Third round: Cai's front panel, Lysander's left arm, Fianna's ribbons evened (owner 2026-12-09; untested in game)
+- Owner: "cai FRONT TRAIN still clips with saddle???? / lysandre left arm and elbow clips into the cape??? / fianna can you make left side
+  lift a bit and right side lower a bit so they look more even?"
+- Cai: the front tunic panel is skinned to the skirt chains Sk_0x / Sk_7x (not the cape). New Ornius-only copy CD_017q of CD_017y
+  (capework/mount_variant.py): roots Sk_00 / Sk_70 turned 90 degrees from straight down, pointing forward over the saddle; skirt stiffness
+  (cloth_param[1] on Sk_00, applies to the whole skirt) 0.05 -> 0.8. Model, armoured Ornius idle W1 / W2: front panel vertices more than
+  2 cm inside bird + armour 38-65 % -> 0. AssetTable row [AID_カイ, デフォルト衣装, JID_飛駝兵 / JID_騎甲駝兵] -> CD_017q
+  (p1rec/mount_variant_rows.py; make_exclude.py adds '3部'). Part 3 outfit only; his Part 1-2 outfit CD_017 is unchanged.
+- Lysander CD_045q: Gilchris's cape collision back on the left chain Ml_ (radius 0.06; chain still not turned). Model: Ml_ vertices more
+  than 1 cm inside his own body 14-18 % -> 1-3 %; lance crossings unchanged (0). The left-side twitch (second round) may come back with it.
+- Fianna CD_037q: left ribbon 85 degrees from straight down, right 75 (were 80 / 80). Model: no wing contact.
+- mount_variant.make: the stiffness check now allows Q roots without their own cloth_param (Cai's Sk_70).

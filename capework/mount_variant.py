@@ -2,13 +2,15 @@
 clipping with flapping wings of the pegasus, make it sit floating a bit on the hip of the pegasus like cai on caladrius)".
 Changing the outfit files themselves would change the cloth on foot too (checked in the cloth model: Fianna's ribbons would stand out
 behind her), so each gets a copy used only on that mount (AssetTable rows: mount_variant_rows.py):
-  CD_037q = Fianna's Part 3 outfit CD_037y, ribbon chains Rl_ / Rr_: root turned to point back, 80 degrees from straight down (70 hung onto the feathers in game, owner 2026-12-09) (they hung
+  CD_037q = Fianna's Part 3 outfit CD_037y, ribbon chains Rl_ / Rr_: root turned to point back, left 85 / right 75 degrees from straight down (70 hung onto the feathers in game; 80 / 80 looked uneven, left lower, owner 2026-12-09) (they hung
             down and out into the wing roots), stiffness (cloth_param[1]) 0.07 -> 0.25. (First try 2026-12-09: 90 degrees and 0.4 stood out
             flat and too high in game, owner.) Cloth model, Badhbh Cath idle: tips 34-41 cm apart (game 64), at the pegasus back.
   CD_045q = Lysander's Part 3 outfit CD_045y, cape chains Ml_ / Mt_ / Mr_: root turned back to 50 degrees from vertical, heading x 0.3
             of the game's, stiffness 0.05 -> 0.1. Cloth model, Great Knight (unicorn armour) idle: cape vertices inside horse + armour
             10 % -> 3-5 %; with Gilchris's cape collision on top (radius 0.06): 0 %. Second round (owner: left side twitching, right side clipping the lance):
             collision on the middle chain Mt_ only and the left chain Ml_ not turned; model: 0 % inside, the lance clear of the cape.
+            Third round (owner: left arm and elbow clip into the cape): collision back on Ml_ (still not turned); model: Ml_ vertices more than
+            1 cm inside his own body 14-18 % -> 1-3 %.
 Both first copies showed white in game (owner 2026-12-09): only the model name had changed, while the .matb still keyed the textures to the
 old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own copy CD_290m, and the .matb keys are recomputed.
   CD_027q = Ultand's Part 3 outfit CD_027y as Sentinel (owner 2026-12-09: lance poking through the cape, picked "A": the lance lies on top
@@ -16,6 +18,10 @@ old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own
             cape's right edge (chain Mt_3x, which drapes over her right arm). Root Mt_30 turned 15 degrees from straight down, heading in toward her back's centre
             (first try, straight down, still clipped a little in game). Cloth model: shaft crossings 2 -> 0, also none for a shaft 5 cm thick.
             Stiffness unchanged.
+  CD_017q = Cai's Part 3 outfit CD_017y on the Ornius classes (owner 2026-12-09: "front train" clipping with the saddle). The front
+            tunic panel is skinned to skirt chains Sk_0x / Sk_7x and sat inside the saddle (model: 38-65 % of their vertices more than 2 cm
+            inside bird + armour). Roots Sk_00 / Sk_70 turned 90 degrees from straight down (pointing forward over the saddle), skirt stiffness
+            (cloth_param[1] on Sk_00, the whole skirt) 0.05 -> 0.8. Model, armoured Ornius idle W1 / W2: 0 %.
 Only bone rotations (3 floats per root), one stiffness float per chain and the model's name string (+ its dictionary) change; the
 stored inverse bind matrices stay, so the cloth mesh turns with its root bone. Source: the update's romfs (read-only)."""
 import sys, os, struct, zstandard, shutil, numpy as np
@@ -98,13 +104,15 @@ def collide(d, pat, R):
 def make(src, new, Q, stiff, coll=None):
     learn(src); SRCNAME[new] = src
     d = skl.load(SRC + src[3:] + '/' + src + '.bfres.zst'); d0 = bytes(d); B, _, _ = skl.bones(d); bn = {b['name']: b for b in B}
+    nt = 0
     for r, q in Q.items():
         b = bn[r]; R = mat(np.array(b['r'])) @ q; e = eul(R); assert np.allclose(mat(np.array(e)), R, atol=1e-5)
         struct.pack_into('<3f', d, b['srt_off'] + 12, *e); print(new, r, [round(x, 4) for x in b['r'][:3]], '->', [round(x, 4) for x in e])
         n = 0
         for name, ty, v, dp in ud.userdata(d, b['off']):
             if name == 'cloth_param' and stiff is not None: struct.pack_into('<f', d, dp + 4, stiff); n += 1; print('  cloth_param', [round(x, 3) for x in v], '-> stiffness', stiff)
-        assert n == (0 if stiff is None else 1), (r, n)
+        assert n <= (0 if stiff is None else 1), (r, n); nt += n
+    assert stiff is None or nt >= 1, nt   # cloth_param sits on the group's first root only (Cai's Sk_70 has none)
     rename(d, src.encode(), new.encode())
     if coll: collide(d, *coll)
     diff = sum(1 for i in range(len(d)) if d[i] != d0[i]); print(new, 'bytes changed', diff)
@@ -120,6 +128,7 @@ if __name__ == '__main__':
     import pickle
     Q = pickle.load(open('/mnt/c/Users/cheng/AppData/Local/Temp/mvQ.pkl', 'rb'))
     make('CD_037y', 'CD_037q', Q['CD_037y'], 0.25)
-    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__Mt_', 0.06))   # + Gilchris's cape collision on the middle chain only (radius 0.06)
+    make('CD_045y', 'CD_045q', Q['CD_045y'], 0.1, ('__M[lt]_', 0.06))   # + Gilchris's cape collision on the left and middle chains (radius 0.06)
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
+    make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8)   # Cai on the Ornius classes
 
