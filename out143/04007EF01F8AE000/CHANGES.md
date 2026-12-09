@@ -10491,3 +10491,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Model, cape vertices more than 2 cm inside the mount: Gilchris idle 70 -> 0-1 %, Klapka 47-50 -> 0, Majide 0. Ludia, Creek, Tobias 0. On foot (sword idle) the three capes hang as in the game.
 - Left: on normal cavalry Gilchris's cape hangs 9-51 cm to the left depending on weapon, Klapka's on the Great Knight 40-50 cm (twisted riding idles). Small overlaps on Lysander Part 3, Sirocco Part 3,
   Lilian's Bow Knight outfit, Bonaparte and Fianna; the same change looked worse there. Build log pkg150.log. No exefs change.
+
+## Capes, long hair and ties on every mount (owner 2026-12-08: "fix ALL units with a cape, even like long hair and 系带s on ALL mount classes"; untested in game)
+- Cause, read in code: cloth only meets the mount if its group has cloth_param2's third value (group +0x83). In the game's files 159 of 3165 outfit groups, 17 of 1480 hair groups and none of the 463
+  accessory groups have it.
+- mount_cloth_code.py (code only, backup bak_mountcloth/, 133 words, run after the other code scripts): 0xA6B80C -> stub, after a group is read: +0x83 = 3 if the model has a bone Jnt_?_Clav* (rider) and
+  no bone above the group is Jnt_?_Skir* / Jnt_?_Apro*. 0xA6B13C (cloth against the mount) -> stub: for those groups capsule, radius at least 0.08, friction at least 0.3, for that call only.
+  Skirts and aprons keep the game's setting (they jitter with it). Mane, tail, reins, wings and armour are not touched. On foot the mount list is empty, so nothing changes.
+  No file edited; also applies to cutscenes that show a mounted unit.
+- Checked: both stubs run in an interpreter on the bone tables of all models with cloth (6206 groups: all as expected, none of the mount models in AssetTable flagged, registers and joint values restored). Second run
+  identical; skill_limit_code.py --check ok.
+- Cloth model (game's step, no bend limits or wind; first frame of riding idle and run; about 400 bodies with the hair and accessory of the same number; horse, heavy horse, pegasus, dragon, birds, elephant;
+  the chariot had no case near its colliders): vertices inside the mount: capes, hair and upper-body ties 1144k -> 233k, hip / arm / leg parts 1006k -> 347k. Cases over 3 % and 3 cm: 1290 -> 490 and 1469 -> 847.
+- Left: the mount's colliders follow the bare animal, so parts still enter thick armour (heavy horse), the dragon's and the elephant's saddle area. Groups with the game's own "no collision" setting stay as they are
+  (seen: Fotona's hip pieces, Mahna's sleeves have no change in the model). A few get slightly worse, e.g. Leda's long hair on birds (0 -> 5 %). Attacks not checked. Build log pkg151.log. Set up needed.
