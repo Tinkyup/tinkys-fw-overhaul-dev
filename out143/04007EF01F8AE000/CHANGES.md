@@ -10617,3 +10617,6 @@ Found by comparing every hub table and message file against the game's regular r
 - Castor CD_348a: capework/cape_like_eshmel.py radii of the lower cape joints (depth 2+, the part lying on the horse) 0.06 / 0.07 -> 0.09 / 0.10.
   Model: cape behind the saddle 1.5-2.5 cm higher, still 0 inside. Rerun on the game's file; the pack file before matched the old script output byte for byte.
 - These are cape collision changes, so they also apply on foot (same as Gilchris).
+
+## Jurah and Smyrnos: primary and third colours swapped (owner 2026-12-09: "swap jurah and smyrnos primary and tertiary colors"; untested in game)
+- New p1rec/colour_swap14.py (bak_swap14/), same method as colour_swap13.py: AssetTable rows AID_ジュラ (2A2551 <-> 7EAED5), AID_スミルノス (2E2E2E <-> 3E3879), both AssetTable.bin files, 12 bytes each. Second run identical. Their other rows hold no colours. Build log pkg162.log. No exefs change.
