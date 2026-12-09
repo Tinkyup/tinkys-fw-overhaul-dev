@@ -10518,3 +10518,11 @@ Found by comparing every hub table and message file against the game's regular r
   the pegasus, 109 on the heavy horse ...), 1 other. 120 cases move more than 2 cm while the pose stands still (game: 5).
 - Checked in the interpreter on all models with cloth: 6206 groups as expected, no mount model flagged, joint values and registers restored, clamp right, all three stubs. Second run identical; skill_limit_code.py --check ok.
 - Left: skirts still cut into the saddle and flanks in many poses, parts fixed to bones without cloth, wings. Attacks not checked. Build log pkg152.log. Set up needed.
+
+## Dyan's cape on mounts (owner 2026-12-09: "New cd133 still clipping"; untested in game)
+- His cape strips (CD_133, group Mt_) ran straight through the raised rump plates of the Great Knight's horse in the idles.
+- mount_cloth_code.py extended (233 words; same place in the order): his cape group gets +0x83 = 11 (model with the bone CD_133_Body, group below Jnt_C_Mant*). With it the first joint meets the mount as a capsule, and
+  a new stub at 0xA686EC sets the stiffness to at least 0.15 (game 0.05) while the mount's collider list is filled. On foot and in scenes without a mount: as before. His model file is not changed.
+- Cloth model, male idle / run clips, 39 poses on horse, heavy horse and mounts F, G, I: cape vertices inside the mount at worst 34.5% -> 0% on the heavy horse, 10% -> 0% on I, 0% on the others.
+- The same setting for every unit was tried and dropped: 387 other cases lifted over 10 cm (now 1).
+- Interpreter: only CD_133 Mt_ gets 11, all other groups as before, stiffness raised only with a mount, registers kept. Second run identical; skill_limit_code.py --check ok. Attacks not checked. Build log pkg153.log. Set up needed.
