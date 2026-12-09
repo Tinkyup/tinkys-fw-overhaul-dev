@@ -10505,3 +10505,14 @@ Found by comparing every hub table and message file against the game's regular r
   the chariot had no case near its colliders): vertices inside the mount: capes, hair and upper-body ties 1144k -> 233k, hip / arm / leg parts 1006k -> 347k. Cases over 3 % and 3 cm: 1290 -> 490 and 1469 -> 847.
 - Left: the mount's colliders follow the bare animal, so parts still enter thick armour (heavy horse), the dragon's and the elephant's saddle area. Groups with the game's own "no collision" setting stay as they are
   (seen: Fotona's hip pieces, Mahna's sleeves have no change in the model). A few get slightly worse, e.g. Leda's long hair on birds (0 -> 5 %). Attacks not checked. Build log pkg151.log. Set up needed.
+
+## Skirts, aprons and the rest on every mount (owner 2026-12-09: "there is still clippings"; untested in game)
+- mount_cloth_code.py extended (replaces its own 133 words with 107; same place in the order). Changes against the entry above:
+  - skirts and aprons are in. They shook because the first joint below the fixed waist joint was tested as a capsule; it is now tested as a point.
+  - groups the game keeps free of all collision (cloth_flag) now meet the mount only (group +0x82 = 2, quiver off); new stub at 0xA6B0C4 keeps them off the rider's own body, as before.
+  - radius against the mount at least 0.12 (was 0.08).
+- The mount colliders are not too small: measured above the rump and back they stand mostly 5-10 cm higher than the visible armour (birds about 20 cm), so no model was edited.
+- Cloth model (9729 cases, as above), vertices inside the mount, game -> last build -> now: skirts and aprons 4016k -> 4016k -> 1306k; everything else 2150k -> 582k -> 339k. Cases over 3 % and 3 cm:
+  6568 -> 5156 -> 3418. 90 cases move more than 2 cm while the pose stands still (game: 5), e.g. CD_026y, 031, 032 skirts on the horse, CD_149 on the bird run, Ludia Part 3 cape on the elephant.
+- Checked in the interpreter on all models with cloth: 6206 groups as expected, no mount model flagged, joint values and registers restored, all three stubs. Second run identical; skill_limit_code.py --check ok.
+- Left: parts whose own root lies inside the saddle, parts fixed to bones without cloth, wings. Attacks not checked. Build log pkg152.log. Set up needed.
