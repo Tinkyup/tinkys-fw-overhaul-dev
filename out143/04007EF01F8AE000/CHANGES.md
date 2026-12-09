@@ -10853,3 +10853,14 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked: Skill.bin 2 new rows, no old cell changed; Item.bin only the 77 禁止スキル cells; Person.bin only her forced list; second run byte-identical; skill_tiers_fix,
   check_class_abilities (problems []), skill_loop_check ok. Not checked: the owner's saves (not reachable from this PC session); a record already holding a range-1 axe
   keeps it in the inventory, unusable by her. No exefs change.
+
+## Halvin: class preview holds a Short Axe (Battlemaster) / Sagaris (The Eternal) (owner 2026-12-09: "make her battlemaster class model preview hold a short axe instead. (and her eternal holds a sagaris)"; untested in game)
+- The class-change / exam preview weapon is Job.bin CC表示武器 (IID_銀の斧 for both classes; runtime Job +0x208, resolved by the row builder 0x677F8C through 0x676760
+  as CC必要アイテム). It is per class, so it was left alone.
+- New p1rec/halvin_preview_axe.py (backup p1rec/bak_prevaxe/): two new last rows in both AssetTable copies, copies of the game's weapon rows:
+  [AID_ハルヴィン, AID_銀の斧, JID_バトルマスター] -> as [AID_ショートアクス] (右手 W3_006, 魔法 WP_HandAxe, Metal2); [.., JID_ジ・エターナル] -> as [AID_サガリス] (W3_007).
+  With Juggler she can't equip a Silver Axe, so for her the rows only meet the preview's Silver Axe. Her story / enemy copies (no Juggler) would show the same swap
+  if they wield a Silver Axe in those classes.
+- Checked: only the two rows added (copies of the source rows apart from the condition), second run byte-identical. Not verified in game: that the preview resolves
+  the weapon model through AssetTable with the unit's tags, and that the later row's 右手 wins over row [AID_銀の斧] (the mod's other last-row overrides rely on
+  the same order).
