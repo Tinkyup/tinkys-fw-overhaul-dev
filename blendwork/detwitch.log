@@ -1,0 +1,44 @@
+CD_017r full 50.46
+CD_017r removed ('bcol', 'Jnt_L_Leg1') 8.31
+CD_017r removed ('bcol', 'Loc_L_Leg2Col') 0.0
+== CD_017r {'keep': [('bcol', 'Jnt_C_Hip'), ('bcol', 'Jnt_C_Spine1')], 'removed': [('bcol', 'Jnt_L_Leg1'), ('bcol', 'Loc_L_Leg2Col')], 'twitch_left': 0.0, 'base': 430.2, 'after': 0.0, 'was': 55.2}
+CD_z19 full 8.84
+CD_z19 removed ('bcol', 'Jnt_L_Leg1') 0.0
+== CD_z19 {'keep': [('Q', 'Jnt_C_ClothCD1__Sw_00'), ('bcol', 'Jnt_C_Hip'), ('bcol', 'Jnt_C_Spine1')], 'removed': [('bcol', 'Jnt_L_Leg1')], 'twitch_left': 0.0, 'base': 34.8, 'after': 0.0, 'was': 14.6}
+CD_025r full 1.63
+CD_025r removed ('bcol', 'Jnt_R_Arm2') 0.0
+== CD_025r {'keep': [('Q', 'Jnt_L_ClothCD1__Ws_00'), ('Q', 'Jnt_R_ClothCD1__Ys_00')], 'removed': [('bcol', 'Jnt_R_Arm2')], 'twitch_left': 0.0, 'base': 317.1, 'after': 0.0, 'was': 132.4}
+CD_044r full 0.96
+CD_044r removed ('stiff', 'Jnt_C_ClothCD1__Sk_00') 0.0
+== CD_044r {'keep': [('Q', 'Jnt_C_ClothCD1__Sb_00'), ('Q', 'Jnt_C_ClothCD1__Sb_10'), ('Q', 'Jnt_C_ClothCD1__Sb_20')], 'removed': [('stiff', 'Jnt_C_ClothCD1__Sk_00')], 'twitch_left': 0.0, 'base': 416.7, 'after': 0.0, 'was': 324.9}
+CD_088r full 50.03
+CD_088r removed ('bcol', 'Jnt_C_Spine2') 2.24
+CD_088r removed ('bcol', 'Jnt_R_Leg1') 0.58
+CD_088r removed ('bcol', 'Jnt_C_Hip') 0.13
+CD_088r removed ('bcol', 'Jnt_C_Spine1') 0.0
+== CD_088r {'keep': [('bcol', 'Jnt_L_Clavicle'), ('bcol', 'Jnt_R_Clavicle')], 'removed': [('bcol', 'Jnt_C_Spine2'), ('bcol', 'Jnt_R_Leg1'), ('bcol', 'Jnt_C_Hip'), ('bcol', 'Jnt_C_Spine1')], 'twitch_left': 0.0, 'base': 188.8, 'after': 0.0, 'was': 0.0}
+CD_030r full 24.97
+CD_030r removed ('bcol', 'Jnt_R_Leg1') 21.81
+CD_030r removed ('bcol', 'Jnt_C_Spine1') 19.45
+CD_030r removed ('bcol', 'Jnt_C_Spine2') 11.12
+CD_030r removed ('bcol', 'Jnt_C_Hip') 0.4
+CD_030r removed ('bcol', 'Jnt_L_Leg1') 0.14
+CD_030r removed ('bcol', 'Jnt_R_Arm1') 0.0
+== CD_030r {'keep': [('bcol', 'Jnt_L_Clavicle'), ('bcol', 'Jnt_R_Clavicle')], 'removed': [('bcol', 'Jnt_R_Leg1'), ('bcol', 'Jnt_C_Spine1'), ('bcol', 'Jnt_C_Spine2'), ('bcol', 'Jnt_C_Hip'), ('bcol', 'Jnt_L_Leg1'), ('bcol', 'Jnt_R_Arm1')], 'twitch_left': 0.0, 'base': 339.7, 'after': 0.0, 'was': 27.0}
+CD_045r full 3.03
+CD_045r removed ('bcol', 'Jnt_C_Spine2') 0.0
+== CD_045r {'keep': [], 'removed': [('bcol', 'Jnt_C_Spine2')], 'twitch_left': 0.0, 'base': 677.3, 'after': 677.3, 'was': 444.2}
+CD_z32 full 5.33
+CD_z32 removed ('bcol', 'Jnt_L_Leg1') 0.94
+CD_z32 removed ('bcol', 'Jnt_R_Leg1') 0.0
+== CD_z32 {'keep': [('bcol', 'Loc_L_Leg2Col'), ('bcol', 'Loc_R_Leg2Col')], 'removed': [('bcol', 'Jnt_L_Leg1'), ('bcol', 'Jnt_R_Leg1')], 'twitch_left': 0.0, 'base': 54.4, 'after': 0.0, 'was': 20.8}
+CD_023r full 0.17
+CD_023r removed ('bcol', 'Jnt_R_Leg1') 0.06
+CD_023r removed ('bcol', 'Loc_R_Leg2Col') 0.01
+CD_023r removed ('bcol', 'Jnt_R_Arm2') 0.01
+CD_023r removed ('bcol', 'Jnt_C_Spine1') 0.09
+CD_023r removed ('bcol', 'Loc_L_Leg2Col') 0.11
+CD_023r removed ('bcol', 'Jnt_L_Leg1') 0.18
+CD_023r removed ('bcol', 'Jnt_C_Hip') 0.0
+== CD_023r {'keep': [], 'removed': [('bcol', 'Jnt_R_Leg1'), ('bcol', 'Loc_R_Leg2Col'), ('bcol', 'Jnt_R_Arm2'), ('bcol', 'Jnt_C_Spine1'), ('bcol', 'Loc_L_Leg2Col'), ('bcol', 'Jnt_L_Leg1'), ('bcol', 'Jnt_C_Hip')], 'twitch_left': 0.0, 'base': 302.6, 'after': 302.6, 'was': 153.8}
+exit 0

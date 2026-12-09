@@ -10822,3 +10822,20 @@ Found by comparing every hub table and message file against the game's regular r
 - README Version 1.9.9b; p1rec/package.sh version pattern now allows a letter suffix ([0-9.]*[a-z]*). Player notes: release/changelog_1.9.9b.md.
 - Released: branch claude/zen-rubin-6lsua1 pushed (d809111); GitHub release v1.9.9b (tag at d809111, Latest) with Tinkys.FW.Overhaul.v1.9.9b.zip
   (pkg173 build, 612357777 bytes) and release/changelog_1.9.9b.md as notes.
+
+## Blender pass: twitching fixes taken out (owner 2026-12-09: "when you fix the models and animations in the blender some models have twitching issues"; untested in game)
+- The survey only settles static poses, so twitching never showed. New check blendwork/jit2.py: the cloth step (gcloth / pycloth, 60 Hz) run
+  through IdleLoop and Attack1 frame by frame (2 steps per frame, state carried, first frame settled); twitch = particle second difference
+  minus the bones' own. Source body vs copy, first 2 looks per copy (jit2.log). Added twitch: カイ CD_017r Sz_ in idle (mean 0.01 -> 29.7 mm/frame^2,
+  peak 132), グラディウス CD_z19 Sk_ idle (0 -> 2.6), ティアラ CD_025r Iq_ idle (0.01 -> 1.4), リリアン CD_044r Sk_ idle (0.01 -> 0.8); in Attack1:
+  イオ CD_088r Af_ (peak 35 -> 400), ゲイツ CD_030r Cf_, ライサンダー CD_045r Mr_, ファビオ CD_z32 Af_, レダ CD_023r St_. Cai's and Lysander's mount
+  copies (CD_017q, CD_045q) show none. All but リリアン come from thicker body colliders (cloth resting inside a collider is pushed out every step).
+- blendwork/detwitch.py: parts removed one at a time until no group twitches more than the source (mean <= +0.3, peak <= 1.3 x + 5);
+  blendwork/dtscore.py re-scored the rest for clipping (plain cloth step). Most partial fixes clip more than the original file (one-sided colliders).
+- Decision (detwitch.json, applied in buildfix.py): reverted, the classes wear the original file again: CD_017r (カイ, 430 -> 611 with what was
+  left), CD_025r, CD_088r, CD_030r, CD_045r, CD_z32, CD_023r, CD_044r (リリアン, 417 -> 340 left: below the 20 % bar). Trimmed: CD_z19 (グラディウス)
+  without the Jnt_L_Leg1 collider: 35 -> 20, no twitch.
+- Copies removed from Mods; AssetTables restored from p1rec/bak_clothfix (identical to the files at dcf49b5) and clothfix_rows.py run again: 47 rows.
+- Not checked: looks beyond the first 2 per copy, clips other than IdleLoop / Attack1; the model's 2 steps per frame is an assumption.
+
+## v1.9.9c (owner: twitch fix release; name 1.9.9c chosen by me as the next after 1.9.9b)

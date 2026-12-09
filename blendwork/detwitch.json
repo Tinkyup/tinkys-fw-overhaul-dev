@@ -1,0 +1,340 @@
+{
+ "CD_017r": {
+  "keep": [
+   [
+    "bcol",
+    "Jnt_C_Hip"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Spine1"
+   ]
+  ],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_L_Leg1"
+   ],
+   [
+    "bcol",
+    "Loc_L_Leg2Col"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 430.2,
+  "after": 611.4,
+  "was": 55.2,
+  "after_groups": {
+   "Ar_": 28.0,
+   "Sk_": 292.7,
+   "Sz_": 5.0,
+   "Mt_": 12.7,
+   "Xx_": 51.5,
+   "Px_": 1.8,
+   "Rb_": 219.7
+  },
+  "decision": "revert"
+ },
+ "CD_z19": {
+  "keep": [
+   [
+    "Q",
+    "Jnt_C_ClothCD1__Sw_00"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Hip"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Spine1"
+   ]
+  ],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_L_Leg1"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 34.8,
+  "after": 19.6,
+  "was": 14.6,
+  "after_groups": {
+   "Sw_": 18.4,
+   "Sk_": 1.2,
+   "Rb_": 0.0
+  },
+  "decision": "trim"
+ },
+ "CD_025r": {
+  "keep": [
+   [
+    "Q",
+    "Jnt_L_ClothCD1__Ws_00"
+   ],
+   [
+    "Q",
+    "Jnt_R_ClothCD1__Ys_00"
+   ]
+  ],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_R_Arm2"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 317.1,
+  "after": 991.4,
+  "was": 132.4,
+  "after_groups": {
+   "Ap_": 40.0,
+   "Me_": 557.7,
+   "Sk_": 16.8,
+   "Lr_": 118.0,
+   "Us_": 24.9,
+   "Rr_": 49.6,
+   "Mt_": 43.1,
+   "Aq_": 3.4,
+   "Bq_": 16.8,
+   "Cq_": 0.0,
+   "Dq_": 0.0,
+   "Eq_": 8.0,
+   "Ws_": 0.0,
+   "Xs_": 31.5,
+   "Fq_": 9.8,
+   "Gq_": 47.0,
+   "Hq_": 0.0,
+   "Iq_": 3.5,
+   "Jq_": 0.0,
+   "Kq_": 3.6,
+   "Ys_": 17.7,
+   "Zs_": 0.0,
+   "Lq_": 0.0
+  },
+  "decision": "revert"
+ },
+ "CD_044r": {
+  "keep": [
+   [
+    "Q",
+    "Jnt_C_ClothCD1__Sb_00"
+   ],
+   [
+    "Q",
+    "Jnt_C_ClothCD1__Sb_10"
+   ],
+   [
+    "Q",
+    "Jnt_C_ClothCD1__Sb_20"
+   ]
+  ],
+  "removed": [
+   [
+    "stiff",
+    "Jnt_C_ClothCD1__Sk_00"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 416.7,
+  "after": 339.8,
+  "was": 324.9,
+  "after_groups": {
+   "Sk_": 17.5,
+   "Sb_": 322.3
+  },
+  "decision": "revert"
+ },
+ "CD_088r": {
+  "keep": [
+   [
+    "bcol",
+    "Jnt_L_Clavicle"
+   ],
+   [
+    "bcol",
+    "Jnt_R_Clavicle"
+   ]
+  ],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_C_Spine2"
+   ],
+   [
+    "bcol",
+    "Jnt_R_Leg1"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Hip"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Spine1"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 188.8,
+  "after": 232.0,
+  "was": 0.0,
+  "after_groups": {
+   "Sk_": 43.2,
+   "Af_": 188.8,
+   "Mt_": 0.0
+  },
+  "decision": "revert"
+ },
+ "CD_030r": {
+  "keep": [
+   [
+    "bcol",
+    "Jnt_L_Clavicle"
+   ],
+   [
+    "bcol",
+    "Jnt_R_Clavicle"
+   ]
+  ],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_R_Leg1"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Spine1"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Spine2"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Hip"
+   ],
+   [
+    "bcol",
+    "Jnt_L_Leg1"
+   ],
+   [
+    "bcol",
+    "Jnt_R_Arm1"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 339.7,
+  "after": 610.2,
+  "was": 27.0,
+  "after_groups": {
+   "Pb_": 26.9,
+   "Pr_": 79.9,
+   "Cb_": 111.1,
+   "Cf_": 128.5,
+   "Bl_": 136.6,
+   "Rb_": 19.1,
+   "Br_": 8.0,
+   "Rn_": 100.1
+  },
+  "decision": "revert"
+ },
+ "CD_045r": {
+  "keep": [],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_C_Spine2"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 677.3,
+  "after": 677.3,
+  "was": 444.2,
+  "after_groups": {
+   "Ba_": 8.7,
+   "Ml_": 28.5,
+   "Mr_": 158.9,
+   "Mt_": 481.2
+  },
+  "decision": "revert"
+ },
+ "CD_z32": {
+  "keep": [
+   [
+    "bcol",
+    "Loc_L_Leg2Col"
+   ],
+   [
+    "bcol",
+    "Loc_R_Leg2Col"
+   ]
+  ],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_L_Leg1"
+   ],
+   [
+    "bcol",
+    "Jnt_R_Leg1"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 54.4,
+  "after": 3367.8,
+  "was": 20.8,
+  "after_groups": {
+   "Sk_": 12.6,
+   "Af_": 1523.3,
+   "Cl_": 598.3,
+   "Cr_": 769.1,
+   "Ph_": 464.5
+  },
+  "decision": "revert"
+ },
+ "CD_023r": {
+  "keep": [],
+  "removed": [
+   [
+    "bcol",
+    "Jnt_R_Leg1"
+   ],
+   [
+    "bcol",
+    "Loc_R_Leg2Col"
+   ],
+   [
+    "bcol",
+    "Jnt_R_Arm2"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Spine1"
+   ],
+   [
+    "bcol",
+    "Loc_L_Leg2Col"
+   ],
+   [
+    "bcol",
+    "Jnt_L_Leg1"
+   ],
+   [
+    "bcol",
+    "Jnt_C_Hip"
+   ]
+  ],
+  "twitch_left": 0.0,
+  "base": 302.6,
+  "after": 302.6,
+  "was": 153.8,
+  "after_groups": {
+   "Sc_": 248.8,
+   "Ml_": 41.4,
+   "St_": 4.6,
+   "Mr_": 7.8
+  },
+  "decision": "revert"
+ }
+}

@@ -24,3 +24,18 @@ for k, v in P.items():
                 'bcol': {n: [float(x) for x in rl] for n, rl in c.get('bcol', {}).items()}, 'model': [v['base'], v['after']], 'pick': v['pick']})
 json.dump(out, open('/home/claude/blendwork/fixes.json', 'w'), ensure_ascii=False, indent=1)
 for f in out: print(f['unit'], f['src'], '->', f['new'], f['jids'], 'Q', list(f['Q']), 'stiff', f['stiff'], 'cols', f['bcol'], f['model'])
+# owner 2026-12-09 ("some models have twitching issues"): blendwork/detwitch.py found the parts that make the cloth twitch in the
+# animated cloth step; dtscore.py re-scored what was left. 'revert' drops the copy (the class wears the original file again), 'trim'
+# keeps only the twitch-free parts.
+import os
+if os.path.exists('/home/claude/blendwork/detwitch.json'):
+    DT = json.load(open('/home/claude/blendwork/detwitch.json')); keep_out = []
+    for f in out:
+        d = DT.get(f['new'])
+        if not d: keep_out.append(f); continue
+        if d['decision'] == 'revert': print('detwitch: reverted', f['new']); continue
+        kp = {tuple(x) for x in d['keep']}
+        f['Q'] = {n: q for n, q in f['Q'].items() if ('Q', n) in kp}; f['bcol'] = {n: c for n, c in f['bcol'].items() if ('bcol', n) in kp}
+        f['stiff'] = {n: s for n, s in f['stiff'].items() if ('stiff', n) in kp}; f['model'] = [f['model'][0], d['after']]; f['detwitch'] = d['removed']
+        print('detwitch: trimmed', f['new'], 'removed', d['removed']); keep_out.append(f)
+    out = keep_out; json.dump(out, open('/home/claude/blendwork/fixes.json', 'w'), ensure_ascii=False, indent=1)
