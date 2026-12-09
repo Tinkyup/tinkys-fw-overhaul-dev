@@ -10698,3 +10698,46 @@ Found by comparing every hub table and message file against the game's regular r
 - Model on the written file: idle lance crossings 0 (was 0-4); cape more than 2 cm in the armour, idle 0-2 %, mean over 30 poses 0.6 %
   (max 11 % at the end of AttackC); lance still crosses the cape in 3 attack poses (Attack1 / AttackC start, DamageN end). Cape inside his
   body: mostly the collar band under the fur, as in the game file.
+
+## Blender pass, all units (owner 2026-12-09: "continue doing it one by one for all units in their current class and paired classes (the classes with class ability enabled) ... Don't build until you finish all of them"; untested in game)
+- Owner's saves are not on this PC, so "current class" = each unit's class-ability classes (the SID_*ucls_* skill's classes, both
+  mounted and dismounted JIDs). blendwork/units.py: 84 units, 497 class x weapon looks resolved from the current AssetTable (units.pkl).
+- blendwork/survey.py: every look posed in its own clips (idle start / middle, Attack1 at 10 / 20 / 30 %, Attack2 15 %, AttackC 15 / 30 %),
+  rider cloth settled with gcloth.gsettle (mount switch on as mount_cloth_lite packs it), measured per cloth group: % of vertices more
+  than 1.5 cm behind the nearest surface of the rest of the body (vertices already inside in the file's own bind pose don't count),
+  % more than 2 cm inside mount + armour, weapon axis crossings. 57 units have cloth groups; 24 (unit, outfit) pairs flagged
+  (groups >= 40 vertices, idle > 3 % body / > 2 % mount or attacks > 10 %).
+- blendwork/fixer.py tried per flagged group: root turned out / up 10-40 deg, stiffness x2 / x4, body colliders near the group x1.5,
+  then combinations, scored over all of the unit's looks with every group counted. Renders before / after: blendwork/fvr/.
+- Policy (decided without the owner, who asked not to be asked overnight): keep the look. No root turned more than 20 deg, skirts /
+  aprons (Sk_, Ap_, Sc_) never turned, stiffness at most x2, colliders x1.5 allowed, and only fixes at least 30 % better in the model
+  (blendwork/pickfix2.py). Lysander's JID_グレートナイト copy CD_045q left as the owner last tested it.
+- Written (capework/clothfix.py from blendwork/fixes.json; copies of the packed file, same-length names, .matb keys recomputed as in
+  mount_variant.py; rows p1rec/clothfix_rows.py, backup p1rec/bak_clothfix/, '3部' added by make_exclude.py). Model score before -> after:
+  - アスワン CD_113 -> CD_z13 (ザ・カラミティ, マスターアーチ): left sash Rl_ turned 10 deg, right sash Rr_ stiffness 0.25 -> 0.5. 116 -> 20.
+  - イオ CD_088y -> CD_088r (オリハルディア, オリハルディア下馬, ザ・キャバリアー, ザ・キャバリアー下馬): torso / clavicle / right thigh colliders x1.5. 189 -> 0.
+  - カイ CD_017y -> CD_017r, and his mount copy CD_017q in mount_variant.py (カラドリオス下馬, ザ・キャバリアー, ザ・キャバリアー下馬): hip, spine1, left thigh and
+    left leg colliders x1.5, keeping the hip ribbons Rb_ out of his leg. 830 -> 95 (both).
+  - キリーク CD_118 -> CD_z18 (オリハルディア, オリハルディア下馬, ザ・キャバリアー, ザ・キャバリアー下馬): cape Mt_00 / Mt_10 turned out 10 deg. 19 -> 0.
+  - キロイカ CD_120 -> CD_z20 (ザ・カラミティ, ボウナイト, ボウナイト下馬): cape stiffness 0.15 -> 0.3. 29 -> 12.
+  - ゲイツ CD_030y -> CD_030r (ドラゴンマスター, ドラゴンマスター下馬): torso / clavicle / arm / thigh colliders x1.5. 340 -> 27.
+  - シモン CD_035y -> CD_035r (ジ・エターナル, バトルマスター): right cape corner Mr_20 lifted 20 deg. 33 -> 15.
+  - シロッコ CD_047y -> CD_047r (ジ・アヴァタール, ハイエピタフ, ハイエピタフ下馬): hip / spine / leg colliders x1.5. 238 -> 65.
+  - ティアラ CD_025y -> CD_025r (ジ・アヴァタール, ドルイド): ribbons Ws_00 / Ys_00 turned (<= 20 deg), right forearm collider x1.5. 317 -> 132.
+  - ニネ CD_041 -> CD_z41 (ザ・トライデント, ホーリーランサー): right ribbons Rs_00-50 lifted 20 deg. 139 -> 87.
+  - ヌッツォ CD_136 -> CD_z36 (ザ・カラミティ, シャドーシーカー): chest / right arm colliders and the five cape colliders CDcolA1-5 x1.5. 43 -> 8.
+  - ネイサン CD_117 -> CD_z17 (ドラゴンマスター, ドラゴンマスター下馬): Mf_01 turned, torso / thigh colliders x1.5. 26 -> 4.
+  - ファビオ CD_032 -> CD_z32 (ジ・アヴァタール, ドルイド): leg colliders x1.5 (skirt off the legs). 54 -> 21.
+  - マジーデ CD_095 -> CD_z95 (ジ・エターナル, バトルマスター): right sash Sr_ stiffness 0.1 -> 0.2. 236 -> 152.
+  - ライサンダー CD_045y -> CD_045r (グレートナイト下馬, ザ・キャバリアー, ザ・キャバリアー下馬): Spine2 collider x1.5. 677 -> 444 (ザ・キャバリアー: the cape corner Mr_
+    still meets the mount in some attacks in the model).
+  - ルルディヤー CD_036y -> CD_036r (オリハルディア, オリハルディア下馬, ザ・キャバリアー, ザ・キャバリアー下馬): left ribbon Rl_00 lifted 10 deg. 250 -> 137.
+  - レダ CD_023y -> CD_023r (ジ・アプサラス, 踊り子): hip / spine / arm / leg colliders x1.5 (skirt panels off the legs). 303 -> 154.
+  Re-run of the survey with the written files and new rows gives the same scores (files checked end to end).
+- Not changed (no fix within the policy, or not 30 % better): アンナ CD_163, ガンシン CD_109 (skirt; only a 40-deg skirt lift helped),
+  クレオブロス CD_100, タリムーン CD_020y (rosary / feathers touch her layered skirts), ピーテル CD_026y (tabard into the horse on JID_ボウナイト),
+  ボナパルテ CD_042y. Untested: larger colliders also push capes further off the back (not scored in the model).
+- make_exclude.py adds '3部' only for units with a Part 3 look (outfit_alt_data.P3_PIDS): アスワン, キロイカ, ニネ, ヌッツォ, ネイサン,
+  マジーデ have none, so their rows stay unconditional (a Part 3 row would have added an empty Part 3 step to the outfit button; the
+  first build stopped on the P3_PIDS check).
+- Not built until the whole pass was done (owner); built once with this entry (pkg169.log: 4 x problems [] 0, exit 0).

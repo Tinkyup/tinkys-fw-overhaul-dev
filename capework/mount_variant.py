@@ -29,6 +29,8 @@ old file (see texkey). Now every CD_xxxy string is renamed, as in the game's own
             tunic panel is skinned to skirt chains Sk_0x / Sk_7x and sat inside the saddle (model: 38-65 % of their vertices more than 2 cm
             inside bird + armour). Roots Sk_00 / Sk_70 turned 90 degrees from straight down (pointing forward over the saddle), skirt stiffness
             (cloth_param[1] on Sk_00, the whole skirt) 0.05 -> 0.8. Model, armoured Ornius idle W1 / W2: 0 %.
+            Blender pass (blendwork/fixer.py): the hip ribbons Rb_ sat in his hip / left thigh; body colliders Jnt_C_Hip, Jnt_C_Spine1,
+            Jnt_L_Leg1, Loc_L_Leg2Col radius x1.5 (0.13 / 0.13 / 0.085 / 0.064 -> 0.195 / 0.195 / 0.1275 / 0.096). Model: Rb_ score 354 -> 0.
 Only bone rotations (3 floats per root), one stiffness float per chain and the model's name string (+ its dictionary) change; the
 stored inverse bind matrices stay, so the cloth mesh turns with its root bone. Source: the update's romfs (read-only)."""
 import sys, os, struct, zstandard, shutil, numpy as np
@@ -146,5 +148,6 @@ if __name__ == '__main__':
     make('CD_045y', 'CD_045q', Q['CD_045y'], None, ('__Mt_', 0.06), {'Jnt_L_Arm1': (0.12, 0.24), 'Jnt_L_Arm2': (0.12, 0.24)},
          ('corner', '__M[ltr]_', 0.05, 0.20, 1.1, 0.4))   # Blender pass: cape turned 35 degrees, side corners shortened
     make('CD_027y', 'CD_027q', Q['CD_027y'], None)   # Ultand as Sentinel
-    make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8)   # Cai on Caladrius and the Ornius classes
+    make('CD_017y', 'CD_017q', Q['CD_017y'], 0.8, None, {'Jnt_C_Hip': (0.195, 0.06), 'Jnt_C_Spine1': (0.195, 0.05), 'Jnt_L_Leg1': (0.1275, 0.34),
+         'Loc_L_Leg2Col': (0.096, 0.38)})   # Cai on Caladrius and the Ornius classes; Blender pass: hip ribbons Rb_ kept off his hip / left thigh
 

@@ -74,9 +74,13 @@ for k, (r, conds) in enumerate(P3):
 # mount-only outfit copies (mount_variant_rows.py, 2026-12-09): the include rows hold no Part token (mod looks = Part 3 looks
 # everywhere); here they get '3部', so pack_switch_outfit_data.py turns the pair into FWT3 (worn exactly with the Part 3 look)
 bmi = [f[0].replace('\n', ' ') for f in X.F].index('体モデル'); MV = []
+import json as _j   # + the Blender-pass copies (clothfix_rows.py, 2026-12-09)
+import ast as _a, re as _r   # only units that have a Part 3 look (outfit_alt_data.P3_PIDS): for the others a Part 3 row would add an
+_P3 = set(_a.literal_eval(_r.search(r'\nP3_PIDS = (\[.*?\])', open('/home/claude/p1rec/outfit_alt_data.py').read(), _r.S).group(1)))   # empty P3 outfit step; their row stays unconditional (same look in every Part)
+MVB = {'CD_037q', 'CD_045q', 'CD_027q', 'CD_017q'} | {f['new'] for f in _j.load(open('/home/claude/blendwork/fixes.json')) if 'PID_' + f['unit'] in _P3}
 for r in range(X.i['count']):
     q = rw(X, r)
-    if q[bmi] in ('CD_037q', 'CD_045q', 'CD_027q', 'CD_017q'): MV.append((r, [c + ['3部'] for c in q[0]]))
+    if q[bmi] in MVB and not any('3部' in c for c in q[0]): MV.append((r, [c + ['3部'] for c in q[0]]))
 for r, conds in MV:
     X.rows = {'x': X.i['rows'] + X.t['rs'] * r}; X.log = getattr(X, 'log', []); X.nested('x', 0, conds)
 if MV:

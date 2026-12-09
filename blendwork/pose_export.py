@@ -24,6 +24,8 @@ def lance_tris(Lw):
             pp = [c[0] + .015 * a_, c[1] + .015 * a_, c[1] + .015 * b_, c[0] + .015 * b_]; TT += [[pp[0], pp[1], pp[2]], [pp[0], pp[2], pp[3]]]
     return np.array(TT)
 COPY = {'CD_045q': 'CD_045y', 'CD_037q': 'CD_037y', 'CD_027q': 'CD_027y', 'CD_017q': 'CD_017y'}   # mount_variant copies
+import json as _j
+if os.path.exists('/home/claude/blendwork/fixes.json'): COPY.update({f['new']: f['src'] for f in _j.load(open('/home/claude/blendwork/fixes.json'))})   # Blender-pass copies (clothfix.py)
 def mkbody(m):
     b = Body(m)
     if m in COPY:   # the copy keeps the source's stored inverse bind matrices; only the rest rotations changed
