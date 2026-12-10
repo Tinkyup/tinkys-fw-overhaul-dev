@@ -11054,3 +11054,17 @@ Found by comparing every hub table and message file against the game's regular r
     not on The Eternal.
 - The axe itself was not shortened.
 - Build pkg193.log: 4 x problems [] 0, exit 0.
+
+## Caladrius straps change reverted (owner 2026-12-10: "I didn't ask you to shorten the straps???????")
+- Commit 9426058 (CD_287 trailing straps shortened and stiffened) was reverted in 8b14087. CD_287 is again the 1.4 file, byte-identical.
+- "it" in the owner's screenshot message was Cai's front tunic panel (owner: "Yes"). See the next entry.
+
+## Cai's front panel on Caladrius shortened again (owner 2026-12-10: "it is still clipping, either make it shorter" / "or make it lie on top of the saddle"; untested in game)
+- Variants in the cloth model (blendwork/cai_pv.py; Caladrius W1 / W2 idle, frames 0 and 0.5). Panel vertices more than 2 cm inside the bird and
+  armour, average / max:
+  - Shipped (hang 20 degrees, below y 0.90 x0.35): 21.8 / 24.6 %.
+  - Shorter: x0.20 10.0 / 13.7 %; x0.10 0 / 0 %; below y 0.95 x0.15 0 / 0 %.
+  - Draped over the saddle (turned 60 / 75 / 90 degrees forward): 8.0 / 4.6 / 3.3 % average, up to 15 %.
+- Taken: x0.10. capework/mount_variant.py (previous mount_variant.before_k10.py): CD_017q mesh op ('shorten', '__Sk_[07]', 0.90, 0.10).
+  582 vertices moved. Re-run: only CD_017q changed; the other variants are byte-identical.
+- Render: deliver195/cai panel before after.png.
