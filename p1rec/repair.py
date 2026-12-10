@@ -10,7 +10,9 @@ Rows (Skill.bin):
                          warcry_taunt_code.py's grant hook, which does the repair (10 uses back on the equipped weapon, not
                          tomes / staves; see that script for the trace).
 Job.bin 所持スキル: JID_鍛冶師 only, after its last named ability. Text: Skill.msbt (name, help, status help),
-System_Bmap.msbt (menu label). Backups bak_repair/ (first run). In place and idempotent. Runs skill_tiers_fix.py and
+System_Bmap.msbt (menu label). AnimSet.bin: rows AB_342MA_W3 / AB_342FA_W3 (Blacksmith, axe) column Dance = '&' (their
+own AB_342xA_W3_Dance clip; Orhel's own row AB_021FA_W3 names AB_342FA_W3_Dance: the forge-scene hammering made one-shot by animtool/repair_forge.py on the owner's PC; BMAP
+motion resolves by AnimSet column name, as Command does for War Cry). Backups bak_repair/ (first run). In place and idempotent. Runs skill_tiers_fix.py and
 check_class_abilities.py. Not tested in game."""
 import sys, os, shutil, subprocess, zstandard, struct
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/p1rec'): sys.path.insert(0, p)
@@ -18,13 +20,13 @@ from sk import SK
 import msbtx
 R = '/home/claude/out143/04007EF01F8AE000/Mods/romfs/'; G = R + 'GameData/'; BK = '/home/claude/p1rec/bak_repair/'
 os.makedirs(BK, exist_ok=True)
-FILES = ('GameData/Skill.bin', 'GameData/Job.bin', 'Msg/USen/Skill.msbt.zst', 'Msg/CNzh/Skill.msbt.zst',
+FILES = ('GameData/Skill.bin', 'GameData/Job.bin', 'GameData/AnimSet.bin', 'Msg/USen/Skill.msbt.zst', 'Msg/CNzh/Skill.msbt.zst',
          'Msg/USen/System_Bmap.msbt.zst', 'Msg/CNzh/System_Bmap.msbt.zst')
 for f in FILES:
     if not os.path.exists(BK + f.replace('/', '_')): shutil.copy(R + f, BK + f.replace('/', '_'))
 A, M = 'SID_FW_修理', 'SID_[e]FW_修理[効果]'
 JOBS = ['JID_鍛冶師']
-MOTION = '補助'   # placeholder (SID_攻勢指揮's gesture) until the owner picks one from the previews
+MOTION = 'Dance'   # owner picked "Copy ForgeIronLoop in": clips AB_342MA/FA_W3_Dance (animtool/repair_forge.py), AnimSet below
 CMD = 'MID_BtlMenu_Skill_Repair'
 T = {'MSID_FW_Repair': ('MSID_Guard', 'Repair', '修理'),
      'MSID_H_FW_Repair': ('MSID_H_Guard', "Restores 10 durability to an adjacent ally's\nequipped weapon. Does not work on magic.",
@@ -73,6 +75,13 @@ for j in range(54, 120):   # no stat changes on the marker: the song status's s8
 nm(M, 49, 1); nm(M, 53, 1); cyc(M, 52, 9); nm(M, 140, 4); nm(M, 130, 0xF9)   # 0xF9: warcry_taunt_code.py hook on 0x6CC220
 S.save(G + 'Skill.bin')
 
+# ---- AnimSet.bin: the Blacksmith's own axe rows play their Dance clip (the anvil hammering; the class never dances)
+AS = SK(G + 'AnimSet.bin'); af = [f[0] for f in AS.F]; jd_ = af.index('Dance')
+for r in ('AB_342MA_W3', 'AB_342FA_W3'):
+    assert os.path.exists(R + 'Animation/AB/%s/W3/%s_Dance.bfres.zst' % (r[3:8], r)), r
+    if AS.get(r, jd_) != '&': AS.sptr(r, jd_, '&')
+if AS.get('AB_021FA_W3', jd_) != 'AB_342FA_W3_Dance': AS.sptr('AB_021FA_W3', jd_, 'AB_342FA_W3_Dance')   # Orhel's own axe set
+AS.save(G + 'AnimSet.bin')
 # ---- Job.bin
 J = SK(G + 'Job.bin'); assert J.F[14][0] == '所持スキル'
 named = lambda s: s in S.rows and S.get(s, 0) and not s.startswith('SID_[e]')
@@ -104,4 +113,8 @@ print('marker stats:', {N.F[j][0]: N.get(M, j) for j in range(54, 120) if N.F[j]
 BJ, NJ = SK(BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
 jd = [k for k in NJ.rows if [NJ.get(k, i) for i in range(len(NJ.F))] != [BJ.get(k, i) for i in range(len(BJ.F))]]
 assert set(jd) <= set(JOBS), jd
+BA, NA = SK(BK + 'GameData_AnimSet.bin'), SK(G + 'AnimSet.bin')
+ad = [k for k in NA.rows if [NA.get(k, i) for i in range(len(NA.F))] != [BA.get(k, i) for i in range(len(BA.F))]]
+assert set(ad) <= {'AB_342MA_W3', 'AB_342FA_W3', 'AB_021FA_W3'} and len(NA.rows) == len(BA.rows), ad
+print('AnimSet rows changed:', ad)
 print('Job rows changed:', jd, NJ.get('JID_鍛冶師', 14))

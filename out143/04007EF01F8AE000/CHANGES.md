@@ -11338,3 +11338,14 @@ Found by comparing every hub table and message file against the game's regular r
   inline 0x7100A686EC (2 bytes into the instruction), one on midhook 0x7101904C20, and one at offset 0x50 were all reported, exit 1; a record
   ending right before a site was not reported. A full package.sh run was not done in the cloud (no game dump); it needs a run on the PC.
 - Not covered: sites added by other mods the player installs (not knowable at build time).
+- Gesture (owner picked "Copy ForgeIronLoop in"): new clips Mods/romfs/Animation/AB/342MA/W3/AB_342MA_W3_Dance.bfres.zst and
+  .../342FA/W3/AB_342FA_W3_Dance.bfres.zst, built on the owner's PC by animtool/repair_forge.py from the forge scene's
+  AE_999M/F_ForgeIronLoop (needs the game dump): 3 hammer strokes, 400 frames, loop flag off and event data laid out like the map
+  gesture AB_999MA_W0_Command, blended from/to the Blacksmith's axe idle; all bones match the Blacksmith idle (Loc_L_Shield2 kept at
+  the idle). Sounds in the clip: SE_ACT_<LD/MB>_Emote_Forge_Iron (male), SE_EVT_Lou_Set_C_Hammer_Hit_Shuffle (female).
+  repair.py: AnimSet.bin AB_342MA_W3 / AB_342FA_W3 Dance = '&', Orhel's own AB_021FA_W3 Dance = AB_342FA_W3_Dance (backup
+  bak_repair/GameData_AnimSet.bin); SID_FW_修理 BMAPモーション 補助 -> Dance. Second run identical; build rc 0, 4 x problems [] 0,
+  site check 0 problems; both clips are in the zip.
+- Not verified: the hand still shows the equipped weapon (the axe stands in for the hammer; the owner wants the forge hammer EV_064,
+  which needs a hand-model swap: not built); a Blacksmith with a tome equipped uses W6 rows with no Dance clip (gesture likely
+  missing); whether the clip's hammer sounds are loaded on the battle map.
