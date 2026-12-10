@@ -11438,5 +11438,9 @@ Found by comparing every hub table and message file against the game's regular r
     all four map battle sides (+0x10, +0x308, +0x600, +0x8F8, stride 0x2F8; unit at side+0x18 / +0x28) into four scene slots
     (0x1109370 x4). Sides 2 / 3 are extra participants; 0x7992C0 / 0x799448 test them with 0x7A4560(side, side 2/3), which
     reads the extra unit's skill handle at unit+0x750 and a range from it (not traced further).
+  - Map log -> scene step (0x11095C0, step built at sp+0x40; x24 = map log entry, 0x40 bytes): log entry +0xC flags bit 3 ->
+    step +4 |= 0x40000002 (0x110A0B0 -> 0x110A16C), i.e. the step's guard bit; step +0xC (the slot) is set at 0x110A518 /
+    0x110A570 from the entry's side bits. In the map battle loop 0x7962C0, 0x7992C0 / 0x799448 test sides 2 / 3 with
+    0x7A4560 and then log a type-0x0A entry for side 2 / 3 (0x7AB860(log, 0xA, ...)).
   - Open: what fills sides 2 / 3 in a map battle and which log entry sets the step's guard flag; then whether the shielder
     can be put in a side and the foe's strikes on the ally flagged as guarded.
