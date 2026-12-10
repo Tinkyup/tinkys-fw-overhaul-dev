@@ -11054,3 +11054,16 @@ Found by comparing every hub table and message file against the game's regular r
     not on The Eternal.
 - The axe itself was not shortened.
 - Build pkg193.log: 4 x problems [] 0, exit 0.
+
+## Caladrius armour: trailing straps shortened (owner 2026-12-10, screenshot of Cai on Caladrius: "it is still clipping, either make it shorter" / "or make it lie on top of the saddle"; untested in game)
+- The long black strap in the screenshot belongs to the armour CD_287, not to Cai. It has two chains, Mf_ (left) and Mt_ (right), each 1.9 m from
+  the hip to behind the tail. Stiffness was 0.07, and in game it lies across the wing.
+- In the cloth model the bird's wings are not simulated, so this clipping can't be measured (strap inside the bird: 0 % before and after).
+  Render: blendwork/calstr.png (copy: deliver195/caladrius straps before after.png; strap in red).
+- New capework/caladrius_straps.py (K 0.3, STIFF 0.6; edits the mod's CD_287 in place, always from the backup p1rec/bak_calstraps/CD_287.bfres.zst).
+  - Mesh: the vertices of both chains (1540, shadow mesh included) are pulled toward the chain root along the root -> tip axis. Length 1.89 -> 0.57 m;
+    the tip now ends near the tail base (z -2.1 -> -1.2). Bones unchanged.
+  - Stiffness: roots Mf_00 / Mt_10 0.07 -> 0.6.
+  - Same file size; 15316 bytes changed.
+- Applies to every rider on Caladrius (Cai, Nydine). Run after capework/fan_col.py (the 1.4 collider edit, kept in the backup).
+- Build pkg194.log: 4 x problems [] 0, exit 0.
