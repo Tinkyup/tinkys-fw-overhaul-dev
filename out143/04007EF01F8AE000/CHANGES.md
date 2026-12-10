@@ -11360,3 +11360,8 @@ Found by comparing every hub table and message file against the game's regular r
     and after it ends. Open: where the BMAP gesture starts / ends (not found yet); with 種類 14 the anim rows may switch to W0
     (then AnimSet AB_342MA_W0 / AB_342FA_W0 rows with Dance would be needed). Hammer-grip clips: commit 61f87d4 on
     claude/project-thread-elbaeq (not merged; the current clips keep the axe grip until the hook exists).
+  - Leads for the gesture start/end (not confirmed): map procs game::map::(anon)::ProcMapSeqSkill (vtable 0x1FEB080, built at
+    0x925128: +0x98 unit, +0xA0 skill word; step table 0x2233E40, 0x40 per step: 0x9253D0, 0x9254F0, 0x9255A0, 0x925680,
+    0x925860, 0x925AC0, 0x925D20, 0x925E10, then 0x925EE0 / 0x925EF0), ProcMapSeqBattle (lambda CommitSkill), ProcUnitAction,
+    ProcWaitMotion (vtable 0x1FD39C8, built at 0x76F2BC / 0x76F568). Which of them plays a command art's BMAPモーション is
+    not known yet. Runtime Skill rows: 配置確率 at +0x27A as in the file, but 0x328..0x358 in 0x6FEC00 belong to another table.
