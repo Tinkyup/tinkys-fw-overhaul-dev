@@ -11278,3 +11278,24 @@ Found by comparing every hub table and message file against the game's regular r
   ever uses the command on enemy units that have the class (enemies of these classes get it through the class list too).
 - Follow-up (owner 2026-12-10: "exclude blacksmith"): war_cry.py JOBS without JID_鍛冶師; its 所持スキル row is back to the
   backup value (checked). War Cry classes now Brigand, Warrior, Battlemaster, The Eternal. Second run byte-identical.
+
+## War Cry: taunt and one War Cry per army per turn (owner 2026-12-10: "foes will prioritize attacking unit", "trace for the taunt", "limit it so only one war cry can be used per turn (if multiple units with that command are deployed) similar to how a dancer cannot use dance on another dancer"; untested in game)
+- Traced (main.mem): enemy attack planning 0x121FD20 = game::AIThink::GetAttackResult (named by its lambda's typeinfo, vtable 0x2056310
+  built at 0x121FD74). It walks the hostile units of every army (head [[0x220A350]+0x38 + army*0x18 + 0x87BE0], next +0x1B0) and their
+  attack squares; the lambda 0x1222A50 simulates (0x12204E0) and asks 0x12222D0(attacker, best, candidate param, candidate result) whether
+  the candidate beats the best (no best yet -> 1). Current action record: global [0x220D168] (+8 acting unit handle, +0x38 skill); the
+  self-grant state 0x7634A0 grants the action skill to that unit.
+- war_cry.py (same script, still idempotent): debuff 配置確率 0xF8 (hook trigger); new hidden markers SID_[e]FW_鬨の声[挑発] (taunt, user)
+  and SID_[e]FW_鬨の声[済] (used this turn, user's army), 周期 09 寿命 1, 表示 4; command 無効スキル [[SID_[e]FW_鬨の声[済]]] (the way
+  SID_戦技不能武器 switches combat arts off; that this greys out the top-level entry is not checked).
+- New p1rec/warcry_taunt_code.py (main IPS, in place; records bak_warcrytaunt/written.json, first-run IPS backup base.ips; 199 words):
+  - A: 0x6CC234 (inside 0x6CC220 after its prologue; spread_status_code.py keeps the entry hook) -> when the War Cry debuff is added to a
+    unit: the actor (unit of [0x220D168]+8, must have a person and be of another army than the debuffed unit) gets the taunt marker, and
+    every unit with a person in the actor's army gets the used marker. Then the original instruction.
+  - B: 0x12222D0 -> if the attacker has the War Cry debuff and exactly one of best / candidate has the taunt marker, that one wins;
+    otherwise the game's comparison.
+  - Skill handles by name hash (0x849560) and list check 0x8534F0(unit+0x6D0), as riposte_combat_idle_code.py.
+  - Order: run after spread_status_code.py and the other in-place code scripts, then skill_limit_code.py (OWN now has 'warcrytaunt': 5;
+    previous skill_limit_code.before_warcry.py). skill_limit_code.py --check ok. Second runs identical.
+- Not verified: that [0x220D168] still holds War Cry's action when its combat log grants the debuff; that statuses added this way show in
+  +0x6D0 before the enemy phase; the AI's move choice (it only changes which target wins among the ones the foe can attack).

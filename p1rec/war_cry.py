@@ -28,6 +28,7 @@ FILES = ('GameData/Skill.bin', 'GameData/Job.bin', 'Msg/USen/Skill.msbt.zst', 'M
 for f in FILES:
     if not os.path.exists(BK + f.replace('/', '_')): shutil.copy(R + f, BK + f.replace('/', '_'))
 A, E1 = 'SID_FW_鬨の声', 'SID_[e]FW_鬨の声[効果]'
+TM, UM = 'SID_[e]FW_鬨の声[挑発]', 'SID_[e]FW_鬨の声[済]'   # taunt marker (user) / used-this-turn marker (user's army)
 JOBS = ['JID_ブリガンド', 'JID_ウォーリアー', 'JID_バトルマスター', 'JID_ジ・エターナル']
 NOT = ['JID_鍛冶師']   # owner 2026-12-10: "exclude blacksmith" (it had War Cry in the first build)
 CMD = 'MID_BtlMenu_Skill_WarCry'
@@ -49,6 +50,8 @@ assert (sf[5], sf[9], sf[10], sf[40], sf[52], sf[53], sf[57], sf[58], sf[90], sf
      '演出ボイス', '発動サウンド')
 if A not in S.rows: S.clone('SID_FW_リポストの構え', A)
 if E1 not in S.rows: S.clone('SID_[e]冷狂の歌_３部[効果]', E1)
+for m in (TM, UM):
+    if m not in S.rows: S.clone('SID_[e]冷狂の歌_３部[効果]', m)
 def st(k, j, v):
     if S.get(k, j) != v: S.sptr(k, j, v)
 def ls(k, j, v):
@@ -70,7 +73,14 @@ ls(A, 120, [E1]); st(A, 144, 'Bmap_StatusDown'); st(A, 148, 'Command'); st(A, 15
 st(A, 151, 'SE_ACT_Gambit_ZOC_Appear'); assert not S.get(A, 147)
 st(E1, 0, 'MSID_FW_WarCry'); st(E1, 2, 'MSID_H_R_FW_WarCry'); ls(E1, 3, [])
 nm(E1, 57, -5); nm(E1, 58, -5); flt(E1, 90, F075); flt(E1, 92, F1); flt(E1, 93, F1); nm(E1, 49, 1); nm(E1, 53, 1)
-cyc(E1, 52, 9); st(E1, 154, 'IconCombatArts_Special')
+cyc(E1, 52, 9); st(E1, 154, 'IconCombatArts_Special'); nm(E1, 130, 0xF8)   # 0xF8: warcry_taunt_code.py hook on 0x6CC220
+# markers (warcry_taunt_code.py gives them out): no stats, hidden (表示 4), 周期 09 寿命 1 (gone at the next player phase start)
+for m in (TM, UM):
+    st(m, 0, 'MSID_FW_WarCry'); st(m, 2, 'MSID_H_R_FW_WarCry'); ls(m, 3, []); flt(m, 92, F1); flt(m, 93, F1)
+    nm(m, 49, 1); nm(m, 53, 1); cyc(m, 52, 9); nm(m, 140, 4); nm(m, 130, 0)
+# one War Cry per army per turn (owner: "only one war cry can be used per turn"): the used marker switches the command off,
+# as SID_戦技不能武器 does for combat arts (無効スキル)
+if S.get(A, 31) != [[UM]]: S.nested(A, 31, [[UM]])
 S.save(G + 'Skill.bin')
 
 # ---- Job.bin
@@ -101,7 +111,7 @@ for s in (['skill_tiers_fix.py'], ['check_class_abilities.py', R]):
 B, N = SK(BK + 'GameData_Skill.bin'), SK(G + 'Skill.bin')
 row = lambda X, k: [X.get(k, i) for i in range(len(X.F))]
 diff = [k for k in N.rows if k not in B.rows or row(N, k) != row(B, k)]
-assert set(diff) <= {A, E1}, diff
+assert set(diff) <= {A, E1, TM, UM}, diff
 print('Skill rows new / changed vs backup:', diff)
 BJ, NJ = SK(BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
 jd = [k for k in NJ.rows if [NJ.get(k, i) for i in range(len(NJ.F))] != [BJ.get(k, i) for i in range(len(BJ.F))]]
