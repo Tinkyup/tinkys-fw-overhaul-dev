@@ -11194,3 +11194,21 @@ Found by comparing every hub table and message file against the game's regular r
 - https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9g, target 5c0bcea, asset "Tinkys FW Overhaul v1.9.9g.zip" 578509881 bytes.
 - Player notes: release/changelog_1.9.9g.md. Script p1rec/publish199g.sh. README version 1.9.9g.
 - Build pkg205.log: 4 x "problems [] 0", exit 0. The first try stopped with a segfault in make_exclude.py (exit 139); the second run passed unchanged.
+
+## ObeliskChamber site check: all site kinds, run by the build (owner 2026-12-10: "you can fix", after reading ObeliskChamber's docs/MODDING.md)
+- From ObeliskChamber's docs/MODDING.md (section 4): Set up leaves out a mod's code patches whole when one record touches an instruction
+  it hooks: any site of its main.sites (inline, midhook or entryhook), or of a `.sites` file another installed mod adds. The doc also
+  confirms the 2026-12-06 inference: the translator finds new code only through the branches that lead to it.
+- Before: the check sat in 3 scripts (mount_cloth_code.py, mount_cloth_lite.py, aura_refresh_code.py), read only `inline` lines, and skipped
+  without a message when ObeliskChamber-0.2.0/ObeliskChamber.sites was missing. The owner's local file had 177 sites; upstream now has 186
+  (180 inline, 3 midhook, 3 entryhook).
+- New p1rec/oc_sites_check.py. Sites = the union of p1rec/oc_sites/main.sites (upstream recomp/games/fefw/main.sites, pinned at commit
+  fefcfa0eab9c22f0d2108df4c5a479df30275fec, fetched 2026-12-10), every installed ObeliskChamber-*/ObeliskChamber.sites under the two
+  game folders, and any exefs/*.sites in the tree. It checks every main IPS under */exefs/ (the files a loader applies). It fails on a
+  record covering any byte of a site's instruction, a record below offset 0x100, or an IPS it can't read.
+- package.sh runs it on $SRC (after format_check) and on the shipped pack $P. The 3 scripts now take their sites from it (all kinds, no
+  missing-file skip); their records and behaviour are unchanged. Not re-run here: their check now only reads a different site list.
+- Checked (cloud, on 035ec59): 36 IPS files in out143 against 186 sites: 0 problems. Negative test with made-up IPS files: a record on
+  inline 0x7100A686EC (2 bytes into the instruction), one on midhook 0x7101904C20, and one at offset 0x50 were all reported, exit 1; a record
+  ending right before a site was not reported. A full package.sh run was not done in the cloud (no game dump); it needs a run on the PC.
+- Not covered: sites added by other mods the player installs (not knowable at build time).

@@ -104,6 +104,10 @@ The version comes from `README.md` (`Version: x.y`).
     - `stp` pre-index stops at -512, so use `sub sp` / `add sp`.
     - `tbz`/`tbnz` can't take labels, so use `and` + `cbz`/`cbnz`.
 - Tools: `python3 disasm.py 0xSTART 0xEND`, `python3 callers.py 0xFUNC`, `python3 sref.py 0xADDR|string`.
+- **ObeliskChamber** (the PC runtime the owner plays on; rules from its docs/MODDING.md):
+  - Set up leaves out a mod's code patches whole if one record touches a hook site (inline, midhook or entryhook) of its `main.sites` or of another mod's `.sites`. `p1rec/oc_sites_check.py` checks every main IPS against all of them; `package.sh` runs it on the source tree and the shipped pack.
+  - New code must be reached by a `B`/`BL` from code the runtime already knows. Code reached only through a vtable word or pointer is never translated, and calling it traps.
+  - Code patches take effect after Set up; data files are read at each start. When two mod folders hold the same data file, the folder whose name sorts first (by bytes) wins, as on Eden.
 
 ---
 

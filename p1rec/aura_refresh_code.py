@@ -56,12 +56,11 @@ new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new)
-SITES = "/mnt/c/Switch/Fire Emblem Fortune's Weave/ObeliskChamber-0.2.0/ObeliskChamber.sites"
-if os.path.exists(SITES):
-    _s = [int(x, 16) - 0x7100000000 for x in re.findall(r'^inline (0x[0-9a-f]+)', open(SITES).read(), re.M)]
-    _hit = [hex(s) for s in _s if any(cover(s + k) is not None for k in range(4))]
-    assert not _hit, ('records on ObeliskChamber inline sites', _hit)
-    print('ObeliskChamber inline sites clear:', len(_s))
+sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs   # ObeliskChamber hook sites, all kinds
+_s = site_addrs()
+_hit = [hex(s) for s in _s if any(cover(s + k) is not None for k in range(4))]
+assert not _hit, ('records on ObeliskChamber sites', _hit)
+print('ObeliskChamber sites clear:', len(_s))
 wr(RECS); json.dump(sorted(new), open(WR, 'w'))
 for a in sorted(code): print('%x  %s' % (a, ' '.join(i.mnemonic + ' ' + i.op_str for i in md.disasm(struct.pack('<I', code[a]), a))))
 print('hook', hex(labels['HK']), 'words', len(new))

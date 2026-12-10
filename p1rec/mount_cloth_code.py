@@ -117,11 +117,9 @@ for a, x in code.items(): assert cover(a) is None, hex(a); new[a + 0x100] = byte
 n0 = len(RECS); RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
 print('window', hex(lo), 'S', hex(L['S']), 'T', hex(L['T']), 'O', hex(L['O']), 'Q', hex(L['Q']), 'words', len(new), 'table', len(KEYS), 'entries in', len(TL), 'windows', [hex(a) for a in addrs], 'earlier records', n0)
 r = subprocess.run([sys.executable, '/home/claude/p1rec/skill_limit_code.py', '--check'], capture_output=True, text=True); print(r.stdout[-300:].strip(), r.stderr[-600:]); assert r.returncode == 0
-# ObeliskChamber (the owner's runtime) leaves out a whole IPS that patches one of its inline sites (main.sites): check every record
-SITES = '/mnt/c/Switch/Fire Emblem Fortune\'s Weave/ObeliskChamber-0.2.0/ObeliskChamber.sites'
-if os.path.exists(SITES):
-    import re as _re
-    _s = [int(x, 16) - 0x7100000000 for x in _re.findall(r'^inline (0x[0-9a-f]+)', open(SITES).read(), _re.M)]
-    _hit = [hex(s) for s in _s if any(cover(s + k) is not None for k in range(4))]
-    assert not _hit, ('records on ObeliskChamber inline sites', _hit)
-    print('ObeliskChamber inline sites clear:', len(_s))
+# ObeliskChamber (the owner's runtime) leaves out a whole IPS that patches one of its hook sites (any kind): check every record
+from oc_sites_check import site_addrs
+_s = site_addrs()
+_hit = [hex(s) for s in _s if any(cover(s + k) is not None for k in range(4))]
+assert not _hit, ('records on ObeliskChamber sites', _hit)
+print('ObeliskChamber sites clear:', len(_s))

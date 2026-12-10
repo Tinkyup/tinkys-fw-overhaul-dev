@@ -4,7 +4,7 @@ when cloth_param2[2] > 0 (0xA67904); 0xA6B020 then also tests the group's joints
 own radius, friction and stiffness. Almost no outfit, hair or accessory has it. Hook 0xA6B80C (the call of 0xA67080) -> S: after the read, for a rider's model
 (has a bone Jnt_?_Clav*), +0x83 = 1, except: groups the game keeps free of collision (+0x82 != 0), groups already set, and groups below a Jnt_?_Skir* /
 Jnt_?_Apro* bone (skirts and aprons sit on the saddle). Nothing else: no radius, stiffness or position changes. On foot the mount's collider list is empty.
-Keeps off ObeliskChamber's inline sites. Idempotent; mount_cloth_code.py must stay --off. Backup bak_mountlite/."""
+Keeps off ObeliskChamber's hook sites (oc_sites_check.py). Idempotent; mount_cloth_code.py must stay --off. Backup bak_mountlite/."""
 import os, sys, json, struct, shutil, subprocess, re
 BK = '/home/claude/p1rec/bak_mountlite/'; os.makedirs(BK, exist_ok=True); WR = BK + 'written.json'
 BP = '/home/claude/out143/04007EF01F8AE000/Mods/exefs/DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000.ips'
@@ -48,9 +48,8 @@ for lo in range(0x900000, 0x1900000, 0x100000):
 L, code = G.assemble(items); code[H1] = b(H1, L['S'], True); new = {}
 for a, x in code.items(): assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-SITES = "/mnt/c/Switch/Fire Emblem Fortune's Weave/ObeliskChamber-0.2.0/ObeliskChamber.sites"
-if os.path.exists(SITES):
-    s = [int(x, 16) - 0x7100000000 for x in re.findall(r'^inline (0x[0-9a-f]+)', open(SITES).read(), re.M)]
-    hit = [hex(x) for x in s if any(cover(x + k) is not None for k in range(4))]; assert not hit, hit; print('ObeliskChamber inline sites clear:', len(s))
+from oc_sites_check import site_addrs   # ObeliskChamber hook sites, all kinds
+s = site_addrs()
+hit = [hex(x) for x in s if any(cover(x + k) is not None for k in range(4))]; assert not hit, hit; print('ObeliskChamber sites clear:', len(s))
 print('S', hex(L['S']), 'words', len(new))
 r = subprocess.run([sys.executable, '/home/claude/p1rec/skill_limit_code.py', '--check'], capture_output=True, text=True); print(r.stdout[-200:].strip()); assert r.returncode == 0

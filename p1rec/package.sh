@@ -17,6 +17,7 @@ python3 /home/claude/p1rec/check_class_abilities.py $SRC/Mods/romfs
 python3 /home/claude/p1rec/skill_loop_check.py $SRC/Mods/romfs   # a 必要 / 無効スキル loop crashes the game
 python3 /home/claude/p1rec/skill_limit_code.py --check   # 15-bit skill numbers: must be the last code script run
 python3 /home/claude/p1rec/format_check.py $SRC
+python3 /home/claude/p1rec/oc_sites_check.py $SRC   # ObeliskChamber leaves out a whole IPS with a record on one of its hook sites
 # no-outfits reference tree (input of the outfit merge)
 python3 /home/claude/p1rec/make_exclude.py $SRC /home/claude/excl/04007EF01F8AE000 | tail -1
 python3 /home/claude/p1rec/format_check.py /home/claude/excl/04007EF01F8AE000
@@ -38,6 +39,7 @@ py_retry /home/claude/p1rec/outfit_alt_data.py $P
 python3 /home/claude/p1rec/check_class_abilities.py $P/Mods/romfs
 python3 /home/claude/p1rec/skill_loop_check.py $P/Mods/romfs   # a 必要 / 無効スキル loop crashes the game
 python3 /home/claude/p1rec/format_check.py $P
+python3 /home/claude/p1rec/oc_sites_check.py $P
 V=$(grep -m1 -o 'Version: [0-9.]*[a-z]*' $SRC/README.md | cut -d' ' -f2)
 if [ "$1" = release ]; then T="v$V"; else T="v${V} wip"; fi
 rm -f $OUT/*.zip
