@@ -11388,3 +11388,18 @@ Found by comparing every hub table and message file against the game's regular r
   unit+0x1A3 bit 3 is set) and before the gesture starts; that the gesture plays on the new model; the Item table key hash (FNV-1 64
   of the name, as the Skill table); which animation rows the hammer look uses; that the idle after the gesture goes through
   0x81FB60 (if not, the hammer stays until the unit's next motion or look rebuild once the action record is no longer Repair).
+
+## Duel (Fist path; owner 2026-12-10: "make it into duel: mark an adjacent foe; unit and marked foe can only attack each other until one is fallen. Unit gets hit, crit and avo+5 for each turn (enemy turn counts as a turn)"): IN PROGRESS, nothing built
+- Readings told to the owner (not yet confirmed by them): others can still attack both; +5 per phase with no cap, gone when the
+  duel ends; one duel at a time per unit; a marked foe that can't reach its duelist attacks nobody.
+- Trace so far (main.mem):
+  - Player target lists: 0x776880(param, callback) switches on param+0x18 (kinds 5, 6, 8, 9, 16, 18, 19 -> 0x778840 -> range
+    enumerator 0x7800E0(param, &skill, min, max, callback)); per tile 0x77F5B0(td, param, x, y) fills a TargetData (td+5 = target
+    unit handle) and the callback is called through the std::function at [callback+0x20] (+0x30); 0x77F5B0 call sites in
+    0x7800E0: 0x780654, 0x780BF4, 0x78129C, 0x7812F0. 0x778970(param) = "any target" (menu greying), callers 0x1A2EED8,
+    0x1A31F3C, 0x1A33B88.
+  - Enemy attack planning 0x121FD20: per candidate x23 (attacker x24 = [param+0x18]): 0x756B40(x23), then 0x6CB7B0(x24, x23) at
+    0x121FE88 (returns 1 except in a map mode where [[0x216AED0]+0x15] bit 1 is set: looks like a sight / fog check, not
+    hostility), then 0x1220020(...). A call-site hook at 0x121FE88 can drop non-partner candidates.
+  - Open: where to keep the duel pairs (statuses are saved, a code table is not), how to end the duel and remove its statuses
+    when one falls, and a phase-start hook to add one +5 stack per phase (0x6E0DC0 phase start, see War Cry).
