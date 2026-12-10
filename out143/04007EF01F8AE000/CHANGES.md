@@ -11189,3 +11189,8 @@ Found by comparing every hub table and message file against the game's regular r
   - **Order:** in-place script. Run it again after any script that rebuilds the IPS from an older backup.
   - Not checked: speed of the enemy phase (the AI may set up many forecasts; each now runs one aura pass).
 - Second run byte-identical. Build pkg204.log: 4 x "problems [] 0", exit 0.
+
+## v1.9.9g released (owner 2026-12-10: "yes" to releasing it with the aura fix, Halvin's idle and Cai's hem)
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9g, target 5c0bcea, asset "Tinkys FW Overhaul v1.9.9g.zip" 578509881 bytes.
+- Player notes: release/changelog_1.9.9g.md. Script p1rec/publish199g.sh. README version 1.9.9g.
+- Build pkg205.log: 4 x "problems [] 0", exit 0. The first try stopped with a segfault in make_exclude.py (exit 139); the second run passed unchanged.
