@@ -11389,17 +11389,38 @@ Found by comparing every hub table and message file against the game's regular r
   of the name, as the Skill table); which animation rows the hammer look uses; that the idle after the gesture goes through
   0x81FB60 (if not, the hammer stays until the unit's next motion or look rebuild once the action record is no longer Repair).
 
-## Duel (Fist path; owner 2026-12-10: "make it into duel: mark an adjacent foe; unit and marked foe can only attack each other until one is fallen. Unit gets hit, crit and avo+5 for each turn (enemy turn counts as a turn)"): IN PROGRESS, nothing built
-- Readings told to the owner (not yet confirmed by them): others can still attack both; +5 per phase with no cap, gone when the
-  duel ends; one duel at a time per unit; a marked foe that can't reach its duelist attacks nobody.
-- Trace so far (main.mem):
-  - Player target lists: 0x776880(param, callback) switches on param+0x18 (kinds 5, 6, 8, 9, 16, 18, 19 -> 0x778840 -> range
-    enumerator 0x7800E0(param, &skill, min, max, callback)); per tile 0x77F5B0(td, param, x, y) fills a TargetData (td+5 = target
-    unit handle) and the callback is called through the std::function at [callback+0x20] (+0x30); 0x77F5B0 call sites in
-    0x7800E0: 0x780654, 0x780BF4, 0x78129C, 0x7812F0. 0x778970(param) = "any target" (menu greying), callers 0x1A2EED8,
-    0x1A31F3C, 0x1A33B88.
-  - Enemy attack planning 0x121FD20: per candidate x23 (attacker x24 = [param+0x18]): 0x756B40(x23), then 0x6CB7B0(x24, x23) at
-    0x121FE88 (returns 1 except in a map mode where [[0x216AED0]+0x15] bit 1 is set: looks like a sight / fog check, not
-    hostility), then 0x1220020(...). A call-site hook at 0x121FE88 can drop non-partner candidates.
-  - Open: where to keep the duel pairs (statuses are saved, a code table is not), how to end the duel and remove its statuses
-    when one falls, and a phase-start hook to add one +5 stack per phase (0x6E0DC0 phase start, see War Cry).
+## Duel (Fist path; owner 2026-12-10: "make it into duel: mark an adjacent foe; unit and marked foe can only attack each other until one is fallen. Unit gets hit, crit and avo+5 for each turn (enemy turn counts as a turn)"; untested in game)
+- Replaces the planned Pressure Point. Classes: Pugilist (JID_セスタス), War Monk (JID_バトルモンク), The Godhand (JID_ザ・ゴッドハンド).
+- Readings taken (posted to the owner, not yet confirmed): other units can still attack both; +5 per phase of either side, no
+  practical cap (重複数 32 = up to +160); the bonus ends with the duel; one duel at a time per unit; a marked foe that can't
+  reach its duelist attacks nobody (the AI only drops other targets; where it moves is not changed).
+- Data (p1rec/duel.py, backups bak_duel/; 19 Skill rows, 3 Job rows):
+  - SID_FW_決闘: War Cry's foe targeting (強制装備 IID_特技用妨害, 同時習得 SID_必中攻撃) with single-target adjacent selection
+    (選択方法 1, 選択対象 1, 効果対象 1, range 1, no area); 無効スキル [[甲1] .. [甲8]] (outer list = OR, as the game's
+    SID_物理攻撃無効 必要スキル). BMAPモーション Command and War Cry's sound: placeholders until the owner picks a gesture.
+    No game row picks a single foe with this pseudo weapon: whether the menu offers it on an adjacent foe is not verified.
+  - SID_[e]FW_決闘[印] (given to the foe; hidden, 周期 09 寿命 1, 配置確率 0xFA = the code trigger).
+  - SID_[e]FW_決闘[甲1..8] (duelist) / [乙1..8] (foe): visible "Duel", map-long (周期 01 寿命 0), no stats.
+  - SID_[e]FW_決闘[強化] "Duel Focus": flat 命中 / 回避 / 必殺 +5, 重複数 32, map-long.
+  - Text EN / CN: command name / help, status name / help, menu label MID_BtlMenu_Skill_Duel.
+- Traced (main.mem): 0x6CC220 adds a status, 0x6CCB40 removes one (0x854320 on +0x550; both rebuild through 0x6CF3B0). A status
+  added again stacks (0x853794, up to Skill +0x119 重複数); flat combat stats scale with the stack count (stack_pct_code.py).
+  0x728DC0 (map phase start) calls 0x6E0DC0(unit, &phase army) for every unit of every army. 0x77F5B0 (player menus
+  MapTargetSelector and AITarget) and the enemy attack planner 0x121FD20 call the sight check 0x6CB7B0 per unit (0x77F66C,
+  0x121FE88); 0 drops the unit as a target.
+- Code (p1rec/duel_code.py, in place, records bak_duel/written.json, 641 words in gaps 0xB00000-0xE00000; handle cache at
+  0x22B3E40-0x22B3E87):
+  - T: 0x77F66C / 0x121FE88 -> TF: the game's sight check, then the lock: hostile pair, the actor holds 甲k / 乙k and its
+    partner is on the map and is not the target -> not a target. Partner gone = no lock.
+  - P: 0x6E0DC0 entry -> DP: partner gone -> markers (and bonus) removed; partner there and the phase is the duelist's or the
+    partner's army -> one more bonus stack.
+  - G: 0x6CC240 (inside 0x6CC220) -> GR: on the 0xFA mark, the acting unit (action record [0x220D168]+8) and the receiver,
+    hostile, neither dueling -> first free pair k: 甲k to the actor, 乙k to the receiver.
+  - Order: run after warcry_taunt_code.py and the other in-place code scripts, then skill_limit_code.py (no 0xfff masks in
+    this script; --check ok).
+- Not verified (needs an in-game test): the target menu on a single foe; that the lock greys out other foes in the attack
+  menu; stack display; that counter-attacks against other attackers still happen (counters do not go through these checks);
+  0x6E0DC0 is also called from 0xE7E440 / 0xE7EA80 (callers not traced): if those run during a map, extra stacks could be
+  added. Talk / Steal on other foes during a duel may also be blocked (same target check).
+- Checks: duel.py and duel_code.py each run twice with the same md5; skill_tiers_fix / check_class_abilities 0 problems;
+  build rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
