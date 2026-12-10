@@ -155,6 +155,7 @@ def splice(base_path, donor_path, out_path, new_name, drop_particles=(), carry_p
         off2 = off + N; t = minify(nd[off2:off2 + sz].decode('utf8'))
         if 'm_duration' not in t: continue
         sigs = [(m.group(0), m.start(), m.end()) for m in re.finditer(r'"Signal_\w+":\{[^{}]*\}', t)]
+        if not sigs: continue   # clip without signals (some idles): event file kept as it is
         head = t[:sigs[0][1]]
         um = re.search(r'"m_pUserData":\[([^\]]*)\]', head)
         ud = bytes(int(x) for x in um.group(1).split(','))

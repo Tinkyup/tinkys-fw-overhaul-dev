@@ -11068,3 +11068,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Taken: x0.10. capework/mount_variant.py (previous mount_variant.before_k10.py): CD_017q mesh op ('shorten', '__Sk_[07]', 0.90, 0.10).
   582 vertices moved. Re-run: only CD_017q changed; the other variants are byte-identical.
 - Render: deliver195/cai panel before after.png.
+
+## Halvin's own Battlemaster idle: juggler's axe toss (owner 2026-12-10: "Can you make your own animation idle for Halvin in battle master? Consider her circus background"; untested in game)
+- New p1rec/halvin_juggle_idle.py writes Mods/romfs/Animation/AB/990FA/W3/AB_990FA_W3_IdleLoop.bfres.zst (120 frames). Base: the Brigand idle
+  AB_314FA_W3_IdleLoop, which keeps the axe clear of her sleeves (see halvin_idle.py). Added on top:
+  - Frames 50-76: the axe leaves her hand (Loc_R_Weapon, child of Jnt_R_Hand, animated locally). It flies up about 0.7 m in an arc,
+    0.1 m forward and 0.1 m out from her side, makes one full forward flip, and lands back in her hand, which keeps the base motion.
+  - The neck tilts up to 20 degrees at the top of the toss and back.
+  - Only Loc_R_Weapon and Jnt_C_Neck are baked. Every other bone is checked to read back as the base at 7 frames; the baked ones read back as baked.
+- animtool/splice.py: clips without event signals (this idle) keep their event file instead of failing.
+- halvin_idle.py (previous halvin_idle.before_juggle.py): AB_990FA_W3 IdleLoop slot 'AB_314FA_W3&' -> '&' (the new clip). IdleStart and the
+  low-HP idles stay the Brigand's. ORDER: halvin_juggle_idle.py, then halvin_idle.py.
+- Cloth model (blendwork/haljug.py, 30 frames of the loop on CD_054r): axe-axis crossings through her cloth 0 / 0, same as the plain Brigand idle.
+  Frames 40-80 rendered: deliver195/halvin juggling idle frames.png (the axe in red is the model's W3_001, not her short axe).
+- Build pkg195.log: 4 x problems [] 0, exit 0.
