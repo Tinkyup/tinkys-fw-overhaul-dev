@@ -11448,5 +11448,13 @@ Found by comparing every hub table and message file against the game's regular r
     the strike's flags |= 8, which the scene turns into the guard sequence. Side constructor 0x79D280 (x4 at 0x794024),
     destructor 0x79D460; side+0x12 is only zeroed there in 0x790000-0x7C0000 (no other byte store found; set elsewhere or
     through a wider store, not found yet).
+  - Where a guard is set up (found in 0xEF7600, called from the 0xE8xxxx / 0xEBxxxx battle code, likely the dungeon fights):
+    0x7941C0(battle, side, unit, item index) puts a unit on a side (the only callers: 0xEF773C / 0xEF77D0 for sides 0 / 1 and
+    0xEF7BE8 for side 2). Before it, 0xEF7B90 sets side 2's byte +0x12 from the action kind ([x21+8] 7 / 8 / 9 -> 1 / 3 / 2,
+    bytes of 0x20301); kind 8 -> 3 = guard. 0x7941C0 first resets all four sides when battle+0x2C09 is set. Side state 2 is
+    tested by 0x7A1020 (an extra side that acts). Map battles fill their sides elsewhere (not found yet).
+  - Plan from this: at the start of a map battle in which the struck unit holds the shield marker, put the shielder on the
+    struck side's partner side with 0x7941C0 and state 3; the game then blocks each hit on the ally (damage 0) and plays the
+    guard scene; record the blocked damage and take half off the shielder after the combat (as duty_redirect_code.py does).
   - Open: what fills sides 2 / 3 in a map battle and which log entry sets the step's guard flag; then whether the shielder
     can be put in a side and the foe's strikes on the ally flagged as guarded.
