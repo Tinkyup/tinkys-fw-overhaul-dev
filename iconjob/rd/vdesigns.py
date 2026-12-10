@@ -233,3 +233,6 @@ def protector3():   # Self-Proclaimed Protector: a helmed warrior, chest out, a 
                  shade=half(main & ~sh, (28, 0), (30, 42), 1) | half(sh, (4, 18), (24, 40), 1), ghost=ellipse(26, 18, 16, 16) & ~grow_m(main, 1.2),
                  streaks=rays(28, 10, 10, 16, (-160, -130, -50, -20), 1.6) & ~grow_m(main, 1))
 REDRAW["Leda's Guardian Bear"] = bear3; REDRAW['Self-Proclaimed Protector'] = protector3; NEW['Self-Proclaimed Protector'] = protector3
+# owner 2026-12-10 "polish up all the icons you designed": 28 ability + 7 bond/personal redraws (rd/polish.py)
+import polish as _pol
+REDRAW.update(dict(_pol.DESIGNS)); REDRAW.update(dict(_pol.PERS))

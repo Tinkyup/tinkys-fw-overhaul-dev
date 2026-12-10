@@ -11018,3 +11018,20 @@ Found by comparing every hub table and message file against the game's regular r
   with the hem flicked up, one leg kicked back, three sparkles moved. New ornius_neck() (EXTRA): the Caladrius icon's cut neck continues to the
   bottom edge, widening to the right like the Charioteer horse's. path_dancer_install.py now writes IconRD_PathDancer^q and
   IconRD_PathCaladrius^q (others byte-identical). Build pkg190.log: 4 x problems [] 0, exit 0.
+
+## Icon polish pass: 35 designed icons redrawn (owner 2026-12-09: "can you polish up all the icons you designed? some still look uncanny and convoluted"; untested in game)
+- New iconjob/rd/polish.py. Each icon is redrawn as one bold subject in vstyle.py's look.
+  - DESIGNS: 28 abilities, on the icon's own background. The background is the cream symbol cleaned out of the pre-polish shipped texture, which
+    is copied once to p1rec/bak_polish/Icon_System.arc.zst. Re-runs read that copy, so they are idempotent.
+  - PERS: 7 bond / personal icons on their named backgrounds.
+  - Abilities: Frozen Mirror, Undying Might, Deadeye, Wrathful Visage, Prestige Flow, Curse Weaver, Arcane Saddle, Beast Tamer's Grit,
+    Tumbler's Exit, Legion Shield, Field Tactician, Spirit Breath, Elder Sister's Ward, King's Road, Desert Ghost, Unstoppable, Diva, On a Roll,
+    Trick up the Sleeve, Stern Lecture, Sage's Riddle, Prayer Chant, Unbroken Core, Flawless Plan, King's Retinue, Augury, Puppet Strings,
+    Beckoner's Embrace.
+  - Bonds / personals: Giant Hunters, Counterplot, Capricious Muse, Acrobat's Tumble, Improvised Encore, Raider's Retreat, Grand Fan Discipline.
+- vdesigns.py adds both lists to REDRAW. restyle_install.py then draws them, and path_dancer_install.py was re-run after it. The 35 installed
+  textures equal the designs (max pixel diff 0); 756 textures in total.
+- halvin_juggler.py was re-run and gave identical data files. Its Item.bin check now skips the Hit field (36) of the Dagda's Club +1/+2/+3 rows,
+  which dagda_hit.py sets. Without that, the check failed after dagda_hit.py.
+- Preview: deliver195/icon polish before after.png (each pair of rows is before, then after).
+- Build pkg191.log: 4 x problems [] 0, exit 0.

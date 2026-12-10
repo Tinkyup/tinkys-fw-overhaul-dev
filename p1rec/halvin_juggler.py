@@ -48,6 +48,7 @@ X, Y = SK(BK + 'GameData_Skill.bin'), SK(G + 'Skill.bin'); assert {A, V} <= set(
 print('skill rows new', set(Y.rows) - set(X.rows), '| old cells changed', sum(X.get(k, j) != Y.get(k, j) for k in X.rows if k for j in range(len(Y.F))))
 X, Y = SK(BK + 'GameData_Item.bin'), SK(G + 'Item.bin')
 ch = [(k, j) for k in X.rows if k for j in range(len(Y.F)) if X.get(k, j) != Y.get(k, j)]
+ch = [c for c in ch if not (c[0].startswith('IID_ダグザの棍棒＋') and c[1] == 36)]   # dagda_hit.py (later) sets their Hit
 assert set(ch) == {(k, B) for k in AX} and set(X.rows) == set(Y.rows); print('items banned', len(AX), '| other item cells changed 0')
 X, Y = SK(BK + 'GameData_Person.bin'), SK(G + 'Person.bin')
 ch = [(k, j) for k in X.rows if k for j in range(len(Y.F)) if X.get(k, j) != Y.get(k, j)]; assert ch == [(PID, 13)], ch; print('person', Y.get(PID, 13))
