@@ -11164,3 +11164,12 @@ Found by comparing every hub table and message file against the game's regular r
   戦技スキル (bak_dancecmd/GameData_Job.bin) restores the vanilla menu.
 - ORDER: after riposte_stance.py (it adds System_Bmap.msbt to the mod); again after scripts that rebuild Skill.bin / Job.bin from older backups.
 - Build (cloud, package.sh release with both scripts): 4 x problems [] 0, exit 0; the zip has System_Bmap in USen / CNzh / EUen.
+
+## Riposte Stance shows the guarding idle on the map (owner 2026-12-10: "I want the stance visible when attacked by enemy"; untested in game)
+- p1rec/stance_idle_code.py (previous stance_idle_code.before_riposte.py): SID_[e]FW_リポストの構え[効果] added to the statuses that make a unit
+  idle in GuardLoop on the map until the status ends (0x81F600 / 0x820128 / 0x6E0F64 as before). 117 -> 139 words. The four Riposte classes
+  are foot classes (移動タイプ 1, 歩兵 set), which all have GuardLoop clips.
+- Checked: IPS records changed only inside the old / new written.json sets; second run identical; skill_limit_code.py run after it, --check ok.
+- Not covered yet: the combat scene (the defender's idle there is chosen by other code; GuardLoop is referenced there at 0x10B9648, 0x10FF1E0,
+  0x1126BE8 and others, not traced).
+- ORDER: in place; after summon_match_code.py, then skill_limit_code.py. exefs changed: Set up needed.
