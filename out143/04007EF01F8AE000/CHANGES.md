@@ -11120,3 +11120,9 @@ Found by comparing every hub table and message file against the game's regular r
   - The head looks at the peak (max 20 degrees). The spine moves at most 2.5 degrees, the left hand at most 5 cm.
 - Cloth model, 30 frames: crossings 0 bare, 4 with the 3 cm tube (sleeve flap Jr_). Render: deliver195/halvin juggling idle frames.png (from behind).
 - Build pkg198.log.
+
+## v1.9.9f released (owner 2026-12-10: "can you push to release")
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9f, target 35f0424 (branch claude/zen-rubin-6lsua1), asset
+  "Tinkys FW Overhaul v1.9.9f.zip" (578554675 bytes). Build pkg199.log: 4 x problems [] 0, exit 0. Player notes: release/changelog_1.9.9f.md.
+- Contents since 1.9.9e: Halvin's Battlemaster axe idle (Brigand base, then her own juggling loop v4) and Cai's shorter front panel on Caladrius.
+  The Caladrius strap change was reverted before the release.
