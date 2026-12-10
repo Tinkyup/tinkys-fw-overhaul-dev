@@ -11126,3 +11126,28 @@ Found by comparing every hub table and message file against the game's regular r
   "Tinkys FW Overhaul v1.9.9f.zip" (578554675 bytes). Build pkg199.log: 4 x problems [] 0, exit 0. Player notes: release/changelog_1.9.9f.md.
 - Contents since 1.9.9e: Halvin's Battlemaster axe idle (Brigand base, then her own juggling loop v4) and Cai's shorter front panel on Caladrius.
   The Caladrius strap change was reverted before the release.
+
+## 2.0.0 path commands: Riposte Stance for the Sword path, a top-level battle command (owner 2026-12-10: "make it once per turn - avo crit +30 to +10; incoming damage halved", "no combat scene needed", guard pose "it looks good to me", "In the menu call it riposte", "It needs to be the top level", "build it"; untested in game)
+- Plan doc (Claude Doc "2.0.0: a path command for each class path"); Sword path = Myrmidon, Shido, Swordmaster, The Blade (owner's table).
+- Menu trace (main.mem, read only): MapUnitCommandMenu::CreateBind 0x1A2D520 adds Escape / Talk / Cannon / Attack, then 0x856020(unit+0x5B0,
+  mask 4) gives every 種類 2 skill in that list a DirectSkillMenuItem (vtable 0x2168CE0, lambda 0x1A334E0), labelled with the skill's
+  コマンド名 (0x1A33660), help key &DirectSkillMenuItem, run = target select like Talk (0x1A336A0). Vanilla uses it for Quell Sandstorm,
+  Bait and Calm (map-given). The +0x5B0 list is rebuilt at the end of the unit skill rebuild (0x6C884C -> 0x856AA0): the unit's learned
+  list +0x450 only with kinds in [0x220A504] = 0x278 (3,4,5,6,9: so learned arts, kind 2, never show), the person's and the class's own
+  lists and others without that filter. Which Job field the class list is was NOT traced; the in-game test decides. These masks are in the
+  skill_limit word list (0x8561A0, 0x1A33xxx).
+- New p1rec/riposte_stance.py (backups bak_riposte/; in place, idempotent, checked by a second run):
+  - SID_FW_リポストの構え: clone of Bulwark Stance, no 必要スキル, コマンド名 MID_BtlMenu_Skill_Riposte, BMAPモーション GuardStart
+    (AnimSet column; whether the map plays it is untested; vanilla 守備 is the fallback), 付与効果 the two rows below.
+  - SID_[e]FW_リポストの構え[効果]: Dew of Protection clone (as Bulwark's) with value 50 (damage taken x50%), 配置確率 0 (no Duty marker).
+  - SID_[e]FW_リポストの構え[能力]: clone of Defense Stance's status (timing 2, until the unit's next phase): 回避 +10, 必殺 +10, 守備 0.
+  - Job.bin 所持スキル of JID_剣士 / JID_シドー / JID_ソードマスター / JID_ザ・ブレイド: the command after the last named ability.
+  - Text: Riposte Stance / 反击架势 (name, help, status help); menu label Riposte / 反击 in System_Bmap.msbt. The mod did not ship
+    System_Bmap before: copied from msg_in, which is byte-identical to the update's USen and CNzh files (staged from the PC 2026-12-10).
+  - Checks: only these 3 Skill rows and 4 Job rows differ from the backup; skill_tiers_fix.py and check_class_abilities.py ran (problems []).
+- Once per turn: using it takes the unit's action, like Defense Stance (no usage counter).
+- msg_euen.py (previous msg_euen.before_bmap.py): Audience, Ending, System_Hub and System_Bmap added to the cloud list; each checked
+  USen == EUen byte-identical in update 131072 (files staged from the PC 2026-12-10). Without them the cloud build stopped.
+- ORDER: in place; run again after scripts that rebuild Skill.bin / Job.bin from older backups (class_paths.py, prestige_*.py).
+- Saves: none needed (class skills come from Job.bin at load).
+- Build (cloud, with dance_command.py, next entry): 4 x problems [] 0, exit 0. exefs unchanged.
