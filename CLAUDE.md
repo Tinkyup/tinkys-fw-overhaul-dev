@@ -41,6 +41,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 - When loadouts are edited, update **all saves**.
 - Don't touch cutscenes.
 - Game text keeps the game's own wording style. Never put English in Chinese (CNzh) text.
+- Always keep both US and UK text updated (owner, 2026-12-10). The zips get Msg/EUen = the mod's Msg/USen from `package.sh`; a direct install into the live mods folder must copy every changed USen file to EUen too.
 - Help-text limits: 3 lines, at most 55 characters per line in EN and 24 in CN.
 - Zip names have no underscores.
 - The no-difficulty packs keep the base AI, growths and skirmish enemies.
