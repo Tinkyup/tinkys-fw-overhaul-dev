@@ -11110,3 +11110,13 @@ Found by comparing every hub table and message file against the game's regular r
   - Frames outside 26-106 equal the base. Frame 120 equals frame 0 (the axe's angles are 2 pi on, the same pose).
 - Cloth model, 30 frames: axe crossings 0 bare, 6 with the 3 cm tube (sleeve flap Jr_). Render of frames 36-90: deliver195/halvin juggling idle frames.png.
 - Build pkg197.log.
+
+## Halvin's juggling idle v4: modelled on real axe juggling (owner 2026-12-10: "it should be modeled after how you juggle an axe?"; untested in game)
+- p1rec/halvin_juggle_idle.py v4 (previous halvin_juggle_idle.before_v4.py). Same mechanism as v3, new keys:
+  - The hand comes off the shoulder to about waist height in front of her (hand 1.09-1.16 m at catch / release; base 1.37 m), elbow bent.
+  - Two tosses (TOSS 42-62 and 70-90, 20 frames up each, peak 0.55 m above release). Each one scoops down and up, the wrist flicks the axe off, it
+    makes one spin and drops back into the hand, the hand gives downward on the catch and goes straight into the next throw. After the second
+    catch the axe goes back to her shoulder (by frame 108).
+  - The head looks at the peak (max 20 degrees). The spine moves at most 2.5 degrees, the left hand at most 5 cm.
+- Cloth model, 30 frames: crossings 0 bare, 4 with the 3 cm tube (sleeve flap Jr_). Render: deliver195/halvin juggling idle frames.png (from behind).
+- Build pkg198.log.

@@ -5,7 +5,7 @@ from fz3 import step1
 b=survey.B_('CD_054r'); w=survey.B_('W3_001'); OUT='/home/claude/blendwork/jug'; os.makedirs(OUT, exist_ok=True)
 sh=[(p,t) for n,p,uv,t,a in bfresw.bfres_shapes(w.d) if 'hadow' not in n]
 d,A,M=survey.clipf(['990FA'],'W3','IdleLoop')
-for f in (36,42,48,54,62,70,76,82,90):
+for f in (34,38,42,47,52,58,62,65,96):
     W=b.pose(d,A,f)
     try: W,_=gsettle(b,W,gcols(b,W,{}),[],pat='.',ovr={})
     except Exception as e: print('settle',e)
