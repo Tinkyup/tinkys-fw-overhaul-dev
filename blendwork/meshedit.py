@@ -52,3 +52,27 @@ def shorten_flat(d, hl, y1, k):
             j = ref[np.argsort(np.abs(p[ref, 0] - p[i, 0]))[:3]]; zr = p[j, 2].mean(); q[i, 2] = zr + (p[i, 2] - zr) * k
         vtxw.set_pos(d, slot, q, sel); moved[n] = len(sel)
     return moved
+def shorten_wrap(d, hl, y1, k, taper=(), cen=(-0.02, -0.01)):
+    """shorten a hanging panel that wraps round the body (Cai's front panel, owner 2026-12-10: "still weird folding on his front train (right side)").
+    As shorten_flat, but each moved vertex keeps its angle round the body axis cen (x, z), and only its distance from the panel line at y1 at
+    that angle is compressed by k. shorten_flat compressed depth (z) toward the vertex at the same x, which pulled the part that wraps round
+    his right side (z 0.00) forward to z 0.11, folding it over itself.
+    taper: (x0, x1) pairs; between them the shortening fades out (k at x0 -> none at x1), so the hem slants into a full-length neighbour
+    instead of leaving a step (his right side: front panel Sk_7 next to the side strip Sk_5, which stays full length)."""
+    S = vtxw.pos_slots(d); MB = main_bone(d); moved = {}; cx, cz = cen
+    for n, slot in S.items():
+        if n not in MB: continue
+        p = vtxw.get_pos(d, slot); c = np.array([bool(re.search(hl, x)) for x in MB[n]])
+        sel = np.nonzero(c & (p[:, 1] < y1))[0]; ref = np.nonzero(c & (p[:, 1] >= y1) & (p[:, 1] < y1 + 0.04))[0]
+        if not len(sel) or not len(ref): moved[n] = 0; continue
+        th = np.arctan2(p[:, 0] - cx, p[:, 2] - cz); r = np.hypot(p[:, 0] - cx, p[:, 2] - cz); q = p.copy()
+        for i in sel:
+            kk = k
+            for x0, x1 in taper:
+                t = (p[i, 0] - x0) / (x1 - x0)
+                if t > 0: kk = k + (1 - k) * min(1., t) ** 2 * (3 - 2 * min(1., t)) if t < 1 else 1.
+            j = ref[np.argsort(np.abs(np.angle(np.exp(1j * (th[ref] - th[i])))))[:3]]; rr = r[j].mean()
+            ri = rr + (r[i] - rr) * kk; q[i, 1] = y1 - (y1 - p[i, 1]) * kk
+            q[i, 0] = cx + ri * np.sin(th[i]); q[i, 2] = cz + ri * np.cos(th[i])
+        vtxw.set_pos(d, slot, q, sel); moved[n] = len(sel)
+    return moved

@@ -11145,3 +11145,14 @@ Found by comparing every hub table and message file against the game's regular r
     one spin about that centre, head forward first, and drops back handle first. The hand gives on the catch, then the axe goes back to the shoulder.
   - The head looks at the axe (max 22 degrees). The spine moves at most 1.5 degrees.
 - Render: deliver195/halvin juggling idle frames.png (front and side, frames 24-100). Build pkg200.log. Not released.
+
+## Cai's front panel on Caladrius: right-side fold fixed (owner 2026-12-10: "there is still weird folding on his front train (right side)"; untested in game)
+- Cause: shorten_flat compressed each moved vertex's depth (z) toward the waist-line vertex at the same x. Where the panel (Sk_7) wraps round his
+  right side (x -0.22, z 0.00), the nearest-x waist vertices are at the front, so that part was pulled forward to z 0.11 and folded over itself.
+  The side strip next to it (Sk_5) stays full length, which left a step.
+- New op blendwork/meshedit.py shorten_wrap: each vertex keeps its angle round the body axis, and only its distance from the waist line at that
+  angle is compressed. Taper (-0.15, -0.22): the shortening fades out towards his right side, so the hem slants into the full-length side strip.
+  capework/mount_variant.py (previous mount_variant.before_wrap.py): CD_017q mesh op ('shorten_wrap', '__Sk_[07]', 0.90, 0.10, ((-0.15, -0.22),)).
+  Bind-pose Sk_70 after: z 0.00..0.13 (as the game file), y 0.72..0.90.
+- Check (blendwork/caiship.py, the shipped file on Caladrius W2): panel inside bird + armour >2 cm 15.2 % (previous file 15.5 %). This model has
+  no stiffness / mount overrides, so it differs from the cai_pv numbers. Render: deliver195/cai panel fold before after.png. Build pkg201.log.
