@@ -11151,3 +11151,16 @@ Found by comparing every hub table and message file against the game's regular r
 - ORDER: in place; run again after scripts that rebuild Skill.bin / Job.bin from older backups (class_paths.py, prestige_*.py).
 - Saves: none needed (class skills come from Job.bin at load).
 - Build (cloud, with dance_command.py, next entry): 4 x problems [] 0, exit 0. exefs unchanged.
+
+## Dance moved to a top-level battle command (owner 2026-12-10: "Dance - move it to top level too , build it"; untested in game)
+- New p1rec/dance_command.py (backups bak_dancecmd/ = the state after riposte_stance.py; in place, idempotent, checked by a second run):
+  - Skill.bin SID_踊る: コマンド名 MID_BtlMenu_Skill_Dance. Same row, so AI.bin, Special Dance and the 必要スキル SID_踊る checks
+    (SID_特別な踊り*, SID_FW_P_特別な踊り, SID_[e]FW_Leda, SID_[e]FW_Fortuna_haste) still refer to the same skill.
+  - Job.bin JID_踊り子 / JID_ジ・アプサラス: SID_踊る moved from 戦技スキル to 所持スキル (after the last named ability).
+  - System_Bmap.msbt: MID_BtlMenu_Skill_Dance = Dance / 跳舞 (the game's MSID_Dance text).
+  - Checks: only SID_踊る and the two Job rows differ from the backup; check_class_abilities.py problems [].
+- Risks for the in-game test: whether Dance shows at the top level at all (same mechanism as Riposte), whether it still appears in Combat
+  Arts, and whether enemy dancers (AI.bin) still dance now that it is not in 戦技スキル. If the top level fails, re-adding SID_踊る to
+  戦技スキル (bak_dancecmd/GameData_Job.bin) restores the vanilla menu.
+- ORDER: after riposte_stance.py (it adds System_Bmap.msbt to the mod); again after scripts that rebuild Skill.bin / Job.bin from older backups.
+- Build (cloud, package.sh release with both scripts): 4 x problems [] 0, exit 0; the zip has System_Bmap in USen / CNzh / EUen.
