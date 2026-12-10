@@ -11299,3 +11299,24 @@ Found by comparing every hub table and message file against the game's regular r
     previous skill_limit_code.before_warcry.py). skill_limit_code.py --check ok. Second runs identical.
 - Not verified: that [0x220D168] still holds War Cry's action when its combat log grants the debuff; that statuses added this way show in
   +0x6D0 before the enemy phase; the AI's move choice (it only changes which target wins among the ones the foe can attack).
+
+## Repair: Blacksmith command (owner 2026-12-10: "Blacksmith gets a unique command "Repair" - use on adjacent unit, restore 10 to an adjacent unit's equipped weapon's durability (does not work on magic) / try to find an animation that resembles repairing / use tinkering sound effect for it", "go for it"; untested in game)
+- Traced (main.mem): unit inventory unit+0x33C, 8-byte entries (u16 item, +2 u8 uses spent, +3 flags: bit0 equipped, bit3 broken = the
+  item's stats halved (0x6E0474), +4 low nibble = uses multiplier). Max uses = Item.bin 耐久 (+0x57) x nibble (0 = no durability).
+  SetEnduranceItem 0x119BB00 writes spent = clamp(max - n) and broken = spent >= max (never for 種類 5 tomes / 6 staves). 0x6C6CC0
+  copies the equipped weapon (first entry with bit0 and 種類 < 8, or [unit+0x8A0]+0x10) to unit+0x7A0, which the stat code and the
+  terrain forecast 0x850C80 read.
+- New p1rec/repair.py (Skill.bin, Job.bin, Skill.msbt / System_Bmap.msbt USen+CNzh; backups bak_repair/; idempotent, second run identical):
+  - SID_FW_修理: clone of SID_FW_リポストの構え (top-level entry) with SID_攻勢指揮's adjacent-ally targeting (選択方法 1, 選択対象 2,
+    効果対象 2, range 1, 同時習得 SID_戦技[補], no 戦闘モーション); 発動サウンド SE_EVT_Weapon_Forge; BMAPモーション 補助 for now
+    (placeholder until the owner picks a gesture). Text "Repair"/"修理", help "Restores 10 durability to an adjacent ally's / equipped
+    weapon. Does not work on magic." / "使相邻的我方单位装备的武器耐久回复10。/（对魔法无效）", menu MID_BtlMenu_Skill_Repair.
+  - SID_[e]FW_修理[効果]: hidden marker (表示 4, no stats, 周期 09 寿命 1), 配置確率 0xF9 = code trigger.
+  - Job.bin: JID_鍛冶師 only.
+- warcry_taunt_code.py (previous version warcry_taunt_code.before_repair.py; now 273 words): the 0x6CC234 grant hook also handles 0xF9.
+  On the receiving unit (has a person, [unit+0x8A0] empty, marker not already on it, so a second Repair the same turn does nothing):
+  the entry the game picks as equipped weapon; skipped for 種類 5/6 (magic) and max 0; spent = max(spent - 10, 0), broken bit
+  recomputed, unit+0x7A0 copy refreshed when it is that item. Run order unchanged (then skill_limit_code.py; no new masks, --check ok).
+- Build: package.sh release rc 0, 4 x problems [] 0; check_class_abilities problems [].
+- Not verified: that SE_EVT_Weapon_Forge plays on the battle map (it is an event sound); that the grant reaches 0x6CC220 for an
+  ally-targeted support command as it does for War Cry; the command is not greyed out when the target's weapon is full or magic.

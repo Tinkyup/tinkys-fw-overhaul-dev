@@ -27,6 +27,18 @@ Limits (not verified in game): with two War Cries in one turn (now blocked for o
 marked unit. Whether the action record at [0x220D168] is still War Cry's when its combat log grants the debuff is assumed
 from the self-grant state, not traced through the combat path. The AI may still pick no attack at all (move AI decides
 where it goes first); this only changes which target wins among the ones it can attack.
+Owner 2026-12-10 (Blacksmith "Repair": "restore 10 to an adjacent unit's equipped weapon's durability (does not work on
+magic)"; "go for it"). The same grant hook (0x6CC234 is this script's) also handles the Repair marker SID_[e]FW_修理[効果]
+(配置確率 0xF9, data from repair.py). Traced (main.mem, read only):
+  - Unit inventory: unit+0x33C, 8-byte entries: u16 item index, +2 u8 uses spent, +3 flags (bit0 equipped, bit3 broken:
+    stats from the item are halved, 0x6E0474), +4 low nibble = uses multiplier. Max uses = Item.bin 耐久 (+0x57) x nibble,
+    0 = no durability. SetEnduranceItem 0x119BB00: spent = clamp(max - n); broken = spent >= max, never for 種類 5/6
+    (tomes, staves). Uses go up by 1 per use (0x764D28, same layout).
+  - Equipped weapon: 0x6C6CC0 copies the first inventory entry with bit0 set and Item 種類 < 8 (30 entries) to unit+0x7A0
+    (or [unit+0x8A0]+0x10 when that is set); stat code (0x6E0458) and the terrain forecast (0x850C80) read that copy.
+  R: on a 0xF9 grant, unit with a person, [unit+0x8A0] empty, marker not yet on the unit (0x8534F0; so a second grant in the
+     same turn does nothing): the entry the game would pick as equipped weapon; not 種類 5/6 (magic), max > 0 ->
+     spent = max(spent - 10, 0), broken bit = spent >= max, and the unit+0x7A0 copy is refreshed when it is that item.
 Base IPS in place, records bak_warcrytaunt/written.json (first-run IPS backup base.ips). Run after spread_status_code.py and
 the other in-place code scripts, then skill_limit_code.py. Untested in game."""
 import os, sys, json, struct, shutil
@@ -61,9 +73,15 @@ for a, t in ((0x6cc234, 'ldrh w8, [x1]'), (0x6cc238, 'tst w8, #0xfff'), (0x6cc24
              (0x1222b18, 'bl #0x12222d0'), (0x121fd8c, 'ldr x8, [x11, #0x18]!'), (0x121fe44, 'ldr x23, [x8, x10]'),
              (0x121fe64, 'ldr x23, [x8, #0x1b0]'), (0x121fdb0, 'mov w10, #0x7be0'),
              (0x121fdb4, 'movk w10, #8, lsl #16'), (0x7634b4, 'adrp x19, #0x220d000'), (0x7634b8, 'add x19, x19, #0x168'),
-             (0x7634c0, 'ldrb w8, [x0, #8]!'), (0x7634c8, 'bl #0x6ec380'), (0x8534f0, 'ldr w8, [x1]')):
+             (0x7634c0, 'ldrb w8, [x0, #8]!'), (0x7634c8, 'bl #0x6ec380'), (0x8534f0, 'ldr w8, [x1]'),
+             # Repair: equipped-weapon copy rebuilt by 0x6C6CC0, uses spent / broken flag as SetEnduranceItem 0x119BB00
+             (0x6c7600, 'ldr x8, [x19, #0x8a0]'), (0x6c7614, 'add x8, x19, #0x33c'), (0x6c7644, 'ldurb w13, [x11, #-0x10]'),
+             (0x6c7648, 'tbz w13, #0, #0x6c7660'), (0x6c7654, 'ldrb w12, [x12, #0x48]'), (0x6c7658, 'cmp w12, #8'),
+             (0x6c7634, 'cmp x9, #0x20'), (0x6c76e0, 'str x8, [x19, #0x7a0]'), (0x119bb78, 'ldrb w11, [x9, #0x57]'),
+             (0x119bb80, 'and w9, w9, #0xf'), (0x119bb9c, 'strb w11, [x8, #2]'), (0x119bbe0, 'and w10, w10, #0xfffffff7')):
     chk(a, t)
 assert struct.unpack_from('<Q', mem, 0x216b010)[0] == 0x220d168
+assert struct.unpack_from('<Q', mem, 0x216a8b8)[0] == 0x22099f8   # GOT of the item table the game code reads (Item.bin rows at [[0x22099f8]+0x40])
 TM, UM, EF = 'SID_[e]FW_鬨の声[挑発]', 'SID_[e]FW_鬨の声[済]', 'SID_[e]FW_鬨の声[効果]'
 def handle(name, dst):   # w<dst> = skill word of name (0 if missing); uses x0, x1, [sp,#0x40..0x4f] of the caller's frame
     return mov64(8, fnv(name)) + ['str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
@@ -72,7 +90,7 @@ C = [
  # ---- A: War Cry debuff granted -> markers
  ('L', 'HKA'), 'ldrh w16,[x1]', 'and w16,w16,#0xfff', 'cbz w16,{Aorig}',
  'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]', 'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Aorig}',
- 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf8', 'b.ne {Aorig}',
+ 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf9', 'b.eq {HKR}', 'cmp w16,#0xf8', 'b.ne {Aorig}',
  'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
  'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Adone}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Adone}',
  'bl @0x6ec380', 'cbz x0,{Adone}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Adone}', 'mov x19,x0',
@@ -87,6 +105,20 @@ C = [
  ('L', 'Anx'), 'ldr x22,[x22,#0x1b0]', 'b {Alp}',
  ('L', 'Adone'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
  ('L', 'Aorig'), 'ldrh w8,[x1]', 'b @0x6cc238',
+ # ---- R: Repair marker granted (配置確率 0xF9) -> the receiving unit's equipped weapon gets 10 uses back
+ ('L', 'HKR'), 'cbz x0,{Aorig}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Aorig}', 'ldr x9,[x0,#0x8a0]', 'cbnz x9,{Aorig}',
+ 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'bl @0x8534f0', 'mov w9,w0',
+ 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'and w9,w9,#1', 'cbnz w9,{Aorig}',
+ 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f8]', 'ldr x17,[x17,#0x40]', 'add x9,x0,#0x33c', 'mov w10,#0',
+ ('L', 'Rlp'), 'ldrh w11,[x9]', 'cbz w11,{Rnx}', 'ldrb w12,[x9,#3]', 'and w12,w12,#1', 'cbz w12,{Rnx}',
+ 'ldr x12,[x17,x11,lsl #3]', 'ldrb w13,[x12,#0x48]', 'cmp w13,#8', 'b.lo {Rgot}',
+ ('L', 'Rnx'), 'add x9,x9,#8', 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {Rlp}', 'b {Aorig}',
+ ('L', 'Rgot'), 'sub w13,w13,#5', 'cmp w13,#1', 'b.ls {Aorig}',
+ 'ldrb w14,[x12,#0x57]', 'ldr w15,[x9,#4]', 'and w15,w15,#0xf', 'mul w14,w14,w15', 'cbz w14,{Aorig}',
+ 'ldrb w15,[x9,#2]', 'subs w15,w15,#10', 'csel w15,wzr,w15,lt', 'strb w15,[x9,#2]',
+ 'ldrb w16,[x9,#3]', 'and w16,w16,#0xfffffff7', 'cmp w15,w14', 'b.lo {Rfl}', 'orr w16,w16,#8',
+ ('L', 'Rfl'), 'strb w16,[x9,#3]',
+ 'ldrh w10,[x0,#0x7a0]', 'cmp w10,w11', 'b.ne {Aorig}', 'ldr x10,[x9]', 'str x10,[x0,#0x7a0]', 'b {Aorig}',
  # ---- B: AI target comparison
  ('L', 'HKB'), 'ldr x8,[x1]', 'cbz x8,{Bone}',
  'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
@@ -106,4 +138,4 @@ code[0x6cc234] = b(0x6cc234, labels['HKA'], False); code[0x12222d0] = b(0x12222d
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HKA', 'HKB')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HKA', 'HKB', 'HKR')}, 'words', len(code))
