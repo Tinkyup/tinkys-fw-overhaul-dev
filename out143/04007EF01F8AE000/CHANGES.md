@@ -11097,3 +11097,16 @@ Found by comparing every hub table and message file against the game's regular r
   panel's depth on the line y1 at the same x. With only the height compressed, the panel's folds kept their full depth in a tenth of the height,
   which showed as crumpled wrinkles. capework/mount_variant.py: CD_017q mesh op ('shorten_flat', '__Sk_[07]', 0.90, 0.10). Only CD_017q changes.
 - Build pkg196.log: 4 x problems [] 0, exit 0.
+
+## Halvin's juggling idle v3: smoother, whole-body motion (owner 2026-12-10: "Halvin animation is robotic as hell"; untested in game)
+- p1rec/halvin_juggle_idle.py v3 (previous halvin_juggle_idle.before_v3.py). v2 eased in and out of every key, so the arm stopped dead at each pose,
+  and only the arm and axe moved. v3:
+  - The hand path is a C1 spline through the keys (no stops). The hand drops back to a relaxed height while the axe is up, then rides the catch
+    past its rest height and settles.
+  - The wrist (Jnt_R_Hand) cocks back before the throw, flicks through the release and gives on the catch.
+  - The upper spine (Jnt_C_Spine1) leans in on the dip, back while she watches, and gives forward on the catch (-5 to +4 degrees).
+  - The left hand lifts slightly for balance (IK on Jnt_L_Arm1 / Arm2).
+  - The neck follows the axe's actual height, clamped to 28 degrees and smoothed so it lags a little.
+  - Frames outside 26-106 equal the base. Frame 120 equals frame 0 (the axe's angles are 2 pi on, the same pose).
+- Cloth model, 30 frames: axe crossings 0 bare, 6 with the 3 cm tube (sleeve flap Jr_). Render of frames 36-90: deliver195/halvin juggling idle frames.png.
+- Build pkg197.log.
