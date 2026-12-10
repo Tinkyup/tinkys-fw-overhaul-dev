@@ -10,15 +10,18 @@ One-shot like the vanilla map gesture AB_999MA_W0_Command: FSKA loop flag off (0
 event-file layout (m_isLoop false, Signal_RootMoved / DenyAutoGen / Facial / Sound / B_Cancel, Command's user data).
 Pose: every skeleton bone from the forge clip, time-scaled into the window, cross-faded over BLEND frames at both
 ends to the Blacksmith's own axe stance (AB_342xA_W3_IdleLoop frame 0) so it starts and ends without a pop.
-Locators the game hangs things on (weapons, shields, quiver, bird, centre, cameras, reserve) stay at the idle's
-values the whole clip, so he keeps holding his axe the Blacksmith way. Loc_L_Shield2 is not in the AE skeleton.
+Locators the game hangs things on (left weapon, shields, quiver, bird, centre, cameras, reserve) stay at the idle's
+values the whole clip. Loc_L_Shield2 is not in the AE skeleton. Loc_R_Weapon follows the forge clip (the hammer grip
+the forge scene uses for its hammer EV_064), cross-faded from/to the idle's like the bones (owner 2026-12-10 chose a
+real hammer during Repair; the hand-model swap itself is separate exefs work). --axe-grip keeps the idle's
+Loc_R_Weapon instead (the first build, commit 8f4ee75).
 Sounds and faces: the forge clip's own (SE_ACT_<LD/MB>_Emote_Forge_Iron per strike for the man,
 SE_EVT_Lou_Set_C_Hammer_Hit_Shuffle for the woman, cloth rustles, expressions), retimed to the new clip.
 Command's Signal_Voice "Strategy" (the command shout) is left out.
 File: the dancer's AB_380xA_W0_Dance is the base (same 107/109 bones in the same order, same name length, one
 FSKA, loop flag off); its records, string table and layout are reused, every curve is rebaked (one key per frame),
 all names follow the new clip name, relocation table rebuilt.
-usage: python3 repair_forge.py <out dir>   (writes AB_342MA_W3_Dance.bfres.zst and AB_342FA_W3_Dance.bfres.zst)"""
+usage: python3 repair_forge.py <out dir> [--axe-grip]   (writes AB_342MA_W3_Dance.bfres.zst and AB_342FA_W3_Dance.bfres.zst)"""
 import sys, os, re, math, struct, zstandard
 sys.path.insert(0, '/home/claude/animtool')
 import numpy as np
@@ -28,7 +31,7 @@ from bake_clip import entry
 
 GAME = '/mnt/user-data/uploads/131072/romfs/Animation/'
 TGT = (0x04, 0x08, 0x0c, 0x10, 0x14, 0x18, 0x20, 0x24, 0x28)
-KEEP_IDLE = re.compile(r'^Loc_(L|R)_(Weapon|Shield2?)$|^Loc_C_Quiver$|^Loc_R_Bird$|^Loc_C_Center$|^Loc_C_GradationTop$|Camera|^Loc_Reserve')
+KEEP_IDLE = re.compile(r'^Loc_L_(Weapon|Shield2?)$|^Loc_R_Shield$|^Loc_C_Quiver$|^Loc_R_Bird$|^Loc_C_Center$|^Loc_C_GradationTop$|Camera|^Loc_Reserve')
 BLEND = 36
 JOBS = {
     'M': dict(src=0, s0=170, s1=665, L=400, base='AB/380MA/W0/AB_380MA_W0_Dance', idle='AB/342MA/W3/AB_342MA_W3_IdleLoop',
@@ -177,8 +180,8 @@ def build1(base_path, out_path, old_name, new_name, rider, event_json):
 
 if __name__ == '__main__':
     OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-    if '--forge-grip' in sys.argv:   # test variant: right-hand weapon locator from the forge clip (hammer grip)
-        KEEP_IDLE = re.compile(r'^Loc_L_(Weapon|Shield2?)$|^Loc_R_Shield$|^Loc_C_Quiver$|^Loc_R_Bird$|^Loc_C_Center$|^Loc_C_GradationTop$|Camera|^Loc_Reserve')
+    if '--axe-grip' in sys.argv:   # first build: right-hand weapon locator kept at the Blacksmith idle's (axe grip)
+        KEEP_IDLE = re.compile(r'^Loc_(L|R)_(Weapon|Shield2?)$|^Loc_C_Quiver$|^Loc_R_Bird$|^Loc_C_Center$|^Loc_C_GradationTop$|Camera|^Loc_Reserve')
     for s, J in JOBS.items():
         T, info, G, k = tracks(J); js, strikes, bc = event_json(J, G, k)
         r = build1(GAME + J['base'] + '.bfres.zst', os.path.join(OUT, J['name'] + '.bfres.zst'), J['base'].split('/')[-1], J['name'], T, js)
