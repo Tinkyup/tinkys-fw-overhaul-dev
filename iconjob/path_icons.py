@@ -175,10 +175,32 @@ ICONS = {   # (source icon, seed points (y, x) of the pieces to keep, cut)
     'IconSkill_SID_FW_鍛冶師の道': ('IconSkill_SID_業師', [(10, 20), (21, 25), (30, 30), (16, 2), (30, 17), (37, 15), (38, 35)], None, True,
                                     lambda y, x: ((y >= 22) & (x <= 22) & (x + y >= 40)) | ((x <= 5) & (y >= 12)))}
     # hammer head + handle + fist, and the source's effect streaks (left vertical, lower-left diagonals, by the fist)
+def dancer():
+    """v3 (owner 2026-12-09: "dancer's path still looks kind of low res or pixelated"): the dancer is drawn as vectors (8x supersampled,
+    redesign.py's drawer) in the source's pose instead of being cut from the 40 x 40 IconSkill_SID_神舞: head, raised arm, flared skirt,
+    three four-point sparkles."""
+    import redesign as R
+    S = 1.12; T = lambda x, y: (21.0 + (x - 21.0) * S, 24.0 + (y - 24.0) * S)
+    P = lambda pts: [T(*q) for q in pts]
+    m = R.circle(*T(23.8, 14.4), 4.3)
+    m |= R.line(P([(23.4, 17.5), (23.2, 21.0)]), 3.4)
+    m |= R.poly(P([(18.0, 20.4), (28.6, 20.4), (27.0, 25.5), (26.0, 29.6), (20.4, 29.6), (19.4, 25.5)]))
+    m |= R.tline(P([(19.4, 22.0), (16.4, 17.6), (13.2, 13.4), (10.8, 9.6), (8.9, 6.6)]), 4.6, 3.2)
+    m |= R.circle(*T(8.7, 5.9), 2.3)
+    m |= R.tline(P([(27.4, 22.0), (29.8, 24.6), (31.6, 27.4), (32.8, 30.2)]), 4.0, 2.8)
+    m |= R.circle(*T(33.0, 30.8), 1.9)
+    hem = R.bez((34.0, 40.5), (28.0, 37.4), (18.6, 38.4), (11.8, 40.5))
+    m |= R.poly(P([(20.2, 28.6), (26.2, 28.6), (29.6, 33.0)] + [tuple(q) for q in hem] + [(16.8, 33.0)]))
+    m |= R.star4(5.4, 28.4, 5.0, 0.3) | R.star4(35.4, 21.4, 4.2, 0.3) | R.star4(8.8, 35.6, 3.4, 0.3)
+    return R.down(m)
+VECTOR = {'IconSkill_SID_FW_舞者の道': dancer}
 def build():
     ref = SK['IconSkill_SID_戦象兵の道']; out = {}
     for name, (src, seeds, cut, *ex) in ICONS.items():
-        m, detail = figure(src, seeds, cut, bool(ex and ex[0]), ex[1] if len(ex) > 1 else None); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])); data = encode(img, ref.size)
+        if name in VECTOR: img = compose(VECTOR[name]())
+        else:
+            m, detail = figure(src, seeds, cut, bool(ex and ex[0]), ex[1] if len(ex) > 1 else None); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src]))
+        data = encode(img, ref.size)
         back = np.array(bc7view.decode(data, 40, 40, 1), int); err = (np.abs(back - img.astype(int)).max(), round(float(np.abs(back - img.astype(int)).mean()), 2))
         out[name] = (data, img, back, err)
     return out
