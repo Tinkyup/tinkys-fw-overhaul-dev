@@ -3,7 +3,8 @@ background"). Base: the Brigand idle AB_314FA_W3_IdleLoop (120 frames; it keeps 
 - a juggler's toss: at frame REL the axe leaves her hand, flies up about H m in an arc (a little forward and out from her side), turning one full
   forward flip, and lands back in her hand at frame CAT, where the hand already is in the base idle (the hand itself keeps the base motion);
 - her head follows it: the neck tilts up to TILT degrees at the top of the toss and back.
-Baked bones: Loc_R_Weapon (child of Jnt_R_Hand; animated locally, the base clip has no curves on it) and Jnt_C_Neck. All other bones as the base.
+Baked bones: Loc_R_Weapon (child of Jnt_R_Hand; animated locally, the base clip has no curves on it), Jnt_C_Neck, and (v2) Jnt_R_Arm1 / Jnt_R_Arm2:
+the right arm dips, throws up, follows through, reaches up for the catch and carries the axe back down (KEYS). All other bones as the base.
 Output: Mods/romfs/Animation/AB/990FA/W3/AB_990FA_W3_IdleLoop.bfres.zst (the IdleLoop slot of AnimSet row AB_990FA_W3, see halvin_idle.py).
 Idempotent (always from the game's clip)."""
 import sys, os, math
@@ -33,22 +34,51 @@ def world(f):
 C0, W0 = world(0); fwd = np.array([0, 0, 1.]); side = np.sign(W0['Jnt_R_Hand'][0, 3] - W0['Jnt_C_Hip'][0, 3]) * np.array([1., 0, 0])
 lat = np.array([1., 0, 0]); up_sign = 1 if (rot(lat, -0.3) @ fwd)[1] > 0 else -1   # neck turn that lifts the face
 print('frames', n, '| hand side', side, '| hand height at release %.2f' % world(REL)[1]['Jnt_R_Hand'][1, 3])
-_, WR = world(REL); _, WC = world(CAT); A0, A1 = WR['Loc_R_Weapon'], WC['Loc_R_Weapon']
-S = {k: {t: [] for t in TGT} for k in ('Loc_R_Weapon', 'Jnt_C_Neck')}; prev = {}
+# ---- v2 (owner: "only the axe moved? ... character does not toss it"): the right arm throws and catches.
+# Two-bone IK on the right arm (Jnt_R_Arm1 shoulder, Jnt_R_Arm2 elbow): the hand is moved to the base hand position + an offset (up, forward)
+# keyed below; the elbow keeps bending the way it bends in the base pose; the hand keeps its orientation relative to the forearm.
+# Keys (frame: up m, forward m): rest, dip, throw (release at REL), follow-through, wait, reach up for the catch (CAT), carry back down.
+KEYS = [(0, 0, 0), (34, 0, 0), (44, -.12, .04), (REL, .42, .14), (REL + 6, .38, .12), (CAT - 8, .36, .12), (CAT, .46, .14), (CAT + 6, .28, .08), (CAT + 22, 0, 0), (n, 0, 0)]
 def smooth(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def keyed(f, j):
+    for (f0, *a), (f1, *b) in zip(KEYS, KEYS[1:]):
+        if f0 <= f <= f1: return a[j] + (b[j] - a[j]) * smooth((f - f0) / max(f1 - f0, 1))
+    return 0.
+def align(u, v):   # smallest rotation taking direction u to direction v
+    u = u / np.linalg.norm(u); v = v / np.linalg.norm(v); c = float(np.clip(u @ v, -1, 1)); ax = np.cross(u, v)
+    return np.eye(3) if np.linalg.norm(ax) < 1e-9 else rot(ax, math.acos(c))
+def turn(M, piv, Rr): N = M.copy(); N[:3, :3] = Rr @ M[:3, :3]; N[:3, 3] = piv + Rr @ (M[:3, 3] - piv); return N
+def posed(f):
+    C, W = world(f); up, fw = keyed(f, 0), keyed(f, 1)
+    p1, e, h = W['Jnt_R_Arm1'][:3, 3], W['Jnt_R_Arm2'][:3, 3], W['Jnt_R_Hand'][:3, 3]
+    A1, A2, Hn = W['Jnt_R_Arm1'], W['Jnt_R_Arm2'], W['Jnt_R_Hand']
+    if up or fw:
+        T = h + np.array([0, up, 0]) + fwd * fw; l1, l2 = np.linalg.norm(e - p1), np.linalg.norm(h - e)
+        dv = T - p1; dd = min(np.linalg.norm(dv), l1 + l2 - 1e-3); u = dv / np.linalg.norm(dv); T = p1 + u * dd
+        pole = (e - p1) - u * ((e - p1) @ u); pole /= np.linalg.norm(pole)
+        aa = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd); e2 = p1 + u * aa + pole * math.sqrt(max(l1 * l1 - aa * aa, 0))
+        R1 = align(e - p1, e2 - p1); A1 = turn(A1, p1, R1); A2 = turn(A2, p1, R1); Hn = turn(Hn, p1, R1)
+        R2 = align(Hn[:3, 3] - A2[:3, 3], T - A2[:3, 3]); A2 = turn(A2, A2[:3, 3], R2); Hn = turn(Hn, A2[:3, 3], R2)
+        assert np.linalg.norm(Hn[:3, 3] - T) < 1e-3, (f, Hn[:3, 3], T)
+    W = dict(W); W['Jnt_R_Arm1'], W['Jnt_R_Arm2'], W['Jnt_R_Hand'] = A1, A2, Hn; W['Loc_R_Weapon'] = Hn @ local(C['Loc_R_Weapon'])
+    return C, W, {'Jnt_R_Arm1': np.linalg.inv(W['Jnt_R_Clavicle']) @ A1, 'Jnt_R_Arm2': np.linalg.inv(A1) @ A2}
+_, Wb = world(REL)
+_, WR, _ = posed(REL); _, WC, _ = posed(CAT); A0, A1_ = WR['Loc_R_Weapon'], WC['Loc_R_Weapon']
+print('hand at release %.2f m (base %.2f), at catch %.2f m' % (WR['Jnt_R_Hand'][1, 3], Wb['Jnt_R_Hand'][1, 3], WC['Jnt_R_Hand'][1, 3]))
+BK_ = ('Loc_R_Weapon', 'Jnt_C_Neck', 'Jnt_R_Arm1', 'Jnt_R_Arm2'); S = {k: {t: [] for t in TGT} for k in BK_}; prev = {}
 for f in range(n + 1):
-    C, W = world(f); out = {}
+    C, W, out = posed(f)
     if REL < f < CAT:   # axe in the air
         s = (f - REL) / (CAT - REL); arc = 4 * s * (1 - s)
-        p = A0[:3, 3] * (1 - s) + A1[:3, 3] * s + np.array([0, H * arc, 0]) + fwd * FWD * arc + side * OUTW * arc
-        Rw = rot(lat, -2 * math.pi * s) @ (A0[:3, :3] if s < .5 else A1[:3, :3])
+        p = A0[:3, 3] * (1 - s) + A1_[:3, 3] * s + np.array([0, H * arc, 0]) + fwd * FWD * arc + side * OUTW * arc
+        Rw = rot(lat, -2 * math.pi * s) @ (A0[:3, :3] if s < .5 else A1_[:3, :3])
         Mw = np.eye(4); Mw[:3, :3] = Rw; Mw[:3, 3] = p; out['Loc_R_Weapon'] = np.linalg.inv(W['Jnt_R_Hand']) @ Mw
     else: out['Loc_R_Weapon'] = local(C['Loc_R_Weapon'])
     s = (f - (REL - 6)) / (CAT + 8 - (REL - 6)); k = math.sin(math.pi * min(1, max(0, s))) ** 2 if 0 < s < 1 else 0.   # neck: up and back, smooth
-    Wn = W['Jnt_C_Neck'].copy(); Wn[:3, :3] = rot(lat, up_sign * math.radians(TILT) * k * -1 * -1) @ Wn[:3, :3] if False else rot(lat, -0.3 / 0.3 * up_sign * math.radians(TILT) * k) @ Wn[:3, :3]
+    Wn = W['Jnt_C_Neck'].copy(); Wn[:3, :3] = rot(lat, -up_sign * math.radians(TILT) * k) @ Wn[:3, :3]
     out['Jnt_C_Neck'] = np.linalg.inv(W['Jnt_C_Spine2']) @ Wn
-    for k_, L in out.items():
-        c = C[k_]; e = m2e(L[:3, :3], prev.get(k_, (c[0x20], c[0x24], c[0x28]))); prev[k_] = e
+    for k_ in BK_:
+        L = out[k_]; c = C[k_]; e = m2e(L[:3, :3], prev.get(k_, (c[0x20], c[0x24], c[0x28]))); prev[k_] = e
         assert abs(euler(*e) - L[:3, :3]).max() < 1e-4
         for t in TGT[:3]: S[k_][t].append(c[t])
         for t, v in zip(TGT[3:6], L[:3, 3]): S[k_][t].append(float(v))

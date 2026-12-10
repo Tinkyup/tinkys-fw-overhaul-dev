@@ -36,3 +36,19 @@ def shorten(d, hl, y1, k):
         sel = np.nonzero(c & (p[:, 1] < y1))[0]; q = p.copy(); q[sel, 1] = y1 - (y1 - p[sel, 1]) * k
         vtxw.set_pos(d, slot, q, sel); moved[n] = len(sel)
     return moved
+def shorten_flat(d, hl, y1, k):
+    """as shorten(), but the depth (z) of each moved vertex is compressed by k too, toward the panel's depth along the line y1 at the
+    same x. With height alone compressed, the panel's folds keep their full depth over a tenth of the height and show as crumpled
+    wrinkles (Cai's front panel x0.10, owner 2026-12-10: "some weird wrinkling"). Returns vertices moved per shape."""
+    S = vtxw.pos_slots(d); MB = main_bone(d); moved = {}
+    for n, slot in S.items():
+        if n not in MB: continue
+        p = vtxw.get_pos(d, slot); c = np.array([bool(re.search(hl, x)) for x in MB[n]])
+        sel = np.nonzero(c & (p[:, 1] < y1))[0]
+        ref = np.nonzero(c & (p[:, 1] >= y1) & (p[:, 1] < y1 + 0.04))[0]
+        if not len(sel) or not len(ref): moved[n] = 0; continue
+        q = p.copy(); q[sel, 1] = y1 - (y1 - p[sel, 1]) * k
+        for i in sel:
+            j = ref[np.argsort(np.abs(p[ref, 0] - p[i, 0]))[:3]]; zr = p[j, 2].mean(); q[i, 2] = zr + (p[i, 2] - zr) * k
+        vtxw.set_pos(d, slot, q, sel); moved[n] = len(sel)
+    return moved

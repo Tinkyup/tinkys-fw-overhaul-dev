@@ -11082,3 +11082,18 @@ Found by comparing every hub table and message file against the game's regular r
 - Cloth model (blendwork/haljug.py, 30 frames of the loop on CD_054r): axe-axis crossings through her cloth 0 / 0, same as the plain Brigand idle.
   Frames 40-80 rendered: deliver195/halvin juggling idle frames.png (the axe in red is the model's W3_001, not her short axe).
 - Build pkg195.log: 4 x problems [] 0, exit 0.
+
+## Halvin's juggling idle v2: the arm throws and catches; Cai's panel without wrinkles (owner 2026-12-10: "shorter works but there is some weird wrinkling for cai / and for halvin only the axe moved? there is no tossing animation at all. character does not toss it"; untested in game)
+- p1rec/halvin_juggle_idle.py v2 (previous halvin_juggle_idle.before_arm.py): the right arm moves too, with two-bone IK on Jnt_R_Arm1 / Jnt_R_Arm2.
+  - The elbow keeps the base pose's bend direction, and the hand keeps its orientation relative to the forearm.
+  - The hand target is the base hand position plus keyed offsets (up / forward): dip -0.12 m at frame 44; throw up to +0.42 m at release (frame 50);
+    follow-through, then wait; reach to +0.46 m for the catch (frame 76); carry the axe back down by frame 98. The hand reaches 1.64 m at release
+    (base 1.27 m; clamped at full reach).
+  - The axe's flight starts and ends at the moved hand. The neck tilt is as in v1.
+  - Baked bones: Loc_R_Weapon, Jnt_C_Neck, Jnt_R_Arm1, Jnt_R_Arm2.
+  - Cloth model, 30 frames: axe crossings 0 bare / 2 with the 3 cm tube (Jr_). Render: deliver195/halvin juggling idle frames.png
+    (frames 44, 50, 64, 76, 84).
+- Cai: blendwork/meshedit.py has a new op, shorten_flat. It is shorten() with each moved vertex's depth (z) also compressed by k, toward the
+  panel's depth on the line y1 at the same x. With only the height compressed, the panel's folds kept their full depth in a tenth of the height,
+  which showed as crumpled wrinkles. capework/mount_variant.py: CD_017q mesh op ('shorten_flat', '__Sk_[07]', 0.90, 0.10). Only CD_017q changes.
+- Build pkg196.log: 4 x problems [] 0, exit 0.
