@@ -4,7 +4,7 @@ crossings bare / 3 cm tube: Battlemaster AB_378FA 68 / 233 (sleeve flaps Hr_ Ir_
 the other female axe idles 414FA 0 / 18, 342FA 0 / 10, 021FA 16 / 56, 999FA 24 / 84, 103FA 54 / 97, 344FA 98 / 240.
 AnimSet.bin: new row AB_990FA_W3, clone of AB_992FC_W2 (idle slots only), the four idle slots = 'AB_314FA_W3&'. Attacks / critical stay the Battlemaster's.
 AssetTable.bin (both copies): new last row [AID_ハルヴィン, JID_バトルマスター, 斧] -> AB_990FA_W3 (every outfit; not The Eternal).
-IdleLoop slot = '&' (Halvin's own juggling loop, p1rec/halvin_juggle_idle.py, run that first). Run after gilchris_idle.py. Backups bak_halidle/; idempotent; diffs against the backups."""
+All 4 idle slots = the Brigand's (the juggling loop, p1rec/halvin_juggle_idle.py, was dropped on 2026-12-10; don't run it). Run after gilchris_idle.py. Backups bak_halidle/; idempotent; diffs against the backups."""
 import sys, os, shutil
 sys.path[:0] = ['/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/animtool']
 from sk import SK
@@ -23,8 +23,8 @@ if NEW not in A.rows:
     for s in IDLE: A.sptr(NEW, n.index(s), SRC + '&')
     A.sptr(NEW, n.index('兵種名'), 'バトルマスター女斧_ハルヴィン'); A.save(F['AnimSet.bin'])
 A = SK(F['AnimSet.bin'])
-if A.get(NEW, n.index('IdleLoop')) != '&':   # 2026-12-10: her own juggling loop (halvin_juggle_idle.py writes AB_990FA_W3_IdleLoop)
-    A.sptr(NEW, n.index('IdleLoop'), '&'); A.save(F['AnimSet.bin'])
+if A.get(NEW, n.index('IdleLoop')) != SRC + '&':   # 2026-12-10: the juggling loop was dropped (owner: "just give up on the juggling ... just give it brigand idle")
+    A.sptr(NEW, n.index('IdleLoop'), SRC + '&'); A.save(F['AnimSet.bin'])
 A, B = SK(F['AnimSet.bin']), SK(BK + 'AnimSet.bin'); assert list(A.rows) == list(B.rows) + [NEW] and all(A.get(k, j) == B.get(k, j) for k in B.rows for j in range(len(n)))
 print(NEW, {n[j]: A.get(NEW, j) for j in range(len(n)) if A.get(NEW, j) not in (None, '', 0, [], 0.0)})
 COND = [['AID_ハルヴィン', 'JID_バトルマスター', '斧']]

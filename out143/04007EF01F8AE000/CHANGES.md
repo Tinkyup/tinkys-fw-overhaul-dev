@@ -11127,6 +11127,74 @@ Found by comparing every hub table and message file against the game's regular r
 - Contents since 1.9.9e: Halvin's Battlemaster axe idle (Brigand base, then her own juggling loop v4) and Cai's shorter front panel on Caladrius.
   The Caladrius strap change was reverted before the release.
 
+## Halvin's juggling idle v5: rebuilt after the in-game video (owner 2026-12-10: video, "how much clipping and how absurd this looks ... model after a person actually juggling"; untested in game)
+- What the video showed with v4: the axe kept its shoulder-carry grip when the hand came down, so it lay across her body. In flight it turned
+  about the grip point, so the blade swept a 1 m circle through her head and torso.
+- The cloth-axis check used for v1-v4 only counts crossings through cloth chains, never the head or body, so it reported 0.
+  New check blendwork/jugclip.py: axe mesh vertices within 1.5 cm of her whole model (body + cloth), every 2nd frame, ignoring 12 cm around the hand.
+  Brigand idle: 0. v5: 18 frames touch, all on the sleeve right around the grip (blendwork/jugwhere.py: axe local z -0.57..-0.37, i.e. the
+  handle end in the hand; closest 0-9 mm). Nothing reaches her head or body.
+- p1rec/halvin_juggle_idle.py v5 (previous halvin_juggle_idle.before_v5.py), as a real single-axe toss:
+  - The axe comes off the shoulder forward to shoulder height in front of her while it turns upright, then down to a spot in front of her right
+    hip: 0.20 m out from the shoulder, 0.40 m in front, 1.02 m high. Her elbow is bent.
+  - Grip: the handle points up and a little forward, the blade forward. The hand's world rotation is set from the weapon's
+    (Loc_R_Weapon local +z = handle; checked on W3_001 / W3_000).
+  - The grip slides 0.45 m down the handle (GS) to the end. Game axes are held mid-handle, with 0.3-0.7 m of handle below the hand
+    (W3_001: -0.57 m, the axe survey.py lists for her).
+  - Two tosses, 20 frames each. The centre of mass (0.65 m up the handle) rises 0.5 m straight up in front of her right shoulder. The axe makes
+    one spin about that centre, head forward first, and drops back handle first. The hand gives on the catch, then the axe goes back to the shoulder.
+  - The head looks at the axe (max 22 degrees). The spine moves at most 1.5 degrees.
+- Render: deliver195/halvin juggling idle frames.png (front and side, frames 24-100). Build pkg200.log. Not released.
+
+## Cai's front panel on Caladrius: right-side fold fixed (owner 2026-12-10: "there is still weird folding on his front train (right side)"; untested in game)
+- Cause: shorten_flat compressed each moved vertex's depth (z) toward the waist-line vertex at the same x. Where the panel (Sk_7) wraps round his
+  right side (x -0.22, z 0.00), the nearest-x waist vertices are at the front, so that part was pulled forward to z 0.11 and folded over itself.
+  The side strip next to it (Sk_5) stays full length, which left a step.
+- New op blendwork/meshedit.py shorten_wrap: each vertex keeps its angle round the body axis, and only its distance from the waist line at that
+  angle is compressed. Taper (-0.15, -0.22): the shortening fades out towards his right side, so the hem slants into the full-length side strip.
+  capework/mount_variant.py (previous mount_variant.before_wrap.py): CD_017q mesh op ('shorten_wrap', '__Sk_[07]', 0.90, 0.10, ((-0.15, -0.22),)).
+  Bind-pose Sk_70 after: z 0.00..0.13 (as the game file), y 0.72..0.90.
+- Check (blendwork/caiship.py, the shipped file on Caladrius W2): panel inside bird + armour >2 cm 15.2 % (previous file 15.5 %). This model has
+  no stiffness / mount overrides, so it differs from the cai_pv numbers. Render: deliver195/cai panel fold before after.png. Build pkg201.log.
+
+## Halvin's juggling idle dropped; plain Brigand idle (owner 2026-12-10: "just give up on the juggling as it looks very off on brigand idle on Halvin. just give it brigand idle")
+- p1rec/halvin_idle.py: AB_990FA_W3 IdleLoop slot '&' -> 'AB_314FA_W3&'. All 4 idle slots are now the Brigand idle again, as in commit 4564019.
+- Mods/romfs/Animation/AB/990FA/ removed (git rm). p1rec/halvin_juggle_idle.py stays in the repo for reference only. Don't run it.
+- The animtool/splice.py patch for clips without event signals stays (harmless).
+- Build pkg202.log. The zip has no 990FA files.
+
+## Cai's front hem on Caladrius made even (owner 2026-12-10: "Can you trim the front train so they are even length on cai??"; untested in game)
+- capework/mount_variant.py: CD_017q mesh op ('shorten_wrap', '__Sk_[057]|__Sz_', 0.90, 0.10). No taper.
+- The front side strips are now cut with the front panel (Sk_0 / Sk_7): his right Sk_5 (was 0.71 m) and his left Sz_ (was 0.70 m). Every
+  front strip now ends at 0.88-0.90 m in the bind pose (blendwork/caich.py, caich2.py). The hip ribbon Rb_ and the back strips Sk_3 / Sk_4 are
+  unchanged.
+- 1325 vertices moved. Check (caiship.py, front strips Sk_0/5/7/Sz on Caladrius W2): 6.3 % >2 cm inside bird + armour.
+  Render: deliver195/cai front hem even.png. Build pkg203.log.
+
+## Auras refreshed before every combat: Royal Guard outside its range (owner 2026-12-10: "Why is 荣耀 近卫护驾 triggering even when the unit is outside of the range of the aura from Gilchris?" / "move away then attacked, a lot of spaces outside his 3 spaces, he has prestifge"; owner picked the code fix; untested in game)
+- Skill data checked: SID_FW_P_近衛 range 1-3, SID_FW_近衛 range 1-2 (off once the Prestige is owned), both grant SID_[e]FW_近衛[護]
+  (timing 17, half damage at Def %). Only Gilchris has a 近衛 skill (Person.bin); Theodora's [周囲] helper grants the same state at range 2.
+- Traced in main.mem:
+  - Aura pass 0x72EB60 empties and refills every unit's aura-received container (+0x670 bitset / +0x690 list) from the sources' +0x248/+0x249.
+    The game calls it as 0x72E940, 0x72EB60, 0x72D700([map+0x98]); 0x745960 is that sequence.
+  - Combat: battle setup 0x794A80 calls 0x6C6CC0 per unit, which merges +0x670 into the unit's skill set +0x6D0 (0x6C75F4); 0x7A1560 copies
+    +0x6D0 to the battle side (+0x1A8 / +0x208). So aura-granted rows in combat are whatever the last aura pass left.
+  - The +0x248 writes that look like move commits (0x745640, 0x73C280, 0x747920, ...) have no aura pass after them. The ones that do
+    (0x78B540 / 0x793560 / 0x7907E0 / 0x78DAE0) save, temp-set (only when [[0x216B030]+0x90EC] = 1, set at the move-decide sound in 0x73B6D0)
+    and restore a unit's position.
+  - Not traced: every path, and whether a stale list is the only cause. Likely all aura effects in combat were affected, not only Royal Guard.
+- New p1rec/aura_refresh_code.py (main IPS, in place; records in p1rec/bak_aurafresh/written.json, first-run IPS backup base.ips; 18 words,
+  hook 0x18EAF64): 0x794A80 'pacibsp' -> runs 0x745960 when the map, [map+0x60] and [map+0x98] exist, then pacibsp, b 0x794A84.
+  Every combat and forecast now uses auras for where the units stand at that moment. ObeliskChamber inline sites clear.
+  - **Order:** in-place script. Run it again after any script that rebuilds the IPS from an older backup.
+  - Not checked: speed of the enemy phase (the AI may set up many forecasts; each now runs one aura pass).
+- Second run byte-identical. Build pkg204.log: 4 x "problems [] 0", exit 0.
+
+## v1.9.9g released (owner 2026-12-10: "yes" to releasing it with the aura fix, Halvin's idle and Cai's hem)
+- https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9g, target 5c0bcea, asset "Tinkys FW Overhaul v1.9.9g.zip" 578509881 bytes.
+- Player notes: release/changelog_1.9.9g.md. Script p1rec/publish199g.sh. README version 1.9.9g.
+- Build pkg205.log: 4 x "problems [] 0", exit 0. The first try stopped with a segfault in make_exclude.py (exit 139); the second run passed unchanged.
+
 ## 2.0.0 path commands: Riposte Stance for the Sword path, a top-level battle command (owner 2026-12-10: "make it once per turn - avo crit +30 to +10; incoming damage halved", "no combat scene needed", guard pose "it looks good to me", "In the menu call it riposte", "It needs to be the top level", "build it"; untested in game)
 - Plan doc (Claude Doc "2.0.0: a path command for each class path"); Sword path = Myrmidon, Shido, Swordmaster, The Blade (owner's table).
 - Menu trace (main.mem, read only): MapUnitCommandMenu::CreateBind 0x1A2D520 adds Escape / Talk / Cannon / Attack, then 0x856020(unit+0x5B0,
