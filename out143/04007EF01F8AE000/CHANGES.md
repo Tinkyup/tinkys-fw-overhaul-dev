@@ -11170,3 +11170,22 @@ Found by comparing every hub table and message file against the game's regular r
   unchanged.
 - 1325 vertices moved. Check (caiship.py, front strips Sk_0/5/7/Sz on Caladrius W2): 6.3 % >2 cm inside bird + armour.
   Render: deliver195/cai front hem even.png. Build pkg203.log.
+
+## Auras refreshed before every combat: Royal Guard outside its range (owner 2026-12-10: "Why is 荣耀 近卫护驾 triggering even when the unit is outside of the range of the aura from Gilchris?" / "move away then attacked, a lot of spaces outside his 3 spaces, he has prestifge"; owner picked the code fix; untested in game)
+- Skill data checked: SID_FW_P_近衛 range 1-3, SID_FW_近衛 range 1-2 (off once the Prestige is owned), both grant SID_[e]FW_近衛[護]
+  (timing 17, half damage at Def %). Only Gilchris has a 近衛 skill (Person.bin); Theodora's [周囲] helper grants the same state at range 2.
+- Traced in main.mem:
+  - Aura pass 0x72EB60 empties and refills every unit's aura-received container (+0x670 bitset / +0x690 list) from the sources' +0x248/+0x249.
+    The game calls it as 0x72E940, 0x72EB60, 0x72D700([map+0x98]); 0x745960 is that sequence.
+  - Combat: battle setup 0x794A80 calls 0x6C6CC0 per unit, which merges +0x670 into the unit's skill set +0x6D0 (0x6C75F4); 0x7A1560 copies
+    +0x6D0 to the battle side (+0x1A8 / +0x208). So aura-granted rows in combat are whatever the last aura pass left.
+  - The +0x248 writes that look like move commits (0x745640, 0x73C280, 0x747920, ...) have no aura pass after them. The ones that do
+    (0x78B540 / 0x793560 / 0x7907E0 / 0x78DAE0) save, temp-set (only when [[0x216B030]+0x90EC] = 1, set at the move-decide sound in 0x73B6D0)
+    and restore a unit's position.
+  - Not traced: every path, and whether a stale list is the only cause. Likely all aura effects in combat were affected, not only Royal Guard.
+- New p1rec/aura_refresh_code.py (main IPS, in place; records in p1rec/bak_aurafresh/written.json, first-run IPS backup base.ips; 18 words,
+  hook 0x18EAF64): 0x794A80 'pacibsp' -> runs 0x745960 when the map, [map+0x60] and [map+0x98] exist, then pacibsp, b 0x794A84.
+  Every combat and forecast now uses auras for where the units stand at that moment. ObeliskChamber inline sites clear.
+  - **Order:** in-place script. Run it again after any script that rebuilds the IPS from an older backup.
+  - Not checked: speed of the enemy phase (the AI may set up many forecasts; each now runs one aura pass).
+- Second run byte-identical. Build pkg204.log: 4 x "problems [] 0", exit 0.
