@@ -180,26 +180,37 @@ def dancer():
     redesign.py's drawer) in the source's pose instead of being cut from the 40 x 40 IconSkill_SID_神舞: head, raised arm, flared skirt,
     three four-point sparkles."""
     import redesign as R
-    S = 1.12; T = lambda x, y: (21.0 + (x - 21.0) * S, 24.0 + (y - 24.0) * S)
-    P = lambda pts: [T(*q) for q in pts]
-    m = R.circle(*T(23.8, 14.4), 4.3)
-    m |= R.line(P([(23.4, 17.5), (23.2, 21.0)]), 3.4)
-    m |= R.poly(P([(18.0, 20.4), (28.6, 20.4), (27.0, 25.5), (26.0, 29.6), (20.4, 29.6), (19.4, 25.5)]))
-    m |= R.tline(P([(19.4, 22.0), (16.4, 17.6), (13.2, 13.4), (10.8, 9.6), (8.9, 6.6)]), 4.6, 3.2)
-    m |= R.circle(*T(8.7, 5.9), 2.3)
-    m |= R.tline(P([(27.4, 22.0), (29.8, 24.6), (31.6, 27.4), (32.8, 30.2)]), 4.0, 2.8)
-    m |= R.circle(*T(33.0, 30.8), 1.9)
-    hem = R.bez((34.0, 40.5), (28.0, 37.4), (18.6, 38.4), (11.8, 40.5))
-    m |= R.poly(P([(20.2, 28.6), (26.2, 28.6), (29.6, 33.0)] + [tuple(q) for q in hem] + [(16.8, 33.0)]))
-    m |= R.star4(5.4, 28.4, 5.0, 0.3) | R.star4(35.4, 21.4, 4.2, 0.3) | R.star4(8.8, 35.6, 3.4, 0.3)
+    B = lambda *q: [tuple(v) for v in R.bez(*q, n=24)]
+    m = R.circle(21.2, 12.6, 4.1)                                                             # head, tilted toward the raised arm
+    m |= R.line([(21.8, 16.0), (22.4, 19.2)], 3.2)                                            # neck
+    m |= R.poly(B((17.6, 19.6), (21.0, 18.6), (25.4, 18.8), (27.6, 20.0)) + B((27.6, 20.0), (26.6, 24.0), (25.8, 27.0), (25.2, 29.8))
+                + [(20.4, 29.8)] + B((20.4, 29.8), (19.6, 26.6), (18.6, 23.4), (17.6, 19.6)))  # torso, waist curve
+    m |= R.tline(B((18.4, 20.8), (12.0, 18.6), (9.6, 10.6), (15.4, 5.6)), 4.0, 2.6)           # arm arched over the head
+    m |= R.circle(16.2, 5.2, 1.9)
+    m |= R.tline(B((26.8, 21.0), (31.0, 19.0), (34.4, 19.6), (37.0, 16.4)), 3.8, 2.4)         # other arm reaching out, wrist lifted
+    m |= R.circle(37.4, 15.8, 1.7)
+    hem = B((36.6, 38.0), (31.0, 34.2), (24.0, 41.6), (15.6, 37.4))                          # swirling skirt, hem flicked up on the right
+    m |= R.poly([(20.6, 28.6), (25.2, 28.6)] + B((25.2, 28.6), (29.4, 31.0), (33.6, 34.0), (36.6, 38.0)) + hem[1:]
+                + B((15.6, 37.4), (17.6, 34.2), (19.0, 31.4), (20.6, 28.6))[1:])
+    m |= R.tline(B((19.0, 35.0), (16.0, 37.6), (12.4, 38.4), (8.6, 37.4)), 3.0, 2.0)          # leg kicked back
+    m |= R.star4(6.4, 25.2, 4.6, 0.3) | R.star4(33.8, 7.4, 3.8, 0.3) | R.star4(5.6, 9.6, 3.0, 0.3)
     return R.down(m)
 VECTOR = {'IconSkill_SID_FW_舞者の道': dancer}
+def ornius_neck():
+    """(owner 2026-12-09: "ornius neck looks cut off which doesnt match the horse"): the cut neck is continued down to the icon's
+    bottom edge, widening to the right like the Charioteer horse's neck (vector, 8x supersampled)."""
+    import redesign as R
+    B = lambda *q: [tuple(v) for v in R.bez(*q, n=24)]
+    return R.down(R.poly([(17.4, 30.0)] + B((25.4, 26.2), (27.4, 31.0), (30.4, 36.4), (33.4, 40.6)) + [(15.8, 40.6)] + B((15.8, 40.6), (16.2, 36.0), (16.8, 33.0), (17.4, 30.0))[1:]))
+EXTRA = {'IconSkill_SID_FW_神鸵兵の道': ornius_neck}
 def build():
     ref = SK['IconSkill_SID_戦象兵の道']; out = {}
     for name, (src, seeds, cut, *ex) in ICONS.items():
         if name in VECTOR: img = compose(VECTOR[name]())
         else:
-            m, detail = figure(src, seeds, cut, bool(ex and ex[0]), ex[1] if len(ex) > 1 else None); img = compose(np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src]))
+            m, detail = figure(src, seeds, cut, bool(ex and ex[0]), ex[1] if len(ex) > 1 else None); cov = np.maximum(np.minimum(smooth(m), detail), FIG_THIN[src])
+            if name in EXTRA: cov = np.maximum(cov, EXTRA[name]())
+            img = compose(cov)
         data = encode(img, ref.size)
         back = np.array(bc7view.decode(data, 40, 40, 1), int); err = (np.abs(back - img.astype(int)).max(), round(float(np.abs(back - img.astype(int)).mean()), 2))
         out[name] = (data, img, back, err)

@@ -11013,3 +11013,8 @@ Found by comparing every hub table and message file against the game's regular r
 - New iconjob/rd/path_dancer_install.py (backup p1rec/bak_pathdancer/Icon_System.arc.zst; idempotent): IconRD_PathDancer^q pixel data replaced in
   place; all 755 other textures byte-identical (checked). ORDER: after install.py and restyle_install.py.
 - Preview deliver195/path icons preview.png. Build pkg189.log: 4 x problems [] 0, exit 0.
+- Follow-up (owner: "the arm is too straight . try a diiferent dancing pose" / "ornius neck looks cut off which doesnt match the horse"): dancer()
+  redrawn with bezier strokes: one arm arched over a tilted head, the other reaching out with the wrist lifted, curved waist, skirt swirling
+  with the hem flicked up, one leg kicked back, three sparkles moved. New ornius_neck() (EXTRA): the Caladrius icon's cut neck continues to the
+  bottom edge, widening to the right like the Charioteer horse's. path_dancer_install.py now writes IconRD_PathDancer^q and
+  IconRD_PathCaladrius^q (others byte-identical). Build pkg190.log: 4 x problems [] 0, exit 0.
