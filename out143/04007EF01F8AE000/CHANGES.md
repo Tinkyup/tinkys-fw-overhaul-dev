@@ -11162,3 +11162,11 @@ Found by comparing every hub table and message file against the game's regular r
 - Mods/romfs/Animation/AB/990FA/ removed (git rm). p1rec/halvin_juggle_idle.py stays in the repo for reference only. Don't run it.
 - The animtool/splice.py patch for clips without event signals stays (harmless).
 - Build pkg202.log. The zip has no 990FA files.
+
+## Cai's front hem on Caladrius made even (owner 2026-12-10: "Can you trim the front train so they are even length on cai??"; untested in game)
+- capework/mount_variant.py: CD_017q mesh op ('shorten_wrap', '__Sk_[057]|__Sz_', 0.90, 0.10). No taper.
+- The front side strips are now cut with the front panel (Sk_0 / Sk_7): his right Sk_5 (was 0.71 m) and his left Sz_ (was 0.70 m). Every
+  front strip now ends at 0.88-0.90 m in the bind pose (blendwork/caich.py, caich2.py). The hip ribbon Rb_ and the back strips Sk_3 / Sk_4 are
+  unchanged.
+- 1325 vertices moved. Check (caiship.py, front strips Sk_0/5/7/Sz on Caladrius W2): 6.3 % >2 cm inside bird + armour.
+  Render: deliver195/cai front hem even.png. Build pkg203.log.

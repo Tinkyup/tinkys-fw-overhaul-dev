@@ -17,7 +17,7 @@ def job(a):
     Wr, Wm, Wa = L[0], L[1], L[2:]
     W, _ = gsettle(b, Wr, gcols(b, Wr, cai_tuck.BC), gcols(mt, Wm), pat='.', ovr=o); Qm = b.skin(W); mn = b.main()
     Tm = np.concatenate([q[s_[2]] for x, w_ in [(mt, Wm)] + list(zip(AR, Wa)) for q, s_ in zip(x.skin(w_), x.sh)])
-    isc = [np.array([('__Sk_0' in x or '__Sk_7' in x) for x in n]) for n in mn]
+    isc = [np.array([('__Sk_0' in x or '__Sk_7' in x or '__Sk_5' in x or '__Sz_' in x) for x in n]) for n in mn]
     T1 = np.concatenate([q[s_[2][~ic[s_[2]].any(1)]] for q, s_, ic in zip(Qm, b.sh, isc)]); T2 = np.concatenate([q[s_[2][ic[s_[2]].any(1)]] for q, s_, ic in zip(Qm, b.sh, isc)])
     v = np.concatenate([q[ic] for q, ic in zip(Qm, isc)]); print(tag, 'panel inside bird+armour >2cm %.1f %%' % ((depth(field(Tm), v) > .02).mean() * 100))
     np.savez_compressed('%s/%s.npz' % (OUT, tag), body=T1.astype('f4'), cape=T2.astype('f4'), mount=Tm.astype('f4'), lance=np.zeros((0, 3, 3), 'f4'), hit=T2.astype('f4'))
