@@ -11035,3 +11035,8 @@ Found by comparing every hub table and message file against the game's regular r
   which dagda_hit.py sets. Without that, the check failed after dagda_hit.py.
 - Preview: deliver195/icon polish before after.png (each pair of rows is before, then after).
 - Build pkg191.log: 4 x problems [] 0, exit 0.
+
+## v1.9.9e released (owner 2026-12-10: "release it (dont go to 2.0.0 yet)")
+- GitHub release v1.9.9e (https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9e), target 7f802a2; asset "Tinkys FW Overhaul v1.9.9e.zip"
+  (578503847 bytes) from build log pkg192.log (4 x problems [] 0, exit 0). README Version 1.9.9e. Notes: release/changelog_1.9.9e.md (% stacking,
+  min +1 multipliers, Mov per 50 Spd, Dagda refine Hit, path icons, icon polish). Script p1rec/publish199e.sh.
