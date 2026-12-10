@@ -11040,3 +11040,17 @@ Found by comparing every hub table and message file against the game's regular r
 - GitHub release v1.9.9e (https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v1.9.9e), target 7f802a2; asset "Tinkys FW Overhaul v1.9.9e.zip"
   (578503847 bytes) from build log pkg192.log (4 x problems [] 0, exit 0). README Version 1.9.9e. Notes: release/changelog_1.9.9e.md (% stacking,
   min +1 multipliers, Mov per 50 Spd, Dagda refine Hit, path icons, icon polish). Script p1rec/publish199e.sh.
+
+## Halvin as a Battlemaster with an axe: Brigand idle (owner 2026-12-10: "halvin hand axe still clipping. are you able to try a different pose for battlemaster?" / "it is still clipping, either make it shorter"; untested in game)
+- Owner's screenshot: the axe handle runs through the right sleeve and skirt flaps in the standing idle (body CD_054r).
+- blendwork/halidle.py scored every female infantry axe idle on CD_054r. Frames: 8 of IdleLoop and 4 of IdleDLoop. Count: axe-axis crossings
+  through each cloth group, bare / with a 3 cm tube.
+  - Battlemaster AB_378FA: 68 / 233 (sleeve flaps Hr_ and Ir_, skirt Er_).
+  - Brigand AB_314FA: 0 / 0. Cloth inside the body: 0.6 % (Battlemaster idle: 0.1 %).
+  - Others: 414FA 0 / 18, 342FA 0 / 10, 021FA 16 / 56, 999FA 24 / 84, 103FA 54 / 97, 344FA 98 / 240.
+- New p1rec/halvin_idle.py (backups p1rec/bak_halidle/; idempotent; run after gilchris_idle.py):
+  - AnimSet.bin: new row AB_990FA_W3. Its four idle slots are 'AB_314FA_W3&'; attacks and the critical stay the Battlemaster's.
+  - AssetTable.bin (both copies): new last row 6253, [AID_ハルヴィン, JID_バトルマスター, 斧] -> AB_990FA_W3. It applies in every outfit,
+    not on The Eternal.
+- The axe itself was not shortened.
+- Build pkg193.log: 4 x problems [] 0, exit 0.
