@@ -11126,3 +11126,22 @@ Found by comparing every hub table and message file against the game's regular r
   "Tinkys FW Overhaul v1.9.9f.zip" (578554675 bytes). Build pkg199.log: 4 x problems [] 0, exit 0. Player notes: release/changelog_1.9.9f.md.
 - Contents since 1.9.9e: Halvin's Battlemaster axe idle (Brigand base, then her own juggling loop v4) and Cai's shorter front panel on Caladrius.
   The Caladrius strap change was reverted before the release.
+
+## Halvin's juggling idle v5: rebuilt after the in-game video (owner 2026-12-10: video, "how much clipping and how absurd this looks ... model after a person actually juggling"; untested in game)
+- What the video showed with v4: the axe kept its shoulder-carry grip when the hand came down, so it lay across her body. In flight it turned
+  about the grip point, so the blade swept a 1 m circle through her head and torso.
+- The cloth-axis check used for v1-v4 only counts crossings through cloth chains, never the head or body, so it reported 0.
+  New check blendwork/jugclip.py: axe mesh vertices within 1.5 cm of her whole model (body + cloth), every 2nd frame, ignoring 12 cm around the hand.
+  Brigand idle: 0. v5: 18 frames touch, all on the sleeve right around the grip (blendwork/jugwhere.py: axe local z -0.57..-0.37, i.e. the
+  handle end in the hand; closest 0-9 mm). Nothing reaches her head or body.
+- p1rec/halvin_juggle_idle.py v5 (previous halvin_juggle_idle.before_v5.py), as a real single-axe toss:
+  - The axe comes off the shoulder forward to shoulder height in front of her while it turns upright, then down to a spot in front of her right
+    hip: 0.20 m out from the shoulder, 0.40 m in front, 1.02 m high. Her elbow is bent.
+  - Grip: the handle points up and a little forward, the blade forward. The hand's world rotation is set from the weapon's
+    (Loc_R_Weapon local +z = handle; checked on W3_001 / W3_000).
+  - The grip slides 0.45 m down the handle (GS) to the end. Game axes are held mid-handle, with 0.3-0.7 m of handle below the hand
+    (W3_001: -0.57 m, the axe survey.py lists for her).
+  - Two tosses, 20 frames each. The centre of mass (0.65 m up the handle) rises 0.5 m straight up in front of her right shoulder. The axe makes
+    one spin about that centre, head forward first, and drops back handle first. The hand gives on the catch, then the axe goes back to the shoulder.
+  - The head looks at the axe (max 22 degrees). The spine moves at most 1.5 degrees.
+- Render: deliver195/halvin juggling idle frames.png (front and side, frames 24-100). Build pkg200.log. Not released.
