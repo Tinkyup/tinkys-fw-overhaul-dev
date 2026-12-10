@@ -11173,3 +11173,16 @@ Found by comparing every hub table and message file against the game's regular r
 - Not covered yet: the combat scene (the defender's idle there is chosen by other code; GuardLoop is referenced there at 0x10B9648, 0x10FF1E0,
   0x1126BE8 and others, not traced).
 - ORDER: in place; after summon_match_code.py, then skill_limit_code.py. exefs changed: Set up needed.
+
+## Riposte Stance: the fighter waits in GuardLoop in the combat scene (owner 2026-12-10: "I want it to be start with guardloop if in riposte"; untested in game)
+- New p1rec/riposte_combat_idle_code.py (bak_ripostecombat/; design in its docstring): 57 words. 0x10B95D0 (called from 0x1087134, the
+  fighter's idle start; returns the waiting clip hash, IdleLoop or GuardLoop by scene flags) -> stub: if the fighter's map unit has
+  SID_[e]FW_リポストの構え[効果], return GuardLoop; otherwise the original code runs.
+- Unit link (traced): the combat fighter object has no unit pointer. The battle-scene proc state 0xE83490 (also 0xEB8430) stores the map
+  battle in the combat HUD ([0x2259978] +0x98, setter 0x17F8870); unit of side n = [battle + 0x2F8 * n + 0x28] (as duty_redirect_code.py
+  and the HUD's own read at 0x17F8174). Fighter side = CombatCharacter +0x60; sides 2 / 3 skipped.
+- NOT verified: that combat side n is map battle side n, and that every combat scene sets HUD +0x98 first (a combat without that setter
+  would read the previous battle). Test: the Riposte unit, not its attacker, should stand in the guard pose.
+- Checked: stub disassembled (registers x19 / x20 saved, x0 kept, frame 0x30); second run identical; skill_limit_code.py run after it,
+  --check ok. Build (cloud): 4 x problems [] 0, exit 0.
+- ORDER: in place; after stance_idle_code.py, then skill_limit_code.py. exefs changed: Set up needed.
