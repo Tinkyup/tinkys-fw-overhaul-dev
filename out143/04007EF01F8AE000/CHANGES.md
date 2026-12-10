@@ -11425,7 +11425,7 @@ Found by comparing every hub table and message file against the game's regular r
 - Checks: duel.py and duel_code.py each run twice with the same md5; skill_tiers_fix / check_class_abilities 0 problems;
   build rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
 
-## Shield Ally (Armour path; owner 2026-12-10 chose "Build Shield Ally as planned": "Pick an adjacent ally: until the next player phase, attacks on that ally hit this unit instead, at half damage"; "the battle scene should show the guarding unit intercepting and taking the hit like the dungeon guard sequence"; chose "Trace the guard action first"): IN PROGRESS, nothing built
+## Shield Ally (Armour path; owner 2026-12-10 chose "Build Shield Ally as planned": "Pick an adjacent ally: until the next player phase, attacks on that ally hit this unit instead, at half damage"; "the battle scene should show the guarding unit intercepting and taking the hit like the dungeon guard sequence"; chose "Trace the guard action first"): built, NOT tested in game
 - Trace notes (main.mem, read only):
   - The battle scene's guard action: game::combat::ActionWaitCoGuard (vtable 0x204CC48) -> ActionCoGuard (0x204CCB0; moves the
     guard into place, DamageN 0xB8DB7A9F, then BackStep 0x82451873) -> ActionPostCoGuard (0x20456D8), driven by ActionCoBrain
@@ -11462,3 +11462,28 @@ Found by comparing every hub table and message file against the game's regular r
     guard scene; record the blocked damage and take half off the shielder after the combat (as duty_redirect_code.py does).
   - Open: what fills sides 2 / 3 in a map battle and which log entry sets the step's guard flag; then whether the shielder
     can be put in a side and the foe's strikes on the ally flagged as guarded.
+- Data: new p1rec/shield_ally.py (backups bak_shield/; idempotent, same md5 on the 2nd run; 18 Skill rows, 7 jobs):
+  - SID_FW_盾の守り (clone of SID_FW_修理): Command, adjacent ally; menu MID_BtlMenu_Skill_ShieldAlly; sound
+    SE_ACT_Gambit_ZOC_Appear; grants the hidden SID_[e]FW_盾の守り[印] (配置確率 0xFB).
+  - Pair markers 盾1..8 (on the shielder, "Shield Ally" / 守护) and 護1..8 (on the ally, "Shielded" / 受守护), visible, 周期 03,
+    寿命 1 (gone at the next player phase).
+  - Jobs: JID_重装歩兵, JID_ヘヴィアーマー, JID_フォートレス, JID_カタフラクト (+下馬), JID_グレートナイト (+下馬). EN (USen; EUen comes
+    from package.sh) and CN text. check_class_abilities: problems [].
+- Code: in p1rec/duel_code.py (same script and records as Duel, bak_duel/written.json; handle cache now 33 words, flag +0x84;
+  Shield globals 0x22B3ED0: battle, blocked damage per side). Hooks:
+  - GR (0x6CC240, Duel's hook): status with 配置確率 0xFB -> GS: actor and receiver allied (same army, or player / ally 0 / 3),
+    neither holds a shield marker -> the first free pair k: 盾k to the actor, 護k to the receiver.
+  - 0x794A84 'sub sp, sp, #0x100' (2nd word of the battle run 0x794A80; the 1st is aura_refresh_code.py's hook, which returns
+    to 0x794A84) -> SB: for sides 0 / 1, if that unit holds 護k and the unit holding 盾k is on the map and not in the fight ->
+    put the shielder on the partner side (2 / 3) when it is empty or a guard: +0x18 unit, +0x48 / +0x50 x / z, +0x58, +0x28
+    first equipped weapon slot (as 0x7941C0 does), +0x12 = 3 (guard). A partner side left at state 3 by an earlier shield (its
+    unit holds a 盾 marker) is cleared when no shield applies; the game's own guard sides are left alone.
+  - 0x7974F4 'str wzr, [x25, #0x78]' (the game's guard rule zeroes the hit) -> CP: add the damage to the struck side's total
+    first (only for the battle SB saw).
+  - 0x79AB20 'bl 0x79A6C0' (combat commit, after duty_redirect_code.py's D) -> CM: unless battle+0x2C0E bit 0 (no commit), the
+    shielder on partner side 2 / 3 (holding a 盾 marker) loses (blocked + 1) / 2, down to 1 HP (+0x1EE cleared as duty does).
+  - Forecasts run 0x794A80 too, so they should show 0 damage on the shielded ally (not checked).
+- Not verified, needs the in-game test: whether the scene loads and shows the shielder's model in the guard sequence, whether
+  a state-3 partner side does anything else in map battles, and that nothing else resets sides 2 / 3 after 0x794A84.
+- Build: duel_code.py -> skill_limit_code.py (--check ok, own masks widened 0); package.sh release rc 0, 4 x problems [] 0,
+  ObeliskChamber sites 0 problems. Gesture is a placeholder (Command) until the owner picks one.
