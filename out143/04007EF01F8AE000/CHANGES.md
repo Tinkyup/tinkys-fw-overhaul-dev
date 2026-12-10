@@ -11256,7 +11256,7 @@ Found by comparing every hub table and message file against the game's regular r
 - ORDER: in place; after stance_idle_code.py, then skill_limit_code.py. exefs changed: Set up needed.
 
 ## 2.0.0 path commands: War Cry for the Axe path, a top-level battle command (owner 2026-12-10: "foes within 3 get atk -5 and spd -25%. foes will prioritize attacking unit", gesture "A", "it shouldn't have a in combat animation", "also no need to modify in combat idle like riposte", "Approve" (card: build stats now, taunt after); untested in game)
-- Axe path = Brigand, Warrior, Blacksmith, Battlemaster, The Eternal (owner's path table in the plan doc).
+- Axe path = Brigand, Warrior, Blacksmith, Battlemaster, The Eternal (owner's path table in the plan doc); Blacksmith removed below.
 - New p1rec/war_cry.py (backups bak_warcry/; in place, idempotent: second run byte-identical):
   - SID_FW_鬨の声: clone of SID_FW_リポストの構え (top-level 種類 2 entry, same once-per-turn rule: it takes the unit's action) with
     the foe-area targeting of the game's SID_狂騒の歌_３部: 選択方法 4, 選択対象 1, 効果対象 1, 強制装備 IID_特技用妨害,
@@ -11276,3 +11276,5 @@ Found by comparing every hub table and message file against the game's regular r
 - Not built yet: taunt (foes prioritise attacking the user). Needs the enemy AI's target choice traced.
 - Not checked: whether IID_特技用妨害 / SID_必中攻撃 behave on a top-level command as on the Blaze Art song, and whether the AI
   ever uses the command on enemy units that have the class (enemies of these classes get it through the class list too).
+- Follow-up (owner 2026-12-10: "exclude blacksmith"): war_cry.py JOBS without JID_鍛冶師; its 所持スキル row is back to the
+  backup value (checked). War Cry classes now Brigand, Warrior, Battlemaster, The Eternal. Second run byte-identical.

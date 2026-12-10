@@ -28,7 +28,8 @@ FILES = ('GameData/Skill.bin', 'GameData/Job.bin', 'Msg/USen/Skill.msbt.zst', 'M
 for f in FILES:
     if not os.path.exists(BK + f.replace('/', '_')): shutil.copy(R + f, BK + f.replace('/', '_'))
 A, E1 = 'SID_FW_鬨の声', 'SID_[e]FW_鬨の声[効果]'
-JOBS = ['JID_ブリガンド', 'JID_ウォーリアー', 'JID_鍛冶師', 'JID_バトルマスター', 'JID_ジ・エターナル']
+JOBS = ['JID_ブリガンド', 'JID_ウォーリアー', 'JID_バトルマスター', 'JID_ジ・エターナル']
+NOT = ['JID_鍛冶師']   # owner 2026-12-10: "exclude blacksmith" (it had War Cry in the first build)
 CMD = 'MID_BtlMenu_Skill_WarCry'
 T = {'MSID_FW_WarCry': ('MSID_Guard', 'War Cry', '战吼'),
      'MSID_H_FW_WarCry': ('MSID_H_Guard', "Inflicts Atk-5 and Spd-25% on foes within\n3 spaces until unit's next phase.",
@@ -79,6 +80,9 @@ for j in JOBS:
     own = list(J.get(j, 14) or [])
     if A in own: continue
     nmd = [i for i, s in enumerate(own) if named(s)]; own.insert(nmd[-1] + 1 if nmd else len(own), A); J.strs(j, 14, own)
+for j in NOT:
+    own = list(J.get(j, 14) or [])
+    if A in own: own.remove(A); J.strs(j, 14, own)
 J.save(G + 'Job.bin')
 # ---- text
 C = zstandard.ZstdCompressor(level=19)
@@ -101,5 +105,5 @@ assert set(diff) <= {A, E1}, diff
 print('Skill rows new / changed vs backup:', diff)
 BJ, NJ = SK(BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
 jd = [k for k in NJ.rows if [NJ.get(k, i) for i in range(len(NJ.F))] != [BJ.get(k, i) for i in range(len(BJ.F))]]
-assert set(jd) <= set(JOBS), jd
+assert set(jd) <= set(JOBS), jd   # Blacksmith: back to its backup row
 print('Job rows changed:', jd)
