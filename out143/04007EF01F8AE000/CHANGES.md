@@ -11349,3 +11349,14 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: the hand still shows the equipped weapon (the axe stands in for the hammer; the owner wants the forge hammer EV_064,
   which needs a hand-model swap: not built); a Blacksmith with a tome equipped uses W6 rows with no Dance clip (gesture likely
   missing); whether the clip's hammer sounds are loaded on the battle map.
+- Hammer in hand only during Repair (owner chose the code route, 2026-12-10): IN PROGRESS, nothing built. Trace so far (main.mem):
+  - Map look request: 0x7EE7A0(req, unit, &"BMAP") -> 0x7EC460(req, unit) adds the unit's conditions; at 0x7EC58C it reads the
+    equipped-weapon copy unit+0x7A0 and calls 0x7F0E40(Item row), which adds the row's own IID hash ([row+0]) and its
+    アセットフラグ ([row+0x1B8], e.g. AID_鉄の斧) as conditions, then reads 種類 (+0x48); skills via 0x7F0800(unit+0x6F0..0x6F8).
+  - 0x81F860(unit) rebuilds the map model when the resolved look changed (called after equip changes, e.g. 0x6DF574 after
+    0x6C6CC0/0x6C8880/0x6C89A0, and by script natives such as 0x119E314).
+  - AssetTable row 2634 [IID_デモ_ハンマー] -> 右手 EV_064 (forge hammer); Item IID_デモ_ハンマー 種類 14, no アセットフラグ.
+  - Plan: hook 0x7EC58C so a unit flagged as repairing uses the IID_デモ_ハンマー row, and call 0x81F860 when the gesture starts
+    and after it ends. Open: where the BMAP gesture starts / ends (not found yet); with 種類 14 the anim rows may switch to W0
+    (then AnimSet AB_342MA_W0 / AB_342FA_W0 rows with Dance would be needed). Hammer-grip clips: commit 61f87d4 on
+    claude/project-thread-elbaeq (not merged; the current clips keep the axe grip until the hook exists).
