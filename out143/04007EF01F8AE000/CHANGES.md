@@ -11453,6 +11453,10 @@ Found by comparing every hub table and message file against the game's regular r
     0xEF7BE8 for side 2). Before it, 0xEF7B90 sets side 2's byte +0x12 from the action kind ([x21+8] 7 / 8 / 9 -> 1 / 3 / 2,
     bytes of 0x20301); kind 8 -> 3 = guard. 0x7941C0 first resets all four sides when battle+0x2C09 is set. Side state 2 is
     tested by 0x7A1020 (an extra side that acts). Map battles fill their sides elsewhere (not found yet).
+  - 0x7941C0 body (after the optional reset): w3 < 0 -> the first equipped weapon slot (種類 < 8) of the unit; then side n
+    (battle + 0x10 + n*0x2F8): +0x18 = unit, +0x48 / +0x50 = its map x / z (unit +0x248 / +0x249), +0x28 = item slot,
+    +0x58 = unit +0x250. Map battles: 0x765060 (self-target command battles) sets side 0 with 0x794340(battle, unit) and
+    runs 0x794A80; 0x794A80 (the battle run, 23 callers incl. map attacks, forecasts and AI) starts with sides already set.
   - Plan from this: at the start of a map battle in which the struck unit holds the shield marker, put the shielder on the
     struck side's partner side with 0x7941C0 and state 3; the game then blocks each hit on the ally (damage 0) and plays the
     guard scene; record the blocked damage and take half off the shielder after the combat (as duty_redirect_code.py does).
