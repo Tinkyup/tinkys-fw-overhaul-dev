@@ -11442,5 +11442,11 @@ Found by comparing every hub table and message file against the game's regular r
     step +4 |= 0x40000002 (0x110A0B0 -> 0x110A16C), i.e. the step's guard bit; step +0xC (the slot) is set at 0x110A518 /
     0x110A570 from the entry's side bits. In the map battle loop 0x7962C0, 0x7992C0 / 0x799448 test sides 2 / 3 with
     0x7A4560 and then log a type-0x0A entry for side 2 / 3 (0x7AB860(log, 0xA, ...)).
+  - The map battle already has a guard rule (0x797490 .. 0x7974F8, in the strike code of 0x7962C0; x25 = strike, +0x10 = the
+    struck side, +0x78 = damage): partner side = table 0x1B3ABC0 [2, 3, 0, 1][struck side] (side 0 <-> 2, 1 <-> 3); if the
+    partner side's byte +0x12 == 3 -> log entry type 0x0B for the partner (0x7AB860), damage = 0 (str wzr,[x25,#0x78]) and
+    the strike's flags |= 8, which the scene turns into the guard sequence. Side constructor 0x79D280 (x4 at 0x794024),
+    destructor 0x79D460; side+0x12 is only zeroed there in 0x790000-0x7C0000 (no other byte store found; set elsewhere or
+    through a wider store, not found yet).
   - Open: what fills sides 2 / 3 in a map battle and which log entry sets the step's guard flag; then whether the shielder
     can be put in a side and the foe's strikes on the ally flagged as guarded.
