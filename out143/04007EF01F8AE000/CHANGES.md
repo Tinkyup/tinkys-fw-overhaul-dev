@@ -11254,3 +11254,25 @@ Found by comparing every hub table and message file against the game's regular r
 - Checked: stub disassembled (registers x19 / x20 saved, x0 kept, frame 0x30); second run identical; skill_limit_code.py run after it,
   --check ok. Build (cloud): 4 x problems [] 0, exit 0.
 - ORDER: in place; after stance_idle_code.py, then skill_limit_code.py. exefs changed: Set up needed.
+
+## 2.0.0 path commands: War Cry for the Axe path, a top-level battle command (owner 2026-12-10: "foes within 3 get atk -5 and spd -25%. foes will prioritize attacking unit", gesture "A", "it shouldn't have a in combat animation", "also no need to modify in combat idle like riposte", "Approve" (card: build stats now, taunt after); untested in game)
+- Axe path = Brigand, Warrior, Blacksmith, Battlemaster, The Eternal (owner's path table in the plan doc).
+- New p1rec/war_cry.py (backups bak_warcry/; in place, idempotent: second run byte-identical):
+  - SID_FW_鬨の声: clone of SID_FW_リポストの構え (top-level 種類 2 entry, same once-per-turn rule: it takes the unit's action) with
+    the foe-area targeting of the game's SID_狂騒の歌_３部: 選択方法 4, 選択対象 1, 効果対象 1, 強制装備 IID_特技用妨害,
+    同時習得 SID_必中攻撃. Range RID_範囲３ (1-3, as SID_治癒の号令). コマンド名 MID_BtlMenu_Skill_WarCry.
+  - Map only, no combat scene (no 戦闘モーション), no combat-idle change. BMAPモーション Command (owner's pick "A" from the render
+    previews/war-cry-rally-gesture.png and war cry gesture.mp4 on branch claude/project-thread-elbaeq: AB_999FA_W0_Command).
+    Axe sets have no Command clip of their own; which clip the game falls back to is not traced.
+  - 命中エフェクト Bmap_StatusDown on each foe, 演出ボイス BlazeArts1, 発動サウンド SE_ACT_Gambit_ZOC_Appear.
+  - SID_[e]FW_鬨の声[効果]: clone of the game's timed song status SID_[e]冷狂の歌_３部[効果]: 物攻 -5, 魔攻 -5 (Atk, as the game's
+    [威力] rows), ×速さ 0.75 (×守備 / ×魔防 back to 1.0), 重複数 1, 周期 ['09'] 寿命 1.
+- 周期 traced in main.mem: 0x7006C0 builds skill +0x428 |= 1 << byte for each 周期 byte. At phase start 0x6E0DC0 ticks every unit's
+  statuses through 0x857680 with event 0x208 (player army, own phase), 8 (another army, own phase) or 0x200 (every non-player unit
+  at the player phase start). So 周期 09 on a foe runs out at the start of the next player phase and lasts through the foe's own
+  phase; 周期 03 (Riposte's) would run out at the foe's phase start. Consistent with fianna_react_code.py (周期 08 = mask 0x100).
+- Text: "War Cry" / 战吼 (name and menu label), help "Inflicts Atk-5 and Spd-25% on foes within / 3 spaces until unit's next phase.",
+  status help "Atk-5 and Spd-25%.".
+- Not built yet: taunt (foes prioritise attacking the user). Needs the enemy AI's target choice traced.
+- Not checked: whether IID_特技用妨害 / SID_必中攻撃 behave on a top-level command as on the Blaze Art song, and whether the AI
+  ever uses the command on enemy units that have the class (enemies of these classes get it through the class list too).
