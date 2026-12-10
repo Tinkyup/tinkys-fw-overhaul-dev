@@ -11156,3 +11156,9 @@ Found by comparing every hub table and message file against the game's regular r
   Bind-pose Sk_70 after: z 0.00..0.13 (as the game file), y 0.72..0.90.
 - Check (blendwork/caiship.py, the shipped file on Caladrius W2): panel inside bird + armour >2 cm 15.2 % (previous file 15.5 %). This model has
   no stiffness / mount overrides, so it differs from the cai_pv numbers. Render: deliver195/cai panel fold before after.png. Build pkg201.log.
+
+## Halvin's juggling idle dropped; plain Brigand idle (owner 2026-12-10: "just give up on the juggling as it looks very off on brigand idle on Halvin. just give it brigand idle")
+- p1rec/halvin_idle.py: AB_990FA_W3 IdleLoop slot '&' -> 'AB_314FA_W3&'. All 4 idle slots are now the Brigand idle again, as in commit 4564019.
+- Mods/romfs/Animation/AB/990FA/ removed (git rm). p1rec/halvin_juggle_idle.py stays in the repo for reference only. Don't run it.
+- The animtool/splice.py patch for clips without event signals stays (harmless).
+- Build pkg202.log. The zip has no 990FA files.
