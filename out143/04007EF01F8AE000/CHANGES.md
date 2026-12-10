@@ -11424,3 +11424,19 @@ Found by comparing every hub table and message file against the game's regular r
   added. Talk / Steal on other foes during a duel may also be blocked (same target check).
 - Checks: duel.py and duel_code.py each run twice with the same md5; skill_tiers_fix / check_class_abilities 0 problems;
   build rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
+
+## Shield Ally (Armour path; owner 2026-12-10 chose "Build Shield Ally as planned": "Pick an adjacent ally: until the next player phase, attacks on that ally hit this unit instead, at half damage"; "the battle scene should show the guarding unit intercepting and taking the hit like the dungeon guard sequence"; chose "Trace the guard action first"): IN PROGRESS, nothing built
+- Trace notes (main.mem, read only):
+  - The battle scene's guard action: game::combat::ActionWaitCoGuard (vtable 0x204CC48) -> ActionCoGuard (0x204CCB0; moves the
+    guard into place, DamageN 0xB8DB7A9F, then BackStep 0x82451873) -> ActionPostCoGuard (0x20456D8), driven by ActionCoBrain
+    (0x204CBE0; state names table 0x1BEBA4C). Vtables are loaded through GOT entries 0x216DFE8 / 0x216DFF0 / 0x216DFF8 (+0x10).
+  - 0x10B12A0 builds the scene actions from the combat data's 0x90-byte steps ([[param+0x10]+0x20 .. +0x28]): a step with
+    byte +4 bit 1 set gets WaitCoGuard / CoGuard (0x10B27B0 .. 0x10B2900); step +0xC = the guard's slot (0..3) in a 4-slot
+    table (stride 0x18, +0x20 = the character). It is reached from ProcSeq CombatSequenceImpl (built at 0x10F3C80, step
+    function 0x10F4570 stored at 0x10F4210).
+  - Map battles use the same scene: 0x7651A0 (map battle) -> 0x11095C0(combat data, battle+0x3118) -> 0x10F3C80. 0x11095C0 copies
+    all four map battle sides (+0x10, +0x308, +0x600, +0x8F8, stride 0x2F8; unit at side+0x18 / +0x28) into four scene slots
+    (0x1109370 x4). Sides 2 / 3 are extra participants; 0x7992C0 / 0x799448 test them with 0x7A4560(side, side 2/3), which
+    reads the extra unit's skill handle at unit+0x750 and a range from it (not traced further).
+  - Open: what fills sides 2 / 3 in a map battle and which log entry sets the step's guard flag; then whether the shielder
+    can be put in a side and the foe's strikes on the ally flagged as guarded.
