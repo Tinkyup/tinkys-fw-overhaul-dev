@@ -11,7 +11,8 @@ Rows (Skill.bin):
                          tomes / staves; see that script for the trace).
 Job.bin 所持スキル: JID_鍛冶師 only, after its last named ability. Text: Skill.msbt (name, help, status help),
 System_Bmap.msbt (menu label). AnimSet.bin: rows AB_342MA_W3 / AB_342FA_W3 (Blacksmith, axe) column Dance = '&' (their
-own AB_342xA_W3_Dance clip; Orhel's own row AB_021FA_W3 names AB_342FA_W3_Dance: the forge-scene hammering made one-shot by animtool/repair_forge.py on the owner's PC; BMAP
+own AB_342xA_W3_Dance clip; Orhel's own rows AB_021FA_W3 / W0 name AB_342FA_W3_Dance; new rows AB_342MA_W0 /
+AB_342FA_W0 with only Dance, for the hammer look of repair_hammer_code.py: the forge-scene hammering made one-shot by animtool/repair_forge.py on the owner's PC; BMAP
 motion resolves by AnimSet column name, as Command does for War Cry). Backups bak_repair/ (first run). In place and idempotent. Runs skill_tiers_fix.py and
 check_class_abilities.py. Not tested in game."""
 import sys, os, shutil, subprocess, zstandard, struct
@@ -80,7 +81,18 @@ AS = SK(G + 'AnimSet.bin'); af = [f[0] for f in AS.F]; jd_ = af.index('Dance')
 for r in ('AB_342MA_W3', 'AB_342FA_W3'):
     assert os.path.exists(R + 'Animation/AB/%s/W3/%s_Dance.bfres.zst' % (r[3:8], r)), r
     if AS.get(r, jd_) != '&': AS.sptr(r, jd_, '&')
-if AS.get('AB_021FA_W3', jd_) != 'AB_342FA_W3_Dance': AS.sptr('AB_021FA_W3', jd_, 'AB_342FA_W3_Dance')   # Orhel's own axe set
+for r, c in (('AB_021FA_W3', 'AB_342FA_W3_Dance'), ('AB_021FA_W0', 'AB_342FA_W3_Dance')):   # Orhel's own sets
+    if AS.get(r, jd_) != c: AS.sptr(r, jd_, c)
+# repair_hammer_code.py shows the forge hammer (an item of 種類 14, no weapon type) during the gesture: in case that selects
+# the unarmed (W0) rows, new rows AB_342MA_W0 / AB_342FA_W0 hold only Dance (the rest falls through to the generic rows)
+for r, nm_, c in (('AB_342MA_W0', '鍛冶師男素手', 'AB_342MA_W3_Dance'), ('AB_342FA_W0', '鍛冶師女素手', 'AB_342FA_W3_Dance')):
+    if r not in AS.rows:
+        AS.clone(r.replace('_W0', '_W3'), r)
+        for j in range(1, len(AS.F)):
+            if AS.F[j][1] == 'string' and AS.get(r, j): AS.K.ptr.pop(AS.o(r) + AS.F[j][3], None)
+    if AS.get(r, 0) != nm_: AS.sptr(r, 0, nm_)
+    if AS.get(r, jd_) != c: AS.sptr(r, jd_, c)
+    assert [j for j in range(1, len(AS.F)) if AS.get(r, j)] == [jd_], r
 AS.save(G + 'AnimSet.bin')
 # ---- Job.bin
 J = SK(G + 'Job.bin'); assert J.F[14][0] == '所持スキル'
@@ -114,7 +126,7 @@ BJ, NJ = SK(BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
 jd = [k for k in NJ.rows if [NJ.get(k, i) for i in range(len(NJ.F))] != [BJ.get(k, i) for i in range(len(BJ.F))]]
 assert set(jd) <= set(JOBS), jd
 BA, NA = SK(BK + 'GameData_AnimSet.bin'), SK(G + 'AnimSet.bin')
-ad = [k for k in NA.rows if [NA.get(k, i) for i in range(len(NA.F))] != [BA.get(k, i) for i in range(len(BA.F))]]
-assert set(ad) <= {'AB_342MA_W3', 'AB_342FA_W3', 'AB_021FA_W3'} and len(NA.rows) == len(BA.rows), ad
+ad = [k for k in NA.rows if k not in BA.rows or [NA.get(k, i) for i in range(len(NA.F))] != [BA.get(k, i) for i in range(len(BA.F))]]
+assert set(ad) <= {'AB_342MA_W3', 'AB_342FA_W3', 'AB_021FA_W3', 'AB_021FA_W0', 'AB_342MA_W0', 'AB_342FA_W0'} and len(NA.rows) == len(BA.rows) + 2, ad
 print('AnimSet rows changed:', ad)
 print('Job rows changed:', jd, NJ.get('JID_鍛冶師', 14))

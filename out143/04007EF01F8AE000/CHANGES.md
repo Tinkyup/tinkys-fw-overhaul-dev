@@ -11349,7 +11349,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: the hand still shows the equipped weapon (the axe stands in for the hammer; the owner wants the forge hammer EV_064,
   which needs a hand-model swap: not built); a Blacksmith with a tome equipped uses W6 rows with no Dance clip (gesture likely
   missing); whether the clip's hammer sounds are loaded on the battle map.
-- Hammer in hand only during Repair (owner chose the code route, 2026-12-10): IN PROGRESS, nothing built. Trace so far (main.mem):
+- Hammer in hand only during Repair (owner chose the code route, 2026-12-10): built, see "Repair: forge hammer during the gesture"
+  below. Trace notes (main.mem):
   - Map look request: 0x7EE7A0(req, unit, &"BMAP") -> 0x7EC460(req, unit) adds the unit's conditions; at 0x7EC58C it reads the
     equipped-weapon copy unit+0x7A0 and calls 0x7F0E40(Item row), which adds the row's own IID hash ([row+0]) and its
     アセットフラグ ([row+0x1B8], e.g. AID_鉄の斧) as conditions, then reads 種類 (+0x48); skills via 0x7F0800(unit+0x6F0..0x6F8).
@@ -11365,3 +11366,25 @@ Found by comparing every hub table and message file against the game's regular r
     0x925860, 0x925AC0, 0x925D20, 0x925E10, then 0x925EE0 / 0x925EF0), ProcMapSeqBattle (lambda CommitSkill), ProcUnitAction,
     ProcWaitMotion (vtable 0x1FD39C8, built at 0x76F2BC / 0x76F568). Which of them plays a command art's BMAPモーション is
     not known yet. Runtime Skill rows: 配置確率 at +0x27A as in the file, but 0x328..0x358 in 0x6FEC00 belong to another table.
+
+## Repair: forge hammer during the gesture (owner 2026-12-10: "I rather have the real hammer", chose "Hammer only during Repair"; untested in game)
+- Traced (main.mem): skill map gestures are played by 0x7BAE60(seq, unit, &skill): BMAPモーション string -> hash h = h*31 + c
+  (checked against the game's constants: Charge 0x783C0ED4, Thanks 0x953E62E9, BmapDieStart 0xCA50AFBC, RunLoop, BreakStart,
+  BreakEnd, BmapDieLoop) -> 0x76F150(seq, unit, hash, speed) at 0x7BAF18 -> 0x81FB60(unit, hash, params) (every map motion of a
+  unit) and a wait for its end. "Dance" = 0x03EBFF93. Map look and rebuild: see the trace notes in the Repair entry above.
+- New p1rec/repair_hammer_code.py (main IPS, in place; records bak_repairhammer/written.json, first-run IPS backup base.ips;
+  152 words in 0xA00000-0xAFF000; globals in the unused tail of the last .bss page, 0x22B3E00-0x22B3E1F):
+  - H1 0x7BAF18 (bl): Repair's "Dance" gesture -> remember the unit, rebuild its map model (0x81F860) with the forge hammer.
+  - H2 0x81FB60 entry: the next other motion of that unit (its idle) -> forget it, rebuild (equipped weapon back).
+  - H3 0x7EC58C: look request for that unit while the rebuild is ours or the current action is still Repair -> the conditions
+    of Item IID_デモ_ハンマー (AssetTable row [IID_デモ_ハンマー] -> 右手 EV_064) instead of the equipped weapon's.
+  - skill_limit_code.py OWN 'repairhammer': 3 (previous version skill_limit_code.before_repairhammer.py); --check ok.
+  - Second run identical; package.sh release rc 0, 4 x problems [] 0, ObeliskChamber site check 0 problems.
+- repair.py: AnimSet new rows AB_342MA_W0 / AB_342FA_W0 (only Dance) and Orhel's AB_021FA_W0 Dance = AB_342FA_W3_Dance, in case
+  the hammer look (an item of 種類 14) selects the unarmed rows. Second run identical.
+- Clips: the hammer-grip build of animtool/repair_forge.py (commit 61f87d4 from the owner's PC; Loc_R_Weapon follows the forge
+  scene's grip), same paths, 400 frames, loop flag off.
+- Not verified: that 0x81F860 rebuilds right away during the map action (it returns early while [[0x220D130]+8]+8 > 0 or
+  unit+0x1A3 bit 3 is set) and before the gesture starts; that the gesture plays on the new model; the Item table key hash (FNV-1 64
+  of the name, as the Skill table); which animation rows the hammer look uses; that the idle after the gesture goes through
+  0x81FB60 (if not, the hammer stays until the unit's next motion or look rebuild once the action record is no longer Repair).
