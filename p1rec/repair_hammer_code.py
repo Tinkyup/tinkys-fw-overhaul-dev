@@ -39,6 +39,11 @@ reference to 0x22B3E00..0x22B3E1F; +0 unit, +8 [unit+8], +0x10 hammer Item row, 
   H2 now: the remembered unit plays any motion other than 'Dance' through 0x81FB60 -> forget and rebuild (axe back).
   H3 now: the remembered unit (or [unit+8]) gets the hammer row only during ARM's own 0x81F860 call (busy flag), so every
           other look request (close-up model, the game's own refreshes) gets the equipped weapon.
+  Fourth version (same day; with the third one the axe is back after Repair, but she swings the axe: restored too early, or
+  the hammer look is asked for outside ARM's call; not told apart):
+  H2 now: as the third, but a call whose return address x30 is in 0x81F000-0x820FFF (three 0x81FB60 callers sit there, next
+          to the rebuild 0x81F860; ASSUMED to be the rebuild putting the idle back, not read) does not restore.
+  H3 now: as the second version (the remembered unit or [unit+8] gets the hammer row while it is remembered).
 Not verified (needs an in-game test): that 0x81F860 rebuilds at once during the map action (it returns early while
 [[0x220D130]+8]+8 > 0 or the unit's +0x1A3 bit 3 is set) and before the gesture starts; that the gesture then plays on
 the new model; which animation row (W0 or W3) the hammer look selects (repair.py fills Dance on both).
@@ -116,13 +121,15 @@ C = [
  ('L', 'HK2'), 'adrp x16,%#x' % GP, 'ldr x17,[x16,#%#x]' % O, 'cbz x17,{H2o}', 'cmp x17,x0', 'b.ne {H2o}',
  'ldr w17,[x16,#%#x]' % (O + 0x18), 'cbnz w17,{H2o}', 'movz w17,#%#x' % (DANCE & 0xffff), 'movk w17,#%#x,lsl #16' % (DANCE >> 16),
  'cmp w1,w17', 'b.eq {H2o}',
- 'str xzr,[x16,#%#x]' % O, 'str xzr,[x16,#%#x]' % (O + 8), 'str wzr,[x16,#%#x]' % (O + 0x1c),
+ # fourth version: calls that return into the model code 0x81F000-0x820FFF (the rebuild putting the idle back) do not count
+ 'movz x17,#0xf000', 'movk x17,#0x81,lsl #16', 'cmp x30,x17', 'b.lo {H2r}',
+ 'movz x17,#0x1000', 'movk x17,#0x82,lsl #16', 'cmp x30,x17', 'b.lo {H2o}',
+ ('L', 'H2r'), 'str xzr,[x16,#%#x]' % O, 'str xzr,[x16,#%#x]' % (O + 8), 'str wzr,[x16,#%#x]' % (O + 0x1c),
  'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'str x2,[sp,#0x20]',
  'bl @0x81f860', 'ldr x2,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
  ('L', 'H2o'), 'ldr w8,[x0,#0x20]', 'b @0x81fb64',
  # ---- H3: look request, equipped weapon. The remembered unit gets the hammer row only inside ARM's own rebuild (busy)
- ('L', 'HK3'), 'adrp x16,%#x' % GP, 'ldr w17,[x16,#%#x]' % (O + 0x18), 'cbz w17,{H3o}',
- 'ldr x17,[x16,#%#x]' % O, 'cbz x17,{H3o}', 'cmp x17,x19', 'b.eq {H3h}',
+ ('L', 'HK3'), 'adrp x16,%#x' % GP, 'ldr x17,[x16,#%#x]' % O, 'cbz x17,{H3o}', 'cmp x17,x19', 'b.eq {H3h}',
  'ldr x17,[x16,#%#x]' % (O + 8), 'cmp x17,x19', 'b.ne {H3o}',
  ('L', 'H3h'), 'ldr x0,[x16,#%#x]' % (O + 0x10), 'cbz x0,{H3o}', 'bl @0x7f0e40', 'b @0x7ec5ac',
  ('L', 'H3o'), 'ldrh w8,[x19,#0x7a0]', 'b @0x7ec590',

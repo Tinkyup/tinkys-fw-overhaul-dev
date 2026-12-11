@@ -11992,3 +11992,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Not read: which 0x81FB60 call restores too early, and where the command scene ends. Found only: 0x7B5730 plays hash 0x96D69904
   on the action's actor through 0x76F150; 0x7B4BE4 / 0x7B4C9C pass 'Thanks' (0x953E62E9), 0x7B4D04 passes 0xB8DB7A93 (names of
   the two other hashes not found among main.mem strings).
+
+## Repair hammer, fourth version: tool during Repair, axe back afterwards (2026-12-11; tested in game by me on the owner's PC, 1 run)
+- p1rec/repair_hammer_code.py: H3 as in the second version (the remembered unit or [unit+8] gets the IID_デモ_ハンマー row while it is
+  remembered). H2 as in the third (not busy, hash other than 'Dance' -> forget, 0x81F860), except that a call whose return address
+  x30 is in 0x81F000-0x820FFF does not restore. Three 0x81FB60 callers sit there (0x81F20C, 0x820154, 0x8203FC), next to the
+  rebuild 0x81F860; that they are the rebuild putting the idle back is ASSUMED from the result, not read.
+  422 words, HK1 0xA5CD0C, HK2 0xA76428, HK3 0xA8696C, HKA 0xEE5B0C, HKB 0xAF428C. Second run identical; skill_limit_code.py after,
+  --check ok. IPS md5 6725be7e4ece63188740c68a283cdbe7. package.sh release: rc 0, 4 x "problems [] 0", sites 0 problems.
+- In game (Set up "ready (229 s)", slot 007, Restart battle, Repair by Orchel on Mazu, HDR off, live zoom captures): during the
+  swing the raised hand holds a short tool and no long axe shaft is visible (2 of 4 frames, same look as build 2); about 4 s
+  after, the greyed map model holds the long axe again; the close-up (right stick up) shows her with the axe. No hang or crash.
+- Not tested: a second Repair in the same battle, Repair by another Blacksmith, the next turn, a Blacksmith with a tome
+  equipped, Repair with battle animations in other camera modes. Which call does the restore (and so how long after the
+  hammering the axe returns) was not read. Sound still not verified (entry above).
