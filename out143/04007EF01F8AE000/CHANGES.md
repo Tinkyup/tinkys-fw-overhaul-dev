@@ -11606,3 +11606,15 @@ Found by comparing every hub table and message file against the game's regular r
 - package.sh release: 4 x "problems [] 0", exit 0; ObeliskChamber sites 0 problems. IPS md5 41f3198e6f6c13b17179a532e9df4d09.
 - ObeliskChamber_freeze.txt (no frame for 10 s, frame count 0) not analysed.
 - Needs Obelisk Set up to rerun before testing.
+
+## Fix: map view broken after a Shield Ally guard battle (owner 2026-12-10: "Guarding animation works but the shielder glitches when walking away - after battle the combat view also looks completely different with no info displayed anymore - map is no longer in grids and unit hp no longer show"; untested in game)
+- Cause (traced, main.mem): the guard-scene experiment's scene flag 0x40 also steers the scene's sequence picker 0x110BBF0 (from
+  0x10F4488): with 0x40 it builds 0x110CCC0, camera "CmdBtlZoomIn" (the command-battle mode), instead of 0x110BC60 "BMapZoomIn".
+  That the broken map view comes from this camera route is inferred from the owner's screenshot, not traced further.
+- Fix (p1rec/shield_scene_code.py, previous shield_scene_code.before_zoom.py; records bak_shieldscene/written.json, 29 words): HK
+  also sets bit 31 of scene info +0x74 as our marker (the game's reads of that word through [[0x222C860]+8] use bits 10-12 and the
+  low byte; not proof the bit is free); new HE at 0x110BC04 drops bit 6 from the loaded flags when the marker is set, so our
+  guard battles use the map camera while the scene's other bit-6 checks (character set-up) still see it. Disassembly checked on the
+  patched memory; second run identical; skill_limit_code.py, --check ok.
+- The shielder's "glitch when walking away" was not traced separately (may be the same camera route).
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
