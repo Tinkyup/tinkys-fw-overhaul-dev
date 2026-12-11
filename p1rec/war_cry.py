@@ -69,7 +69,7 @@ def cyc(k, j, b):   # u8[] field (schema entry size 1), one value
 st(A, 0, 'MSID_FW_WarCry'); st(A, 2, 'MSID_H_FW_WarCry'); st(A, 5, CMD)
 nm(A, 9, 4); nm(A, 10, 1); nm(A, 40, 1); st(A, 124, 'IID_特技用妨害'); ls(A, 119, ['SID_必中攻撃'])
 st(A, 126, 'RID_範囲２'); st(A, 127, 'RID_範囲２'); nm(A, 128, 1); nm(A, 129, 2)   # owner 2026-12-10: "revise this to 2 spaces" (was RID_範囲３, 1-3)
-ls(A, 120, [E1]); st(A, 144, 'Bmap_StatusDown'); st(A, 148, 'Command'); st(A, 150, 'BlazeArts1')
+ls(A, 120, [E1]); st(A, 144, 'Bmap_StatusDown'); st(A, 148, '計略'); st(A, 150, 'BlazeArts1')
 st(A, 151, 'SE_ACT_Gambit_ZOC_Appear'); assert not S.get(A, 147)
 st(E1, 0, 'MSID_FW_WarCry'); st(E1, 2, 'MSID_H_R_FW_WarCry'); ls(E1, 3, [])
 nm(E1, 57, -5); nm(E1, 58, -5); flt(E1, 90, F075); flt(E1, 92, F1); flt(E1, 93, F1); nm(E1, 49, 1); nm(E1, 53, 1)

@@ -75,7 +75,7 @@ for j in (126, 127):
     if S.get(A, j): S.K.ptr.pop(S.o(A) + S.F[j][3], None)
 nm(A, 128, 0); nm(A, 129, 0)
 assert S.get(A, 124) == 'IID_特技用妨害' and S.get(A, 119) == ['SID_必中攻撃'] and not S.get(A, 147)
-ls(A, 120, [MK]); st(A, 148, 'Command')
+ls(A, 120, [MK]); st(A, 148, '計略')
 # ---- statuses: no stat changes, then per row
 for k in [MK, BON] + PA + PB:
     for j in range(54, 120):

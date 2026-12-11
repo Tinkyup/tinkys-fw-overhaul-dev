@@ -55,7 +55,7 @@ def ls(k, j, v):
     if (S.get(k, j) or []) != v: S.strs(k, j, v)
 def nm(k, j, v):
     if S.get(k, j) != v: S.num(k, j, v)
-st(A, 0, 'MSID_FW_RiposteStance'); st(A, 2, 'MSID_H_FW_RiposteStance'); st(A, 5, CMD); st(A, 148, 'GuardStart')
+st(A, 0, 'MSID_FW_RiposteStance'); st(A, 2, 'MSID_H_FW_RiposteStance'); st(A, 5, CMD); st(A, 148, '守備')
 if S.get(A, 30): S.nested(A, 30, [])
 ls(A, 120, [E1, E2]); st(A, 154, 'IconCombatArts_Special')
 st(E1, 0, 'MSID_FW_RiposteStance'); st(E1, 2, 'MSID_H_R_FW_RiposteStance'); nm(E1, 130, 0)

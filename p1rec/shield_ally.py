@@ -64,7 +64,7 @@ def cyc(k, j, b):   # u8[] field (schema entry size 1), one value
 # ---- command
 st(A, 0, 'MSID_FW_ShieldAlly'); st(A, 2, 'MSID_H_FW_ShieldAlly'); st(A, 5, CMD)
 assert (S.get(A, 9), S.get(A, 10), S.get(A, 40), S.get(A, 46), S.get(A, 47)) == (1, 2, 2, 1, 1) and S.get(A, 124) == 'IID_無し'
-ls(A, 120, [MK]); st(A, 148, 'Command'); st(A, 151, 'SE_ACT_Gambit_ZOC_Appear')
+ls(A, 120, [MK]); st(A, 148, '計略'); st(A, 151, 'SE_ACT_Gambit_ZOC_Appear')
 # ---- statuses: no stat changes
 for k in [MK] + PA + PB:
     for j in range(54, 120):

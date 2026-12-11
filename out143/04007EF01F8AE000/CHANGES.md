@@ -11853,3 +11853,18 @@ Found by comparing every hub table and message file against the game's regular r
   no weapon) and マーズ-剣 (AB_998MA_W1, AB_420MA_W1, AB_700MA_W1); which one the close-up uses is not known.
 - Nothing applied: the repo IPS is back to 9e1eae1f (route test build), and the owner's PC has that build again (Set up run).
   zoom_guard_code.py is kept for the record; do not run it as it is.
+
+## Path commands: BMAPモーション is a key of Skill.bin's モーション sheet, not a motion name (found 2026-12-11 while tracing Repair; untested in game on its own)
+- Read in main.mem and the data: 0x7BAE60(seq, unit, &skill) takes the skill's runtime row +0x340 = the row of Skill.bin's fourth sheet
+  モーション (41 rows, one field モーション群 string[] at +0x20) that BMAPモーション (a 'data' reference) names, and plays the first
+  string of its モーション群 through 0x76F150. No such row: the default string [0x1B7ECA8], which is 0 in main.mem, so no gesture.
+  Sheet keys: 補助 -> Rod (the staff's raised hand), 計略 -> Command, 守備 -> GuardStart, 鼓舞 -> Charge, 位置替え -> Attack1, and
+  Dance, Thanks, Charge, DamageN, BmapArtsM ... -> the motion of the same name. Every vanilla BMAPモーション value is a sheet key.
+- The mod had written motion names: 'Command' (War Cry, Duel, Shield Ally) and 'GuardStart' (Riposte) are not keys. 'WinPStart' of
+  the TEMPORARY Repair diagnostic 2 is not a key either, so that test could not show anything.
+- New p1rec/bmap_motion_keys.py (backup bak_bmapkeys/Skill.bin; in place, second run identical): SID_FW_鬨の声 / SID_FW_決闘 /
+  SID_FW_盾の守り BMAPモーション 計略, SID_FW_リポストの構え 守備. Diff 4 cells; it asserts that every 戦闘モーション / BMAPモーション value
+  in the table is a sheet key. war_cry.py, duel.py, shield_ally.py and riposte_stance.py now write the keys too.
+- Not verified: that these commands reach 0x7BAE60 at all on the owner's settings (see the next entry: on the owner's PC the acting
+  unit's motion came from 戦闘モーション, and the trace sites on 0x7BAE60 / 0x76F150 / 0x81FB64 logged nothing during Repair, War Cry
+  and Riposte; whether those trace sites log at all was not confirmed with a known hit).
