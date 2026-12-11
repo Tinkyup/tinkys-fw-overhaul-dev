@@ -11964,3 +11964,31 @@ Found by comparing every hub table and message file against the game's regular r
   (Orchel on Mazu) both run to the end, no hang or crash; War Cry is over about 1.7 s after confirming, as before. On my
   captures the models are too small to tell a gesture or the hammer: NOT confirmed either way. Riposte, Duel and Shield Ally
   not run on this build. The owner is asked to look.
+
+## Path command scene TEST 2 seen with HDR off, and third hammer TEST (2026-12-11; hammer timing NOT fixed)
+- Captures before were overexposed (HDR). Owner: turn HDR off (game F1 > Graphics > HDR output Off, Windows Win+Alt+B). Both are
+  still off on the owner's PC. All results below: owner's PC, slot 007, Restart battle, seen by me on live zoom captures.
+- Build 2 (IPS 6c391c28...), Repair (Orchel on Mazu): during the swing her raised hand holds a short tool with a block head, not the
+  long silver axe (2 runs). The model is about 100 px tall: "short tool, not the axe" is what the capture shows; that it is the
+  EV_064 hammer model is not provable at that size. After Repair her hands are EMPTY (map, close-up, and still on the next turn):
+  H2's restore never ran, so 'Dance' does not come through 0x81FB60 on this route.
+- Build 2, War Cry (Majidi): arm looks thrust out, with a flash; not compared against his idle: NOT confirmed.
+- Third version of p1rec/repair_hammer_code.py (TEST 3): H2 = remembered unit, not busy, any hash other than 'Dance' -> forget and
+  0x81F860 (no 'seen' flag); H3 = hammer row only while the busy flag is set (ARM's own rebuild). 415 words, HK1 0xA5CD0C,
+  HK2 0xA76428, HK3 0xA85290, HKA 0xAF7FD8, HKB 0xAF2FD8. Second run identical; skill_limit_code.py after, --check ok.
+  IPS md5 a726d290ff4a3c83ba882a6d0a2a0a3f. package.sh release: rc 0, 4 x "problems [] 0", sites 0 problems.
+- TEST 3 in game (Set up "ready (233 s)"): after Repair the axe is back (map, greyed unit). But DURING Repair she swings the long
+  axe: a non-'Dance' motion of the actor goes through 0x81FB60 between ARM (0x110A340) and the visible swing, so the restore
+  comes too early. Timing NOT fixed; the owner's PC has this build (axe throughout, no empty hands).
+- TEST 3, Riposte (Mazu moved one tile toward the camera so he faces it): on confirm he goes from the idle (sword down) into a
+  crouched guard, sword raised across the body, and keeps it after greying out = the map gesture and stance idle work. Earlier
+  "no gesture" notes were taken from behind him. Close-up (right stick up) right after: regular idle, sword at his side = the
+  open close-up item, reproduced on this build.
+- Sound (owner 2026-12-11: "I want the forging sound effect to play while repairing"; request of 2026-12-10 "use tinkering sound
+  effect for it"): in the data SID_FW_修理 has 発動サウンド SE_EVT_Weapon_Forge and the female clip has
+  SE_EVT_Lou_Set_C_Hammer_Hit_Shuffle per stroke. NOT verified that either plays: I cannot hear the owner's PC, and the code
+  path that would play them on this route has not been read yet.
+- Boot: holding Tab (= +) about 2.5 s skips the class showcase to the title.
+- Not read: which 0x81FB60 call restores too early, and where the command scene ends. Found only: 0x7B5730 plays hash 0x96D69904
+  on the action's actor through 0x76F150; 0x7B4BE4 / 0x7B4C9C pass 'Thanks' (0x953E62E9), 0x7B4D04 passes 0xB8DB7A93 (names of
+  the two other hashes not found among main.mem strings).

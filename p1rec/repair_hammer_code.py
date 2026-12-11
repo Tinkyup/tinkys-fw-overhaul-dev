@@ -34,8 +34,11 @@ reference to 0x22B3E00..0x22B3E1F; +0 unit, +8 [unit+8], +0x10 hammer Item row, 
        'GuardStart' of SID_FW_鬨の声 / 決闘 / 盾の守り / リポストの構え go on to 0x110A344 as 'Dance' does. Else as before.
   HKA: 0x10AFBEC 'tbnz w10, #7, 0x10AFE18' -> b HKA: the same four commands ([x21+8] = skill row) with 'Command' /
        'GuardStart' go on to 0x10AFBF0.
-  H2 now: remembered unit plays 'Dance' -> seen (+0x1C); a later other motion -> forget and rebuild (axe back).
-  H3 now: the remembered unit (or [unit+8]) always gets the hammer row.
+  Third version (same day; with the second one the hammer shows during Repair, seen in game with HDR off, but afterwards she
+  stands with empty hands on the map and in the close-up):
+  H2 now: the remembered unit plays any motion other than 'Dance' through 0x81FB60 -> forget and rebuild (axe back).
+  H3 now: the remembered unit (or [unit+8]) gets the hammer row only during ARM's own 0x81F860 call (busy flag), so every
+          other look request (close-up model, the game's own refreshes) gets the equipped weapon.
 Not verified (needs an in-game test): that 0x81F860 rebuilds at once during the map action (it returns early while
 [[0x220D130]+8]+8 > 0 or the unit's +0x1A3 bit 3 is set) and before the gesture starts; that the gesture then plays on
 the new model; which animation row (W0 or W3) the hammer look selects (repair.py fills Dance on both).
@@ -109,18 +112,17 @@ C = [
  'adrp x16,%#x' % GP, 'str wzr,[x16,#%#x]' % (O + 0x18),
  ('L', 'H1o'), 'ldr d0,[sp,#0x40]', 'ldp x2,x3,[sp,#0x30]', 'ldp x0,x1,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]',
  'ldp x29,x30,[sp],#0x70', 'b @0x76f150',
- # ---- H2: any motion of a unit. Remembered unit, not busy: 'Dance' -> seen (+0x1C); another motion once seen -> axe back
+ # ---- H2: any motion of a unit. Remembered unit, not busy, motion is not 'Dance' -> forget and rebuild (axe back)
  ('L', 'HK2'), 'adrp x16,%#x' % GP, 'ldr x17,[x16,#%#x]' % O, 'cbz x17,{H2o}', 'cmp x17,x0', 'b.ne {H2o}',
  'ldr w17,[x16,#%#x]' % (O + 0x18), 'cbnz w17,{H2o}', 'movz w17,#%#x' % (DANCE & 0xffff), 'movk w17,#%#x,lsl #16' % (DANCE >> 16),
- 'cmp w1,w17', 'b.ne {H2n}', 'mov w17,#1', 'str w17,[x16,#%#x]' % (O + 0x1c), 'b {H2o}',
- ('L', 'H2n'), 'ldr w17,[x16,#%#x]' % (O + 0x1c), 'cbz w17,{H2o}',
+ 'cmp w1,w17', 'b.eq {H2o}',
  'str xzr,[x16,#%#x]' % O, 'str xzr,[x16,#%#x]' % (O + 8), 'str wzr,[x16,#%#x]' % (O + 0x1c),
  'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'str x2,[sp,#0x20]',
- 'mov w17,#1', 'str w17,[x16,#%#x]' % (O + 0x18), 'bl @0x81f860', 'adrp x16,%#x' % GP, 'str wzr,[x16,#%#x]' % (O + 0x18),
- 'ldr x2,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
+ 'bl @0x81f860', 'ldr x2,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
  ('L', 'H2o'), 'ldr w8,[x0,#0x20]', 'b @0x81fb64',
- # ---- H3: look request, equipped weapon. The remembered unit gets the hammer row
- ('L', 'HK3'), 'adrp x16,%#x' % GP, 'ldr x17,[x16,#%#x]' % O, 'cbz x17,{H3o}', 'cmp x17,x19', 'b.eq {H3h}',
+ # ---- H3: look request, equipped weapon. The remembered unit gets the hammer row only inside ARM's own rebuild (busy)
+ ('L', 'HK3'), 'adrp x16,%#x' % GP, 'ldr w17,[x16,#%#x]' % (O + 0x18), 'cbz w17,{H3o}',
+ 'ldr x17,[x16,#%#x]' % O, 'cbz x17,{H3o}', 'cmp x17,x19', 'b.eq {H3h}',
  'ldr x17,[x16,#%#x]' % (O + 8), 'cmp x17,x19', 'b.ne {H3o}',
  ('L', 'H3h'), 'ldr x0,[x16,#%#x]' % (O + 0x10), 'cbz x0,{H3o}', 'bl @0x7f0e40', 'b @0x7ec5ac',
  ('L', 'H3o'), 'ldrh w8,[x19,#0x7a0]', 'b @0x7ec590',
