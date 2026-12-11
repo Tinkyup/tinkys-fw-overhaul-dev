@@ -11776,3 +11776,15 @@ Found by comparing every hub table and message file against the game's regular r
   from shield_scene_code.py HK).
 - Second run identical; skill_limit_code.py --check ok. package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
   IPS md5 6d0eabba1e2e0a49672a485f10c3d8d9 (Skill.bin unchanged, 54ccc118726b36ba945158ba66b06e15).
+
+## TEMPORARY Repair diagnostic: forge motion without the hammer swap (owner 2026-12-10 video 22-39-55: "repair animation is still not forge"; untested in game)
+- Video read: Orhel no longer plays the Rod gesture (the raised right hand of the earlier tests), she does not move at all, and the
+  axe stays in her hand. The fire ring is on the target (Jasmine). So repair_gesture_code.py's HR most likely does send Repair to
+  0x7BAE60 ('Dance'), and either the forge clip does not play or repair_hammer_code.py's model rebuild (H1, 0x81F860 during the
+  gesture) stops it. Not verified which.
+- Traced (main.mem): without HR, a non-type-4 action only reaches 0x7BAE60 when the skill's 効果 (+0xFA) is 0x1E (0x7B41A8);
+  other skills go to 0x7BAA40(seq, 1, 1) with no gesture. War Cry (効果 0) and Shield Ally (効果 0) take that path, so their
+  BMAPモーション is never played either (not yet changed).
+- New p1rec/repair_nohammer_test.py (backup bak_nohammertest/before.ips): 0x7BAF18 back to the game's 'bl 0x76F150' (H1 off).
+  Undo: run repair_hammer_code.py again, then skill_limit_code.py. skill_limit_code.py --check ok. Second run identical.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 f1637810fb5a7fc31acfc457b785fbe8.
