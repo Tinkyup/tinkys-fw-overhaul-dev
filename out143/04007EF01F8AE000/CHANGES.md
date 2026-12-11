@@ -11674,3 +11674,18 @@ Found by comparing every hub table and message file against the game's regular r
   ActionPostCoGuard ([x19] = its vtable), distance 1.5 instead of 10000.0; the co-attack backstep is unchanged. 1.5 is a guess (the
   post-attack backstep compares against 4.0 at 0x10808EC), not measured. Disassembly checked; second run identical; skill_limit ok.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 9c8d5a95d22726a5d30455323270480c.
+
+## Shield Ally: target rules (owner 2026-12-11: "Can only guard a unit that has already finished their turn (like dancing requirement) And cannot guard someone that is guarding you"; untested in game)
+- Traced (main.mem): Dance's "target has acted" rule is code. SID_踊る and SID_FW_盾の守り differ only in 効果 (12 vs 0) among the
+  targeting fields. The target check 0x781B40(ctx, skill handle, unit) (called from 0x780F40, 0x781AB0, 0x783FE0, 0x7848F0, 0x784E20)
+  switches on the skill's 効果 at 0x781D00 (jump table 0x1B766A6); case 12 (0x781EA4) returns unit+0x1A0 bit 0, the acted flag.
+  Dance's other rule is data: its target-side 無効スキル is SID_踊る選択不可, which Job.bin gives to the dancer class.
+- p1rec/shield_target.py (backup bak_shieldtarget/Skill.bin), SID_FW_盾の守り only: 配置確率 (+0x27A) 0 -> 0xF6 (value unused by
+  the game and the mod) and the target-side 無効スキル (field 34) = [[盾1]..[盾8]]: a unit that is guarding someone can't be picked.
+  Broader than asked: it also blocks picking a unit that guards a third ally (the data can't pair 盾k with 護k). Diff: 2 cells.
+- p1rec/shield_target_code.py (records bak_shieldtarget/written.json, 8 words): 0x781D08 'sub w11,w11,#9' -> b HK (0x8D2768, one
+  hop through 0x8D3788): a skill with 配置確率 0xF6 takes case 12; every other skill is unchanged. Run after the other in-place code
+  scripts, then skill_limit_code.py. Disassembly checked on the patched memory; second runs identical; skill limit ok.
+- Not traced: that the 5 callers are all the target pickers (inferred from Dance using the same case).
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 658eee9e804bd6d70d952d3c4a3ae2a9,
+  Skill.bin md5 ef9468c6a632ac4764abbd0e2997f864.
