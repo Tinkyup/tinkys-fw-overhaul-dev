@@ -11760,3 +11760,19 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: [seq+0xF8] holding the action skill for this action (checked against it, falls back to Rod if not).
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 69a21a85e3976019e698b91d0316117b, Skill.bin md5
   54ccc118726b36ba945158ba66b06e15.
+
+## Shield Ally: the shielder is the one attacked (owner 2026-12-11: "fix shield ally"; chose on the card "Jasmine steps in and takes the hits"; untested in game)
+- Traced (main.mem): the game's guard rule 0x7974BC (defender's partner side in state 3) logs guard event 0xB, sets the strike's damage
+  to 0 and flags the result (w21 | 8); the strike itself stays on the protected unit, which is why the scene showed the attack and a
+  MISS on the protected unit. Each side's target is side +0x11 (side = battle +0x10 + n*0x2F8), picked in the battle run and joined at
+  0x794F60 on every path (0x794B6C, 0x794C44, after 0x794F5C). The game's own dungeon-guard mode (battle +0x2C0C bit 16, 0x794B70) can
+  already point a side's target at its partner side (table 0x1B3ABC0: 0->2, 1->3), so strikes on side 2 / 3 exist in the game.
+- p1rec/duel_code.py (previous duel_code.before_shieldhits.py; same records, bak_duel/written.json): new TG at 0x794F60 'mov x23, x19':
+  when side s (0 / 1) targets side t (the other of 0 / 1) and side t + 2 holds a living shielder (state 3, holds a 盾 marker, unit HP
+  > 0), s targets t + 2 and t + 2 targets s. All hit / damage / crit sums use side +0x11, so the shielder takes the full hits with its
+  own stats; the protected unit takes none, and the old guard rule (half damage to the shielder) no longer fires for these battles.
+  The forecast uses the same battle run, so the foe's numbers are against the shielder.
+- Not verified: that the combat scene animates hits on side 2 / 3 outside the game's dungeon mode (the scene copy already has bit 16
+  from shield_scene_code.py HK).
+- Second run identical; skill_limit_code.py --check ok. package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+  IPS md5 6d0eabba1e2e0a49672a485f10c3d8d9 (Skill.bin unchanged, 54ccc118726b36ba945158ba66b06e15).
