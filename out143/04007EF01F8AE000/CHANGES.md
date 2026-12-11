@@ -11927,3 +11927,5 @@ Found by comparing every hub table and message file against the game's regular r
 - 0x110A1F4: the モーション sheet row is a list and one entry is picked (index modulo the count).
 - If that flag is set for the path commands, 計略 / 守備 as 戦闘モーション can never play there, which would fit the missing War Cry
   gesture seen in game; only 'Dance' would (as Repair does, with the class's Dance clip filled by repair.py). Not verified.
+- Owner, 2026-12-11, on this build: "It's a hammer she's holding at map zoom". So H3a works: the forge hammer shows during
+  Repair. Tested in game by the owner. Still open: whether she holds the axe again afterwards on the map and in the close-up.
