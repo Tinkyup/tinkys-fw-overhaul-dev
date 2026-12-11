@@ -20,6 +20,12 @@ for this skill kind, 表示 bit 2 (value 4) off means the action is played on th
 two earlier changes (有効行動 4095 or 表示 bit 2) made the debuff work; if it stops working, bit 2 is the suspect.
 Visual: 発動エフェクト = the song's own Bmap_BrazeArts_Song2_Trigger (a stand-in: the game has no roar effect in Skill.bin; not
 previewed). Sound unchanged (SE_ACT_Gambit_ZOC_Appear, plus 演出ボイス BlazeArts1, the unit's arts shout).
+Owner 2026-12-10: "select a better effect for it that place the unit's voiceline for taunt". Searched the update romfs (owner's
+second PC, read only): no Taunt / Provoke / War Cry effect or voice category exists. Map effect: Bmap_Stratagem_Trigger_Assault (the
+Assault gambit's map start-up burst, used by SID_火計). Voice: 演出ボイス 'Strategy' (the per-character gambit shout,
+V_<lang>_AV_<id>_Strategy_NN, nearly every voice ID has it; BlazeArts1..6 exist for only 18 voice IDs, so 'BlazeArts1' was silent for
+most units). Not verified: that this field accepts a category other than BlazeArtsN (no vanilla skill uses one). Sound:
+SE_ACT_Gambit_Assault (name found in the sound data; not heard). Previous version cmd_mapmotion.before_warcryfx.py.
 Backup bak_cmdmapmotion/Skill.bin (first run). Run after war_cry.py, repair.py, duel.py, shield_ally.py and the Riposte
 script when they are rerun. Not tested in game."""
 import sys, os, shutil
@@ -39,8 +45,12 @@ for j, want in ((J, S.get(SONG, J) & ~4), (JA, S.get(SONG, JA))):   # 表示 0x2
     assert want in (0x203, 4095), want
     if S.get(WC, j) != want: S.num(WC, j, want)
 JE = [f[0] for f in S.F].index('発動エフェクト'); assert S.F[JE][1] == 'string'
-FX = S.get(SONG, JE); assert FX == 'Bmap_BrazeArts_Song2_Trigger', FX
+FX = 'Bmap_Stratagem_Trigger_Assault'; assert S.get('SID_火計', JE) == FX   # the Assault gambit's map start-up burst
 if S.get(WC, JE) != FX: S.sptr(WC, JE, FX)
+JV = [f[0] for f in S.F].index('演出ボイス'); JS = [f[0] for f in S.F].index('発動サウンド')
+assert S.F[JV][1] == 'string' and S.F[JS][1] == 'string'
+if S.get(WC, JV) != 'Strategy': S.sptr(WC, JV, 'Strategy')
+if S.get(WC, JS) != 'SE_ACT_Gambit_Assault': S.sptr(WC, JS, 'SE_ACT_Gambit_Assault')
 S.save(G + 'Skill.bin')
 B = SK(BK + 'Skill.bin'); N = SK(G + 'Skill.bin'); diff = []
 for k in N.rows:
@@ -49,6 +59,7 @@ for k in N.rows:
         if a != b: diff.append((k, N.F[j][0], b, a))
 assert len(N.rows) == len(B.rows)
 for d in diff: print(d)
-assert all(d[0] in ROWS and d[1] == '表示' or d[0] == WC and d[1] in ('有効行動', '発動エフェクト')
-           or d[0] == 'SID_FW_盾の守り' and d[1] in ('無効スキル', '配置確率') for d in diff), diff   # the last two: shield_target.py
+assert all(d[0] in ROWS and d[1] == '表示' or d[0] == WC and d[1] in ('有効行動', '発動エフェクト', '演出ボイス', '発動サウンド')
+           or d[0] == 'SID_FW_盾の守り' and d[1] in ('無効スキル', '配置確率')
+           or d[0] == 'SID_FW_修理' and d[1] == 'BMAPモーション' for d in diff), diff   # shield_target.py, repair_motion_test.py
 print('cmd map motion: ok', len(diff), 'cells')

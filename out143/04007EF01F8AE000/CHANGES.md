@@ -11728,3 +11728,13 @@ Found by comparing every hub table and message file against the game's regular r
   without its counter change). Disassembly checked; second run identical; skill_limit_code.py --check ok.
 - Not traced: anything else the dungeon flow does after its guard battle.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 4fd11da4987fa4f7575b220eb6380f89.
+
+## War Cry: gambit burst, gambit shout and sound (owner 2026-12-10: "select a better effect for it that place the unit's voiceline for taunt"; untested in game)
+- Searched the update romfs on the owner's second PC (read only): no Taunt / Provoke / War Cry effect or voice category. Character voice
+  categories: Attack, Damage, Critical, Dodge, Strategy, Thanks, Cheer, WinN, WinP, Select, Call, Response, Name, OverBlaze,
+  BlazeArts1-6 (V_<lang>_AV_<id>_<category>_NN). BlazeArts lines exist for 18 voice IDs only, so 'BlazeArts1' was silent for most units.
+- p1rec/cmd_mapmotion.py (previous cmd_mapmotion.before_warcryfx.py): SID_FW_鬨の声 発動エフェクト Bmap_Stratagem_Trigger_Assault (the
+  Assault gambit's map burst, as SID_火計), 演出ボイス 'Strategy' (the per-character gambit shout), 発動サウンド SE_ACT_Gambit_Assault.
+  Not verified: that 演出ボイス accepts a category other than BlazeArtsN (no vanilla skill uses one). Diff checks of cmd_mapmotion.py,
+  shield_target.py and repair_motion_test.py now allow each other's cells. Second runs identical.
+- package.sh release: 4 x "problems [] 0", rc 0. Skill.bin md5 d239afd93033ba2acd9f5933d15ba1c8 (still with the Repair 'Thanks' test).
