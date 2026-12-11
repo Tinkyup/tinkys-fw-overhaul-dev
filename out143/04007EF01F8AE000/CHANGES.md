@@ -11835,3 +11835,21 @@ Found by comparing every hub table and message file against the game's regular r
 - New animtool/repair_forge_userdata.py (backup p1rec/bak_forgeud/AB_342FA_W3_Dance.bfres.zst): the name becomes "AB_342MA_W3_Dance".
   Same file size; duration 400 and 15 signals unchanged; second run identical. md5 5c5fa83c... -> d3abb4f8932c1bf95f17a5902125e318.
 - Romfs only: no Set up needed. Installed on the owner's PC for the next test.
+
+## Riposte close-up (right stick up) still shows the regular idle: investigation, NOT fixed, nothing applied (owner 2026-12-11: "you did not fix riposte animation in free cam zoom")
+- Reproduced on the owner's PC (Mazu, The Blade, Riposte, then right stick up): the close-up with the soldiers shows his regular idle.
+- Traced (main.mem): turning the close-up on, 0xFCE280 (game::map::ProcMapSeqZoomViewer) saves the unit's idle-after-motion
+  ([[[[viewer+0xF0]+8]+0xE8]+0x48]+0x70) in viewer+0x118 and sets it to 0 (IdleLoop); turning it off puts it back. Its caller
+  0xFCC500 then starts IdleStart (or 0xBE524B72) on that controller at 0xFCC7C0 (0x1097FC0(ctrl, hash, -1, -1, 1)).
+- New p1rec/zoom_guard_code.py (records bak_zoomguard/written.json) tried, each tested on the owner's PC by me after Set up:
+  1. 0xFCE3DC: keep +0x70 = GuardLoop when the idle chooser 0x81F560 answers GuardLoop: regular idle.
+  2. also start GuardLoop on that controller inside 0xFCE280: regular idle.
+  3. 0xFCC7C0: the start motion becomes GuardLoop when the chooser answers GuardLoop: regular idle.
+  Diagnostics: 3 with the chooser check removed (always GuardLoop): regular idle on Mazu. Always DamageB at 0xFCC7C0: Majidi showed
+  a short swing pose, then idle (not sure it was DamageB). 0x81F560 forced to return GuardLoop for every unit (with 3): Majidi's
+  close-up still regular idle.
+- So the close-up's visible idle does not follow that controller's motion or the map idle chooser. Not traced: what drives it.
+  Mazu's battle set AB_998MA_W1 has a GuardLoop clip (checked in the update romfs). His AssetTable rows: マーズ (AE_999M, AE_004M,
+  no weapon) and マーズ-剣 (AB_998MA_W1, AB_420MA_W1, AB_700MA_W1); which one the close-up uses is not known.
+- Nothing applied: the repo IPS is back to 9e1eae1f (route test build), and the owner's PC has that build again (Set up run).
+  zoom_guard_code.py is kept for the record; do not run it as it is.
