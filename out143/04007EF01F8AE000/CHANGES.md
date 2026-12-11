@@ -11520,3 +11520,25 @@ Found by comparing every hub table and message file against the game's regular r
   script that rebuilds Job.bin from an older backup.
 - Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
 - Not verified: that they now show at the top level (with コマンド名) and whether they also show in the Combat Arts menu.
+
+## Path commands run as Combat Arts from the top-level menu; War Cry range 2 (owner 2026-12-10 test: Dance "an icon (with no icon) flashing unlike the vanilla dance, then the game stalls until i press skip"; War Cry "no map animation fires ... (also revise this to 2 spaces)"; Repair "the generic hands in the air animation, and the game also stalls after"; Shield Ally "hangs afterwards"; untested in game)
+- Logs checked first (ObeliskChamber.log / .log.prev of the test, nxrt.log): frame rate, audio and hitch lines only, no game
+  errors; setup.log's last Set up applied the main IPS (22807 records from all folders, nothing left out).
+- Trace (main.mem, read only): MapUnitCommandMenu::CreateBind 0x1A2D520 makes one item class per skill kind (vfunc +0x2B0 = the
+  Skill 種類 bit, +0x260 = action kind, +0x280 = sequence). The top-level item for a 種類 2 skill with コマンド名 is
+  DirectSkillMenuItem (vtable 0x2168CE0; action 0x12, sequence 0x18): the map-gimmick route of Calm / Throw Feed / Quell
+  Sandstorm (表示 1, no gesture; 表示 bit 0 = the activation popup 0x18FAC60 via 0x80DD80). Its A-press 0x1A336A0 sets no skill in
+  the action. The Combat Arts item (vtable 0x2166428, kind 2; action 5, sequence 0xE) presses through 0x1A30B00, which also sets the
+  action up (0x77B5A0(action +8, unit, 5, 0), skill in [action +0x30] (15 bits), [action +0x34] from vfunc +0x248, action vfunc
+  +0x18). Not traced: the sequences behind 0x12 / 0xE; the stall itself was not found, only the route difference.
+- New p1rec/direct_art_code.py (main IPS, in place, records bak_directart/written.json, 82 words in 0x1000000-0x1400000):
+  0x1A336F0 (in 0x1A336A0 after its three enable checks) -> HK: a skill with 表示 (Skill +0x2F2) bit 1 (gesture; the six path
+  commands have 3 / 7, the game's gimmicks 1) runs the Combat Arts press body with kind 5 / 0xE and the item's skill (+0x54), then
+  the shared tail 0x1A33754; else the original. Second run identical; skill_limit --check ok.
+- War Cry range 1-3 -> 1-2 (owner): war_cry.py SID_FW_鬨の声 効果範囲 / 表示範囲 RID_範囲２, 範囲遠 2 (as SID_熱狂の歌); help "within 2
+  spaces" / 使2格内的敌人. Only those 3 cells and the help text changed. war_cry.py's backup check now compares only rows its backup
+  has (later scripts add rows) and lets later scripts' 所持スキル / 戦技スキル changes through.
+- Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+- Open (needs the in-game test): whether the stall, Dance's blank popup and Repair's gesture are fixed by the route; War Cry's
+  gesture, debuff and taunt; Shield Ally's invisible shielder in the guard scene (the scene's model loading for a side filled by SB
+  was not traced) and the guard not firing every time (not traced: likely sides 2 / 3 already taken by the game's own partner).

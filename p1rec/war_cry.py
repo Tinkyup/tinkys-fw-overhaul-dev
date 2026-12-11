@@ -5,7 +5,7 @@ gesture "A" (Command); "it shouldn't have a in combat animation"; "no need to mo
 Rows (Skill.bin):
   SID_FW_鬨の声           command: clone of SID_FW_リポストの構え (top-level 種類 2 entry, no 必要スキル) with the foe-area
                           targeting of the game's SID_狂騒の歌_３部 (選択方法 4, 選択対象 1, 効果対象 1, 強制装備
-                          IID_特技用妨害, 同時習得 SID_必中攻撃) and range RID_範囲３ (1-3, as SID_治癒の号令).
+                          IID_特技用妨害, 同時習得 SID_必中攻撃) and range RID_範囲２ (1-2, as SID_熱狂の歌; owner 2026-12-10 "revise this to 2 spaces"; was RID_範囲３ 1-3).
                           コマンド名 MID_BtlMenu_Skill_WarCry, BMAPモーション Command (owner's pick "A"), no 戦闘モーション,
                           命中エフェクト Bmap_StatusDown (each foe hit), 演出ボイス BlazeArts1, 発動サウンド SE_ACT_Gambit_ZOC_Appear.
   SID_[e]FW_鬨の声[効果]  clone of SID_[e]冷狂の歌_３部[効果] (the game's timed song status): 物攻 -5, 魔攻 -5, ×速さ 0.75
@@ -33,8 +33,8 @@ JOBS = ['JID_ブリガンド', 'JID_ウォーリアー', 'JID_バトルマスタ
 NOT = ['JID_鍛冶師']   # owner 2026-12-10: "exclude blacksmith" (it had War Cry in the first build)
 CMD = 'MID_BtlMenu_Skill_WarCry'
 T = {'MSID_FW_WarCry': ('MSID_Guard', 'War Cry', '战吼'),
-     'MSID_H_FW_WarCry': ('MSID_H_Guard', "Inflicts Atk-5 and Spd-25% on foes within\n3 spaces until unit's next phase.",
-                          '使3格内的敌人攻击-5，速度-25%。\n（持续到自己的下一个行动阶段）'),
+     'MSID_H_FW_WarCry': ('MSID_H_Guard', "Inflicts Atk-5 and Spd-25% on foes within\n2 spaces until unit's next phase.",
+                          '使2格内的敌人攻击-5，速度-25%。\n（持续到自己的下一个行动阶段）'),
      'MSID_H_R_FW_WarCry': ('MSID_H_R_Def_Avo', 'Atk-5 and Spd-25%.', '攻击-5，速度-25%。')}
 MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'War Cry', '战吼')}
 for _, en, cn in list(T.values()) + list(MENU.values()):
@@ -68,7 +68,7 @@ def cyc(k, j, b):   # u8[] field (schema entry size 1), one value
     struct.pack_into('<HH', S.K.data, a, 1, 1); S.K.set_ptr(a + 8, ('d', arr))
 st(A, 0, 'MSID_FW_WarCry'); st(A, 2, 'MSID_H_FW_WarCry'); st(A, 5, CMD)
 nm(A, 9, 4); nm(A, 10, 1); nm(A, 40, 1); st(A, 124, 'IID_特技用妨害'); ls(A, 119, ['SID_必中攻撃'])
-st(A, 126, 'RID_範囲３'); st(A, 127, 'RID_範囲３'); nm(A, 128, 1); nm(A, 129, 3)
+st(A, 126, 'RID_範囲２'); st(A, 127, 'RID_範囲２'); nm(A, 128, 1); nm(A, 129, 2)   # owner 2026-12-10: "revise this to 2 spaces" (was RID_範囲３, 1-3)
 ls(A, 120, [E1]); st(A, 144, 'Bmap_StatusDown'); st(A, 148, 'Command'); st(A, 150, 'BlazeArts1')
 st(A, 151, 'SE_ACT_Gambit_ZOC_Appear'); assert not S.get(A, 147)
 st(E1, 0, 'MSID_FW_WarCry'); st(E1, 2, 'MSID_H_R_FW_WarCry'); ls(E1, 3, [])
@@ -110,10 +110,15 @@ for s in (['skill_tiers_fix.py'], ['check_class_abilities.py', R]):
 # ---- checks against the backups: only the planned rows changed
 B, N = SK(BK + 'GameData_Skill.bin'), SK(G + 'Skill.bin')
 row = lambda X, k: [X.get(k, i) for i in range(len(X.F))]
-diff = [k for k in N.rows if k not in B.rows or row(N, k) != row(B, k)]
+# rows added after the backup by later scripts (repair.py, duel.py, shield_ally.py, ...) are theirs: only rows that the backup
+# has are compared, plus this script's own new rows
+diff = [k for k in N.rows if (k in B.rows and row(N, k) != row(B, k)) or (k not in B.rows and k in (A, E1, TM, UM))]
 assert set(diff) <= {A, E1, TM, UM}, diff
 print('Skill rows new / changed vs backup:', diff)
 BJ, NJ = SK(BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
 jd = [k for k in NJ.rows if [NJ.get(k, i) for i in range(len(NJ.F))] != [BJ.get(k, i) for i in range(len(BJ.F))]]
-assert set(jd) <= set(JOBS), jd   # Blacksmith: back to its backup row
+# later command scripts change only 所持スキル (14) / 戦技スキル (19) of their own classes
+other = [k for k in jd if k not in JOBS and any(NJ.get(k, i) != BJ.get(k, i) for i in range(len(NJ.F)) if i not in (14, 19))]
+assert not other, other
+assert all(NJ.get(k, i) == BJ.get(k, i) for k in JOBS for i in range(len(NJ.F)) if i not in (14, 19)), 'War Cry classes: other fields'
 print('Job rows changed:', jd)
