@@ -35,6 +35,17 @@ set-up: HB at 0x110BC08 'tbnz w9, #6, 0x110BC2C' (start: 0x40 -> CmdBtlZoomIn): 
 0x110BC0C (0x1020 / 0x110 / bit 1 / bit 7, else BMapZoomIn); HZ: with the marker, go straight to 0x110BE10 (BMapZoomOut), no
 0x110CE70. Not traced: whether the 0x40 character set-up needs the command-battle camera. Previous version kept as
 shield_scene_code.before_bmappair.py.
+Owner 2026-12-10 test of the map-camera pair: "guard - map camera hangs the round , invisible guard again / cant you move this dungeon
+guard sequence to map camera??". So the command-battle camera is needed for the shielder.
+Traced (main.mem, read only): the three openers / closers run step lambdas (vtable +0x30): BMapZoomIn 0x110C1F0 sets the display mode
+[0x2219380] = 3 and calls 0x7C9360 (applies the mode), and +1 on the map-busy counter [[0x220D130]+8]+8; BMapZoomOut 0x110C660 sets
+the mode back to 1, calls 0x7C9360 and -1 on that counter; CmdBtlZoomIn 0x110D9C0 calls 0x110CF60(1), sets the mode to 3 and +1 on the
+hide counter [[0x2243630]+0x278], but does not touch the map-busy counter; 0x110CE70 undoes 0x110CF60 and the hide counter only. So:
+after CmdBtlZoomIn + 0x110CE70 the mode stays 3 (inferred: the gridless map without HP bars of the first test), and BMapZoomOut after
+CmdBtlZoomIn drops the map-busy counter below its start (inferred: the black screen).
+Fix: HB removed (the start is CmdBtlZoomIn again, as in the first test where the guard showed). HZ with the marker: call 0x110CE70,
+then, like BMapZoomOut's first step, if the mode is not 1, set it to 1 and call 0x7C9360; no counter change, no BMapZoomOut. Previous
+version shield_scene_code.before_moderestore.py. Not traced: whatever else the dungeon does after its guard battle.
 Run after the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -61,23 +72,22 @@ import gapasm, fwsw
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 chk(0x1109898, 'ldr w9, [x20, #0x2c0c]'); chk(0x110989c, 'tbnz w9, #0x10, #0x110a6a0'); chk(0x110a6a0, 'orr w8, w8, #0x40')
-chk(0xef7b90, 'strb w8, [x19, #0x612]'); chk(0x10f5490, 'b #0x110ce70'); chk(0x11290fc, 'fmov s1, w10'); chk(0x1129050, 'movk w10, #0x461c, lsl #16'); chk(0x1128fb4, 'mov x19, x0'); chk(0x1129174, 'mov x19, x0'); chk(0x10b29c4, 'add x8, x8, #0x6d8'); chk(0x10f5444, 'ldr x8, [x8, #0x4a8]'); chk(0x10f53b0, 'ldr x20, [x20, #0x488]'); chk(0x10f54f0 + 0x14, 'b #0x110be10'); chk(0x1109a7c, 'bl #0x1109370'); chk(0x110bc04, 'ldr w9, [x8, #0x70]'); chk(0x110bc08, 'tbnz w9, #6, #0x110bc2c'); chk(0x110bc2c, 'b #0x110ccc0'); chk(0x110bc0c, 'mov w10, #0x1020')
+chk(0xef7b90, 'strb w8, [x19, #0x612]'); chk(0x10f5490, 'b #0x110ce70'); chk(0x11290fc, 'fmov s1, w10'); chk(0x1129050, 'movk w10, #0x461c, lsl #16'); chk(0x1128fb4, 'mov x19, x0'); chk(0x1129174, 'mov x19, x0'); chk(0x10b29c4, 'add x8, x8, #0x6d8'); chk(0x10f5444, 'ldr x8, [x8, #0x4a8]'); chk(0x10f53b0, 'ldr x20, [x20, #0x488]'); chk(0x10f54f0 + 0x14, 'b #0x110be10'); chk(0x1109a7c, 'bl #0x1109370'); chk(0x110c690, 'mov w9, #1'); chk(0x110c698, 'bl #0x7c9360'); chk(0x110d9f8, 'bl #0x7c9360'); chk(0x110bc04, 'ldr w9, [x8, #0x70]'); chk(0x110bc08, 'tbnz w9, #6, #0x110bc2c'); chk(0x110bc2c, 'b #0x110ccc0'); chk(0x110bc0c, 'mov w10, #0x1020')
 C = [('L', 'HK'), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
      ('L', 'BK'), 'b @0x110989c',
      ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
      'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
-     'b @0x110be10',
+     'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl @0x110ce70', 'adrp x8,0x2219000', 'ldr w9,[x8,#0x380]', 'cmp w9,#1', 'b.eq {Z1}',
+     'mov w9,#1', 'str w9,[x8,#0x380]', 'bl @0x7c9360', ('L', 'Z1'), 'ldp x29,x30,[sp],#0x20', 'ret',
      ('L', 'Z0'), 'b @0x110ce70',
      ('L', 'HS'), 'fmov s1,w10', 'ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S0}',
      'movz w16,#0x3fc0,lsl #16', 'fmov s1,w16',
-     ('L', 'S0'), 'b @0x1129100',
-     ('L', 'HB'), 'and w16,w9,#0x40', 'cbz w16,{B1}', 'ldr w16,[x8,#0x74]', 'and w16,w16,#0x80000000', 'cbnz w16,{B1}', 'b @0x110ccc0',
-     ('L', 'B1'), 'b @0x110bc0c']
+     ('L', 'S0'), 'b @0x1129100']
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None
-code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); assert cover(0x110bc08) is None; code[0x110bc08] = b(0x110bc08, labels['HB'], False); new = {}
+code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new)
@@ -85,4 +95,4 @@ sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]
 assert not _hit, ('records on ObeliskChamber sites', _hit)
 wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS', 'HB')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS')}, 'words', len(code))

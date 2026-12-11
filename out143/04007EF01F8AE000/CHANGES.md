@@ -11716,3 +11716,15 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/repair_motion_test.py (backup bak_repairmotiontest/Skill.bin): SID_FW_修理 BMAPモーション 'Dance' -> 'Thanks' (vanilla gesture).
   A bow means the gesture route works and the custom forge clip fails; the banner again means Repair's gesture comes from elsewhere.
   Revert with --revert after the test. Diff: 1 cell. package.sh release rc 0, 4 x "problems [] 0". Skill.bin md5 6fd879cd4c1e57483df045acd687febb.
+
+## Shield Ally guard scene, fourth try: guard camera back, map display mode restored (owner 2026-12-10: "guard - map camera hangs the round , invisible guard again / cant you move this dungeon guard sequence to map camera??"; untested in game)
+- Traced (main.mem): BMapZoomIn's step 0x110C1F0 sets display mode [0x2219380] = 3 (0x7C9360 applies it) and +1 on the map-busy
+  counter [[0x220D130]+8]+8; BMapZoomOut's step 0x110C660 sets mode 1 and -1 on that counter. CmdBtlZoomIn's step 0x110D9C0 sets mode 3,
+  0x110CF60(1) and +1 on the hide counter [[0x2243630]+0x278], without the map-busy counter; 0x110CE70 undoes 0x110CF60 and the hide
+  counter but leaves mode 3. Inferred: mode 3 left over = the gridless map without HP bars (first test); BMapZoomOut after CmdBtlZoomIn =
+  map-busy counter below its start = the black screen / hang (second and third tests).
+- p1rec/shield_scene_code.py (previous shield_scene_code.before_moderestore.py; 60 words): HB removed (start = CmdBtlZoomIn again, the
+  setup in which the shielder showed); HZ with the marker: 0x110CE70, then if mode != 1: mode = 1 and 0x7C9360 (BMapZoomOut's first step
+  without its counter change). Disassembly checked; second run identical; skill_limit_code.py --check ok.
+- Not traced: anything else the dungeon flow does after its guard battle.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 4fd11da4987fa4f7575b220eb6380f89.
