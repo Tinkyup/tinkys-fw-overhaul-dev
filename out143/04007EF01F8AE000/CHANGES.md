@@ -11933,3 +11933,6 @@ Found by comparing every hub table and message file against the game's regular r
   戦闘モーション 'Dance', Majidi uses War Cry with no foe in range: banner, sparks, control back about 1.4 s after confirming, no
   gesture made out. This does not tell the two cases apart (his class may have no Dance clip), so the 'Dance'-only reading
   above is still not verified. The writer of the +0x2C0E flag byte was searched for (orr #0x800000, byte stores) and not found.
+- CORRECTION (owner, 2026-12-11, a few minutes later): "Sorry I worded wrong, she was holding an axe". So on this build the
+  forge hammer does NOT show during Repair: Orchel hammers with the axe. H3a either is not reached for the model that plays the
+  hammering (no look request through 0x7EC460 at that time) or does not match. The line above that calls it confirmed is wrong.
