@@ -11569,3 +11569,18 @@ Found by comparing every hub table and message file against the game's regular r
   Dance did after the arts list), then plays the art's map gesture; commands with no target candidate go straight to the action.
 - Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
 - Still open: Shield Ally's invisible shielder in the guard scene and the guard not always firing.
+
+## Shield Ally guard scene: use the game's guard-scene mode (owner 2026-12-10: "when the unit blocks the hit, the unit is invisible"; experiment, untested in game)
+- Trace (main.mem, read only): 0x11095C0 copies all four battle sides into the combat scene info and 0x108BAC0 builds a
+  CombatCharacter for each filled one, so the shielder's character is made. The game's own guard battles (dungeon path
+  0xEF7600: side 2 state 3 at 0xEF7B90, battle +0x2C0C |= 0x10088 at 0xEF7CA4) carry bit 16, which 0x11095C0 turns into scene
+  flag 0x40 (0x110989C -> 0x110A6A0); the combat scene checks it in about 18 places. Shield Ally's battles are ordinary map
+  battles without it. Not traced: what each check does, so this is the closest match to the game's guard scene, not a
+  verified cause.
+- New p1rec/shield_scene_code.py (main IPS, in place, records bak_shieldscene/written.json, 17 words): 0x1109898 -> HK: when
+  side 2 or 3 has state 3 and a unit, OR bit 16 into the register copy only (scene flag 0x40); the battle data and the battle
+  rules that read bit 16 (0x794B48 / 0x795814 / 0x7A25A4 / 0x7A3310) are unchanged. Second run identical; skill_limit ok.
+- Guard not always firing: not reproduced from the code. SB pairs only when the defender (side 0 / 1) holds a 護k marker and
+  its 盾k holder is not in the battle itself; GS refuses a pair when either unit already holds a marker (the command is still
+  used). Needs the owner's exact case.
+- Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
