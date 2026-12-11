@@ -11711,3 +11711,8 @@ Found by comparing every hub table and message file against the game's regular r
 - Not known: which earlier change (有効行動 4095 or 表示 bit 2) made the debuff work; if it stops, bit 2 is the suspect. Taunt not
   confirmed by the owner yet.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. Skill.bin md5 636bf17017006bbe9f821e4a465435c8.
+
+## TEMPORARY Repair gesture diagnostic (owner 2026-12-10: Repair "just plays a regular banner animation" on Orhel, "even with axe equipped its the same issue", no forge hammer shown; untested in game)
+- p1rec/repair_motion_test.py (backup bak_repairmotiontest/Skill.bin): SID_FW_修理 BMAPモーション 'Dance' -> 'Thanks' (vanilla gesture).
+  A bow means the gesture route works and the custom forge clip fails; the banner again means Repair's gesture comes from elsewhere.
+  Revert with --revert after the test. Diff: 1 cell. package.sh release rc 0, 4 x "problems [] 0". Skill.bin md5 6fd879cd4c1e57483df045acd687febb.
