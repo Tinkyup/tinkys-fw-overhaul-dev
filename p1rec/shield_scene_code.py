@@ -11,13 +11,16 @@ side 2 or side 3 has state 3 (+0x12) and a unit (+0x18), OR 0x10000 into the loa
 changed, so the battle rules that read bit 16 at 0x794B48 / 0x795814 / 0x7A25A4 / 0x7A3310 are untouched). Back to 0x110989C.
 Owner 2026-12-10 test: "Guarding animation works but the shielder glitches when walking away - after battle the combat view
 also looks completely different with no info displayed anymore - map is no longer in grids and unit hp no longer show".
-Traced (main.mem, read only): the scene's sequence picker 0x110BBF0 (called from 0x10F4488) reads scene flags [[0x222C860]+8]
-+0x70 and with bit 6 (0x40) builds the command-battle camera sequence 0x110CCC0 ("CmdBtlZoomIn") instead of the map one
-0x110BC60 ("BMapZoomIn"), so our flag sent the battle through the dungeon camera and back. Fix: HK also sets a marker, bit 31 of
-scene info +0x74 (zeroed with +0x70 at 0x1109638; the game's reads of [[0x222C860]+8]+0x74 found use bits 10-12 and the low
-byte only, not a proof that bit 31 is free); HE at 0x110BC04 'ldr w9, [x8, #0x70]' clears bit 6 in the loaded value when the
-marker is set, so our guard battles take the map camera; the other bit-6 checks in the scene still see it. Previous version:
-shield_scene_code.before_zoom.py.
+Traced (main.mem, read only): flag 0x40 picks the command-battle camera at both ends of the scene. Start: 0x110BBF0 (from 0x10F4488)
+builds 0x110CCC0 "CmdBtlZoomIn" instead of 0x110BC60 "BMapZoomIn". End: 0x10F5390 with (flags & 0x2040) == 0x40 tail-calls
+0x110CE70 (undoes the command-battle state: 0x110CF60(0), the hide counter [[0x2243630]+0x278]) and builds no zoom-out; a map
+battle instead goes to 0x110BE10, which builds "BMapZoomOut". So after our guard battle the map never got its zoom-out back.
+A first fix (owner test: "the shielder is invisible, and scene hangs after a shield is triggered") forced BMapZoomIn at the start
+while the end still took 0x110CE70: reverted (shield_scene_code.before_zoomout.py has it).
+Fix: HK also sets a marker, bit 31 of scene info +0x74 (zeroed with +0x70 at 0x1109638; the game's reads of that word through
+[[0x222C860]+8] use bits 10-12 and the low byte only, not a proof that bit 31 is free). HZ at 0x10F5490 'b 0x110CE70': with the
+marker, call 0x110CE70 and then go on to 0x110BE10 (the map battle's zoom-out); without it, unchanged. Not traced: whether
+BMapZoomOut expects state that only BMapZoomIn sets up.
 Run after the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -44,16 +47,18 @@ import gapasm, fwsw
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 chk(0x1109898, 'ldr w9, [x20, #0x2c0c]'); chk(0x110989c, 'tbnz w9, #0x10, #0x110a6a0'); chk(0x110a6a0, 'orr w8, w8, #0x40')
-chk(0xef7b90, 'strb w8, [x19, #0x612]'); chk(0x110bc04, 'ldr w9, [x8, #0x70]'); chk(0x110bc08, 'tbnz w9, #6, #0x110bc2c'); chk(0x1109a7c, 'bl #0x1109370')
+chk(0xef7b90, 'strb w8, [x19, #0x612]'); chk(0x10f5490, 'b #0x110ce70'); chk(0x10f5444, 'ldr x8, [x8, #0x4a8]'); chk(0x10f53b0, 'ldr x20, [x20, #0x488]'); chk(0x10f54f0 + 0x14, 'b #0x110be10'); chk(0x1109a7c, 'bl #0x1109370')
 C = [('L', 'HK'), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
      ('L', 'BK'), 'b @0x110989c',
-     ('L', 'HE'), 'ldr w9,[x8,#0x70]', 'ldr w16,[x8,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{E1}', 'and w9,w9,#0xffffffbf',
-     ('L', 'E1'), 'b @0x110bc08']
+     ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
+     'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
+     'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str x0,[sp,#0x10]', 'bl @0x110ce70', 'ldr x0,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'b @0x110be10',
+     ('L', 'Z0'), 'b @0x110ce70']
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
-assert cover(0x1109898) is None and cover(0x110bc04) is None
-code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x110bc04] = b(0x110bc04, labels['HE'], False); new = {}
+assert cover(0x1109898) is None and cover(0x10f5490) is None
+code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new)
@@ -61,4 +66,4 @@ sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]
 assert not _hit, ('records on ObeliskChamber sites', _hit)
 wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HK', 'HE')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HK', 'HZ')}, 'words', len(code))

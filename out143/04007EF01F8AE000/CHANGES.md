@@ -11643,3 +11643,16 @@ Found by comparing every hub table and message file against the game's regular r
   patched memory; second run identical; skill_limit_code.py, --check ok. ORDER: in place, after the other in-place code scripts, then
   skill_limit_code.py.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 f9dcdd191d15753c07786f9c466f1a6f.
+
+## Fix: Shield Ally guard scene, second try (owner 2026-12-10 test of the map-camera fix: "Shield ally back to before, the shielder is invisible, and scene hangs after a shield is triggered"; untested in game)
+- Cause of the regression (traced, main.mem): flag 0x40 picks the command-battle path at both ends of the combat scene. The start
+  (0x110BBF0) builds "CmdBtlZoomIn" (0x110CCC0); the end (0x10F5390, (flags & 0x2040) == 0x40) tail-calls 0x110CE70, which undoes
+  the command-battle state (0x110CF60(0), hide counter [[0x2243630]+0x278]) and builds no zoom-out. The previous fix forced
+  "BMapZoomIn" at the start but the end still took 0x110CE70: shielder invisible, hang. A map battle ends with 0x110BE10, which
+  builds "BMapZoomOut": that is what our guard battles were missing (inferred cause of the gridless map / missing HP bars).
+- Fix (p1rec/shield_scene_code.py, previous shield_scene_code.before_zoomout.py; 42 words): HE removed (start back to CmdBtlZoomIn as in
+  the first experiment); marker (scene info +0x74 bit 31) kept; new HZ at 0x10F5490 'b 0x110CE70': with the marker, call 0x110CE70
+  and then go on to 0x110BE10 (BMapZoomOut); without it unchanged. Disassembly checked on the patched memory; second run identical;
+  skill_limit_code.py, --check ok.
+- Not traced: whether BMapZoomOut needs state that only BMapZoomIn sets up; the shielder's "glitch when walking away".
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 f9ae91e03d7a62106b536a26b35414c7.
