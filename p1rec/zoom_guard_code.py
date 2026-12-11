@@ -49,10 +49,12 @@ h = 0
 for ch in b'GuardLoop': h = (h * 31 + ch) & 0xffffffff
 assert h == 0x6c4e9ec9
 DMG = 0
-for ch in b'DamageB': DMG = (DMG * 31 + ch) & 0xffffffff
+for ch in os.environ.get('ZOOM_GUARD_CLIP', 'DamageB').encode(): DMG = (DMG * 31 + ch) & 0xffffffff
 C = [('L', 'ZG'), 'ldr x8,[x20,#0xf0]', 'cbz x8,{z}', 'ldr x0,[x8,#0xa8]', 'cbz x0,{z}', 'bl @0x81f560',
      'movz w9,#0x9ec9', 'movk w9,#0x6c4e,lsl #16', 'cmp w0,w9', 'b.ne {z}', 'str w9,[x19,#0x70]', 'b @0xfce3e8',
      ('L', 'z'), 'str wzr,[x19,#0x70]', 'b @0xfce3e8']
+if os.environ.get('ZOOM_GUARD_ALWAYS'):   # TEMPORARY diagnostic: every close-up keeps +0x70 = GuardLoop
+    C = [('L', 'ZG'), 'movz w9,#0x9ec9', 'movk w9,#0x6c4e,lsl #16', 'str w9,[x19,#0x70]', 'b @0xfce3e8']
 # HZ: the caller's start motion right after 0xFCE280(viewer, 1): x19 = viewer, x0 = controller, w1 = IdleStart / 0xBE524B72
 if os.environ.get('ZOOM_GUARD_TEST2'):   # TEMPORARY diagnostic: every close-up starts DamageB
     C += [('L', 'HZ'), 'movz w1,#%#x' % (DMG & 0xffff), 'movk w1,#%#x,lsl #16' % (DMG >> 16), 'b @0x1097fc0']

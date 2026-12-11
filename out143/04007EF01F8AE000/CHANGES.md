@@ -12023,3 +12023,37 @@ Found by comparing every hub table and message file against the game's regular r
   three combat scenes with Mazu himself against foes, the foe's damage shown as 0 and Mazu still at 125 HP at the end.
   No hang, no invisible unit, the map view was normal afterwards. NOT established: whether the first scene was the redirected
   attack or a plain attack on Tobias, whether a guard / intercept sequence plays, and the pose and facing in it.
+
+## Path commands on build 6725be7e, tested on the owner's PC by me (2026-12-11, afternoon): Shield Ally scene and facing, Duel, Riposte close-up diagnostics
+Owner 2026-12-11: "in the scene when a foe attacks the shielded ally, cant you test it?", "choose any war monk or the godhand?",
+"why is bakania's shield facing mazu ???? it should face the direct of the enemies". Slot 007, battle restarted from System, units
+Mazu, Majidi, Orchel, Tobias (英勇骑士), Troia (武僧). No save made. Images in /mnt/project-files/pathcmd_test/.
+- Shield Ally facing, reproduced with Tobias (2 runs): in the target select he already faces Mazu; after confirm he turns on the spot
+  and ends facing Mazu again. So the shielder faces the ALLY, not the foes: the owner's report is confirmed. NOT fixed. Searched
+  (main.mem, read only) and not found yet: the code that turns the unit toward the target. Read and ruled out as the turn:
+  0x7B7B00 (the 0x96F710 call takes two positions and the skill's 発動エフェクト), 0x7BAE60 / 0x76F150 (motion only), 0x820D60 and
+  0x76C860 (tile placement). Unverified guess: the target select itself turns the unit.
+- Shield Ally when a foe attacks the shielded ally (2 runs, same moves: turn 2, Mazu forward and Wait, Tobias below him, 守护 on Mazu):
+  - Run 1 (frames 2 s apart): thief with a lance against Tobias himself (128 -> 118 -> 71). Then a bow thief against Mazu: forecast
+    damage on Mazu 0, Mazu still 125. Tobias read at 14 / 128 at the next player phase.
+  - Run 2 (frames about 0.3 s apart): bow thief on Mazu "MISS", second bow thief "MISS", then a melee thief hits Mazu: the scene
+    shows Mazu as the defender, Tobias on his horse standing BEHIND / beside Mazu, and "NO DAMAGE" on Mazu
+    (shield_ally_scene_no_damage.png). Mazu 125 / 125 after the phase, Tobias 14 / 128.
+  - So: the shielded ally takes no damage and the shielder loses HP (numbers), and the shielder's model is in the scene. NOT seen:
+    the shielder stepping in front and taking the hit (the owner's "intercepting ... like the dungeon guard sequence"). No hang, no
+    invisible unit, map normal afterwards. Not verified: that the shielder's loss is half (Tobias lost 57 after his own fight in both
+    runs; how many strikes that covers was not counted).
+- Duel (决斗), first run: on Troia's menu, greyed with no foe adjacent, usable next to a thief. The forecast window opens; on confirm
+  the action stays on the map, Troia changes stance for a moment with a flash on both units, the thief gets a status icon, Troia
+  greys out. No hang (troia_duel_map.png, seen from behind him). Not tested: the duel rules in the following phases.
+- Riposte close-up (right stick up), diagnostics only, nothing kept. p1rec/zoom_guard_code.py got two TEMPORARY switches
+  (ZOOM_GUARD_CLIP = clip name for the ZOOM_GUARD_TEST2 start motion, ZOOM_GUARD_ALWAYS = +0x70 always GuardLoop); still "do not run".
+  - Read (main.mem): 0x1097FC0(ctrl, hash, ...) is the start-motion function; IdleLoop is replaced by [ctrl+0x70] when that is set
+    (0x109815C); with [ctrl+0x58] = 1 IdleLoop / IdleStart become IdleDLoop / IdleDStart (0x10981A4..). The close-up's hashes
+    0xDDBB78CE / 0xBE524B72 are IdleStart / IdleDStart (AnimSet.bin slot names). 0x96D69904 = BmapOnslaught1.
+  - Build adc499d9 (start motion at 0xFCC7C0 = Attack1 for every close-up): Majidi swings his axe in the close-up, then idles. So that
+    controller DOES drive the model seen in the close-up (the 2026-12-11 morning note "does not follow that controller" was wrong).
+  - Build 98da43fd (start motion = GuardLoop and +0x70 = GuardLoop, for every close-up): Mazu, seen from behind and after rotating:
+    one frame with the sword raised right after entering, then the regular idle. Majidi: regular idle. Not known: whether that one
+    frame is GuardLoop or part of the normal entry; what puts the regular idle back. NOT fixed.
+  - The owner's PC is back on 6725be7e (Set up run, "ready (232 s)").
