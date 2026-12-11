@@ -17,7 +17,7 @@ for f in sorted(glob.glob(HERE + 'skill_limit/*.json')):
     for e in json.load(open(f, encoding='utf-8')):
         a = int(e['addr'], 0) - 0x7100000000; v = (int(e['old'], 0), int(e['new'], 0)); assert W.get(a, v) == v and g(a) == v[0], hex(a); W[a] = v
 assert len(W) == 4655
-OWN = {'reqmerge': 2, 'undyingstock': 8, 'pslots': 3, 'abilview': 1, 'react': 2, 'tierdrop': 4, 'blinkmove': 1, 'redirect': 3, 'beckon': 2, 'closecall': 1, 'spread': 1, 'keepgear': 1, 'warcrytaunt': 5, 'repairhammer': 6}
+OWN = {'reqmerge': 2, 'undyingstock': 8, 'pslots': 3, 'abilview': 1, 'react': 2, 'tierdrop': 4, 'blinkmove': 1, 'redirect': 3, 'beckon': 2, 'closecall': 1, 'spread': 1, 'keepgear': 1, 'warcrytaunt': 5, 'repairhammer': 5}
 OTHER = {'ocycle': 1, 'pswoutc': 3, 'gateeishet': 3}
 def load(p):
     c = open(p, 'rb').read(); q = 5; r = {}; assert c[:5] == b'IPS32'

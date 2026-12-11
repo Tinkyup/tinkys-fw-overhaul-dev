@@ -11936,3 +11936,31 @@ Found by comparing every hub table and message file against the game's regular r
 - CORRECTION (owner, 2026-12-11, a few minutes later): "Sorry I worded wrong, she was holding an axe". So on this build the
   forge hammer does NOT show during Repair: Orchel hammers with the axe. H3a either is not reached for the model that plays the
   hammering (no look request through 0x7EC460 at that time) or does not match. The line above that calls it confirmed is wrong.
+
+## Path command scene: why only 'Dance' plays, and second hammer / gesture TEST (2026-12-11)
+- Owner on the build above: Orchel hammers with the axe; "Majide makes no gesture" on War Cry.
+- Read in main.mem: the command path ends at 0x7B4244 'mov w1, #1 / mov w2, #1 / b 0x7BAA40'. 0x7BAA40(seq, w1, w2) puts w1 into
+  bit 23 and w2 into bit 24 of [seq+0x2CBC] (0x7BAA5C..0x7BAA90); the object the scene reads is seq+0xB0 (x21 = x0 + 0xB0), so that
+  is its +0x2C0C word and bit 23 is bit 7 of byte +0x2C0E. 0x11097B4 turns it into scene flag 0x8000, and with that flag both
+  戦闘モーション readers pass only the hash of 'Dance' (0x10AFBEC, 0x110A340; entry above). The other caller, 0x7B3D0C, passes
+  w1 = 1 / w2 = 0. So on this route 計略 / 守備 never play: this is why War Cry, Duel, Shield Ally and Riposte show no gesture.
+- 0x81F860's argument is the unit itself (0x6DF5F4 passes the unit whose items are at +0x33C), so the action record's actor
+  (0x6EC380([0x220D168]+8)) can be given to it directly.
+- p1rec/repair_hammer_code.py, second version (H3a removed; H1 unchanged and still not reached on this route):
+  - HKB: 0x110A340 'b.ne 0x110A424' -> b HKB. Hash 'Dance' and the scene's skill ([x24+8]) is SID_FW_修理: the actor is
+    remembered with the IID_デモ_ハンマー row and 0x81F860(actor) is called. Hash 'Command' / 'GuardStart' and the skill is
+    SID_FW_鬨の声 / SID_FW_決闘 / SID_FW_盾の守り / SID_FW_リポストの構え: goes on at 0x110A344 like 'Dance'. Else 0x110A424 as before.
+  - HKA: 0x10AFBEC 'tbnz w10, #7, 0x10AFE18' -> b HKA: same four commands (skill row [x21+8]) with 'Command' / 'GuardStart'
+    go on at 0x10AFBF0; everything else as before.
+  - H2 (0x81FB60): the remembered unit plays 'Dance' -> seen; a later other motion -> forget, 0x81F860 (axe back).
+  - H3 (0x7EC58C): the remembered unit (or [unit+8]) gets the hammer row; no action-record test any more.
+  - 423 words, gap window 0xA00000-0x1000000 (0xA00000-0xAFF000 alone ran out). HK1 0xA5CD0C, HK2 0xA76428, HK3 0xA86970,
+    HKA 0xEE5B10, HKB 0xAF4290. Second run identical. skill_limit_code.py OWN 'repairhammer' 6 -> 5, run after, --check ok.
+    IPS md5 6c391c281df8933059d825b5c18aaab5. package.sh release: 4 x "problems [] 0", rc 0, sites 0 problems.
+- NOT read: whether 0x81F860 rebuilds at once at that point (it returns early while [[0x216B020]]+8]+8 > 0 or unit +0x1A3 bit 3),
+  whether the hammering runs on the map model, whether it goes through 0x81FB60 (if not, the hammer stays until the battle is
+  reloaded), and whether 'Command' / 'GuardStart' pass the later checks of the two readers (hash set 0x2275910, actor entry).
+- First run in game (owner's PC, Set up with this IPS, slot 007, Restart battle): War Cry (Majidi, no foe in range) and Repair
+  (Orchel on Mazu) both run to the end, no hang or crash; War Cry is over about 1.7 s after confirming, as before. On my
+  captures the models are too small to tell a gesture or the hammer: NOT confirmed either way. Riposte, Duel and Shield Ally
+  not run on this build. The owner is asked to look.
