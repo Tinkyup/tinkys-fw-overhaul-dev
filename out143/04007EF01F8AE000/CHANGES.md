@@ -12077,3 +12077,19 @@ Mazu, Majidi, Orchel, Tobias (英勇骑士), Troia (武僧). No save made. Image
   direction; the attack scene with this build; other skills' facing (the hook returns the original position for them: read, not
   tested separately beyond Tobias's own move and the map behaving normally).
 - Still open: the shielder stepping in front of the ally in the attack scene.
+
+## Shield Ally scene: why the shielder does not step in front (2026-12-11, evening; code read only, nothing changed)
+- Read (main.mem): the scene's guard actions are built at 0x10B27B0 for a step with the guard bit (step +4 bit 1), for the character of
+  slot step +0xC. 0x11095C0 sets step +8 = the striking slot and step +0xC = the struck main slot (0x110A04C..0x110A058: 1 for
+  strikers 0 / 2, 0 for 1 / 3). The action's character A = [that character +0xC8] (taken to be the character itself: its queue is at
+  +0xC0 / +0xE8; not proven). ActionWaitCoGuard 0x1129640: partner P = slot table 0x1BEBAC8 (0<->2, 1<->3); P plays BackStep; the
+  destination stored in step +0x20 is P's position (+ A's offset from 0x1087BF0). ActionCoGuard start 0x1129830 moves A there; its
+  update 0x1129AF0 has P BackStep when A is within 0.5, then A plays GuardLoop (0x6C4E9EC9) and DamageN (0xB8DB7A9F) at the hit.
+- So in the game's guard sequence the GUARD is the struck main side (0 / 1) and the state-3 partner side (2 / 3) is the PROTECTED
+  unit that steps back. Shield Ally (duel_code.py SB) has it the other way round: the ally is the struck side and the shielder is the
+  state-3 partner. That matches what the 2026-12-11 afternoon test showed (the ally stays in front with "NO DAMAGE", the shielder
+  stands behind / beside). Not verified in game: which model plays GuardLoop.
+- Fix that follows the game's roles (NOT built, needs the owner's approval because it changes how the ability fights): in SB put the
+  shielder on the struck side and the ally on the partner side with state 3; the guard rule 0x7974F4 then halves the damage on the
+  shielder instead of zeroing it. Consequences: hit / damage / counterattack are the shielder's, deaths go through the game's normal
+  side 0 / 1 path (GH / CM / DH / PH pending-death code no longer needed).
