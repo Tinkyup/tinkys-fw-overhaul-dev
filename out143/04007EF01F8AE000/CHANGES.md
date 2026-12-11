@@ -12006,3 +12006,7 @@ Found by comparing every hub table and message file against the game's regular r
 - Not tested: a second Repair in the same battle, Repair by another Blacksmith, the next turn, a Blacksmith with a tome
   equipped, Repair with battle animations in other camera modes. Which call does the restore (and so how long after the
   hammering the axe returns) was not read. Sound still not verified (entry above).
+- War Cry on the fourth version (Majidi moved one tile toward the camera, no foe in range; 1 run, live zoom captures): idle before
+  = axe hanging at his side; after confirming, two frames about 1 s apart show the arm and axe held out to his side, with the
+  flash between them = a pose other than the idle plays. Which clip it is ('Command' is what the hook lets through) was not
+  identified from the capture. Duel and Shield Ally still not run.
