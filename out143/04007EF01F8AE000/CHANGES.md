@@ -11618,3 +11618,15 @@ Found by comparing every hub table and message file against the game's regular r
   patched memory; second run identical; skill_limit_code.py, --check ok.
 - The shielder's "glitch when walking away" was not traced separately (may be the same camera route).
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+
+## Path commands play their map gesture with combat animations on (owner 2026-12-10: "Repair - Animation is STILL not the forge animation with hammer?", "War Cry - not taking effect, enemies are also not taunted"; untested in game)
+- Traced (main.mem): a skill action's map gesture (0x7BAE60) is played by 0x7B7B00 / 0x7B7090 only when the skill's 表示 (+0x2F2)
+  has bit 9 (0x200) or the battle is in map mode ([seq+0x59F8], from 0x825CD0 at 0x7B260C). Every vanilla map-gesture skill has
+  it (all 種類 3 Specials 0x207, the 種類 2 songs 0x207, the tribal songs 0x201), and so does the mod's SID_FW_熱狂の歌（マーナ）,
+  which runs through the same Combat Arts flow; the five path commands had 3.
+- New p1rec/cmd_mapmotion.py (Skill.bin, in place, backup bak_cmdmapmotion/Skill.bin, diffed against it): 表示 3 -> 0x203 on
+  SID_FW_リポストの構え, SID_FW_鬨の声, SID_FW_修理, SID_FW_決闘, SID_FW_盾の守り (5 cells, nothing else). SID_踊る unchanged. Run it
+  after war_cry.py / repair.py / duel.py / shield_ally.py / the Riposte script when those are rerun. Second run identical.
+- War Cry's effect and taunt: cause not found. Not traced: whether bit 9 changes how its debuff is granted (combat-log grant
+  0x79A6C0 per battle side). Needs the owner's retest.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
