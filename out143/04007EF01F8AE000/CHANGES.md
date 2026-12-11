@@ -11689,3 +11689,14 @@ Found by comparing every hub table and message file against the game's regular r
 - Not traced: that the 5 callers are all the target pickers (inferred from Dance using the same case).
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 658eee9e804bd6d70d952d3c4a3ae2a9,
   Skill.bin md5 ef9468c6a632ac4764abbd0e2997f864.
+
+## Shield Ally guard scene, third try: map camera at both ends (owner 2026-12-10: "guading still does not work properly. goes into black screen"; untested in game)
+- Inferred cause (not traced): the guard battle opened with CmdBtlZoomIn (scene flag 0x40) and closed with 0x110CE70 + BMapZoomOut,
+  a mismatched pair.
+- Fix (p1rec/shield_scene_code.py, previous shield_scene_code.before_bmappair.py; 57 words): with the marker (scene info +0x74 bit
+  31), the start no longer takes CmdBtlZoomIn: HB at 0x110BC08 'tbnz w9, #6, 0x110BC2C' goes on to the map checks at 0x110BC0C
+  (BMapZoomIn for an ordinary map battle); HZ at the end goes straight to 0x110BE10 (BMapZoomOut), no 0x110CE70. Scene flag 0x40 stays
+  set for the character set-up (the shielder's visibility). Unmarked battles unchanged. Disassembly checked; second run identical;
+  skill_limit_code.py --check ok.
+- Not traced: whether the 0x40 character set-up needs the command-battle camera (if the shielder is invisible again, that is why).
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 2bd8bda27dac16518707c363a334e17e.
