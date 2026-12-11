@@ -196,7 +196,8 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
       'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'bl {FIND}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
       'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
-      ('L', 'SBc'), 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}', 'cbz x8,{SBfill}', 'cmp w9,#3', 'b.ne {SBn}',
+      ('L', 'SBc'), 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
+
       ('L', 'SBfill'), 'str x23,[x22,#0x18]', 'ldrsb w9,[x23,#0x248]', 'ldrsb w10,[x23,#0x249]', 'stp w9,w10,[x22,#0x48]', 'stp w9,w10,[x22,#0x50]',
       'ldr w9,[x23,#0x250]', 'str w9,[x22,#0x58]',
       'adrp x11,0x2209000', 'ldr x11,[x11,#0x9f8]', 'ldr x11,[x11,#0x40]', 'add x12,x23,#0x33c', 'mov w13,#0',

@@ -11584,3 +11584,11 @@ Found by comparing every hub table and message file against the game's regular r
   its 盾k holder is not in the battle itself; GS refuses a pair when either unit already holds a marker (the command is still
   used). Needs the owner's exact case.
 - Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+
+## Shield Ally: a second guard pair in the same turn takes the guard side too (owner 2026-12-10: "Different armor using it later in the same turn"; untested in game)
+- Code read (duel_code.py SB): when the defender's partner side (side 2 / 3) already held a unit whose state was not 3, SB
+  left it alone, so the guard was skipped. Not verified which game feature leaves a unit there in a map battle; this was the
+  only path in SB that drops a found pair.
+- Fix (p1rec/duel_code.py, previous duel_code.before_sbfill.py; in place, records in bak_duel/written.json): a found shielder
+  now always fills the partner side (unit, position, weapon slot, state 3). Second run identical; skill_limit ok.
+- Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
