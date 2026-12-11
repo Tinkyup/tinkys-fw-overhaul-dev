@@ -11738,3 +11738,11 @@ Found by comparing every hub table and message file against the game's regular r
   Not verified: that 演出ボイス accepts a category other than BlazeArtsN (no vanilla skill uses one). Diff checks of cmd_mapmotion.py,
   shield_target.py and repair_motion_test.py now allow each other's cells. Second runs identical.
 - package.sh release: 4 x "problems [] 0", rc 0. Skill.bin md5 d239afd93033ba2acd9f5933d15ba1c8 (still with the Repair 'Thanks' test).
+
+## War Cry debuff as a status ailment (owner 2026-12-10: "why can war cry show "miss"?", "it shows on every enemy in range"; approved on the card "Approve: make it a status ailment"; untested in game)
+- Inferred cause (not traced in code): the debuff was a clone of an ally song status (種類 0, 表示 44); every status the game puts on
+  foes is a 状態異常 row (種類 7, 表示 140 for Slow / Sap / Seal, 同時習得 starting with SID_状態異常).
+- New p1rec/warcry_ailment.py (backup bak_warcryailment/Skill.bin): SID_[e]FW_鬨の声[効果] 種類 7, 表示 140, 同時習得 [SID_状態異常].
+  Stats, 周期 / 寿命 and the 0xF8 taunt trigger unchanged. It can now be cured like other ailments and blocked by ailment immunity.
+  cmd_mapmotion.py, shield_target.py and repair_motion_test.py diff checks allow this row. Diff: 3 cells; second run identical.
+- package.sh release: 4 x "problems [] 0", rc 0. Skill.bin md5 811c9bf9ef793051a26dd0f706336b63 (still with the Repair 'Thanks' test).

@@ -37,5 +37,5 @@ for k in N.rows:
 assert len(N.rows) == len(B.rows)
 for d in diff: print(d)
 assert all(d[0] == A and d[1] in (34, 130) or d[0] == 'SID_FW_鬨の声' and d[1] in (140, 141, 150, 151)
-           or d[0] == 'SID_FW_修理' and d[1] == 148 for d in diff), diff   # cmd_mapmotion.py, repair_motion_test.py
+           or d[0] == 'SID_FW_修理' and d[1] == 148 or d[0] == 'SID_[e]FW_鬨の声[効果]' for d in diff), diff   # cmd_mapmotion.py, repair_motion_test.py
 print('shield target data: ok', len(diff), 'cells')

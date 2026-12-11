@@ -61,5 +61,5 @@ assert len(N.rows) == len(B.rows)
 for d in diff: print(d)
 assert all(d[0] in ROWS and d[1] == '表示' or d[0] == WC and d[1] in ('有効行動', '発動エフェクト', '演出ボイス', '発動サウンド')
            or d[0] == 'SID_FW_盾の守り' and d[1] in ('無効スキル', '配置確率')
-           or d[0] == 'SID_FW_修理' and d[1] == 'BMAPモーション' for d in diff), diff   # shield_target.py, repair_motion_test.py
+           or d[0] == 'SID_FW_修理' and d[1] == 'BMAPモーション' or d[0] == 'SID_[e]FW_鬨の声[効果]' for d in diff), diff   # shield_target.py, repair_motion_test.py
 print('cmd map motion: ok', len(diff), 'cells')

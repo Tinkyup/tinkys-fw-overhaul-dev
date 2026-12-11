@@ -17,5 +17,5 @@ if S.get('SID_FW_修理', 148) != want: S.sptr('SID_FW_修理', 148, want)
 S.save(G + 'Skill.bin')
 B = SK(BK + 'Skill.bin'); N = SK(G + 'Skill.bin')
 diff = [(k, j) for k in N.rows for j in range(len(N.F)) if N.get(k, j) != (B.get(k, j) if k in B.rows else None)]
-assert all(k == 'SID_FW_修理' and j == 148 or k == 'SID_FW_鬨の声' and j in (141, 150, 151) for k, j in diff), diff   # War Cry: cmd_mapmotion.py
+assert all(k == 'SID_FW_修理' and j == 148 or k == 'SID_FW_鬨の声' and j in (141, 150, 151) or k == 'SID_[e]FW_鬨の声[効果]' for k, j in diff), diff   # War Cry: cmd_mapmotion.py, warcry_ailment.py
 print('repair motion test:', N.get('SID_FW_修理', 148), len(diff), 'cells')
