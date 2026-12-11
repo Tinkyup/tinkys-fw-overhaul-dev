@@ -13,8 +13,8 @@ Traced (main.mem, read only):
     0x1A33970 does the same action setup with kind = vfunc +0x260 (0x1A33960: 0x12, the map-gimmick kind of Calm / Throw Feed /
     Quell Sandstorm) and the press 0x1A336A0 stores vfunc +0x260 in [[0x216B010]+0x14] and vfunc +0x280 (0x1A33A30: 0x18) as the
     label: straight to the battle proc as a gimmick action, with no target menu.
-Patch (main IPS, in place, records bak_directcmd/written.json): DirectSkillMenuItem vtable words +0x260 (0x2168F40) and +0x280
-(0x2168F60) (RELR-relocated, as enemy_level_boon_code.py's slots; the stored value is the function's offset) -> K / Q: for a skill
+Patch (main IPS, in place, records bak_directcmd/written.json): the functions behind DirectSkillMenuItem vtable +0x260 / +0x280
+(0x1A33960 / 0x1A33A30) start with b K / b Q (first version patched the vtable words; that crashed, see below): for a skill
 with 表示 (Skill +0x2F2) bit 1 (the BMAP gesture; the path commands have 3 / 7, the game's three gimmicks 1) return 5 / 0x17 (the
 Combat Arts action kind and the art's target menu), else 0x12 / 0x18 as before.
 Run after the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
@@ -72,10 +72,13 @@ C = [('L', 'K')] + [t.replace('{N}', '{KN}') for t in TEST] + ['mov w0,#5', 'ret
      ('L', 'Q')] + [t.replace('{N}', '{QN}') for t in TEST] + ['mov w0,#0x17', 'ret', ('L', 'QN'), 'mov w0,#0x18', 'ret']
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
 new = {}
+# Owner 2026-12-10 crash (ObeliskChamber GUEST TRAP, x8 = K, "fault address is not inside lifted code"): Set up lifts only the
+# functions it finds from code, so a stub reached only through a vtable word is never lifted. The vtable words stay as they are;
+# the two original functions (lifted, 'mov w0, #imm; ret') now start with a direct branch to the stubs instead.
+for f, lab in ((0x1a33960, 'K'), (0x1a33a30, 'Q')):
+    assert cover(f) is None, hex(f); code[f] = b(f, labels[lab], False)
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
-for slot, lab in ((SK, 'K'), (SQ, 'Q')):
-    assert cover(slot) is None and cover(slot + 4) is None, hex(slot); new[slot + 0x100] = bytearray(struct.pack('<Q', labels[lab]))
 RECS.update(new)
 sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]

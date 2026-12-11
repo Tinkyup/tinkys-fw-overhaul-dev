@@ -11592,3 +11592,17 @@ Found by comparing every hub table and message file against the game's regular r
 - Fix (p1rec/duel_code.py, previous duel_code.before_sbfill.py; in place, records in bak_duel/written.json): a found shielder
   now always fills the partner side (unit, position, weapon slot, state 3). Second run identical; skill_limit ok.
 - Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+
+## Fix: crash after the path-command patch (owner 2026-12-10 crash logs; untested in game)
+- Owner's ObeliskChamber_crash.txt: "GUEST TRAP ... fault address is not inside lifted code" with x8 = 0x710101CA6C (stub K
+  of direct_cmd_code.py), in CreateBind (lr 0x7101A2F490). Cause: the first version pointed the DirectSkillMenuItem vtable
+  words 0x2168F40 / 0x2168F60 at K / Q, which are reached only through data, so the runtime's setup never lifted them
+  (same cause as the Enemy Level Bonus slider crash of 2026-12-06).
+- Fix (p1rec/direct_cmd_code.py, previous direct_cmd_code.before_branch.py; records in bak_directcmd/written.json): the
+  vtable words are left vanilla; instead the original functions branch to the stubs: 0x1A33960 = b K (0x101CA6C),
+  0x1A33A30 = b Q (0x102224C). Behaviour is the same as intended before (kind 5 / label 0x17 for skills with 表示 bit 1,
+  vanilla otherwise). Verified on the patched memory: vtable words unchanged, both branches disassemble as above. Second
+  run identical; skill_limit_code.py then --check: "skill limit: ok".
+- package.sh release: 4 x "problems [] 0", exit 0; ObeliskChamber sites 0 problems. IPS md5 41f3198e6f6c13b17179a532e9df4d09.
+- ObeliskChamber_freeze.txt (no frame for 10 s, frame count 0) not analysed.
+- Needs Obelisk Set up to rerun before testing.
