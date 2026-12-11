@@ -11505,3 +11505,18 @@ Found by comparing every hub table and message file against the game's regular r
   - Static: flow of GH / DH checked from the IPS. Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
   - Not verified (needs the in-game test): that the guard scene shows the shielder's HP drop, that ProcUnitDead started for a
     unit outside sides 0 / 1 plays and removes it properly, and the HP 1 fallbacks.
+
+## Path commands missing from the unit menu: listed in Job 戦技スキル (owner 2026-12-10: "none of them are showing up in map?", screenshot of a unit menu without a command; untested in game)
+- Cause (main.mem, read only): the menu's command list unit +0x5B0 is built by 0x856AA0 from the learned list +0x450
+  (kind-filtered), the person's list, the class set [job+0x18]+0x1E0 (vector +0x200), unit +0x4B0 and +0x570. The Job row builder
+  0x677F8C fills set +0x1E0 from row +0xE0 = Job.bin 戦技スキル (field 19, schema offset 224); 所持スキル (row +0x90) feeds the
+  passive set +0x0 only. All six commands were put in 所持スキル only, and dance_command.py had taken SID_踊る out of 戦技スキル,
+  so no class had any of them in the list. The base game has SID_踊る (種類 2) in 戦技スキル of the two dancer classes.
+  MapUnitCommandMenu labels the item with コマンド名 (Skill +0x50, 0x1A33660; null when empty).
+- New p1rec/path_commands_arts.py (backup bak_cmdarts/GameData_Job.bin; in place, idempotent: 2nd run same md5): 戦技スキル of the 21
+  classes with a command in 所持スキル gets it (所持スキル kept): Riposte 4, War Cry 4, Repair 1, Duel 3, Shield Ally 7, Dance 2.
+  Only 戦技スキル cells differ from the backup; check_class_abilities problems []. dance_command.py no longer removes SID_踊る from
+  戦技スキル. ORDER: after riposte_stance.py, dance_command.py, war_cry.py, repair.py, duel.py, shield_ally.py and after any
+  script that rebuilds Job.bin from an older backup.
+- Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+- Not verified: that they now show at the top level (with コマンド名) and whether they also show in the Combat Arts menu.

@@ -4,7 +4,8 @@ Vanilla: Dance is the combat art SID_踊る (種類 2, effect 12, range 1), list
 JID_ジ・アプサラス, so it sits in the Combat Arts menu. Change:
   Skill.bin SID_踊る: コマンド名 MID_BtlMenu_Skill_Dance (same row, so Special Dance, AI.bin and the 必要スキル SID_踊る
   checks of SID_特別な踊り* / SID_FW_P_特別な踊り / SID_[e]FW_Leda / SID_[e]FW_Fortuna_haste still see the same skill).
-  Job.bin JID_踊り子 / JID_ジ・アプサラス: SID_踊る moves from 戦技スキル to 所持スキル (after the last named ability).
+  Job.bin JID_踊り子 / JID_ジ・アプサラス: SID_踊る also goes into 所持スキル (after the last named ability); it stays in 戦技スキル
+  (first version removed it there, which took Dance out of the menu list; fixed by path_commands_arts.py).
   System_Bmap.msbt: MID_BtlMenu_Skill_Dance = Dance / 跳舞 (the game's own skill name MSID_Dance).
 Top level through the game's DirectSkillMenuItem (see riposte_stance.py). Not tested in game.
 Backups bak_dancecmd/ (first run). In place and idempotent; run after riposte_stance.py (it adds System_Bmap to the mod)
@@ -29,7 +30,7 @@ J = SK(G + 'Job.bin'); assert (J.F[14][0], J.F[19][0]) == ('所持スキル', '�
 named = lambda s: s in S.rows and S.get(s, 0) and not s.startswith('SID_[e]')
 for j in JOBS:
     own, arts = list(J.get(j, 14) or []), list(J.get(j, 19) or [])
-    if D in arts: arts.remove(D); J.strs(j, 19, arts)
+    # 2026-12-10: SID_踊る stays in 戦技スキル (the menu list +0x5B0 comes from it; see path_commands_arts.py)
     if D not in own:
         last = max(i for i, s in enumerate(own) if named(s)); own.insert(last + 1, D); J.strs(j, 14, own)
 J.save(G + 'Job.bin')
