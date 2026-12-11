@@ -11788,3 +11788,14 @@ Found by comparing every hub table and message file against the game's regular r
 - New p1rec/repair_nohammer_test.py (backup bak_nohammertest/before.ips): 0x7BAF18 back to the game's 'bl 0x76F150' (H1 off).
   Undo: run repair_hammer_code.py again, then skill_limit_code.py. skill_limit_code.py --check ok. Second run identical.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 f1637810fb5a7fc31acfc457b785fbe8.
+
+## Repair: gesture route looks for the skill in three places; hammer test undone (owner 2026-12-10: "Orchel still doing the raised hand gesture tho??????"; untested in game)
+- The owner's correction shows my read of the 22-39 video above was wrong: the Rod gesture still plays, so repair_gesture_code.py's
+  HR fell through to Rod every time. One of its checks never held; which one is not known (most likely [seq+0xF8] != the action's skill).
+- The TEMPORARY no-hammer test above is undone (repair_hammer_code.py run again: 0x7BAF18 is HK1 again; the IPS matches
+  bak_nohammertest/before.ips outside HR). It was never installed.
+- p1rec/repair_gesture_code.py (previous repair_gesture_code.before_anyskill.py; same records): in the staff case HR takes the unit
+  [seq+0xD8] (needed by the Rod path too) and looks for a skill with 配置確率 0xF5 in [action+0x28], then the pointer [seq+0xF8], then
+  the global action record's skill [[0x220D168]+0x38]. The first match goes to 0x7B41C4 with its index (BMAPモーション 'Dance' ->
+  repair_hammer_code.py H1). No match: Rod as before. 46 words; disassembly checked; second run identical; skill_limit_code.py --check ok.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 2cd19f41a2628939044fff388ce736de.

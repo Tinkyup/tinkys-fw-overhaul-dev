@@ -34,11 +34,21 @@ def chk(a, t):
 chk(0x7b4100, 'ldr x8, [x0, #0xa8]'); chk(0x7b4144, 'cmp w9, #8'); chk(0x7b4148, 'b.ne #0x7b4180'); chk(0x7b414c, 'ldr x1, [x0, #0xd8]')
 chk(0x7b4170, 'movk w2, #1, lsl #16'); chk(0x7b41b0, 'ldr x1, [x0, #0xd8]'); chk(0x7b41b4, 'ldr x8, [x0, #0xf8]')
 chk(0x7b41bc, 'ldrh w8, [x8, #0x10]'); chk(0x7b41c4, 'pacibsp '); chk(0x7b41dc, 'bl #0x7bae60'); chk(0x7b3d24, 'add x8, x8, #0x9f0')
+# Owner 2026-12-10 (after the 22-39 video): "Orchel still doing the raised hand gesture" -> the first version's checks never all held.
+# Now Repair is looked for in three places, first match wins: the action's skill [action+0x28], the skill pointer [seq+0xF8], and the
+# global action record's skill [[0x220D168]+0x38] (warcry_taunt_code.py's trace). The unit [seq+0xD8] must be set (the Rod path needs it too).
 C = [('L', 'HR'), 'b.eq {R1}', 'b @0x7b4180',
-     ('L', 'R1'), 'ldr w9,[x8,#0x28]', 'and x9,x9,#0x7fff', 'cbz w9,{R0}', 'adrp x10,0x2209000', 'add x10,x10,#0x9f0', 'ldr x10,[x10]',
-     'cbz x10,{R0}', 'ldr x10,[x10,#0x40]', 'ldr x10,[x10,x9,lsl #3]', 'cbz x10,{R0}', 'ldrb w11,[x10,#0x27a]', 'cmp w11,#0xf5', 'b.ne {R0}',
-     'ldr x11,[x0,#0xf8]', 'cmp x11,x10', 'b.ne {R0}', 'ldr x1,[x0,#0xd8]', 'cbz x1,{R0}', 'ldrh w8,[x11,#0x10]', 'and w8,w8,#0x7fff',
-     'b @0x7b41c4',
+     ('L', 'R1'), 'ldr x1,[x0,#0xd8]', 'cbz x1,{R0}', 'adrp x10,0x2209000', 'add x10,x10,#0x9f0', 'ldr x10,[x10]', 'cbz x10,{R0}',
+     'ldr x12,[x10,#0x40]',
+     # 1: [action+0x28]
+     'ldr w9,[x8,#0x28]', 'and x9,x9,#0x7fff', 'cbz w9,{R2}', 'ldr x11,[x12,x9,lsl #3]', 'cbz x11,{R2}', 'ldrb w13,[x11,#0x27a]',
+     'cmp w13,#0xf5', 'b.eq {Rok}',
+     # 2: [seq+0xF8]
+     ('L', 'R2'), 'ldr x11,[x0,#0xf8]', 'cbz x11,{R3}', 'ldrb w13,[x11,#0x27a]', 'cmp w13,#0xf5', 'b.eq {Rok}',
+     # 3: [[0x220D168]+0x38]
+     ('L', 'R3'), 'adrp x13,0x220d000', 'ldr x13,[x13,#0x168]', 'cbz x13,{R0}', 'ldr w9,[x13,#0x38]', 'and x9,x9,#0x7fff', 'cbz w9,{R0}',
+     'ldr x11,[x12,x9,lsl #3]', 'cbz x11,{R0}', 'ldrb w13,[x11,#0x27a]', 'cmp w13,#0xf5', 'b.ne {R0}',
+     ('L', 'Rok'), 'ldrh w8,[x11,#0x10]', 'and w8,w8,#0x7fff', 'b @0x7b41c4',
      ('L', 'R0'), 'b @0x7b414c']
 G = fwsw.make_gaps2(gapasm)(0x800000, 0x8ff000); labels, code = G.assemble(C)
 s = 0x7b4148; assert cover(s) is None, hex(s); code[s] = b(s, labels['HR'], False)
