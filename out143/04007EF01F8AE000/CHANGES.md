@@ -11700,3 +11700,14 @@ Found by comparing every hub table and message file against the game's regular r
   skill_limit_code.py --check ok.
 - Not traced: whether the 0x40 character set-up needs the command-battle camera (if the shielder is invisible again, that is why).
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 2bd8bda27dac16518707c363a334e17e.
+
+## War Cry stays on the map (owner 2026-12-10: "war cry go into combat view but there is no effect (it should just stay on map with enemies nerfed and also play a roaring effect with sound) - the nerf did work"; untested in game)
+- Read in code (as for King's Order, 2026-12-08): for this skill kind, 表示 value 4 off = played on the map (0x7B3D50). The song's
+  0x207 has it on, so War Cry got a battle scene.
+- p1rec/cmd_mapmotion.py (previous cmd_mapmotion.before_mapwarcry.py; same backup): SID_FW_鬨の声 表示 0x207 -> 0x203, 有効行動 4095 kept,
+  発動エフェクト None -> Bmap_BrazeArts_Song2_Trigger (the song's own trigger effect, a stand-in: Skill.bin has no roar effect; not
+  previewed). Sound unchanged (SE_ACT_Gambit_ZOC_Appear, 演出ボイス BlazeArts1). shield_target.py's and this script's diff checks now
+  allow each other's cells. Second runs identical.
+- Not known: which earlier change (有効行動 4095 or 表示 bit 2) made the debuff work; if it stops, bit 2 is the suspect. Taunt not
+  confirmed by the owner yet.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. Skill.bin md5 636bf17017006bbe9f821e4a465435c8.

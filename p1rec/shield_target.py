@@ -36,5 +36,5 @@ for k in N.rows:
         if a != b: diff.append((k, j, N.F[j][0], b, a))
 assert len(N.rows) == len(B.rows)
 for d in diff: print(d)
-assert all(d[0] == A and d[1] in (34, 130) for d in diff), diff
+assert all(d[0] == A and d[1] in (34, 130) or d[0] == 'SID_FW_鬨の声' and d[1] in (140, 141) for d in diff), diff   # War Cry: cmd_mapmotion.py
 print('shield target data: ok', len(diff), 'cells')

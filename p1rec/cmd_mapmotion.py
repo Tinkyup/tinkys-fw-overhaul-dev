@@ -13,6 +13,13 @@ SID_狂騒の歌_３部 (種類 2, 選択方法 4, 選択対象 1, 効果対象 
 SID_混乱効果: the same targeting as War Cry), differs from SID_FW_鬨の声 (cloned from the self stance SID_FW_リポストの構え) in
 有効行動 4095 vs 2595 and 表示 0x207 vs 0x203 (plus range, text, effects, motion). War Cry now takes the song's 有効行動 4095 and 表示
 0x207. Not traced: what 有効行動 and 表示 bit 2 do in code; this is a match to the working vanilla skill, not a verified cause.
+Owner 2026-12-10 test: "war cry go into combat view but there is no effect (it should just stay on map with enemies nerfed and
+also play a roaring effect with sound) - the nerf did work not sure about tauting". Read in code (kings_order_fix.py, 2026-12-08):
+for this skill kind, 表示 bit 2 (value 4) off means the action is played on the map (0x7B3D50 -> 0x7BAA40 with w1 = 1); the song's
+0x207 has it on, so War Cry got a battle scene. War Cry now 表示 0x203 (bits 0, 1, 9), 有効行動 4095 kept. Not known: which of the
+two earlier changes (有効行動 4095 or 表示 bit 2) made the debuff work; if it stops working, bit 2 is the suspect.
+Visual: 発動エフェクト = the song's own Bmap_BrazeArts_Song2_Trigger (a stand-in: the game has no roar effect in Skill.bin; not
+previewed). Sound unchanged (SE_ACT_Gambit_ZOC_Appear, plus 演出ボイス BlazeArts1, the unit's arts shout).
 Backup bak_cmdmapmotion/Skill.bin (first run). Run after war_cry.py, repair.py, duel.py, shield_ally.py and the Riposte
 script when they are rerun. Not tested in game."""
 import sys, os, shutil
@@ -28,9 +35,12 @@ for k in ROWS:
     if v != v | 0x200: S.num(k, J, v | 0x200)
 WC = 'SID_FW_鬨の声'; JA = [f[0] for f in S.F].index('有効行動'); assert S.F[JA][1] == 'b16'
 SONG = 'SID_狂騒の歌_３部'
-for j, want in ((J, S.get(SONG, J)), (JA, S.get(SONG, JA))):
-    assert want in (0x207, 4095), want
+for j, want in ((J, S.get(SONG, J) & ~4), (JA, S.get(SONG, JA))):   # 表示 0x203: bit 2 off = played on the map (see above)
+    assert want in (0x203, 4095), want
     if S.get(WC, j) != want: S.num(WC, j, want)
+JE = [f[0] for f in S.F].index('発動エフェクト'); assert S.F[JE][1] == 'string'
+FX = S.get(SONG, JE); assert FX == 'Bmap_BrazeArts_Song2_Trigger', FX
+if S.get(WC, JE) != FX: S.sptr(WC, JE, FX)
 S.save(G + 'Skill.bin')
 B = SK(BK + 'Skill.bin'); N = SK(G + 'Skill.bin'); diff = []
 for k in N.rows:
@@ -39,5 +49,6 @@ for k in N.rows:
         if a != b: diff.append((k, N.F[j][0], b, a))
 assert len(N.rows) == len(B.rows)
 for d in diff: print(d)
-assert all(d[0] in ROWS and d[1] == '表示' or d[0] == WC and d[1] == '有効行動' for d in diff), diff
+assert all(d[0] in ROWS and d[1] == '表示' or d[0] == WC and d[1] in ('有効行動', '発動エフェクト')
+           or d[0] == 'SID_FW_盾の守り' and d[1] in ('無効スキル', '配置確率') for d in diff), diff   # the last two: shield_target.py
 print('cmd map motion: ok', len(diff), 'cells')
