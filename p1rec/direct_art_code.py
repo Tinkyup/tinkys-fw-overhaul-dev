@@ -11,7 +11,9 @@ Patch (main IPS, in place, records bak_directart/written.json): 0x1A336F0 'adrp 
 enable checks passed; x19 = item) -> b HK: when the item's skill has 表示 (Skill +0x2F2) bit 1 (BMAP gesture; the six path
 commands have 3 or 7, the game's own direct gimmicks 1), run the Combat Arts press body (as 0x1A30B00 with kind 5 / 0xE and the
 skill from item +0x54), then 0x1A33754 (the shared tail: [0x21B62A8] = item +0x28, return 2); else the original.
-Run after the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
+Run after the other in-place code scripts, before skill_limit_code.py. Not tested in game.
+Owner test 2026-12-10: WRONG, the commands open the Combat Arts list (sequence 0xE is the arts picker). Taken out with
+`--remove` (drops this script's records); do not run it without that flag."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_directart/'; os.makedirs(BK, exist_ok=True)
@@ -29,6 +31,8 @@ def wr(rs):
     for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
+if '--remove' in sys.argv:
+    json.dump([], open(WR, 'w')); print('direct art: removed'); sys.exit(0)
 sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
 from gapasm import *
 import gapasm, fwsw

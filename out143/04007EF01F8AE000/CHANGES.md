@@ -11542,3 +11542,13 @@ Found by comparing every hub table and message file against the game's regular r
 - Open (needs the in-game test): whether the stall, Dance's blank popup and Repair's gesture are fixed by the route; War Cry's
   gesture, debuff and taunt; Shield Ally's invisible shielder in the guard scene (the scene's model loading for a side filled by SB
   was not traced) and the guard not firing every time (not traced: likely sides 2 / 3 already taken by the game's own partner).
+
+## Art route taken back out (owner 2026-12-10: "FIX IS COMPLETELY WRONG, IT MAKES THE COMMANDS PULL UP COMBAT ART LIST")
+- Cause: sequence 0xE is the Combat Arts picker, so the patched press opened the arts list instead of using the command.
+- `python3 direct_art_code.py --remove` (new flag: drops its records, written.json = []), then skill_limit_code.py and --check
+  (ok). The main IPS is byte-identical to the one before the art route (md5 b64d904e…, same as commit 0fd7336). Do not run
+  direct_art_code.py without `--remove`.
+- Kept: War Cry range 2 and the 戦技スキル listing (data).
+- Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+- Still open: the stall after Dance / Repair / Shield Ally on the direct-command route, Dance's blank popup, Repair's gesture,
+  Shield Ally's invisible shielder and the guard not always firing.
