@@ -1,0 +1,262 @@
+"""Owner 2026-12-10 (Duel, Fist path): "mark an adjacent foe; unit and marked foe can only attack each other until one is fallen.
+Unit gets hit, crit and avo+5 for each turn (enemy turn counts as a turn)". Code half; data rows from duel.py.
+Readings taken (posted to the owner, not yet confirmed): other units can still attack both; +5 per phase of either side with no
+practical cap (32 stacks); the bonus ends with the duel; one duel at a time per unit; a marked foe that can't reach its duelist
+attacks nobody.
+Traced (main.mem, read only):
+  - 0x6CC220(unit, &skill) adds a status (list +0x550, add 0x8535A0, then 0x6CF3B0 rebuilds); 0x6CCB40(unit, &skill) removes
+    one (0x854320 on +0x550, then 0x6CF3B0). Adding a status the unit already has raises its stack count (0x853794: up to
+    Skill +0x119 重複数), and flat combat stats are multiplied by the stack count (stack_pct_code.py).
+  - Per-unit phase start: 0x728DC0 walks every unit of every army (0x6EC490(0xF)) and calls 0x6E0DC0(unit, &phase army)
+    (phase army byte from [[0x216AED0]]+0x18; same numbers as the unit's army byte [unit+0x1B8]+0x10).
+  - Target checks: 0x77F5B0 (TargetData for a tile; player menus MapTargetSelector and AITarget, whose vtable slot 2 0x77F020
+    returns 1) calls 0x6CB7B0(actor, unit on tile) at 0x77F66C; 0 = the unit is not a target. The enemy attack planner
+    0x121FD20 calls 0x6CB7B0(attacker, candidate) at 0x121FE88; 0 = skip the candidate. 0x6CB7B0 itself is a sight check
+    (1 for the same / allied army, fog test otherwise) with 37 callers, so it is not patched; only these two call sites are.
+Patches (in place; records bak_duel/written.json; globals 0x22B3E40.. in the unused .bss page tail, next to repair_hammer_code.py's):
+  T: 0x77F66C and 0x121FE88 'bl 0x6CB7B0' -> bl TF: the original check, then DF(actor, target): for a hostile pair (armies
+     differ and are not player / ally 0 / 3), when the actor holds a duel marker (甲k or 乙k) and its partner (the unit on the
+     map holding the matching 乙k / 甲k) is on the map and is not the target -> 0. A gone partner = no restriction.
+  P: 0x6E0DC0 entry 'pacibsp' -> b PH: DP(unit, phase army) first, then the original. DP: unit on the map with a duel marker:
+     partner gone -> remove the marker (and the bonus on the duelist); partner there and the phase army is the duelist's or
+     the partner's -> add the bonus status again (one more stack).
+  G: 0x6CC240 'ldr x9, [x0, #0x6f8]' (in 0x6CC220 after the empty-skill test; 0x6CC234 is warcry_taunt_code.py's, 0x6CC238
+     skill_limit_code.py's) -> b GR: when the granted status has 配置確率 0xFA (SID_[e]FW_決闘[印]): actor = unit of the
+     action record [0x220D168]+8; actor and receiver have persons, are hostile, neither holds a duel marker -> the first pair
+     k (1-8) no unit on the map holds: 甲k to the actor, 乙k to the receiver. Then the original instruction.
+Skill handles: FNV-1 64 of the name -> 0x849560, low 15 bits (skill_limit_code.py layout), cached at 0x22B3E40 (17 words,
+flag +0x44) once all are found. Army lists: [[0x220A350]+0x38] + 0x87BE0 + army*0x18, next +0x1B0, end at null or +0x188 == 0,
+on the map when index +0x828 != 0 (as beckon_code.py), HP s16 +0x1EC > 0.
+Also holds Shield Ally (owner 2026-12-10, data shield_ally.py): hooks GS (inside GR, 配置確率 0xFB), SB 0x794A84, GH 0x7974C8,
+CM 0x79AB20, DH 0x7B960C, TG 0x794F60 (the shielder is the target), and a pending-death fallback at the start of PH; see the Shield Ally entry in CHANGES.md. Handle cache is now 33 words (甲 乙 印 強化 盾 護), flag +0x84.
+Run after warcry_taunt_code.py and the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
+import os, sys, json, struct, shutil
+R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
+BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_duel/'; os.makedirs(BK, exist_ok=True)
+if not os.path.exists(BK + 'base.ips'): shutil.copy(BP, BK + 'base.ips')
+WR = BK + 'written.json'
+cur = open(BP, 'rb').read(); RECS = {}; p = 5
+while cur[p:p + 4] != b'EEOF':
+    a, n = struct.unpack_from('>IH', cur, p); p += 6; RECS[a] = bytearray(cur[p:p + n]); p += n
+for a in (json.load(open(WR)) if os.path.exists(WR) else []): RECS.pop(a, None)
+def cover(addr):
+    o = addr + 0x100
+    return next((a for a, v in RECS.items() if a <= o < a + len(v)), None)
+def wr(rs):
+    o = bytearray(b'IPS32')
+    for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
+    open(BP, 'wb').write(bytes(o + b'EEOF'))
+wr(RECS)
+sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
+from gapasm import *
+import gapasm, fwsw
+def chk(a, t):
+    i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
+def fnv(t):
+    h = 0xcbf29ce484222325
+    for c in t.encode(): h = ((h * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF) ^ c
+    return h
+def mov64(r, v): return ['movz x%d,#%#x' % (r, v & 0xffff)] + ['movk x%d,#%#x,lsl #%d' % (r, v >> k & 0xffff, k) for k in (16, 32, 48)]
+for a, t in ((0x77f66c, 'bl #0x6cb7b0'), (0x77f664, 'mov x0, x23'), (0x77f668, 'mov x1, x22'), (0x77f670, 'tbz w0, #0, #0x77f6b4'),
+             (0x121fe88, 'bl #0x6cb7b0'), (0x121fe80, 'mov x0, x24'), (0x121fe84, 'mov x1, x23'), (0x121fe8c, 'tbz w0, #0, #0x121fe60'),
+             (0x6e0dc0, 'pacibsp'), (0x6e0dc4, 'sub sp, sp, #0x50'), (0x6e0ddc, 'ldrb w21, [x1]'), (0x6e0de0, 'ldr x8, [x0, #0x1b8]'),
+             (0x728e60, 'bl #0x6e0dc0'), (0x728e58, 'ldrb w8, [x8, #0x18]'),
+             (0x6cc240, 'ldr x9, [x0, #0x6f8]'), (0x6cc244, 'ldr x8, [x0, #0x6f0]'), (0x6cc23c, 'b.eq #0x6cc2a8'),
+             (0x6ccb40, 'pacibsp'), (0x6ccb54, 'ldrh w8, [x1]'), (0x6ccc80, 'add x0, x19, #0x550'), (0x6ccc84, 'bl #0x854320'),
+             (0x6cc360, 'add x0, x19, #0x550'), (0x6cc368, 'bl #0x8535a0'), (0x8534f0, 'ldr w8, [x1]'),
+             (0x6cb7b0, 'cbz x1, #0x6cb7c4'), (0x7634c0, 'ldrb w8, [x0, #8]!'), (0x7634c8, 'bl #0x6ec380'),
+             (0x8537b8, 'ldrb w11, [x11, #0x119]'),
+             (0x119714c, 'adrp x8, #0x220a000'), (0x1197158, 'ldr x8, [x8, #0x350]'), (0x119715c, 'ldr x8, [x8, #0x38]'),
+             (0x1197168, 'ldr x8, [x9, #0x7be0]'), (0x1197170, 'ldr x9, [x8, #0x188]'), (0x1197178, 'ldrb w8, [x8, #0x828]'),
+             (0x11971b4, 'ldr x8, [x0, #0x1b0]'),
+             # Shield Ally: battle run entry, the game's guard rule, side fill as 0x7941C0, combat commit (duty_redirect_code.py)
+             (0x794a80, 'pacibsp'), (0x794a84, 'sub sp, sp, #0x100'), (0x7974bc, 'ldrb w9, [x8, #0x12]'), (0x7974c0, 'cmp w9, #3'),
+             (0x7974a4, 'ldr x9, [x25, #8]'), (0x79748c, 'ldrb w8, [x25, #0x10]'), (0x7974f4, 'str wzr, [x25, #0x78]'), (0x7974f8, 'orr w21, w21, #8'),
+             (0x794308, 'str x20, [x8, #0x28]'), (0x79430c, 'stp w9, w10, [x8, #0x58]'), (0x794310, 'stp w9, w10, [x8, #0x60]'),
+             (0x794318, 'str w21, [x8, #0x38]'), (0x79431c, 'str w9, [x8, #0x68]'), (0x7942fc, 'ldrsb w10, [x20, #0x249]'),
+             (0x794304, 'ldrsb w9, [x20, #0x248]'), (0x794314, 'ldr w9, [x20, #0x250]'), (0xef7b90, 'strb w8, [x19, #0x612]'),
+             (0x79ab1c, 'mov x0, x19'), (0x79ab20, 'bl #0x79a6c0'),
+             (0x7974c4, 'b.ne #0x797500'), (0x7974c8, 'ldrb w8, [x8, #0x10]'), (0x7974cc, 'ldr x9, [x19, #0x2c00]'),
+             (0x7ab920, 'ldr w9, [x8, #0x70]'), (0x7a15cc, 'str w8, [x19, #0x60]'), (0x7951c0, 'bl #0x7a1560'), (0x7951d4, 'add x0, x19, #0x8f8'),
+             (0x79aaf8, 'add x0, x19, #0x600'), (0x79ab0c, 'bl #0x7a2950'), (0x7a29dc, 'strh w8, [x20, #0x1ec]'), (0x7b8cb0, 'bl #0x79aaa0'),
+             (0x7b8cac, 'add x0, x0, #0xb0'), (0x7b9590, 'bl #0x76dcc0'), (0x7b9588, 'mov x0, x19'), (0x7b95c8, 'ldrb w8, [x19, #0x434]'),
+             (0x7b9574, 'ldrb w8, [x19, #0x13c]'), (0x7b9564, 'ldr x8, [x19, #0xc8]'), (0x7b95b8, 'ldr x8, [x19, #0x3c0]'),
+             (0x7b960c, 'ldp x20, x19, [sp, #0x90]'), (0x794f60, 'mov x23, x19'), (0x794f64, 'ldrh w9, [x23, #0x3c]!'), (0x794b6c, 'b #0x794f60'), (0x794c44, 'b #0x794f60'), (0x7b9610, 'ldp x22, x21, [sp, #0x80]'), (0x7b9624, 'retab')):
+    chk(a, t)
+assert struct.unpack_from('<Q', mem, 0x216b010)[0] == 0x220d168
+mo = struct.unpack_from('<I', mem, 4)[0]; assert mem[mo:mo + 4] == b'MOD0'
+assert mo + struct.unpack_from('<I', mem, mo + 12)[0] == 0x22b3d08
+G = 0x22b3e40; GP = G & ~0xfff; O = G & 0xfff   # 33 handle words (甲1..8, 乙1..8, bonus, 盾1..8, 護1..8), +0x84 flag
+G2 = 0x22b3ed0; O2 = G2 & 0xfff   # Shield Ally: +0 battle (SB), +0x20 shielder whose death is pending (CM -> DH / PH)
+assert G >= 0x22b3e20 and G + 0x88 <= G2 and G2 + 0x18 < 0x22b3fa8 and G2 & ~0xfff == GP
+NAMES = ['SID_[e]FW_決闘[甲%d]' % k for k in range(1, 9)] + ['SID_[e]FW_決闘[乙%d]' % k for k in range(1, 9)] + ['SID_[e]FW_決闘[強化]'] + \
+        ['SID_[e]FW_盾の守り[盾%d]' % k for k in range(1, 9)] + ['SID_[e]FW_盾の守り[護%d]' % k for k in range(1, 9)]   # 17..24 / 25..32
+_n = [0]
+def army(dst, src):   # w<dst> = army byte of unit x<src> (9 if no army record); clobbers x9
+    _n[0] += 1; L = 'ar%d' % _n[0]
+    return ['ldr x9,[x%d,#0x1b8]' % src, 'mov w%d,#9' % dst, 'cbz x9,{%s}' % L, 'ldrb w%d,[x9,#0x10]' % dst, ('L', L)]
+def hostile(wa, wb, no):   # branches to {no} when armies wa / wb are not hostile; clobbers w9, w10
+    return ['cmp w%d,w%d' % (wa, wb), 'b.eq {%s}' % no, 'add w9,w%d,w%d' % (wa, wb), 'cmp w9,#3', 'b.ne {%s_h}' % no,
+            'mul w10,w%d,w%d' % (wa, wb), 'cbz w10,{%s}' % no, ('L', '%s_h' % no)]
+C = []
+# ---- HC: x0 = handle table (G) or 0 when a row is missing
+C += [('L', 'HC'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % O, 'ldr w17,[x16,#0x84]', 'cbz w17,{HCl}', 'mov x0,x16', 'ret',
+      ('L', 'HCl'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'mov x19,x16']
+for k, nme in enumerate(NAMES):
+    C += mov64(8, fnv(nme)) + ['str x8,[sp,#0x20]', 'str wzr,[sp,#0x28]', 'add x0,sp,#0x28', 'add x1,sp,#0x20', 'bl @0x849560',
+                               'ldr w8,[sp,#0x28]', 'and w8,w8,#0x7fff', 'cbnz w8,{HCk%d}' % k, 'b {HCz}', ('L', 'HCk%d' % k), 'str w8,[x19,#%#x]' % (4 * k)]
+C += ['mov w8,#1', 'str w8,[x19,#0x84]', 'mov x0,x19', 'b {HCo}', ('L', 'HCz'), 'mov x0,#0',
+      ('L', 'HCo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
+# ---- HAS(x0 unit, w1 handle) -> w0 1 / 0 (skill set +0x6D0, 0x8534F0)
+C += [('L', 'HAS'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
+      'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']
+# ---- ADD / REM(x0 unit, w1 handle): 0x6CC220 / 0x6CCB40
+for lab, fn in (('ADD', 0x6cc220), ('REM', 0x6ccb40)):
+    C += [('L', lab), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x1,sp,#0x10', 'bl @%#x' % fn,
+          'ldp x29,x30,[sp],#0x20', 'ret']
+# ---- FIND(w0 handle) -> x0 = a living unit on the map that holds it, or 0
+C += [('L', 'FIND'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov w20,w0',
+      'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Fz}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Fz}', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16',
+      'add x21,x8,x9', 'mov w22,#0',
+      ('L', 'Fa'), 'ldr x19,[x21]',
+      ('L', 'Fl'), 'cbz x19,{Fna}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Fna}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Fnx}',
+      'ldrsh w8,[x19,#0x1ec]', 'cmp w8,#0', 'b.le {Fnx}', 'mov x0,x19', 'mov w1,w20', 'bl {HAS}', 'cbz w0,{Fnx}', 'mov x0,x19', 'b {Fo}',
+      ('L', 'Fnx'), 'ldr x19,[x19,#0x1b0]', 'b {Fl}',
+      ('L', 'Fna'), 'add x21,x21,#0x18', 'add w22,w22,#1', 'cmp w22,#4', 'b.lo {Fa}',
+      ('L', 'Fz'), 'mov x0,#0',
+      ('L', 'Fo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+# ---- MINE(x0 unit) -> w0 = slot k (0-15) of the first duel marker it holds, or 16; x1 = handle table
+C += [('L', 'MINE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0',
+      'bl {HC}', 'mov w20,#16', 'mov x21,x0', 'cbz x0,{Mo}', 'mov w20,#0',
+      ('L', 'Ml'), 'ldr w1,[x21,w20,uxtw #2]', 'mov x0,x19', 'bl {HAS}', 'cbnz w0,{Mo}', 'add w20,w20,#1', 'cmp w20,#16', 'b.lo {Ml}',
+      ('L', 'Mo'), 'mov w0,w20', 'mov x1,x21', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
+# ---- TF(x0 actor, x1 target): original sight check, then the duel lock
+C += [('L', 'TF'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0', 'mov x20,x1',
+      'bl @0x6cb7b0', 'and w0,w0,#1', 'cbz w0,{To}', 'cbz x19,{T1}', 'cbz x20,{T1}'] + army(21, 19) + army(22, 20) + hostile(21, 22, 'T1') + [
+      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {T1}', 'eor w8,w0,#8', 'ldr w21,[x1,w8,uxtw #2]',
+      'mov x0,x20', 'mov w1,w21', 'bl {HAS}', 'cbnz w0,{T1}', 'mov w0,w21', 'bl {FIND}', 'cbz x0,{T1}', 'mov w0,#0', 'b {To}',
+      ('L', 'T1'), 'mov w0,#1',
+      ('L', 'To'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+# ---- PH: 0x6E0DC0 entry
+C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]',
+      # Shield Ally: a shielder left at 0 HP that no death sequence took (pending, set by CM) gets 1 HP back
+      'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x10,[x9,#0x20]', 'cbz x10,{PHn}', 'str xzr,[x9,#0x20]', 'ldrsh w11,[x10,#0x1ec]',
+      'cmp w11,#0', 'b.gt {PHn}', 'mov w11,#1', 'strh w11,[x10,#0x1ec]', ('L', 'PHn'),
+      'ldrb w1,[x1]', 'bl {DP}',
+      'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'pacibsp', 'b @0x6e0dc4']
+# ---- DP(x0 unit, w1 phase army)
+C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
+      'mov x19,x0', 'mov w20,w1', 'cbz x19,{Do}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Do}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Do}',
+      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {Do}', 'mov w21,w0', 'mov x22,x1', 'eor w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]',
+      'bl {FIND}', 'cbnz x0,{Dp}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {REM}', 'cmp w21,#8', 'b.hs {Do}', 'ldr w1,[x22,#0x40]', 'mov x0,x19', 'bl {REM}', 'b {Do}',
+      ('L', 'Dp'), 'mov x23,x0', 'cmp w21,#8', 'b.hs {Do}'] + army(24, 19) + ['cmp w20,w24', 'b.eq {Db}'] + army(24, 23) + [
+      'cmp w20,w24', 'b.ne {Do}',
+      ('L', 'Db'), 'ldr w1,[x22,#0x40]', 'mov x0,x19', 'bl {ADD}',
+      ('L', 'Do'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+# ---- GR: 0x6CC240 in 0x6CC220 (x0 receiving unit, x1 &skill)
+C += [('L', 'GR'), 'ldr w16,[x1]', 'and w16,w16,#0x7fff', 'cbz w16,{Gorig}', 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]',
+      'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Gorig}', 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xfb', 'b.eq {GS}', 'cmp w16,#0xfa', 'b.ne {Gorig}',
+      'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
+      'mov x20,x0', 'cbz x20,{Gd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{Gd}',
+      'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Gd}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Gd}', 'bl @0x6ec380',
+      'cbz x0,{Gd}', 'mov x19,x0', 'cmp x19,x20', 'b.eq {Gd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Gd}'] + army(21, 19) + army(22, 20) + \
+     hostile(21, 22, 'Gd') + [
+      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'cbz x1,{Gd}', 'mov x22,x1',
+      'mov w21,#0',
+      ('L', 'Gk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {Gd}',
+      ('L', 'Gn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {Gk}',
+      ('L', 'Gd'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50',
+      ('L', 'Gorig'), 'ldr x9,[x0,#0x6f8]', 'b @0x6cc244']
+
+# ======== Shield Ally (owner 2026-12-10; data shield_ally.py). See the Shield Ally entry in CHANGES.md for the trace.
+# SM(x0 unit) -> w0 = k of the first shield marker it holds (0-7 盾k, 8-15 護k) or 16; x1 = handle table + 17*4
+C += [('L', 'SM'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0',
+      'bl {HC}', 'mov w20,#16', 'add x21,x0,#0x44', 'cbz x0,{SMo}', 'mov w20,#0',
+      ('L', 'SMl'), 'ldr w1,[x21,w20,uxtw #2]', 'mov x0,x19', 'bl {HAS}', 'cbnz w0,{SMo}', 'add w20,w20,#1', 'cmp w20,#16', 'b.lo {SMl}',
+      ('L', 'SMo'), 'mov w0,w20', 'mov x1,x21', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
+# GS: grant of the 0xFB mark (in GR's frame layout): actor / receiver allied, neither shielding nor shielded -> 盾k / 護k
+C += [('L', 'GS'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
+      'mov x20,x0', 'cbz x20,{GSd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{GSd}',
+      'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{GSd}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{GSd}', 'bl @0x6ec380',
+      'cbz x0,{GSd}', 'mov x19,x0', 'cmp x19,x20', 'b.eq {GSd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GSd}'] + army(21, 19) + army(22, 20) + [
+      'cmp w21,w22', 'b.eq {GSa}', 'add w9,w21,w22', 'cmp w9,#3', 'b.ne {GSd}', 'mul w10,w21,w22', 'cbnz w10,{GSd}', ('L', 'GSa'),
+      'mov x0,x19', 'bl {SM}', 'cmp w0,#16', 'b.lo {GSd}', 'mov x0,x20', 'bl {SM}', 'cmp w0,#16', 'b.lo {GSd}', 'mov x22,x1', 'mov w21,#0',
+      ('L', 'GSk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {GSd}',
+      ('L', 'GSn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {GSk}',
+      ('L', 'GSd'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'b {Gorig}']
+# SB: 0x794A84 (2nd word of the battle run 0x794A80; the 1st is aura_refresh_code's hook, which returns here) (battle run; sides 0 / 1 set). x0 = battle, sides at +0x10 + n*0x2F8.
+C += [('L', 'SBH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'bl {SB}', 'ldp x0,x1,[sp,#0x10]',
+      'ldp x29,x30,[sp],#0x20', 'sub sp,sp,#0x100', 'b @0x794a88']
+C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
+      'mov x19,x0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % O2, 'str x19,[x16]', 'stp xzr,xzr,[x16,#8]', 'mov w20,#0',
+      ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
+      'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
+      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'bl {FIND}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
+      'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
+      ('L', 'SBc'), 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
+
+      ('L', 'SBfill'), 'str x23,[x22,#0x18]', 'ldrsb w9,[x23,#0x248]', 'ldrsb w10,[x23,#0x249]', 'stp w9,w10,[x22,#0x48]', 'stp w9,w10,[x22,#0x50]',
+      'ldr w9,[x23,#0x250]', 'str w9,[x22,#0x58]',
+      'adrp x11,0x2209000', 'ldr x11,[x11,#0x9f8]', 'ldr x11,[x11,#0x40]', 'add x12,x23,#0x33c', 'mov w13,#0',
+      ('L', 'SBw'), 'ldrh w14,[x12]', 'cbz w14,{SBwn}', 'ldrb w15,[x12,#3]', 'and w15,w15,#1', 'cbz w15,{SBwn}', 'ldr x15,[x11,x14,lsl #3]', 'cbz x15,{SBwn}',
+      'ldrb w15,[x15,#0x48]', 'cmp w15,#8', 'b.lo {SBwf}',
+      ('L', 'SBwn'), 'add x12,x12,#8', 'add w13,w13,#1', 'cmp w13,#30', 'b.lo {SBw}', 'mov w13,#-1',
+      ('L', 'SBwf'), 'str w13,[x22,#0x28]', 'mov w9,#3', 'strb w9,[x22,#0x12]', 'b {SBn}',
+      ('L', 'SBclr'), 'cmp w9,#3', 'b.ne {SBn}', 'cbz x8,{SBn}', 'mov x0,x8', 'bl {SM}', 'cmp w0,#8', 'b.hs {SBn}',   # only a stale shielder (a 盾 holder), never the game's own guard
+      'str xzr,[x22,#0x18]', 'strb wzr,[x22,#0x12]',
+      ('L', 'SBn'), 'add w20,w20,#1', 'cmp w20,#2', 'b.lo {SBs}',
+      'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'ret']
+# GH: 0x7974C8 'ldrb w8, [x8, #0x10]' (the game's guard rule, partner side x8 has state 3; x25 = strike, +0x78 damage):
+# when the guard is a shielder (holds a 盾 marker), it takes (damage + 1) / 2 off its battle HP (side +0x60, logged per
+# strike and written to the unit by the commit 0x7A2950, as for every side); a shielder already at 0 no longer guards
+# (the strike goes on to 0x797500, the normal hit on the ally).
+C += [('L', 'GH'), 'ldr w16,[x25,#0x78]', 'cmp w16,#0', 'b.le {GHo}',
+      'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x8,[sp,#0x20]', 'mov x19,x8',
+      'ldr x0,[x19,#0x18]', 'cbz x0,{GHr}', 'bl {SM}', 'cmp w0,#8', 'b.hs {GHr}',
+      'ldr w9,[x19,#0x60]', 'cmp w9,#0', 'b.le {GHu}',
+      'ldr w16,[x25,#0x78]', 'add w16,w16,#1', 'lsr w16,w16,#1', 'sub w9,w9,w16', 'cmp w9,#0', 'csel w9,w9,wzr,gt', 'str w9,[x19,#0x60]',
+      ('L', 'GHr'), 'ldr x8,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
+      ('L', 'GHo'), 'ldrb w8,[x8,#0x10]', 'b @0x7974cc',
+      ('L', 'GHu'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'b @0x797500']
+# CM: 0x79AB20 'bl 0x79A6C0' (combat commit, after the HP loop and duty_redirect_code.py's D): a shielder on side 2 / 3
+# (holds a 盾 marker) whose HP the commit set to 0 -> pending death (G2 +0x20).
+C += [('L', 'CM'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x21,[sp,#0x20]', 'mov x19,x0', 'mov w20,#2',
+      ('L', 'CMs'), 'mov w9,#0x2f8', 'umaddl x8,w20,w9,x19', 'ldr x21,[x8,#0x28]', 'cbz x21,{CMn}', 'ldrsh w9,[x21,#0x1ec]', 'cmp w9,#0', 'b.gt {CMn}',
+      'mov x0,x21', 'bl {SM}', 'cmp w0,#8', 'b.hs {CMn}', 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'str x21,[x9,#0x20]',
+      ('L', 'CMn'), 'add w20,w20,#1', 'cmp w20,#4', 'b.lo {CMs}',
+      'mov x0,x19', 'ldr x21,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'b @0x79a6c0']
+# DH: 0x7B960C 'ldp x20, x19, [sp, #0x90]' (epilogue of the map battle's after-combat step 0x7B8C80, x19 = proc, battle at
+# proc +0xB0; it has just started ProcUnitDead with 0x76DCC0(proc, unit) for side 0 or 1 when that side's dead flag +0x7C bit 0
+# is set and battle +0x2C0C bit 0 is clear): a pending shielder still at 0 HP -> the same 0x76DCC0(proc, shielder) when no
+# side 0 / 1 death was started, else 1 HP (only one death sequence per combat is started here).
+C += [('L', 'DH'), 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x1,[x9,#0x20]', 'cbz x1,{DHo}', 'str xzr,[x9,#0x20]',
+      'ldrsh w10,[x1,#0x1ec]', 'cmp w10,#0', 'b.gt {DHo}', 'mov w10,#0x2c0c',
+      'ldr x8,[x19,#0xc8]', 'ldrb w8,[x8,x10]', 'and w8,w8,#1', 'cbnz w8,{DHb}', 'ldrb w8,[x19,#0x13c]', 'and w8,w8,#1', 'cbnz w8,{DH1}',
+      ('L', 'DHb'), 'ldr x8,[x19,#0x3c0]', 'ldrb w8,[x8,x10]', 'and w8,w8,#1', 'cbnz w8,{DHk}', 'ldrb w8,[x19,#0x434]', 'and w8,w8,#1', 'cbnz w8,{DH1}',
+      ('L', 'DHk'), 'mov x0,x19', 'bl @0x76dcc0', 'b {DHo}',
+      ('L', 'DH1'), 'mov w10,#1', 'strh w10,[x1,#0x1ec]',
+      ('L', 'DHo'), 'ldp x20,x19,[sp,#0x90]', 'b @0x7b9610']
+# TG: 0x794F60 'mov x23, x19' (battle run, where every target pick joins; x19 = battle): when side s (0 / 1) targets side t
+# (0 / 1, not itself) and t's partner side p = t + 2 holds a living shielder (state 3, holds a 盾 marker), s targets p and p
+# targets s, so the shielder is the one attacked: hit, damage and crit are worked out against it (owner 2026-12-11).
+C += [('L', 'TG'), 'stp x29,x30,[sp,#-0xc0]!', 'mov x29,sp'] + ['stp x%d,x%d,[sp,#%#x]' % (k, k + 1, 0x10 + 8 * k) for k in range(0, 16, 2)] + \
+     ['stp x19,x20,[sp,#0x90]', 'stp x21,x22,[sp,#0xa0]', 'mov w20,#0',
+      ('L', 'TGs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'ldrb w10,[x21,#0x11]', 'cmp w10,#2', 'b.hs {TGn}',
+      'cmp w10,w20', 'b.eq {TGn}', 'add w10,w10,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
+      'ldrb w11,[x22,#0x12]', 'cmp w11,#3', 'b.ne {TGn}', 'ldr x0,[x22,#0x18]', 'cbz x0,{TGn}', 'ldrsh w11,[x0,#0x1ec]', 'cmp w11,#0', 'b.le {TGn}',
+      'bl {SM}', 'cmp w0,#8', 'b.hs {TGn}', 'ldrb w10,[x21,#0x11]', 'add w10,w10,#2', 'strb w10,[x21,#0x11]', 'strb w20,[x22,#0x11]',
+      ('L', 'TGn'), 'add w20,w20,#1', 'cmp w20,#2', 'b.lo {TGs}',
+      'ldp x21,x22,[sp,#0xa0]', 'ldp x19,x20,[sp,#0x90]'] + ['ldp x%d,x%d,[sp,#%#x]' % (k, k + 1, 0x10 + 8 * k) for k in range(0, 16, 2)] + \
+     ['ldp x29,x30,[sp],#0xc0', 'mov x23,x19', 'b @0x794f64']
+GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C)
+for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x794f60): assert cover(a) is None, hex(a)
+code[0x77f66c] = b(0x77f66c, labels['TF'], True); code[0x121fe88] = b(0x121fe88, labels['TF'], True)
+code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, labels['GR'], False)
+code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); code[0x794f60] = b(0x794f60, labels['TG'], False); new = {}
+for a, x in code.items():
+    assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
+RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
+print({k: hex(labels[k]) for k in ('TF', 'PH', 'DP', 'GR', 'FIND', 'MINE', 'HC', 'GS', 'SB', 'GH', 'CM', 'DH', 'TG')}, 'words', len(code))

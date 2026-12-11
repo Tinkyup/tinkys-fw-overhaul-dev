@@ -11799,3 +11799,11 @@ Found by comparing every hub table and message file against the game's regular r
   the global action record's skill [[0x220D168]+0x38]. The first match goes to 0x7B41C4 with its index (BMAPモーション 'Dance' ->
   repair_hammer_code.py H1). No match: Rod as before. 46 words; disassembly checked; second run identical; skill_limit_code.py --check ok.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 2cd19f41a2628939044fff388ce736de.
+
+## Shield Ally: TG (shielder is the one attacked) reverted (owner 2026-12-10 test of 80e9979 on the main PC: "shield ally is broken even more? doesnt show unit blocks for ally, and the unit's hp drops to 0 and is unselectable afterwards?")
+- Cause (from the code, not traced further): with TG the foe's strikes target side 2 / 3, so the game's guard rule (block event 0xB,
+  GH) no longer fires and the combat scene still shows the hits on the protected unit; the shielder took the full damage off-screen.
+  Not traced: why the shielder stayed on the map at 0 HP (the pending-death code CM / DH only runs for a 0-HP shielder of the guard rule).
+- p1rec/duel_code.py back to duel_code.before_shieldhits.py (the TG version kept as duel_code.with_tg.py); duel_code.py and
+  skill_limit_code.py run again (--check ok). 0x794F60 is the game's 'mov x23, x19' again.
+- A shielder left at 0 HP in a save made with 80e9979 keeps that HP; reload an earlier save.

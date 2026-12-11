@@ -28,7 +28,7 @@ Skill handles: FNV-1 64 of the name -> 0x849560, low 15 bits (skill_limit_code.p
 flag +0x44) once all are found. Army lists: [[0x220A350]+0x38] + 0x87BE0 + army*0x18, next +0x1B0, end at null or +0x188 == 0,
 on the map when index +0x828 != 0 (as beckon_code.py), HP s16 +0x1EC > 0.
 Also holds Shield Ally (owner 2026-12-10, data shield_ally.py): hooks GS (inside GR, 配置確率 0xFB), SB 0x794A84, GH 0x7974C8,
-CM 0x79AB20, DH 0x7B960C, TG 0x794F60 (the shielder is the target), and a pending-death fallback at the start of PH; see the Shield Ally entry in CHANGES.md. Handle cache is now 33 words (甲 乙 印 強化 盾 護), flag +0x84.
+CM 0x79AB20, DH 0x7B960C, and a pending-death fallback at the start of PH; see the Shield Ally entry in CHANGES.md. Handle cache is now 33 words (甲 乙 印 強化 盾 護), flag +0x84.
 Run after warcry_taunt_code.py and the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -81,7 +81,7 @@ for a, t in ((0x77f66c, 'bl #0x6cb7b0'), (0x77f664, 'mov x0, x23'), (0x77f668, '
              (0x79aaf8, 'add x0, x19, #0x600'), (0x79ab0c, 'bl #0x7a2950'), (0x7a29dc, 'strh w8, [x20, #0x1ec]'), (0x7b8cb0, 'bl #0x79aaa0'),
              (0x7b8cac, 'add x0, x0, #0xb0'), (0x7b9590, 'bl #0x76dcc0'), (0x7b9588, 'mov x0, x19'), (0x7b95c8, 'ldrb w8, [x19, #0x434]'),
              (0x7b9574, 'ldrb w8, [x19, #0x13c]'), (0x7b9564, 'ldr x8, [x19, #0xc8]'), (0x7b95b8, 'ldr x8, [x19, #0x3c0]'),
-             (0x7b960c, 'ldp x20, x19, [sp, #0x90]'), (0x794f60, 'mov x23, x19'), (0x794f64, 'ldrh w9, [x23, #0x3c]!'), (0x794b6c, 'b #0x794f60'), (0x794c44, 'b #0x794f60'), (0x7b9610, 'ldp x22, x21, [sp, #0x80]'), (0x7b9624, 'retab')):
+             (0x7b960c, 'ldp x20, x19, [sp, #0x90]'), (0x7b9610, 'ldp x22, x21, [sp, #0x80]'), (0x7b9624, 'retab')):
     chk(a, t)
 assert struct.unpack_from('<Q', mem, 0x216b010)[0] == 0x220d168
 mo = struct.unpack_from('<I', mem, 4)[0]; assert mem[mo:mo + 4] == b'MOD0'
@@ -239,24 +239,12 @@ C += [('L', 'DH'), 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x1,[x9,#0x20]
       ('L', 'DHk'), 'mov x0,x19', 'bl @0x76dcc0', 'b {DHo}',
       ('L', 'DH1'), 'mov w10,#1', 'strh w10,[x1,#0x1ec]',
       ('L', 'DHo'), 'ldp x20,x19,[sp,#0x90]', 'b @0x7b9610']
-# TG: 0x794F60 'mov x23, x19' (battle run, where every target pick joins; x19 = battle): when side s (0 / 1) targets side t
-# (0 / 1, not itself) and t's partner side p = t + 2 holds a living shielder (state 3, holds a 盾 marker), s targets p and p
-# targets s, so the shielder is the one attacked: hit, damage and crit are worked out against it (owner 2026-12-11).
-C += [('L', 'TG'), 'stp x29,x30,[sp,#-0xc0]!', 'mov x29,sp'] + ['stp x%d,x%d,[sp,#%#x]' % (k, k + 1, 0x10 + 8 * k) for k in range(0, 16, 2)] + \
-     ['stp x19,x20,[sp,#0x90]', 'stp x21,x22,[sp,#0xa0]', 'mov w20,#0',
-      ('L', 'TGs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'ldrb w10,[x21,#0x11]', 'cmp w10,#2', 'b.hs {TGn}',
-      'cmp w10,w20', 'b.eq {TGn}', 'add w10,w10,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
-      'ldrb w11,[x22,#0x12]', 'cmp w11,#3', 'b.ne {TGn}', 'ldr x0,[x22,#0x18]', 'cbz x0,{TGn}', 'ldrsh w11,[x0,#0x1ec]', 'cmp w11,#0', 'b.le {TGn}',
-      'bl {SM}', 'cmp w0,#8', 'b.hs {TGn}', 'ldrb w10,[x21,#0x11]', 'add w10,w10,#2', 'strb w10,[x21,#0x11]', 'strb w20,[x22,#0x11]',
-      ('L', 'TGn'), 'add w20,w20,#1', 'cmp w20,#2', 'b.lo {TGs}',
-      'ldp x21,x22,[sp,#0xa0]', 'ldp x19,x20,[sp,#0x90]'] + ['ldp x%d,x%d,[sp,#%#x]' % (k, k + 1, 0x10 + 8 * k) for k in range(0, 16, 2)] + \
-     ['ldp x29,x30,[sp],#0xc0', 'mov x23,x19', 'b @0x794f64']
 GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C)
-for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x794f60): assert cover(a) is None, hex(a)
+for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c): assert cover(a) is None, hex(a)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True); code[0x121fe88] = b(0x121fe88, labels['TF'], True)
 code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, labels['GR'], False)
-code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); code[0x794f60] = b(0x794f60, labels['TG'], False); new = {}
+code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('TF', 'PH', 'DP', 'GR', 'FIND', 'MINE', 'HC', 'GS', 'SB', 'GH', 'CM', 'DH', 'TG')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('TF', 'PH', 'DP', 'GR', 'FIND', 'MINE', 'HC', 'GS', 'SB', 'GH', 'CM', 'DH')}, 'words', len(code))
