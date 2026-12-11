@@ -11656,3 +11656,12 @@ Found by comparing every hub table and message file against the game's regular r
   skill_limit_code.py, --check ok.
 - Not traced: whether BMapZoomOut needs state that only BMapZoomIn sets up; the shielder's "glitch when walking away".
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 f9ae91e03d7a62106b536a26b35414c7.
+
+## War Cry: command row matched to the game's foe-area song (owner 2026-12-10: "War cry still doesn't do anything"; untested in game)
+- Data compare (Skill.bin): the game's SID_狂騒の歌_３部 has War Cry's targeting (種類 2, 選択方法 4 = area around the user, 選択対象 1
+  and 効果対象 1 = foes, 強制装備 IID_特技用妨害, 同時習得 SID_必中攻撃, one 付与効果スキル). SID_FW_鬨の声 was cloned from the self
+  stance and differed in 有効行動 (2595 vs 4095) and 表示 (0x203 vs 0x207), besides range, text, effects and motion.
+- p1rec/cmd_mapmotion.py (same backup bak_cmdmapmotion/Skill.bin): SID_FW_鬨の声 有効行動 4095 and 表示 0x207, read from the song's row.
+  Diff against the backup: 6 cells (5 x 表示, War Cry 有効行動). Second run identical.
+- Not traced: what 有効行動 and 表示 bit 2 do in code; a match to the working vanilla skill, not a verified cause.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. Skill.bin md5 793c973f2a8f275e5e8172aa4bac5407.
