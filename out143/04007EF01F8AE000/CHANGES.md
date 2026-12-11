@@ -12017,3 +12017,9 @@ Found by comparing every hub table and message file against the game's regular r
   front of him and keeps that. So a gesture other than the idle plays. NOT tested: the guard scene when a foe attacks the
   shielded ally (no foe in reach), the pose/facing there, Tobias (Great Knight, mounted).
 - Duel not run: none of the five deployed units has it (needs a Pugilist / War Monk / Godhand).
+- Shield Ally, foes attacking the shielded ally (same session, turn 2: Mazu moved into reach and waited, Tobias (Great Knight,
+  mounted) used 守护 on him from the tile below, End phase; screenshots every 2-3 s only, so scenes are sampled, not followed):
+  seen: one combat scene with Tobias against a 盗贼 with an axe (Tobias 74 -> 20 HP), a close-up of Tobias with his shield, then
+  three combat scenes with Mazu himself against foes, the foe's damage shown as 0 and Mazu still at 125 HP at the end.
+  No hang, no invisible unit, the map view was normal afterwards. NOT established: whether the first scene was the redirected
+  attack or a plain attack on Tobias, whether a guard / intercept sequence plays, and the pose and facing in it.
