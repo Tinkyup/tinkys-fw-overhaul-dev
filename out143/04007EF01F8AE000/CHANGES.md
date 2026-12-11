@@ -11895,3 +11895,35 @@ Found by comparing every hub table and message file against the game's regular r
   IPS is byte-identical to the one before the test (md5 6be56413a349fe0de9e354427455494a, as commit ebb253d).
 - repair_gesture_code.py's HR (0x7B4148) and repair_hammer_code.py stay in the IPS but, by the test above, Repair does not go through
   them on the owner's settings. Not removed.
+
+## Repair: forge hammer on the combat-motion route, TEST (2026-12-11; hammer NOT confirmed in game)
+- Owner: "I rather have the real hammer". Since Repair plays through 戦闘モーション (entry above), repair_hammer_code.py's H1
+  (0x7BAF18, BMAP path) is never reached, so its H3 (look request, 0x7EC58C) never swapped the weapon.
+- p1rec/repair_hammer_code.py, H3 gets a second case H3a: no remembered unit, the current action record's skill
+  ([0x220D168]+0x38) is SID_FW_修理 and the unit of the look request is the record's actor (0x6EC380([0x220D168]+8), the lookup
+  warcry_taunt_code.py uses; same pointer, or same +0x188 and same +0x1B8 in case the scene works on a copy) -> the
+  IID_デモ_ハンマー row goes to 0x7F0E40 instead of the equipped weapon's. H1 / H2 and the first H3 case are unchanged. 240 words
+  (HK1 0xA5CD0C, HK2 0xA76428, HK3 0xA860A8). Records bak_repairhammer/written.json. Second run identical.
+- skill_limit_code.py OWN 'repairhammer' 3 -> 6 (three new skill-index masks; previous version
+  skill_limit_code.before_repairhammer2.py); run after it, --check ok. IPS md5 2bd20f14e9cc52a222b3abdd6c05e03f.
+- NOT read in the code: whether the model that plays the hammering is built through 0x7EC460 after the action record is set,
+  and when the action record stops naming Repair (if a model is rebuilt later while it still does, it gets the hammer too).
+- In game (owner's PC, Set up with this IPS, slot 007, Restart battle each time): Repair used 4 times, no hang or crash, the
+  hammering and the effect on Mazu as before. At map zoom the model is about 40 px high on my captures: I could NOT make out
+  whether she holds the axe, nothing or the hammer. So the hammer is unconfirmed.
+- Seen in the close-up view (right stick up) with this build: before acting, and after Wait, Orchel holds the silver axe; after
+  Repair she stands with no axe visible (hands hidden by a bush, so hammer or empty hands not told apart), and still so after
+  Mazu then used Riposte. Not compared with the build before this change, so it is not known whether H3a or the Dance route
+  itself causes it.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+- Undo: `git checkout` the previous repair_hammer_code.py and skill_limit_code.py, run repair_hammer_code.py, then
+  skill_limit_code.py (IPS back to 6be56413a349fe0de9e354427455494a expected; not run).
+
+## War Cry / Duel / Shield Ally / Riposte gesture: what the battle-side code does with 戦闘モーション (read only, 2026-12-11)
+- Read in main.mem, not tested: both readers skip every motion except 'Dance' when bit 15 of the scene's flag word is set:
+  0x10AFBB0..0x10AFBEC ('Dance' hash 0x03EBFF93 goes on; anything else leaves at 0x10AFBEC 'tbnz w10, #7' on [x19+0x71]) and
+  0x110A330 ('tbz w12, #0xf' / compare with 0x03EBFF93 / 'b.ne 0x110A424'). The flag is set at 0x11097B4 (0x8000 to [x19+0x70])
+  when bit 7 of the byte at +0x2C0E of the object in x1 is set; what sets that byte was not traced.
+- 0x110A1F4: the モーション sheet row is a list and one entry is picked (index modulo the count).
+- If that flag is set for the path commands, 計略 / 守備 as 戦闘モーション can never play there, which would fit the missing War Cry
+  gesture seen in game; only 'Dance' would (as Repair does, with the class's Dance clip filled by repair.py). Not verified.
