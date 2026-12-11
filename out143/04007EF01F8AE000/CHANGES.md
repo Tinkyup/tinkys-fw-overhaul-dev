@@ -11807,3 +11807,10 @@ Found by comparing every hub table and message file against the game's regular r
 - p1rec/duel_code.py back to duel_code.before_shieldhits.py (the TG version kept as duel_code.with_tg.py); duel_code.py and
   skill_limit_code.py run again (--check ok). 0x794F60 is the game's 'mov x23, x19' again.
 - A shielder left at 0 HP in a save made with 80e9979 keeps that HP; reload an earlier save.
+
+## TEMPORARY Repair diagnostic 2: BMAPモーション 'WinPStart' (owner 2026-12-10: Repair "is STILL the same" raised hand on 80e9979; untested in game)
+- New p1rec/repair_motion_test2.py (backup bak_repairmotiontest2/Skill.bin): SID_FW_修理 BMAPモーション 'Dance' -> 'WinPStart'.
+  A victory pose on the map = BMAPモーション is read (the forge clip does not resolve); the raised hand again = the gesture comes from
+  elsewhere. Revert: repair_motion_test2.py --revert. Diff 1 cell; second run identical.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 6be56413a349fe0de9e354427455494a (with the TG
+  revert above), Skill.bin md5 58d18a30f280108ea25f348b88dd9158.
