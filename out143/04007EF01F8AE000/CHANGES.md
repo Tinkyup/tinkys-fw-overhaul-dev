@@ -11868,3 +11868,24 @@ Found by comparing every hub table and message file against the game's regular r
 - Not verified: that these commands reach 0x7BAE60 at all on the owner's settings (see the next entry: on the owner's PC the acting
   unit's motion came from 戦闘モーション, and the trace sites on 0x7BAE60 / 0x76F150 / 0x81FB64 logged nothing during Repair, War Cry
   and Riposte; whether those trace sites log at all was not confirmed with a known hit).
+
+## Repair plays the forge hammering: the path commands get a 戦闘モーション (owner 2026-12-10/11: Repair "is STILL the same" raised hand; tested in game by me on the owner's PC for Repair)
+- Reproduced on the owner's PC (ObeliskChamber 0.2.0, slot 007, Restart battle, Orchel next to Mazu, IPS 9e1eae1f = the route-test
+  build, clip fix 36eee98 installed): Repair took about 1 s, banner, raised hand, effect on Mazu, support hearts. The same with
+  辅助/跳舞演出 ON and on 简易演出. None of the route test's four gestures showed, and the trace sites 0x76F150 / 0x7BAE60 / 0x81FB64
+  logged nothing ([log] level trace; whether they log at all was not confirmed with a known hit). So the 0x7B4100 staff case and
+  BMAPモーション are not what plays here; the earlier entries that blamed them (and the clip user data, 36eee98) were wrong about the cause.
+- Read in main.mem: the battle-side motion code (0x10AF7E0 at 0x10AFB60, 0x11095C0 at 0x110A1E4, 0x10F7600 at 0x10F7648) reads the
+  action skill's runtime row +0x330 = 戦闘モーション (a モーション sheet row, like BMAPモーション at +0x340). The game's SID_踊る has
+  戦闘モーション 'Dance' and BMAPモーション 'Dance'; SID_FW_修理 had no 戦闘モーション.
+- Test in game: Skill.bin with only SID_FW_修理 戦闘モーション 'Dance' added: Orchel plays her Dance clip (the forge hammering) for
+  about 4 s, seen from her pose and shadow with the camera turned; then the effect on Mazu as before. She swings the weapon in her
+  hand: the forge hammer model is NOT shown, because repair_hammer_code.py's H1 sits on the BMAP path (0x7BAF18), which this route
+  does not take. Open.
+- New p1rec/path_cmd_combat_motion.py (backup bak_cmdcombatmotion/Skill.bin; in place, second run identical; run after
+  bmap_motion_keys.py): 戦闘モーション = the command's BMAPモーション key: SID_FW_修理 Dance, SID_FW_鬨の声 / SID_FW_決闘 / SID_FW_盾の守り
+  計略, SID_FW_リポストの構え 守備. Diff 5 cells.
+- Also run once in game with these values: War Cry (Majidi, no foe in range) and Riposte (Mazu): no hang, effects and the guard idle
+  as before; whether their gesture plays could not be made out at map zoom. Duel and Shield Ally: not run.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. Skill.bin md5 38781e34d366561a1e4531cab2cc93e1
+  (the copy tested in game had the same cells, checked cell by cell, in a different string order).
