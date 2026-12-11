@@ -11746,3 +11746,17 @@ Found by comparing every hub table and message file against the game's regular r
   Stats, 周期 / 寿命 and the 0xF8 taunt trigger unchanged. It can now be cured like other ailments and blocked by ailment immunity.
   cmd_mapmotion.py, shield_target.py and repair_motion_test.py diff checks allow this row. Diff: 3 cells; second run identical.
 - package.sh release: 4 x "problems [] 0", rc 0. Skill.bin md5 811c9bf9ef793051a26dd0f706336b63 (still with the Repair 'Thanks' test).
+
+## Repair: the staff gesture replaced by Repair's own gesture (owner 2026-12-10 test of the 'Thanks' build: "nothing at all, she does the same raising the right hand gesture"; untested in game)
+- Traced (main.mem): 0x7B4100(seq) picks a non-attack action's map gesture. Action type 4 with an item whose +0x49 & 0xFE == 8
+  ([action+0x20], else the default [0x220A348]) plays "Rod" (hash 0x141A7, the staff's raised hand) via 0x76F150 and returns; only
+  other actions reach 0x7B41C4 -> 0x7BAE60 (BMAPモーション; repair_hammer_code.py hooks its 0x7BAF18). So Repair's BMAPモーション and the
+  hammer hook never ran.
+- New p1rec/repair_gesture.py (backup bak_repairgesture/Skill.bin): SID_FW_修理 配置確率 0xF5 (unused value) and BMAPモーション back to
+  'Dance' (ends the repair_motion_test.py test). Diff 2 cells.
+- New p1rec/repair_gesture_code.py (records bak_repairgesture/written.json, 30 words): 0x7B4148 'b.ne 0x7B4180' -> HR: in the staff case,
+  if the action skill has 配置確率 0xF5, [seq+0xF8] is that skill and [seq+0xD8] is set, go to 0x7B41C4 with its index (0x7BAE60);
+  otherwise the Rod gesture as before. Disassembly checked; second runs identical; skill_limit_code.py --check ok.
+- Not verified: [seq+0xF8] holding the action skill for this action (checked against it, falls back to Rod if not).
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 69a21a85e3976019e698b91d0316117b, Skill.bin md5
+  54ccc118726b36ba945158ba66b06e15.
