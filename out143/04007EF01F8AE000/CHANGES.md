@@ -11552,3 +11552,20 @@ Found by comparing every hub table and message file against the game's regular r
 - Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
 - Still open: the stall after Dance / Repair / Shield Ally on the direct-command route, Dance's blank popup, Repair's gesture,
   Shield Ally's invisible shielder and the guard not always firing.
+
+## Path commands open the art's target menu instead of running as a map gimmick (owner 2026-12-10: "FIX THEM????"; untested in game)
+- Trace (main.mem, read only): ProcMapSeqHuman's labels (desc table 0x220D1C8, built at 0x738600): 0x18 = battle proc 0x78B540
+  straight away; 0xE = MapUnitCommandSkillMenu mode 2 (the Combat Arts list, why direct_art_code.py was wrong); 0x15 / 0x17 =
+  0x1A342A0 -> MapUnitCommandAttackMenu (0x1652060) when [[0x220D148]+0x3070], else 0x18. The game's arts flow: ArtsMenuItem
+  (kind 5) -> list -> SkillMenuItem (0x15F1F20: 0x77B5A0(action, unit, 5, 0), skill, target pass; +0x240 = 0x15F1F00 sets
+  label 0x17) -> the attack menu with the art fixed (SkillFixMenuItem) -> battle with kind 5. DirectSkillMenuItem does the same
+  setup in its vfunc +0x268 (0x1A33970, called by +0x278 = 0x1A2EEF0 with the real action [0x220D148]+8 at press time) but with
+  kind +0x260 = 0x12 (map gimmick: Calm / Throw Feed / Quell Sandstorm) and label +0x280 = 0x18 (no target menu).
+- New p1rec/direct_cmd_code.py (main IPS, in place, records bak_directcmd/written.json, 39 words + 2 vtable words): the
+  DirectSkillMenuItem vtable words +0x260 / +0x280 (0x2168F40 / 0x2168F60, RELR-relocated like enemy_level_boon_code.py's)
+  -> K / Q: skill with 表示 bit 1 (the path commands; the game's gimmicks have 1) -> 5 / 0x17, else 0x12 / 0x18. Second run
+  identical; skill_limit --check ok.
+- Expected (not verified): pressing a path command shows the attack-style target menu with that command fixed (as vanilla
+  Dance did after the arts list), then plays the art's map gesture; commands with no target candidate go straight to the action.
+- Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+- Still open: Shield Ally's invisible shielder in the guard scene and the guard not always firing.
