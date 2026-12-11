@@ -11630,3 +11630,16 @@ Found by comparing every hub table and message file against the game's regular r
 - War Cry's effect and taunt: cause not found. Not traced: whether bit 9 changes how its debuff is granted (combat-log grant
   0x79A6C0 per battle side). Needs the owner's retest.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+
+## Riposte: guard idle on the map right after the command (owner 2026-12-10: "when you zoom while pressing R3 up, the unit still looks like regular idle, not guarding idle (the guarding idle works when enemy attacks the unit)"; untested in game)
+- Traced (main.mem): each map motion request 0x81FB60 stores the idle chooser's answer (0x81F560, GuardLoop for stance statuses via
+  stance_idle_code.py) as the model's idle after the motion ([[unit+0x108]+0x48]+0x70, 0x81FCE8..0x81FD1C); the refresh 0x81FFB0(unit)
+  stores it too (0x820028). The grant loops of a skill action (combat log 0x79A6C0, call 0x79A914; action-skill grant 0x748B60, call
+  0x748D28) add the status with 0x6CC220 and refresh nothing, so the idle chosen at the gesture request (status not yet on) stayed
+  IdleLoop until the next motion or phase tick. Not traced: which loop grants Riposte's status (both covered); what the R3 close-up
+  does with the idle (inferred to show the stored one).
+- New p1rec/idle_refresh_code.py (main IPS, in place, records bak_idlerefresh/written.json, 13 words in 0x800000-0x8FF000): both call
+  sites -> HK: 0x6CC220 as before, then 0x81FFB0(unit), result kept. Applies to every status these loops add. Disassembly checked on the
+  patched memory; second run identical; skill_limit_code.py, --check ok. ORDER: in place, after the other in-place code scripts, then
+  skill_limit_code.py.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 f9dcdd191d15753c07786f9c466f1a6f.
