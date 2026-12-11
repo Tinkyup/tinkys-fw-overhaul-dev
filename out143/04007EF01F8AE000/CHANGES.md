@@ -11929,3 +11929,7 @@ Found by comparing every hub table and message file against the game's regular r
   gesture seen in game; only 'Dance' would (as Repair does, with the class's Dance clip filled by repair.py). Not verified.
 - Owner, 2026-12-11, on this build: "It's a hammer she's holding at map zoom". So H3a works: the forge hammer shows during
   Repair. Tested in game by the owner. Still open: whether she holds the axe again afterwards on the map and in the close-up.
+- Test in game (2026-12-11, temporary Skill.bin on the owner's PC only, put back afterwards, md5 38781e34... again): SID_FW_鬨の声
+  戦闘モーション 'Dance', Majidi uses War Cry with no foe in range: banner, sparks, control back about 1.4 s after confirming, no
+  gesture made out. This does not tell the two cases apart (his class may have no Dance clip), so the 'Dance'-only reading
+  above is still not verified. The writer of the +0x2C0E flag byte was searched for (orr #0x800000, byte stores) and not found.
