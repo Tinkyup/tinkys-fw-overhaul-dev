@@ -11487,3 +11487,21 @@ Found by comparing every hub table and message file against the game's regular r
   a state-3 partner side does anything else in map battles, and that nothing else resets sides 2 / 3 after 0x794A84.
 - Build: duel_code.py -> skill_limit_code.py (--check ok, own masks widened 0); package.sh release rc 0, 4 x problems [] 0,
   ObeliskChamber sites 0 problems. Gesture is a placeholder (Command) until the owner picks one.
+- Change (owner 2026-12-10: "the armor unit should be able to get knocked out (hp drops to 0) from this"): the shielder now
+  loses HP inside the combat and can fall. Traced (main.mem, read only):
+  - Each side's battle HP is side +0x60 (set from the unit for all four sides by 0x7A1560, called at 0x7951C0 .. 0x7951D8,
+    after SB). Every log entry (0x7AB860) snapshots all four sides' HP, and the commit (0x79AAA0 -> 0x7A2950 for sides 0-3)
+    writes the logged HP to each side's unit (+0x1EC, down to 0). The game's guard rule itself takes nothing off the guard.
+  - Deaths after a map battle: 0x7B8C80 (commits with 0x79AAA0 at 0x7B8CB0, battle at proc +0xB0) starts ProcUnitDead
+    (0x76DCC0(proc, unit), the only caller) for side 0 or side 1 only, when that side's +0x7C bit 0 is set and battle +0x2C0C
+    bit 0 is clear. Sides 2 / 3 are never checked. Other commit callers (0x7BE9DC, 0x7BEB6C, 0xE83E40) not traced.
+  - Patches (duel_code.py, same records): CP (0x7974F4) removed. GH 0x7974C8 'ldrb w8, [x8, #0x10]' (the guard rule, after the
+    state-3 test; x8 = guard side): a guard holding a 盾 marker loses (damage + 1) / 2 of its battle HP (down to 0) before the
+    0x0B log entry, so the scene's log and the commit carry it; a shielder already at 0 does not guard (b 0x797500, the
+    normal hit on the ally). CM 0x79AB20 rewritten: a 盾 holder on side 2 / 3 at 0 HP after the commit -> pending (0x22B3EF0).
+    DH 0x7B960C 'ldp x20, x19, [sp, #0x90]' (0x7B8C80's epilogue): pending shielder still at 0 HP -> 0x76DCC0(proc, shielder)
+    when no side 0 / 1 death was started there, else HP 1 (only one death per combat is started). PH start: a pending
+    shielder no death sequence took (another battle path) gets HP 1 at the next phase start.
+  - Static: flow of GH / DH checked from the IPS. Build: package.sh release rc 0, 4 x problems [] 0, sites 0 problems.
+  - Not verified (needs the in-game test): that the guard scene shows the shielder's HP drop, that ProcUnitDead started for a
+    unit outside sides 0 / 1 plays and removes it properly, and the HP 1 fallbacks.
