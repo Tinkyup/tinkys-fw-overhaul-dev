@@ -11665,3 +11665,12 @@ Found by comparing every hub table and message file against the game's regular r
   Diff against the backup: 6 cells (5 x 表示, War Cry 有効行動). Second run identical.
 - Not traced: what 有効行動 and 表示 bit 2 do in code; a match to the working vanilla skill, not a verified cause.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. Skill.bin md5 793c973f2a8f275e5e8172aa4bac5407.
+
+## Shield Ally: the shielder steps aside instead of walking off (owner 2026-12-10: "Try to fix the walk away . Make the guarding unit step aside instead of walking away", "The walk away is probably a return to original spot action / or step back"; untested in game)
+- Traced (main.mem): after the guard the scene runs game::combat::ActionPostCoGuard (vtable 0x20456D8, built at 0x10B29C0). Its start
+  0x1128E30, shared with ActionPostCoAttackBackstep (vtable 0x204CB78), plays BackStep (hash 0x82451873) and moves the character
+  (0x1089B80, speed 0.15) to its position + direction (away from the other side, turned 0.487 rad) x 10000.0 (0x11290FC): off screen.
+- Fix (p1rec/shield_scene_code.py, previous shield_scene_code.before_stepaside.py; 54 words): HS at 0x11290FC: when the action is
+  ActionPostCoGuard ([x19] = its vtable), distance 1.5 instead of 10000.0; the co-attack backstep is unchanged. 1.5 is a guess (the
+  post-attack backstep compares against 4.0 at 0x10808EC), not measured. Disassembly checked; second run identical; skill_limit ok.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 9c8d5a95d22726a5d30455323270480c.
