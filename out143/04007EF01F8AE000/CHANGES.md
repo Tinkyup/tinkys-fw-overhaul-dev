@@ -12057,3 +12057,23 @@ Mazu, Majidi, Orchel, Tobias (英勇骑士), Troia (武僧). No save made. Image
     one frame with the sword raised right after entering, then the regular idle. Majidi: regular idle. Not known: whether that one
     frame is GuardLoop or part of the normal entry; what puts the regular idle back. NOT fixed.
   - The owner's PC is back on 6725be7e (Set up run, "ready (232 s)").
+
+## Shield Ally: the shielder turns toward the nearest foe (2026-12-11, evening). IPS 5d77abfa
+
+- Owner: "why is bakania's shield facing mazu ???? it should face the direct of the enemies".
+- Found (main.mem, read only): 0x820160(unit, s0 = yaw, s1 = time) turns a map unit (TurnL / TurnR). The battle-sequence step 0x7B3160
+  turns each side toward a position it gets from 0x7A0A40 (x8 = 4 floats, x at +0, z at +8); for side 0 the `bl 0x7A0A40` is at
+  0x7B32A0 and the turn at 0x7B3440. For 守护 that position is the ally's.
+- Script: `p1rec/shield_facing_code.py` (records in `p1rec/bak_shieldfacing/written.json`, idempotent: second run identical,
+  `{'HF': '0x745628'} words 129`). Hook HF replaces `bl 0x7A0A40` at 0x7B32A0: after the original call, if the current action's skill
+  ([0x220D168]+0x38) has 配置確率 0xF6 (SID_FW_盾の守り) and the turning unit is the acting unit, x and z of the returned position are
+  replaced with the world position of the nearest hostile unit (armies other than the unit's own, 0 and 3 not hostile to each other,
+  on the map, passing 0x756B40; squared tile distance). No hostile unit: unchanged (faces the ally as before).
+- Order: after the other path-command code scripts, then `skill_limit_code.py` (its OWN dict got `'shieldfacing': 1`) and `--check`: ok.
+  `package.sh release`: rc 0, 4 x `problems [] 0`, sites 0 problems.
+- Tested in game by me on the owner's PC (1 run, no save made): turn 1, Mazu waits, Tobias moves to the tile right of Mazu and uses
+  守护 on him. Foes are to the upper right (minimap). After the command Tobias's horse faces right / upper right, away from Mazu
+  (shield_ally_faces_foes.jpg). On 6725be7e the same moves ended with him facing Mazu. NOT tested: a foe adjacent in another
+  direction; the attack scene with this build; other skills' facing (the hook returns the original position for them: read, not
+  tested separately beyond Tobias's own move and the map behaving normally).
+- Still open: the shielder stepping in front of the ally in the attack scene.
