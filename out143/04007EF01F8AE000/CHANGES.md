@@ -11826,3 +11826,12 @@ Found by comparing every hub table and message file against the game's regular r
   again = the staff case is not reached. Built with REPAIR_ROUTE_TEST=1; rebuild without it to end the test.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 9e1eae1f90cca4f1869299005aaa2400, Skill.bin
   md5 1e6bfd74afa95e259a6e5797abc9078e.
+
+## Repair: the female forge clip named the male Command clip in its user data (owner 2026-12-11; untested in game)
+- Found (clip event JSON, not traced in code): AB_342FA_W3_Dance (Orchel's 'Dance' = the forge loop) kept m_pUserData from
+  AB_999FA_W0_Command, whose first 32 bytes name "AB_999MA_W0_Command" (the raised-hand gesture). Vanilla female clips name their male
+  counterpart there (AB_380FA_W0_Dance -> "AB_380MA_W0_Dance"). Most likely why every BMAP / code change still showed the raised hand.
+  Inferred, not verified.
+- New animtool/repair_forge_userdata.py (backup p1rec/bak_forgeud/AB_342FA_W3_Dance.bfres.zst): the name becomes "AB_342MA_W3_Dance".
+  Same file size; duration 400 and 15 signals unchanged; second run identical. md5 5c5fa83c... -> d3abb4f8932c1bf95f17a5902125e318.
+- Romfs only: no Set up needed. Installed on the owner's PC for the next test.
