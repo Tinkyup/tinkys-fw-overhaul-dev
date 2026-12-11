@@ -11889,3 +11889,9 @@ Found by comparing every hub table and message file against the game's regular r
   as before; whether their gesture plays could not be made out at map zoom. Duel and Shield Ally: not run.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. Skill.bin md5 38781e34d366561a1e4531cab2cc93e1
   (the copy tested in game had the same cells, checked cell by cell, in a different string order).
+
+## TEMPORARY Repair route test ended (2026-12-11)
+- p1rec/repair_gesture_code.py run without REPAIR_ROUTE_TEST, then skill_limit_code.py (--check ok); second runs identical. The main
+  IPS is byte-identical to the one before the test (md5 6be56413a349fe0de9e354427455494a, as commit ebb253d).
+- repair_gesture_code.py's HR (0x7B4148) and repair_hammer_code.py stay in the IPS but, by the test above, Repair does not go through
+  them on the owner's settings. Not removed.
