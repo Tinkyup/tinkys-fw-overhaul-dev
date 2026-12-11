@@ -50,6 +50,27 @@ C = [('L', 'HR'), 'b.eq {R1}', 'b @0x7b4180',
      'ldr x11,[x12,x9,lsl #3]', 'cbz x11,{R0}', 'ldrb w13,[x11,#0x27a]', 'cmp w13,#0xf5', 'b.ne {R0}',
      ('L', 'Rok'), 'ldrh w8,[x11,#0x10]', 'and w8,w8,#0x7fff', 'b @0x7b41c4',
      ('L', 'R0'), 'b @0x7b414c']
+# TEMPORARY route test (owner 2026-12-10: the 'WinPStart' BMAP test still gave the raised hand): with REPAIR_ROUTE_TEST=1 in the
+# environment, the staff case plays a different gesture for each check instead of BMAPモーション: [action+0x28] match -> WinPStart,
+# [seq+0xF8] match -> Charge, record match -> BreakStart, no match -> DamageB (every staff use, while the test lasts).
+if os.environ.get('REPAIR_ROUTE_TEST') == '1':
+    def jh(t):
+        v = 0
+        for c in t.encode(): v = (v * 31 + c) & 0xffffffff
+        return v
+    def play(lab, name):
+        v = jh(name)
+        return [('L', lab), 'mov w16,#0x59f8', 'ldrb w16,[x0,x16]', 'cbz w16,{Rret}', 'adrp x8,0x216b000', 'ldr x8,[x8,#0x2b0]', 'ldr x8,[x8]',
+                'ldr s0,[x8,#0x1c8]', 'movz w2,#%#x' % (v & 0xffff), 'movk w2,#%#x,lsl #16' % (v >> 16), 'b @0x76f150']
+    C = [('L', 'HR'), 'b.eq {R1}', 'b @0x7b4180',
+         ('L', 'R1'), 'ldr x1,[x0,#0xd8]', 'cbz x1,{Rret}', 'adrp x10,0x2209000', 'add x10,x10,#0x9f0', 'ldr x10,[x10]', 'cbz x10,{Rret}',
+         'ldr x12,[x10,#0x40]',
+         'ldr w9,[x8,#0x28]', 'and x9,x9,#0x7fff', 'cbz w9,{R2}', 'ldr x11,[x12,x9,lsl #3]', 'cbz x11,{R2}', 'ldrb w13,[x11,#0x27a]',
+         'cmp w13,#0xf5', 'b.eq {TA}',
+         ('L', 'R2'), 'ldr x11,[x0,#0xf8]', 'cbz x11,{R3}', 'ldrb w13,[x11,#0x27a]', 'cmp w13,#0xf5', 'b.eq {TB}',
+         ('L', 'R3'), 'adrp x13,0x220d000', 'ldr x13,[x13,#0x168]', 'cbz x13,{TN}', 'ldr w9,[x13,#0x38]', 'and x9,x9,#0x7fff', 'cbz w9,{TN}',
+         'ldr x11,[x12,x9,lsl #3]', 'cbz x11,{TN}', 'ldrb w13,[x11,#0x27a]', 'cmp w13,#0xf5', 'b.eq {TC}', 'b {TN}'] + \
+        play('TA', 'WinPStart') + play('TB', 'Charge') + play('TC', 'BreakStart') + play('TN', 'DamageB') + [('L', 'Rret'), 'ret']
 G = fwsw.make_gaps2(gapasm)(0x800000, 0x8ff000); labels, code = G.assemble(C)
 s = 0x7b4148; assert cover(s) is None, hex(s); code[s] = b(s, labels['HR'], False)
 new = {}

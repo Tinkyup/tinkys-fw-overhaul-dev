@@ -11814,3 +11814,15 @@ Found by comparing every hub table and message file against the game's regular r
   elsewhere. Revert: repair_motion_test2.py --revert. Diff 1 cell; second run identical.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 6be56413a349fe0de9e354427455494a (with the TG
   revert above), Skill.bin md5 58d18a30f280108ea25f348b88dd9158.
+
+## TEMPORARY Repair route test (owner 2026-12-10: "Trace" = the 'WinPStart' test still gave the raised hand; untested in game)
+- Result of diagnostic 2: BMAPモーション is not what plays for Repair. Traced (main.mem): in the map battle code the only gesture
+  requests for the acting unit are 0x7B4100 (Rod for a type-4 staff action, else BMAPモーション only for 効果 0x1E), 0x7B7B00
+  (BMAPモーション when 表示 bit 9 or [seq+0x59F8]), 0x7B5730 (BmapOnslaught1); 0x7B4740 (log playback) plays Thanks / DamageB on the
+  target, idle resets elsewhere. So the raised hand is most likely the Rod gesture, with none of HR's three checks matching. Not verified.
+- repair_motion_test2.py --revert: BMAPモーション back to 'Dance' (0 cells against the backup).
+- p1rec/repair_gesture_code.py: REPAIR_ROUTE_TEST=1 builds a test HR. In the staff case: [action+0x28] is Repair -> WinPStart,
+  [seq+0xF8] -> Charge, [[0x220D168]+0x38] -> BreakStart, none -> DamageB (every staff use while the test lasts). The raised hand
+  again = the staff case is not reached. Built with REPAIR_ROUTE_TEST=1; rebuild without it to end the test.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems. IPS md5 9e1eae1f90cca4f1869299005aaa2400, Skill.bin
+  md5 1e6bfd74afa95e259a6e5797abc9078e.
