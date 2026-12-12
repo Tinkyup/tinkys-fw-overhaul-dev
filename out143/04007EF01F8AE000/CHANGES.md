@@ -12413,3 +12413,23 @@ what reading alone did not settle.
   command from 所持スキル where the class has it in 戦技スキル. To test after it: the commands still show at the top
   level, do not also show under Combat Arts, and no longer pop up in fights.
 - PC: Eden closed without saving, `qt-config.ini` restored from the backup (cmp identical).
+
+## Path commands out of the classes' passive lists (owner approved on the card "Approve taking the six path commands out of the classes' passive skill lists?", 2026-12-11). Job.bin 9d52791e. Tested in Eden for Riposte
+- New `p1rec/path_commands_unpassive.py` (backup `bak_cmdunpassive/GameData_Job.bin` 8a3b36c3; in place, second run identical):
+  Job.bin 所持スキル loses each path command that the same class has in 戦技スキル; it stops if a class would lose a command the menu
+  needs. 21 classes: Riposte 4 (剣士, シドー, ソードマスター, ザ・ブレイド), Shield Ally 7, War Cry 4, Duel 3, Repair 1, Dance 2.
+  Only 所持スキル cells differ from the backup; check_class_abilities problems [].
+- ORDER: LAST of the command scripts, after riposte_stance.py, dance_command.py, war_cry.py, repair.py, duel.py, shield_ally.py
+  (each puts its command in 所持スキル again) and path_commands_arts.py.
+- `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+- Eden (IPS c3daadc2, Skill.bin 23e378ec, this Job.bin; Mazu, Majide, Orchel, Tobias; nothing saved):
+  - 反击 still at the top level of Mazu's menu and it still grants (回避 96, 必杀 101, two status icons). 修理 at the top level of
+    Orchel's menu. 守护 listed for Tobias (greyed, no ally next to him). Mazu's Combat Arts list has his six arts only, no 反击.
+  - Enemy phase of turn 2 (Riposte used on turn 1 only): three fights against Mazu, frames 1.2 s apart: no 反击架势 popup, and he
+    takes full-looking damage (125 -> 114 -> 84). Before the fix the popup showed in two of three such fights.
+  - Attack forecast on turn 3: Mazu's skill icon row is the SAME as before the fix (five icons, the fifth a shield). So that shield
+    icon is not the Riposte command; which skill or item it is was NOT identified.
+- NOT tested in game: War Cry, Duel, Shield Ally and Dance after this change (use, and that they no longer fire in fights); enemy
+  dancers. Saves: none needed (class skills come from Job.bin at load).
+- PC: Eden's mod folder got this Job.bin (old one in `user\eden_backup_20261211\Job.bin.8a3b36c3`); Eden closed without saving,
+  `qt-config.ini` restored (cmp identical). ObeliskChamber's mod folder is unchanged (still the old Job.bin, 1bd25705 IPS).
