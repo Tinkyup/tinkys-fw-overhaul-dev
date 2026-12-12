@@ -12433,3 +12433,26 @@ what reading alone did not settle.
   dancers. Saves: none needed (class skills come from Job.bin at load).
 - PC: Eden's mod folder got this Job.bin (old one in `user\eden_backup_20261211\Job.bin.8a3b36c3`); Eden closed without saving,
   `qt-config.ini` restored (cmp identical). ObeliskChamber's mod folder is unchanged (still the old Job.bin, 1bd25705 IPS).
+
+## Eden test after the passive-list fix: Dance, War Cry, Duel, Shield Ally (2026-12-11 night; no file changed)
+- Build: IPS c3daadc2, Skill.bin 23e378ec, Job.bin 9d52791e. Team Mazu, Majide, Orchel, Tobias, Troia, Leda. Nothing saved.
+  Frames were taken 1 to 2 s apart, so anything shorter than that can have been missed.
+- Dance: 跳舞 greyed for Leda while no adjacent ally had acted; after Mazu used 反击 it was at the top of her menu, the dance scene
+  played (banner 跳舞) and Mazu could act again.
+- War Cry: 战吼 at the top of Majide's menu, enabled; help "使2格内的敌人攻击-5、速度-25%（持续到自己的下一个行动阶段）" (2 tiles is
+  the owner's 2026-12-10 revision). Confirm, banner and flash on the map, back to the map about 2.5 s after the confirm. No foe was in
+  range, so the debuff and the taunt were NOT tested. No gesture was looked for in this run.
+- Duel: 决斗 greyed for Troia with no foe adjacent; on turn 3, standing below a foe (盗贼, 战斗将领, 204/223), it was the second
+  entry and enabled. Help "标记相邻的敌人：双方只能互相攻击，直至一方倒下。…". Target screen, confirm, banner 决斗, back to the map
+  within about 3.5 s, Troia greyed. Afterwards the foe carries a marker icon above its map sprite; its details panel shows no status
+  line (the same limit as for Riposte: that panel is not proof either way). Enemy phase: that foe attacked Troia (MISS, she hit back
+  for 20-24). A second foe (盗贼, sword, 128 HP) also attacked Troia in that phase. NOT checked: whether the marked foe was
+  prevented from choosing another target, the +5 per turn, and what the mark does to Troia's own targets.
+- Shield Ally: turn 2, Tobias moved below Mazu, 守护 at the top of his menu, used on Mazu. Enemy phase: a foe attacked Tobias
+  himself (117 -> 70); two archers attacked Mazu: the first fight shows MISS, the second shows "NO D…" over Tobias in front of the
+  camera and Mazu took no damage (125 before and after) and then hit back (CRITICAL 283). No hang.
+  Still NOT judged: clipping into the guarded unit and the guard vanishing at the end (the owner's report; stills cannot show it).
+- No path command name popped up in any fight of the two enemy phases (popups seen: 后攻防守+5, 战技大师, 猛兽, 军神之眼++,
+  战神节奏, 胜者之天冠, 技巧精湛, 力量大防御, 阻绝).
+- Still untested: enemy dancers; Repair after the fix beyond the menu entry.
+- PC: Eden closed without saving (save files still dated 2026-12-12 01:29 UTC), `qt-config.ini` restored (cmp identical).
