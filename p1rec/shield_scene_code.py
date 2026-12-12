@@ -96,13 +96,24 @@ chk(0x10b27c0, 'ldr w9, [x21, #0xc]'); chk(0x10b27c4, 'cmp w9, #3'); chk(0x10b27
 chk(0x11295f0, 'ldr w9, [x8, #0xc]'); chk(0x11295f4, 'ldr w10, [x10, #0x60]'); chk(0x1129800, 'str d0, [x19, #0x20]')
 assert struct.unpack_from('<Q', mem, 0x216b488)[0] == 0x222c860
 def MK(lbl): return ['adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{%s}' % lbl, 'ldr x16,[x16,#8]', 'cbz x16,{%s}' % lbl, 'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{%s}' % lbl]
+def WALK(t, node, op):   # every unit of the four armies (or only the one whose node is x13): bit 27 of [[unit+8]+0x1A0]; uses x9-x14
+    return (['ldr x13,[x16,#0x58]', 'cbz x13,{W%sE}' % t, 'ldr x13,[x13,#8]', 'cbz x13,{W%sE}' % t] if node else []) + [
+        'adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{W%sE}' % t, 'ldr x9,[x9,#0x38]', 'cbz x9,{W%sE}' % t,
+        'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
+        ('L', 'W%sA' % t), 'ldr x11,[x9]', 'add x9,x9,#0x18',
+        ('L', 'W%sU' % t), 'cbz x11,{W%sN}' % t] + (['ldr x12,[x11,#0xe8]', 'cmp x12,x13', 'b.ne {W%sX}' % t] if node else []) + [
+        'ldr x12,[x11,#8]', 'cbz x12,{W%sX}' % t, 'ldr w14,[x12,#0x1a0]', op, 'str w14,[x12,#0x1a0]',
+        ('L', 'W%sX' % t), 'ldr x11,[x11,#0x1b0]', 'b {W%sU}' % t,
+        ('L', 'W%sN' % t), 'subs w10,w10,#1', 'b.ne {W%sA}' % t, ('L', 'W%sE' % t)]
+SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
+WALKZ = WALK('z', False, CLRF)
 C = [('L', 'HK'), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
      ('L', 'BK'), 'b @0x110989c',
      ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
      'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
-     'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl @0x110ce70', 'adrp x8,0x2219000', 'ldr w9,[x8,#0x380]', 'cmp w9,#1', 'b.eq {Z1}',
+     'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp'] + WALKZ + ['bl @0x110ce70', 'adrp x8,0x2219000', 'ldr w9,[x8,#0x380]', 'cmp w9,#1', 'b.eq {Z1}',
      'mov w9,#1', 'str w9,[x8,#0x380]', 'bl @0x7c9360', ('L', 'Z1'), 'ldp x29,x30,[sp],#0x20', 'ret',
      ('L', 'Z0'), 'b @0x110ce70',
      ('L', 'HS'), 'fmov s1,w10', 'ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S0}',
@@ -168,23 +179,26 @@ if TRACE:   # ActionCoGuard's update: x20 (free until 0x1129B90) -> A +0x28 at t
 #     p = -p: the shielder goes back while the game plays its BackStep.
 chk(0x11299a8, 'bl #0x10892a0'); chk(0x11299ac, 'ldr x8, [x19, #8]'); chk(0x1089540, 'ldr w8, [x0, #0x28]'); chk(0x1089544, 'cmp w8, #3')
 chk(0x108964c, 'ldr x19, [sp, #0x10]'); chk(0x1128e34, 'mov w10, #0x20a8'); chk(0x1128e30, 'ldr x8, [x0, #8]')
-POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fsub s19,s19,s17', 'fsub s20,s20,s18', 'fmadd s17,s19,s16,s17',
-       'fmadd s18,s20,s16,s18', 'stp s17,s18,[x16,#0x28]']
+# 2026-12-12 (model flag): the map side put the shielder's node back every frame (0x72B5BC -> 0x822B60 -> 0x821040). 0x821040 leaves
+# the node alone when [[unit+8]+0x1A0] has bit 27, so HC sets that bit on the shielder's map unit (found by its node [unit+0xE8] ==
+# [[char+0x58]+8]) and HM clears it when the step back is done; HZ clears it on every unit when a marked scene ends (safety).
+# With the node no longer reset, the step is incremental: +0x48 / +0x4C hold the offset (destination - start), and each frame the
+# position moves by offset * (|p new| - |p old|).
+POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18', 'stp s17,s18,[x16,#0x28]']
 C += [('L', 'HC')] + MK('C0') + ['ldr x16,[x0,#8]', 'cbz x16,{C0}', 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {C0}',
-      'ldr w17,[x1]', 'str w17,[x0,#0x48]', 'ldr w17,[x1,#4]', 'str w17,[x0,#0x4c]',
-      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]', 'b @0x11299ac',
+      'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]',
+      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + WALK('c', True, SETF) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
       ('L', 'HM')] + MK('M0') + ['ldr x16,[x0,#8]', 'cbz x16,{M0}', 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {M0}',
       'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {M0}',
       'ldr x17,[x16,#0x50]', 'cbz x17,{M0}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]',
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#4.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
-      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MH}', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
-      'fmov s16,s18', 'str s16,[x0,#0x44]', 'mov w17,#3', 'str w17,[x0,#0x28]'] + POS + ['b @0x108964c',
-      ('L', 'MS'), 'str s16,[x0,#0x44]', 'b {MP}',
-      ('L', 'MH'), 'fmov s16,s18', 'b {MP}',
-      ('L', 'MN'), 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'b {M0}',
-      ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fneg s16,s16',
+      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {M0}', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
+      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + POS + ['b @0x108964c',
+      ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'b {MP}',
+      ('L', 'MN'), 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + ['b {M0}',
+      ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',

@@ -12239,3 +12239,22 @@ what reading alone did not settle.
   its own: Dance has neither in its row. Still not read: the call that plays a named sound inside the battle scene; 0x1163EA0,
   0x104717C, 0x104F4B4. Untested idea for a fix: call the map sound player 0x7AE860(name, unit) when Repair's motion starts.
 - Taunt: nothing new read in this pass.
+
+## Shield Ally scene: the map no longer puts the shielder's model back while he guards (2026-12-12; owner: "start fixing"). IPS 1bd25705. NOT tested in game
+- Cause read in main.mem (previous two entries): 0x72B5BC -> 0x822B60 -> 0x821040 writes every map unit's node position and rotation
+  from the unit each frame; 0x821040 skips a unit whose [[unit+8]+0x1A0] has bit 27 (read only by the map-model code).
+- p1rec/shield_scene_code.py (previous: shield_scene_code.before_modelflag.py; records bak_shieldscene/written.json; 462 words):
+  - HC (ActionCoGuard start, marker, owner slot >= 2): also finds the map unit whose node [unit+0xE8] is the character's node
+    [[char+0x58]+8] (walk of the four army lists) and sets bit 27. No match: nothing is set and the scene behaves as before.
+  - HM (mover update): the step is now incremental. Mover +0x48 / +0x4C hold the offset (destination - position at the start); each
+    frame position += offset * (|p new| - |p old|). At p = 1 mover state 3 as before, then the position is left alone. On the way
+    back (p < 0, set by HQ in ActionPostCoGuard) the same offset is taken off; when p reaches 0 bit 27 is cleared on that unit, and
+    the map places the model on its tile again.
+  - HZ (end of a marked scene): clears bit 27 on every unit of the four armies before the game's own end call, in case the step back
+    did not finish. Only in scenes that carry this mod's marker.
+- Not verified: that [unit+0xE8] and [[char+0x58]+8] are the same node (inferred from the trace: the value the character reads was
+  reset each frame); that nothing else resets the node; the look of the step. If the shielder still does not move, the node match
+  failed or there is a second writer.
+- Checks: second run identical; skill_limit_code.py and --check ok; package.sh release rc 0, 4 x "problems [] 0", ObeliskChamber
+  sites 0 problems (/tmp/pkg_modelflag.log). HC cave disassembled from the patched memory and read.
+- Copy for the owner's PC: /mnt/project-files/pathcmd_test/main_modelflag1.ips (the main IPS, md5 1bd257056bed6ba32c8ebc3b9eb100c4).
