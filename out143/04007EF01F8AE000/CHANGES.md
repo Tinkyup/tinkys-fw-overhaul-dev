@@ -12370,3 +12370,24 @@ what reading alone did not settle.
 - Owner's PC: Eden mod folder got this IPS and Skill.bin (old ones in `user\eden_backup_20261211\main.5f656972.ips`,
   `Skill.bin.38781e34`). No text changed. Eden `qt-config.ini`: I set keyboard keys for a test, then saw the PC was in use, did not
   test, and copied the backup back (cmp identical). ObeliskChamber still has 1bd25705 and the old Skill.bin.
+
+## Eden test of IPS c3daadc2 + Skill.bin 23e378ec (2026-12-12). Stills only; nothing saved
+- Run 1, turn 1: Riposte (反击) on Mazu: flash at about 0.4 s, done and greyed at about 0.8 s, no stall seen (pose not judged, seen
+  from behind). Shield Ally (守护) by Tobias (mounted) on Mazu: done in about 1.5 s, no stall and no clipping into the horse seen on
+  frames 0.35 s apart.
+- Run 1, turn 2 (Riposte used on turn 1, not on turn 2): Mazu's info panel has no Riposte status line and his map pose looks like
+  the regular idle. The owner's "always in riposte" was NOT reproduced on the map. Combat scene: before the foe's first attack Mazu
+  holds the sword raised; whether that is GuardLoop or his regular combat idle was NOT determined. The enemy phase of this run was
+  mostly missed by the capture; afterwards Mazu 125/125, Tobias 14/128 (he took the blocked hits), 守护 greyed on turn 3 (why: not read).
+- Run 2 (battle restarted, no Riposte; Mazu on the forest tile, Tobias below him, 守护, 25% speed, frames about 0.9 s apart = about
+  0.2 s game time): two guard fights seen (盗贼 133 and the bow foe 128). "NO DAMAGE!" on the foe's hits, Mazu counterattacks (91),
+  no hang, the map continues to turn 3. Frames in `/mnt/project-files/pathcmd_test/eden_stepback2/`:
+  - before the hit Tobias (on the horse) stands where Mazu was shown, covering him (1), and between the two hits his horse is nearer
+    the camera than Mazu (3);
+  - in both "NO DAMAGE!" frames (2, 4) Tobias is at the left of Mazu on screen, not overlapping him, and the hit effect is drawn on
+    Mazu. Whether he is in front at the exact moment of the hit, and whether he walks back or jumps at the end, can NOT be told from
+    stills this far apart.
+  - A close-up of Tobias with his level / exp panel was shown about 17 s after ending the phase, before the first fight; what
+    triggered it was not read.
+- PC state after the test: Eden closed without saving (save files' times unchanged), `qt-config.ini` copied back from
+  `user\eden_backup_20261211\qt-config.ini` (cmp identical, speed 100). Eden's mod folder keeps c3daadc2 / 23e378ec.
