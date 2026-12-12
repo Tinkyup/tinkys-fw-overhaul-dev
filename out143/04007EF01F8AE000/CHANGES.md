@@ -12772,3 +12772,20 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested in game: this fix, the strict taunt / Duel lock and the Shield Ally arc of the two entries above (the owner was
   using Eden). Expected and to check: the area foes now pass as hits, so the game may also give them the debuff itself; the
   direct grants stay (重複数 1, no second stack expected).
+
+## Shield Ally scene: the guard runs in, holds the guard pose for the hit, then runs back (2026-12-12). IPS 2ec0e633. Partly tested in Eden
+- Owner: "the guarding unit is always in the running state where he should already be in the guarding spot when enemy attacks
+  -> then enter return animation to walk or run back to his tile".
+- Read (main.mem): ActionCoGuard's update 0x1129AF0 starts GuardLoop (0x6C4E9EC9, blend 0x3E2AAAAB) only in a frame where the
+  mover state [char+0x288] is 3; our mover (HM) never sets that state, so the run motion of the game's mover start (0x33D65CB7)
+  kept playing. Motion call 0x1097FC0(x0 = [char+0x170], w1 = hash, s0 = blend, s1 = -1, s2 = 1). 0x1089B80 with time 0 writes
+  the facing to char +0x30 / +0x34.
+- `p1rec/shield_scene_code.py` (previous copy shield_scene_code.before_guardanim.py; records bak_shieldscene/written.json, 665
+  words): new helpers FACE (facing = +- the normalised step offset) and PLAY (0x1097FC0). HC faces the guard spot and plays run;
+  HM steps in twice as fast as before (rate 4 -> 8), and at p = 1 plays GuardLoop; on the first frame of the way back it turns
+  round, plays run, and the way back runs at 0.3125 x the old factor; at the end it faces the foe again and plays the stop
+  motion 0x0723D4B8 (blend 0.5). Branch-range fix: the CJ / MJ trampolines are now unconditional.
+- Eden (2026-12-12, by me, logging build with this change): Tobias (英勇骑士) guarded Majide; in the enemy phase two foes attacked
+  Majide and both fights show Tobias in front of Majide with NO DAMAGE; no hang. Whether the guard pose (not the run) shows at
+  the hit could not be made out at the capture rate (0.4 s frames, close camera). NOT judged by the owner yet.
+- Camera: NOT changed (see the arc entry above; the presets in CombatCamera.bprop are shared by every combat scene).

@@ -230,20 +230,40 @@ ARCS = ['ldr w17,[x16,#0x60]', 'sub w17,w17,#2', 'adrp x9,0x216b000', 'ldr x9,[x
         'add x9,x9,x17,lsl #3', 'ldr x9,[x9,#0x28]', 'fmov s23,#%s' % ARC, 'cbz x9,{AR1}', 'ldp s20,s21,[x9,#0x28]', 'fsub s20,s20,s18',
         'fsub s21,s21,s19', 'fmul s22,s16,s21', 'fmul s20,s17,s20', 'fsub s22,s22,s20', 'fcmp s22,#0.0', 'b.lt {AR1}', 'fneg s23,s23',
         ('L', 'AR1'), 'adrp x9,%#x' % (ARCG & ~0xfff), 'str s23,[x9,#%#x]' % (ARCG & 0xfff)]
-CJ, MJ = ('CJ', 'MJ') if T2 else ('C0', 'M0')   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
-C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + (['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] if T2 else []) + [
-      'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + [
-      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + ['b @0x11299ac',
+# 2026-12-12 (owner: "the guarding unit is always in the running state where he should already be in the guarding spot when enemy
+# attacks -> then enter return animation to walk or run back to his tile"). Read: the game's GuardLoop for the guard is played by
+# ActionCoGuard's update only in a frame where it sees mover state 3; the mover's own state-3 handler (0x10897B0) counts +0x40 down
+# and sets state 0, so that frame can be missed (order of the two updates across characters not read). Now the hooks play the
+# motions themselves (0x1097FC0(animation [char+0x170], motion hash, blend, -1, speed 1), as the game calls it): HC plays the run
+# motion 0x33D65CB7 (what the game's mover start 0x10892A0 plays) and faces the shielder along the step; the step in takes about
+# 0.125 s (rate 8, was 4); at p = 1 HM plays GuardLoop 0x6C4E9EC9; on the first frame of the way back (p = -1) HM plays the run
+# motion and faces him toward his tile; when he is back HM plays the run-stop motion 0x0723D4B8 (what 0x10897B0 plays after a
+# run) and faces him forward again. Facing = the unit vector at char +0x30 / +0x34 (as 0x1089B80 writes it for time 0).
+_fn = [0]
+def FACE(neg):   # x0 = mover, x16 = character: facing = +- the step offset, normalised; uses s19-s22
+    _fn[0] += 1; L = 'FC%d' % _fn[0]
+    return ['ldp s19,s20,[x0,#0x48]', 'fmul s21,s19,s19', 'fmadd s21,s20,s20,s21', 'fsqrt s21,s21', 'fmov s22,#0.125', 'fcmp s21,s22', 'b.lt {%s}' % L,
+            'fdiv s19,s19,s21', 'fdiv s20,s20,s21'] + (['fneg s19,s19', 'fneg s20,s20'] if neg else []) + ['stp s19,s20,[x16,#0x30]', ('L', L)]
+def PLAY(h, blend):   # x16 = character; clobbers x0, x1, x30 and the caller-saved registers
+    return ['ldr x0,[x16,#0x170]', 'movz w1,#%#x' % (h & 0xffff), 'movk w1,#%#x,lsl #16' % (h >> 16)] + (
+            ['fmov s0,#%s' % blend] if isinstance(blend, float) else ['movz w17,#%#x' % (blend & 0xffff), 'movk w17,#%#x,lsl #16' % (blend >> 16), 'fmov s0,w17']) + [
+            'fmov s1,#-1.0', 'fmov s2,#1.0', 'bl @0x1097fc0']
+chk(0x1097fc0, 'pacibsp'); chk(0x10893ac, 'bl #0x1097fc0'); chk(0x1089818, 'bl #0x1097fc0'); chk(0x1129d08, 'bl #0x1097fc0'); chk(0x1089ce0, 'stp s2, s0, [x8, #0x30]')
+CJ, MJ = 'CJ', 'MJ'   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
+C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + ['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] + [
+      'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
+      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + PLAY(0x33d65cb7, -1.0) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
       ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % MJ,
-      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {%s}' % MJ] + (['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG'), 'mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
-      'ldr x17,[x16,#0x50]', 'cbz x17,{M0}', 'ldr x17,[x16,#0x58]', 'cbz x17,{M0}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
-      'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#4.0', 'fmul s17,s17,s18',
+      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {%s}' % MJ] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
+      'ldr x17,[x16,#0x50]', 'cbz x17,{MJ}', 'ldr x17,[x16,#0x58]', 'cbz x17,{MJ}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
+      'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
-      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {M0}', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
-      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + ['b @0x108964c',
+      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MJ}', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
+      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
       ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'b {MP}',
-      ('L', 'MN'), 'fmov s18,#0.5', 'fmul s17,s17,s18', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + ['b {M0}',
+      ('L', 'MN'), 'fmov s18,#-1.0', 'fcmp s16,s18', 'b.ne {MNa}'] + FACE(True) + ['movz w17,#0xbe77', 'movk w17,#0xbf7f,lsl #16', 'str w17,[x0,#0x44]'] + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',
+      ('L', 'MNa'), 'fmov s18,#0.3125', 'fmul s17,s17,s18', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + FACE(False) + PLAY(0x0723d4b8, 0.5) + ['b @0x108964c',
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
