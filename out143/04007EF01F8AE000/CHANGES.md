@@ -12568,3 +12568,23 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Not known: which object and which call animate the unit in this close-up. Next step if this is continued: log 0xCFADC0 (the
   clip start on a player) with its return addresses while entering the close-up.
 - Owner's PC after the runs: Eden has IPS 52befc76 again, the controller config is restored (`cmp` equal), nothing saved.
+
+## Riposte / stance close-up (right stick up) shows the guard pose (2026-12-12). IPS 228b6924. Tested in Eden by me
+- Owner: "you did not fix riposte animation in free cam zoom", "Don't move to the next one until you fix the close up pose".
+- Measured first (closeup_motion_log.py, runs 4 and 5 in Eden; logs `user\eden_backup_20261211\closeuplog_run*.txt`): entering the
+  close-up builds a detailed model object H for every unit and every soldier. Each H gets its motion through 0xD31BD0(H, clip hash):
+  first from 0xD33510 (IdleStart 0xDDBB78CE for Mazu, motion before = 0xFFFFFFFE = fresh), then from 0xD33D70 (IdleLoop, the pending
+  clip at H+0x16C). [[[H+8]+0xE8]+0x48] is the SAME motion controller the map uses for that unit (Mazu: equal pointers), and its
+  +0x70 still holds GuardLoop from the map. So the close-up restarts the unit in the regular idle through this second path.
+  The clip starts themselves go through 0xD32920 -> 0xCFADC0, not through 0x1097FC0, which is why the earlier hooks saw nothing.
+- Fix: new p1rec/closeup_stance_code.py (records bak_closeupstance/written.json, 40 words, gaps 0x700000-0x7FF000; idempotent, second
+  run identical): 0xD31BD0 'pacibsp' -> b CS. If the asked clip is IdleLoop, IdleStart, IdleDLoop or IdleDStart and that
+  controller's +0x70 is GuardLoop, the clip becomes GuardLoop. Everything else is unchanged. Covers every stance that
+  stance_idle_code.py handles (Riposte, Defense / Resist / Bulwark Stance), since it follows the map's own choice.
+- Order: after the other in-place code scripts, then skill_limit_code.py; `--check` ok. `package.sh release`: rc 0, 4 x `problems [] 0`.
+- Tested in Eden (1 run, nothing saved, config restored): Mazu with the Riposte stance, right stick up: he stands with the sword
+  raised across his body, still the same 3 s later and from above. Control: Orchel (no stance) keeps her regular idle in the
+  close-up. Back to the map with B: normal. No crash.
+- NOT tested: a mounted unit in a stance, the stance running out while the close-up is open, the other three stances, enemies.
+- The 2026-12-11 notes about ProcMapSeqZoomViewer (0xFCC500 / 0xFCE280) do not describe this close-up; zoom_guard_code.py stays unused.
+- Owner's PC: Eden's mod folder has IPS 228b6924. ObeliskChamber unchanged.

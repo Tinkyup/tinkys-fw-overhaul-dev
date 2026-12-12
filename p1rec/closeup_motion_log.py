@@ -2,7 +2,7 @@
 and the close-up switch (0xFCE3DC, viewer on) through svc 0x27 (Eden: Debug.Emulated lines 'FW<tag> v1 v2 v3 v4', 32-bit hex),
 and applies the zoom_guard idea (close-up of a unit whose idle chooser answers GuardLoop: +0x70 = GuardLoop and start GuardLoop).
 Use: run it, run skill_limit_code.py, copy the IPS out, then git checkout the IPS and the bak folders. Tags: M / N = start motion, S / T = 8 return addresses up the frame chain (only for IdleLoop on a fresh controller),
-U = viewer update each frame (viewer, its unit model's ctrl, ctrl+0x78, ctrl+0x70), G = diagnostic fired, Z = close-up on (viewer, ctrl, chooser answer, address of label z3 for the load base)."""
+U = viewer update each frame (viewer, its unit model's ctrl, ctrl+0x78, ctrl+0x70), G = diagnostic fired, H / I = the detailed model's motion start 0xD31BD0, P = clip start on a player 0xCFADC0, R = 0x1097CF8(ctrl, mode), Z = close-up on (viewer, ctrl, chooser answer, address of label z3 for the load base)."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_closeuplog/'; os.makedirs(BK, exist_ok=True)
@@ -54,6 +54,19 @@ C = [('L', 'ZG'), 'mov w0,#0', 'ldr x8,[x20,#0xf0]', 'cbz x8,{z}', 'ldr x0,[x8,#
       'movz w1,#0x9ec9', 'movk w1,#0x6c4e,lsl #16', 'str w1,[x0,#0x70]',
       'stp x29,x30,[sp,#-0x10]!', 'mov x10,x0', 'mov x11,x1', 'mov x12,#0', 'mov x13,#0', 'mov w9,#0x47', 'bl {LOG}', 'ldp x29,x30,[sp],#0x10', ('L', 'lq')] if os.environ.get('CLOSEUP_GUARD_ALL') else []) + [
      'pacibsp', 'b @0x1097fc4',
+     # P: clip start on a player 0xCFADC0 (player, clip, return address, the caller's return address)
+     ('L', 'LP'), 'stp x29,x30,[sp,#-0x10]!', 'mov x10,x0', 'mov x11,x1', 'mov x12,x30', 'mov x13,#0', 'cbz x29,{lp}', 'ldr x13,[x29,#8]',
+      ('L', 'lp'), 'mov w9,#0x50', 'bl {LOG}', 'ldp x29,x30,[sp],#0x10', 'pacibsp', 'b @0xcfadc4',
+     # R: 0x1097CF8(ctrl, mode) (ctrl, mode, return address, the caller's return address)
+     ('L', 'LR'), 'stp x29,x30,[sp,#-0x10]!', 'mov x10,x0', 'mov x11,x1', 'mov x12,x30', 'mov x13,#0', 'cbz x29,{lr}', 'ldr x13,[x29,#8]',
+      ('L', 'lr'), 'mov w9,#0x52', 'bl {LOG}', 'ldp x29,x30,[sp],#0x10', 'pacibsp', 'b @0x1097cfc',
+     # H / I: the detailed model's motion start 0xD31BD0(H, id): H, id, return address, ctrl = [[[H+8]+0xE8]+0x48];
+     # then H+0x168 (motion before), two more return addresses, H+0x16C
+     ('L', 'LH'), 'stp x29,x30,[sp,#-0x10]!', 'mov x10,x0', 'mov x11,x1', 'mov x12,x30', 'mov x13,#0',
+      'ldr x8,[x0,#8]', 'cbz x8,{lh}', 'ldr x8,[x8,#0xe8]', 'cbz x8,{lh}', 'ldr x13,[x8,#0x48]',
+      ('L', 'lh'), 'mov w9,#0x48', 'bl {LOG}', 'ldr w10,[x0,#0x168]', 'mov x11,#0', 'mov x12,#0', 'ldr w13,[x0,#0x16c]',
+      'ldr x8,[sp]', 'cbz x8,{lh2}', 'ldr x11,[x8,#8]', 'ldr x8,[x8]', 'cbz x8,{lh2}', 'ldr x12,[x8,#8]',
+      ('L', 'lh2'), 'mov w9,#0x49', 'bl {LOG}', 'ldp x29,x30,[sp],#0x10', 'pacibsp', 'b @0xd31bd4',
      # U: the zoom viewer's per-frame update 0xFCD060 (x0 = viewer): viewer, ctrl of its unit model, ctrl+0x78, ctrl+0x70
      ('L', 'LU'), 'stp x29,x30,[sp,#-0x10]!', 'mov x10,x0', 'mov x11,#0', 'mov x12,#0', 'mov x13,#0',
       'ldr x8,[x0,#0xf0]', 'cbz x8,{lu}', 'ldr x8,[x8,#8]', 'cbz x8,{lu}', 'ldr x8,[x8,#0xe8]', 'cbz x8,{lu}', 'ldr x8,[x8,#0x48]', 'cbz x8,{lu}',
@@ -74,6 +87,9 @@ G = fwsw.make_gaps2(gapasm)(0x700000, 0x7ff000); labels, code = G.assemble(C)
 assert cover(0xfce3dc) is None; code[0xfce3dc] = b(0xfce3dc, labels['ZG'], False)
 assert cover(0xfcc7c0) is None; code[0xfcc7c0] = b(0xfcc7c0, labels['HZ'], True)
 assert cover(0x1097fc0) is None; code[0x1097fc0] = b(0x1097fc0, labels['LM'], False)
+chk(0xcfadc0, 'pacibsp '); assert cover(0xcfadc0) is None; code[0xcfadc0] = b(0xcfadc0, labels['LP'], False)
+chk(0x1097cf8, 'pacibsp '); assert cover(0x1097cf8) is None; code[0x1097cf8] = b(0x1097cf8, labels['LR'], False)
+chk(0xd31bd0, 'pacibsp '); assert cover(0xd31bd0) is None; code[0xd31bd0] = b(0xd31bd0, labels['LH'], False)
 chk(0xfcd060, 'pacibsp '); assert cover(0xfcd060) is None; code[0xfcd060] = b(0xfcd060, labels['LU'], False)
 new = {}
 for a, x in code.items():
