@@ -12811,3 +12811,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - ORDER unchanged: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py, shield_scene_code.py,
   warcry_hit_code.py, then skill_limit_code.py and `--check` (ok). `package.sh release`: rc 0, 4 x `problems [] 0`,
   ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Shield Ally camera pulls back only in guard fights (IPS 635a8740. Partly tested in Eden)
+- Owner: "you can change the camera to be farther away (like ranged attacks) ONLY when a unit is guarding?".
+- Measured first with `p1rec/cam_log.py` (TEMPORARY logging build 20bcca2e, never ship; records bak_camlog/written.json): hook at
+  0x10B51DC logs every combat camera preset change (FWC: lr, preset index, name hash, flag | guard marker << 8) and the record words
+  (FWF). A guard fight sets Behind (index 1, marker 1) then Auto (index 0) several times; a 2-tile javelin attack also uses Behind,
+  then Win (0x2B) for the level-up. So ranged attacks use the same presets and only look wider because the units stand apart.
+- Fix: new `p1rec/guard_camera_code.py` (records bak_guardcam/written.json, base copy bak_guardcam/base.ips; 75 words, CH at
+  0x149940c): the same hook point checks that list[0] is Auto (hash 0x1F51CF) and list[1] is Behind (0x765FFD5A); while the guard
+  marker (bit 31 of [[0x222C860]+8]+0x74) is set it saves both records' +0x4C once (state at 0x22B3F60, bss) and multiplies them by
+  1.5; on the first preset change without the marker it puts them back. Record +0x4C as camera distance is read from the data
+  (Auto 4.0, Behind 4.5), not proven.
+- Eden (build 635a8740, 2026-12-12): Tobias guarded Majide; the enemy archer's guard fight showed NO DAMAGE and ran through without
+  a hang, and the fight looked wider than the earlier close shot behind Tobias, but the attacker was at range, so it is not a clean
+  comparison. The next enemy phase's normal fights (Majide, Mazu) looked like the usual camera. Owner to judge the distance.
+- ORDER: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py, shield_scene_code.py,
+  warcry_hit_code.py, guard_camera_code.py, then skill_limit_code.py and `--check` (ok). A full rerun in this order gives the same
+  md5. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
