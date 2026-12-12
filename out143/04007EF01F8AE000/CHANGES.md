@@ -12142,3 +12142,71 @@ Mazu, Majidi, Orchel, Tobias (英勇骑士), Troia (武僧). No save made. Image
 - Owner's PC: IPS d158fca4 installed by file copy, Set up NOT run yet (the owner stopped my use of the computer), trace lines removed
   from ObeliskChamber.ini, shieldtrace.sites moved to mods_backup_4f3f088_files. HDR still off in the game and in Windows.
 - Not done: half damage to the shielder verified; the shielder's facing and a step motion during the move.
+
+## Code study: taunt, Repair sound / effects, Shield Ally step (2026-12-12; main.mem read only, nothing changed, nothing built)
+Owner 2026-12-11: "the taunt is just not working / the shielding is also neverworking properly, so instead of trying again and again,
+you should deeply study the game code and how combat system works, before you try to make any changes. / also the animation for repair
+loads but there are not sound effects and visual effects". Everything below was read in main.mem or the tables; "not verified" marks
+what reading alone did not settle.
+- Enemy AI, how a foe picks its target (read):
+  - AI.bin sheet コマンド: 128 named sequences (48-byte name entries, then 64-byte command rows: コード 3 = run command, コマンド = number,
+    引数0/1). Dispatcher 0x1212FE0: command byte [row+0x22] <= 0xEE, jump bytes at 0x1BF0E3F, handlers through the GOT at 0x216E718...
+  - Attack sequences run their rows in order: AI_AT_Attack = 51 (0x122DBD0), 0 (0x121F220 plain attack); AI_AT_ArtsAttack = 51, 70
+    (0x12C7000 art), 0; AI_AT_GambitAttack = 51, 80 (0x12A59E0 gambit), 0; AI_AT_Hero = 51, 3, 1, 20; AI_AT_Person = 51, 4, 1, 20
+    (3 / 4 / 0 are the same 0x121F220 with a target condition). Move sequences: AI_MV_NearestEnemy = 205, 201; AI_MV_WeakEnemy = 206, 202, 201.
+  - Plain attack 0x121F220: refuses when the attacker holds skill [0x22197A0+0x44], +0x4C, or +0x144 (Undying) at 0 HP; then
+    GetAttackResult 0x121FD20 walks every hostile unit (filter 0x1220020 = the row's target condition) and every square; per candidate
+    the lambda 0x1222A50 simulates (0x12204E0) and asks the comparator 0x12222D0. The art, gambit and special pickers reach the same
+    comparator through their own lambdas (callers 0x12C5220, 0x12D0BC0, 0x1247C80, 0x122D750, 0x1213C40, 0x12AAC40). So hook B of
+    warcry_taunt_code.py sits on every attack choice. Both hooks are in the IPS (repo build and 5d77abfa: 0x6CC234 and 0x12222D0 branch
+    to the caves).
+- War Cry statuses (read):
+  - Lifetime: phase tick 0x6E0DC0 gives event 0x208 (player unit, player phase), 8 (other army, own phase), 0x200 (non-player unit at
+    the player phase start). 周期 09 on the debuffed foe and on the player's taunt marker both run out at the next player phase start,
+    so both last through the enemy phase.
+  - Grant: combat-log loop 0x79A6C0, entry type 0x0E -> 0x6CC220(side unit, skill). A 種類 7 status on a side that died is only
+    given when that unit survives through Undying or has HP stock; a living foe gets it. 0x6CC220 adds to unit+0x550 and then calls
+    0x6CF3B0 -> 0x6C60F0 -> 0x6C6CC0, which ORs +0x550 into the merged list +0x6D0. So the list hook B tests is fresh right after a grant.
+  - 0x8534F0(list, &skill) = bit test, then 0x849E00: false when 0x6FE970(skill) is true (condition lists at row+0x3B0 / +0x3E0 when
+    [row+0x461] = 1) or when the stack check on [skill+0x111] fails or the lists at row+0x320 / +0x338 fail ([row+0x462] = 1).
+  - Current action record: the pointer at 0x220D168; +8 acting unit handle (0x6EC380), as the self-grant state 0x7634A0 reads it.
+- Taunt, result of the read: no broken link found in the chain grant -> markers -> comparator. Not verified (needs one measured run,
+  values logged, no behaviour change): that the record at [0x220D168] names the War Cry user when the combat log grants the debuff;
+  that 0x8534F0 answers 1 for the debuff on the foe and for the marker on the user in the enemy phase; which foes actually hold the
+  debuff. By design the taunt only acts on foes that hold the debuff (within 2 spaces when War Cry was used) and only chooses among
+  targets the foe can already attack; it does not pull a foe toward the user (move rows 205 / 206 / 201 untouched).
+- Repair sound and effects (read):
+  - Skill runtime row = file layout: 発動エフェクト +0x2F8, 命中エフェクト +0x310, 戦闘モーション +0x328, BMAPモーション +0x338, 演出ボイス +0x350,
+    発動サウンド +0x358. SID_FW_修理: 発動サウンド SE_EVT_Weapon_Forge, 発動エフェクト empty, 命中エフェクト MartialArts_StatusUP_00 (the effect on the
+    target, seen in game). The game's SID_踊る has no 発動サウンド and no 発動エフェクト either (命中 Rod_Dance).
+  - The skill's 発動サウンド is played by the map gesture 0x7BAE60: after the motion call 0x76F150 it reads [row+0x358] (0x7BAF38) and,
+    when [row+0x290] = 0, the unit is there and the battle is in map mode ([seq+0x59F8]), tail-calls 0x7AE860(sound name, unit)
+    (0x7BAF80). 0x7AE860 has 6 callers, none in the battle-scene code (0x1000000-0x11FFFFF).
+  - Repair plays through the battle-side command scene (戦闘モーション 'Dance', CHANGES 2026-12-11), not through 0x7BAE60. In
+    0x1000000-0x11FFFFF there are 7 reads at offset +0x358; the 4 read here (0x10C0828, 0x10C0864, 0x10C1EB0, 0x11337F0) are not skill
+    rows; 0x1163EA0, 0x104717C and 0x104F4B4 were not read. So on this route nothing found plays the skill's sound: that fits "no
+    sound". Sparks: the row has no 発動エフェクト, and the forge clip itself carries none that showed.
+  - A fix would need: (1) where the command scene starts the 'Dance' motion (0x110A1E4 reads 戦闘モーション) a call that plays the skill's
+    発動サウンド for the acting unit, and a spawn of an effect there; (2) which call plays a sound and an effect inside the battle scene
+    (not read yet); (3) the name of a hammer-spark effect and whether SE_EVT_Weapon_Forge is loaded on a battle map (needs the full
+    dump on the owner's PC; this copy has the tables only).
+- Shield Ally, how a battle character is placed and moved (read):
+  - Per frame 0x108D4E0, for all four slots: 0x1087440 copies the model node position (+0x130 x, +0x134 y, +0x138 z) to the character
+    (+0x70, +0x28); 0x1086AD0 updates (the mover 0x1089660 adds its step to character +0x28 at 0x1089720); 0x1087580 writes character
+    +0x28 back to node +0x130 / +0x138 and sets the node's dirty bit (+0x128 bit 0), then the facing to +0x140 / +0x150. So inside
+    the scene a mover step does reach the node. The 2026-12-11 trace still showed the shielder's node at its tile centre in every
+    sample, so something outside this loop writes the node back.
+  - Found on the map side: 0x821040(map unit model) writes the same node ([model+0xE8]) position AND rotation from the model's own
+    stored values (+0x60.., tweens at +0x38 / +0x78). It leaves at once when [model+0x20] != 0 or the unit's flag word +0x1A0 has
+    bit 27. 39 callers. 0x81F070 computes the tile centre (tile * 5 + 2.5 - 1280, the same numbers as the trace: 112.5 = tile 22) and
+    calls it. Bit 27 is set on every unit of all four armies by the state at 0x7C0EE0 (under setting / mode conditions) and cleared
+    by 0x7C1050.
+  - Not verified: which of the 39 callers runs while the guard scene plays; whether the two fighters are exempt through [model+0x20]
+    or bit 27 while the shielder (not a fighter of this battle) is not. If so it explains both reports: the shielder never leaves his
+    tile, and his facing goes back to the map model's. This is the candidate cause, not a proven one.
+  - A fix would need: one measured run that logs who calls 0x821040 for the shielder's model during the guard (the trace line
+    carries lr), then the same exemption the fighters have, set on the shielder for the length of the three guard actions and taken
+    off in ActionPostCoGuard. The guard actions themselves (build d158fca4) already act on the shielder.
+- State: repo IPS is still d158fca4 (fourth rewrite, NOT tested in game, not for release). Owner's PC: IPS file put back to 5d77abfa
+  (main_shieldfacing1.ips) by file copy; ObeliskChamber's Set up has not been run since, so its built exe is still the last trace
+  build until Set up runs once. My [diag] / [log] lines are out of ObeliskChamber.ini; HDR is still off there.
