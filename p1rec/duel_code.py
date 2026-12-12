@@ -76,6 +76,7 @@ for a, t in ((0x77f66c, 'bl #0x6cb7b0'), (0x77f664, 'mov x0, x23'), (0x77f668, '
              (0x794318, 'str w21, [x8, #0x38]'), (0x79431c, 'str w9, [x8, #0x68]'), (0x7942fc, 'ldrsb w10, [x20, #0x249]'),
              (0x794304, 'ldrsb w9, [x20, #0x248]'), (0x794314, 'ldr w9, [x20, #0x250]'), (0xef7b90, 'strb w8, [x19, #0x612]'),
              (0x79ab1c, 'mov x0, x19'), (0x79ab20, 'bl #0x79a6c0'),
+             (0x797224, 'mov x0, x27'), (0x797218, 'mov x3, x25'), (0x797228, 'bl #0x7a7020'), (0x79720c, 'sub x1, x29, #0x50'),
              (0x7974c4, 'b.ne #0x797500'), (0x7974c8, 'ldrb w8, [x8, #0x10]'), (0x7974cc, 'ldr x9, [x19, #0x2c00]'),
              (0x7ab920, 'ldr w9, [x8, #0x70]'), (0x7a15cc, 'str w8, [x19, #0x60]'), (0x7951c0, 'bl #0x7a1560'), (0x7951d4, 'add x0, x19, #0x8f8'),
              (0x79aaf8, 'add x0, x19, #0x600'), (0x79ab0c, 'bl #0x7a2950'), (0x7a29dc, 'strh w8, [x20, #0x1ec]'), (0x7b8cb0, 'bl #0x79aaa0'),
@@ -102,6 +103,18 @@ def army(dst, src):   # w<dst> = army byte of unit x<src> (9 if no army record);
 def hostile(wa, wb, no):   # branches to {no} when armies wa / wb are not hostile; clobbers w9, w10
     return ['cmp w%d,w%d' % (wa, wb), 'b.eq {%s}' % no, 'add w9,w%d,w%d' % (wa, wb), 'cmp w9,#3', 'b.ne {%s_h}' % no,
             'mul w10,w%d,w%d' % (wa, wb), 'cbz w10,{%s}' % no, ('L', '%s_h' % no)]
+LOGON = '--log' in sys.argv
+if '--log' in sys.argv:   # TEMPORARY measuring build, never ship: LOG / HEX as in miss_log.py
+    C0 = [('L', 'LOG'), 'stp x29,x30,[sp,#-0xb0]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]',
+     'stp x6,x7,[sp,#0x40]', 'stp x8,x14,[sp,#0x50]', 'stp x15,x16,[sp,#0x60]', 'str x17,[sp,#0x70]', 'mrs x14,nzcv', 'str x14,[sp,#0x78]',
+     'add x1,sp,#0x80', 'mov w16,#0x46', 'strb w16,[x1],#1', 'mov w16,#0x57', 'strb w16,[x1],#1', 'strb w9,[x1],#1',
+     'bl {HEX}', 'mov x10,x11', 'bl {HEX}', 'mov x10,x12', 'bl {HEX}', 'mov x10,x13', 'bl {HEX}',
+     'add x0,sp,#0x80', 'mov x1,#39', 'svc #0x27',
+     'ldr x14,[sp,#0x78]', 'msr nzcv,x14', 'ldr x17,[sp,#0x70]', 'ldp x15,x16,[sp,#0x60]', 'ldp x8,x14,[sp,#0x50]', 'ldp x6,x7,[sp,#0x40]',
+     'ldp x4,x5,[sp,#0x30]', 'ldp x2,x3,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0xb0', 'ret',
+     ('L', 'HEX'), 'mov w16,#0x20', 'strb w16,[x1],#1', 'mov w14,#28',
+     ('L', 'HXl'), 'lsr w15,w10,w14', 'and w15,w15,#0xf', 'add w16,w15,#0x30', 'add w17,w15,#0x57', 'cmp w15,#10', 'csel w16,w16,w17,lo',
+     'strb w16,[x1],#1', 'subs w14,w14,#4', 'b.ge {HXl}', 'ret']
 C = []
 # ---- HC: x0 = handle table (G) or 0 when a row is missing
 C += [('L', 'HC'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % O, 'ldr w17,[x16,#0x84]', 'cbz w17,{HCl}', 'mov x0,x16', 'ret',
@@ -143,6 +156,9 @@ C += [('L', 'TF'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'To'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- TFA(x0 actor, x1 target): the enemy AI's target walkers. TF, then War Cry's taunt: an actor that holds the War Cry debuff
 #      only sees the hostile unit that holds the taunt marker, while such a unit is alive on the map. A live duel goes first.
+# --log: line "FWT lr actorHP targetHP result|MINE(actor)<<8" for every sight check of the AI (x20 may be the taunter by then)
+TLOG = ['mov w22,w0', 'cbz x19,{TLx}', 'cbz x20,{TLx}', 'mov x0,x19', 'bl {MINE}', 'orr w13,w22,w0,lsl #8', 'ldr x10,[sp,#8]',
+        'ldrsh w11,[x19,#0x1ec]', 'ldrsh w12,[x20,#0x1ec]', 'mov w9,#0x54', 'bl {LOG}', ('L', 'TLx'), 'mov w0,w22'] if '--log' in sys.argv else []
 def _hd(name, dst): return mov64(8, fnv(name)) + ['str x8,[sp,#0x30]', 'str wzr,[sp,#0x38]', 'add x0,sp,#0x38', 'add x1,sp,#0x30', 'bl @0x849560',
                                                   'ldr w%d,[sp,#0x38]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
 C2 = [('L', 'TFA'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0', 'mov x20,x1',
@@ -152,7 +168,7 @@ C2 = [('L', 'TFA'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#
       _hd('SID_[e]FW_鬨の声[挑発]', 22) + ['cbz w22,{TA1}', 'mov x0,x20', 'mov w1,w22', 'bl {HAS}', 'cbnz w0,{TA1}',
       'mov w0,w22', 'bl {FIND}', 'cbz x0,{TA1}', 'mov x20,x0'] + army(22, 20) + hostile(21, 22, 'TA2') + ['mov w0,#0', 'b {TAo}',
       ('L', 'TA2'), ('L', 'TA1'), 'mov w0,#1',
-      ('L', 'TAo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+      ('L', 'TAo')] + TLOG + ['ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- PH: 0x6E0DC0 entry
 C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]',
       # Shield Ally: a shielder left at 0 HP that no death sequence took (pending, set by CM) gets 1 HP back
@@ -164,7 +180,7 @@ C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x1
 C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
       'mov x19,x0', 'mov w20,w1', 'cbz x19,{Do}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Do}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Do}',
       'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {Do}', 'mov w21,w0', 'mov x22,x1', 'eor w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]',
-      'bl {FIND}', 'cbnz x0,{Dp}',
+      'bl {FIND}'] + (['mov x12,x0', 'mov w10,w21', 'ldrsh w11,[x19,#0x1ec]', 'mov w13,w20', 'mov w9,#0x44', 'bl {LOG}'] if LOGON else []) + ['cbnz x0,{Dp}',
       'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {REM}', 'cmp w21,#8', 'b.hs {Do}', 'ldr w1,[x22,#0x40]', 'mov x0,x19', 'bl {REM}', 'b {Do}',
       ('L', 'Dp'), 'mov x23,x0', 'cmp w21,#8', 'b.hs {Do}'] + army(24, 19) + ['cmp w20,w24', 'b.eq {Db}'] + army(24, 23) + [
       'cmp w20,w24', 'b.ne {Do}',
@@ -174,16 +190,16 @@ C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
 C += [('L', 'GR'), 'ldr w16,[x1]', 'and w16,w16,#0x7fff', 'cbz w16,{Gorig}', 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]',
       'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Gorig}', 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xfb', 'b.eq {GS}', 'cmp w16,#0xfa', 'b.ne {Gorig}',
       'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
-      'mov x20,x0', 'cbz x20,{Gd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{Gd}',
+      'mov x20,x0'] + ([ 'mov w8,#1', 'str w8,[sp,#0x40]' ] if LOGON else []) + ['cbz x20,{Gd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{Gd}',
       'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Gd}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Gd}', 'bl @0x6ec380',
-      'cbz x0,{Gd}', 'mov x19,x0', 'cmp x19,x20', 'b.eq {Gd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Gd}'] + army(21, 19) + army(22, 20) + \
-     hostile(21, 22, 'Gd') + [
-      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'cbz x1,{Gd}', 'mov x22,x1',
+      'cbz x0,{Gd}', 'mov x19,x0'] + ([ 'mov w8,#2', 'str w8,[sp,#0x40]' ] if LOGON else []) + ['cmp x19,x20', 'b.eq {Gd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Gd}'] + army(21, 19) + army(22, 20) + \
+     hostile(21, 22, 'Gd') + ([ 'mov w8,#3', 'str w8,[sp,#0x40]' ] if LOGON else []) + [
+      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'cbz x1,{Gd}', 'mov x22,x1'] + ([ 'mov w8,#4', 'str w8,[sp,#0x40]' ] if LOGON else []) + [
       'mov w21,#0',
       ('L', 'Gk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}',
-      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {Gd}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}'] + ([ 'mov w8,#5', 'str w8,[sp,#0x40]' ] if LOGON else []) + ['b {Gd}',
       ('L', 'Gn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {Gk}',
-      ('L', 'Gd'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50',
+      ('L', 'Gd')] + (['cbz x20,{Gdx}', 'ldr w10,[sp,#0x40]', 'mov w11,w21', 'ldrsh w12,[x20,#0x1ec]', 'mov x13,x19', 'mov w9,#0x47', 'bl {LOG}', ('L', 'Gdx')] if LOGON else []) + ['ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50',
       ('L', 'Gorig'), 'ldr x9,[x0,#0x6f8]', 'b @0x6cc244']
 
 # ======== Shield Ally (owner 2026-12-10; data shield_ally.py). See the Shield Ally entry in CHANGES.md for the trace.
@@ -255,12 +271,41 @@ C += [('L', 'DH'), 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x1,[x9,#0x20]
       ('L', 'DHk'), 'mov x0,x19', 'bl @0x76dcc0', 'b {DHo}',
       ('L', 'DH1'), 'mov w10,#1', 'strh w10,[x1,#0x1ec]',
       ('L', 'DHo'), 'ldp x20,x19,[sp,#0x90]', 'b @0x7b9610']
-GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C)
+# ---- PAIR(x0 actor, x1 receiver): the duel pair itself (GR's rule): both have persons, hostile, neither holds a duel marker
+#      -> the first pair k no unit on the map holds: 甲k to the actor, 乙k to the receiver.
+# ---- DS: 0x797224 'mov x0, x27' in the strike routine (x27 attacking side, x25 defending side; side +8 battle, +0x18 unit,
+#      +0x38 action skill row): a real strike (battle +0x2C0C bit 0 clear) whose action skill is SID_FW_決闘 -> PAIR.
+#      Measured 2026-12-12 (Eden, FWG log): the commit never calls 0x6CC220 with SID_[e]FW_決闘[印] for Duel, so GR never ran.
+C2 += [('L', 'PAIR'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0', 'mov x20,x1',
+       'mov w21,#0x100', 'cbz x19,{Pd}', 'cbz x20,{Pd}', 'cmp x19,x20', 'b.eq {Pd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Pd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{Pd}'] + \
+      army(21, 19) + army(22, 20) + hostile(21, 22, 'Pd0') + [
+       'mov w21,#0x200', 'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Pd}', 'mov w21,#0x300', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Pd}',
+       'mov w21,#0x400', 'cbz x1,{Pd}', 'mov x22,x1', 'mov w21,#0',
+       ('L', 'Pk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Pn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Pn}',
+       'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {Pd}',
+       ('L', 'Pn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {Pk}', 'b {Pd}',
+       ('L', 'Pd0'), 'mov w21,#0x180',
+       ('L', 'Pd')] + (['cbz x19,{Pdx}', 'cbz x20,{Pdx}', 'mov w10,w21', 'ldrsh w11,[x19,#0x1ec]', 'ldrsh w12,[x20,#0x1ec]', 'mov x13,x30', 'mov w9,#0x50', 'bl {LOG}',
+                       ('L', 'Pdx')] if LOGON else []) + [
+       'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+C2 += [('L', 'DS'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]',
+       'ldr x8,[x27,#8]', 'cbz x8,{DSo}', 'mov w9,#0x2c0c', 'ldrb w8,[x8,x9]', 'and w8,w8,#1', 'cbnz w8,{DSo}',
+       'ldr x8,[x27,#0x38]', 'cbz x8,{DSo}', 'ldrh w19,[x8,#0x10]', 'and w19,w19,#0x7fff', 'cbz w19,{DSo}'] + mov64(8, fnv('SID_FW_決闘')) + [
+       'str x8,[sp,#0x20]', 'str wzr,[sp,#0x28]', 'add x0,sp,#0x28', 'add x1,sp,#0x20', 'bl @0x849560', 'ldr w8,[sp,#0x28]', 'and w8,w8,#0x7fff',
+       'cmp w8,w19', 'b.ne {DSo}', 'ldr x0,[x27,#0x18]', 'ldr x1,[x25,#0x18]', 'bl {PAIR}',
+       ('L', 'DSo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'mov x0,x27', 'b @0x797228']
+code0 = {}
+if LOGON:
+    GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000); labels0, code0 = GA0.assemble(C0)
+    _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
+    C = _f(C); C2 = _f(C2)
+GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); assert not set(code) & set(code0); code.update(code0)
 import re as _re
-C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
+C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labels2, code2 = GA2.assemble(C2)
-assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']
-for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c): assert cover(a) is None, hex(a)
+assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']
+for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224): assert cover(a) is None, hex(a)
+code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)
 for a in AISITES: assert cover(a) is None, hex(a); code[a] = b(a, labels['TFA'], True)
 code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, labels['GR'], False)

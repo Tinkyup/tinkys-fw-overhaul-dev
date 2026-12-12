@@ -12789,3 +12789,25 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Majide and both fights show Tobias in front of Majide with NO DAMAGE; no hang. Whether the guard pose (not the run) shows at
   the hit could not be made out at the capture rate (0.4 s frames, close camera). NOT judged by the owner yet.
 - Camera: NOT changed (see the arc entry above; the presets in CombatCamera.bprop are shared by every combat scene).
+
+## Duel: the pair is now marked at the Duel strike itself (2026-12-12). IPS 064bf6ed. Tested in Eden (log)
+- Owner: "Duel does not work -> the foe targeted still proceeds to attack another unit".
+- Measured in Eden (2026-12-12, by me): with the logging build (`duel_code.py --log`: FWT line per AI sight check, FWG per
+  grant of a 0xFA status, FWD per phase-start check), Troia used 决斗 on a 盗贼; no FWG line was written and every FWT line of
+  that foe had MINE = 16 (no duel marker). So the target lock (TF / TFA) was right but nobody held 甲k / 乙k: the game never
+  passes SID_[e]FW_決闘[印] through 0x6CC220 on this route (GR waited there). Not traced further: why the 印 grant is skipped.
+- Fix in `p1rec/duel_code.py` (records bak_duel/written.json, 1549 words; second run gives the same IPS):
+  - DS at 0x797224 ('mov x0, x27' in the strike routine, x27 = attacking side, x25 = defending side; side +8 battle,
+    +0x18 unit, +0x38 action skill row): on a real strike (battle +0x2C0C bit 0 clear) whose action skill is SID_FW_決闘
+    -> PAIR(attacker, defender), then the original instruction.
+  - PAIR = GR's rule (both persons, hostile, neither holds a duel marker; the first free pair k: 甲k to the attacker, 乙k to the
+    defender). GR stays as a second route.
+  - `--log` (TEMPORARY, never ship) now builds LOG / HEX in their own gap window (0x1400000-0x1600000) and adds the FWG / FWD /
+    FWP lines.
+- Eden after the fix (logging build dbc5628e, same steps): FWP 0 for Troia (甲1) and the 盗贼 (乙1); FWD at the next phase start
+  found both partners. In the enemy phase every FWT line of that foe had MINE = 8 and only the check on Troia returned 1 (all
+  other candidates 0); the foe then attacked Troia. NOT checked: the +5 per turn bonus, the end of the duel when one falls,
+  enemy units using Duel.
+- ORDER unchanged: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py, shield_scene_code.py,
+  warcry_hit_code.py, then skill_limit_code.py and `--check` (ok). `package.sh release`: rc 0, 4 x `problems [] 0`,
+  ObeliskChamber sites 0 problems.
