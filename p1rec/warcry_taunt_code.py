@@ -39,6 +39,14 @@ magic)"; "go for it"). The same grant hook (0x6CC234 is this script's) also hand
   R: on a 0xF9 grant, unit with a person, [unit+0x8A0] empty, marker not yet on the unit (0x8534F0; so a second grant in the
      same turn does nothing): the entry the game would pick as equipped weapon; not 種類 5/6 (magic), max > 0 ->
      spent = max(spent - 10, 0), broken bit = spent >= max, and the unit+0x7A0 copy is refreshed when it is that item.
+Area (2026-12-12, measured in Eden with warcry_taunt_log.py: two runs, 2 and 4 foes inside the range, each time ONE combat-log
+entry 0x0E and one 0xF8 grant, to the selected foe only): on the first 0xF8 grant of a War Cry (actor does not hold the taunt
+marker yet; the marker is given before the loop, so the nested grants below skip all of this) every unit of an army hostile to
+the actor (as shield_facing_code.py: other army, 0 and 3 not hostile to each other) that has a person, is on the map (X / Z
++0x248 / +0x249 >= 0, 0x756B40) and stands within RANGE tiles of the actor (|dx| + |dz|, RANGE = the command's 範囲遠, asserted 2)
+gets the same skill word through 0x6CC220. The receiver itself is left to the game. These direct grants do not pass the
+combat log's checks (0x79A8A4: 種類 7 on a side with [side+0x7c] bit 0), so ailment immunity is not looked at for them.
+Previous version: warcry_taunt_code.before_area.py.
 Base IPS in place, records bak_warcrytaunt/written.json (first-run IPS backup base.ips). Run after spread_status_code.py and
 the other in-place code scripts, then skill_limit_code.py. Untested in game."""
 import os, sys, json, struct, shutil
@@ -83,6 +91,11 @@ for a, t in ((0x6cc234, 'ldrh w8, [x1]'), (0x6cc238, 'tst w8, #0xfff'), (0x6cc24
 assert struct.unpack_from('<Q', mem, 0x216b010)[0] == 0x220d168
 assert struct.unpack_from('<Q', mem, 0x216a8b8)[0] == 0x22099f8   # GOT of the item table the game code reads (Item.bin rows at [[0x22099f8]+0x40])
 TM, UM, EF = 'SID_[e]FW_鬨の声[挑発]', 'SID_[e]FW_鬨の声[済]', 'SID_[e]FW_鬨の声[効果]'
+for p_ in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p_)
+from sk import SK
+_S = SK(R + 'Mods/romfs/GameData/Skill.bin'); _f = [f[0] for f in _S.F]
+RANGE = _S.get('SID_FW_鬨の声', _f.index('範囲遠')); assert RANGE == 2 and _S.get('SID_FW_鬨の声', _f.index('効果範囲')) == 'RID_範囲２', RANGE
+chk(0x756b40, 'cbz x0, #0x756db8'); chk(0x119c080, 'ldrsb w0, [x8, #0x248]'); chk(0x119c240, 'ldrsb w0, [x8, #0x249]')
 def handle(name, dst):   # w<dst> = skill word of name (0 if missing); uses x0, x1, [sp,#0x40..0x4f] of the caller's frame
     return mov64(8, fnv(name)) + ['str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
                                   'ldr w%d,[sp,#0x48]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
@@ -91,19 +104,33 @@ C = [
  ('L', 'HKA'), 'ldrh w16,[x1]', 'and w16,w16,#0xfff', 'cbz w16,{Aorig}',
  'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]', 'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Aorig}',
  'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf9', 'b.eq {HKR}', 'cmp w16,#0xf8', 'b.ne {Aorig}',
- 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
+ 'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]', 'str x23,[sp,#0x60]',
  'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Adone}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Adone}',
  'bl @0x6ec380', 'cbz x0,{Adone}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Adone}', 'mov x19,x0',
  'ldr x10,[sp,#0x30]', 'cmp x10,x19', 'b.eq {Adone}',
  'ldr x9,[x19,#0x1b8]', 'cbz x9,{Adone}', 'ldrb w20,[x9,#0x10]',
  'ldr x9,[x10,#0x1b8]', 'cbz x9,{Adone}', 'ldrb w9,[x9,#0x10]', 'cmp w9,w20', 'b.eq {Adone}'] + \
- handle(TM, 21) + ['cbz w21,{Au}', 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', ('L', 'Au')] + \
- handle(UM, 21) + ['cbz w21,{Adone}', 'str w21,[sp,#0x54]',
- 'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Adone}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Adone}',
+ handle(TM, 21) + ['cbz w21,{Au}', 'str w21,[sp,#0x50]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x50', 'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{Adone}',
+ 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', ('L', 'Au')] + \
+ handle(UM, 21) + ['cbz w21,{Aarea}', 'str w21,[sp,#0x54]',
+ 'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Aarea}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Aarea}',
  'mov w9,#0x18', 'umaddl x8,w20,w9,x8', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16', 'ldr x22,[x8,x9]',
- ('L', 'Alp'), 'cbz x22,{Adone}', 'ldr x9,[x22,#0x188]', 'cbz x9,{Anx}', 'mov x0,x22', 'add x1,sp,#0x54', 'bl @0x6cc220',
+ ('L', 'Alp'), 'cbz x22,{Aarea}', 'ldr x9,[x22,#0x188]', 'cbz x9,{Anx}', 'mov x0,x22', 'add x1,sp,#0x54', 'bl @0x6cc220',
  ('L', 'Anx'), 'ldr x22,[x22,#0x1b0]', 'b {Alp}',
- ('L', 'Adone'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
+ # ---- area: the game's battle record holds only the selected foe (measured 2026-12-12), so the other foes in range get the debuff here
+ ('L', 'Aarea'), 'ldr x9,[sp,#0x38]', 'ldr w9,[x9]', 'str w9,[sp,#0x58]', 'mov w23,#0',
+ ('L', 'Aa'), 'cmp w23,w20', 'b.eq {Aan}', 'cbnz w20,{Aa1}', 'cmp w23,#3', 'b.eq {Aan}', 'b {Aag}',
+ ('L', 'Aa1'), 'cmp w20,#3', 'b.ne {Aag}', 'cbz w23,{Aan}',
+ ('L', 'Aag'), 'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Adone}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Adone}',
+ 'mov w9,#0x18', 'umaddl x8,w23,w9,x8', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16', 'ldr x22,[x8,x9]',
+ ('L', 'Aau'), 'cbz x22,{Aan}', 'ldr x9,[x22,#0x188]', 'cbz x9,{Aax}', 'ldr x9,[sp,#0x30]', 'cmp x22,x9', 'b.eq {Aax}',
+ 'ldrsb w9,[x22,#0x248]', 'cmp w9,#0', 'b.lt {Aax}', 'ldrsb w10,[x22,#0x249]', 'cmp w10,#0', 'b.lt {Aax}',
+ 'ldrsb w11,[x19,#0x248]', 'ldrsb w12,[x19,#0x249]', 'subs w9,w9,w11', 'cneg w9,w9,mi', 'subs w10,w10,w12', 'cneg w10,w10,mi',
+ 'add w9,w9,w10', 'cmp w9,#%d' % RANGE, 'b.hi {Aax}', 'mov x0,x22', 'bl @0x756b40', 'and w0,w0,#1', 'cbz w0,{Aax}',
+ 'ldr w9,[sp,#0x58]', 'str w9,[sp,#0x5c]', 'mov x0,x22', 'add x1,sp,#0x5c', 'bl @0x6cc220',
+ ('L', 'Aax'), 'ldr x22,[x22,#0x1b0]', 'b {Aau}',
+ ('L', 'Aan'), 'add w23,w23,#1', 'cmp w23,#4', 'b.lo {Aa}',
+ ('L', 'Adone'), 'ldr x23,[sp,#0x60]', 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x70',
  ('L', 'Aorig'), 'ldrh w8,[x1]', 'b @0x6cc238',
  # ---- R: Repair marker granted (配置確率 0xF9) -> the receiving unit's equipped weapon gets 10 uses back
  ('L', 'HKR'), 'cbz x0,{Aorig}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Aorig}', 'ldr x9,[x0,#0x8a0]', 'cbnz x9,{Aorig}',
@@ -132,7 +159,7 @@ C = [
  ('L', 'Borig'), 'ldp x0,x1,[sp,#0x30]', 'ldp x2,x3,[sp,#0x50]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]',
  'ldp x29,x30,[sp],#0x70', 'ldr x8,[x1]', 'b @0x12222d4',
  ('L', 'Bone'), 'mov w0,#1', 'ret']
-G = fwsw.make_gaps2(gapasm)(0x800000, 0x8ff000); labels, code = G.assemble(C)
+G = fwsw.make_gaps2(gapasm)(0x600000, 0x6f0000); labels, code = G.assemble(C)
 assert cover(0x6cc234) is None and cover(0x12222d0) is None
 code[0x6cc234] = b(0x6cc234, labels['HKA'], False); code[0x12222d0] = b(0x12222d0, labels['HKB'], False); new = {}
 for a, x in code.items():

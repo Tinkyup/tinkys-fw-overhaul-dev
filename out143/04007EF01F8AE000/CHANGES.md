@@ -12478,3 +12478,39 @@ what reading alone did not settle.
 - NOT tested: the sound (it cannot be heard from here: needs the owner's ears); the male clip; ObeliskChamber.
 - PC: Eden's mod folder has both clips (old ones in `user\eden_backup_20261211\*.before_forgesig`); Eden closed without saving,
   `qt-config.ini` restored (cmp identical). ObeliskChamber unchanged.
+
+## War Cry: every foe within 2 tiles gets the debuff, so the taunt reaches them (2026-12-12; measured in Eden first)
+Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code ... before you try to make any changes".
+- Measuring build (never shipped): new `p1rec/warcry_taunt_log.py` = warcry_taunt_code.py plus value logging through
+  svcOutputDebugString (svc 0x27; Eden writes it to `user\log\eden_log.txt` with log filter `*:Info Debug.Emulated:Debug`). Its
+  header lists the line types. Use: run it, run skill_limit_code.py, copy the IPS out, `git checkout` the IPS and the two
+  written.json files. The three logs are on the owner's PC in `user\eden_backup_20261211\tauntlog_run1..3.txt`.
+- Set-up of all runs (Eden, slot 000, Restart battle, nothing saved): Majide and one ally at the bridge, turns 1 and 2 ended,
+  turn 3 Majide steps onto the bridge and uses 战吼 with foes on the bridge.
+- Run 1 and 2 (code as shipped until now), measured:
+  - The grant chain works: the 0xF8 debuff grant arrives at 0x6CC234, the action record [0x220D168] names Majide (+0x1EC = 136),
+    armies 0 / 1, the taunt marker (skill 0x25F) goes to Majide and the used marker (0x25D) to all three player units.
+  - The comparator works: in the enemy phase the debuffed foe's choice passed hook B twice (best Orchel 83 HP against Mazu, no
+    marker on either: the game's own comparison; then best Mazu against Majide, marker on Majide: Majide wins) and that foe attacked
+    Majide. The AI's attacker object is a scratch copy at one fixed address (not the map unit); it does carry the debuff.
+  - **Cause of "not working": only ONE foe is debuffed.** With 2 foes in range (run 2) and with 4 (second War Cry of run 1) the
+    combat log held one entry of type 0x0E (side 1, the foe shown in the forecast) and there was one 0xF8 grant, to that foe.
+    The other foes in range got nothing, so they chose their targets as usual (in run 1 two of them attacked Mazu).
+  - NOT traced: where the game hands an area skill's effect to the other units in range, and why this row (foe area, 表示 without
+    bit 2 = played on the map) only gets its selected target. Every foe-area skill of the game itself has bit 2 set (battle scene).
+- Fix in `p1rec/warcry_taunt_code.py` (previous: warcry_taunt_code.before_area.py; 350 words, caves now in 0x600000-0x6F0000
+  because 0x800000-0x8FF000 has no room left): on the first 0xF8 grant of a War Cry, hook A gives the same skill word through
+  0x6CC220 to every unit of a hostile army that has a person, is on the map (X / Z +0x248 / +0x249 >= 0, 0x756B40) and stands
+  within 2 tiles of the user (|dx| + |dz|; 2 = the command's 範囲遠, asserted by the script). Guard against the nested grants:
+  the loop only runs while the user does not hold the taunt marker yet, and the marker is given first.
+  Limit: these direct grants do not pass the combat log's own checks, so ailment immunity is not looked at for them.
+  No Skill.bin change, no text change (the help already says "2格内的敌人" / "foes within 2 spaces").
+  Order as before: after spread_status_code.py and the other in-place code scripts, then skill_limit_code.py; `--check` ok;
+  second run identical. IPS md5 52befc76. `package.sh release`: rc 0, 4 x `problems [] 0`.
+- Run 3 (logging build with the fix), measured and seen: two foes on the bridge (1 and 2 tiles from Majide) both got the 0xF8
+  grant and both show the red spiral icon on the map; the third foe (further away) did not. The nested grant stopped at the guard
+  (no second marker grant). Enemy phase: both debuffed foes (126 HP sword, 127 HP bow) compared best Orchel against Majide, the
+  hook chose Majide, and both attacked Majide. The undebuffed 211 HP foe used the game's comparison. No crash, no hang.
+- NOT tested in game: the shipped IPS 52befc76 itself (same code without the log calls); a foe with ailment immunity; War Cry
+  used by an enemy. Still open for War Cry: no gesture (Majide stands still in 6 frames after the banner), the short wait.
+- By design the taunt only acts on foes that hold the debuff and only among targets they can already reach.
