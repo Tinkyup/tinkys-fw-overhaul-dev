@@ -12609,3 +12609,24 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   ring of light on the map and a pose on the user were seen.
 - NOT tested: the Ddg value (not looked at), the sound (not heard by me), the four approved classes themselves, enemy units with
   these classes, an ally of army 3.
+
+## Channel, new path command for black magic: data (2026-12-12). Its code part is in the "Aim ... and the code of the three commands" entry below
+- Owner: "Black magic - channel - next magic attack will be based on mag *2, but also costs 5 times as many uses (need magic
+  channeling animation and proper self buff effect and sound effect)". Classes approved on the same card: Shaman, Vates, Druid
+  and the Avatar.
+- Script p1rec/channel.py (backup bak_channel/, in place, second run identical; run after pray.py). Skill.bin rows: SID_FW_集中
+  (command, clone of SID_FW_リポストの構え; gesture 'Charge', 発動エフェクト Bmap_StatusUp, 命中エフェクト MartialArts_StatusUP_00,
+  発動サウンド SE_ACT_Gambit_ZOC_Appear), SID_[e]FW_集中[効果] (status, clone of SID_[e]魔力増幅[効果]: 魔力 x2.0, 周期 06 寿命 1,
+  重複数 1, 有効行動 4095, 状態エフェクト Bmap_Charge_Onslaught_Loop). Job.bin 戦技スキル of JID_シャーマン, JID_ウァテス,
+  JID_ドルイド, JID_ジ・アヴァタール.
+- DIFFERENT from the approved card's "all last until the user's next phase": 周期 03 ends at the start of the user's next phase,
+  so the user could never attack with it on their own turn. Built as 周期 06 寿命 1 = through the unit's next combat (my choice).
+  A fight on the enemy phase also uses it up.
+- The 5x uses are code (channel_uses_code.py, next entry). They apply to every weapon kind, not only magic (my choice: the
+  classes that get Channel fight with magic; the Avatar with a sword pays 5x too while the status is held).
+- Text (USen and CNzh): "Channel" / 凝神; help "Multiplies Mag by 2 for unit's next magic attack, / but it costs 5 times as many
+  uses."; status help "Multiplies Mag by 2 through unit's next combat. / Magic costs 5 times as many uses.".
+- Tested in Eden by me (test-only Job.bin, NOT shipped; nothing saved): Battle Monk 魔攻 105 -> 180 with the aura, gone after the
+  fight; Bow Knight 魔力 44 -> 88 with the status icon, still held on the next turn, 44 again after her fight; a gesture (weapon
+  raised) and a red aura were seen on The Blade.
+- NOT tested: a magic user's damage in a fight, the sound (not heard by me), the four approved classes themselves, enemies.
