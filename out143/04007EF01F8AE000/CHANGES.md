@@ -12829,3 +12829,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - ORDER: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py, shield_scene_code.py,
   warcry_hit_code.py, guard_camera_code.py, then skill_limit_code.py and `--check` (ok). A full rerun in this order gives the same
   md5. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Shield Ally: the guard stands in front of the ally from the start of the fight; guard camera withdrawn (IPS c602e246. NOT tested in game)
+- Owner after testing 635a8740: "the guarding animation is broken again ? enemy is stretched it looks completely off / i asked you to
+  put the guarding unit in front of the unit they are guarding at the beginning of enemy combat?".
+- Guard camera withdrawn: guard_camera_code.py is no longer in ORDER (the script and bak_guardcam stay for the record). Inferred, not
+  traced: the stretch came from scaling the Auto / Behind records' +0x4C, which is then not (only) the camera distance.
+- `p1rec/shield_scene_code.py` (previous copy shield_scene_code.before_preplace.py): pre-place. HM, on the shielder's first frame
+  in a marked scene with p = 0 (flag PLG = ARCG + 4 = 0x22B3F44, cleared by HK when a scene is built): spot = ally + min(2.0, half
+  the way) x the unit vector from the ally to the foe (HD's rule); offset to +0x48 / +0x4C, arc sign (ARCS), p = 1, put on the spot
+  in one frame (POS), map unit bit 27 set, faces the foe, plays GuardLoop. HC with p >= 1: p = 0.999, no run motion and no game
+  mover; the next HM frame does the existing step end (mover state 3, GuardLoop). The way back is unchanged. If no guard happens in
+  that scene, he stays on the spot until the scene ends (HZ clears bit 27).
+- Layout: the gap window 0x1000000-0x1400000 was full. HC and the other hooks are now in 0x1000000-0x1100000 (1 MB, so conditional
+  branches reach), HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000. 831 words.
+- Build note: when the IPS is reset from git for a rebuild, the bak_*/written.json files must be reset from the same commit,
+  otherwise the scripts pop the wrong addresses and the old records stay as orphans.
+- ORDER: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py, shield_scene_code.py,
+  warcry_hit_code.py, then skill_limit_code.py and `--check` (ok). Same md5 on a second build.

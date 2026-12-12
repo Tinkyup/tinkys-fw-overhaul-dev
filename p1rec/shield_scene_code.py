@@ -105,9 +105,11 @@ def WALK(t, node, op, rec=False):   # every unit of the four armies (or only the
         'ldr x12,[x11,#8]', 'cbz x12,{W%sX}' % t, 'ldr w14,[x12,#0x1a0]', op, 'str w14,[x12,#0x1a0]',
         ('L', 'W%sX' % t), 'ldr x11,[x11,#0x1b0]', 'b {W%sU}' % t,
         ('L', 'W%sN' % t), 'subs w10,w10,#1', 'b.ne {W%sA}' % t, ('L', 'W%sE' % t)]
+ARC = 0.375; ARCG = 0x22b3f40
 SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
 WALKZ = WALK('z', False, CLRF)
-C = [('L', 'HK'), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
+PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG
+C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
      ('L', 'BK'), 'b @0x110989c',
@@ -220,7 +222,6 @@ if T2:
 # the side away from the ally (cross product of the offset with ally - start; ally exactly on the line: one fixed side). k is kept
 # in a spare word of the mod's data area (ARCG; one guard scene at a time). The way back runs the same arc in reverse. ARC is a
 # first value (bulge = 0.375 x the step length, about 2.5 for a step of one tile plus the guard distance), not measured.
-ARC = 0.375; ARCG = 0x22b3f40
 _mo = struct.unpack_from('<I', mem, 4)[0]; assert _mo + struct.unpack_from('<I', mem, _mo + 12)[0] == 0x22b3d08 and 0x22b3f00 <= ARCG < 0x22b3fa8   # after the bss end, same page (as duel_code.py's G / G2, which end below 0x22b3f00)
 POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18',
        'ldr s22,[x0,#0x44]', 'fabs s22,s22', 'fadd s22,s22,s22', 'fsub s22,s22,s16', 'fmov s23,#1.0', 'fsub s22,s23,s22', 'fmul s22,s22,s16',
@@ -251,11 +252,13 @@ def PLAY(h, blend):   # x16 = character; clobbers x0, x1, x30 and the caller-sav
 chk(0x1097fc0, 'pacibsp'); chk(0x10893ac, 'bl #0x1097fc0'); chk(0x1089818, 'bl #0x1097fc0'); chk(0x1129d08, 'bl #0x1097fc0'); chk(0x1089ce0, 'stp s2, s0, [x8, #0x30]')
 CJ, MJ = 'CJ', 'MJ'   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
 C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + ['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] + [
-      'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
+      'ldr s16,[x0,#0x44]', 'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {CPL}', 'b {CN}', ('L', 'CPL'),
+      'movz w17,#0xbe77', 'movk w17,#0x3f7f,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]', 'b @0x11299ac',
+      ('L', 'CN'), 'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
       'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + PLAY(0x33d65cb7, -1.0) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
       ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % MJ,
-      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {%s}' % MJ] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
+      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.ne {MGo}', 'b {MPL}', ('L', 'MGo')] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
       'ldr x17,[x16,#0x50]', 'cbz x17,{MJ}', 'ldr x17,[x16,#0x58]', 'cbz x17,{MJ}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
@@ -267,6 +270,19 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
+      ]
+C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbnz w10,{MPJ}',
+      'adrp x11,0x216b000', 'ldr x11,[x11,#0x488]', 'ldr x11,[x11]', 'cbz x11,{MPJ}',
+      'sub w10,w17,#2', 'add x10,x10,x10,lsl #1', 'add x10,x11,x10,lsl #3', 'ldr x10,[x10,#0x28]', 'cbz x10,{MPJ}',
+      'mov w12,#3', 'sub w12,w12,w17', 'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{MPJ}',
+      'ldp s20,s21,[x10,#0x28]', 'ldp s22,s23,[x12,#0x28]', 'fsub s22,s22,s20', 'fsub s23,s23,s21',
+      'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
+      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'fmul s17,s16,s17', 'fmov s18,#%s' % SHD, 'fminnm s17,s17,s18',
+      'stp s22,s23,[x16,#0x30]', 'fmadd s20,s22,s17,s20', 'fmadd s21,s23,s17,s21',
+      'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
+      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + WALK('p', True, SETF) + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
+C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
       'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]',
       ('L', 'Q0'), 'b @0x1128e38']
@@ -274,11 +290,26 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
 # distance): in a marked scene ActionPostCoGuard skips it. Owner 2026-12-12: the guard "disappears suddenly afterwards". Read: that
 # mover (state 1) and HM's step back both moved the shielder, and when p reached 0 the map got his model back and put it on his
 # tile at once (inferred from the code, not measured). Now only HM moves him back (at half the step-in rate), BackStep still plays.
+# 2026-12-12 (owner: "i asked you to put the guarding unit in front of the unit they are guarding at the beginning of enemy combat"):
+# pre-place. HM, first frame of a marked scene with p = 0 for the shielder (flag PLG clear; HK clears it when a scene is built):
+# spot = ally (slot - 2) + min(SHD, half the way) x the unit vector from the ally to the foe (main slot 3 - slot), the same rule as
+# HD; the offset (spot - tile) goes to +0x48 / +0x4C (the way back uses it), the arc sign is set (ARCS), p = 1, he is put on the spot
+# in one frame (POS), his map unit gets bit 27, he faces the foe and plays GuardLoop. HC with p >= 1 then sets p = 0.999 and no run:
+# the next HM frame reaches p = 1 and does the tested step-end (mover state 3, GuardLoop) for ActionCoGuard. The way back is
+# unchanged. If no guard happens in the scene he stays on the spot until the scene ends (HZ clears bit 27). Previous version
+# shield_scene_code.before_preplace.py.
 chk(0x1129124, 'bl #0x1089b80'); chk(0x1129128, 'ldr x8, [x19, #8]')
 C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S2}', 'b @0x1129128',
       ('L', 'S2'), 'bl @0x1089b80', 'b @0x1129128']
 if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
-GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
+i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
+GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
+C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']) if isinstance(t, str) else t for t in C2]
+GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
+GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
+assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)
+for d in (code2, code3): code.update(d)
+for d in (labels2, labels3): labels.update(d)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
 code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
 assert cover(0x11297f8) is None; code[0x11297f8] = b(0x11297f8, labels['HD'], False)
