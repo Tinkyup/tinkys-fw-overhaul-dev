@@ -12391,3 +12391,25 @@ what reading alone did not settle.
     triggered it was not read.
 - PC state after the test: Eden closed without saving (save files' times unchanged), `qt-config.ini` copied back from
   `user\eden_backup_20261211\qt-config.ini` (cmp identical, speed 100). Eden's mod folder keeps c3daadc2 / 23e378ec.
+
+## Riposte "always on": the command fires as a passive in every fight. Reproduced in Eden, cause read, fix WAITING for the owner's approval (2026-12-12)
+- Owner: "The next turn when enemies attacks", "It shows riposte stance in combat preview".
+- Eden (IPS c3daadc2, Skill.bin 23e378ec; Mazu, Majide, Orchel; nothing saved):
+  - Turn 1 after 反击: details panel (X button) 回避 96, 必杀 101 and two status icons beside the portrait. Start of turn 2: 回避 86,
+    必杀 91, icons gone. So both statuses end at the next player phase, as the data says.
+  - CORRECTION of the entry above: the small info panel at the top left shows no status line even right after Riposte is used, so
+    "no Riposte status line on turn 2" proved nothing.
+  - Enemy phase of turn 2 (Riposte not used on turn 2): 反击架势 pops up as a triggered skill on Mazu's side in two of his fights
+    (frames `/mnt/project-files/pathcmd_test/eden_riposte_passive/`), one with "NO DAMAGE!". Turn 3: statuses again absent in the
+    details panel; the attack forecast lists a fifth skill icon (shield, IconCombatArts_Special) for Mazu. Whether the damage is halved
+    in those fights was not measured.
+- Cause (read): the six command rows (種類 2, タイミング 17, 付与効果スキル = their statuses) sit in Job.bin 所持スキル, the class's
+  passive set (row +0x90 -> set +0x0, see "Path commands missing from the unit menu"), so the unit owns the command as a passive and it
+  triggers in fights. The menu reads 戦技スキル (row +0xE0 -> set +0x1E0), where path_commands_arts.py put them too; the base game has
+  SID_踊る only in 戦技スキル. Likely the same for War Cry, Repair, Duel, Shield Ally and Dance (not checked in game).
+- Also read: the game's own waiting-pose choice 0x10B95D0 can return GuardLoop by itself from two ints of the fight record per side
+  (meaning of the two ints NOT confirmed). In Eden runs without any Riposte, Mazu holds the sword raised in Shield Ally fights.
+- Fix prepared, NOT applied (class lists need the owner's approval; card sent): new `p1rec/path_commands_unpassive.py` removes each
+  path command from 所持スキル where the class has it in 戦技スキル. Not run yet. To test after it: the commands still show at the top
+  level, do not also show under Combat Arts, and no longer pop up in fights.
+- PC: Eden closed without saving, `qt-config.ini` restored from the backup (cmp identical).
