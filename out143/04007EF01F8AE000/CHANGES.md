@@ -12588,3 +12588,24 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested: a mounted unit in a stance, the stance running out while the close-up is open, the other three stances, enemies.
 - The 2026-12-11 notes about ProcMapSeqZoomViewer (0xFCC500 / 0xFCE280) do not describe this close-up; zoom_guard_code.py stays unused.
 - Owner's PC: Eden's mod folder has IPS 228b6924. ObeliskChamber unchanged.
+
+## Pray, new path command for white magic: data (2026-12-12). Its code part is in the "Aim ... and the code of the three commands" entry below
+- Owner: "White magic - pray - increase dodge and rsl of allies within 2 spaces by 100% (need proper map effects and sound and
+  praying animation)"; "Rsl is in game magic defense not res stat , like prt"; "Ddg (必避)" on the card "Choose which stat Pray's
+  'dodge' doubles: Avo or Ddg?". Classes approved on the card "Approve these defaults for Aim, Channel and Pray while you
+  sleep?" ("Approve the defaults"): Priest, Bishop, Wiseman and the Avatar; lasts until the user's next phase.
+- Script p1rec/pray.py with helpers p1rec/pathcmd3_common.py (backup bak_pray/, in place, second run identical). Skill.bin rows:
+  SID_FW_祈り (command, clone of SID_FW_リポストの構え; gesture 補助 = 'Rod', 発動エフェクト Bmap_Skill_Heal_GoddessGrace_Hit,
+  命中エフェクト MartialArts_StatusUP_00, 発動サウンド SE_ACT_LD_Summon_BrazeArts_Song_P_Trigger), SID_[e]FW_祈り[印] (hidden marker
+  on the user, 周期 03 寿命 1, 配置確率 0xFD), SID_[e]FW_祈り[効果] (the buff: 必避 x2.0, 魔防 x2.0 = Rsl, 周期 03 寿命 1, 重複数 1,
+  有効行動 4095). Job.bin 戦技スキル of JID_プリースト, JID_ビショップ, JID_ワイズマン, JID_ジ・アヴァタール (not 所持スキル).
+- My choices (owner: "Stop asking me make your own decisions"): the user does not get the buff ("allies within 2 spaces");
+  distance is |dx| + |dz| <= 2; existing effects and sounds of the game are used.
+- Text (USen and CNzh; package.sh copies USen to EUen): "Pray" / 祈祷; help "Multiplies Ddg and Rsl of allies within 2 spaces /
+  by 2 until unit's next phase."; status help "Multiplies Ddg and Rsl by 2.".
+- Order: pray.py, channel.py, aim.py, then the code scripts (see the Aim entry).
+- Tested in Eden by me (test-only Job.bin that gives the command to The Blade; that file is NOT shipped; nothing saved): an
+  adjacent ally's 耐魔 91 -> 182 and a mounted ally at distance 2 62 -> 124; the user is not buffed; gone on the next turn; a
+  ring of light on the map and a pose on the user were seen.
+- NOT tested: the Ddg value (not looked at), the sound (not heard by me), the four approved classes themselves, enemy units with
+  these classes, an ally of army 3.
