@@ -12689,3 +12689,18 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   skips the spend for them), ObeliskChamber (still on the older build).
 - Owner's PC: Eden's mod folder has the shipped files of this entry (Skill.bin efcdf590, Job.bin 677a8a36, IPS 1a67480b, Skill
   msbt USen = EUen c6a72465 and CNzh 445ccbe6, System_Bmap as before).
+
+## Pray lasts through the ally's next combat (2026-12-12). Tested in Eden by me
+- Owner: "Pray should also only last through the units next combat?". Read as a change (same lifetime as Channel and Aim).
+- p1rec/pray.py: SID_[e]FW_祈り[効果] 周期 03 -> 06 (寿命 1). The hidden marker on the user keeps 周期 03 寿命 1. Run in place on
+  the current files (idempotent, second run identical); channel.py and aim.py rerun afterwards change nothing. bak_channel/ and
+  bak_aim/ still hold the files from before this change. No code change: IPS 1a67480b as before, `skill_limit_code.py --check` ok.
+- Text (USen and CNzh): help "Multiplies Ddg and Rsl of allies within 2 spaces / by 2 through their next combat." /
+  使周围2格内的我方必避、耐魔 / 变为2倍。 / （战斗1次后复原）; status help "Multiplies Ddg and Rsl by 2 through next combat.".
+- Checks: check_class_abilities.py problems [], `package.sh release` rc 0 with 4 x `problems [] 0`.
+- Tested in Eden by me (test-only Job.bin giving Pray to The Blade, NOT shipped; nothing saved; key config restored, `cmp` equal):
+  Orchel next to the user 耐魔 91 -> 182 and 必避 34 -> 68 (this also covers the Ddg value that was not looked at before); both
+  still doubled at the start of the next turn; after she was attacked on the following enemy phase 耐魔 is 91 again.
+- NOT tested: whether the buff ends after the first of several fights in one phase (she was attacked more than once and only the
+  end state was read), the sound, the approved classes themselves.
+- Owner's PC: Eden's mod folder has Skill.bin 00e339d7, Job.bin 677a8a36, IPS 1a67480b, Skill msbt USen = EUen 013e8159, CNzh 6845c89e.
