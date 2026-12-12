@@ -12630,3 +12630,62 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   fight; Bow Knight 魔力 44 -> 88 with the status icon, still held on the next turn, 44 again after her fight; a gesture (weapon
   raised) and a red aura were seen on The Blade.
 - NOT tested: a magic user's damage in a fight, the sound (not heard by me), the four approved classes themselves, enemies.
+
+## Aim, new path command for bows, and the code of the three commands Pray / Channel / Aim (2026-12-12). IPS 1a67480b. Tested in Eden by me
+- Owner: "Bow - aim - hit +10, next attack will be one of below: 1. Effective against foe (25%) 2.foe become immobilized (like
+  Dietrich blaze art effect) (50%) 3.foe's speed is halved (25%). effect is removed if hit by an attack (need self buff effect
+  with sound, and bow aiming animation)". Classes approved on the same card: Archer, Sniper, Master Arch, Calamity.
+- Data: p1rec/aim.py (backup bak_aim/, in place, second run identical; run after pray.py and channel.py). Skill.bin rows (details
+  in the script's header): SID_FW_狙い (command; 必要スキル SID_弓, 強制装備 cleared, gesture 射弱 = 'AttackS1', 発動エフェクト
+  Bmap_StatusUp, 命中エフェクト MartialArts_Attack_AccuracyA, 発動サウンド SE_ACT_Gambit_ZOC_Appear), SID_[e]FW_狙い[印] (hidden marker,
+  周期 03 寿命 1, 配置確率 0xFC), SID_[e]FW_狙い[効果] (命中 +10, 周期 06 寿命 1), the three riders SID_[e]FW_狙い[特効] / [足止] /
+  [鈍足] (周期 06 寿命 1; 同時習得 SID_FW_全有効 / SID_移動不能攻撃 / SID_[e]FW_狙い[鈍足付与]), SID_FW_全有効 (SID_騎兵有効 without
+  its foe-type condition), SID_[e]FW_狙い[鈍足付与] (hit -> grants SID_[e]FW_狙い[速さ半減]: 速さ x0.5, 周期 09 寿命 1),
+  SID_[e]FW_狙い[解除] (unit is attacked and takes damage -> 効果 31 removes the status and the riders). Job.bin 戦技スキル of
+  JID_アーチャー, JID_スナイパー, JID_マスターアーチ, JID_ザ・カラミティ.
+- My choices: Aim lasts through the unit's next combat (周期 06, as Channel; the card said "until next phase", which would end
+  before the user can attack). Halved Spd on the foe lasts until the next player phase start (周期 09, as War Cry's debuff, by
+  the 周期 trace above; not confirmed in game). Aim needs a bow in hand; the command shows the arts-style weapon pick first.
+- Text (USen and CNzh): "Aim" / 瞄准; help "Grants Hit+10 and one random effect to unit's next / attack: effective (25%),
+  Immobilize (50%) or halved / Spd (25%). Lost if unit is hit."; rider names "Aim: Effective", "Aim: Immobilize", "Aim: Slow",
+  foe status "Slowed".
+- Code, in place on the IPS, order: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, then skill_limit_code.py
+  (last) and `--check` (ok). All four rerun: identical IPS.
+  - warcry_taunt_code.py (previous: warcry_taunt_code.before_prayaim.py; 537 words): the grant hook (0x6CC234) dispatches two more
+    配置確率 markers. 0xFD (Pray): every unit of the receiver's army or of the army friendly to it (0 and 3) that is on the map
+    within |dx| + |dz| <= 2 gets SID_[e]FW_祈り[効果] through 0x6CC220; not the receiver. 0xFC (Aim): the receiver gets one rider,
+    roll = system counter (mrs cntpct_el0, xor-mixed, low 16 bits) modulo 100: < 25 [特効], < 75 [足止], else [鈍足]. This is not
+    the game's own random number (not traced), so it does not follow the game's seed.
+  - repair_hammer_code.py (previous: repair_hammer_code.before_cmds3.py; 550 words): the command-scene gesture list also lets
+    'Rod', 'Charge' and 'AttackS1' through for SID_FW_祈り / SID_FW_集中 / SID_FW_狙い. The code moved to the window
+    0x1200000-0x15FF000 and every conditional branch to a label is an inverted branch over an unconditional one (the old window
+    no longer fits).
+  - channel_uses_code.py (new; records bak_channeluses/written.json, 44 words, window 0x700000-0x7FF000): a fight does not take
+    uses from the item. The fight simulation 0x7962C0 (it also makes the forecast) keeps the remaining uses on the battle side
+    (+0x68) and lowers them through 0x7A06A0(side, n), called at 0x797928, 0x79807C (n = 1 or 0) and 0x79902C (n = 0x6FE8D0 = the
+    combat art's 耐久消費, row +0x112); after the fight 0x7A2B44 writes spent = max - remaining to the item. Hook: 'sub w20, w11, w1'
+    at 0x7A0768 -> n x 5 when the side's skill set (+0x208) has SID_[e]FW_集中[効果].
+    History: two earlier versions hooked the three callers of the item routine 0x6EA500 (0x852A68, 0x7B8544, 0x8BA9F8). In Eden
+    a combat art under Channel kept its normal cost, and a logging build that multiplied in all three hooks with no test also
+    left it unchanged, so none of them is the fight's spend. Those hooks are not in the IPS.
+  - skill_limit_code.py: OWN count 'warcrytaunt' 5 -> 9.
+- Checks on the final files: check_class_abilities.py problems [], skill_loop_check.py none, `package.sh release` rc 0 with
+  4 x `problems [] 0`.
+- Tested in Eden by me (test-only Job.bin files that give the commands to Bow Knight and The Blade, and test Skill.bin copies
+  with flag values on the riders; none of them is shipped; nothing saved; the key config is restored, `cmp` equal):
+  - Aim on a mounted Bow Knight: Hit 234 -> 244 and one rider each time (the flags showed [特効] and [足止] in different runs);
+    kept into the next turn when not attacked; gone after being attacked (HP 85 -> 47) and after her own fight. Foe hit with
+    [足止]: 移动 0. With all three sub-skills on every rider (test build): forecast damage 42 -> 60 on the same foe, and a hit
+    Sniper went 速度 83 -> 41, 攻速 83 -> 20, 移动 6 -> 0 (why 攻速 fell further than Spd was not traced).
+  - Channel's uses: the 6-use art 猎手准星 under Channel shows 耐久 40 -> 10 in the forecast and the bow is at 10/40 after the
+    fight; 魔力 back to 44.
+  - What the bugs were on the way (all fixed in the scripts): 有効行動 2959 on a timing 2 status does nothing on a bow holder
+    (4095 works; the bit was not read in the code); 必要スキル SID_弓 fails when 強制装備 IID_無し puts the bow away.
+- NOT tested: the roll's long-run shares, [鈍足] rolled on its own (only inside the all-riders test build), whether a missed
+  attack on the unit removes Aim (the row asks for damage taken; only a damaging attack was seen), how long Slowed lasts, the
+  bow-draw gesture (on the mounted test unit the command resolved in under a second and no clear draw was seen), the sounds
+  (not heard by me), the approved classes themselves (tests used Bow Knight / The Blade / Battle Monk), enemy units of these
+  classes, Channel's 5x on a normal attack and on a magic tome (the test units' normal attacks cost no uses at all; 0x7A06A0
+  skips the spend for them), ObeliskChamber (still on the older build).
+- Owner's PC: Eden's mod folder has the shipped files of this entry (Skill.bin efcdf590, Job.bin 677a8a36, IPS 1a67480b, Skill
+  msbt USen = EUen c6a72465 and CNzh 445ccbe6, System_Bmap as before).

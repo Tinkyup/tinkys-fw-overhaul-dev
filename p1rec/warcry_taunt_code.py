@@ -47,6 +47,12 @@ the actor (as shield_facing_code.py: other army, 0 and 3 not hostile to each oth
 gets the same skill word through 0x6CC220. The receiver itself is left to the game. These direct grants do not pass the
 combat log's checks (0x79A8A4: 種類 7 on a side with [side+0x7c] bit 0), so ailment immunity is not looked at for them.
 Previous version: warcry_taunt_code.before_area.py.
+Pray / Aim (2026-12-12; owner's three new path commands, rows from pray.py / aim.py): the same grant hook handles two more
+markers. P (0xFD, the hidden marker Pray gives its user): every unit of the receiver's army or of the army friendly to it (0 and
+3) that has a person, is on the map and stands within 2 tiles (|dx| + |dz|) gets SID_[e]FW_祈り[効果] through 0x6CC220; the
+receiver itself does not. M (0xFC, the hidden marker Aim gives its user before its status): the receiver also gets one rider: roll = system counter (mrs cntpct_el0,
+xor-mixed, low 16 bits) modulo 100; < 25 SID_[e]FW_狙い[特効], < 75 SID_[e]FW_狙い[足止], else SID_[e]FW_狙い[鈍足]. Not the game's
+own random number (not traced), so it does not follow the game's seed. Previous version: warcry_taunt_code.before_prayaim.py.
 Base IPS in place, records bak_warcrytaunt/written.json (first-run IPS backup base.ips). Run after spread_status_code.py and
 the other in-place code scripts, then skill_limit_code.py. Untested in game."""
 import os, sys, json, struct, shutil
@@ -96,6 +102,13 @@ from sk import SK
 _S = SK(R + 'Mods/romfs/GameData/Skill.bin'); _f = [f[0] for f in _S.F]
 RANGE = _S.get('SID_FW_鬨の声', _f.index('範囲遠')); assert RANGE == 2 and _S.get('SID_FW_鬨の声', _f.index('効果範囲')) == 'RID_範囲２', RANGE
 chk(0x756b40, 'cbz x0, #0x756db8'); chk(0x119c080, 'ldrsb w0, [x8, #0x248]'); chk(0x119c240, 'ldrsb w0, [x8, #0x249]')
+# Pray / Aim (2026-12-12): rows from pray.py and aim.py (markers 配置確率 0xFD / 0xFC), run before this script
+PB = 'SID_[e]FW_祈り[効果]'; AR1, AR2, AR3 = 'SID_[e]FW_狙い[特効]', 'SID_[e]FW_狙い[足止]', 'SID_[e]FW_狙い[鈍足]'
+_c = _f.index('配置確率'); assert _S.F[_c][3] == 0x27a
+assert _S.get('SID_[e]FW_祈り[印]', _c) == 0xFD and _S.get('SID_[e]FW_狙い[印]', _c) == 0xFC and all(k in _S.rows for k in (PB, AR1, AR2, AR3))
+assert [k for k in _S.rows if _S.get(k, _c) in (0xFC, 0xFD)] == ['SID_[e]FW_祈り[印]', 'SID_[e]FW_狙い[印]'] or \
+    sorted(k for k in _S.rows if _S.get(k, _c) in (0xFC, 0xFD)) == sorted(['SID_[e]FW_祈り[印]', 'SID_[e]FW_狙い[印]'])
+PRANGE = 2
 def handle(name, dst):   # w<dst> = skill word of name (0 if missing); uses x0, x1, [sp,#0x40..0x4f] of the caller's frame
     return mov64(8, fnv(name)) + ['str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
                                   'ldr w%d,[sp,#0x48]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
@@ -103,7 +116,7 @@ C = [
  # ---- A: War Cry debuff granted -> markers
  ('L', 'HKA'), 'ldrh w16,[x1]', 'and w16,w16,#0xfff', 'cbz w16,{Aorig}',
  'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]', 'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Aorig}',
- 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf9', 'b.eq {HKR}', 'cmp w16,#0xf8', 'b.ne {Aorig}',
+ 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf9', 'b.eq {HKR}', 'cmp w16,#0xfd', 'b.eq {HKP}', 'cmp w16,#0xfc', 'b.eq {HKM}', 'cmp w16,#0xf8', 'b.ne {Aorig}',
  'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]', 'str x23,[sp,#0x60]',
  'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Adone}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Adone}',
  'bl @0x6ec380', 'cbz x0,{Adone}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Adone}', 'mov x19,x0',
@@ -146,6 +159,32 @@ C = [
  'ldrb w16,[x9,#3]', 'and w16,w16,#0xfffffff7', 'cmp w15,w14', 'b.lo {Rfl}', 'orr w16,w16,#8',
  ('L', 'Rfl'), 'strb w16,[x9,#3]',
  'ldrh w10,[x0,#0x7a0]', 'cmp w10,w11', 'b.ne {Aorig}', 'ldr x10,[x9]', 'str x10,[x0,#0x7a0]', 'b {Aorig}',
+ # ---- P: Pray marker granted (配置確率 0xFD) -> every friendly unit within PRANGE tiles of the receiver (not the receiver) gets the buff
+ ('L', 'HKP'), 'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]', 'str x23,[sp,#0x60]',
+ 'mov x19,x0', 'cbz x19,{Pd}', 'ldr x9,[x19,#0x188]', 'cbz x9,{Pd}', 'ldr x9,[x19,#0x1b8]', 'cbz x9,{Pd}', 'ldrb w20,[x9,#0x10]'] + \
+ handle(PB, 21) + ['cbz w21,{Pd}', 'mov w23,#0',
+ ('L', 'Pa'), 'cmp w23,w20', 'b.eq {Pg}', 'cbnz w20,{P1}', 'cmp w23,#3', 'b.eq {Pg}', 'b {Pn}',
+ ('L', 'P1'), 'cmp w20,#3', 'b.ne {Pn}', 'cbnz w23,{Pn}',
+ ('L', 'Pg'), 'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Pd}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Pd}',
+ 'mov w9,#0x18', 'umaddl x8,w23,w9,x8', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16', 'ldr x22,[x8,x9]',
+ ('L', 'Pu'), 'cbz x22,{Pn}', 'ldr x9,[x22,#0x188]', 'cbz x9,{Px}', 'cmp x22,x19', 'b.eq {Px}',
+ 'ldrsb w9,[x22,#0x248]', 'cmp w9,#0', 'b.lt {Px}', 'ldrsb w10,[x22,#0x249]', 'cmp w10,#0', 'b.lt {Px}',
+ 'ldrsb w11,[x19,#0x248]', 'ldrsb w12,[x19,#0x249]', 'subs w9,w9,w11', 'cneg w9,w9,mi', 'subs w10,w10,w12', 'cneg w10,w10,mi',
+ 'add w9,w9,w10', 'cmp w9,#%d' % PRANGE, 'b.hi {Px}', 'mov x0,x22', 'bl @0x756b40', 'and w0,w0,#1', 'cbz w0,{Px}',
+ 'str w21,[sp,#0x5c]', 'mov x0,x22', 'add x1,sp,#0x5c', 'bl @0x6cc220',
+ ('L', 'Px'), 'ldr x22,[x22,#0x1b0]', 'b {Pu}',
+ ('L', 'Pn'), 'add w23,w23,#1', 'cmp w23,#4', 'b.lo {Pa}',
+ ('L', 'Pd'), 'ldr x23,[sp,#0x60]', 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x70', 'b {Aorig}',
+ # ---- M: Aim marker granted (配置確率 0xFC) -> one rider to the same unit: 25 % effective, 50 % immobilize, 25 % halved Spd.
+ #      The roll is the system counter (cntpct_el0, mixed) modulo 100, not the game's random number.
+ ('L', 'HKM'), 'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
+ 'mov x19,x0', 'cbz x19,{Md}', 'ldr x9,[x19,#0x188]', 'cbz x9,{Md}',
+ 'mrs x9,cntpct_el0', 'eor x9,x9,x9,lsr #7', 'eor x9,x9,x9,lsr #13', 'and w9,w9,#0xffff', 'mov w10,#100', 'udiv w11,w9,w10', 'msub w20,w11,w10,w9',
+ 'cmp w20,#25', 'b.lo {M1}', 'cmp w20,#75', 'b.lo {M2}'] + handle(AR3, 21) + ['b {Mg}',
+ ('L', 'M1')] + handle(AR1, 21) + ['b {Mg}',
+ ('L', 'M2')] + handle(AR2, 21) + [
+ ('L', 'Mg'), 'cbz w21,{Md}', 'str w21,[sp,#0x5c]', 'mov x0,x19', 'add x1,sp,#0x5c', 'bl @0x6cc220',
+ ('L', 'Md'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x70', 'b {Aorig}',
  # ---- B: AI target comparison
  ('L', 'HKB'), 'ldr x8,[x1]', 'cbz x8,{Bone}',
  'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
@@ -159,10 +198,10 @@ C = [
  ('L', 'Borig'), 'ldp x0,x1,[sp,#0x30]', 'ldp x2,x3,[sp,#0x50]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]',
  'ldp x29,x30,[sp],#0x70', 'ldr x8,[x1]', 'b @0x12222d4',
  ('L', 'Bone'), 'mov w0,#1', 'ret']
-G = fwsw.make_gaps2(gapasm)(0x600000, 0x6f0000); labels, code = G.assemble(C)
+G = fwsw.make_gaps2(gapasm)(0x1600000, 0x16ff000); labels, code = G.assemble(C)   # 2026-12-12: 0x600000-0x6f0000 has no room for Pray / Aim
 assert cover(0x6cc234) is None and cover(0x12222d0) is None
 code[0x6cc234] = b(0x6cc234, labels['HKA'], False); code[0x12222d0] = b(0x12222d0, labels['HKB'], False); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HKA', 'HKB', 'HKR')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HKA', 'HKB', 'HKR', 'HKP', 'HKM')}, 'words', len(code))

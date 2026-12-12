@@ -82,7 +82,14 @@ def jhash(t):
 assert jhash('Charge') == 0x783c0ed4 and jhash('Thanks') == 0x953e62e9 and jhash('BmapDieStart') == 0xca50afbc
 DANCE = jhash('Dance'); assert DANCE == 0x03ebff93
 CMD = jhash('Command'); GST = jhash('GuardStart'); assert CMD == 0x9bde772b
-GEST = ('SID_FW_鬨の声', 'SID_FW_決闘', 'SID_FW_盾の守り', 'SID_FW_リポストの構え')
+GEST = ('SID_FW_鬨の声', 'SID_FW_決闘', 'SID_FW_盾の守り', 'SID_FW_リポストの構え', 'SID_FW_祈り', 'SID_FW_集中', 'SID_FW_狙い')
+# 2026-12-12 (Pray / Channel / Aim): their gestures 補助 -> 'Rod', 'Charge', 射弱 -> 'AttackS1' pass HKA / HKB like 'Command' / 'GuardStart'
+GH = [CMD, GST, jhash('Rod'), jhash('Charge'), jhash('AttackS1')]; KSZ = (8 * len(GEST) + 15) & ~15
+def hchain(reg, tmp, hit):   # compare reg with every gesture hash, branch to hit on a match
+    o = []   # b.ne over an unconditional b: the gaps of this window are too far apart for one conditional branch
+    for n, h in enumerate(GH):
+        o += ['movz %s,#%#x' % (tmp, h & 0xffff), 'movk %s,#%#x,lsl #16' % (tmp, h >> 16), 'cmp %s,%s' % (reg, tmp), 'b.ne {%s_n%d}' % (hit, n), 'b {%s}' % hit, ('L', '%s_n%d' % (hit, n))]
+    return o
 def mov64(r, v): return ['movz x%d,#%#x' % (r, v & 0xffff)] + ['movk x%d,#%#x,lsl #%d' % (r, v >> k & 0xffff, k) for k in (16, 32, 48)]
 for a, t in ((0x7baf18, 'bl #0x76f150'), (0x7baedc, 'mov x22, x2'), (0x7baef8, 'mov x22, x2'), (0x7bae90, 'ldr x10, [x10, #0x340]'),
              (0x7baee8, 'add w2, w8, w2, lsl #5'), (0x7baee4, 'sub w8, w8, w2'), (0x76f150, 'cbz x1, #0x76f39c'),
@@ -166,22 +173,34 @@ C = [
  ('L', 'Ax'), 'ldr x19,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ret',
  # ---- HKB: 0x110A340 (scene flag bit 15 set; flags of 'cmp w13, Dance'). Dance: Repair -> ARM. Command / GuardStart of
  #      the four gesture commands go on too. Everything else leaves as before.
- ('L', 'HKB'), 'b.eq {Bd}', 'movz w12,#%#x' % (CMD & 0xffff), 'movk w12,#%#x,lsl #16' % (CMD >> 16), 'cmp w13,w12', 'b.eq {Bq}',
- 'movz w12,#%#x' % (GST & 0xffff), 'movk w12,#%#x,lsl #16' % (GST >> 16), 'cmp w13,w12', 'b.eq {Bq}', 'b @0x110a424',
- ('L', 'Bq'), 'str x30,[sp,#-0x10]!', 'bl {SAVE}', 'sub sp,sp,#0x20', 'mov x4,sp', 'bl {KG}', 'ldr w0,[x24,#8]', 'and w0,w0,#0xfff',
- 'mov x1,xzr', 'bl {OURS}', 'add sp,sp,#0x20', 'str x0,[sp,#0x60]', 'bl {REST}', 'ldr x30,[sp],#0x10',
+ ('L', 'HKB'), 'b.eq {Bd}'] + hchain('w13', 'w12', 'Bq') + ['b @0x110a424',
+ ('L', 'Bq'), 'str x30,[sp,#-0x10]!', 'bl {SAVE}', 'sub sp,sp,#%#x' % KSZ, 'mov x4,sp', 'bl {KG}', 'ldr w0,[x24,#8]', 'and w0,w0,#0xfff',
+ 'mov x1,xzr', 'bl {OURS}', 'add sp,sp,#%#x' % KSZ, 'str x0,[sp,#0x60]', 'bl {REST}', 'ldr x30,[sp],#0x10',
  'cbnz w12,{Bgo}', 'b @0x110a424', ('L', 'Bgo'), 'b @0x110a344',
  ('L', 'Bd'), 'str x30,[sp,#-0x10]!', 'bl {SAVE}', 'sub sp,sp,#0x20', 'mov x4,sp', 'bl {KR}', 'ldr w0,[x24,#8]', 'and w0,w0,#0xfff',
  'mov x1,xzr', 'bl {OURS}', 'add sp,sp,#0x20', 'cbz w0,{Bdx}', 'bl {ARM}',
  ('L', 'Bdx'), 'bl {REST}', 'ldr x30,[sp],#0x10', 'b @0x110a344',
  # ---- HKA: 0x10AFBEC (w8 = motion hash, w10 = flag byte, bit 7 = Dance only; [x21+8] = skill row)
  ('L', 'HKA'), 'and w10,w10,#0x80', 'cbnz w10,{Af}', 'b @0x10afbf0',
- ('L', 'Af'), 'movz w10,#%#x' % (CMD & 0xffff), 'movk w10,#%#x,lsl #16' % (CMD >> 16), 'cmp w8,w10', 'b.eq {Aq}',
- 'movz w10,#%#x' % (GST & 0xffff), 'movk w10,#%#x,lsl #16' % (GST >> 16), 'cmp w8,w10', 'b.eq {Aq}', 'b @0x10afe18',
- ('L', 'Aq'), 'str x30,[sp,#-0x10]!', 'bl {SAVE}', 'sub sp,sp,#0x20', 'mov x4,sp', 'bl {KG}', 'mov w0,wzr', 'ldr x1,[x21,#8]',
- 'bl {OURS}', 'add sp,sp,#0x20', 'str x0,[sp,#0x50]', 'bl {REST}', 'ldr x30,[sp],#0x10',
+ ('L', 'Af')] + hchain('w8', 'w10', 'Aq') + ['b @0x10afe18',
+ ('L', 'Aq'), 'str x30,[sp,#-0x10]!', 'bl {SAVE}', 'sub sp,sp,#%#x' % KSZ, 'mov x4,sp', 'bl {KG}', 'mov w0,wzr', 'ldr x1,[x21,#8]',
+ 'bl {OURS}', 'add sp,sp,#%#x' % KSZ, 'str x0,[sp,#0x50]', 'bl {REST}', 'ldr x30,[sp],#0x10',
  'cbnz w10,{Ago}', 'b @0x10afe18', ('L', 'Ago'), 'b @0x10afbf0']
-GA = fwsw.make_gaps2(gapasm)(0xa00000, 0x1000000); labels, code = GA.assemble(C)   # 2026-12-11: 0xa00000-0xaff000 alone ran out
+# 2026-12-12: with the three new gesture commands the old window (0xa00000-0x1000000, which has a hole of 3 MB) no longer fits
+# its conditional branches. Every conditional branch to a label becomes "inverted branch over an unconditional b", and the
+# code moves to the dense window 0x1200000-0x15ff000.
+import re as _re
+_INV = {'eq': 'ne', 'ne': 'eq', 'lo': 'hs', 'hs': 'lo', 'hi': 'ls', 'ls': 'hi', 'lt': 'ge', 'ge': 'lt', 'gt': 'le', 'le': 'gt', 'mi': 'pl', 'pl': 'mi'}
+def far(items):
+    o = []
+    for n, it in enumerate(items):
+        m = isinstance(it, str) and (_re.match(r'b\.(\w+) (\{\w+\})$', it) or _re.match(r'(cbz|cbnz) (\w+),(\{\w+\})$', it))
+        if not m: o.append(it); continue
+        sk = '_f%d' % n
+        if m.group(1) in ('cbz', 'cbnz'): o += ['%s %s,{%s}' % ('cbnz' if m.group(1) == 'cbz' else 'cbz', m.group(2), sk), 'b ' + m.group(3), ('L', sk)]
+        else: o += ['b.%s {%s}' % (_INV[m.group(1)], sk), 'b ' + m.group(2), ('L', sk)]
+    return o
+GA = fwsw.make_gaps2(gapasm)(0x1200000, 0x15ff000); labels, code = GA.assemble(far(C))
 for a in (0x7baf18, 0x81fb60, 0x7ec58c, 0x110a340, 0x10afbec): assert cover(a) is None, hex(a)
 code[0x7baf18] = b(0x7baf18, labels['HK1'], True); code[0x81fb60] = b(0x81fb60, labels['HK2'], False)
 code[0x7ec58c] = b(0x7ec58c, labels['HK3'], False)

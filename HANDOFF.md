@@ -215,18 +215,16 @@ The version comes from `README.md` (`Version: x.y`).
 - Do the Master / Divine tabs and the NG+ Master License appear?
 - Does Orpheus roam in data form?
 
-## 9. Queued path commands (owner, 2026-12-11 23:35 local; NOT started, nothing designed or applied yet)
+## 9. Pray / Channel / Aim (owner, 2026-12-11 23:35 local): built and tested in Eden on 2026-12-12
 
-Start these only after the open items of the six 2.0.0 path commands are done (see the last "Still open" lines in CHANGES.md).
-The owner's words, unchanged:
+Built from the owner's three requests (quoted in CHANGES.md, entries "Pray ...", "Channel ..." and "Aim ... and the code of the
+three commands"). Scripts, in order: `p1rec/pray.py`, `channel.py`, `aim.py` (shared helpers `pathcmd3_common.py`), then the code
+scripts `warcry_taunt_code.py`, `repair_hammer_code.py`, `channel_uses_code.py`, and `skill_limit_code.py` last with `--check`.
 
-- "Bow - aim - hit +10, next attack will be one of below: 1. Effective against foe (25%) 2.foe become immobilized (like Dietrich
-  blaze art effect) (50%) 3.foe's speed is halved (25%). effect is removed if hit by an attack (need self buff effect with sound,
-  and bow aiming animation)"
-- "Black magic - channel - next magic attack will be based on mag *2, but also costs 5 times as many uses (need magic channeling
-  animation and proper self buff effect and sound effect)"
-- "White magic - pray - increase dodge and rsl of allies within 2 spaces by 100% (need proper map effects and sound and praying
-  animation)"
-
-Not decided yet (ask the owner before building): which classes get each command, the Chinese and English names and help text,
-how long Pray and Channel last, and whether "rsl" means Res. New abilities and class skill lists need the owner's clear "approve".
+- Classes (approved by the owner on a card): Pray = Priest, Bishop, Wiseman, Avatar; Channel = Shaman, Vates, Druid, Avatar;
+  Aim = Archer, Sniper, Master Arch, Calamity. Commands live in Job.bin 戦技スキル only.
+- Facts worth keeping for the next command: a fight's weapon uses are spent in the simulation (0x7A06A0 on the battle side), not
+  through 0x6EA500; a timing 2 status needs 有効行動 4095 to work on a bow holder; a command with 必要スキル on a weapon must not
+  have 強制装備 IID_無し; 周期 03 ends at the unit's next phase start, 06 after its next combat, 09 at the next player phase start.
+- Open: see the "NOT tested" lines of the three entries (sounds, the bow-draw gesture, the approved classes themselves,
+  enemies, Channel on a tome). Testing used test-only Job.bin files kept in the project files, never in the repo.
