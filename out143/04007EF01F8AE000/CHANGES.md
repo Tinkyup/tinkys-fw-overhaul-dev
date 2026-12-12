@@ -12342,3 +12342,31 @@ what reading alone did not settle.
 - State of the owner's PC after the tests: Eden's exefs IPS = 5f656972; Eden `qt-config.ini` restored from
   `user\eden_backup_20261211\qt-config.ini` (controller, speed 100; cmp identical).
 - Open: Repair sound and sparks, taunt, War Cry gesture, Riposte close-up idle, the leftover move menu after 守护.
+
+## Shield Ally step back, guard distance, Riposte / Shield Ally command clip off (2026-12-12). IPS c3daadc2, Skill.bin 23e378ec. NOT tested in game
+- Owner on 5f656972 (Eden): "its an improvement but the guarding unit clips into the same spot as the guarded unit in combat, and
+  disappears suddenly afterwards"; "sword class is always in riposte even in a next turn he does't choose to riposte"; "all 3 commands
+  also stalls a bit when used (sword class riposte at first was smooth transition to guarding pose but now enters guarding immediately
+  while stalling, and mounted armor unit clips into the horse when using guard ally command)".
+- `p1rec/shield_scene_code.py` (previous `shield_scene_code.before_stepback2.py`; in place, records `bak_shieldscene/written.json`,
+  second run identical, 492 words; then `skill_limit_code.py`, `--check` ok):
+  - HD: guard distance SHD 1.25 -> 2.0, limited to half the ally-foe distance (`fminnm`). The values are guesses, not measured.
+  - HS2 (new) at 0x1129124 `bl 0x1089b80`: in a marked scene ActionPostCoGuard no longer asks the game's mover for its backstep
+    move. Read: ActionPostCoGuard's start (0x1128E30) plays BackStep and moves its character with 0x1089B80 to position + direction x
+    distance (HS: 1.5), while HQ / HM also walk the shielder back by his step-in offset; when HM's p reaches 0 the map gets his model
+    back (bit 27 cleared) and puts it on his tile. Two moves at once and then the map's reset = the sudden jump: INFERRED from the
+    code, not measured. ActionPostCoGuard's update (0x11291A0) waits on the animation (0x1098850) and the step flags, not on the
+    mover (read), so skipping the move should not hold the scene. Hook disassembled from the built IPS.
+  - HM: the step back runs at half the step-in rate (about 0.5 s instead of 0.25 s).
+- `p1rec/path_cmd_combat_motion.py` (previous `path_cmd_combat_motion.before_off.py`; backup `bak_cmdcombatmotion/Skill.bin`; second
+  run identical): 戦闘モーション cleared on SID_FW_リポストの構え and SID_FW_盾の守り (as before 2026-12-11); Repair (Dance), War Cry and
+  Duel (計略) keep theirs. Reason: the stall and the clip on the mounted unit came after the commands got a combat motion; that this
+  is the cause is NOT verified. War Cry's own delay (about 1.7 s, measured 2026-12-11 with and without the clip) is unchanged.
+- Riposte staying on in a later turn: NOT explained. Checked in Skill.bin: both status rows ([効果], [能力]) have 周期 03 寿命 1, like
+  Defense Stance's status; 0x6E0DC0 ticks a player unit's statuses only at the player phase start with event 0x208 (bits 3 and 9;
+  the note of 2026-12-10 that 周期 03 "would run out at the foe's phase start" was wrong for player units). So by the data it should
+  end at the unit's next phase. Not checked in game: whether the status icon, the halved damage or only the pose stays.
+- `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+- Owner's PC: Eden mod folder got this IPS and Skill.bin (old ones in `user\eden_backup_20261211\main.5f656972.ips`,
+  `Skill.bin.38781e34`). No text changed. Eden `qt-config.ini`: I set keyboard keys for a test, then saw the PC was in use, did not
+  test, and copied the backup back (cmp identical). ObeliskChamber still has 1bd25705 and the old Skill.bin.

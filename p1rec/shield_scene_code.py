@@ -136,14 +136,14 @@ for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
 # guard that offset led next to the foe (trace on the owner's PC, 2026-12-11: the guard actions ran for the shielder, and the shielder
 # was seen beside the attacking thief). With the marker and P in a main slot: the offset = SHD x the unit vector (x, z) from P to
 # the opposing main character, so the shielder stands between the ally and the foe. SHD is a first value, not measured.
-SHD = 1.25
+SHD = 2.0   # 2026-12-12 (owner: "the guarding unit clips into the same spot as the guarded unit"): 1.25 -> 2.0, at most half the way to the foe
 chk(0x11297f4, 'ldr q0, [x20, #0x70]'); chk(0x11297f8, 'ldr q1, [sp]'); chk(0x11297fc, 'fadd v0.4s, v1.4s, v0.4s'); chk(0x11297ac, 'str q0, [sp]')
 C += [('L', 'HD')] + MK('D0') + ['ldr w16,[x20,#0x60]', 'cmp w16,#1', 'b.hi {D0}', 'mov w17,#1', 'sub w16,w17,w16',
       'adrp x17,0x216b000', 'ldr x17,[x17,#0x488]', 'ldr x17,[x17]', 'add x16,x16,x16,lsl #1', 'add x17,x17,x16,lsl #3',
       'ldr x16,[x17,#0x28]', 'cbz x16,{D0}',
       'ldr s16,[x16,#0x70]', 'ldr s17,[x20,#0x70]', 'fsub s16,s16,s17', 'ldr s17,[x16,#0x78]', 'ldr s18,[x20,#0x78]', 'fsub s17,s17,s18',
       'fmul s18,s16,s16', 'fmadd s18,s17,s17,s18', 'fsqrt s18,s18', 'fmov s19,#0.5', 'fcmp s18,s19', 'b.lt {D0}',
-      'fmov s19,#%s' % SHD, 'fdiv s18,s19,s18', 'fmul s16,s16,s18', 'fmul s17,s17,s18',
+      'fmov s19,#%s' % SHD, 'fmov s20,#0.5', 'fmul s20,s18,s20', 'fminnm s19,s19,s20', 'fdiv s18,s19,s18', 'fmul s16,s16,s18', 'fmul s17,s17,s18',
       'str s16,[sp]', 'str wzr,[sp,#4]', 'str s17,[sp,#8]', 'str wzr,[sp,#12]'] + (
       # TEMPORARY trace (--trace): calls 0x1087BF0 with a fake character (+0x50 = 0), which takes its no-model path; the trace site
       # 0x1087C20 is on that path only. x1/x2/x3 = A/P/foe +0x28 (x,z), [x0] = A slot, P slot, [x0+0x38] = A, x20 -> the offset
@@ -227,19 +227,26 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {M0}', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
       'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + ['b @0x108964c',
       ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'b {MP}',
-      ('L', 'MN'), 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + ['b {M0}',
+      ('L', 'MN'), 'fmov s18,#0.5', 'fmul s17,s17,s18', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + ['b {M0}',
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
       'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]',
       ('L', 'Q0'), 'b @0x1128e38']
+# HS2 at 0x1129124 'bl 0x1089b80' (ActionPostCoGuard / PostCoAttackBackstep start: the game's own move to position + direction x
+# distance): in a marked scene ActionPostCoGuard skips it. Owner 2026-12-12: the guard "disappears suddenly afterwards". Read: that
+# mover (state 1) and HM's step back both moved the shielder, and when p reached 0 the map got his model back and put it on his
+# tile at once (inferred from the code, not measured). Now only HM moves him back (at half the step-in rate), BackStep still plays.
+chk(0x1129124, 'bl #0x1089b80'); chk(0x1129128, 'ldr x8, [x19, #8]')
+C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S2}', 'b @0x1129128',
+      ('L', 'S2'), 'bl @0x1089b80', 'b @0x1129128']
 if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
 code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
 assert cover(0x11297f8) is None; code[0x11297f8] = b(0x11297f8, labels['HD'], False)
-for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ')):
+for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x1129124, 'HS2')):
     assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
 if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
 for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
