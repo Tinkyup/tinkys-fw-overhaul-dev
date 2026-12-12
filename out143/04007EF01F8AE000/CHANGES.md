@@ -12951,3 +12951,11 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - The diff checks of duel_voice.py, channel_motion.py and pray_heal.py were widened so the three scripts can rerun in any order;
   all three rerun give the same Skill.bin (md5 6d71b19d).
 - NOT checked: the sound in game (I can't hear it). Installed in Eden on the owner's PC.
+
+## 2026-12-12: duel_code.py --slog: TEMPORARY Shield Ally measuring build (never ship). No shipped file changed
+- Owner: on 潮畔废屋 the guard never fires (Tobias guarding Sophia, only those two deployed). The Eden log of that run had no
+  shield-scene lines, so the guard side was never set. --slog adds log lines: FWS (SB, per side whose unit holds a 盾/護 marker:
+  unit, shielder found, partner side unit, SM | state<<8 | side<<16 | hostile<<20), FWg (GS, pair grant: k or 0xEE, actor,
+  receiver), FWH (GH, the game's guard rule: damage, guard battle HP, guard unit).
+- Log IPS 105ae5df (ORDER from HEAD with duel_code.py --slog and shield_scene_code.py --log) installed in Eden only;
+  the repo IPS stays the release fec1973d.

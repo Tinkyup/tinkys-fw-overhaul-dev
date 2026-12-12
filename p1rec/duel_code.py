@@ -114,7 +114,8 @@ def hostile(wa, wb, no):   # branches to {no} when armies wa / wb are not hostil
     return ['cmp w%d,w%d' % (wa, wb), 'b.eq {%s}' % no, 'add w9,w%d,w%d' % (wa, wb), 'cmp w9,#3', 'b.ne {%s_h}' % no,
             'mul w10,w%d,w%d' % (wa, wb), 'cbz w10,{%s}' % no, ('L', '%s_h' % no)]
 LOGON = '--log' in sys.argv
-if '--log' in sys.argv:   # TEMPORARY measuring build, never ship: LOG / HEX as in miss_log.py
+SLOG = '--slog' in sys.argv   # 2026-12-12 TEMPORARY Shield Ally measuring build (never ship): FWS (SB per side), FWg (GS), FWH (GH)
+if LOGON or SLOG:   # TEMPORARY measuring build, never ship: LOG / HEX as in miss_log.py
     C0 = [('L', 'LOG'), 'stp x29,x30,[sp,#-0xb0]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]',
      'stp x6,x7,[sp,#0x40]', 'stp x8,x14,[sp,#0x50]', 'stp x15,x16,[sp,#0x60]', 'str x17,[sp,#0x70]', 'mrs x14,nzcv', 'str x14,[sp,#0x78]',
      'add x1,sp,#0x80', 'mov w16,#0x46', 'strb w16,[x1],#1', 'mov w16,#0x57', 'strb w16,[x1],#1', 'strb w9,[x1],#1',
@@ -220,7 +221,7 @@ C += [('L', 'SM'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'SMo'), 'mov w0,w20', 'mov x1,x21', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
 # GS: grant of the 0xFB mark (in GR's frame layout): actor / receiver allied, neither shielding nor shielded -> 盾k / 護k
 C += [('L', 'GS'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
-      'mov x20,x0', 'cbz x20,{GSd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{GSd}',
+      'mov x20,x0', 'mov x19,#0', 'mov w21,#0xee', 'cbz x20,{GSd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{GSd}',
       'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{GSd}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{GSd}', 'bl @0x6ec380',
       'cbz x0,{GSd}', 'mov x19,x0', 'cmp x19,x20', 'b.eq {GSd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GSd}'] + army(21, 19) + army(22, 20) + [
       'cmp w21,w22', 'b.eq {GSa}', 'add w9,w21,w22', 'cmp w9,#3', 'b.ne {GSd}', 'mul w10,w21,w22', 'cbnz w10,{GSd}', ('L', 'GSa'),
@@ -228,7 +229,7 @@ C += [('L', 'GS'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'GSk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}',
       'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {GSd}',
       ('L', 'GSn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {GSk}',
-      ('L', 'GSd'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'b {Gorig}']
+      ('L', 'GSd')] + (['mov w10,w21', 'mov x11,x19', 'mov x12,x20', 'mov w13,#0', 'mov w9,#0x67', 'bl {LOG}'] if SLOG else []) + ['ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'b {Gorig}']
 # SB: 0x794A84 (2nd word of the battle run 0x794A80; the 1st is aura_refresh_code's hook, which returns here) (battle run; sides 0 / 1 set). x0 = battle, sides at +0x10 + n*0x2F8.
 C += [('L', 'SBH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'bl {SB}', 'ldp x0,x1,[sp,#0x10]',
       'ldp x29,x30,[sp],#0x20', 'sub sp,sp,#0x100', 'b @0x794a88']
@@ -241,7 +242,7 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
       'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'bl {FIND}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
       'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
-      ('L', 'SBc'), 'cbnz w24,{SBk}', 'mov x23,#0', ('L', 'SBk'), 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
+      ('L', 'SBc'), 'cbnz w24,{SBk}', 'mov x23,#0', ('L', 'SBk'), ] + (['ldr x0,[x21,#0x18]', 'mov w13,#0xff', 'cbz x0,{SBl}', 'bl {SM}', 'mov w13,w0', ('L', 'SBl'), 'cmp w13,#16', 'b.hs {SBl2}', 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'orr w13,w13,w9,lsl #8', 'orr w13,w13,w20,lsl #16', 'orr w13,w13,w24,lsl #20', 'ldr x10,[x21,#0x18]', 'mov x11,x23', 'mov x12,x8', 'mov w9,#0x53', 'bl {LOG}', ('L', 'SBl2')] if SLOG else []) + ['ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
 
       ('L', 'SBfill'), 'str x23,[x22,#0x18]', 'ldrsb w9,[x23,#0x248]', 'ldrsb w10,[x23,#0x249]', 'stp w9,w10,[x22,#0x48]', 'stp w9,w10,[x22,#0x50]',
       'ldr w9,[x23,#0x250]', 'str w9,[x22,#0x58]',
@@ -259,7 +260,7 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
 # strike and written to the unit by the commit 0x7A2950, as for every side); a shielder already at 0 no longer guards
 # (the strike goes on to 0x797500, the normal hit on the ally).
 C += [('L', 'GH'), 'ldr w16,[x25,#0x78]', 'cmp w16,#0', 'b.le {GHo}',
-      'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x8,[sp,#0x20]', 'mov x19,x8',
+      'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x8,[sp,#0x20]', 'mov x19,x8',] + (['ldr w10,[x25,#0x78]', 'ldr w11,[x19,#0x60]', 'ldr x12,[x19,#0x18]', 'mov w13,#0', 'mov w9,#0x48', 'bl {LOG}'] if SLOG else []) + [
       'ldr x0,[x19,#0x18]', 'cbz x0,{GHr}', 'bl {SM}', 'cmp w0,#8', 'b.hs {GHr}',
       'ldr w9,[x19,#0x60]', 'cmp w9,#0', 'b.le {GHu}',
       'ldr w16,[x25,#0x78]', 'add w16,w16,#1', 'lsr w16,w16,#1', 'sub w9,w9,w16', 'cmp w9,#0', 'csel w9,w9,wzr,gt', 'str w9,[x19,#0x60]',
@@ -314,7 +315,7 @@ C2 += [('L', 'DE'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#
        ('L', 'DEc'), 'ldr x0,[sp,#0x30]', 'bl @0x778970',
        ('L', 'DEo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 code0 = {}
-if LOGON:
+if LOGON or SLOG:
     GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000); labels0, code0 = GA0.assemble(C0)
     _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
     C = _f(C); C2 = _f(C2)
