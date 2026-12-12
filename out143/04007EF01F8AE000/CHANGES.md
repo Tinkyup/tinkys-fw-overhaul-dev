@@ -12924,3 +12924,23 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Not traced in code: why 'Charge' waits (most likely no close-up Charge clip for the Sage, so the scene waits for a time-out).
   Not tested: Shaman / Vates / Druid / Avatar themselves.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Pray heals allies within 2 spaces (Skill.bin d7e62f95, Skill msbt USen 869866e9 / CNzh b64a0ab3. Tested in Eden by me)
+- Owner: "also queue pray command - the effect should be a healing effect covering all allies within range with proper visual
+  and sound effect". Read as a replacement: the Ddg / Rsl x2 buff of pray.py is gone.
+- New p1rec/pray_heal.py (backup bak_prayheal/, in place, idempotent, Skill.bin diff = SID_FW_祈り only; run after pray.py).
+  Built like the game's own area heals: SID_冷狂の歌＋＋ (a タイミング 17 command that heals allies in RID_範囲２: 選択方法 4, 選択対象 /
+  効果対象 2, 効果 10) and SID_共鳴白魔法A (the range-2 heal stratagem: 強制装備 IID_計略回復, heal circle Bmap_Stratagem_Rod_Heal_L_2,
+  flash Stratagem_ResonanceWhiteA_Bmap_Hit). 値 30 (my choice: the base Splash Recover row heals 30). 有効行動 4095 as War Cry.
+  付与効果スキル emptied, so the [印] marker, the 0xFD dispatch in warcry_taunt_code.py and SID_[e]FW_祈り[効果] are no longer
+  reached (left in place, no code change). Gesture 補助 and the sound SE_ACT_LD_Summon_BrazeArts_Song_P_Trigger kept.
+- Text: help "Restores 30 HP to allies within 2 spaces." / "周围2格内的我方HP回复30。" (USen, CNzh; EUen = USen in the zips and
+  in both installs).
+- Tested in Eden by me (Sophia, Sage, who has Pray; nothing saved): the menu shows the range-2 diamond and the new help; the
+  forecast showed Tobias +39 (30 plus a heal bonus from her own skills, not traced); after it the green heal circle covered the
+  range and Tobias went 34 -> 73/128. The user is not healed (範囲近 1, as Pray before). Took about 1 s.
+- NOT checked: the sound (I can't hear the game), Priest / Bishop / Avatar themselves, enemy units with Pray.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems; check_class_abilities.py problems [].
+- Owner's PC: Eden and ObeliskChamber both have Skill.bin d7e62f95 and the three Skill msbt files (backups: user/eden_mods_backup_1212k,
+  ObeliskChamber-0.2.0/mods_backup_1212k). Eden's Job.bin is the shipped 677a8a36 again (a test copy gave Sophia Channel during
+  the Channel and Pray tests) and the key config is restored (cmp equal).
