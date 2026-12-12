@@ -12456,3 +12456,25 @@ what reading alone did not settle.
   战神节奏, 胜者之天冠, 技巧精湛, 力量大防御, 阻绝).
 - Still untested: enemy dancers; Repair after the fix beyond the menu entry.
 - PC: Eden closed without saving (save files still dated 2026-12-12 01:29 UTC), `qt-config.ini` restored (cmp identical).
+
+## Repair: forge sound and sparks through the clip's own signals (2026-12-12; clips only, no code, no table)
+- Script `animtool/repair_forge_signals.py`, backup `p1rec/bak_forgesig/` (342FA d3abb4f8, 342MA 538f6056; every run starts from
+  the backup, second run reports "file rewritten False"). It edits only the event JSON inside the two forge clips used by Repair:
+  `Animation/AB/342FA/W3/AB_342FA_W3_Dance.bfres.zst` (now b4b52c9a) and `.../342MA/W3/AB_342MA_W3_Dance.bfres.zst` (now 268c9307).
+  0 bytes differ outside the JSON and its size field (JSON 1517 -> 1962 F, 1487 -> 1941 M, room 3840).
+  - Each hammer stroke's `Signal_Sound` label becomes `SE_EVT_Weapon_Forge_Add` (F strokes at frames 111.3, 225.9, 351;
+    M at 101, 221.5, 348.5). Old labels: `SE_EVT_Lou_Set_C_Hammer_Hit_Shuffle` (F), `SE_ACT_<LD/MB>_Emote_Forge_Iron` (M).
+  - Before each stroke a `Signal_Particle` is added: Particle `Btl_Guard_NormalA`, TargetNode `Loc_R_Weapon`, PoseType 2.
+- Read in the sound data (staged from the dump, read only): a label hash is (crc32(label), crc32(reversed label)). Both old labels
+  resolve to the waves `SE_EVT_Lou_Set_C_Hammer_Hit_00..02`, which are in Sound.bfsar (ids 0x100082d..f). `SE_EVT_Weapon_Forge`
+  (the forge menu's sound, used at 0x17B0CAC) is three layers of `SE_EVT_Weapon_Forge_Add`, which is one of
+  `SE_ACT_Hit_Hammer2_00..02` in SE_Common.bfsar (ids 0x1000195..197), the same archive as the dance clap that is heard in battle.
+  NOT verified: that the Sound.bfsar waves are unloaded on a battle map (this is only the suspected reason for the silence).
+- No forge spark effect exists in `data_effect.elf` (searched the 7271 names), so the weapon-block effect was chosen.
+- Tested in Eden (IPS c3daadc2, Skill.bin 23e378ec, Job.bin 9d52791e), Orchel (female clip) repairs Mazu, map view at the closest
+  zoom, 16 frames about 0.4 s apart: a burst of white radial streaks appears around Orchel's hammer for about two frames, then
+  the hammering goes on; no crash, no hang. Only ONE burst was caught in that run (the other strokes may fall between frames or
+  after the capture ended: not determined). So `Signal_Particle` does fire in the command scene.
+- NOT tested: the sound (it cannot be heard from here: needs the owner's ears); the male clip; ObeliskChamber.
+- PC: Eden's mod folder has both clips (old ones in `user\eden_backup_20261211\*.before_forgesig`); Eden closed without saving,
+  `qt-config.ini` restored (cmp identical). ObeliskChamber unchanged.
