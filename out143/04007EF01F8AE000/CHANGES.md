@@ -12093,3 +12093,52 @@ Mazu, Majidi, Orchel, Tobias (英勇骑士), Troia (武僧). No save made. Image
   shielder on the struck side and the ally on the partner side with state 3; the guard rule 0x7974F4 then halves the damage on the
   shielder instead of zeroing it. Consequences: hit / damage / counterattack are the shielder's, deaths go through the game's normal
   side 0 / 1 path (GH / CM / DH / PH pending-death code no longer needed).
+
+## Shield Ally scene: guard actions rewritten for the shielder (2026-12-11, night). IPS d158fca4. NOT tested in game
+
+- Owner: "Enemy attacks guarded unit -> Guarding unit steps front of the guarded unit to block the damage -> guarding unit steps
+  aside -> guarded unit counterattacks"; "you need to rewrite them to make it fit the turn based combat?". The section above
+  proposed swapping the battle sides; the owner rejected that. The battle is NOT changed: the ally stays the struck unit and keeps
+  its counterattack; only the scene's guard actions are changed.
+- Script: `p1rec/shield_scene_code.py` (records `p1rec/bak_shieldscene/written.json`; the version before this work is
+  `shield_scene_code.before_guardswap.py`). Output `{'HK': '0x102e12c', 'HZ': '0x1034174', 'HS': '0x103e4b4', 'HW': '0x1044f14',
+  'HP0': '0x104cc18', 'HD': '0x1067db0', 'HC': '0x107302c', 'HM': '0x107d9f8', 'HQ': '0x10a5cd0'} words 362`. Then
+  `skill_limit_code.py` and `--check`: ok. `package.sh release`: rc 0, 4 x `problems [] 0`, sites 0 problems.
+- All tests below: by me on the owner's PC, no save made. Turn 1: Tobias moves down 2 and waits, end phase. Turn 2: Mazu right 3 /
+  up 3 and waits, Tobias right 2 / up 2 (the tile below Mazu), 守护 on Mazu, end phase. Three foes then attack Mazu (5 guarded hits).
+- Tries, in order:
+  1. HA (guard actions built for the partner slot, on the partner's own queue; IPS f32bd505): no visible change, no hang.
+  2. HP0..2 + HW (actions stay on the struck unit's queue but take the partner slot's character; the wait compares with slot + 2;
+     HK sets the marker only when the game had not set bit 16 itself; IPS 86e0e601): no visible change, no hang.
+  3. + HD (ActionWaitCoGuard finish 0x11297F8: destination = P + 1.25 x unit vector from P to the opposing main character,
+     instead of the offset from 0x1087BF0; IPS cbd61f47): no visible change.
+  4. + HC / HM / HQ (this build, d158fca4): the step is set as an absolute position each frame, see below. NOT tested.
+- Trace (how): ObeliskChamber 0.2.0 logs registers at "trace sites": a `.sites` file in `mods\Mods\exefs` with
+  `@nsobid db93b0125f4850601d61c3edde012f8eb2ecfe77` and `midhook 0x71...` lines, plus in `ObeliskChamber.ini`
+  `[diag]` `trace_sites = 0x71...,...` and `[log]` `level = debug`. Each hit logs x0 [x0] [x0+38] x1 x2 x3 x19 x20 [x20] [x20+8]
+  [x20+0x10] lr sp. Found by use: `entryhook` sites log nothing; a site logs its first 50 hits and then only hits 64, 128, 256...;
+  sites on game code that follows a return from one of our code caves logged nothing (0x11297FC, 0x1129800, 0x1129B0C, 0x1129B10,
+  0x10B286C); an IPS record on a site instruction disables the whole IPS; changing sites needs Set up. To log our own values:
+  `shield_scene_code.py --trace` calls 0x1087BF0 with a fake character whose +0x50 is 0, so it takes the no-model path, and the
+  site 0x1087C20 is on that path only. TEMPORARY; the trace settings were removed from the PC afterwards.
+- Trace results (run 5, IPS 5e293cd5; values read from the log):
+  - The actions' character A has slot 2 and the one stepping back P has slot 0 (so the player's side is 0 / 2 in the enemy phase;
+    the earlier note "ally slot 1, shielder slot 3" was wrong). A +0x28 = (112.5, 117.5), P = (112.5, 112.5): one tile (5.0) apart.
+  - ActionWaitCoGuard finish runs to its end and HD's offset is (1.25, 0) for a foe at (122.5, 112.5), (0.88, -0.88) and
+    (0, -1.25) for the others; ActionCoGuard start then starts A's mover (0x10892A0 from 0x11299AC) with that destination.
+  - A's mover runs: its time (+0x40) advances; in guard 1 it reaches state 3 after about 0.8 s, in guards 2 to 5 it stays in
+    state 1 until ActionPostCoGuard starts (0.9 to 2.4 s later). In every sample (each 16th update) A +0x28 is exactly
+    (112.5, 117.5) and A's model node (+0x130) is (112.5, 2.99, 117.5). So the position is put back every frame.
+  - Read (main.mem): the scene update 0x108D4E0 pulls every character's position from its model node (0x1087440), updates
+    (0x1086AD0: queues +0x118 / +0xC0, mover +0x260), then pushes it to the node (0x1087580). NOT found: what resets the node of
+    this character between frames (the map unit under it is a guess, not checked).
+- Build 4 (d158fca4): HC at 0x11299A8 (marker, owner slot >= 2): no game mover; destination and p = 0.001 stored in the mover's
+  +0x48 / +0x4C / +0x44 (fields read only by the mover's path state 2). HM at 0x1089540 (mover update, every frame): p += dt x 4,
+  position = current + (destination - current) x |p|; at p = 1 the mover state is set to 3 (ActionCoGuard's update waits for
+  it before GuardLoop / DamageN) and that frame's update is skipped. HQ at 0x1128E34: ActionPostCoGuard start turns p negative,
+  so the shielder goes back in about 0.25 s. Assumes the per-frame reset seen in the trace; if the reset happens before the frame
+  is drawn, nothing will be seen (not known).
+- Corrections to earlier notes: 0x1089B80 is a turn toward a point (facing), not a move; BackStep's movement comes from the motion.
+- Owner's PC: IPS d158fca4 installed by file copy, Set up NOT run yet (the owner stopped my use of the computer), trace lines removed
+  from ObeliskChamber.ini, shieldtrace.sites moved to mods_backup_4f3f088_files. HDR still off in the game and in Windows.
+- Not done: half damage to the shielder verified; the shielder's facing and a step motion during the move.

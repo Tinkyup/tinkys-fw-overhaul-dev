@@ -46,7 +46,26 @@ CmdBtlZoomIn drops the map-busy counter below its start (inferred: the black scr
 Fix: HB removed (the start is CmdBtlZoomIn again, as in the first test where the guard showed). HZ with the marker: call 0x110CE70,
 then, like BMapZoomOut's first step, if the mode is not 1, set it to 1 and call 0x7C9360; no counter change, no BMapZoomOut. Previous
 version shield_scene_code.before_moderestore.py. Not traced: whatever else the dungeon does after its guard battle.
-Run after the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
+Owner 2026-12-11 (after my test: a foe's hit on the shielded ally shows MISS / NO DAMAGE on the ally, the shielder never steps in):
+"Enemy attacks guarded unit -> Guarding unit steps front of the guarded unit to block the damage -> guarding unit steps aside ->
+guarded unit counterattacks"; "i suspect the code does not work one for one, you need to rewrite them to make it fit the turn based
+combat?". Read (main.mem): the guard actions are built at 0x10B27C0 for the character of slot step +0xC, which 0x11095C0 sets to the
+STRUCK main slot (0x110A04C: 1 for strikers 0 / 2, 0 for 1 / 3). That character A is the one that moves in and plays GuardLoop /
+DamageN (ActionCoGuard 0x1129830 / 0x1129AF0), and its partner slot (table 0x1BEBAC8, 0<->2, 1<->3) is the one that BackSteps
+(ActionWaitCoGuard 0x1129640). So the game's sequence guards with the struck main unit and protects the partner; Shield Ally has the
+ally as the struck main unit and the shielder as the partner, the reverse.
+First try (HA at 0x10B27C0: build the guard actions for the partner slot, so on the partner's own queue; IPS f32bd505): tested on the
+owner's PC, no visible change (the ally still stands in front with NO DAMAGE, the shielder behind; no hang). Not known why (the
+partner's queue may not run them).
+Fix (scene only, the battle is unchanged, so the ally keeps its counterattack): with the marker, HP0..2 (below) keep the guard actions
+on the struck unit's queue but give them the partner slot's character, and HW at 0x11295F0 'ldr w9, [x8, #0xc]'
+(ActionWaitCoGuard's wait for its step, compared with the character's slot +0x60) adds the same 2. The other guard functions map
+from the character's own slot, so they then take the ally as the one to step back. HK now sets the marker only when the game had not
+set bit 16 itself (the game's own guard battles keep their sequence, and HZ no longer applies to them).
+Tested on the owner's PC 2026-12-11 (IPS 86e0e601): no visible change. Then HD and the per-frame step (HC / HM / HQ), see the
+comments at those hooks and CHANGES.md "Shield Ally scene: guard actions rewritten for the shielder". --trace adds TEMPORARY log
+hooks for ObeliskChamber trace sites (never ship a --trace build).
+Run after the other in-place code scripts, before skill_limit_code.py. The per-frame step (IPS d158fca4) is NOT tested in game."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_shieldscene/'; os.makedirs(BK, exist_ok=True)
@@ -73,9 +92,13 @@ def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 chk(0x1109898, 'ldr w9, [x20, #0x2c0c]'); chk(0x110989c, 'tbnz w9, #0x10, #0x110a6a0'); chk(0x110a6a0, 'orr w8, w8, #0x40')
 chk(0xef7b90, 'strb w8, [x19, #0x612]'); chk(0x10f5490, 'b #0x110ce70'); chk(0x11290fc, 'fmov s1, w10'); chk(0x1129050, 'movk w10, #0x461c, lsl #16'); chk(0x1128fb4, 'mov x19, x0'); chk(0x1129174, 'mov x19, x0'); chk(0x10b29c4, 'add x8, x8, #0x6d8'); chk(0x10f5444, 'ldr x8, [x8, #0x4a8]'); chk(0x10f53b0, 'ldr x20, [x20, #0x488]'); chk(0x10f54f0 + 0x14, 'b #0x110be10'); chk(0x1109a7c, 'bl #0x1109370'); chk(0x110c690, 'mov w9, #1'); chk(0x110c698, 'bl #0x7c9360'); chk(0x110d9f8, 'bl #0x7c9360'); chk(0x110bc04, 'ldr w9, [x8, #0x70]'); chk(0x110bc08, 'tbnz w9, #6, #0x110bc2c'); chk(0x110bc2c, 'b #0x110ccc0'); chk(0x110bc0c, 'mov w10, #0x1020')
+chk(0x10b27c0, 'ldr w9, [x21, #0xc]'); chk(0x10b27c4, 'cmp w9, #3'); chk(0x10b27cc, 'umaddl x8, w9, w27, x8'); chk(0x10b27b8, 'ldr x8, [x22]')
+chk(0x11295f0, 'ldr w9, [x8, #0xc]'); chk(0x11295f4, 'ldr w10, [x10, #0x60]'); chk(0x1129800, 'str d0, [x19, #0x20]')
+assert struct.unpack_from('<Q', mem, 0x216b488)[0] == 0x222c860
+def MK(lbl): return ['adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{%s}' % lbl, 'ldr x16,[x16,#8]', 'cbz x16,{%s}' % lbl, 'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{%s}' % lbl]
 C = [('L', 'HK'), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
-     ('L', 'SET'), 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
+     ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
      ('L', 'BK'), 'b @0x110989c',
      ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
      'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
@@ -84,10 +107,98 @@ C = [('L', 'HK'), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3',
      ('L', 'Z0'), 'b @0x110ce70',
      ('L', 'HS'), 'fmov s1,w10', 'ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S0}',
      'movz w16,#0x3fc0,lsl #16', 'fmov s1,w16',
-     ('L', 'S0'), 'b @0x1129100']
+     ('L', 'S0'), 'b @0x1129100',
+     ('L', 'HW'), 'ldr w9,[x8,#0xc]', 'cmp w9,#1', 'b.hi {W0}'] + MK('W0') + ['add w9,w9,#2',
+     ('L', 'W0'), 'b @0x11295f4']
+TRACE = '--trace' in sys.argv
+# HP1..3: the three guard actions (WaitCoGuard 0x10B2848, CoGuard 0x10B28F4, PostCoGuard 0x10B29AC) take their character from
+# 'ldr x28, [x26, #0xc8]' (x26 = the struck main character, whose queue runs them). With the marker and a character in the partner
+# slot, x28 = that partner's +0xC8 instead: the actions stay on the struck unit's queue but act on the shielder.
+for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
+    chk(site, 'ldr x28, [x26, #0xc8]')
+    C += [('L', 'HP%d' % n), 'ldr x28,[x26,#0xc8]', 'ldr w16,[x21,#0xc]', 'cmp w16,#1', 'b.hi {P%d}' % n] + MK('P%d' % n) + [
+          'ldr x17,[x22]', 'cbz x17,{P%d}' % n, 'ldr w16,[x21,#0xc]', 'add w16,w16,#2', 'add x16,x16,x16,lsl #1', 'add x17,x17,x16,lsl #3',
+          'ldr x16,[x17,#0x28]', 'cbz x16,{P%d}' % n, 'ldr x16,[x16,#0xc8]', 'cbz x16,{P%d}' % n, 'mov x28,x16',
+          ('L', 'P%d' % n), 'b @%#x' % (site + 4)]
+# HD: ActionWaitCoGuard's finish 0x1129640 sets the guard's destination (step +0x20) = the stepping-back character P's position
+# (+0x70) + [0x1087BF0(A) - A's position]. 0x1087BF0 takes a point from A's model for A's opposing MAIN slot; for a partner-slot
+# guard that offset led next to the foe (trace on the owner's PC, 2026-12-11: the guard actions ran for the shielder, and the shielder
+# was seen beside the attacking thief). With the marker and P in a main slot: the offset = SHD x the unit vector (x, z) from P to
+# the opposing main character, so the shielder stands between the ally and the foe. SHD is a first value, not measured.
+SHD = 1.25
+chk(0x11297f4, 'ldr q0, [x20, #0x70]'); chk(0x11297f8, 'ldr q1, [sp]'); chk(0x11297fc, 'fadd v0.4s, v1.4s, v0.4s'); chk(0x11297ac, 'str q0, [sp]')
+C += [('L', 'HD')] + MK('D0') + ['ldr w16,[x20,#0x60]', 'cmp w16,#1', 'b.hi {D0}', 'mov w17,#1', 'sub w16,w17,w16',
+      'adrp x17,0x216b000', 'ldr x17,[x17,#0x488]', 'ldr x17,[x17]', 'add x16,x16,x16,lsl #1', 'add x17,x17,x16,lsl #3',
+      'ldr x16,[x17,#0x28]', 'cbz x16,{D0}',
+      'ldr s16,[x16,#0x70]', 'ldr s17,[x20,#0x70]', 'fsub s16,s16,s17', 'ldr s17,[x16,#0x78]', 'ldr s18,[x20,#0x78]', 'fsub s17,s17,s18',
+      'fmul s18,s16,s16', 'fmadd s18,s17,s17,s18', 'fsqrt s18,s18', 'fmov s19,#0.5', 'fcmp s18,s19', 'b.lt {D0}',
+      'fmov s19,#%s' % SHD, 'fdiv s18,s19,s18', 'fmul s16,s16,s18', 'fmul s17,s17,s18',
+      'str s16,[sp]', 'str wzr,[sp,#4]', 'str s17,[sp,#8]', 'str wzr,[sp,#12]'] + (
+      # TEMPORARY trace (--trace): calls 0x1087BF0 with a fake character (+0x50 = 0), which takes its no-model path; the trace site
+      # 0x1087C20 is on that path only. x1/x2/x3 = A/P/foe +0x28 (x,z), [x0] = A slot, P slot, [x0+0x38] = A, x20 -> the offset
+      ['ldr x3,[x16,#0x28]', 'ldr x2,[x20,#0x28]', 'ldr x17,[x21,#8]', 'ldr x1,[x17,#0x28]', 'mov x21,x20',
+       'sub sp,sp,#0x80', 'str xzr,[sp,#0x50]', 'ldr w16,[x17,#0x60]', 'str w16,[sp]', 'ldr w16,[x21,#0x60]', 'str w16,[sp,#4]',
+       'str x17,[sp,#0x38]', 'add x20,sp,#0x80', 'mov x0,sp', 'add x8,sp,#0x60', 'bl @0x1087bf0', 'add sp,sp,#0x80',
+       'ldr q0,[x21,#0x70]', 'ldr q1,[sp]',
+       'b @0x11297fc'] if TRACE else []) + [
+      ('L', 'D0'), 'ldr q1,[sp]', 'b @0x11297fc']
+if TRACE:   # ActionCoGuard's update: x20 (free until 0x1129B90) -> A +0x28 at the site 0x1129B0C
+    chk(0x1129b08, 'ldr x8, [x0, #0x18]'); chk(0x1129b0c, 'mov x19, x0'); chk(0x1129b00, 'stp x20, x19, [sp, #0x30]')
+    # every 16th update: x1 = A +0x28, x2 = mover state / mode, x3 = mover destination, [x0] = mover time / counter (+0x44, used
+    # as the counter), [x0+0x38] = mover direction, x20 -> A's model node position (+0x130)
+    C += [('L', 'HT'), 'mov x19,x0', 'ldr x17,[x19,#8]', 'ldr w16,[x17,#0x2a4]', 'add w16,w16,#1', 'str w16,[x17,#0x2a4]',
+          'tst w16,#0xf', 'b.ne {T0}',
+          'sub sp,sp,#0x80', 'str xzr,[sp,#0x50]', 'ldr x16,[x17,#0x2a0]', 'str x16,[sp]', 'ldr x16,[x17,#0x298]', 'str x16,[sp,#0x38]',
+          'ldr x1,[x17,#0x28]', 'ldr x2,[x17,#0x288]', 'ldr x3,[x17,#0x290]', 'ldr x20,[x17,#0x58]', 'ldr x20,[x20,#8]',
+          'add x20,x20,#0x130', 'mov x0,sp', 'add x8,sp,#0x60', 'bl @0x1087bf0', 'add sp,sp,#0x80',
+          ('L', 'T0'), 'mov x0,x19', 'ldr x8,[x0,#0x18]', 'b @0x1129b0c']
+# Trace on the owner's PC (2026-12-11, five runs): with HP / HW / HD the guard actions run for the shielder A (slot 2 when the ally is
+# slot 0), HD gives the destination 1.25 in front of the ally, and A's mover (+0x260) runs (its time advances, it reaches state 3 or
+# stays in state 1), but A +0x28 and A's model node (+0x130) keep the tile position in every sample: the position is put back each
+# frame (0x108D4E0 pulls it from the model node with 0x1087440 before the updates). Not found: what resets the node.
+# So the shielder's step is set as an absolute position each frame. State in A's mover, fields that only the path state 2 uses:
+# +0x44 p (> 0 stepping in / holding at 1, < 0 stepping back, 0 idle), +0x48 / +0x4C the destination (x, z).
+#  HC at 0x11299A8 'bl 0x10892a0' (ActionCoGuard start, move branch): marker and owner slot >= 2: store the destination, p = 0.001,
+#     mover state 0, no game mover. Otherwise the original call.
+#  HM at 0x1089540 'ldr w8, [x0, #0x28]' (mover update, every frame for every character): marker, owner slot >= 2, p != 0:
+#     p += dt * 4 (dt as the game computes it: [[owner +0x50] +0x130] +0x10 * 16.683 * 0.001); position = current + (destination -
+#     current) * |p|. When p reaches 1: mover state = 3 (ActionCoGuard's update waits for that before GuardLoop / DamageN) and this
+#     frame's mover update is skipped (0x108964C, the function's exit) so that state 3 survives until the next frame.
+#  HQ at 0x1128E34 'mov w10, #0x20a8' (start shared by ActionPostCoGuard / PostCoAttackBackstep): for ActionPostCoGuard with p > 0,
+#     p = -p: the shielder goes back while the game plays its BackStep.
+chk(0x11299a8, 'bl #0x10892a0'); chk(0x11299ac, 'ldr x8, [x19, #8]'); chk(0x1089540, 'ldr w8, [x0, #0x28]'); chk(0x1089544, 'cmp w8, #3')
+chk(0x108964c, 'ldr x19, [sp, #0x10]'); chk(0x1128e34, 'mov w10, #0x20a8'); chk(0x1128e30, 'ldr x8, [x0, #8]')
+POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fsub s19,s19,s17', 'fsub s20,s20,s18', 'fmadd s17,s19,s16,s17',
+       'fmadd s18,s20,s16,s18', 'stp s17,s18,[x16,#0x28]']
+C += [('L', 'HC')] + MK('C0') + ['ldr x16,[x0,#8]', 'cbz x16,{C0}', 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {C0}',
+      'ldr w17,[x1]', 'str w17,[x0,#0x48]', 'ldr w17,[x1,#4]', 'str w17,[x0,#0x4c]',
+      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]', 'b @0x11299ac',
+      ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
+      ('L', 'HM')] + MK('M0') + ['ldr x16,[x0,#8]', 'cbz x16,{M0}', 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {M0}',
+      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {M0}',
+      'ldr x17,[x16,#0x50]', 'cbz x17,{M0}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]',
+      'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#4.0', 'fmul s17,s17,s18',
+      'fcmp s16,#0.0', 'b.lt {MN}',
+      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MH}', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
+      'fmov s16,s18', 'str s16,[x0,#0x44]', 'mov w17,#3', 'str w17,[x0,#0x28]'] + POS + ['b @0x108964c',
+      ('L', 'MS'), 'str s16,[x0,#0x44]', 'b {MP}',
+      ('L', 'MH'), 'fmov s16,s18', 'b {MP}',
+      ('L', 'MN'), 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'b {M0}',
+      ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fneg s16,s16',
+      ('L', 'MP')] + POS + [
+      ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
+      ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
+      'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]',
+      ('L', 'Q0'), 'b @0x1128e38']
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
-assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None
-code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); new = {}
+assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
+code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
+assert cover(0x11297f8) is None; code[0x11297f8] = b(0x11297f8, labels['HD'], False)
+for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ')):
+    assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
+if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
+for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
+    assert cover(site) is None; code[site] = b(site, labels['HP%d' % n], False)
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new)
@@ -95,4 +206,4 @@ sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]
 assert not _hit, ('records on ObeliskChamber sites', _hit)
 wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS', 'HW', 'HP0', 'HD', 'HC', 'HM', 'HQ')}, 'words', len(code))
