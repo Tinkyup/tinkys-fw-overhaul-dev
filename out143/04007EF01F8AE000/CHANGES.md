@@ -12542,3 +12542,29 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   removed it was NOT traced. Data read: JID_グレートナイト has SID_乗り降り (下来 is an ordinary entry of his menu) and no SID_再移動.
 - Guard scene not seen in this run: the foes attacked Tobias and Mazu, none attacked Orchel.
 - Still open: Riposte close-up idle. Awaiting the owner: Shield Ally scene (clipping / vanishing), forecast shield icon, Repair sound.
+
+## Riposte close-up (right stick up): three measuring runs in Eden, NOT fixed, nothing shipped (2026-12-12)
+- New p1rec/closeup_motion_log.py (MEASURING build only, never shipped; same use as warcry_taunt_log.py): logs every start-motion
+  call 0x1097FC0 (controller, clip hash, return address, +0x70 / +0x78 / +0x7C / +0x58), the return-address chain for a fresh
+  controller, the viewer's 0xFCE3DC and its update 0xFCD060. `CLOSEUP_GUARD_ALL=1` adds a diagnostic (below). Builds in
+  `/mnt/project-files/pathcmd_test/build_closeuplog/`; logs on the owner's PC in `user\eden_backup_20261211\closeuplog_run1..3.txt`.
+- Measured, run 1 (Mazu, 反击, then right stick up held about 1.5 s; a short tap only moves the map zoom):
+  - 反击 on the map: Mazu's controller gets clip 0x141A7, then GuardLoop with +0x70 = GuardLoop (from 0x81FD74). So the map part works.
+  - Entering the close-up: NO start-motion call on Mazu's map controller, and NONE of 0xFCC500 / 0xFCE280's 0xFCE3DC / 0xFCC7C0
+    (ProcMapSeqZoomViewer) ran. One NEW controller is created and started in IdleLoop (return 0x109A614 in 0x109A460).
+    The picture: Mazu upright, sword low at his side (regular idle), seen from behind and from above.
+- Measured, run 2 (Orchel): the new controller's creation chain is 0x109A460 <- 0x1099FC0 <- 0x1096F30 <- 0xFCBFF0, inside
+  0xFCBB80, which also makes a child proc named "ProcZoomSeq" and stores the new anim component at its +0xE8. Pressing R (next
+  unit) in the close-up logged nothing.
+- Measured, run 3 (diagnostic: that new controller starts GuardLoop and keeps +0x70 = GuardLoop, every unit): the diagnostic fired
+  (log line G), Orchel's close-up pose did not change, and the viewer update 0xFCD060 was never called. So the controller made
+  by 0xFCBB80 is NOT the unit seen in the close-up (what it is was not identified), and 0xFCD060 is not this view's update.
+- This corrects the 2026-12-11 notes: the close-up reached with the right stick in Eden does not go through 0xFCC500 at all. The
+  "Attack1 at 0xFCC7C0 makes Majidi swing" result was seen on ObeliskChamber; why that path ran there and not here was NOT found.
+- Read, not yet tied to the close-up: 0x81FB60(map character, hash, params) only stores the wanted clip at +0x10 and plays nothing
+  while the lock count at +0x20 is not 0; the map unit object's update 0xD02AB0 takes that lock (its +0xF0 flag) and 0xD02080 /
+  0xD031A0 give it back and then ask the idle chooser 0x81F560. 0x823F80 adds a member model (the soldiers) to a group and starts
+  IdleLoop on it. Each controller has two players (+0x60 through 0x108ED60, +0x68 through 0x108F2A0).
+- Not known: which object and which call animate the unit in this close-up. Next step if this is continued: log 0xCFADC0 (the
+  clip start on a player) with its return addresses while entering the close-up.
+- Owner's PC after the runs: Eden has IPS 52befc76 again, the controller config is restored (`cmp` equal), nothing saved.
