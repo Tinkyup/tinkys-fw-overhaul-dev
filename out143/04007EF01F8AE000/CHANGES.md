@@ -12892,3 +12892,8 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   characters in a marked scene: for the pinned character, while the pre-place flag is set, its position = the pinned (x, z) each
   frame before its own mover update. HQ (the shielder starts back) clears the pin, so the ally is free for its counter.
 - ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Duel uses War Cry's voice line (Skill.bin. NOT tested in game)
+- Owner: "duel command should have a voiceline same like war cry".
+- New `p1rec/duel_voice.py` (backup bak_duelvoice/, in place, idempotent, diffs against the backup): SID_FW_決闘 演出ボイス
+  'BlazeArts1' -> 'Strategy' (War Cry's). Run after duel.py and after any script that rebuilds Skill.bin from an older backup.
