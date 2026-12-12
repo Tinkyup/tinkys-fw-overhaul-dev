@@ -12749,3 +12749,26 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Camera: NOT changed. Found only that the combat scene's camera presets are data (GameData/Combat/CombatCamera.bprop: Auto,
   Behind, Side, Narrow, Intro, ...); which preset the guard scene uses and the bprop layout were not read.
 - Then skill_limit_code.py, --check ok.
+
+## War Cry: no MISS on the other foes in the area (2026-12-12; measured in Eden from the owner's run). IPS 72949dc3. Fix NOT tested in game
+- Owner: "war cry is showing miss on enemies"; "war cry still showing miss even when the enemies are debuffed with the icon".
+- Measuring build (never shipped): new `p1rec/miss_log.py` (records bak_misslog/written.json, run LAST on the built IPS, then
+  `git checkout` the IPS; committed with the Duel commit). Log lines through svcOutputDebugString as warcry_taunt_log.py:
+  R battle run, H hit value in the fight simulation (0x797248), D / M map display entries and its MISS branch (0x7B4880 / 0x7B493C).
+  IPS 93701529 was in Eden while the owner used War Cry on four foes (log `user\log\eden_log.txt`, 2026-12-12 about 18:10 UTC).
+- Measured: the forecast pass (battle +0x2C0C bit 0 set) gives hit 100 for all four foes. In the real pass the simulation runs
+  once per foe: the selected foe gets hit 100; the other three got -33, -43 and -18 (raw values), each followed by a display
+  entry of type 4 with flag word 0x801 (bit 0) and the MISS branch. Read: 0x7B4888 `tbnz w9, #0` on entry +0xC shows the
+  MISS popup and plays SE_ACT_LD_Miss; 0x7A2D60 returns the raw hit when +0x2C0C bit 0 is clear.
+  So SID_必中攻撃 only made the selected target a sure hit. This also explains the 2026-12-12 finding that the game itself
+  debuffed only one foe (the mod's direct grants in warcry_taunt_code.py covered the rest, hence icon and MISS together).
+  NOT traced: where the selected target's 100 comes from; whether the game's own area songs behave the same.
+- Fix: new `p1rec/warcry_hit_code.py` (records bak_warcryhit/written.json; 35 words; second run identical): 'mov w22, w0' at
+  0x79722C (after 'bl 0x7A7020') -> w22 = 100 when the attacking side's action skill ([x27+0x38]: タイミング 17 and its index
+  = SID_FW_鬨の声 by name). Only this command.
+- ORDER of the in-place code scripts now: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py,
+  shield_scene_code.py, warcry_hit_code.py, then skill_limit_code.py and `--check` (ok). The gap layout depends on this order.
+- `package.sh release` on IPS 72949dc3: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+- NOT tested in game: this fix, the strict taunt / Duel lock and the Shield Ally arc of the two entries above (the owner was
+  using Eden). Expected and to check: the area foes now pass as hits, so the game may also give them the debuff itself; the
+  direct grants stay (重複数 1, no second stack expected).
