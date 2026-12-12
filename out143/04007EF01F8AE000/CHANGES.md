@@ -12864,3 +12864,13 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   game applies it to the command.
 - ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems. Unowned IPS records 812, as in
   HEAD.
+
+## 2026-12-12: Shield Ally: no guard set-up in heals (IPS 2ba57282. NOT tested in game)
+- Owner: "the camera goes dark if i heal the guarded unit".
+- Read (duel_code.py SB, 0x794A84): SB filled the partner side with the shielder (state 3) in every battle run where a main unit
+  holds a 護 marker, a heal included; shield_scene_code.py HK then marks the scene as a guard scene (flag 0x40, command-battle
+  camera). Inferred, not traced: the dark camera is that guard-scene set-up in a staff battle.
+- `p1rec/duel_code.py` (previous copy duel_code.before_sbhostile.py): SB fills the guard side only when the two main units
+  ([battle +0x28] / [battle +0x320]) are hostile (same rule as hostile(): different armies, not player / ally 0 + 3). A stale
+  shielder is still cleared.
+- ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.

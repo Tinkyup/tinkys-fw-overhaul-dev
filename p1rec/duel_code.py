@@ -234,11 +234,14 @@ C += [('L', 'SBH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x
       'ldp x29,x30,[sp],#0x20', 'sub sp,sp,#0x100', 'b @0x794a88']
 C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
       'mov x19,x0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % O2, 'str x19,[x16]', 'stp xzr,xzr,[x16,#8]', 'mov w20,#0',
+      # 2026-12-12 (owner: "the camera goes dark if i heal the guarded unit"): fill the guard side only when the two main units are hostile
+      'mov w24,#0', 'ldr x8,[x19,#0x28]', 'cbz x8,{SBh0}', 'ldr x10,[x19,#0x320]', 'cbz x10,{SBh0}'] + army(21, 8) + army(22, 10) + hostile(21, 22, 'SBh0') + [
+      'mov w24,#1', ('L', 'SBh0'),
       ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
       'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'bl {FIND}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
       'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
-      ('L', 'SBc'), 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
+      ('L', 'SBc'), 'cbnz w24,{SBk}', 'mov x23,#0', ('L', 'SBk'), 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
 
       ('L', 'SBfill'), 'str x23,[x22,#0x18]', 'ldrsb w9,[x23,#0x248]', 'ldrsb w10,[x23,#0x249]', 'stp w9,w10,[x22,#0x48]', 'stp w9,w10,[x22,#0x50]',
       'ldr w9,[x23,#0x250]', 'str w9,[x22,#0x58]',
