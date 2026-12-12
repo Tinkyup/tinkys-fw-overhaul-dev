@@ -12528,3 +12528,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Mazu's HP 75 -> 50. That is half of the forecast 50. The 43-HP archer (forecast 0) dealt 0. One hit only; the foe's second
   hit and Mazu's counter were not captured (frames every 4 s).
 - Still open: Riposte close-up idle and the "always in riposte next turn" report; Shield Ally leftover move menu and greyed 守护.
+
+## Eden run 5: Shield Ally, the greyed 守护 and the leftover move (2026-12-12; no file changed)
+- Same build as run 4 (IPS 52befc76, Skill.bin 23e378ec, Job.bin 9d52791e). Battle restarted with Tobias added (the deploy toggle
+  in the unit list is the game's B glyph = Switch A = key C in the test config). Config restored (`cmp` equal), nothing saved.
+- Greyed 守护, seen: turn 3, Tobias next to Orchel, 守护 used on turns 1 and 2. Before Orchel acted, 守护 was greyed at the bottom
+  of Tobias's menu; after Orchel's 待命 in the same turn it was active at the top. Turn 2 the same (active after her 待命). So the
+  grey entry is the owner's 2026-12-11 rule (the ally must have finished their turn), and 守护 works on consecutive turns. The
+  earlier "greyed on turn 3 next to Mazu" fits this (Mazu had not acted then; not re-run with Mazu).
+- Leftover move after 守护, NOT reproduced: turn 1 (Tobias moved one tile, then 守护) and turn 2 (守护 without moving). Both times
+  confirm on his tile opened the map menu and its 未行动 list showed him dimmed = he had finished. The earlier sighting (blue area
+  and a 下来 / 待命 menu) was on the build before the path commands left the classes' passive lists; whether that change is what
+  removed it was NOT traced. Data read: JID_グレートナイト has SID_乗り降り (下来 is an ordinary entry of his menu) and no SID_再移動.
+- Guard scene not seen in this run: the foes attacked Tobias and Mazu, none attacked Orchel.
+- Still open: Riposte close-up idle. Awaiting the owner: Shield Ally scene (clipping / vanishing), forecast shield icon, Repair sound.
