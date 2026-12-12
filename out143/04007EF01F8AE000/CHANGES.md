@@ -12704,3 +12704,12 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested: whether the buff ends after the first of several fights in one phase (she was attacked more than once and only the
   end state was read), the sound, the approved classes themselves.
 - Owner's PC: Eden's mod folder has Skill.bin 00e339d7, Job.bin 677a8a36, IPS 1a67480b, Skill msbt USen = EUen 013e8159, CNzh 6845c89e.
+
+## ObeliskChamber on the owner's PC brought to the current build (2026-12-12; file copy only, NOT run by me)
+- Owner: "Update obelisk too". `C:\Switch\Fire Emblem Fortune's Weave\ObeliskChamber-0.2.0\mods\Mods` had the build from before
+  the Eden work (IPS 1bd25705, Skill.bin 38781e34, Job.bin 8a3b36c3). The 11 files that differed from Eden's mod folder were
+  copied over from it: the main IPS (now 1a67480b), GameData Skill.bin (00e339d7) and Job.bin (677a8a36), Skill and System_Bmap
+  msbt for USen / EUen / CNzh, and the two W3 Dance bfres (342FA, 342MA). After the copy all 1073 files have the same md5 in both.
+- The replaced files are in `ObeliskChamber-0.2.0\mods_backup_4f3f088_files\before_20261212_cmds3\` (same relative paths).
+- The IPS passed oc_sites_check.py in `package.sh release` (0 problems). Code patches take effect in ObeliskChamber only after its
+  Set up runs once; I did not run it (no computer access to ObeliskChamber) and nothing of this build was tested there.
