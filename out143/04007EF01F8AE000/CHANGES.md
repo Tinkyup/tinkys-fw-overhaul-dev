@@ -12944,3 +12944,10 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Owner's PC: Eden and ObeliskChamber both have Skill.bin d7e62f95 and the three Skill msbt files (backups: user/eden_mods_backup_1212k,
   ObeliskChamber-0.2.0/mods_backup_1212k). Eden's Job.bin is the shipped 677a8a36 again (a test copy gave Sophia Channel during
   the Channel and Pray tests) and the key config is restored (cmp equal).
+
+## 2026-12-12: Duel: War Cry's start effect and sound (Skill.bin 6d71b19d). NOT checked by ear
+- Owner: "duel still does not have proper voiceline, it should be like war cry". duel_voice.py now also copies War Cry's
+  発動エフェクト (Bmap_Stratagem_Trigger_Assault) and 発動サウンド (SE_ACT_Gambit_Assault) to SID_FW_決闘 (演出ボイス 'Strategy' as before).
+- The diff checks of duel_voice.py, channel_motion.py and pray_heal.py were widened so the three scripts can rerun in any order;
+  all three rerun give the same Skill.bin (md5 6d71b19d).
+- NOT checked: the sound in game (I can't hear it). Installed in Eden on the owner's PC.

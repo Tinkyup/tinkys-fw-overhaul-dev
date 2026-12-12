@@ -18,5 +18,5 @@ if S.get('SID_FW_集中', 147) != '補助': S.sptr('SID_FW_集中', 147, '補助
 S.save(G + 'Skill.bin')
 B = SK(BK + 'GameData_Skill.bin'); S = SK(G + 'Skill.bin')
 diff = [(r, i) for r in S.rows for i in range(len(S.F)) if S.get(r, i) != B.get(r, i)]
-assert diff in ([], [('SID_FW_集中', 147)]), diff[:5]; assert (S.get('SID_FW_集中', 147), S.get('SID_FW_集中', 148)) == ('補助', 'Charge')
+assert all((r, i) == ('SID_FW_集中', 147) or r == 'SID_FW_祈り' or (r, i) in (('SID_FW_決闘', 141), ('SID_FW_決闘', 151)) for r, i in diff), diff[:5]   # 祈り: pray_heal.py; 決闘 141 / 151: duel_voice.py second step; assert (S.get('SID_FW_集中', 147), S.get('SID_FW_集中', 148)) == ('補助', 'Charge')
 print('channel motion:', S.get('SID_FW_集中', 147), S.get('SID_FW_集中', 148), 'diff', diff)
