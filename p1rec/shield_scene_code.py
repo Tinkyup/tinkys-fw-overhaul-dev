@@ -109,6 +109,7 @@ ARC = 0.375; ARCG = 0x22b3f40
 SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
 WALKZ = WALK('z', False, CLRF)
 BACK = 3.0   # 2026-12-12 owner: the ally goes back this far ("leave at least 3 units space")
+PIN = ARCG + 8   # 2026-12-12: the ally's pinned (x, z) at +0, its character at +8 (0 = no pin)
 PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG
 C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
@@ -258,7 +259,7 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       ('L', 'CN'), 'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
       'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + PLAY(0x33d65cb7, -1.0) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
-      ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % MJ,
+      ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.hs {MGx}', 'b {MA}', ('L', 'MGx'),
       'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.ne {MGo}', 'b {MPL}', ('L', 'MGo')] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
       'ldr x17,[x16,#0x50]', 'cbz x17,{MJ}', 'ldr x17,[x16,#0x58]', 'cbz x17,{MJ}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
@@ -282,11 +283,15 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
       'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + [
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'ldp s16,s17,[x15,#0x28]', 'fmsub s16,s20,s18,s16', 'fmsub s17,s21,s18,s17',
-      'stp s16,s17,[x15,#0x28]'] + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
-      ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
+      'stp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]'] + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
+      # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
+      # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
+      ('L', 'MA'), 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x10,[x9,#8]', 'cmp x10,x16', 'b.ne {MPJ}',
+      'ldr w10,[x9,#-4]', 'cbz w10,{MPJ}', 'ldr d16,[x9]', 'str d16,[x16,#0x28]', 'b {MPJ}']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
 C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
-      'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]',
+      'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]', 'adrp x17,%#x' % (PIN & ~0xfff), 'str xzr,[x17,#%#x]' % ((PIN + 8) & 0xfff),
       ('L', 'Q0'), 'b @0x1128e38']
 # HS2 at 0x1129124 'bl 0x1089b80' (ActionPostCoGuard / PostCoAttackBackstep start: the game's own move to position + direction x
 # distance): in a marked scene ActionPostCoGuard skips it. Owner 2026-12-12: the guard "disappears suddenly afterwards". Read: that
@@ -310,7 +315,7 @@ C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x1
 if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
-C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']) if isinstance(t, str) else t for t in C2]
+C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']) if isinstance(t, str) else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)

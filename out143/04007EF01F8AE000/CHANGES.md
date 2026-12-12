@@ -12883,3 +12883,12 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   ally's map unit too (WALK 'a'), so the map does not put it back during the scene; HZ clears bit 27 on every unit when the scene
   ends. "3 units" is taken as 3.0 world units (not measured against the tile size).
 - ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Shield Ally: the ally's back position is held every frame (IPS f76be813. NOT tested in game)
+- Owner's test of ab031f98 (screenshot): "guarding unit is overlapping with guard target". The shielder stood on the ally's spot,
+  but the ally was still there too: the one-time move of the ally did not hold (what puts it back was not traced).
+- `p1rec/shield_scene_code.py` (previous copy shield_scene_code.before_pin.py): MPL also stores the ally's back position and
+  character (PIN = ARCG + 8 = 0x22B3F48: (x, z), +8 the character). New MA (in the MPL window), reached from HM for main-slot
+  characters in a marked scene: for the pinned character, while the pre-place flag is set, its position = the pinned (x, z) each
+  frame before its own mover update. HQ (the shielder starts back) clears the pin, so the ally is free for its counter.
+- ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
