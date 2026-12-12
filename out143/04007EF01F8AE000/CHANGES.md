@@ -12409,7 +12409,7 @@ what reading alone did not settle.
   SID_踊る only in 戦技スキル. Likely the same for War Cry, Repair, Duel, Shield Ally and Dance (not checked in game).
 - Also read: the game's own waiting-pose choice 0x10B95D0 can return GuardLoop by itself from two ints of the fight record per side
   (meaning of the two ints NOT confirmed). In Eden runs without any Riposte, Mazu holds the sword raised in Shield Ally fights.
-- Fix prepared, NOT applied (class lists need the owner's approval; card sent): new `p1rec/path_commands_unpassive.py` removes each
-  path command from 所持スキル where the class has it in 戦技スキル. Not run yet. To test after it: the commands still show at the top
+- Fix planned, NOT written and NOT applied (class lists need the owner's approval; card sent): a script that removes each path
+  command from 所持スキル where the class has it in 戦技スキル. To test after it: the commands still show at the top
   level, do not also show under Combat Arts, and no longer pop up in fights.
 - PC: Eden closed without saving, `qt-config.ini` restored from the backup (cmp identical).
