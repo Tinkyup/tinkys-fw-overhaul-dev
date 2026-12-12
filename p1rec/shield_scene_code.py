@@ -213,10 +213,26 @@ if T2:
     TM = ['fmov s18,#1.0', 'fcmp s16,s18', 'b.lt {SKp}', 'b {MT}', ('L', 'SKp'), 'ldr x14,[x16,#0x58]', 'cbnz x14,{SK5}', 'b {MT}', ('L', 'SK5'), 'ldr x14,[x14,#8]', 'cbnz x14,{SK6}', 'b {MT}', ('L', 'SK6'), 'mov x13,x16', 'mov x12,x0'] + TR(
           ['mov x1,#0xd0', 'ldr x2,[x13,#0x28]', 'ldr w3,[x12,#0x44]', 'mov x17,x14', 'ldr x16,[x12,#0x48]', 'add x20,x14,#0x128']) + [
           ('L', 'MT')]
-POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18', 'stp s17,s18,[x16,#0x28]']
+# 2026-12-12 (owner: "make the pathing better so the guarding unit does not walk through the guarded unit before and after guarding"):
+# the step was a straight line from the shielder's tile to the spot in front of the ally, which crosses the ally when the shielder
+# starts behind or beside him. Now the path is an arc: besides offset * d|p| the position gets perp * k * d f(|p|), f(a) = 4a(1-a)
+# (0 at both ends, 1 half way), perp = the offset turned by 90 degrees (-dz, dx). k = +-ARC, signed by HC so that the arc bulges to
+# the side away from the ally (cross product of the offset with ally - start; ally exactly on the line: one fixed side). k is kept
+# in a spare word of the mod's data area (ARCG; one guard scene at a time). The way back runs the same arc in reverse. ARC is a
+# first value (bulge = 0.375 x the step length, about 2.5 for a step of one tile plus the guard distance), not measured.
+ARC = 0.375; ARCG = 0x22b3f40
+_mo = struct.unpack_from('<I', mem, 4)[0]; assert _mo + struct.unpack_from('<I', mem, _mo + 12)[0] == 0x22b3d08 and 0x22b3f00 <= ARCG < 0x22b3fa8   # after the bss end, same page (as duel_code.py's G / G2, which end below 0x22b3f00)
+POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18',
+       'ldr s22,[x0,#0x44]', 'fabs s22,s22', 'fadd s22,s22,s22', 'fsub s22,s22,s16', 'fmov s23,#1.0', 'fsub s22,s23,s22', 'fmul s22,s22,s16',
+       'fmov s23,#4.0', 'fmul s22,s22,s23', 'adrp x17,%#x' % (ARCG & ~0xfff), 'ldr s23,[x17,#%#x]' % (ARCG & 0xfff), 'fmul s22,s22,s23',
+       'fmul s23,s20,s22', 'fsub s17,s17,s23', 'fmadd s18,s19,s22,s18', 'stp s17,s18,[x16,#0x28]']
+ARCS = ['ldr w17,[x16,#0x60]', 'sub w17,w17,#2', 'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'add x17,x17,x17,lsl #1',
+        'add x9,x9,x17,lsl #3', 'ldr x9,[x9,#0x28]', 'fmov s23,#%s' % ARC, 'cbz x9,{AR1}', 'ldp s20,s21,[x9,#0x28]', 'fsub s20,s20,s18',
+        'fsub s21,s21,s19', 'fmul s22,s16,s21', 'fmul s20,s17,s20', 'fsub s22,s22,s20', 'fcmp s22,#0.0', 'b.lt {AR1}', 'fneg s23,s23',
+        ('L', 'AR1'), 'adrp x9,%#x' % (ARCG & ~0xfff), 'str s23,[x9,#%#x]' % (ARCG & 0xfff)]
 CJ, MJ = ('CJ', 'MJ') if T2 else ('C0', 'M0')   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
 C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + (['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] if T2 else []) + [
-      'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]',
+      'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + [
       'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
       ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % MJ,

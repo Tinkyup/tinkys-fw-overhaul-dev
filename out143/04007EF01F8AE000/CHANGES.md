@@ -12713,3 +12713,24 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - The replaced files are in `ObeliskChamber-0.2.0\mods_backup_4f3f088_files\before_20261212_cmds3\` (same relative paths).
 - The IPS passed oc_sites_check.py in `package.sh release` (0 problems). Code patches take effect in ObeliskChamber only after its
   Set up runs once; I did not run it (no computer access to ObeliskChamber) and nothing of this build was tested there.
+
+## Duel and War Cry taunt: the target lock now sits on every enemy targeting routine (2026-12-12). IPS 8424ab85. NOT tested in game
+- Owner: "duel is not working - enemy gets the debuff but proceeds to attack someone else"; "some enemies are still not taunted".
+- Read (main.mem, callers.py 6cb7b0): the sight check 0x6CB7B0(actor, target) is called from 22 places in the enemy AI
+  (0x1214280 x4, 0x121FD20, 0x1220300, 0x12203D0, 0x122D750, 0x123BE00, 0x123FDA0, 0x1243540 x4, 0x1251540, 0x1251C40 x2,
+  0x12A7180, 0x12CDDA0 x4; all load the actor in x0 and the candidate in x1 and drop the candidate on 0). Duel's lock (TF)
+  was hooked only at 0x121FE88 (the plain attack's walk) and 0x77F66C (player menus). So a marked foe that chose its target
+  through one of the other walkers (arts, gambits, the other pickers, movement) was never locked. Which walker the owner's
+  foe used was NOT measured.
+- War Cry's taunt was a preference in the comparator 0x12222D0 (among targets the foe could already attack). Owner's report
+  and the same gap in coverage: made strict, my decision (owner: "make your own decisions"): a foe that holds the War Cry
+  debuff only sees the hostile unit that holds the taunt marker, while that unit is alive on the map. Consequence: a debuffed
+  foe that cannot reach the War Cry user attacks nobody else that phase. The comparator hook stays (now without effect for
+  such foes). Player units are not affected (the player-menu site keeps TF without the taunt part).
+- p1rec/duel_code.py (previous: duel_code.before_ailock.py; records bak_duel/written.json; second run identical): new TFA =
+  TF, then for a hostile pair: a live duel wins (partner on the map: answer as TF); else actor has SID_[e]FW_鬨の声[効果],
+  target lacks SID_[e]FW_鬨の声[挑発], and a living hostile unit on the map holds that marker -> 0. Handles by name
+  (0x849560). All 22 AI sites call TFA (list AISITES, each checked to be 'bl 0x6cb7b0'); 0x77F66C still calls TF. TFA is
+  assembled in its own gap window 0x1600000-0x1A00000 (the first window had no room within branch range).
+- Then skill_limit_code.py, --check ok. Not verified: that every one of the 22 walkers is a targeting choice of a hostile unit
+  (the lock only acts on hostile pairs, so ally-target walkers are unaffected); whether a locked foe walks toward its target.

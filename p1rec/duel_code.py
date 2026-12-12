@@ -84,6 +84,10 @@ for a, t in ((0x77f66c, 'bl #0x6cb7b0'), (0x77f664, 'mov x0, x23'), (0x77f668, '
              (0x7b960c, 'ldp x20, x19, [sp, #0x90]'), (0x7b9610, 'ldp x22, x21, [sp, #0x80]'), (0x7b9624, 'retab')):
     chk(a, t)
 assert struct.unpack_from('<Q', mem, 0x216b010)[0] == 0x220d168
+# every call of the sight check 0x6CB7B0(actor, target) in the enemy AI's target walkers (0x12xxxxx; callers.py 6cb7b0)
+AISITES = (0x1214624, 0x1214838, 0x1214a20, 0x1214d38, 0x121fe88, 0x1220330, 0x1220410, 0x122d830, 0x123bf58, 0x123ff9c, 0x124365c,
+           0x1243828, 0x12439e8, 0x1243bdc, 0x12515cc, 0x1251c98, 0x1251d38, 0x12a7c88, 0x12cdfa4, 0x12ce16c, 0x12ce32c, 0x12ce5b8)
+for a in AISITES: chk(a, 'bl #0x6cb7b0')
 mo = struct.unpack_from('<I', mem, 4)[0]; assert mem[mo:mo + 4] == b'MOD0'
 assert mo + struct.unpack_from('<I', mem, mo + 12)[0] == 0x22b3d08
 G = 0x22b3e40; GP = G & ~0xfff; O = G & 0xfff   # 33 handle words (甲1..8, 乙1..8, bonus, 盾1..8, 護1..8), +0x84 flag
@@ -137,6 +141,18 @@ C += [('L', 'TF'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov x0,x20', 'mov w1,w21', 'bl {HAS}', 'cbnz w0,{T1}', 'mov w0,w21', 'bl {FIND}', 'cbz x0,{T1}', 'mov w0,#0', 'b {To}',
       ('L', 'T1'), 'mov w0,#1',
       ('L', 'To'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+# ---- TFA(x0 actor, x1 target): the enemy AI's target walkers. TF, then War Cry's taunt: an actor that holds the War Cry debuff
+#      only sees the hostile unit that holds the taunt marker, while such a unit is alive on the map. A live duel goes first.
+def _hd(name, dst): return mov64(8, fnv(name)) + ['str x8,[sp,#0x30]', 'str wzr,[sp,#0x38]', 'add x0,sp,#0x38', 'add x1,sp,#0x30', 'bl @0x849560',
+                                                  'ldr w%d,[sp,#0x38]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
+C2 = [('L', 'TFA'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0', 'mov x20,x1',
+      'bl {TF}', 'cbz w0,{TAo}', 'cbz x19,{TA1}', 'cbz x20,{TA1}'] + army(21, 19) + army(22, 20) + hostile(21, 22, 'TA1') + [
+      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {TAw}', 'eor w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{TA1}',
+      ('L', 'TAw')] + _hd('SID_[e]FW_鬨の声[効果]', 22) + ['cbz w22,{TA1}', 'mov x0,x19', 'mov w1,w22', 'bl {HAS}', 'cbz w0,{TA1}'] + \
+      _hd('SID_[e]FW_鬨の声[挑発]', 22) + ['cbz w22,{TA1}', 'mov x0,x20', 'mov w1,w22', 'bl {HAS}', 'cbnz w0,{TA1}',
+      'mov w0,w22', 'bl {FIND}', 'cbz x0,{TA1}', 'mov x20,x0'] + army(22, 20) + hostile(21, 22, 'TA2') + ['mov w0,#0', 'b {TAo}',
+      ('L', 'TA2'), ('L', 'TA1'), 'mov w0,#1',
+      ('L', 'TAo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- PH: 0x6E0DC0 entry
 C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]',
       # Shield Ally: a shielder left at 0 HP that no death sequence took (pending, set by CM) gets 1 HP back
@@ -240,8 +256,13 @@ C += [('L', 'DH'), 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x1,[x9,#0x20]
       ('L', 'DH1'), 'mov w10,#1', 'strh w10,[x1,#0x1ec]',
       ('L', 'DHo'), 'ldp x20,x19,[sp,#0x90]', 'b @0x7b9610']
 GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C)
+import re as _re
+C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
+GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labels2, code2 = GA2.assemble(C2)
+assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c): assert cover(a) is None, hex(a)
-code[0x77f66c] = b(0x77f66c, labels['TF'], True); code[0x121fe88] = b(0x121fe88, labels['TF'], True)
+code[0x77f66c] = b(0x77f66c, labels['TF'], True)
+for a in AISITES: assert cover(a) is None, hex(a); code[a] = b(a, labels['TFA'], True)
 code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, labels['GR'], False)
 code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); new = {}
 for a, x in code.items():
