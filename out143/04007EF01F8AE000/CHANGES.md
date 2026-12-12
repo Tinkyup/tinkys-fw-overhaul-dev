@@ -12910,3 +12910,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - "Only allies who have acted can be guarded" is the owner's 2026-12-11 rule (shield_target_code.py), not a bug. Not changed.
 - Run order unchanged. Rebuilt from HEAD (IPS + bak_duel/bak_shieldscene written.json), full ORDER twice (identical), orphan
   records 812 (baseline), skill_limit --check ok. package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Channel: no more wait after the command (Skill.bin d68003d2. Tested in Eden by me)
+- Owner: "black magic command has a delay for some reason".
+- Seen in Eden (Sophia, Sage, with a test-only Job.bin that gives her Channel, NOT shipped; nothing saved; zoomed captures every
+  ~0.6 s): after Channel's banner she stood about 5 s with no gesture, then the aura came and control returned. Pray on her
+  (close-up gesture 補助) took about 1 s. A test Skill.bin with only the map gesture changed (BMAPモーション BmapArtsM) still
+  waited; one with only the close-up gesture changed (戦闘モーション 補助) took about 1 s, and Mag still doubled (97 -> 186 seen in
+  the first run).
+- Fix: new p1rec/channel_motion.py (backup bak_channelmotion/, in place, idempotent, diff = that one cell): SID_FW_集中
+  戦闘モーション 'Charge' -> '補助' ('Rod', the same as Pray). The map gesture stays 'Charge'. channel.py sets the same value
+  now (its own diff check against bak_channel/ already fails on SID_FW_決闘 since duel_voice.py; not rerun).
+- Not traced in code: why 'Charge' waits (most likely no close-up Charge clip for the Sage, so the scene waits for a time-out).
+  Not tested: Shaman / Vates / Druid / Avatar themselves.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.

@@ -6,8 +6,9 @@ DIFFERENT from that card's "all last until the user's next phase": 周期 03 end
 user could never attack with it on their own turn. Built as 周期 06 寿命 1 = "through unit's next combat" (the game's own
 after-combat buffs, e.g. SID_[e]魔力増幅[効果]), which is the owner's "next magic attack". Reported to the owner.
 Rows (Skill.bin):
-  SID_FW_集中           command, clone of SID_FW_リポストの構え; 付与効果スキル = the status. Gesture 'Charge' (モーション sheet key;
-                        every weapon set of the generic rows has a Charge clip) through repair_hammer_code.py's HKA / HKB list.
+  SID_FW_集中           command, clone of SID_FW_リポストの構え; 付与効果スキル = the status. Map gesture (BMAPモーション) 'Charge';
+                        close-up 戦闘モーション 補助 ('Rod', as Pray). It was 'Charge' (through repair_hammer_code.py's HKA / HKB
+                        list), but on a Sage in Eden (2026-12-12) that left the unit standing ~5 s with no gesture before the aura.
   SID_[e]FW_集中[効果]  status, clone of SID_[e]魔力増幅[効果] (timing 2, 周期 06 寿命 1): 魔力 x2.0 (field 88; precedent
                         SID_[e]熱狂の歌_３部[効果] 魔力 x1.5 on a timing 2 status), 重複数 1, 状態エフェクト
                         Bmap_Charge_Onslaught_Loop (the game's charge aura loop while the status is held).
@@ -30,7 +31,7 @@ X = Build('channel'); S = X.S
 assert (X.sf[5], X.sf[49], X.sf[88], X.sf[120], X.sf[130], X.sf[141], X.sf[144], X.sf[151], X.sf[152]) == \
     ('コマンド名', '重複数', '魔力', '付与効果スキル', '配置確率', '発動エフェクト', '命中エフェクト', '発動サウンド', '状態エフェクト')
 X.clone('SID_FW_リポストの構え', A); X.clone('SID_[e]魔力増幅[効果]', E)
-X.st(A, 0, 'MSID_FW_Channel'); X.st(A, 2, 'MSID_H_FW_Channel'); X.st(A, 5, CMD); X.ls(A, 120, [E]); X.motion(A, 'Charge')
+X.st(A, 0, 'MSID_FW_Channel'); X.st(A, 2, 'MSID_H_FW_Channel'); X.st(A, 5, CMD); X.ls(A, 120, [E]); X.motion(A, 'Charge'); X.st(A, 147, '補助')   # 2026-12-12: close-up 'Charge' made a Sage wait ~5 s with no gesture (Eden); 補助 ('Rod', as Pray) is instant
 X.st(A, 141, 'Bmap_StatusUp'); X.st(A, 144, 'MartialArts_StatusUP_00')
 X.st(A, 151, 'SE_ACT_Gambit_ZOC_Appear')   # the sound the game's own 発動サウンド rows use most (26 rows); not heard by me
 X.st(E, 0, 'MSID_FW_Channel'); X.st(E, 2, 'MSID_H_R_FW_Channel'); X.ls(E, 3, []); X.zero_stats(E); X.nm(E, 88, 2.0); X.nm(E, 49, 1)
