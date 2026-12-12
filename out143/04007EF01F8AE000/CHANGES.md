@@ -12288,3 +12288,23 @@ what reading alone did not settle.
 - Conclusion (from the frames, not from code): the model now moves in the scene, but the place it goes to is wrong for the
   owner's sequence. Next: read what destination ActionCoGuard hands to the HC hook ([x1]) and compare it with the ally's and
   the foe's scene positions.
+- Correction, same evening, after rereading the frames against the map: on the map Tobias's tile is directly below Mazu's and the
+  bow foe is up and to the right, so "behind and to the side of Mazu, about one tile away" is simply Tobias's OWN TILE. The small
+  shifts between frames can be his guard animation. So the frames do NOT show that the step moves him; the likelier reading is
+  that he still does not leave his tile, i.e. the model-flag change had no visible effect. (Reading, not measured.)
+- Read afterwards (code only):
+  - 0x821040 (map-side node writer) really is gated by bit 27 of [[unit+8]+0x1A0] and by [unit+0x20] (whole function read).
+  - Node byte +0x120 is a show / hide flag, not a "battle owns this node" flag: 0x110BA40 (battle start) sets it to 1 on the map
+    nodes of the two fighters' units ([info+0x100], [info+0x160]) and 0 on every other unit's node; 0x110CF9C.. hides all but one
+    unit / shows all; 0x822EA0 (back to map mode, [[0x216B1A8]] == 1) puts each unit on its tile and shows its node again.
+    [[0x216B1A8]] = 3 is set at 0x110BC1C for the battle scene.
+  - Consequence: in a battle the map node of a non-fighter is hidden, yet Tobias is visible in the scene. Either something else
+    shows his map node again, or the slot-2 scene character draws its OWN model whose node is not [unit+0xE8]. In the second
+    case the WALK node match in HC never hits, bit 27 is never set, and the map side was never what put him back. Not decided
+    by reading; whether [unit+0xE8] == [[char+0x58]+8] for slot 2 is still unverified.
+  - 0x1087440 (pull) and 0x1087580 (push) have the same guards ([char+0x50], [[char+0x50]+8] != -1, [char+0x58]); the push is
+    not skipped for partner slots by any slot test. 0x1086AD0 (per-character update) calls only 0x10858A0 x2, the mover
+    0x1089530, then 0x10879C0 / 0x1089D50 or 0x1089A30, then 0x1121880; none of the parts read so far writes char+0x28
+    except the mover. Not read: 0x1089A30, 0x1089D50, 0x1121880, 0x10858A0.
+  - Still unknown: what puts the shielder's position back each frame. Two builds were based on guesses about it; a measured
+    run (log the shielder's char+0x28, his node pointer, his unit's [unit+0xE8], per frame, in ObeliskChamber) would settle it.
