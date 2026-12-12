@@ -12210,3 +12210,32 @@ what reading alone did not settle.
 - State: repo IPS is still d158fca4 (fourth rewrite, NOT tested in game, not for release). Owner's PC: IPS file put back to 5d77abfa
   (main_shieldfacing1.ips) by file copy; ObeliskChamber's Set up has not been run since, so its built exe is still the last trace
   build until Set up runs once. My [diag] / [log] lines are out of ObeliskChamber.ini; HDR is still off there.
+
+## Code study, second pass (2026-12-12; owner chose "Keep reading first"; main.mem read only, nothing changed, nothing built)
+- Shield Ally, what writes the shielder's model back (read; this replaces "which of the 39 callers" above):
+  - Every frame 0x72B5BC walks all units of the four armies (heads +0x87BE0 / +0x87BF8 / +0x87C10 / +0x87C28, next +0x1B0) and calls
+    0x822B60(unit). The whole walk is skipped while the counter [[[0x220D130]]+8]+8 is above 0.
+  - 0x822B60 returns at once when [unit+0x20] != 0; otherwise, once per frame (frame number [0x2218888] kept at +0x1C), it advances the
+    position / rotation tweens (+0x30.., +0xC0..) and calls 0x821040, which writes the node [unit+0xE8] position (+0x130..) and rotation
+    (+0x140 / +0x150) from the unit's own stored values, unless [unit+0x20] != 0 or [[unit+8]+0x1A0] has bit 27.
+  - So a map unit that stands in a battle scene is put back on its tile, with its map facing, every frame, unless one of the three
+    gates holds. This matches the trace (node at the tile centre in every sample) and the facing report. It is the same node the
+    battle character writes ([char+0x58]+8), read in 0x1087440 / 0x1087580.
+  - Bit 27 of +0x1A0 is read only by the map-model functions (0x81F070, 0x81F860, 0x820E60, 0x821040, 0x821240, 0x8213E0, 0x822B6C,
+    0x822D60; scan of 0x600000-0x12FFFFF for the flag test) and written only by 0x7C0EE0 (set, all units) and 0x7C1050.. (clear).
+    [unit+0x20] is read by 0x81FB60 (map motion request), 0x81FFB0 (idle refresh), 0x821040 and 0x822B60; its writer was NOT found.
+  - Not verified: which gate keeps the two fighters free, or whether they are free at all (in a map battle they may never leave their
+    tile either: the attack clips move by root motion). The game's guard actions come from the dungeon battles, which have no map units.
+  - Also read: 0x110BA40 (battle scene) walks all map units and sets the byte [[unit+0xE8]+0x120] to 1 for the two fighters
+    ([info+0x100], [info+0x160]) and 0 for everyone else; what that byte does was not read (it may be tied to the earlier
+    "the shielder is invisible" reports).
+  - A fix would need: the shielder's map unit (from the scene info, as 0x110BA40 gets the fighters'), bit 27 of its +0x1A0 set when
+    ActionCoGuard starts and cleared when ActionPostCoGuard ends, so the scene's own mover and facing stay on the node. Bit 27 has no
+    reader outside the model code, so nothing else should change. Then the step-in itself can be the game's mover (build 3) or the
+    per-frame step (build 4, d158fca4); neither could show anything before, whatever they did.
+- Repair, battle side (read): the action set-up 0x10AF7E0 takes the action skill ([scene+0x2D8] = {side, skill row}) and uses its
+  命中エフェクト (+0x310, stored per side at side*0x60 + 0xD8) and its 戦闘モーション (+0x330). It does not read 発動エフェクト or 発動サウンド. The
+  reads at +0x350 in 0x110BA40 are not the skill's voice. So in the command scene a skill has no trigger sound or trigger effect of
+  its own: Dance has neither in its row. Still not read: the call that plays a named sound inside the battle scene; 0x1163EA0,
+  0x104717C, 0x104F4B4. Untested idea for a fix: call the map sound player 0x7AE860(name, unit) when Repair's motion starts.
+- Taunt: nothing new read in this pass.
