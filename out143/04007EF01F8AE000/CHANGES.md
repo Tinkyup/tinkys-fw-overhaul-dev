@@ -12258,3 +12258,33 @@ what reading alone did not settle.
 - Checks: second run identical; skill_limit_code.py and --check ok; package.sh release rc 0, 4 x "problems [] 0", ObeliskChamber
   sites 0 problems (/tmp/pkg_modelflag.log). HC cave disassembled from the patched memory and read.
 - Copy for the owner's PC: /mnt/project-files/pathcmd_test/main_modelflag1.ips (the main IPS, md5 1bd257056bed6ba32c8ebc3b9eb100c4).
+
+## Shield Ally scene, IPS 1bd25705: first test in Eden (2026-12-11 evening, owner: "can u test it by using eden instead"). Result: the hit goes to the shielder, but he stands BEHIND the ally, not in front
+
+- Set-up on the owner's PC (everything replaced was moved to `C:\Switch\Fire Emblem Fortune's Weave\user\eden_backup_20261211\`, nothing deleted):
+  - Eden mod folder `user\load\04007EF01F8AE000`: old folder moved to `eden_backup_20261211\load\`; rebuilt with the same 36 entries
+    (`names.txt`), each copied from `ObeliskChamber-0.2.0\mods\<name>` ("Screen Space Reflections Max Quality" from the old Eden
+    folder), `Mods\{exefs,romfs}` = ObeliskChamber's `mods\Mods` (1073 files = 1073 files, IPS md5 1bd25705).
+  - Eden save slot `...\04007EF01F8AE000\000`: old slot moved to `eden_backup_20261211\save\000`; new `000` = copy of the
+    ObeliskChamber slot `007`. Still in place after the test (nothing was saved in game).
+  - `user\config\qt-config.ini`: player 1 was switched to the keyboard for the test (owner chose "Yes, switch to keyboard") and the
+    speed limit was changed during the runs; the file was put back from the backup afterwards (cmp identical, Eden closed first).
+- Test (computer use, 3 battle restarts from System, never saved, Eden closed with File > Exit): turn 1 ended with no moves; turn 2
+  Mazu 3 right 3 up into the forest tile and 待命, Tobias (Great Knight) onto the tile below him, 守护 on Mazu, end phase.
+  - Seen, run 2: after the enemy phase Mazu was 125/125 and Tobias 14/128 (he started at 128). Not every fight of that phase
+    was captured, so a direct attack on Tobias in that phase is not excluded.
+  - Seen, run 3 (speed limit lowered for capture; frames in `/mnt/project-files/pathcmd_test/eden_modelflag1/`):
+    - Bow foe attacks Mazu (frame1..5): Tobias IS in the scene, behind and to the side of Mazu (farther from the foe than Mazu).
+      He shifts position between the frames, raises his shield toward the foe, and "NO DAMAGE!" pops up over him. He never
+      stands between Mazu and the foe. Mazu then counterattacks (91 damage seen).
+    - Sword foe attacks Mazu (melee1, melee2): "NO DAMAGE!" pops up at Mazu's position; no shielder in front of him.
+    - No hang; the map looked normal after each fight (shielder back on his tile); player phase came back.
+  - Seen in an earlier turn without an active guard (turn 3): 守护 greyed while Mazu had not acted (the target rule works).
+  - After 守护, Tobias (mounted) still showed a blue move area and a 下来 / 待命 menu on confirm (he could act again in a
+    limited way). Not looked into.
+- Not verified: where exactly he stands relative to the line of attack (only screenshots at about 1 per 0.7 s, small scale);
+  whether he moved at all before this build in Eden (no Eden run of the older build); half damage (the pop-ups read NO DAMAGE
+  while his HP fell by 114 in run 2).
+- Conclusion (from the frames, not from code): the model now moves in the scene, but the place it goes to is wrong for the
+  owner's sequence. Next: read what destination ActionCoGuard hands to the HC hook ([x1]) and compare it with the ally's and
+  the foe's scene positions.
