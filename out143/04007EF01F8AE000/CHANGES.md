@@ -12959,3 +12959,4 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   receiver), FWH (GH, the game's guard rule: damage, guard battle HP, guard unit).
 - Log IPS 105ae5df (ORDER from HEAD with duel_code.py --slog and shield_scene_code.py --log) installed in Eden only;
   the repo IPS stays the release fec1973d.
+- Check: the default build (no flag) from HEAD in ORDER gives the release IPS fec1973d again (the GS register set-up for FWg is --slog only).

@@ -221,7 +221,7 @@ C += [('L', 'SM'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'SMo'), 'mov w0,w20', 'mov x1,x21', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
 # GS: grant of the 0xFB mark (in GR's frame layout): actor / receiver allied, neither shielding nor shielded -> 盾k / 護k
 C += [('L', 'GS'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
-      'mov x20,x0', 'mov x19,#0', 'mov w21,#0xee', 'cbz x20,{GSd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{GSd}',
+      'mov x20,x0'] + (['mov x19,#0', 'mov w21,#0xee'] if SLOG else []) + ['cbz x20,{GSd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{GSd}',
       'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{GSd}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{GSd}', 'bl @0x6ec380',
       'cbz x0,{GSd}', 'mov x19,x0', 'cmp x19,x20', 'b.eq {GSd}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GSd}'] + army(21, 19) + army(22, 20) + [
       'cmp w21,w22', 'b.eq {GSa}', 'add w9,w21,w22', 'cmp w9,#3', 'b.ne {GSd}', 'mul w10,w21,w22', 'cbnz w10,{GSd}', ('L', 'GSa'),
