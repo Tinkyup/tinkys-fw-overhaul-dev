@@ -214,3 +214,19 @@ The version comes from `README.md` (`Version: x.y`).
 - Does Lyrah's speaker name / portrait show correctly?
 - Do the Master / Divine tabs and the NG+ Master License appear?
 - Does Orpheus roam in data form?
+
+## 9. Queued path commands (owner, 2026-12-11 23:35 local; NOT started, nothing designed or applied yet)
+
+Start these only after the open items of the six 2.0.0 path commands are done (see the last "Still open" lines in CHANGES.md).
+The owner's words, unchanged:
+
+- "Bow - aim - hit +10, next attack will be one of below: 1. Effective against foe (25%) 2.foe become immobilized (like Dietrich
+  blaze art effect) (50%) 3.foe's speed is halved (25%). effect is removed if hit by an attack (need self buff effect with sound,
+  and bow aiming animation)"
+- "Black magic - channel - next magic attack will be based on mag *2, but also costs 5 times as many uses (need magic channeling
+  animation and proper self buff effect and sound effect)"
+- "White magic - pray - increase dodge and rsl of allies within 2 spaces by 100% (need proper map effects and sound and praying
+  animation)"
+
+Not decided yet (ask the owner before building): which classes get each command, the Chinese and English names and help text,
+how long Pray and Channel last, and whether "rsl" means Res. New abilities and class skill lists need the owner's clear "approve".
