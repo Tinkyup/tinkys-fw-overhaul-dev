@@ -12734,3 +12734,18 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   assembled in its own gap window 0x1600000-0x1A00000 (the first window had no room within branch range).
 - Then skill_limit_code.py, --check ok. Not verified: that every one of the 22 walkers is a targeting choice of a hostile unit
   (the lock only acts on hostile pairs, so ally-target walkers are unaffected); whether a locked foe walks toward its target.
+
+## Shield Ally scene: the guard walks an arc around the guarded unit (2026-12-12). IPS 030523ea. NOT tested in game
+- Owner: "guard ally mostly works - can you make the pathing better so the guarding unit does not walk through the guarded unit
+  before and after guarding - tweak camera angle to show a wider view too if you can".
+- Read (shield_scene_code.py HC / HM): the step was a straight line from the shielder's tile to the spot in front of the ally
+  (offset x d|p|), which crosses the ally whenever the shielder starts behind or beside him.
+- p1rec/shield_scene_code.py (previous: shield_scene_code.before_arc.py; records bak_shieldscene/written.json; second run
+  identical; 573 words): each frame the position also gets perp x k x d f(|p|), f(a) = 4a(1-a), perp = the offset turned by
+  90 degrees. HC sets k = +-ARC (0.375) so the arc bulges to the side away from the ally (cross product of the offset with
+  ally - start; the ally = the character of the shielder's slot - 2), kept at 0x22B3F40 (after the bss end, the page
+  duel_code.py's data already uses). The way back runs the same arc in reverse, so the end position is unchanged.
+  ARC is a first value (bulge about 0.375 x the step length), not measured.
+- Camera: NOT changed. Found only that the combat scene's camera presets are data (GameData/Combat/CombatCamera.bprop: Auto,
+  Behind, Side, Narrow, Intro, ...); which preset the guard scene uses and the bprop layout were not read.
+- Then skill_limit_code.py, --check ok.
