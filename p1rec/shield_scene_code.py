@@ -108,12 +108,15 @@ def WALK(t, node, op, rec=False):   # every unit of the four armies (or only the
 ARC = 0.375; ARCG = 0x22b3f40
 SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
 WALKZ = WALK('z', False, CLRF)
-BACK = 3.0   # 2026-12-12 owner: the ally goes back this far ("leave at least 3 units space")
+BACK = 5.0   # 2026-12-12 owner: "leave at least 3 units space"; 3.0 tested (log: ally held 3 back), but a mounted guard still overlapped the ally on screen, so one tile (5.0)
+LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
+CNT = ARCG + 0x18   # --log frame counter for FWA
+def LG(tag, pre): return (pre + ['mov w9,#%#x' % ord(tag), 'bl {LOG}']) if LOGON else []   # hooks sit in functions that saved x30; LOG keeps x0-x8, x14-x17, flags
 PIN = ARCG + 8   # 2026-12-12: the ally's pinned (x, z) at +0, its character at +8 (0 = no pin)
 PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG
 C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
-     ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]',
+     ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]'] + LG('K', ['mov w17,w9', 'ldr x10,[x20,#0x618]', 'ldr x11,[x20,#0x910]', 'mov w12,w9', 'ldr x13,[x20,#0x28]']) + (['mov w9,w17'] if LOGON else []) + [
      ('L', 'BK'), 'b @0x110989c',
      ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
      'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
@@ -254,7 +257,7 @@ def PLAY(h, blend):   # x16 = character; clobbers x0, x1, x30 and the caller-sav
 chk(0x1097fc0, 'pacibsp'); chk(0x10893ac, 'bl #0x1097fc0'); chk(0x1089818, 'bl #0x1097fc0'); chk(0x1129d08, 'bl #0x1097fc0'); chk(0x1089ce0, 'stp s2, s0, [x8, #0x30]')
 CJ, MJ = 'CJ', 'MJ'   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
 C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + ['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] + [
-      'ldr s16,[x0,#0x44]', 'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {CPL}', 'b {CN}', ('L', 'CPL'),
+      'ldr s16,[x0,#0x44]', 'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {CPL}', 'b {CN}', ('L', 'CPL')] + LG('C', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x13,[x9,#8]', 'mov w12,#0', 'cbz x13,{CL1}', 'ldr w12,[x13,#0x28]', 'ldr w13,[x13,#0x2c]', ('L', 'CL1')]) + [
       'movz w17,#0xbe77', 'movk w17,#0x3f7f,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]', 'b @0x11299ac',
       ('L', 'CN'), 'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
       'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + PLAY(0x33d65cb7, -1.0) + ['b @0x11299ac',
@@ -281,14 +284,14 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
       'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]',
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
-      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + [
+      'mov w11,#1', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'ldp s16,s17,[x15,#0x28]', 'fmsub s16,s20,s18,s16', 'fmsub s17,s21,s18,s17',
-      'stp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]'] + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      'stp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
       ('L', 'MA'), 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x10,[x9,#8]', 'cmp x10,x16', 'b.ne {MPJ}',
-      'ldr w10,[x9,#-4]', 'cbz w10,{MPJ}', 'ldr d16,[x9]', 'str d16,[x16,#0x28]', 'b {MPJ}']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
+      'ldr w10,[x9,#-4]', 'cbz w10,{MPJ}'] + (['adrp x11,%#x' % (CNT & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT & 0xfff), 'tst w12,#7', 'b.ne {MAs}'] + LG('A', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w13,[x0,#0x28]']) + ['adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), ('L', 'MAs')] if LOGON else []) + ['ldr d16,[x9]', 'str d16,[x16,#0x28]', 'b {MPJ}']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
 C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
       'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]', 'adrp x17,%#x' % (PIN & ~0xfff), 'str xzr,[x17,#%#x]' % ((PIN + 8) & 0xfff),
@@ -313,9 +316,23 @@ chk(0x1129124, 'bl #0x1089b80'); chk(0x1129128, 'ldr x8, [x19, #8]')
 C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S2}', 'b @0x1129128',
       ('L', 'S2'), 'bl @0x1089b80', 'b @0x1129128']
 if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
+if LOGON:
+    C2 += [('L', 'LOG'), 'stp x29,x30,[sp,#-0xb0]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]',
+     'stp x6,x7,[sp,#0x40]', 'stp x8,x14,[sp,#0x50]', 'stp x15,x16,[sp,#0x60]', 'str x17,[sp,#0x70]', 'mrs x14,nzcv', 'str x14,[sp,#0x78]',
+     'add x1,sp,#0x80', 'mov w16,#0x46', 'strb w16,[x1],#1', 'mov w16,#0x57', 'strb w16,[x1],#1', 'strb w9,[x1],#1',
+     'bl {HEX}', 'mov x10,x11', 'bl {HEX}', 'mov x10,x12', 'bl {HEX}', 'mov x10,x13', 'bl {HEX}',
+     'add x0,sp,#0x80', 'mov x1,#39', 'svc #0x27',
+     'ldr x14,[sp,#0x78]', 'msr nzcv,x14', 'ldr x17,[sp,#0x70]', 'ldp x15,x16,[sp,#0x60]', 'ldp x8,x14,[sp,#0x50]', 'ldp x6,x7,[sp,#0x40]',
+     'ldp x4,x5,[sp,#0x30]', 'ldp x2,x3,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0xb0', 'ret',
+     ('L', 'HEX'), 'mov w16,#0x20', 'strb w16,[x1],#1', 'mov w14,#28',
+     ('L', 'HXl'), 'lsr w15,w10,w14', 'and w15,w15,#0xf', 'add w16,w15,#0x30', 'add w17,w15,#0x57', 'cmp w15,#10', 'csel w16,w16,w17,lo',
+     'strb w16,[x1],#1', 'subs w14,w14,#4', 'b.ge {HXl}', 'ret']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']) if isinstance(t, str) else t for t in C2]
+if LOGON:
+    C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
+    C2 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)

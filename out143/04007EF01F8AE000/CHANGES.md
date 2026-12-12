@@ -12897,3 +12897,16 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Owner: "duel command should have a voiceline same like war cry".
 - New `p1rec/duel_voice.py` (backup bak_duelvoice/, in place, idempotent, diffs against the backup): SID_FW_決闘 演出ボイス
   'BlazeArts1' -> 'Strategy' (War Cry's). Run after duel.py and after any script that rebuilds Skill.bin from an older backup.
+
+## 2026-12-12: Shield Ally: the ally really moves back now, one tile (IPS fec1973d. Mechanism tested in Eden at 3 units; 5 units NOT tested)
+- Owner: "guarding unit is overlapping with guard target", and on the 潮畔废屋 map "the unit guarding never appears when the ally is attacked".
+- Found with a temporary --log build (Eden, 潮畔废屋, Tobias guarding Troia; 3 runs, nothing saved): the guard scene fired every
+  time. In the first run the set-up (MPL) stored the "placed" flag with 'mov w10,#1; str w10': x10 held the ally's character, so the
+  ally move wrote to address 1 + 0x28 and the pin (MA) never matched. The guard stood on the ally's own spot, inside her.
+- Fix (p1rec/shield_scene_code.py): the flag store uses w11. Log after the fix: foe (37.5, 132.5), guard placed on the ally's
+  spot (37.5, 142.5), ally moved to (37.5, 145.5) and held there for 72 frames (FWA lines), then released when the guard starts
+  back. Seen on screen (run 3): Tobias in front of Troia at the start of the archer's attack; Troia took no damage.
+- The mounted guard still covered part of Troia at 3 units, so BACK = 5.0 (one tile). 5.0 itself not tested.
+- "Only allies who have acted can be guarded" is the owner's 2026-12-11 rule (shield_target_code.py), not a bug. Not changed.
+- Run order unchanged. Rebuilt from HEAD (IPS + bak_duel/bak_shieldscene written.json), full ORDER twice (identical), orphan
+  records 812 (baseline), skill_limit --check ok. package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
