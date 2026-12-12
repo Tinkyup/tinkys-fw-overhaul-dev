@@ -12874,3 +12874,12 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   ([battle +0x28] / [battle +0x320]) are hostile (same rule as hostile(): different armies, not player / ally 0 + 3). A stale
   shielder is still cleared.
 - ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.
+
+## 2026-12-12: Shield Ally: the guard takes the ally's spot, the ally stands 3 units further back (IPS ab031f98. NOT tested in game)
+- Owner: "the guard needs to have some space between the guard target when he blocks in front - how about this , position the
+  guarding unit at where the guard target is supposed to stand, and move the guard target behind and leave at least 3 units space".
+- `p1rec/shield_scene_code.py` (previous copy shield_scene_code.before_swap.py): MPL puts the shielder on the ally's own position
+  (no SHD step toward the foe), then moves the ally BACK = 3.0 world units along the foe -> ally direction and sets bit 27 on the
+  ally's map unit too (WALK 'a'), so the map does not put it back during the scene; HZ clears bit 27 on every unit when the scene
+  ends. "3 units" is taken as 3.0 world units (not measured against the tile size).
+- ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems.

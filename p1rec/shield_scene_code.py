@@ -108,6 +108,7 @@ def WALK(t, node, op, rec=False):   # every unit of the four armies (or only the
 ARC = 0.375; ARCG = 0x22b3f40
 SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
 WALKZ = WALK('z', False, CLRF)
+BACK = 3.0   # 2026-12-12 owner: the ally goes back this far ("leave at least 3 units space")
 PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG
 C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
@@ -277,10 +278,11 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'mov w12,#3', 'sub w12,w12,w17', 'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{MPJ}',
       'ldp s20,s21,[x10,#0x28]', 'ldp s22,s23,[x12,#0x28]', 'fsub s22,s22,s20', 'fsub s23,s23,s21',
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
-      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'fmul s17,s16,s17', 'fmov s18,#%s' % SHD, 'fminnm s17,s17,s18',
-      'stp s22,s23,[x16,#0x30]', 'fmadd s20,s22,s17,s20', 'fmadd s21,s23,s17,s21',
+      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]',
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
-      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + WALK('p', True, SETF) + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + [
+      'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'ldp s16,s17,[x15,#0x28]', 'fmsub s16,s20,s18,s16', 'fmsub s17,s21,s18,s17',
+      'stp s16,s17,[x15,#0x28]'] + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
 C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
@@ -290,6 +292,10 @@ C += [
 # distance): in a marked scene ActionPostCoGuard skips it. Owner 2026-12-12: the guard "disappears suddenly afterwards". Read: that
 # mover (state 1) and HM's step back both moved the shielder, and when p reached 0 the map got his model back and put it on his
 # tile at once (inferred from the code, not measured). Now only HM moves him back (at half the step-in rate), BackStep still plays.
+# 2026-12-12 (owner: "position the guarding unit at where the guard target is supposed to stand, and move the guard target behind and
+# leave at least 3 units space"): MPL now puts the shielder on the ally's own spot and moves the ally BACK units further from the foe
+# (its map unit gets bit 27 too, so the map does not put it back; HZ clears it when the scene ends). Previous version
+# shield_scene_code.before_swap.py. Below, the first pre-place version:
 # 2026-12-12 (owner: "i asked you to put the guarding unit in front of the unit they are guarding at the beginning of enemy combat"):
 # pre-place. HM, first frame of a marked scene with p = 0 for the shielder (flag PLG clear; HK clears it when a scene is built):
 # spot = ally (slot - 2) + min(SHD, half the way) x the unit vector from the ally to the foe (main slot 3 - slot), the same rule as
