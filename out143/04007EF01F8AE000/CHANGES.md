@@ -12514,3 +12514,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested in game: the shipped IPS 52befc76 itself (same code without the log calls); a foe with ailment immunity; War Cry
   used by an enemy. Still open for War Cry: no gesture (Majide stands still in 6 frames after the banner), the short wait.
 - By design the taunt only acts on foes that hold the debuff and only among targets they can already reach.
+
+## Eden run 4: shipped War Cry build, War Cry gesture, Riposte damage (2026-12-12; no file changed)
+- Build in Eden: IPS 52befc76 (the repo build, no log calls), Skill.bin 23e378ec, Job.bin 9d52791e. Keyboard test config, restored
+  after the run (`cmp` equal to the owner's file). Nothing saved (save files still dated 2026-12-12 01:29 UTC).
+- War Cry, shipped IPS, seen twice (turn 3 and turn 4): after 战吼 both foes on the bridge show the red spiral icon. No crash.
+  Enemy phase after the second use: a foe attacked Majide (two fights on him seen). Which foes chose him was not logged in this run.
+- War Cry gesture, seen: 8 close frames (zoom on Majide, taken right after confirming) show his pose changing: an arm goes up,
+  then the cape closes around him, then he leans forward with the arm out. So a gesture does play on the map with this build.
+  The owner's "makes no gesture" report was on an older build; which change made it play was NOT traced. Not timed: the wait.
+- Riposte damage, measured once: Mazu (HP 75/125) next to the 219-HP axe foe (银斧). Forecast when Mazu attacks it: the foe
+  deals 50 per hit. Mazu used 反击, the foe attacked in the enemy phase: the scene shows the banner 反击架势, damage number 25,
+  Mazu's HP 75 -> 50. That is half of the forecast 50. The 43-HP archer (forecast 0) dealt 0. One hit only; the foe's second
+  hit and Mazu's counter were not captured (frames every 4 s).
+- Still open: Riposte close-up idle and the "always in riposte next turn" report; Shield Ally leftover move menu and greyed 守护.
