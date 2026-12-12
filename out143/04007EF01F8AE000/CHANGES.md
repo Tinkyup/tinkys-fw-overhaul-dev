@@ -12308,3 +12308,37 @@ what reading alone did not settle.
     except the mover. Not read: 0x1089A30, 0x1089D50, 0x1121880, 0x10858A0.
   - Still unknown: what puts the shielder's position back each frame. Two builds were based on guesses about it; a measured
     run (log the shielder's char+0x28, his node pointer, his unit's [unit+0xE8], per frame, in ObeliskChamber) would settle it.
+
+## Shield Ally scene, IPS 5f656972: the step now advances (wrong time source fixed), tested in Eden (2026-12-12)
+- Cause found (my mistake, read in main.mem): the per-frame step HM (`shield_scene_code.py`) took its frame time from
+  `[[owner+0x50]+0x130]+0x10`. The game's mover (0x108957C / 0x10895AC) reads `[[owner+0x58]+0x130]+0x10` (owner +0x50 is only
+  null-checked there). With the wrong object p did not advance as intended, so the shielder never left his tile. HM now reads +0x58.
+  NOT read: what `[owner+0x50]+0x130` holds (so "p stayed at its start value" is inferred from the tests below, not measured).
+- Script: `p1rec/shield_scene_code.py` (in place, records `bak_shieldscene/written.json`), then `skill_limit_code.py` and `--check`
+  ("skill limit: ok"). IPS md5 5f656972eee2a841cf57b5ccd7a715b2 (before: 1bd25705). Copy: project files `pathcmd_test/main_dtfix1.ips`.
+- Tests on the owner's PC in Eden (keyboard, speed limit 25% during the enemy phase, battle restarted each run, never saved; Tobias
+  uses 守护 on Mazu, then the enemy phase):
+  - Test A (`--testA`, IPS 5567b872, TEMPORARY): HC sets bit 27 of `[[unit+8]+0x1A0]` on every unit. No visible change: Tobias still
+    blocks from his own tile. So the map-side writer 0x821040 was not what kept him there.
+  - Test B (`--testB`, IPS 8ebb4a9e, TEMPORARY): HC writes 0 to node +0x120 of the shielder's node `[[char+0x58]+8]` and of the slot 0
+    character's node. Both Tobias and Mazu disappeared when the guard began and the scene then never went on (closed without saving).
+    So HC runs, slot 0 is the ally, and `[[char+0x58]+8]` is the drawn node of both. Why the scene waits on hidden models: not read.
+  - Test C (`--testC`, IPS fbeaa1fe, TEMPORARY): HM hides the slot 1 node while p != 0 and the slot 0 node when p reaches 1. The bow
+    foe disappeared, Mazu did not; the scene again never went on (so "p never reached 1" is not proven by this test alone).
+  - Fixed build 5f656972 (one enemy phase, two attacks of the bow foe on Mazu, 125 vs 128): Tobias now leaves his tile and stands
+    right beside / in front of Mazu while the foe attacks (frames `pathcmd_test/eden_dtfix1/guard1..6.jpg`), "NO DAMAGE!" shows,
+    he is back at the left when the text is up, Mazu counterattacks (91). No hang; the map was normal afterwards.
+    NOT verified: that he stands exactly on the line between Mazu and the foe in every frame (frames are 0.5 s apart at 25% speed);
+    the sword foe's attack; damage halving; ObeliskChamber / Switch.
+- Also read: the army lists at `[[0x220A350]+0x38]+0x87BE0 + k*0x18` (next +0x1B0) are the same objects 0x110BA40 compares with
+  the fighters at info +0x100 / +0x160 and whose +0xE8 it shows / hides (node +0x120). The game's own bulk setter / clearer of bit 27
+  (0x7C0F4C / 0x7C10C0, no direct callers found) write `[unit+0x1A0]`, while 0x821040 tests `[[unit+8]+0x1A0]`: whether `[unit+8]`
+  is the unit itself was NOT checked. HC / HM / HZ still write `[[unit+8]+0x1A0]` (the word 0x821040 tests).
+- The owner chose "Yes, one logging run" for ObeliskChamber, but the computer access for ObeliskChamber was declined, and the owner
+  then said "Keep reading the code" and "Use Eden for testing". The log build (`--trace2`, IPS 36051d45, TEMPORARY) was put into
+  ObeliskChamber and taken out again without being run: its IPS is back to 1bd25705 and its ini was restored from
+  `mods_backup_4f3f088_files\ObeliskChamber.before_trace2.ini` (files added there: `main_modelflag1_1bd25705.ips`,
+  `ObeliskChamber.before_trace2.ini`, `shieldtrace2.sites`). ObeliskChamber therefore still has the OLD build 1bd25705.
+- State of the owner's PC after the tests: Eden's exefs IPS = 5f656972; Eden `qt-config.ini` restored from
+  `user\eden_backup_20261211\qt-config.ini` (controller, speed 100; cmp identical).
+- Open: Repair sound and sparks, taunt, War Cry gesture, Riposte close-up idle, the leftover move menu after 守护.

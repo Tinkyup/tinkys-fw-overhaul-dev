@@ -96,12 +96,12 @@ chk(0x10b27c0, 'ldr w9, [x21, #0xc]'); chk(0x10b27c4, 'cmp w9, #3'); chk(0x10b27
 chk(0x11295f0, 'ldr w9, [x8, #0xc]'); chk(0x11295f4, 'ldr w10, [x10, #0x60]'); chk(0x1129800, 'str d0, [x19, #0x20]')
 assert struct.unpack_from('<Q', mem, 0x216b488)[0] == 0x222c860
 def MK(lbl): return ['adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{%s}' % lbl, 'ldr x16,[x16,#8]', 'cbz x16,{%s}' % lbl, 'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{%s}' % lbl]
-def WALK(t, node, op):   # every unit of the four armies (or only the one whose node is x13): bit 27 of [[unit+8]+0x1A0]; uses x9-x14
+def WALK(t, node, op, rec=False):   # every unit of the four armies (or only the one whose node is x13): bit 27 of [[unit+8]+0x1A0]; uses x9-x14
     return (['ldr x13,[x16,#0x58]', 'cbz x13,{W%sE}' % t, 'ldr x13,[x13,#8]', 'cbz x13,{W%sE}' % t] if node else []) + [
         'adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{W%sE}' % t, 'ldr x9,[x9,#0x38]', 'cbz x9,{W%sE}' % t,
         'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
         ('L', 'W%sA' % t), 'ldr x11,[x9]', 'add x9,x9,#0x18',
-        ('L', 'W%sU' % t), 'cbz x11,{W%sN}' % t] + (['ldr x12,[x11,#0xe8]', 'cmp x12,x13', 'b.ne {W%sX}' % t] if node else []) + [
+        ('L', 'W%sU' % t), 'cbz x11,{W%sN}' % t] + (['ldr x12,[x11,#0xe8]', 'cmp x12,x13', 'b.ne {W%sX}' % t] + (['mov x15,x11'] if rec else []) if node else []) + [
         'ldr x12,[x11,#8]', 'cbz x12,{W%sX}' % t, 'ldr w14,[x12,#0x1a0]', op, 'str w14,[x12,#0x1a0]',
         ('L', 'W%sX' % t), 'ldr x11,[x11,#0x1b0]', 'b {W%sU}' % t,
         ('L', 'W%sN' % t), 'subs w10,w10,#1', 'b.ne {W%sA}' % t, ('L', 'W%sE' % t)]
@@ -172,7 +172,8 @@ if TRACE:   # ActionCoGuard's update: x20 (free until 0x1129B90) -> A +0x28 at t
 #  HC at 0x11299A8 'bl 0x10892a0' (ActionCoGuard start, move branch): marker and owner slot >= 2: store the destination, p = 0.001,
 #     mover state 0, no game mover. Otherwise the original call.
 #  HM at 0x1089540 'ldr w8, [x0, #0x28]' (mover update, every frame for every character): marker, owner slot >= 2, p != 0:
-#     p += dt * 4 (dt as the game computes it: [[owner +0x50] +0x130] +0x10 * 16.683 * 0.001); position = current + (destination -
+#     p += dt * 4 (dt as the game computes it at 0x10895AC: [[owner +0x58] +0x130] +0x10 * 16.683 * 0.001; until 2026-12-12 this hook
+#     read [[owner +0x50] +0x130] by mistake, so p did not advance as intended); position = current + (destination -
 #     current) * |p|. When p reaches 1: mover state = 3 (ActionCoGuard's update waits for that before GuardLoop / DamageN) and this
 #     frame's mover update is skipped (0x108964C, the function's exit) so that state 3 survives until the next frame.
 #  HQ at 0x1128E34 'mov w10, #0x20a8' (start shared by ActionPostCoGuard / PostCoAttackBackstep): for ActionPostCoGuard with p > 0,
@@ -184,18 +185,47 @@ chk(0x108964c, 'ldr x19, [sp, #0x10]'); chk(0x1128e34, 'mov w10, #0x20a8'); chk(
 # [[char+0x58]+8]) and HM clears it when the step back is done; HZ clears it on every unit when a marked scene ends (safety).
 # With the node no longer reset, the step is incremental: +0x48 / +0x4C hold the offset (destination - start), and each frame the
 # position moves by offset * (|p new| - |p old|).
+TA = '--testA' in sys.argv    # 2026-12-11 Eden test A: HC sets bit 27 on EVERY unit (no node match); TEMPORARY, never ship
+TB = '--testB' in sys.argv    # 2026-12-12 Eden test B: HC hides (node +0x120 = 0) the shielder's node and the slot 0 character's node; TEMPORARY, never ship
+HIDE = ['ldr x9,[x16,#0x58]', 'cbz x9,{TB1}', 'ldr x9,[x9,#8]', 'cbz x9,{TB1}', 'strb wzr,[x9,#0x120]', ('L', 'TB1'),
+        'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'ldr x9,[x9,#0x28]', 'cbz x9,{TB2}', 'ldr x9,[x9,#0x58]', 'cbz x9,{TB2}', 'ldr x9,[x9,#8]', 'cbz x9,{TB2}', 'strb wzr,[x9,#0x120]', ('L', 'TB2')]
+TCC = '--testC' in sys.argv   # 2026-12-12 Eden test C: HM hides the slot 1 character's node while it steps (p != 0) and the slot 0 character's node when p reaches 1; TEMPORARY, never ship
+def HIDS(off, t): return ['adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'ldr x9,[x9,#%#x]' % off, 'cbz x9,{%s}' % t, 'ldr x9,[x9,#0x58]', 'cbz x9,{%s}' % t, 'ldr x9,[x9,#8]', 'cbz x9,{%s}' % t, 'strb wzr,[x9,#0x120]', ('L', t)] if TCC else []
+T2 = '--trace2' in sys.argv   # 2026-12-12 logging run (owner chose "Yes, one logging run")
+def TR(pre):   # TEMPORARY (--trace2): one log line at the ObeliskChamber site 0x1087C20 (fake character, no-model path of 0x1087BF0).
+    # pre sets x1, x2, x3, x17 (logged as [x0]), x16 (logged as [x0+0x38]) and x20 (three qwords logged). Keeps x0, x1, x20, x30.
+    return ['sub sp,sp,#0xa0', 'stp x0,x30,[sp,#0x80]', 'stp x20,x1,[sp,#0x90]'] + pre + ['str xzr,[sp,#0x50]', 'str x17,[sp]', 'str x16,[sp,#0x38]',
+            'mov x0,sp', 'add x8,sp,#0x60', 'bl @0x1087bf0', 'ldp x0,x30,[sp,#0x80]', 'ldp x20,x1,[sp,#0x90]', 'add sp,sp,#0xa0']
+TC = TM = []
+if T2:
+    # at HC after the walk: x16 = shielder character, x1 -> destination, x15 = matched map unit or 0
+    TC = ['ldr x14,[x16,#0x58]', 'cbnz x14,{SK1}', 'b {CT}', ('L', 'SK1'), 'ldr x14,[x14,#8]', 'cbnz x14,{SK2}', 'b {CT}', ('L', 'SK2'), 'mov x13,x16', 'mov x12,x1',
+          'adrp x11,0x216b000', 'ldr x11,[x11,#0x488]', 'ldr x11,[x11]']
+    TC += TR(['mov x1,#0xc1', 'ldr x2,[x13,#0x28]', 'mov x3,x15', 'mov x17,x14', 'ldr x16,[x12]', 'add x20,x14,#0x120'])
+    TC += TR(['mov x1,#0xc2', 'ldr x16,[x11,#8]', 'ldr x2,[x16,#0x100]', 'ldr x3,[x16,#0x160]', 'ldr x17,[x11,#0x28]', 'add x20,x13,#0x50'])
+    TC += ['cbnz x15,{SK3}', 'b {CT3}', ('L', 'SK3'), 'ldr x17,[x15,#8]', 'cbnz x17,{SK4}', 'b {CT3}', ('L', 'SK4')] + TR(['mov x1,#0xc3', 'ldr x17,[x15,#8]', 'ldr w2,[x17,#0x1a0]', 'ldr w3,[x15,#0x20]', 'ldr x16,[x15,#0xe8]', 'add x20,x15,#0x60']) + [('L', 'CT3')]
+    for tag, off in ((0xc4, 0x100), (0xc5, 0x160)):
+        TC += ['ldr x10,[x11,#8]', 'ldr x10,[x10,#%#x]' % off, 'cbnz x10,{SKu%x}' % tag, 'b {CTu%x}' % tag, ('L', 'SKu%x' % tag)] + TR(['mov x1,#%#x' % tag, 'mov x2,x10', 'ldr x3,[x10,#0xe8]', 'ldr x17,[x10,#8]', 'ldr w16,[x10,#0x20]', 'add x20,x10,#0x60']) + [('L', 'CTu%x' % tag)]
+    for tag, off in ((0xc6, 0x28), (0xc7, 0x40)):
+        TC += ['ldr x10,[x11,#%#x]' % off, 'cbnz x10,{SKc%x}' % tag, 'b {CTc%x}' % tag, ('L', 'SKc%x' % tag), 'ldr x9,[x10,#0x58]', 'cbnz x9,{SKd%x}' % tag, 'b {CTc%x}' % tag, ('L', 'SKd%x' % tag)] + TR(['mov x1,#%#x' % tag, 'mov x2,x10', 'ldr x3,[x9,#8]', 'ldr x17,[x10,#0x28]', 'ldr w16,[x10,#0x60]', 'add x20,x10,#0x50']) + [('L', 'CTc%x' % tag)]
+    TC += [('L', 'CT')]
+    # at HM with p != 0 and p < 1 (x0 = mover, x16 = character): the position as pulled this frame, p, the node, the offset
+    TM = ['fmov s18,#1.0', 'fcmp s16,s18', 'b.lt {SKp}', 'b {MT}', ('L', 'SKp'), 'ldr x14,[x16,#0x58]', 'cbnz x14,{SK5}', 'b {MT}', ('L', 'SK5'), 'ldr x14,[x14,#8]', 'cbnz x14,{SK6}', 'b {MT}', ('L', 'SK6'), 'mov x13,x16', 'mov x12,x0'] + TR(
+          ['mov x1,#0xd0', 'ldr x2,[x13,#0x28]', 'ldr w3,[x12,#0x44]', 'mov x17,x14', 'ldr x16,[x12,#0x48]', 'add x20,x14,#0x128']) + [
+          ('L', 'MT')]
 POS = ['ldp s17,s18,[x16,#0x28]', 'ldp s19,s20,[x0,#0x48]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18', 'stp s17,s18,[x16,#0x28]']
-C += [('L', 'HC')] + MK('C0') + ['ldr x16,[x0,#8]', 'cbz x16,{C0}', 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {C0}',
+CJ, MJ = ('CJ', 'MJ') if T2 else ('C0', 'M0')   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
+C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + (['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] if T2 else []) + [
       'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]',
-      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + WALK('c', True, SETF) + ['b @0x11299ac',
+      'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
-      ('L', 'HM')] + MK('M0') + ['ldr x16,[x0,#8]', 'cbz x16,{M0}', 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {M0}',
-      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {M0}',
-      'ldr x17,[x16,#0x50]', 'cbz x17,{M0}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]',
+      ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % MJ,
+      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.eq {%s}' % MJ] + (['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG'), 'mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
+      'ldr x17,[x16,#0x50]', 'cbz x17,{M0}', 'ldr x17,[x16,#0x58]', 'cbz x17,{M0}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#4.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
       'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {M0}', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
-      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + POS + ['b @0x108964c',
+      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + ['b @0x108964c',
       ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'b {MP}',
       ('L', 'MN'), 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + ['b {M0}',
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
@@ -204,6 +234,7 @@ C += [('L', 'HC')] + MK('C0') + ['ldr x16,[x0,#8]', 'cbz x16,{C0}', 'ldr w17,[x1
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
       'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]',
       ('L', 'Q0'), 'b @0x1128e38']
+if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1400000); labels, code = GA.assemble(C)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
 code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
