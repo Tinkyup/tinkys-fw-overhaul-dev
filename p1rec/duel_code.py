@@ -89,6 +89,16 @@ assert struct.unpack_from('<Q', mem, 0x216b010)[0] == 0x220d168
 AISITES = (0x1214624, 0x1214838, 0x1214a20, 0x1214d38, 0x121fe88, 0x1220330, 0x1220410, 0x122d830, 0x123bf58, 0x123ff9c, 0x124365c,
            0x1243828, 0x12439e8, 0x1243bdc, 0x12515cc, 0x1251c98, 0x1251d38, 0x12a7c88, 0x12cdfa4, 0x12ce16c, 0x12ce32c, 0x12ce5b8)
 for a in AISITES: chk(a, 'bl #0x6cb7b0')
+# 2026-12-12 (owner: "make it so duel cannot be used again until the target falls (also the unit cannot target anyone other than the
+# target marked with duel)"). Read (main.mem): the unit menu's target listing 0x776880 (Attack: 0x1A2C180 -> 0x776880; command
+# skills: DirectSkillMenuItem's enable check 0x1A33A90 -> 0x778970 -> 0x776880) and its helpers 0x7789E0 / 0x779B80 / 0x780F40 /
+# 0x783C50 / 0x7837B0 call the sight check 0x6CB7B0 directly (x0 = the selector's unit, x1 = the unit on the tile; only when the
+# selector's vtable +0x10 says so), not through 0x77F5B0, so TF's lock never reached the player's menus. MENUSITES -> bl TF.
+MENUSITES = (0x776b60, 0x7770c0, 0x778360, 0x779ae0, 0x77a278, 0x77a768, 0x78152c, 0x783e10, 0x783874)
+for a in MENUSITES: chk(a, 'bl #0x6cb7b0'); chk(a - 4, 'mov x1, x%d' % {0x776b60: 23, 0x7770c0: 23, 0x779ae0: 23, 0x77a278: 20, 0x77a768: 24, 0x78152c: 25, 0x783e10: 23, 0x783874: 20}[a]) if a != 0x778360 else chk(a - 8, 'ldr x1, [sp, #0x58]')
+# DE at 0x1A33B88 'bl 0x778970' (x0 = the target selector, +0x28 = the skill index (& 0xFFF in the game, 0x7FFF with skill_limit_code.py); x20 = the unit): SID_FW_決闘 and the
+# unit holds any duel marker (MINE < 16) -> 0 (the command is not available), else the original call.
+chk(0x1a33b88, 'bl #0x778970'); chk(0x1a33b84, 'str w8, [sp, #0x30]'); chk(0x1a33b80, 'add x0, sp, #8')
 mo = struct.unpack_from('<I', mem, 4)[0]; assert mem[mo:mo + 4] == b'MOD0'
 assert mo + struct.unpack_from('<I', mem, mo + 12)[0] == 0x22b3d08
 G = 0x22b3e40; GP = G & ~0xfff; O = G & 0xfff   # 33 handle words (甲1..8, 乙1..8, bonus, 盾1..8, 護1..8), +0x84 flag
@@ -294,6 +304,12 @@ C2 += [('L', 'DS'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#
        'str x8,[sp,#0x20]', 'str wzr,[sp,#0x28]', 'add x0,sp,#0x28', 'add x1,sp,#0x20', 'bl @0x849560', 'ldr w8,[sp,#0x28]', 'and w8,w8,#0x7fff',
        'cmp w8,w19', 'b.ne {DSo}', 'ldr x0,[x27,#0x18]', 'ldr x1,[x25,#0x18]', 'bl {PAIR}',
        ('L', 'DSo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'mov x0,x27', 'b @0x797228']
+C2 += [('L', 'DE'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x0,[sp,#0x30]',
+       'mov x19,x20', 'ldr w20,[x0,#0x28]', 'and w20,w20,#0x7fff', 'cbz x19,{DEc}'] + mov64(8, fnv('SID_FW_決闘')) + [
+       'str x8,[sp,#0x20]', 'str wzr,[sp,#0x28]', 'add x0,sp,#0x28', 'add x1,sp,#0x20', 'bl @0x849560', 'ldr w8,[sp,#0x28]', 'and w8,w8,#0x7fff',
+       'cmp w8,w20', 'b.ne {DEc}', 'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {DEc}', 'mov w0,#0', 'b {DEo}',
+       ('L', 'DEc'), 'ldr x0,[sp,#0x30]', 'bl @0x778970',
+       ('L', 'DEo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 code0 = {}
 if LOGON:
     GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000); labels0, code0 = GA0.assemble(C0)
@@ -303,10 +319,13 @@ GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C)
 import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labels2, code2 = GA2.assemble(C2)
-assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']
+assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224): assert cover(a) is None, hex(a)
 code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)
+for a in MENUSITES + (0x1a33b88,): assert cover(a) is None, hex(a)
+for a in MENUSITES: code[a] = b(a, labels['TF'], True)
+code[0x1a33b88] = b(0x1a33b88, labels['DE'], True)
 for a in AISITES: assert cover(a) is None, hex(a); code[a] = b(a, labels['TFA'], True)
 code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, labels['GR'], False)
 code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); new = {}

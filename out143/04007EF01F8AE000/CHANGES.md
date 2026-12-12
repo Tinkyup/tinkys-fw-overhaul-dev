@@ -12847,3 +12847,20 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   otherwise the scripts pop the wrong addresses and the old records stay as orphans.
 - ORDER: warcry_taunt_code.py, repair_hammer_code.py, channel_uses_code.py, duel_code.py, shield_scene_code.py,
   warcry_hit_code.py, then skill_limit_code.py and `--check` (ok). Same md5 on a second build.
+
+## 2026-12-12: Duel locks the player's menus: no second Duel while dueling, only the partner can be attacked (IPS 6387c007. NOT tested in game)
+- Owner: "also make it so duel cannot be used again until the target falls (also the unit cannot target anyone other than the
+  target marked with duel)".
+- Read (main.mem): TF (the lock) was only on 0x77F66C (0x77F5B0, TargetData) and the AI walkers. The unit menu's own target listing
+  0x776880 (Attack: 0x1A2C180 -> 0x776880; command skills: DirectSkillMenuItem's enable check 0x1A33A90 -> 0x778970 -> 0x776880)
+  and its helpers call the sight check 0x6CB7B0 directly at 0x776B60, 0x7770C0, 0x778360, 0x779AE0, 0x77A278, 0x77A768, 0x78152C,
+  0x783E10, 0x783874 (x0 = the selector's unit, x1 = the unit on the tile, checked at each site), so the player's dueling unit was
+  never locked.
+- `p1rec/duel_code.py` (previous copy duel_code.before_menulock.py): those nine sites -> bl TF (TF only refuses a hostile target
+  when the actor holds a duel marker, its partner is alive on the map and the target is not the partner). New DE at 0x1A33B88
+  ('bl 0x778970' in 0x1A33A90; selector +0x28 = the skill index, masked 0x7FFF as skill_limit_code.py makes the game do): for
+  SID_FW_決闘 and a unit holding any duel marker (MINE < 16) -> 0, so the Duel command is not available; else the original call.
+  Not read: whether a 0 there greys the item out or hides it. The skill's 無効スキル (甲1..8) was already set; not checked whether the
+  game applies it to the command.
+- ORDER unchanged. `package.sh release`: rc 0, 4 x `problems [] 0`, ObeliskChamber sites 0 problems. Unowned IPS records 812, as in
+  HEAD.
