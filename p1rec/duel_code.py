@@ -478,19 +478,68 @@ PHG = [('L', 'PHG'), 'adrp x9,%#x' % GP, 'ldr x0,[x9,#%#x]' % (PHP & 0xfff), 'cb
        ('L', 'PGz'), 'mov x0,#0', ('L', 'PGr'), 'ret']
 NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]', 'and w20,w20,#0x7fff', 'cbz w20,{GVo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GVo}'] + \
       _hdS(BSE_N, 1) + ['mov w21,#1', 'cmp w20,w1', 'b.eq {GV1}'] + _hdS(SOE_N, 1) + ['mov w21,#0', 'cmp w20,w1', 'b.ne {GVo}',
-      ('L', 'GV1'), 'bl {PHG}', 'mov x1,x19', 'mov x2,#0', 'cbz w21,{GV2}',
-      'adrp x2,%#x' % (SHADOW_START & ~0xfff), 'add x2,x2,#%#x' % (SHADOW_START & 0xfff), ('L', 'GV2'), 'mov w3,#1', 'mov x22,x0', 'bl @0x76e9d0'] + \
+      ('L', 'GV1'), 'bl {PHG}', 'cbnz w21,{GV2}', 'mov x1,x19', 'mov w2,#1', 'bl {SMV}'] + (['mov x22,x0', 'mov w9,#0x73', 'mov x10,x22', 'mov x11,x19', 'ldrsb w12,[x19,#0x248]', 'ldrsb w13,[x19,#0x249]', 'bl {LOG}', 'mov x0,x22'] if LOGON else []) + ['cbnz x0,{GVo}',
+      'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', 'b {GVo}', ('L', 'GV2'), 'mov x1,x19',
+      'adrp x2,%#x' % (SHADOW_START & ~0xfff), 'add x2,x2,#%#x' % (SHADOW_START & 0xfff), 'mov w3,#1', 'mov x22,x0', 'bl @0x76e9d0'] + \
       (['mov w9,#0x68', 'mov x10,x22', 'mov x11,x19', 'mov w12,w21', 'mov w13,w20', 'bl {LOG}'] if LOGON else []) + [('L', 'GVo')] + _E
 NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}'] + \
       _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BVo')] + _E
 NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
       _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
-      ['mov x0,#0', 'cbnz w22,{FX3}', 'bl {PHG}', ('L', 'FX3'), 'mov x1,x19', 'mov x2,#0', 'mov w3,w22', 'bl @0x76e9d0'] + \
+      ['cbnz w22,{FX3}', 'mov x0,x19', 'bl {SQA}', 'cbnz w0,{FX4}', 'bl {PHG}', 'mov x23,x0', 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0',
+       'mov x0,x23', 'mov x1,x19', 'mov w2,#0', 'bl {SMV}', 'b {FX4}',
+       ('L', 'FX3'), 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', ('L', 'FX4')] + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,w22', 'mov w13,#2', 'bl {LOG}'] if LOGON else []) + ['b {FXo}', ('L', 'FX2')] + \
       _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}'] + _fade('xzr', 19, None, 1) + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,#1', 'mov w13,#1', 'bl {LOG}'] if LOGON else []) + [('L', 'FXo')] + _E
+# 2026-12-13 Soar flight (owner: rise on its own tile until out of view, come down at the end of the enemy phase).
+#  SMV(x0 = parent proc or 0, x1 = unit, w2 = 1 up / 0 down) -> x0 = the ProcUnitTranslate made, or 0. It makes a vanilla
+#  ProcUnitTranslate (creator 0x770170(proc, unit, fromX, fromY, toX, toY); from must differ from to, so from = the next column)
+#  and then sets its start and end to the unit's own tile: start [+0xB0] = end [+0xC0] = the ground point, then y [+0xB4] (down)
+#  or [+0xC4] (up) += SOAR_H, time [+0xAC] = SOAR_T frames. Up also sets [+0xCC] = 1 (end.w, never used by the tick; vanilla
+#  always 0): the destructor hook DTH then skips the snap back to the tile and hides the unit instead. Down sets [+0xCC] = 2
+#  and the start time [+0xA8] = SOAR_WD: DTH then snaps to the unit's tile at that moment (the vanilla snap would also write
+#  the saved tile back into the unit, wrong if the unit moved meanwhile). Down with no proc:
+#  the creator with proc 0 puts the unit straight back on its tile (its own teleport path).
+SOAR_H = 0x41f00000   # 30.0 (a tile is 5.0; seen in Eden: about 10 units take a mid-screen unit off the top at the default zoom)
+SOAR_TU = 0x43960000  # 300.0 time units up (the tick adds 1 per frame here: 400 took 6.7 s in Eden)
+SOAR_TD = 0x43340000  # 180.0 time units down
+SOAR_WD = 0xc2700000  # -60.0: start time of the descent (a 1 s wait for the phase banner; the tick's curve u + u^2 - u^3 stays <= 0,
+                      #  so above the start point, for u >= -0.6, and 60 / 180 = 0.33)
+NEWF += [('L', 'SMV'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x21,[sp,#0x20]',
+         'mov x21,x0', 'mov x19,x1', 'mov w20,w2', 'cbz x19,{SMz}', 'ldrsb w4,[x19,#0x248]', 'ldrsb w5,[x19,#0x249]',
+         'cmp w4,#0', 'b.lt {SMz}', 'cmp w5,#0', 'b.lt {SMz}', 'mov w3,w5', 'sub w2,w4,#1', 'cmp w4,#0', 'b.gt {SM1}', 'add w2,w4,#1',
+         ('L', 'SM1'), 'mov x1,x19', 'mov x0,x21', 'cbnz x21,{SMc}', 'cbnz w20,{SMz}', 'bl @0x770170', 'b {SMz}',
+         ('L', 'SMc'), 'bl @0x770170', 'cbz x0,{SMz}', 'ldp x8,x9,[x0,#0xc0]', 'stp x8,x9,[x0,#0xb0]',
+         'movz w8,#%#x,lsl #16' % (SOAR_TD >> 16), 'movz w9,#%#x,lsl #16' % (SOAR_TU >> 16), 'cmp w20,#0', 'csel w8,w9,w8,ne', 'str w8,[x0,#0xac]', 'movz w8,#%#x,lsl #16' % (SOAR_H >> 16), 'fmov s1,w8',
+         'cbz w20,{SMd}', 'ldr s0,[x0,#0xc4]', 'fadd s0,s0,s1', 'str s0,[x0,#0xc4]', 'mov w8,#1', 'str w8,[x0,#0xcc]', 'b {SMr}',
+         ('L', 'SMd'), 'ldr s0,[x0,#0xb4]', 'fadd s0,s0,s1', 'str s0,[x0,#0xb4]', 'movz w8,#%#x,lsl #16' % (SOAR_WD >> 16), 'str w8,[x0,#0xa8]', 'mov w8,#2', 'str w8,[x0,#0xcc]', 'b {SMr}',
+         ('L', 'SMz'), 'mov x0,#0', ('L', 'SMr'), 'ldp x19,x20,[sp,#0x10]', 'ldr x21,[sp,#0x20]', 'ldp x29,x30,[sp],#0x30', 'ret']
+# DTH at 0x775E1C (ProcUnitTranslate destructor, replaces 'cbz x20, #0x775f28'; x19 = the proc, x20 = its unit).
+NEWF += [('L', 'DTH'), 'cbnz x20,{DT1}', 'b @0x775f28', ('L', 'DT1')] + (['mov w9,#0x74', 'mov x10,x19', 'ldr w11,[x19,#0xa8]', 'ldr w12,[x19,#0xac]', 'ldr w13,[x19,#0xcc]', 'bl {LOG}'] if LOGON else []) + ['ldr w8,[x19,#0xcc]', 'cbz w8,{DT3}', 'cmp w8,#2', 'b.ne {DT2}', 'ldrsb w9,[x20,#0x248]', 'ldrsb w10,[x20,#0x249]', 'stp w9,w10,[x19,#0xa0]', ('L', 'DT3'), 'b @0x775e20', ('L', 'DT2'), 'mov x0,#0', 'mov x1,x20', 'mov x2,#0',
+         'mov w3,#1', 'bl @0x76e9d0', 'b @0x775f00']
+# SQA / SQD (2026-12-13): the Soar unit's descent waits for the start of its own phase, where the camera is back on the
+#  player's side (FXP runs for every army back to back at the end of the enemy phase, about 5 s before PSS of the player's
+#  phase; seen in Eden). SQA(x0 = unit) -> w0 1 when queued (or already queued) in TBL (5 unit words at 0x22B3F10 plus at
+#  +0x28 the phase object [[0x216AED0]] they were queued under); the unit stays hidden in the air until then. SQD(x0 = the
+#  phase proc), called by PSS: for each queued unit, shows it and lets it come down (SMV down), then empties the table. A table
+#  left from another map (other phase object) is emptied without touching its units. 0x22B3F10..0x22B3F3F: unused by the other
+#  scripts (see PHK).
+TBL = 0x22b3f10; assert PHK + 0x10 <= TBL and TBL + 0x30 <= 0x22b3f40 and TBL & ~0xfff == GP
+NEWF += [('L', 'SQA'), 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % (TBL & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]',
+         'ldr x10,[x9,#0x28]', 'cmp x8,x10', 'b.eq {SAk}', 'stp xzr,xzr,[x9]', 'stp xzr,xzr,[x9,#0x10]', 'str xzr,[x9,#0x20]', 'str x8,[x9,#0x28]',
+         ('L', 'SAk'), 'mov x11,#0', 'mov x12,#0',
+         ('L', 'SAl'), 'add x13,x9,x12,lsl #3', 'ldr x10,[x13]', 'cmp x10,x0', 'b.eq {SAy}', 'cbnz x10,{SAn}', 'cbnz x11,{SAn}', 'mov x11,x13',
+         ('L', 'SAn'), 'add x12,x12,#1', 'cmp x12,#5', 'b.lo {SAl}', 'cbz x11,{SAz}', 'str x0,[x11]',
+         ('L', 'SAy'), 'mov w0,#1', 'ret', ('L', 'SAz'), 'mov w0,#0', 'ret']
+NEWF += [('L', 'SQD')] + _P + ['mov x21,x0', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % (TBL & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]',
+         'ldr x8,[x8]', 'ldr x9,[x22,#0x28]', 'cmp x8,x9', 'cset w23,eq', 'mov x20,#0',
+         ('L', 'SQl'), 'add x10,x22,x20,lsl #3', 'ldr x19,[x10]', 'str xzr,[x10]', 'cbz x19,{SQn}', 'cbz w23,{SQn}',
+         'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0', 'mov x0,x21', 'mov x1,x19', 'mov w2,#0', 'bl {SMV}'] + \
+        (['mov w9,#0x71', 'mov x10,x19', 'mov x11,x0', 'mov w12,w20', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [
+         ('L', 'SQn'), 'add x20,x20,#1', 'cmp x20,#5', 'b.lo {SQl}'] + _E
 NEWF += [('L', 'PSS'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
-       'str x0,[sp,#0x58]', 'str x9,[sp,#0x50]', 'mov x23,x0', 'cbz x23,{PSo}', 'adrp x9,%#x' % GP, 'str x23,[x9,#%#x]' % (PHP & 0xfff), 'ldr x10,[x23]', 'str x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'str x8,[x9,#%#x]' % (PHK & 0xfff),
+       'str x0,[sp,#0x58]', 'str x9,[sp,#0x50]', 'mov x23,x0', 'cbz x23,{PSo}', 'adrp x9,%#x' % GP, 'str x23,[x9,#%#x]' % (PHP & 0xfff), 'ldr x10,[x23]', 'str x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'str x8,[x9,#%#x]' % (PHK & 0xfff), 'mov x0,x23', 'bl {SQD}',
        'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'cbz x8,{PSo}', 'ldrb w24,[x8,#0x18]'] + \
       (['mov w9,#0x50', 'mov x10,x23', 'mov w11,w24', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + \
       ['adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{PSo}', 'ldr x8,[x8,#0x38]', 'cbz x8,{PSo}', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16',
@@ -525,7 +574,7 @@ if LOGON or SLOG:
 if LOGON: CF = _f(CF)
 NEWF = far(NEWF)
 if LOGON: NEWF = _f(NEWF)
-GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x700000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
+GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x800000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
 CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV']) for x in CF]
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
@@ -541,6 +590,8 @@ code[0x79a808] = b(0x79a808, labelsF['ATK'], True)
 chk(0x6cc240, 'ldr x9, [x0, #0x6f8]'); chk(0x729210, 'cmp w9, #1'); chk(0x729214, 'b.eq #0x72923c')
 assert cover(0x729210) is None
 code[0x729210] = b(0x729210, labelsN['PSS'], False)   # 2026-12-13 Backstab / Soar fades
+chk(0x775e1c, 'cbz x20, #0x775f28'); chk(0x775f00, 'adrp x8, #0x220a000'); assert cover(0x775e1c) is None
+code[0x775e1c] = b(0x775e1c, labelsN['DTH'], False)   # 2026-12-13 Soar flight: no snap back after the rise
 code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x763ef8] = b(0x763ef8, labels['CG'], True)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)

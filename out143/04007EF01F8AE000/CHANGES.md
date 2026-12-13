@@ -13283,3 +13283,28 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Owner's PC: Eden (user/load/.../Mods) and ObeliskChamber (mods/Mods) now match the v1.9.9g zip's Mods file for file (md5sum -c rc 0
   on both; the only extra file is the old unused AB_990FA_W3_IdleLoop.bfres.zst, left as it was). ObeliskChamber backup:
   ObeliskChamber-0.2.0/mods_backup_1213. Eden qt-config restored (e37ecb14); save Auto unchanged (1da43247).
+
+## Soar: the unit flies up on its own tile and comes back down (2026-12-13, IPS c03ab1ab)
+- Owner: "make the unit fly above on the same tile until it disappears from camera", and lower at the end of the enemy phase.
+- Traced in main.mem: `game::map::(anon)::ProcUnitTranslate` (vtable 0x1FD3F98; creator 0x770170(parent proc, unit, fromX, fromY,
+  toX, toY), 15-frame time at +0xAC, start/end vec4 at +0xB0/+0xC0, tick 0x775FF0 lerps with u + u^2 - u^3 and sets the position
+  through 0x737F20(unit + 0x30); destructor 0x775DF0 writes the saved tile back into the unit (+0x248/+0x249) and snaps it to the
+  ground there). The creator returns no proc when from == to, so SMV passes the next column as "from" and then overwrites both
+  vectors with the unit's own tile.
+- duel_code.py:
+  - SMV: makes that proc under the kept phase proc (PHG). Up: ground -> ground + 30.0 over 300 time units, end.w (+0xCC) = 1.
+    Down: ground + 30.0 -> ground over 180, starting at -60 (about 1 s of wait above the start point), +0xCC = 2.
+  - DTH, hook 0x775E1C (`cbz x20, #0x775f28`): +0xCC 1 -> no snap back, hides the unit (0x76E9D0 with no proc); +0xCC 2 -> snaps
+    to the unit's tile at that moment (not the saved one, in case it moved); 0 (every vanilla use) -> vanilla.
+  - GV (Soar granted): SMV up instead of the fade; no phase proc kept -> hides at once as before.
+  - FXP (own phase start, still under Soar): queues the unit (SQA, 5 words at 0x22B3F10 + the phase object at 0x22B3F38) and keeps
+    it hidden; PSS (start of that phase) runs SQD: shows each queued unit and lets it come down. A table from another map is
+    dropped without touching its units. A full table falls back to coming down at once.
+  - NEWF now assembles in the gaps 0x600000..0x800000 (0x600000..0x700000 was full).
+- Seen in Eden (log builds 34d540f7 / 24749ed7, nothing saved): after the whirlwind she climbs on her tile for about 1.5 s until
+  she leaves the top of the screen, her ground shadow staying; hidden through the enemy phase (FWX hides for armies 1-3); at the
+  start of the player phase the descent runs (log: FWq at PSS, FWt 3 s later) and she is back on her tile, selectable, Soar
+  usable again on turn 2. Tile and timing logs: unit tile (21,27).
+- Not checked: the descent with the camera right on her (it ran at the left edge of the screen), a Soar unit moved during the
+  descent's 3 s (DTH then snaps to the new tile; not tried), sound.
+- ORDER unchanged (duel_code.py where it was). Non-log build c03ab1ab.
