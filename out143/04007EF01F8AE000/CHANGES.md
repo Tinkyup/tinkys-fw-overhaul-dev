@@ -13432,7 +13432,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   DWD / DWU skipped every full tome, and DWU's "spend" lowered the spent count (gave uses back). Also checked: 0x712260's slot finder
   covers 30 entries (index 0..0x1D), so the 30-slot scans stay. duel_code.py: _LEFT(slot, row, skip) (spent < max, or max 0 = no
   durability) in GVd, DWD and DWU; DWU adds the strikes to +2, capped at max. Tested (log build 05753ccb): forecast Thunder 16 -> 15,
-  FWx found the tome, FWw tome damage, FWz Gale (IID index 0x1E4) spent 0 -> 1.
+  FWx found the tome, FWw tome damage, FWz: item index 0x1E4 (the first tome; taken to be 烈风, name not checked) spent 0 -> 1.
 - Backstab drawn fully again after its next command (seen after Bau Cry in the first run). duel_code.py SHW: 0x820500 (the map
   unit's fade-in, alpha -> 1; called by the unit refresh 0x6C9790 and others) entry 'pacibsp' -> SHW: the original runs (SHO), then
   BGH hides a map unit that still holds SID_[e]FW_隠密[効果] again (0x76E9D0 immediate) and gives a player one the 0.35 ghost. REV
