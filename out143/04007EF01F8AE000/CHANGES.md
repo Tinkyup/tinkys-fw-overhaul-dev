@@ -13213,3 +13213,15 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   spot) a bandit attacked her. Bandits attacked other units both times.
 - Rev Up (Ishmael, The Cavalier): moved 5 spaces, forecast 39 x2 against a bandit at 149 HP; the bandit ended at 61 = +5 per
   hit. Rev Up is not in his menu while the status is held. Spd x1.25 not measured.
+
+## 2026-12-13: Riposte, Repair, Shield Ally get a map effect and sound (Skill.bin 8356d765). Riposte tested in Eden by me
+- Owner: "Ensure all commands have proper on map visual and sound effects". Checked every SID_FW_ command row: Riposte had no
+  発動エフェクト (141) or 発動サウンド (151); Repair and Shield Ally had a sound but no effect. The others had both.
+- p1rec/cmd_fx_1213.py (backup bak_cmdfx/, in place, idempotent): Riposte 141 MartialArts_StatusUP_00 + 151
+  SE_ACT_Gambit_ZOC_Appear; Repair 141 Bmap_StatusUp; Shield Ally 141 MartialArts_StatusUP_00. All are values the base game's
+  Skill.bin uses. Diff against the backup: only these 3 rows.
+- Tested in Eden by me (test-only Job.bin, Sophia with Riposte / Repair / Shield Ally, nothing saved): Riposte plays a gold
+  burst with the 反击架势 banner and ends in about 1 s. Sound not checked (no audio from here). NOT tested: Repair and Shield
+  Ally in game (Shield Ally was greyed out where Sophia stood).
+- First try used Bmap_Stratagem_DefenseA (the formation effect). Not kept.
+- ORDER: after pathcmd4.py.
