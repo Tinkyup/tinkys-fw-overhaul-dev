@@ -13353,3 +13353,14 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   it. After 双持, in the R3 close-up she holds an open tome in front of her with the lance still in her hand.
 - NOT checked: the clips on Caladrius / High Savant themselves (same mechanism, their own W6 idles).
 - ORDER: dw_stance.py after channel_stance.py; code: stance_idle_code.py, closeup_stance_code.py in their usual places.
+
+## Dual Wield: the magic strike only on the unit's own attack (2026-12-13, IPS 7b6ad3c3). Tested in Eden by me (log build a691ad86)
+- Loophole: the owner's rule is that Dual Wield takes effect on the unit's next attack and ends when it attacks. The status is
+  granted when the command is used, and DWD switched strikes for any combat of the holder, so a counter in the enemy phase also
+  got the magic strikes (without using the status up: ATK removes it only for the attacker).
+- duel_code.py DWD: battle side must be 0 (the unit that started the combat; side 1 is the defender, as the Backstab steal code
+  reads it); else the plain weapon strike.
+- Tested in Eden by me (Alexandra, test Job.bin, nothing saved): she used 双持, waited next to the bandits; in the enemy phase a
+  bandit attacked her and she countered (weapon only: no DWD log line for her). Next turn she attacked: strikes 2 and 4 switched to
+  the tome (log: weapon 15, magic 44 / 40 against that bandit); the status ended after that combat.
+- ORDER unchanged.

@@ -548,7 +548,8 @@ NEWF += [('L', 'SQD')] + _P + ['mov x21,x0', 'adrp x22,%#x' % GP, 'add x22,x22,#
 #  Magic = IsMagic 0x7A3FA0 / Res = 0x7A4280: besides the skill cases, the item at [BU+0x2C] (else the equipped slot) has item
 #  row +0x48 (weapon type) 5 or 6 (traced; IID_ファイアー's row has +0x68 1, +0xFA 0x10, so the +0x68 == 5 / +0xFA == 8 test is
 #  another case).
-#  DWD at 0x79770C: the attacker's map unit has SID_[e]FW_双持[効果] and its side already has an odd number of strikes in this
+#  DWD at 0x79770C: only side 0 (the unit that started the combat, so its own attack; a counter in the foe's phase keeps the
+#  plain weapon strikes and does not use the status up), the attacker's map unit has SID_[e]FW_双持[効果] and its side already has an odd number of strikes in this
 #  combat (its 2nd, 4th strike): tome = the first item with row +0x48 5 (6 is not taken: staves are also 'magic' there) in the unit's 30 item slots (unit +0x33C, 8 bytes each), else
 #  IID_ファイアー (Fire); the snapshot is saved, [BU+0x2C] / [BU+0x38] are set to the tome and 0x79EE00 recomputes Atk (+0x50:
 #  Mag + the tome's might). 0x79F290 is not called again (with a borrowed tome it takes the support / cannot-use paths, which give
@@ -560,7 +561,7 @@ DWE_N = 'SID_[e]FW_双持[効果]'
 DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG, before guard_camera CG
 NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
          'mov x19,x0', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (DWT & 0xfff), 'cbz x19,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
-         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0'] + \
+         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0'] + \
         (['mov w9,#0x75', 'mov x10,x21', 'mov w11,w22', 'mov w12,w23', 'ldrb w13,[x19,#0x10]', 'bl {LOG}'] if LOGON else []) + ['cbz w23,{DDv}',
          'ldr x9,[x19,#8]', 'cbz x9,{DDv}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
          'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DDv}',
