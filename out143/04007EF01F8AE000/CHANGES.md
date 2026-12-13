@@ -13561,3 +13561,31 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   (the low-motion part between the draw and the shot), played forward at half speed and back (40 / 52 frames; ends on its first
   frame, no seam). Same base (W4 IdleLoop) and same AnimSet column; AnimSet unchanged.
 - NOT checked: in game, i.e. whether the arrow (attached to the right hand's weapon locator) sits on the string in this pose.
+
+## 2026-12-13 eve: Guard holds the ally's spot all fight; ally placed back and to the side; guard pin off the Dual Wield table; Backstab player unit not hidden (IPS 8eff9278, log build 098d596c). NOT tested in game
+- Owner video 15:04 + Eden log (log build 2f3ca4cc): "the ally and guard unit are overlapping ... enemies still don't walk up
+  seamlessly"; "also backstab still shows unit as invisible". Then: "What if Tobias was guarding a melee ally? Would the ally
+  counterattacking clip through Tobias model? ... It needs to apply everywhere as long as it's a class that can use guard".
+- Log, fight 2: foe x 62.5, ally 57.5, guard tile 52.5 (behind the ally). Pin 47.5 (10 back) but the ally was held at 50.93 (her
+  position is clamped by something, not traced). First guard: the guard at 57.49 (the spot); second guard: at 51.1. HD (the
+  ActionWaitCoGuard finish hook) set every guard step's destination = the ally's CURRENT position + SHD toward the foe, so after the
+  ally moved back the guard walked to her (the overlap), and the next run-up (HAP) went there.
+- shield_scene_code.py (backup p1rec/shield_scene_code.before_pinmove.py):
+  - ORIG (new, 0x22B3DD8): MPL stores the ally's spot when the pre-place runs. HD: with the pre-place flag set, the destination is
+    ORIG, so the guard ends every strike of the scene on that spot.
+  - The ally goes BACK 6 and SIDE 6 to the side (perpendicular (-dz, dx) of ally -> foe), 8.5 from the spot, instead of 10 straight
+    back, so her own melee run to the foe and the foe's run to the guard pass beside him (owner's melee-ally question; not seen).
+  - PIN moved from 0x22B3F48 to 0x22B3DC0: 0x22B3F48..0x22B3F58 is duel_code.py's Dual Wield table DWT, so a guard fight overwrote
+    DWT and Dual Wield the pin. 0x22B3DC0..0x22B3E00 is used by no script (grep of p1rec/*.py). MA reads PLG directly (was PIN - 4).
+  - HD moved to its own window 0x800000-0x900000 (the 0x1000000 window is full).
+  - Nothing in the guard code is tied to a unit, class or map: it keys on the Guard command's statuses (盾 / 護 markers, duel_code.py)
+    and the battle's slot layout (main 0 / 1, partner 2 / 3).
+- duel_code.py (backup /tmp/dc.bak9): Backstab, player army (0): no fade-out at all, neither at the grant (GV) nor at phase start
+  (FXP) nor on the re-hide after a refresh (BGH) (_phide). The alpha 1.0 set after the hide left the model hidden (owner). Other
+  armies are hidden as before; targeting unchanged (TF / INV).
+- Build note (found while fixing): a code script that fails after its first wr(RECS) leaves the IPS without its own records; the
+  next run of an earlier script can then take those gaps, and the failed script's written.json later pops the other script's
+  records (the 73fd6339 corruption). After any failed code script, restore the IPS and every bak_*/written.json from git first.
+- Shipped IPS 8eff9278 (built twice in a row with a log build between: the same md5); 0 shared addresses between duel, shield and
+  stance written.json; package.sh release rc 0, 4 x "problems [] 0".
+- NOT tested: all of it in game; a melee ally's counter run beside the guard; whether the side spot is clamped as the back spot was.

@@ -494,7 +494,7 @@ NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]'
       _hdS('SID_[e]FW_双持[効果]', 1) + ['cmp w20,w1', 'b.eq {GVd}'] + \
       _hdS(BSE_N, 1) + ['mov w21,#1', 'cmp w20,w1', 'b.eq {GV1}'] + _hdS(SOE_N, 1) + ['mov w21,#0', 'cmp w20,w1', 'b.ne {GVo}',
       ('L', 'GV1'), 'bl {PHG}', 'cbnz w21,{GV2}', 'adrp x9,%#x' % GP, 'ldr x8,[x9,#%#x]' % (SQP & 0xfff), 'cbz x8,{GVq}', 'mov x0,x8', ('L', 'GVq'), 'mov x1,x19', 'mov w2,#1', 'bl {SMV}'] + (['mov x22,x0', 'mov w9,#0x73', 'mov x10,x22', 'mov x11,x19', 'ldrsb w12,[x19,#0x248]', 'ldrsb w13,[x19,#0x249]', 'bl {LOG}', 'mov x0,x22'] if LOGON else []) + ['cbnz x0,{GVo}',
-      'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', 'b {GVo}', ('L', 'GV2'), 'mov x1,x19',
+      'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', 'b {GVo}', ('L', 'GV2')] + army(22, 19) + ['cbz w22,{GVo}', 'mov x1,x19',
       'adrp x2,%#x' % (SHADOW_START & ~0xfff), 'add x2,x2,#%#x' % (SHADOW_START & 0xfff), 'mov w3,#1', 'mov x22,x0', 'bl @0x76e9d0'] + \
       (['mov w9,#0x68', 'mov x10,x22', 'mov x11,x19', 'mov w12,w21', 'mov w13,w20', 'bl {LOG}'] if LOGON else []) + ['b {GVo}',
       # GVd (2026-12-13, owner: Dual Wield "should let you then select which weapon and magic"; picked option: equip the tome, then
@@ -522,13 +522,18 @@ NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) +
 #  below 1 with a dot pattern, seen at 0.35 and 0.6 in Eden): the alpha is now 1.0, so the player's own hidden unit looks normal. Other armies stay fully hidden. The enemy AI does not use the model (TF / INV decide).
 def _ghost(sk): return army(22, 19) + ['cbnz w22,{%s}' % sk, 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{%s}' % sk, 'ldr x8,[x8,#0x18]', 'movz w9,#0x3f80,lsl #16',
                         'fmov s0,w9', 'fmov s1,w9', 'blr x8', ('L', sk)]
+# 2026-12-13 eve (owner, after the alpha 1.0 build: "backstab still shows unit as invisible"): setting the alpha after the hide
+#  does not bring the model back at 1.0 (0.35 / 0.6 showed a dithered ghost; 1.0 apparently leaves the hidden state, not traced).
+#  The player's own Backstab unit (army 0) is now simply not hidden on the map (no fade-out); other armies are hidden as before.
+#  Targeting is unchanged (TF / INV).
+def _phide(sk): return army(22, 19) + ['cbz w22,{%s}' % sk] + _fade('xzr', 19, None, 1) + [('L', sk)]
 NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
       _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
       ['cbnz w22,{FX3}', 'mov x0,x19', 'bl {SQA}', 'cbnz w0,{FX4}', 'bl {PHG}', 'mov x23,x0', 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0',
        'mov x0,x23', 'mov x1,x19', 'mov w2,#0', 'bl {SMV}', 'b {FX4}',
        ('L', 'FX3'), 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', ('L', 'FX4')] + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,w22', 'mov w13,#2', 'bl {LOG}'] if LOGON else []) + ['b {FXo}', ('L', 'FX2')] + \
-      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (REV & 0xfff)] + _fade('xzr', 19, None, 1) + _ghost('GHn') + \
+      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (REV & 0xfff)] + _phide('GHn') + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,#1', 'mov w13,#1', 'bl {LOG}'] if LOGON else []) + [('L', 'FXo')] + _E
 # SHW (2026-12-13, owner: "Backstab loses invisibility when used fortuna blessing"; seen in Eden: after its next command the
 #  Backstab holder was drawn fully again): 0x820500(unit, s0) is the map unit's fade-in (alpha to 1 over s0; called by the unit
@@ -540,8 +545,7 @@ SHWB = [('L', 'SHO'), 'pacibsp', 'b @0x820504',
          'ldp x29,x30,[sp],#0x20', 'ret']
 SHWB += [('L', 'BGH')] + _P + ['mov x19,x0', 'cbz x19,{BGo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{BGo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{BGo}',
          'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {BGo}'] + \
-        _hdS(BSE_N, 1) + ['cbz w1,{BGo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BGo}'] + _fade('xzr', 19, None, 1) + \
-        _ghost('BGn') + \
+        _hdS(BSE_N, 1) + ['cbz w1,{BGo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BGo}'] + _phide('BGn') + \
         (['mov w9,#0x68', 'mov x10,#1', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BGo')] + _E
 # 2026-12-13 Soar flight (owner: rise on its own tile until out of view, come down at the end of the enemy phase).
 #  SMV(x0 = parent proc or 0, x1 = unit, w2 = 1 up / 0 down) -> x0 = the ProcUnitTranslate made, or 0. It makes a vanilla
