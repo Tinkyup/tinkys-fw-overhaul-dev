@@ -13188,3 +13188,28 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   menu with no foe in range), the slow rider. NOT built yet: Backstab's weapon steal on a kill and its reappear effect, the Soar
   fly-up / fly-down map animation, the Rev Up mount animation, Dual Wield.
 - ORDER: pathcmd4.py after cmd_classes_1213.py; code: repair_hammer_code.py, duel_code.py in their usual places.
+
+## 2026-12-13: Backstab steals the foe's weapon on a kill (IPS 40bf5158). Partly tested in Eden by me
+- Owner: "steals enemy's equipped weapon if enemy falls from backstab".
+- duel_code.py ATK (0x79A808, after the attacker's after-combat event): when the attacker still holds SID_[e]FW_隠密[効果]
+  and the side 1 unit (battle +0x320; the battle is 0x79A6C0's x19) has HP <= 0 (HP is written before 0x79AB20 calls
+  0x79A6C0), the attacker gets that unit's equipped weapon: u16 Item index at unit +0x7A0 (as 0x7EC58C reads it), row
+  [[0x22099F8]+0x40][index].
+  - A free slot among the 6 weapon / item slots (unit +0x33C, 8 bytes each; 0x715100 uses only these for weapons): the game's
+    row-item add 0x6D3F40(unit, row, 0, 0), as the map-row builder calls it.
+  - All 6 full (0x715100 then stores nothing): to the convoy, as 0x715640 hands a slot over: 0x8A25C0([[[0x216AFB8]]+8],
+    &record, 1), x8 = 8-byte result; record = index | 1 << 32 (0x6D3F40's form).
+- Tested in Eden by me (test-only Job.bin, Sophia with Backstab, nothing saved; a --log build): the attack showed Crit 100%,
+  the Ranger (Da Mina Sword) fell, the log line had status 1, foe HP 0, Item index 5 = IID_ダ・ミナの剣. Sophia's 6 slots were
+  full: the first build (0x6D3F40 only) gave her nothing; the second took the convoy call (logged). NOT seen: the sword in the
+  convoy (no convoy screen in battle), a steal into a free slot.
+- Also seen in Eden this run: Backstab's forecast Crit 100%; the hidden Sophia was not attacked for two enemy phases.
+- Found: Bau Cry / War Cry also pass the attacker's after-combat event, so using one ends Backstab's status (Sophia had both on
+  the test Job.bin only; no shipped class has both). Left as is.
+
+## 2026-12-13: Path commands, more Eden results (no file change)
+- Bau Cry (Sophia, test Job.bin): shows in the menu with foes in range; 2 bandits got the Confusion icon. Str% not measured.
+- Soar (Alexandra, Celestial Trooper): not attacked in the enemy phase while soaring; the next enemy phase (Soar over, same
+  spot) a bandit attacked her. Bandits attacked other units both times.
+- Rev Up (Ishmael, The Cavalier): moved 5 spaces, forecast 39 x2 against a bandit at 149 HP; the bandit ended at 61 = +5 per
+  hit. Rev Up is not in his menu while the status is held. Spd x1.25 not measured.

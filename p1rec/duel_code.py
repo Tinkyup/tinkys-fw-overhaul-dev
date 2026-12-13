@@ -389,7 +389,27 @@ CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}'] + _hdS('SID_[e]FW_�
        ('L', 'RSa'), 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', 'subs w20,w20,#1', 'b.ne {RSa}',
        ('L', 'RSo')] + _E
 # ATK at 0x79A808 (x0 = attacker, x1 = &event 0x40)
-CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'bl @0x6d09c0', 'mov w20,w0', 'cbz x19,{AKo}'] + \
+#  Backstab steal (owner: "steals enemy's equipped weapon if enemy falls from backstab"): when the attacker still holds
+#  SID_[e]FW_隠密[効果] and the side 1 unit (battle +0x320; the battle is 0x79A6C0's x19 = the caller's x19, saved by _P at
+#  [sp,#0x10]) is at HP <= 0 (the HP loop runs before 0x79AB20 calls 0x79A6C0), the attacker gets a copy of that unit's
+#  equipped weapon (u16 Item index at unit +0x7A0, as 0x7EC58C reads it; row = [[0x22099F8]+0x40][index]) through the
+#  game's own row-item add 0x6D3F40(unit, row, 0, 0) (the map-row builder's call, 0x6D7CF4; puts it in the inventory
+#  unit +0x33C via 0x715100). The 6 slots full (0x715100 stores nothing then): the weapon goes to the convoy.
+CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0', 'mov w20,w0', 'cbz x19,{AKo}'] + \
+      _hdS('SID_[e]FW_隠密[効果]', 1) + ['cbz w1,{AKs}', 'mov x0,x19', 'bl {HASF}'] + \
+      (['mov w10,w0', 'mov x11,#0', 'mov w12,#0', 'mov w13,#0', 'cbz x23,{AKL}', 'ldr x11,[x23,#0x320]', 'cbz x11,{AKL}', 'ldrsh w12,[x11,#0x1ec]',
+        'ldrh w13,[x11,#0x7a0]', ('L', 'AKL'), 'mov w9,#0x42', 'bl {LOG}', 'mov w0,w10'] if LOGON else []) + ['cbz w0,{AKs}', 'cbz x23,{AKs}',
+      'ldr x22,[x23,#0x320]', 'cbz x22,{AKs}', 'cmp x22,x19', 'b.eq {AKs}', 'ldrsh w8,[x22,#0x1ec]', 'cmp w8,#0', 'b.gt {AKs}',
+      'ldrh w8,[x22,#0x7a0]', 'cbz w8,{AKs}', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{AKs}', 'ldr x9,[x9,#0x40]', 'cbz x9,{AKs}',
+      'ldr x1,[x9,x8,lsl #3]', 'cbz x1,{AKs}', 'mov x24,x1', 'mov w21,w8', 'add x9,x19,#0x33c', 'mov w10,#0',
+      ('L', 'AKf'), 'add x12,x9,w10,uxtw #3', 'ldrh w11,[x12]', 'cbz w11,{AKad}', 'add w10,w10,#1', 'cmp w10,#6', 'b.lo {AKf}',
+      # the 6 weapon / item slots are full (0x715100 then stores nothing): to the convoy as 0x715640 hands a slot over,
+      # 0x8A25C0([[[0x216AFB8]]+8], &record, 1) with x8 = an 8-byte result; record = Item index | 1 << 32 (0x6D3F40's form)
+      'adrp x9,0x216a000', 'ldr x9,[x9,#0xfb8]', 'cbz x9,{AKs}', 'ldr x9,[x9]', 'cbz x9,{AKs}', 'ldr x0,[x9,#8]', 'cbz x0,{AKs}',
+      'mov x10,#1', 'lsl x10,x10,#32', 'orr x10,x10,x21', 'str x10,[sp,#0x50]', 'add x1,sp,#0x50', 'mov w2,#1', 'add x8,sp,#0x58',
+      'bl @0x8a25c0'] + (['mov w10,w0', 'ldr x11,[sp,#0x58]', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x43', 'bl {LOG}'] if LOGON else []) + ['b {AKs}',
+      ('L', 'AKad'), 'mov x0,x19', 'mov x1,x24', 'mov w2,#0', 'mov w3,#0', 'bl @0x6d3f40',
+      ('L', 'AKs')] + \
       sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]')], []) + [
       ('L', 'AKo'), 'mov w0,w20'] + _E
 CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
@@ -400,6 +420,7 @@ if LOGON or SLOG:
     GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000); labels0, code0 = GA0.assemble(C0)
     _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
     C = _f(C); C2 = _f(C2)
+if LOGON: CF = _f(CF)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP)\}', lambda m: '@%#x' % labelsF[m.group(1)], x) for x in C]
 GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
