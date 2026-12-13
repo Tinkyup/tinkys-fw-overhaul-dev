@@ -11,7 +11,7 @@ sys.path.insert(0, '/home/claude/p1rec')
 from pathcmd3_common import *
 X = Build('baucryfx'); S = X.S
 assert X.sf[141] == '発動エフェクト'
-FX = {'SID_FW_竜哮': 'Onslaught_Bmap_Dragon_MiasmaBreath_A'}
+FX = {'SID_FW_竜哮': 'Onslaught_Bmap_SandWorm_Breath'}
 for k, e in FX.items():
     X.st(k, 141, e)
 X.save()

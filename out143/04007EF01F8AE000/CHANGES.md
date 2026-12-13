@@ -13486,3 +13486,11 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   attack on Sophia went to Tobias (MISS), Sophia 80/80. Log: FWf (SBF gave 盾 back), FWS with the guard found, FWr at turn 3 start.
 - NOT tested: two pairs at once, a Fortuna rewind across the command.
 - ORDER unchanged. Shipped build IPS 0347b7f3; package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Bau Cry: sand blast instead of the purple breath (Skill.bin 054847f3). Tested in Eden by me (test Job.bin; nothing saved)
+- Owner: "bau cry effect is too purple".
+- p1rec/baucry_fx.py: SID_FW_竜哮 141 -> Onslaught_Bmap_SandWorm_Breath (SID_大砂塵's breath; was Onslaught_Bmap_Dragon_MiasmaBreath_A).
+  Same backup bak_baucryfx/; diff against it: only that cell. pathcmd5.py re-run afterwards (its Job check unchanged).
+- Tested in Eden (Dante, Bau Cry toward the thieves on the bridge): a brown dust cloud sweeps from her across the cone.
+  Screenshots project files fx_1213pm/1_baucry_sand_start.jpg, 2_baucry_sand_cone.jpg.
+- package.sh release rc 0, 4 x "problems [] 0".
