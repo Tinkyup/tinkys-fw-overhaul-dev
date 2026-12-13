@@ -171,14 +171,17 @@ C2 = [('L', 'TFA'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#
       ('L', 'TA2'), ('L', 'TA1'), 'mov w0,#1',
       ('L', 'TAo')] + TLOG + ['ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- PH: 0x6E0DC0 entry
-C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]',
+C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]',
       # Shield Ally: a shielder left at 0 HP that no death sequence took (pending, set by CM) gets 1 HP back
       'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x10,[x9,#0x20]', 'cbz x10,{PHn}', 'str xzr,[x9,#0x20]', 'ldrsh w11,[x10,#0x1ec]',
       'cmp w11,#0', 'b.gt {PHn}', 'mov w11,#1', 'strh w11,[x10,#0x1ec]', ('L', 'PHn'),
       'ldrb w1,[x1]', 'bl {DP}',
       'ldp x0,x1,[sp,#0x10]', 'ldrb w1,[x1]', 'bl {RVP}',   # 2026-12-13 Rev Up: phase-start position
       'ldp x0,x1,[sp,#0x10]', 'ldrb w1,[x1]', 'bl {FXP}',   # 2026-12-13 Backstab / Soar: hidden / shown on the map
-      'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'pacibsp', 'b @0x6e0dc4']
+      # 2026-12-13 Shield Ally turn 2 (owner: "in turn 2 the guarding does not work anymore"): the original runs as a call, then PHX
+      'ldp x0,x1,[sp,#0x10]', 'bl {PHO}', 'str x0,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'bl {PHX}', 'ldr x0,[sp,#0x20]',
+      'ldp x29,x30,[sp],#0x30', 'ret',
+      ('L', 'PHO'), 'pacibsp', 'b @0x6e0dc4']
 # ---- DP(x0 unit, w1 phase army)
 C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
       'mov x19,x0', 'mov w20,w1', 'cbz x19,{Do}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Do}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Do}',
@@ -219,7 +222,7 @@ C += [('L', 'GS'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'cmp w21,w22', 'b.eq {GSa}', 'add w9,w21,w22', 'cmp w9,#3', 'b.ne {GSd}', 'mul w10,w21,w22', 'cbnz w10,{GSd}', ('L', 'GSa'),
       'mov x0,x19', 'bl {SM}', 'cmp w0,#16', 'b.lo {GSd}', 'mov x0,x20', 'bl {SM}', 'cmp w0,#16', 'b.lo {GSd}', 'mov x22,x1', 'mov w21,#0',
       ('L', 'GSk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}',
-      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {GSd}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'mov w0,w21', 'mov x1,x19', 'bl {GST}', 'b {GSd}',
       ('L', 'GSn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {GSk}',
       ('L', 'GSd')] + (['mov w10,w21', 'mov x11,x19', 'mov x12,x20', 'mov w13,#0', 'mov w9,#0x67', 'bl {LOG}'] if SLOG else []) + ['ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'b {Gorig}']
 # SB: 0x794A84 (2nd word of the battle run 0x794A80; the 1st is aura_refresh_code's hook, which returns here) (battle run; sides 0 / 1 set). x0 = battle, sides at +0x10 + n*0x2F8.
@@ -235,7 +238,7 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov w24,#1', 'ldr x0,[x19,#0x28]', 'bl {RVS}', ('L', 'SBh0'),   # 2026-12-13 Rev Up: Atk + spaces moved (RVS)
       ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
-      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'ldr x1,[x21,#0x18]', 'bl {FINDA}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
+      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'ldr x1,[x21,#0x18]', 'bl {FINDA}', 'cbnz x0,{SBf}', 'ldr x0,[x21,#0x18]', 'bl {SBF}', 'cbz x0,{SBc}', ('L', 'SBf'), 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
       'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
       ('L', 'SBc'), 'cbnz w24,{SBk}', 'mov x23,#0', ('L', 'SBk'), ] + (['ldr x0,[x21,#0x18]', 'mov w13,#0xff', 'cbz x0,{SBl}', 'bl {SM}', 'mov w13,w0', ('L', 'SBl'), 'cmp w13,#16', 'b.hs {SBl2}', 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'orr w13,w13,w9,lsl #8', 'orr w13,w13,w20,lsl #16', 'orr w13,w13,w24,lsl #20', 'ldr x10,[x21,#0x18]', 'mov x11,x23', 'mov x12,x8', 'mov w9,#0x53', 'bl {LOG}', ('L', 'SBl2')] if SLOG else []) + ['ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
 
@@ -722,13 +725,61 @@ NEWE = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN
 if LOGON: NEWE = _f(NEWE)
 # NEWE: 2026-12-13 moved to 0x1700000.. (0x1000000.. had 199 words and a 3 MB hole); GAF / GA2 skip its gaps
 GAE = fwsw.make_gaps2(gapasm)(0x1700000, 0x1800000); labelsE, codeE = GAE.assemble(NEWE); assert not set(codeE) & set(code0); code0.update(codeE); labelsN.update(labelsE)
+# ---- PHX(x0 unit, x1 &phase army) (SHWB window; called by PH), after the game's status tick at the unit's own phase start: Shield Ally markers (印, 盾1..8,
+# 護1..8; 周期 03 寿命 1) still held are removed. Eden 2026-12-13 (log build, Tobias guards Sophia on turns 1 and 2): at turn 2 Tobias
+# held no 盾 marker but Sophia still held 護1 (FWS SM 8) and the command's 印 grant never reached GR, so GS paired nobody and the
+# enemy hit Sophia for 32. Why the tick left Sophia's markers is NOT traced.
+# Handles from HC's cache (G + 0x44: 盾1..8, 護1..8; valid once +0x84 is set, which any grant through GR does first).
+PHB = [('L', 'PHX')] + _P + ['mov x19,x0', 'cbz x19,{PXo}', 'ldrb w20,[x1]', 'ldr x8,[x19,#0x188]', 'cbz x8,{PXo}'] + army(21, 19) + [
+         'cmp w20,w21', 'b.ne {PXo}', 'str wzr,[sp,#0x50]', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % O, 'ldr w8,[x22,#0x84]', 'cbz w8,{PXo}',
+         'add x22,x22,#0x44', 'mov w21,#0',
+         ('L', 'PXl'), 'ldr w8,[x22,w21,uxtw #2]', 'cbz w8,{PXn}', 'str w8,[sp,#0x58]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x58', 'bl @0x8534f0',
+         'and w0,w0,#1', 'cbz w0,{PXn}', 'ldr w8,[x22,w21,uxtw #2]', 'str w8,[sp,#0x58]', 'mov x0,x19', 'add x1,sp,#0x58', 'bl @0x6ccb40',
+         'ldr w8,[sp,#0x50]', 'mov w9,#1', 'lsl w9,w9,w21', 'orr w8,w8,w9', 'str w8,[sp,#0x50]',
+         ('L', 'PXn'), 'add w21,w21,#1', 'cmp w21,#16', 'b.lo {PXl}'] + _hdS('SID_[e]FW_盾の守り[印]', 22) + [
+         'cbz w22,{PXg}', 'str w22,[sp,#0x58]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x58', 'bl @0x8534f0', 'and w0,w0,#1', 'cbz w0,{PXg}',
+         'str w22,[sp,#0x58]', 'mov x0,x19', 'add x1,sp,#0x58', 'bl @0x6ccb40', 'ldr w8,[sp,#0x50]', 'orr w8,w8,#0x10000', 'str w8,[sp,#0x50]',
+         ('L', 'PXg')] + (['ldr w11,[sp,#0x50]', 'cbz w11,{PXo}', 'mov x10,x19', 'mov w12,w20', 'ldrsh w13,[x19,#0x1ec]', 'mov w9,#0x72', 'bl {LOG}'] if (SLOG and LOGON) else []) + [
+         ('L', 'PXo')] + _E
 # SHWB (2026-12-13): own window 0x1500000.. (0x600000.. NEWF and 0x1600000.. C2 are full); with --log, C0's words there are skipped
 SHWB = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in SHWB])
 if LOGON: SHWB = _f(SHWB)
 GAS = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); GAS.G = [g for g in GAS.G if not any(g <= x < g + 4 * GAS.cap[g] for x in code0)]
 labelsS, codeS = GAS.assemble(SHWB); assert not set(codeS) & set(code0); code0.update(codeS); labelsN.update(labelsS)
+# PHB (2026-12-13, PHX): first of these 1 MB windows with room (outside C and SHWB, which are full)
+# ---- Shield Ally pair table (2026-12-13, owner: "Have you tested guarding on turn 2 ?"). Eden, log build, only Tobias and Sophia,
+# turn 2: Tobias guards Sophia, an enemy attacks Tobias, he kills it and reaches Lv 100; afterwards he no longer holds his 盾 marker
+# (SB: Sophia holds 護1, FINDA finds no guard) and the next attack hits Sophia for 32. The removal is NOT in the combat-log REM
+# (0x79A85C: a test hook there logged no removal) and was NOT traced further. So GS records the shielder of pair k (k < 6) in TBL, and when FINDA
+# finds no 盾k holder, SB asks SBF: the recorded shielder still guards if he is alive on the map, not hostile to the defender and
+# next to it; he gets his 盾k marker back (for GH / CM / CG).
+TBL = 0x22b3fd0; assert REV + 8 <= TBL and TBL + 6 * 8 <= 0x22b4000 and TBL & ~0xfff == GP
+STB = [('L', 'GST'), 'cmp w0,#6', 'b.hs {GTo}', 'adrp x8,%#x' % GP, 'add x8,x8,#%#x' % (TBL & 0xfff), 'str x1,[x8,w0,uxtw #3]', ('L', 'GTo'), 'ret']
+STB += [('L', 'SBF')] + _P + ['mov x19,x0', 'mov x20,#0', 'cbz x19,{SFo}', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % O, 'ldr w8,[x22,#0x84]',
+        'cbz w8,{SFo}', 'mov w21,#0',
+        ('L', 'SFl'), 'add w8,w21,#25', 'ldr w8,[x22,w8,uxtw #2]', 'cbz w8,{SFn}', 'str w8,[sp,#0x58]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x58',
+        'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{SFk}',
+        ('L', 'SFn'), 'add w21,w21,#1', 'cmp w21,#6', 'b.lo {SFl}', 'b {SFo}',
+        ('L', 'SFk'), 'adrp x8,%#x' % GP, 'add x8,x8,#%#x' % (TBL & 0xfff), 'ldr x20,[x8,w21,uxtw #3]', 'cbz x20,{SFo}', 'cmp x20,x19', 'b.eq {SFz}',
+        'ldr x8,[x20,#0x188]', 'cbz x8,{SFz}', 'ldrb w8,[x20,#0x828]', 'cbz w8,{SFz}', 'ldrsh w8,[x20,#0x1ec]', 'cmp w8,#0', 'b.le {SFz}'] + \
+       army(23, 19) + army(24, 20) + hostile(23, 24, 'SFa') + ['b {SFz}', ('L', 'SFa'),
+        'ldrsb w9,[x19,#0x248]', 'ldrsb w10,[x20,#0x248]', 'subs w9,w9,w10', 'cneg w9,w9,mi', 'ldrsb w10,[x19,#0x249]', 'ldrsb w11,[x20,#0x249]',
+        'subs w10,w10,w11', 'cneg w10,w10,mi', 'add w9,w9,w10', 'cmp w9,#1', 'b.hi {SFz}',
+        'add w8,w21,#17', 'ldr w8,[x22,w8,uxtw #2]', 'str w8,[sp,#0x58]', 'mov x0,x20', 'add x1,sp,#0x58', 'bl @0x6cc220'] + \
+       (['mov x10,x19', 'mov x11,x20', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x66', 'bl {LOG}'] if (SLOG and LOGON) else []) + ['b {SFo}',
+        ('L', 'SFz'), 'mov x20,#0',
+        ('L', 'SFo'), 'mov x0,x20'] + _E
+for _B in (PHB, STB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
+    _B = far(_B)
+    if LOGON: _B = _f(_B)
+    codeP = None
+    for _lo in (0x1000000, 0x1300000, 0xf00000, 0x1100000, 0x1200000, 0x1400000, 0x1500000, 0x800000, 0x900000, 0x700000, 0x600000):
+        GAP = fwsw.make_gaps2(gapasm)(_lo, _lo + 0xff000); GAP.G = [g for g in GAP.G if not any(g <= x < g + 4 * GAP.cap[g] for x in code0)]
+        try: labelsP, codeP = GAP.assemble(_B); break
+        except IndexError: continue
+    assert codeP is not None and not set(codeP) & set(code0); code0.update(codeP); labelsN.update(labelsP)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
-C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
+C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB of gaps
 GA = fwsw.make_gaps2(gapasm)(0xa00000 if SLOG else 0xb00000, 0x1000000)
 if SLOG: GA.G = [g for g in GA.G if not any(g <= x < g + 4 * GA.cap[g] for x in code0)]

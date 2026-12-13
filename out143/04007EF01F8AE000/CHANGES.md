@@ -13445,3 +13445,26 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Bau Cry used by a Backstab holder: the unit was shown and an enemy then attacked it. Bau Cry counts as its attack here (BSV / ATK
   path); left as is, NOT confirmed with the owner.
 - ORDER unchanged (duel_code.py in its usual place). Shipped build: IPS c25ce650; package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Shield Ally holds through turn 2 when the shielder kills and levels up (IPS 8d9e618c). Tested in Eden by me (log build 5fedc1a0; nothing saved)
+- Owner: "you did NOT fix the guard issue where in turn 2 the guarding does not work anymore"; "Only deploy Tobias and Sophia".
+- Reproduced with only Tobias and Sophia deployed (shipped IPS c25ce650, Fortuna history): turn 1 the hit on Sophia did 0;
+  turn 2 (Sophia heals, Tobias 守护 again) Tobias killed a thief in enemy phase 2, reached Lv 100 and learned 荣耀·大招, then the
+  next thief hit Sophia for 32. Log builds: after that kill / level-up Tobias no longer held 盾1 while Sophia still held 護1
+  (FWS SM=8, guard 0). In one run Sophia's turn-1 markers also outlived turn 1, so the turn-2 印 re-grant did nothing.
+- Cause: the 盾 marker is removed somewhere in the kill / level-up / skill-learn path. The exact remover is NOT traced. Not the
+  combat commit's type-0x0F REM (a hook skipping REM of shield markers at 0x79A85C logged nothing and was removed). The level-up
+  skill grants (FWg 0x89 / 0x8a / 0x8b, lr 0x818c4f60) come right before it in the log.
+- duel_code.py:
+  - GS stores the pair: GST(k, shielder) -> TBL 0x22B3FD0 + 8k (k < 6, 6 x 8 bytes after REV, inside the globals page).
+  - SB: when FINDA finds no adjacent 盾k holder, SBF looks up the defender's 護k, takes TBL[k] and checks it is not the defender,
+    on the map, alive, not hostile and at distance <= 1; then it re-adds 盾k to the shielder and uses him as the guard (log FWf).
+  - PH now calls the original phase-start tick as a function, then PHX: at the unit's own phase start any 盾1-8 / 護1-8 (HC cache)
+    and 印 still held are removed (log FWr). So markers never outlive their turn.
+  - The new blocks (PHB, STB) sit outside the C window (0x800000.. in this build).
+- Tested in Eden (log build 5fedc1a0, Tobias + Sophia only, inputs as above): turn 1 NO DAMAGE on Sophia; turn 2 Tobias killed a
+  thief, Lv 100, learned 荣耀·大招; the next thief's attack on Sophia showed NO DAMAGE, Sophia 80/80. Log: FWf (shield restored to
+  Tobias), FWS guard found, FWH; at turn 3 start FWr removed Tobias's leftover marker. Screenshots: project files guard_t2_fix_1213/.
+- NOT tested: more than 6 guard pairs at once (pairs 7-8 have no table slot and fall back to the old behaviour); the pre-place /
+  10-back scene with this build.
+- ORDER unchanged (duel_code.py in its usual place). Shipped build: IPS 8d9e618c; package.sh release rc 0, 4 x "problems [] 0".
