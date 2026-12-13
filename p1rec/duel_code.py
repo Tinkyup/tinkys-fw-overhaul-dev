@@ -538,6 +538,70 @@ NEWF += [('L', 'SQD')] + _P + ['mov x21,x0', 'adrp x22,%#x' % GP, 'add x22,x22,#
          'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0', 'mov x0,x21', 'mov x1,x19', 'mov w2,#0', 'bl {SMV}'] + \
         (['mov w9,#0x71', 'mov x10,x19', 'mov x11,x0', 'mov w12,w20', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [
          ('L', 'SQn'), 'add x20,x20,#1', 'cmp x20,#5', 'b.lo {SQl}'] + _E
+# DWD / DWI (2026-12-13, Dual Wield: "attack with the weapon first, then follow up with magic"). Traced in the combat
+#  simulation 0x7962C0: each strike's damage is 0x7A6970(attacker battle unit) at 0x79770C, read from the attacker's top stat
+#  snapshot (deque [BU+0x88], index [BU+0xA0] + [BU+0xA8] - 1, 0xF4 bytes). The snapshot is filled once per combat by
+#  0x79EE00(BU) (Atk +0x50 = 0x6E0410(unit, IsMagic(BU), might...): Str or Mag, the weapon's might from the item [BU+0x2C])
+#  and 0x79F290(BU) (damage +0: Atk against the foe's Def or Res, Res when 0x7A4280(BU): weapon row [BU+0x38] kind +0x68 == 5
+#  and +0xFA == 8, the same test as IsMagic 0x7A3FA0). Both only write the snapshot. The strike's battle-log entry (0x7AB860
+#  at 0x797964; +2 side, +4 type 3 / 4 = strike, +8 item index) takes its item from [BU+0x38] at 0x797970.
+#  Magic = IsMagic 0x7A3FA0 / Res = 0x7A4280: besides the skill cases, the item at [BU+0x2C] (else the equipped slot) has item
+#  row +0x48 (weapon type) 5 or 6 (traced; IID_ファイアー's row has +0x68 1, +0xFA 0x10, so the +0x68 == 5 / +0xFA == 8 test is
+#  another case).
+#  DWD at 0x79770C: the attacker's map unit has SID_[e]FW_双持[効果] and its side already has an odd number of strikes in this
+#  combat (its 2nd, 4th strike): tome = the first item with row +0x48 5 (6 is not taken: staves are also 'magic' there) in the unit's 30 item slots (unit +0x33C, 8 bytes each), else
+#  IID_ファイアー (Fire); the snapshot is saved, [BU+0x2C] / [BU+0x38] are set to the tome and 0x79EE00 recomputes Atk (+0x50:
+#  Mag + the tome's might). 0x79F290 is not called again (with a borrowed tome it takes the support / cannot-use paths, which give
+#  0: seen in Eden): the strike's base damage +0 = the weapon's base + (magic Atk - weapon Atk) - (foe Res - foe Def), foe Def /
+#  Res = the other side's snapshot +0xB0 / +0xC0 (0x79F290's choice by 0x7A4280); at least 0. The damage is read (0x7A6970, the
+#  weapon's multipliers kept), then the item and the snapshot are put back. DWT = this BU + the tome row, for DWI.
+#  DWI at 0x797970 ('ldr x8, [x27, #0x38]', the log entry's item): DWT's BU -> the tome row (once), else the original load.
+DWE_N = 'SID_[e]FW_双持[効果]'
+DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG, before guard_camera CG
+NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
+         'mov x19,x0', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (DWT & 0xfff), 'cbz x19,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
+         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0'] + \
+        (['mov w9,#0x75', 'mov x10,x21', 'mov w11,w22', 'mov w12,w23', 'ldrb w13,[x19,#0x10]', 'bl {LOG}'] if LOGON else []) + ['cbz w23,{DDv}',
+         'ldr x9,[x19,#8]', 'cbz x9,{DDv}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
+         'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DDv}',
+         ('L', 'DDl'), 'cbz x10,{DDd}', 'ldrb w14,[x13,#4]', 'sub w14,w14,#3', 'cmp w14,#1', 'b.hi {DDn}', 'ldrb w14,[x13,#2]', 'cmp w14,w11',
+         'cinc w12,w12,eq', ('L', 'DDn'), 'add x13,x13,#0x40', 'sub x10,x10,#1', 'b {DDl}',
+         ('L', 'DDd')] + (['mov w22,w12', 'mov w9,#0x76', 'ldr x10,[x19,#0x18]', 'mov w11,w12', 'ldrb w12,[x19,#0x10]', 'mov x13,x19', 'bl {LOG}', 'mov w12,w22'] if LOGON else []) + [
+         'and w12,w12,#1', 'cbz w12,{DDv}',
+         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'mov w10,#0',
+         ('L', 'DDs'), 'add x13,x21,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DDs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DDs2}',
+         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', 'mov x20,x14', 'b {DDf}',
+         ('L', 'DDs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DDs}'] + mov64(8, fnv('IID_ファイアー')) + [
+         'adrp x9,0x2209000', 'ldr x11,[x9,#0x9f8]', 'cbz x11,{DDv}', 'ldr x10,[x11,#0x60]', 'cbz x10,{DDv}', 'ldr x12,[x11,#0x58]', 'cbz x12,{DDv}',
+         'udiv x13,x8,x10', 'msub x13,x13,x10,x8', 'ldr x12,[x12,x13,lsl #3]', 'cbz x12,{DDv}', 'ldr x12,[x12]',
+         ('L', 'DDh'), 'cbz x12,{DDv}', 'ldr x14,[x12,#0x10]', 'cmp x14,x8', 'b.eq {DDk}', 'ldr x12,[x12]', 'b {DDh}',
+         ('L', 'DDk'), 'ldr x20,[x12,#0x18]'] + (['mov w9,#0x79', 'mov x10,x20', 'cbz x20,{DDk2}', 'ldrb w11,[x20,#0x48]', 'ldrb w12,[x20,#0x68]', 'ldrh w13,[x20,#0x10]', ('L', 'DDk2'), 'bl {LOG}'] if LOGON else []) + ['cbz x20,{DDv}', 'ldrb w15,[x20,#0x48]', 'sub w15,w15,#5', 'cmp w15,#1',
+         'b.hi {DDv}',
+         ('L', 'DDf')] + (['mov w9,#0x78', 'mov x10,x20', 'ldr x11,[x19,#0xa8]', 'ldr x12,[x19,#0xa0]', 'ldr x13,[x19,#0x88]', 'bl {LOG}'] if LOGON else []) + ['ldr x8,[x19,#0xa8]', 'cbz x8,{DDv}', 'ldr x9,[x19,#0xa0]', 'add x8,x8,x9', 'ldr x9,[x19,#0x88]', 'cbz x9,{DDv}', 'sub x8,x8,#1',
+         'lsr x10,x8,#4', 'and x8,x8,#0xf', 'ldr x9,[x9,x10,lsl #3]', 'cbz x9,{DDv}', 'mov w10,#0xf4', 'umaddl x22,w8,w10,x9',
+         'mov x10,#0', 'add x12,sp,#0x60', ('L', 'DDc1'), 'ldr w11,[x22,x10]', 'str w11,[x12,x10]', 'add x10,x10,#4', 'cmp x10,#0xf4', 'b.lo {DDc1}',
+         'ldrb w9,[x19,#0x10]', 'cmp w9,#1', 'b.hi {DDv}', 'ldr x8,[x19,#8]', 'cbz x8,{DDv}', 'eor w9,w9,#1', 'mov w10,#0x2f8', 'umaddl x8,w9,w10,x8',
+         'add x8,x8,#0x10', 'ldr x9,[x8,#0xa8]', 'cbz x9,{DDv}', 'ldr x10,[x8,#0xa0]', 'add x9,x9,x10', 'ldr x10,[x8,#0x88]', 'cbz x10,{DDv}',
+         'sub x9,x9,#1', 'lsr x11,x9,#4', 'and x9,x9,#0xf', 'ldr x10,[x10,x11,lsl #3]', 'cbz x10,{DDv}', 'mov w11,#0xf4', 'umaddl x9,w9,w11,x10',
+         'ldrh w10,[x9,#0xc0]', 'ldrh w11,[x9,#0xb0]', 'sub w10,w10,w11', 'str w10,[sp,#0x58]',
+         'ldur x23,[x19,#0x2c]', 'ldr x24,[x19,#0x38]', 'ldrh w8,[x20,#0x10]', 'ubfx w8,w8,#0,#12', 'strh w8,[x19,#0x2c]', 'str x20,[x19,#0x38]',
+         'ldrh w8,[x22,#0x50]', 'ldrh w9,[x22]', 'orr w8,w9,w8,lsl #16', 'str w8,[sp,#0x50]',
+         'mov x0,x19', 'bl @0x79ee00', 'ldrh w8,[x22,#0x50]', 'ldrh w9,[sp,#0xb0]', 'sub w8,w8,w9', 'ldrsh w9,[sp,#0x60]', 'add w8,w9,w8',
+         'ldr w9,[sp,#0x58]', 'sub w8,w8,w9', 'cmp w8,#0', 'csel w8,wzr,w8,lt', 'strh w8,[x22]', 'mov x0,x19', 'bl @0x7a6970', 'mov w21,w0',
+         'ldrh w8,[x22,#0x50]', 'ldrh w9,[x22]', 'orr w8,w9,w8,lsl #16', 'str w8,[sp,#0x54]',
+         'stur x23,[x19,#0x2c]', 'str x24,[x19,#0x38]',
+         'mov x10,#0', 'add x12,sp,#0x60', ('L', 'DDc2'), 'ldr w11,[x12,x10]', 'str w11,[x22,x10]', 'add x10,x10,#4', 'cmp x10,#0xf4', 'b.lo {DDc2}',
+         'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % (DWT & 0xfff), 'stp x19,x20,[x9]'] + \
+        (['ldr x8,[x19,#8]', 'ldrb w9,[x19,#0x10]', 'eor w9,w9,#1', 'mov w10,#0x2f8', 'umaddl x8,w9,w10,x8', 'add x8,x8,#0x10',
+          'ldr x9,[x8,#0xa8]', 'mov w13,#0', 'cbz x9,{DDq}', 'ldr x10,[x8,#0xa0]', 'add x9,x9,x10', 'ldr x10,[x8,#0x88]', 'sub x9,x9,#1',
+          'lsr x11,x9,#4', 'and x9,x9,#0xf', 'ldr x10,[x10,x11,lsl #3]', 'mov w11,#0xf4', 'umaddl x9,w9,w11,x10', 'ldrh w13,[x9,#0xb0]',
+          'ldrh w10,[x9,#0xc0]', 'orr w13,w10,w13,lsl #16', ('L', 'DDq'),
+          'mov w9,#0x77', 'ldr w10,[sp,#0x50]', 'ldr w11,[sp,#0x54]', 'mov w12,w21', 'bl {LOG}'] if LOGON else []) + [
+         'mov w0,w21', 'b {DDo}',
+         ('L', 'DDv'), 'mov x0,x19', 'bl @0x7a6970',
+         ('L', 'DDo'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x160', 'ret']
+NEWD += [('L', 'DWI'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), 'ldr x17,[x16]', 'cmp x17,x27', 'b.ne {DIv}', 'ldr x8,[x16,#8]',
+         'str xzr,[x16]', 'ret', ('L', 'DIv'), 'ldr x8,[x27,#0x38]', 'ret']
 NEWF += [('L', 'PSS'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
        'str x0,[sp,#0x58]', 'str x9,[sp,#0x50]', 'mov x23,x0', 'cbz x23,{PSo}', 'adrp x9,%#x' % GP, 'str x23,[x9,#%#x]' % (PHP & 0xfff), 'ldr x10,[x23]', 'str x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'str x8,[x9,#%#x]' % (PHK & 0xfff), 'mov x0,x23', 'bl {SQD}',
        'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'cbz x8,{PSo}', 'ldrb w24,[x8,#0x18]'] + \
@@ -576,6 +640,9 @@ NEWF = far(NEWF)
 if LOGON: NEWF = _f(NEWF)
 GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x800000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
 CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV']) for x in CF]
+NEWD = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in NEWD])
+if LOGON: NEWD = _f(NEWD)
+GAD = fwsw.make_gaps2(gapasm)(0x900000, 0xb00000); labelsD, codeD = GAD.assemble(NEWD); assert not set(codeD) & set(code0); code0.update(codeD); labelsN.update(labelsD)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
@@ -591,7 +658,10 @@ chk(0x6cc240, 'ldr x9, [x0, #0x6f8]'); chk(0x729210, 'cmp w9, #1'); chk(0x729214
 assert cover(0x729210) is None
 code[0x729210] = b(0x729210, labelsN['PSS'], False)   # 2026-12-13 Backstab / Soar fades
 chk(0x775e1c, 'cbz x20, #0x775f28'); chk(0x775f00, 'adrp x8, #0x220a000'); assert cover(0x775e1c) is None
-code[0x775e1c] = b(0x775e1c, labelsN['DTH'], False)   # 2026-12-13 Soar flight: no snap back after the rise
+code[0x775e1c] = b(0x775e1c, labelsN['DTH'], False)
+chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None
+code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: the 2nd / 4th strike's damage with the tome
+code[0x797970] = b(0x797970, labelsN['DWI'], True)   # 2026-12-13 Dual Wield: that strike's log entry names the tome
 code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x763ef8] = b(0x763ef8, labels['CG'], True)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)

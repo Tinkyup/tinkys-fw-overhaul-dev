@@ -19,9 +19,9 @@ DW, DWE = 'SID_FW_双持', 'SID_[e]FW_双持[効果]'
 JOBS = ['JID_カラドリオス', 'JID_カラドリオス下馬', 'JID_ハイエピタフ', 'JID_ハイエピタフ下馬']
 CMD = 'MID_BtlMenu_Skill_DualWield'
 T = {'MSID_FW_DualWield': ('MSID_Guard', 'Dual Wield', '双持'),
-     'MSID_H_FW_DualWield': ('MSID_H_Guard', "Wields weapon and magic together. Until unit attacks,\nits attacks strike twice in a row and deal magic\ndamage (Mag against foe's Res).",
-                             '同时持握武器与魔法。直到本单位攻击\n为止，攻击时连续攻击2次，\n造成魔法伤害（以魔攻对抗魔防）。'),
-     'MSID_H_R_FW_DualWield': ('MSID_H_R_Def_Avo', 'Next attack strikes twice in a row as magic damage.', '下次攻击时连续攻击2次，造成魔法伤害。')}
+     'MSID_H_FW_DualWield': ('MSID_H_Guard', "Wields weapon and magic together. Until the unit\nattacks, it strikes twice: the weapon first, then\nmagic (Mag against foe's Res).",
+                             '同时持握武器与魔法。直到本单位攻击\n为止，攻击时连续攻击2次：\n先用武器，再以魔法追击。'),
+     'MSID_H_R_FW_DualWield': ('MSID_H_R_Def_Avo', 'Next attack strikes twice: weapon first, then magic.', '下次攻击连续攻击2次：先武器后魔法。')}
 MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'Dual Wield', '双持')}
 X = Build('pathcmd5'); S = X.S
 assert [X.sf[j] for j in (5, 31, 49, 52, 53, 119, 120, 141, 144, 147, 148, 151, 152, 154)] == \
@@ -39,7 +39,7 @@ X.st(DW, 148, 'BmapArtsM'); X.st(DW, 141, 'Bmap_BrazeArts_BelAuraA_MagicResistan
 X.st(DW, 144, 'Bmap_BrazeArts_BelAuraA_MagicResistance_Burst_Start'); X.st(DW, 151, 'SE_ACT_Gambit_ZOC_Appear')
 X.st(DWE, 0, 'MSID_FW_DualWield'); X.st(DWE, 2, 'MSID_H_R_FW_DualWield'); X.ls(DWE, 3, []); X.zero_stats(DWE); X.nm(DWE, 49, 1)
 X.st(DWE, 152, 'Bmap_BrazeArts_BelAuraA_MagicResistance_Loop'); X.st(DWE, 154, 'IconCombatArts_Special'); X.nm(DWE, 130, 0); X.nm(DWE, 37, 4095)
-cyc(DWE, 1); X.nm(DWE, 53, 0); X.ls(DWE, 119, ['SID_２連続攻撃[戦技]', 'SID_魔法攻撃効果', 'SID_魔法防御効果'])
+cyc(DWE, 1); X.nm(DWE, 53, 0); X.ls(DWE, 119, ['SID_２連続攻撃[戦技]'])   # 2026-12-13 v2: the magic strike is chosen per strike by duel_code.py DWM
 if S.get(DW, 31) != [[DWE]]: S.nested(DW, 31, [[DWE]])
 assert S.get(DWE, 19) == 2 and S.get(DW, 9) == 1 and S.get(DW, 10) == 3
 X.save()

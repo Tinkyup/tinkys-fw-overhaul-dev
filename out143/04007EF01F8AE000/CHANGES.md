@@ -13308,3 +13308,30 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Not checked: the descent with the camera right on her (it ran at the left edge of the screen), a Soar unit moved during the
   descent's 3 s (DTH then snaps to the new tile; not tried), sound.
 - ORDER unchanged (duel_code.py where it was). Non-log build c03ab1ab.
+
+## Dual Wield: weapon strike, then a real magic strike (2026-12-13, IPS 1491956b, Skill.bin 20437185). Tested in Eden by me (log builds)
+- Owner: "Attack with the weapon first, then follow up with magic". The first version (above) made every strike magic through
+  SID_魔法攻撃効果 / SID_魔法防御効果; this one switches per strike.
+- p1rec/pathcmd5.py (re-run, backup bak_pathcmd5/): the status's 同時習得 is now only SID_２連続攻撃[戦技] (the two magic skills
+  removed); help text EN "Wields weapon and magic together. Until the unit / attacks, it strikes twice: the weapon first, then /
+  magic (Mag against foe's Res)." and CN to match; status text "Next attack strikes twice: weapon first, then magic." Skill diff =
+  the 2 rows.
+- Traced in main.mem: the combat simulation 0x7962C0 takes each strike's damage from 0x7A6970(attacker battle unit) at 0x79770C,
+  which reads the attacker's top stat snapshot (deque at BU+0x88, 0xF4 bytes). 0x79EE00 fills Atk (+0x50 = 0x6E0410: Str or Mag +
+  the item's might; the item is [BU+0x2C]), 0x79F290 the damage (+0). Magic / Res is decided by the item's row +0x48 (5 or 6) in
+  IsMagic 0x7A3FA0 and 0x7A4280. The strike's battle-log entry takes its item from [BU+0x38] at 0x797970.
+- duel_code.py (DWM, the first per-strike try at 0x7975E0, removed: that call only runs for a skill case, never hit in Eden):
+  - DWD at 0x79770C: status holder whose side already has an odd number of strikes (type 3/4 log entries) in this combat (its 2nd,
+    4th strike). Tome = the first item with row +0x48 5 in the unit's 30 item slots, else IID_ファイアー. Saves the snapshot, puts
+    the tome in [BU+0x2C] / [BU+0x38], 0x79EE00 recomputes Atk (Mag + tome might); damage base = weapon base + (magic Atk - weapon
+    Atk) - (foe Res - foe Def), at least 0; 0x7A6970 reads it with the weapon's multipliers; item and snapshot restored. Not
+    0x79F290 again: with a borrowed tome it took the "cannot use" path and gave 0 (seen in Eden).
+  - DWI at 0x797970: that strike's log entry names the tome, so the battle scene plays it as a spell.
+  - Globals DWT 0x22B3F48..0x22B3F57 (free, between ARCG and guard_camera's CG). The new code assembles in 0x900000..0xB00000
+    (0x600000..0x800000 is full).
+- Seen in Eden (Alexandra with a test Job.bin giving her Dual Wield, nothing saved): the log shows strikes 1 and 3 normal and 2 and
+  4 switched; vs a Def 42 / Res 51 bandit weapon 57, magic 18; vs Def 88 / Res 29 weapon 11, magic 40 (both match the formula).
+  In the fight her first hit missed and the second played the Fire spell (fire burst on the foe) and killed him.
+- NOT done yet: the stance (magic idle holding the weapon); a tome's uses are not spent; the combat forecast still shows the
+  weapon's damage for both strikes; not yet tried on Caladrius / High Savant.
+- ORDER unchanged (duel_code.py where it was).
