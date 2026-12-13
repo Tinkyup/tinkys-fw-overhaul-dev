@@ -13130,3 +13130,19 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   rows, so pray.py / channel.py / aim.py / shield_ally.py still pass when run again. check_class_abilities: 849 rows, problems [].
 - ORDER: after shield_ally.py, pray.py, channel.py, aim.py.
 - NOT tested in game. Not checked: Channel on Troubadour (staff user; Channel doubles Mag for the next magic attack).
+
+## 2026-12-13: Channel: seated meditation in the R3 close-up (2 clips, md5 5a77f6b2 / 1004af54). Tested in Eden by me (women)
+- Owner: "Can you use a fitting animation for channeling? One that reads as focus and concentration".
+- animtool/chan_focus.py (new): chan_ready.py with the source AE_999F_MeditationLoop / AE_999M_MeditationLoop (400 frames, seated
+  cross-legged, Jnt_C_Hip 0.14 against the idle's 0.94; its Signal_Facial key is kept). Also looked at: EmoThink1/3Loop (standing,
+  hand to chin: reads as thinking). Output replaces the EmoReady clips (same names, AnimSet unchanged).
+- Tested in Eden by me (Sophia, Sage, with a test-only Job.bin giving her Channel, NOT shipped; nothing saved): after Channel, R3 up,
+  she sits on the ground in the close-up. Screenshots /mnt/project-files/channel_stance_1213/40_*, 41_*. The crowd of the close-up
+  stands around her. Channel shows in the Valkyrium's menu (Bonaparte, shipped Job.bin 8a75c4f7).
+- NOT checked: the male clip in game, how the seated clip looks with a weapon in hand, the loop seam.
+
+## 2026-12-13: Aim: close-up gesture back to 補助, bow Charge stays on the map (Skill.bin 465eb44a). Tested in Eden by me
+- In Eden (Lillian, Bow Knight, shipped Job.bin 8a75c4f7 with Aim): with 戦闘モーション 'Charge' control came back ~5 s after
+  confirming Aim (the same wait Channel had with 'Charge'). aim_motion.py now sets field 147 '補助' and field 148 'Charge'.
+  After: control back in about 2 s. The map gesture itself was too small to judge at the zoom used.
+- Aim shows on the Bow Knight's menu (cmd_classes_1213.py).
