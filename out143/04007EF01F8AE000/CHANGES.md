@@ -12984,3 +12984,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   0x7A6970 gave 116; Sophia has 魔力大防御).
 - Release build in ORDER (no flags): IPS 64aaa6b4, skill_limit --check ok, 812 unowned records, package.sh release rc 0,
   4 x problems [] 0, ObeliskChamber sites 0 problems.
+
+## 2026-12-13: Shield Ally ends the unit's turn: no canto after guarding (IPS ed26faeb). Tested in Eden
+- Owner: "tobias' horse triggered canto after guarding which shouldn't be - guarding should end the unit's turn".
+- Read: after a player unit's action, 0x763EF8 'bl 0x6CAF30(unit)' asks whether the unit may move again (it tests a skill in the
+  unit's set +0x6D0, handle [[0x216B370]+0x44]); false -> 0x763FE8 (the unit is done), true -> 0x74A500 / the move-again state.
+  blink_move_code.py hooks 0x763EAC / 0x763F04, not this call.
+- duel_code.py: new hook CG at 0x763EF8: the original call, then false when the unit holds a 盾 marker (SM < 8: it used Shield
+  Ally this turn). Side effect: a unit refreshed by Dance after guarding gets no canto after its second action either.
+- Eden (owner's save, nothing saved): turn 3 with foes next to Tobias, 守护 on Sophia without moving. Before (IPS 885695bc): blue
+  move area after the guard (canto). After (IPS ed26faeb): no move area, Tobias done. Turn 1 / 2 never showed canto (when the
+  game gives it here was not traced; which skill gives Tobias canto was not read).
+- Screenshots: project files guard_proof_1213/8_*, 9_*.
+- Build in ORDER (no flags): IPS ed26faeb, skill_limit --check ok, 812 unowned records.
+- package.sh release rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.

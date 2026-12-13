@@ -274,6 +274,12 @@ C += [('L', 'GH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'GHr'), 'ldr x8,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
       'ldrb w8,[x8,#0x10]', 'b @0x7974cc',
       ('L', 'GHu'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'b @0x797500']
+# CG: 0x763EF8 'bl 0x6CAF30' (after a player unit's action: may it move again (canto)? x0 = the unit) (owner 2026-12-12:
+# "tobias' horse triggered canto after guarding which shouldn't be - guarding should end the unit's turn"): a unit that
+# holds a 盾 marker (it has just used Shield Ally this turn) gets no canto.
+C += [('L', 'CG'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str x19,[sp,#0x10]', 'mov x19,x0', 'bl @0x6caf30', 'and w0,w0,#1', 'cbz w0,{CGo}',
+      'mov x0,x19', 'bl {SM}', 'cmp w0,#8', 'cset w0,hs',
+      ('L', 'CGo'), 'ldr x19,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ret']
 # CM: 0x79AB20 'bl 0x79A6C0' (combat commit, after the HP loop and duty_redirect_code.py's D): a shielder on side 2 / 3
 # (holds a 盾 marker) whose HP the commit set to 0 -> pending death (G2 +0x20).
 C += [('L', 'CM'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x21,[sp,#0x20]', 'mov x19,x0', 'mov w20,#2',
@@ -331,8 +337,10 @@ import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labels2, code2 = GA2.assemble(C2)
 assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
-for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224): assert cover(a) is None, hex(a)
+chk(0x763ef8, 'bl #0x6caf30')
+for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
 code[0x797224] = b(0x797224, labels['DS'], False)
+code[0x763ef8] = b(0x763ef8, labels['CG'], True)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)
 for a in MENUSITES + (0x1a33b88,): assert cover(a) is None, hex(a)
 for a in MENUSITES: code[a] = b(a, labels['TF'], True)
