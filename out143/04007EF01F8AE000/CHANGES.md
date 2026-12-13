@@ -13116,3 +13116,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   EmoPrepareBowLoop), watched in the R3 close-up on Sophia (test Job.bin giving her Channel, NOT shipped; nothing saved).
   Screenshot /mnt/project-files/channel_stance_1213/30_channel_ready.jpg.
 - NOT checked: the male clip in game, the loop seam over a long view.
+
+## 2026-12-13: Aim, Shield Ally, Channel and Pray given to more classes (Job.bin 8a75c4f7). NOT tested in game
+- Owner: "Forest knight and bow knight - aim / Guardian and sentinel - guard ally / Troubadour and valkyrium - channel / Seere - pray".
+- p1rec/cmd_classes_1213.py (new, backup bak_cmdclasses/, idempotent, Job.bin diff against the backup: only these 12 cells):
+  - Aim SID_FW_狙い -> 戦技スキル of JID_フォレストナイト, JID_ボウナイト (and their 下馬 rows).
+  - Shield Ally SID_FW_盾の守り -> 所持スキル of JID_ガーディアン (Guardian), JID_ホーリーランサー (Sentinel), the column
+    shield_ally.py uses for its classes.
+  - Channel SID_FW_集中 -> 戦技スキル of JID_トルバドール, JID_ヴァルキュリウム (and 下馬 rows).
+  - Pray SID_FW_祈り -> 戦技スキル of JID_セーレ (and 下馬).
+  - My choice: the dismounted (下馬) rows get the command too, as shield_ally.py did for Cataphract / Great Knight.
+- The class lists are in pathcmd3_common.CLS1213; pathcmd3_common's Job check and shield_ally.py's Job check now allow these
+  rows, so pray.py / channel.py / aim.py / shield_ally.py still pass when run again. check_class_abilities: 849 rows, problems [].
+- ORDER: after shield_ally.py, pray.py, channel.py, aim.py.
+- NOT tested in game. Not checked: Channel on Troubadour (staff user; Channel doubles Mag for the next magic attack).

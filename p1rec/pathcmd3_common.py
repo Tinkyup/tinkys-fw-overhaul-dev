@@ -11,6 +11,13 @@ R = '/home/claude/out143/04007EF01F8AE000/Mods/romfs/'; G = R + 'GameData/'
 FILES = ('GameData/Skill.bin', 'GameData/Job.bin', 'Msg/USen/Skill.msbt.zst', 'Msg/CNzh/Skill.msbt.zst',
          'Msg/USen/System_Bmap.msbt.zst', 'Msg/CNzh/System_Bmap.msbt.zst')
 F1 = struct.unpack('<I', struct.pack('<f', 1.0))[0]
+# Owner 2026-12-13: the existing commands given to more classes (cmd_classes_1213.py); command -> (Job.bin column, classes)
+CLS1213 = {
+    'SID_FW_狙い': (19, ['JID_フォレストナイト', 'JID_フォレストナイト下馬', 'JID_ボウナイト', 'JID_ボウナイト下馬']),
+    'SID_FW_盾の守り': (14, ['JID_ガーディアン', 'JID_ホーリーランサー']),
+    'SID_FW_集中': (19, ['JID_トルバドール', 'JID_トルバドール下馬', 'JID_ヴァルキュリウム', 'JID_ヴァルキュリウム下馬']),
+    'SID_FW_祈り': (19, ['JID_セーレ', 'JID_セーレ下馬']),
+}
 def fbits(v): return struct.unpack('<I', struct.pack('<f', v))[0]
 
 class Build:
@@ -76,6 +83,6 @@ class Build:
         BJ, NJ = SK(s.BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
         jd = [(k, NJ.F[i][0]) for k in NJ.rows for i in range(len(NJ.F)) if NJ.get(k, i) != BJ.get(k, i)]
         SIB = ['JID_プリースト', 'JID_ビショップ', 'JID_ワイズマン', 'JID_ジ・アヴァタール', 'JID_シャーマン', 'JID_ウァテス', 'JID_ドルイド',
-               'JID_アーチャー', 'JID_スナイパー', 'JID_マスターアーチ', 'JID_ザ・カラミティ']
+               'JID_アーチャー', 'JID_スナイパー', 'JID_マスターアーチ', 'JID_ザ・カラミティ'] + [j for c, (col, l) in CLS1213.items() if col == 19 for j in l]
         assert set(jd) <= {(j, '戦技スキル') for j in list(jobs) + SIB}, jd
         print('Job cells changed vs backup:', jd)

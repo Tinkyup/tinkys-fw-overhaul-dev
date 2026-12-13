@@ -111,5 +111,6 @@ for k in [MK] + PA[:1] + PB[:1]:
     print(k, N.get(k, 52), N.get(k, 53), N.get(k, 140), N.get(k, 130))
 BJ, NJ = SK(BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
 jd = [k for k in NJ.rows if [NJ.get(k, i) for i in range(len(NJ.F))] != [BJ.get(k, i) for i in range(len(BJ.F))]]
-assert set(jd) <= set(JOBS), jd
+from pathcmd3_common import CLS1213   # cmd_classes_1213.py adds Guardian / Sentinel (and other commands) later
+assert set(jd) <= set(JOBS) | {j for c, (col, l) in CLS1213.items() for j in l}, jd
 print('Job rows changed:', jd)
