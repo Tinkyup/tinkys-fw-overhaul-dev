@@ -142,17 +142,6 @@ C += [('L', 'HAS'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]
 for lab, fn in (('ADD', 0x6cc220), ('REM', 0x6ccb40)):
     C += [('L', lab), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x1,sp,#0x10', 'bl @%#x' % fn,
           'ldp x29,x30,[sp],#0x20', 'ret']
-# ---- FIND(w0 handle) -> x0 = a living unit on the map that holds it, or 0
-C += [('L', 'FIND'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov w20,w0',
-      'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Fz}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Fz}', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16',
-      'add x21,x8,x9', 'mov w22,#0',
-      ('L', 'Fa'), 'ldr x19,[x21]',
-      ('L', 'Fl'), 'cbz x19,{Fna}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Fna}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Fnx}',
-      'ldrsh w8,[x19,#0x1ec]', 'cmp w8,#0', 'b.le {Fnx}', 'mov x0,x19', 'mov w1,w20', 'bl {HAS}', 'cbz w0,{Fnx}', 'mov x0,x19', 'b {Fo}',
-      ('L', 'Fnx'), 'ldr x19,[x19,#0x1b0]', 'b {Fl}',
-      ('L', 'Fna'), 'add x21,x21,#0x18', 'add w22,w22,#1', 'cmp w22,#4', 'b.lo {Fa}',
-      ('L', 'Fz'), 'mov x0,#0',
-      ('L', 'Fo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- MINE(x0 unit) -> w0 = slot k (0-15) of the first duel marker it holds, or 16; x1 = handle table
 C += [('L', 'MINE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0',
       'bl {HC}', 'mov w20,#16', 'mov x21,x0', 'cbz x0,{Mo}', 'mov w20,#0',
@@ -243,7 +232,7 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov w24,#1', ('L', 'SBh0'),
       ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
-      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'bl {FIND}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
+      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'ldr x1,[x21,#0x18]', 'bl {FINDA}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
       'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
       ('L', 'SBc'), 'cbnz w24,{SBk}', 'mov x23,#0', ('L', 'SBk'), ] + (['ldr x0,[x21,#0x18]', 'mov w13,#0xff', 'cbz x0,{SBl}', 'bl {SM}', 'mov w13,w0', ('L', 'SBl'), 'cmp w13,#16', 'b.hs {SBl2}', 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'orr w13,w13,w9,lsl #8', 'orr w13,w13,w20,lsl #16', 'orr w13,w13,w24,lsl #20', 'ldr x10,[x21,#0x18]', 'mov x11,x23', 'mov x12,x8', 'mov w9,#0x53', 'bl {LOG}', ('L', 'SBl2')] if SLOG else []) + ['ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
 
@@ -327,15 +316,45 @@ C2 += [('L', 'DE'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#
        'cmp w8,w20', 'b.ne {DEc}', 'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {DEc}', 'mov w0,#0', 'b {DEo}',
        ('L', 'DEc'), 'ldr x0,[sp,#0x30]', 'bl @0x778970',
        ('L', 'DEo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
+# FIND / FINDA (2026-12-13) go in their own block CF, assembled first in C2's window (0x1600000-0x1A00000): in C they pushed the
+# branches of other blocks out of range. CF has its own copy of HAS.
+# ---- FIND(w0 handle) -> x0 = a living unit on the map that holds it, or 0
+# ---- FINDA(w0 handle, x1 unit) -> the same, but only a unit that is not hostile to x1 and stands next to it (grid distance <= 1).
+# 2026-12-13 (owner: "turn 2 ... the guarding stopped working, enemies are able to hit sofia"): Eden log run (slog, 潮畔废屋, by me):
+# after Tobias (the shielder) fell, the 盾1 marker was held by 大刀, a far-off player Fortress that never used Shield Ally (no
+# 0x6CC220 call for him in the log, so it was copied by some other path, NOT traced), and FIND (the first holder in the army lists)
+# made him the guard of Sophia. SB's lookup now takes only a holder next to the defender. Whether this is also the cause of the
+# owner's turn-2 failure is NOT verified (not reproduced yet).
+CF = [('L', 'FIND'), 'mov x1,#0', ('L', 'FINDA'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
+      'stp x23,x24,[sp,#0x30]', 'mov w20,w0', 'mov w23,#0xff', 'cbnz x1,{Fr0}', 'b {Fr}', ('L', 'Fr0')] + army(23, 1) + ['ldrsb w24,[x1,#0x248]', 'ldrsb w9,[x1,#0x249]', 'bfi w24,w9,#16,#16', 'str w24,[sp,#0x40]', ('L', 'Fr'),
+      'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Fz}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Fz}', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16',
+      'add x21,x8,x9', 'mov w22,#0',
+      ('L', 'Fa'), 'ldr x19,[x21]',
+      ('L', 'Fl'), 'cbz x19,{Fna}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Fna}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Fnx}',
+      'ldrsh w8,[x19,#0x1ec]', 'cmp w8,#0', 'b.le {Fnx}', 'cmp w23,#0xff', 'b.ne {Fh0}', 'b {Fh}', ('L', 'Fh0')] + army(24, 19) + hostile(23, 24, 'Fa1') + ['b {Fnx}', ('L', 'Fa1'),
+      # and only a holder next to x1 (grid +0x248 / +0x249): both have acted, so the pair stands where it was formed until the foe's
+      # phase (Eden 2026-12-13: a far-off ally, 大刀, held the marker after the shielder fell and was taken as the guard)
+      'ldr w24,[sp,#0x40]', 'sxth w10,w24', 'asr w11,w24,#16', 'ldrsb w9,[x19,#0x248]', 'subs w10,w10,w9', 'cneg w10,w10,mi',
+      'ldrsb w9,[x19,#0x249]', 'subs w11,w11,w9', 'cneg w11,w11,mi', 'add w10,w10,w11', 'cmp w10,#1', 'b.ls {Fh}', 'b {Fnx}', ('L', 'Fh'),
+      'mov x0,x19', 'mov w1,w20', 'bl {HASF}', 'cbz w0,{Fnx}', 'mov x0,x19', 'b {Fo}',
+      ('L', 'Fnx'), 'ldr x19,[x19,#0x1b0]', 'b {Fl}',
+      ('L', 'Fna'), 'add x21,x21,#0x18', 'add w22,w22,#1', 'cmp w22,#4', 'b.lo {Fa}',
+      ('L', 'Fz'), 'mov x0,#0',
+      ('L', 'Fo'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'ret']
+CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
+       'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']
+import re as _re0
 code0 = {}
 if LOGON or SLOG:
     GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000); labels0, code0 = GA0.assemble(C0)
     _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
     C = _f(C); C2 = _f(C2)
-GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); assert not set(code) & set(code0); code.update(code0)
+GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
+C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA)\}', lambda m: '@%#x' % labelsF[m.group(1)], x) for x in C]
+GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
 import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
-GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labels2, code2 = GA2.assemble(C2)
+GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G if not any(g <= x < g + 4 * GA2.cap[g] for x in codeF)]; labels2, code2 = GA2.assemble(C2)
 assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
 chk(0x763ef8, 'bl #0x6caf30')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)

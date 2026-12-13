@@ -13063,3 +13063,20 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   the loop seam in game, the combat preview, and that the stance ends at her next phase.
 - ORDER: channel_stance.py in place (after animtool/chan_taichi.py output is in Mods); stance_idle_code.py, then closeup_stance_code.py,
   then skill_limit_code.py (--check ok).
+
+## 2026-12-13: Shield Ally: only a shielder standing next to the guarded unit can block (IPS ce3cadab). Tested in Eden by me
+- Owner: "turn 1 guard worked - turn 2 sofia heals tobias then tobias guards sofia again, the guarding stopped working, enemies are
+  able to hit sofia"; "tested again with goliath protecting dante, guarding stops working in turn 2".
+- Found in an earlier --slog run (Eden, nothing saved): after Tobias fell, 大刀 (a player Castle Knight far away, never given
+  Shield Ally) held the 盾1 marker and FIND picked him as the guard. How he got the marker was NOT traced.
+- duel_code.py: SB now looks the shielder up with FINDA(handle, defender): a holder of the matching 盾 marker counts only if it is
+  alive (+0x828 set, HP > 0), not hostile to the defender, and at grid distance <= 1 (+0x248 / +0x249). FIND = FINDA with no ref.
+  FIND / FINDA moved to their own block CF in the 0x1600000-0x1A00000 window (own HAS copy) because the C window ran out of
+  branch range. The temporary GRLOG / FWM log lines were removed; --slog still prints FWS / FWg / FWH.
+- NOT verified: that a far-away marker holder is what broke the owner's turn-2 runs.
+- Tested in Eden by me (log build of this change plus the next entry, 潮畔废屋, Ishmael / Tobias / Sophia deployed, nothing saved):
+  turn 1 Tobias guards Sophia; turn 2 Sophia heals Tobias (34 -> 128), Tobias guards her again; enemy phase 2: three attacks on
+  Sophia, every one blocked (log FWS ab104b70 ab105420 ... 00110008, Tobias 128 -> 68 -> 8 -> 1, Sophia NO DAMAGE). Turn 3 the same
+  heal and guard again; in enemy phase 3 no enemy attacked Sophia, so turn 3 shows nothing either way.
+- Not tested: Goliath / Dante (not deployed in that save).
+- Build in ORDER (no flags): IPS ce3cadab, skill_limit --check ok.
