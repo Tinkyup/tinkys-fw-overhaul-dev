@@ -373,7 +373,7 @@ C4 = [('L', 'HAP'), 'stp xzr,xzr,[x20]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w1
        ('L', 'HAPo'), 'b @0x10aed1c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
-GA4 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)   # HAP: 0x1500000-0x1600000 is full
+GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
 if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]

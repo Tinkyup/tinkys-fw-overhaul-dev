@@ -13528,7 +13528,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   the H (W4) sets are not covered. Whether the Charge hold is the drawn-arrow pose was judged from the motion only.
 - ORDER: aim_stance.py after aim_draw.py; code scripts in their usual order. Release check: rc 0, 4 x "problems [] 0".
 
-## 2026-12-13: Guard: a melee foe runs up to the guard (IPS 73fd6339, log build 00fbb7e7). NOT tested in game
+## 2026-12-13: Guard: a melee foe runs up to the guard (IPS aadf37e3, log build 2f3ca4cc). NOT tested in game
 - Owner video 14-26-31 (32 s, frames looked at): the melee thief ran in place, its strike showed NO DAMAGE while it was still
   running, and the guard was not seen at the ally's spot during the run. Owner: "the melee enemy should be able to run up to tobias
   and hit him without stall."
@@ -13538,9 +13538,18 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   or the run's time budget ([this+0x2c]) runs out (0x107eb0c-0x107eb40). With the pre-place the ally in that slot stands BACK (10)
   units behind the guard, so the run aimed at the ally and the strike fired on the time budget. Read from the code; the "runs in
   place" part was not traced further.
-- shield_scene_code.py HAP (hook 0x10aed18, code in 0x1600000-0x1a00000 because 0x1500000-0x1600000 is full): when the pre-place
+- shield_scene_code.py HAP (hook 0x10aed18, code in 0x1100000-0x1400000): when the pre-place
   flag (PLG) is set for this scene and the target is a main slot (0 / 1) with a character in its sub slot (slot + 2, the guard that
   MPL put on the ally's spot), the run-to point (and the stop distance taken from that character) is the guard's. Backup
   p1rec/shield_scene_code.before_approach.py.
-- ORDER unchanged (shield_scene_code.py in its usual place). Shipped IPS 73fd6339; package.sh release rc 0, 4 x "problems [] 0".
+- ORDER unchanged (shield_scene_code.py in its usual place). Shipped IPS aadf37e3; package.sh release rc 0, 4 x "problems [] 0".
 - NOT tested: in game. Also not checked: a foe that has its own character in a sub slot during a guarded scene (none seen so far).
+- WITHDRAWN first build of this entry (IPS 73fd6339 / log 00fbb7e7, commit ea04ba2): the owner reported a stall on "start battle";
+  Eden's log: crash at an unmapped address (PC 0xff7a) right after reads through a null scene pointer. Found: in that IPS,
+  bak_duel/written.json and bak_shieldscene/written.json shared 359 addresses (shield code over duel code), and the IPS lost
+  ~1,350 words of the Aim build's records. Not traced how the build sequence produced it (that session had a failed shield_scene_code
+  run between duel_code and the later scripts, and HAP was first placed in 0x1600000-0x1a00000, the window duel_code fills; a second
+  build then failed duel_code on branch range). Fix: rebuilt from commit 48f9196's IPS and written.json files, HAP moved to
+  0x1100000-0x1400000. Three log / shipped build pairs in a row gave the same md5s (2f3ca4cc / aadf37e3) with 0 shared addresses
+  between duel, shield and stance; against the Aim IPS 0923f77d only 20 words differ (the hook at 0x10aed18 and HAP's 19).
+  Eden and Obelisk were put back on 0923f77d while this was rebuilt.
