@@ -13280,3 +13280,6 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   check her menu), sound. Bau Cry on the elephant rider: I could not place her next to the foes in this run.
 - package.sh release (cloud): 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
 - ORDER: pathcmd5.py after cmd_fx2_1213.py; then the code scripts in their usual order.
+- Owner's PC: Eden (user/load/.../Mods) and ObeliskChamber (mods/Mods) now match the v1.9.9g zip's Mods file for file (md5sum -c rc 0
+  on both; the only extra file is the old unused AB_990FA_W3_IdleLoop.bfres.zst, left as it was). ObeliskChamber backup:
+  ObeliskChamber-0.2.0/mods_backup_1213. Eden qt-config restored (e37ecb14); save Auto unchanged (1da43247).
