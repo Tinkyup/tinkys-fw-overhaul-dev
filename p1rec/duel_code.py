@@ -177,6 +177,7 @@ C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x1
       'cmp w11,#0', 'b.gt {PHn}', 'mov w11,#1', 'strh w11,[x10,#0x1ec]', ('L', 'PHn'),
       'ldrb w1,[x1]', 'bl {DP}',
       'ldp x0,x1,[sp,#0x10]', 'ldrb w1,[x1]', 'bl {RVP}',   # 2026-12-13 Rev Up: phase-start position
+      'ldp x0,x1,[sp,#0x10]', 'ldrb w1,[x1]', 'bl {FXP}',   # 2026-12-13 Backstab / Soar: hidden / shown on the map
       'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'pacibsp', 'b @0x6e0dc4']
 # ---- DP(x0 unit, w1 phase army)
 C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
@@ -189,7 +190,7 @@ C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'Db'), 'ldr w1,[x22,#0x40]', 'mov x0,x19', 'bl {ADD}',
       ('L', 'Do'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- GR: 0x6CC240 in 0x6CC220 (x0 receiving unit, x1 &skill)
-C += [('L', 'GR'), 'ldr w16,[x1]', 'and w16,w16,#0x7fff', 'cbz w16,{Gorig}', 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]',
+C += [('L', 'GR')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x67', 'mov x10,x0', 'ldr w11,[x1]', 'adrp x12,0x220d000', 'ldr x12,[x12,#0x168]', 'mov x13,x30', 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if LOGON else []) + ['stp x29,x30,[sp,#-0x20]!', 'stp x0,x1,[sp,#0x10]', 'bl {GV}', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ldr w16,[x1]', 'and w16,w16,#0x7fff', 'cbz w16,{Gorig}', 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]',
       'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Gorig}', 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xfb', 'b.eq {GS}', 'cmp w16,#0xfa', 'b.ne {Gorig}',
       'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
       'mov x20,x0'] + ([ 'mov w8,#1', 'str w8,[sp,#0x40]' ] if LOGON else []) + ['cbz x20,{Gd}', 'ldr x8,[x20,#0x188]', 'cbz x8,{Gd}',
@@ -380,7 +381,7 @@ CF += [('L', 'RVP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{RPo}', 'ldr x
        ('L', 'RPs'), 'ldrb w8,[x19,#0x248]', 'ldrb w9,[x19,#0x249]', 'orr x10,x23,x8,lsl #48', 'orr x10,x10,x9,lsl #56', 'str x10,[x22,w24,uxtw #3]',
        ('L', 'RPo')] + _E
 # RVS(x0 attacker)
-CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}'] + _hdS('SID_[e]FW_疾走[効果]', 1) + ['cbz w1,{RSo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RSo}',
+CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}', 'bl {BSV}', 'mov x0,x19'] + _hdS('SID_[e]FW_疾走[効果]', 1) + ['cbz w1,{RSo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RSo}',
        'mov w20,#0', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % (RVT & 0xfff), 'and x23,x19,#0xffffffffffff', 'mov w24,#0',
        ('L', 'RSf'), 'ldr x8,[x22,w24,uxtw #3]', 'and x9,x8,#0xffffffffffff', 'cmp x9,x23', 'b.eq {RSd}', 'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RSf}', 'b {RSn}',
        ('L', 'RSd'), 'sbfx x9,x8,#48,#8', 'sbfx x10,x8,#56,#8', 'ldrsb w11,[x19,#0x248]', 'ldrsb w12,[x19,#0x249]', 'subs w11,w11,w9', 'cneg w11,w11,mi',
@@ -409,11 +410,110 @@ CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0',
       'mov x10,#1', 'lsl x10,x10,#32', 'orr x10,x10,x21', 'str x10,[sp,#0x50]', 'add x1,sp,#0x50', 'mov w2,#1', 'add x8,sp,#0x58',
       'bl @0x8a25c0'] + (['mov w10,w0', 'ldr x11,[sp,#0x58]', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x43', 'bl {LOG}'] if LOGON else []) + ['b {AKs}',
       ('L', 'AKad'), 'mov x0,x19', 'mov x1,x24', 'mov w2,#0', 'mov w3,#0', 'bl @0x6d3f40',
-      ('L', 'AKs')] + \
+      ('L', 'AKs'), 'mov x0,x19', 'bl {BSV}'] + \
       sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]')], []) + [
       ('L', 'AKo'), 'mov w0,w20'] + _E
 CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
        'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']
+# ---- Backstab / Soar on the map (2026-12-13, owner: "invisibility should have proper disappearing and reappearing visual and sound
+#      effects"; Soar: "flies up out of the camera ... lowers at the end of the enemy phase"). The game's warp fade (read in main.mem):
+#      0x76E9D0(proc, unit, effect name, hide) fades the unit's map model (fader at unit +0x98) out (hide 1) or in (hide 0); with a
+#      proc it runs as a child proc of it and plays the named effect (none when the name is 0); with proc 0 it sets the end state
+#      at once (0x76EBD0). The warp code passes Bmap_Warp_Start / Bmap_Warp_Hit / Bmap_BrazeArts_ShadowBladeA_Start (0x76D198..1A4).
+#  VAN at 0x7B7F14 (the epilogue of 0x7B7BF0, the command's 発動エフェクト player; x19 = its proc; unit = 0x6EC380(action
+#      record [proc +0xA8] +8), skill index = record +0x28, as 0x7B7BF0 reads them; the replaced 'ldp x20, x19, [sp, #0x50]' is
+#      redone at the end. Tried first in Eden and never ran for Backstab: 0x7BAF1C in the BMAP-motion player 0x7BAE60, and
+#      0x7B7DE0 after 0x7B7BF0's 0x96D920 call, which commands with 表示 bit 0 skip): SID_FW_隠密 -> fade out with Bmap_BrazeArts_ShadowBladeA_Start; SID_FW_天翔 -> fade out, no extra effect
+#      (the command's own wind effect plays).
+#  BSV(x0 unit): holds SID_[e]FW_隠密[効果] -> shown at once. From RVS (real hostile battles, before the fight is shown) and ATK.
+#  FXP(x0 unit, w1 phase army) from PH (each unit's phase start, before the game's status tick): on the map and holding
+#      SID_[e]FW_天翔[効果]: its own army's phase -> fades back in (child of the phase proc kept at PHP; Eden 2026-12-13: by PSS
+#      time the status has already ended, so PSS never saw it), else hidden; holding SID_[e]FW_隠密[効果] -> hidden (also hides the unit
+#      again after a save is loaded).
+#  PSS at 0x729210 (ProcMapSeqPhase, phase start, x0 = the proc, w9 = the phase's army slot, x19 = &[0x220A338]; the replaced
+#      'cmp w9, #1' is run at the end; 0x72923C is army_match_code.py's hook and 0x729240 beckon_code.py's): units of the starting army that
+#      hold SID_[e]FW_天翔[効果] fade back in (proc path, no extra effect).
+SOE_N, BSE_N = 'SID_[e]FW_天翔[効果]', 'SID_[e]FW_隠密[効果]'
+def _fade(proc, unit, name, hide):   # x-registers / 0
+    r = ['mov x0,%s' % proc, 'mov x1,x%d' % unit]
+    r += (['mov x2,#0'] if name is None else ['adrp x2,%#x' % (name & ~0xfff), 'add x2,x2,#%#x' % (name & 0xfff)])
+    return r + ['mov w3,#%d' % hide, 'bl @0x76e9d0']
+SHADOW_START = 0x1afc41a
+assert mem[SHADOW_START:SHADOW_START + 34] == b'Bmap_BrazeArts_ShadowBladeA_Start\0'
+_VAN_UNUSED = [('L', 'VAN')] + _P + ['mov x24,x19', 'ldr x8,[x24,#0xa8]', 'cbz x8,{VNo}'] + (['mov w9,#0x75', 'mov x10,x24', 'ldr w11,[x8,#0x28]', 'ldrb w12,[x8,#8]', 'mov x13,x8', 'bl {LOG}', 'ldr x8,[x24,#0xa8]'] if LOGON else []) + [ 'ldr w23,[x8,#0x28]', 'and w23,w23,#0x7fff', 'cbz w23,{VNo}',
+      'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{VNo}', 'bl @0x6ec380', 'cbz x0,{VNo}', 'mov x20,x0'] + _hdS('SID_FW_隠密', 1) + \
+      (['mov w9,#0x76', 'mov x10,x24', 'mov x11,x20', 'mov w12,w1', 'mov w13,w23', 'bl {LOG}'] if LOGON else []) + ['cmp w23,w1', 'b.ne {VN2}'] + \
+      _fade('x24', 20, SHADOW_START, 1) + (['mov w9,#0x56', 'mov x10,x24', 'mov x11,x20', 'mov w12,#1', 'mov w13,w23', 'bl {LOG}'] if LOGON else []) + ['b {VNo}',
+      ('L', 'VN2')] + _hdS('SID_FW_天翔', 1) + ['cmp w23,w1', 'b.ne {VNo}'] + _fade('x24', 20, None, 1) + \
+      (['mov w9,#0x56', 'mov x10,x24', 'mov x11,x20', 'mov w12,#2', 'mov w13,w23', 'bl {LOG}'] if LOGON else []) + [
+      ('L', 'VNo'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
+      'ldp x20,x19,[sp,#0x50]', 'b @0x7b7f18']
+# CFX at 0x7B43B8 (2026-12-13, Eden log run fx5log by me: 0x7B7BF0 never runs for these commands, the command's 命中エフェクト is
+#  played by 0x7B4260 at 0x7B43B4 with x19 = proc, x22 = actor, x20 = target, x23 = the skill row; the replaced
+#  'ldrh w8, [x23, #0x10]' is redone at the end): SID_FW_隠密 / 天翔 / 疾走 -> the row's 発動エフェクト (+0x2F8) on the actor
+#  (0x96D920, as 0x7B7BF0 would); 隠密 then fades the actor out with Bmap_BrazeArts_ShadowBladeA_Start, 天翔 fades it out.
+_CFX_UNUSED = [('L', 'CFX')] + _P + ['mov x24,x19', 'mov x21,x22', 'mov x22,x23', 'ldrh w23,[x22,#0x10]', 'and w23,w23,#0x7fff'] + \
+      (['mov w9,#0x63', 'mov x10,x24', 'mov x11,x21', 'mov w12,w23', 'mov x13,x20', 'bl {LOG}'] if LOGON else []) + \
+      _hdS('SID_FW_隠密', 1) + ['mov w20,#1', 'cmp w23,w1', 'b.eq {CXe}'] + _hdS('SID_FW_天翔', 1) + ['mov w20,#2', 'cmp w23,w1', 'b.eq {CXe}'] + \
+      _hdS('SID_FW_疾走', 1) + ['mov w20,#3', 'cmp w23,w1', 'b.ne {CXo}',
+      ('L', 'CXe'), 'ldr x8,[x22,#0x2f8]', 'cbz x8,{CXf}', 'mov x0,x24', 'add x1,x22,#0x2f8', 'mov x2,x21', 'bl @0x96d920',
+      ('L', 'CXf'), 'cmp w20,#3', 'b.eq {CXo}', 'cmp w20,#1', 'b.ne {CX2}'] + _fade('x24', 21, SHADOW_START, 1) + ['b {CXl}', ('L', 'CX2')] + \
+      _fade('x24', 21, None, 1) + [('L', 'CXl')] + \
+      (['mov w9,#0x56', 'mov x10,x24', 'mov x11,x21', 'mov w12,w20', 'mov w13,w23', 'bl {LOG}'] if LOGON else []) + [
+      ('L', 'CXo'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
+      'ldrh w8,[x23,#0x10]', 'b @0x7b43bc']
+# GV(x0 unit, x1 &handle) from GR (every status grant, 0x6CC220; Eden log run fx5log by me: Backstab's status is granted there
+#  once, right after the command is confirmed, and no 0x96D920 effect call of the command path ran in run fx7log): granting
+#  SID_[e]FW_隠密[効果] -> the unit fades out with Bmap_BrazeArts_ShadowBladeA_Start, SID_[e]FW_天翔[効果] -> fades out. The fade
+#  runs as a child of the phase proc that PSS keeps at PHP (0x22B3EF8, after G2's words); with none kept, it is hidden at once.
+PHP = 0x22b3ef8; assert G2 + 0x28 <= PHP and PHP + 8 <= 0x22b3f00 and PHP & ~0xfff == GP
+# PHK (0x22B3F00): [[0x216AED0]] (the phase object PSS reads the army from) and the proc's first word, both kept by PSS with
+#  PHP. PHG -> x0 = the kept proc only while both still match (a proc kept on an earlier map is not used), else 0.
+#  0x22B3F00..0x22B3F3F: no other script uses it (checked 2026-12-13: the constants of every code script; shield ARCG is 0x22B3F40).
+PHK = 0x22b3f00; assert PHK + 0x10 <= 0x22b3f40 and PHK & ~0xfff == GP
+PHG = [('L', 'PHG'), 'adrp x9,%#x' % GP, 'ldr x0,[x9,#%#x]' % (PHP & 0xfff), 'cbz x0,{PGr}', 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]',
+       'ldr x10,[x9,#%#x]' % (PHK & 0xfff), 'cmp x8,x10', 'b.ne {PGz}', 'ldr x8,[x0]', 'ldr x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'cmp x8,x10', 'b.eq {PGr}',
+       ('L', 'PGz'), 'mov x0,#0', ('L', 'PGr'), 'ret']
+NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]', 'and w20,w20,#0x7fff', 'cbz w20,{GVo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GVo}'] + \
+      _hdS(BSE_N, 1) + ['mov w21,#1', 'cmp w20,w1', 'b.eq {GV1}'] + _hdS(SOE_N, 1) + ['mov w21,#0', 'cmp w20,w1', 'b.ne {GVo}',
+      ('L', 'GV1'), 'bl {PHG}', 'mov x1,x19', 'mov x2,#0', 'cbz w21,{GV2}',
+      'adrp x2,%#x' % (SHADOW_START & ~0xfff), 'add x2,x2,#%#x' % (SHADOW_START & 0xfff), ('L', 'GV2'), 'mov w3,#1', 'mov x22,x0', 'bl @0x76e9d0'] + \
+      (['mov w9,#0x68', 'mov x10,x22', 'mov x11,x19', 'mov w12,w21', 'mov w13,w20', 'bl {LOG}'] if LOGON else []) + [('L', 'GVo')] + _E
+NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}'] + \
+      _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BVo')] + _E
+NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
+      _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
+      ['mov x0,#0', 'cbnz w22,{FX3}', 'bl {PHG}', ('L', 'FX3'), 'mov x1,x19', 'mov x2,#0', 'mov w3,w22', 'bl @0x76e9d0'] + \
+      (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,w22', 'mov w13,#2', 'bl {LOG}'] if LOGON else []) + ['b {FXo}', ('L', 'FX2')] + \
+      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}'] + _fade('xzr', 19, None, 1) + \
+      (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,#1', 'mov w13,#1', 'bl {LOG}'] if LOGON else []) + [('L', 'FXo')] + _E
+NEWF += [('L', 'PSS'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
+       'str x0,[sp,#0x58]', 'str x9,[sp,#0x50]', 'mov x23,x0', 'cbz x23,{PSo}', 'adrp x9,%#x' % GP, 'str x23,[x9,#%#x]' % (PHP & 0xfff), 'ldr x10,[x23]', 'str x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'str x8,[x9,#%#x]' % (PHK & 0xfff),
+       'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'cbz x8,{PSo}', 'ldrb w24,[x8,#0x18]'] + \
+      (['mov w9,#0x50', 'mov x10,x23', 'mov w11,w24', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + \
+      ['adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{PSo}', 'ldr x8,[x8,#0x38]', 'cbz x8,{PSo}', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16',
+       'add x21,x8,x9', 'mov w22,#0',
+       ('L', 'PSa'), 'ldr x19,[x21]',
+       ('L', 'PSl'), 'cbz x19,{PSna}', 'ldr x8,[x19,#0x188]', 'cbz x8,{PSna}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{PSnx}'] + army(20, 19) + [
+       'cmp w20,w24', 'b.ne {PSnx}'] + _hdS(SOE_N, 1) + ['cbz w1,{PSnx}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{PSnx}'] + _fade('x23', 19, None, 0) + \
+      (['mov w9,#0x51', 'mov x10,x23', 'mov x11,x19', 'mov w12,w24', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [
+       ('L', 'PSnx'), 'ldr x19,[x19,#0x1b0]', 'b {PSl}',
+       ('L', 'PSna'), 'add x21,x21,#0x18', 'add w22,w22,#1', 'cmp w22,#4', 'b.lo {PSa}',
+       ('L', 'PSo'), 'ldr x0,[sp,#0x58]', 'ldr x9,[sp,#0x50]', 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
+       'cmp w9,#1', 'b @0x729214']
+_INV = {'eq': 'ne', 'ne': 'eq', 'hs': 'lo', 'lo': 'hs', 'mi': 'pl', 'pl': 'mi', 'hi': 'ls', 'ls': 'hi', 'ge': 'lt', 'lt': 'ge', 'gt': 'le', 'le': 'gt'}
+def far(items):   # conditional branches -> inverted skip + b (the gaps of 0x1600000.. can be more than 1 MB apart)
+    import re as _rf
+    o = []
+    for n, it in enumerate(items):
+        m = isinstance(it, str) and (_rf.match(r'b\.(\w+) (\{\w+\})$', it) or _rf.match(r'(cbz|cbnz) (\w+),(\{\w+\})$', it))
+        if not m: o.append(it); continue
+        sk = '_fx%d' % n
+        if m.group(1) in ('cbz', 'cbnz'): o += ['%s %s,{%s}' % ('cbnz' if m.group(1) == 'cbz' else 'cbz', m.group(2), sk), 'b ' + m.group(3), ('L', sk)]
+        else: o += ['b.%s {%s}' % (_INV[m.group(1)], sk), 'b ' + m.group(2), ('L', sk)]
+    return o
+NEWF += [('L', 'HSN'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
+         'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']
 import re as _re0
 code0 = {}
 if LOGON or SLOG:
@@ -421,8 +521,12 @@ if LOGON or SLOG:
     _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
     C = _f(C); C2 = _f(C2)
 if LOGON: CF = _f(CF)
+NEWF = far(NEWF)
+if LOGON: NEWF = _f(NEWF)
+GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x700000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
+CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV']) for x in CF]
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
-C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP)\}', lambda m: '@%#x' % labelsF[m.group(1)], x) for x in C]
+C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
 import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
@@ -431,7 +535,10 @@ assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['
 chk(0x763ef8, 'bl #0x6caf30')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
 chk(0x79a808, 'bl #0x6d09c0'); chk(0x79a7f8, 'cbz x0, #0x79a810'); assert cover(0x79a808) is None
-code[0x79a808] = b(0x79a808, labelsF['ATK'], True)   # 2026-12-13 Backstab / Rev Up end when the unit attacks
+code[0x79a808] = b(0x79a808, labelsF['ATK'], True)
+chk(0x6cc240, 'ldr x9, [x0, #0x6f8]'); chk(0x729210, 'cmp w9, #1'); chk(0x729214, 'b.eq #0x72923c')
+assert cover(0x729210) is None
+code[0x729210] = b(0x729210, labelsN['PSS'], False)   # 2026-12-13 Backstab / Soar fades
 code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x763ef8] = b(0x763ef8, labels['CG'], True)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)

@@ -13225,3 +13225,34 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Ally in game (Shield Ally was greyed out where Sophia stood).
 - First try used Bmap_Stratagem_DefenseA (the formation effect). Not kept.
 - ORDER: after pathcmd4.py.
+
+## 2026-12-13: Backstab and Soar vanish and reappear on the map; own map effects for Backstab, Soar, Rev Up (IPS b5563915, Skill.bin 727af9a0). Tested in Eden by me
+- Owner: "Finish the rest of the commands and re-test everything, ensure full functionality as intended and full animation, vfx
+  and sfx without stalling, fix all potential loop holes".
+- Traced with Eden log builds (fx5log..fx8log, nothing saved): for these self commands the game never runs 0x7B7BF0 (the
+  141 発動エフェクト player; it is a step of a proc script built at 0x7B1714), and no 0x96D920 effect call of the 0x7B4260 / 0x7B4740
+  paths ran either. What did run: GR (0x6CC220 status add) granting the command's status once, right after the command is confirmed.
+  So for self commands the 141 effect is not shown; the visible burst is 144 命中エフェクト.
+- duel_code.py (records bak_duel/written.json; copies of the old script in /tmp only):
+  - GR now calls GV first: granting SID_[e]FW_隠密[効果] fades the unit out with Bmap_BrazeArts_ShadowBladeA_Start (0x76E9D0, the
+    warp code's fade); granting SID_[e]FW_天翔[効果] fades it out. The fade runs as a child of the phase proc.
+  - PSS (0x729210, phase start) keeps that proc at PHP 0x22B3EF8, plus [[0x216AED0]] and the proc's first word at 0x22B3F00 /
+    0x22B3F08 (free: no code script uses 0x22B3F00..0x22B3F3F). PHG hands the proc out only while both still match, else the
+    unit is hidden / shown at once (so a proc kept on an earlier map is never used).
+  - FXP (per-unit phase start): a Soar holder on its own army's phase now fades back in through PHG (it was shown at once; by
+    PSS time the status has already ended).
+  - The earlier VAN hook at 0x7B7F14 (never ran) is removed.
+- p1rec/cmd_fx2_1213.py (new; backup bak_cmdfx2/, in place, idempotent, Skill diff = these 3 rows): 144 of SID_FW_隠密 ->
+  Bmap_BrazeArts_ShadowVanish_Start, SID_FW_天翔 -> Onslaught_Bmap_Bird_MagicWind, SID_FW_疾走 ->
+  Bmap_BrazeArts_BelAuraA_Speed_Burst_Start (all three showed the gold MartialArts_StatusUP_00 of their Riposte clone source).
+- Tested in Eden by me (test-only Job.bin files, NOT shipped: Sophia with Backstab; the War Elephant class JID_戦象兵 with Rev Up
+  and Bau Cry for Theodora; nothing saved):
+  - Backstab: purple shadow puff, Sophia fades out (model and base ring) in about 1 s; she stayed hidden through 2 enemy phases
+    and was not attacked; the menu greys Backstab out while it is held; she moved hidden onto the bridge and attacked: Crit 100%,
+    the archer fell, his Silver Bow went to the convoy (her 6 slots were full; logged), and she was visible again on the map.
+  - Soar: wing-flap motion and a green whirlwind, Alexandra fades out; at the start of her next phase she fades back in (frame
+    caught half-faded). Her ground shadow stays visible while she is up.
+  - Rev Up: the elephant rears up (its BMAP motion), and a blue swirl ring (the status aura) is around her the next turn.
+- NOT checked: sounds (no audio here); Rev Up's own 144 burst was hard to see from the default camera; Bau Cry on Theodora (no foe
+  in its cone where she stood); the PHG fallback (a Soar holder at the start of a new map).
+- ORDER: cmd_fx2_1213.py after cmd_fx_1213.py; duel_code.py in its usual place.
