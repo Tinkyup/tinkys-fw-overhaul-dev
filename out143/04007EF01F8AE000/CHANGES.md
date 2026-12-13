@@ -13096,3 +13096,12 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   hit. NOT judged: whether the run in, the ally's step back, and the run back look smooth, and whether he still stays in the run clip
   afterwards (the screenshots were too small and too far apart).
 - Build in ORDER (no flags): IPS 2f83eb2d (two runs, same md5), skill_limit --check ok.
+
+## 2026-12-13: Aim: the bow draw-and-hold gesture (Skill.bin 06dda9ed). NOT tested in game
+- Owner: "aim has good vfx but the animation should be the aiming with arrow on the bow animation".
+- p1rec/aim_motion.py (new, backup bak_aimmotion/): SID_FW_狙い 戦闘モーション (field 147) and BMAPモーション (field 148)
+  '射弱' -> 'Charge'. 射弱 is the AttackS1 column (the bow's draw and shot); Charge on the bow sets is AB_999(M|F)A_W4_Charge
+  (AnimSet AB_999(M|F)A_W4 Charge '&'; AB_999FA_W4_Charge.bfres.zst is in the update romfs, checked on the owner's PC).
+  Two runs, same Skill.bin; diff against the backup: only those two cells.
+- NOT tested: no archer was deployed in the Eden save. Risk to check: Channel's 戦闘モーション 'Charge' gave a ~5 s wait
+  (2026-12-12); Aim's field 147 may do the same. Class sets with their own bow Charge clip were not listed.
