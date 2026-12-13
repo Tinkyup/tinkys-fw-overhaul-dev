@@ -13006,5 +13006,8 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   pray_heal.py's diff check now also allows SID_FW_集中. channel_motion.py, pray_heal.py and duel_voice.py rerun give 5927c92f.
 - Tested in Eden by me (Sophia, Sage, with a test-only Job.bin giving her Channel, NOT shipped; nothing saved): she casts with
   the purple aura, the Mag boost marker shows, and control returns in about 2 s (no wait).
+- Owner: "It should retain the visual effect from previous". Checked in Eden by me, same save, same steps, old (6d71b19d, map
+  gesture 'Charge') then new (5927c92f): both show the gold ring on cast and the purple aura that stays on her afterwards.
+  At the map camera distance the two poses look alike; I could not see a clear difference. Nothing saved.
 - NOT checked: other classes with Channel (Shaman / Vates / Druid / Avatar), the sound.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
