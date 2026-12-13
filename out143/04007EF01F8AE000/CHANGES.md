@@ -13502,3 +13502,12 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - duel_code.py _ghost: alpha 1.0 (was 0.35) for a hidden Backstab unit of the player's army. Other armies stay fully hidden;
   targeting is unchanged (TF / INV). Screenshot of the 0.6 ghost: project files fx_1213pm/3_backstab_ghost_060.jpg.
 - ORDER unchanged. Shipped build IPS 51c43d64; package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Channel: back to the ready stance (EmoReadyLoop) in the R3 close-up (2 clips, md5 df17b06a / 0ede5d10)
+- Owner, after the Dante screenshots: "why is channel still showing the sit stance????" (taken as the yes to EmoReadyLoop).
+- AB_999FA_W0_ChanLoop / AB_999MA_W0_ChanLoop restored from commit a0cd8d0 (animtool/chan_ready.py output; replaces the seated
+  meditation 5a77f6b2 / 1004af54). AnimSet unchanged (same clip names).
+- Seen in Eden by me before this commit (Dante, women's clip, after Channel; screenshots project files channel_ready_1213/).
+  NOT checked: the men's clip in game.
+- Obelisk updated; Eden's copies were locked (game running) and are installed once it is closed.
+- package.sh release rc 0, 4 x "problems [] 0".
