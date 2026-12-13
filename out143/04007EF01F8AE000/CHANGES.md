@@ -13362,5 +13362,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   reads it); else the plain weapon strike.
 - Tested in Eden by me (Alexandra, test Job.bin, nothing saved): she used 双持, waited next to the bandits; in the enemy phase a
   bandit attacked her and she countered (weapon only: no DWD log line for her). Next turn she attacked: strikes 2 and 4 switched to
-  the tome (log: weapon 15, magic 44 / 40 against that bandit); the status ended after that combat.
+  the tome (log: weapon 15, magic 44 / 40 against that bandit). NOT re-checked this run: the status ending after that combat
+  (seen in the earlier run: 双持 greyed out until she attacks).
 - ORDER unchanged.
+
+## Rev Up: the horse rears up, the Ornius calls (2026-12-13, Skill.bin c83c5f14, AnimSet 4a136b73). Partly tested in Eden by me
+- Owner: "Effects and a unique mount animation". Rev Up's map motion (BMAPモーション, field 148) was 'Charge': measured with
+  animtool/fk.py, the horse part of AB_999RC_W2_Charge hardly moves (body pitch <= 5 deg).
+- p1rec/revup_bark.py (new; backups bak_revupbark/, idempotent; diff: AnimSet only the Bark column, Skill only SID_FW_疾走 148):
+  - SID_FW_疾走 148 -> 'Bark' (an AnimSet column; 148 takes column names, vanilla uses Charge, Thanks, Dance, DamageN, ...).
+  - Bark is filled in vanilla only on the unarmed mounted sets, so on the armed rows of the Rev Up classes it is free:
+    AB_998MC/FC_W1..W7 (The Cavalier, Bardinger, Orichaldia) -> AB_999(M|F)C_W<n>_WinPStart, the victory rear-up with the weapon
+    of that row (horse body pitches up 47 deg at frame ~40, measured); AB_999MG/FG_W1..W7 (Armored Ornius Rider) ->
+    AB_270MG_W0_Bark, the Ornius call vanilla plays for men and women (no Ornius clip rears). W0 rows keep vanilla. The horse's
+    own AB_266RC_W0_Bark only tosses the head (measured), so it is not used. All files checked on the PC.
+- Tried in Eden by me (Ishmael, The Cavalier, shipped Job.bin; nothing saved): the command plays, the rider's pose changes (lance
+  raised), the effect and aura show and control comes back in about 2 s. NOT confirmed by eye: the horse's rear-up itself (the map
+  camera looks down on him and his cape covers the horse). NOT tested: an Armored Ornius Rider.
+- ORDER: revup_bark.py after cmd_fx2_1213.py and dw_stance.py (pathcmd4.py sets 148 back to Charge; run revup_bark.py after it).
