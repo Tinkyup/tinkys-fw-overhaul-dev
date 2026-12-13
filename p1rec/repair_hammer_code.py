@@ -82,7 +82,7 @@ def jhash(t):
 assert jhash('Charge') == 0x783c0ed4 and jhash('Thanks') == 0x953e62e9 and jhash('BmapDieStart') == 0xca50afbc
 DANCE = jhash('Dance'); assert DANCE == 0x03ebff93
 CMD = jhash('Command'); GST = jhash('GuardStart'); assert CMD == 0x9bde772b
-GEST = ('SID_FW_鬨の声', 'SID_FW_決闘', 'SID_FW_盾の守り', 'SID_FW_リポストの構え', 'SID_FW_祈り', 'SID_FW_集中', 'SID_FW_狙い')
+GEST = ('SID_FW_鬨の声', 'SID_FW_決闘', 'SID_FW_盾の守り', 'SID_FW_リポストの構え', 'SID_FW_祈り', 'SID_FW_集中', 'SID_FW_狙い', 'SID_FW_隠密', 'SID_FW_天翔', 'SID_FW_疾走', 'SID_FW_竜哮')   # 2026-12-13: pathcmd4.py's commands (補助 = 'Rod', 計略)
 # 2026-12-12 (Pray / Channel / Aim): their gestures 補助 -> 'Rod', 'Charge', 射弱 -> 'AttackS1' pass HKA / HKB like 'Command' / 'GuardStart'
 GH = [CMD, GST, jhash('Rod'), jhash('Charge'), jhash('AttackS1')]; KSZ = (8 * len(GEST) + 15) & ~15
 def hchain(reg, tmp, hit):   # compare reg with every gesture hash, branch to hit on a match

@@ -18,6 +18,9 @@ CLS1213 = {
     'SID_FW_集中': (19, ['JID_トルバドール', 'JID_トルバドール下馬', 'JID_ヴァルキュリウム', 'JID_ヴァルキュリウム下馬']),
     'SID_FW_祈り': (19, ['JID_セーレ', 'JID_セーレ下馬']),
 }
+# pathcmd4.py's classes (2026-12-13)
+PC4JOBS = ['JID_ローグ', 'JID_レンジャー', 'JID_シャドーシーカー', 'JID_トリックスター', 'JID_天翼兵', 'JID_聖天翼兵', 'JID_騎甲駝兵',
+           'JID_バーディンガー', 'JID_オリハルディア', 'JID_ザ・キャバリアー', 'JID_ドラグーン', 'JID_ドラゴンマスター']
 def fbits(v): return struct.unpack('<I', struct.pack('<f', v))[0]
 
 class Build:
@@ -77,12 +80,12 @@ class Build:
         B, N = SK(s.BK + 'GameData_Skill.bin'), SK(G + 'Skill.bin')
         row = lambda X, k: [X.get(k, i) for i in range(len(X.F))]
         diff = [k for k in N.rows if k not in B.rows or row(N, k) != row(B, k)]
-        sib = lambda k: any(t in k for t in ('FW_祈り', 'FW_集中', 'FW_狙い', 'SID_FW_全有効'))   # the sibling commands' rows (each script has its own backup)
+        sib = lambda k: any(t in k for t in ('FW_祈り', 'FW_集中', 'FW_狙い', 'SID_FW_全有効', 'FW_隠密', 'FW_天翔', 'FW_疾走', 'FW_竜哮'))   # + pathcmd4.py's rows   # the sibling commands' rows (each script has its own backup)
         assert all(k in s.rows or k in also or sib(k) for k in diff), [k for k in diff if k not in s.rows and not sib(k)]
         print('Skill rows new / changed vs backup:', diff)
         BJ, NJ = SK(s.BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
         jd = [(k, NJ.F[i][0]) for k in NJ.rows for i in range(len(NJ.F)) if NJ.get(k, i) != BJ.get(k, i)]
         SIB = ['JID_プリースト', 'JID_ビショップ', 'JID_ワイズマン', 'JID_ジ・アヴァタール', 'JID_シャーマン', 'JID_ウァテス', 'JID_ドルイド',
-               'JID_アーチャー', 'JID_スナイパー', 'JID_マスターアーチ', 'JID_ザ・カラミティ'] + [j for c, (col, l) in CLS1213.items() if col == 19 for j in l]
+               'JID_アーチャー', 'JID_スナイパー', 'JID_マスターアーチ', 'JID_ザ・カラミティ'] + [j for c, (col, l) in CLS1213.items() if col == 19 for j in l] + PC4JOBS
         assert set(jd) <= {(j, '戦技スキル') for j in list(jobs) + SIB}, jd
         print('Job cells changed vs backup:', jd)

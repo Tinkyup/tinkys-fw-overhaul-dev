@@ -13157,3 +13157,34 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - exefs/build_varpatches.py used() (the gap allocator's "taken" set, gapasm / fwsw.make_gaps2) now also reads
   p1rec/bak_ssrmax_removed/*.ips, so no new code goes there. Any player who kept that folder is covered too.
 - Owner: that folder is still in Eden's load folder (user/load/04007EF01F8AE000). I left it there.
+
+## 2026-12-13: New class commands Backstab, Soar, Rev Up, Bau Cry (Skill.bin c0cb1cd4, Job.bin 59e6aae7, IPS feaff8ab). Partly tested
+- Owner (2026-12-13): Rogue / Ranger / Shadow Seeker / Trickster "Backstab", Wing Soldier / Celestial Trooper "Soar", Armored Ornius
+  Rider / Bardinger / Orichaldia / The Cavalier "Rev up", Dragoon / Bau Lord "bau cry"; "soar only last for 1 turn like Riposte;
+  Backstab, rev up and dual wield all take effect the next turn of the unit enabling it, and can not be used again until the unit
+  has attacked with the buff effect". Full wording and the row layout: p1rec/pathcmd4.py docstring.
+- p1rec/pathcmd4.py (new; backup bak_pathcmd4/, idempotent, Skill diff = the 9 new rows only): rows SID_FW_隠密 / 天翔 / 疾走 / 竜哮,
+  statuses SID_[e]FW_隠密[効果], 天翔[効果], 疾走[効果], 疾走[突撃], SID_[e]FW_竜哮[混乱付与]; Job.bin 戦技スキル of the 12 classes;
+  USen + CNzh text (Skill, System_Bmap). check_class_abilities problems []. pathcmd3_common.py: PC4JOBS, sib() knows the 4 commands.
+  - Backstab: status map-long, Crit +200, Aim's slow-on-hit rider; can't be used again while held.
+  - Soar: status 周期 03 寿命 1 (Riposte's), with the game's SID_攻撃禁止効果 (no counter).
+  - Rev Up: Spd x1.25, Mov +1, map-long; hidden 疾走[突撃] Atk / Mag +1 per stack (up to 30).
+  - Bau Cry: War Cry with SID_冥炎波's direction pick and cone RID_放射３; Confusion (SID_混乱効果) with Trigger % = Str.
+  - Effects / sounds: Backstab Bmap_BrazeArts_ShadowVanish_Done + SE_EFF_BlazeArts_ShadowVanish_Shoot; Soar
+    Onslaught_Bmap_Bird_MagicWind + SE_ACT_Voice_Pegasus_Roar; Rev Up Onslaught_Bmap_Elephant_Smoke + SE_ACT_Voice_Horse_Charge
+    (+ aura loop); Bau Cry Stratagem_ForwardConfusion_Bmap_Hit + SE_ACT_Voice_DragonS_Roar.
+- repair_hammer_code.py: GEST += the 4 commands (their map gesture plays).
+- duel_code.py (backup copies /tmp only; records bak_duel/written.json):
+  - TF: a hostile target holding Backstab's or Soar's status is not seen (INV) -> the enemy AI does not pick it.
+  - ATK at 0x79A808 (the attacker's after-combat event of a real hostile combat): after the original call, the attacker loses
+    Backstab's status and Rev Up's two statuses.
+  - RVP (from PH, phase start): records a Rev Up holder's grid position in RVT (6 words, 0x22B3F78, page tail after the bss end).
+  - RVS (from SB, real hostile battles): sets 疾走[突撃] to the spaces moved since that position (Manhattan, cap 30).
+- My choice: the statuses start when the command is used, not at the unit's next turn.
+- Tested in Eden by me (test-only Job.bin giving Sophia Backstab / Bau Cry, NOT shipped; nothing saved): the Soar, Backstab and Rev Up
+  menus show with CN help text inside the box; each plays its effect and returns control in about 2 s; the enemy phase after Soar +
+  Backstab runs and ends normally (after the gap fix above).
+- NOT tested: enemies skipping a hidden unit, the status removal on attack, the Rev Up Atk bonus and Spd x1.25, Bau Cry (not in the
+  menu with no foe in range), the slow rider. NOT built yet: Backstab's weapon steal on a kill and its reappear effect, the Soar
+  fly-up / fly-down map animation, the Rev Up mount animation, Dual Wield.
+- ORDER: pathcmd4.py after cmd_classes_1213.py; code: repair_hammer_code.py, duel_code.py in their usual places.

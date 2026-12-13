@@ -150,8 +150,9 @@ C += [('L', 'MINE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,
 # ---- TF(x0 actor, x1 target): original sight check, then the duel lock
 C += [('L', 'TF'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0', 'mov x20,x1',
       'bl @0x6cb7b0', 'and w0,w0,#1', 'cbz w0,{To}', 'cbz x19,{T1}', 'cbz x20,{T1}'] + army(21, 19) + army(22, 20) + hostile(21, 22, 'T1') + [
+      'mov x0,x20', 'bl {INV}', 'cbnz w0,{T0}',
       'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {T1}', 'eor w8,w0,#8', 'ldr w21,[x1,w8,uxtw #2]',
-      'mov x0,x20', 'mov w1,w21', 'bl {HAS}', 'cbnz w0,{T1}', 'mov w0,w21', 'bl {FIND}', 'cbz x0,{T1}', 'mov w0,#0', 'b {To}',
+      'mov x0,x20', 'mov w1,w21', 'bl {HAS}', 'cbnz w0,{T1}', 'mov w0,w21', 'bl {FIND}', 'cbz x0,{T1}', ('L', 'T0'), 'mov w0,#0', 'b {To}',
       ('L', 'T1'), 'mov w0,#1',
       ('L', 'To'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- TFA(x0 actor, x1 target): the enemy AI's target walkers. TF, then War Cry's taunt: an actor that holds the War Cry debuff
@@ -175,6 +176,7 @@ C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x1
       'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % O2, 'ldr x10,[x9,#0x20]', 'cbz x10,{PHn}', 'str xzr,[x9,#0x20]', 'ldrsh w11,[x10,#0x1ec]',
       'cmp w11,#0', 'b.gt {PHn}', 'mov w11,#1', 'strh w11,[x10,#0x1ec]', ('L', 'PHn'),
       'ldrb w1,[x1]', 'bl {DP}',
+      'ldp x0,x1,[sp,#0x10]', 'ldrb w1,[x1]', 'bl {RVP}',   # 2026-12-13 Rev Up: phase-start position
       'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'pacibsp', 'b @0x6e0dc4']
 # ---- DP(x0 unit, w1 phase army)
 C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
@@ -229,7 +231,7 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       # 2026-12-12 (owner: "Send me proof that Tobias guarded Sophia when enemy attacks Sophia"): only real battles (battle +0x2C0C bit 0 clear)
       # get the guard side, so forecasts and the enemy AI see the normal hit and still attack the guarded unit
       'mov w9,#0x2c0c', 'ldrb w9,[x19,x9]', 'and w9,w9,#1', 'cbnz w9,{SBh0}',
-      'mov w24,#1', ('L', 'SBh0'),
+      'mov w24,#1', 'ldr x0,[x19,#0x28]', 'bl {RVS}', ('L', 'SBh0'),   # 2026-12-13 Rev Up: Atk + spaces moved (RVS)
       ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
       'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'ldr x1,[x21,#0x18]', 'bl {FINDA}', 'cbz x0,{SBc}', 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
@@ -341,6 +343,55 @@ CF = [('L', 'FIND'), 'mov x1,#0', ('L', 'FINDA'), 'stp x29,x30,[sp,#-0x50]!', 'm
       ('L', 'Fna'), 'add x21,x21,#0x18', 'add w22,w22,#1', 'cmp w22,#4', 'b.lo {Fa}',
       ('L', 'Fz'), 'mov x0,#0',
       ('L', 'Fo'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'ret']
+# ---- INV(x0 unit) -> w0 1 when the unit is hidden: holds SID_[e]FW_隠密[効果] (Backstab, pathcmd4.py) or SID_[e]FW_天翔[効果] (Soar)
+#      (2026-12-13, owner: "no enemies will target them" / "cannot be targeted by enemies"). Called by TF for hostile pairs only.
+def _hdF(name, dst): return mov64(8, fnv(name)) + ['str x8,[sp,#0x20]', 'str wzr,[sp,#0x28]', 'add x0,sp,#0x28', 'add x1,sp,#0x20', 'bl @0x849560',
+                                                   'ldr w%d,[sp,#0x28]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
+CF += [('L', 'INV'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'mov x19,x0', 'mov w20,#0', 'cbz x19,{IVo}'] + \
+      _hdF('SID_[e]FW_隠密[効果]', 1) + ['cbz w1,{IV2}', 'mov x0,x19', 'bl {HASF}', 'mov w20,w0', 'cbnz w20,{IVo}', ('L', 'IV2')] + \
+      _hdF('SID_[e]FW_天翔[効果]', 1) + ['cbz w1,{IVo}', 'mov x0,x19', 'bl {HASF}', 'mov w20,w0',
+      ('L', 'IVo'), 'mov w0,w20', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
+# ---- Rev Up / Backstab (2026-12-13, pathcmd4.py; owner: "Backstab, rev up and dual wield ... can not be used again until the unit has
+#      attacked with the buff effect"; Rev Up: "for the next attack, atk up by distance travelled : eg if moved 10 spaces then atk +10").
+#  RVT: 6 words at 0x22B3F78 (after shield_scene_code.py's CNT 0x22B3F70, below the 0x22B3FA8 limit of this page tail): unit pointer
+#       (low 48 bits) | grid x << 48 | grid z << 56, the position of a Rev Up holder at the start of its own phase (RVP, from PH).
+#  RVS(attacker) from SB (real hostile battles only): the attacker holds SID_[e]FW_疾走[効果] -> SID_[e]FW_疾走[突撃] (物攻 / 魔攻 +1 per
+#       stack, 重複数 30) is set to d stacks, d = |x - x0| + |z - z0| (grid spaces from the phase-start position; 0 if none recorded).
+#  ATK at 0x79A808 (in 0x79A6C0, the attacker's event 0x40 call of a hostile combat; side 0 unit = battle +0x28): the original call,
+#       then the attacker loses SID_[e]FW_隠密[効果], SID_[e]FW_疾走[効果] and SID_[e]FW_疾走[突撃] (all stacks).
+RVT = 0x22b3f78; assert RVT >= 0x22b3f70 + 8 and RVT + 6 * 8 <= 0x22b3fa8 and RVT & ~0xfff == GP
+def _hdS(name, dst): return mov64(8, fnv(name)) + ['str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
+                                                   'ldr w%d,[sp,#0x48]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
+_P = ['stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]']
+_E = ['ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'ret']
+# REMALL(x0 unit, w1 handle): remove while held (at most 40 times)
+CF += [('L', 'REMALL'), 'cbz w1,{RAr}', 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
+       'mov x19,x0', 'mov w20,w1', 'mov w21,#40',
+       ('L', 'RAl'), 'mov x0,x19', 'mov w1,w20', 'bl {HASF}', 'cbz w0,{RAo}', 'str w20,[sp,#-0x10]!', 'mov x0,x19', 'mov x1,sp', 'bl @0x6ccb40',
+       'add sp,sp,#0x10', 'subs w21,w21,#1', 'b.ne {RAl}',
+       ('L', 'RAo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', ('L', 'RAr'), 'ret']
+# RVP(x0 unit, w1 phase army)
+CF += [('L', 'RVP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{RPo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{RPo}'] + army(21, 19) + [
+       'cmp w21,w20', 'b.ne {RPo}', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % (RVT & 0xfff), 'and x23,x19,#0xffffffffffff', 'mov w24,#0',
+       ('L', 'RPc'), 'ldr x8,[x22,w24,uxtw #3]', 'and x8,x8,#0xffffffffffff', 'cmp x8,x23', 'b.ne {RPc1}', 'str xzr,[x22,w24,uxtw #3]', ('L', 'RPc1'),
+       'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RPc}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{RPo}'] + _hdS('SID_[e]FW_疾走[効果]', 1) + [
+       'cbz w1,{RPo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RPo}', 'mov w24,#0',
+       ('L', 'RPe'), 'ldr x8,[x22,w24,uxtw #3]', 'cbz x8,{RPs}', 'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RPe}', 'b {RPo}',
+       ('L', 'RPs'), 'ldrb w8,[x19,#0x248]', 'ldrb w9,[x19,#0x249]', 'orr x10,x23,x8,lsl #48', 'orr x10,x10,x9,lsl #56', 'str x10,[x22,w24,uxtw #3]',
+       ('L', 'RPo')] + _E
+# RVS(x0 attacker)
+CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}'] + _hdS('SID_[e]FW_疾走[効果]', 1) + ['cbz w1,{RSo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RSo}',
+       'mov w20,#0', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % (RVT & 0xfff), 'and x23,x19,#0xffffffffffff', 'mov w24,#0',
+       ('L', 'RSf'), 'ldr x8,[x22,w24,uxtw #3]', 'and x9,x8,#0xffffffffffff', 'cmp x9,x23', 'b.eq {RSd}', 'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RSf}', 'b {RSn}',
+       ('L', 'RSd'), 'sbfx x9,x8,#48,#8', 'sbfx x10,x8,#56,#8', 'ldrsb w11,[x19,#0x248]', 'ldrsb w12,[x19,#0x249]', 'subs w11,w11,w9', 'cneg w11,w11,mi',
+       'subs w12,w12,w10', 'cneg w12,w12,mi', 'add w20,w11,w12', 'cmp w20,#30', 'mov w9,#30', 'csel w20,w20,w9,ls',
+       ('L', 'RSn')] + _hdS('SID_[e]FW_疾走[突撃]', 21) + ['cbz w21,{RSo}', 'mov x0,x19', 'mov w1,w21', 'bl {REMALL}', 'cbz w20,{RSo}',
+       ('L', 'RSa'), 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', 'subs w20,w20,#1', 'b.ne {RSa}',
+       ('L', 'RSo')] + _E
+# ATK at 0x79A808 (x0 = attacker, x1 = &event 0x40)
+CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'bl @0x6d09c0', 'mov w20,w0', 'cbz x19,{AKo}'] + \
+      sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]')], []) + [
+      ('L', 'AKo'), 'mov w0,w20'] + _E
 CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
        'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']
 import re as _re0
@@ -350,7 +401,7 @@ if LOGON or SLOG:
     _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
     C = _f(C); C2 = _f(C2)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
-C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA)\}', lambda m: '@%#x' % labelsF[m.group(1)], x) for x in C]
+C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP)\}', lambda m: '@%#x' % labelsF[m.group(1)], x) for x in C]
 GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
 import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
@@ -358,6 +409,8 @@ GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G i
 assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
 chk(0x763ef8, 'bl #0x6caf30')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
+chk(0x79a808, 'bl #0x6d09c0'); chk(0x79a7f8, 'cbz x0, #0x79a810'); assert cover(0x79a808) is None
+code[0x79a808] = b(0x79a808, labelsF['ATK'], True)   # 2026-12-13 Backstab / Rev Up end when the unit attacks
 code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x763ef8] = b(0x763ef8, labels['CG'], True)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)
