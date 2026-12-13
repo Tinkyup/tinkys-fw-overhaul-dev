@@ -13024,3 +13024,18 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Checked: stub disassembled; second run identical; skill_limit_code.py --check ok; 812 unowned records as before.
 - NOT checked: other classes with Channel, and when the stance ends (status runs out at her next phase start, same code path as Riposte).
 - ORDER: in place; after summon_match_code.py, then skill_limit_code.py (unchanged).
+
+## 2026-12-13: Channel close-up guard stance withdrawn (IPS back to ed26faeb). Findings for a fitting stance
+- Owner: "I don't want guard stance, I want a different stance that is fitting". stance_idle_code.py, its written.json and the IPS are
+  back to the version before the entry above (git revert of cfe371c, CHANGES kept). Skill.bin unchanged (5927c92f).
+- Tried in Eden (Sophia, Sage, test Job.bin; nothing saved), with Channel's status returning another clip hash from 0x81F560. In the
+  R3 close-up she stood in the plain idle every time:
+  - IdleDLoop (AB_999FA_W6_IdleDLoop exists);
+  - ProvokeLoop -> AnimSet AB_998FA_W6 / AB_999FA_W6 / AB_700FA_W6 = AE_999F_TaiChiLoop (event clip);
+  - ProvokeLoop -> AB_998FA_W6_GuardLoop (the clip that works under GuardLoop);
+  - Dance -> AB_998FA_W6_GuardLoop;
+  - Charge (AB_999FA_W6_Charge), alone and with BMAPモーション 'Charge' so the clip was played first.
+  Only the GuardLoop slot showed in the close-up. Not traced: why (0x1097FC0 looks the hash up through the global slot map at
+  0x2275910 / 0x108F640; which slots the close-up model has loaded is not known).
+- Left open: a fitting stance needs either that trace, or a new clip put in the W6 sets' GuardLoop slot (that would also change the
+  mages' guard pose elsewhere, e.g. Resist Stance on the map).

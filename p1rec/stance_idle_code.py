@@ -1,7 +1,6 @@
 """Owner 2026-12-08: "when unit uses defensive stances, they should enter guarding idle animation until the effect is over".
 Statuses: Defense Stance, Resist Stance, Bulwark Stance, Riposte Stance (2026-12-10, owner: "I want the stance visible when attacked by enemy";
-previous stance_idle_code.before_riposte.py), and Channel (2026-12-13, owner: the R3 close-up "should be like sword classes with the guard
-stance in riposte"; its own clip CHCLIP, previous stance_idle_code.before_channel.py) (SID_[e]...[効果]; period 03, life 1 = until the unit's next phase starts). The arts need SID_歩兵
+previous stance_idle_code.before_riposte.py) (SID_[e]...[効果]; period 03, life 1 = until the unit's next phase starts). The arts need SID_歩兵
 (Riposte: only on the four sword classes, all foot), so only foot sets: every W0..W6 has a GuardLoop clip.
   0x81F600 (map idle choice 0x81F560: OmenLoop, BreakLoop, IdleDLoop, IdleLoop): after Omen / Break, before the low-HP idle: a unit with one of the statuses (+0x6D0) gets GuardLoop (the battle set's slot).
   0x820128 (idle refresh 0x81FFB0 only replaces a running idle loop): GuardLoop counts as an idle loop too, so the unit can leave it.
@@ -38,24 +37,16 @@ GUARD = ['movz w9,#0x9ec9', 'movk w9,#0x6c4e,lsl #16']
 h = 0
 for ch in b'GuardLoop': h = (h * 31 + ch) & 0xffffffff
 assert h == 0x6c4e9ec9
-def jh(t):
-    h = 0
-    for ch in t.encode(): h = (h * 31 + ch) & 0xffffffff
-    return h
-CHCLIP = 'GuardLoop'                               # Channel's stance (2026-12-13): the W6 magic ready stance; GuardLoop for the other stances
-CH = jh(CHCLIP); CHW = ['movz w9,#%#x' % (CH & 0xffff), 'movk w9,#%#x,lsl #16' % (CH >> 16)]
 chk(0x81f600, 'ldr w8, [x20, #0x1c4]'); chk(0x81f604, 'add x0, x19, #0x6d0'); chk(0x81f630, 'ldp x20, x19, [sp, #0x20]'); chk(0x820128, 'b.ne #0x81ffcc'); chk(0x82012c, 'ldr x0, [x19, #8]')
 chk(0x6e0f60, 'mov x0, x19'); chk(0x6e0f64, 'bl #0x6cf3b0'); chk(0x8200c4 - 0x4c, 'ldr w8, [x8, #0x78]')
 C = [('L', 'GI')]                                  # frame of 0x81F560: sp+0..0xB free; x19 unit, x20 table
-for n, (k, tgt) in enumerate((('SID_[e]守備の構え[効果]', 'g'), ('SID_[e]魔盾の構え[効果]', 'g'), ('SID_[e]FW_城壁の構え[効果]', 'g'), ('SID_[e]FW_リポストの構え[効果]', 'g'),
-                               ('SID_[e]FW_集中[効果]', 'c'))):
+for n, k in enumerate(('SID_[e]守備の構え[効果]', 'SID_[e]魔盾の構え[効果]', 'SID_[e]FW_城壁の構え[効果]', 'SID_[e]FW_リポストの構え[効果]')):
     C += mov64(8, fnv(k)) + ['str x8,[sp]', 'str wzr,[sp,#8]', 'add x0,sp,#8', 'mov x1,sp', 'bl @0x849560', 'ldr w8,[sp,#8]', 'and w8,w8,#0x7fff', 'cbz w8,{n%d}' % n, 'str w8,[sp,#8]',
-          'add x0,x19,#0x6d0', 'add x1,sp,#8', 'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{%s}' % tgt, ('L', 'n%d' % n)]
-C += ['ldr w8,[x20,#0x1c4]', 'b @0x81f604', ('L', 'g'), 'movz w0,#0x9ec9', 'movk w0,#0x6c4e,lsl #16', 'b @0x81f630',
-      ('L', 'c'), 'movz w0,#%#x' % (CH & 0xffff), 'movk w0,#%#x,lsl #16' % (CH >> 16), 'b @0x81f630']
-C += [('L', 'GL'), 'b.eq {y}'] + GUARD + ['cmp w8,w9', 'b.eq {y}'] + CHW + ['cmp w8,w9', 'b.eq {y}', 'b @0x81ffcc', ('L', 'y'), 'b @0x82012c']
+          'add x0,x19,#0x6d0', 'add x1,sp,#8', 'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{g}', ('L', 'n%d' % n)]
+C += ['ldr w8,[x20,#0x1c4]', 'b @0x81f604', ('L', 'g'), 'movz w0,#0x9ec9', 'movk w0,#0x6c4e,lsl #16', 'b @0x81f630']
+C += [('L', 'GL'), 'b.eq {y}'] + GUARD + ['cmp w8,w9', 'b.eq {y}', 'b @0x81ffcc', ('L', 'y'), 'b @0x82012c']
 C += [('L', 'GE'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl @0x6cf3b0', 'mov x0,x19', 'bl @0x81ffb0', 'ldr x8,[x19,#0x108]', 'cbz x8,{e}', 'ldr x8,[x8,#0x48]', 'cbz x8,{e}', 'ldr w8,[x8,#0x78]'] + GUARD + [
-      'cmp w8,w9', 'b.eq {ge}'] + CHW + ['cmp w8,w9', 'b.ne {e}', ('L', 'ge'), 'str w9,[sp,#0x10]', 'ldr x0,[x19,#8]', 'bl @0x81f560', 'ldr w10,[sp,#0x10]', 'cmp w0,w10', 'b.eq {e}', 'mov w1,w0', 'mov x0,x19', 'adrp x2,0x1b7e000', 'add x2,x2,#0xc94', 'bl @0x81fb60', ('L', 'e'), 'ldp x29,x30,[sp],#0x20', 'ret']
+      'cmp w8,w9', 'b.ne {e}', 'ldr x0,[x19,#8]', 'bl @0x81f560'] + GUARD + ['cmp w0,w9', 'b.eq {e}', 'mov w1,w0', 'mov x0,x19', 'adrp x2,0x1b7e000', 'add x2,x2,#0xc94', 'bl @0x81fb60', ('L', 'e'), 'ldp x29,x30,[sp],#0x20', 'ret']
 G = fwsw.make_gaps2(gapasm)(0x800000, 0x8ff000); labels, code = G.assemble(C)
 code[0x81f600] = b(0x81f600, labels['GI'], False); code[0x820128] = b(0x820128, labels['GL'], False); code[0x6e0f64] = b(0x6e0f64, labels['GE'], True); new = {}
 for a, x in code.items():
