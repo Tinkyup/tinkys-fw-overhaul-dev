@@ -481,6 +481,12 @@ PHG = [('L', 'PHG'), 'adrp x9,%#x' % GP, 'ldr x0,[x9,#%#x]' % (PHP & 0xfff), 'cb
 #  in SQP while the step runs, SQ2 at 0x76351C clears it. GV makes Soar's fly-up a child of that proc (as 0x7B4260 parents its
 #  ProcUnitTranslate to the sequence proc), so it ticks while the whirlwind plays; with no SQP it uses the phase proc (PHG).
 SQP = 0x22b3fa8; assert SQP >= RVT + 6 * 8 and SQP + 8 <= 0x22b3fb0 and SQP & ~0xfff == GP   # page tail after RVT, below DUB
+# _LEFT (2026-12-13, Eden log: a full tome was never picked): inventory entry +2 is the uses SPENT, not left (SetEnduranceItem
+#  0x119BB00: +2 = clamp(max - n), max = item row +0x57 (耐久) x entry +4 low nibble; 0 = no durability). Branch to skip when
+#  the entry has no use left. Uses w16 / w17.
+def _LEFT(slot, row, skip):
+    return ['ldrb w16,[%s,#0x57]' % row, 'ldr w17,[%s,#4]' % slot, 'and w17,w17,#0xf', 'mul w16,w16,w17', 'cmp w16,#0',
+            'csinv w16,w16,wzr,ne', 'ldrb w17,[%s,#2]' % slot, 'cmp w17,w16', 'b.hs {%s}' % skip]
 NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]', 'and w20,w20,#0x7fff', 'cbz w20,{GVo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GVo}'] + \
       _hdS('SID_[e]FW_双持[効果]', 1) + ['cmp w20,w1', 'b.eq {GVd}'] + \
       _hdS(BSE_N, 1) + ['mov w21,#1', 'cmp w20,w1', 'b.eq {GV1}'] + _hdS(SOE_N, 1) + ['mov w21,#0', 'cmp w20,w1', 'b.ne {GVo}',
@@ -494,29 +500,45 @@ NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]'
       #  the unit attacks with (picked in the attack list as usual).
       ('L', 'GVd'), 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{GVo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{GVo}',
       'add x10,x19,#0x33c', 'mov w11,#0', 'mov x12,#0', 'mov x13,#0',
-      ('L', 'GDl'), 'ldrh w14,[x10]', 'cbz w14,{GDn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{GDn}', 'ldrb w15,[x15,#0x48]', 'cmp w15,#5', 'b.ne {GDn}',
-      'ldrb w15,[x10,#2]', 'cbz w15,{GDn}', 'cbnz x12,{GDe}', 'mov x12,x10', ('L', 'GDe'), 'ldrb w15,[x10,#3]', 'and w15,w15,#1', 'cbz w15,{GDn}', 'mov x13,x10',
+      ('L', 'GDl'), 'ldrh w14,[x10]', 'cbz w14,{GDn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{GDn}', 'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {GDn}',
+      ] + _LEFT('x10', 'x15', 'GDn') + ['cbnz x12,{GDe}', 'mov x12,x10', ('L', 'GDe'), 'ldrb w15,[x10,#3]', 'and w15,w15,#1', 'cbz w15,{GDn}', 'mov x13,x10',
       ('L', 'GDn'), 'add x10,x10,#8', 'add w11,w11,#1', 'cmp w11,#30', 'b.lo {GDl}',
       'cbz x12,{GVo}', 'cbz x13,{GVo}', 'cmp x12,x13', 'b.eq {GVo}', 'ldr x14,[x12]', 'ldr x15,[x13]', 'str x15,[x12]', 'str x14,[x13]'] + \
       (['mov w9,#0x64', 'mov x10,x19', 'ldr w11,[x12]', 'ldr w12,[x13]', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'GVo')] + _E
 NEWF += [('L', 'SQ1'), 'adrp x9,%#x' % GP, 'str x0,[x9,#%#x]' % (SQP & 0xfff), 'adrp x19,0x220d000', 'b @0x7634b8',
          ('L', 'SQ2'), 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (SQP & 0xfff), 'ldp x20,x19,[sp,#0x20]', 'b @0x763520']
-NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}'] + \
+# REV (2026-12-13): the unit BSV last showed for its attack; SHW leaves that one shown. FXP's Backstab hide clears it.
+REV = 0x22b3fc8; assert REV >= 0x22b3fb0 + 0x18 and REV + 8 <= 0x22b4000 and REV & ~0xfff == GP
+NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}',
+      'adrp x9,%#x' % GP, 'str x19,[x9,#%#x]' % (REV & 0xfff)] + \
       _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BVo')] + _E
 # GHOST (2026-12-13, owner: "backstab - if you make unit completely [in]visible it should have some marker so the player still can
 #  select the unit"): after FXP's phase-start hide of a Backstab holder of the player's army (army 0), its model's alpha is set to
 #  0.35 through the same call the hide uses (0x76E9D0's immediate path: [unit+0x98] vtable +0x18 (obj, s0 = s1 = alpha)), so the
 #  player sees a faint ghost on its tile. Other armies stay fully hidden. The enemy AI does not use the model (TF / INV decide).
-GHOST = army(22, 19) + ['cbnz w22,{GHn}', 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{GHn}', 'ldr x8,[x8,#0x18]', 'movz w9,#0x3eb3,lsl #16',
-                        'fmov s0,w9', 'fmov s1,w9', 'blr x8', ('L', 'GHn')]
+def _ghost(sk): return army(22, 19) + ['cbnz w22,{%s}' % sk, 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{%s}' % sk, 'ldr x8,[x8,#0x18]', 'movz w9,#0x3eb3,lsl #16',
+                        'fmov s0,w9', 'fmov s1,w9', 'blr x8', ('L', sk)]
 NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
       _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
       ['cbnz w22,{FX3}', 'mov x0,x19', 'bl {SQA}', 'cbnz w0,{FX4}', 'bl {PHG}', 'mov x23,x0', 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0',
        'mov x0,x23', 'mov x1,x19', 'mov w2,#0', 'bl {SMV}', 'b {FX4}',
        ('L', 'FX3'), 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', ('L', 'FX4')] + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,w22', 'mov w13,#2', 'bl {LOG}'] if LOGON else []) + ['b {FXo}', ('L', 'FX2')] + \
-      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}'] + _fade('xzr', 19, None, 1) + GHOST + \
+      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (REV & 0xfff)] + _fade('xzr', 19, None, 1) + _ghost('GHn') + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,#1', 'mov w13,#1', 'bl {LOG}'] if LOGON else []) + [('L', 'FXo')] + _E
+# SHW (2026-12-13, owner: "Backstab loses invisibility when used fortuna blessing"; seen in Eden: after its next command the
+#  Backstab holder was drawn fully again): 0x820500(unit, s0) is the map unit's fade-in (alpha to 1 over s0; called by the unit
+#  refresh 0x6C9790, which ProcUnitTranslate and other map procs call, and by script / event code). Its entry 'pacibsp' -> SHW:
+#  the original runs (SHO), then a unit on the map that still holds SID_[e]FW_隠密[効果] (and is not the one BSV showed for its
+#  attack, REV) is hidden again at once (0x76E9D0, as FXP) and a player-army one gets the 0.35 ghost (GHOST).
+SHWB = [('L', 'SHO'), 'pacibsp', 'b @0x820504',
+         ('L', 'SHW'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str x0,[sp,#0x10]', 'bl {SHO}', 'ldr x0,[sp,#0x10]', 'bl {BGH}',
+         'ldp x29,x30,[sp],#0x20', 'ret']
+SHWB += [('L', 'BGH')] + _P + ['mov x19,x0', 'cbz x19,{BGo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{BGo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{BGo}',
+         'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {BGo}'] + \
+        _hdS(BSE_N, 1) + ['cbz w1,{BGo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BGo}'] + _fade('xzr', 19, None, 1) + \
+        _ghost('BGn') + \
+        (['mov w9,#0x68', 'mov x10,#1', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BGo')] + _E
 # 2026-12-13 Soar flight (owner: rise on its own tile until out of view, come down at the end of the enemy phase).
 #  SMV(x0 = parent proc or 0, x1 = unit, w2 = 1 up / 0 down) -> x0 = the ProcUnitTranslate made, or 0. It makes a vanilla
 #  ProcUnitTranslate (creator 0x770170(proc, unit, fromX, fromY, toX, toY); from must differ from to, so from = the next column)
@@ -596,7 +618,7 @@ NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[s
          'and w12,w12,#1', 'cbz w12,{DDv}',
          'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'mov w10,#0',
          ('L', 'DDs'), 'add x13,x21,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DDs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DDs2}',
-         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', 'ldrb w15,[x13,#2]', 'cbz w15,{DDs2}', 'mov x20,x14', 'b {DDf}',
+         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', ] + _LEFT('x13', 'x14', 'DDs2') + ['mov x20,x14', 'b {DDf}',
          ('L', 'DDs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DDs}', 'b {DDv}',
          ('L', 'DDf')] + (['mov w9,#0x78', 'mov x10,x20', 'ldr x11,[x19,#0xa8]', 'ldr x12,[x19,#0xa0]', 'ldr x13,[x19,#0x88]', 'bl {LOG}'] if LOGON else []) + ['ldr x8,[x19,#0xa8]', 'cbz x8,{DDv}', 'ldr x9,[x19,#0xa0]', 'add x8,x8,x9', 'ldr x9,[x19,#0x88]', 'cbz x9,{DDv}', 'sub x8,x8,#1',
          'lsr x10,x8,#4', 'and x8,x8,#0xf', 'ldr x9,[x9,x10,lsl #3]', 'cbz x9,{DDv}', 'mov w10,#0xf4', 'umaddl x22,w8,w10,x9',
@@ -633,15 +655,15 @@ NEWE = [('L', 'DWS'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), '
 #  equipped item (then the game spent it already). +3 bit 3 cleared as 0x7A2B88 does. Then 0x7A2950 as before.
 # DUB (2026-12-13): seen in the owner's Eden log, DWU ran 10 times in one fight and took 1 use each time (tome 10 -> 0). It now
 #  spends once per (battle, unit, battle-log count): 3 words at 0x22B3FB0 (page tail, after SQP).
-DUB = 0x22b3fb0; assert DUB + 0x18 <= 0x22b4000 and DUB & ~0xfff == GP
+DUB = 0x22b3fb0; assert DUB + 0x18 <= REV and DUB & ~0xfff == GP
 NEWE += [('L', 'DWU'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
          'stp x0,x1,[sp,#0x50]', 'mov x19,x0', 'cbz x19,{DUo}', 'ldrb w8,[x19,#0x10]', 'cmp w8,#1', 'b.hi {DUo}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DUo}',
          'ldr x8,[x21,#0x188]', 'cbz x8,{DUo}'] + _hdS(DWE_N, 1) + ['cbz w1,{DUo}', 'mov x0,x21', 'bl {HSN}', 'cbz w0,{DUo}',
          'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DUo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DUo}', 'mov w10,#0',
          ('L', 'DUs'), 'add x22,x21,#0x33c', 'add x22,x22,x10,lsl #3', 'ldrh w12,[x22]', 'cbz w12,{DUs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DUs2}',
-         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DUs2}', 'ldrb w15,[x22,#2]', 'cbz w15,{DUs2}', 'b {DUf}',
+         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DUs2}', ] + _LEFT('x22', 'x14', 'DUs2') + ['b {DUf}',
          ('L', 'DUs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DUs}', 'b {DUo}',
-         ('L', 'DUf'), 'ldrh w23,[x14,#0x10]', 'ubfx w23,w23,#0,#12', 'ldr x8,[x19,#0x38]', 'cbz x8,{DUe}', 'ldrh w8,[x8,#0x10]', 'ubfx w8,w8,#0,#12',
+         ('L', 'DUf'), 'ldrb w24,[x14,#0x57]', 'ldr w17,[x22,#4]', 'and w17,w17,#0xf', 'mul w24,w24,w17', 'ldrh w23,[x14,#0x10]', 'ubfx w23,w23,#0,#12', 'ldr x8,[x19,#0x38]', 'cbz x8,{DUe}', 'ldrh w8,[x8,#0x10]', 'ubfx w8,w8,#0,#12',
          'cmp w8,w23', 'b.eq {DUo}',
          ('L', 'DUe'), 'ldr x9,[x19,#8]', 'cbz x9,{DUo}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
          'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DUo}',
@@ -649,7 +671,8 @@ NEWE += [('L', 'DWU'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[s
          'ldr w14,[x13,#8]', 'cmp w14,w23', 'cinc w12,w12,eq', ('L', 'DUn'), 'add x13,x13,#0x40', 'sub x10,x10,#1', 'b {DUl}',
          ('L', 'DUd'), 'cbz w12,{DUo}', 'ldr x9,[x19,#8]', 'mov x10,#0x2008', 'add x10,x10,#0xbf0', 'ldrsw x10,[x9,x10]', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DUB & 0xfff),
          'ldp x14,x15,[x16]', 'ldr x17,[x16,#0x10]', 'cmp x14,x9', 'ccmp x15,x21,#0,eq', 'ccmp x17,x10,#0,eq', 'b.eq {DUo}', 'stp x9,x21,[x16]', 'str x10,[x16,#0x10]',
-         'ldrb w8,[x22,#2]', 'subs w8,w8,w12', 'csel w8,wzr,w8,lt', 'strb w8,[x22,#2]', 'ldrb w9,[x22,#3]',
+         'ldrb w8,[x22,#2]', 'add w8,w8,w12', 'cmp w8,w24', 'csel w8,w24,w8,hi', 'strb w8,[x22,#2]',   # +2 = uses spent: add, capped at max (w24)
+          'ldrb w9,[x22,#3]',
          'and w9,w9,#0xfffffff7', 'strb w9,[x22,#3]'] + \
         (['mov w24,w8', 'mov w9,#0x7a', 'mov x10,x21', 'mov w11,w23', 'mov w13,w24', 'bl {LOG}'] if LOGON else []) + [
          ('L', 'DUo'), 'ldp x0,x1,[sp,#0x50]', 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
@@ -699,6 +722,11 @@ NEWE = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN
 if LOGON: NEWE = _f(NEWE)
 # NEWE: 2026-12-13 moved to 0x1700000.. (0x1000000.. had 199 words and a 3 MB hole); GAF / GA2 skip its gaps
 GAE = fwsw.make_gaps2(gapasm)(0x1700000, 0x1800000); labelsE, codeE = GAE.assemble(NEWE); assert not set(codeE) & set(code0); code0.update(codeE); labelsN.update(labelsE)
+# SHWB (2026-12-13): own window 0x1500000.. (0x600000.. NEWF and 0x1600000.. C2 are full); with --log, C0's words there are skipped
+SHWB = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in SHWB])
+if LOGON: SHWB = _f(SHWB)
+GAS = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); GAS.G = [g for g in GAS.G if not any(g <= x < g + 4 * GAS.cap[g] for x in code0)]
+labelsS, codeS = GAS.assemble(SHWB); assert not set(codeS) & set(code0); code0.update(codeS); labelsN.update(labelsS)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB of gaps
@@ -720,6 +748,8 @@ chk(0x775e1c, 'cbz x20, #0x775f28'); chk(0x775f00, 'adrp x8, #0x220a000'); asser
 code[0x775e1c] = b(0x775e1c, labelsN['DTH'], False)
 chk(0x7634b4, 'adrp x19, #0x220d000'); chk(0x76351c, 'ldp x20, x19, [sp, #0x20]'); chk(0x763520, 'ldp x29, x30, [sp, #0x10]')
 assert cover(0x7634b4) is None and cover(0x76351c) is None
+chk(0x820500, 'pacibsp'); chk(0x820504, 'sub sp, sp, #0x30'); assert cover(0x820500) is None
+code[0x820500] = b(0x820500, labelsN['SHW'], False)   # 2026-12-13 Backstab stays hidden / ghosted after the map shows the unit again
 code[0x7634b4] = b(0x7634b4, labelsN['SQ1'], False); code[0x76351c] = b(0x76351c, labelsN['SQ2'], False)   # 2026-12-13 Soar parent
 chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None
 code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: the 2nd / 4th strike's damage with the tome

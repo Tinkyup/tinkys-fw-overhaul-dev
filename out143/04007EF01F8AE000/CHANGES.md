@@ -13417,3 +13417,31 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   scripts in their usual order. skill_limit --check ok.
 - Fortuna's Blessing (owner: "using fortuna's blessing make a lot of the commands lose effect"): not looked at beyond finding the
   history serializer (game::map::history::RecordSerializer::Unit, vtable 0x2059F40); asked the owner which commands and what was rewound.
+
+## 2026-12-13: Eden playtest of the feedback round; Dual Wield tome strike and Backstab ghost fixed (IPS c25ce650). Tested in Eden by me (log builds e0e5d6d7, 05753ccb; nothing saved)
+- Eden, 潮畔废屋 from the owner's save (Auto 7b42e105, unchanged afterwards), test Job giving every class Dual Wield / Bau Cry / Backstab:
+  - Bau Cry: the purple breath (Onslaught_Bmap_Dragon_MiasmaBreath_A) plays over the whole cone on the map. Tested.
+  - Backstab ghost: at the next phase start the hidden unit shows as a faint dithered model with its portrait marker. Tested.
+  - Shield Ally: 守护 granted on turn 1 and again on turn 2 (GR log: 盾 0x263 to Tobias, 護 0x245 to Sophia both turns). The enemy AI
+    attacked other units both enemy phases, so the guard scene itself was NOT seen in this run (pre-place / 10 back still untested).
+  - The owner's earlier turn-2 log (eden_log_turn2run1.txt) read again: on turn 2 Tobias was attacked directly three times (FWS side 1,
+    marker 0) and Sophia's later attacks found aab090f0 as guard (the far-off marker holder FINDA now rejects). Whether the owner's
+    report is fully explained is NOT verified.
+- Dual Wield tome strike never fired (Eden log: DWD reached its tome scan, no FWx line; the forecast showed Thunder 16 -> 14).
+  Traced (0x119BB00 SetEnduranceItem): inventory entry +2 is uses SPENT (max = row +0x57 x entry +4 nibble), not uses left, so GVd /
+  DWD / DWU skipped every full tome, and DWU's "spend" lowered the spent count (gave uses back). Also checked: 0x712260's slot finder
+  covers 30 entries (index 0..0x1D), so the 30-slot scans stay. duel_code.py: _LEFT(slot, row, skip) (spent < max, or max 0 = no
+  durability) in GVd, DWD and DWU; DWU adds the strikes to +2, capped at max. Tested (log build 05753ccb): forecast Thunder 16 -> 15,
+  FWx found the tome, FWw tome damage, FWz Gale (IID index 0x1E4) spent 0 -> 1.
+- Backstab drawn fully again after its next command (seen after Bau Cry in the first run). duel_code.py SHW: 0x820500 (the map
+  unit's fade-in, alpha -> 1; called by the unit refresh 0x6C9790 and others) entry 'pacibsp' -> SHW: the original runs (SHO), then
+  BGH hides a map unit that still holds SID_[e]FW_隠密[効果] again (0x76E9D0 immediate) and gives a player one the 0.35 ghost. REV
+  (0x22B3FC8): the unit BSV showed for its attack is left alone; FXP's hide clears it. GHOST became _ghost(label). The block (SHWB)
+  sits in its own window 0x1500000-0x1600000 (NEWF 0x600000.. is full). Tested: the ghost stays after the holder moves and waits.
+  BGH's log line never fired in this run, so the case that triggers it was NOT reproduced.
+- Fortuna's Blessing, tested in Eden: rewinds to the turn-2 phase start, to mid-phase (after a move) and to turn 1 right after
+  Backstab all kept the ghost, and Dual Wield stayed active (its command greyed). The owner's "loses invisibility" case was NOT
+  reproduced.
+- Bau Cry used by a Backstab holder: the unit was shown and an enemy then attacked it. Bau Cry counts as its attack here (BSV / ATK
+  path); left as is, NOT confirmed with the owner.
+- ORDER unchanged (duel_code.py in its usual place). Shipped build: IPS c25ce650; package.sh release rc 0, 4 x "problems [] 0".
