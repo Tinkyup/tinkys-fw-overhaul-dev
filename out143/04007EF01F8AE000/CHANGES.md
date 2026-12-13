@@ -13146,3 +13146,14 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   confirming Aim (the same wait Channel had with 'Charge'). aim_motion.py now sets field 147 '補助' and field 148 'Charge'.
   After: control back in about 2 s. The map gesture itself was too small to judge at the zoom used.
 - Aim shows on the Bow Knight's menu (cmd_classes_1213.py).
+
+## 2026-12-13: Code gaps: also skip the gaps of the retired "Screen Space Reflections Max Quality" pack (no IPS change by itself)
+- Found in Eden: with the new path-command code (next entry) the enemy phase stopped ~2 s after "Enemy Phase" (eden_log:
+  null-unit reads, then "Cannot execute instruction at unmapped address 0"), even with no new command used. The last pushed IPS
+  (2f83eb2d) and a build without the Rev Up / Backstab code both ran the enemy phase cleanly.
+- Cause: Eden's mods folder still holds "Screen Space Reflections Max Quality" (retired 2026-12-07, last IPS in
+  p1rec/bak_ssrmax_removed/). Its records 0x17EEE24..0x17EEE2F and 0x17F9104..0x17F910F are padding gaps, which the new code had
+  taken; Eden applies that folder after "Mods", so it overwrote two pieces of our code.
+- exefs/build_varpatches.py used() (the gap allocator's "taken" set, gapasm / fwsw.make_gaps2) now also reads
+  p1rec/bak_ssrmax_removed/*.ips, so no new code goes there. Any player who kept that folder is covered too.
+- Owner: that folder is still in Eden's load folder (user/load/04007EF01F8AE000). I left it there.

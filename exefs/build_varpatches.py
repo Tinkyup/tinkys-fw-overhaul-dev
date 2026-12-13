@@ -4,7 +4,9 @@ from varpatch import *
 R='/home/claude/out143/04007EF01F8AE000/'
 def used():
     u=set()
-    for f in glob.glob(R+'*/exefs/*.ips'):
+    # 2026-12-13: also the IPS of retired packs that may still sit in a player's mods folder (Screen Space Reflections Max
+    # Quality, removed 2026-12-07, used the gaps 0x17EEE24 / 0x17F9104; new code placed there was overwritten in Eden)
+    for f in glob.glob(R+'*/exefs/*.ips')+glob.glob('/home/claude/p1rec/bak_ssrmax_removed/*.ips'):
         d=open(f,'rb').read(); p=5
         while d[p:p+4]!=b'EEOF':
             a,n=struct.unpack_from('>IH',d,p); p+=6
