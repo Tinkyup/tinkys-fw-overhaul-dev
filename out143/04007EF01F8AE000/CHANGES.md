@@ -13011,3 +13011,16 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   At the map camera distance the two poses look alike; I could not see a clear difference. Nothing saved.
 - NOT checked: other classes with Channel (Shaman / Vates / Druid / Avatar), the sound.
 - package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+
+## 2026-12-13: Channel: the guard stance in the R3 close-up, like Riposte (IPS 18cd0929). Tested in Eden by me
+- Owner: "I need you to push r3 to check zoomed look, it should be like sword classes with the guard stance in riposte".
+- Seen in Eden (R3 up = right stick up): after Channel, Sophia stood in the plain idle in the close-up. The close-up shows the idle that
+  0x81F560 chooses, and stance_idle_code.py gives GuardLoop only for the stance statuses (Riposte, Defense / Resist / Bulwark Stance).
+- p1rec/stance_idle_code.py (previous stance_idle_code.before_channel.py): SID_[e]FW_集中[効果] added, with its own clip constant CHCLIP
+  (the idle refresh at 0x820128 / 0x6E0F64 accepts it too). 139 -> 175 words. CHCLIP = 'GuardLoop'.
+  First try 'IdleDLoop' (the W6 ready stance; AB_999FA_W6 has both clips): in Eden the close-up still showed the plain idle (cause not
+  traced). With 'GuardLoop' the close-up shows her braced with both hands raised in front.
+- The map view after Channel (bowed, red glow, purple aura) did not change.
+- Checked: stub disassembled; second run identical; skill_limit_code.py --check ok; 812 unowned records as before.
+- NOT checked: other classes with Channel, and when the stance ends (status runs out at her next phase start, same code path as Riposte).
+- ORDER: in place; after summon_match_code.py, then skill_limit_code.py (unchanged).
