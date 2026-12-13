@@ -359,7 +359,8 @@ CF += [('L', 'INV'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,
 #  RVS(attacker) from SB (real hostile battles only): the attacker holds SID_[e]FW_疾走[効果] -> SID_[e]FW_疾走[突撃] (物攻 / 魔攻 +1 per
 #       stack, 重複数 30) is set to d stacks, d = |x - x0| + |z - z0| (grid spaces from the phase-start position; 0 if none recorded).
 #  ATK at 0x79A808 (in 0x79A6C0, the attacker's event 0x40 call of a hostile combat; side 0 unit = battle +0x28): the original call,
-#       then the attacker loses SID_[e]FW_隠密[効果], SID_[e]FW_疾走[効果] and SID_[e]FW_疾走[突撃] (all stacks).
+#       then the attacker loses SID_[e]FW_隠密[効果], SID_[e]FW_疾走[効果], SID_[e]FW_疾走[突撃] and (2026-12-13, pathcmd5.py)
+#       SID_[e]FW_双持[効果] (all stacks).
 RVT = 0x22b3f78; assert RVT >= 0x22b3f70 + 8 and RVT + 6 * 8 <= 0x22b3fa8 and RVT & ~0xfff == GP
 def _hdS(name, dst): return mov64(8, fnv(name)) + ['str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
                                                    'ldr w%d,[sp,#0x48]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
@@ -390,6 +391,7 @@ CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}', 'bl {BSV}', 'mov x0,
        ('L', 'RSa'), 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', 'subs w20,w20,#1', 'b.ne {RSa}',
        ('L', 'RSo')] + _E
 # ATK at 0x79A808 (x0 = attacker, x1 = &event 0x40)
+#  (12-13: the --log block keeps the status test in w24; LOG clobbers x10, so log builds stole without Backstab before. Non-log builds were not affected.)
 #  Backstab steal (owner: "steals enemy's equipped weapon if enemy falls from backstab"): when the attacker still holds
 #  SID_[e]FW_隠密[効果] and the side 1 unit (battle +0x320; the battle is 0x79A6C0's x19 = the caller's x19, saved by _P at
 #  [sp,#0x10]) is at HP <= 0 (the HP loop runs before 0x79AB20 calls 0x79A6C0), the attacker gets a copy of that unit's
@@ -398,8 +400,8 @@ CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}', 'bl {BSV}', 'mov x0,
 #  unit +0x33C via 0x715100). The 6 slots full (0x715100 stores nothing then): the weapon goes to the convoy.
 CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0', 'mov w20,w0', 'cbz x19,{AKo}'] + \
       _hdS('SID_[e]FW_隠密[効果]', 1) + ['cbz w1,{AKs}', 'mov x0,x19', 'bl {HASF}'] + \
-      (['mov w10,w0', 'mov x11,#0', 'mov w12,#0', 'mov w13,#0', 'cbz x23,{AKL}', 'ldr x11,[x23,#0x320]', 'cbz x11,{AKL}', 'ldrsh w12,[x11,#0x1ec]',
-        'ldrh w13,[x11,#0x7a0]', ('L', 'AKL'), 'mov w9,#0x42', 'bl {LOG}', 'mov w0,w10'] if LOGON else []) + ['cbz w0,{AKs}', 'cbz x23,{AKs}',
+      (['mov w24,w0', 'mov w10,w0', 'mov x11,#0', 'mov w12,#0', 'mov w13,#0', 'cbz x23,{AKL}', 'ldr x11,[x23,#0x320]', 'cbz x11,{AKL}', 'ldrsh w12,[x11,#0x1ec]',
+        'ldrh w13,[x11,#0x7a0]', ('L', 'AKL'), 'mov w9,#0x42', 'bl {LOG}', 'mov w0,w24'] if LOGON else []) + ['cbz w0,{AKs}', 'cbz x23,{AKs}',
       'ldr x22,[x23,#0x320]', 'cbz x22,{AKs}', 'cmp x22,x19', 'b.eq {AKs}', 'ldrsh w8,[x22,#0x1ec]', 'cmp w8,#0', 'b.gt {AKs}',
       'ldrh w8,[x22,#0x7a0]', 'cbz w8,{AKs}', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{AKs}', 'ldr x9,[x9,#0x40]', 'cbz x9,{AKs}',
       'ldr x1,[x9,x8,lsl #3]', 'cbz x1,{AKs}', 'mov x24,x1', 'mov w21,w8', 'add x9,x19,#0x33c', 'mov w10,#0',
@@ -411,7 +413,7 @@ CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0',
       'bl @0x8a25c0'] + (['mov w10,w0', 'ldr x11,[sp,#0x58]', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x43', 'bl {LOG}'] if LOGON else []) + ['b {AKs}',
       ('L', 'AKad'), 'mov x0,x19', 'mov x1,x24', 'mov w2,#0', 'mov w3,#0', 'bl @0x6d3f40',
       ('L', 'AKs'), 'mov x0,x19', 'bl {BSV}'] + \
-      sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]')], []) + [
+      sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]', 'SID_[e]FW_双持[効果]')], []) + [
       ('L', 'AKo'), 'mov w0,w20'] + _E
 CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
        'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']

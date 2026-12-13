@@ -13256,3 +13256,27 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT checked: sounds (no audio here); Rev Up's own 144 burst was hard to see from the default camera; Bau Cry on Theodora (no foe
   in its cone where she stood); the PHG fallback (a Soar holder at the start of a new map).
 - ORDER: cmd_fx2_1213.py after cmd_fx_1213.py; duel_code.py in its usual place.
+
+## 2026-12-13: Dual Wield for Caladrius and High Savant, first version (Skill.bin 7dd97a97, Job.bin 88810cf6, IPS 82e29f49). Partly tested in Eden by me
+- Owner (12-13): Caladrius and High Savant get "Dual Wield": the stance lets the unit equip a weapon and magic at once; it attacks
+  with the weapon first, then follows up with magic; VFX/AFX on entering as Riposte; the stance looks like the magic idle holding
+  the weapon. Takes effect from the next turn and can't be used again until the unit has attacked with it.
+- My choice, a data version (the full spec needs a per-strike weapon switch in the combat code; NOT built): p1rec/pathcmd5.py (new;
+  backup bak_pathcmd5/, idempotent; Skill diff = the 2 new rows; Job diff = 戦技スキル of JID_カラドリオス, JID_カラドリオス下馬,
+  JID_ハイエピタフ, JID_ハイエピタフ下馬; check_class_abilities problems []):
+  - SID_FW_双持 (clone of Riposte's command), status SID_[e]FW_双持[効果]: map-long (周期 01 寿命 0), 同時習得 the game's
+    SID_２連続攻撃[戦技] (2 strikes in a row, as Magic Combo / Double Attack) + SID_魔法攻撃効果 / SID_魔法防御効果 (magic damage, as
+    SID_マジックコンボ). 無効スキル = the status. Effect 144 Bmap_BrazeArts_BelAuraA_MagicResistance_Burst_Start, sound Riposte's,
+    aura Bmap_BrazeArts_BelAuraA_MagicResistance_Loop, gesture 補助.
+  - Text USen + CNzh (Skill, System_Bmap): "Dual Wield" / "双持"; help within 3 lines, 55 / 24 characters.
+- duel_code.py ATK also removes SID_[e]FW_双持[効果] after the unit's attack; repair_hammer_code.py GEST += SID_FW_双持.
+- Fixed (log builds only): ATK's --log block lost the Backstab test result (LOG clobbers x10), so a log build stole the foe's
+  weapon without Backstab (seen in Eden: FWB status 0 followed by a convoy add). Shipped non-log builds were not affected; the
+  earlier steal test had status 1, so it stands.
+- Tested in Eden by me (test-only Job.bin giving Sophia, a Sage, Dual Wield; nothing saved): the menu shows 双持 with the CN help;
+  the stance plays the gesture and a small purple effect; it then leaves her menu; next turn her attack forecast showed 49 x2 with
+  2 tome uses, and the first hit killed the bandit.
+- NOT tested: Caladrius / High Savant themselves, the status ending after the attack (Sophia fell in the enemy phase before I could
+  check her menu), sound. Bau Cry on the elephant rider: I could not place her next to the foes in this run.
+- package.sh release (cloud): 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.
+- ORDER: pathcmd5.py after cmd_fx2_1213.py; then the code scripts in their usual order.
