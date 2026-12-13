@@ -13105,3 +13105,14 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Two runs, same Skill.bin; diff against the backup: only those two cells.
 - NOT tested: no archer was deployed in the Eden save. Risk to check: Channel's 戦闘モーション 'Charge' gave a ~5 s wait
   (2026-12-12); Aim's field 147 may do the same. Class sets with their own bow Charge clip were not listed.
+
+## 2026-12-13: Channel: a short ready stance in the R3 close-up instead of Tai Chi (2 clips, md5 df17b06a / 0ede5d10). Tested in Eden by me (women)
+- Owner: "the close up works for tai chi but change a different animation than this, it takes too long to complete a full circle".
+- animtool/chan_ready.py (new): same method as chan_taichi.py, sources AE_999F_EmoReadyLoop / AE_999M_EmoReadyLoop (fists
+  clenched, weight forward, short breathing loop). Output AB_999FA_W0_ChanLoop (240 frames, df17b06a) and AB_999MA_W0_ChanLoop
+  (252 frames, 0ede5d10) replace the Tai Chi clips in Mods/romfs/Animation/AB/999FA/W0 and 999MA/W0 (same names, so the AnimSet
+  entries of channel_stance.py are unchanged). Needs the update romfs: FW_ANIM=<romfs Animation dir>.
+- Picked in Eden by me from four candidates baked into the female clip (EmoReadyLoop, MainRaiseOverheadLoop, PoseSeriousLoop,
+  EmoPrepareBowLoop), watched in the R3 close-up on Sophia (test Job.bin giving her Channel, NOT shipped; nothing saved).
+  Screenshot /mnt/project-files/channel_stance_1213/30_channel_ready.jpg.
+- NOT checked: the male clip in game, the loop seam over a long view.
