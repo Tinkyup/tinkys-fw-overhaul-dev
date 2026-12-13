@@ -13494,3 +13494,11 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Tested in Eden (Dante, Bau Cry toward the thieves on the bridge): a brown dust cloud sweeps from her across the cone.
   Screenshots project files fx_1213pm/1_baucry_sand_start.jpg, 2_baucry_sand_cone.jpg.
 - package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Backstab: the player's own hidden unit looks solid (IPS 51c43d64). NOT tested in game (installed in Eden for the owner)
+- Owner: "the invisibility effect is too pixelated"; picked "Solid model, normal look" on the card.
+- Seen in Eden by me (test build 6a9f35ec, alpha 0.6, nothing saved): the ghost still shows the dot pattern, as at 0.35. The model
+  fade call draws every alpha below 1 dithered (seen, not traced further), so no alpha value gives a smooth see-through look.
+- duel_code.py _ghost: alpha 1.0 (was 0.35) for a hidden Backstab unit of the player's army. Other armies stay fully hidden;
+  targeting is unchanged (TF / INV). Screenshot of the 0.6 ghost: project files fx_1213pm/3_backstab_ghost_060.jpg.
+- ORDER unchanged. Shipped build IPS 51c43d64; package.sh release rc 0, 4 x "problems [] 0".

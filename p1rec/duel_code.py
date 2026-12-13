@@ -518,8 +518,9 @@ NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) +
 # GHOST (2026-12-13, owner: "backstab - if you make unit completely [in]visible it should have some marker so the player still can
 #  select the unit"): after FXP's phase-start hide of a Backstab holder of the player's army (army 0), its model's alpha is set to
 #  0.35 through the same call the hide uses (0x76E9D0's immediate path: [unit+0x98] vtable +0x18 (obj, s0 = s1 = alpha)), so the
-#  player sees a faint ghost on its tile. Other armies stay fully hidden. The enemy AI does not use the model (TF / INV decide).
-def _ghost(sk): return army(22, 19) + ['cbnz w22,{%s}' % sk, 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{%s}' % sk, 'ldr x8,[x8,#0x18]', 'movz w9,#0x3eb3,lsl #16',
+#  player sees a faint ghost on its tile. 2026-12-13 pm (owner's pick "Solid model, normal look": the game draws every alpha
+#  below 1 with a dot pattern, seen at 0.35 and 0.6 in Eden): the alpha is now 1.0, so the player's own hidden unit looks normal. Other armies stay fully hidden. The enemy AI does not use the model (TF / INV decide).
+def _ghost(sk): return army(22, 19) + ['cbnz w22,{%s}' % sk, 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{%s}' % sk, 'ldr x8,[x8,#0x18]', 'movz w9,#0x3f80,lsl #16',
                         'fmov s0,w9', 'fmov s1,w9', 'blr x8', ('L', sk)]
 NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
       _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
