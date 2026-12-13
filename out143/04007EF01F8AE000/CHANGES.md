@@ -13335,3 +13335,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT done yet: the stance (magic idle holding the weapon); a tome's uses are not spent; the combat forecast still shows the
   weapon's damage for both strikes; not yet tried on Caladrius / High Savant.
 - ORDER unchanged (duel_code.py where it was).
+
+## Dual Wield stance: the tome idle with the weapon in hand (2026-12-13, IPS 88aca150, AnimSet 2f1fc232). Tested in Eden by me (test-only rows)
+- Owner: "The stance is the magic idle with one hand holding the weapon".
+- stance_idle_code.py: DWCLIP = 'ProvokeLoop'. The map idle chooser 0x81F560 returns the ProvokeLoop hash for a unit holding
+  SID_[e]FW_双持[効果] (label p, like Channel's StrokeLoop); GL / GE accept that hash. closeup_stance_code.py: the R3 close-up
+  idle takes the same hash (GuardLoop / StrokeLoop / ProvokeLoop).
+- p1rec/dw_stance.py (new; backup bak_dwstance/, idempotent, column-scoped diff): AnimSet ProvokeLoop (vanilla: used only by the
+  monster set AB_273zFE_W0) = the tome (W6) IdleLoop of the same body, on every weapon row of the sets Caladrius and High Savant
+  use (AssetTable): AB_999MA/FA and AB_998MA/FA -> AB_999(M|F)A_W6_IdleLoop; AB_999MG/FG -> AB_999(M|F)G_W6_IdleLoop;
+  AB_998MC/FC -> AB_999(M|F)C_W6_IdleLoop; AB_384MC/FC -> AB_384(M|F)C_W6_IdleLoop. 64 rows. All 8 clip files checked on the PC
+  (base romfs Animation/AB/<set>/W6). The unit keeps its own weapon in hand, the body plays the tome idle.
+- channel_stance.py: its diff check is now column-scoped (StrokeLoop only), so it still passes after dw_stance.py and
+  revup_bark.py change other columns.
+- Tested in Eden by me (nothing saved): no Caladrius / High Savant in the save, so a test-only AnimSet also filled the pegasus
+  rows AB_999FE_W0..W2 / AB_404FE_W1..W2 with AB_999FE_W6_IdleLoop (NOT shipped) and Alexandra (test Job.bin with Dual Wield) used
+  it. After 双持, in the R3 close-up she holds an open tome in front of her with the lance still in her hand.
+- NOT checked: the clips on Caladrius / High Savant themselves (same mechanism, their own W6 idles).
+- ORDER: dw_stance.py after channel_stance.py; code: stance_idle_code.py, closeup_stance_code.py in their usual places.

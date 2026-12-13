@@ -32,8 +32,7 @@ for r in ROWS:
 AS.save(G + 'AnimSet.bin')
 N = SK(G + 'AnimSet.bin')
 row = lambda X, k: [X.get(k, i) for i in range(len(X.F))]
-diff = [k for k in N.rows if k not in B.rows or row(N, k) != row(B, k)]
-assert set(diff) <= set(ROWS) and len(N.rows) == len(B.rows), diff
-for k in diff:
-    assert [i for i in range(len(N.F)) if N.get(k, i) != B.get(k, i)] == [j], k
+# column-scoped (later scripts change other AnimSet columns: dw_stance.py ProvokeLoop, revup_bark.py Bark)
+diff = [k for k in N.rows if N.get(k, j) != B.get(k, j)]
+assert set(diff) <= set(ROWS) and len(N.rows) == len(B.rows) and list(N.rows) == list(B.rows), diff
 print('AnimSet rows changed (StrokeLoop only):', len(diff), diff)

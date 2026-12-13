@@ -6,7 +6,7 @@ IdleLoop (0x0723D4B8). ctrl = [[[H+8]+0xE8]+0x48] is the unit's map motion contr
 calls), and its +0x70 (idle after a motion) still holds GuardLoop (0x6C4E9EC9), which stance_idle_code.py makes the map choose.
 Patch (main IPS, in place, records bak_closeupstance/written.json): 0xD31BD0 'pacibsp' -> b CS. CS: if the asked clip is IdleLoop,
 IdleStart, IdleDLoop (0xDCD61D94) or IdleDStart (0xBE524B72) and ctrl+0x70 is GuardLoop, the clip becomes GuardLoop; then 'pacibsp'
-and back to 0xD31BD4. Every other call is unchanged. 2026-12-13: ctrl+0x70 == StrokeLoop (Channel's Tai Chi, CHCLIP) is swapped the same way. Only x8 / x9 / w1 are touched (x8 / x9 are overwritten at 0xD31BF8 / 0xD31C14).
+and back to 0xD31BD4. Every other call is unchanged. 2026-12-13: ctrl+0x70 == StrokeLoop (Channel's Tai Chi, CHCLIP) is swapped the same way, and ProvokeLoop (Dual Wield's tome idle, DWCLIP) too. Only x8 / x9 / w1 are touched (x8 / x9 are overwritten at 0xD31BF8 / 0xD31C14).
 Run after the other in-place code scripts, then skill_limit_code.py."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -38,11 +38,12 @@ def H(s):
     return h
 assert (H('GuardLoop'), H('IdleLoop'), H('IdleStart'), H('IdleDLoop'), H('IdleDStart')) == (0x6c4e9ec9, 0x0723d4b8, 0xddbb78ce, 0xdcd61d94, 0xbe524b72)
 CHCLIP = 'StrokeLoop'   # Channel's stance slot, the same as stance_idle_code.py's CHCLIP
+DWCLIP = 'ProvokeLoop'   # Dual Wield's stance slot (2026-12-13), the same as stance_idle_code.py's DWCLIP
 def k(reg, v): return ['movz %s,#%#x' % (reg, v & 0xffff), 'movk %s,#%#x,lsl #16' % (reg, v >> 16)]
 C = [('L', 'CS'), 'cbz x0,{o}']
 for n in ('IdleLoop', 'IdleStart', 'IdleDLoop', 'IdleDStart'): C += k('w9', H(n)) + ['cmp w1,w9', 'b.eq {t}']
 C += ['b {o}', ('L', 't'), 'ldr x8,[x0,#8]', 'cbz x8,{o}', 'ldr x8,[x8,#0xe8]', 'cbz x8,{o}', 'ldr x8,[x8,#0x48]', 'cbz x8,{o}',
-      'ldr w8,[x8,#0x70]'] + k('w9', H('GuardLoop')) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(CHCLIP)) + ['cmp w8,w9', 'b.ne {o}',
+      'ldr w8,[x8,#0x70]'] + k('w9', H('GuardLoop')) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(CHCLIP)) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(DWCLIP)) + ['cmp w8,w9', 'b.ne {o}',
       ('L', 'g'), 'mov w1,w9', ('L', 'o'), 'pacibsp', 'b @0xd31bd4']
 G = fwsw.make_gaps2(gapasm)(0x700000, 0x7ff000); labels, code = G.assemble(C)
 s = 0xd31bd0; assert cover(s) is None, hex(s); code[s] = b(s, labels['CS'], False)
