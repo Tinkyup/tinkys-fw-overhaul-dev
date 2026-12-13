@@ -12960,3 +12960,27 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Log IPS 105ae5df (ORDER from HEAD with duel_code.py --slog and shield_scene_code.py --log) installed in Eden only;
   the repo IPS stays the release fec1973d.
 - Check: the default build (no flag) from HEAD in ORDER gives the release IPS fec1973d again (the GS register set-up for FWg is --slog only).
+
+## 2026-12-13: Shield Ally: enemies don't know about the guard; the shielder takes half the blocked hit, down to 1 HP (IPS 64aaa6b4). Tested in Eden
+- Owner: on 潮畔废屋 "none of the guarding is working, enemy still able to hit the guard target"; "Send me proof that Tobias
+  guarded Sophia when enemy attacks Sophia"; "enemies shouldn't know the unit is being guarded by ally".
+- Measured with duel_code.py --slog (Eden, Tobias guarding Sophia, owner's save, nothing saved):
+  - The pair is set up (FWg k=0, Tobias 盾1, Sophia 護1). SB ran for every battle run, including the enemy AI's forecasts
+    (a temporary unit copy holding 護1), and filled the guard side there, so the AI saw 0 damage on Sophia and attacked
+    Tobias instead. No guard scene was ever needed in that run.
+  - GH: the struck side's +0x78 is still 0 when the game's guard rule runs (the hit's damage is stored later, 0x797EB8 after
+    0x7A6970), so the shielder never lost HP.
+- duel_code.py:
+  - SB fills the guard side only in real battles (battle +0x2C0C bit 0 clear, the same test DS / DH use), so forecasts and
+    the AI see the normal hit on the guarded unit.
+  - GH takes the damage from 0x7A6970(attacking side) (the normal hit path's damage function; read: no stores) and takes
+    (damage + 1) / 2 off the shielder's battle HP, down to 1. Down to 0 was tried: Tobias (34 HP) went to 0 on a guarded
+    thief hit, then stayed on the map at 0 HP, stopped guarding (FIND needs HP > 0) and Sophia took the next hits; the DH
+    death path did not remove him. Knock-out from guarding is open.
+- Eden results (log build 885695bc = this change plus the --slog / --log lines; screenshots in project files
+  guard_proof_1213/): turn 2, a thief (2 hits) and later an archer attacked Sophia; every hit NO DAMAGE with Tobias in
+  front, Sophia stayed 80/80; Tobias 34 -> 1 (log: damage 116 per thief hit, 45 per archer hit; he stayed at 1 and kept guarding).
+- NOT checked: whether 0x7A6970 includes crit and the defender's damage-reducing skills (the thief forecast showed 92 while
+  0x7A6970 gave 116; Sophia has 魔力大防御).
+- Release build in ORDER (no flags): IPS 64aaa6b4, skill_limit --check ok, 812 unowned records, package.sh release rc 0,
+  4 x problems [] 0, ObeliskChamber sites 0 problems.

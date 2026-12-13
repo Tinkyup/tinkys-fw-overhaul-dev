@@ -237,6 +237,9 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov x19,x0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % O2, 'str x19,[x16]', 'stp xzr,xzr,[x16,#8]', 'mov w20,#0',
       # 2026-12-12 (owner: "the camera goes dark if i heal the guarded unit"): fill the guard side only when the two main units are hostile
       'mov w24,#0', 'ldr x8,[x19,#0x28]', 'cbz x8,{SBh0}', 'ldr x10,[x19,#0x320]', 'cbz x10,{SBh0}'] + army(21, 8) + army(22, 10) + hostile(21, 22, 'SBh0') + [
+      # 2026-12-12 (owner: "Send me proof that Tobias guarded Sophia when enemy attacks Sophia"): only real battles (battle +0x2C0C bit 0 clear)
+      # get the guard side, so forecasts and the enemy AI see the normal hit and still attack the guarded unit
+      'mov w9,#0x2c0c', 'ldrb w9,[x19,x9]', 'and w9,w9,#1', 'cbnz w9,{SBh0}',
       'mov w24,#1', ('L', 'SBh0'),
       ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
       'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
@@ -259,13 +262,17 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
 # when the guard is a shielder (holds a 盾 marker), it takes (damage + 1) / 2 off its battle HP (side +0x60, logged per
 # strike and written to the unit by the commit 0x7A2950, as for every side); a shielder already at 0 no longer guards
 # (the strike goes on to 0x797500, the normal hit on the ally).
-C += [('L', 'GH'), 'ldr w16,[x25,#0x78]', 'cmp w16,#0', 'b.le {GHo}',
-      'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x8,[sp,#0x20]', 'mov x19,x8',] + (['ldr w10,[x25,#0x78]', 'ldr w11,[x19,#0x60]', 'ldr x12,[x19,#0x18]', 'mov w13,#0', 'mov w9,#0x48', 'bl {LOG}'] if SLOG else []) + [
+# 2026-12-13: the blocked hit's damage is not in the struck side's +0x78 yet at this point (Eden log: 0 in every guard fight,
+# so the shielder never lost HP). The normal hit path gets it from 0x7A6970(attacking side x27) (0x797708, then stored at
+# 0x797EB8), a pure function (no stores), so GH calls it here.
+C += [('L', 'GH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x8,[sp,#0x20]', 'mov x19,x8',
+      'mov x0,x27', 'bl @0x7a6970', 'mov w20,w0'] + (['mov w10,w20', 'ldr w11,[x19,#0x60]', 'ldr x12,[x19,#0x18]', 'mov w13,#0', 'mov w9,#0x48', 'bl {LOG}'] if SLOG else []) + [
+      'cmp w20,#0', 'b.le {GHr}',
       'ldr x0,[x19,#0x18]', 'cbz x0,{GHr}', 'bl {SM}', 'cmp w0,#8', 'b.hs {GHr}',
       'ldr w9,[x19,#0x60]', 'cmp w9,#0', 'b.le {GHu}',
-      'ldr w16,[x25,#0x78]', 'add w16,w16,#1', 'lsr w16,w16,#1', 'sub w9,w9,w16', 'cmp w9,#0', 'csel w9,w9,wzr,gt', 'str w9,[x19,#0x60]',
+      'add w16,w20,#1', 'lsr w16,w16,#1', 'sub w9,w9,w16', 'mov w10,#1', 'cmp w9,#1', 'csel w9,w9,w10,gt', 'str w9,[x19,#0x60]',   # 2026-12-13: down to 1 HP (Eden: a guard left at 0 HP was not removed, it stayed on the map at 0 HP and stopped guarding)
       ('L', 'GHr'), 'ldr x8,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
-      ('L', 'GHo'), 'ldrb w8,[x8,#0x10]', 'b @0x7974cc',
+      'ldrb w8,[x8,#0x10]', 'b @0x7974cc',
       ('L', 'GHu'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'b @0x797500']
 # CM: 0x79AB20 'bl 0x79A6C0' (combat commit, after the HP loop and duty_redirect_code.py's D): a shielder on side 2 / 3
 # (holds a 盾 marker) whose HP the commit set to 0 -> pending death (G2 +0x20).
