@@ -13080,3 +13080,19 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   heal and guard again; in enemy phase 3 no enemy attacked Sophia, so turn 3 shows nothing either way.
 - Not tested: Goliath / Dante (not deployed in that save).
 - Build in ORDER (no flags): IPS ce3cadab, skill_limit --check ok.
+
+## 2026-12-13: Shield Ally scene: the guard runs in at a steady pace, the ally steps back with him, the run back ends (IPS 2f83eb2d). Movement NOT judged in game
+- Owner: "tobias almost teleports to in front of sofia to block, there is no smooth transition with the guarding unit moving to the
+  position and moving away afterwards, after the guarding tobias just gets stuck in running animation but not moving".
+- shield_scene_code.py:
+  - MPL (pre-place) no longer puts the guard in place at once (it set p to the end). It sets PLG = 2, p = 0.001, starts the run clip
+    (0x33d65cb7) with both units walking (bit 27), and stores the ally's slide (-facing x BACK) in PIN + 0x10 (new AOF).
+  - HM: while PLG >= 2 the step runs at a fixed 1/30 per frame (STEPF), and the pinned ally slides back by the same share each frame
+    (subroutine ALLYS). At the end both face the attacker (FFOES) and the guard goes into GuardLoop. If the game's own guard
+    action (ActionCoGuard, HC) starts while he is still stepping, PLG = 3 and the step finishes first, then the normal guard end runs.
+  - The way back (MNa) uses the same fixed 1/30 rate instead of the dt-based 0.3125 rate.
+  - ALLYS / FFOES sit in the MPL window (C3); the HM window was full. CNT moved to 0x22B3F70 (--log builds only).
+- Seen in Eden by me (log build with the entry above, 0.3-scale screenshots): Tobias stands in front of Sophia for every guarded
+  hit. NOT judged: whether the run in, the ally's step back, and the run back look smooth, and whether he still stays in the run clip
+  afterwards (the screenshots were too small and too far apart).
+- Build in ORDER (no flags): IPS 2f83eb2d (two runs, same md5), skill_limit --check ok.

@@ -110,10 +110,13 @@ SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
 WALKZ = WALK('z', False, CLRF)
 BACK = 5.0   # 2026-12-12 owner: "leave at least 3 units space"; 3.0 tested (log: ally held 3 back), but a mounted guard still overlapped the ally on screen, so one tile (5.0)
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
-CNT = ARCG + 0x18   # --log frame counter for FWA
+CNT = 0x22b3f70   # --log frame counter for FWA (2026-12-13: moved, ARCG + 0x18 is the ally's slide offset now; log builds only)
 def LG(tag, pre): return (pre + ['mov w9,#%#x' % ord(tag), 'bl {LOG}']) if LOGON else []   # hooks sit in functions that saved x30; LOG keeps x0-x8, x14-x17, flags
 PIN = ARCG + 8   # 2026-12-12: the ally's pinned (x, z) at +0, its character at +8 (0 = no pin)
-PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG
+PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG. 2026-12-13: 0 none, 1 done, 2 stepping in, 3 stepping in and ActionCoGuard has started
+AOF = ARCG + 0x18   # 2026-12-13: the ally's slide offset (dx, dz) for the pre-place step (PIN + 0x10)
+assert AOF == PIN + 0x10
+STEPF = 0x3d088889   # 2026-12-13: 1/30 per frame (0.5 s at 60 fps) for the pre-place step in and the way back, independent of the frame time
 C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]'] + LG('K', ['mov w17,w9', 'ldr x10,[x20,#0x618]', 'ldr x11,[x20,#0x910]', 'mov w12,w9', 'ldr x13,[x20,#0x28]']) + (['mov w9,w17'] if LOGON else []) + [
@@ -254,9 +257,25 @@ def PLAY(h, blend):   # x16 = character; clobbers x0, x1, x30 and the caller-sav
     return ['ldr x0,[x16,#0x170]', 'movz w1,#%#x' % (h & 0xffff), 'movk w1,#%#x,lsl #16' % (h >> 16)] + (
             ['fmov s0,#%s' % blend] if isinstance(blend, float) else ['movz w17,#%#x' % (blend & 0xffff), 'movk w17,#%#x,lsl #16' % (blend >> 16), 'fmov s0,w17']) + [
             'fmov s1,#-1.0', 'fmov s2,#1.0', 'bl @0x1097fc0']
+_ff = [0]
+def FFOE():   # x16 = character (slot 2 / 3): facing = unit vector to the opposing main character (slot 3 - slot); uses x11, x12, x17, s19-s22
+    _ff[0] += 1; L = 'FF%d' % _ff[0]
+    return ['ldr w17,[x16,#0x60]', 'mov w12,#3', 'sub w12,w12,w17', 'adrp x11,0x216b000', 'ldr x11,[x11,#0x488]', 'ldr x11,[x11]', 'cbz x11,{%s}' % L,
+            'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{%s}' % L,
+            'ldp s19,s20,[x12,#0x28]', 'ldp s21,s22,[x16,#0x28]', 'fsub s19,s19,s21', 'fsub s20,s20,s22', 'fmul s21,s19,s19', 'fmadd s21,s20,s20,s21',
+            'fsqrt s21,s21', 'fmov s22,#0.125', 'fcmp s21,s22', 'b.lt {%s}' % L, 'fdiv s19,s19,s21', 'fdiv s20,s20,s21', 'stp s19,s20,[x16,#0x30]', ('L', L)]
+_al = [0]
+def ALLY():   # s16 = this frame's d|p|: the pinned ally slides by its offset x d|p| (position and pin); uses x9, x10, s17-s20
+    _al[0] += 1; L = 'AL%d' % _al[0]
+    return ['adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x10,[x9,#8]', 'cbz x10,{%s}' % L,
+            'ldp s17,s18,[x10,#0x28]', 'ldp s19,s20,[x9,#0x10]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18', 'stp s17,s18,[x10,#0x28]',
+            'stp s17,s18,[x9]', ('L', L)]
+FIXR = ['movz w17,#%#x' % (STEPF & 0xffff), 'movk w17,#%#x,lsl #16' % (STEPF >> 16), 'fmov s17,w17']
 chk(0x1097fc0, 'pacibsp'); chk(0x10893ac, 'bl #0x1097fc0'); chk(0x1089818, 'bl #0x1097fc0'); chk(0x1129d08, 'bl #0x1097fc0'); chk(0x1089ce0, 'stp s2, s0, [x8, #0x30]')
 CJ, MJ = 'CJ', 'MJ'   # --trace2: near labels that jump on (a cbz / b.cond reaches only 1 MB)
 C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + ['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] + [
+      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.ne {CP2}', 'mov w10,#3', 'str w10,[x9,#%#x]' % (PLG & 0xfff),
+      'str wzr,[x0,#0x28]', 'b @0x11299ac', ('L', 'CP2'),
       'ldr s16,[x0,#0x44]', 'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {CPL}', 'b {CN}', ('L', 'CPL')] + LG('C', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x13,[x9,#8]', 'mov w12,#0', 'cbz x13,{CL1}', 'ldr w12,[x13,#0x28]', 'ldr w13,[x13,#0x2c]', ('L', 'CL1')]) + [
       'movz w17,#0xbe77', 'movk w17,#0x3f7f,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]', 'b @0x11299ac',
       ('L', 'CN'), 'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
@@ -267,11 +286,17 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'ldr x17,[x16,#0x50]', 'cbz x17,{MJ}', 'ldr x17,[x16,#0x58]', 'cbz x17,{MJ}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
-      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MJ}', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
-      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
-      ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'b {MP}',
+      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MJ}',
+      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}'] + FIXR + [('L', 'MFr'),
+      'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
+      'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MFe}', 'b.ne {MF3}',
+      # 2026-12-13 pre-place step done before the guard action started: hold the guard pose, no mover state 3
+      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + POS + ['bl {ALLYS}', 'bl {FFOES}'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      ('L', 'MF3'), 'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff), 'bl {ALLYS}', 'bl {FFOES}',
+      ('L', 'MFe'), 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MP}', 'bl {ALLYS}', 'b {MP}',
       ('L', 'MN'), 'fmov s18,#-1.0', 'fcmp s16,s18', 'b.ne {MNa}'] + FACE(True) + ['movz w17,#0xbe77', 'movk w17,#0xbf7f,lsl #16', 'str w17,[x0,#0x44]'] + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',
-      ('L', 'MNa'), 'fmov s18,#0.3125', 'fmul s17,s17,s18', 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + FACE(False) + PLAY(0x0723d4b8, 0.5) + ['b @0x108964c',
+      ('L', 'MNa')] + FIXR + [ 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + FACE(False) + PLAY(0x0723d4b8, 0.5) + ['b @0x108964c',
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
@@ -284,9 +309,9 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
       'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]',
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
-      'mov w11,#1', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['fmov s16,#1.0', 'str s16,[x0,#0x44]'] + POS + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
-      'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'ldp s16,s17,[x15,#0x28]', 'fmsub s16,s20,s18,s16', 'fmsub s17,s21,s18,s17',
-      'stp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
+      'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
@@ -327,9 +352,10 @@ if LOGON:
      ('L', 'HEX'), 'mov w16,#0x20', 'strb w16,[x1],#1', 'mov w14,#28',
      ('L', 'HXl'), 'lsr w15,w10,w14', 'and w15,w15,#0xf', 'add w16,w15,#0x30', 'add w17,w15,#0x57', 'cmp w15,#10', 'csel w16,w16,w17,lo',
      'strb w16,[x1],#1', 'subs w14,w14,#4', 'b.ge {HXl}', 'ret']
+C2 += [('L', 'ALLYS')] + ALLY() + ['ret', ('L', 'FFOES')] + FFOE() + ['ret']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
-C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']) if isinstance(t, str) else t for t in C2]
+C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
 if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
     C2 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C2]
