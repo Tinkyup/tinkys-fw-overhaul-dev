@@ -13589,3 +13589,16 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Shipped IPS 8eff9278 (built twice in a row with a log build between: the same md5); 0 shared addresses between duel, shield and
   stance written.json; package.sh release rc 0, 4 x "problems [] 0".
 - NOT tested: all of it in game; a melee ally's counter run beside the guard; whether the side spot is clamped as the back spot was.
+
+## 2026-12-13 night: Backstab vanish restored, player unit keeps its map info; melee run-up trace (IPS dda6c6b6, log build 0e9201ca). NOT tested in game
+- Owner, 15:42 video: "aim is fixed"; "backstab lost the vfx ... can you restore the vfx and invisibility, but show the portrait and
+  hp bar still"; melee foes still run in place during guarding; a fallen enemy model stretched; the enemy HP bar not moving on the
+  ally's counter; a bow user hitting the guard outside the camera (the last three not looked into yet).
+- duel_code.py (backup /tmp/dc.bak10): GV's fade-out with the Backstab vanish effect is back for every army. _phide (FXP phase
+  start, BGH re-hide): hide at once (0x76E9D0 immediate path: alpha 0, [unit+0x14] |= 8, [+0xB0] = 0x100), then for army 0 clear bit 3
+  of [unit+0x14] again (tested by the map-unit code 0x820E78 / 0x82125C / 0x8213FC) and set the model alpha to 0.02. What the cursor
+  info window tests is NOT traced.
+- shield_scene_code.py, --log only: FWR at 0x107EB1C (ActionApproach update): runner (x, z), run-to x, time budget, every 4th frame in
+  a pre-placed scene.
+- Code space: the log build with duel_code.py --slog no longer fits (0x1500000 window); log builds now use duel_code.py without
+  flags and shield_scene_code.py --log. Shipped IPS dda6c6b6 (twice, same md5); package.sh release rc 0, 4 x "problems [] 0".

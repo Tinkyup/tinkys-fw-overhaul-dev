@@ -392,7 +392,17 @@ i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C 
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
 _h0 = C.index(('L', 'HD')); _h1 = C.index(('L', 'D0')) + 3; assert C[_h1 - 1] == 'b @0x11297fc'
 assert not any(isinstance(t, str) and '{LOG}' in t for t in C[_h0:_h1])
-C5 = C[_h0:_h1]; del C[_h0:_h1]   # 2026-12-13 eve: HD with its ORIG path did not fit in 0x1000000-0x1100000 (nor beside HAP): own window 0x800000-0x900000 (no script in the code ORDER uses it; 16 free gaps, 2026-12-13)
+C5 = C[_h0:_h1]; del C[_h0:_h1]
+# --log only (2026-12-13 night, owner: melee foes "running in place" during guarding): FWR at 0x107EB1C (ActionApproach update, the
+#  run's time budget store) in a pre-placed scene, every 4th frame: runner (x, z), the run-to point x, the budget. Never shipped.
+CNT2 = ORIG + 8; assert CNT2 + 4 <= 0x22b3e00
+if LOGON:
+    chk(0x107eb1c, 'str s0, [x19, #0x2c]'); chk(0x107eb20, 'ldp s4, s5, [x8, #0x28]')
+    C4 += [('L', 'HRL'), 'str s0,[x19,#0x2c]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{HRo}',
+           'adrp x11,%#x' % (CNT2 & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT2 & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT2 & 0xfff),
+           'tst w12,#3', 'b.ne {HRo}', 'ldr w10,[x8,#0x28]', 'ldr w11,[x8,#0x2c]', 'ldr w12,[x19,#0x20]', 'fmov w13,s0', 'mov w9,#0x52', 'bl {LOG}',
+           ('L', 'HRo'), 'b @0x107eb20']
+    C4 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C4]   # 2026-12-13 eve: HD with its ORIG path did not fit in 0x1000000-0x1100000 (nor beside HAP): own window 0x800000-0x900000 (no script in the code ORDER uses it; 16 free gaps, 2026-12-13)
 GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)
 GA5 = fwsw.make_gaps2(gapasm)(0x800000, 0x900000); labels5, code5 = GA5.assemble(C5); assert not set(code5) & (set(code3) | set(code4))   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
@@ -413,6 +423,7 @@ for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x112
     assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
 if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
 assert cover(0x10aed18) is None; code[0x10aed18] = b(0x10aed18, labels['HAP'], False)
+if LOGON: assert cover(0x107eb1c) is None; code[0x107eb1c] = b(0x107eb1c, labels['HRL'], False)
 for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
     assert cover(site) is None; code[site] = b(site, labels['HP%d' % n], False)
 for a, x in code.items():
