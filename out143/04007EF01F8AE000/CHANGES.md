@@ -13468,3 +13468,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested: more than 6 guard pairs at once (pairs 7-8 have no table slot and fall back to the old behaviour); the pre-place /
   10-back scene with this build.
 - ORDER unchanged (duel_code.py in its usual place). Shipped build: IPS 8d9e618c; package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Shield Ally: the guard link is stored by unit (IPS 0347b7f3). Tested in Eden by me (log build 279d516f; nothing saved)
+- Owner: "Can you make the guard link to look at the unit so regardless of level up or not the link will not drop?"
+- duel_code.py: new pair table PAIR 0x22B3D40 (8 x 16 bytes: +0 guarded ally, +8 shielder; entry k = marker pair k), in the page
+  tail after the bss end 0x22B3D08 and below repair_hammer_code's 0x22B3E00 (no script uses 0x22B3D08..0x22B3E00, checked by grep).
+  Replaces the 6-entry TBL (0x22B3FD0) of the earlier fix today.
+  - GS: GST(k, shielder, ally) records the pair.
+  - SB asks SBF first: the first entry whose ally is the defender, whose shielder is alive on the map, not hostile and next to it,
+    and where the pair still holds either marker (ally 護k or shielder 盾k). A missing 盾k is given back. Only when there is none
+    does SB fall back to the marker path (SM / FINDA).
+  - Why "either marker": Fortuna's Blessing rewinding to before the command takes both markers away, so the stored pair alone does
+    not guard after a rewind (reasoned from the history restoring the skill set; NOT tested in game). The shielder's kill / level-up
+    only drops 盾k.
+  - PHX clears every entry of a unit at its own phase start (with its markers).
+- Tested in Eden (Tobias + Sophia only, same inputs as the run above): turn 2, Tobias killed a thief and reached Lv 100; the next
+  attack on Sophia went to Tobias (MISS), Sophia 80/80. Log: FWf (SBF gave 盾 back), FWS with the guard found, FWr at turn 3 start.
+- NOT tested: two pairs at once, a Fortuna rewind across the command.
+- ORDER unchanged. Shipped build IPS 0347b7f3; package.sh release rc 0, 4 x "problems [] 0".

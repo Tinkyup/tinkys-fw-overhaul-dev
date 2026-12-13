@@ -222,7 +222,7 @@ C += [('L', 'GS'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'cmp w21,w22', 'b.eq {GSa}', 'add w9,w21,w22', 'cmp w9,#3', 'b.ne {GSd}', 'mul w10,w21,w22', 'cbnz w10,{GSd}', ('L', 'GSa'),
       'mov x0,x19', 'bl {SM}', 'cmp w0,#16', 'b.lo {GSd}', 'mov x0,x20', 'bl {SM}', 'cmp w0,#16', 'b.lo {GSd}', 'mov x22,x1', 'mov w21,#0',
       ('L', 'GSk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{GSn}',
-      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'mov w0,w21', 'mov x1,x19', 'bl {GST}', 'b {GSd}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'mov w0,w21', 'mov x1,x19', 'mov x2,x20', 'bl {GST}', 'b {GSd}',
       ('L', 'GSn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {GSk}',
       ('L', 'GSd')] + (['mov w10,w21', 'mov x11,x19', 'mov x12,x20', 'mov w13,#0', 'mov w9,#0x67', 'bl {LOG}'] if SLOG else []) + ['ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50', 'b {Gorig}']
 # SB: 0x794A84 (2nd word of the battle run 0x794A80; the 1st is aura_refresh_code's hook, which returns here) (battle run; sides 0 / 1 set). x0 = battle, sides at +0x10 + n*0x2F8.
@@ -237,8 +237,8 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       'mov w9,#0x2c0c', 'ldrb w9,[x19,x9]', 'and w9,w9,#1', 'cbnz w9,{SBh0}',
       'mov w24,#1', 'ldr x0,[x19,#0x28]', 'bl {RVS}', ('L', 'SBh0'),   # 2026-12-13 Rev Up: Atk + spaces moved (RVS)
       ('L', 'SBs'), 'mov w9,#0x2f8', 'umaddl x21,w20,w9,x19', 'add x21,x21,#0x10', 'add w10,w20,#2', 'umaddl x22,w10,w9,x19', 'add x22,x22,#0x10',
-      'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
-      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'ldr x1,[x21,#0x18]', 'bl {FINDA}', 'cbnz x0,{SBf}', 'ldr x0,[x21,#0x18]', 'bl {SBF}', 'cbz x0,{SBc}', ('L', 'SBf'), 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
+      'mov x23,#0', 'ldr x0,[x21,#0x18]', 'cbz x0,{SBc}', 'bl {SBF}', 'cbnz x0,{SBf}', 'ldr x0,[x21,#0x18]', 'bl {SM}', 'cmp w0,#8', 'b.lo {SBc}', 'cmp w0,#16', 'b.hs {SBc}',
+      'sub w8,w0,#8', 'ldr w0,[x1,w8,uxtw #2]', 'ldr x1,[x21,#0x18]', 'bl {FINDA}', 'cbz x0,{SBc}', ('L', 'SBf'), 'ldr x8,[x19,#0x28]', 'cmp x8,x0', 'b.eq {SBc}',
       'ldr x8,[x19,#0x320]', 'cmp x8,x0', 'b.eq {SBc}', 'mov x23,x0',
       ('L', 'SBc'), 'cbnz w24,{SBk}', 'mov x23,#0', ('L', 'SBk'), ] + (['ldr x0,[x21,#0x18]', 'mov w13,#0xff', 'cbz x0,{SBl}', 'bl {SM}', 'mov w13,w0', ('L', 'SBl'), 'cmp w13,#16', 'b.hs {SBl2}', 'ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'orr w13,w13,w9,lsl #8', 'orr w13,w13,w20,lsl #16', 'orr w13,w13,w24,lsl #20', 'ldr x10,[x21,#0x18]', 'mov x11,x23', 'mov x12,x8', 'mov w9,#0x53', 'bl {LOG}', ('L', 'SBl2')] if SLOG else []) + ['ldr x8,[x22,#0x18]', 'ldrb w9,[x22,#0x12]', 'cbz x23,{SBclr}',   # a pending guard always takes the partner side (owner 2026-12-10: a second pair in the same turn did not fire)
 
@@ -730,8 +730,15 @@ GAE = fwsw.make_gaps2(gapasm)(0x1700000, 0x1800000); labelsE, codeE = GAE.assemb
 # held no 盾 marker but Sophia still held 護1 (FWS SM 8) and the command's 印 grant never reached GR, so GS paired nobody and the
 # enemy hit Sophia for 32. Why the tick left Sophia's markers is NOT traced.
 # Handles from HC's cache (G + 0x44: 盾1..8, 護1..8; valid once +0x84 is set, which any grant through GR does first).
+# ---- Shield Ally pair table PAIR (2026-12-13 pm, owner: "make the guard link to look at the unit so regardless of level up or not the
+# link will not drop"): 8 entries of 16 bytes, +0 the guarded ally, +8 the shielder, entry k = marker pair k. In the page tail after
+# the bss end 0x22B3D08 and below repair_hammer_code's 0x22B3E00 (no script uses 0x22B3D08..0x22B3E00; checked by grep 2026-12-13).
+# GS writes it (GST); SB asks SBF first; PHX clears every entry of a unit at its own phase start.
+PAIR = 0x22b3d40; assert 0x22b3d08 <= PAIR and PAIR + 8 * 16 <= 0x22b3e00 and PAIR & ~0xfff == GP
 PHB = [('L', 'PHX')] + _P + ['mov x19,x0', 'cbz x19,{PXo}', 'ldrb w20,[x1]', 'ldr x8,[x19,#0x188]', 'cbz x8,{PXo}'] + army(21, 19) + [
-         'cmp w20,w21', 'b.ne {PXo}', 'str wzr,[sp,#0x50]', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % O, 'ldr w8,[x22,#0x84]', 'cbz w8,{PXo}',
+         'cmp w20,w21', 'b.ne {PXo}', 'adrp x8,%#x' % GP, 'add x8,x8,#%#x' % (PAIR & 0xfff), 'mov w9,#0',
+         ('L', 'PXt'), 'ldr x10,[x8]', 'cmp x10,x19', 'b.eq {PXz}', 'ldr x10,[x8,#8]', 'cmp x10,x19', 'b.ne {PXu}', ('L', 'PXz'), 'stp xzr,xzr,[x8]',
+         ('L', 'PXu'), 'add x8,x8,#16', 'add w9,w9,#1', 'cmp w9,#8', 'b.lo {PXt}', 'str wzr,[sp,#0x50]', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % O, 'ldr w8,[x22,#0x84]', 'cbz w8,{PXo}',
          'add x22,x22,#0x44', 'mov w21,#0',
          ('L', 'PXl'), 'ldr w8,[x22,w21,uxtw #2]', 'cbz w8,{PXn}', 'str w8,[sp,#0x58]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x58', 'bl @0x8534f0',
          'and w0,w0,#1', 'cbz w0,{PXn}', 'ldr w8,[x22,w21,uxtw #2]', 'str w8,[sp,#0x58]', 'mov x0,x19', 'add x1,sp,#0x58', 'bl @0x6ccb40',
@@ -753,21 +760,26 @@ labelsS, codeS = GAS.assemble(SHWB); assert not set(codeS) & set(code0); code0.u
 # (0x79A85C: a test hook there logged no removal) and was NOT traced further. So GS records the shielder of pair k (k < 6) in TBL, and when FINDA
 # finds no 盾k holder, SB asks SBF: the recorded shielder still guards if he is alive on the map, not hostile to the defender and
 # next to it; he gets his 盾k marker back (for GH / CM / CG).
-TBL = 0x22b3fd0; assert REV + 8 <= TBL and TBL + 6 * 8 <= 0x22b4000 and TBL & ~0xfff == GP
-STB = [('L', 'GST'), 'cmp w0,#6', 'b.hs {GTo}', 'adrp x8,%#x' % GP, 'add x8,x8,#%#x' % (TBL & 0xfff), 'str x1,[x8,w0,uxtw #3]', ('L', 'GTo'), 'ret']
+# STB: GST(w0 k, x1 shielder, x2 ally) records pair k. SBF(x0 defender) -> the shielder of the first entry whose ally is the
+# defender and whose shielder is alive on the map, not hostile to it and next to it, while the pair still holds either of its
+# markers (ally 護k or shielder 盾k; a Fortuna rewind before the command takes both away, the shielder's kill / level-up only 盾k).
+# A missing 盾k is given back (GH / CM / CG read it). 0 when there is none.
+STB = [('L', 'GST'), 'cmp w0,#8', 'b.hs {GTo}', 'adrp x8,%#x' % GP, 'add x8,x8,#%#x' % (PAIR & 0xfff), 'add x8,x8,w0,uxtw #4', 'stp x2,x1,[x8]', ('L', 'GTo'), 'ret']
 STB += [('L', 'SBF')] + _P + ['mov x19,x0', 'mov x20,#0', 'cbz x19,{SFo}', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % O, 'ldr w8,[x22,#0x84]',
-        'cbz w8,{SFo}', 'mov w21,#0',
-        ('L', 'SFl'), 'add w8,w21,#25', 'ldr w8,[x22,w8,uxtw #2]', 'cbz w8,{SFn}', 'str w8,[sp,#0x58]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x58',
-        'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{SFk}',
-        ('L', 'SFn'), 'add w21,w21,#1', 'cmp w21,#6', 'b.lo {SFl}', 'b {SFo}',
-        ('L', 'SFk'), 'adrp x8,%#x' % GP, 'add x8,x8,#%#x' % (TBL & 0xfff), 'ldr x20,[x8,w21,uxtw #3]', 'cbz x20,{SFo}', 'cmp x20,x19', 'b.eq {SFz}',
-        'ldr x8,[x20,#0x188]', 'cbz x8,{SFz}', 'ldrb w8,[x20,#0x828]', 'cbz w8,{SFz}', 'ldrsh w8,[x20,#0x1ec]', 'cmp w8,#0', 'b.le {SFz}'] + \
-       army(23, 19) + army(24, 20) + hostile(23, 24, 'SFa') + ['b {SFz}', ('L', 'SFa'),
+        'cbz w8,{SFo}', 'adrp x23,%#x' % GP, 'add x23,x23,#%#x' % (PAIR & 0xfff), 'mov w21,#0',
+        ('L', 'SFl'), 'add x8,x23,w21,uxtw #4', 'ldr x9,[x8]', 'cmp x9,x19', 'b.ne {SFn}', 'ldr x20,[x8,#8]', 'cbz x20,{SFn}', 'cmp x20,x19', 'b.eq {SFn}',
+        'ldr x8,[x20,#0x188]', 'cbz x8,{SFn}', 'ldrb w8,[x20,#0x828]', 'cbz w8,{SFn}', 'ldrsh w8,[x20,#0x1ec]', 'cmp w8,#0', 'b.le {SFn}'] + \
+       army(12, 19) + army(24, 20) + hostile(12, 24, 'SFa') + ['b {SFn}', ('L', 'SFa'),
         'ldrsb w9,[x19,#0x248]', 'ldrsb w10,[x20,#0x248]', 'subs w9,w9,w10', 'cneg w9,w9,mi', 'ldrsb w10,[x19,#0x249]', 'ldrsb w11,[x20,#0x249]',
-        'subs w10,w10,w11', 'cneg w10,w10,mi', 'add w9,w9,w10', 'cmp w9,#1', 'b.hi {SFz}',
+        'subs w10,w10,w11', 'cneg w10,w10,mi', 'add w9,w9,w10', 'cmp w9,#1', 'b.hi {SFn}',
+        'mov w24,#0', 'add w8,w21,#25', 'ldr w8,[x22,w8,uxtw #2]', 'cbz w8,{SFs}', 'str w8,[sp,#0x58]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x58', 'bl @0x8534f0',
+        'and w24,w0,#1',
+        ('L', 'SFs'), 'add w8,w21,#17', 'ldr w8,[x22,w8,uxtw #2]', 'cbz w8,{SFn}', 'str w8,[sp,#0x58]', 'add x0,x20,#0x6d0', 'add x1,sp,#0x58', 'bl @0x8534f0',
+        'and w0,w0,#1', 'cbnz w0,{SFy}', 'cbz w24,{SFn}',
         'add w8,w21,#17', 'ldr w8,[x22,w8,uxtw #2]', 'str w8,[sp,#0x58]', 'mov x0,x20', 'add x1,sp,#0x58', 'bl @0x6cc220'] + \
-       (['mov x10,x19', 'mov x11,x20', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x66', 'bl {LOG}'] if (SLOG and LOGON) else []) + ['b {SFo}',
-        ('L', 'SFz'), 'mov x20,#0',
+       (['mov x10,x19', 'mov x11,x20', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x66', 'bl {LOG}'] if (SLOG and LOGON) else []) + [
+        ('L', 'SFy'), 'b {SFo}',
+        ('L', 'SFn'), 'mov x20,#0', 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {SFl}',
         ('L', 'SFo'), 'mov x0,x20'] + _E
 for _B in (PHB, STB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
     _B = far(_B)
