@@ -19,9 +19,9 @@ DW, DWE = 'SID_FW_双持', 'SID_[e]FW_双持[効果]'
 JOBS = ['JID_カラドリオス', 'JID_カラドリオス下馬', 'JID_ハイエピタフ', 'JID_ハイエピタフ下馬']
 CMD = 'MID_BtlMenu_Skill_DualWield'
 T = {'MSID_FW_DualWield': ('MSID_Guard', 'Dual Wield', '双持'),
-     'MSID_H_FW_DualWield': ('MSID_H_Guard', "Wields weapon and magic together. Until the unit\nattacks, it strikes twice: the weapon first, then\nmagic (Mag against foe's Res).",
-                             '同时持握武器与魔法。直到本单位攻击\n为止，攻击时连续攻击2次：\n先用武器，再以魔法追击。'),
-     'MSID_H_R_FW_DualWield': ('MSID_H_R_Def_Avo', 'Next attack strikes twice: weapon first, then magic.', '下次攻击连续攻击2次：先武器后魔法。')}
+     'MSID_H_FW_DualWield': ('MSID_H_Guard', "Equip a tome, then use this. Until the unit attacks,\nit strikes twice: the weapon it attacks with, then\nthat tome (uses 1 per cast).",
+                             '先装备黑魔法再使用。直到本单位攻击\n为止，攻击时连续攻击2次：先用所选武器，\n再以该黑魔法追击（消耗使用次数）。'),
+     'MSID_H_R_FW_DualWield': ('MSID_H_R_Def_Avo', 'Next attack: weapon, then black magic.', '下次攻击连续攻击2次：先武器后黑魔法。')}
 MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'Dual Wield', '双持')}
 X = Build('pathcmd5'); S = X.S
 assert [X.sf[j] for j in (5, 31, 49, 52, 53, 119, 120, 141, 144, 147, 148, 151, 152, 154)] == \

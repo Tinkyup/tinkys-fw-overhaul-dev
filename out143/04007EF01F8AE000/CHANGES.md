@@ -13380,3 +13380,40 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   raised), the effect and aura show and control comes back in about 2 s. NOT confirmed by eye: the horse's rear-up itself (the map
   camera looks down on him and his cape covers the horse). NOT tested: an Armored Ornius Rider.
 - ORDER: revup_bark.py after cmd_fx2_1213.py and dw_stance.py (pathcmd4.py sets 148 back to Charge; run revup_bark.py after it).
+
+## 2026-12-13: Owner feedback round (guard scene, Dual Wield, Soar, Bau Cry, Backstab) (IPS 77a01a2d, Skill.bin 7d630be8, Skill msbt USen 42cb5084 / CNzh ddce08da). NOT tested in game
+- One commit for five code / data fixes: they share the IPS (built together in ORDER). Test build with logs: IPS e0e5d6d7
+  (duel_code.py --log --slog, shield_scene_code.py --log), never ship.
+- Shield Ally scene (owner video 2026-12-13 10:33: "units are just teleporting, they don't have walking animations ... I want it so the
+  guard unit is already at the ally's position at the enemy round start, and the ally is in the back by 10 spaces"). Frames 9.2-13 s
+  of the video: the guard ran in and the ally slid back over about 0.5 s on screen, and between strikes the guard slid back to his
+  tile and in again. shield_scene_code.py: the pre-place step completes on the next frame (rate 1.0, no run clip in MPL); BACK 5.0
+  -> 10.0; HQ no longer starts the way back (p stays 1, the guard holds the spot for the rest of the scene; later strikes take HC's
+  p >= 1 path). NOT tested. The owner's turn-2 report ("in turn 2 the guarding does not work anymore") is NOT fixed: not reproduced
+  yet, the --slog test build is for that.
+- Dual Wield tome uses: the owner's Eden log (12-13, 566.43 s) had 10 FWz lines in one fight, tome 10 -> 0 (DWU ran 10 times, 1 use
+  each). duel_code.py DWU spends once per (battle, unit, battle-log count) (DUB, 3 words at 0x22B3FB0, page tail). NOT tested.
+- Dual Wield pick (owner: "when selecting, it should let you then select which weapon and magic to equip. right now both attacks are on
+  the only equipped weapon/tome"). Owner picked on the decision card "Equip tome first, weapon at attack": GVd in GV, on the grant of SID_[e]FW_双持[効果]: the
+  equipped item (slot +3 bit 0, NOT verified as the equip flag for tomes) if it is a tome with uses trades slot entries with the first
+  tome, the one DWD / DWU use; the weapon is the item the unit attacks with. pathcmd5.py help text: EN "Equip a tome, then use this.
+  Until the unit attacks, / it strikes twice: the weapon it attacks with, then / that tome (uses 1 per cast)." and CN to match.
+- Soar (owner: "make it start flying up during the effect and faster"). Traced: the status is granted inside 0x7634A0, a step function
+  of the map command sequence (adr at 0x7610DC; it calls 0x748B60, whose 0x748D28 adds the status; the GR log's caller 0x81511F38 is
+  idle_refresh_code's wrapper of that call, Eden base 0x80C42000 found by matching the logged return addresses). duel_code.py SQ1
+  (0x7634B4) keeps that step's proc in SQP (0x22B3FA8) and SQ2 (0x76351C) clears it; GV makes the fly-up a child of that proc (as
+  0x7B4260 parents its ProcUnitTranslate to the sequence proc) so it ticks during the whirlwind; SOAR_TU 300 -> 120. NOT tested.
+- Bau Cry cone effect (owner: "bau cry has no effects in the cone shape"). Read 0x7B7BF0: with 表示 bit 0 and タイミング not 13..16 the
+  141 effect goes through 0x96F710 with two positions (unit and picked point). p1rec/baucry_fx.py (new; backup bak_baucryfx/,
+  idempotent, diff = this one cell): SID_FW_竜哮 141 -> Onslaught_Bmap_Dragon_MiasmaBreath_A (SID_瘴気のブレス's breath). NOT tested;
+  not known whether this command path runs 0x7B7BF0 at all (self commands do not).
+- Backstab marker (owner: "if you make unit completely [in]visible it should have some marker so the player still can select the unit").
+  duel_code.py GHOST in FXP: after the phase-start hide of a Backstab holder of army 0, the model alpha is set to 0.35 through
+  [unit+0x98] vtable +0x18 (the call 0x76E9D0's immediate path makes). Right after the command the unit is still fully faded until the
+  next phase start. NOT tested.
+- duel_code.py build changes: NEWE (DWS / DWU) moved to 0x1700000-0x1800000 (0x1000000.. had 199 words and a 3 MB hole); GAF / GA2 skip
+  its gaps. With --slog only: C goes through far() and its window starts at 0xA00000 (skipping code0's gaps).
+- ORDER: baucry_fx.py after pathcmd4.py and cmd_fx2_1213.py (before revup_bark.py is fine; different rows); pathcmd5.py re-run; code
+  scripts in their usual order. skill_limit --check ok.
+- Fortuna's Blessing (owner: "using fortuna's blessing make a lot of the commands lose effect"): not looked at beyond finding the
+  history serializer (game::map::history::RecordSerializer::Unit, vtable 0x2059F40); asked the owner which commands and what was rewound.

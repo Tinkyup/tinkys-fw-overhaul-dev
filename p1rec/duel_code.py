@@ -476,21 +476,46 @@ PHK = 0x22b3f00; assert PHK + 0x10 <= 0x22b3f40 and PHK & ~0xfff == GP
 PHG = [('L', 'PHG'), 'adrp x9,%#x' % GP, 'ldr x0,[x9,#%#x]' % (PHP & 0xfff), 'cbz x0,{PGr}', 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]',
        'ldr x10,[x9,#%#x]' % (PHK & 0xfff), 'cmp x8,x10', 'b.ne {PGz}', 'ldr x8,[x0]', 'ldr x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'cmp x8,x10', 'b.eq {PGr}',
        ('L', 'PGz'), 'mov x0,#0', ('L', 'PGr'), 'ret']
+# SQP (2026-12-13, owner: Soar should start flying up during the effect): 0x7634A0 is a step function of the map command
+#  sequence (its proc in x0; the status grant 0x748B60 -> 0x6CC220 -> GR -> GV runs inside it). SQ1 at 0x7634B4 keeps that proc
+#  in SQP while the step runs, SQ2 at 0x76351C clears it. GV makes Soar's fly-up a child of that proc (as 0x7B4260 parents its
+#  ProcUnitTranslate to the sequence proc), so it ticks while the whirlwind plays; with no SQP it uses the phase proc (PHG).
+SQP = 0x22b3fa8; assert SQP >= RVT + 6 * 8 and SQP + 8 <= 0x22b3fb0 and SQP & ~0xfff == GP   # page tail after RVT, below DUB
 NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]', 'and w20,w20,#0x7fff', 'cbz w20,{GVo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{GVo}'] + \
+      _hdS('SID_[e]FW_双持[効果]', 1) + ['cmp w20,w1', 'b.eq {GVd}'] + \
       _hdS(BSE_N, 1) + ['mov w21,#1', 'cmp w20,w1', 'b.eq {GV1}'] + _hdS(SOE_N, 1) + ['mov w21,#0', 'cmp w20,w1', 'b.ne {GVo}',
-      ('L', 'GV1'), 'bl {PHG}', 'cbnz w21,{GV2}', 'mov x1,x19', 'mov w2,#1', 'bl {SMV}'] + (['mov x22,x0', 'mov w9,#0x73', 'mov x10,x22', 'mov x11,x19', 'ldrsb w12,[x19,#0x248]', 'ldrsb w13,[x19,#0x249]', 'bl {LOG}', 'mov x0,x22'] if LOGON else []) + ['cbnz x0,{GVo}',
+      ('L', 'GV1'), 'bl {PHG}', 'cbnz w21,{GV2}', 'adrp x9,%#x' % GP, 'ldr x8,[x9,#%#x]' % (SQP & 0xfff), 'cbz x8,{GVq}', 'mov x0,x8', ('L', 'GVq'), 'mov x1,x19', 'mov w2,#1', 'bl {SMV}'] + (['mov x22,x0', 'mov w9,#0x73', 'mov x10,x22', 'mov x11,x19', 'ldrsb w12,[x19,#0x248]', 'ldrsb w13,[x19,#0x249]', 'bl {LOG}', 'mov x0,x22'] if LOGON else []) + ['cbnz x0,{GVo}',
       'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', 'b {GVo}', ('L', 'GV2'), 'mov x1,x19',
       'adrp x2,%#x' % (SHADOW_START & ~0xfff), 'add x2,x2,#%#x' % (SHADOW_START & 0xfff), 'mov w3,#1', 'mov x22,x0', 'bl @0x76e9d0'] + \
-      (['mov w9,#0x68', 'mov x10,x22', 'mov x11,x19', 'mov w12,w21', 'mov w13,w20', 'bl {LOG}'] if LOGON else []) + [('L', 'GVo')] + _E
+      (['mov w9,#0x68', 'mov x10,x22', 'mov x11,x19', 'mov w12,w21', 'mov w13,w20', 'bl {LOG}'] if LOGON else []) + ['b {GVo}',
+      # GVd (2026-12-13, owner: Dual Wield "should let you then select which weapon and magic"; picked option: equip the tome, then
+      #  use Dual Wield): granting SID_[e]FW_双持[効果] -> the equipped item (slot +3 bit 0) if it is a tome (row +0x48 5) with uses left
+      #  trades places (8-byte slot entries) with the first such tome of the 30 slots, the one DWD / DWU use. The weapon is the item
+      #  the unit attacks with (picked in the attack list as usual).
+      ('L', 'GVd'), 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{GVo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{GVo}',
+      'add x10,x19,#0x33c', 'mov w11,#0', 'mov x12,#0', 'mov x13,#0',
+      ('L', 'GDl'), 'ldrh w14,[x10]', 'cbz w14,{GDn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{GDn}', 'ldrb w15,[x15,#0x48]', 'cmp w15,#5', 'b.ne {GDn}',
+      'ldrb w15,[x10,#2]', 'cbz w15,{GDn}', 'cbnz x12,{GDe}', 'mov x12,x10', ('L', 'GDe'), 'ldrb w15,[x10,#3]', 'and w15,w15,#1', 'cbz w15,{GDn}', 'mov x13,x10',
+      ('L', 'GDn'), 'add x10,x10,#8', 'add w11,w11,#1', 'cmp w11,#30', 'b.lo {GDl}',
+      'cbz x12,{GVo}', 'cbz x13,{GVo}', 'cmp x12,x13', 'b.eq {GVo}', 'ldr x14,[x12]', 'ldr x15,[x13]', 'str x15,[x12]', 'str x14,[x13]'] + \
+      (['mov w9,#0x64', 'mov x10,x19', 'ldr w11,[x12]', 'ldr w12,[x13]', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'GVo')] + _E
+NEWF += [('L', 'SQ1'), 'adrp x9,%#x' % GP, 'str x0,[x9,#%#x]' % (SQP & 0xfff), 'adrp x19,0x220d000', 'b @0x7634b8',
+         ('L', 'SQ2'), 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (SQP & 0xfff), 'ldp x20,x19,[sp,#0x20]', 'b @0x763520']
 NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}'] + \
       _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BVo')] + _E
+# GHOST (2026-12-13, owner: "backstab - if you make unit completely [in]visible it should have some marker so the player still can
+#  select the unit"): after FXP's phase-start hide of a Backstab holder of the player's army (army 0), its model's alpha is set to
+#  0.35 through the same call the hide uses (0x76E9D0's immediate path: [unit+0x98] vtable +0x18 (obj, s0 = s1 = alpha)), so the
+#  player sees a faint ghost on its tile. Other armies stay fully hidden. The enemy AI does not use the model (TF / INV decide).
+GHOST = army(22, 19) + ['cbnz w22,{GHn}', 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{GHn}', 'ldr x8,[x8,#0x18]', 'movz w9,#0x3eb3,lsl #16',
+                        'fmov s0,w9', 'fmov s1,w9', 'blr x8', ('L', 'GHn')]
 NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
       _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
       ['cbnz w22,{FX3}', 'mov x0,x19', 'bl {SQA}', 'cbnz w0,{FX4}', 'bl {PHG}', 'mov x23,x0', 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0',
        'mov x0,x23', 'mov x1,x19', 'mov w2,#0', 'bl {SMV}', 'b {FX4}',
        ('L', 'FX3'), 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#1', 'bl @0x76e9d0', ('L', 'FX4')] + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,w22', 'mov w13,#2', 'bl {LOG}'] if LOGON else []) + ['b {FXo}', ('L', 'FX2')] + \
-      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}'] + _fade('xzr', 19, None, 1) + \
+      _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}'] + _fade('xzr', 19, None, 1) + GHOST + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,#1', 'mov w13,#1', 'bl {LOG}'] if LOGON else []) + [('L', 'FXo')] + _E
 # 2026-12-13 Soar flight (owner: rise on its own tile until out of view, come down at the end of the enemy phase).
 #  SMV(x0 = parent proc or 0, x1 = unit, w2 = 1 up / 0 down) -> x0 = the ProcUnitTranslate made, or 0. It makes a vanilla
@@ -502,7 +527,7 @@ NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr
 #  the saved tile back into the unit, wrong if the unit moved meanwhile). Down with no proc:
 #  the creator with proc 0 puts the unit straight back on its tile (its own teleport path).
 SOAR_H = 0x41f00000   # 30.0 (a tile is 5.0; seen in Eden: about 10 units take a mid-screen unit off the top at the default zoom)
-SOAR_TU = 0x43960000  # 300.0 time units up (the tick adds 1 per frame here: 400 took 6.7 s in Eden)
+SOAR_TU = 0x42f00000  # 120.0 time units up (owner 12-13: faster; the tick adds 1 per frame here: 400 took 6.7 s in Eden, 300 left the screen in ~1.5 s)
 SOAR_TD = 0x43340000  # 180.0 time units down
 SOAR_WD = 0xc2700000  # -60.0: start time of the descent (a 1 s wait for the phase banner; the tick's curve u + u^2 - u^3 stays <= 0,
                       #  so above the start point, for u >= -0.6, and 60 / 180 = 0.33)
@@ -571,13 +596,8 @@ NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[s
          'and w12,w12,#1', 'cbz w12,{DDv}',
          'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'mov w10,#0',
          ('L', 'DDs'), 'add x13,x21,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DDs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DDs2}',
-         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', 'mov x20,x14', 'b {DDf}',
-         ('L', 'DDs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DDs}'] + mov64(8, fnv('IID_ファイアー')) + [
-         'adrp x9,0x2209000', 'ldr x11,[x9,#0x9f8]', 'cbz x11,{DDv}', 'ldr x10,[x11,#0x60]', 'cbz x10,{DDv}', 'ldr x12,[x11,#0x58]', 'cbz x12,{DDv}',
-         'udiv x13,x8,x10', 'msub x13,x13,x10,x8', 'ldr x12,[x12,x13,lsl #3]', 'cbz x12,{DDv}', 'ldr x12,[x12]',
-         ('L', 'DDh'), 'cbz x12,{DDv}', 'ldr x14,[x12,#0x10]', 'cmp x14,x8', 'b.eq {DDk}', 'ldr x12,[x12]', 'b {DDh}',
-         ('L', 'DDk'), 'ldr x20,[x12,#0x18]'] + (['mov w9,#0x79', 'mov x10,x20', 'cbz x20,{DDk2}', 'ldrb w11,[x20,#0x48]', 'ldrb w12,[x20,#0x68]', 'ldrh w13,[x20,#0x10]', ('L', 'DDk2'), 'bl {LOG}'] if LOGON else []) + ['cbz x20,{DDv}', 'ldrb w15,[x20,#0x48]', 'sub w15,w15,#5', 'cmp w15,#1',
-         'b.hi {DDv}',
+         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', 'ldrb w15,[x13,#2]', 'cbz w15,{DDs2}', 'mov x20,x14', 'b {DDf}',
+         ('L', 'DDs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DDs}', 'b {DDv}',
          ('L', 'DDf')] + (['mov w9,#0x78', 'mov x10,x20', 'ldr x11,[x19,#0xa8]', 'ldr x12,[x19,#0xa0]', 'ldr x13,[x19,#0x88]', 'bl {LOG}'] if LOGON else []) + ['ldr x8,[x19,#0xa8]', 'cbz x8,{DDv}', 'ldr x9,[x19,#0xa0]', 'add x8,x8,x9', 'ldr x9,[x19,#0x88]', 'cbz x9,{DDv}', 'sub x8,x8,#1',
          'lsr x10,x8,#4', 'and x8,x8,#0xf', 'ldr x9,[x9,x10,lsl #3]', 'cbz x9,{DDv}', 'mov w10,#0xf4', 'umaddl x22,w8,w10,x9',
          'mov x10,#0', 'add x12,sp,#0x60', ('L', 'DDc1'), 'ldr w11,[x22,x10]', 'str w11,[x12,x10]', 'add x10,x10,#4', 'cmp x10,#0xf4', 'b.lo {DDc1}',
@@ -603,6 +623,37 @@ NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[s
          ('L', 'DDo'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x160', 'ret']
 NEWD += [('L', 'DWI'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), 'ldr x17,[x16]', 'cmp x17,x27', 'b.ne {DIv}', 'ldr x8,[x16,#8]',
          'str xzr,[x16]', 'ret', ('L', 'DIv'), 'ldr x8,[x27,#0x38]', 'ret']
+# DWS at 0x797928 (bl 0x7A06A0(BU, n), the strike's use spend): the tome strike DWD just made does not spend the weapon (DWT's BU
+#  and a tome row other than the equipped item); else the original call.
+NEWE = [('L', 'DWS'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), 'ldr x17,[x16]', 'cmp x17,x0', 'b.ne {DSv}', 'ldr x17,[x16,#8]',
+         'ldr x9,[x0,#0x38]', 'cmp x17,x9', 'b.eq {DSv}', 'ret', ('L', 'DSv'), 'b @0x7a06a0']
+# DWU at the 4 calls of the real fight's result apply 0x7A2950(BU, results) in 0x79AAAC (before 0x79AB20's after-combat event, so
+#  the status is still held): side 0 / 1 holder of the Dual Wield status -> its tome (the slot DWD uses: first of the 30 with row
+#  +0x48 5 and uses left, +2) loses one use per strike of this side in the battle log (type 3 / 4) that names it, unless it is the
+#  equipped item (then the game spent it already). +3 bit 3 cleared as 0x7A2B88 does. Then 0x7A2950 as before.
+# DUB (2026-12-13): seen in the owner's Eden log, DWU ran 10 times in one fight and took 1 use each time (tome 10 -> 0). It now
+#  spends once per (battle, unit, battle-log count): 3 words at 0x22B3FB0 (page tail, after SQP).
+DUB = 0x22b3fb0; assert DUB + 0x18 <= 0x22b4000 and DUB & ~0xfff == GP
+NEWE += [('L', 'DWU'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
+         'stp x0,x1,[sp,#0x50]', 'mov x19,x0', 'cbz x19,{DUo}', 'ldrb w8,[x19,#0x10]', 'cmp w8,#1', 'b.hi {DUo}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DUo}',
+         'ldr x8,[x21,#0x188]', 'cbz x8,{DUo}'] + _hdS(DWE_N, 1) + ['cbz w1,{DUo}', 'mov x0,x21', 'bl {HSN}', 'cbz w0,{DUo}',
+         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DUo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DUo}', 'mov w10,#0',
+         ('L', 'DUs'), 'add x22,x21,#0x33c', 'add x22,x22,x10,lsl #3', 'ldrh w12,[x22]', 'cbz w12,{DUs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DUs2}',
+         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DUs2}', 'ldrb w15,[x22,#2]', 'cbz w15,{DUs2}', 'b {DUf}',
+         ('L', 'DUs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DUs}', 'b {DUo}',
+         ('L', 'DUf'), 'ldrh w23,[x14,#0x10]', 'ubfx w23,w23,#0,#12', 'ldr x8,[x19,#0x38]', 'cbz x8,{DUe}', 'ldrh w8,[x8,#0x10]', 'ubfx w8,w8,#0,#12',
+         'cmp w8,w23', 'b.eq {DUo}',
+         ('L', 'DUe'), 'ldr x9,[x19,#8]', 'cbz x9,{DUo}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
+         'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DUo}',
+         ('L', 'DUl'), 'cbz x10,{DUd}', 'ldrb w14,[x13,#4]', 'sub w14,w14,#3', 'cmp w14,#1', 'b.hi {DUn}', 'ldrb w14,[x13,#2]', 'cmp w14,w11', 'b.ne {DUn}',
+         'ldr w14,[x13,#8]', 'cmp w14,w23', 'cinc w12,w12,eq', ('L', 'DUn'), 'add x13,x13,#0x40', 'sub x10,x10,#1', 'b {DUl}',
+         ('L', 'DUd'), 'cbz w12,{DUo}', 'ldr x9,[x19,#8]', 'mov x10,#0x2008', 'add x10,x10,#0xbf0', 'ldrsw x10,[x9,x10]', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DUB & 0xfff),
+         'ldp x14,x15,[x16]', 'ldr x17,[x16,#0x10]', 'cmp x14,x9', 'ccmp x15,x21,#0,eq', 'ccmp x17,x10,#0,eq', 'b.eq {DUo}', 'stp x9,x21,[x16]', 'str x10,[x16,#0x10]',
+         'ldrb w8,[x22,#2]', 'subs w8,w8,w12', 'csel w8,wzr,w8,lt', 'strb w8,[x22,#2]', 'ldrb w9,[x22,#3]',
+         'and w9,w9,#0xfffffff7', 'strb w9,[x22,#3]'] + \
+        (['mov w24,w8', 'mov w9,#0x7a', 'mov x10,x21', 'mov w11,w23', 'mov w13,w24', 'bl {LOG}'] if LOGON else []) + [
+         ('L', 'DUo'), 'ldp x0,x1,[sp,#0x50]', 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60',
+         'b @0x7a2950']
 NEWF += [('L', 'PSS'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
        'str x0,[sp,#0x58]', 'str x9,[sp,#0x50]', 'mov x23,x0', 'cbz x23,{PSo}', 'adrp x9,%#x' % GP, 'str x23,[x9,#%#x]' % (PHP & 0xfff), 'ldr x10,[x23]', 'str x10,[x9,#%#x]' % ((PHK + 8) & 0xfff), 'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'str x8,[x9,#%#x]' % (PHK & 0xfff), 'mov x0,x23', 'bl {SQD}',
        'adrp x8,0x216a000', 'ldr x8,[x8,#0xed0]', 'ldr x8,[x8]', 'cbz x8,{PSo}', 'ldrb w24,[x8,#0x18]'] + \
@@ -644,12 +695,19 @@ CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV'
 NEWD = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in NEWD])
 if LOGON: NEWD = _f(NEWD)
 GAD = fwsw.make_gaps2(gapasm)(0x900000, 0xb00000); labelsD, codeD = GAD.assemble(NEWD); assert not set(codeD) & set(code0); code0.update(codeD); labelsN.update(labelsD)
-GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
+NEWE = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in NEWE])   # DWS / DWU (0x900000.. is full)
+if LOGON: NEWE = _f(NEWE)
+# NEWE: 2026-12-13 moved to 0x1700000.. (0x1000000.. had 199 words and a 3 MB hole); GAF / GA2 skip its gaps
+GAE = fwsw.make_gaps2(gapasm)(0x1700000, 0x1800000); labelsE, codeE = GAE.assemble(NEWE); assert not set(codeE) & set(code0); code0.update(codeE); labelsN.update(labelsE)
+GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
-GA = fwsw.make_gaps2(gapasm)(0xb00000, 0x1000000); labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
+if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB of gaps
+GA = fwsw.make_gaps2(gapasm)(0xa00000 if SLOG else 0xb00000, 0x1000000)
+if SLOG: GA.G = [g for g in GA.G if not any(g <= x < g + 4 * GA.cap[g] for x in code0)]
+labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
 import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
-GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G if not any(g <= x < g + 4 * GA2.cap[g] for x in codeF)]; labels2, code2 = GA2.assemble(C2)
+GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G if not any(g <= x < g + 4 * GA2.cap[g] for x in list(codeF) + list(code0))]; labels2, code2 = GA2.assemble(C2)
 assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
 chk(0x763ef8, 'bl #0x6caf30')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
@@ -660,9 +718,17 @@ assert cover(0x729210) is None
 code[0x729210] = b(0x729210, labelsN['PSS'], False)   # 2026-12-13 Backstab / Soar fades
 chk(0x775e1c, 'cbz x20, #0x775f28'); chk(0x775f00, 'adrp x8, #0x220a000'); assert cover(0x775e1c) is None
 code[0x775e1c] = b(0x775e1c, labelsN['DTH'], False)
+chk(0x7634b4, 'adrp x19, #0x220d000'); chk(0x76351c, 'ldp x20, x19, [sp, #0x20]'); chk(0x763520, 'ldp x29, x30, [sp, #0x10]')
+assert cover(0x7634b4) is None and cover(0x76351c) is None
+code[0x7634b4] = b(0x7634b4, labelsN['SQ1'], False); code[0x76351c] = b(0x76351c, labelsN['SQ2'], False)   # 2026-12-13 Soar parent
 chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None
 code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: the 2nd / 4th strike's damage with the tome
 code[0x797970] = b(0x797970, labelsN['DWI'], True)   # 2026-12-13 Dual Wield: that strike's log entry names the tome
+chk(0x797928, 'bl #0x7a06a0'); assert cover(0x797928) is None
+code[0x797928] = b(0x797928, labelsN['DWS'], True)   # 2026-12-13 Dual Wield: the tome strike does not spend the weapon
+for a_ in (0x79aae8, 0x79aaf4, 0x79ab00, 0x79ab0c):
+    chk(a_, 'bl #0x7a2950'); assert cover(a_) is None
+    code[a_] = b(a_, labelsN['DWU'], True)            # 2026-12-13 Dual Wield: the tome's uses after the real fight
 code[0x797224] = b(0x797224, labels['DS'], False)
 code[0x763ef8] = b(0x763ef8, labels['CG'], True)
 code[0x77f66c] = b(0x77f66c, labels['TF'], True)

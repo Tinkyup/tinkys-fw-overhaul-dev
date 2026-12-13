@@ -108,7 +108,7 @@ def WALK(t, node, op, rec=False):   # every unit of the four armies (or only the
 ARC = 0.375; ARCG = 0x22b3f40
 SETF, CLRF = 'orr w14,w14,#0x8000000', 'and w14,w14,#0xf7ffffff'
 WALKZ = WALK('z', False, CLRF)
-BACK = 5.0   # 2026-12-12 owner: "leave at least 3 units space"; 3.0 tested (log: ally held 3 back), but a mounted guard still overlapped the ally on screen, so one tile (5.0)
+BACK = 10.0   # 2026-12-13 owner: "the ally is in the back by 10 spaces" (was 5.0); 2026-12-12 owner: "leave at least 3 units space"; 3.0 tested (log: ally held 3 back), but a mounted guard still overlapped the ally on screen, so one tile (5.0)
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
 CNT = 0x22b3f70   # --log frame counter for FWA (2026-12-13: moved, ARCG + 0x18 is the ally's slide offset now; log builds only)
 def LG(tag, pre): return (pre + ['mov w9,#%#x' % ord(tag), 'bl {LOG}']) if LOGON else []   # hooks sit in functions that saved x30; LOG keeps x0-x8, x14-x17, flags
@@ -287,7 +287,7 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
       'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MJ}',
-      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}'] + FIXR + [('L', 'MFr'),
+      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}', 'fmov s17,#1.0', ('L', 'MFr'),
       'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
       'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MFe}', 'b.ne {MF3}',
       # 2026-12-13 pre-place step done before the guard action started: hold the guard pose, no mover state 3
@@ -301,6 +301,12 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       ]
+# 2026-12-13 (owner video: "units are just teleporting, they don't have walking animations ... I want it so the guard unit is
+#  already at the ally's position at the enemy round start, and the ally is in the back by 10 spaces"; frames 9.2-13 s: the guard ran
+#  in and the ally slid back over 0.5 s on screen, and between strikes the guard slid back to his tile and in again): the pre-place
+#  step now completes on the next frame (rate 1.0 instead of STEPF, no run clip), BACK = 10.0, and HQ no longer starts the way back
+#  (p stays 1: the guard holds the spot for the rest of the scene; later strikes take HC's p >= 1 path, no step). Previous version
+#  /tmp only (shield_scene_code.py of commit c631bc2).
 C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbnz w10,{MPJ}',
       'adrp x11,0x216b000', 'ldr x11,[x11,#0x488]', 'ldr x11,[x11]', 'cbz x11,{MPJ}',
       'sub w10,w17,#2', 'add x10,x10,x10,lsl #1', 'add x10,x11,x10,lsl #3', 'ldr x10,[x10,#0x28]', 'cbz x10,{MPJ}',
@@ -311,7 +317,7 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
       'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
-      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + FACE(False) + ['b @0x108964c',
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
@@ -319,7 +325,7 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'ldr w10,[x9,#-4]', 'cbz w10,{MPJ}'] + (['adrp x11,%#x' % (CNT & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT & 0xfff), 'tst w12,#7', 'b.ne {MAs}'] + LG('A', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w13,[x0,#0x28]']) + ['adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), ('L', 'MAs')] if LOGON else []) + ['ldr d16,[x9]', 'str d16,[x16,#0x28]', 'b {MPJ}']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
 C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
-      'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'fneg s16,s16', 'str s16,[x8,#0x2a4]', 'adrp x17,%#x' % (PIN & ~0xfff), 'str xzr,[x17,#%#x]' % ((PIN + 8) & 0xfff),
+      'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'adrp x17,%#x' % (PIN & ~0xfff), 'str xzr,[x17,#%#x]' % ((PIN + 8) & 0xfff),
       ('L', 'Q0'), 'b @0x1128e38']
 # HS2 at 0x1129124 'bl 0x1089b80' (ActionPostCoGuard / PostCoAttackBackstep start: the game's own move to position + direction x
 # distance): in a marked scene ActionPostCoGuard skips it. Owner 2026-12-12: the guard "disappears suddenly afterwards". Read: that
