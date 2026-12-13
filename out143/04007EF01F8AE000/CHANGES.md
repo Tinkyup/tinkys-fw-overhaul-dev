@@ -13553,3 +13553,11 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   0x1100000-0x1400000. Three log / shipped build pairs in a row gave the same md5s (2f3ca4cc / aadf37e3) with 0 shared addresses
   between duel, shield and stance; against the Aim IPS 0923f77d only 20 words differ (the hook at 0x10aed18 and HAP's 19).
   Eden and Obelisk were put back on 0923f77d while this was rebuilt.
+
+## 2026-12-13: Aim: loop recut from the bow attack's full draw (4 clips: FA c9a4a199, MA b92e4ddc, FC 4c798e54, MC a22e473f). NOT tested in game
+- Owner screenshot (Aim unit on the map): "the arrow should be on the bow". The first cut (Charge 48..80) is a crouch with the
+  arrow in the right hand pointing down.
+- animtool/aim_draw.py: source clip AttackS1 (Signal_Shoot FA / MA 40, FC / MC 35), segments FA 28..38, MA 27..37, FC / MC 22..35
+  (the low-motion part between the draw and the shot), played forward at half speed and back (40 / 52 frames; ends on its first
+  frame, no seam). Same base (W4 IdleLoop) and same AnimSet column; AnimSet unchanged.
+- NOT checked: in game, i.e. whether the arrow (attached to the right hand's weapon locator) sits on the string in this pose.
