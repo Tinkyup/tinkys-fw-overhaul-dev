@@ -13511,3 +13511,19 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   NOT checked: the men's clip in game.
 - Obelisk updated; Eden's copies were locked (game running) and are installed once it is closed.
 - package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Aim: the unit holds the bow drawn while Aim lasts (IPS 0923f77d, AnimSet 8e545ffd, 4 new clips). NOT tested in game
+- Owner: "aim also does not keep the bow draw stance". The command played the set's Charge clip once (BMAPモーション 'Charge',
+  2026-12-13) and the unit went back to its idle.
+- animtool/aim_draw.py (new): AB_999(F|M)(A|C)_W4_DrawLoop, cut from the hold part of the set's own W4 Charge clip (between draw and
+  release, where the summed joint rotation change per 2 frames stays low): FA 48..80, MA 44..78, FC / MC 42..90 (mounted: rider and
+  mount AB_999RC_W4_Charge cut the same way). Base file = the set's W4 IdleLoop (same rig); every bone from the Charge clip; the last
+  8 frames cross-faded back to the first; no sounds. Read back: translations equal the Charge frames. Needs the update romfs:
+  FW_ANIM=<romfs Animation dir>.
+- p1rec/aim_stance.py (new, backup bak_aimstance/, idempotent): AnimSet GambitLoop (empty on every W4 row) = the loop on
+  AB_(999|998|700)(M|F)(A|C)_W4 (10 rows); diff against the backup: only that column, only those rows.
+- stance_idle_code.py: SID_[e]FW_狙い[効果] -> GambitLoop (map idle, idle refresh and phase-start checks, as Channel / Dual Wield).
+  closeup_stance_code.py: the R3 close-up swap also takes GambitLoop.
+- NOT tested: in game at all; class-specific bow sets (e.g. AB_312MA_W4) have no clip in that column, so their idle stays normal;
+  the H (W4) sets are not covered. Whether the Charge hold is the drawn-arrow pose was judged from the motion only.
+- ORDER: aim_stance.py after aim_draw.py; code scripts in their usual order. Release check: rc 0, 4 x "problems [] 0".

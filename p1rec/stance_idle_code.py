@@ -1,5 +1,5 @@
 """Owner 2026-12-08: "when unit uses defensive stances, they should enter guarding idle animation until the effect is over".
-Statuses: Dual Wield (2026-12-13: "the stance is the magic idle with one hand holding the weapon": ProvokeLoop, filled by dw_stance.py), Defense Stance, Resist Stance, Bulwark Stance, Riposte Stance (2026-12-10, owner: "I want the stance visible when attacked by enemy";
+Statuses: Aim (2026-12-13: "aim also does not keep the bow draw stance": GambitLoop, the drawn-bow loop filled by aim_stance.py), Dual Wield (2026-12-13: "the stance is the magic idle with one hand holding the weapon": ProvokeLoop, filled by dw_stance.py), Defense Stance, Resist Stance, Bulwark Stance, Riposte Stance (2026-12-10, owner: "I want the stance visible when attacked by enemy";
 previous stance_idle_code.before_riposte.py), and Channel (2026-12-13, owner: the R3 close-up "should be like sword classes with the guard
 stance in riposte", then "I don't want guard stance, I want a different stance that is fitting": its own clip CHCLIP, a Tai Chi loop, previous version in git e32e7b7) (SID_[e]...[効果]; period 03, life 1 = until the unit's next phase starts). The arts need SID_歩兵
 (Riposte: only on the four sword classes, all foot), so only foot sets: every W0..W6 has a GuardLoop clip.
@@ -46,19 +46,22 @@ CHCLIP = 'StrokeLoop'   # Channel's stance (2026-12-13): an on-foot-free AnimSet
 CH = jh(CHCLIP); CHW = ['movz w9,#%#x' % (CH & 0xffff), 'movk w9,#%#x,lsl #16' % (CH >> 16)]
 DWCLIP = 'ProvokeLoop'   # Dual Wield's stance (2026-12-13): a column empty on every human set (dw_stance.py fills it with the set's tome idle)
 DWH = jh(DWCLIP); DWW = ['movz w9,#%#x' % (DWH & 0xffff), 'movk w9,#%#x,lsl #16' % (DWH >> 16)]
+AMCLIP = 'GambitLoop'   # Aim's stance (2026-12-13, owner: "aim also does not keep the bow draw stance"): empty on every W4 row; aim_stance.py fills it with the drawn-bow loop (animtool/aim_draw.py)
+AMH = jh(AMCLIP); AMW = ['movz w9,#%#x' % (AMH & 0xffff), 'movk w9,#%#x,lsl #16' % (AMH >> 16)]
 chk(0x81f600, 'ldr w8, [x20, #0x1c4]'); chk(0x81f604, 'add x0, x19, #0x6d0'); chk(0x81f630, 'ldp x20, x19, [sp, #0x20]'); chk(0x820128, 'b.ne #0x81ffcc'); chk(0x82012c, 'ldr x0, [x19, #8]')
 chk(0x6e0f60, 'mov x0, x19'); chk(0x6e0f64, 'bl #0x6cf3b0'); chk(0x8200c4 - 0x4c, 'ldr w8, [x8, #0x78]')
 C = [('L', 'GI')]                                  # frame of 0x81F560: sp+0..0xB free; x19 unit, x20 table
 for n, (k, tgt) in enumerate((('SID_[e]守備の構え[効果]', 'g'), ('SID_[e]魔盾の構え[効果]', 'g'), ('SID_[e]FW_城壁の構え[効果]', 'g'), ('SID_[e]FW_リポストの構え[効果]', 'g'),
-                               ('SID_[e]FW_集中[効果]', 'c'), ('SID_[e]FW_双持[効果]', 'p'))):
+                               ('SID_[e]FW_集中[効果]', 'c'), ('SID_[e]FW_双持[効果]', 'p'), ('SID_[e]FW_狙い[効果]', 'a'))):
     C += mov64(8, fnv(k)) + ['str x8,[sp]', 'str wzr,[sp,#8]', 'add x0,sp,#8', 'mov x1,sp', 'bl @0x849560', 'ldr w8,[sp,#8]', 'and w8,w8,#0x7fff', 'cbz w8,{n%d}' % n, 'str w8,[sp,#8]',
           'add x0,x19,#0x6d0', 'add x1,sp,#8', 'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{%s}' % tgt, ('L', 'n%d' % n)]
 C += ['ldr w8,[x20,#0x1c4]', 'b @0x81f604', ('L', 'g'), 'movz w0,#0x9ec9', 'movk w0,#0x6c4e,lsl #16', 'b @0x81f630',
       ('L', 'c'), 'movz w0,#%#x' % (CH & 0xffff), 'movk w0,#%#x,lsl #16' % (CH >> 16), 'b @0x81f630']
 C += [('L', 'p'), 'movz w0,#%#x' % (DWH & 0xffff), 'movk w0,#%#x,lsl #16' % (DWH >> 16), 'b @0x81f630']
-C += [('L', 'GL'), 'b.eq {y}'] + GUARD + ['cmp w8,w9', 'b.eq {y}'] + CHW + ['cmp w8,w9', 'b.eq {y}'] + DWW + ['cmp w8,w9', 'b.eq {y}', 'b @0x81ffcc', ('L', 'y'), 'b @0x82012c']
+C += [('L', 'a'), 'movz w0,#%#x' % (AMH & 0xffff), 'movk w0,#%#x,lsl #16' % (AMH >> 16), 'b @0x81f630']
+C += [('L', 'GL'), 'b.eq {y}'] + GUARD + ['cmp w8,w9', 'b.eq {y}'] + CHW + ['cmp w8,w9', 'b.eq {y}'] + DWW + ['cmp w8,w9', 'b.eq {y}'] + AMW + ['cmp w8,w9', 'b.eq {y}', 'b @0x81ffcc', ('L', 'y'), 'b @0x82012c']
 C += [('L', 'GE'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl @0x6cf3b0', 'mov x0,x19', 'bl @0x81ffb0', 'ldr x8,[x19,#0x108]', 'cbz x8,{e}', 'ldr x8,[x8,#0x48]', 'cbz x8,{e}', 'ldr w8,[x8,#0x78]'] + GUARD + [
-      'cmp w8,w9', 'b.eq {ge}'] + CHW + ['cmp w8,w9', 'b.eq {ge}'] + DWW + ['cmp w8,w9', 'b.ne {e}', ('L', 'ge'), 'str w9,[sp,#0x10]', 'ldr x0,[x19,#8]', 'bl @0x81f560', 'ldr w10,[sp,#0x10]', 'cmp w0,w10', 'b.eq {e}', 'mov w1,w0', 'mov x0,x19', 'adrp x2,0x1b7e000', 'add x2,x2,#0xc94', 'bl @0x81fb60', ('L', 'e'), 'ldp x29,x30,[sp],#0x20', 'ret']
+      'cmp w8,w9', 'b.eq {ge}'] + CHW + ['cmp w8,w9', 'b.eq {ge}'] + DWW + ['cmp w8,w9', 'b.eq {ge}'] + AMW + ['cmp w8,w9', 'b.ne {e}', ('L', 'ge'), 'str w9,[sp,#0x10]', 'ldr x0,[x19,#8]', 'bl @0x81f560', 'ldr w10,[sp,#0x10]', 'cmp w0,w10', 'b.eq {e}', 'mov w1,w0', 'mov x0,x19', 'adrp x2,0x1b7e000', 'add x2,x2,#0xc94', 'bl @0x81fb60', ('L', 'e'), 'ldp x29,x30,[sp],#0x20', 'ret']
 G = fwsw.make_gaps2(gapasm)(0x800000, 0x8ff000); labels, code = G.assemble(C)
 code[0x81f600] = b(0x81f600, labels['GI'], False); code[0x820128] = b(0x820128, labels['GL'], False); code[0x6e0f64] = b(0x6e0f64, labels['GE'], True); new = {}
 for a, x in code.items():

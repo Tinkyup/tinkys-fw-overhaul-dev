@@ -39,11 +39,12 @@ def H(s):
 assert (H('GuardLoop'), H('IdleLoop'), H('IdleStart'), H('IdleDLoop'), H('IdleDStart')) == (0x6c4e9ec9, 0x0723d4b8, 0xddbb78ce, 0xdcd61d94, 0xbe524b72)
 CHCLIP = 'StrokeLoop'   # Channel's stance slot, the same as stance_idle_code.py's CHCLIP
 DWCLIP = 'ProvokeLoop'   # Dual Wield's stance slot (2026-12-13), the same as stance_idle_code.py's DWCLIP
+AMCLIP = 'GambitLoop'   # Aim's stance slot (2026-12-13), the same as stance_idle_code.py's AMCLIP
 def k(reg, v): return ['movz %s,#%#x' % (reg, v & 0xffff), 'movk %s,#%#x,lsl #16' % (reg, v >> 16)]
 C = [('L', 'CS'), 'cbz x0,{o}']
 for n in ('IdleLoop', 'IdleStart', 'IdleDLoop', 'IdleDStart'): C += k('w9', H(n)) + ['cmp w1,w9', 'b.eq {t}']
 C += ['b {o}', ('L', 't'), 'ldr x8,[x0,#8]', 'cbz x8,{o}', 'ldr x8,[x8,#0xe8]', 'cbz x8,{o}', 'ldr x8,[x8,#0x48]', 'cbz x8,{o}',
-      'ldr w8,[x8,#0x70]'] + k('w9', H('GuardLoop')) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(CHCLIP)) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(DWCLIP)) + ['cmp w8,w9', 'b.ne {o}',
+      'ldr w8,[x8,#0x70]'] + k('w9', H('GuardLoop')) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(CHCLIP)) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(DWCLIP)) + ['cmp w8,w9', 'b.eq {g}'] + k('w9', H(AMCLIP)) + ['cmp w8,w9', 'b.ne {o}',
       ('L', 'g'), 'mov w1,w9', ('L', 'o'), 'pacibsp', 'b @0xd31bd4']
 G = fwsw.make_gaps2(gapasm)(0x700000, 0x7ff000); labels, code = G.assemble(C)
 s = 0xd31bd0; assert cover(s) is None, hex(s); code[s] = b(s, labels['CS'], False)
