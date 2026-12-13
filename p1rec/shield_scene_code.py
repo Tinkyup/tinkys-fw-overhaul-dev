@@ -359,8 +359,21 @@ if LOGON:
      ('L', 'HXl'), 'lsr w15,w10,w14', 'and w15,w15,#0xf', 'add w16,w15,#0x30', 'add w17,w15,#0x57', 'cmp w15,#10', 'csel w16,w16,w17,lo',
      'strb w16,[x1],#1', 'subs w14,w14,#4', 'b.ge {HXl}', 'ret']
 C2 += [('L', 'ALLYS')] + ALLY() + ['ret', ('L', 'FFOES')] + FFOE() + ['ret']
+# 2026-12-13 HAP (owner video 14-26-31: "the melee enemy should be able to run up to tobias and hit him without stall"): ActionApproach
+# (start 0x107e080, update 0x107ea20, also 0x107ecc0 / 0x10806f0 / 0x1082df0) takes its run-to point from 0x10aebf0 every frame: the
+# model position of the scene character in the target's main slot ([info+0xC]; a sub slot 2 / 3 is mapped to its main slot first). With
+# the pre-place the ally in that slot stands BACK units behind the shielder, so the run never reached its stop radius and the strike
+# fired on the run's time budget (0x107eb0c-0x107eb40). At 0x10aed18 (x19 = that character on all paths): if the pre-place flag is set
+# for this scene and the target is a main slot (0 / 1) with a character in its sub slot (slot + 2, the shielder that MPL put on the
+# ally's spot), the run-to point (and the stop distance read from it) is the shielder's instead. Read from the code; not tested in game.
+chk(0x10aed18, 'stp xzr, xzr, [x20]'); chk(0x10aed1c, 'adrp x8, #0x21e6000')
+C4 = [('L', 'HAP'), 'stp xzr,xzr,[x20]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{HAPo}',
+       'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HAPo}', 'ldr x11,[x21]', 'cbz x11,{HAPo}',
+       'add w10,w10,#2', 'mov w12,#0x18', 'umaddl x11,w10,w12,x11', 'ldr x12,[x11,#0x28]', 'cbz x12,{HAPo}', 'mov x19,x12',
+       ('L', 'HAPo'), 'b @0x10aed1c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
+GA4 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)   # HAP: 0x1500000-0x1600000 is full
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
 if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
@@ -368,14 +381,16 @@ if LOGON:
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)
-for d in (code2, code3): code.update(d)
-for d in (labels2, labels3): labels.update(d)
+assert not set(code4) & (set(code) | set(code2) | set(code3))
+for d in (code2, code3, code4): code.update(d)
+for d in (labels2, labels3, labels4): labels.update(d)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
 code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
 assert cover(0x11297f8) is None; code[0x11297f8] = b(0x11297f8, labels['HD'], False)
 for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x1129124, 'HS2')):
     assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
 if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
+assert cover(0x10aed18) is None; code[0x10aed18] = b(0x10aed18, labels['HAP'], False)
 for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
     assert cover(site) is None; code[site] = b(site, labels['HP%d' % n], False)
 for a, x in code.items():

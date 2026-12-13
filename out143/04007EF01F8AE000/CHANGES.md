@@ -13527,3 +13527,20 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested: in game at all; class-specific bow sets (e.g. AB_312MA_W4) have no clip in that column, so their idle stays normal;
   the H (W4) sets are not covered. Whether the Charge hold is the drawn-arrow pose was judged from the motion only.
 - ORDER: aim_stance.py after aim_draw.py; code scripts in their usual order. Release check: rc 0, 4 x "problems [] 0".
+
+## 2026-12-13: Guard: a melee foe runs up to the guard (IPS 73fd6339, log build 00fbb7e7). NOT tested in game
+- Owner video 14-26-31 (32 s, frames looked at): the melee thief ran in place, its strike showed NO DAMAGE while it was still
+  running, and the guard was not seen at the ally's spot during the run. Owner: "the melee enemy should be able to run up to tobias
+  and hit him without stall."
+- Traced: ActionApproach (vtable 0x20433f0; start 0x107e080, update 0x107ea20; other callers 0x107ecc0, 0x10806f0, 0x1082df0) takes
+  its run-to point from 0x10aebf0 on every frame. 0x10aebf0 = the model position of the scene character in the target's main slot
+  ([info+0xC]; a sub slot 2 / 3 is mapped to its main slot) via 0x1087bf0. The run ends when the distance drops below the stop radius
+  or the run's time budget ([this+0x2c]) runs out (0x107eb0c-0x107eb40). With the pre-place the ally in that slot stands BACK (10)
+  units behind the guard, so the run aimed at the ally and the strike fired on the time budget. Read from the code; the "runs in
+  place" part was not traced further.
+- shield_scene_code.py HAP (hook 0x10aed18, code in 0x1600000-0x1a00000 because 0x1500000-0x1600000 is full): when the pre-place
+  flag (PLG) is set for this scene and the target is a main slot (0 / 1) with a character in its sub slot (slot + 2, the guard that
+  MPL put on the ally's spot), the run-to point (and the stop distance taken from that character) is the guard's. Backup
+  p1rec/shield_scene_code.before_approach.py.
+- ORDER unchanged (shield_scene_code.py in its usual place). Shipped IPS 73fd6339; package.sh release rc 0, 4 x "problems [] 0".
+- NOT tested: in game. Also not checked: a foe that has its own character in a sub slot during a guarded scene (none seen so far).
