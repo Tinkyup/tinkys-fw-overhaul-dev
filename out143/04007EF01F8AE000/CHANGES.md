@@ -13039,3 +13039,27 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   0x2275910 / 0x108F640; which slots the close-up model has loaded is not known).
 - Left open: a fitting stance needs either that trace, or a new clip put in the W6 sets' GuardLoop slot (that would also change the
   mages' guard pose elsewhere, e.g. Resist Stance on the map).
+
+## 2026-12-13: Channel: a Tai Chi stance in the R3 close-up (IPS 9299c3d2, AnimSet 203307a5, 2 new clips). Tested in Eden by me
+- Owner: "I don't want guard stance, I want a different stance that is fitting"; picked "Trace the close-up code".
+- Traced (code and a temporary logging build in Eden, never shipped): the close-up idle goes through 0xD31BD0, where
+  closeup_stance_code.py (2026-12-12) swapped the idle only for GuardLoop: that is why only GuardLoop ever showed. On the map, the
+  hash 0x81F560 returns is kept in ctrl+0x70 only if 0x10AB560 accepts it, and 0x108F640 looks the clip up in the unit's AnimSet slot
+  array; an empty slot gives a static default and nothing plays. With StrokeLoop filled only on the W6 rows the slot was empty; with it
+  filled on every generic on-foot set (AB_999FA_W0 included) the log showed the clip loaded and the close-up played it.
+- animtool/chan_taichi.py (new): AB_999FA_W0_ChanLoop (from AE_999F_TaiChiLoop, 1324 frames) and AB_999MA_W0_ChanLoop (from
+  AE_999M_TaiChiLoop, 1313 frames), rebaked on the AB idle file (same layout as repair_forge.py's build1), last 60 frames cross-faded
+  to frame 0 for the loop, locators kept at the idle's values, the Tai Chi clip's Signal_Facial keys kept, its cloth sounds left out.
+  Files in Mods/romfs/Animation/AB/999FA/W0/ and 999MA/W0/ (md5 40c5ebe8 / 21e36fba). Read back: bone tracks match the source.
+- p1rec/channel_stance.py (new, backup bak_channelstance/): AnimSet column StrokeLoop = the clip on the 50 generic on-foot rows
+  AB_(999|998|700)(M|F)A_W0..W7 and AB_999w(M|F)A_W1 (all were empty; vanilla uses StrokeLoop only on mounted W0 sets). Diff against
+  the backup: only those rows, only that column.
+- p1rec/stance_idle_code.py: Channel's status (SID_[e]FW_集中[効果]) returns CHCLIP = 'StrokeLoop' (175 words; no 0x10AB560 hook).
+  p1rec/closeup_stance_code.py: the close-up swap also takes ctrl+0x70 == StrokeLoop (45 words).
+- Tested in Eden by me (Sophia, Sage, with the test-only Job.bin giving her Channel, NOT shipped; nothing saved): after Channel,
+  R3 up, she does the slow Tai Chi form (arms raised and circling, weight shifting), seen from the front over ~10 s. Screenshots
+  /mnt/project-files/channel_stance_1213/20..22_channel_taichi_*.jpg.
+- NOT checked: men (the male clip was built the same way), the classes that really have Channel (Shaman / Vates / Druid / Avatar),
+  the loop seam in game, the combat preview, and that the stance ends at her next phase.
+- ORDER: channel_stance.py in place (after animtool/chan_taichi.py output is in Mods); stance_idle_code.py, then closeup_stance_code.py,
+  then skill_limit_code.py (--check ok).
