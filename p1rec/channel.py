@@ -31,7 +31,7 @@ X = Build('channel'); S = X.S
 assert (X.sf[5], X.sf[49], X.sf[88], X.sf[120], X.sf[130], X.sf[141], X.sf[144], X.sf[151], X.sf[152]) == \
     ('コマンド名', '重複数', '魔力', '付与効果スキル', '配置確率', '発動エフェクト', '命中エフェクト', '発動サウンド', '状態エフェクト')
 X.clone('SID_FW_リポストの構え', A); X.clone('SID_[e]魔力増幅[効果]', E)
-X.st(A, 0, 'MSID_FW_Channel'); X.st(A, 2, 'MSID_H_FW_Channel'); X.st(A, 5, CMD); X.ls(A, 120, [E]); X.motion(A, 'Charge'); X.st(A, 147, '補助')   # 2026-12-12: close-up 'Charge' made a Sage wait ~5 s with no gesture (Eden); 補助 ('Rod', as Pray) is instant
+X.st(A, 0, 'MSID_FW_Channel'); X.st(A, 2, 'MSID_H_FW_Channel'); X.st(A, 5, CMD); X.ls(A, 120, [E]); X.motion(A, 'Charge'); X.st(A, 147, '補助'); X.st(A, 148, 'BmapArtsM')   # 2026-12-13: map gesture BmapArtsM (magic arts cast pose, owner asked for a better stance); 2026-12-12: close-up 'Charge' made a Sage wait ~5 s with no gesture (Eden); 補助 ('Rod', as Pray) is instant
 X.st(A, 141, 'Bmap_StatusUp'); X.st(A, 144, 'MartialArts_StatusUP_00')
 X.st(A, 151, 'SE_ACT_Gambit_ZOC_Appear')   # the sound the game's own 発動サウンド rows use most (26 rows); not heard by me
 X.st(E, 0, 'MSID_FW_Channel'); X.st(E, 2, 'MSID_H_R_FW_Channel'); X.ls(E, 3, []); X.zero_stats(E); X.nm(E, 88, 2.0); X.nm(E, 49, 1)

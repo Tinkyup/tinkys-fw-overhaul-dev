@@ -12998,3 +12998,13 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Screenshots: project files guard_proof_1213/8_*, 9_*.
 - Build in ORDER (no flags): IPS ed26faeb, skill_limit --check ok, 812 unowned records.
 - package.sh release rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
+
+## 2026-12-13: Channel: magic cast pose on the map (Skill.bin 5927c92f). Tested in Eden by me
+- Owner: "black magic has a good visual effect but can you find a good stance for it?"
+- p1rec/channel_motion.py now also sets SID_FW_集中 BMAPモーション (field 148) 'Charge' -> 'BmapArtsM', the map gesture the game's
+  magic combat arts use (e.g. 冥炎弾). 戦闘モーション stays '補助' (the 'Charge' close-up was the ~5 s wait). channel.py sets the same.
+  pray_heal.py's diff check now also allows SID_FW_集中. channel_motion.py, pray_heal.py and duel_voice.py rerun give 5927c92f.
+- Tested in Eden by me (Sophia, Sage, with a test-only Job.bin giving her Channel, NOT shipped; nothing saved): she casts with
+  the purple aura, the Mag boost marker shows, and control returns in about 2 s (no wait).
+- NOT checked: other classes with Channel (Shaman / Vates / Druid / Avatar), the sound.
+- package.sh release: 4 x "problems [] 0", rc 0, ObeliskChamber sites 0 problems.

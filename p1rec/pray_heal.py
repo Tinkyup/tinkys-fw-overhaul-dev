@@ -54,5 +54,5 @@ for n, lang in enumerate(('USen', 'CNzh')):
     if ch: open(p, 'wb').write(C.compress(M.encode()))
 B = SK(BK + 'GameData_Skill.bin'); S = SK(G + 'Skill.bin')
 diff = sorted({r for r in S.rows for i in range(len(S.F)) if S.get(r, i) != B.get(r, i)} | (set(S.rows) ^ set(B.rows)))
-assert set(diff) <= {A, 'SID_FW_決闘'}, diff[:5]   # 決闘: duel_voice.py second step (141 / 151), run after this
+assert set(diff) <= {A, 'SID_FW_決闘', 'SID_FW_集中'}, diff[:5]   # 決闘: duel_voice.py second step (141 / 151); 集中: channel_motion.py map gesture (2026-12-13); both run after this
 print('pray heal:', {sf[j]: S.get(A, j) for j in (9, 10, 38, 39, 40, 120, 124, 126, 141, 144)}, 'rows changed', diff)
