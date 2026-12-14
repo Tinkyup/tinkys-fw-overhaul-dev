@@ -18,6 +18,14 @@ CLS1213 = {
     'SID_FW_集中': (19, ['JID_トルバドール', 'JID_トルバドール下馬', 'JID_ヴァルキュリウム', 'JID_ヴァルキュリウム下馬']),
     'SID_FW_祈り': (19, ['JID_セーレ', 'JID_セーレ下馬']),
 }
+# cmd_classes_1214.py (owner 2026-12-14: "Light Cavalry should get rev up / Badhbh Cath - Soar and Channel / The Trident - Pray and Guard")
+CLS1214 = {
+    'SID_FW_疾走': (19, ['JID_軽騎兵']),
+    'SID_FW_天翔': (19, ['JID_バイヴ・カハ']),
+    'SID_FW_集中': (19, ['JID_バイヴ・カハ', 'JID_バイヴ・カハ下馬']),
+    'SID_FW_祈り': (19, ['JID_ザ・トライデント']),
+    'SID_FW_盾の守り': (19, ['JID_ザ・トライデント']),
+}
 # pathcmd4.py's classes (2026-12-13)
 PC4JOBS = ['JID_ローグ', 'JID_レンジャー', 'JID_シャドーシーカー', 'JID_トリックスター', 'JID_天翼兵', 'JID_聖天翼兵', 'JID_騎甲駝兵',
            'JID_バーディンガー', 'JID_オリハルディア', 'JID_ザ・キャバリアー', 'JID_ドラグーン', 'JID_ドラゴンマスター']
@@ -87,6 +95,6 @@ class Build:
         BJ, NJ = SK(s.BK + 'GameData_Job.bin'), SK(G + 'Job.bin')
         jd = [(k, NJ.F[i][0]) for k in NJ.rows for i in range(len(NJ.F)) if NJ.get(k, i) != BJ.get(k, i)]
         SIB = ['JID_プリースト', 'JID_ビショップ', 'JID_ワイズマン', 'JID_ジ・アヴァタール', 'JID_シャーマン', 'JID_ウァテス', 'JID_ドルイド',
-               'JID_アーチャー', 'JID_スナイパー', 'JID_マスターアーチ', 'JID_ザ・カラミティ'] + [j for c, (col, l) in CLS1213.items() if col == 19 for j in l] + PC4JOBS + PC5JOBS
+               'JID_アーチャー', 'JID_スナイパー', 'JID_マスターアーチ', 'JID_ザ・カラミティ'] + [j for C in (CLS1213, CLS1214) for c, (col, l) in C.items() if col == 19 for j in l] + PC4JOBS + PC5JOBS
         assert set(jd) <= {(j, '戦技スキル') for j in list(jobs) + SIB}, jd
         print('Job cells changed vs backup:', jd)

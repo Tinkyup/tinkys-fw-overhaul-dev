@@ -14074,10 +14074,24 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - NOT tested: Credna himself (not in the Auto save); whether the forge hammer shows when Credna is not a Blacksmith; the
   durability gain in these runs (Repair itself was tested on 12-11).
 
-## 2026-12-14: 2.0.0 test build released on GitHub (owner: "can you release to git as 2.0.0 test build? for changelog compare it to the last release")
-- README: version "2.0.0 test", new "Class commands" section (one row per command; class names only where they were checked in
-  the data scripts or the owner's own lists, otherwise "e.g."). Player changelog release/changelog_2.0.0-test.md, compared with
-  v1.9.9g (commit 5c0bcea..HEAD).
-- p1rec/package.sh: the version read from the README may end in " test" (zip "Tinkys FW Overhaul v2.0.0 test.zip"). Previous
-  line: V=$(grep -m1 -o 'Version: [0-9.]*[a-z]*' $SRC/README.md | cut -d' ' -f2).
-- GitHub release v2.0.0-test, marked as a pre-release, built from this commit (IPS 56467a2a, Person.bin 8bbced7e with Credna's Repair).
+## 2026-12-14: Rev Up for Light Cavalry, Soar + Channel for Badhbh Cath, Pray + Protect for The Trident (Job.bin 4b00a4a5). Tested in Eden by me (test save)
+- Owner: "Light Cavalry should get rev up / Awakened should get special one - Overdrive (design after 2.0.0 push) / Badhbh Cath -
+  Soar and Channel / The Trident - Pray and Guard" ("Guard" taken as Protect, SID_FW_盾の守り). Overdrive NOT started.
+- p1rec/cmd_classes_1214.py (new; backup p1rec/bak_cmdclasses1214/GameData_Job.bin; in place, idempotent: second run same md5):
+  戦技スキル of JID_軽騎兵 += SID_FW_疾走 (mounted row only, as Rev Up's other classes); JID_バイヴ・カハ += SID_FW_天翔 +
+  SID_FW_集中, JID_バイヴ・カハ下馬 += SID_FW_集中 (Soar on the mounted row only, as Soar's other classes); JID_ザ・トライデント +=
+  SID_FW_祈り + SID_FW_盾の守り. Job diff vs backup: those 4 cells only. check_class_abilities 849 rows, problems [].
+  Job.bin 88810cf6 -> 4b00a4a5.
+- p1rec/pathcmd3_common.py: CLS1214 (the lists above), allowed by its Job check; shield_ally.py's Job check allows them too.
+- Found: shield_ally.py, cmd_classes_1213.py and pathcmd4.py no longer re-run cleanly on the current tables (their own backup
+  diff checks stop on rows added by later scripts) and they WRITE Job.bin / Skill.bin before the check stops. I ran them once
+  to check the new allow-lists; Job.bin and Skill.bin were then put back from git and cmd_classes_1214.py run again
+  (Job 4b00a4a5, Skill 25dd1aac, same as before). Do not re-run those three without fixing their checks first.
+- ORDER: after cmd_classes_1213.py and pathcmd4.py.
+- Tested in Eden by me (Job.bin 4b00a4a5 installed; test copy of the owner's Auto save with classes set by fefw_core.set_class,
+  md5 252baa82; nothing saved; Auto e5b3704b, Global 7a033d1a, qt-config 814db475 put back):
+  - Badhbh Cath (贝特兰, mounted): 翱翔 (Soar) and 凝神 (Channel) at the top of the menu; Soar ran, the unit went up off the map.
+  - The Trident (Kai): 祈祷 (Pray) and 守护 (Protect) listed; Pray ran. Protect was greyed (no ally had acted yet, the
+    command's rule), so Protect itself was NOT run on The Trident.
+  - NOT tested: Light Cavalry (the test unit was not deployed on that map), dismounted Badhbh Cath, Channel on Badhbh Cath.
+
