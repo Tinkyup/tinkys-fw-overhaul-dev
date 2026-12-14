@@ -13774,3 +13774,26 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   screenshots, 0.3-0.4 s apart, did not catch it).
 - ORDER: blocked_code.py after duel_voice_code.py, then skill_limit_code.py and --check. Text scripts: protect_text.py and
   blocked_text.py after shield_ally.py.
+
+## 2026-12-14 night: Backstab: stays hidden after a rewind; exit smoke in the combat view (IPS 85c6aa3b). Partly tested in Eden by me
+- Owner: "backstab - using fortuna's blessing to rewind turns make the unit visible to the player again (the effect still there); the
+  reappearing should fire as soon as the unit attacks, there should be an exit invisibility effect in the combat view."
+- p1rec/duel_code.py, block UAB: UnitActor::UpdateAlpha 0x821240, body-model alpha apply at 0x821304 'fmov s0, s8' -> UAH: UAC(x19)
+  returns 1 for a player unit (army 0) that holds SID_[e]FW_隠密[効果], has a target alpha > 0 and its model parts, and is not the
+  unit that is attacking right now (REV); then the model alpha is 0, else s8 as before; back to 0x821308. This hides the unit from
+  its status every frame, so a rewind (which rebuilds the map units) no longer shows it.
+- p1rec/duel_code.py, block BCB: combat action starts ActionApproach 0x107E080 and ActionAttack 0x107ECC0 -> BCA / BCT, which call BCS:
+  when REV is set, the combat smoke has not played yet (SMK = 0x22B3D30, a free bss byte), and the action's character is slot 0 (the
+  unit that started the fight) with an effect component, BCS sets SMK and plays Btl_Charge_Smoke on it through the lambda 0x10F7E50;
+  then the original entry. BSV clears SMK when it sets REV. AEH (map smoke when the action ends) skips the map smoke when SMK was set.
+- Seen in Eden (archer 亚丝望 using 背刺): she vanished with her HP ring kept; she stayed hidden at the next phase start, after a rewind
+  to the turn-2 start, and after a rewind back to turn 1 just after Backstab. Her turn-2 bow attack: back on the map she was visible
+  and the map smoke did not play, which fits BCS having run (inference). NOT clearly seen: the smoke in the combat view (screenshots
+  0.5 s apart; one frame showed white swirls as she drew, not identified).
+- IPS 85c6aa3b is one full run of the code scripts in this order: warcry_taunt, repair_hammer, channel_uses, duel_code,
+  shield_scene_code, warcry_hit, skill_limit, stance_idle, closeup_stance, duel_voice_code, blocked_code, skill_limit; --check ok;
+  overlap check 0 / 0 / 0. It holds the code of the Channel, Duel, Guard and Backstab entries above.
+- package.sh release (cloud, after the CN text change): rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems.
+- Installed on the owner's PC: Eden and ObeliskChamber (backup ObeliskChamber-0.2.0/mods_backup_1214g; Eden backup
+  user/eden_mods_backup_1214g) get IPS 85c6aa3b, Skill.bin b81ba31a, USen+EUen Skill msbt a326e4cf, USen+EUen System_Bmap 5503e1a2,
+  CNzh System_Bmap 1d5e57ab; Job.bin stays 88810cf6. Eden qt-config restored (eac8ef88); save Auto unchanged (7b42e105).
