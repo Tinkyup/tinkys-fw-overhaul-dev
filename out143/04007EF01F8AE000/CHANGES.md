@@ -14156,3 +14156,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Auto e5b3704b, Global 7a033d1a, qt-config 814db475 restored) and ObeliskChamber-0.2.0 mods/Mods (Skill, Job, AnimSet, AssetTable
   replaced, every other Mods file already identical to the zip; backup ObeliskChamber-0.2.0/mods_backup_1214_200test; README and
   CHANGES copied). One older file there not in the zip was left: Mods/romfs/Animation/AB/990FA/W3/AB_990FA_W3_IdleLoop.bfres.zst.
+
+## 2026-12-14: Pray also doubles Ddg again (Skill.bin 5e64fb16, Skill msbt USen 76eb0093 / CNzh ae2be8bc). Tested in Eden by me
+- Owner: "i thought it affects dodge and res too?", then "add the dodge *2 back". Read: Ddg x2 only, on top of the 30 HP heal.
+- New p1rec/pray_dodge.py (backup bak_praydodge/; idempotent, second run same md5; Skill.bin diff = 2 cells):
+  SID_FW_祈り 付与効果スキル [] -> [SID_[e]FW_祈り[効果]] (the status of pray.py, 周期 06 寿命 1), SID_[e]FW_祈り[効果] 魔防 multiplier
+  (field 69) x2 -> x1; 必避 (field 73) x2 kept. Help: "Restores 30 HP to allies within 2 spaces and doubles / their Ddg through
+  their next combat." / "周围2格内的我方HP回复30，/ 必避变为2倍。/ （战斗1次后复原）"; status help "Multiplies Ddg by 2 through
+  next combat." / "必避变为2倍。/ （战斗1次后复原）". README and release/changelog_2.0.0-test.md updated (the published v2.0.0-test
+  zip does not have this change).
+- Tested in Eden by me (test save 252baa82, Kai = The Trident uses Pray next to Tobias; nothing saved): the menu shows the new CN
+  help; Tobias HP 34 -> 73, 必避 59 -> 118, 耐魔 45 -> 45. NOT checked: that it ends after his next combat (same status as before).
+- check_class_abilities problems []. ORDER: after pray.py and pray_heal.py.
+- Installed: Eden and ObeliskChamber Skill.bin 5e64fb16, Skill msbt USen = EUen 76eb0093, CNzh ae2be8bc (backups
+  user/eden_backup_save_1214s/before_praydodge, ObeliskChamber-0.2.0/mods_backup_1214_praydodge). Eden Auto e5b3704b, qt-config 814db475.

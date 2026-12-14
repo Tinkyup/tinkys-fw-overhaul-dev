@@ -89,7 +89,7 @@ New in 2.0.0. Each class path gets its own command in the unit menu.
 | **Protect** | Armored classes (e.g. Great Knight, Castle Knight, Cataphract, Guardian, Sentinel), The Trident | Pick an adjacent ally. Until your next phase, the unit steps in and takes the hits aimed at that ally, at half damage. |
 | **Aim** | Bow classes (e.g. Sniper, Bow Adept, Bow Knight, Forest Knight) | Hit +10 and one random effect on the unit's next attack: effective damage (25%), Immobilize (50%) or halved Spd (25%). Lost if the unit is hit first. |
 | **Channel** | Black magic classes (e.g. Druid, Ovate, Valkyrium, Troubadour, The Avatar), Badhbh Cath | Mag x2 for the unit's next magic attack. That attack uses 5 times as many tome uses. |
-| **Pray** | White magic classes (e.g. Seere, Wiseman, The Avatar), The Trident | Restores 30 HP to allies within 2 spaces. |
+| **Pray** | White magic classes (e.g. Seere, Wiseman, The Avatar), The Trident | Restores 30 HP to allies within 2 spaces and doubles their Ddg through their next combat. |
 | **Repair** | Blacksmith; Credna in any class except while mounted or flying | Restores 10 uses to an adjacent ally's equipped weapon (not magic). |
 | **Dance** | Dancer | Now a command of its own in the unit menu. |
 | **Backstab** | Rogue, Ranger, Shadow Seeker, Trickster | The unit vanishes and foes can't target it. Its next attack is a guaranteed critical hit, halves the foe's Spd on hit, and takes the foe's weapon on a kill. |

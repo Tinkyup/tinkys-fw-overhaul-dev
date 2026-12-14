@@ -10,7 +10,7 @@ Each class path gets its own command in the unit menu. The README has the full t
 - **Protect** (armored classes, The Trident): pick an adjacent ally. The unit steps in front of that ally and takes the hits aimed at it at half damage until your next phase, with its own guard scene and a "Blocked!" pop-up. Enemies don't see the guard in advance.
 - **Aim** (bow classes): Hit +10 and one random effect on the next attack (effective damage, Immobilize or halved Spd). The unit holds its bow drawn while Aim lasts.
 - **Channel** (black magic classes, Badhbh Cath): Mag x2 for the next magic attack, at 5 times the tome uses.
-- **Pray** (white magic classes, The Trident): restores 30 HP to allies within 2 spaces.
+- **Pray** (white magic classes, The Trident): restores 30 HP to allies within 2 spaces and doubles their Ddg through their next combat.
 - **Repair** (Blacksmith): restores 10 uses to an adjacent ally's equipped weapon, with a forge hammering animation.
 - **Dance** (Dancer): now a command of its own in the unit menu.
 - **Backstab** (Rogue, Ranger, Shadow Seeker, Trickster): the unit vanishes and can't be targeted. Its next attack is a guaranteed critical hit and halves the foe's Spd, and a kill takes the foe's weapon. It reappears in a cloud of smoke.
