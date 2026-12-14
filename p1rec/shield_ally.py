@@ -26,13 +26,13 @@ A, MK = 'SID_FW_盾の守り', 'SID_[e]FW_盾の守り[印]'
 PA = ['SID_[e]FW_盾の守り[盾%d]' % k for k in range(1, 9)]; PB = ['SID_[e]FW_盾の守り[護%d]' % k for k in range(1, 9)]
 JOBS = ['JID_重装歩兵', 'JID_ヘヴィアーマー', 'JID_フォートレス', 'JID_カタフラクト', 'JID_カタフラクト下馬', 'JID_グレートナイト', 'JID_グレートナイト下馬']
 CMD = 'MID_BtlMenu_Skill_ShieldAlly'
-T = {'MSID_FW_ShieldAlly': ('MSID_Guard', 'Shield Ally', '守护'),
+T = {'MSID_FW_ShieldAlly': ('MSID_Guard', 'Protect', '守护'),
      'MSID_H_FW_ShieldAlly': ('MSID_H_Guard', 'Pick an adjacent ally: until your next phase, this\nunit steps in and takes the hits aimed at it,\nat half damage.',
                               '选择相邻的我方单位：直至我方下回合，\n本单位代其承受攻击，伤害减半。'),
      'MSID_H_R_FW_ShieldAlly': ('MSID_H_R_Def_Avo', 'Guarding an ally: takes half the damage aimed at it.', '守护友军：承受其所受攻击的一半伤害。'),
      'MSID_FW_Shielded': ('MSID_Guard', 'Shielded', '受守护'),
      'MSID_H_R_FW_Shielded': ('MSID_H_R_Def_Avo', 'Hits on this unit are taken by its guard.', '攻击由守护者代为承受。')}
-MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'Shield Ally', '守护')}
+MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'Protect', '守护')}   # 'Protect': owner 2026-12-14 (protect_text.py)
 for _, en, cn in list(T.values()) + list(MENU.values()):
     for t, n in ((en, 55), (cn, 24)): assert len(t.split('\n')) <= 3 and max(map(len, t.split('\n'))) <= n, t
     assert not any(c.isascii() and c.isalpha() for c in cn), cn

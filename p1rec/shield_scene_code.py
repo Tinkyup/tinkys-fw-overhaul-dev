@@ -307,7 +307,8 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
       'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MJ}',
-      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}', 'fmov s17,#1.0', ('L', 'MFr'),
+      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}'] + FIXR + [('L', 'MFr'),   # 2026-12-14 owner: "make proper running animation to the position instead" (was rate 1.0: on the spot in one frame)
+     
       'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
       'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MFe}', 'b.ne {MF3}',
       # 2026-12-13 pre-place step done before the guard action started: hold the guard pose, no mover state 3
@@ -338,7 +339,7 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
       'ldp s22,s23,[x16,#0x30]', 'fmov s18,#%s' % SIDE, 'fmov s19,#%s' % SIDEMAX, 'fcmp s24,s19', 'b.le {MPS}', 'fsub s18,s18,s18', ('L', 'MPS'), 'fmsub s20,s18,s23,s20', 'fmadd s21,s18,s22,s21',
-      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + FACE(False) + ['b @0x108964c',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',   # 2026-12-14: run clip for the step in (0.5 s, FIXR in HM)
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.

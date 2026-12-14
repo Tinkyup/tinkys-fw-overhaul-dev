@@ -13753,3 +13753,24 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   BlazeArts range as before; else if the motion hash is jh('計略') and the skill's 選択方法 is 1, take the voice path too.
 - NOT verified: that Duel's fight runs through this action at all (not traced), and the sound itself (I cannot hear Eden).
 - ORDER: after closeup_stance_code.py, then blocked_code.py, then skill_limit_code.py.
+
+## 2026-12-14 night: Guard: menu reads "Protect", "Blocked!" pop-up, the guard runs to its spot (IPS part of 85c6aa3b; USen Skill msbt a326e4cf, USen System_Bmap 5503e1a2, CNzh System_Bmap 1d5e57ab). Partly tested in Eden by me
+- Owner: "guard - change menu text to "Protect". also instead of "NO DAMAGE" it should show "BLOCKED" for all attacks blocked by this
+  command. can you make proper running animation to the position instead? the guard is being teleported in front of the guard target".
+- p1rec/protect_text.py (new, backup bak_protect/): USen MSID_FW_ShieldAlly and MID_BtlMenu_Skill_ShieldAlly -> "Protect" (only those
+  2 labels changed). CN 守护 unchanged. shield_ally.py's English strings changed to match, so a rerun keeps "Protect".
+- p1rec/blocked_text.py (new, backup bak_blockedtext/): new label MID_Battle_Damage_Blocked (attributes copied from
+  MID_Battle_Damage_NoDamage) = "Blocked!" in USen and CNzh System_Bmap; every other label checked unchanged.
+  CNzh in English on purpose: the game's own CNzh file has these combat pop-ups in English ("No Damage!", "Critical!", "Miss!",
+  "Guard!"), and the owner asked for BLOCKED. EUen gets USen through package.sh.
+- p1rec/blocked_code.py (new; base bak_blockedcode/base.ips, records bak_blockedcode/written.json): in the NoDamage pop-up method
+  0x18F4180, 0x18F4200 'adrp x1' (label 'MID_Battle_Damage_NoDamage' at 0x1ADC3BD) -> HB (0x10F5C0C): when the guard-scene marker is
+  set (bit 31 of scene info +0x74), x1 = 'MID_Battle_Damage_Blocked' (string in a free 7-word gap at 0x15F3804), then back to 0x18F4208.
+  Known limit: a 0-damage hit dealt by the guarded ally in the same fight would also read "Blocked!".
+- p1rec/shield_scene_code.py: the pre-place step (HM) now moves at the FIXR rate (0.5 s) instead of rate 1.0 (one frame), and MPL
+  plays the run clip 0x33D65CB7 for the step. Records in bak_shieldscene/written.json.
+- Seen in Eden (only Tobias and Sophia deployed, Tobias guarding Sophia, enemy phase 2): an archer's attacks on Sophia showed
+  "Blocked!" twice, Tobias in front of her. NOT seen: the run itself (the step happens in the first moment of the scene and my
+  screenshots, 0.3-0.4 s apart, did not catch it).
+- ORDER: blocked_code.py after duel_voice_code.py, then skill_limit_code.py and --check. Text scripts: protect_text.py and
+  blocked_text.py after shield_ally.py.
