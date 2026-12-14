@@ -12,6 +12,7 @@ Each class path gets its own command in the unit menu. The README has the full t
 - **Channel** (black magic classes, Badhbh Cath): Mag x2 for the next magic attack, at 5 times the tome uses.
 - **Pray** (white magic classes, The Trident): restores 30 HP to allies within 2 spaces and doubles their Ddg through their next combat.
 - **Repair** (Blacksmith): restores 10 uses to an adjacent ally's equipped weapon, with a forge hammering animation.
+- **Energize** (Awakened): moves up to 5 uses from the unit's equipped magic to an adjacent ally's equipped magic, up to its max. The ally must have magic equipped. The unit pushes a flow of light into the ally.
 - **Dance** (Dancer): now a command of its own in the unit menu.
 - **Backstab** (Rogue, Ranger, Shadow Seeker, Trickster): the unit vanishes and can't be targeted. Its next attack is a guaranteed critical hit and halves the foe's Spd, and a kill takes the foe's weapon. It reappears in a cloud of smoke.
 - **Soar** (Wing Soldier, Celestial Trooper, Badhbh Cath): the unit flies up and can't be targeted (or counter) until its next phase.

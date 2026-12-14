@@ -14170,3 +14170,37 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - check_class_abilities problems []. ORDER: after pray.py and pray_heal.py.
 - Installed: Eden and ObeliskChamber Skill.bin 5e64fb16, Skill msbt USen = EUen 76eb0093, CNzh ae2be8bc (backups
   user/eden_backup_save_1214s/before_praydodge, ObeliskChamber-0.2.0/mods_backup_1214_praydodge). Eden Auto e5b3704b, qt-config 814db475.
+
+## 2026-12-14: Energize, the Awakened's class command (Skill.bin 3f82d0fe, Job.bin 0d4004d6, IPS 76cb525a). Tested in Eden by me (test saves)
+- Owner: "queue command for Awakened - Energize - transfer unit's own equipped magic use to an ajacent unit's equipped magic use
+  by 5 (up to the magic's cap). the two equipped magic don't need to be the same ones. Not selectable on units that do not have a
+  magic equipped. should have proper animations (can use the push animation with energy flow like vfx and sfx)"; "can you start it now?".
+- New p1rec/energize.py (pathcmd3_common, backup bak_energize/; idempotent, second run same md5): SID_FW_充填 (clone of SID_FW_修理,
+  no mount / flying rule, target-side 必要スキル [[SID_黒魔法],[SID_白魔法]], 強制装備 IID_無し, 戦闘モーション None,
+  BMAPモーション 位置替え, Shared Healing light 141 / 144, sound SE_ACT_LD_Summon_BrazeArts_Song_E_Trigger) and the hidden marker
+  SID_[e]FW_充填[効果] (配置確率 0xF7). JID_覚者 戦技スキル = [SID_FW_充填]. Text: Skill / System_Bmap msbt USen + CNzh
+  ("Energize" / "充能"; help 3 lines, ≤ 55 / 24 chars). Diff vs backup: the 2 Skill rows and JID_覚者 戦技スキル only.
+  check_class_abilities problems [], skill_loop_check ok.
+- p1rec/warcry_taunt_code.py (previous version warcry_taunt_code.before_energize.py): HKA sends 0xF7 grants to the new HKE
+  (window 0x700000-0x7ff000; the C window 0x1600000 is full) with the magic lookup MG (window 0x1900000): receiver = the unit
+  getting the marker, actor from the action record [0x220D168]+8. n = min(5, actor's uses left, receiver's uses spent); receiver
+  spent -= n, actor spent += n, both unit+0x7A0 copies refreshed. To make room in C, Pray's exit block 'Pd' was merged into Adone
+  (same frame). 662 words, second run identical. p1rec/repair_hammer_code.py (previous: repair_hammer_code.before_energize.py):
+  GEST += SID_FW_充填, GH += 'Attack1' (the push gesture went through this list in the tests). Then skill_limit_code.py (--check ok).
+  ORDER: energize.py, then warcry_taunt_code.py, repair_hammer_code.py, skill_limit_code.py.
+- Findings (Eden 12-14, logging builds of warcry_taunt_code.py):
+  - 強制装備 None: the menu entry opens the Combat Arts list (Energize isn't in it). Twice. So IID_無し as Repair.
+  - With IID_無し the user's magic is put away for the action, and a USER-side 必要スキル [[SID_黒魔法],[SID_白魔法]] (field 30)
+    stopped the effect: no 0xF0+ grant reached 0x6CC234 at all. With 30 = [] the grant reaches HKE with x0 = the ally. Same as
+    aim.py's bow finding. So field 30 is []; only the ally side is checked. A user with no magic equipped can still pick the
+    command, and then nothing moves (MG returns 0). NOT tested in game (no Awakened without a tome in the test save).
+  - Earlier note in this thread that "targeted commands' grants never pass 0x6CC220" was wrong for this case: the cause was field 30.
+    Repair (SID_FW_修理, 30 = [], 31 = mount / flying) was not re-tested here.
+- Tested in Eden by me (test saves from Auto_cmds1214; Hong Hua → Awakened with Fire 20/20; Yokai with Nosferatu equipped; nothing saved):
+  - Menu: 充能 at the top of Hong Hua's command list, target screen shows both units. Lillian (bow, no magic) next to her could not be
+    picked; Yokai could.
+  - Animation: Hong Hua's push gesture, the blue-white Shared Healing light on Yokai, the sound, then the status icon. No hang.
+  - Yokai Nosferatu 9/16 → 14/16, Hong Hua Fire 20/20 → 15/20 (logging build: n = 5).
+  - Cap: Yokai at 14/16 → 16/16, Hong Hua Fire 20 → 18 (release IPS 76cb525a, Skill 3f82d0fe).
+- package.sh release: rc 0, 4 × problems [] 0, ObeliskChamber sites 0 problems. README and release/changelog_2.0.0-test.md rows added
+  (the published v2.0.0-test zip does not have this command).

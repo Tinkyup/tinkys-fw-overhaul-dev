@@ -91,6 +91,7 @@ New in 2.0.0. Each class path gets its own command in the unit menu.
 | **Channel** | Black magic classes (e.g. Druid, Ovate, Valkyrium, Troubadour, The Avatar), Badhbh Cath | Mag x2 for the unit's next magic attack. That attack uses 5 times as many tome uses. |
 | **Pray** | White magic classes (e.g. Seere, Wiseman, The Avatar), The Trident | Restores 30 HP to allies within 2 spaces and doubles their Ddg through their next combat. |
 | **Repair** | Blacksmith; Credna in any class except while mounted or flying | Restores 10 uses to an adjacent ally's equipped weapon (not magic). |
+| **Energize** | Awakened | Moves up to 5 uses from the unit's equipped magic to an adjacent ally's equipped magic (up to its max). The ally must have magic equipped; the two tomes don't need to match. |
 | **Dance** | Dancer | Now a command of its own in the unit menu. |
 | **Backstab** | Rogue, Ranger, Shadow Seeker, Trickster | The unit vanishes and foes can't target it. Its next attack is a guaranteed critical hit, halves the foe's Spd on hit, and takes the foe's weapon on a kill. |
 | **Soar** | Wing Soldier, Celestial Trooper, Badhbh Cath | The unit flies high. Foes can't target it until its next phase, and it can't counter meanwhile. |

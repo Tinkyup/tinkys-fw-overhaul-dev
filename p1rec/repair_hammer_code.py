@@ -82,9 +82,9 @@ def jhash(t):
 assert jhash('Charge') == 0x783c0ed4 and jhash('Thanks') == 0x953e62e9 and jhash('BmapDieStart') == 0xca50afbc
 DANCE = jhash('Dance'); assert DANCE == 0x03ebff93
 CMD = jhash('Command'); GST = jhash('GuardStart'); assert CMD == 0x9bde772b
-GEST = ('SID_FW_鬨の声', 'SID_FW_決闘', 'SID_FW_盾の守り', 'SID_FW_リポストの構え', 'SID_FW_祈り', 'SID_FW_集中', 'SID_FW_狙い', 'SID_FW_隠密', 'SID_FW_天翔', 'SID_FW_疾走', 'SID_FW_竜哮', 'SID_FW_双持')   # 2026-12-13: pathcmd4.py's / pathcmd5.py's commands (補助 = 'Rod', 計略)
+GEST = ('SID_FW_鬨の声', 'SID_FW_決闘', 'SID_FW_盾の守り', 'SID_FW_リポストの構え', 'SID_FW_祈り', 'SID_FW_集中', 'SID_FW_狙い', 'SID_FW_隠密', 'SID_FW_天翔', 'SID_FW_疾走', 'SID_FW_竜哮', 'SID_FW_双持', 'SID_FW_充填')   # 2026-12-14: Energize (energize.py, 位置替え = 'Attack1'); 2026-12-13: pathcmd4.py's / pathcmd5.py's commands (補助 = 'Rod', 計略)
 # 2026-12-12 (Pray / Channel / Aim): their gestures 補助 -> 'Rod', 'Charge', 射弱 -> 'AttackS1' pass HKA / HKB like 'Command' / 'GuardStart'
-GH = [CMD, GST, jhash('Rod'), jhash('Charge'), jhash('AttackS1')]; KSZ = (8 * len(GEST) + 15) & ~15
+GH = [CMD, GST, jhash('Rod'), jhash('Charge'), jhash('AttackS1'), jhash('Attack1')]; KSZ = (8 * len(GEST) + 15) & ~15
 def hchain(reg, tmp, hit):   # compare reg with every gesture hash, branch to hit on a match
     o = []   # b.ne over an unconditional b: the gaps of this window are too far apart for one conditional branch
     for n, h in enumerate(GH):

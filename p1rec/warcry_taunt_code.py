@@ -53,6 +53,12 @@ markers. P (0xFD, the hidden marker Pray gives its user): every unit of the rece
 receiver itself does not. M (0xFC, the hidden marker Aim gives its user before its status): the receiver also gets one rider: roll = system counter (mrs cntpct_el0,
 xor-mixed, low 16 bits) modulo 100; < 25 SID_[e]FW_狙い[特効], < 75 SID_[e]FW_狙い[足止], else SID_[e]FW_狙い[鈍足]. Not the game's
 own random number (not traced), so it does not follow the game's seed. Previous version: warcry_taunt_code.before_prayaim.py.
+Energize (2026-12-14; owner: "transfer unit's own equipped magic use to an ajacent unit's equipped magic use by 5 (up to the
+magic's cap)"; rows from energize.py): E (0xF7, the hidden marker Energize gives the picked ally): receiver = x0 (has a person,
+[unit+0x8A0] empty, marker not yet on it, as Repair), actor = unit of [0x220D168]+8 (has a person, [unit+0x8A0] empty, not the
+receiver). For each, the first inventory entry with bit 0 set and Item 種類 5 or 6 (both may be different tomes). n = min(5, the
+actor's uses left = max - spent, the receiver's spent (at most its max)); receiver spent -= n, actor spent += n; each unit's
++0x7A0 copy is refreshed when it holds that item. n = 0 -> nothing. Previous version: warcry_taunt_code.before_energize.py.
 Base IPS in place, records bak_warcrytaunt/written.json (first-run IPS backup base.ips). Run after spread_status_code.py and
 the other in-place code scripts, then skill_limit_code.py. Untested in game."""
 import os, sys, json, struct, shutil
@@ -112,11 +118,43 @@ PRANGE = 2
 def handle(name, dst):   # w<dst> = skill word of name (0 if missing); uses x0, x1, [sp,#0x40..0x4f] of the caller's frame
     return mov64(8, fnv(name)) + ['str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
                                   'ldr w%d,[sp,#0x48]' % dst, 'and w%d,w%d,#0x7fff' % (dst, dst)]
+EN = 5   # Energize: uses moved per command (owner: "by 5")
+# Energize (0xF7) sits outside the C window (0x1600000-0x16ff000 is full, 2026-12-14): MG in 0x1900000-0x19ff000, HKE in
+# 0x700000-0x7ff000; HKE returns to the game with an unconditional branch, HKA reaches it with one.
+# MG(x0 = unit): x0 = address of the unit's first inventory entry with bit 0 (equipped) and Item 種類 5 / 6, else 0;
+#                w1 = that entry's max uses (Item 耐久 x the entry's nibble). Uses x9-x13, x17.
+MG = [('L', 'MG'), 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f8]', 'ldr x17,[x17,#0x40]', 'add x9,x0,#0x33c', 'mov w10,#0',
+      ('L', 'Mlp'), 'ldrh w11,[x9]', 'cbz w11,{Mnx}', 'ldrb w12,[x9,#3]', 'and w12,w12,#1', 'cbz w12,{Mnx}', 'ldr x12,[x17,x11,lsl #3]', 'cbz x12,{Mnx}',
+      'ldrb w13,[x12,#0x48]', 'sub w13,w13,#5', 'cmp w13,#1', 'b.ls {Mgot}',
+      ('L', 'Mnx'), 'add x9,x9,#8', 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {Mlp}', 'mov x0,#0', 'ret',
+      ('L', 'Mgot'), 'ldrb w13,[x12,#0x57]', 'ldr w1,[x9,#4]', 'and w1,w1,#0xf', 'mul w1,w13,w1', 'mov x0,x9', 'ret']
+GM = fwsw.make_gaps2(gapasm)(0x1900000, 0x19ff000); lM, cM = GM.assemble(MG)
+def copy(u, e, L):   # refresh the equipped copy unit+0x7A0 when it holds that item (as Repair)
+    return ['ldrh w10,[%s,#0x7a0]' % u, 'ldrh w11,[%s]' % e, 'cmp w10,w11', 'b.ne {%s}' % L, 'ldr x10,[%s]' % e, 'str x10,[%s,#0x7a0]' % u, ('L', L)]
+E = [
+ # ---- E: Energize marker granted (配置確率 0xF7, energize.py) -> up to EN uses move from the actor's equipped magic to the receiver's
+ ('L', 'HKE'), 'cbz x0,{Eo}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Eo}', 'ldr x9,[x0,#0x8a0]', 'cbnz x9,{Eo}',
+ 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]', 'mov x19,x0',
+ 'add x0,x19,#0x6d0', 'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{Ed}',
+ 'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Ed}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Ed}',
+ 'bl @0x6ec380', 'cbz x0,{Ed}', 'cmp x0,x19', 'b.eq {Ed}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Ed}', 'ldr x9,[x0,#0x8a0]', 'cbnz x9,{Ed}', 'mov x20,x0',
+ 'mov x0,x19', 'bl @%#x' % lM['MG'], 'cbz x0,{Ed}', 'mov x21,x0', 'str w1,[sp,#0x40]',
+ 'mov x0,x20', 'bl @%#x' % lM['MG'], 'cbz x0,{Ed}', 'mov x22,x0',
+ 'ldrb w15,[x22,#2]', 'subs w14,w1,w15', 'csel w14,wzr,w14,lt',                       # actor: uses left
+ 'ldr w13,[sp,#0x40]', 'cbz w13,{Ed}', 'ldrb w15,[x21,#2]', 'cmp w15,w13', 'csel w15,w13,w15,hi',   # receiver: uses missing
+ 'cmp w14,w15', 'csel w14,w15,w14,hi', 'mov w9,#%d' % EN, 'cmp w14,w9', 'csel w14,w9,w14,hi', 'cbz w14,{Ed}',
+ 'ldrb w15,[x21,#2]', 'sub w15,w15,w14', 'strb w15,[x21,#2]',
+ 'ldrb w15,[x22,#2]', 'add w15,w15,w14', 'strb w15,[x22,#2]'] + \
+ copy('x19', 'x21', 'Ec1') + copy('x20', 'x22', 'Ec2') + [
+ ('L', 'Ed'), 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50',
+ ('L', 'Eo'), 'ldrh w8,[x1]', 'b @0x6cc238']
+GE = fwsw.make_gaps2(gapasm)(0x700000, 0x7ff000); lE, cE = GE.assemble(E)
+assert not set(cM) & set(cE); cE.update(cM)
 C = [
  # ---- A: War Cry debuff granted -> markers
  ('L', 'HKA'), 'ldrh w16,[x1]', 'and w16,w16,#0xfff', 'cbz w16,{Aorig}',
  'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]', 'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Aorig}',
- 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf9', 'b.eq {HKR}', 'cmp w16,#0xfd', 'b.eq {HKP}', 'cmp w16,#0xfc', 'b.eq {HKM}', 'cmp w16,#0xf8', 'b.ne {Aorig}',
+ 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xf9', 'b.eq {HKR}', 'cmp w16,#0xf7', 'b.ne {Anf7}', 'b @%#x' % lE['HKE'], ('L', 'Anf7'), 'cmp w16,#0xfd', 'b.eq {HKP}', 'cmp w16,#0xfc', 'b.eq {HKM}', 'cmp w16,#0xf8', 'b.ne {Aorig}',
  'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]', 'str x23,[sp,#0x60]',
  'adrp x8,0x220d000', 'ldr x8,[x8,#0x168]', 'cbz x8,{Adone}', 'add x0,x8,#8', 'ldrb w9,[x0]', 'cbz w9,{Adone}',
  'bl @0x6ec380', 'cbz x0,{Adone}', 'ldr x9,[x0,#0x188]', 'cbz x9,{Adone}', 'mov x19,x0',
@@ -161,11 +199,11 @@ C = [
  'ldrh w10,[x0,#0x7a0]', 'cmp w10,w11', 'b.ne {Aorig}', 'ldr x10,[x9]', 'str x10,[x0,#0x7a0]', 'b {Aorig}',
  # ---- P: Pray marker granted (配置確率 0xFD) -> every friendly unit within PRANGE tiles of the receiver (not the receiver) gets the buff
  ('L', 'HKP'), 'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]', 'str x23,[sp,#0x60]',
- 'mov x19,x0', 'cbz x19,{Pd}', 'ldr x9,[x19,#0x188]', 'cbz x9,{Pd}', 'ldr x9,[x19,#0x1b8]', 'cbz x9,{Pd}', 'ldrb w20,[x9,#0x10]'] + \
- handle(PB, 21) + ['cbz w21,{Pd}', 'mov w23,#0',
+ 'mov x19,x0', 'cbz x19,{Adone}', 'ldr x9,[x19,#0x188]', 'cbz x9,{Adone}', 'ldr x9,[x19,#0x1b8]', 'cbz x9,{Adone}', 'ldrb w20,[x9,#0x10]'] + \
+ handle(PB, 21) + ['cbz w21,{Adone}', 'mov w23,#0',
  ('L', 'Pa'), 'cmp w23,w20', 'b.eq {Pg}', 'cbnz w20,{P1}', 'cmp w23,#3', 'b.eq {Pg}', 'b {Pn}',
  ('L', 'P1'), 'cmp w20,#3', 'b.ne {Pn}', 'cbnz w23,{Pn}',
- ('L', 'Pg'), 'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Pd}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Pd}',
+ ('L', 'Pg'), 'adrp x8,0x220a000', 'ldr x8,[x8,#0x350]', 'cbz x8,{Adone}', 'ldr x8,[x8,#0x38]', 'cbz x8,{Adone}',
  'mov w9,#0x18', 'umaddl x8,w23,w9,x8', 'movz x9,#0x7be0', 'movk x9,#8,lsl #16', 'ldr x22,[x8,x9]',
  ('L', 'Pu'), 'cbz x22,{Pn}', 'ldr x9,[x22,#0x188]', 'cbz x9,{Px}', 'cmp x22,x19', 'b.eq {Px}',
  'ldrsb w9,[x22,#0x248]', 'cmp w9,#0', 'b.lt {Px}', 'ldrsb w10,[x22,#0x249]', 'cmp w10,#0', 'b.lt {Px}',
@@ -173,8 +211,7 @@ C = [
  'add w9,w9,w10', 'cmp w9,#%d' % PRANGE, 'b.hi {Px}', 'mov x0,x22', 'bl @0x756b40', 'and w0,w0,#1', 'cbz w0,{Px}',
  'str w21,[sp,#0x5c]', 'mov x0,x22', 'add x1,sp,#0x5c', 'bl @0x6cc220',
  ('L', 'Px'), 'ldr x22,[x22,#0x1b0]', 'b {Pu}',
- ('L', 'Pn'), 'add w23,w23,#1', 'cmp w23,#4', 'b.lo {Pa}',
- ('L', 'Pd'), 'ldr x23,[sp,#0x60]', 'ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x70', 'b {Aorig}',
+ ('L', 'Pn'), 'add w23,w23,#1', 'cmp w23,#4', 'b.lo {Pa}', 'b {Adone}',   # Adone: same frame as HKP's (x23 at 0x60), then Aorig
  # ---- M: Aim marker granted (配置確率 0xFC) -> one rider to the same unit: 25 % effective, 50 % immobilize, 25 % halved Spd.
  #      The roll is the system counter (cntpct_el0, mixed) modulo 100, not the game's random number.
  ('L', 'HKM'), 'stp x29,x30,[sp,#-0x70]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
@@ -198,10 +235,11 @@ C = [
  ('L', 'Borig'), 'ldp x0,x1,[sp,#0x30]', 'ldp x2,x3,[sp,#0x50]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]',
  'ldp x29,x30,[sp],#0x70', 'ldr x8,[x1]', 'b @0x12222d4',
  ('L', 'Bone'), 'mov w0,#1', 'ret']
-G = fwsw.make_gaps2(gapasm)(0x1600000, 0x16ff000); labels, code = G.assemble(C)   # 2026-12-12: 0x600000-0x6f0000 has no room for Pray / Aim
+G = fwsw.make_gaps2(gapasm)(0x1600000, 0x16ff000); labels, code = G.assemble(C)
+assert not set(code) & set(cE); code.update(cE); labels['HKE'] = lE['HKE']   # 2026-12-12: 0x600000-0x6f0000 has no room for Pray / Aim
 assert cover(0x6cc234) is None and cover(0x12222d0) is None
 code[0x6cc234] = b(0x6cc234, labels['HKA'], False); code[0x12222d0] = b(0x12222d0, labels['HKB'], False); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HKA', 'HKB', 'HKR', 'HKP', 'HKM')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HKA', 'HKB', 'HKR', 'HKE', 'HKP', 'HKM')}, 'words', len(code))
