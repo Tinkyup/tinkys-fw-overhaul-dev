@@ -114,8 +114,9 @@ def hostile(wa, wb, no):   # branches to {no} when armies wa / wb are not hostil
     return ['cmp w%d,w%d' % (wa, wb), 'b.eq {%s}' % no, 'add w9,w%d,w%d' % (wa, wb), 'cmp w9,#3', 'b.ne {%s_h}' % no,
             'mul w10,w%d,w%d' % (wa, wb), 'cbz w10,{%s}' % no, ('L', '%s_h' % no)]
 LOGON = '--log' in sys.argv
+DVLOG = '--dvlog' in sys.argv   # 2026-12-14 TEMPORARY (never ship): only BCS's FWb / FWV lines
 SLOG = '--slog' in sys.argv   # 2026-12-12 TEMPORARY Shield Ally measuring build (never ship): FWS (SB per side), FWg (GS), FWH (GH)
-if LOGON or SLOG:   # TEMPORARY measuring build, never ship: LOG / HEX as in miss_log.py
+if LOGON or SLOG or DVLOG:   # TEMPORARY measuring build, never ship: LOG / HEX as in miss_log.py
     C0 = [('L', 'LOG'), 'stp x29,x30,[sp,#-0xb0]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]',
      'stp x6,x7,[sp,#0x40]', 'stp x8,x14,[sp,#0x50]', 'stp x15,x16,[sp,#0x60]', 'str x17,[sp,#0x70]', 'mrs x14,nzcv', 'str x14,[sp,#0x78]',
      'add x1,sp,#0x80', 'mov w16,#0x46', 'strb w16,[x1],#1', 'mov w16,#0x57', 'strb w16,[x1],#1', 'strb w9,[x1],#1',
@@ -193,6 +194,16 @@ C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'Db'), 'ldr w1,[x22,#0x40]', 'mov x0,x19', 'bl {ADD}',
       ('L', 'Do'), 'ldp x23,x24,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- GR: 0x6CC240 in 0x6CC220 (x0 receiving unit, x1 &skill)
+# GVC (2026-12-14 night, owner: "duel still does not have voiceline. how did you fix it for war cry?" / "Duel does not go into a fight.
+#  It only marks the target"): when the duel pair is placed (Duel's mark granted, actor x19 got 甲k), the actor says the mark row's
+#  演出ボイス (row +0x350; duel_voice.py sets SID_[e]FW_決闘[印] to War Cry's 'Strategy') through 0x820BC4(unit, voice category, s0
+#  1.0): the game's map-unit voice call, 'V_AV_<VoiceID>_<Arg>' -> 0x10B4190 (as the battle scene's 0x10B0500), returns w0, no x8
+#  result. Read (main.mem): the skill's own 演出ボイス is read only at 0x10F7978 (ActionRazeBlaze, built only for jh('OverBlaze1')), so
+#  the data alone never played on the map. NOT traced: what plays War Cry's shout (Eden log 12-14: War Cry runs the map gesture
+#  0x7BAE60 and the sound call 0x7AE860; Duel's route was not logged, Duel stayed greyed out in that test).
+GVC = ['ldr x1,[sp,#0x38]', 'ldr w8,[x1]', 'and w8,w8,#0x7fff', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f0]', 'ldr x9,[x9,#0x40]', 'ldr x9,[x9,x8,lsl #3]',
+       'cbz x9,{Gd}', 'ldr x1,[x9,#0x350]', 'cbz x1,{Gd}'] + (['mov w9,#0x56', 'mov x10,x19', 'mov x11,x1', 'ldr w12,[x1]', 'mov x13,#0', 'bl {LOG}'] if LOGON or DVLOG else []) + [
+       'mov x0,x19', 'fmov s0,#1.0', 'bl @0x820bc4']
 C += [('L', 'GR')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x67', 'mov x10,x0', 'ldr w11,[x1]', 'adrp x12,0x220d000', 'ldr x12,[x12,#0x168]', 'mov x13,x30', 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if LOGON else []) + ['stp x29,x30,[sp,#-0x20]!', 'stp x0,x1,[sp,#0x10]', 'bl {GV}', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ldr w16,[x1]', 'and w16,w16,#0x7fff', 'cbz w16,{Gorig}', 'adrp x17,0x2209000', 'ldr x17,[x17,#0x9f0]', 'ldr x17,[x17,#0x40]',
       'ldr x17,[x17,x16,lsl #3]', 'cbz x17,{Gorig}', 'ldrb w16,[x17,#0x27a]', 'cmp w16,#0xfb', 'b.eq {GS}', 'cmp w16,#0xfa', 'b.ne {Gorig}',
       'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x0,x1,[sp,#0x30]',
@@ -203,7 +214,7 @@ C += [('L', 'GR')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp
       'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'cbz x1,{Gd}', 'mov x22,x1'] + ([ 'mov w8,#4', 'str w8,[sp,#0x40]' ] if LOGON else []) + [
       'mov w21,#0',
       ('L', 'Gk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}',
-      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}'] + ([ 'mov w8,#5', 'str w8,[sp,#0x40]' ] if LOGON else []) + ['b {Gd}',
+      'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}'] + ([ 'mov w8,#5', 'str w8,[sp,#0x40]' ] if LOGON else []) + GVC + ['b {Gd}',
       ('L', 'Gn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {Gk}',
       ('L', 'Gd')] + (['cbz x20,{Gdx}', 'ldr w10,[sp,#0x40]', 'mov w11,w21', 'ldrsh w12,[x20,#0x1ec]', 'mov x13,x19', 'mov w9,#0x47', 'bl {LOG}', ('L', 'Gdx')] if LOGON else []) + ['ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50',
       ('L', 'Gorig'), 'ldr x9,[x0,#0x6f8]', 'b @0x6cc244']
@@ -736,8 +747,11 @@ NEWF += [('L', 'HSN'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x
          'bl @0x8534f0', 'and w0,w0,#1', 'ldp x29,x30,[sp],#0x20', 'ret']
 import re as _re0
 code0 = {}
-if LOGON or SLOG:
-    GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000); labels0, code0 = GA0.assemble(C0)
+if LOGON or SLOG or DVLOG:
+    GA0 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1600000)
+    if DVLOG:   # TEMPORARY Eden-only log build: LOG in the zero page padding after the NSO text segment (0x1A452F0..0x1A46000, outside the
+        #  text segment's file size; Eden maps the whole page as code). Never ship code there (ObeliskChamber not checked).
+        GA0.G = list(range(0x1a45300, 0x1a45f00, 0x20)); GA0.cap = {a_: 8 for a_ in GA0.G}; GA0.i = 0; labels0, code0 = GA0.assemble(C0)
     _f = lambda L: [x if not isinstance(x, str) else x.replace('{LOG}', '@%#x' % labels0['LOG']) for x in L]
     C = _f(C); C2 = _f(C2)
 if LOGON: CF = _f(CF)
@@ -830,7 +844,7 @@ SDB = [('L', 'SHD'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,
 #  fight). 0x7641A0 is the step run when a unit's action ends (CHANGES 2026-12-08; unit = 0x6EC380([0x220D168] + 8)). At its entry
 #  ('pacibsp', redone at the end): when that unit is the one BSV revealed (REV), REV is cleared and Bmap_BrazeArts_ShadowBladeA_Start
 #  plays on it through 0x96D920(proc, &name, unit) (as 0x76E9D0's proc path at 0x76EBC8), parented to the phase proc (PHG).
-AEB = [('L', 'AEH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'str x19,[sp,#0x20]', 'adrp x8,0x220d000',
+AEB = [('L', 'AEH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'str x19,[sp,#0x20]', 'adrp x9,%#x' % GP, 'adrp x8,0x220d000',
        'ldr x0,[x8,#0x168]', 'cbz x0,{AEo}', 'add x0,x0,#8', 'ldrb w9,[x0]', 'cbz w9,{AEo}', 'bl @0x6ec380', 'mov x19,x0', 'cbz x19,{AEo}',
        'adrp x9,%#x' % GP, 'ldr x8,[x9,#%#x]' % (REV & 0xfff), 'cmp x8,x19', 'b.ne {AEo}', 'str xzr,[x9,#%#x]' % (REV & 0xfff),
        'ldrb w8,[x9,#%#x]' % (SMK & 0xfff), 'strb wzr,[x9,#%#x]' % (SMK & 0xfff), 'cbnz w8,{AEo}',
@@ -847,7 +861,10 @@ AEB = [x if not isinstance(x, str) else x.replace('{PHG}', '@%#x' % labelsN['PHG
 #  holder for this fight) and SMK is clear: SMK = 1 and that lambda is called with a closure on the stack whose +8 is the action.
 #  x0-x7 are kept; entry 'pacibsp' redone. AEH then skips its map smoke. Effect choice: Btl_Charge_Smoke is the battle scene's own
 #  smoke; whether its pack is loaded in every fight is NOT traced.
+# 2026-12-14 night: a BCS voice branch (DVF) was tried and removed the same night: Duel never fights (owner: "Duel does not go into
+#  a fight. It only marks the target"), so the voice is played in GR instead (GVC).
 BCB = [('L', 'BCS'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]', 'stp x6,x7,[sp,#0x40]',
+       ] + (['ldr x10,[x0]', 'mov x11,#0xff', 'ldr x13,[x0,#8]', 'cbz x13,{BLa}', 'ldr w11,[x13,#0x60]', ('L', 'BLa'), 'mov x12,#0', 'mov x13,#0', 'mov w9,#0x62', 'bl {LOG}', 'ldp x0,x1,[sp,#0x10]'] if LOGON or DVLOG else []) + [   # TEMPORARY log: FWb vtable, slot
        'adrp x9,%#x' % GP, 'ldr x10,[x9,#%#x]' % (REV & 0xfff), 'cbz x10,{BCo}', 'ldrb w11,[x9,#%#x]' % (SMK & 0xfff), 'cbnz w11,{BCo}',
        'ldr x11,[x0,#8]', 'cbz x11,{BCo}', 'ldr w12,[x11,#0x60]', 'cbnz w12,{BCo}', 'ldr x12,[x11,#0x178]', 'cbz x12,{BCo}',
        'mov w11,#1', 'strb w11,[x9,#%#x]' % (SMK & 0xfff), 'str x0,[sp,#0x58]', 'add x0,sp,#0x50', 'bl @0x10f7e50',
@@ -869,14 +886,16 @@ UAB = [('L', 'UAH'), 'stp x29,x30,[sp,#-0x20]!', 'str x0,[sp,#0x10]', 'mov x0,x1
        'ldrb w8,[x19,#0x828]', 'cbz w8,{UCo}', 'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {UCo}'] + army(22, 19) + [
        'cbnz w22,{UCo}'] + _hdS(BSE_N, 1) + ['cbz w1,{UCo}', 'mov x0,x19', 'bl {HSN}', 'and w20,w0,#1', ('L', 'UCo'), 'mov w0,w20'] + _E
 UAB = [x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in UAB]
-for _B in (PHB, STB, HPB, SDB, AEB, BCB, UAB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
+for _B in ((PHB, STB, HPB, SDB, AEB, BCB) if DVLOG else (PHB, STB, HPB, SDB, AEB, BCB, UAB)):   # --dvlog (TEMPORARY): no UAB, for gap room   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
     _B = far(_B)
-    if LOGON: _B = _f(_B)
+    if LOGON or DVLOG: _B = _f(_B)
     codeP = None
     for _lo in (0x1000000, 0x1300000, 0xf00000, 0x1100000, 0x1200000, 0x1400000, 0x1500000, 0x800000, 0x900000, 0x700000, 0x600000):
         GAP = fwsw.make_gaps2(gapasm)(_lo, _lo + 0xff000); GAP.G = [g for g in GAP.G if not any(g <= x < g + 4 * GAP.cap[g] for x in code0)]
         try: labelsP, codeP = GAP.assemble(_B); break
         except IndexError: continue
+    if codeP is None and DVLOG:   # TEMPORARY Eden-only log build: the rest of the page padding (see GA0)
+        labelsP, codeP = GA0.assemble(_B)
     assert codeP is not None and not set(codeP) & set(code0); code0.update(codeP); labelsN.update(labelsP)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
@@ -912,7 +931,15 @@ chk(0x10f7e68, 'adrp x1, #0x1b33000'); chk(0x10f7e7c, 'bl #0x10ac180'); assert m
 assert struct.unpack_from('<Q', mem, 0x20433f0 + 0x10 + 5 * 8)[0] == 0x107e080 and struct.unpack_from('<Q', mem, 0x2043440 + 0x10 + 5 * 8)[0] == 0x107ecc0
 assert cover(0x107e080) is None and cover(0x107ecc0) is None
 chk(0x821304, 'fmov s0, s8'); chk(0x821308, 'mov w1, wzr'); chk(0x82130c, 'bl #0x10a3380'); chk(0x8212a8, 'ldr s8, [x19, #0xb8]'); assert cover(0x821304) is None
-code[0x821304] = b(0x821304, labelsN['UAH'], False)   # 2026-12-14 Backstab: the player's hidden body stays hidden through any fade-in (rewind)
+if not DVLOG: code[0x821304] = b(0x821304, labelsN['UAH'], False)   # 2026-12-14 Backstab: the player's hidden body stays hidden through any fade-in (rewind)
+if DVLOG:   # TEMPORARY Eden-only log build: FWG = map gesture 0x7BAE60(seq, unit x10, skill index x11); FWS = 0x7AE860(sound name: x10 ptr, x11 first 4 bytes, x12 unit)
+    chk(0x7bae60, 'pacibsp'); chk(0x7bae64, 'stp x29, x30, [sp, #-0x30]!'); chk(0x7ae860, 'cbz x1, #0x7ae998'); chk(0x7ae864, 'pacibsp')
+    _DL = [('L', 'DLG'), 'stp x29,x30,[sp,#-0x10]!', 'mov x10,x1', 'ldr w11,[x2]', 'mov x12,#0', 'mov x13,#0', 'mov w9,#0x47', 'bl @%#x' % labels0['LOG'],
+           'ldp x29,x30,[sp],#0x10', 'pacibsp', 'b @0x7bae64',
+           ('L', 'DLS'), 'stp x29,x30,[sp,#-0x10]!', 'mov x10,x1', 'mov x11,#0', 'cbz x1,{DLs1}', 'ldr w11,[x1]', ('L', 'DLs1'), 'mov x12,x2', 'mov x13,#0', 'mov w9,#0x53',
+           'bl @%#x' % labels0['LOG'], 'ldp x29,x30,[sp],#0x10', 'cbnz x1,{DLs2}', 'b @0x7ae998', ('L', 'DLs2'), 'b @0x7ae864']
+    _lD, _cD = GA0.assemble(_DL); assert not set(_cD) & set(code); code.update(_cD)
+    code[0x7bae60] = b(0x7bae60, _lD['DLG'], False); code[0x7ae860] = b(0x7ae860, _lD['DLS'], False)
 code[0x107e080] = b(0x107e080, labelsN['BCA'], False); code[0x107ecc0] = b(0x107ecc0, labelsN['BCT'], False)   # 2026-12-14 Backstab: smoke in the battle scene
 code[0x7634b4] = b(0x7634b4, labelsN['SQ1'], False); code[0x76351c] = b(0x76351c, labelsN['SQ2'], False)   # 2026-12-13 Soar parent
 chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None

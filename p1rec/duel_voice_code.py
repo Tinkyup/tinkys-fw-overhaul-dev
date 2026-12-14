@@ -6,7 +6,8 @@ jh('BlazeArts1'..'BlazeArts3') (the check 'add w9, w8, #0x3604c1c1; cmp w9, #2' 
 War Cry (選択方法 4) does not fight; its voice comes from the map path (not traced).
 Patch: 0x10F7964 'b.hi 0x10F7998' -> DV: in range as before; else if the motion hash is jh('計略') and the skill's 選択方法 (data
 +105) is 1 (a skill aimed at one unit, as Duel), take the voice path too. Base IPS in place, records bak_duelvoicecode/written.json.
-Run after closeup_stance_code.py, then skill_limit_code.py."""
+Run after closeup_stance_code.py, then skill_limit_code.py.
+2026-12-14 night: NOT in the build any more (run once with --remove; see CHANGES.md)."""
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_duelvoicecode/'; os.makedirs(BK, exist_ok=True)
@@ -24,6 +25,8 @@ def wr(rs):
     for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
     open(BP, 'wb').write(bytes(o + b'EEOF'))
 wr(RECS)
+if '--remove' in sys.argv:   # 2026-12-14 night: removed from the build (Duel never fights, so ActionRazeBlaze never runs for it; the voice is
+    json.dump([], open(WR, 'w')); print('duel voice code: removed'); sys.exit(0)   # played by duel_code.py's GVC instead)
 sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
 from gapasm import *
 import gapasm, fwsw

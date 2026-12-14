@@ -17,8 +17,12 @@ assert (S.F[141][0], S.F[151][0]) == ('発動エフェクト', '発動サウン�
 for j in (141, 151):
     w = S.get('SID_FW_鬨の声', j); assert w
     if S.get('SID_FW_決闘', j) != w: S.sptr('SID_FW_決闘', j, w)
+# 2026-12-14 night (owner: "Duel does not go into a fight. It only marks the target"): duel_code.py's GVC plays the voice of the
+# granted mark's row when the duel pair is placed, so the mark SID_[e]FW_決闘[印] gets the same 演出ボイス. Only the battle scene's
+# ActionRazeBlaze reads 演出ボイス otherwise (main.mem 0x10F7978), never for a status row.
+if S.get('SID_[e]FW_決闘[印]', 150) != v: S.sptr('SID_[e]FW_決闘[印]', 150, v)
 S.save(G + 'Skill.bin')
 B = SK(BK + 'GameData_Skill.bin'); S = SK(G + 'Skill.bin')
-diff = [(r, i) for r in S.rows for i in range(len(S.F)) if S.get(r, i) != B.get(r, i)]
-assert all(r in ('SID_FW_祈り', 'SID_FW_集中') or (r, i) in {('SID_FW_決闘', j) for j in (141, 150, 151)} for r, i in diff), diff[:5]   # 祈り / 集中: later scripts (pray_heal.py, channel_motion.py); assert S.get('SID_FW_決闘', 150) == 'Strategy'
+diff = [(r, i) for r in ('SID_FW_決闘', 'SID_[e]FW_決闘[印]') for i in range(len(S.F)) if S.get(r, i) != B.get(r, i)]   # 2026-12-14: only its own rows (the backup predates rows added by later scripts, so a whole-table diff no longer runs)
+assert all(r in ('SID_FW_祈り', 'SID_FW_集中') or (r, i) in {('SID_FW_決闘', j) for j in (141, 150, 151)} | {('SID_[e]FW_決闘[印]', 150)} for r, i in diff), diff[:5]   # 祈り / 集中: later scripts (pray_heal.py, channel_motion.py); assert S.get('SID_FW_決闘', 150) == 'Strategy'
 print('duel voice:', S.get('SID_FW_決闘', 150), S.get('SID_FW_決闘', 141), S.get('SID_FW_決闘', 151), 'diff', diff)

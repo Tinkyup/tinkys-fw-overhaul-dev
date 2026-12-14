@@ -13797,3 +13797,24 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Installed on the owner's PC: Eden and ObeliskChamber (backup ObeliskChamber-0.2.0/mods_backup_1214g; Eden backup
   user/eden_mods_backup_1214g) get IPS 85c6aa3b, Skill.bin b81ba31a, USen+EUen Skill msbt a326e4cf, USen+EUen System_Bmap 5503e1a2,
   CNzh System_Bmap 1d5e57ab; Job.bin stays 88810cf6. Eden qt-config restored (eac8ef88); save Auto unchanged (7b42e105).
+
+## 2026-12-14 night: Duel: the user says its "Strategy" shout when the duel mark is placed (IPS c24d440f, Skill.bin 25dd1aac). NOT tested in game (no sound in Eden; Duel stayed greyed out in my test)
+- Owner: "duel still does not have voiceline. how did you fix it for war cry?"; "Duel does not go into a fight. It only marks the target".
+- War Cry's voice was data only (演出ボイス 'Strategy', 発動エフェクト, 発動サウンド; CHANGES 2026-12-10); Duel got the same on 12-12.
+- Read (main.mem): 演出ボイス (skill row +0x350) is read in exactly one place, 0x10F7978 in ActionRazeBlaze's start (scan of every
+  'ldr x, [x, #0x350]' in 0x600000-0x1400000 followed by a call to a voice function). ActionRazeBlaze is built only by 0x10B3400, called
+  only from 0x10B1790 with jh('OverBlaze1'). So the field never plays for a map command, and duel_voice_code.py (the 12-14 hook there)
+  never ran for Duel. It is removed from the build (`duel_voice_code.py --remove`; records cleared, 0x10F7964 vanilla again).
+- Eden log (TEMPORARY `duel_code.py --dvlog` build, log code in the page padding after the text segment, never shipped; owner's save,
+  nothing saved): War Cry runs the map gesture 0x7BAE60 (skill index 0x2D4) and then the sound call 0x7AE860. What makes the shout
+  itself was not traced.
+- p1rec/duel_code.py GVC (in GR, right after the duel pair 甲k / 乙k is handed out, i.e. when Duel's mark lands): the actor plays the
+  mark row's 演出ボイス through 0x820BC4(unit, category, 1.0), the game's map-unit voice call ('V_AV_<VoiceID>_<Arg>' -> 0x10B4190, the
+  same path as the battle scene's 0x10B0500). p1rec/duel_voice.py also sets SID_[e]FW_決闘[印] 演出ボイス = 'Strategy' (one cell; its
+  diff check now looks at its own two rows only, the backup predates rows added later).
+- A first try the same night (voice in BCS, at the start of the fight's first strike) was removed: Duel has no fight.
+- NOT verified: that 0x820BC4 takes the Unit object (assumed from UpdateAlpha 0x821240 in the same class reading +0x6D0 / +0x828), and
+  the sound itself. In Eden Duel stayed greyed out next to a bandit on the bridge end (not traced why), so GVC did not run there.
+- Code script order: duel_voice_code.py is no longer run; blocked_code.py after closeup_stance_code.py, then skill_limit_code.py.
+- Installed: Eden and ObeliskChamber IPS c24d440f, Skill.bin 25dd1aac. Eden Job.bin back to 88810cf6, qt-config eac8ef88, Auto 7b42e105.
+- package.sh release: rc 0, 4 x "problems [] 0".
