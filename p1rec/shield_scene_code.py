@@ -399,11 +399,22 @@ C4 = [('L', 'HAP'), 'stp xzr,xzr,[x20]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w1
 #     scene the 0x40 bit is ignored there, so the observer runs its ordinary map-battle rule. Read from the code; tested in Eden 2026-12-14.
 chk(0x1120e08, 'ldrb w10, [x9, #0x70]'); chk(0x1120e0c, 'and w10, w10, #0x40'); chk(0x1120e10, 'fcmp s0, s2')
 C4 += [('L', 'HOB'), 'and w10,w10,#0x40', 'ldr w11,[x9,#0x74]', 'and w11,w11,#0x80000000', 'cbz w11,{OBo}', 'mov w10,#0', ('L', 'OBo'), 'b @0x1120e10']
+# 2026-12-14 HHU / HHS (owner video 15-42: "the enemy's HP bar is not moving even when sofia counterattacks that does damage"; seen in
+# Eden 2026-12-14: the foe's bar stayed at 149 through the guard scene, the map then showed 26 damage on it). Read: the per-step HUD
+# update 0x108E3A0 (counts the steps per side up to the current one, writes +0xD6 / +0xDC of the HUD window) and the per-frame HUD
+# call in 0x108D4E0 (0x108DCE8) send these to game::cmdbtl::CmdBtlWindow ([0x2259978]) when scene flag 0x40 is set, and to
+# game::combat::CombatHUDWindow ([0x2211E98], the window a map battle shows) otherwise. In a marked scene the 0x40 bit is ignored at
+# both places, so the map battle's window gets them. The game's own guard scenes (no marker) are unchanged.
+chk(0x108dce4, 'ldrb w8, [x8, #0x70]'); chk(0x108dce8, 'tbnz w8, #6, #0x108dd08'); chk(0x108e458, 'ldr w9, [x1, #8]'); chk(0x108e468, 'tbnz w20, #6, #0x108e498')
+chk(0x108e3bc, 'ldp x8, x19, [x21, #8]'); chk(0x108e3d0, 'ldr w20, [x8, #0x70]'); chk(0x108e480, 'tbnz w20, #6, #0x108e4b0')
+HUD = [('L', 'HHU'), 'ldr w9,[x8,#0x74]', 'ldrb w8,[x8,#0x70]', 'and w9,w9,#0x80000000', 'cbz w9,{HUo}', 'and w8,w8,#0xffffffbf', ('L', 'HUo'), 'b @0x108dce8',
+       ('L', 'HHS'), 'ldr x9,[x21,#8]', 'ldr w9,[x9,#0x74]', 'and w9,w9,#0x80000000', 'cbz w9,{HHo}', 'and w20,w20,#0xffffffbf', ('L', 'HHo'), 'ldr w9,[x1,#8]', 'b @0x108e45c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
 _h0 = C.index(('L', 'HD')); _h1 = C.index(('L', 'D0')) + 3; assert C[_h1 - 1] == 'b @0x11297fc'
 assert not any(isinstance(t, str) and '{LOG}' in t for t in C[_h0:_h1])
 C5 = C[_h0:_h1]; del C[_h0:_h1]
+C5 += HUD   # 2026-12-14: C4 (0x1100000-0x1400000) is full in the log build
 # --log only (2026-12-13 night, owner: melee foes "running in place" during guarding): FWR at 0x107EB1C (ActionApproach update, the
 #  run's time budget store) in a pre-placed scene, every 4th frame: runner (x, z), the run-to point x, the budget. Never shipped.
 CNT2 = ORIG + 8; assert CNT2 + 4 <= 0x22b3e00
@@ -450,6 +461,7 @@ for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x112
 if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
 assert cover(0x10aed18) is None; code[0x10aed18] = b(0x10aed18, labels['HAP'], False)
 assert cover(0x1120e0c) is None; code[0x1120e0c] = b(0x1120e0c, labels['HOB'], False)
+for _s, _l in ((0x108dce4, 'HHU'), (0x108e458, 'HHS')): assert cover(_s) is None, hex(_s); code[_s] = b(_s, labels[_l], False)
 if LOGON: assert cover(0x107eb1c) is None; code[0x107eb1c] = b(0x107eb1c, labels['HRL'], False)
 if LOGON:
     for _s, _l in (((0x1087440, 'HSY'), (0x1089724, 'HMV')) if TR3 else ()) + (((0x108da0c, 'HW0'), (0x108da78, 'HW1')) if TR4 else ()): assert cover(_s) is None, hex(_s); code[_s] = b(_s, labels[_l], False)

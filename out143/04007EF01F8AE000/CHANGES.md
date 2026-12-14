@@ -13625,3 +13625,19 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Still open from the 15:42 video: enemy HP bar not moving on the ally's counter, a fallen enemy model stretched, Backstab v2 not yet
   checked in game.
 - Shipped IPS 09b279af; package.sh release rc 0, 4 x "problems [] 0". Overlap check 0 / 0 / 0.
+
+## 2026-12-14: guard fights: the foe's HP bar moves when the guarded ally hits it (IPS 59981252). Tested in Eden
+- Owner, 15:42 video: "the enemy's HP bar is not moving even when sofia counterattacks that does damage". Reproduced in Eden with
+  IPS 09b279af (Tobias guarding Sophia): the bandit's bar stayed at 149 through the scene; the map then showed 26 damage on it.
+- Read (main.mem): the per-step HUD update 0x108E3A0 (counts the steps of each side up to the current one, writes the HUD window's
+  +0xD6 / +0xDC) and the per-frame HUD call at 0x108DCE8 (in 0x108D4E0) go to game::cmdbtl::CmdBtlWindow ([0x2259978]) when scene
+  flag 0x40 is set, and to game::combat::CombatHUDWindow ([0x2211E98], the window a map battle shows) otherwise. A guard scene has
+  0x40 set (the marker turns on the dungeon guard set-up), so the bars on screen never got the updates.
+- Fix (shield_scene_code.py, HHU at 0x108DCE4 and HHS at 0x108E458, code in 0x800000-0x900000): in a marked scene the 0x40 bit is
+  ignored at both places, so the map battle's window gets them. The game's own guard scenes (no marker) are unchanged. Nothing is
+  unit-, class- or map-specific.
+- Eden test (IPS 59981252, Tobias guarding Sophia, enemy phase 1): Sophia's critical counter (70) took the bandit's bar
+  219 -> 194 -> 156 -> 149 on screen. The left bar shows Sophia (the guarded unit); the guard's own HP is not on the HUD (unchanged).
+- The --log build does not assemble at the moment (0x1500000-0x1600000 is full with the log hooks; the shipped build is fine).
+- Code script order unchanged: warcry_taunt, repair_hammer, channel_uses, duel_code, shield_scene_code, warcry_hit, skill_limit,
+  stance_idle, closeup_stance, skill_limit. Overlap check 0 / 0 / 0; package.sh release rc 0, 4 x "problems [] 0".
