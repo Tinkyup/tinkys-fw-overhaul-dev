@@ -14038,3 +14038,39 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
     and ended with no hang. That strike missed, so the tome strike's damage was not seen in this test.
   - NOT tested: the ship build itself in game (same code without the log lines); a tome with 0 uses (should beep); another
     class with 双持 (High Savant); ObeliskChamber.
+- Later the same afternoon (no file changed), tested in Eden by me on the ship build 56467a2a, nothing saved:
+  - Owner's Auto e5b3704b, Kai: 双持 -> weapon list -> Levin Sword -> tome list -> Thunder -> 双持 confirm panel -> 决定
+    (action ended). The new CN help text shows on the menu. Installed: Eden and ObeliskChamber IPS 56467a2a, Skill msbt USen /
+    EUen cd9d3016, CNzh 9a4495ad (md5 checked on both). ObeliskChamber Set up NOT re-run by me.
+  - High Savant (owner: "test with a high savant (sirocco) if you can?"): Sirocco is a High Savant in the owner's saves
+    Chapter_Ism_3_1/2/3, Part_Ism_3, Route_Ism, Auto - Copy (2) and others (read with fefw_core), but those saves start in the
+    town or a cutscene, not on a map. So the test used a test-only copy of the Auto save with Kai's class set to
+    JID_ハイエピタフ (fefw_core.set_class, /mnt/project-files/edentest_1214j/Auto_kai_highsavant, md5 3331f54c, Eden only;
+    Auto and Global were backed up to user/eden_backup_save_1214s and put back afterwards: Auto e5b3704b, Global 7a033d1a).
+    - The panel showed 高阶墓志铭 (High Savant) Lv 99. 双持 is listed first in the menu. The weapon list greys out the lance
+      (High Savant has no lance rank) and offers the Levin Sword; the tome list showed the four attack tomes; Thunder -> the
+      confirm panel -> 决定 ended the action.
+    - Turn 2: the attack's weapon list shows the Levin Sword and Thunder first; forecast -71 x2 against a 132 HP foe (55% hit).
+      The fight ran and returned to the map with no hang. Afterwards that foe was no longer on the map (two 71 hits = 142 >= 132),
+      so most likely both strikes hit, but I took no frames during the fight, so the tome cast on the horse body was NOT seen.
+    - Not tested: Sirocco himself (his saves don't start on a map), the dismounted High Savant row.
+  - Eden test key config (user/eden_backup_20261211/test_config.py on the owner's config) used during the test, owner's
+    qt-config 814db475 put back after Eden was closed.
+
+## 2026-12-14: Credna can use Repair in any class (owner: "Make Credna always able to use repair no matter what class he is . (Like how Lysander can use charge on mounted class)"). Tested in Eden by me (test Person.bin)
+- Code read (main.mem 0x856AA0, the unit menu's command list): besides the class's Job 戦技スキル set it also adds the unit's learned
+  list (+0x450, kind-filtered), a list reached through [unit+0x188]+0x18 (+0x260) and the unit lists +0x4B0 / +0x570. Which person
+  field feeds the [unit+0x188] list was NOT traced in code; it was checked in game instead (below).
+- Lysander's Charge (the owner's example) is a learned skill from his growth list; that route would need every save edited for a
+  Credna who has already joined. The person route needs none.
+- p1rec/credna_repair.py (new; backup p1rec/bak_crednarepair/Person.bin; idempotent, second run same md5): Person.bin PID_クレール
+  強制戦技 (field 17, data[]) [] -> [SID_FW_修理]. Diff against the backup: only that cell. Person.bin d0c148c9 -> 8bbced7e.
+- ORDER: after joingear_1214.py (it rebuilds Person.bin from its own backup).
+- Tested in Eden by me (nothing saved; test Person.bin = the installed a560df83 with the same cell on PID_カイ, md5 6495dbca):
+  - Kai as Caladrius (owner's Auto e5b3704b): 修理 is the first item of the unit menu; on Tobias it ran and the map came back.
+  - Kai as Blacksmith (test copy of the Auto save, md5 acce0f5e): 修理 shows once (class + person, no duplicate); it ran with the
+    usual repair scene.
+  - Eden put back afterwards: Person.bin a560df83, Auto e5b3704b, Global 7a033d1a, qt-config 814db475.
+- NOT tested: Credna himself (not in the Auto save); whether the forge hammer shows when Credna is not a Blacksmith; the
+  durability gain in these runs (Repair itself was tested on 12-11).
+
