@@ -14139,3 +14139,12 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   the Blacksmith class with this row (the class set has the same clip), ObeliskChamber.
 - package.sh release: rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems.
 - ORDER: data only; run after repair.py (AB_342MA_W0 must exist).
+
+## 2026-12-14: 2.0.0 test build released on GitHub (owner: "can you release to git as 2.0.0 test build? for changelog compare it to the last release")
+- README: version "2.0.0 test", new "Class commands" section (one row per command; class names only where they were checked in
+  the data scripts or the owner's own lists, otherwise "e.g."). Player changelog release/changelog_2.0.0-test.md, compared with
+  v1.9.9g (commit 5c0bcea..HEAD).
+- p1rec/package.sh: the version read from the README may end in " test" (zip "Tinkys FW Overhaul v2.0.0 test.zip"). Previous
+  line: V=$(grep -m1 -o 'Version: [0-9.]*[a-z]*' $SRC/README.md | cut -d' ' -f2).
+- GitHub release v2.0.0-test, marked as a pre-release, built from this commit (IPS 56467a2a, Person.bin 8bbced7e, Skill.bin 8f984c9d, Job.bin 4b00a4a5, AnimSet.bin 4354aec9, AssetTable.bin 901dc779 in out143). README and the player changelog also list Rev Up for Light Cavalry, Soar + Channel for Badhbh Cath, Pray + Protect for The Trident, and Credna's Repair (any class with the hammering, not while mounted or flying).
+- package.sh release: rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems; zip 580762884 bytes.

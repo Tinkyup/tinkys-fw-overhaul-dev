@@ -86,15 +86,15 @@ New in 2.0.0. Each class path gets its own command in the unit menu.
 | **Riposte Stance** | Sword classes (e.g. Swordmaster, Shido, The Blade) | Until the unit's next phase, it takes half damage and gets Avo +10 and Crit +10. |
 | **War Cry** | Axe classes (e.g. Battlemaster, The Eternal) | Foes within 2 spaces get Atk -5 and Spd -25% until the unit's next phase, and they go after the unit. One War Cry per army each turn. |
 | **Duel** | Fist classes (e.g. War Monk) | Mark an adjacent foe. It and the unit can only attack each other until one falls. Hit, Crit and Avo +5 per turn, enemy phases included. |
-| **Protect** | Armored classes (e.g. Great Knight, Castle Knight, Cataphract, Guardian, Sentinel) | Pick an adjacent ally. Until your next phase, the unit steps in and takes the hits aimed at that ally, at half damage. |
+| **Protect** | Armored classes (e.g. Great Knight, Castle Knight, Cataphract, Guardian, Sentinel), The Trident | Pick an adjacent ally. Until your next phase, the unit steps in and takes the hits aimed at that ally, at half damage. |
 | **Aim** | Bow classes (e.g. Sniper, Bow Adept, Bow Knight, Forest Knight) | Hit +10 and one random effect on the unit's next attack: effective damage (25%), Immobilize (50%) or halved Spd (25%). Lost if the unit is hit first. |
-| **Channel** | Black magic classes (e.g. Druid, Ovate, Valkyrium, Troubadour, The Avatar) | Mag x2 for the unit's next magic attack. That attack uses 5 times as many tome uses. |
-| **Pray** | White magic classes (e.g. Seere, Wiseman, The Avatar) | Restores 30 HP to allies within 2 spaces. |
-| **Repair** | Blacksmith; Credna in any class | Restores 10 uses to an adjacent ally's equipped weapon (not magic). |
+| **Channel** | Black magic classes (e.g. Druid, Ovate, Valkyrium, Troubadour, The Avatar), Badhbh Cath | Mag x2 for the unit's next magic attack. That attack uses 5 times as many tome uses. |
+| **Pray** | White magic classes (e.g. Seere, Wiseman, The Avatar), The Trident | Restores 30 HP to allies within 2 spaces. |
+| **Repair** | Blacksmith; Credna in any class except while mounted or flying | Restores 10 uses to an adjacent ally's equipped weapon (not magic). |
 | **Dance** | Dancer | Now a command of its own in the unit menu. |
 | **Backstab** | Rogue, Ranger, Shadow Seeker, Trickster | The unit vanishes and foes can't target it. Its next attack is a guaranteed critical hit, halves the foe's Spd on hit, and takes the foe's weapon on a kill. |
-| **Soar** | Wing Soldier, Celestial Trooper | The unit flies high. Foes can't target it until its next phase, and it can't counter meanwhile. |
-| **Rev Up** | Armored Ornius Rider, Bardinger, Orichaldia, The Cavalier | Spd x1.25 and Mov +1 until the unit attacks. That attack gets Atk +1 for each space moved that turn. |
+| **Soar** | Wing Soldier, Celestial Trooper, Badhbh Cath | The unit flies high. Foes can't target it until its next phase, and it can't counter meanwhile. |
+| **Rev Up** | Armored Ornius Rider, Bardinger, Orichaldia, The Cavalier, Light Cavalry | Spd x1.25 and Mov +1 until the unit attacks. That attack gets Atk +1 for each space moved that turn. |
 | **Bau Cry** | Dragoon, Bau Lord | Confusion (no counterattacks) on foes in a cone in front of the unit. Trigger % = Str. |
 | **Dual Wield** | Caladrius, High Savant | Pick a weapon to equip, then a tome. On its next attack the unit strikes with the weapon, then casts that tome (1 use per cast). |
 
