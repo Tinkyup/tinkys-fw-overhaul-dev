@@ -19,7 +19,7 @@ sys.path.insert(0, '/home/claude/p1rec')
 from pathcmd3_common import *
 X = Build('baucryfx'); S = X.S
 assert X.sf[141] == '発動エフェクト'
-FX = {'SID_FW_竜哮': 'Bmap_Stratagem_Assault_1_3'}
+FX = {'SID_FW_竜哮': 'Onslaught_Bmap_SandWorm_Breath'}   # was Bmap_Stratagem_Assault_1_3 (12-14 morning)
 MO = {'SID_FW_竜哮': 'BmapArtsM'}
 assert X.sf[148] == 'BMAPモーション'
 for k, e in FX.items():

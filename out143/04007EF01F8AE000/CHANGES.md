@@ -13728,3 +13728,11 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   archer 126 -> 0). Neither smeared in the screenshots. The screenshots were about 0.5-1 s apart, so the last moment of each death
   was not covered: likely fixed by a850b45, NOT fully confirmed.
 - Restored afterwards: Item.bin 3a3b9920, qt-config eac8ef88; Auto 7b42e105 unchanged.
+
+## 2026-12-14 night: Bau Cry: the sand blast is back, the cone-skill motion kept (Skill.bin b81ba31a). Tested in Eden by me (test Job.bin 563f1dd6; nothing saved)
+- Owner: "the previous sand effect worked better and this new one only shows visual in the first row, use the previous sand one
+  while keeping the unit's animation".
+- p1rec/baucry_fx.py (same backup bak_baucryfx/; diff = the SID_FW_竜哮 row only): 発動エフェクト -> Onslaught_Bmap_SandWorm_Breath
+  again; BMAPモーション stays BmapArtsM (the motion from the previous entry).
+- Seen in Eden (佩佩, on the bridge of 潮畔废屋): a sand cloud covers the whole cone. NOT clearly seen: the unit's own motion
+  (screenshots ~0.5 s apart). The earlier note that the sand pack is not loaded on every map still applies (not traced).
