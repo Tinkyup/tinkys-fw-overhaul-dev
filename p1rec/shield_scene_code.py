@@ -112,6 +112,10 @@ SIDE = 6.0   # 2026-12-13 eve (owner: "What if Tobias was guarding a melee ally?
 #  the ally goes back BACK and SIDE to the side (perpendicular (-dz, dx) of the ally-to-foe direction), so her own run to the foe and the
 #  foe's run to the guard pass beside him. 2026-12-13 log (fight 2): straight back 10 the ally was held at 6.6 (x 50.93, pin 47.5;
 #  something clamps the position, not traced), and the guard's own tile was on that line.
+SIDEMAX = 7.5   # 2026-12-14 (owner video 15-42, 64-65 s: "an enemy bow user is hitting tobias which is outside of the camera"): the side step
+#  only when the foe is next to the ally (distance <= 7.5, a tile is 5.0); a foe further away (bow, magic) cannot be met by a melee
+#  ally's run, and with the ally 6 to the side the scene's framing (foe to ally) left the guard at the screen's edge. Then the ally
+#  goes straight back, on the line foe - guard - ally.
 BACK = 6.0   # 2026-12-13 eve: 6 back + 6 to the side (8.5 from the spot); was 10.0 straight back.
 _BACK_OLD = 10.0   # 2026-12-13 owner: "the ally is in the back by 10 spaces" (was 5.0); 2026-12-12 owner: "leave at least 3 units space"; 3.0 tested (log: ally held 3 back), but a mounted guard still overlapped the ally on screen, so one tile (5.0)
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
@@ -329,11 +333,11 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'mov w12,#3', 'sub w12,w12,w17', 'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{MPJ}',
       'ldp s20,s21,[x10,#0x28]', 'ldp s22,s23,[x12,#0x28]', 'fsub s22,s22,s20', 'fsub s23,s23,s21',
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
-      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]',
+      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'fmov s24,s16',
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
       'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
-      'ldp s22,s23,[x16,#0x30]', 'fmov s18,#%s' % SIDE, 'fmsub s20,s18,s23,s20', 'fmadd s21,s18,s22,s21',
+      'ldp s22,s23,[x16,#0x30]', 'fmov s18,#%s' % SIDE, 'fmov s19,#%s' % SIDEMAX, 'fcmp s24,s19', 'b.le {MPS}', 'fsub s18,s18,s18', ('L', 'MPS'), 'fmsub s20,s18,s23,s20', 'fmadd s21,s18,s22,s21',
       'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + FACE(False) + ['b @0x108964c',
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,

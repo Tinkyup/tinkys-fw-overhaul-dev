@@ -13641,3 +13641,15 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - The --log build does not assemble at the moment (0x1500000-0x1600000 is full with the log hooks; the shipped build is fine).
 - Code script order unchanged: warcry_taunt, repair_hammer, channel_uses, duel_code, shield_scene_code, warcry_hit, skill_limit,
   stance_idle, closeup_stance, skill_limit. Overlap check 0 / 0 / 0; package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-14: guard fights: the ally steps straight back when the foe attacks from range (IPS 33392bff). Tested in Eden (one archer fight)
+- Owner, 15:42 video: "there is also a case where an enemy bow user is hitting tobias which is outside of the camera". Frames
+  63.5-67.5 s: the archer's shot showed NO DAMAGE on the guard at the left edge of the screen; the scene framed the archer and the
+  guarded ally, who stood 6 back and 6 to the side of the guard's spot (SIDE, added 2026-12-13 eve so that a melee ally's run to the
+  foe passes beside the guard).
+- Fix (shield_scene_code.py MPL, SIDEMAX = 7.5): the side step is used only when the foe is next to the ally (distance <= 7.5; a tile
+  is 5.0). A foe further away (bow, magic, a melee ally cannot run to it) gets the ally straight back, on the line foe - guard - ally.
+  The camera code itself was NOT traced; this changes where the ally stands, not the camera.
+- Eden test (IPS 33392bff, Tobias guarding Sophia, enemy phase 1): bandit (melee) fight as before (ally to the side); archer fight:
+  Tobias and Sophia both in view behind the archer (one screenshot of a short fight, so only partly seen).
+- package.sh release rc 0, 4 x "problems [] 0". Overlap check 0 / 0 / 0.
