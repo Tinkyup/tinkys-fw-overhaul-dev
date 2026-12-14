@@ -13901,4 +13901,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   - NOT tested: High Savant's foot / horse bodies (999/998 MA|FA, MG|FG rows). Not changed: the combat forecast still shows the
     weapon's damage for every strike (the real fight uses the tome's damage on the 2nd / 4th).
 - Ship IPS 106102d0 (built twice, same md5); ovl 0 / 0 / 0 between duel, shield and stance written.json.
+- Ship build re-checked in Eden (106102d0 + AnimSet 0c728916, no log lines; fresh boot, 双持 turn 1, Kai's lance on the 勇士
+  turn 2): 221 -> 191 (lance), cast pose then 191 -> 157 (tome), foe missed, then two more strikes; the fight ended back on the map,
+  no hang. Installed: Eden and ObeliskChamber IPS 106102d0, AnimSet.bin 0c728916. Eden qt-config back to eac8ef88, Auto e5b3704b.
 - package.sh release: rc 0, 4 x "problems [] 0".
