@@ -334,12 +334,12 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
       'ldp s22,s23,[x16,#0x30]', 'fmov s18,#%s' % SIDE, 'fmsub s20,s18,s23,s20', 'fmadd s21,s18,s22,s21',
-      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('p', True, SETF) + ['mov x8,x16', 'mov x16,x15'] + WALK('a', True, SETF) + ['mov x16,x8'] + FACE(False) + ['b @0x108964c',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + FACE(False) + ['b @0x108964c',
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
-      ('L', 'MA'), 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x10,[x9,#8]', 'cmp x10,x16', 'b.ne {MPJ}',
-      'adrp x10,%#x' % (PLG & ~0xfff), 'ldr w10,[x10,#%#x]' % (PLG & 0xfff), 'cbz w10,{MPJ}'] + (['adrp x11,%#x' % (CNT & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT & 0xfff), 'tst w12,#7', 'b.ne {MAs}'] + LG('A', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w13,[x0,#0x28]']) + ['adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), ('L', 'MAs')] if LOGON else []) + ['ldr d16,[x9]', 'str d16,[x16,#0x28]', 'b {MPJ}']   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
+      ('L', 'MA'), 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x10,[x9,#8]', 'cmp x10,x16', 'b.ne {%s}' % ('MB' if LOGON else 'MPJ'),
+      'adrp x10,%#x' % (PLG & ~0xfff), 'ldr w10,[x10,#%#x]' % (PLG & 0xfff), 'cbz w10,{MPJ}'] + (['adrp x11,%#x' % (CNT & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT & 0xfff), 'tst w12,#7', 'b.ne {MAs}'] + LG('A', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w13,[x0,#0x28]']) + ['adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), ('L', 'MAs')] if LOGON else []) + ['ldr d16,[x9]', 'str d16,[x16,#0x28]', 'b {MPJ}'] + ([('L', 'MB'), 'adrp x10,%#x' % (PLG & ~0xfff), 'ldr w10,[x10,#%#x]' % (PLG & 0xfff), 'cbz w10,{MPJ}', 'ldr w10,[x0,#0x28]', 'cmp w10,#1', 'b.ne {MPJ}'] + LG('B', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x0,#0x28]', 'ldr w13,[x0,#0x40]']) + ['b {MPJ}'] if LOGON else [])   # the window 0x1000000-0x1400000 is full: C2 goes to its own window
 C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
       'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'adrp x17,%#x' % (PIN & ~0xfff), 'str xzr,[x17,#%#x]' % ((PIN + 8) & 0xfff),
@@ -388,6 +388,17 @@ C4 = [('L', 'HAP'), 'stp xzr,xzr,[x20]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w1
        'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HAPo}', 'ldr x11,[x21]', 'cbz x11,{HAPo}',
        'add w10,w10,#2', 'mov w12,#0x18', 'umaddl x11,w10,w12,x11', 'ldr x12,[x11,#0x28]', 'cbz x12,{HAPo}', 'mov x19,x12',
        ('L', 'HAPo'), 'b @0x10aed1c']
+# 2026-12-14 (owner video 15-42: melee foes "running in place" during guarding). Traced in Eden with log builds (FWB / FWW / FWS / FWR):
+#  1. the foe's run mover moved its character each frame, but its model stayed on the map tile and 0x108D4E0 (per frame: character <-
+#     model, update, model <- character) put the character back: the map units of a marked scene had no bit 27 (the map keeps a unit
+#     without it on its tile; 0x7C0F4C sets it on every unit for the game's own map battles). MPL now sets bit 27 on every unit
+#     (WALK all, like 0x7C0F4C; HZ already clears it on all units). Log after the fix: the foe ran 27.5,127.5 -> 29.03,129.12.
+#  2. there it stopped: game::combat::CombatCharacterObserver (vtable 0x204C368, update 0x1120C70) with scene flag 0x40 (0x1120E08,
+#     the dungeon guard set-up our marker turns on) keeps each main character at least 5.5 + both radii from the opposing main
+#     character (0x1120F64 -> 0x1121048: push out to that distance), here the pinned ally (7.6 away). HOB at 0x1120E0C: in a marked
+#     scene the 0x40 bit is ignored there, so the observer runs its ordinary map-battle rule. Read from the code; tested in Eden 2026-12-14.
+chk(0x1120e08, 'ldrb w10, [x9, #0x70]'); chk(0x1120e0c, 'and w10, w10, #0x40'); chk(0x1120e10, 'fcmp s0, s2')
+C4 += [('L', 'HOB'), 'and w10,w10,#0x40', 'ldr w11,[x9,#0x74]', 'and w11,w11,#0x80000000', 'cbz w11,{OBo}', 'mov w10,#0', ('L', 'OBo'), 'b @0x1120e10']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
 _h0 = C.index(('L', 'HD')); _h1 = C.index(('L', 'D0')) + 3; assert C[_h1 - 1] == 'b @0x11297fc'
@@ -400,8 +411,23 @@ if LOGON:
     chk(0x107eb1c, 'str s0, [x19, #0x2c]'); chk(0x107eb20, 'ldp s4, s5, [x8, #0x28]')
     C4 += [('L', 'HRL'), 'str s0,[x19,#0x2c]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{HRo}',
            'adrp x11,%#x' % (CNT2 & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT2 & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT2 & 0xfff),
-           'tst w12,#3', 'b.ne {HRo}', 'ldr w10,[x8,#0x28]', 'ldr w11,[x8,#0x2c]', 'ldr w12,[x19,#0x20]', 'fmov w13,s0', 'mov w9,#0x52', 'bl {LOG}',
+           'tst w12,#3', 'b.ne {HRo}', 'ldr w10,[x8,#0x28]', 'ldr w11,[x8,#0x288]', 'ldr w12,[x8,#0x2a0]', 'fmov w13,s0', 'mov w9,#0x52', 'bl {LOG}',
            ('L', 'HRo'), 'b @0x107eb20']
+    # 2026-12-13 night trace 3: who puts the runner back? HSY at 0x1087440 (model -> character sync, a leaf): caller, char x, model x,
+    #  mover state; HMV at 0x1089724 (just after the run mover's position write): char x, z, delta x (s1 - old)
+    chk(0x1087440, 'ldr x8, [x0, #0x50]'); chk(0x1089724, 'ldr w8, [x19, #0x2c]')
+    TR3 = False   # trace 3 hooks (HSY / HMV): answered (0x108D4E0's model -> character sync puts the runner back); off to free C4 space
+    if TR3: C4 += [('L', 'HSY'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{SYo}', 'ldr w10,[x0,#0x288]', 'cmp w10,#1', 'b.ne {SYo}',
+           'ldr x8,[x0,#0x58]', 'cbz x8,{SYo}', 'ldr x8,[x8,#8]', 'cbz x8,{SYo}', 'mov x15,x30', 'mov x10,x30', 'ldr w11,[x0,#0x28]', 'ldr w12,[x8,#0x130]', 'ldr w13,[x0,#0x288]', 'mov w9,#0x53', 'bl {LOG}', 'mov x30,x15',
+           ('L', 'SYo'), 'ldr x8,[x0,#0x50]', 'b @0x1087444',
+           ('L', 'HMV'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{MVo}', 'ldr w10,[x20,#0x28]', 'ldr w11,[x20,#0x2c]', 'fmov w12,s1', 'fmov w13,s0', 'mov w9,#0x56', 'mov x15,x30', 'bl {LOG}', 'mov x30,x15',
+           ('L', 'MVo'), 'ldr w8,[x19,#0x2c]', 'b @0x1089728']
+    chk(0x108da0c, 'b #0x108da14'); chk(0x108da78, 'b #0x108da80')
+    TR4 = False   # trace 4 hooks (HW0 / HW1): answered (the model did take the character's position; the map put it back); off to free C4 space
+    for _n, _r in (('W0', 0x108da14), ('W1', 0x108da80)) if TR4 else ():   # after the model <- character write of scene slot entries 0 / 1 (0x108d4e0)
+        C4 += [('L', 'H' + _n), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{%so}' % _n, 'ldr w10,[x20,#0x288]', 'cmp w10,#1', 'b.ne {%so}' % _n,
+               'ldr x8,[x20,#0x58]', 'cbz x8,{%so}' % _n, 'ldr x8,[x8,#8]', 'cbz x8,{%so}' % _n, 'ldr w10,[x20,#0x28]', 'ldr w11,[x8,#0x130]', 'ldr w12,[x8,#0x138]', 'ldr w13,[x20,#0x2c]', 'mov w9,#0x57', 'bl @%#x' % labels3['LOG'],
+               ('L', _n + 'o'), 'b @%#x' % _r]
     C4 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C4]   # 2026-12-13 eve: HD with its ORIG path did not fit in 0x1000000-0x1100000 (nor beside HAP): own window 0x800000-0x900000 (no script in the code ORDER uses it; 16 free gaps, 2026-12-13)
 GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)
 GA5 = fwsw.make_gaps2(gapasm)(0x800000, 0x900000); labels5, code5 = GA5.assemble(C5); assert not set(code5) & (set(code3) | set(code4))   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
@@ -423,7 +449,10 @@ for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x112
     assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
 if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
 assert cover(0x10aed18) is None; code[0x10aed18] = b(0x10aed18, labels['HAP'], False)
+assert cover(0x1120e0c) is None; code[0x1120e0c] = b(0x1120e0c, labels['HOB'], False)
 if LOGON: assert cover(0x107eb1c) is None; code[0x107eb1c] = b(0x107eb1c, labels['HRL'], False)
+if LOGON:
+    for _s, _l in (((0x1087440, 'HSY'), (0x1089724, 'HMV')) if TR3 else ()) + (((0x108da0c, 'HW0'), (0x108da78, 'HW1')) if TR4 else ()): assert cover(_s) is None, hex(_s); code[_s] = b(_s, labels[_l], False)
 for n, site in enumerate((0x10b2848, 0x10b28f4, 0x10b29ac)):
     assert cover(site) is None; code[site] = b(site, labels['HP%d' % n], False)
 for a, x in code.items():

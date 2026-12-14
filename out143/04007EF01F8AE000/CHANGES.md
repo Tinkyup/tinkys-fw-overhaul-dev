@@ -13602,3 +13602,26 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   a pre-placed scene.
 - Code space: the log build with duel_code.py --slog no longer fits (0x1500000 window); log builds now use duel_code.py without
   flags and shield_scene_code.py --log. Shipped IPS dda6c6b6 (twice, same md5); package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-14: guard fights: melee foes run up to the guard (IPS 09b279af, log build 63d82ff1). Tested in Eden (log build)
+- Owner, 15:42 video: "the melee enemies still don't run up to the guarder ... they are running in place".
+- Traced in Eden with log builds (shield_scene_code.py --log, lines FWB / FWW / FWS / FWR; logs on the PC:
+  user/log/eden_log_trace*_*.txt, eden_log_walkfix_0020.txt):
+  1. The foe's run mover (ActionApproach start 0x107E714 -> 0x10892A0, update 0x1089660) moved its character every frame, but each
+     frame 0x108D4E0 (character <- model 0x1087440, update, model <- character 0x1087580) put it back: the model did take the new
+     position (FWW), and by the next frame it was on the map tile again. The map units of a guard scene had no bit 27 of +0x1A0
+     (the game's own map battles set it on every unit, 0x7C0F4C; HZ already clears it on every unit when the scene ends).
+     Fix: MPL (the pre-place step) sets bit 27 on every unit (was: the guard and the ally only).
+  2. Then the foe ran about 2.2 and stopped: game::combat::CombatCharacterObserver (vtable 0x204C368, update 0x1120C70) with scene
+     flag 0x40 (the dungeon guard set-up that the guard scene marker turns on) keeps each main character at least 5.5 + both radii
+     from the opposing main character, here the guarded ally (stopped 7.6 from her). Fix: HOB at 0x1120E0C ignores the 0x40 bit
+     there in a marked scene, so the observer uses its ordinary map-battle rule.
+  Nothing is unit-, class- or map-specific (marker = any Guard-command scene).
+- Eden test (log build 63d82ff1, Tobias guarding Sophia, enemy phase 1): the axe bandit ran up to Tobias and struck him (MISS shown
+  on him); FWR, third fight: the runner went 22.2 -> 25.5 toward the guard at 27.5 and struck at the stop radius. The archer's
+  shot showed NO DAMAGE on Tobias in view.
+- Log hooks added (--log only): FWB (run mover entry), FWR now logs mover state / time; trace hooks HSY / HMV / HW0 / HW1 kept behind
+  TR3 / TR4 = False (they answered the question; off to free code space).
+- Still open from the 15:42 video: enemy HP bar not moving on the ally's counter, a fallen enemy model stretched, Backstab v2 not yet
+  checked in game.
+- Shipped IPS 09b279af; package.sh release rc 0, 4 x "problems [] 0". Overlap check 0 / 0 / 0.
