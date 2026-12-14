@@ -13743,3 +13743,13 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   bak_stanceidle/written.json. The IPS with this change is in the Backstab commit below (one full code run, IPS 85c6aa3b).
 - Seen in Eden: Dante stands in the normal pose with the Channel aura after using it. Not changed: the R3 close-up clips of the
   12-13 entry (not checked in this round).
+
+## 2026-12-14 night: Duel: voice line in the fight (duel_voice_code.py, new). NOT tested in game (no sound in my Eden checks)
+- Owner: "duel - still no voiceline like war cry???? it should be simple since you made it for war cry".
+- Read (main.mem): the combat action start 0x10F77F0 (ActionRazeBlaze, vtable 0x20495F0 slot 5) plays the scene skill's 演出ボイス
+  through 0x10B0500 only when the action's motion hash is jh('BlazeArts1'..'3') (check at 0x10F7958..0x10F7964).
+  Duel (SID_FW_決闘) has 戦闘モーション '計略'.
+- p1rec/duel_voice_code.py (new; base bak_duelvoicecode/base.ips, records bak_duelvoicecode/written.json): 0x10F7964 'b.hi' -> DV:
+  BlazeArts range as before; else if the motion hash is jh('計略') and the skill's 選択方法 is 1, take the voice path too.
+- NOT verified: that Duel's fight runs through this action at all (not traced), and the sound itself (I cannot hear Eden).
+- ORDER: after closeup_stance_code.py, then blocked_code.py, then skill_limit_code.py.
