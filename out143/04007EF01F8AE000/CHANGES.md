@@ -13736,3 +13736,10 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   again; BMAPモーション stays BmapArtsM (the motion from the previous entry).
 - Seen in Eden (佩佩, on the bridge of 潮畔废屋): a sand cloud covers the whole cone. NOT clearly seen: the unit's own motion
   (screenshots ~0.5 s apart). The earlier note that the sand pack is not loaded on every map still applies (not traced).
+
+## 2026-12-14 night: Channel: normal idle stance after use (stance_idle_code.py). Tested in Eden by me (test Job.bin 563f1dd6; nothing saved)
+- Owner: "channel - reset the animation stance, just normal idle is fine".
+- p1rec/stance_idle_code.py: SID_[e]FW_集中[効果] taken out of the GI stance list (the other entries unchanged). Records in
+  bak_stanceidle/written.json. The IPS with this change is in the Backstab commit below (one full code run, IPS 85c6aa3b).
+- Seen in Eden: Dante stands in the normal pose with the Channel aura after using it. Not changed: the R3 close-up clips of the
+  12-13 entry (not checked in this round).

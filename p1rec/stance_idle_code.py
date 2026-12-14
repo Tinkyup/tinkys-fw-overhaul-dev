@@ -52,7 +52,7 @@ chk(0x81f600, 'ldr w8, [x20, #0x1c4]'); chk(0x81f604, 'add x0, x19, #0x6d0'); ch
 chk(0x6e0f60, 'mov x0, x19'); chk(0x6e0f64, 'bl #0x6cf3b0'); chk(0x8200c4 - 0x4c, 'ldr w8, [x8, #0x78]')
 C = [('L', 'GI')]                                  # frame of 0x81F560: sp+0..0xB free; x19 unit, x20 table
 for n, (k, tgt) in enumerate((('SID_[e]守備の構え[効果]', 'g'), ('SID_[e]魔盾の構え[効果]', 'g'), ('SID_[e]FW_城壁の構え[効果]', 'g'), ('SID_[e]FW_リポストの構え[効果]', 'g'),
-                               ('SID_[e]FW_集中[効果]', 'c'), ('SID_[e]FW_双持[効果]', 'p'), ('SID_[e]FW_狙い[効果]', 'a'))):
+                               ('SID_[e]FW_双持[効果]', 'p'), ('SID_[e]FW_狙い[効果]', 'a'))):   # Channel removed 2026-12-14 (owner: "reset the animation stance, just normal idle is fine")
     C += mov64(8, fnv(k)) + ['str x8,[sp]', 'str wzr,[sp,#8]', 'add x0,sp,#8', 'mov x1,sp', 'bl @0x849560', 'ldr w8,[sp,#8]', 'and w8,w8,#0x7fff', 'cbz w8,{n%d}' % n, 'str w8,[sp,#8]',
           'add x0,x19,#0x6d0', 'add x1,sp,#8', 'bl @0x8534f0', 'and w0,w0,#1', 'cbnz w0,{%s}' % tgt, ('L', 'n%d' % n)]
 C += ['ldr w8,[x20,#0x1c4]', 'b @0x81f604', ('L', 'g'), 'movz w0,#0x9ec9', 'movk w0,#0x6c4e,lsl #16', 'b @0x81f630',
