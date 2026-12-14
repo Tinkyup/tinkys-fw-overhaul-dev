@@ -40,7 +40,7 @@ python3 /home/claude/p1rec/check_class_abilities.py $P/Mods/romfs
 python3 /home/claude/p1rec/skill_loop_check.py $P/Mods/romfs   # a 必要 / 無効スキル loop crashes the game
 python3 /home/claude/p1rec/format_check.py $P
 python3 /home/claude/p1rec/oc_sites_check.py $P
-V=$(grep -m1 -o 'Version: [0-9.]*[a-z]*' $SRC/README.md | cut -d' ' -f2)
+V=$(grep -m1 -oP 'Version: \K[0-9.]+[a-z]*( test)?' $SRC/README.md)
 if [ "$1" = release ]; then T="v$V"; else T="v${V} wip"; fi
 rm -f $OUT/*.zip
 (cd $ONE && zip -qr "$OUT/Tinkys FW Overhaul ${T}.zip" 04007EF01F8AE000)
