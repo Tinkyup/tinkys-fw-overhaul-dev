@@ -701,7 +701,7 @@ NEWE = [('L', 'DWS'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), '
 #  SD+0x40 (Attack1 / 2 / 3 / AttackR; 0x107EFCC -> 0x1097FC0); SD+8 = the attacking side (0 = the unit that started the fight),
 #  SD+0x30 = the previous strike's SD (a list of the fight's strikes; first = 0). Seen: strike data in order 0,0,1,0,0 with damage
 #  30, 34 (the magic strike), 0, 30, 34. DWC at 0x107ECE4 ('ldr x20, [x0, #0x18]', redone): when DWF is set, SD+8 is 0, the hash
-#  is Attack1 / 2 / 3 / C / R and an odd number of earlier side-0 strikes are in the list (the strikes DWD makes magic: its 2nd,
+#  is Attack1 / 2 / 3 / R (not C, see DWC crit below) and an odd number of earlier side-0 strikes are in the list (the strikes DWD makes magic: its 2nd,
 #  4th), SD+0x40 = AttackM2. dw_cast.py fills AttackM2 of the Dual Wield classes' weapon sets with their tome cast. Uses x14-x17
 #  (not yet set at that point of the function).
 def H31(t):
@@ -710,9 +710,12 @@ def H31(t):
     return h
 assert H31('Attack1') == 0x3af772c9 and H31('AttackM2') == 0x23f6e9ed
 _AH = lambda r, n: ['movz %s,#%#x' % (r, H31(n) & 0xffff), 'movk %s,#%#x,lsl #16' % (r, H31(n) >> 16)]
+# DWC crit (2026-12-14, owner: "When Dual wield second hit is a critical, there is no animation and the battle stalls"): a critical
+#  asks for AttackC; swapping it for AttackM2 (a plain cast) stalled the scene. AttackC is now left alone, so a critical tome strike
+#  plays the weapon's critical (its damage is still the tome's, DWD).
 NEWE += [('L', 'DWC'), 'ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCo}', 'cbz x20,{DCo}',
          'ldr w17,[x20,#8]', 'cbnz w17,{DCo}', 'ldr w17,[x20,#0x40]'] + _AH('w16', 'Attack1') + ['sub w17,w17,w16', 'cmp w17,#0x21', 'b.hi {DCo}',
-         'mov x16,#1', 'lsl x16,x16,x17', 'movz x17,#7', 'movk x17,#4,lsl #16', 'movk x17,#2,lsl #32', 'tst x16,x17', 'b.eq {DCo}',
+         'mov x16,#1', 'lsl x16,x16,x17', 'movz x17,#7', 'movk x17,#0,lsl #16', 'movk x17,#2,lsl #32', 'tst x16,x17', 'b.eq {DCo}',   # 2026-12-14: AttackC (bit 0x12) no longer (was #4,lsl #16; the word stays so later lists keep their gaps): a critical keeps its own clip
          'mov x16,x20', 'mov w15,#0', 'mov w14,#64',
          ('L', 'DCl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DCd}', 'subs w14,w14,#1', 'b.eq {DCo}', 'ldr w17,[x16,#8]', 'cbnz w17,{DCl}', 'add w15,w15,#1', 'b {DCl}',
          ('L', 'DCd'), 'and w15,w15,#1', 'cbz w15,{DCo}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]',

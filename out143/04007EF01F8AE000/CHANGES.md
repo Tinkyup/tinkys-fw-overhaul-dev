@@ -13930,3 +13930,23 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   - The enemy phase after it: fights with their usual voice calls (Attack / Damage / Critical), no hang.
 - Installed: Eden and ObeliskChamber IPS 54e40f54. Eden Job.bin back to 88810cf6, qt-config eac8ef88, Auto e5b3704b.
 - package.sh release: rc 0, 4 x "problems [] 0".
+
+## 2026-12-14 midday: Dual Wield: a critical tome strike no longer stalls the fight (IPS 42c314ec). Tested in Eden by me
+- Owner: "When Dual wield second hit is a critical, there is no animation and the battle stalls due to system not able to hook to a
+  critical animation".
+- Cause (read in duel_code.py's DWC, 12-14 morning): DWC swapped the clip hash to AttackM2 when the 2nd / 4th strike's clip was
+  Attack1/2/3/R **or C**. A critical asks for AttackC; swapping it for AttackM2 (a plain cast clip) left the scene with no critical
+  clip to run.
+- p1rec/duel_code.py DWC: the clip mask no longer includes AttackC (bit 0x12): 'movk x17,#4,lsl #16' -> 'movk x17,#0,lsl #16' (the
+  word stays so later lists keep their gaps). A critical 2nd / 4th strike now plays the weapon's own critical clip; its damage is
+  still the tome's (DWD). Non-critical 2nd / 4th strikes still play the cast (AttackM2). Nothing unit-, class- or map-specific.
+  Previous version /tmp/duel_code.pre_nocrit.py (not kept). Ship IPS 42c314ec differs from 54e40f54 by that one word (0x178DF2C);
+  ovl 0 / 0 / 0. Code script order unchanged.
+- Tested in Eden by me (ship IPS 42c314ec, no log lines; owner's Auto save e5b3704b, Part 3 bandit map, nothing saved; a test
+  Item.bin ef1ec8e5 with 必杀 100 on all 索雷尔之辉枪 and all tomes, Eden only): 双持 on Kai turn 1, Kai's lance on the 勇士 turn 2,
+  forecast 必杀 100% on both rows. 221 -> 131 (lance, 60 x 1.5), 2nd strike 131 -> 29 (tome, 68 x 1.5, critical, played a clip and
+  went on), 3rd strike 29 -> 0; the fight ended, EXP screen, back on the map, no hang.
+  - NOT tested: a critical on the 4th strike (the foe died on the 3rd). It goes through the same check.
+- Installed: Eden and ObeliskChamber IPS 42c314ec. Eden Item.bin back to 3a3b9920, Job.bin 88810cf6, qt-config back to the owner's
+  814db475 (Eden had been switched to keyboard input for the test while the owner's controller was connected), Auto e5b3704b.
+- package.sh release: rc 0, 4 x "problems [] 0".
