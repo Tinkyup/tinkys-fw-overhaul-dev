@@ -13714,3 +13714,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   NOT checked: sound; maps where no unit has an Assault gambit (whether StratagemBmapAssault is always loaded is not traced).
 - Not changed: War Cry and Duel also use BMAPモーション '計略'.
 - package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-14: guard fights: the stretched dying foe (owner's 15:42 video, 50-55 s). Eden check, no file changed
+- Owner, 15:42 video: "one case of enemy model being stretched when fallen" (owner 12-14: at 50-55 s). Frames: the archer Sophia's
+  counter kills (8 HP, 63 damage, Tobias guarding) smears out sideways over about 1.3 s (52.3-53.6 s) into a long flat shape with
+  ghost copies, behind Tobias. (I first pointed at a knockdown at 73 s; that was the wrong fall.)
+- That video was made with IPS dda6c6b6, before a850b45 (MPL sets bit 27 of +0x1A0 on every unit in a marked scene; before, only the
+  guard and the ally). The trace for that fix showed that without bit 27 the map puts a foe's model back on its tile every frame
+  (0x108D4E0) while the scene moves it. Inferred, NOT traced: the dying foe's motion fought that pin the same way, and the frame-to-frame
+  jump between the two positions is what the renderer smeared.
+- Eden check (IPS 03f50879 = current, test-only Item.bin 524fbc63 with tome / attack-staff 威力 200 so the counter kills; owner's
+  save, nothing saved; Tobias guarding Sophia, enemy phase 3): two foes killed by Sophia's counter in guard fights (axe bandit 119 -> 0,
+  archer 126 -> 0). Neither smeared in the screenshots. The screenshots were about 0.5-1 s apart, so the last moment of each death
+  was not covered: likely fixed by a850b45, NOT fully confirmed.
+- Restored afterwards: Item.bin 3a3b9920, qt-config eac8ef88; Auto 7b42e105 unchanged.
