@@ -13683,3 +13683,14 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   and the legion models [+0x110] back to 1.0; a hook at the end of UpdateAlpha (0x8213A0) to raise the fader after the vanish fade
   (no visible change). What draws the pentagon is NOT traced (possibly part of the body model, not verified).
 - Overlap check 0 / 0 / 0. package.sh release rc 0, 4 x "problems [] 0".
+
+## 2026-12-14: Backstab: shadow smoke when the hidden unit reappears (IPS 03f50879). Tested in Eden by me (test Job.bin 563f1dd6; nothing saved)
+- Owner: "make reappearing effect for backstab".
+- p1rec/duel_code.py AEH at 0x7641A0 (runs when a unit's action ends; unit = 0x6EC380([0x220D168]+8); entry 'pacibsp', then
+  'sub sp, sp, #0xc0', redone at the end): if that unit is REV (the Backstab holder BSV showed for its attack), REV is cleared and
+  Bmap_BrazeArts_ShadowBladeA_Start (the vanish smoke) plays on it through 0x96D920 with the phase proc (PHG). Own block AEB.
+- Tried and removed (nothing seen in Eden): the same effect in BSV (before the battle scene, which covers it) and in SHW (0x820500).
+- Seen in Eden: Dante, hidden by Backstab, attacks a thief (kill, battle animation on); back on the map a dark smoke puff plays on her
+  for about 2 s, then she stands normally. (A first run looked like nothing because the screenshots were 1.5 s apart.)
+- NOT checked: sound; a Backstab attack that does not kill; map-animation combat (battle animation off).
+- Overlap check 0 / 0 / 0.

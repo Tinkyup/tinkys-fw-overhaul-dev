@@ -514,7 +514,8 @@ NEWF += [('L', 'SQ1'), 'adrp x9,%#x' % GP, 'str x0,[x9,#%#x]' % (SQP & 0xfff), '
 REV = 0x22b3fc8; assert REV >= 0x22b3fb0 + 0x18 and REV + 8 <= 0x22b4000 and REV & ~0xfff == GP
 NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}',
       'adrp x9,%#x' % GP, 'str x19,[x9,#%#x]' % (REV & 0xfff)] + \
-      _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BVo')] + _E
+      _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + \
+      [('L', 'BVo')] + _E
 # GHOST (2026-12-13, owner: "backstab - if you make unit completely [in]visible it should have some marker so the player still can
 #  select the unit"): after FXP's phase-start hide of a Backstab holder of the player's army (army 0), its model's alpha is set to
 #  0.35 through the same call the hide uses (0x76E9D0's immediate path: [unit+0x98] vtable +0x18 (obj, s0 = s1 = alpha)), so the
@@ -772,7 +773,7 @@ PHB = [('L', 'PHX')] + _P + ['mov x19,x0', 'cbz x19,{PXo}', 'ldrb w20,[x1]', 'ld
          ('L', 'PXg')] + (['ldr w11,[sp,#0x50]', 'cbz w11,{PXo}', 'mov x10,x19', 'mov w12,w20', 'ldrsh w13,[x19,#0x1ec]', 'mov w9,#0x72', 'bl {LOG}'] if (SLOG and LOGON) else []) + [
          ('L', 'PXo')] + _E
 # SHWB (2026-12-13): own window 0x1500000.. (0x600000.. NEWF and 0x1600000.. C2 are full); with --log, C0's words there are skipped
-SHWB = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in SHWB])
+SHWB = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']).replace('{PHG}', '@%#x' % labelsN['PHG']) for x in SHWB])
 if LOGON: SHWB = _f(SHWB)
 GAS = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); GAS.G = [g for g in GAS.G if not any(g <= x < g + 4 * GAS.cap[g] for x in code0)]
 labelsS, codeS = GAS.assemble(SHWB); assert not set(codeS) & set(code0); code0.update(codeS); labelsN.update(labelsS)
@@ -821,8 +822,20 @@ SDB = [('L', 'SHD'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,
        ['cbnz w10,{SDo}'] + _hdS(BSE_N, 1) + ['cbz w1,{SDo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{SDo}',
         'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'b @0x80dbac',
         ('L', 'SDo'), 'ldr s0,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'ldr x0,[x19,#0x20]', 'b @0x80db8c']
+# AEH (2026-12-14, owner: "make reappearing effect for backstab"): the fight that reveals a Backstab holder (BSV, REV) is shown in the
+#  battle scene, so an effect played when BSV shows it is not seen (Eden: tried at BSV and at 0x820500, nothing on the map after the
+#  fight). 0x7641A0 is the step run when a unit's action ends (CHANGES 2026-12-08; unit = 0x6EC380([0x220D168] + 8)). At its entry
+#  ('pacibsp', redone at the end): when that unit is the one BSV revealed (REV), REV is cleared and Bmap_BrazeArts_ShadowBladeA_Start
+#  plays on it through 0x96D920(proc, &name, unit) (as 0x76E9D0's proc path at 0x76EBC8), parented to the phase proc (PHG).
+AEB = [('L', 'AEH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'str x19,[sp,#0x20]', 'adrp x8,0x220d000',
+       'ldr x0,[x8,#0x168]', 'cbz x0,{AEo}', 'add x0,x0,#8', 'ldrb w9,[x0]', 'cbz w9,{AEo}', 'bl @0x6ec380', 'mov x19,x0', 'cbz x19,{AEo}',
+       'adrp x9,%#x' % GP, 'ldr x8,[x9,#%#x]' % (REV & 0xfff), 'cmp x8,x19', 'b.ne {AEo}', 'str xzr,[x9,#%#x]' % (REV & 0xfff),
+       'bl {PHG}', 'cbz x0,{AEo}', 'adrp x8,%#x' % (SHADOW_START & ~0xfff), 'add x8,x8,#%#x' % (SHADOW_START & 0xfff), 'str x8,[sp,#0x28]',
+       'add x1,sp,#0x28', 'mov x2,x19', 'bl @0x96d920',
+       ('L', 'AEo'), 'ldr x19,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'pacibsp', 'b @0x7641a4']
+AEB = [x if not isinstance(x, str) else x.replace('{PHG}', '@%#x' % labelsN['PHG']) for x in AEB]
 HPB, SDB = [[x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in B_] for B_ in (HPB, SDB)]
-for _B in (PHB, STB, HPB, SDB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
+for _B in (PHB, STB, HPB, SDB, AEB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
     _B = far(_B)
     if LOGON: _B = _f(_B)
     codeP = None
@@ -858,6 +871,8 @@ chk(0xf9d9e0, 'mov w0, #0xc'); chk(0xf9d9e4, 'bl #0x827ac0'); chk(0xf9d9d8, 'fmo
 code[0xf9d9e0] = b(0xf9d9e0, labelsN['HPR'], False)   # 2026-12-14 Backstab: the player's hidden unit keeps its map HP model
 chk(0x80db88, 'ldr x0, [x19, #0x20]'); chk(0x80db84, 'b.le #0x80dbac'); assert cover(0x80db88) is None
 code[0x80db88] = b(0x80db88, labelsN['SHD'], False)   # 2026-12-14 Backstab: no ground shadow for the player's hidden unit
+chk(0x7641a0, 'pacibsp'); chk(0x7641a4, 'sub sp, sp, #0xc0'); assert cover(0x7641a0) is None
+code[0x7641a0] = b(0x7641a0, labelsN['AEH'], False)   # 2026-12-14 Backstab: reappear effect when the revealing action ends
 code[0x7634b4] = b(0x7634b4, labelsN['SQ1'], False); code[0x76351c] = b(0x76351c, labelsN['SQ2'], False)   # 2026-12-13 Soar parent
 chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None
 code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: the 2nd / 4th strike's damage with the tome
