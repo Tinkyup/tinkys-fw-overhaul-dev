@@ -13694,3 +13694,23 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   for about 2 s, then she stands normally. (A first run looked like nothing because the screenshots were 1.5 s apart.)
 - NOT checked: sound; a Backstab attack that does not kill; map-animation combat (battle animation off).
 - Overlap check 0 / 0 / 0.
+
+## 2026-12-14: Bau Cry: forward-charge burst and the cone-skill motion (Skill.bin 99775377). Effect tested in Eden by me (test Job.bin 563f1dd6; nothing saved)
+- Owner: "Bau cry has no animation".
+- Seen in Eden today: Bau Cry showed no unit motion and no 発動エフェクト, only the 命中エフェクト on the foes. The 12-13 build
+  (IPS of c6f4435, same Skill.bin) did the same, so it was not a code regression.
+- Log build (TEMPORARY, duel_code.py --log entry logs of 0x7B7B00 / 0x7B7BF0 / 0x7BAE60 / 0x96F710, not kept): the game runs the
+  BMAP motion step, the motion call, the 141 step and the effect call for Bau Cry; proc +0x59F8 (battle-animation mode from 0x825CD0)
+  was already 2 (map mode). A hook forcing it (BCM at 0x7B2610) changed nothing and was removed.
+- Read from the update romfs (read only): Onslaught_Bmap_SandWorm_Breath is the only emitter set in OnslaughtBmapSandWorm.ptcl. That pack
+  was not resident on this map, so the effect drew nothing (also on the second use in the same session). Not traced: the code that
+  decides which packs are loaded (how the 12-13 sand test drew is not known).
+- BMAPモーション '計略' is not used by any vanilla skill; the motion step waited ~1.5 s (FW1 -> FW2 in the log), now ~0.4 s.
+- p1rec/baucry_fx.py (same backup bak_baucryfx/; diff = the SID_FW_竜哮 row only): 141 -> Bmap_Stratagem_Assault_1_3 (SID_前方攪乱's
+  own trigger; pack StratagemBmapAssault, which also holds War Cry's Bmap_Stratagem_Trigger_Assault); BMAPモーション -> BmapArtsM (as
+  the game's own cone skill SID_冥炎波).
+- Seen in Eden (Dante, two uses, west and north cones): a dust-and-spark charge sweeps from her across the cone, then the confusion hits.
+  NOT seen directly: her pose during the motion (screenshots too far apart); the log timing only shows the motion now resolves.
+  NOT checked: sound; maps where no unit has an Assault gambit (whether StratagemBmapAssault is always loaded is not traced).
+- Not changed: War Cry and Duel also use BMAPモーション '計略'.
+- package.sh release rc 0, 4 x "problems [] 0".
