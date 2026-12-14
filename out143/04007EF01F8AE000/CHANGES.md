@@ -13905,3 +13905,28 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   turn 2): 221 -> 191 (lance), cast pose then 191 -> 157 (tome), foe missed, then two more strikes; the fight ended back on the map,
   no hang. Installed: Eden and ObeliskChamber IPS 106102d0, AnimSet.bin 0c728916. Eden qt-config back to eac8ef88, Auto e5b3704b.
 - package.sh release: rc 0, 4 x "problems [] 0".
+
+## 2026-12-14 morning: Duel: its "Strategy" shout now plays (IPS 54e40f54). Tested in Eden by me (log only: I cannot hear Eden's sound)
+- Owner: "duel - there is a sound effect but no voiceline STILL".
+- Measured in Eden (log builds 210aad9a, d067b141, 3d074cc3 from /tmp/vlog/voice_log*.py, never shipped; owner's Auto save, a test
+  Job.bin 5aa9641a giving Caladrius / High Savant Duel and War Cry, Eden only; Kai; nothing saved):
+  - War Cry's shout is not played from 演出ボイス by code. Its map gesture '計略' (0x7BAE60 -> 0x76F150, hash 0x9BDE772B) carries the
+    animation signal "Signal_Voice" (dispatch 0xD17AC0, string 0x1B331CA) with the category "Strategy"; the listener 0x10EF770 /
+    0x10EF7B0 plays it through 0x10B4190 ('V_AV_<VoiceID>_<Arg>'). Log: signal (payload "Strategy"), then V_AV + Strategy.
+  - Duel: the same signal with "Strategy" reached the listener, but 0x10EF7FC found [[0x222C860]+8]+0x71 bit 7 set (0x80) and
+    dropped it. That object is the current combat context: 0x11095C0 copies the combat data's flag word +0x2C0C bit 23 into its
+    +0x70 bit 15 (0x11097A8). War Cry builds no combat (context null, so the check is skipped). The same bit also gates the map-unit
+    voice 0x820BC4 and the battle-scene voice 0x10B0500. What sets +0x2C0C bit 23 for Duel was NOT traced.
+  - duel_code.py's GVC (12-14 night, map-unit voice when the duel pair is placed) never ran in this test (no call of 0x820BC4); it
+    is left as it was.
+- p1rec/duel_code.py DVS at 0x10EF800 ('tbnz w8, #7, #0x10EF850'): when that bit is set, the signal still plays if its category is
+  exactly "Strategy"; any other category is dropped as before. Nothing unit-, class- or map-specific. Assembled last in the script
+  (NEWV / GAV after GA2) so the other lists keep their gaps (putting it in NEWE moved later lists and broke a cbz range).
+  Previous version /tmp/duel_code.pre_dvs.py (not kept). Code script order unchanged.
+- Tested in Eden by me (log build 631cc019 = this change + log lines; same save and test Job.bin):
+  - Duel on the 勇士 (turn 2): signal "Strategy", then 0x10B4190 called with V_AV + Strategy from the listener, the same call and
+    caller as War Cry's. Whether it is heard was NOT checked (no sound in my Eden checks).
+  - War Cry (turn 1): unchanged (signal, then V_AV + Strategy).
+  - The enemy phase after it: fights with their usual voice calls (Attack / Damage / Critical), no hang.
+- Installed: Eden and ObeliskChamber IPS 54e40f54. Eden Job.bin back to 88810cf6, qt-config eac8ef88, Auto e5b3704b.
+- package.sh release: rc 0, 4 x "problems [] 0".

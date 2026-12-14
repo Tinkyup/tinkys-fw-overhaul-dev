@@ -717,6 +717,22 @@ NEWE += [('L', 'DWC'), 'ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16
          ('L', 'DCl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DCd}', 'subs w14,w14,#1', 'b.eq {DCo}', 'ldr w17,[x16,#8]', 'cbnz w17,{DCl}', 'add w15,w15,#1', 'b {DCl}',
          ('L', 'DCd'), 'and w15,w15,#1', 'cbz w15,{DCo}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]',
          ('L', 'DCo'), 'b @0x107ece8']
+# DVS (2026-12-14 morning, owner: "duel - there is a sound effect but no voiceline STILL"). Eden measuring builds (never shipped;
+#  /tmp/vlog voice_log*.py, Kai with a test Job.bin giving Caladrius Duel and War Cry, owner's Auto save, nothing saved):
+#  - War Cry's shout is not read from 演出ボイス by code: its map gesture '計略' (0x7BAE60 -> 0x76F150, hash 0x9BDE772B) carries an
+#    animation signal "Signal_Voice" (0xD17AC0, string at 0x1B331CA) with the category "Strategy"; the listener 0x10EF770 /
+#    0x10EF7B0 plays it through 0x10B4190 ('V_AV_<VoiceID>_<Arg>'). Log: FXS / FXQ (payload "Strategy"), then FXV V_AV + Strategy.
+#  - Duel: the same signal with "Strategy" reached the listener and passed its first checks (FXS / FXQ), but 0x10EF7FC found
+#    [[0x222C860]+8]+0x71 bit 7 set (FXF 0x80) and dropped it. That byte is the current combat context: 0x11095C0 sets +0x70 bit 15
+#    from the combat data's flag word +0x2C0C bit 23 (0x11097A8). War Cry builds no combat (context null, check skipped). The same
+#    bit also gates the map-unit voice 0x820BC4 and the battle-scene voice 0x10B0500. What sets +0x2C0C bit 23 was NOT traced.
+#  DVS at 0x10EF800 ('tbnz w8, #7, #0x10EF850'): when that bit is set, the signal still plays if its category (x20, set at
+#  0x10EF7EC) is exactly "Strategy" (the command shout); any other category is dropped as before. Nothing unit-, class- or
+#  map-specific. GVC (above) did not run in the Duel test (no FXU line) and is left as it was. Assembled last (after GA2, NEWV /
+#  GAV) so the other lists keep their gaps.
+NEWV = [('L', 'DVS'), 'and w16,w8,#0x80', 'cbz w16,{DVk}', 'cbz x20,{DVd}', 'ldr x16,[x20]', 'movz x17,#0x7453', 'movk x17,#0x6172,lsl #16',
+         'movk x17,#0x6574,lsl #32', 'movk x17,#0x7967,lsl #48', 'cmp x16,x17', 'b.ne {DVd}', 'ldrb w16,[x20,#8]', 'cbnz w16,{DVd}',
+         ('L', 'DVk'), 'b @0x10ef804', ('L', 'DVd'), 'b @0x10ef850']
 # DWU at the 4 calls of the real fight's result apply 0x7A2950(BU, results) in 0x79AAAC (before 0x79AB20's after-combat event, so
 #  the status is still held): side 0 / 1 holder of the Dual Wield status -> its tome (the slot DWD uses: first of the 30 with row
 #  +0x48 5 and uses left, +2) loses one use per strike of this side in the battle log (type 3 / 4) that names it, unless it is the
@@ -934,6 +950,8 @@ import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G if not any(g <= x < g + 4 * GA2.cap[g] for x in list(codeF) + list(code0))]; labels2, code2 = GA2.assemble(C2)
 assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
+GAV = fwsw.make_gaps2(gapasm)(0x1700000, 0x1a00000); GAV.G = [g for g in GAV.G if not any(g <= x < g + 4 * GAV.cap[g] for x in code)]
+labelsV, codeV = GAV.assemble(far(NEWV)); assert not set(code) & set(codeV); code.update(codeV); labelsN['DVS'] = labelsV['DVS']
 chk(0x763ef8, 'bl #0x6caf30')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
 chk(0x79a808, 'bl #0x6d09c0'); chk(0x79a7f8, 'cbz x0, #0x79a810'); assert cover(0x79a808) is None
@@ -976,6 +994,8 @@ chk(0x797928, 'bl #0x7a06a0'); assert cover(0x797928) is None
 code[0x797928] = b(0x797928, labelsN['DWS'], True)   # 2026-12-13 Dual Wield: the tome strike does not spend the weapon
 chk(0x107ece4, 'ldr x20, [x0, #0x18]'); chk(0x107ece8, 'ldr x26, [x0, #8]'); assert cover(0x107ece4) is None
 code[0x107ece4] = b(0x107ece4, labelsN['DWC'], False)   # 2026-12-14 Dual Wield: the magic strike plays the tome cast (AttackM2)
+chk(0x10ef800, 'tbnz w8, #7, #0x10ef850'); assert cover(0x10ef800) is None
+code[0x10ef800] = b(0x10ef800, labelsN['DVS'], False)   # 2026-12-14 Duel: the "Strategy" shout plays during the command's combat
 for a_ in (0x79aae8, 0x79aaf4, 0x79ab00, 0x79ab0c):
     chk(a_, 'bl #0x7a2950'); assert cover(a_) is None
     code[a_] = b(a_, labelsN['DWU'], True)            # 2026-12-13 Dual Wield: the tome's uses after the real fight
