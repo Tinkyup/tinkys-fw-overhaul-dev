@@ -13653,3 +13653,13 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Eden test (IPS 33392bff, Tobias guarding Sophia, enemy phase 1): bandit (melee) fight as before (ally to the side); archer fight:
   Tobias and Sophia both in view behind the archer (one screenshot of a short fight, so only partly seen).
 - package.sh release rc 0, 4 x "problems [] 0". Overlap check 0 / 0 / 0.
+
+## 2026-12-14: Eden check of Backstab (IPS 33392bff + test Job.bin 563f1dd6 giving every class the path commands; nothing saved)
+- Sophia used 背刺 on the bridge map: the vanish effect (dark smoke / purple orb) played and her model disappeared. Tested.
+- Her map marker (portrait above the head) and HP ring disappeared too, in her own phase and again after the enemy phase (the
+  phase-start step _phide: bit 3 of [unit+0x14] cleared, alpha 0.02). The cursor info window (portrait, 78/78) still shows her.
+  So the owner's "show the portrait and hp bar" is NOT done. Read since: the fade proc's end (0x773AD0 / 0x773C30) sets bit 3, and
+  0x822EA0 sets the model node's +0x120 back to 1, so hiding the node alone would not hold; not solved.
+- An enemy seemed to end its move on her tile: a misread of the camera angle. The cursor showed her on the tile just below that enemy.
+  A TFN / TFA2 change made for it was not kept (duel_code.py unchanged).
+- Job.bin, the IPS and qt-config (eac8ef88) restored in Eden afterwards; Auto save 7b42e105 unchanged.
