@@ -14115,3 +14115,27 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   fefw_core): each Repair scene ends after about 3 s. The last time the gesture was seen is Orchel on 12-12 (IPS c3daadc2);
   Repair's gesture was not checked after the 12-12 / 12-13 code changes. Cause NOT found yet. Eden put back afterwards: Person
   3d22bcc6, AssetTable 08cf85e4, AnimSet 0c728916, Auto e5b3704b, Global 7a033d1a, qt-config 814db475; Skill.bin 8f984c9d stays.
+
+## 2026-12-14: Credna makes the forge hammering for Repair in any class (owner: "the hammer should always appear when Credna isn't a Blacksmith!"; "orchel may have a special set of animations"). Tested in Eden by me (test Person.bin)
+- Correction to the entry above: the "no unit made the forge gesture" runs were watched in Eden's default small window, where a
+  unit is about 40 px tall; the hammering was not told apart from the idle there. In a maximised window it is plain (arm swings,
+  white spark streaks). So those negative results are NOT evidence; the Blacksmith class gesture for units other than Orchel was
+  not re-checked in the large window.
+- Owner's point checked: Orchel has her own person set. AssetTable [AID_オルヘル] -> アニメ [AB_021FA_W0, AE_021F] (plus
+  [AID_オルヘル, SID_歩兵, デフォルト衣装, !重装移動, !資格試験] -> AB_021FA_W#); repair.py gave AB_021FA_W0 / W3 Dance =
+  AB_342FA_W3_Dance. Test: Hong Hua given Orchel's look (Person アセットフラグ AID_オルヘル), Druid with a sword: she hammers with
+  the hammer and sparks during Repair. Same with AB_021FA_W0 Dance = the MALE clip AB_342MA_W3_Dance, so the male clip plays.
+- Credna had only [AID_クレール] -> [AE_006M] and no AB_006 AnimSet row.
+- New p1rec/credna_hammer.py (backups p1rec/bak_crednahammer/; idempotent, second run same md5s; diffs checked against the backups):
+  - AnimSet.bin: new row AB_006MA_W0 = copy of AB_342MA_W0 (兵種名 鍛冶師男素手, only Dance = AB_342MA_W3_Dance). 0c728916 -> 4354aec9.
+  - AssetTable.bin, both copies: row [[AID_クレール]] (2193 in out143) アニメ [AE_006M] -> [AB_006MA_W0, AE_006M], in place. Mods
+    201744f1 -> 901dc779, Timeskip copy -> 71a93744. The packed zip's AssetTable has the same row (2197 there); against the shipped
+    08cf85e4 only that row differs.
+- Tested in Eden by me (AnimSet byte-identical to this script's output; AssetTable 08cf85e4 with that one cell changed; test
+  Person.bin with Repair on Kai and Kai's アセットフラグ = AID_クレール; save 252baa82, Kai = The Trident with a lance; maximised
+  window; nothing saved): Kai with Credna's look swings his arm in the hammering rhythm with the white spark streaks, like the
+  Orchel-look reference in the same run. Whether the forge hammer model or the lance is in his hand could not be made out.
+- Not tested: armoured classes (重装移動, B skeleton: the A-skeleton clip may look wrong; Repair is allowed there), Credna in
+  the Blacksmith class with this row (the class set has the same clip), ObeliskChamber.
+- package.sh release: rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems.
+- ORDER: data only; run after repair.py (AB_342MA_W0 must exist).
