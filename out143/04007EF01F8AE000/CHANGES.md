@@ -14095,3 +14095,23 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
     command's rule), so Protect itself was NOT run on The Trident.
   - NOT tested: Light Cavalry (the test unit was not deployed on that map), dismounted Badhbh Cath, Channel on Badhbh Cath.
 
+
+## 2026-12-14: Repair cannot be used while mounted or flying (Skill.bin 8f984c9d). Tested in Eden by me (test Person.bin)
+- Owner: "add restriction that he cannot use repair while mounted" (Credna).
+- p1rec/repair_mounted.py (new; backup p1rec/bak_repairmount/Skill.bin; idempotent, second run same md5): SID_FW_修理 無効スキル
+  (field 31, data[,]) [] -> [[SID_騎兵], [SID_飛行]], the list the game gives SID_計略の達人 / SID_前線計略術. Read in the tables:
+  command skills honour 無効スキル (the game's fist arts carry [[SID_銃装備]]); every mounted Job row has SID_騎兵 and every flying
+  row SID_飛行 in its skills (field 20); the dismounted rows (…下馬) have SID_歩兵. Diff vs backup: that cell only.
+  Skill.bin 25dd1aac -> 8f984c9d. Applies to every unit with Repair; the Blacksmith is infantry, so in practice only Credna's
+  person Repair is affected.
+- ORDER: after cmd_classes_1214.py (and after any script that rebuilds Skill.bin from an older backup).
+- Tested in Eden by me (Skill.bin 8f984c9d; test Person.bin with Repair on Kai; owner's Auto e5b3704b, Kai = Caladrius; nothing
+  saved): mounted, 修理 is listed greyed; after 下来 (dismount) 修理 is at the top and selectable. Repair on an infantry class
+  (Kai as The Trident, test save 252baa82) is still offered.
+- Forge hammer for Credna in other classes (owner: "the hammer should always appear when Credna isn't a Blacksmith!"): NOT done.
+  Tried in Eden (test files only, none shipped): an AssetTable row giving the unit AB_342MA_W0 (Dance only), and new AnimSet rows
+  AB_342rMA_W0..W7 (Dance only) given through 'AB_342rMA_W#'. Neither made a gesture. In the same runs NO unit made the forge
+  gesture, not even a Blacksmith holding an iron axe (male Kai, female Hong Hua; test saves with the class and item set by
+  fefw_core): each Repair scene ends after about 3 s. The last time the gesture was seen is Orchel on 12-12 (IPS c3daadc2);
+  Repair's gesture was not checked after the 12-12 / 12-13 code changes. Cause NOT found yet. Eden put back afterwards: Person
+  3d22bcc6, AssetTable 08cf85e4, AnimSet 0c728916, Auto e5b3704b, Global 7a033d1a, qt-config 814db475; Skill.bin 8f984c9d stays.
