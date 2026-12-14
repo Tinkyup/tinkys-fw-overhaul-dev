@@ -13870,3 +13870,35 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   of the opposite-side case that was tested).
 - Ship IPS eb72e11b (built twice, same md5); 0 shared words between duel, shield and stance written.json; package.sh release rc 0,
   4 x "problems [] 0".
+
+## 2026-12-14 morning: Dual Wield: the tome strike plays a spell cast, not the weapon swing (IPS 106102d0, AnimSet.bin 0c728916). Tested in Eden by me
+- Owner: "Dual wield also does not work properly right now - the concept is to have unit able to equip BOTH a weapon and a magic.
+  Currently using dual wield enables unit to hit an enemy up to 4 times (depending on spd), but all using ONE equipped weapon or
+  magic"; "Continue with dual wield without asking me options".
+- Found first (Eden, test fight before this change, Kai with a lance after 双持, foe with 力量大防御): damage was already weapon /
+  tome / weapon / tome (30 / 34 magic / 30 / 34; DWD works), and the tome's uses dropped by 1 per tome strike (火焰 20 -> 18). Only the
+  battle scene was wrong: every strike played the lance swing, so it looked like one weapon hitting 4 times.
+- Read (main.mem) and measured (log builds cliplog2 59412ab8, test_1061log d02b6035; FXA / FXB lines on 0x1097FC0, never shipped):
+  the scene asks only for Attack1/2/3/R/C (hash = Java h*31+c, kept in the strike data +0x40; ActionAttack 0x107ECC0 starts it at
+  0x107EFCC). A tome looks like a cast only because the W6 rows have no Attack* and the resolver 0x10902C0 falls back to AttackM1.
+  AttackM2 is asked for by no game code (only the resolver's fallback names its hash 0x23F6E9ED).
+- New p1rec/dw_cast.py (data, run once, in place, idempotent; backup p1rec/bak_dwcast/AnimSet.bin md5 8e545ffd): AnimSet.bin
+  AttackM2 on the Dual Wield classes' weapon rows W0..W5 (AB_999/998 MA|FA, 999 MG|FG, 999/998/384 MC|FC; only empty or 'null'
+  cells, 54 rows) = the same body's tome cast W6 AttackM1 (384 MC|FC uses the 999 one; it has none). Diff checked: AttackM2 only.
+- p1rec/duel_code.py:
+  - DWD also stores, in DWF (0x22B3D10, free per grep of p1rec/*.py), whether this side-0 strike used the tome.
+  - New DWC at 0x107ECE4 (ActionAttack, after BCT at 0x107ECC0): if DWF is set, the strike is the attacker's (SD+8 == 0), its clip
+    is Attack1/2/3/R/C, and it is the attacker's 2nd / 4th strike (counted back through SD+0x30), the clip hash becomes AttackM2.
+    Nothing unit-, class- or map-specific; classes without a filled AttackM2 fall back through the resolver to their own clips.
+  - Code script order unchanged (build: warcry_taunt, repair_hammer, channel_uses, duel_code, shield_scene_code, warcry_hit,
+    skill_limit, stance_idle, closeup_stance, blocked, skill_limit). dw_cast.py is a data script and does not touch the IPS.
+- Tested in Eden by me (owner's Auto save e5b3704b, Part 3 bandit map, nothing saved; log build d02b6035 = this change + FXA/FXB):
+  - Kai (lance) after 双持 vs the 勇士: clips AttackR, AttackM2, foe, Attack1, AttackM2 (2nd and 4th strike cast); damage applied on
+    each. Frame captures of the cast: Kai holds the lance forward, its tip glows, about 2.5 s, then the hit. No separate spell
+    projectile is shown (the body's tome cast clip with the lance in hand).
+  - Levin Sword (雷电剑) with 双持: AttackR, AttackM2, foe, Attack3; cast pose with the sword glowing.
+  - Enemy phase with 双持 still on: Kai's counters AttackC / Attack2 / Attack1 / Attack3, no AttackM2. Enemy-started fights: none.
+  - NOT tested: High Savant's foot / horse bodies (999/998 MA|FA, MG|FG rows). Not changed: the combat forecast still shows the
+    weapon's damage for every strike (the real fight uses the tome's damage on the 2nd / 4th).
+- Ship IPS 106102d0 (built twice, same md5); ovl 0 / 0 / 0 between duel, shield and stance written.json.
+- package.sh release: rc 0, 4 x "problems [] 0".

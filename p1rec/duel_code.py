@@ -646,10 +646,15 @@ NEWF += [('L', 'SQD')] + _P + ['mov x21,x0', 'adrp x22,%#x' % GP, 'add x22,x22,#
 #  weapon's multipliers kept), then the item and the snapshot are put back. DWT = this BU + the tome row, for DWI.
 #  DWI at 0x797970 ('ldr x8, [x27, #0x38]', the log entry's item): DWT's BU -> the tome row (once), else the original load.
 DWE_N = 'SID_[e]FW_双持[効果]'
+# DWF (2026-12-14): 1 = the side-0 unit of the last combat simulation holds the Dual Wield status (DWD writes it on each side-0
+#  strike, so the real fight, simulated right before its battle scene, leaves it for DWC). 0x22B3D10: free (grep of p1rec/*.py;
+#  shield_scene_code.py HGC is 0x22B3D20, SMK 0x22B3D30).
+DWF = 0x22b3d10; assert 0x22b3d08 <= DWF and DWF < 0x22b3d20 and DWF & ~0xfff == GP
 DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG, before guard_camera CG
 NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
          'mov x19,x0', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (DWT & 0xfff), 'cbz x19,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
-         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0'] + \
+         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0',
+         'adrp x9,%#x' % GP, 'strb w23,[x9,#%#x]' % (DWF & 0xfff)] + \
         (['mov w9,#0x75', 'mov x10,x21', 'mov w11,w22', 'mov w12,w23', 'ldrb w13,[x19,#0x10]', 'bl {LOG}'] if LOGON else []) + ['cbz w23,{DDv}',
          'ldr x9,[x19,#8]', 'cbz x9,{DDv}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
          'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DDv}',
@@ -690,6 +695,28 @@ NEWD += [('L', 'DWI'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), 
 #  and a tome row other than the equipped item); else the original call.
 NEWE = [('L', 'DWS'), 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWT & 0xfff), 'ldr x17,[x16]', 'cmp x17,x0', 'b.ne {DSv}', 'ldr x17,[x16,#8]',
          'ldr x9,[x0,#0x38]', 'cmp x17,x9', 'b.eq {DSv}', 'ret', ('L', 'DSv'), 'b @0x7a06a0']
+# DWC (2026-12-14, owner: "I want the unit to be able to equip both, or when the unit attacks with a weapon, make them follow up
+#  with the last used magic"): the battle scene played the Dual Wield magic strike with the weapon swing. Measured in Eden (log
+#  build, Kai): ActionAttack's start 0x107ECC0 (x0 = action, [action+0x18] = the strike's data SD) starts the clip whose hash is
+#  SD+0x40 (Attack1 / 2 / 3 / AttackR; 0x107EFCC -> 0x1097FC0); SD+8 = the attacking side (0 = the unit that started the fight),
+#  SD+0x30 = the previous strike's SD (a list of the fight's strikes; first = 0). Seen: strike data in order 0,0,1,0,0 with damage
+#  30, 34 (the magic strike), 0, 30, 34. DWC at 0x107ECE4 ('ldr x20, [x0, #0x18]', redone): when DWF is set, SD+8 is 0, the hash
+#  is Attack1 / 2 / 3 / C / R and an odd number of earlier side-0 strikes are in the list (the strikes DWD makes magic: its 2nd,
+#  4th), SD+0x40 = AttackM2. dw_cast.py fills AttackM2 of the Dual Wield classes' weapon sets with their tome cast. Uses x14-x17
+#  (not yet set at that point of the function).
+def H31(t):
+    h = 0
+    for ch in t.encode(): h = (h * 31 + ch) & 0xffffffff
+    return h
+assert H31('Attack1') == 0x3af772c9 and H31('AttackM2') == 0x23f6e9ed
+_AH = lambda r, n: ['movz %s,#%#x' % (r, H31(n) & 0xffff), 'movk %s,#%#x,lsl #16' % (r, H31(n) >> 16)]
+NEWE += [('L', 'DWC'), 'ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCo}', 'cbz x20,{DCo}',
+         'ldr w17,[x20,#8]', 'cbnz w17,{DCo}', 'ldr w17,[x20,#0x40]'] + _AH('w16', 'Attack1') + ['sub w17,w17,w16', 'cmp w17,#0x21', 'b.hi {DCo}',
+         'mov x16,#1', 'lsl x16,x16,x17', 'movz x17,#7', 'movk x17,#4,lsl #16', 'movk x17,#2,lsl #32', 'tst x16,x17', 'b.eq {DCo}',
+         'mov x16,x20', 'mov w15,#0', 'mov w14,#64',
+         ('L', 'DCl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DCd}', 'subs w14,w14,#1', 'b.eq {DCo}', 'ldr w17,[x16,#8]', 'cbnz w17,{DCl}', 'add w15,w15,#1', 'b {DCl}',
+         ('L', 'DCd'), 'and w15,w15,#1', 'cbz w15,{DCo}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]',
+         ('L', 'DCo'), 'b @0x107ece8']
 # DWU at the 4 calls of the real fight's result apply 0x7A2950(BU, results) in 0x79AAAC (before 0x79AB20's after-combat event, so
 #  the status is still held): side 0 / 1 holder of the Dual Wield status -> its tome (the slot DWD uses: first of the 30 with row
 #  +0x48 5 and uses left, +2) loses one use per strike of this side in the battle log (type 3 / 4) that names it, unless it is the
@@ -947,6 +974,8 @@ code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: th
 code[0x797970] = b(0x797970, labelsN['DWI'], True)   # 2026-12-13 Dual Wield: that strike's log entry names the tome
 chk(0x797928, 'bl #0x7a06a0'); assert cover(0x797928) is None
 code[0x797928] = b(0x797928, labelsN['DWS'], True)   # 2026-12-13 Dual Wield: the tome strike does not spend the weapon
+chk(0x107ece4, 'ldr x20, [x0, #0x18]'); chk(0x107ece8, 'ldr x26, [x0, #8]'); assert cover(0x107ece4) is None
+code[0x107ece4] = b(0x107ece4, labelsN['DWC'], False)   # 2026-12-14 Dual Wield: the magic strike plays the tome cast (AttackM2)
 for a_ in (0x79aae8, 0x79aaf4, 0x79ab00, 0x79ab0c):
     chk(a_, 'bl #0x7a2950'); assert cover(a_) is None
     code[a_] = b(a_, labelsN['DWU'], True)            # 2026-12-13 Dual Wield: the tome's uses after the real fight
