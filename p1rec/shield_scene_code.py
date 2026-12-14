@@ -153,7 +153,9 @@ HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9
           ('L', 'HWN'), 'subs w10,w10,#1', 'b.ne {HWA}',
           'adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{HWr}', 'ldr w10,[x9,#0x4b8]', 'orr w10,w10,#4', 'str w10,[x9,#0x4b8]', ('L', 'HWr'), 'ret']
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
+CNT3 = 0x22b3de4   # --log guard-line counter (PIN + 0x24, free; log builds only)
 CNT = 0x22b3f70   # --log frame counter for FWA (2026-12-13: moved, ARCG + 0x18 is the ally's slide offset now; log builds only)
+def LG0(tag, pre): return []   # 2026-12-14 night: log line switched off (C window full in the log build)
 def LG(tag, pre): return (pre + ['mov w9,#%#x' % ord(tag), 'bl {LOG}']) if LOGON else []   # hooks sit in functions that saved x30; LOG keeps x0-x8, x14-x17, flags
 PIN = 0x22b3dc0   # 2026-12-12: the ally's pinned (x, z) at +0, its character at +8 (0 = no pin), slide offset at +0x10, ORIG at +0x18
 # 2026-12-13 eve: PIN was ARCG + 8 = 0x22B3F48..0x22B3F60, the same bytes as duel_code.py's Dual Wield table DWT (0x22B3F48..0x22B3F58):
@@ -343,17 +345,17 @@ CJ, MJ = 'CJ', 'MJ'   # --trace2: near labels that jump on (a cbz / b.cond reach
 C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.lo {%s}' % CJ] + ['b {CG}', ('L', 'CJ'), 'b {C0}', ('L', 'CG')] + [
       'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.ne {CP2}', 'mov w10,#3', 'str w10,[x9,#%#x]' % (PLG & 0xfff),
       'str wzr,[x0,#0x28]', 'b @0x11299ac', ('L', 'CP2'),
-      'ldr s16,[x0,#0x44]', 'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {CPL}', 'b {CN}', ('L', 'CPL')] + LG('C', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x13,[x9,#8]', 'mov w12,#0', 'cbz x13,{CL1}', 'ldr w12,[x13,#0x28]', 'ldr w13,[x13,#0x2c]', ('L', 'CL1')]) + [
+      'ldr s16,[x0,#0x44]', 'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {CPL}', 'b {CN}', ('L', 'CPL')] + LG0('C', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x13,[x9,#8]', 'mov w12,#0', 'cbz x13,{CL1}', 'ldr w12,[x13,#0x28]', 'ldr w13,[x13,#0x2c]', ('L', 'CL1')]) + [
       'movz w17,#0xbe77', 'movk w17,#0x3f7f,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]', 'b @0x11299ac',
       ('L', 'CN'), 'ldp s16,s17,[x1]', 'ldp s18,s19,[x16,#0x28]', 'fsub s16,s16,s18', 'fsub s17,s17,s19', 'stp s16,s17,[x0,#0x48]'] + ARCS + FACE(False) + [
       'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + PLAY(0x33d65cb7, -1.0) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
       ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.hs {MGx}', 'b {MA}', ('L', 'MGx'),
-      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.ne {MGo}', 'b {MPL}', ('L', 'MGo')] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
+      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.ne {MGo}', 'b {MPL}', ('L', 'MGo')] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + ((['adrp x11,%#x' % (CNT3 & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT3 & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT3 & 0xfff), 'tst w12,#7', 'b.ne {MGq}'] + LG('G', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x0,#0x44]', 'adrp x13,%#x' % (PLG & ~0xfff), 'ldr w13,[x13,#%#x]' % (PLG & 0xfff), 'ldr w9,[x16,#0x60]', 'bfi w13,w9,#8,#8', 'ldr w9,[x0,#0x28]', 'bfi w13,w9,#16,#8']) + [('L', 'MGq'), 'ldr s16,[x0,#0x44]']) if LOGON else []) + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
       'ldr x17,[x16,#0x50]', 'cbz x17,{MJ}', 'ldr x17,[x16,#0x58]', 'cbz x17,{MJ}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
-      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MJ}',
+      'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MH}',
       'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}'] + FIXR + [('L', 'MFr'),   # 2026-12-14 owner: "make proper running animation to the position instead" (was rate 1.0: on the spot in one frame)
      
       'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
@@ -368,6 +370,11 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
       ('L', 'MP')] + POS + [
       ('L', 'M0'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
+      # 2026-12-14 (Eden log FWG, owner's save: guard on the spot at p = 1, then within 0.7 s carried 3-4 units to the stepped-back
+      #  ally's side before the foe's strike, so he stood behind her; owner: "tobias has trouble running into the position"): once
+      #  the step is done (p >= 1) and the pre-place ran (PLG set), the guard's position = ORIG (the ally's spot) every frame.
+      ('L', 'MH'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{MJ}',
+      'adrp x9,%#x' % (ORIG & ~0xfff), 'add x9,x9,#%#x' % (ORIG & 0xfff), 'ldr d17,[x9]', 'str d17,[x16,#0x28]', 'b {MJ}',
       ]
 # 2026-12-13 (owner video: "units are just teleporting, they don't have walking animations ... I want it so the guard unit is
 #  already at the ally's position at the enemy round start, and the ally is in the back by 10 spaces"; frames 9.2-13 s: the guard ran
@@ -375,7 +382,7 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
 #  step now completes on the next frame (rate 1.0 instead of STEPF, no run clip), BACK = 10.0, and HQ no longer starts the way back
 #  (p stays 1: the guard holds the spot for the rest of the scene; later strikes take HC's p >= 1 path, no step). Previous version
 #  /tmp only (shield_scene_code.py of commit c631bc2).
-C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbnz w10,{MPJ}',
+C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'mov w11,w17', 'ldr w12,[x16,#0x28]', 'ldr w13,[x16,#0x2c]']) + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbnz w10,{MPJ}',
       'adrp x11,0x216b000', 'ldr x11,[x11,#0x488]', 'ldr x11,[x11]', 'cbz x11,{MPJ}',
       'sub w10,w17,#2', 'add x10,x10,x10,lsl #1', 'add x10,x11,x10,lsl #3', 'ldr x10,[x10,#0x28]', 'cbz x10,{MPJ}',
       'mov w12,#3', 'sub w12,w12,w17', 'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{MPJ}',
@@ -417,7 +424,7 @@ C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x1
       ('L', 'S2'), 'bl @0x1089b80', 'b @0x1129128']
 if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
 if LOGON:
-    C2 += [('L', 'LOG'), 'stp x29,x30,[sp,#-0xb0]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]',
+    LOGB = [('L', 'LOG'), 'stp x29,x30,[sp,#-0xb0]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]',
      'stp x6,x7,[sp,#0x40]', 'stp x8,x14,[sp,#0x50]', 'stp x15,x16,[sp,#0x60]', 'str x17,[sp,#0x70]', 'mrs x14,nzcv', 'str x14,[sp,#0x78]',
      'add x1,sp,#0x80', 'mov w16,#0x46', 'strb w16,[x1],#1', 'mov w16,#0x57', 'strb w16,[x1],#1', 'strb w9,[x1],#1',
      'bl {HEX}', 'mov x10,x11', 'bl {HEX}', 'mov x10,x12', 'bl {HEX}', 'mov x10,x13', 'bl {HEX}',
@@ -464,7 +471,15 @@ HUD = [('L', 'HHU'), 'ldr w9,[x8,#0x74]', 'ldrb w8,[x8,#0x70]', 'and w9,w9,#0x80
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
 C3 = [t.replace('{HIDEW}', '@%#x' % labels6['HIDEW']) if isinstance(t, str) else t for t in C3]
-GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
+if LOGON:   # 2026-12-14 night TEMPORARY Eden-only log build: LOG / HEX in the zero page padding after the text segment (0x1A452F0..0x1A46000,
+    #  as duel_code.py --dvlog; Eden maps the whole page). Never ship (ObeliskChamber not checked); 0x1500000.. has no room for it.
+    GAL = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); GAL.G = list(range(0x1a45300, 0x1a45f00, 0x20)); GAL.cap = {a_: 8 for a_ in GAL.G}; GAL.i = 0
+    labelsL, codeL = GAL.assemble(LOGB)
+    C3 = [t.replace('{LOG}', '@%#x' % labelsL['LOG']) if isinstance(t, str) else t for t in C3]
+GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000)
+if LOGON: GA3.G = GAL.G[GAL.i:]; GA3.cap = GAL.cap; GA3.i = 0   # log build: MPL / MA with their log lines do not fit in 0x1500000..; padding too
+labels3, code3 = GA3.assemble(C3)
+if LOGON: labels3['LOG'] = labelsL['LOG']; code3.update(codeL)
 _h0 = C.index(('L', 'HD')); _h1 = C.index(('L', 'D0')) + 3; assert C[_h1 - 1] == 'b @0x11297fc'
 assert not any(isinstance(t, str) and '{LOG}' in t for t in C[_h0:_h1])
 C5 = C[_h0:_h1]; del C[_h0:_h1]
@@ -494,7 +509,9 @@ if LOGON:
                'ldr x8,[x20,#0x58]', 'cbz x8,{%so}' % _n, 'ldr x8,[x8,#8]', 'cbz x8,{%so}' % _n, 'ldr w10,[x20,#0x28]', 'ldr w11,[x8,#0x130]', 'ldr w12,[x8,#0x138]', 'ldr w13,[x20,#0x2c]', 'mov w9,#0x57', 'bl @%#x' % labels3['LOG'],
                ('L', _n + 'o'), 'b @%#x' % _r]
     C4 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C4]   # 2026-12-13 eve: HD with its ORIG path did not fit in 0x1000000-0x1100000 (nor beside HAP): own window 0x800000-0x900000 (no script in the code ORDER uses it; 16 free gaps, 2026-12-13)
-GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)
+GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]
+if LOGON: GA4.G = GA3.G[GA3.i:]; GA4.cap = GAL.cap; GA4.i = 0   # log build: C4 with HRL in the padding too
+labels4, code4 = GA4.assemble(C4)
 GA5 = fwsw.make_gaps2(gapasm)(0x800000, 0x900000); labels5, code5 = GA5.assemble(C5); assert not set(code5) & (set(code3) | set(code4) | set(code6))   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
 if LOGON:

@@ -13848,3 +13848,25 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   (screenshots 0.3-1 s apart did not catch the start of a guarded fight), and a melee foe's guarded fight frame by frame.
 - Installed: Eden and ObeliskChamber IPS e830eab5. Eden qt-config back to eac8ef88, Auto 7b42e105, Job.bin 88810cf6.
 - package.sh release: rc 0, 4 x "problems [] 0".
+
+## 2026-12-14 late night: Guard: the guard holds the ally's spot until the fight ends (IPS eb72e11b). Tested in Eden by me
+- Owner (video 00-39-09, 52-60 s): "protect - it is not consistent ... when enemies attack from the right of sophia's tile, tobias
+  has trouble running into the position. there is some issue with pathing"; "do not pass the build if you don't test it thoroughly".
+- Found with log builds 570d61d5 / 07449bbc (new FWG line: the guard's x, z, step p, PLG / slot / mover state every 8 frames, in HM;
+  log builds only, never shipped): the pre-place step did bring the guard onto the ally's spot (p = 1, PLG 2 -> 1) in every fight,
+  but within about 0.7 s, once the foe's action queue ran again, the guard was carried 3-4 units to the stepped-back ally's side
+  (e.g. spot (47.5, 137.5) -> (50.7, 141.2), ally at (50.5, 141.0)) and stayed there, so he stood beside or behind her when the
+  strike came. Mover state was 0 and p stayed 1 while he moved, so it was not the step code; what moved him (an action's run or a
+  clip's root motion through the model -> character sync) was NOT traced.
+- p1rec/shield_scene_code.py (previous version /tmp only): in HM, once the guard's step is done (p >= 1) and the pre-place ran
+  (PLG set), the guard's position = ORIG (the ally's spot) every frame (new label MH, 7 words in the HM window). Same keying as
+  before (marked guard scene, slot 2 / 3 character with a finished step); nothing unit-, class- or map-specific.
+- Tested in Eden by me (owner's Auto save e5b3704b, Part 3 bandit map, nothing saved; log build 07449bbc = this change + log lines):
+  8 guarded fights on Sophia over two enemy phases. Guard (Tobias) left of Sophia: foes from above, 2 tiles above (archer), diagonal
+  up-right (archer). Guard right of Sophia: foe from the opposite side (left), above, diagonal up-left, 2 tiles above, diagonal
+  down-left (the archer fight where he had not been in view before). In all 8 the guard's position stayed within 0.3 of the spot
+  (FWG min / max per fight) from the end of his run-in to the end of the fight; screenshots of each fight show him between Sophia and
+  the foe, MISS / NO DAMAGE / Blocked! as before. Not reproduced: a melee foe from the right with the guard on the left (the mirror
+  of the opposite-side case that was tested).
+- Ship IPS eb72e11b (built twice, same md5); 0 shared words between duel, shield and stance written.json; package.sh release rc 0,
+  4 x "problems [] 0".
