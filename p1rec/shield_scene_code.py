@@ -118,6 +118,40 @@ SIDEMAX = 7.5   # 2026-12-14 (owner video 15-42, 64-65 s: "an enemy bow user is 
 #  goes straight back, on the line foe - guard - ally.
 BACK = 6.0   # 2026-12-13 eve: 6 back + 6 to the side (8.5 from the spot); was 10.0 straight back.
 _BACK_OLD = 10.0   # 2026-12-13 owner: "the ally is in the back by 10 spaces" (was 5.0); 2026-12-12 owner: "leave at least 3 units space"; 3.0 tested (log: ally held 3 back), but a mounted guard still overlapped the ally on screen, so one tile (5.0)
+# 2026-12-14 night (owner: "now the 2 are too far apart ... you can make them closer just make a routing so they do NOT overlap" and
+#  "deeply study how the dungeon guarding sequence works and adapt that spacing for guarder, guarded and enemy"). Read: the game's own
+#  dungeon guard (ActionWaitCoGuard finish 0x1129640) moves the guard onto the protected unit's spot (P.pos + the guard's model offset,
+#  0x1087BF0) and the protected unit plays BackStep 0x82451873 (0x1097FC0), so it gives way by that clip's own root motion only; the
+#  foe keeps its ordinary distance to the spot. The clip's distance is not read (animation data not in the repo). Now: BACK 3.5 and
+#  SIDE 3.0 (4.6 from the spot, was 6 + 6 = 8.5), always to the side (SIDEMAX no longer used), and the side is the one AWAY from the
+#  guard's start: S = -SIDE when (guard - ally) . p > 0, p = (-uz, ux), u = unit ally -> foe. The guard's arc (ARCG, POS: perp of
+#  his step d, (-dz, dx)) bulges to his own side, away from the ally: ARCG = -ARC when S (d . u) > 0, else +ARC. Both slide linearly
+#  over the same 0.5 s, so the side component between them keeps the sign of the guard's start side and the arc adds to it.
+#  Previous version shield_scene_code.before_closer.py (BACK 6, SIDE 6 when the foe is within SIDEMAX, ARCS sign).
+SIDE = 3.0
+BACK = 3.5
+RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp s25,#0.0', 'b.le {RT1}', 'fneg s26,s26', ('L', 'RT1'),
+       'fmul s27,s16,s22', 'fmadd s27,s17,s23,s27', 'fmul s27,s27,s26', 'fmov s28,#%s' % ARC, 'fcmp s27,#0.0', 'b.le {RT2}', 'fneg s28,s28', ('L', 'RT2'),
+       'adrp x9,%#x' % (ARCG & ~0xfff), 'str s28,[x9,#%#x]' % (ARCG & 0xfff)]   # s16/s17 = d (ally - guard), s22/s23 = u; out: s26 = S, ARCG
+# 2026-12-14 night (owner: "is it possible to not show OTHER UNITS on the map (other than the guarding and guarded units) during guard?").
+#  Read: the game's command battle hides the map with 0x110CF60(1) (from 0x110D9C0): every unit of 0x6EC490(0xF) / the army lists gets
+#  [[unit+0xE8]+0x120] = 0 (except [info+0x100]) and the nodes in [unit+0xF0 .. +0xF8) get 0, then [[0x2243630]+0x4B8] bit 2 is set;
+#  0x110CF60(0) (from 0x110CE70, which HZ already calls when a marked scene ends) sets them all back to 1 and clears the bit. HIDEW
+#  (called by MPL when the guard's pre-place starts): the same for every unit of the four army lists whose node is not the node of a
+#  scene character (slots 0-3, [[char+0x58]+8]); scene characters are not touched; then bit 2, so HZ's existing call restores them.
+HIDEW = [('L', 'HIDEW'), 'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{HWr}']
+for _k in range(4):
+    HIDEW += ['ldr x%d,[x9,#%#x]' % (_k + 1, 0x28 + 0x18 * _k), 'cbz x%d,{HN%d}' % (_k + 1, _k), 'ldr x%d,[x%d,#0x58]' % (_k + 1, _k + 1), 'cbz x%d,{HN%d}' % (_k + 1, _k),
+              'ldr x%d,[x%d,#8]' % (_k + 1, _k + 1), ('L', 'HN%d' % _k)]
+HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9,#0x38]', 'cbz x9,{HWr}',
+          'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
+          ('L', 'HWA'), 'ldr x11,[x9]', 'add x9,x9,#0x18',
+          ('L', 'HWU'), 'cbz x11,{HWN}', 'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {HWX}', 'cmp x12,x2', 'b.eq {HWX}',
+          'cmp x12,x3', 'b.eq {HWX}', 'cmp x12,x4', 'b.eq {HWX}', 'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
+          ('L', 'HWS'), 'cmp x5,x6', 'b.hs {HWX}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
+          ('L', 'HWX'), 'ldr x11,[x11,#0x1b0]', 'b {HWU}',
+          ('L', 'HWN'), 'subs w10,w10,#1', 'b.ne {HWA}',
+          'adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{HWr}', 'ldr w10,[x9,#0x4b8]', 'orr w10,w10,#4', 'str w10,[x9,#0x4b8]', ('L', 'HWr'), 'ret']
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
 CNT = 0x22b3f70   # --log frame counter for FWA (2026-12-13: moved, ARCG + 0x18 is the ally's slide offset now; log builds only)
 def LG(tag, pre): return (pre + ['mov w9,#%#x' % ord(tag), 'bl {LOG}']) if LOGON else []   # hooks sit in functions that saved x30; LOG keeps x0-x8, x14-x17, flags
@@ -131,6 +165,19 @@ PLG = ARCG + 4   # 2026-12-12 pre-place flag (see HM 'MPL'), same page as ARCG. 
 AOF = PIN + 0x10   # 2026-12-13: the ally's slide offset (dx, dz) for the pre-place step
 assert AOF == PIN + 0x10
 STEPF = 0x3d088889   # 2026-12-13: 1/30 per frame (0.5 s at 60 fps) for the pre-place step in and the way back, independent of the frame time
+# 2026-12-14 night (owner: "the guarding unit should run into the position before the enemy attacks"). Read: 0x1086AD0 (per character,
+#  per frame, from 0x108D4E0) runs the character's two action queues (0x10858A0 on +0x118 and +0xC0: start / update / finish of the
+#  front action, e.g. ActionApproach) and then its mover (+0x260, 0x1089530, HM). HG at 0x1086AE8: in a marked scene, while the
+#  pre-place step runs (PLG >= 2), the main characters (slot 0 / 1: the foe and the ally) skip their action queues, so the foe's run and
+#  strike start only once the guard is on the spot; their movers, models and the guard (slot 2 / 3) run on. Safety: at most HGMAX
+#  skipped calls per scene (HGC, cleared by MPL), then the queues run again whatever PLG is.
+HGC = 0x22b3d20; assert 0x22b3d08 <= HGC and HGC + 4 <= 0x22b3d30   # free word below duel_code.py's SMK (grep of p1rec/*.py, 2026-12-14)
+HGMAX = 150   # 2 main characters x 75 frames (the step is 30 frames)
+chk(0x1086ae8, 'add x0, x0, #0x118'); chk(0x1086aec, 'bl #0x10858a0'); chk(0x1086af8, 'add x0, x19, #0x260')
+HG = [('L', 'HG')] + MK('HGo') + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {HGo}',
+      'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HGo}', 'adrp x9,%#x' % (HGC & ~0xfff), 'ldr w10,[x9,#%#x]' % (HGC & 0xfff), 'add w10,w10,#1',
+      'str w10,[x9,#%#x]' % (HGC & 0xfff), 'cmp w10,#%d' % HGMAX, 'b.hi {HGo}', 'b @0x1086af8',
+      ('L', 'HGo'), 'add x0,x19,#0x118', 'b @0x1086aec']
 C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]'] + LG('K', ['mov w17,w9', 'ldr x10,[x20,#0x618]', 'ldr x11,[x20,#0x910]', 'mov w12,w9', 'ldr x13,[x20,#0x28]']) + (['mov w9,w17'] if LOGON else []) + [
@@ -336,10 +383,10 @@ C2 = [('L', 'MPL'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG &
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
       'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'fmov s24,s16',
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
-      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + ARCS + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
+      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff), 'adrp x11,%#x' % (HGC & ~0xfff), 'str wzr,[x11,#%#x]' % (HGC & 0xfff)] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
-      'ldp s22,s23,[x16,#0x30]', 'fmov s18,#%s' % SIDE, 'fmov s19,#%s' % SIDEMAX, 'fcmp s24,s19', 'b.le {MPS}', 'fsub s18,s18,s18', ('L', 'MPS'), 'fmsub s20,s18,s23,s20', 'fmadd s21,s18,s22,s21',
-      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',   # 2026-12-14: run clip for the step in (0.5 s, FIXR in HM)
+      'ldp s22,s23,[x16,#0x30]', 'fmsub s20,s26,s23,s20', 'fmadd s21,s26,s22,s21',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + ['bl {HIDEW}'] + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',   # 2026-12-14: run clip for the step in (0.5 s, FIXR in HM)
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
@@ -415,6 +462,8 @@ chk(0x108e3bc, 'ldp x8, x19, [x21, #8]'); chk(0x108e3d0, 'ldr w20, [x8, #0x70]')
 HUD = [('L', 'HHU'), 'ldr w9,[x8,#0x74]', 'ldrb w8,[x8,#0x70]', 'and w9,w9,#0x80000000', 'cbz w9,{HUo}', 'and w8,w8,#0xffffffbf', ('L', 'HUo'), 'b @0x108dce8',
        ('L', 'HHS'), 'ldr x9,[x21,#8]', 'ldr w9,[x9,#0x74]', 'and w9,w9,#0x80000000', 'cbz w9,{HHo}', 'and w20,w20,#0xffffffbf', ('L', 'HHo'), 'ldr w9,[x1,#8]', 'b @0x108e45c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
+GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
+C3 = [t.replace('{HIDEW}', '@%#x' % labels6['HIDEW']) if isinstance(t, str) else t for t in C3]
 GA3 = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); labels3, code3 = GA3.assemble(C3)
 _h0 = C.index(('L', 'HD')); _h1 = C.index(('L', 'D0')) + 3; assert C[_h1 - 1] == 'b @0x11297fc'
 assert not any(isinstance(t, str) and '{LOG}' in t for t in C[_h0:_h1])
@@ -446,7 +495,7 @@ if LOGON:
                ('L', _n + 'o'), 'b @%#x' % _r]
     C4 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C4]   # 2026-12-13 eve: HD with its ORIG path did not fit in 0x1000000-0x1100000 (nor beside HAP): own window 0x800000-0x900000 (no script in the code ORDER uses it; 16 free gaps, 2026-12-13)
 GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]; labels4, code4 = GA4.assemble(C4)
-GA5 = fwsw.make_gaps2(gapasm)(0x800000, 0x900000); labels5, code5 = GA5.assemble(C5); assert not set(code5) & (set(code3) | set(code4))   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
+GA5 = fwsw.make_gaps2(gapasm)(0x800000, 0x900000); labels5, code5 = GA5.assemble(C5); assert not set(code5) & (set(code3) | set(code4) | set(code6))   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
 if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
@@ -456,8 +505,9 @@ GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)
 assert not set(code4) & (set(code) | set(code2) | set(code3))
 assert not set(code5) & (set(code) | set(code2) | set(code3) | set(code4))
-for d in (code2, code3, code4, code5): code.update(d)
-for d in (labels2, labels3, labels4, labels5): labels.update(d)
+assert not set(code6) & (set(code) | set(code2) | set(code3) | set(code4))
+for d in (code2, code3, code4, code5, code6): code.update(d)
+for d in (labels2, labels3, labels4, labels5, labels6): labels.update(d)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
 code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
 assert cover(0x11297f8) is None; code[0x11297f8] = b(0x11297f8, labels['HD'], False)
@@ -465,6 +515,7 @@ for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x112
     assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
 if TRACE: assert cover(0x1129b08) is None; code[0x1129b08] = b(0x1129b08, labels['HT'], False)
 assert cover(0x10aed18) is None; code[0x10aed18] = b(0x10aed18, labels['HAP'], False)
+assert cover(0x1086ae8) is None; code[0x1086ae8] = b(0x1086ae8, labels['HG'], False)
 assert cover(0x1120e0c) is None; code[0x1120e0c] = b(0x1120e0c, labels['HOB'], False)
 for _s, _l in ((0x108dce4, 'HHU'), (0x108e458, 'HHS')): assert cover(_s) is None, hex(_s); code[_s] = b(_s, labels[_l], False)
 if LOGON: assert cover(0x107eb1c) is None; code[0x107eb1c] = b(0x107eb1c, labels['HRL'], False)

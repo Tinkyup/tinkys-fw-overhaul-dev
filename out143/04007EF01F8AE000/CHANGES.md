@@ -13818,3 +13818,33 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Code script order: duel_voice_code.py is no longer run; blocked_code.py after closeup_stance_code.py, then skill_limit_code.py.
 - Installed: Eden and ObeliskChamber IPS c24d440f, Skill.bin 25dd1aac. Eden Job.bin back to 88810cf6, qt-config eac8ef88, Auto 7b42e105.
 - package.sh release: rc 0, 4 x "problems [] 0".
+
+## 2026-12-14 night: Guard: closer spacing with a side step, the foe waits for the guard, other units hidden during the guard fight (IPS e830eab5). Partly tested in Eden by me
+- Owner: "is it possible to not show OTHER UNITS on the map (other than the guarding and guarded units) during guard?"; "now the 2 are too
+  far apart. the guarding unit should run into the position before the enemy attacks . you can make them closer just make a routing so
+  they do NOT overlap"; "deeply study how the dungeon guarding sequence works and adapt that spacing for guarder, guarded and enemy".
+- Read (main.mem), the game's own dungeon guard: ActionWaitCoGuard's finish 0x1129640 sends the guard to the protected unit's spot
+  (P.pos + the guard's model offset from 0x1087BF0) and the protected unit plays BackStep 0x82451873 (0x1097FC0): it gives way only by
+  that clip's root motion; the foe keeps its ordinary distance. The clip's distance was not read (animation data not in the repo).
+- p1rec/shield_scene_code.py (all classes that can Protect; nothing map- or unit-specific):
+  - Spacing: the ally goes BACK 3.5 and SIDE 3.0 (4.6 from the spot; was 6 + 6 = 8.5), always to the side, and to the side AWAY from
+    the guard's start. The guard's arc (ARCG) bulges to his own side (RTE in MPL; replaces ARCS there). SIDEMAX is no longer used.
+  - HG at 0x1086AE8 (0x1086AD0 runs a character's two action queues, then its mover): in a marked scene, while the guard's pre-place
+    step runs (PLG >= 2), the main characters (slot 0 / 1: foe and ally) skip their action queues, so the foe's run and strike start
+    after the guard is on the spot. Safety cap: 150 skipped calls per scene (HGC 0x22B3D20, cleared by MPL).
+  - HIDEW (called by MPL when the pre-place starts): like the game's command-battle hide 0x110CF60(1): every unit of the four army lists
+    whose node is not a scene character's gets [[unit+0xE8]+0x120] = 0 (and its [unit+0xF0..0xF8) nodes), then [[0x2243630]+0x4B8]
+    bit 2. HZ's existing 0x110CE70 -> 0x110CF60(0) at the scene's end shows them all again.
+  - HIDEW / HG sit in 0xA00000.. (0x800000.. and 0x1500000.. had no room). Previous version: shield_scene_code.before_closer.py.
+- Build repair: p1rec/bak_duel/written.json was from a `--dvlog` build (it listed page-padding words and lacked UAB's 78 words in
+  0x700000..), so a ship rebuild of duel_code.py found no room for UAB, and a failed run left the IPS without shield_scene_code.py's
+  words (the next run then placed both scripts on the same 459 words). Fixed: written.json = that list + the 78 UAB words of c24d440f
+  (c24d440f rebuilt byte for byte from it, all pairs of the build's written.json files have no shared word). After a failed build
+  run, restore the IPS and every written.json before building again.
+- Tested in Eden by me (owner's save, turn 1-4 of the Part 3 bandit map, Tobias Protects Sophia from his own tile; nothing saved): three
+  guarded fights on Sophia ran with no hang; "Blocked!" showed; the map units came back after each fight. In the guarded fight with
+  the bridge archer no other bandit showed on the bridge, while an unguarded fight the same phase showed the other units behind.
+  Sophia stood just behind and beside Tobias, not overlapping. NOT verified: the guard's run-in finishing before the foe's strike
+  (screenshots 0.3-1 s apart did not catch the start of a guarded fight), and a melee foe's guarded fight frame by frame.
+- Installed: Eden and ObeliskChamber IPS e830eab5. Eden qt-config back to eac8ef88, Auto 7b42e105, Job.bin 88810cf6.
+- package.sh release: rc 0, 4 x "problems [] 0".
