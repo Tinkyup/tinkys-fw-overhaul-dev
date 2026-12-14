@@ -13992,3 +13992,49 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Game data only, saves not touched (as for the earlier starting-gear changes). Not checked: whether Orpheus' / Hong Hua's
   join classes can use the new items.
 - package.sh release: rc 0, 4 x "problems [] 0"; the pack's merged Person.bin and Growth.bin carry the change.
+
+## 2026-12-14 afternoon: Dual Wield: the command opens a weapon pick, then a tome pick (IPS 56467a2a). Tested in Eden by me
+- Owner: "Dual wield - how exactly it is triggered? I press dual wield, there should be a popup to select to equip a weapon and
+  another to select a tome."
+- Flow (game code read in main.mem; Eden log probes FWP / FWB / FWA on log builds):
+  - The 双持 command is a DirectSkillMenuItem (vtable 0x2168CE0; its A press 0x1A336A0 sets label vfunc +0x280, which
+    direct_cmd_code.py's Q makes 0x17 for this skill). The press also calls vfunc +0x278 -> +0x268 (0x1A33970): the action at
+    [0x220D148] +8 is set up for the skill (0x77B5A0, kind 5) and its targets are listed.
+  - Label 0x17 runs 0x1A342A0: with targets ([[0x220D148] +0x3070] != 0) it opens the skill confirm panel (决定 / 取消), else
+    label 0x18. Label 0x11 is the 持有物品 item menu (MapUnitCommandItemMenu, OnBuild 0x15F3B40; magic list 0x15AEBA0, flag
+    [sp+0x1C]: 1 all, 0 none, 2 attack magic only; ItemMenuItem A press 0x15F4CE0).
+- p1rec/duel_code.py (in place in its lists; pieces placed in zero padding between functions below 0x600000, each reached by a
+  direct branch from its hook, so ObeliskChamber's Set up lifts them):
+  - DWQ at 0x1A33744 (the press's label store): for SID_FW_双持, DWB = 1, DWK = the item's +0x54 word, label 0x11.
+  - DWB0 at 0x15F3B68: an item menu being built takes DWB (DWMM = that menu, DWMO = mode 1 weapon / 2 tome; none -> DWMM = 0).
+  - DWB1 at 0x15F3BD8: mode 2 skips the belongings rows. DWB2 at 0x15F3EF4: magic list flag 0 in mode 1, 2 in mode 2.
+  - DWA at 0x15F4CE0: in the Dual Wield menu, mode 1 equips the picked row (0x6DAA00; the row already equipped counts as done;
+    a row it cannot equip only beeps), DWB = 2, label 0x11 (the tome list). Mode 2 (DWT) takes only a tome (種類 5) with uses
+    left and swaps it with the first such tome (the one DWD / DWU use), sets the action up again for 双持 (0x1A33970 on a
+    stand-in item: DirectSkillMenuItem vtable, +0x54 = DWK; the item menu had reused the action, so the confirm panel was
+    skipped), DWMM = 0, label 0x17 (the game's confirm panel). Any other row beeps.
+  - B in either list goes back to the unit menu as the game does (a weapon picked in the first list stays equipped).
+  - Globals: DWMM 0x22B3D18, DWB 0x22B3D24, DWMO 0x22B3D25, DWK 0x22B3D28. A first build had DWB / DWMO at 0x22B3D20-21,
+    which is shield_scene_code.py's HGC word; moved.
+  - A first build also named the new press hook "DWS", the name of the existing strike-spend hook at 0x797928, so that hook
+    jumped into the menu code (the freeze when a unit was selected); renamed DWQ.
+  - Backups: /tmp/duel_code.pre_dwpick.py, /tmp/duel_code.pre_dwk.py (session copies, not kept). `--dwlog` adds the FWP / FWB /
+    FWA log lines (test builds only).
+- p1rec/pathcmd5.py: 双持 help text, USen (EUen through package.sh) and CNzh:
+  "Pick a weapon to equip, then a tome. Until the unit / attacks, it strikes twice: the weapon it attacks / with, then that
+  tome (uses 1 per cast)." / "先选择要装备的武器与黑魔法。直到本单位 / 攻击为止，攻击时连续攻击2次：先用所选武器， /
+  再以该黑魔法追击（消耗使用次数）。" (51 / 48 / 39 and 19 / 22 / 17 characters). Skill.bin and Job.bin unchanged. The script's
+  last self-check (rows changed since its own backup) now stops on SID_[e]FW_決闘[印] (added later by the Duel work); the
+  text and the other checks (skill_tiers_fix, check_class_abilities, skill_loop_check) ran first and passed.
+- Build: code scripts in the CHANGES order, with joinitems_code.py (merged from the join-gear branch) after blocked_code.py and
+  before the last skill_limit_code.py. ovl 0 / 0 / 0; oc_sites_check 0 problems; package.sh release rc 0, 4 x "problems [] 0".
+- Tested in Eden by me (log builds with the same code plus FWP / FWB / FWA lines; owner's Auto e5b3704b, Part 3 bandit map,
+  Kai, nothing saved):
+  - 双持 opens the item list with Kai's belongings only; picking Levin Sword equips it (panel shows it) and opens the list
+    with attack tomes only; picking Thunder opens the 双持 confirm panel; 决定 used the command (Kai's action ended).
+  - Re-picking the already-equipped lance goes on to the tome list. A staff row beeps. B from the tome list goes back to the
+    unit menu. The normal 持有物品 menu still shows belongings and all magic.
+  - Next turn: the magic list shows Thunder first (the swap); the attack forecast shows two strikes (-70 x2); the fight ran
+    and ended with no hang. That strike missed, so the tome strike's damage was not seen in this test.
+  - NOT tested: the ship build itself in game (same code without the log lines); a tome with 0 uses (should beep); another
+    class with 双持 (High Savant); ObeliskChamber.
