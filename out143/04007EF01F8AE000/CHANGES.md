@@ -14148,3 +14148,11 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   line: V=$(grep -m1 -o 'Version: [0-9.]*[a-z]*' $SRC/README.md | cut -d' ' -f2).
 - GitHub release v2.0.0-test, marked as a pre-release, built from this commit (IPS 56467a2a, Person.bin 8bbced7e, Skill.bin 8f984c9d, Job.bin 4b00a4a5, AnimSet.bin 4354aec9, AssetTable.bin 901dc779 in out143). README and the player changelog also list Rev Up for Light Cavalry, Soar + Channel for Badhbh Cath, Pray + Protect for The Trident, and Credna's Repair (any class with the hammering, not while mounted or flying).
 - package.sh release: rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems; zip 580762884 bytes.
+- Published by a session on the owner's PC (the cloud session may not create releases): https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0-test,
+  pre-release, target 0961a50, asset Tinkys.FW.Overhaul.v2.0.0.test.zip 580763309 bytes (same size and GameData / IPS md5s as the
+  cloud build). The PC's TinkyFW folder is now on claude/project-thread-fwub49 (was claude/project-thread-jklszl, commit 2884af9 kept
+  there); the 1.9.9g zip moved to "deliver195 old 2026-12-14".
+- Installed from that zip: Eden (Person 3d22bcc6, AnimSet 4354aec9, AssetTable f5cfd419, Skill 8f984c9d, Job 4b00a4a5, IPS 56467a2a;
+  Auto e5b3704b, Global 7a033d1a, qt-config 814db475 restored) and ObeliskChamber-0.2.0 mods/Mods (Skill, Job, AnimSet, AssetTable
+  replaced, every other Mods file already identical to the zip; backup ObeliskChamber-0.2.0/mods_backup_1214_200test; README and
+  CHANGES copied). One older file there not in the zip was left: Mods/romfs/Animation/AB/990FA/W3/AB_990FA_W3_IdleLoop.bfres.zst.
