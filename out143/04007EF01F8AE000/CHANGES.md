@@ -13978,3 +13978,17 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - package.sh release: rc 0, 4 x "problems [] 0" (cloud session, through a /tmp path mirror of /home/claude).
 - Not tested in game: a fresh scout of Maria / Fortuna / a god; the clear-data carry-over path (ClearData::Join) is separate and
   brings the recorded items as before.
+
+## 2026-12-14: starting gear: Credna's Mallet, Orpheus Salamander, Hong Hua Magic Staff (owner's request; untested in game)
+- Owner, after the list of join gear: "Credna: give credna's mallet instead", "take the Wooden Axe out of Credna growth list",
+  "Orpheus: salamander instead", "Hong Hua: add magic wand" (taken as Magic Staff, IID_魔導の杖, the only item named
+  "... Staff/Wand" of that kind besides Fortuna's Wand).
+- p1rec/joingear_1214.py (backups p1rec/bak_joingear/Person.bin, Growth.bin; always rebuilds from them):
+  - Growth.bin GLID_クレール (used only by PID_クレール): category-4 row, column 1 木製の斧 emptied (null string, like every empty
+    column). At Lv 1 her growth list gives nothing, so joinitems_code.py gives her Person 初期アイテム, Credna's Mallet. Her later
+    columns (Bronze Axe at Lv 5, Iron Axe 12, Da Mina Axe 30) unchanged.
+  - Person.bin PID_オルフェウス 初期アイテム [鉄の籠手] -> [サラマンダー]; PID_コウカ [傷薬] -> [傷薬, 魔導の杖].
+  - Checks: Person diff vs backup only those two lists; Growth diff only that one cell; second run identical (same md5).
+- Game data only, saves not touched (as for the earlier starting-gear changes). Not checked: whether Orpheus' / Hong Hua's
+  join classes can use the new items.
+- package.sh release: rc 0, 4 x "problems [] 0"; the pack's merged Person.bin and Growth.bin carry the change.
