@@ -13950,3 +13950,31 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Installed: Eden and ObeliskChamber IPS 42c314ec. Eden Item.bin back to 3a3b9920, Job.bin 88810cf6, qt-config back to the owner's
   814db475 (Eden had been switched to keyboard input for the test while the owner's controller was connected), Auto e5b3704b.
 - package.sh release: rc 0, 4 x "problems [] 0".
+
+## 2026-12-14: recruited units join with their Person.bin starting items (IPS bd3c6442; untested in game)
+- Owner: a player reports that the added units join with nothing; Maria should bring the Moonstone, Fortuna the Levin Sword.
+- Data checked: Person.bin 初期アイテム is right (Fortuna IID_サンダーソード + IID_フォルタナーの聖杖, Maria IID_天弦・月白 + IID_ヘダグの弓);
+  not a data problem.
+- Cause (code, vanilla addresses, checked against the main IPS):
+  - The scout recruit (ScoutJoinProc 0xF89510 -> find-or-create 0x1231D40) builds the unit with 0x6D9E50. That routine takes
+    the items from the person's growth list (Person 成長リスト, [person+0x130]) at the join level (0x12A0740), stores the vector
+    at ctx+0x70 and sets ctx+0x6B = 1 (0x6DA018 / 0x6DA020). Unit setup 0x6D3200 then gives only that vector
+    (0x6D3670-0x6D36AC) and skips 初期アイテム (0x6D36B4). The other builder 0x6D9C40 (story joins, Join(pid), the Part 3
+    join prompt) leaves the flag at 0 and gives 初期アイテム.
+  - The game's own scout recruits have item columns in their growth list (e.g. Noctula: Wooden Gauntlets at Lv 1). The units
+    the pack made recruitable have no growth list (Fortuna, Maria, Eishet, Sorel, Castor, Long, Churness, Chiara, Shenlo, Baozi,
+    Ganshin, Gilchris, Dyan, Lechner, Orpheus) or one with only the class column (the gods, Centurio, Aswan, Anna, Klapka,
+    Tahonia, Troy, Gladius, Kokka, Cleobulus, Myson...), so at Lv 1 the vector is empty and they joined with nothing.
+- p1rec/joinitems_code.py (base IPS, in place; records p1rec/bak_joinitems/written.json, IPS backup bak_joinitems/base.ips):
+  0x6DA018 'mov w8,#1' -> b 0x19FCAC4: cmp x10,x9 (vector begin / end); cset w8,ne; stp x10,x9,[sp,#0x70];
+  strb w8,[sp,#0x6b]; b 0x6DA024. A non-empty growth-list result is used as before; an empty one leaves the flag at 0, so the
+  unit gets its Person 初期アイテム, as the other builder does. 6 words; IPS diff: those 6 records only; second run identical.
+  Nothing else reads ctx+0x6B (checked 0x6E68A0, 0x6E6BA0, 0x6E6F40, 0x6D3200).
+- Also changes (same rule): any 0x6D9E50 unit whose growth list gives nothing at its level, e.g. a scouted Centurio now brings
+  Bardiche +2, Troy Zerberus / Silver Gauntlets / Vulnerary, Anna her Elephant Rider certification. 0x6D9E50's other caller
+  0x14CD2A0 (purpose not traced) follows the same rule. Units already in a save are not changed.
+- Order: in place; run after blocked_code.py and before skill_limit_code.py (last); again after any script that rebuilds the
+  base IPS from an older backup. skill_limit_code.py --check: ok; oc_sites_check: 0 problems.
+- package.sh release: rc 0, 4 x "problems [] 0" (cloud session, through a /tmp path mirror of /home/claude).
+- Not tested in game: a fresh scout of Maria / Fortuna / a god; the clear-data carry-over path (ClearData::Join) is separate and
+  brings the recorded items as before.
