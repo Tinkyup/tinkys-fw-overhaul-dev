@@ -532,9 +532,19 @@ def _ghost(sk): return army(22, 19) + ['cbnz w22,{%s}' % sk, 'add x0,x19,#0x98',
 #  player's army (0) only, the hidden bit 3 of [unit+0x14] is cleared again (the map-unit code tests it: 0x820E78 / 0x82125C /
 #  0x8213FC; what the cursor info window tests is NOT traced) and the model alpha is set to 0.02 through [unit+0x98] vtable +0x18
 #  (as GHOST did; 0.35 / 0.6 drew a dithered ghost, so 0.02 should draw next to nothing). Not tested when written.
-def _phide(sk): return _fade('xzr', 19, None, 1) + army(22, 19) + ['cbnz w22,{%s}' % sk, 'ldrh w8,[x19,#0x14]', 'and w8,w8,#0xfffffff7',
-    'strh w8,[x19,#0x14]', 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{%s}' % sk, 'ldr x8,[x8,#0x18]', 'movz w9,#0xd70a',
-    'movk w9,#0x3ca3,lsl #16', 'fmov s0,w9', 'fmov s1,w9', 'blr x8', ('L', sk)]
+# 2026-12-14 (owner: "show the portrait and hp bar still"): UnitActor::UpdateAlpha (0x821240, runs while bit 3 of [unit+0x14] is set)
+#  applies the fader's value to the body model [unit+0x108] (0x10A3380(model, s0 alpha, w1 force)), the legion models [+0x110..] and the
+#  effects [+0x140], then clears bit 3. The map HP model (0xF9D000), the circle (0xF3B6A0) and other map markers read the fader value
+#  itself ([unit+0x98] vtable +0x10), so at 0.02 they were not drawn. For the player's army (0) the body model now gets alpha 0 directly
+#  (0x10A3380, force 1), bit 3 is cleared (UpdateAlpha does not apply the fader again) and the fader is set to 1.0, so the markers that
+#  read it are drawn while the body stays hidden. The unit's ground shadow (0x80DAE0, which also reads the fader) is skipped by SHD.
+#  Eden 2026-12-14 (test Job.bin, Sophia): body hidden, vanish effect plays, HP ring shows right after the command (HPR) and at the next
+#  player phase the HP ring and the blue ground circle show, no shadow. The portrait pentagon above the unit does NOT show: it is not
+#  restored by setting the attached effects [+0x140] or legion models [+0x110] back to 1.0 (both tried in Eden, removed); what draws it
+#  is NOT traced (possibly part of the body model itself, not verified).
+def _phide(sk): return _fade('xzr', 19, None, 1) + army(22, 19) + ['cbnz w22,{%s}' % sk, 'ldr x0,[x19,#0x108]', 'cbz x0,{%s_m}' % sk,
+    'movi d0,#0', 'mov w1,#1', 'bl @0x10a3380', ('L', '%s_m' % sk), 'ldrh w8,[x19,#0x14]', 'and w8,w8,#0xfffffff7',
+    'strh w8,[x19,#0x14]', 'add x0,x19,#0x98', 'ldr x8,[x0]', 'cbz x8,{%s}' % sk, 'ldr x8,[x8,#0x18]', 'fmov s0,#1.0', 'fmov s1,#1.0', 'blr x8', ('L', sk)]
 NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{FXo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{FXo}'] + \
       _hdS(SOE_N, 1) + ['cbz w1,{FX2}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FX2}'] + army(21, 19) + ['cmp w21,w20', 'cset w22,ne'] + \
       ['cbnz w22,{FX3}', 'mov x0,x19', 'bl {SQA}', 'cbnz w0,{FX4}', 'bl {PHG}', 'mov x23,x0', 'mov x0,#0', 'mov x1,x19', 'mov x2,#0', 'mov w3,#0', 'bl @0x76e9d0',
@@ -794,7 +804,25 @@ STB += [('L', 'SBF')] + _P + ['mov x19,x0', 'mov x20,#0', 'cbz x19,{SFo}', 'adrp
         ('L', 'SFy'), 'b {SFo}',
         ('L', 'SFn'), 'mov x20,#0', 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {SFl}',
         ('L', 'SFo'), 'mov x0,x20'] + _E
-for _B in (PHB, STB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
+# HPR (2026-12-14, owner: "restore the vfx and invisibility, but show the portrait and hp bar still"): MapDrawHpModel::update
+#  (0xF9D000, vtable 0x20354C0) draws each unit's map HP model with alpha s9, taken from the unit's fader alpha ([unit+0x98] vtable +0x10,
+#  0xF9D98C..0xF9D9D8), so a hidden Backstab holder's ring is not drawn. At 0xF9D9E0 (mov w0,#0xc, the join after that choice) HPR sets
+#  s9 = 1.0 for a unit ([x20+8]) of the player's army (0) on the map (+0x188, (+0x1A1 & 0x1C) == 0 as the original test) that holds
+#  SID_[e]FW_隠密[効果]. The later tests (0xF9DA0C display setting, 0xF9DA24) still apply. x0..x17 and s0..s7 are dead there (the next
+#  instruction is a bl); x19 / x20 are saved.
+HPB = [('L', 'HPR'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'ldr x19,[x20,#8]', 'cbz x19,{HRo}', 'ldr x8,[x19,#0x188]',
+       'cbz x8,{HRo}', 'ldrb w8,[x19,#0x1a1]', 'tst w8,#0x1c', 'b.ne {HRo}'] + army(10, 19) + ['cbnz w10,{HRo}'] + \
+      _hdS(BSE_N, 1) + ['cbz w1,{HRo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{HRo}', 'fmov s9,#1.0',
+       ('L', 'HRo'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'mov w0,#0xc', 'b @0xf9d9e4']
+# SHD (2026-12-14): in 0x80DAE0 (the per-unit ground shadow pass, 'Bmap_UnitShadow'), at 0x80DB88 after its alpha > 0 test: a unit (x20)
+#  of the player's army that holds SID_[e]FW_隠密[効果] is skipped (0x80DBAC), since its fader is now 1.0 while its body is hidden.
+#  s0 (the alpha the original stores next) is kept in the frame.
+SDB = [('L', 'SHD'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str s0,[sp,#0x20]', 'mov x19,x20'] + army(10, 19) + \
+       ['cbnz w10,{SDo}'] + _hdS(BSE_N, 1) + ['cbz w1,{SDo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{SDo}',
+        'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'b @0x80dbac',
+        ('L', 'SDo'), 'ldr s0,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'ldr x0,[x19,#0x20]', 'b @0x80db8c']
+HPB, SDB = [[x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in B_] for B_ in (HPB, SDB)]
+for _B in (PHB, STB, HPB, SDB):   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
     _B = far(_B)
     if LOGON: _B = _f(_B)
     codeP = None
@@ -826,6 +854,10 @@ chk(0x7634b4, 'adrp x19, #0x220d000'); chk(0x76351c, 'ldp x20, x19, [sp, #0x20]'
 assert cover(0x7634b4) is None and cover(0x76351c) is None
 chk(0x820500, 'pacibsp'); chk(0x820504, 'sub sp, sp, #0x30'); assert cover(0x820500) is None
 code[0x820500] = b(0x820500, labelsN['SHW'], False)   # 2026-12-13 Backstab stays hidden / ghosted after the map shows the unit again
+chk(0xf9d9e0, 'mov w0, #0xc'); chk(0xf9d9e4, 'bl #0x827ac0'); chk(0xf9d9d8, 'fmov s9, s1'); assert cover(0xf9d9e0) is None
+code[0xf9d9e0] = b(0xf9d9e0, labelsN['HPR'], False)   # 2026-12-14 Backstab: the player's hidden unit keeps its map HP model
+chk(0x80db88, 'ldr x0, [x19, #0x20]'); chk(0x80db84, 'b.le #0x80dbac'); assert cover(0x80db88) is None
+code[0x80db88] = b(0x80db88, labelsN['SHD'], False)   # 2026-12-14 Backstab: no ground shadow for the player's hidden unit
 code[0x7634b4] = b(0x7634b4, labelsN['SQ1'], False); code[0x76351c] = b(0x76351c, labelsN['SQ2'], False)   # 2026-12-13 Soar parent
 chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None
 code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: the 2nd / 4th strike's damage with the tome

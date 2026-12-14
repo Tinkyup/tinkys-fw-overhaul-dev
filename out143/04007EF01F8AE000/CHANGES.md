@@ -13663,3 +13663,23 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - An enemy seemed to end its move on her tile: a misread of the camera angle. The cursor showed her on the tile just below that enemy.
   A TFN / TFA2 change made for it was not kept (duel_code.py unchanged).
 - Job.bin, the IPS and qt-config (eac8ef88) restored in Eden afterwards; Auto save 7b42e105 unchanged.
+
+## 2026-12-14: Backstab: the player's hidden unit keeps its HP ring and ground circle on the map (IPS 906d30ea). Partly tested in Eden
+- Owner, 15:42 video: "restore the vfx and invisibility, but show the portrait and hp bar still".
+- Traced: MapDrawHpModel::update (0xF9D000) and MapDrawCircle (0xF3B6A0) draw each unit's marker with the unit's fader value
+  ([unit+0x98] vtable +0x10). UnitActor::UpdateAlpha (0x821240, while bit 3 of [unit+0x14] is set) is what puts that value on the
+  body model [unit+0x108] (0x10A3380), the legion models [+0x110] and the effects [+0x140].
+- duel_code.py:
+  - _phide (FXP phase start, BGH re-hide), player's army only: the body model gets alpha 0 directly (0x10A3380, force), bit 3 is
+    cleared and the fader is set to 1.0 (was 0.02), so the markers that read the fader are drawn.
+  - HPR at 0xF9D9E0: the HP model alpha is 1.0 for a player-army unit holding SID_[e]FW_隠密[効果] (also right after the command,
+    while the fader is still 0 from the vanish fade).
+  - SHD at 0x80DB88: no ground shadow ('Bmap_UnitShadow' pass 0x80DAE0) for that unit.
+  - Other armies unchanged (fully hidden).
+- Eden (test Job.bin 563f1dd6, Sophia, nothing saved): vanish effect plays, body hidden, HP ring shown right after the command; at the
+  next player phase the HP ring and the blue ground circle show, no shadow. Tested with the builds 3f1dffc6 / 4cb4a4a1 / 27e2fda8;
+  906d30ea is those minus two tried-and-removed parts (below), so the shipped build itself is not run in Eden.
+- NOT done: the portrait pentagon above the unit still does not show. Tried in Eden and removed: setting the attached effects [+0x140]
+  and the legion models [+0x110] back to 1.0; a hook at the end of UpdateAlpha (0x8213A0) to raise the fader after the vanish fade
+  (no visible change). What draws the pentagon is NOT traced (possibly part of the body model, not verified).
+- Overlap check 0 / 0 / 0. package.sh release rc 0, 4 x "problems [] 0".
