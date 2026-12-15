@@ -14408,3 +14408,9 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   enemy counters, back to the map, no stall. package.sh release rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
 - Installed IPS 4acf754f in Eden and ObeliskChamber (mods/Mods/exefs; backup ObeliskChamber-0.2.0/mods_backup_1215_dwfix2, 81d7b8a7;
   Set up must be pressed to compile it in). Eden: the owner's Auto 92bc44ea, Global 7a033d1a and qt-config 8bdb0ab5 restored.
+
+## 2026-12-15: 2.0.0a released (owner: "push to release 2.0.0a and update my folders on this pc")
+- README version "2.0.0a". Player changelog release/changelog_2.0.0a.md, compared with v2.0.0-test (commit 0961a50..HEAD). The Rev Up /
+  Dual Wield map shout is left out of it (its sound was never heard in a test).
+- package.sh release: rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems; zip "Tinkys FW Overhaul v2.0.0a.zip" 580780764 bytes,
+  IPS inside 4acf754f.
