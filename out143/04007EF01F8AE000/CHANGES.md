@@ -14336,3 +14336,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Tested in Eden by me (after confirming the command banner): Dual Wield on Kai showed a gold ring burst; Rev Up on Ishmar showed a
   gold glow at his feet during the rear-up.
 - ORDER unchanged: after pathcmd5.py, cmd_fx2_1213.py, revup_bark.py.
+- The three 2026-12-15 entries above (Dual Wield spell, guard miss, gold trigger effects): package.sh release rc 0, 4 x problems [] 0,
+  ObeliskChamber sites 0 problems. Installed in Eden and ObeliskChamber: IPS 11baa9fb, Skill.bin 79468713, AssetTable 4fd689c1 (the
+  zip's copy). Obelisk backup ObeliskChamber-0.2.0/mods_backup_1215_guarddw (Set up must be pressed to compile the IPS in). Eden: the
+  owner's Auto 92bc44ea, Global 7a033d1a and qt-config 8bdb0ab5 restored.
