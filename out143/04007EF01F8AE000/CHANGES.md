@@ -14283,3 +14283,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   _Hit).
 - Code script order unchanged otherwise: repair_hammer_code.py, then skill_limit_code.py, as in package.sh.
 - package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
+- Installed: Eden and ObeliskChamber IPS 72dc1ce8, Skill.bin bb01ab3f (Obelisk backup ObeliskChamber-0.2.0/mods_backup_1215_cmdfx;
+  Obelisk needs Set up pressed to compile the IPS in). Eden: Auto 92bc44ea, Global 7a033d1a, qt-config 8bdb0ab5 (the owner's) restored.
+- Protect for Sentinel (entry above): Job.bin b39d4ce9 is now in Eden too. Sentinel has SID_FW_盾の守り in 戦技スキル like Fortress,
+  whose Protect works in game (Dadao). Sentinel itself NOT tested in game: no Sentinel in the test save.
