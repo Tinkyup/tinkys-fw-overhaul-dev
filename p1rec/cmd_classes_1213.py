@@ -1,7 +1,8 @@
 """Owner 2026-12-13 (class command assignments): "Forest knight and bow knight - aim / Guardian and sentinel - guard ally /
 Troubadour and valkyrium - channel / Seere - pray". Adds the existing commands to those classes, mounted and dismounted rows:
   SID_FW_狙い (Aim)          -> 戦技スキル of JID_フォレストナイト(+下馬), JID_ボウナイト(+下馬)
-  SID_FW_盾の守り (Shield Ally) -> 所持スキル of JID_ガーディアン, JID_ホーリーランサー (as shield_ally.py does for its classes)
+  SID_FW_盾の守り (Shield Ally) -> 戦技スキル of JID_ガーディアン, JID_ホーリーランサー (until 2026-12-15 it went into 所持スキル,
+                                where a command is not in the unit menu: owner "sentinel does not have protect ?"; now moved)
   SID_FW_集中 (Channel)      -> 戦技スキル of JID_トルバドール(+下馬), JID_ヴァルキュリウム(+下馬)
   SID_FW_祈り (Pray)         -> 戦技スキル of JID_セーレ(+下馬)
 Backup bak_cmdclasses/GameData_Job.bin (first run). In place, idempotent; diffs Job.bin against the backup (only those cells).
@@ -22,7 +23,8 @@ for cmd, (col, jobs) in CLS1213.items():
         assert j in J.rows, j
         cur = list(J.get(j, col) or [])
         other = 14 if col == 19 else 19
-        assert cmd not in (J.get(j, other) or []), (j, cmd)
+        oth = list(J.get(j, other) or [])
+        if cmd in oth: J.strs(j, other, [x for x in oth if x != cmd]); want.add((j, J.F[other][0]))   # 12-15: Protect was in 所持スキル
         if cmd not in cur: J.strs(j, col, cur + [cmd])
         want.add((j, J.F[col][0]))
 J.save(G + 'Job.bin')

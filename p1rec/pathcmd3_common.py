@@ -14,7 +14,7 @@ F1 = struct.unpack('<I', struct.pack('<f', 1.0))[0]
 # Owner 2026-12-13: the existing commands given to more classes (cmd_classes_1213.py); command -> (Job.bin column, classes)
 CLS1213 = {
     'SID_FW_狙い': (19, ['JID_フォレストナイト', 'JID_フォレストナイト下馬', 'JID_ボウナイト', 'JID_ボウナイト下馬']),
-    'SID_FW_盾の守り': (14, ['JID_ガーディアン', 'JID_ホーリーランサー']),
+    'SID_FW_盾の守り': (19, ['JID_ガーディアン', 'JID_ホーリーランサー']),   # was 14 (所持スキル) until 12-15: not in the menu there
     'SID_FW_集中': (19, ['JID_トルバドール', 'JID_トルバドール下馬', 'JID_ヴァルキュリウム', 'JID_ヴァルキュリウム下馬']),
     'SID_FW_祈り': (19, ['JID_セーレ', 'JID_セーレ下馬']),
 }

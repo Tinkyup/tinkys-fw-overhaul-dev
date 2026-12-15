@@ -14204,3 +14204,18 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   - Cap: Yokai at 14/16 → 16/16, Hong Hua Fire 20 → 18 (release IPS 76cb525a, Skill 3f82d0fe).
 - package.sh release: rc 0, 4 × problems [] 0, ObeliskChamber sites 0 problems. README and release/changelog_2.0.0-test.md rows added
   (the published v2.0.0-test zip does not have this command).
+
+## 2026-12-15: Protect is now a menu command for Guardian and Sentinel (Job.bin b39d4ce9). NOT tested in game yet
+- Owner: "sentinel does not have protect ?".
+- Cause: cmd_classes_1213.py (12-13) put SID_FW_盾の守り into 所持スキル (field 14, the passive set) of JID_ガーディアン and
+  JID_ホーリーランサー; a command there never reaches the unit menu (path_commands_arts.py). Every other Protect class has it in 戦技スキル.
+- pathcmd3_common.CLS1213: Protect column 14 -> 19. p1rec/cmd_classes_1213.py (previous: cmd_classes_1213.before_protectcol.py) now
+  removes the command from the other column. Job.bin diff vs 0d4004d6: those 4 cells only (2 removed from 所持スキル, 2 added to 戦技スキル).
+  The script's own old diff check vs bak_cmdclasses fails on rows that later scripts changed (it was already stale); the file was
+  written before that check. check_class_abilities: 849 rows, problems [].
+- Also found (12-15): ObeliskChamber's last Set up was 2026-12-12 17:29 UTC (build/done.json, build/mod_patched.txt): 4078 of the
+  current IPS's 26459 records were not compiled in, so Obelisk ran 12-12 code with newer data. The owner was asked to press Set up.
+  The crash / freeze files the owner sent are old ones (12-11, 11-15); the uploaded log shows the game still presenting frames during
+  the black screen until the window was closed.
+- Installed: ObeliskChamber Job.bin b39d4ce9 (backup ObeliskChamber-0.2.0/mods_backup_1215_protect). Eden: copy refused
+  (permission denied), still 0d4004d6.
