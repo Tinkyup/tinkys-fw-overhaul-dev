@@ -14340,3 +14340,34 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   ObeliskChamber sites 0 problems. Installed in Eden and ObeliskChamber: IPS 11baa9fb, Skill.bin 79468713, AssetTable 4fd689c1 (the
   zip's copy). Obelisk backup ObeliskChamber-0.2.0/mods_backup_1215_guarddw (Set up must be pressed to compile the IPS in). Eden: the
   owner's Auto 92bc44ea, Global 7a033d1a and qt-config 8bdb0ab5 restored.
+
+## 2026-12-15: Dual Wield: the lance strikes thrust again, and the picked tome is the one used (IPS 81d7b8a7). Tested in Eden by me
+- Owner: "I selected the shining spear + thoron, but cai attacked with fire instead? why?" and "it also was just waving the spear
+  instead of attacking with it for the first attack? it ended up being all fire attacks".
+- Cause 1, the spear "waving" (read in main.mem, then measured in Eden with a log build): the battle scene picks a strike's clip
+  family from the unit's attack mode (+0x38: 3 -> AttackM1..3; 0x10B7D94, 0x10B7E80). The mode is 3 when the look has a spell and
+  the weapon set has an AttackM1 clip (0x1088590, 0x10AF4B4). The Dual Wield look key (dw_spell_code.py) gives the whole fight the
+  tome's spell, so the lance strikes came as AttackM1 (AB_999MC_W2 AttackM1 = a raised weapon and a spell shot). The old DWC only
+  matched Attack1/2/3/R, so it never fired.
+- Fix 1, duel_code.py DWC (now its own block DCB in the zero padding below 0x600000; in NEWE its growth pushed C2's cbz out of
+  range): for a Dual Wield side-0 strike, a weapon strike's AttackM1..3 -> Attack1 and AttackMC -> AttackC; the tome strike's
+  AttackM1/M3 -> AttackM2 (the cast), AttackMC kept. Attack1/2/3/R as before. A weapon that casts on its own (外射程 2 or more,
+  e.g. a tome used at range or the Levin Sword) keeps its magic clips: DFH (called by DWD in place of its DWF store) sets DWF bit 1
+  for it. DFH finds the weapon as the game's 0x79EE28 does: BU+0x2C's item index, else the unit's slot [BU+0x28]. Measured: BU+0x38
+  and BU+0x2C are 0 in the real fight (only the forecasts set them); a first build that read them changed the ranged tome's first
+  cast to Attack1 and Kai stood still for that strike.
+- Cause 2, Fire instead of Thoron (Eden log): the Dual Wield pick recorded the slot, but the unit's slot order was back to normal
+  (Fire before Thoron) by the fight, so DWD's scan "first tome with uses left" took Fire. What restores the slot order was NOT
+  traced.
+- Fix 2: DWT now also records {map unit, item index} in DWP (0x22B3FD0, 3 entries of 16 bytes; free per a grep of p1rec). DPI
+  (zero padding) gives DWD, DWU and dw_spell_code.py's DWL the slot of the recorded tome if the unit still holds it as a tome with
+  uses left, else 0 (the old scan start). No slot is moved: a first build that swapped slots froze a ranged fight.
+- Tested in Eden by me (owner's Auto e5b3704b, nothing saved; Kai, Sorel's lance+5 picked as the weapon):
+  - Melee, lance + Thoron (DWC build): lance thrust, then the Thoron cast; Thoron spent, Fire 20/20.
+  - Melee, lance + Thunder (final build): lance thrusts and Thunder lightning, enemy 221 -> 126, no stall.
+  - Ranged, Thoron on the archer (final build, log build before it): both strikes keep their casts (log: AttackM1, AttackM2), the
+    Thoron circle plays from the first strike, back to the map, no stall.
+  - Earlier build: a weapon strike that crits plays AttackC, no stall.
+- Not tested: the DWP record is in memory only, so after a save and reload the scan falls back to the first tome with uses left.
+- Logging pieces (never ship): duel_code.py --dwlog now also prints FWD (DFH) and FWC / FWc (DWC before / after).
+- ORDER: repair_hammer_code.py, duel_code.py, dw_spell_code.py (reads bak_duel/dpi.json), skill_limit_code.py (--check ok).

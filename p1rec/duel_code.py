@@ -666,10 +666,23 @@ DWE_N = 'SID_[e]FW_双持[効果]'
 #  shield_scene_code.py HGC is 0x22B3D20, SMK 0x22B3D30).
 DWF = 0x22b3d10; assert 0x22b3d08 <= DWF and DWF < 0x22b3d20 and DWF & ~0xfff == GP
 DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG, before guard_camera CG
+# DPI (2026-12-15; DWD and DWU call it in place of their scan start 'mov w10,#0', dw_spell_code.py's DWL too; x21 map unit, x9 item
+#  rows; uses x10-x17, keeps x9): w10 = the slot of the unit's recorded Dual Wield tome (DWP below) if the unit still holds it as a
+#  tome with uses left, else 0. Their scans (first tome with uses left from slot w10) then take the recorded tome. No slot is moved:
+#  a first build that swapped the slots in DWD broke a ranged Dual Wield fight in Eden (the equipped tome's slot changed under the
+#  fight: Kai stood still, no strike played). In the zero padding below 0x600000 (DWD's window 0x900000.. is full).
+DWP = 0x22b3fd0
+_DPI = [('L', 'DPI'), 'mov w10,#0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWP & 0xfff), 'mov w17,#3',
+        ('L', 'QPl'), 'ldr x11,[x16]', 'cmp x11,x21', 'b.eq {QPf}', 'add x16,x16,#16', 'subs w17,w17,#1', 'b.ne {QPl}', 'ret',
+        ('L', 'QPf'), 'ldrh w15,[x16,#8]', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
+        ('L', 'QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}', 'ldrb w17,[x14,#0x48]', 'cmp w17,#5', 'b.ne {QPn}'] + \
+       _LEFT('x13', 'x14', 'QPn') + ['mov w10,w12', 'ret',
+        ('L', 'QPn'), 'add x13,x13,#8', 'add w12,w12,#1', 'cmp w12,#30', 'b.lo {QPs}',
+        ('L', 'QPr'), 'ret']
 NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
          'mov x19,x0', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (DWT & 0xfff), 'cbz x19,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
          'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0',
-         'adrp x9,%#x' % GP, 'strb w23,[x9,#%#x]' % (DWF & 0xfff)] + \
+         'adrp x9,%#x' % GP, 'bl {DFH}'] + \
         (['mov w9,#0x75', 'mov x10,x21', 'mov w11,w22', 'mov w12,w23', 'ldrb w13,[x19,#0x10]', 'bl {LOG}'] if LOGON else []) + ['cbz w23,{DDv}',
          'ldr x9,[x19,#8]', 'cbz x9,{DDv}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
          'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DDv}',
@@ -677,7 +690,7 @@ NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[s
          'cinc w12,w12,eq', ('L', 'DDn'), 'add x13,x13,#0x40', 'sub x10,x10,#1', 'b {DDl}',
          ('L', 'DDd')] + (['mov w22,w12', 'mov w9,#0x76', 'ldr x10,[x19,#0x18]', 'mov w11,w12', 'ldrb w12,[x19,#0x10]', 'mov x13,x19', 'bl {LOG}', 'mov w12,w22'] if LOGON else []) + [
          'and w12,w12,#1', 'cbz w12,{DDv}',
-         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'mov w10,#0',
+         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'bl {DPI}',
          ('L', 'DDs'), 'add x13,x21,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DDs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DDs2}',
          'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', ] + _LEFT('x13', 'x14', 'DDs2') + ['mov x20,x14', 'b {DDf}',
          ('L', 'DDs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DDs}', 'b {DDv}',
@@ -723,18 +736,34 @@ def H31(t):
     h = 0
     for ch in t.encode(): h = (h * 31 + ch) & 0xffffffff
     return h
-assert H31('Attack1') == 0x3af772c9 and H31('AttackM2') == 0x23f6e9ed
+assert H31('Attack1') == 0x3af772c9 and H31('AttackM2') == 0x23f6e9ed and H31('AttackMC') == H31('AttackM1') + 0x12 == 0x23f6e9fe and H31('AttackC') == 0x3af772db
 _AH = lambda r, n: ['movz %s,#%#x' % (r, H31(n) & 0xffff), 'movk %s,#%#x,lsl #16' % (r, H31(n) >> 16)]
 # DWC crit (2026-12-14, owner: "When Dual wield second hit is a critical, there is no animation and the battle stalls"): a critical
 #  asks for AttackC; swapping it for AttackM2 (a plain cast) stalled the scene. AttackC is now left alone, so a critical tome strike
 #  plays the weapon's critical (its damage is still the tome's, DWD).
-NEWE += [('L', 'DWC'), 'ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCo}', 'cbz x20,{DCo}',
-         'ldr w17,[x20,#8]', 'cbnz w17,{DCo}', 'ldr w17,[x20,#0x40]'] + _AH('w16', 'Attack1') + ['sub w17,w17,w16', 'cmp w17,#0x21', 'b.hi {DCo}',
+# DWC magic mode (2026-12-15, owner: "I selected the shining spear + thoron, but cai attacked with fire instead? ... it also was just
+#  waving the spear instead of attacking with it for the first attack"). Measured in Eden (log build, Kai, Sorel's lance+5 + Thoron,
+#  adjacent axe enemy): the fight's side-0 strikes came as AttackM1 (weapon strike, 30) / AttackM2 (tome strike, 34) / enemy Attack1 /
+#  AttackM1 / AttackM2, so the hash test above never matched. Read in main.mem: the scene picks a strike's clip family from the unit's
+#  attack mode (+0x38: 3 -> AttackM1..3, 4 -> AttackS1..3, else Attack1..3 / R; 0x10B7D94, 0x10B7E80), and the mode is 3 when the
+#  look has a spell (+0x2D60) and the weapon set has an AttackM1 clip (0x1088590, 0x10AF4B4). dw_spell_code.py's look key gives the
+#  Dual Wield unit the tome's spell for the whole fight, so the weapon strikes played the weapon set's magic clip (AB_999MC_W2
+#  AttackM1 = W1&, a raised weapon and a spell shot). Now, for a Dual Wield side-0 strike: AttackM1 / M2 / M3 on a weapon strike (even
+#  count) -> Attack1, AttackMC -> AttackC; on the tome strike (odd) AttackM1 / M3 -> AttackM2 (the cast), AttackMC left as it is.
+#  Attack1 / 2 / 3 / R are handled as before. A tome set has no Attack* clip and falls back to AttackM1 (0x10906B8), so ranged
+#  tome strikes keep their cast.
+# 2026-12-15: DWC is its own block DCB, placed in the zero padding below 0x600000 as GM (in NEWE its growth pushed C2's cbz out of
+#  range, and the 0x600000.. windows are full).
+DCB = [('L', 'DWC')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x43', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq1}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq1'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCo}', 'cbz x20,{DCo}',
+         'ldr w17,[x20,#8]', 'cbnz w17,{DCo}', 'ldr w17,[x20,#0x40]'] + _AH('w16', 'AttackM1') + ['sub w16,w17,w16', 'cmp w16,#2', 'b.ls {DCm}',
+         'cmp w16,#0x12', 'b.eq {DCm}'] + _AH('w16', 'Attack1') + ['sub w17,w17,w16', 'cmp w17,#0x21', 'b.hi {DCo}',
          'mov x16,#1', 'lsl x16,x16,x17', 'movz x17,#7', 'movk x17,#0,lsl #16', 'movk x17,#2,lsl #32', 'tst x16,x17', 'b.eq {DCo}',   # 2026-12-14: AttackC (bit 0x12) no longer (was #4,lsl #16; the word stays so later lists keep their gaps): a critical keeps its own clip
-         'mov x16,x20', 'mov w15,#0', 'mov w14,#64',
+         ('L', 'DCm'), 'mov x16,x20', 'mov w15,#0', 'mov w14,#64',
          ('L', 'DCl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DCd}', 'subs w14,w14,#1', 'b.eq {DCo}', 'ldr w17,[x16,#8]', 'cbnz w17,{DCl}', 'add w15,w15,#1', 'b {DCl}',
-         ('L', 'DCd'), 'and w15,w15,#1', 'cbz w15,{DCo}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]',
-         ('L', 'DCo'), 'b @0x107ece8']
+         ('L', 'DCd'), 'ldr w17,[x20,#0x40]'] + _AH('w16', 'AttackM1') + ['sub w16,w17,w16', 'and w15,w15,#1', 'cbz w15,{DCe}', 'cmp w16,#0x12', 'b.eq {DCo}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]', 'b {DCo}',
+         ('L', 'DCe'), 'adrp x17,%#x' % GP, 'ldrb w17,[x17,#%#x]' % (DWF & 0xfff), 'and w17,w17,#2', 'cbnz w17,{DCo}', 'cmp w16,#0x12', 'b.eq {DCx}', 'cmp w16,#2', 'b.hi {DCo}'] + _AH('w17', 'Attack1') + ['str w17,[x20,#0x40]', 'b {DCo}',
+         ('L', 'DCx')] + _AH('w17', 'AttackC') + ['str w17,[x20,#0x40]',
+         ('L', 'DCo')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x63', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq2}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq2'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['b @0x107ece8']
 # DVS (2026-12-14 morning, owner: "duel - there is a sound effect but no voiceline STILL"). Eden measuring builds (never shipped;
 #  /tmp/vlog voice_log*.py, Kai with a test Job.bin giving Caladrius Duel and War Cry, owner's Auto save, nothing saved):
 #  - War Cry's shout is not read from 演出ボイス by code: its map gesture '計略' (0x7BAE60 -> 0x76F150, hash 0x9BDE772B) carries an
@@ -761,7 +790,7 @@ DUB = 0x22b3fb0; assert DUB + 0x18 <= REV and DUB & ~0xfff == GP
 NEWE += [('L', 'DWU'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
          'stp x0,x1,[sp,#0x50]', 'mov x19,x0', 'cbz x19,{DUo}', 'ldrb w8,[x19,#0x10]', 'cmp w8,#1', 'b.hi {DUo}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DUo}',
          'ldr x8,[x21,#0x188]', 'cbz x8,{DUo}'] + _hdS(DWE_N, 1) + ['cbz w1,{DUo}', 'mov x0,x21', 'bl {HSN}', 'cbz w0,{DUo}',
-         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DUo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DUo}', 'mov w10,#0',
+         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DUo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DUo}', 'bl {DPI}',
          ('L', 'DUs'), 'add x22,x21,#0x33c', 'add x22,x22,x10,lsl #3', 'ldrh w12,[x22]', 'cbz w12,{DUs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DUs2}',
          'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DUs2}', ] + _LEFT('x22', 'x14', 'DUs2') + ['b {DUf}',
          ('L', 'DUs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DUs}', 'b {DUo}',
@@ -820,10 +849,45 @@ NEWF = far(NEWF)
 if LOGON: NEWF = _f(NEWF)
 GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x800000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
 CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV']) for x in CF]
-NEWD = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in NEWD])
+# DPI / DFH (2026-12-15) in the zero padding below 0x600000, placed before NEWD (same scan as the DW pieces further down)
+import numpy as _np
+_U0 = gapasm.used(); _w0 = _np.frombuffer(bytes(mem[:0x600000]), dtype='<u4'); _z0 = _np.diff(_np.concatenate([[0], (_w0 == 0).astype(_np.int8), [0]]))
+_ZCAP0 = {}
+for _s0, _e0 in zip(_np.nonzero(_z0 == 1)[0], _np.nonzero(_z0 == -1)[0]):
+    _a0, _l0 = int(_s0) * 4, int(_e0 - _s0)
+    if _a0 < 0x100000 or _l0 < 5: continue
+    _pv = next(md.disasm(bytes(mem[_a0 - 4:_a0]), _a0 - 4), None)
+    if _pv is None or _pv.mnemonic not in ('ret', 'retab', 'b', 'br') or any((_a0 + k_) in _U0 for k_ in range(4 * _l0)): continue
+    _ZCAP0[_a0] = _l0
+_ZC0 = [[]]
+for g in sorted(_ZCAP0):
+    if _ZC0[-1] and g - _ZC0[-1][-1] >= 0xf0000: _ZC0.append([])
+    _ZC0[-1].append(g)
+# DFH (2026-12-15; called by DWD in place of its 'strb w23, [x9, #DWF]'; x9 = the GP page, x19 BU, w23 = holds Dual Wield; uses x10-x13):
+#  DWF = w23, plus bit 1 when the attacker's item reaches 2 or more (外射程 at row +0x5D, schema offset 93). The item (DFR) is found
+#  as the game's own 0x79EE28 does: BU+0x2C's u16 item index if not 0, else the unit's slot [BU+0x28] (BU+0x18 +0x33C + slot * 8;
+#  bit 31 = no slot). Measured in Eden (dwlog build, 12-15): BU+0x38 and BU+0x2C are 0 in the real fight's strikes (set only in the
+#  forecasts), so a first build that read them never saw the ranged tome and its first cast was cut. With the range bit:
+#  such a weapon (e.g. IID_サンダーソード, 1-2) casts on its own, so DWC leaves its weapon strikes' magic clips alone.
+DPB = far(_DPI + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
+           'ldrb w12,[x10,#0x5d]', 'cmp w12,#2', 'b.lo {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
+          (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
+            'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
+            'bl @%#x' % labels0['LOG'], 'mov x9,x16', 'ldp x29,x30,[sp],#0x10'] if DWLOG else []) + ['ret',
+           ('L', 'DFR'), 'ldrh w10,[x19,#0x2c]', 'cbnz w10,{DRt}', 'ldr w10,[x19,#0x28]', 'tst w10,#0x80000000', 'b.ne {DRz}', 'ldr x12,[x19,#0x18]',
+           'cbz x12,{DRz}', 'add x12,x12,x10,lsl #3', 'ldrh w10,[x12,#0x33c]', ('L', 'DRt'), 'cbz w10,{DRz}', 'adrp x12,0x2209000', 'ldr x12,[x12,#0x9f8]', 'cbz x12,{DRz}',
+           'ldr x12,[x12,#0x40]', 'cbz x12,{DRz}', 'ldr x10,[x12,x10,lsl #3]', 'ret', ('L', 'DRz'), 'mov x10,#0', 'ret']); _ok = None
+for _c in _ZC0:
+    GAH = fwsw.make_gaps2(gapasm)(0, 0); GAH.G = [g for g in _c if not any(g <= x < g + 4 * _ZCAP0[g] for x in code0)]; GAH.cap = _ZCAP0; GAH.i = 0
+    try: _ok = GAH.assemble(DPB); break
+    except (IndexError, AssertionError): continue
+assert _ok is not None, len(DPB)
+labelsH, codeH = _ok; assert not set(codeH) & set(code0); code0.update(codeH); labelsN['DPI'] = labelsH['DPI']; labelsN['DFH'] = labelsH['DFH']; print('DPI', hex(labelsN['DPI']), 'DFH', hex(labelsN['DFH']), file=sys.stderr)
+json.dump({'DPI': labelsN['DPI']}, open('/home/claude/p1rec/bak_duel/dpi.json', 'w'))   # for dw_spell_code.py's DWL
+NEWD = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']).replace('{DPI}', '@%#x' % labelsN['DPI']).replace('{DFH}', '@%#x' % labelsN['DFH']) for x in NEWD])
 if LOGON: NEWD = _f(NEWD)
 GAD = fwsw.make_gaps2(gapasm)(0x900000, 0xb00000); labelsD, codeD = GAD.assemble(NEWD); assert not set(codeD) & set(code0); code0.update(codeD); labelsN.update(labelsD)
-NEWE = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in NEWE])   # DWS / DWU (0x900000.. is full)
+NEWE = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']).replace('{DPI}', '@%#x' % labelsN['DPI']) for x in NEWE])   # DWS / DWU (0x900000.. is full)
 if LOGON: NEWE = _f(NEWE)
 # NEWE: 2026-12-13 moved to 0x1700000.. (0x1000000.. had 199 words and a 3 MB hole); GAF / GA2 skip its gaps
 GAE = fwsw.make_gaps2(gapasm)(0x1700000, 0x1800000); labelsE, codeE = GAE.assemble(NEWE); assert not set(codeE) & set(code0); code0.update(codeE); labelsN.update(labelsE)
@@ -1020,11 +1084,23 @@ NEWW += [('L', 'DWA'), _g('x9'), 'ldr x10,[x9,#%#x]' % (DWMM & 0xfff), 'cbz x10,
          ('L', 'DAs'), 'adrp x8,0x220f000', 'ldr x8,[x8,#0x890]', 'cbz x8,{DAr}', 'str w21,[x8,#0x98]', ('L', 'DAr'), 'mov w0,#2'] + _E + [
          ('L', 'DAf'), 'mov w0,#1'] + _E + [('L', 'DAb'), 'mov w0,#1', 'ret',
          ('L', 'DAo'), 'ldrb w8,[x0,#0x60]', 'b @0x15f4ce4']
+# DWP (2026-12-15, owner: "I selected the shining spear + thoron, but cai attacked with fire instead?"). Eden (log build, Kai, Thoron
+#  picked): DWT got slot 9 (Thoron, item 0x1E5) and the first tome was slot 6 (Fire, 0x1E2); after DWT the slots were back in that
+#  order (second log, same unit) and the fight took 2 uses from Fire (20 -> 18), Thoron stayed 8/8. So the swap does not last (what
+#  puts the slots back was NOT traced). DWT now also records the pick: DWP = 3 entries of 16 bytes {map unit, item index (u16)} in the
+#  page tail after REV (0x22B3FD0..0x22B4000, no other script uses it: grep of p1rec/*.py and exefs/*.py, 2026-12-15). DWD, DWU and
+#  dw_spell_code.py's DWL start their tome scan at that tome's slot (DPI) when the unit still holds it with uses left.
+DWP = 0x22b3fd0; assert DWP >= REV + 8 and DWP + 3 * 16 <= 0x22b4000 and DWP & ~0xfff == GP
+# _DWPREC (in DWT; x10 = unit + 0x33C, x13 = the picked slot; w0 is 0 here): the unit's entry, else the first empty one, else entry 0.
+_DWPREC = ['sub x16,x10,#0x33c', 'ldrh w17,[x13]', 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWP & 0xfff), 'mov x15,#0', 'mov w12,#3', 'mov x11,x14',
+           ('L', 'DRl'), 'ldr x0,[x11]', 'cmp x0,x16', 'b.eq {DRw}', 'cbnz x0,{DRn}', 'cbnz x15,{DRn}', 'mov x15,x11',
+           ('L', 'DRn'), 'add x11,x11,#16', 'subs w12,w12,#1', 'b.ne {DRl}', 'mov x11,x15', 'cbnz x11,{DRw}', 'mov x11,x14',
+           ('L', 'DRw'), 'stp x16,x17,[x11]', 'mov w0,#0']
 # DWT(x0 unit, x1 slot): the tome in that slot trades places with the first tome with uses left (GVd's swap). Uses x9-x17.
 NEWW += [('L', 'DWT'), 'add x13,x0,#0x33c', 'mov w0,#0', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DTo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DTo}',
          'add x13,x13,x1,lsl #3', 'ldrh w14,[x13]', 'cbz w14,{DTo}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{DTo}',
-         'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {DTo}'] + _LEFT('x13', 'x15', 'DTo') + ['mov w0,#1',
-         'sub x10,x13,x1,lsl #3', 'mov w11,#0', 'mov x12,#0',
+         'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {DTo}'] + _LEFT('x13', 'x15', 'DTo') + [
+         'sub x10,x13,x1,lsl #3'] + _DWPREC + ['mov w0,#1', 'mov w11,#0', 'mov x12,#0',
          ('L', 'DTl'), 'ldrh w14,[x10]', 'cbz w14,{DTn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{DTn}', 'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {DTn}'] + \
          _LEFT('x10', 'x15', 'DTn') + ['mov x12,x10', 'b {DTd}',
          ('L', 'DTn'), 'add x10,x10,#8', 'add w11,w11,#1', 'cmp w11,#30', 'b.lo {DTl}',
@@ -1065,6 +1141,13 @@ for _c in _ZC:
     except (IndexError, AssertionError): continue
 assert _ok is not None, len(GMB)
 labelsM, codeM = _ok; assert not set(code) & set(codeM); code.update(codeM); labels['GM'] = labelsM['GM']; print('GM', hex(labels['GM']), file=sys.stderr)
+DCB = far(_f(DCB) if LOGON or DWLOG else DCB); _ok = None   # 2026-12-15 DWC, in the zero padding as GM
+for _c in _ZC:
+    GAW = fwsw.make_gaps2(gapasm)(0, 0); GAW.G = [g for g in _c if not any(g <= x < g + 4 * _ZCAP[g] for x in code)]; GAW.cap = _ZCAP; GAW.i = 0
+    try: _ok = GAW.assemble(DCB); break
+    except (IndexError, AssertionError): continue
+assert _ok is not None, len(DCB)
+labelsC, codeC = _ok; assert not set(code) & set(codeC); code.update(codeC); labelsN['DWC'] = labelsC['DWC']; print('DWC', hex(labelsN['DWC']), file=sys.stderr)
 chk(0x763ef8, 'bl #0x6caf30')
 chk(0x7975b4, 'ldr x0, [x27, #0x40]'); chk(0x7975b8, 'ldr x23, [sp, #0x60]'); chk(0x797558, 'ldr x23, [sp, #0x60]'); chk(0x7973ec, 'b #0x7975b4'); chk(0x797550, 'b.ge #0x7975b4'); chk(0x797554, 'tbnz w0, #0, #0x7975b4'); chk(0x7973e0, 'ldr x28, [sp, #0x10]'); chk(0x797548, 'ldr x28, [sp, #0x10]')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x7975b4, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
