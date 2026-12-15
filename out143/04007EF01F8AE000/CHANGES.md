@@ -14375,3 +14375,36 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   ObeliskChamber-0.2.0/mods_backup_1215_dwfix; Set up must be pressed to compile it in). A copy I first wrote by mistake to
   ObeliskChamber mods/exefs was moved out to mods_backup_1215_dwfix/stray_exefs_moved_out. Eden: the owner's Auto 92bc44ea, Global
   7a033d1a and qt-config 8bdb0ab5 restored.
+
+## 2026-12-15: Dual Wield: no spell effects on the weapon strike, and the second ranged cast plays in full (IPS 4acf754f). Tested in Eden by me
+- Owner: "i want it to BE: FIRST STRIKE - WEAPON STRIKE WITH PROPER MELEE OR RANGED WEAPON ... ANIMATION / SECOND STRIKE - TOME MAGIC
+  WITH THE PROPER MAGIC ATTACK ANIMATION" and "IT IS GIVING MAGIC EFFECTS ON WEAPON STRIKES".
+- Cause 1 (seen in Eden on IPS 81d7b8a7, slowed frames: the lance thrust came with Thoron lightning and the pink circle; read in
+  main.mem): the scene reads the look's spell at look+0x2D60 while a strike plays (readers include 0x108BD70, 0x10AF4B4, 0x1124404;
+  written at 0x1091684 when the look is built), and the Dual Wield look key gives the whole fight the tome's spell. Each strike's
+  prepare 0x107E080 also caches that spell and the attack mode in the actor ('bl 0x10AF320' at 0x107E0BC).
+- Fix 1, duel_code.py:
+  - DWC: on a Dual Wield weapon strike (side 0, even strike count, DWF bit 1 clear) it saves {look, spell} in DWX (0x22B3FF0, 16
+    bytes) and clears the look's spell; on the tome strike it puts the spell back if DWX's look is this action's look. A fight
+    without Dual Wield clears DWX. The look is reached as ActionAttack does: [[[action+8]+0x328]+0x58]+0x188.
+  - DWM (new, 0x107E0BC now branches to it, then on to 0x10AF320): the same clear / put back before the strike-prep cache is filled,
+    so the cached spell and the attack mode follow the strike.
+  - DWP is now 2 entries (0x22B3FD0..0x22B3FEF) to make room for DWX; a grep of p1rec found no other user of 0x22B3FF0..
+- Cause 2 (log build, Kai, lance + Thoron, archer 2 spaces away): at range the game uses the tome as the fight's weapon (DWF 3),
+  and the tome set alternates its cast clips. Log: strike 1 AttackM2, strike 2 AttackM1; DWC turned the second into AttackM2 again
+  and Eden showed the second cast start, then the scene cut back to the map. The 81d7b8a7 entry's "both strikes keep their casts"
+  was wrong: only the first cast played in full.
+- Fix 2: DWC leaves the tome strike's clip alone when DWF bit 1 is set. DFH now sets bit 1 only when the fight's weapon is a tome
+  (種類 at row +0x48 == 5), not for any weapon reaching 2 spaces (that took in bows and the Levin Sword).
+- Tested in Eden by me (owner's Auto e5b3704b, nothing saved; Kai, Sorel's lance+5 + Thoron; dwlog build of the same code):
+  - Melee on the axe enemy (HP 221): log Attack1 (lance), AttackM2 (Thoron), enemy, Attack2 (lance), AttackM1 -> AttackM2 (Thoron).
+    Frames: the lance thrust shows a white streak and blue sparks with damage, no Thoron circle and no lightning; the Thoron cast
+    plays on its own strike. Enemy 221 -> 79, back to the map, no stall. The streak and sparks were NOT compared with a plain lance
+    attack without Dual Wield.
+  - Ranged Thoron on the archer (HP 138): two full casts (circle, beam, MISS; then the second circle), back to the map, no stall.
+  - Not tested: a bow or gauntlet user with Dual Wield (no such unit in the save); the DWP record after a save and reload.
+- ORDER unchanged: repair_hammer_code.py, duel_code.py, dw_spell_code.py, skill_limit_code.py (--check ok).
+- Release build (no log pieces) IPS 4acf754f also run in Eden: melee lance + Thoron on the axe enemy, lance thrusts and Thoron casts,
+  enemy counters, back to the map, no stall. package.sh release rc 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
+- Installed IPS 4acf754f in Eden and ObeliskChamber (mods/Mods/exefs; backup ObeliskChamber-0.2.0/mods_backup_1215_dwfix2, 81d7b8a7;
+  Set up must be pressed to compile it in). Eden: the owner's Auto 92bc44ea, Global 7a033d1a and qt-config 8bdb0ab5 restored.

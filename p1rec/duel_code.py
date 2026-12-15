@@ -671,8 +671,9 @@ DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~
 #  tome with uses left, else 0. Their scans (first tome with uses left from slot w10) then take the recorded tome. No slot is moved:
 #  a first build that swapped the slots in DWD broke a ranged Dual Wield fight in Eden (the equipped tome's slot changed under the
 #  fight: Kai stood still, no strike played). In the zero padding below 0x600000 (DWD's window 0x900000.. is full).
+DWX = 0x22b3ff0; assert DWX + 16 <= 0x22b4000 and DWX & ~0xfff == GP
 DWP = 0x22b3fd0
-_DPI = [('L', 'DPI'), 'mov w10,#0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWP & 0xfff), 'mov w17,#3',
+_DPI = [('L', 'DPI'), 'mov w10,#0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWP & 0xfff), 'mov w17,#2',
         ('L', 'QPl'), 'ldr x11,[x16]', 'cmp x11,x21', 'b.eq {QPf}', 'add x16,x16,#16', 'subs w17,w17,#1', 'b.ne {QPl}', 'ret',
         ('L', 'QPf'), 'ldrh w15,[x16,#8]', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
         ('L', 'QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}', 'ldrb w17,[x14,#0x48]', 'cmp w17,#5', 'b.ne {QPn}'] + \
@@ -754,16 +755,45 @@ _AH = lambda r, n: ['movz %s,#%#x' % (r, H31(n) & 0xffff), 'movk %s,#%#x,lsl #16
 #  tome strikes keep their cast.
 # 2026-12-15: DWC is its own block DCB, placed in the zero padding below 0x600000 as GM (in NEWE its growth pushed C2's cbz out of
 #  range, and the 0x600000.. windows are full).
-DCB = [('L', 'DWC')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x43', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq1}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq1'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCo}', 'cbz x20,{DCo}',
+# DWC spell (2026-12-15 evening, owner: "IT IS GIVING MAGIC EFFECTS ON WEAPON STRIKES"). Seen in Eden (final build, Kai, lance +
+#  Thoron, adjacent axe enemy): the lance strike played its thrust but with the Thoron circle on the hit. The scene reads the look's
+#  spell at look+0x2D60 while effects play (readers 0x108BD70, 0x10AF4B4, 0x1124404 among others; written at 0x1091684 when the look
+#  is built), and the Dual Wield look key gives the whole fight the tome's spell. DWC now, on a Dual Wield weapon strike (DWF bit 1
+#  clear), saves {look, spell} in DWX and clears the look's spell; on the tome strike (DXR) it puts the spell back if the saved look is
+#  this action's look. Any strike of a fight without Dual Wield clears DWX without writing (DCz). The look is reached as ActionAttack
+#  does: [[[action+8]+0x328]+0x58]+0x188 (0x107ED44, 0x10B7C90). Uses x12-x15 (free at 0x107ECE4).
+_LOOK = lambda F: [x.replace('@F', F) for x in ['ldr x12,[x0,#8]', 'cbz x12,{@F}', 'ldr x12,[x12,#0x328]', 'cbz x12,{@F}', 'ldr x12,[x12,#0x58]', 'cbz x12,{@F}', 'ldr x12,[x12,#0x188]', 'cbz x12,{@F}']]
+DCB = [('L', 'DWC')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x43', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq1}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq1'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCz}', 'cbz x20,{DCo}',
          'ldr w17,[x20,#8]', 'cbnz w17,{DCo}', 'ldr w17,[x20,#0x40]'] + _AH('w16', 'AttackM1') + ['sub w16,w17,w16', 'cmp w16,#2', 'b.ls {DCm}',
          'cmp w16,#0x12', 'b.eq {DCm}'] + _AH('w16', 'Attack1') + ['sub w17,w17,w16', 'cmp w17,#0x21', 'b.hi {DCo}',
          'mov x16,#1', 'lsl x16,x16,x17', 'movz x17,#7', 'movk x17,#0,lsl #16', 'movk x17,#2,lsl #32', 'tst x16,x17', 'b.eq {DCo}',   # 2026-12-14: AttackC (bit 0x12) no longer (was #4,lsl #16; the word stays so later lists keep their gaps): a critical keeps its own clip
          ('L', 'DCm'), 'mov x16,x20', 'mov w15,#0', 'mov w14,#64',
          ('L', 'DCl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DCd}', 'subs w14,w14,#1', 'b.eq {DCo}', 'ldr w17,[x16,#8]', 'cbnz w17,{DCl}', 'add w15,w15,#1', 'b {DCl}',
-         ('L', 'DCd'), 'ldr w17,[x20,#0x40]'] + _AH('w16', 'AttackM1') + ['sub w16,w17,w16', 'and w15,w15,#1', 'cbz w15,{DCe}', 'cmp w16,#0x12', 'b.eq {DCo}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]', 'b {DCo}',
-         ('L', 'DCe'), 'adrp x17,%#x' % GP, 'ldrb w17,[x17,#%#x]' % (DWF & 0xfff), 'and w17,w17,#2', 'cbnz w17,{DCo}', 'cmp w16,#0x12', 'b.eq {DCx}', 'cmp w16,#2', 'b.hi {DCo}'] + _AH('w17', 'Attack1') + ['str w17,[x20,#0x40]', 'b {DCo}',
-         ('L', 'DCx')] + _AH('w17', 'AttackC') + ['str w17,[x20,#0x40]',
+         ('L', 'DCd'), 'ldr w17,[x20,#0x40]'] + _AH('w16', 'AttackM1') + ['sub w16,w17,w16', 'and w15,w15,#1', 'cbz w15,{DCe}', 'adrp x17,%#x' % GP, 'ldrb w17,[x17,#%#x]' % (DWF & 0xfff), 'and w17,w17,#2', 'cbnz w17,{DCo}', 'cmp w16,#0x12', 'b.eq {DXR}'] + _AH('w17', 'AttackM2') + ['str w17,[x20,#0x40]', 'b {DXR}',
+         ('L', 'DCe'), 'adrp x17,%#x' % GP, 'ldrb w17,[x17,#%#x]' % (DWF & 0xfff), 'and w17,w17,#2', 'cbnz w17,{DCo}'] + _LOOK('DXq') + ['ldr x13,[x12,#0x2d60]', 'cbz x13,{DXq}', 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWX & 0xfff),
+         'stp x12,x13,[x14]', 'str xzr,[x12,#0x2d60]', ('L', 'DXq'), 'cmp w16,#0x12', 'b.eq {DCx}', 'cmp w16,#2', 'b.hi {DCo}'] + _AH('w17', 'Attack1') + ['str w17,[x20,#0x40]', 'b {DCo}',
+         ('L', 'DCx')] + _AH('w17', 'AttackC') + ['str w17,[x20,#0x40]', 'b {DCo}',
+         ('L', 'DXR'), 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWX & 0xfff), 'ldp x15,x13,[x14]', 'cbz x15,{DCo}'] + _LOOK('DCz') + ['cmp x12,x15', 'b.ne {DCz}',
+         'str x13,[x15,#0x2d60]',
+         ('L', 'DCz'), 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWX & 0xfff), 'stp xzr,xzr,[x14]',
          ('L', 'DCo')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x63', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq2}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq2'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['b @0x107ece8']
+# DWC tome fight (2026-12-15 evening): when the fight's weapon is itself the tome (DWF bit 1; at range the game equips the tome, as the
+#  dwlog build showed: DWF 3 for Kai's lance + Thoron against an archer 2 spaces away), the tome strike keeps the clip the game picked.
+#  Log: strike 1 AttackM2, strike 2 AttackM1 (the tome set alternates its casts); DWC turned the second into AttackM2 again and Eden
+#  showed the second cast start and the scene cut back to the map. Now an odd strike with DWF bit 1 goes straight to DCo.
+# DWM (2026-12-15 evening): the strike's prepare 0x107E080 caches the look's spell and the attack mode in the actor (+0x38 mode,
+#  +0x40 spell; 'bl 0x10AF320' at 0x107E0BC, mode from 0x1088590(spell)), so clearing the look's spell in DWC alone left the cached
+#  spell on the weapon strike (seen in Eden: the lance thrust with Thoron lightning). DWM replaces that call: for a Dual Wield
+#  side-0 strike it clears (weapon strike, DWF bit 1 clear) or puts back (tome strike) the look's spell the same way as DWC, then
+#  calls 0x10AF320, so the cache and the mode follow. x19 = the action there (0x107E0B0); uses x12-x17.
+DCB += [('L', 'DWM'), 'stp x29,x30,[sp,#-0x20]!', 'stp x0,x1,[sp,#0x10]', 'mov x0,x19', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff),
+        'cbz w17,{DMc}', 'cbz x1,{DMc}', 'ldr w17,[x1,#8]', 'cbnz w17,{DMc}', 'mov x16,x1', 'mov w15,#0', 'mov w14,#64',
+        ('L', 'DMl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DMd}', 'subs w14,w14,#1', 'b.eq {DMc}', 'ldr w17,[x16,#8]', 'cbnz w17,{DMl}', 'add w15,w15,#1', 'b {DMl}',
+        ('L', 'DMd'), 'and w15,w15,#1', 'cbnz w15,{DMt}', 'adrp x17,%#x' % GP, 'ldrb w17,[x17,#%#x]' % (DWF & 0xfff), 'and w17,w17,#2', 'cbnz w17,{DMc}'] + _LOOK('DMc') + [
+        'ldr x13,[x12,#0x2d60]', 'cbz x13,{DMc}', 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWX & 0xfff), 'stp x12,x13,[x14]', 'str xzr,[x12,#0x2d60]', 'b {DMc}',
+        ('L', 'DMt'), 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWX & 0xfff), 'ldp x15,x13,[x14]', 'cbz x15,{DMc}'] + _LOOK('DMc') + ['cmp x12,x15', 'b.ne {DMc}',
+        'str x13,[x15,#0x2d60]', 'stp xzr,xzr,[x14]',
+        ('L', 'DMc'), 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'b @0x10af320']
 # DVS (2026-12-14 morning, owner: "duel - there is a sound effect but no voiceline STILL"). Eden measuring builds (never shipped;
 #  /tmp/vlog voice_log*.py, Kai with a test Job.bin giving Caladrius Duel and War Cry, owner's Auto save, nothing saved):
 #  - War Cry's shout is not read from 演出ボイス by code: its map gesture '計略' (0x7BAE60 -> 0x76F150, hash 0x9BDE772B) carries an
@@ -849,6 +879,9 @@ NEWF = far(NEWF)
 if LOGON: NEWF = _f(NEWF)
 GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x800000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
 CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV']) for x in CF]
+# DFH bit 1 (2026-12-15 evening, owner: "FIRST STRIKE - WEAPON STRIKE WITH PROPER MELEE OR RANGED WEAPON (SPEAR, SWORD, AXE,
+#  GAUNTLET, OR BOW ETC) ANIMATION / SECOND STRIKE - TOME MAGIC"): bit 1 is now set only when the fight's weapon is a tome (種類 5, row
+#  +0x48), not for any weapon reaching 2 spaces (that took in bows and the Levin Sword, whose strikes then kept the magic clips).
 # DPI / DFH (2026-12-15) in the zero padding below 0x600000, placed before NEWD (same scan as the DW pieces further down)
 import numpy as _np
 _U0 = gapasm.used(); _w0 = _np.frombuffer(bytes(mem[:0x600000]), dtype='<u4'); _z0 = _np.diff(_np.concatenate([[0], (_w0 == 0).astype(_np.int8), [0]]))
@@ -870,7 +903,7 @@ for g in sorted(_ZCAP0):
 #  forecasts), so a first build that read them never saw the ranged tome and its first cast was cut. With the range bit:
 #  such a weapon (e.g. IID_サンダーソード, 1-2) casts on its own, so DWC leaves its weapon strikes' magic clips alone.
 DPB = far(_DPI + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
-           'ldrb w12,[x10,#0x5d]', 'cmp w12,#2', 'b.lo {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
+           'ldrb w12,[x10,#0x48]', 'cmp w12,#5', 'b.ne {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
           (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
             'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
             'bl @%#x' % labels0['LOG'], 'mov x9,x16', 'ldp x29,x30,[sp],#0x10'] if DWLOG else []) + ['ret',
@@ -1090,9 +1123,9 @@ NEWW += [('L', 'DWA'), _g('x9'), 'ldr x10,[x9,#%#x]' % (DWMM & 0xfff), 'cbz x10,
 #  puts the slots back was NOT traced). DWT now also records the pick: DWP = 3 entries of 16 bytes {map unit, item index (u16)} in the
 #  page tail after REV (0x22B3FD0..0x22B4000, no other script uses it: grep of p1rec/*.py and exefs/*.py, 2026-12-15). DWD, DWU and
 #  dw_spell_code.py's DWL start their tome scan at that tome's slot (DPI) when the unit still holds it with uses left.
-DWP = 0x22b3fd0; assert DWP >= REV + 8 and DWP + 3 * 16 <= 0x22b4000 and DWP & ~0xfff == GP
+DWP = 0x22b3fd0; assert DWP >= REV + 8 and DWP + 2 * 16 <= DWX and DWP & ~0xfff == GP   # 2 entries since 2026-12-15 (was 3; DWX took the third)
 # _DWPREC (in DWT; x10 = unit + 0x33C, x13 = the picked slot; w0 is 0 here): the unit's entry, else the first empty one, else entry 0.
-_DWPREC = ['sub x16,x10,#0x33c', 'ldrh w17,[x13]', 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWP & 0xfff), 'mov x15,#0', 'mov w12,#3', 'mov x11,x14',
+_DWPREC = ['sub x16,x10,#0x33c', 'ldrh w17,[x13]', 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWP & 0xfff), 'mov x15,#0', 'mov w12,#2', 'mov x11,x14',
            ('L', 'DRl'), 'ldr x0,[x11]', 'cmp x0,x16', 'b.eq {DRw}', 'cbnz x0,{DRn}', 'cbnz x15,{DRn}', 'mov x15,x11',
            ('L', 'DRn'), 'add x11,x11,#16', 'subs w12,w12,#1', 'b.ne {DRl}', 'mov x11,x15', 'cbnz x11,{DRw}', 'mov x11,x14',
            ('L', 'DRw'), 'stp x16,x17,[x11]', 'mov w0,#0']
@@ -1147,7 +1180,7 @@ for _c in _ZC:
     try: _ok = GAW.assemble(DCB); break
     except (IndexError, AssertionError): continue
 assert _ok is not None, len(DCB)
-labelsC, codeC = _ok; assert not set(code) & set(codeC); code.update(codeC); labelsN['DWC'] = labelsC['DWC']; print('DWC', hex(labelsN['DWC']), file=sys.stderr)
+labelsC, codeC = _ok; assert not set(code) & set(codeC); code.update(codeC); labelsN['DWC'] = labelsC['DWC']; labelsN['DWM'] = labelsC['DWM']; print('DWC', hex(labelsN['DWC']), file=sys.stderr)
 chk(0x763ef8, 'bl #0x6caf30')
 chk(0x7975b4, 'ldr x0, [x27, #0x40]'); chk(0x7975b8, 'ldr x23, [sp, #0x60]'); chk(0x797558, 'ldr x23, [sp, #0x60]'); chk(0x7973ec, 'b #0x7975b4'); chk(0x797550, 'b.ge #0x7975b4'); chk(0x797554, 'tbnz w0, #0, #0x7975b4'); chk(0x7973e0, 'ldr x28, [sp, #0x10]'); chk(0x797548, 'ldr x28, [sp, #0x10]')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x7975b4, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
@@ -1191,6 +1224,8 @@ chk(0x797928, 'bl #0x7a06a0'); assert cover(0x797928) is None
 code[0x797928] = b(0x797928, labelsN['DWS'], True)   # 2026-12-13 Dual Wield: the tome strike does not spend the weapon
 chk(0x107ece4, 'ldr x20, [x0, #0x18]'); chk(0x107ece8, 'ldr x26, [x0, #8]'); assert cover(0x107ece4) is None
 code[0x107ece4] = b(0x107ece4, labelsN['DWC'], False)   # 2026-12-14 Dual Wield: the magic strike plays the tome cast (AttackM2)
+chk(0x107e0bc, 'bl #0x10af320'); assert cover(0x107e0bc) is None
+code[0x107e0bc] = b(0x107e0bc, labelsN['DWM'], True)   # 2026-12-15 Dual Wield: the strike's cached spell / mode follow the strike (DWM)
 chk(0x10ef800, 'tbnz w8, #7, #0x10ef850'); assert cover(0x10ef800) is None
 code[0x10ef800] = b(0x10ef800, labelsN['DVS'], False)   # 2026-12-14 Duel: the "Strategy" shout plays during the command's combat
 chk(0x15f3b68, 'bl #0x15f39c0'); chk(0x15f3bd8, 'adrp x24, #0x2169000')
