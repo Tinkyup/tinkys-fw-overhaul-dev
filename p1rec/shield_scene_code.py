@@ -130,6 +130,13 @@ _BACK_OLD = 10.0   # 2026-12-13 owner: "the ally is in the back by 10 spaces" (w
 #  Previous version shield_scene_code.before_closer.py (BACK 6, SIDE 6 when the foe is within SIDEMAX, ARCS sign).
 SIDE = 3.0
 BACK = 3.5
+# 2026-12-15 (owner video 17-14-58, 0:13: "dadao is not moving in front of yang jie to block"). Frames 12.75-13.2 s: the camera frames
+#  the foe and the ally's stepped-back position; with the ally 3.0 to the side, the spot the guard holds (the ally's old tile) was at the
+#  right edge of the shot, so the foe ran off to the edge to strike him. The guard's own position was right in every logged fight
+#  (Eden log FWH = model node x, z: on ORIG within 0.6 s, 24 fights). Now the ally goes 4.0 back and 1.0 to the side, so the guard
+#  stays between the two on screen while a melee counter still passes beside him. Previous version shield_scene_code.before_side1.py.
+SIDE = 1.0
+BACK = 4.0
 RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp s25,#0.0', 'b.le {RT1}', 'fneg s26,s26', ('L', 'RT1'),
        'fmul s27,s16,s22', 'fmadd s27,s17,s23,s27', 'fmul s27,s27,s26', 'fmov s28,#%s' % ARC, 'fcmp s27,#0.0', 'b.le {RT2}', 'fneg s28,s28', ('L', 'RT2'),
        'adrp x9,%#x' % (ARCG & ~0xfff), 'str s28,[x9,#%#x]' % (ARCG & 0xfff)]   # s16/s17 = d (ally - guard), s22/s23 = u; out: s26 = S, ARCG

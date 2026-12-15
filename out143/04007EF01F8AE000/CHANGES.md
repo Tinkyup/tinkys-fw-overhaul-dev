@@ -14237,3 +14237,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
 - Installed: Eden and ObeliskChamber IPS aaaf721c (Obelisk backup ObeliskChamber-0.2.0/mods_backup_1215_skipfix; Obelisk still needs Set up
   pressed to compile it in). Eden key config put back to the owner's (8bdb0ab5).
+
+## 2026-12-15: Guard fight: the ally steps 4 back and 1 to the side, so the guard shows in front (IPS 3f101410). Tested in Eden by me
+- Owner (video 17-14-58, 0:13): "dadao is not moving in front of yang jie to block, causing delays and stalls for both the enemy and dadao".
+- Video frames 12.75-13.2 s (ffmpeg stills): Yang Jie slides back and to the side; the camera frames the foe and her new position;
+  Dadao runs to the spot she left, which is at the right edge of the shot, so the thief runs off to the edge and "BLOCKED!" shows there.
+- Log build (glog17, never shipped; new FWH line = the guard's model node x, z ([[char+0x58]+8]+0x130 / +0x138), node +0x120 and
+  [[unit+8]+0x1A0] of his map unit): in 5 guard fights in Eden (owner's Auto save, Dadao Protects Yang Jie, archers and an axe foe)
+  the model reached ORIG within 0.6 s and stayed there, bit 27 set. The owner's two earlier log runs (18 fights, FWG only) show the
+  same for the character position. So the position was right; the framing was not.
+- p1rec/shield_scene_code.py (previous version shield_scene_code.before_side1.py; records bak_shieldscene/written.json): SIDE 3.0 -> 1.0,
+  BACK 3.5 -> 4.0 (2 words: the two fmov constants). The side is still away from the guard's start, so a melee counter passes beside him.
+  Owner was asked on a card (small side step / straight back / keep); this is the recommended option, chosen while waiting.
+- Code script order unchanged: shield_scene_code.py, then skill_limit_code.py.
+- Tested in Eden by me (log build glog18 = this change + log lines; owner's Auto save, turn 2 enemy phase, nothing saved, Auto still
+  92bc44ea): archer fight: Dadao stands right in front of Yang Jie between her and the archer; axe fight: Dadao between Yang Jie and the
+  foe when the foe arrives, Yang Jie's counter plays behind him. FWE / FWP: guard 52.5 -> 57.5 (the spot), as before.
+- NOT tested: a foe from the side the guard starts on (the 0:13 case: Dadao on Yang Jie's far side), and fast-forward during the fight.
+- package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
