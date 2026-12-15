@@ -92,7 +92,7 @@ def hchain(reg, tmp, hit):   # compare reg with every gesture hash, branch to hi
     return o
 def mov64(r, v): return ['movz x%d,#%#x' % (r, v & 0xffff)] + ['movk x%d,#%#x,lsl #%d' % (r, v >> k & 0xffff, k) for k in (16, 32, 48)]
 for a, t in ((0x7baf18, 'bl #0x76f150'), (0x7baedc, 'mov x22, x2'), (0x7baef8, 'mov x22, x2'), (0x7bae90, 'ldr x10, [x10, #0x340]'),
-             (0x7baee8, 'add w2, w8, w2, lsl #5'), (0x7baee4, 'sub w8, w8, w2'), (0x76f150, 'cbz x1, #0x76f39c'),
+             (0x7baee8, 'add w2, w8, w2, lsl #5'), (0x7baee4, 'sub w8, w8, w2'), (0x76f150, 'cbz x1, #0x76f39c'), (0x7baf38, 'ldr x8, [x9, #0x358]'), (0x7baf3c, 'ldrh w9, [x9, #0x290]'), (0x7baf34, 'ldr x9, [x9, x8, lsl #3]'), (0x820bc0, 'cbz x1, #0x820c94'), (0x6e1878, 'bl #0x820bc0'), (0x10f7978, 'ldr x1, [x9, #0x350]'),
              (0x76f1cc, 'bl #0x81fb60'), (0x81fb60, 'ldr w8, [x0, #0x20]'), (0x81fb64, 'str w1, [x0, #0x10]'),
              (0x7ec58c, 'ldrh w8, [x19, #0x7a0]'), (0x7ec590, 'cbz x8, #0x7ec5ac'), (0x7ec5a8, 'bl #0x7f0e40'),
              (0x7ec5ac, 'mov x0, x19'), (0x7f0e5c, 'ldr x1, [x0]'), (0x7f0f0c, 'ldr x0, [x19, #0x1b8]'),
@@ -200,12 +200,31 @@ def far(items):
         if m.group(1) in ('cbz', 'cbnz'): o += ['%s %s,{%s}' % ('cbnz' if m.group(1) == 'cbz' else 'cbz', m.group(2), sk), 'b ' + m.group(3), ('L', sk)]
         else: o += ['b.%s {%s}' % (_INV[m.group(1)], sk), 'b ' + m.group(2), ('L', sk)]
     return o
+# ---- HV (2026-12-15, owner: "rev up and dual wield do not have voiceline"): 0x7BAF38 'ldr x8, [x9, #0x358]' in the map gesture
+#      0x7BAE60, reached after the gesture and also when the skill has no gesture (x9 skill row, x0 seq, x1 unit). When the
+#      skill's 演出ボイス ([row+0x350], a char pointer, as 0x10F7978 passes it to 0x10B0500) is exactly "Strategy" and its
+#      gesture is not 'Command' (計略's; that clip says it itself through Signal_Voice), the unit says it through the game's map
+#      voice call 0x820BC0(unit, category, s0 1.0) (as the unit-select voice at 0x6E1878 with "Select_A"). The gesture hash is
+#      taken as the game takes it (0x7BAE90..0x7BAEF0: [row+0x340] -> +0x20 count, +0x28 -> first name, h = h*31 + c).
+CV = [('L', 'HV'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x9,x19,[sp,#0x20]', 'str x20,[sp,#0x30]',
+ 'cbz x1,{HVo}', 'mov x19,x1', 'ldr x20,[x9,#0x350]', 'cbz x20,{HVo}'] + mov64(10, int.from_bytes(b'Strategy', 'little')) + [
+ 'ldr x11,[x20]', 'cmp x11,x10', 'b.ne {HVo}', 'ldrb w11,[x20,#8]', 'cbnz w11,{HVo}',
+ 'ldr x11,[x9,#0x340]', 'cbz x11,{HVs}', 'ldrh w12,[x11,#0x20]', 'cbz w12,{HVs}', 'ldr x11,[x11,#0x28]', 'ldr x11,[x11]', 'cbz x11,{HVs}',
+ 'mov w12,wzr', ('L', 'HVh'), 'ldrb w13,[x11],#1', 'cbz w13,{HVc}', 'lsl w14,w12,#5', 'sub w14,w14,w12', 'add w12,w14,w13', 'b {HVh}',
+ ('L', 'HVc'), 'movz w13,#%#x' % (CMD & 0xffff), 'movk w13,#%#x,lsl #16' % (CMD >> 16), 'cmp w12,w13', 'b.eq {HVo}',
+ ('L', 'HVs'), 'mov x0,x19', 'mov x1,x20', 'fmov s0,#1.0', 'bl @0x820bc0',
+ ('L', 'HVo'), 'ldr x20,[sp,#0x30]', 'ldp x9,x19,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40',
+ 'ldr x8,[x9,#0x358]', 'b @0x7baf3c']
 GA = fwsw.make_gaps2(gapasm)(0x1200000, 0x15ff000); labels, code = GA.assemble(far(C))
-for a in (0x7baf18, 0x81fb60, 0x7ec58c, 0x110a340, 0x10afbec): assert cover(a) is None, hex(a)
+# HV has its own window (0x1200000-0x15ff000 is full; 2026-12-15)
+GV = fwsw.make_gaps2(gapasm)(0xa00000, 0xb00000); lv, cv = GV.assemble(far(CV))
+assert not set(cv) & set(code); labels.update(lv); code.update(cv)
+for a in (0x7baf18, 0x7baf38, 0x81fb60, 0x7ec58c, 0x110a340, 0x10afbec): assert cover(a) is None, hex(a)
+code[0x7baf38] = b(0x7baf38, labels['HV'], False)
 code[0x7baf18] = b(0x7baf18, labels['HK1'], True); code[0x81fb60] = b(0x81fb60, labels['HK2'], False)
 code[0x7ec58c] = b(0x7ec58c, labels['HK3'], False)
 code[0x110a340] = b(0x110a340, labels['HKB'], False); code[0x10afbec] = b(0x10afbec, labels['HKA'], False); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
-print({k: hex(labels[k]) for k in ('HK1', 'HK2', 'HK3', 'HKA', 'HKB')}, 'words', len(code))
+print({k: hex(labels[k]) for k in ('HK1', 'HK2', 'HK3', 'HKA', 'HKB', 'HV')}, 'words', len(code))

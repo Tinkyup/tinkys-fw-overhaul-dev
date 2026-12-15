@@ -14255,3 +14255,31 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   foe when the foe arrives, Yang Jie's counter plays behind him. FWE / FWP: guard 52.5 -> 57.5 (the spot), as before.
 - NOT tested: a foe from the side the guard starts on (the 0:13 case: Dadao on Yang Jie's far side), and fast-forward during the fight.
 - package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
+
+## 2026-12-15: Rev Up and Dual Wield: trigger effects that draw, and their shout (Skill.bin bb01ab3f, IPS 72dc1ce8). Tested in Eden by me (effects; sound not heard)
+- Owner: "rev up and dual wield do not have voiceline or vfx when triggered (they do have an effect after triggering indicating they
+  are charged up)".
+- Read (update romfs Effect/Data/data_effect.elf, read only; main.mem): an effect name in Skill 発動エフェクト (141) / 命中エフェクト
+  (144) is found by a binary search on the entry KEY (0xBDC9A0 -> 0x1A42090). SID_FW_双持 141 / 144 and SID_FW_疾走 144 held the
+  emitter set names 'Bmap_BrazeArts_BelAuraA_MagicResistance_Burst_Start' / '..._Speed_Burst_Start', which are no keys, so nothing
+  drew. The game's own 理ノ覚醒 / 閃ノ覚醒 (バースト) use the keys '..._Burst_Done'.
+- 演出ボイス (150) is only played on the map by the 計略 gesture (motion 'Command', Signal_Voice "Strategy").
+- New p1rec/cmd_fx_keys.py (backup bak_cmdfxkeys/, in place, idempotent; diff = the 5 cells only): SID_FW_双持 141 and 144 ->
+  'Bmap_BrazeArts_BelAuraA_MagicResistance_Burst_Done', SID_FW_疾走 144 -> 'Bmap_BrazeArts_BelAuraA_Speed_Burst_Done', 150 'Strategy'
+  on both. ORDER: after pathcmd5.py, cmd_fx2_1213.py, revup_bark.py.
+- p1rec/repair_hammer_code.py (previous version repair_hammer_code.before_voice.py; records bak_repairhammer/written.json): new HV at
+  the map gesture's sound read 0x7BAF38: if the skill row's 演出ボイス is "Strategy" and its gesture is not 'Command' (hash 0x9BDE772B,
+  which already shouts), it calls the game's map voice call 0x820BC0(unit, "Strategy", 1.0), then runs the replaced ldr. HV is placed
+  in its own window 0xA00000-0xB00000 (0x1200000-0x15FF000 is full). Then skill_limit_code.py (--check ok). Second run identical.
+- Tested in Eden by me (owner's Auto e5b3704b, 潮畔废屋, nothing saved):
+  - Rev Up (Ishmar): the rear-up, then the yellow-purple Speed aura burst. The elephant smoke in 141 was not seen.
+  - Dual Wield (Kai): with the aura in 141 only, nothing drew (also with the Speed key as a test), so on these self-only commands the
+    141 slot does not draw; with the aura in 144 the purple MagicResistance burst showed on Kai. Cause of the 141 case not traced.
+  - Sound: not checked (I cannot hear Eden). HV's code path was checked by disassembly only.
+  - Dual Wield fight, next turn, Kai's lance on the 勇士 (力量大防御): 221 -> 191 -> 157 -> 127 -> 113; the 2nd strike (34, the tome's
+    damage as in the 12-14 tests) played the cast pose with the lance in hand. No fire spell visual is shown: the battle scene takes
+    its spell visual (AssetTable 魔法) from the equipped item when the scene is built, and Kai's equipped item is the lance.
+- Also found, not changed: Backstab SID_FW_隠密 144 'Bmap_BrazeArts_ShadowVanish_Start' is no key either (keys: ShadowVanish_Done /
+  _Hit).
+- Code script order unchanged otherwise: repair_hammer_code.py, then skill_limit_code.py, as in package.sh.
+- package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
