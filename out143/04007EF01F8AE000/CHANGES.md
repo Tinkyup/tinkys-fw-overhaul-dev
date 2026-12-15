@@ -14305,3 +14305,22 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Next turns (with the guard fix below): Kai's lance + tome counter showed the cast circle; the fight ended normally.
 - Not separated: while Dual Wield is active the FWDW row sets 魔法 for the whole look, so a magic weapon such as the Levin Sword may
   also show the tome's spell for its own strike.
+
+## 2026-12-15: Guard: a strike that would miss the guarded ally hits the guard instead (IPS 11baa9fb). Tested in Eden by me
+- Owner: "when an enemy would miss on the guarded ally, the guarding unit is always shown stuck in running back animation ... if a
+  hit would miss the guarded unit, make it still hit the guarding unit so the guarding unit doesn't walk back stuck".
+- Read in main.mem (strike routine 0x7962C0, real fight only; the forecast path at 0x79729C skips the rolls): the hit roll
+  0x7973E4 goes to 0x797558 on a hit, else to the miss path 0x7975B4 (also reached from the defender skill test at 0x797550 / 0x797554).
+  The guard rule 0x79748C.. (partner side state [P+0x12] == 3, then GH at 0x7974C8, the shielder takes (damage+1)/2, down to 1 HP)
+  only runs on the hit path, so a miss left the guard's scene with no hit to play.
+- p1rec/duel_code.py (previous version kept in git; records bak_duel/written.json): new GM at 0x7975B4 ('ldr x0,[x27,#0x40]'): if
+  the partner side's state is 3, its unit is set, is a shielder (SM < 8) and has HP > 0, the strike goes to the hit path 0x797558
+  (so GH applies the guard's halved damage); otherwise it runs the replaced ldr and goes on to 0x7975B8. GM sits in the zero padding
+  below 0x600000 (duel_code.py's C window is full). Generic: no unit, class or map check. Crits are rolled as on any hit.
+- ORDER: duel_code.py, then skill_limit_code.py (--check ok). Second run identical. Against the IPS before GM: 0 records removed,
+  44 added, 0 changed.
+- Tested in Eden by me (owner's Auto e5b3704b, 潮畔废屋, nothing saved), Tobias (Protect) guarding Kai over two enemy phases:
+  - Thief, 1% hit on Kai: BLOCKED! with Tobias in front of Kai; Tobias 34 -> 22 HP over that phase (Kai stayed at 100).
+  - Archer, 8% hit on Kai, and a thief, 0% hit on Kai: both blocked, Kai countered, the fights ended and play went on.
+  - Both enemy phases ended in the next player phase; no hang, no black screen. Screenshots were about 1 s apart, so the guard's
+    return walk itself was not watched frame by frame.

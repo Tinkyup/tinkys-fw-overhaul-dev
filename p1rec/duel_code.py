@@ -281,6 +281,20 @@ C += [('L', 'GH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
       ('L', 'GHr'), 'ldr x8,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
       'ldrb w8,[x8,#0x10]', 'b @0x7974cc',
       ('L', 'GHu'), 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'b @0x797500']
+# GM: 0x7975B4 'ldr x0, [x27, #0x40]' (the strike routine's miss path; reached only in a real fight, after the hit roll at 0x7973E4 or the
+# defender's dodge-skill test at 0x797554) (owner 2026-12-15: "if a hit would miss the guarded unit, make it still hit the guarding unit so
+# the guarding unit doesn't walk back stuck"): when the struck side's partner side is set up as its guard (state 3, the test of the game's
+# guard rule at 0x79748C..0x7974C4) and that guard is a shielder (holds a 盾 marker) with HP left, the strike goes to the hit path 0x797558
+# instead (its crit roll, then 0x7973F8 -> the guard rule -> GH: the guard takes it). Registers there: x28 = [sp,#0x10] (loaded on both
+# ways in), w21 / w22 crit and roll, x23 / w26 set at 0x797558; GM keeps x19..x28. Any other miss runs as before.
+GMB = [('L', 'GM'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str x19,[sp,#0x10]',
+      'ldrb w8,[x25,#0x10]', 'cmp w8,#3', 'b.hi {GMi}', 'adrp x9,0x1b3a000', 'add x9,x9,#0xbc0', 'ldr x8,[x9,x8,lsl #3]',
+      ('L', 'GMi'), 'ldr x9,[x25,#8]', 'mov w10,#0x2f8', 'madd x19,x8,x10,x9', 'add x19,x19,#0x10',
+      'ldrb w9,[x19,#0x12]', 'cmp w9,#3', 'b.ne {GMn}',
+      'ldr x0,[x19,#0x18]', 'cbz x0,{GMn}', 'bl {SMX}', 'cmp w0,#8', 'b.hs {GMn}',
+      'ldr w9,[x19,#0x60]', 'cmp w9,#0', 'b.le {GMn}',
+      'ldr x19,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'b @0x797558',
+      ('L', 'GMn'), 'ldr x19,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20', 'ldr x0,[x27,#0x40]', 'b @0x7975b8']
 # CG: 0x763EF8 'bl 0x6CAF30' (after a player unit's action: may it move again (canto)? x0 = the unit) (owner 2026-12-12:
 # "tobias' horse triggered canto after guarding which shouldn't be - guarding should end the unit's turn"): a unit that
 # holds a 盾 marker (it has just used Shield Ally this turn) gets no canto.
@@ -1044,8 +1058,16 @@ for _nm in ('DWQ', 'DWB0', 'DWB1', 'DWB2', 'DWT', 'DWA'):
     assert _ok is not None, (_nm, len(_piece))
     labelsW, codeW = _ok; assert not set(code) & set(codeW); code.update(codeW); labelsN[_nm] = labelsW[_nm]; _DWP[_nm] = hex(labelsW[_nm])
 print('DWP', _DWP, file=sys.stderr)
+GMB = far([x if not isinstance(x, str) else x.replace('{SMX}', '@%#x' % labels['SM']) for x in GMB]); _ok = None   # 2026-12-15 GM, in the zero padding as the DW pieces
+for _c in _ZC:
+    GAW = fwsw.make_gaps2(gapasm)(0, 0); GAW.G = [g for g in _c if not any(g <= x < g + 4 * _ZCAP[g] for x in code)]; GAW.cap = _ZCAP; GAW.i = 0
+    try: _ok = GAW.assemble(GMB); break
+    except (IndexError, AssertionError): continue
+assert _ok is not None, len(GMB)
+labelsM, codeM = _ok; assert not set(code) & set(codeM); code.update(codeM); labels['GM'] = labelsM['GM']; print('GM', hex(labels['GM']), file=sys.stderr)
 chk(0x763ef8, 'bl #0x6caf30')
-for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
+chk(0x7975b4, 'ldr x0, [x27, #0x40]'); chk(0x7975b8, 'ldr x23, [sp, #0x60]'); chk(0x797558, 'ldr x23, [sp, #0x60]'); chk(0x7973ec, 'b #0x7975b4'); chk(0x797550, 'b.ge #0x7975b4'); chk(0x797554, 'tbnz w0, #0, #0x7975b4'); chk(0x7973e0, 'ldr x28, [sp, #0x10]'); chk(0x797548, 'ldr x28, [sp, #0x10]')
+for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x7975b4, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
 chk(0x79a808, 'bl #0x6d09c0'); chk(0x79a7f8, 'cbz x0, #0x79a810'); assert cover(0x79a808) is None
 code[0x79a808] = b(0x79a808, labelsF['ATK'], True)
 chk(0x6cc240, 'ldr x9, [x0, #0x6f8]'); chk(0x729210, 'cmp w9, #1'); chk(0x729214, 'b.eq #0x72923c')
@@ -1107,7 +1129,7 @@ for a in MENUSITES: code[a] = b(a, labels['TF'], True)
 code[0x1a33b88] = b(0x1a33b88, labels['DE'], True)
 for a in AISITES: assert cover(a) is None, hex(a); code[a] = b(a, labels['TFA'], True)
 code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, labels['GR'], False)
-code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); new = {}
+code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7975b4] = b(0x7975b4, labels['GM'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
 RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
