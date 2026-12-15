@@ -14414,3 +14414,13 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Dual Wield map shout is left out of it (its sound was never heard in a test).
 - package.sh release: rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems; zip "Tinkys FW Overhaul v2.0.0a.zip" 580780764 bytes,
   IPS inside 4acf754f.
+- Published by a session on the owner's PC: https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0a, full release (not a
+  pre-release), target e79fea3b225c4ee6f8abb0ae9ea85e89d79773b7, asset Tinkys.FW.Overhaul.v2.0.0a.zip 580780889 bytes.
+- PC build of that commit: package.sh release rc 0, 4 x "problems [] 0", ObeliskChamber sites 0 problems; zip 580780889 bytes (md5
+  148b5bda, 125 bytes more than the cloud build), IPS inside 4acf754f. The 2.0.0 test zip moved to "deliver195 old 2026-12-15".
+- Eden (user/load/04007EF01F8AE000/Mods): all 1078 Mods files were already identical to the zip, so nothing was replaced and no backup
+  folder was made. Not changed: its older README / CHANGES; the option folders Better Gifts, Divine Glow Follows Colors and Faster
+  Renown are not there.
+- ObeliskChamber-0.2.0 (mods/Mods): all 1078 Mods files were already identical to the zip. Replaced next to them: README.md 2f0712fb ->
+  4274f33d, CHANGES.md 21f3ee87 -> ae41d486 (backup ObeliskChamber-0.2.0/mods_backup_1215_200a).
+- Both still have one older file not in the zip (left): Mods/romfs/Animation/AB/990FA/W3/AB_990FA_W3_IdleLoop.bfres.zst.
