@@ -14235,4 +14235,5 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   + held over 3 enemy phases, including a kill with a level-up and new skill, an item drop, and the last fight of a phase. The map
   came back every time and the next player phase started. One more fight was played without skipping (kill, level-up): fine.
 - package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
-- Installed: Eden (IPS aaaf721c). Eden key config put back to the owner's (8bdb0ab5).
+- Installed: Eden and ObeliskChamber IPS aaaf721c (Obelisk backup ObeliskChamber-0.2.0/mods_backup_1215_skipfix; Obelisk still needs Set up
+  pressed to compile it in). Eden key config put back to the owner's (8bdb0ab5).
