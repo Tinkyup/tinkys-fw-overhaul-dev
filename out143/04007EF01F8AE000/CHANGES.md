@@ -14219,3 +14219,20 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   the black screen until the window was closed.
 - Installed: ObeliskChamber Job.bin b39d4ce9 (backup ObeliskChamber-0.2.0/mods_backup_1215_protect). Eden: copy refused
   (permission denied), still 0d4004d6.
+
+## 2026-12-15: Black screen after skipping a guard fight (IPS aaaf721c). Tested in Eden by me
+- Owner: black screen after a guarding sequence, once recovering after seconds, once never; the owner holds + to skip fights.
+- Reproduced in Eden by me (owner's Auto save, Dadao Protects Yang Jie): holding + during a guard fight left the screen black for 15+
+  min while the scene had ended (log build: guard scene end logged at 157.5 s). The same 3 enemy phases without skipping ran fine
+  (2 kills, 3 level-ups, the guard's own defeat). Fighters' [[unit+8]+0x1A0] bit 27 was already clear, so that lead is ruled out.
+- Read (main.mem): the skip state machine 0x10F6200 fades layer 2 of fade object [0x222C600] (+0x1E0 = layer index) to black, and
+  fades it back in with 0x80F1C0(fade, 0.1) only in state 4, which the guard scene never reaches (it ends through HZ first).
+- p1rec/shield_scene_code.py (previous version: shield_scene_code.before_skipfade.py; records in bak_shieldscene/written.json): ZFADE at
+  the end of HZ (every marked guard scene) sets layer 2, calls 0x80F1C0 with 0.1 s, and puts the old layer index back.
+  First attempt (HSK at 0x10F6378, ignore flag 0x40 in a marked scene, IPS 19af55d9): still black in Eden; removed.
+- Code script order unchanged: shield_scene_code.py, then skill_limit_code.py (in place), as in package.sh.
+- Tested in Eden by me (IPS aaaf721c, owner's Auto save, turns 2-4, nothing saved, Auto still 92bc44ea): 6 guard fights skipped with
+  + held over 3 enemy phases, including a kill with a level-up and new skill, an item drop, and the last fight of a phase. The map
+  came back every time and the next player phase started. One more fight was played without skipping (kill, level-up): fine.
+- package.sh release: exit 0, 4 x problems [] 0, ObeliskChamber sites 0 problems.
+- Installed: Eden (IPS aaaf721c). Eden key config put back to the owner's (8bdb0ab5).

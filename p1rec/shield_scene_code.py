@@ -180,6 +180,16 @@ HG = [('L', 'HG')] + MK('HGo') + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#
       'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HGo}', 'adrp x9,%#x' % (HGC & ~0xfff), 'ldr w10,[x9,#%#x]' % (HGC & 0xfff), 'add w10,w10,#1',
       'str w10,[x9,#%#x]' % (HGC & 0xfff), 'cmp w10,#%d' % HGMAX, 'b.hi {HGo}', 'b @0x1086af8',
       ('L', 'HGo'), 'add x0,x19,#0x118', 'b @0x1086aec']
+# 2026-12-15 (owner: black screen after a guard fight; reproduced in Eden by me: holding + to skip a guard fight leaves the screen
+#  black for good; the owner had held + too). Read (main.mem): the combat skip state machine 0x10F6200 (run from 0x10F5A3C while
+#  the scene runs; 0x10F5DE0 starts it) fades fade layer 2 of [0x222C600] (+0x1E0 = layer index) to black, then later fades it back
+#  in with 0x80F1C0(fade, 0.1) (target alpha 0), unless scene flag 0x40 / 0x1020 is set (0x10F6378). A first fix that ignored 0x40
+#  there in a marked scene (IPS 19af55d9) still left the screen black in Eden: the marked scene ends (HZ) before that step is reached.
+#  ZFADE: at the end of every marked scene HZ fades layer 2 back in the same way (0.1 s; a layer that is already clear stays clear).
+ZFADE = ['adrp x8,0x222c000', 'ldr x0,[x8,#0x600]', 'cbz x0,{Z2}', 'ldrb w9,[x0,#0x1e0]', 'str w9,[sp,#0x10]', 'mov w9,#2', 'strb w9,[x0,#0x1e0]',
+         'movz w9,#0xcccd', 'movk w9,#0x3dcc,lsl #16', 'fmov s0,w9', 'bl @0x80f1c0', 'adrp x8,0x222c000', 'ldr x0,[x8,#0x600]', 'cbz x0,{Z2}',
+         'ldr w9,[sp,#0x10]', 'strb w9,[x0,#0x1e0]', ('L', 'Z2')]
+chk(0x10f6398, 'ldr x0, [x20, #0x600]'); chk(0x10f63ac, 'bl #0x80f1c0'); chk(0x80f1d8, 'ldrb w8, [x0, #0x1e0]')
 C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]'] + LG('K', ['mov w17,w9', 'ldr x10,[x20,#0x618]', 'ldr x11,[x20,#0x910]', 'mov w12,w9', 'ldr x13,[x20,#0x28]']) + (['mov w9,w17'] if LOGON else []) + [
@@ -187,7 +197,7 @@ C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG &
      ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
      'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
      'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp'] + WALKZ + ['bl @0x110ce70', 'adrp x8,0x2219000', 'ldr w9,[x8,#0x380]', 'cmp w9,#1', 'b.eq {Z1}',
-     'mov w9,#1', 'str w9,[x8,#0x380]', 'bl @0x7c9360', ('L', 'Z1'), 'ldp x29,x30,[sp],#0x20', 'ret',
+     'mov w9,#1', 'str w9,[x8,#0x380]', 'bl @0x7c9360', ('L', 'Z1')] + ZFADE + ['ldp x29,x30,[sp],#0x20', 'ret',
      ('L', 'Z0'), 'b @0x110ce70',
      ('L', 'HS'), 'fmov s1,w10', 'ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S0}',
      'movz w16,#0x3fc0,lsl #16', 'fmov s1,w16',
