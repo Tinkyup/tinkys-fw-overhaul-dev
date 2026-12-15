@@ -14324,3 +14324,15 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   - Archer, 8% hit on Kai, and a thief, 0% hit on Kai: both blocked, Kai countered, the fights ended and play went on.
   - Both enemy phases ended in the next player phase; no hang, no black screen. Screenshots were about 1 s apart, so the guard's
     return walk itself was not watched frame by frame.
+
+## 2026-12-15: Rev Up and Dual Wield: gold trigger effects instead of the purple auras (Skill.bin 79468713). Tested in Eden by me
+- Owner: "I do not like the map trigger effects you selected for dual wield and rev up, they are too purple and ominous. use a
+  different one that is more fitting", "for each".
+- p1rec/cmd_fx_keys.py (backup bak_cmdfxkeys/, in place, idempotent): SID_FW_双持 141 and 144 -> 'MartialArts_StatusUP_00' (the gold
+  combat-art power-up burst, pack MartialArtsAtkStatusUP); SID_FW_疾走 144 -> 'Bmap_StatusUp' (the game's stat-up glow, pack
+  UIBmapCMN, used by formations). Both are keys of eft::data::s_data. 150 'Strategy' unchanged.
+- Tried first, both drew nothing on Kai: Stratagem_Magic_Thunder_MagicCircleA (a battle-scene key) and Bmap_Stratagem_Trigger_
+  MagicThunder (pack StratagemBmapMagicFire, likely not loaded on a map without stratagems; not traced).
+- Tested in Eden by me (after confirming the command banner): Dual Wield on Kai showed a gold ring burst; Rev Up on Ishmar showed a
+  gold glow at his feet during the rear-up.
+- ORDER unchanged: after pathcmd5.py, cmd_fx2_1213.py, revup_bark.py.

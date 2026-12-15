@@ -11,19 +11,24 @@ Read (update romfs Effect/Data/data_effect.elf, read only; main.mem):
     Speed -> ArtsBmapBelSpeed (index into eft::data::s_category). 0xBDD1A0 asks for that pack (0xBE3220) when the effect starts.
   - Voice: 演出ボイス (150) is played on the map only by the gesture '計略' (its Signal_Voice, War Cry / Duel); repair_hammer_code.py's
     HV now plays a 'Strategy' 演出ボイス through the game's map voice call 0x820BC0 for any other gesture.
-Changes: SID_FW_双持 141 and 144 -> ..._MagicResistance_Burst_Done (Eden 2026-12-15: on these self-only commands the 141 slot drew
-         nothing, the 144 slot drew the aura; 141 is kept for the self path 0x7B7DD0);
-         SID_FW_疾走 144 -> ..._Speed_Burst_Done (141 Onslaught_Bmap_Elephant_Smoke is a key and stays);
-         150 演出ボイス 'Strategy' on both (as War Cry, Duel, Bau Cry).
+Changes: SID_FW_双持 141 and 144 -> 'MartialArts_StatusUP_00' (gold combat-art power-up burst), SID_FW_疾走 144 -> 'Bmap_StatusUp'
+         (the game's stat-up glow); both replaced the purple BelAura '..._Burst_Done' keys on the owner's request of 2026-12-15
+         (141 Onslaught_Bmap_Elephant_Smoke on Rev Up is a key and stays); 150 演出ボイス 'Strategy' on both (as War Cry, Duel, Bau Cry).
 Not changed: BMAPモーション (Dual Wield BmapArtsM, Rev Up Bark = the rear-up of revup_bark.py), 発動サウンド.
 Backup bak_cmdfxkeys/. In place, idempotent. ORDER: after pathcmd5.py, cmd_fx2_1213.py, revup_bark.py (they set these fields)."""
+# 2026-12-15 evening (owner: "I do not like the map trigger effects you selected for dual wield and rev up, they are too purple and
+#  ominous. use a different one that is more fitting", "for each"): Dual Wield -> the gold combat-art power-up burst
+#  (MartialArts_StatusUP_00, pack MartialArtsAtkStatusUP; drew in 144 on this map for Riposte on 12-13). Tried first in Eden
+#  2026-12-15, both drew nothing on Kai: Stratagem_Magic_Thunder_MagicCircleA (battle-scene key) and Bmap_Stratagem_Trigger_
+#  MagicThunder (pack StratagemBmapMagicFire, likely not loaded on a map without stratagems; not traced). Rev Up -> the game's stat-up effect (Bmap_StatusUp, pack
+#  UIBmapCMN). Both are keys of eft::data::s_data.
 import sys
 sys.path.insert(0, '/home/claude/p1rec')
 from pathcmd3_common import *
 X = Build('cmdfxkeys'); S = X.S
 assert (X.sf[141], X.sf[144], X.sf[150]) == ('発動エフェクト', '命中エフェクト', '演出ボイス')
-CH = {('SID_FW_双持', 141): 'Bmap_BrazeArts_BelAuraA_MagicResistance_Burst_Done', ('SID_FW_双持', 144): 'Bmap_BrazeArts_BelAuraA_MagicResistance_Burst_Done',
-      ('SID_FW_疾走', 144): 'Bmap_BrazeArts_BelAuraA_Speed_Burst_Done',
+CH = {('SID_FW_双持', 141): 'MartialArts_StatusUP_00', ('SID_FW_双持', 144): 'MartialArts_StatusUP_00',
+      ('SID_FW_疾走', 144): 'Bmap_StatusUp',
       ('SID_FW_双持', 150): 'Strategy', ('SID_FW_疾走', 150): 'Strategy'}
 for (k, j), v in CH.items():
     X.st(k, j, v)
