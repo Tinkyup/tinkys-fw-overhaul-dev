@@ -14371,3 +14371,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Not tested: the DWP record is in memory only, so after a save and reload the scan falls back to the first tome with uses left.
 - Logging pieces (never ship): duel_code.py --dwlog now also prints FWD (DFH) and FWC / FWc (DWC before / after).
 - ORDER: repair_hammer_code.py, duel_code.py, dw_spell_code.py (reads bak_duel/dpi.json), skill_limit_code.py (--check ok).
+- package.sh release rc 0, 4 x problems [] 0. Installed IPS 81d7b8a7 in Eden and ObeliskChamber (mods/Mods/exefs; backup
+  ObeliskChamber-0.2.0/mods_backup_1215_dwfix; Set up must be pressed to compile it in). A copy I first wrote by mistake to
+  ObeliskChamber mods/exefs was moved out to mods_backup_1215_dwfix/stray_exefs_moved_out. Eden: the owner's Auto 92bc44ea, Global
+  7a033d1a and qt-config 8bdb0ab5 restored.
