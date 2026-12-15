@@ -14424,3 +14424,8 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - ObeliskChamber-0.2.0 (mods/Mods): all 1078 Mods files were already identical to the zip. Replaced next to them: README.md 2f0712fb ->
   4274f33d, CHANGES.md 21f3ee87 -> ae41d486 (backup ObeliskChamber-0.2.0/mods_backup_1215_200a).
 - Both still have one older file not in the zip (left): Mods/romfs/Animation/AB/990FA/W3/AB_990FA_W3_IdleLoop.bfres.zst.
+
+## 2026-12-15: Protect approach timing (IPS 4e9bd308). Not tested in game
+- Owner reports a late block with guard left of ally and melee foe right or above. main.mem 0x1086AE8 / 0x1086AF0 run the queues before the mover at 0x1086AFC. HG previously allowed both to start with PLG=0 before MPL initialized. This is a possible cause, not a reproduced trace.
+- p1rec/shield_scene_code.py: hold the two main queues from state 0 until 1, reset HGC at HK as well as MPL, keep the 150-call timeout. MPL saves original foe distance at PIN+0x20. At <=6 world units HM advances 1/8 per tick with the existing run and ally slide. Longer approaches and return speed stay 1/30.
+- Backup deliver195/protect-timing/ (local) and previous commit, records bak_shieldscene/written.json. Run shield_scene_code.py then skill_limit_code.py then --check. Two identical builds, skill limit ok, OC sites 0 problems. Check both directions, ranged, skip and fast-forward in game.

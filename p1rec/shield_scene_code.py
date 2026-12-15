@@ -183,7 +183,12 @@ STEPF = 0x3d088889   # 2026-12-13: 1/30 per frame (0.5 s at 60 fps) for the pre-
 HGC = 0x22b3d20; assert 0x22b3d08 <= HGC and HGC + 4 <= 0x22b3d30   # free word below duel_code.py's SMK (grep of p1rec/*.py, 2026-12-14)
 HGMAX = 150   # 2 main characters x 75 frames (the step is 30 frames)
 chk(0x1086ae8, 'add x0, x0, #0x118'); chk(0x1086aec, 'bl #0x10858a0'); chk(0x1086af8, 'add x0, x19, #0x260')
-HG = [('L', 'HG')] + MK('HGo') + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {HGo}',
+# Protect: hold both main queues from the first update, including PLG=0
+# before the guard's mover initializes. Only PLG=1 releases them normally.
+assert HGC >> 12 == PLG >> 12 == PIN >> 12
+DIST = PIN + 0x20
+assert DIST + 4 == CNT3
+HG = [('L', 'HG')] + MK('HGo') + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#1', 'b.eq {HGo}',
       'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HGo}', 'adrp x9,%#x' % (HGC & ~0xfff), 'ldr w10,[x9,#%#x]' % (HGC & 0xfff), 'add w10,w10,#1',
       'str w10,[x9,#%#x]' % (HGC & 0xfff), 'cmp w10,#%d' % HGMAX, 'b.hi {HGo}', 'b @0x1086af8',
       ('L', 'HGo'), 'add x0,x19,#0x118', 'b @0x1086aec']
@@ -197,7 +202,7 @@ ZFADE = ['adrp x8,0x222c000', 'ldr x0,[x8,#0x600]', 'cbz x0,{Z2}', 'ldrb w9,[x0,
          'movz w9,#0xcccd', 'movk w9,#0x3dcc,lsl #16', 'fmov s0,w9', 'bl @0x80f1c0', 'adrp x8,0x222c000', 'ldr x0,[x8,#0x600]', 'cbz x0,{Z2}',
          'ldr w9,[sp,#0x10]', 'strb w9,[x0,#0x1e0]', ('L', 'Z2')]
 chk(0x10f6398, 'ldr x0, [x20, #0x600]'); chk(0x10f63ac, 'bl #0x80f1c0'); chk(0x80f1d8, 'ldrb w8, [x0, #0x1e0]')
-C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
+C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'str wzr,[x16,#%#x]' % (HGC & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]'] + LG('K', ['mov w17,w9', 'ldr x10,[x20,#0x618]', 'ldr x11,[x20,#0x910]', 'mov w12,w9', 'ldr x13,[x20,#0x28]']) + (['mov w9,w17'] if LOGON else []) + [
      ('L', 'BK'), 'b @0x110989c',
@@ -373,7 +378,11 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
       'fmov s18,#1.0', 'fcmp s16,s18', 'b.ge {MH}',
-      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}'] + FIXR + [('L', 'MFr'),   # 2026-12-14 owner: "make proper running animation to the position instead" (was rate 1.0: on the spot in one frame)
+      'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#2', 'b.lo {MFr}'] + FIXR + [
+      # Initial foe distance, before either character moves. Faster approach
+      # at 1/8 per tick (8 ticks to clamp), only for adjacent threats.
+      'ldr s19,[x9,#%#x]' % (DIST & 0xfff), 'fmov s20,#6.0', 'fcmp s19,s20', 'b.hi {MFr}', 'fmov s17,#0.125',
+      ('L', 'MFr'),   # 2026-12-14 owner: "make proper running animation to the position instead" (was rate 1.0: on the spot in one frame)
      
       'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
       'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MFe}', 'b.ne {MF3}',
@@ -405,7 +414,7 @@ C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x
       'mov w12,#3', 'sub w12,w12,w17', 'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{MPJ}',
       'ldp s20,s21,[x10,#0x28]', 'ldp s22,s23,[x12,#0x28]', 'fsub s22,s22,s20', 'fsub s23,s23,s21',
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
-      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'fmov s24,s16',
+      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'str s16,[x9,#%#x]' % (DIST & 0xfff),
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
       'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff), 'adrp x11,%#x' % (HGC & ~0xfff), 'str wzr,[x11,#%#x]' % (HGC & 0xfff)] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
