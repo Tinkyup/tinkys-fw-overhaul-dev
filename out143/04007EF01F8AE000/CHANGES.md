@@ -14287,3 +14287,21 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
   Obelisk needs Set up pressed to compile the IPS in). Eden: Auto 92bc44ea, Global 7a033d1a, qt-config 8bdb0ab5 (the owner's) restored.
 - Protect for Sentinel (entry above): Job.bin b39d4ce9 is now in Eden too. Sentinel has SID_FW_盾の守り in 戦技スキル like Fortress,
   whose Protect works in game (Dadao). Sentinel itself NOT tested in game: no Sentinel in the test save.
+
+## 2026-12-15: Dual Wield: the tome strike shows the tome's own spell (IPS e63c7791, AssetTable 4610f3e7 / Timeskip 3e2fa801). Tested in Eden by me
+- Owner: "Dig deeper for dual wield, weave weapon attack with tome attack".
+- Read in main.mem: the battle scene takes a unit's spell set (cast aura, shot, hit) from the AssetTable field 魔法 of the unit's
+  look (0x1090FC0 -> +0x2D60), played by the cast clip's Signal_Shoot (0x10F23C0 -> 0x10D4C70 slot 2). A tome gives it through its
+  own row [[AID_<tome>]], which only matches while the tome is equipped, so the Dual Wield tome strike showed no spell.
+- New p1rec/dw_spell_data.py (backup bak_dwspell/AssetTable*.bin, idempotent): for each tome (Item 種類 5) with an アセットフラグ whose
+  last AID-only row has a 魔法, one new last row [['FWDW_<AID>']] -> the same 魔法, in both AssetTable copies (27 rows each). A later
+  matching row wins field by field (0x7F1AC0).
+- New p1rec/dw_spell_code.py (base bak_dwspell/base.ips, records bak_dwspell/written.json): DWL at 0x7EC5AC in the look key builder
+  adds the key FNV-1 64('FWDW_' + AID of the Dual Wield tome) while the unit holds SID_[e]FW_双持[効果]. The tome is the one duel_code.py
+  uses (first usable tome in the item slots). Nothing unit-, class- or map-specific.
+- ORDER: dw_spell_code.py after repair_hammer_code.py, then skill_limit_code.py last (--check ok).
+- Tested in Eden by me (owner's Auto e5b3704b, nothing saved): Kai, Dual Wield with lance + Fire, Levin Sword strike at range 2 on the
+  勇士: the fight showed the pink cast circle, an orange fireball and fire explosions; the foe died, back on the map with no hang.
+  Next turns (with the guard fix below): Kai's lance + tome counter showed the cast circle; the fight ended normally.
+- Not separated: while Dual Wield is active the FWDW row sets 魔法 for the whole look, so a magic weapon such as the Levin Sword may
+  also show the tome's spell for its own strike.
