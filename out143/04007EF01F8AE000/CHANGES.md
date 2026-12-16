@@ -14522,3 +14522,6 @@ Owner requested both ObeliskChamber mods and Eden user/load after every validate
 
 ### Protect through combat conclusion
 Backup 7979316. p1rec/shield_scene_code.py HM now exits via 108964C once placed. Previously MH pinned first but 1089544 could dispatch movement that changed position again. HoldMover completes the mover state, preserves the state 3 signal for 1129C00 and replaces active Run or BackStep with GuardLoop. Only a placed partner in a marked scene qualifies. Ran shield_scene_code, skill_limit_code, --check and combat_check. Records bak_shieldscene/written.json. Local ARM64 guard_end.py passed 28 action cases, 120 ticks per slot and 32 movement/clip cases. Untested in game.
+
+### Backstab EXP visibility
+Backup 5e69d76. p1rec/duel_code.py BFIN at the attacker result event 79A808 finishes the reveal and restores the living map body, keeping the fallback for commands without RVS. No second vanish or map effect. ARM64 exp.py replay on the original IPS wrote alpha zero across all eight result ticks, the patch wrote full opacity for the body and the last combat frame. Tested completed, partial and skipped reveals. Ran duel_code, dw_spell_code, skill_limit_code, --check and combat_check. Records bak_duel and bak_dwspell. Untested in game.

@@ -435,7 +435,7 @@ CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0',
       'mov x10,#1', 'lsl x10,x10,#32', 'orr x10,x10,x21', 'str x10,[sp,#0x50]', 'add x1,sp,#0x50', 'mov w2,#1', 'add x8,sp,#0x58',
       'bl @0x8a25c0'] + (['mov w10,w0', 'ldr x11,[sp,#0x58]', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x43', 'bl {LOG}'] if LOGON else []) + ['b {AKs}',
       ('L', 'AKad'), 'mov x0,x19', 'mov x1,x24', 'mov w2,#0', 'mov w3,#0', 'bl @0x6d3f40',
-      ('L', 'AKs'), 'mov x0,x19', 'bl {BSV}'] + \
+      ('L', 'AKs'), 'mov x0,x19', 'bl {BFIN}'] + \
       sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]', 'SID_[e]FW_双持[効果]')], []) + [
       ('L', 'AKo'), 'mov w0,w20'] + _E
 CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
@@ -521,8 +521,8 @@ NEWF += [('L', 'SQ1'), 'adrp x9,%#x' % GP, 'str x0,[x9,#%#x]' % (SQP & 0xfff), '
          ('L', 'SQ2'), 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (SQP & 0xfff), 'ldp x20,x19,[sp,#0x20]', 'b @0x763520']
 # REV (2026-12-13): the unit BSV last showed for its attack; SHW leaves that one shown. FXP's Backstab hide clears it.
 REV = 0x22b3fc8; assert REV >= 0x22b3fb0 + 0x18 and REV + 8 <= 0x22b4000 and REV & ~0xfff == GP
-# SMK (2026-12-14): 1 = BCS played the reappear smoke in the battle scene for REV, so AEH does not play the map one. In the bytes
-#  past the bss end 0x22B3D08 below PAIR (0x22B3D40); no script uses 0x22B3D10..0x22B3D40 (grep of p1rec/*.py, 2026-12-14).
+# SMK 0 awaits the first attack, 1..16 reveals the attacker, 17 is
+# finished. Never reset to zero at result apply while REV is live.
 SMK = 0x22b3d30; assert 0x22b3d08 < SMK and SMK + 8 <= 0x22b3d40 and SMK & ~0xfff == GP
 NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}',
       'adrp x9,%#x' % GP, 'str x19,[x9,#%#x]' % (REV & 0xfff), 'strb wzr,[x9,#%#x]' % (SMK & 0xfff)] + \
@@ -1153,6 +1153,20 @@ _resolve = labelsH['DFresolve']
 code0[_resolve] = b(_resolve,labelsN['DWNAME'],True)
 place_small(BCB)
 place_small(BFB)
+# The attacker's result event used to call BSV again, putting BFRAME
+# back at alpha zero with no further attack to start it during EXP.
+# Preserve the fallback for commands that didn't enter RVS. Restore the
+# body that _phide hid directly, even if the marker fader is already 1.
+place_small([('L','BFIN'),'stp x19,x30,[sp,#-0x10]!','mov x19,x0',
+    'adrp x9,%#x' % GP,'ldr x8,[x9,#%#x]' % (REV & 4095),
+    'cmp x8,x19','b.eq {BFvisible}','bl @%#x' % labelsN['BSV'],
+    'adrp x9,%#x' % GP,'ldr x8,[x9,#%#x]' % (REV & 4095),
+    'cmp x8,x19','b.ne {BFdone}',('L','BFvisible'),
+    'mov w8,#16','strb w8,[x9,#%#x]' % (SMK & 4095),
+    'ldrsh w8,[x19,#0x1ec]','cmp w8,#0','b.le {BFdone}',
+    'ldr x0,[x19,#0x108]','cbz x0,{BFdone}','mov w1,#1','fmov s0,#1.0','bl @0x10a3380',
+    ('L','BFdone'),'ldp x19,x30,[sp],#0x10','ret'])
+CF = ['bl @%#x' % labelsN['BFIN'] if x == 'bl {BFIN}' else x for x in CF]
 # Construction has x19 = menu and x0 = item, before item+8 is populated.
 # Draw checks use item+8. Keep normal item menus on their native paths.
 assert GP + 0xd30 == SMK
