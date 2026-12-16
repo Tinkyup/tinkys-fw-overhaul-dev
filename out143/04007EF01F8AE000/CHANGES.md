@@ -14603,3 +14603,6 @@ Owner saw no popup on 657fa8a8. Backup 657fa8a8 and bak_duel/written.json, dpi.j
 
 ### 2026-12-16 — Owner instructions
 Direct requests authorize the specified changes, including abilities and learnsets. Updated HANDOFF.md and the local untracked AGENTS.md. Ask before additional ability or learnset changes outside the request.
+
+### 2026-12-16 — Credna's Mallet
+p1rec/mallet_armor.py, backups p1rec/bak_mallet_armor. Added Hammer's SID_重装特効 to Item field 52 on base and +1 through +3. Existing equip skills preserved. Updated both help labels USen and CNzh, EUen mirrored during packaging. Verified all parsed fields against backup, 16-byte list entries, help limits and stable hashes after rerun. Untested in game.
