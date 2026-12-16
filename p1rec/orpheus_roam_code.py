@@ -55,10 +55,14 @@ def mov64(r, v):
     return out
 hw = bytes(RECS[ra][HOOK + 0x100 - ra:HOOK + 0x104 - ra]); i = next(md.disasm(hw, HOOK)); assert (i.mnemonic, i.op_str) == ('bl', '#0x%x' % OLD), (i.mnemonic, i.op_str)
 i = next(md.disasm(bytes(mem[HOOK + 4:HOOK + 8]), HOOK + 4)); assert i.mnemonic == 'tbz', i.mnemonic
-G = Gaps(0x1700000, 0x1800000)
+try:
+    G = Gaps(0x1700000, 0x1800000)
+finally:
+    # Never leave a stripped IPS if allocation or assembly fails.
+    open(BP,'wb').write(cur)
 items = [('L', 'S'),
  'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'str x4,[sp,#0x30]',
- 'bl {NG}', 'ldp x0,x1,[sp,#0x10]', 'ldp x2,x3,[sp,#0x20]', 'ldr x4,[sp,#0x30]',
+ 'bl {NG}', 'str w0,[sp,#0x38]', 'ldp x0,x1,[sp,#0x10]', 'ldp x2,x3,[sp,#0x20]', 'ldr x4,[sp,#0x30]',
  'cbz x1,{go}', 'ldr x0,[x1,#8]', 'cbz x0,{go}', 'bl @0x7ac700'] + mov64(9, fnv('PID_オルフェウス')) + [
  'cmp x0,x9', 'b.ne {slq}',
  'mov w8,#0xf1', 'str w8,[sp,#0x40]', 'add x0,sp,#0x18', 'add x1,sp,#0x40', 'bl @0x6ec820',
@@ -113,7 +117,7 @@ NG = [('L', 'NG'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'bl {E}', 'cbz w0,{
       'ldr w0,[sp,#0x18]', 'cbz w0,{NGr}', 'mov w0,#1'] + mov64(1, fnv('兵種_許可_最上')) + ['bl {WN}', 'mov w0,#1'] + mov64(1, fnv('兵種_許可_神将')) + ['bl {WN}',
       # owner 2026-12-02 (tabs still missing): the class menu's tabs read 兵種_表示_* (0x96C600), so set those too
       'mov w0,#1'] + mov64(1, fnv('兵種_表示_最上')) + ['bl {WN}', 'mov w0,#1'] + mov64(1, fnv('兵種_表示_神将')) + ['bl {WN}',
-      ('L', 'NGr'), 'ldp x29,x30,[sp],#0x20', 'ret']
+      ('L', 'NGr'), 'ldr w0,[sp,#0x18]', 'ldp x29,x30,[sp],#0x20', 'ret']
 # owner 2026-12-02: FW_オルフェウス電子 = 1 while Orpheus is not on the player side (AssetTable keyword rows, orpheus_keyword.py)
 WV = [('L', 'WV'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w0,[sp,#0x18]',
       'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{WVo}'] + mov64(9, fnv('FW_オルフェウス電子')) + ['str x9,[sp,#0x10]',
@@ -129,10 +133,14 @@ assert [(lambda i: (i.mnemonic + ' ' + i.op_str).strip())(next(md.disasm(bytes(m
 CLR = [('L', 'CLR'), 'pacibsp', 'stp x29,x30,[sp,#-0x50]!', 'str x25,[sp,#0x10]', 'stp x24,x23,[sp,#0x20]', 'stp x22,x21,[sp,#0x30]',
        'stp x20,x19,[sp,#0x40]', 'mov x29,sp', 'mov w20,#0', 'b @0x7191c8']
 # owner 2026-12-02: Solel / Lyrah are not placed by the random free-roam placement unless FW_周回 is set (or they are in the army)
-SL = [('L', 'slq')] + mov64(9, fnv('PID_ソレル')) + ['cmp x0,x9', 'b.eq {slc}'] + mov64(9, fnv('PID_FW_ライラー')) + ['cmp x0,x9', 'b.ne {go}',
+# Before recruitment Lind may only use the gated Part 3 fixed placement.
+# After recruitment keep his normal army activities even if a boon is toggled.
+SL = [('L', 'slq')] + mov64(9, fnv('PID_FW_リンド')) + [
+      'cmp x0,x9', 'b.ne {sls}', 'mov w8,#0xf1', 'str w8,[sp,#0x40]',
+      'add x0,sp,#0x18', 'add x1,sp,#0x40', 'bl @0x6ec820', 'cbnz x0,{go}', 'b {slno}',
+      ('L','sls')] + mov64(9, fnv('PID_ソレル')) + ['cmp x0,x9', 'b.eq {slc}'] + mov64(9, fnv('PID_FW_ライラー')) + ['cmp x0,x9', 'b.ne {go}',
       ('L', 'slc'), 'mov w8,#0xf1', 'str w8,[sp,#0x40]', 'add x0,sp,#0x18', 'add x1,sp,#0x40', 'bl @0x6ec820', 'cbnz x0,{go}',
-      'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{slno}'] + mov64(9, fnv('FW_周回')) + ['str x9,[sp,#0x48]',
-      'ldr x0,[x8,#0x30]', 'add x1,sp,#0x48', 'bl @0x65cd00', 'cbz x0,{slno}', 'ldr w8,[x0,#0x20]', 'cbnz w8,{go}',
+      'ldr w8,[sp,#0x38]', 'cbnz w8,{go}',
       ('L', 'slno'), 'ldp x29,x30,[sp],#0x50', 'mov w0,#0', 'ret']
 # FW_非周回 = 1 - FW_周回 (Reliance スカウト終了フラグ of Solel / Lyrah: set -> Not Recruitable)
 WN = [('L', 'WN'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w0,[sp,#0x18]', 'str x1,[sp,#0x10]',

@@ -19,6 +19,9 @@ SPREAD = lambda new, grants: ('SID_[e]特別な踊り[演出]', new, [('num', 19
 # them (the empty field works only under the base's own SID, inferred from the data). ICON sets the base's icon name.
 ICON = lambda base: ('str', 154, 'IconSkill_' + base)
 E = [
+ ('SID_FW_P_帰還の刃','SID_FW_帰還の刃＋','PID_FW_リンド','Prestige Return Blade',
+  'Grants Str+6, Mag+6 and Lck+8.', '荣耀·归刃', '力量、魔力+6，幸运+8。',
+  [NOPLUS,('num',76,6),('num',77,6),('num',80,8)]),
  # -------- part 2 pilot
  ('SID_FW_P_闇討ち', 'SID_闇討ち', 'LID_レダ', 'Prestige Blindside', 'If unit attacks first, cannot be countered\nduring combat.',
   '荣耀·暗中袭击', '若战斗时为先攻，\n不会受到反击。', [NOTRIG]),

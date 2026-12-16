@@ -52,7 +52,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
   | Master | 35 to 90 | 100 |
   | Divine | 95 to 120 | 140 |
 
-- **Unit growths:** nearly every playable unit has +10 in every growth rate. Fortuna, Maria, Solel, Lyrah and Orpheus have growths of their own.
+- **Unit growths:** nearly every playable unit has +10 in every growth rate. Fortuna, Maria, Solel, Lyrah, Orpheus and Lind have growths of their own.
 - **Stat caps** are 255 instead of 99.
 - **Bonuses from items and abilities** can add up to 99 to a stat instead of 10.
 - **Class growth paths:** three classes get a skill like Elephant Rider's Path, which raises growths from level 45.
@@ -110,7 +110,7 @@ Backstab, Rev Up and Dual Wield last until the unit attacks with them, and can't
   - Tahonia, Battlemaster / The Eternal, *Coiled Strike:* counter at any range (Str %); criticals deal +12 damage.
   - Nydine, Caladrius / The Cavalier, *Twin Tomes:* guaranteed to hit (Mag %); can use black and white magic, with twice the uses (doesn't stack with the class's own).
   - Fortuna, The Apsara, *Time Slip:* attacks first in the enemy's phase; follow-ups come before the counter.
-- **Prestige abilities:** 89 units learn a stronger version of their own ability at Lv 100. It replaces the lower versions and needs the No Level Cap boon. Example: Buccar's *Prestige Duty* halves the damage allies within 2 spaces take, and Buccar takes the other half.
+- **Prestige abilities:** 90 units learn a stronger version of their own ability at Lv 100. It replaces the lower versions and needs the No Level Cap boon. Example: Buccar's *Prestige Duty* halves the damage allies within 2 spaces take, and Buccar takes the other half.
 - **Trigger rates follow stats.** Most abilities with a fixed chance in the base game use a stat instead:
 
   | Ability | Base | Mod |
@@ -185,6 +185,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 | Renown 12 and support level 5 | Eshmel |
 | Solel's Permission (from Anna's paralogue) | Bertrand, Castor, Aurora |
 | New Game+ only | Solel, Lyrah |
+| Part 3, New Game+ only | Lind, near the Dagsion weapon shop |
 
 - **When:** most added recruits walk around Dagsion from the Grand Festival (1 March 1449).
 - **The gods** can be recruited after an audience in their temple: Mars on Tuesday, Smyrnos on Wednesday (from 8 May), Jurah on Thursday, Kalla on Friday, Credna on Saturday, and all of them on Sunday. Credna has no audiences in the base game.
@@ -227,6 +228,9 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Perch:** the added units react to Eshmel's song with a voice clip and an expression.
 
 ### Part 3
+
+- **Lind** can be recruited in Dagsion during free time with a cleared route and both **Elite Enemies** and **Clear Data Carry-Over** on. He joins at Lv 1 as a High Savant with Angela and a Magic Staff. The boons control the offer. Switching them off later does not dismiss him.
+- His Diadem of Revival uses Luck to restore HP. Return Blade adds 2 to Strength, Magic and Luck at Lv 20, rising to 4 at Lv 35. Prestige Return Blade grants Strength and Magic +6 and Luck +8 at Lv 100. Grave Vigil grants Dexterity and Resistance +4 as a High Savant.
 
 - **All eight Flame Lords** join as main lords; you don't have to clear each lord's route first.
 - The gods, Anna, Maria and the other added recruits carry over from the clear data like normal recruits.
