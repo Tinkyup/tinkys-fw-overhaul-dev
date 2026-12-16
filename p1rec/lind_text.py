@@ -148,12 +148,14 @@ Now they give me the key and trust me to stand guard. Strange, is it not?|如今
 
 skill={
  'MSID_FW_ReturnBlade':('Return Blade','归刃'),
- 'MSID_H_FW_ReturnBlade':('Grants Str, Mag and Lck +2.','力量、魔力、幸运+2。'),
- 'MSID_H_FW_ReturnBladePlus':('Grants Str, Mag and Lck +4.','力量、魔力、幸运+4。'),
+ 'MSID_H_FW_ReturnBlade':('Sword attacks gain 15% of Mag as Atk.\nMagic attacks gain 15% of Str as Atk.','使用剑时，攻击增加魔力的15%。\n使用魔法时，攻击增加力量的15%。'),
+ 'MSID_H_FW_ReturnBladePlus':('Sword attacks gain 20% of Mag as Atk.\nMagic attacks gain 20% of Str as Atk.','使用剑时，攻击增加魔力的20%。\n使用魔法时，攻击增加力量的20%。'),
  'MSID_FW_P_ReturnBlade':('Prestige Return Blade','荣耀·归刃'),
- 'MSID_H_FW_P_ReturnBlade':('Grants Str+6, Mag+6 and Lck+8.','力量、魔力+6，幸运+8。'),
+ 'MSID_H_FW_P_ReturnBlade':('Sword attacks gain 25% of Mag as Atk.\nMagic attacks gain 25% of Str as Atk.\nRestores HP equal to 20% of damage dealt.','使用剑时，攻击增加魔力的25%。\n使用魔法时，攻击增加力量的25%。\n回复相当于造成伤害20%的生命值。'),
  'MSID_FW_UCls_Lin':('Grave Vigil','守夜'),
- 'MSID_H_FW_UCls_Lin':('[High Savant] Grants Dex+4 and Res+4.','【高阶墓志铭】技巧、魔防+4。')}
+ 'MSID_H_FW_UCls_Lin':('[High Savant] Below 50% HP, unit strikes first\nwhen able to counterattack. Diadem of Revival\ntrigger rate rises to Lck%.','【高阶墓志铭】生命值低于一半时，\n若能反击则先攻，再生天冠的\n发动率提升至幸运值%。'),
+ 'MSID_FW_LastRites':('Last Rites','终祷'),
+ 'MSID_H_FW_LastRites':('Grants Hit+15 and Crit+10 during combat\nif foe is below full HP.','敌人的生命值未满时，\n战斗中命中+15、必杀+10。')}
 def lines(text,li,fn):
     if fn.startswith('LG_') and text.startswith('<BLN>'):return text
     width=(46,22) if fn!='Roster' else (29,15)

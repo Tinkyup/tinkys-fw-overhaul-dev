@@ -26,6 +26,12 @@ assert [k for k in p.rows if k and p.get(k,2)==92]==[PID]
 assert p.get(PID,20)==RID and p.get(PID,21)==PR and pr.get(PR,15)=='Lin'
 assert p.get(PID,137)=='AID_リンド' and not p.get(PID,136)
 assert p.get(PID,7)=='JID_ハイエピタフ' and p.get(PID,33)==1 and p.get(PID,109)==9
+assert [s.get(k,8) for k in [BASE,PLUS,PRE,CLS,LEARN,CROWN]]==[10,10,10,11,1,8]
+assert s.get(PRE,39)==['1400'] and s.get('SID_FW_P_献潮',39)==['3200']
+assert [p.get(PID,i) for i in range(87,96)]==[50,60,60,50,60,40,50,50,30]
+assert s.get(CLS,120)==['SID_先制反撃効果']
+assert [s.get(k,27) for k in (HIGH,LOW)]==[1017,1016]
+assert [s.get(LEARN,i) for i in (61,62,63)]==[15,0,10]
 item=SK(g/'Item.bin')
 assert all(k in item.rows for k in p.get(PID,11)+pr.get(PR,40)+pr.get(PR,41))
 assert item.get(p.get(PID,11)[0],24)<=p.get(PID,109)
@@ -33,13 +39,27 @@ jobs=SK(g/'Job.bin')
 assert {k for k in jobs.rows if k and s.get(CLS,30)[0][0] in jobs.get(k,14)}=={'JID_ハイエピタフ','JID_ハイエピタフ下馬'}
 assert all('SID_FW_双持' in jobs.get(k,19) for k in ['JID_ハイエピタフ','JID_ハイエピタフ下馬'])
 assert all(k in s.rows for k in p.get(PID,13))
-assert 'SID_再生の天冠' in p.get(PID,13) and CLS in p.get(PID,13)
-numbers=[u(s.K,s.o(k)+22) for k in [CLS,BASE,PLUS,PRE,PAD]]
-assert numbers==list(range(numbers[0],numbers[0]+5))
+assert CROWN in p.get(PID,13) and CLS in p.get(PID,13)
+assert all(k in p.get(PID,13) for k in (HIGH,LOW))
+assert s.get(CROWN,31)==[[JOB]] and s.get(CROWN,23)==1017
+assert all(s.get(k,30)==[[JOB]] for k in (HIGH,LOW,CLS))
+assert [s.get(k,24) for k in (HIGH,LOW,CLS)]==[4,5,5]
+assert all([s.get(k,j) for j in (23,25)]==[1012,1014] for k in (HIGH,LOW,CLS))
+from command_state import inspect
+vs=inspect((g/'Variable.bin').read_bytes())[3]
+prior=inspect((HERE/'bak_lind2/GameData/Variable.bin').read_bytes())[3]
+assert len(vs)==len(prior)+2 and all(vs[n]==row for n,row in prior.items())
+roster=[k for k in p.rows if k and p.get(k,3)&1]
+assert len(roster)==90
+for suffix,section in [('_D','状況'),('_R','限定')]:
+    names=[r[0] for sec,r in vs.values() if sec==section]
+    assert all(names.count(k+suffix)==1 for k in roster)
+numbers=[u(s.K,s.o(k)+22) for k in [CLS,BASE,PLUS,PRE,CROWN,HIGH,LOW,LEARN,PAD]]
+assert numbers==list(range(numbers[0],numbers[0]+9))
 assert all([PRE] in s.get(k,31) for k in (BASE,PLUS))
 f=get('Growth');o=f.find_label(LID);b=f.target(o+32)[1]
 lessons=[(f.data[x+32],f.data[x+33],f.data[x+34],f.target(x+40)[1]) for x in range(b,b+u(f,o+18)*72,72)]
-assert [(l,k) for l,t,r,k in lessons if l]==[(20,BASE),(35,PLUS),(100,PRE)]
+assert [(l,k) for l,t,r,k in lessons if l]==[(1,BASE),(20,LEARN),(35,PLUS),(100,PRE)]
 assert all(k in s.rows for l,t,r,k in lessons)
 assert sum(t==5 and r<=p.get(PID,114) and s.get(k,124) in item.rows for l,t,r,k in lessons)>=4
 def entries(n,section):
@@ -72,6 +92,10 @@ assert [x for x,(kind,v) in f.ptr.items() if kind=='s' and f.pstr(v)==PID]==[o+3
 print('Original people, profiles, skills, new equipment, class, progression, supports, hub and scout gate OK')
 voices=set()
 for lang in ('CNzh','USen'):
+    gift=base/'Msg'/lang/'System_Hub.msbt.zst'
+    m,_=msbtx.load(str(gift))
+    assert m.texts[m.labels['Lin_4357']].strip(b'\0')
+    if base!=SRC and lang=='USen':assert gift.read_bytes()==(base/'Msg/EUen'/gift.name).read_bytes()
     labels=set()
     for original in (BK/'Msg'/lang).glob('*.msbt.zst'):
         file=base/'Msg'/lang/original.name

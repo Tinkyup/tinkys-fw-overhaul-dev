@@ -52,7 +52,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
   | Master | 35 to 90 | 100 |
   | Divine | 95 to 120 | 140 |
 
-- **Unit growths:** nearly every playable unit has +10 in every growth rate. Fortuna, Maria, Solel, Lyrah, Orpheus and Lind have growths of their own.
+- **Unit growths:** nearly every playable unit has +10 in every growth rate. Fortuna, Maria, Solel, Lyrah and Orpheus have growths of their own.
 - **Stat caps** are 255 instead of 99.
 - **Bonuses from items and abilities** can add up to 99 to a stat instead of 10.
 - **Class growth paths:** three classes get a skill like Elephant Rider's Path, which raises growths from level 45.
@@ -230,7 +230,8 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 ### Part 3
 
 - **Lind** can be recruited in Dagsion during free time with a cleared route and both **Elite Enemies** and **Clear Data Carry-Over** on. He joins at Lv 1 as a High Savant with Angela and a Magic Staff. The boons control the offer. Switching them off later does not dismiss him.
-- His Diadem of Revival uses Luck to restore HP. Return Blade adds 2 to Strength, Magic and Luck at Lv 20, rising to 4 at Lv 35. Prestige Return Blade grants Strength and Magic +6 and Luck +8 at Lv 100. Grave Vigil grants Dexterity and Resistance +4 as a High Savant.
+- Lind has the standard +10 percentage points to all nine personal growths. Return Blade adds 15% of Magic to sword attacks and 15% of Strength to magic attacks. The bonus rises to 20% at Lv 35 and 25% at Lv 100. Prestige also restores 20% of damage dealt as HP.
+- At Lv 20 Lind learns Last Rites, an equippable skill granting Hit +15 and Crit +10 against wounded foes. As a High Savant, Grave Vigil lets him strike first when able to counter below half HP and raises Diadem of Revival's activation rate from half his Luck to his full Luck while below half HP.
 
 - **All eight Flame Lords** join as main lords; you don't have to clear each lord's route first.
 - The gods, Anna, Maria and the other added recruits carry over from the clear data like normal recruits.

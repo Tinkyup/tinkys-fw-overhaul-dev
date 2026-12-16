@@ -76,28 +76,53 @@ def strings(f,o,items,es=8):
     for j,v in enumerate(items):ptr(f,a+j*es,v)
     struct.pack_into('<HH',f.data,o,len(items),es)
     f.set_ptr(o+8,('d',a))
+LEARN='SID_FW_終祷'
+CROWN='SID_FW_再生の天冠'
+HIGH='SID_[e]FW_天冠通常'
+LOW='SID_[e]FW_ucls_リンド'
+JOB='SID_[e]FW_job_ハイエピタフ'
 def skills():
     s=SK(path('Skill'));f=s.K
     pad=s.o(PAD);number=u(f,pad+22)
-    for j,k in enumerate([CLS,BASE,PLUS,PRE]):
-        insert(f,'スキル',lambda o:key(f,o)=='SID_魔力＋２',k,s.i['count']-1+j,number+j)
-    setu(f,pad+4*s.t['rs']+22,number+4)
+    # Retain the previous four IDs. A priority-zero row separates the learned skill.
+    copies=[(CLS,'SID_FW_ucls_ヒョウシ'),(BASE,'SID_活発'),(PLUS,'SID_活発'),
+            (PRE,'SID_FW_P_献潮'),(CROWN,'SID_再生の天冠'),(HIGH,'SID_再生の天冠'),
+            (LOW,'SID_再生の天冠'),(LEARN,'SID_窮地の回避術')]
+    for j,(k,src) in enumerate(copies):
+        insert(f,'スキル',lambda o:key(f,o)==src,k,s.i['count']-1+j,number+j)
+    setu(f,pad+len(copies)*s.t['rs']+22,number+len(copies))
     s.reload()
-    for j,k in enumerate([CLS,BASE,PLUS,PRE]):
-        for col in [1,32]:
-            a=s.o(k)+s.F[col][3];s.K.ptr.pop(a,None);struct.pack_into('<Q',s.K.data,a,0)
-        s.strs(k,3,[])
-        sid=['UCls_Lin','ReturnBlade','ReturnBlade','P_ReturnBlade'][j]
-        s.sptr(k,0,'MSID_FW_'+sid)
-        s.sptr(k,2,'MSID_H_FW_'+sid+('Plus' if j==2 else ''))
-        s.sptr(k,154,'IconRD_043' if not j else 'IconRD_159')
-        s.num(k,12,j);s.num(k,15,[0,200,210,210][j]);s.num(k,140,32780 if not j else 12)
-        s.num(k,8,1 if j else 11)
-        s.num(k,76,[0,2,4,6][j]);s.num(k,77,[0,2,4,6][j]);s.num(k,80,[0,2,4,8][j])
-    s.sptr(PLUS,1,'MID_Plus')
-    s.nested(BASE,31,[[PLUS],[PRE]]);s.nested(PLUS,31,[[PRE]])
-    s.nested(CLS,30,[['SID_[e]FW_job_ハイエピタフ']])
-    s.num(CLS,78,4);s.num(CLS,82,4)
+    def nums(k,d):
+        for j,v in d.items():s.num(k,j,v)
+    def ident(k,name,icon):
+        s.sptr(k,0,'MSID_FW_'+name);s.sptr(k,2,'MSID_H_FW_'+name)
+        s.sptr(k,154,icon);s.strs(k,3,[])
+    for j,k in enumerate([BASE,PLUS,PRE]):
+        ident(k,'P_ReturnBlade' if k==PRE else 'ReturnBlade','IconRD_159')
+        nums(k,{12:j+1,85:0,140:15})
+        if k!=PRE:
+            a=s.o(k)+s.F[122][3];s.K.ptr.pop(a,None);struct.pack_into('<Q',s.K.data,a,0)
+        s.nested(k,31,[['SID_個人スキル無効']]+[[q] for q in [BASE,PLUS,PRE][j+1:]])
+    s.sptr(PLUS,1,'MID_Plus');s.sptr(PLUS,2,'MSID_H_FW_ReturnBladePlus')
+    a=s.o(PRE)+s.F[39][3]
+    b=s.K.target(a+8)[1]
+    # The clone shares the value array with its template.
+    assert u(s.K,a)==1 and u(s.K,a+2)==2 and u(s.K,b)==50
+    s.K.set_ptr(a+8,('d',s.K.append(struct.pack('<H',20))))
+    ident(CLS,'UCls_Lin','IconRD_043')
+    s.nested(CLS,30,[[JOB]])
+    nums(CLS,{23:1012,24:5,25:1014})
+    # One visible blood mark. Disjoint conditions avoid rolling twice.
+    s.sptr(CROWN,154,'IconSkill_SID_再生の天冠')
+    s.nested(CROWN,31,[[JOB]])
+    s.strs(CROWN,119,['SID_血印'])
+    for k,cmp,roll in [(HIGH,4,1017),(LOW,5,1016)]:
+        s.strs(k,119,[]);s.nested(k,30,[[JOB]])
+        nums(k,{8:0,140:32775,23:1012,24:cmp,25:1014,26:3,27:roll,28:5,29:1005})
+        s.sptr(k,154,'IconSkill_SID_再生の天冠')
+    ident(LEARN,'LastRites','IconRD_112')
+    s.nested(LEARN,30,[])
+    nums(LEARN,{15:170,22:0,23:1013,24:6,25:1012,26:3,61:15,62:0,63:10})
     s.save(path('Skill'))
     return s
 def learn(s):
@@ -115,7 +140,7 @@ def learn(s):
         if lv or ty==5:continue
         assert not u(f,x+56)
         rows.append((lv,ty,rk,f.target(x+40)[1]))
-    rows=[(20,0,0,BASE),(35,0,0,PLUS)]+rows
+    rows=[(1,0,0,BASE),(20,0,0,LEARN),(35,0,0,PLUS)]+rows
     rows.extend((0,5,r,'SID_'+k) for r,k in [(3,'スライムB'),(3,'バンシーΘ'),(5,'アイスブレード'),(7,'ルナΛ'),(9,'デスΓ'),(11,'トロン')])
     rows.append((100,0,0,PRE))
     n=i['count'];end=i['rows']+48*n
@@ -137,11 +162,13 @@ def person(s):
     assert not any(p.get(k,2)==92 for k in p.rows if k)
     p.clone('PID_リンド',PID)
     for j,v in {2:92,3:39,6:1,33:1,85:2,109:9,114:9,118:7,135:545}.items():p.num(PID,j,v)
+    vanilla=SK(ROOT/'gd/x/GameData/Person.bin')
+    for j in range(87,96):p.num(PID,j,vanilla.get('PID_リンド',j)+10)
     for j in range(98,107):p.num(PID,j,255)
     for j,v in {7:'JID_ハイエピタフ',20:RID,21:PR}.items():p.sptr(PID,j,v)
     p.strs(PID,11,['IID_邪剣エンジュラ','IID_魔導の杖'])
     p.strs(PID,12,['LID_汎用',LID])
-    forced=['SID_冥府値','SID_再生の天冠','SID_血印持ち',CLS]
+    forced=['SID_冥府値',CROWN,'SID_血印持ち',CLS,HIGH,LOW]
     assert all(v in s.rows for v in forced)
     p.strs(PID,13,forced);p.strs(PID,14,[PAD])
     p.save(path('Person'))
@@ -149,7 +176,7 @@ def person(s):
     for j,v in {1:PR,6:'MPID_Lindo',7:'MID_Roster_Position_Lin_001',8:'MID_ScoutInfo_Characteristic_Lin',9:'MID_FT_CharacterHelp_Lin',12:'MID_Roster_Hobby_Lin_001',13:'MID_Roster_Like_Lin_001',14:'MID_Roster_Dislike_Lin_001',15:'Lin'}.items():t.sptr(PR,j,v)
     t.strs(PR,11,[f'MID_Roster_Career_Lin_{q:03}' for q in range(1,6)])
     for j,v in {16:2,17:1,18:1,19:0,20:2,21:2,22:1,31:0,32:2,34:2}.items():t.num(PR,j,v)
-    for j,v in {40:['IID_旅の老師の口伝録'],41:['IID_甘いお菓子の小箱'],42:['読書','鍛錬'],43:['甘味','騒音']}.items():t.strs(PR,j,v)
+    for j,v in {40:['IID_旅の老師の口伝録'],41:['IID_甘いお菓子の小箱'],42:['本','鍛錬'],43:['甘味']}.items():t.strs(PR,j,v)
     t.save(path('Profile'))
 
 def bonds():
@@ -197,7 +224,8 @@ def life():
     o=insert(f,'変数',lambda x:u(f,x+22)==1360,at=seq.index(1360)+1,gid=1361)
     ptr(f,o+32,'ファストトラベル_'+NM)
     outer=f.append(bytes(16));strings(f,outer,['面識_'+NM]);f.set_ptr(o+88,('d',outer))
-    store(f,'Variable')
+    from command_state import ensure_state
+    path('Variable').write_bytes(ensure_state(f.encode(),[PID]))
 def allow():
     f=IsFile(path('Timeline_Com').read_bytes())
     h=f.find_label('メインスカウト許可');n=u(f,h+18);b=f.target(h+32)[1];rs=216
@@ -239,7 +267,8 @@ def build():
     hashes={}
     for p in changed:
         rel=p.relative_to(ST);src=SRC/rel
-        assert src.read_bytes() in (p.read_bytes(),(BK/rel).read_bytes()),('changed since backup',rel)
+        prior=HERE/'bak_lind2'/rel
+        assert src.read_bytes() in (p.read_bytes(),(BK/rel).read_bytes()) or (prior.exists() and src.read_bytes()==prior.read_bytes()),('changed since backup',rel)
         hashes[str(rel)]=hashlib.sha256(p.read_bytes()).hexdigest()
     manifest=ST/'manifest.json'
     previous=json.loads(manifest.read_text()) if manifest.exists() else {}
