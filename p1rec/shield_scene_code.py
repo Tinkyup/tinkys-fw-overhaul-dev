@@ -562,9 +562,15 @@ HUD = [('L', 'HHU'), 'ldr w9,[x8,#0x74]', 'ldrb w8,[x8,#0x70]', 'and w9,w9,#0x80
        ('L', 'HHS'), 'ldr x9,[x21,#8]', 'ldr w9,[x9,#0x74]', 'and w9,w9,#0x80000000', 'cbz w9,{HHo}', 'and w20,w20,#0xffffffbf', ('L', 'HHo'), 'ldr w9,[x1,#8]', 'b @0x108e45c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
 GAP = [('L','GuardGap'),'fmov s18,#%s' % -BACK,
+      # A ranged foe on the protector's side has a negative projection
+      # on guard -> ally. Use the unscaled dot, before lateral sign choice.
+      'fmov s19,#6.0','fcmp s24,s19','b.ls {VerticalGap}',
+      'fmul s19,s16,s22','fmadd s19,s17,s23,s19',
+      'fmov s20,#-0.125','fcmp s19,s20','b.lt {WideGap}',
+      ('L','VerticalGap'),
       'fabs s19,s22','fmov s20,#0.125','fcmp s19,s20','b.hs {NormalGap}',
       'fabs s19,s27','fmov s20,#1.0','fcmp s19,s20','b.hs {NormalGap}',
-      'fmov s18,#-6.5',('L','NormalGap'),'ret']
+      ('L','WideGap'),'fmov s18,#-6.5',('L','NormalGap'),'ret']
 GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG + STEPBLOCK + GAP)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
 C3 = [t.replace('{GuardGap}', '@%#x' % labels6['GuardGap']).replace('{HIDEW}', '@%#x' % labels6['HIDEW']) if isinstance(t, str) else t for t in C3]
 if LOGON:   # 2026-12-14 night TEMPORARY Eden-only log build: LOG / HEX in the zero page padding after the text segment (0x1A452F0..0x1A46000,

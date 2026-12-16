@@ -14627,3 +14627,6 @@ Owner requested replacing the existing download with the Protect and Backstab up
 ### 2026-12-16 — Replaced 2.0.0c ZIP on GitHub
 Release 484441183 remains Latest, tag b76a4c50 unchanged. Replacement from 881f4822 (gameplay 01a90c02), asset 889518661 at the original URL. Verified GitHub and local SHA-256 2e1cfb6406eb26dfd70c55fe3ff6ec4fc7d1ae889e0c7424bfe007a49f192e48, 580785579 bytes. Original asset 889354257 backed up under deliver195/rollback-2.0.0c-b76a4c50. Release notes updated.
 deliver195/release-2.0.0c-replacement.log, four clean format checks, exit 0, ZIP integrity passed. Only CHANGES.md differs from 08:23 WIP. Both installations verified 1129 files each. No new in-game tests.
+
+### 2026-12-16 — Ranged Protect clearance
+Backup 5f05d62e, bak_shieldscene/written.json. shield_scene_code.py then skill_limit_code.py and --check, combat_check.py. For initial distances above 6 and a foe in the guard's half-plane, use 6.5 back and 1.5 sideways. Preserve vertical exception and near placement. ARM64 ranged.py 768 matching, 1024 control, vertical.py 96, approach.py 72 and postrun.py passed. Diagonals can close to 4.16 during approach. Untested in game.
