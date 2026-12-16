@@ -380,10 +380,9 @@ CF += [('L', 'INV'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,
       ('L', 'IVo'), 'mov w0,w20', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
 # ---- Rev Up / Backstab (2026-12-13, pathcmd4.py; owner: "Backstab, rev up and dual wield ... can not be used again until the unit has
 #      attacked with the buff effect"; Rev Up: "for the next attack, atk up by distance travelled : eg if moved 10 spaces then atk +10").
-#  RVT: 6 words at 0x22B3F78 (after shield_scene_code.py's CNT 0x22B3F70, below the 0x22B3FA8 limit of this page tail): unit pointer
-#       (low 48 bits) | grid x << 48 | grid z << 56, the position of a Rev Up holder at the start of its own phase (RVP, from PH).
-#  RVS(attacker) from SB (real hostile battles only): the attacker holds SID_[e]FW_疾走[効果] -> SID_[e]FW_疾走[突撃] (物攻 / 魔攻 +1 per
-#       stack, 重複数 30) is set to d stacks, d = |x - x0| + |z - z0| (grid spaces from the phase-start position; 0 if none recorded).
+#  Save each holder's phase origin in its PID_R variable. Record actual route
+#  steps at ProcUnitMove and validate both ends before using the distance.
+#  RVS applies the resulting stacks only to real hostile attacks.
 #  ATK at 0x79A808 (in 0x79A6C0, the attacker's event 0x40 call of a hostile combat; side 0 unit = battle +0x28): the original call,
 #       then the attacker loses SID_[e]FW_隠密[効果], SID_[e]FW_疾走[効果], SID_[e]FW_疾走[突撃] and (2026-12-13, pathcmd5.py)
 #       SID_[e]FW_双持[効果] (all stacks).
@@ -400,19 +399,16 @@ CF += [('L', 'REMALL'), 'cbz w1,{RAr}', 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp'
        ('L', 'RAo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', ('L', 'RAr'), 'ret']
 # RVP(x0 unit, w1 phase army)
 CF += [('L', 'RVP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{RPo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{RPo}'] + army(21, 19) + [
-       'cmp w21,w20', 'b.ne {RPo}', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % (RVT & 0xfff), 'and x23,x19,#0xffffffffffff', 'mov w24,#0',
-       ('L', 'RPc'), 'ldr x8,[x22,w24,uxtw #3]', 'and x8,x8,#0xffffffffffff', 'cmp x8,x23', 'b.ne {RPc1}', 'str xzr,[x22,w24,uxtw #3]', ('L', 'RPc1'),
-       'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RPc}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{RPo}'] + _hdS('SID_[e]FW_疾走[効果]', 1) + [
-       'cbz w1,{RPo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RPo}', 'mov w24,#0',
-       ('L', 'RPe'), 'ldr x8,[x22,w24,uxtw #3]', 'cbz x8,{RPs}', 'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RPe}', 'b {RPo}',
-       ('L', 'RPs'), 'ldrb w8,[x19,#0x248]', 'ldrb w9,[x19,#0x249]', 'orr x10,x23,x8,lsl #48', 'orr x10,x10,x9,lsl #56', 'str x10,[x22,w24,uxtw #3]',
+       'cmp w21,w20', 'b.ne {RPo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{RPo}',
+       'adrp x8,%#x' % GP, 'ldr x9,[x8,#%#x]' % (RVT & 4095), 'cmp x9,x19', 'b.ne {RPcheck}',
+       'str xzr,[x8,#%#x]' % (RVT & 4095), ('L','RPcheck')] + _hdS('SID_[e]FW_疾走[効果]', 1) + [
+       'cbz w1,{RPo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RPo}',
+       'mov x0,x19', 'mov w1,#82', 'bl {STATE}', 'cbz x0,{RPo}',
+       'ldrh w8,[x19,#0x248]', 'add w8,w8,#1', 'str w8,[x0,#0x20]',
        ('L', 'RPo')] + _E
 # RVS(x0 attacker)
 CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}', 'bl {BSV}', 'mov x0,x19'] + _hdS('SID_[e]FW_疾走[効果]', 1) + ['cbz w1,{RSo}', 'mov x0,x19', 'bl {HASF}', 'cbz w0,{RSo}',
-       'mov w20,#0', 'adrp x22,%#x' % GP, 'add x22,x22,#%#x' % (RVT & 0xfff), 'and x23,x19,#0xffffffffffff', 'mov w24,#0',
-       ('L', 'RSf'), 'ldr x8,[x22,w24,uxtw #3]', 'and x9,x8,#0xffffffffffff', 'cmp x9,x23', 'b.eq {RSd}', 'add w24,w24,#1', 'cmp w24,#6', 'b.lo {RSf}', 'b {RSn}',
-       ('L', 'RSd'), 'sbfx x9,x8,#48,#8', 'sbfx x10,x8,#56,#8', 'ldrsb w11,[x19,#0x248]', 'ldrsb w12,[x19,#0x249]', 'subs w11,w11,w9', 'cneg w11,w11,mi',
-       'subs w12,w12,w10', 'cneg w12,w12,mi', 'add w20,w11,w12', 'cmp w20,#30', 'mov w9,#30', 'csel w20,w20,w9,ls',
+       'mov x0,x19', 'bl {RVCOUNT}', 'mov w20,w0',
        ('L', 'RSn')] + _hdS('SID_[e]FW_疾走[突撃]', 21) + ['cbz w21,{RSo}', 'mov x0,x19', 'mov w1,w21', 'bl {REMALL}', 'cbz w20,{RSo}',
        ('L', 'RSa'), 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', 'subs w20,w20,#1', 'b.ne {RSa}',
        ('L', 'RSo')] + _E
@@ -905,7 +901,41 @@ for g in sorted(_ZCAP0):
 #  bit 31 = no slot). Measured in Eden (dwlog build, 12-15): BU+0x38 and BU+0x2C are 0 in the real fight's strikes (set only in the
 #  forecasts), so a first build that read them never saw the ranged tome and its first cast was cut. With the range bit:
 #  such a weapon (e.g. IID_サンダーソード, 1-2) casts on its own, so DWC leaves its weapon strikes' magic clips alone.
-DPB = far(_DPI + _STATE + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
+# main.mem 76BED0 reads count, 75454C..7545AC walks the byte route
+# with signed direction tables at 220A548. Cache only a completed route
+# description. The game may cancel a move or change its destination.
+chk(0x76bed0, 'ldr w8, [x2, #0x88]')
+chk(0x75454c, 'ldp w11, w13, [x19, #0x94]')
+assert struct.unpack_from('<Q',mem,0x216af90)[0] == 0x220a548
+assert struct.unpack_from('<Q',mem,0x216b018)[0] == 0x220d140
+_ROUTE = [
+    ('L','RVPATH'), 'ldr w8,[x2,#0x88]', 'sub w9,w8,#1', 'cmp w9,#127', 'b.hi {RVexit}',
+    'mov x9,x2','mov x15,x30','bl {RVEND}','mov x30,x15',
+    'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % (RVT & 4095), 'str x1,[x9]',
+    'str w8,[x9,#8]', 'stp w10,w11,[x9,#12]', 'stp w12,w13,[x9,#20]',
+    ('L','RVexit'), 'b @0x76bed4',
+    # x9 route, w8 count. Preserve x0..x8, x15. Return start and end.
+    ('L','RVEND'), 'ldp w10,w11,[x9,#0x94]', 'mov w12,w10', 'mov w13,w11',
+    'add x9,x9,#8','mov w14,w8','adrp x16,0x220a000','add x16,x16,#0x548',
+    ('L','RVstep'), 'ldrb w17,[x9],#1','add x17,x16,x17',
+    'ldrsb w16,[x17]', 'add w12,w12,w16', 'ldrsb w16,[x17,#0x100]', 'add w13,w13,w16',
+    'adrp x16,0x220a000','add x16,x16,#0x548','subs w14,w14,#1','b.ne {RVstep}', 'ret',
+    ('L','RVCOUNT'), 'stp x19,x30,[sp,#-0x10]!', 'mov x19,x0','mov w1,#82','bl {STATE}',
+    'cbz x0,{RVzero}', 'ldr w0,[x0,#0x20]', 'cbz w0,{RVzero}', 'sub w0,w0,#1',
+    'and w1,w0,#255', 'lsr w2,w0,#8', 'ldrsb w3,[x19,#0x248]','ldrsb w4,[x19,#0x249]',
+    # Current player course from 73C8B8. Accept only matching origin and endpoint.
+    'adrp x9,0x220d000','ldr x9,[x9,#0x140]','cbz x9,{RVcache}',
+    'add x9,x9,#0x18','ldr w8,[x9,#0x88]','sub w10,w8,#1','cmp w10,#127','b.hi {RVcache}',
+    'bl {RVEND}', 'bl {RVmatch}', 'b.eq {RVgot}',
+    ('L','RVcache'), 'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % (RVT & 4095),
+    'ldr x10,[x9]', 'cmp x10,x19','b.ne {RVfallback}', 'ldr w8,[x9,#8]',
+    'ldp w10,w11,[x9,#12]','ldp w12,w13,[x9,#20]','bl {RVmatch}', 'b.eq {RVgot}',
+    # Other movement systems without a course retain the old displacement rule.
+    ('L','RVfallback'), 'subs w8,w3,w1','cneg w8,w8,mi','subs w9,w4,w2','cneg w9,w9,mi','add w8,w8,w9',
+    ('L','RVgot'), 'cmp w8,#30','mov w0,#30','csel w0,w8,w0,ls','b {RVret}',
+    ('L','RVzero'), 'mov w0,wzr', ('L','RVret'), 'ldp x19,x30,[sp],#0x10','ret',
+    ('L','RVmatch'), 'cmp w10,w1','ccmp w11,w2,#0,eq','ccmp w12,w3,#0,eq','ccmp w13,w4,#0,eq','ret']
+DPB = far(_DPI + _STATE + _ROUTE + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
            'ldrb w12,[x10,#0x48]', 'cmp w12,#5', 'b.ne {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
           (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
             'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
@@ -919,6 +949,9 @@ for _c in _ZC0:
     except (IndexError, AssertionError): continue
 assert _ok is not None, len(DPB)
 labelsH, codeH = _ok; assert not set(codeH) & set(code0); code0.update(codeH); labelsN['DPI'] = labelsH['DPI']; labelsN['DFH'] = labelsH['DFH']; print('DPI', hex(labelsN['DPI']), 'DFH', hex(labelsN['DFH']), file=sys.stderr)
+CF = ['bl @%#x' % labelsH[x[4:-1]] if x in ('bl {RVCOUNT}','bl {STATE}') else x for x in CF]
+assert cover(0x76bed0) is None
+code0[0x76bed0] = b(0x76bed0, labelsH['RVPATH'], False)
 dpi_metadata = {'DPI': labelsN['DPI']}   # for dw_spell_code.py's DWL
 NEWD = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']).replace('{DPI}', '@%#x' % labelsN['DPI']).replace('{DFH}', '@%#x' % labelsN['DFH']) for x in NEWD])
 if LOGON: NEWD = _f(NEWD)
