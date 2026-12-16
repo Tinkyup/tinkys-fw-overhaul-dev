@@ -1,6 +1,8 @@
 # Tinky's FW Overhaul — handoff for Claude Code
 
 Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, game update folder `131072`).
+Release baseline [2.0.0a](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0a) is commit `e79fea3`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
+
 **Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0a WIP** as of 2026-12-16.
 Check the [pack README](out143/04007EF01F8AE000/README.md) for the current version and the
 [dev log](out143/04007EF01F8AE000/CHANGES.md) for the latest script order, backups and test results.
@@ -26,6 +28,12 @@ Read the log before redoing work or ruling something out. Older dated sections a
 - When the owner says a version is released, log it in CHANGES.md.
 - Untrusted downloads go in their own directory. Run Python on them with `-I`.
 
+- Keep US and UK text the same: package.sh copies Msg/USen to EUen in the zips; a direct install must copy changed USen files to EUen.
+- One commit per fix, with its CHANGES.md entry in the same commit.
+- (Thread 12-13..12-15) Work on your own and decide yourself; build and playtest in Eden yourself, and don't call a fix done
+  before testing it the way the guard fixes were tested. Install every release build in Eden and in ObeliskChamber.
+  Keep combat changes generic (nothing unit- or map-specific), and study the game code before changing combat.
+
 ---
 
 ## 2. Workspace layout
@@ -47,6 +55,7 @@ Keep `work33/`, `deploy/`, `ts_orig/` and `gd/x/GameData/` available. Treat the 
 
 ## 3. Build and package
 
+Packaging uses the existing IPS in out143. Run any required code generators first, following the dev log.
 From WSL, build the WIP and record the actual exit status.
 
 ```bash
@@ -268,3 +277,64 @@ Each script kept its main-table path. Some also edit other files, so check backu
 4. Build as in [§3](#3-build-and-package). For maintenance changes compare decompressed files against the previous good zip. Expect the dev log to change. Verify all IPS files, game data, assets and messages separately from documentation.
 5. Packaging and deployment are separate. Compare the actual installed main IPS with the WIP before diagnosing a report. At the December 16 audit Obelisk still had the pre-fix IPS (MD5 `971863bbd27054239d0361e488cecc7a`). The Dual Wield WIP (`f952958c1089c2cea1dff7619b4a3c86`) was installed by the 01:55 Answerer’s Cry crash. The subsequent world-map fix built at 02:09 has MD5 `8c362c38232a62ddaa0ba0e45dc87ef1`. Recheck after each update. After an authorized install with IPS changes, rerun ObeliskChamber **Set up**. Keep USen and EUen synchronized on direct installs.
 6. Record changes, backup locations, build checks and remaining in-game tests in CHANGES.md in the same commit as each fix. Update this checklist when the workflow changes.
+
+## 13. Release snapshot at 2.0.0a (2026-12-15)
+
+> This section describes the December 15 release. For the current WIP, use sections 10–12. The WIP stores the spell choice per roster character. Verify persistence in game after reloading.
+
+**Class commands ("path commands", new in 2.0.0).** One command per class path, in Job.bin 戦技スキル (never 所持スキル: a command
+there never reaches the unit menu, see the 12-15 Protect entry). Player-facing table: README "Class commands".
+Riposte, War Cry, Duel, Protect (guard), Aim, Channel, Pray, Repair, Dance, Backstab, Soar, Rev Up, Bau Cry, Dual Wield, Energize.
+Shared data helpers: `p1rec/pathcmd3_common.py`. Each command's data script, code script and ORDER are in its CHANGES entry.
+
+**Code scripts touched most recently, and their order** (from the CHANGES entries; each keeps `bak_<tag>/written.json`):
+`shield_scene_code.py` (guard scene) ... `repair_hammer_code.py`, `duel_code.py`, `dw_spell_code.py` (reads
+`bak_duel/dpi.json`), then `skill_limit_code.py` **last**, then `skill_limit_code.py --check` (must print "skill limit: ok").
+In this session I restored a saved copy of the shipped IPS and `bak_duel` / `bak_dwspell` written.json before every rebuild; that copy
+was in the cloud /tmp and is gone. Re-running in place relies on each script dropping its own records first (section 4); I did not
+re-verify that path this session.
+
+**Dual Wield (Caladrius, High Savant), how it works now** (`p1rec/duel_code.py`, comments there quote the owner and main.mem):
+- Pick: weapon, then tome; recorded in DWP (0x22B3FD0, 2 x 16 bytes). DWF (0x22B3D10): bit 0 = Dual Wield fight, bit 1 = the
+  fight's weapon is itself a tome (at range the game equips the tome). DFH sets DWF; DFR finds the weapon as the game's 0x79EE28 does.
+- DWC (hook at ActionAttack 0x107ECE4): per side-0 strike, even count = weapon strike, odd = tome strike. Picks the clip
+  (Attack1/2/C for the weapon, AttackM2 for the tome; left alone when DWF bit 1 is set) and, on the weapon strike, saves
+  {look, spell} in DWX (0x22B3FF0) and clears look+0x2D60 so no spell effect plays; the tome strike puts it back.
+- DWM (0x107E0BC, the strike-prep call to 0x10AF320): same clear / put-back before the actor caches spell and attack mode.
+- `dw_spell_code.py` + `dw_spell_data.py`: the look key FWDW_<tome AID> gives the fight the tome's spell visuals (AssetTable rows).
+- Logging builds: `python3 duel_code.py --dwlog` prints FWD (DFH), FWC / FWc (DWC before / after: side, clip hash, DWF, SD) to
+  Eden's log via svc 0x27. **Never ship a log build.** Clip hashes: Attack1 0x3AF772C9, AttackM1 0x23F6E9EC, AttackM2 0x23F6E9ED.
+
+**Installed on the owner's PC (2026-12-15):** Eden `user/load/04007EF01F8AE000/Mods` and ObeliskChamber-0.2.0 `mods/Mods` both match
+the 2.0.0a zip. ObeliskChamber compiles code only when the owner presses **Set up**; its last Set up seen was 12-12.
+
+**Releases:** the cloud session cannot create GitHub releases (HTTP 403). 2.0.0-test and 2.0.0a were published by a Remote Control
+session on the owner's PC (gh in WSL). Player changelogs: `release/changelog_<version>.md`, compared with the previous release.
+
+## 14. Testing in Eden on the owner's PC (method used 12-13..12-15)
+
+- Folder access: `C:\Switch\Fire Emblem Fortune's Weave` (device_bash: `$HOME/mnt/Fire Emblem Fortune's Weave/`). Mods:
+  `user/load/04007EF01F8AE000/Mods/`. Saves: `user/nand/user/save/0000000000000000/84CCFEA08DBBB8A1A3EB59FE2AD28FAB/04007EF01F8AE000/000`.
+  Log: `user/log/eden_log.txt` (log builds' FW lines; grep from a line mark taken before the action).
+- To install a file from the cloud: write it under /mnt/project-files, `device_commit_files` with force, then check its md5 on the device.
+- **Back up the owner's save and config first and restore them after**: last backup `user/eden_backup_save_1215c` (Auto 92bc44ea,
+  Global 7a033d1a, qt-config.ini 8bdb0ab5 = the owner's). Test save: `user/eden_backup_save_1214s/Auto` (e5b3704b); nothing was ever
+  saved over it. The owner's key config doesn't map keys for computer use; a test config was used (`qt-config.test_1215d.ini` in
+  `eden_backup_save_1215b`). Only copy files while Eden is closed.
+- Computer use (Eden window maximised): File (22,32) > Exit (30,248) > Yes (714,432). Launch: open "Eden Emulator", Play (727,377),
+  wait ~35 s, then j (A) presses through title / load. Keys by hold_key 0.15 s: j = A, k = B, e = next unit; arrows hold 0.12 s.
+- Dual Wield test on save e5b3704b: turn 1, e x7 = Kai (凯伊), j j j (Dual Wield) j (Sorel's lance), Down x3 = 托隆 (Thoron), j j,
+  then k, j, Up (结束行动阶段), j, wait ~45 s. Turn 2: e x9 = Kai, j; melee target Down Down Left = 勇士 (HP 221); ranged target
+  Down x3 Left x2 = 宗师射手 (HP 138). j = forecast, j = attack. Take screenshots back to back (about 0.3 s apart) to see each strike.
+- I cannot hear Eden: sound / voice changes have only been checked through log lines or code reading.
+
+## 15. Open items from December 15
+
+- Dual Wield: no bow or gauntlet user tested (none in the test save); test the new saved spell choice after a reload; the white streak / blue sparks on Kai's lance hit were not compared with a
+  plain lance attack.
+- Rev Up / Dual Wield map shout: code path only, never heard (left out of the player changelog).
+- Protect for Sentinel: data matches Fortress, but no Sentinel was in a test save.
+- Guard fight: a foe coming from the side the guard starts on, and fast-forward during the fight, not tested (12-15 entry).
+- Eden lacks three optional add-on folders of the zip (Better Gifts, Divine Glow Follows Colors, Faster Renown); left as the owner had it.
+- One old file in both Eden and Obelisk mods is not in the release: `AB_990FA_W3_IdleLoop.bfres.zst`.
+- The other "NOT tested" lines in the 12-12..12-15 CHANGES entries.
