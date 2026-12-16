@@ -20,14 +20,31 @@ def shapes(K, S):
                     o = K.target(a + 8)[1]; ie = tuple(sorted({struct.unpack_from('<HH', K.data, o + es * m)[1] for m in range(cnt)}))
                 out.setdefault((i['name'], f[0], f[3]), []).append((r, (es, ie)))
     return out
-cache = {}; bad = []; n = 0
+cache = {}; bad = []; n = 0; nested = 0
 files = []
 for d in sys.argv[1:]: files += glob.glob(os.path.join(d, '**', '*.bin'), recursive=True)
 for fn in sorted(set(files)):
-    b = BASE + os.path.basename(fn)
-    if not os.path.exists(b): continue
-    try: K = IsFile(open(fn, 'rb').read()); S = Schema(K)
-    except Exception: continue
+    folder = os.path.basename(os.path.dirname(fn))
+    map_table = folder in ('Dispos','HubDispos','DispoN')
+    b = os.path.join(BASE, ('Dispos' if folder == 'DispoN' else folder) if map_table else '', os.path.basename(fn))
+    if not os.path.isfile(b):
+        raise FileNotFoundError(f'Missing update baseline for {fn}: {b}')
+    K = IsFile(open(fn,'rb').read())
+    S = Schema(K)
+    if not S.inst:
+        raise ValueError(f'No schema instances in {fn}')
+    if map_table:
+        # Map groups are indirect. Their schema instance pointers cannot
+        # be walked as flat row arrays (see build_hub2.grp).
+        def layout(schema):
+            return {(t['name'],t['rs'],tuple(t['fields'])) for t in schema.types.values()}
+        base_map = IsFile(open(b,'rb').read())
+        if layout(S) != layout(Schema(base_map)):
+            raise ValueError(f'Map schema changed in {fn}')
+        if any(not 0 <= v < len(K.data) for typ,v in K.ptr.values() if typ == 'd'):
+            raise ValueError(f'Map pointer out of bounds in {fn}')
+        nested += 1
+        continue
     if b not in cache:
         KB = IsFile(open(b, 'rb').read()); cache[b] = {k: {s for _, s in v} for k, v in shapes(KB, Schema(KB)).items()}
     allowed = cache[b]; n += 1
@@ -36,5 +53,8 @@ for fn in sorted(set(files)):
         if not allowed[k] <= {(8, None), (16, None), (16, (8,)), (16, (16,))}: continue   # not a plain list header in the base file
         for r, s in rows:
             if s not in allowed[k]: bad.append((os.path.basename(fn), k[0], k[1], r, s, sorted(allowed[k])))
+if not (n or nested):
+    raise ValueError('No game tables found')
+print('map containers and schema layouts checked', nested)
 print('format check: %d tables compared, problems' % n, bad[:12], len(bad))
 sys.exit(1 if bad else 0)
