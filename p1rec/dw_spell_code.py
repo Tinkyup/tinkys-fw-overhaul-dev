@@ -19,7 +19,8 @@ WR = BK + 'written.json'
 cur = open(BP, 'rb').read(); RECS = {}; p = 5
 while cur[p:p + 4] != b'EEOF':
     a, n = struct.unpack_from('>IH', cur, p); p += 6; RECS[a] = bytearray(cur[p:p + n]); p += n
-for a in (json.load(open(WR)) if os.path.exists(WR) else []): RECS.pop(a, None)
+previous = set(json.load(open(WR))) if os.path.exists(WR) else set()
+for a in previous: RECS.pop(a, None)
 def cover(addr):
     o = addr + 0x100
     return next((a for a, v in RECS.items() if a <= o < a + len(v)), None)
@@ -74,7 +75,11 @@ C = [('L', 'DWL'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
      ('L', 'DLh'), 'ldrb w15,[x11],#1', 'cbz w15,{DLd}', 'mul x12,x12,x13', 'eor x12,x12,x15', 'b {DLh}',
      ('L', 'DLd'), 'stp x12,xzr,[sp,#0x38]', 'mov x0,x20', 'add x1,sp,#0x38', 'bl @0x7ec960',
      ('L', 'DLo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'mov x0,x19', 'b @0x7ec5b0']
-GA = fwsw.make_gaps2(gapasm)(0x700000, 0x1a00000); labels, code = GA.assemble(far(C))
+GA = fwsw.make_gaps2(gapasm)(0x700000, 0x1a00000)
+# Reuse still-free spell gaps first. Otherwise freeing unrelated code can
+# split a conditional skip across distant gaps and put it out of range.
+GA.G.sort(key=lambda a: a + 0x100 not in previous)
+labels, code = GA.assemble(far(C))
 assert cover(0x7ec5ac) is None
 code[0x7ec5ac] = b(0x7ec5ac, labels['DWL'], False); new = {}
 for a, x in code.items():

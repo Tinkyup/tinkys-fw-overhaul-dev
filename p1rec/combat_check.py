@@ -6,7 +6,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 HOOKS = {
-    'duel': (0x794a84, 0x76bed0, 0x79770c, 0x1868330),
+    'duel': (0x794a84, 0x76bed0, 0x79770c, 0x1868330, 0x6c9898),
     'dwspell': (0x7ec5ac,),
     'shieldscene': (0x1086ae8, 0x1089540, 0x11299a8),
     'repairhammer': (0x7baf38, 0x820c6c),
@@ -29,8 +29,8 @@ def check(root):
         p += n
     end = 0
     for a,v in sorted(records.items()):
-        if a < end or a <= 0x10b51dc < a+len(v):
-            raise ValueError(f'Overlap or retired camera hook at {a:#x}')
+        if a < end or any(a < site+4 and site < a+len(v) for site in (0x10b51dc, 0x820500, 0x136506c)):
+            raise ValueError(f'Overlap or unexpected camera/shared fade patch at {a:#x}')
         end = a+len(v)
 
     def destination(a):

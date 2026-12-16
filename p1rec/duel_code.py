@@ -577,18 +577,15 @@ NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,w22', 'mov w13,#2', 'bl {LOG}'] if LOGON else []) + ['b {FXo}', ('L', 'FX2')] + \
       _hdS(BSE_N, 1) + ['cbz w1,{FXo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{FXo}', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (REV & 0xfff)] + _phide('GHn') + \
       (['mov w9,#0x58', 'mov x10,x19', 'mov w11,w20', 'mov w12,#1', 'mov w13,#1', 'bl {LOG}'] if LOGON else []) + [('L', 'FXo')] + _E
-# SHW (2026-12-13, owner: "Backstab loses invisibility when used fortuna blessing"; seen in Eden: after its next command the
-#  Backstab holder was drawn fully again): 0x820500(unit, s0) is the map unit's fade-in (alpha to 1 over s0; called by the unit
-#  refresh 0x6C9790, which ProcUnitTranslate and other map procs call, and by script / event code). Its entry 'pacibsp' -> SHW:
-#  the original runs (SHO), then a unit on the map that still holds SID_[e]FW_隠密[効果] (and is not the one BSV showed for its
-#  attack, REV) is hidden again at once (0x76E9D0, as FXP) and a player-army one gets the 0.35 ghost (GHOST).
-SHWB = [('L', 'SHO'), 'pacibsp', 'b @0x820504',
-         ('L', 'SHW'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str x0,[sp,#0x10]', 'bl {SHO}', 'ldr x0,[sp,#0x10]', 'bl {BGH}',
-         'ldp x29,x30,[sp],#0x20', 'ret']
-SHWB += [('L', 'BGH')] + _P + ['mov x19,x0', 'cbz x19,{BGo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{BGo}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{BGo}',
-         'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {BGo}'] + \
-        _hdS(BSE_N, 1) + ['cbz w1,{BGo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BGo}'] + _phide('BGn') + \
-        (['mov w9,#0x68', 'mov x10,#1', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'BGo')] + _E
+# Only 0x6C9898 supplies the map unit and duration verified below. The shared
+# fade also receives embedded objects (0x136506C passes object + 0x70).
+# For a hidden holder keep the body hidden instead of scheduling a fade-in.
+# BSV's attacker (REV) and ordinary units retain the native duration in s8.
+SHWB = [('L', 'SHW')] + _P + ['mov x19,x0', 'cbz x19,{BGo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{BGshow}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{BGshow}',
+         'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {BGshow}'] + \
+        _hdS(BSE_N, 1) + ['cbz w1,{BGshow}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BGshow}'] + _phide('BGn') + \
+        (['mov w9,#0x68', 'mov x10,#1', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [
+         'b {BGo}', ('L', 'BGshow'), 'mov x0,x19', 'fmov s0,s8', 'bl @0x820500', ('L', 'BGo')] + _E
 # 2026-12-13 Soar flight (owner: rise on its own tile until out of view, come down at the end of the enemy phase).
 #  SMV(x0 = parent proc or 0, x1 = unit, w2 = 1 up / 0 down) -> x0 = the ProcUnitTranslate made, or 0. It makes a vanilla
 #  ProcUnitTranslate (creator 0x770170(proc, unit, fromX, fromY, toX, toY); from must differ from to, so from = the next column)
@@ -1262,8 +1259,10 @@ chk(0x775e1c, 'cbz x20, #0x775f28'); chk(0x775f00, 'adrp x8, #0x220a000'); asser
 code[0x775e1c] = b(0x775e1c, labelsN['DTH'], False)
 chk(0x7634b4, 'adrp x19, #0x220d000'); chk(0x76351c, 'ldp x20, x19, [sp, #0x20]'); chk(0x763520, 'ldp x29, x30, [sp, #0x10]')
 assert cover(0x7634b4) is None and cover(0x76351c) is None
-chk(0x820500, 'pacibsp'); chk(0x820504, 'sub sp, sp, #0x30'); assert cover(0x820500) is None
-code[0x820500] = b(0x820500, labelsN['SHW'], False)   # 2026-12-13 Backstab stays hidden / ghosted after the map shows the unit again
+chk(0x820500, 'pacibsp'); assert cover(0x820500) is None
+chk(0x6c9890, 'fmov s0, s8'); chk(0x6c9894, 'mov x0, x19')
+chk(0x6c9898, 'bl #0x820500'); assert cover(0x6c9898) is None
+code[0x6c9898] = b(0x6c9898, labelsN['SHW'], True)
 chk(0xf9d9e0, 'mov w0, #0xc'); chk(0xf9d9e4, 'bl #0x827ac0'); chk(0xf9d9d8, 'fmov s9, s1'); assert cover(0xf9d9e0) is None
 code[0xf9d9e0] = b(0xf9d9e0, labelsN['HPR'], False)   # 2026-12-14 Backstab: the player's hidden unit keeps its map HP model
 chk(0x80db88, 'ldr x0, [x19, #0x20]'); chk(0x80db84, 'b.le #0x80dbac'); assert cover(0x80db88) is None
