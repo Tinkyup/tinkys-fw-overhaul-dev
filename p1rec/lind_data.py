@@ -124,6 +124,12 @@ def skills():
     s.nested(LEARN,30,[])
     nums(LEARN,{15:170,22:0,23:1013,24:6,25:1012,26:3,61:15,62:0,63:10})
     s.save(path('Skill'))
+    # Match the standalone installer's string-pool order on a clean rebuild.
+    s=SK(path('Skill'))
+    for k in (BASE,PLUS,PRE):s.sptr(k,154,'IconRD_LinBlade')
+    s.sptr(CLS,154,'IconRD_LinVigil')
+    s.sptr(LEARN,154,'IconRD_LinRites')
+    s.save(path('Skill'))
     return s
 def learn(s):
     f=IsFile(path('Growth').read_bytes());i,t=table(f,'技能習得')
@@ -268,7 +274,9 @@ def build():
     for p in changed:
         rel=p.relative_to(ST);src=SRC/rel
         prior=HERE/'bak_lind2'/rel
-        assert src.read_bytes() in (p.read_bytes(),(BK/rel).read_bytes()) or (prior.exists() and src.read_bytes()==prior.read_bytes()),('changed since backup',rel)
+        allowed=[p,BK/rel,prior]
+        if rel==Path('GameData/Skill.bin'):allowed.append(HERE/'bak_lindicons/Skill.bin')
+        assert any(q.exists() and src.read_bytes()==q.read_bytes() for q in allowed),('changed since backup',rel)
         hashes[str(rel)]=hashlib.sha256(p.read_bytes()).hexdigest()
     manifest=ST/'manifest.json'
     previous=json.loads(manifest.read_text()) if manifest.exists() else {}
