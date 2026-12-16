@@ -48,9 +48,35 @@ for k in targets:
     assert s.get(k,120) in (old,new)
     if s.get(k,120)!=new:
         s.strs(k,120,new)
+# The exclusion sentinel must remain last and highest. Swap only these
+# two records, keeping the index and skill number of each physical slot.
+pad = 'SID_[e]FW_zz_exclpad'
+if list(s.rows)[-1] == eff:
+    assert list(s.rows)[-2] == pad
+    a,b = s.o(pad),s.o(eff)
+    r = s.t['rs']
+    assert a+r == b
+    K = s.K
+    def swap(t):
+        return t+r if a<=t<b else t-r if b<=t<b+r else t
+    K.data[a:b+r] = K.data[b:b+r]+K.data[a:b]
+    for offset in (0x10,0x16):
+        i,j=a+offset,b+offset
+        K.data[i:i+2],K.data[j:j+2]=K.data[j:j+2],K.data[i:i+2]
+    K.ptr={swap(t):v for t,v in K.ptr.items()}
+    K.slot_order=[swap(t) for t in K.slot_order]
+    for l in K.labels:
+        l[0]=swap(l[0])
+    K.labels.sort(key=lambda l:l[0])
 tmp = path.with_suffix('.scale')
 s.save(str(tmp))
 out=SK(str(tmp))
+def number(table,k):
+    return struct.unpack_from('<H',table.K.data,table.o(k)+0x16)[0]
+assert list(out.rows)[-2:]==[eff,pad]
+assert all(number(before,k)==number(out,k) for k in before.rows if k and k!=pad)
+nums=[number(out,k) for k in out.rows if k]
+assert len(nums)==len(set(nums)) and nums[-1]==max(nums)
 assert set(out.rows)-set(before.rows)=={eff}
 changed={(k,j) for k in before.rows if k for j in range(len(s.F)) if before.get(k,j)!=out.get(k,j)}
 assert changed=={(armor,j) for j in [81,82,92,93]}|{(k,120) for k in targets},changed

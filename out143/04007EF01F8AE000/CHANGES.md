@@ -14590,3 +14590,6 @@ p1rec/prestige_data.py, prestige_scale.py (bak_prestige_scale). Apply on current
 
 ### 2026-12-16 — Protect clearance and mounted hold
 Backup 9ba6d4e and bak_shieldscene. shield_scene_code.py then skill_limit_code.py --check (after reapplying limit), combat_check.py. Move ally back 4.5 and sideways 1.5 instead of 2 and 1. Keep ORIG. Pass s2=0 on Protect GuardLoop starts including HoldGuard (10981F4,1098478,1098534,1098630), leaves other motions alone. ARM64 spacing 96, approach 72, facing 480+42 and guard_end passed. Older guard_hold and facing_frame fixtures hit CPU exception/unmapped read. Untested in game, check horse tracks and camera.
+
+### 2026-12-16 — Prestige Dance table order
+First packaging pass rejected the appended status after zz_exclpad. prestige_scale.py (same bak_prestige_scale, intermediate ffad9a2) swaps the final two rows and relocations, keeping the physical slot numbers. Existing IDs except the exclusion sentinel unchanged. Repeat stable, 849 class checks and 89 family audit passed. Untested in game.
