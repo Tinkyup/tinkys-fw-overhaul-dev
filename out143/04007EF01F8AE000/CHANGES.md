@@ -14450,3 +14450,8 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 ## 2026-12-16: Protect shares one wait budget for setup and approach
 - p1rec/shield_scene_code.py removes MPL's second counter reset, keeps HK reset at scene creation. Two NOPs preserve all existing branch placements. Backup 4198872 and local deliver195/protect-budget, records bak_shieldscene/written.json.
 - Built twice, IPS fd79d29c, skill_limit_code.py last and --check OK, OC sites clean. Not tested in game. Test right and upper adjacent attacks plus fast-forward.
+
+## 2026-12-16: Dual Wield selection by roster PID (IPS 20854c28)
+- p1rec/command_state.py inserts 89 PID_D rows in 状況 and reserves 89 PID_R rows in 限定 for Rev Up. Backup Variable.before_commandstate.bin. Verified idempotence, all 2033 previous rows including section and number unchanged. Run after older Variable scripts.
+- duel_code.py STATE extends the Person key FNV-1 with _D and gets the saved variable. DWT stores the tome item index. DPI checks inventory and uses left for damage, durability and spell, replacing the two-entry pointer table. Same-type copies still use the first usable copy. Old saves without a selection fall back as before.
+- Backup 666f820 and deliver195/roster-picks, records bak_duel/written.json. Ran duel_code.py, dw_spell_code.py, skill_limit_code.py and --check, OC sites clean. Not tested in game. Verify three users, reload, rewind and existing saves.

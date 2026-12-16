@@ -1,0 +1,78 @@
+"""Add roster-specific command state to saved Variable sections, preserving row numbers.
+After older Variable/Person scripts. No direct save edits. R stores phase origin, D the tome.
+"""
+import sys, struct, shutil
+from pathlib import Path
+root = Path('/home/claude')
+sys.path[:0] = [str(root), str(root/'gd'), str(root/'work72')]
+from sk import SK
+from isfile import IsFile
+from isschema import Schema
+from dump import cell
+
+game = root/'out143/04007EF01F8AE000/Mods/romfs/GameData'
+path = game/'Variable.bin'
+backup = root/'p1rec/Variable.before_commandstate.bin'
+if not backup.exists():
+    shutil.copyfile(path, backup)
+p = SK(game/'Person.bin')
+roster = sorted(pid for pid in p.rows if pid and p.get(pid, 3) & 1)
+assert len(roster) == 89
+groups = {'状況': [pid+'_D' for pid in roster], '限定': [pid+'_R' for pid in roster]}
+
+def inspect(raw):
+    k = IsFile(raw)
+    s = Schema(k)
+    i = s.inst[0]
+    t = s.types[i['type']]
+    b, size = i['rows'], t['rs']
+    sections = k.label_at()
+    result = {}
+    for j in range(i['count']):
+        o = b+j*size
+        if o in sections:
+            sec = sections[o]
+        assert struct.unpack_from('<H', k.data, o+16)[0] == j
+        number = struct.unpack_from('<H', k.data, o+22)[0]
+        assert number not in result
+        result[number] = (sec, [cell(k,o,f) for f in t['fields']])
+    assert list(result) == sorted(result)
+    return k, i, t, result
+
+k, i, t, old = inspect(backup.read_bytes())
+b, size = i['rows'], t['rs']
+assert size == 104
+numbers = list(old)
+template = next(j for j, (_, fields) in enumerate(old.values()) if fields[0]=='FW_周回')
+row = bytes(k.data[b+template*size:b+(template+1)*size])
+assert [a-b-template*size for a in k.ptr if b+template*size<=a<b+(template+1)*size] == [32]
+expected = old.copy()
+adds = []
+for section, names in groups.items():
+    free = [(j,v) for j in range(1,len(numbers)) if old[numbers[j-1]][0]==old[numbers[j]][0]==section
+            for v in range(numbers[j-1]+1,numbers[j])]
+    assert len(free)>=len(names)
+    for (j,v),name in zip(free,names):
+        adds.append((j,v,name))
+        expected[v]=(section,[name,0,0,99999,[],0,0,[],0,0,0,0,1])
+assert len({r[0] for _,r in expected.values()}) == len({r[0] for _,r in old.values()}) + len(adds)
+at = i['at']
+for j,v,name in sorted(adds,reverse=True):
+    a=b+j*size
+    k.insert(a,size)
+    if at>=a: at+=size
+    k.data[a:a+size]=row
+    k.set_ptr(a+32,('s',name))
+    struct.pack_into('<H',k.data,a+22,v)
+    struct.pack_into('<i',k.data,a+48,99999)
+for j in range(len(expected)):
+    struct.pack_into('<H',k.data,b+j*size+16,j)
+struct.pack_into('<H',k.data,at+18,len(expected))
+out=k.encode()
+assert inspect(out)[3]==expected
+if path.read_bytes()!=out:
+    assert path.read_bytes()==backup.read_bytes(), 'Variable changed since backup'
+    temp=path.with_suffix('.candidate')
+    temp.write_bytes(out)
+    temp.replace(path)
+print(len(old),'unchanged rows,',len(adds),'new saved variables')

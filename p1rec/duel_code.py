@@ -663,16 +663,22 @@ DWE_N = 'SID_[e]FW_双持[効果]'
 #  shield_scene_code.py HGC is 0x22B3D20, SMK 0x22B3D30).
 DWF = 0x22b3d10; assert 0x22b3d08 <= DWF and DWF < 0x22b3d20 and DWF & ~0xfff == GP
 DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG, before guard_camera CG
-# DPI (2026-12-15; DWD and DWU call it in place of their scan start 'mov w10,#0', dw_spell_code.py's DWL too; x21 map unit, x9 item
-#  rows; uses x10-x17, keeps x9): w10 = the slot of the unit's recorded Dual Wield tome (DWP below) if the unit still holds it as a
-#  tome with uses left, else 0. Their scans (first tome with uses left from slot w10) then take the recorded tome. No slot is moved:
-#  a first build that swapped the slots in DWD broke a ranged Dual Wield fight in Eden (the equipped tome's slot changed under the
-#  fight: Kai stood still, no strike played). In the zero padding below 0x600000 (DWD's window 0x900000.. is full).
+# Saved state per roster PID. Game FNV-1 on Person.key extended by '_D'
+# or '_R'. Missing variable, changed inventory or exhausted tome falls back
+# to scanning from zero. Keep x9 for all three callers of DPI.
 DWX = 0x22b3ff0; assert DWX + 16 <= 0x22b4000 and DWX & ~0xfff == GP
-DWP = 0x22b3fd0
-_DPI = [('L', 'DPI'), 'mov w10,#0', 'adrp x16,%#x' % GP, 'add x16,x16,#%#x' % (DWP & 0xfff), 'mov w17,#2',
-        ('L', 'QPl'), 'ldr x11,[x16]', 'cmp x11,x21', 'b.eq {QPf}', 'add x16,x16,#16', 'subs w17,w17,#1', 'b.ne {QPl}', 'ret',
-        ('L', 'QPf'), 'ldrh w15,[x16,#8]', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
+_STATE = [('L','STATE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp',
+          'str w1,[sp,#0x20]', 'cbz x0,{STnil}', 'ldr x0,[x0,#0x188]', 'cbz x0,{STnil}',
+          'ldr x0,[x0,#8]', 'cbz x0,{STnil}', 'bl @0x7ac700',
+          'movz x8,#0x1b3', 'movk x8,#0x100,lsl #32', 'mul x0,x0,x8', 'mov x9,#95',
+          'eor x0,x0,x9', 'mul x0,x0,x8', 'ldr w9,[sp,#0x20]', 'eor x0,x0,x9',
+          'stp x0,xzr,[sp,#0x10]', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]',
+          'cbz x8,{STnil}', 'ldr x0,[x8,#0x30]', 'cbz x0,{STnil}',
+          'add x1,sp,#0x10', 'bl @0x65cd00', 'b {STret}',
+          ('L','STnil'), 'mov x0,xzr', ('L','STret'), 'ldp x29,x30,[sp],#0x30', 'ret']
+_DPI = [('L','DPI'), 'stp x9,x30,[sp,#-0x10]!', 'mov x0,x21', 'mov w1,#68',
+        'bl {STATE}', 'ldp x9,x30,[sp],#0x10', 'mov w10,wzr', 'cbz x0,{QPr}',
+        'ldr w15,[x0,#0x20]', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
         ('L', 'QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}', 'ldrb w17,[x14,#0x48]', 'cmp w17,#5', 'b.ne {QPn}'] + \
        _LEFT('x13', 'x14', 'QPn') + ['mov w10,w12', 'ret',
         ('L', 'QPn'), 'add x13,x13,#8', 'add w12,w12,#1', 'cmp w12,#30', 'b.lo {QPs}',
@@ -899,7 +905,7 @@ for g in sorted(_ZCAP0):
 #  bit 31 = no slot). Measured in Eden (dwlog build, 12-15): BU+0x38 and BU+0x2C are 0 in the real fight's strikes (set only in the
 #  forecasts), so a first build that read them never saw the ranged tome and its first cast was cut. With the range bit:
 #  such a weapon (e.g. IID_サンダーソード, 1-2) casts on its own, so DWC leaves its weapon strikes' magic clips alone.
-DPB = far(_DPI + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
+DPB = far(_DPI + _STATE + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
            'ldrb w12,[x10,#0x48]', 'cmp w12,#5', 'b.ne {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
           (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
             'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
@@ -1114,18 +1120,11 @@ NEWW += [('L', 'DWA'), _g('x9'), 'ldr x10,[x9,#%#x]' % (DWMM & 0xfff), 'cbz x10,
          ('L', 'DAs'), 'adrp x8,0x220f000', 'ldr x8,[x8,#0x890]', 'cbz x8,{DAr}', 'str w21,[x8,#0x98]', ('L', 'DAr'), 'mov w0,#2'] + _E + [
          ('L', 'DAf'), 'mov w0,#1'] + _E + [('L', 'DAb'), 'mov w0,#1', 'ret',
          ('L', 'DAo'), 'ldrb w8,[x0,#0x60]', 'b @0x15f4ce4']
-# DWP (2026-12-15, owner: "I selected the shining spear + thoron, but cai attacked with fire instead?"). Eden (log build, Kai, Thoron
-#  picked): DWT got slot 9 (Thoron, item 0x1E5) and the first tome was slot 6 (Fire, 0x1E2); after DWT the slots were back in that
-#  order (second log, same unit) and the fight took 2 uses from Fire (20 -> 18), Thoron stayed 8/8. So the swap does not last (what
-#  puts the slots back was NOT traced). DWT now also records the pick: DWP = 3 entries of 16 bytes {map unit, item index (u16)} in the
-#  page tail after REV (0x22B3FD0..0x22B4000, no other script uses it: grep of p1rec/*.py and exefs/*.py, 2026-12-15). DWD, DWU and
-#  dw_spell_code.py's DWL start their tome scan at that tome's slot (DPI) when the unit still holds it with uses left.
-DWP = 0x22b3fd0; assert DWP >= REV + 8 and DWP + 2 * 16 <= DWX and DWP & ~0xfff == GP   # 2 entries since 2026-12-15 (was 3; DWX took the third)
-# _DWPREC (in DWT; x10 = unit + 0x33C, x13 = the picked slot; w0 is 0 here): the unit's entry, else the first empty one, else entry 0.
-_DWPREC = ['sub x16,x10,#0x33c', 'ldrh w17,[x13]', 'adrp x14,%#x' % GP, 'add x14,x14,#%#x' % (DWP & 0xfff), 'mov x15,#0', 'mov w12,#2', 'mov x11,x14',
-           ('L', 'DRl'), 'ldr x0,[x11]', 'cmp x0,x16', 'b.eq {DRw}', 'cbnz x0,{DRn}', 'cbnz x15,{DRn}', 'mov x15,x11',
-           ('L', 'DRn'), 'add x11,x11,#16', 'subs w12,w12,#1', 'b.ne {DRl}', 'mov x11,x15', 'cbnz x11,{DRw}', 'mov x11,x14',
-           ('L', 'DRw'), 'stp x16,x17,[x11]', 'mov w0,#0']
+# Save the selection before the inventory swap, independent of list order.
+_DWPREC = ['stp x9,x30,[sp,#-0x20]!', 'stp x10,x13,[sp,#0x10]',
+           'sub x0,x10,#0x33c', 'mov w1,#68', 'bl @%#x' % labelsH['STATE'],
+           'ldp x10,x13,[sp,#0x10]', 'ldp x9,x30,[sp],#0x20', 'cbz x0,{DRskip}',
+           'ldrh w17,[x13]', 'str w17,[x0,#0x20]', ('L','DRskip')]
 # DWT(x0 unit, x1 slot): the tome in that slot trades places with the first tome with uses left (GVd's swap). Uses x9-x17.
 NEWW += [('L', 'DWT'), 'add x13,x0,#0x33c', 'mov w0,#0', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DTo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DTo}',
          'add x13,x13,x1,lsl #3', 'ldrh w14,[x13]', 'cbz w14,{DTo}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{DTo}',
