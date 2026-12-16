@@ -413,19 +413,15 @@ CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}', 'bl {BSV}', 'mov x0,
        ('L', 'RSa'), 'str w21,[sp,#0x50]', 'mov x0,x19', 'add x1,sp,#0x50', 'bl @0x6cc220', 'subs w20,w20,#1', 'b.ne {RSa}',
        ('L', 'RSo')] + _E
 # ATK at 0x79A808 (x0 = attacker, x1 = &event 0x40)
-#  (12-13: the --log block keeps the status test in w24; LOG clobbers x10, so log builds stole without Backstab before. Non-log builds were not affected.)
-#  Backstab steal (owner: "steals enemy's equipped weapon if enemy falls from backstab"): when the attacker still holds
-#  SID_[e]FW_隠密[効果] and the side 1 unit (battle +0x320; the battle is 0x79A6C0's x19 = the caller's x19, saved by _P at
-#  [sp,#0x10]) is at HP <= 0 (the HP loop runs before 0x79AB20 calls 0x79A6C0), the attacker gets a copy of that unit's
-#  equipped weapon (u16 Item index at unit +0x7A0, as 0x7EC58C reads it; row = [[0x22099F8]+0x40][index]) through the
-#  map battle's ordinary drop queue (LootQueue). Outside that proc use the existing
-#  game's own row-item add 0x6D3F40(unit, row, 0, 0) (the map-row builder's call, 0x6D7CF4; puts it in the inventory
-#  unit +0x33C via 0x715100). The 6 slots full (0x715100 stores nothing then): the weapon goes to the convoy.
-CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0', 'mov w20,w0', 'cbz x19,{AKo}'] + \
-      _hdS('SID_[e]FW_隠密[効果]', 1) + ['cbz w1,{AKs}', 'mov x0,x19', 'bl {HASF}'] + \
-      (['mov w24,w0', 'mov w10,w0', 'mov x11,#0', 'mov w12,#0', 'mov w13,#0', 'cbz x23,{AKL}', 'ldr x11,[x23,#0x320]', 'cbz x11,{AKL}', 'ldrsh w12,[x11,#0x1ec]',
-        'ldrh w13,[x11,#0x7a0]', ('L', 'AKL'), 'mov w9,#0x42', 'bl {LOG}', 'mov w0,w24'] if LOGON else []) + ['cbz w0,{AKs}', 'cbz x23,{AKs}',
-      'ldr x22,[x23,#0x320]', 'cbz x22,{AKs}', 'cmp x22,x19', 'b.eq {AKs}', 'ldrsh w8,[x22,#0x1ec]', 'cmp w8,#0', 'b.gt {AKs}',
+# Capture after the HP loop at CM, before events 0x20 and 0x40 can
+# change effects/equipment. Keep cleanup at ATK. Use the status list
+# directly as for Duel, not the merged temporary skills.
+CF += [('L','LootCapture')] + _P + [
+      'mov x23,x19','adrp x9,0x22b3000','str xzr,[x9,#0xfd0]',
+      'ldr x19,[x23,#0x28]','cbz x19,{AKs}',
+      'ldr x22,[x23,#0x320]', 'cbz x22,{AKs}', 'cmp x22,x19', 'b.eq {AKs}',
+      'ldrsh w8,[x22,#0x1ec]', 'cmp w8,#0', 'b.gt {AKs}'] + _hdS('SID_[e]FW_隠密[効果]',1) + [
+      'mov x0,x19','bl {LootStatus}','cbz w0,{AKs}',
       'ldrh w8,[x22,#0x7a0]', 'cbz w8,{AKs}', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{AKs}', 'ldr x9,[x9,#0x40]', 'cbz x9,{AKs}',
       'ldr x1,[x9,x8,lsl #3]', 'cbz x1,{AKs}', 'mov x24,x1', 'mov w21,w8',
       'bl {LootQueue}', 'cbnz w0,{AKs}', 'add x9,x19,#0x33c', 'mov w10,#0',
@@ -436,7 +432,9 @@ CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0',
       'mov x10,#1', 'lsl x10,x10,#32', 'orr x10,x10,x21', 'str x10,[sp,#0x50]', 'add x1,sp,#0x50', 'mov w2,#1', 'add x8,sp,#0x58',
       'bl @0x8a25c0'] + (['mov w10,w0', 'ldr x11,[sp,#0x58]', 'mov w12,w21', 'mov w13,#0', 'mov w9,#0x43', 'bl {LOG}'] if LOGON else []) + ['b {AKs}',
       ('L', 'AKad'), 'mov x0,x19', 'mov x1,x24', 'mov w2,#0', 'mov w3,#0', 'bl @0x6d3f40',
-      ('L', 'AKs'), 'mov x0,x19', 'bl {BFIN}'] + \
+      ('L','AKs')] + _E
+CF += [('L','ATK')] + _P + ['mov x19,x0','bl @0x6d09c0','mov w20,w0','cbz x19,{AKo}',
+      'mov x0,x19', 'bl {BFIN}'] + \
       sum([_hdS(n_, 1) + ['mov x0,x19', 'bl {REMALL}'] for n_ in ('SID_[e]FW_隠密[効果]', 'SID_[e]FW_疾走[効果]', 'SID_[e]FW_疾走[突撃]', 'SID_[e]FW_双持[効果]')], []) + [
       ('L', 'AKo'), 'mov w0,w20'] + _E
 CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x10]', 'add x0,x0,#0x6d0', 'add x1,sp,#0x10',
@@ -1324,28 +1322,43 @@ for _block in (C,C2):
             _block[_idx]='bl @%#x'%labelsN[_op[4:-1]]
 print({k:hex(labelsN[k]) for k in ('DStatus','DOwner','ActiveDuel')})
 
-# 79AAA0 commits only once (79AAA8). Both 7B8CB0 and 7BEA00
-# can pass proc+0xb0, while 7BEB90 does so via the +0x98 interface.
-# Match the actual ProcMapSeqBattle singleton rather than caller frames.
-# Append one normal drop to its vector. 7B97B0 checks non-empty,
-# 7B98A0 presents and awards the drops, then clears the list.
-for _a,_t in [(0x7b0a08,'adrp x8, #0x2218000'),(0x7b0a14,'str x21, [x8, #0x820]'),
-              (0x7b0a20,'add x0, x21, #0xb0'),(0x7b0b1c,'str xzr, [x21, #0x5a38]'),
-              (0x7b8cb0,'bl #0x79aaa0'),(0x7bea00,'bl #0x79aaa0'),(0x7beb90,'bl #0x79aaa0'),
-              (0x7b98a0,'bl #0x8b7e20'),(0x8b776c,'str x8, [x20], #8')]:
-    chk(_a,_t)
+# 22B3FD0..FEF used by an obsolete Dual Wield cache, now PID_D.
+# Invalidate on each commit. Only consume for the matching proc and
+# attacker at its actual item presentation step, after death processing.
+assert REV+8 == 0x22b3fd0 and DWX == 0x22b3ff0
+chk(0x7b97b0,'ldr x8, [x0, #0x5a40]')
+chk(0x7b98a0,'bl #0x8b7e20')
+chk(0x7b0a14,'str x21, [x8, #0x820]')
+assert cover(0x7b97b0) is None
 place_small([('L','LootQueue'),'mov w0,#0','adrp x9,0x2218000',
     'ldr x9,[x9,#0x820]','cbz x9,{LootReturn}',
-    'add x10,x9,#0xb0','cmp x10,x23','b.ne {LootReturn}',
-    'ldr x10,[x23,#0x28]','cmp x10,x19','b.ne {LootReturn}',
+    'ldr x10,[x9,#0xd8]','cmp x10,x19','b.ne {LootReturn}',
+    'ldr x10,[x9,#0x3d0]','cmp x10,x22','b.ne {LootReturn}',
     'ldr x10,[x19,#0x1b8]','cbz x10,{LootReturn}','ldrb w10,[x10,#0x10]','cbnz w10,{LootReturn}',
-    'mov w10,#0x5a38','add x0,x9,x10','mov x10,#1','orr x10,x21,x10,lsl #32',
-    'str x10,[sp,#0x50]','str x30,[sp,#0x58]','add x1,sp,#0x50','bl @0x8b75a0',
-    'ldr x30,[sp,#0x58]','mov w0,#1',('L','LootReturn'),'ret'])
+    'adrp x10,0x22b3000','add x10,x10,#0xfd0','stp x9,x19,[x10]',
+    'stp x22,x21,[x10,#0x10]','mov w0,#1',('L','LootReturn'),'ret'])
+# Dispatch with the attacker as recipient (7B9880..7B98A8). This also
+# covers a kill without a normal drop or native drop-side selector.
+place_small([('L','LootNotice'),'adrp x9,0x22b3000','add x9,x9,#0xfd0',
+    'ldp x10,x11,[x9]','cmp x10,x0','b.ne {LootOriginal}','str xzr,[x9]',
+    'ldr x10,[x0,#0xd8]','cmp x10,x11','b.ne {LootOriginal}',
+    'ldp x12,x13,[x9,#0x10]','ldr x10,[x0,#0x3d0]','cbz x10,{LootRecipient}',
+    'cmp x10,x12','b.ne {LootOriginal}',('L','LootRecipient'),
+    'ldrsh w10,[x11,#0x1ec]','cmp w10,#0','b.le {LootOriginal}'] + _P + [
+    'mov x19,x0','mov x20,x11','mov w21,#0x5a38','add x21,x19,x21',
+    'mov x10,#1','orr x10,x13,x10,lsl #32','str x10,[sp,#0x40]',
+    'mov x0,x21','add x1,sp,#0x40','bl @0x8b75a0',
+    'stp x20,xzr,[sp,#0x40]','stp xzr,xzr,[sp,#0x50]',
+    'mov x0,x19','mov x1,x21','add x2,sp,#0x40','bl @0x8b7e20',
+    'ldr x8,[x21]','str x8,[x21,#8]'] + _E + [
+    ('L','LootOriginal'),'ldr x8,[x0,#0x5a40]','b @0x7b97b4'])
+CF[CF.index('bl {LootStatus}')]='bl @%#x'%labelsN['DStatus']
 CF[CF.index('bl {LootQueue}')]='bl @%#x'%labelsN['LootQueue']
-print('LootQueue',hex(labelsN['LootQueue']))
+print('LootQueue',hex(labelsN['LootQueue']),hex(labelsN['LootNotice']))
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
+C.insert(C.index(('L','CMs')), 'bl @%#x'%labelsF['LootCapture'])
+print('LootCapture',hex(labelsF['LootCapture']))
 C[C.index('bl {GBdamage}')] = 'bl @%#x' % labelsN['GBdamage']
 print('GBdamage', hex(labelsN['GBdamage']))
 if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB of gaps
@@ -1357,7 +1370,7 @@ import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G if not any(g <= x < g + 4 * GA2.cap[g] for x in list(codeF) + list(code0))]; labels2, code2 = GA2.assemble(C2)
 assert not set(code) & set(code2); code.update(code2); labels['TFA'] = labels2['TFA']; labels['DS'] = labels2['DS']; labels['DE'] = labels2['DE']
-GAV = fwsw.make_gaps2(gapasm)(0x1700000, 0x1a00000); GAV.G = [g for g in GAV.G if not any(g <= x < g + 4 * GAV.cap[g] for x in code)]
+GAV = fwsw.make_gaps2(gapasm)(0x1900000, 0x1a00000); GAV.G = [g for g in GAV.G if not any(g <= x < g + 4 * GAV.cap[g] for x in code)]
 labelsV, codeV = GAV.assemble(far(NEWV)); assert not set(code) & set(codeV); code.update(codeV); labelsN['DVS'] = labelsV['DVS']
 # DWP (2026-12-14, owner: "Dual wield - how exactly it is triggered? I press dual wield, there should be a popup to select to equip a
 #  weapon and another to select a tome"). Read in main.mem: the unit menu's skill commands are SkillMenuItem (vtable 0x2090960); its
@@ -1461,6 +1474,7 @@ chk(0x763ef8, 'bl #0x6caf30')
 chk(0x7975b4, 'ldr x0, [x27, #0x40]'); chk(0x7975b8, 'ldr x23, [sp, #0x60]'); chk(0x797558, 'ldr x23, [sp, #0x60]'); chk(0x7973ec, 'b #0x7975b4'); chk(0x797550, 'b.ge #0x7975b4'); chk(0x797554, 'tbnz w0, #0, #0x7975b4'); chk(0x7973e0, 'ldr x28, [sp, #0x10]'); chk(0x797548, 'ldr x28, [sp, #0x10]')
 for a in (0x77f66c, 0x121fe88, 0x6e0dc0, 0x6cc240, 0x794a84, 0x7974c8, 0x7975b4, 0x79ab20, 0x7b960c, 0x797224, 0x763ef8): assert cover(a) is None, hex(a)
 chk(0x79a808, 'bl #0x6d09c0'); chk(0x79a7f8, 'cbz x0, #0x79a810'); assert cover(0x79a808) is None
+code[0x7b97b0] = b(0x7b97b0,labelsN['LootNotice'],False)
 code[0x79a808] = b(0x79a808, labelsF['ATK'], True)
 chk(0x6cc240, 'ldr x9, [x0, #0x6f8]'); chk(0x729210, 'cmp w9, #1'); chk(0x729214, 'b.eq #0x72923c')
 assert cover(0x729210) is None
