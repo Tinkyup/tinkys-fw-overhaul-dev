@@ -14556,3 +14556,6 @@ Backup 3fdbef2. Bertrand (Battlemaster, axe) has Duel via Person.bin. No class f
 
 ### Protect placement in successive fights
 Backup 5b83fed. p1rec/shield_scene_code.py HM starts placement from PLG even with stale progress. StepToBlock and ALLY evaluate the arc and slide from the saved tile and progress. No native mover overwrites during entry. Back offset 4 to 2, side 1 for counter clearance. No camera preset edits. Clip 22-18-12, 10.15-11.4 shows the guard at the edge then the close-up on Fortuna. Separate fallen archer smear still unconfirmed. Ran shield_scene_code.py, skill_limit_code.py and --check, combat_check.py. Local ARM64 motion.py reproduced stale progress and simulated map resets, 96 directional placements passed, hold/facing replays passed. Untested in game.
+
+### Bertrand personal tiers (approved)
+Backup c3ff25e. tier_drop_code.py FAM matched SID_鎧葬流 only. Add SID_鎧葬流＋ to removal at 6C86D4 when SID_FW_P_鎧葬流 is present. No learned/save edits. Stage with patch_publish. Ran tier_drop_code.py and skill_limit_code.py (--check OK), combat_check.py. ARM64 tier.py with synthetic high IDs and stubbed 854320 checked 16 combinations of base, plus, prestige and unrelated. Untested in game. Verify level 101 display after reload. Prior stat stacking unknown.

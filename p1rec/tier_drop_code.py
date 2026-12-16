@@ -19,21 +19,18 @@ for a in (json.load(open(WR)) if os.path.exists(WR) else []): RECS.pop(a, None)
 def cover(addr):
     o = addr + 0x100
     return next((a for a, v in RECS.items() if a <= o < a + len(v)), None)
-def wr(rs):
-    o = bytearray(b'IPS32')
-    for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
-    open(BP, 'wb').write(bytes(o + b'EEOF'))
-wr(RECS)
+from patch_publish import reserve, publish
 sys.path.insert(0, '/home/claude/exefs'); sys.path.insert(0, '/home/claude/p1rec'); os.chdir('/home/claude/exefs')
 import gapasm, fwsw
 from gapasm import *
+reserve(gapasm, BP, RECS)
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 
 H = 0x6c86d4
 chk(H - 4, 'bl #0x855100'); chk(H, 'ldr x9, [x19, #0x6f8]'); chk(H + 4, 'ldr x8, [x19, #0x6f0]'); chk(H + 8, 'stp xzr, xzr, [x27]')
 chk(0x854320, 'ldr w12, [x1]'); assert cover(H) is None
-FAM = [('鎧葬流', ['']), ('瞬転', ['']), ('重量級の戦士', ['']), ('助太刀', ['', '＋']), ('戦場の作劇', ['', '＋', '＋＋']), ('冒険王の英運', [''])]
+FAM = [('鎧葬流', ['', '＋']), ('瞬転', ['']), ('重量級の戦士', ['']), ('助太刀', ['', '＋']), ('戦場の作劇', ['', '＋', '＋＋']), ('冒険王の英運', [''])]
 for p_ in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p_)
 from sk import SK
 S_ = SK(R + 'Mods/romfs/GameData/Skill.bin')
@@ -68,5 +65,5 @@ L, code = G.assemble(items)
 code[H] = b(H, L['S'], False)
 new = {}
 for a, x in code.items(): assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
-RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
+RECS.update(new); publish(BP, cur, RECS, WR, new)
 print('stub', hex(L['S']), 'words', len(new))
