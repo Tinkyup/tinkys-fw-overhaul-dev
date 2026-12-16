@@ -1,7 +1,7 @@
 # Tinky's FW Overhaul — handoff for Claude Code
 
 Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, game update folder `131072`).
-Release baseline [2.0.0c](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0c) is commit `b76a4c50`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
+Release baseline [2.0.0c](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0c) was tagged at `b76a4c50`. The replacement ZIP uses `881f4822` including gameplay through `01a90c02`. SHA-256 `2e1cfb6406eb26dfd70c55fe3ff6ec4fc7d1ae889e0c7424bfe007a49f192e48`. Original ZIP in `deliver195/rollback-2.0.0c-b76a4c50/original.zip`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
 
 **Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0c** as of 2026-12-16.
 

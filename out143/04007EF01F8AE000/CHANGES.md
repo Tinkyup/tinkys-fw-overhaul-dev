@@ -14623,3 +14623,7 @@ ARM64 synthetic replays in deliver195/arm-test/notice.py and empty.py passed 16 
 
 ### 2026-12-16 — 2.0.0c replacement build
 Owner requested replacing the existing download with the Protect and Backstab updates through 01a90c02. Backup deliver195/rollback-2.0.0c-b76a4c50/original.zip verified against GitHub. Build p1rec/package.sh release and compare with the 08:23 WIP. No additional gameplay changes or in-game tests.
+
+### 2026-12-16 — Replaced 2.0.0c ZIP on GitHub
+Release 484441183 remains Latest, tag b76a4c50 unchanged. Replacement from 881f4822 (gameplay 01a90c02), asset 889518661 at the original URL. Verified GitHub and local SHA-256 2e1cfb6406eb26dfd70c55fe3ff6ec4fc7d1ae889e0c7424bfe007a49f192e48, 580785579 bytes. Original asset 889354257 backed up under deliver195/rollback-2.0.0c-b76a4c50. Release notes updated.
+deliver195/release-2.0.0c-replacement.log, four clean format checks, exit 0, ZIP integrity passed. Only CHANGES.md differs from 08:23 WIP. Both installations verified 1129 files each. No new in-game tests.
