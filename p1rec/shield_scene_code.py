@@ -132,9 +132,10 @@ BACK = 3.5
 #  right edge of the shot, so the foe ran off to the edge to strike him. The guard's own position was right in every logged fight
 #  (Eden log FWH = model node x, z: on ORIG within 0.6 s, 24 fights). Now the ally goes 4.0 back and 1.0 to the side, so the guard
 #  stays between the two on screen while a melee counter still passes beside him. Previous version shield_scene_code.before_side1.py.
-SIDE = 1.0
-# Keep the block inside the opening shot when the camera follows the ally.
-BACK = 2.0
+# Give the horse almost a tile of clearance along the attack axis.
+# Keep lateral travel small so the guard stays on the camera line.
+SIDE = 1.5
+BACK = 4.5
 RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp s25,#0.0', 'b.le {RT1}', 'fneg s26,s26', ('L', 'RT1'),
        'fmul s27,s16,s22', 'fmadd s27,s17,s23,s27', 'fmul s27,s27,s26', 'fmov s28,#%s' % ARC, 'fcmp s27,#0.0', 'b.le {RT2}', 'fneg s28,s28', ('L', 'RT2'),
        'adrp x9,%#x' % (ARCG & ~0xfff), 'str s28,[x9,#%#x]' % (ARCG & 0xfff)]   # s16/s17 = d (ally - guard), s22/s23 = u; out: s26 = S, ARCG
@@ -342,10 +343,12 @@ def FACE(neg):   # x0 = mover, x16 = character: facing = +- the step offset, nor
     _fn[0] += 1; L = 'FC%d' % _fn[0]
     return ['ldp s19,s20,[x0,#0x48]', 'fmul s21,s19,s19', 'fmadd s21,s20,s20,s21', 'fsqrt s21,s21', 'fmov s22,#0.125', 'fcmp s21,s22', 'b.lt {%s}' % L,
             'fdiv s19,s19,s21', 'fdiv s20,s20,s21'] + (['fneg s19,s19', 'fneg s20,s20'] if neg else []) + ['stp s19,s20,[x16,#0x30]', ('L', L)]
+# 10981F4 / 1098478 / 1098534 / 1098630 propagate s2 to animation tracks.
+# Hold the Protect GuardLoop pose only, including its mounted tracks.
 def PLAY(h, blend):   # x16 = character; clobbers x0, x1, x30 and the caller-saved registers
     return ['ldr x0,[x16,#0x170]', 'movz w1,#%#x' % (h & 0xffff), 'movk w1,#%#x,lsl #16' % (h >> 16)] + (
             ['fmov s0,#%s' % blend] if isinstance(blend, float) else ['movz w17,#%#x' % (blend & 0xffff), 'movk w17,#%#x,lsl #16' % (blend >> 16), 'fmov s0,w17']) + [
-            'fmov s1,#-1.0', 'fmov s2,#1.0', 'bl @0x1097fc0']
+            'fmov s1,#-1.0', 'fmov s2,wzr' if h == 0x6c4e9ec9 else 'fmov s2,#1.0', 'bl @0x1097fc0']
 _ff = [0]
 def FFOE():   # x16 = character (slot 2 / 3): facing = unit vector to the opposing main character (slot 3 - slot); uses x11, x12, x17, s19-s22
     _ff[0] += 1; L = 'FF%d' % _ff[0]
@@ -454,7 +457,7 @@ HOLD = [('L', 'HoldGuard'), 'ldr x16,[x19,#8]', 'ldr w17,[x16,#0x60]',
         'mov x0,x19', 'bl @0x1128f38', 'ldp x22,x21,[sp,#0x20]',
         'movz w1,#0x9ec9', 'movk w1,#0x6c4e,lsl #16',
         'movz w9,#0xaaab', 'movk w9,#0x3e2a,lsl #16', 'fmov s0,w9',
-        'fmov s1,#-1.0', 'fmov s2,#1.0', 'ldp x29,x30,[sp,#0x10]', 'b @0x1129158',
+        'fmov s1,#-1.0', 'fmov s2,wzr', 'ldp x29,x30,[sp,#0x10]', 'b @0x1129158',
         ('L', 'OldStep'), 'b @0x1129128']
 # Once placed, never hand an active mover back to 1089544. Its three
 # paths write position *after* MH pins it (1089720, 1089648, 10898DC).

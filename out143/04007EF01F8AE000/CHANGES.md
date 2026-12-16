@@ -14587,3 +14587,6 @@ Backup d353826, bak_duel/written.json and dpi.json. p1rec/duel_code.py, dw_spell
 
 ### 2026-12-16 — Approved Prestige scaling
 p1rec/prestige_data.py, prestige_scale.py (bak_prestige_scale). Apply on current Skill data. Orchel Def/Res and Fortuna Dance HP through Charm use timing 2 multipliers 1.25 (902540). Separate appended status for both Prestige Dance recipients preserves earlier +8 and heal. USen/CNzh help, EUen packaged. Repeat hashes stable, prestige_burst.py audited 89 families and 131 predecessors. Untested in game.
+
+### 2026-12-16 — Protect clearance and mounted hold
+Backup 9ba6d4e and bak_shieldscene. shield_scene_code.py then skill_limit_code.py --check (after reapplying limit), combat_check.py. Move ally back 4.5 and sideways 1.5 instead of 2 and 1. Keep ORIG. Pass s2=0 on Protect GuardLoop starts including HoldGuard (10981F4,1098478,1098534,1098630), leaves other motions alone. ARM64 spacing 96, approach 72, facing 480+42 and guard_end passed. Older guard_hold and facing_frame fixtures hit CPU exception/unmapped read. Untested in game, check horse tracks and camera.
