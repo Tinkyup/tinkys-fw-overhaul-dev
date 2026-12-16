@@ -1,11 +1,10 @@
 #!/bin/bash
-# usage: package.sh [release]   -> builds the single pack (owner 2026-12-03: one pack, Original Outfits / Original Difficulty
-# switches in game). The with-outfits tree (out143) is the source; the no-outfits (make_exclude.py) and no-difficulty
-# (make_nodiff.py) trees are built only as inputs / references and are not shipped.
-# Previous version (4 zips): package.before_onepack.sh.
+# package.sh [release] builds one pack with per-unit outfits and Original Difficulty.
+# out143 is the source. excl and nodiff supply intermediate data only.
 set -e
 set -o pipefail   # a failing step piped into tail must stop the build too (make_exclude failed silently 2026-12-02)
 SRC=/home/claude/out143/04007EF01F8AE000; OUT=/home/claude/deliver195
+python3 /home/claude/p1rec/pack_folders.py "$SRC"
 # python3.14 here sometimes dies with a segmentation fault inside the interpreter (_PyEval_EvalFrameDefault, same
 # address each time; 2026-12-04, three times in pack_switch_outfit_data.py / outfit_alt_data.py with unchanged inputs).
 # Those steps write their output only at the end from other trees' input (or assert "already applied"), so one retry on
@@ -31,7 +30,6 @@ python3 /home/claude/p1rec/format_check.py $ND/w/04007EF01F8AE000
 ONE=/home/claude/onepack; rm -rf $ONE; mkdir -p $ONE
 cp -r $SRC $ONE/
 P=$ONE/04007EF01F8AE000
-rm -rf "$P/Timeskip looks in Part 1" "$P/Hard Enemies +10 Levels"
 # UK English: Msg/EUen = the mod's Msg/USen (base game EUen = USen for these files; msg_euen.py checks it)
 python3 /home/claude/p1rec/msg_euen.py $P
 python3 /home/claude/p1rec/pack_switch_dispos_data.py $P $ND/w/04007EF01F8AE000
@@ -42,6 +40,7 @@ python3 /home/claude/p1rec/skill_loop_check.py $P/Mods/romfs   # a 必要 / 無�
 python3 /home/claude/p1rec/format_check.py $P
 python3 /home/claude/p1rec/oc_sites_check.py $P
 python3 /home/claude/p1rec/combat_check.py "$P"
+python3 /home/claude/p1rec/pack_folders.py "$P"
 V=$(grep -m1 -oP 'Version: \K[0-9.]+[a-z]*( test)?' $SRC/README.md)
 if [ "$1" = release ]; then T="v$V"; else T="v${V} wip"; fi
 mkdir -p "$OUT"

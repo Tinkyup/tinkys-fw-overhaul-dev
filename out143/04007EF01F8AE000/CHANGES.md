@@ -14484,3 +14484,6 @@ Moved the old option tree intact to p1rec/retired outside out143. The 32 patch s
 
 ### 2026-12-16 — Archive retired generators
 Archived class and mount folder builders, standalone Perch and Max Quality scripts, the unused difficulty variant and the old four-pack script under p1rec/retired as text. Separated the obsolete direct batch in exefs/build_varpatches.py from its imported helpers. Removed obsolete intermediate README edits and folder cleanup in make_nodiff.py, a dead path in pack_switch_dispos_code.py and a stale camera comment. Previous tree 5092a5b. Compiled edited scripts and verified both SSR compatibility reservations via used(). No IPS or gameplay edits. Untested in game.
+
+### 2026-12-16 — Validate package folders before staging and publication
+p1rec/package.sh calls pack_folders.py on out143 and onepack against pack_folders.txt, derived from the prior WIP zip. Replaces the two silent folder exclusions. Previous script 4201a5f. Checked the live source and temporary fixtures with 38 folders, four obsolete additions, one unknown addition and missing Mods. Unexpected and missing folders correctly stopped validation. No gameplay edits, untested in game.
