@@ -14568,3 +14568,6 @@ shield_scene_code.py (bak_shieldscene, rerun skill_limit_code.py afterwards). 10
 
 ### 2026-12-15 — Repair end timing experiment
 animtool/repair_speed.py after repair_forge_signals.py, original bak_repairspeed, intermediate bak_repairkeys. Both 200-frame clips now use 201 samples instead of 401. All integer poses and 3 impact/sound frames retained per clip. Repeat run unchanged. Untested in game. No evidence yet that this controls the separate end wait.
+
+### 2026-12-16 — Duel selector coverage
+Backup 93441db, bak_duel/written.json. duel_code.py then dw_spell_code.py then skill_limit_code.py and --check. Move DuelTiles from 778950 (only 7 dispatch entries at 1B7666C take 7768F0) to 7768B0 after actor check. Preserve status lock, visibility, valid unit, hostility and one-tile tests. ARM64 dispatch with mocked map services passed all 29 entries and non-Duel fallback. Unconfirmed which entry the reported enemies used. Untested in game.

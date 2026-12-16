@@ -1165,10 +1165,12 @@ place_small(BFB)
 # Direct Duel is a one-tile mark. Build the same TargetData and invoke the
 # same visitor as 780D6C, independently of equipment or counter range.
 # Preserve native iteration for all other commands and multi-tile units.
-place_small([('L','DuelTiles')] + _P + [
-    'mov x19,x0','mov x20,x1','mov x21,x4',
-    'stp x2,x3,[sp,#0x50]','ldr w8,[x0,#0x14]','cmp w8,#1','b.hi {DTnative}',
-    'ldrh w22,[x1]','and w22,w22,#0x7fff','cbz w22,{DTnative}'] + _hdS('SID_FW_決闘',1) + [
+# Enter before the selector-type dispatch. The late 778950 call only covers
+# 7 of 29 dispatch entries. Native 776880 already saved x19..x24 and LR.
+place_small([('L','DuelTiles'),
+    'sub sp,sp,#0x60','mov x19,x0','mov x21,x1',
+    'ldr w8,[x0,#0x14]','cmp w8,#1','b.hi {DTnative}',
+    'ldrh w22,[x0,#0x28]','and w22,w22,#0x7fff','cbz w22,{DTnative}'] + _hdS('SID_FW_決闘',1) + [
     'cmp w1,w22','b.ne {DTnative}','add x0,x19,#8','bl @0x6ec380','mov x20,x0',
     'mov w22,wzr','mov w23,wzr','cbz x20,{DTexit}',
     ('L','DTloop'),'ldp w2,w3,[x19,#0xc]','cmp w23,#2','b.hs {DTvert}',
@@ -1187,9 +1189,9 @@ place_small([('L','DuelTiles')] + _P + [
     'ldr x0,[x21,#0x20]','cbz x0,{DTexit}','ldr x8,[x0]','ldr x8,[x8,#0x30]',
     'add x1,sp,#0x40','blr x8','mov w22,#1',
     ('L','DTnext'),'add w23,w23,#1','cmp w23,#4','b.lo {DTloop}',
-    ('L','DTexit'),'mov w0,w22','b {DTreturn}',
-    ('L','DTnative'),'ldp x2,x3,[sp,#0x50]','mov x0,x19','mov x1,x20','mov x4,x21',
-    'bl @0x7800e0',('L','DTreturn')] + _E)
+    ('L','DTexit'),'mov w21,w22','add sp,sp,#0x60','b @0x777948',
+    ('L','DTnative'),'mov x0,x19','mov x1,x21','add sp,sp,#0x60',
+    'ldrb w8,[x0,#0x18]','b @0x7768b4'])
 
 # Reuse the game's packed stat evaluator (7A6970) with a private one-element
 # stat deque on the stack. No writes to any participant's live snapshot.
@@ -1451,9 +1453,9 @@ for site in (0x15f3c68,0x15f3cc8,0x15f3d38,0x15f3da4,0x15f3e10,0x15f3e7c,0x15f82
     chk(site,'bl #0x15f5640')
     assert cover(site) is None
     code[site] = b(site,labelsN['DWROW'],True)
-chk(0x778950,'bl #0x7800e0')
-assert cover(0x778950) is None
-code[0x778950] = b(0x778950,labelsN['DuelTiles'],True)
+chk(0x7768b0,'ldrb w8, [x0, #0x18]')
+assert cover(0x7768b0) is None
+code[0x7768b0] = b(0x7768b0,labelsN['DuelTiles'],False)
 chk(0x1652048,'strb w8, [x0, #0x52]')
 assert cover(0x1652048) is None
 code[0x1652048] = b(0x1652048,labelsN['DWLOCK'],False)
