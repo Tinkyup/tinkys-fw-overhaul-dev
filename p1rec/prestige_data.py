@@ -227,8 +227,8 @@ E = [
   '荣耀·重量级战士', '无法成为骑兵和飞行的兵种。\n体格+10，防守+5。根据防守%\n几率发动，不会受到追击。', [('val', 10), ('num', 81, 5),
    ('helper', 'SID_[e]FW_Ludia', 'SID_[e]FW_P_重量級の戦士[追撃禁止]', [('num', 20, 0), ('num', 29, 1006), ('strs', 3, []), ('req', [['SID_FW_P_重量級の戦士']])]),
    ('strs', 119, ['SID_[e]FW_P_重量級の戦士[追撃禁止]'])]),
- ('SID_FW_P_機械の体', 'SID_機械の体', 'PID_オルヘル', 'Prestige Sturdy', 'Grants Def+5, Res+5. Unit is armored but takes\nno extra damage from armor-effective attacks.\nCannot change to cavalry or flying.',
-  '荣耀·坚如磐石', '防守+5，魔防+5。成为重装，\n但不受对重装有效的影响。\n无法成为骑兵和飞行的兵种。', [('strs', 3, []), ('num', 82, 5),
+ ('SID_FW_P_機械の体', 'SID_機械の体', 'PID_オルヘル', 'Prestige Sturdy', 'Grants Def/Res ×1.25. Unit is armored but takes\nno extra damage from armor-effective attacks.\nCannot change to cavalry or flying.',
+  '荣耀·坚如磐石', '防守、魔防×1.25。成为重装，\n但不受对重装有效的影响。\n无法成为骑兵和飞行的兵种。', [('strs', 3, []), ('num', 81, 0), ('num', 82, 0), ('flt', 92, 1.25), ('flt', 93, 1.25),
    ('strs', 119, ['SID_重装', 'SID_重装素質', 'SID_重装特効無効'])]),
  ('SID_FW_P_精霊の声', 'SID_精霊の声', 'PID_ニネ', 'Prestige Voices', 'If foe uses magic, grants Hit/Avo+30 to unit\nduring combat. Unit takes half damage from\nmagical attacks.',
   '荣耀·精灵之声', '战斗时，若敌人装备魔法，\n命中·回避+30。\n受到的魔法伤害减半。', [('strs', 3, []), ('num', 61, 30), ('num', 62, 30),
@@ -420,11 +420,13 @@ E = [
  # Fortuna: her dance grant (copy of the 個人極 [付与] row, timing 12, 効果対象 2) also grants a spreader with the same three
  # statuses, so allies adjacent to the danced ally get them too; the old grant is off once the prestige is owned
  ('SID_FW_P_特別な踊り', 'SID_特別な踊り（個人）＋＋', 'PID_フォトナ', 'Prestige Dance',
-  'When using Dance, grants all stats +8 for the current\nphase and restores 30 HP to target ally and allies\nadjacent to target.',
-  '荣耀·命运之舞', '对我方使用“跳舞”时，该名我方\n与其相邻的我方所有能力+8（仅限\n该行动阶段），并回复30HP。', [
-   ('helper',) + SPREAD('SID_[e]FW_P_特別な踊り[拡散]', ['SID_[e]特別な踊り（個人極）[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]']),
+  'Dance grants all stats ×1.25 for the current\nphase and restores 30 HP to the target and\nallies adjacent to the target.',
+  '荣耀·命运之舞', '使用“跳舞”时，目标及与其相邻的我方\n所有能力×1.25（仅限该行动阶段），\n并回复30HP。', [
+   ('helper', 'SID_[e]特別な踊り（個人極）[効果]', 'SID_[e]FW_P_特別な踊り[効果]',
+    [('num', j, 0) for j in range(75,84)] + [('flt', j, 1.25) for j in range(86,95)] + [('clr', 1)]),
+   ('helper',) + SPREAD('SID_[e]FW_P_特別な踊り[拡散]', ['SID_[e]FW_P_特別な踊り[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]']),
    ('helper', 'SID_[e]特別な踊り（個人極）[付与]', 'SID_[e]FW_P_特別な踊り[付与]', [('req', [['SID_FW_P_特別な踊り']]),
-     ('strs', 120, ['SID_[e]特別な踊り（個人極）[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]', 'SID_[e]FW_P_特別な踊り[拡散]'])]),
+     ('strs', 120, ['SID_[e]FW_P_特別な踊り[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]', 'SID_[e]FW_P_特別な踊り[拡散]'])]),
    ('strs', 119, ['SID_[e]FW_P_特別な踊り[付与]']), ('disable', 'SID_[e]特別な踊り（個人極）[付与]')]),
 ]
 for entry in E:
