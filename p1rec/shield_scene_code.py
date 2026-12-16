@@ -569,6 +569,29 @@ C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x'
 if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
     C2 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C2]
+# 1086AFC updates movement, then 1086B40 or 1089B68 can overwrite
+# the facing at character+30. Both paths join at 1086B50 with x19
+# still the character and the caller's LR saved until 1086B58.
+# Track the opposing main slot after the turn, not the countering ally.
+chk(0x1086b40, 'stp s0, s1, [x8, #0x30]')
+chk(0x1089b68, 'stp s0, s1, [x8, #0x30]')
+chk(0x1086b50, 'add x0, x19, #0x1f0')
+chk(0x1086b58, 'ldp x29, x30, [sp, #0x10]')
+FACING = [('L','HoldFacing'),'ldr w9,[x19,#0x60]','sub w10,w9,#2',
+         'cmp w10,#1','b.hi {FacingDone}'] + MK('FacingDone') + [
+         'adrp x10,%#x' % (PLG & ~0xfff),'ldr w10,[x10,#%#x]' % (PLG & 0xfff),
+         'cmp w10,#1','b.ne {FacingDone}','ldr s16,[x19,#0x2a4]',
+         'fcmp s16,#0.0','b.le {FacingDone}',
+         # Validate the enemy handle as in 1087A04 before using FFOES.
+         'adrp x10,0x216b000','ldr x10,[x10,#0x488]','ldr x10,[x10]',
+         'mov w11,#3','sub w11,w11,w9','mov w12,#0x18','umaddl x10,w11,w12,x10',
+         'ldr x11,[x10,#0x20]','cbz x11,{FacingDone}','ldr x11,[x11,#8]',
+         'cmn x11,#1','b.eq {FacingDone}','mov x16,x19','bl @%#x' % labels3['FFOES'],
+         ('L','FacingDone'),'add x0,x19,#0x1f0','b @0x1086b54']
+assert cover(0x1086b50) is None
+face_labels, face_code = GA5.assemble(FACING)
+assert face_code.keys().isdisjoint(code5)
+code5.update(face_code)
 hold_labels, hold_code = fwsw.make_gaps2(gapasm)(0x1800000, 0x18ff000).assemble(HOLD)
 C2 = ['b @%#x' % hold_labels['HoldMover'] if t == 'b {HoldMover}' else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
@@ -576,6 +599,7 @@ C = ['b @%#x' % hold_labels['HoldGuard'] if t == 'b {HoldGuard}' else t for t in
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert all(hold_code.keys().isdisjoint(other) for other in (code, code2, code3, code4, code5, code6))
 code.update(hold_code)
+code[0x1086b50] = b(0x1086b50, face_labels["HoldFacing"], False)
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)
 assert not set(code4) & (set(code) | set(code2) | set(code3))
 assert not set(code5) & (set(code) | set(code2) | set(code3) | set(code4))
