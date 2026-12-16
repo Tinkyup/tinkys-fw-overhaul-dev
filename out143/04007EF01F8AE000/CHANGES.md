@@ -14600,3 +14600,6 @@ Protect retest: guard_end supersedes guard_hold with stop at 108964C, facing_fra
 
 ### 2026-12-16 — Backstab popup follow-up
 Owner saw no popup on 657fa8a8. Backup 657fa8a8 and bak_duel/written.json, dpi.json. duel_code.py then dw_spell_code.py and skill_limit_code.py, --check and combat_check.py. 79AAA8 commits once. Earlier caller check rejected 7BEA00 and 7BEB90. Use active proc at 2218820 (7B0A14, 7BE184) plus B0 against battle, preserving actor/army checks. ARM64 native list dispatch with stubbed award and 64 gate simulations across four return addresses passed. Actual callback used and in-game popup unverified.
+
+### 2026-12-16 — Owner instructions
+Direct requests authorize the specified changes, including abilities and learnsets. Updated HANDOFF.md and the local untracked AGENTS.md. Ask before additional ability or learnset changes outside the request.

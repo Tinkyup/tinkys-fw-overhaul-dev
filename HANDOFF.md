@@ -24,7 +24,7 @@ Read the log before redoing work or ruling something out. Older dated sections a
 - Be very careful not to give wrong information. **Don't infer**: state what was checked, and label anything not verified.
 - Check the **game code**, not only the save, when tracing behaviour.
 - Always write files in the correct format (schema field types, list entry sizes, msbt, etc.).
-- Ask for approval before changing **abilities or learnsets**. A reply that isn't a clear "approve" means no change (or ask again).
+- Direct owner requests count as approval, including changes to **abilities or learnsets**. Ask before making additional ability or learnset changes outside the request.
 - When loadouts are edited, update **all saves**.
 - Don't touch cutscenes.
 - Game text: keep the game's own wording style, and never put English in Chinese (CNzh) text.
@@ -285,7 +285,7 @@ Each script kept its main-table path. Some also edit other files, so check backu
 ## 12. Transition checklist
 
 1. Verify the checkout, branch, `git status`, and `/home/claude` target. Read the owner's rules, the latest [dev log](out143/04007EF01F8AE000/CHANGES.md) entries and the [current README](out143/04007EF01F8AE000/README.md). Sections 7–9 and the December 11 path-command handoff are dated snapshots.
-2. Follow [§10](#10-single-pack-ownership) for source ownership and [§11](#11-combat-handoff) for combat. Never use a generated tree, old release zip or archived script as the current source. Ask for explicit approval before changing abilities or learnsets.
+2. Follow [§10](#10-single-pack-ownership) for source ownership and [§11](#11-combat-handoff) for combat. Never use a generated tree, old release zip or archived script as the current source. Direct owner requests authorize the specified changes. Ask before adding other ability or learnset changes.
 3. Compare the top-level folders with `p1rec/pack_folders.txt` using `python3 p1rec/pack_folders.py out143/04007EF01F8AE000` from the project root. The cleanup baseline has 38 folders including Mods and Licenses. Investigate any mismatch. For an intentional folder change update the manifest and player README together. Avoid regenerating the manifest from an unreviewed installation.
 4. Build as in [§3](#3-build-and-package). For maintenance changes compare decompressed files against the previous good zip. Expect the dev log to change. Verify all IPS files, game data, assets and messages separately from documentation.
 5. Packaging and deployment are separate. Compare the actual installed main IPS with the WIP before diagnosing a report. At the December 16 audit Obelisk still had the pre-fix IPS (MD5 `971863bbd27054239d0361e488cecc7a`). The Dual Wield WIP (`f952958c1089c2cea1dff7619b4a3c86`) was installed by the 01:55 Answerer’s Cry crash. The subsequent world-map fix built at 02:09 has MD5 `8c362c38232a62ddaa0ba0e45dc87ef1`. Recheck after each update. After an authorized install with IPS changes, rerun ObeliskChamber **Set up**. Keep USen and EUen synchronized on direct installs.
