@@ -1070,38 +1070,33 @@ SDB = [('L', 'SHD'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,
        ['cbnz w10,{SDo}'] + _hdS(BSE_N, 1) + ['cbz w1,{SDo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{SDo}',
         'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'b @0x80dbac',
         ('L', 'SDo'), 'ldr s0,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'ldr x0,[x19,#0x20]', 'b @0x80db8c']
-# AEH (2026-12-14, owner: "make reappearing effect for backstab"): the fight that reveals a Backstab holder (BSV, REV) is shown in the
-#  battle scene, so an effect played when BSV shows it is not seen (Eden: tried at BSV and at 0x820500, nothing on the map after the
-#  fight). 0x7641A0 is the step run when a unit's action ends (CHANGES 2026-12-08; unit = 0x6EC380([0x220D168] + 8)). At its entry
-#  ('pacibsp', redone at the end): when that unit is the one BSV revealed (REV), REV is cleared and Bmap_BrazeArts_ShadowBladeA_Start
-#  plays on it through 0x96D920(proc, &name, unit) (as 0x76E9D0's proc path at 0x76EBC8), parented to the phase proc (PHG).
-AEB = [('L', 'AEH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'str x19,[sp,#0x20]', 'adrp x9,%#x' % GP, 'adrp x8,0x220d000',
-       'ldr x0,[x8,#0x168]', 'cbz x0,{AEo}', 'add x0,x0,#8', 'ldrb w9,[x0]', 'cbz w9,{AEo}', 'bl @0x6ec380', 'mov x19,x0', 'cbz x19,{AEo}',
-       'adrp x9,%#x' % GP, 'ldr x8,[x9,#%#x]' % (REV & 0xfff), 'cmp x8,x19', 'b.ne {AEo}', 'str xzr,[x9,#%#x]' % (REV & 0xfff),
-       'ldrb w8,[x9,#%#x]' % (SMK & 0xfff), 'strb wzr,[x9,#%#x]' % (SMK & 0xfff), 'cbnz w8,{AEo}',
-       'bl {PHG}', 'cbz x0,{AEo}', 'adrp x8,%#x' % (SHADOW_START & ~0xfff), 'add x8,x8,#%#x' % (SHADOW_START & 0xfff), 'str x8,[sp,#0x28]',
-       'add x1,sp,#0x28', 'mov x2,x19', 'bl @0x96d920',
-       ('L', 'AEo'), 'ldr x19,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'pacibsp', 'b @0x7641a4']
-AEB = [x if not isinstance(x, str) else x.replace('{PHG}', '@%#x' % labelsN['PHG']) for x in AEB]
-# BCS (2026-12-14, owner: "the reappearing should fire as soon as the unit attacks, there should be an exit invisibility effect in the
-#  combat view"). Read (main.mem): the battle scene's actions are game::combat classes; vtable slot 5 is the action's start:
-#  ActionApproach 0x107E080 (vtable 0x20433F0; the melee run-up) and ActionAttack 0x107ECC0 (vtable 0x2043440); x0 = the action,
-#  [action+8] = its scene character, [character+0x60] = its slot (0 = the unit that started the fight). The lambda 0x10F7E50 (the
-#  game's own; x0 = closure, [[closure+8]+8] = character) plays 'Btl_Charge_Smoke' on [character+0x178] through 0x10AC180 and
-#  releases the returned handle. BCS: at the start of the first approach / attack of slot 0 while REV is set (BSV showed a Backstab
-#  holder for this fight) and SMK is clear: SMK = 1 and that lambda is called with a closure on the stack whose +8 is the action.
-#  x0-x7 are kept; entry 'pacibsp' redone. AEH then skips its map smoke. Effect choice: Btl_Charge_Smoke is the battle scene's own
-#  smoke; whether its pack is loaded in every fight is NOT traced.
-# 2026-12-14 night: a BCS voice branch (DVF) was tried and removed the same night: Duel never fights (owner: "Duel does not go into
-#  a fight. It only marks the target"), so the voice is played in GR instead (GVC).
-BCB = [('L', 'BCS'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x10]', 'stp x2,x3,[sp,#0x20]', 'stp x4,x5,[sp,#0x30]', 'stp x6,x7,[sp,#0x40]',
-       ] + (['ldr x10,[x0]', 'mov x11,#0xff', 'ldr x13,[x0,#8]', 'cbz x13,{BLa}', 'ldr w11,[x13,#0x60]', ('L', 'BLa'), 'mov x12,#0', 'mov x13,#0', 'mov w9,#0x62', 'bl {LOG}', 'ldp x0,x1,[sp,#0x10]'] if LOGON or DVLOG else []) + [   # TEMPORARY log: FWb vtable, slot
-       'adrp x9,%#x' % GP, 'ldr x10,[x9,#%#x]' % (REV & 0xfff), 'cbz x10,{BCo}', 'ldrb w11,[x9,#%#x]' % (SMK & 0xfff), 'cbnz w11,{BCo}',
-       'ldr x11,[x0,#8]', 'cbz x11,{BCo}', 'ldr w12,[x11,#0x60]', 'cbnz w12,{BCo}', 'ldr x12,[x11,#0x178]', 'cbz x12,{BCo}',
-       'mov w11,#1', 'strb w11,[x9,#%#x]' % (SMK & 0xfff), 'str x0,[sp,#0x58]', 'add x0,sp,#0x50', 'bl @0x10f7e50',
-       ('L', 'BCo'), 'ldp x6,x7,[sp,#0x40]', 'ldp x4,x5,[sp,#0x30]', 'ldp x2,x3,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'ret',
-       ('L', 'BCA'), 'stp x29,x30,[sp,#-0x10]!', 'bl {BCS}', 'ldp x29,x30,[sp],#0x10', 'pacibsp', 'b @0x107e084',
-       ('L', 'BCT'), 'stp x29,x30,[sp,#-0x10]!', 'bl {BCS}', 'ldp x29,x30,[sp],#0x10', 'pacibsp', 'b @0x107ecc4']
+# AEH clears the reveal even on skipped combat. No post-combat map effect.
+AEB = [('L','AEH'),'stp x29,x30,[sp,#-0x20]!','stp x0,x1,[sp,#0x10]',
+       'adrp x8,0x220d000','ldr x0,[x8,#0x168]','cbz x0,{AEo}','add x0,x0,#8',
+       'ldrb w9,[x0]','cbz w9,{AEo}','bl @0x6ec380','adrp x9,%#x' % GP,
+       'ldr x8,[x9,#%#x]' % (REV & 4095),'cmp x8,x0','b.ne {AEo}',
+       'str xzr,[x9,#%#x]' % (REV & 4095),'strb wzr,[x9,#%#x]' % (SMK & 4095),
+       ('L','AEo'),'ldp x0,x1,[sp,#0x10]','ldp x29,x30,[sp],#0x20','pacibsp','b @0x7641a4']
+# Slot 0 only. Keep it hidden until Approach or Attack, then ramp the
+# model alpha over 16 character updates. 1087000 checks the weak handle
+# and 1087124 sets alpha on this same model. Never call the map fader here.
+chk(0x1086afc,'bl #0x1089530')
+chk(0x1087124,'bl #0x10a3380')
+BCB = [('L','BCS'),'adrp x9,%#x' % GP,'ldr x10,[x9,#%#x]' % (REV & 4095),'cbz x10,{BCo}',
+       'ldrb w10,[x9,#%#x]' % (SMK & 4095),'cbnz w10,{BCo}',
+       'ldr x11,[x0,#8]','cbz x11,{BCo}','ldr w12,[x11,#0x60]','cbnz w12,{BCo}',
+       'mov w10,#1','strb w10,[x9,#%#x]' % (SMK & 4095),('L','BCo'),'ret',
+       ('L','BCA'),'stp x29,x30,[sp,#-0x10]!','bl {BCS}','ldp x29,x30,[sp],#0x10','pacibsp','b @0x107e084',
+       ('L','BCT'),'stp x29,x30,[sp,#-0x10]!','bl {BCS}','ldp x29,x30,[sp],#0x10','pacibsp','b @0x107ecc4']
+BFB = [('L','BFRAME'),'adrp x9,%#x' % GP,'ldr x10,[x9,#%#x]' % (REV & 4095),'cbz x10,{BFout}',
+       'ldr w10,[x19,#0x60]','cbnz w10,{BFout}','ldrb w10,[x9,#%#x]' % (SMK & 4095),
+       'cmp w10,#17','b.hs {BFout}','ldr x11,[x19,#0x328]','cbz x11,{BFout}',
+       'ldp x12,x13,[x11,#0x50]','cbz x12,{BFout}','cbz x13,{BFout}',
+       'ldr x12,[x12,#8]','cmn x12,#1','b.eq {BFout}',
+       'ucvtf s0,w10,#4','cbz w10,{BFapply}',
+       'add w10,w10,#1','strb w10,[x9,#%#x]' % (SMK & 4095),
+       ('L','BFapply'),'stp x0,x30,[sp,#-0x10]!','mov x0,x13','mov w1,wzr','bl @0x10a3380',
+       'ldp x0,x30,[sp],#0x10',('L','BFout'),'b @0x1089530']
 HPB, SDB = [[x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in B_] for B_ in (HPB, SDB)]
 # UAH (2026-12-14, owner: "using fortuna's blessing to rewind turns make the unit visible to the player again (the effect still
 #  there)"). Read (main.mem): UnitActor::UpdateAlpha 0x821240 runs while bit 3 of [unit+0x14] is set and puts the fader's value on the
@@ -1117,7 +1112,23 @@ UAB = [('L', 'UAH'), 'stp x29,x30,[sp,#-0x20]!', 'str x0,[sp,#0x10]', 'mov x0,x1
        'ldrb w8,[x19,#0x828]', 'cbz w8,{UCo}', 'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {UCo}'] + army(22, 19) + [
        'cbnz w22,{UCo}'] + _hdS(BSE_N, 1) + ['cbz w1,{UCo}', 'mov x0,x19', 'bl {HSN}', 'and w20,w0,#1', ('L', 'UCo'), 'mov w0,w20'] + _E
 UAB = [x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in UAB]
-for _B in ((PHB, STB, HPB, SDB, AEB, BCB) if DVLOG else (PHB, STB, HPB, SDB, AEB, BCB, UAB)):   # --dvlog (TEMPORARY): no UAB, for gap room   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
+def place_small(block):
+    for cluster in _ZC0:
+        g = fwsw.make_gaps2(gapasm)(0, 0)
+        g.G = [a for a in cluster if not any(a <= x < a+4*_ZCAP0[a] for x in code0)]
+        g.cap, g.i = _ZCAP0, 0
+        try:
+            names, words = g.assemble(far(block))
+        except IndexError:
+            continue
+        assert not words.keys() & code0.keys()
+        code0.update(words)
+        labelsN.update(names)
+        return
+    raise ValueError(block[0])
+place_small(BCB)
+place_small(BFB)
+for _B in ((PHB, STB, HPB, SDB, AEB) if DVLOG else (PHB, STB, HPB, SDB, AEB, UAB)):   # --dvlog (TEMPORARY): no UAB, for gap room   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
     _B = far(_B)
     if LOGON or DVLOG: _B = _f(_B)
     codeP = None
@@ -1268,7 +1279,7 @@ code[0xf9d9e0] = b(0xf9d9e0, labelsN['HPR'], False)   # 2026-12-14 Backstab: the
 chk(0x80db88, 'ldr x0, [x19, #0x20]'); chk(0x80db84, 'b.le #0x80dbac'); assert cover(0x80db88) is None
 code[0x80db88] = b(0x80db88, labelsN['SHD'], False)   # 2026-12-14 Backstab: no ground shadow for the player's hidden unit
 chk(0x7641a0, 'pacibsp'); chk(0x7641a4, 'sub sp, sp, #0xc0'); assert cover(0x7641a0) is None
-code[0x7641a0] = b(0x7641a0, labelsN['AEH'], False)   # 2026-12-14 Backstab: reappear effect when the revealing action ends
+code[0x7641a0] = b(0x7641a0, labelsN['AEH'], False)   # Backstab cleanup only
 chk(0x107e080, 'pacibsp'); chk(0x107e084, 'sub sp, sp, #0x80'); chk(0x107ecc0, 'pacibsp'); chk(0x107ecc4, 'sub sp, sp, #0xb0')
 chk(0x10f7e68, 'adrp x1, #0x1b33000'); chk(0x10f7e7c, 'bl #0x10ac180'); assert mem[0x1b3379f:0x1b3379f + 17] == b'Btl_Charge_Smoke\0'
 assert struct.unpack_from('<Q', mem, 0x20433f0 + 0x10 + 5 * 8)[0] == 0x107e080 and struct.unpack_from('<Q', mem, 0x2043440 + 0x10 + 5 * 8)[0] == 0x107ecc0
@@ -1283,7 +1294,9 @@ if DVLOG:   # TEMPORARY Eden-only log build: FWG = map gesture 0x7BAE60(seq, uni
            'bl @%#x' % labels0['LOG'], 'ldp x29,x30,[sp],#0x10', 'cbnz x1,{DLs2}', 'b @0x7ae998', ('L', 'DLs2'), 'b @0x7ae864']
     _lD, _cD = GA0.assemble(_DL); assert not set(_cD) & set(code); code.update(_cD)
     code[0x7bae60] = b(0x7bae60, _lD['DLG'], False); code[0x7ae860] = b(0x7ae860, _lD['DLS'], False)
-code[0x107e080] = b(0x107e080, labelsN['BCA'], False); code[0x107ecc0] = b(0x107ecc0, labelsN['BCT'], False)   # 2026-12-14 Backstab: smoke in the battle scene
+code[0x107e080] = b(0x107e080, labelsN['BCA'], False); code[0x107ecc0] = b(0x107ecc0, labelsN['BCT'], False)   # Start reveal once
+assert cover(0x1086afc) is None
+code[0x1086afc] = b(0x1086afc, labelsN['BFRAME'], True)
 code[0x7634b4] = b(0x7634b4, labelsN['SQ1'], False); code[0x76351c] = b(0x76351c, labelsN['SQ2'], False)   # 2026-12-13 Soar parent
 chk(0x79770c, 'bl #0x7a6970'); chk(0x797970, 'ldr x8, [x27, #0x38]'); assert cover(0x79770c) is None and cover(0x797970) is None
 code[0x79770c] = b(0x79770c, labelsN['DWD'], True)   # 2026-12-13 Dual Wield: the 2nd / 4th strike's damage with the tome
