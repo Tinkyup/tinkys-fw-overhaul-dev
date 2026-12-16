@@ -14547,3 +14547,6 @@ Backup 29e2595 and p1rec/bak_repairspeed. Run python3 animtool/repair_speed.py a
 
 ### Protect block damage (approved)
 Backup 7581569. p1rec/duel_code.py GH calls GBdamage for live marked guards. 79F444/79F8C8 normal damage uses 7A5290 and guard snapshot Def B0 or Res C0 via 7A4280 plus DE/F0 or E0/F2 and packed modifiers. Evaluate on private stack with 7A6970, keeping damage modifiers, fixed damage, rounded-up half and 1 HP floor. Missing snapshots and special paths retain native result. Forecast/AI unchanged. Rebuilt duel_code.py, dw_spell_code.py, skill_limit_code.py with --check and combat_check.py. Local ARM64 guard_stats.py (stubbed attack and type helpers) passed physical, magic, modifiers, fixed defense and fallbacks. Untested in game.
+
+### Goliath War Cry (approved)
+p1rec/personal_commands.py after joingear_1214.py and credna_repair.py. Backup 8fa08c8 and bak_personal_commands/Person.bin. Add SID_FW_鬨の声 to playable PID_ゴライアス field 17 only, keeping the existing once-per-map marker and ordinary targeting. All cells checked against backup, two passes. Untested in game.

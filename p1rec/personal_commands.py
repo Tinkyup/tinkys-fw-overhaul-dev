@@ -4,6 +4,7 @@ from shutil import copy2
 from pathcmd3_common import G, SK
 
 COMMANDS = {
+    'PID_ゴライアス': ('Gol', 'SID_FW_鬨の声', 'WarCry'),
     'PID_ウルタンド': ('Hur', 'SID_FW_祈り', 'Pray'),
     'PID_ベルトラン': ('Bel', 'SID_FW_決闘', 'Duel'),
     'PID_グラディウス': ('Gra', 'SID_FW_決闘', 'Duel'),
