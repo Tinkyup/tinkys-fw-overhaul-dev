@@ -133,7 +133,8 @@ BACK = 3.5
 #  (Eden log FWH = model node x, z: on ORIG within 0.6 s, 24 fights). Now the ally goes 4.0 back and 1.0 to the side, so the guard
 #  stays between the two on screen while a melee counter still passes beside him. Previous version shield_scene_code.before_side1.py.
 SIDE = 1.0
-BACK = 4.0
+# Keep the block inside the opening shot when the camera follows the ally.
+BACK = 2.0
 RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp s25,#0.0', 'b.le {RT1}', 'fneg s26,s26', ('L', 'RT1'),
        'fmul s27,s16,s22', 'fmadd s27,s17,s23,s27', 'fmul s27,s27,s26', 'fmov s28,#%s' % ARC, 'fcmp s27,#0.0', 'b.le {RT2}', 'fneg s28,s28', ('L', 'RT2'),
        'adrp x9,%#x' % (ARCG & ~0xfff), 'str s28,[x9,#%#x]' % (ARCG & 0xfff)]   # s16/s17 = d (ally - guard), s22/s23 = u; out: s26 = S, ARCG
@@ -353,10 +354,11 @@ def FFOE():   # x16 = character (slot 2 / 3): facing = unit vector to the opposi
             'ldp s19,s20,[x12,#0x28]', 'ldp s21,s22,[x16,#0x28]', 'fsub s19,s19,s21', 'fsub s20,s20,s22', 'fmul s21,s19,s19', 'fmadd s21,s20,s20,s21',
             'fsqrt s21,s21', 'fmov s22,#0.125', 'fcmp s21,s22', 'b.lt {%s}' % L, 'fdiv s19,s19,s21', 'fdiv s20,s20,s21', 'stp s19,s20,[x16,#0x30]', ('L', L)]
 _al = [0]
-def ALLY():   # s16 = this frame's d|p|: the pinned ally slides by its offset x d|p| (position and pin); uses x9, x10, s17-s20
+def ALLY():   # Original tile plus progress times the slide, even if the map reset the node.
     _al[0] += 1; L = 'AL%d' % _al[0]
     return ['adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'ldr x10,[x9,#8]', 'cbz x10,{%s}' % L,
-            'ldp s17,s18,[x10,#0x28]', 'ldp s19,s20,[x9,#0x10]', 'fmadd s17,s19,s16,s17', 'fmadd s18,s20,s16,s18', 'stp s17,s18,[x10,#0x28]',
+            'ldp s17,s18,[x9,#0x18]', 'ldp s19,s20,[x9,#0x10]', 'ldr s21,[x0,#0x44]',
+            'fmadd s17,s19,s21,s17', 'fmadd s18,s20,s21,s18', 'stp s17,s18,[x10,#0x28]',
             'stp s17,s18,[x9]', ('L', L)]
 FIXR = ['movz w17,#%#x' % (STEPF & 0xffff), 'movk w17,#%#x,lsl #16' % (STEPF >> 16), 'fmov s17,w17']
 chk(0x1097fc0, 'pacibsp'); chk(0x10893ac, 'bl #0x1097fc0'); chk(0x1089818, 'bl #0x1097fc0'); chk(0x1129d08, 'bl #0x1097fc0'); chk(0x1089ce0, 'stp s2, s0, [x8, #0x30]')
@@ -370,7 +372,10 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]', 'str wzr,[x0,#0x28]'] + (['mov x15,xzr'] if T2 else []) + (HIDE if TB else WALK('c', False, SETF) if TA else WALK('c', True, SETF, T2)) + (['mov x7,x30', 'bl {TCS}', 'mov x30,x7'] if T2 else []) + PLAY(0x33d65cb7, -1.0) + ['b @0x11299ac',
       ('L', 'C0'), 'bl @0x10892a0', 'b @0x11299ac',
       ('L', 'HM')] + MK(MJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % MJ, 'ldr w17,[x16,#0x60]', 'cmp w17,#2', 'b.hs {MGx}', 'b {MA}', ('L', 'MGx'),
-      'ldr s16,[x0,#0x44]', 'fcmp s16,#0.0', 'b.ne {MGo}', 'b {MPL}', ('L', 'MGo')] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + ((['adrp x11,%#x' % (CNT3 & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT3 & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT3 & 0xfff), 'tst w12,#7', 'b.ne {MGq}'] + LG('G', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x0,#0x44]', 'adrp x13,%#x' % (PLG & ~0xfff), 'ldr w13,[x13,#%#x]' % (PLG & 0xfff), 'ldr w9,[x16,#0x60]', 'bfi w13,w9,#8,#8', 'ldr w9,[x0,#0x28]', 'bfi w13,w9,#16,#8']) + [('L', 'MGq'), 'ldr s16,[x0,#0x44]']) if LOGON else []) + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
+      # The per-scene flag owns setup. Native mover fields can still contain
+      # a previous motion when another attack immediately follows a block.
+      'adrp x9,%#x' % (PLG & ~0xfff),'ldr w10,[x9,#%#x]' % (PLG & 0xfff),
+      'ldr s16,[x0,#0x44]','cbnz w10,{MGo}','b {MPL}', ('L', 'MGo'),'fcmp s16,#0.0','b.eq {MJ}'] + ['b {MG}', ('L', 'MJ'), 'b {M0}', ('L', 'MG')] + ((['adrp x11,%#x' % (CNT3 & ~0xfff), 'ldr w12,[x11,#%#x]' % (CNT3 & 0xfff), 'add w12,w12,#1', 'str w12,[x11,#%#x]' % (CNT3 & 0xfff), 'tst w12,#7', 'b.ne {MGq}'] + LG('G', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x0,#0x44]', 'adrp x13,%#x' % (PLG & ~0xfff), 'ldr w13,[x13,#%#x]' % (PLG & 0xfff), 'ldr w9,[x16,#0x60]', 'bfi w13,w9,#8,#8', 'ldr w9,[x0,#0x28]', 'bfi w13,w9,#16,#8']) + [('L', 'MGq'), 'ldr s16,[x0,#0x44]']) if LOGON else []) + (['mov x7,x30', 'bl {TMS}', 'mov x30,x7', 'ldr x16,[x0,#8]', 'ldr s16,[x0,#0x44]'] if T2 else []) + [
       'ldr x17,[x16,#0x50]', 'cbz x17,{MJ}', 'ldr x17,[x16,#0x58]', 'cbz x17,{MJ}', 'ldr x17,[x17,#0x130]', 'ldr s17,[x17,#0x10]'] + HIDS(0x40, 'TC1') + [
       'movz w17,#0xab85', 'movk w17,#0x3c88,lsl #16', 'fmov s18,w17', 'fmul s17,s17,s18', 'fmov s18,#8.0', 'fmul s17,s17,s18',
       'fcmp s16,#0.0', 'b.lt {MN}',
@@ -384,10 +389,11 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
       'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MFe}', 'b.ne {MF3}',
       # 2026-12-13 pre-place step done before the guard action started: hold the guard pose, no mover state 3
-      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + POS + ['bl {ALLYS}', 'bl {FFOES}'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
-      ('L', 'MF3'), 'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff), 'bl {ALLYS}', 'bl {FFOES}',
+      'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ['bl {StepToBlock}', 'bl {ALLYS}', 'bl {FFOES}'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
+      ('L', 'MF3'), 'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff), 'bl {StepToBlock}', 'bl {ALLYS}', 'bl {FFOES}', 'mov w17,#3',
+      'str w17,[x0,#0x28]'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
       ('L', 'MFe'), 'mov w17,#3', 'str w17,[x0,#0x28]'] + HIDS(0x28, 'TC2') + POS + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
-      ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MP}', 'bl {ALLYS}', 'b {MP}',
+      ('L', 'MS'), 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MP}', 'bl {ALLYS}', 'bl {StepToBlock}', 'b @0x108964c',
       ('L', 'MN'), 'fmov s18,#-1.0', 'fcmp s16,s18', 'b.ne {MNa}'] + FACE(True) + ['movz w17,#0xbe77', 'movk w17,#0xbf7f,lsl #16', 'str w17,[x0,#0x44]'] + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',
       ('L', 'MNa')] + FIXR + [ 'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,#0.0', 'b.lt {MN1}', 'str wzr,[x0,#0x44]', 'fmov s16,s21'] + POS + WALK('m', True, CLRF) + FACE(False) + PLAY(0x0723d4b8, 0.5) + ['b @0x108964c',
       ('L', 'MN1'), 'str s16,[x0,#0x44]', 'fsub s16,s21,s16',
@@ -451,6 +457,16 @@ HOLD = [('L', 'HoldGuard'), 'ldr x16,[x19,#8]', 'ldr w17,[x16,#0x60]',
 chk(0x10897ec,'ldr w8, [x0, #0x78]')
 chk(0x1129c00,'ldr w8, [x21, #0x288]')
 chk(0x108964c,'ldr x19, [sp, #0x10]')
+# Absolute quadratic arc from the guard's initial tile to ORIG. Native
+# movement must not apply a second displacement after this frame.
+STEPBLOCK = [('L','StepToBlock'),'adrp x9,%#x' % (ORIG & ~0xfff),
+         'add x9,x9,#%#x' % (ORIG & 0xfff),'ldp s17,s18,[x9]',
+         'ldp s19,s20,[x0,#0x48]','ldr s21,[x0,#0x44]','fmov s22,#1.0',
+         'fsub s22,s22,s21','fmsub s17,s19,s22,s17','fmsub s18,s20,s22,s18',
+         'fmul s22,s22,s21','fmov s23,#4.0','fmul s22,s22,s23',
+         'adrp x9,%#x' % (ARCG & ~0xfff),'ldr s23,[x9,#%#x]' % (ARCG & 0xfff),
+         'fmul s22,s22,s23','fmsub s17,s20,s22,s17','fmadd s18,s19,s22,s18',
+         'stp s17,s18,[x16,#0x28]','ret']
 HOLD += [('L','HoldMover'),'ldr w8,[x0,#0x28]','cbz w8,{HoldMotion}',
          'cmp w8,#3','mov w9,#3','csel w9,wzr,w9,eq','str w9,[x0,#0x28]',
          'str wzr,[x0,#0x40]','str wzr,[x0,#0x2c]',
@@ -521,7 +537,7 @@ chk(0x108e3bc, 'ldp x8, x19, [x21, #8]'); chk(0x108e3d0, 'ldr w20, [x8, #0x70]')
 HUD = [('L', 'HHU'), 'ldr w9,[x8,#0x74]', 'ldrb w8,[x8,#0x70]', 'and w9,w9,#0x80000000', 'cbz w9,{HUo}', 'and w8,w8,#0xffffffbf', ('L', 'HUo'), 'b @0x108dce8',
        ('L', 'HHS'), 'ldr x9,[x21,#8]', 'ldr w9,[x9,#0x74]', 'and w9,w9,#0x80000000', 'cbz w9,{HHo}', 'and w20,w20,#0xffffffbf', ('L', 'HHo'), 'ldr w9,[x1,#8]', 'b @0x108e45c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
-GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
+GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG + STEPBLOCK)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
 C3 = [t.replace('{HIDEW}', '@%#x' % labels6['HIDEW']) if isinstance(t, str) else t for t in C3]
 if LOGON:   # 2026-12-14 night TEMPORARY Eden-only log build: LOG / HEX in the zero page padding after the text segment (0x1A452F0..0x1A46000,
     #  as duel_code.py --dvlog; Eden maps the whole page). Never ship (ObeliskChamber not checked); 0x1500000.. has no room for it.
@@ -593,6 +609,7 @@ face_labels, face_code = GA5.assemble(FACING)
 assert face_code.keys().isdisjoint(code5)
 code5.update(face_code)
 hold_labels, hold_code = fwsw.make_gaps2(gapasm)(0x1800000, 0x18ff000).assemble(HOLD)
+C2 = ['bl @%#x' % labels6['StepToBlock'] if t == 'bl {StepToBlock}' else t for t in C2]
 C2 = ['b @%#x' % hold_labels['HoldMover'] if t == 'b {HoldMover}' else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
 C = ['b @%#x' % hold_labels['HoldGuard'] if t == 'b {HoldGuard}' else t for t in C]
