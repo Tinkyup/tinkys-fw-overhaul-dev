@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul
 
-**Version: 2.0.0a**
+**Version: 2.0.0b**
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Dozens of story characters become recruitable, all eight Flame Lords join as main lords in Part 3, and enemies scale with your army.
 
@@ -97,7 +97,7 @@ New in 2.0.0. Each class path gets its own command in the unit menu.
 | **Soar** | Wing Soldier, Celestial Trooper, Badhbh Cath | The unit flies high. Foes can't target it until its next phase, and it can't counter meanwhile. |
 | **Rev Up** | Armored Ornius Rider, Bardinger, Orichaldia, The Cavalier, Light Cavalry | Spd x1.25 and Mov +1 until the unit attacks. That attack gets Atk +1 for each space moved that turn. |
 | **Bau Cry** | Dragoon, Bau Lord | Confusion (no counterattacks) on foes in a cone in front of the unit. Trigger % = Str. |
-| **Dual Wield** | Caladrius, High Savant | Pick a weapon to equip, then a tome. On its next attack the unit strikes with the weapon, then casts that tome (1 use per cast). |
+| **Dual Wield** | Caladrius, High Savant | Equip a weapon and choose a black or white attack spell. On its next attack the unit strikes with the weapon, then casts the spell (1 use per cast). |
 
 Backstab, Rev Up and Dual Wield last until the unit attacks with them, and can't be used again before that.
 
