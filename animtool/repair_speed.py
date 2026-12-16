@@ -1,0 +1,63 @@
+"""Double Repair playback after repair_forge_signals.py, preserving all pose samples."""
+from pathlib import Path
+import re
+import shutil
+import struct
+import zstandard
+from bfres import ext_files, fskas, load, u32
+
+ROOT = Path(__file__).resolve().parents[1]
+AB = ROOT / 'out143/04007EF01F8AE000/Mods/romfs/Animation/AB'
+BACKUP = ROOT / 'p1rec/bak_repairspeed'
+BACKUP.mkdir(exist_ok=True)
+
+
+def retime(path):
+    original = BACKUP / path.name
+    if not original.exists():
+        shutil.copyfile(path, original)
+    source = load(original)
+    data = bytearray(source)
+    anim, = fskas(source)
+    curves = [c for bone in anim.bones for c in bone.curves]
+    assert u32(source, anim.o + 0x40) == 400 and u32(source, anim.o + 0x44) == len(curves) > 0
+    assert u32(source, anim.o + 0x48) == len(curves) * 4 * 408
+    struct.pack_into('<I', data, anim.o + 0x40, 200)
+    struct.pack_into('<I', data, anim.o + 0x48, len(curves) * 4 * 208)
+    # The forge generator uses float frame indices and normalized cubic coefficients.
+    for c in curves:
+        assert (c.flags, c.start, c.end, c.nkeys) == (0, 0, 400, 401)
+        assert struct.unpack_from('<401f', source, c.frames_off) == tuple(range(401))
+        struct.pack_into('<401f', data, c.frames_off, *(i / 2 for i in range(401)))
+        struct.pack_into('<f', data, c.o + 0x1c, 200)
+    slot, off, size = [(s, o, n) for s, o, n in ext_files(source) if b'm_duration' in source[o:o+n]][0]
+    text = source[off:off+size]
+    # Duplicate Signal_Sound etc. keys are intentional. Never round-trip through a dict.
+    assert text.count(b'"m_duration":400') == 1
+    text = text.replace(b'"m_duration":400', b'"m_duration":200')
+    text = re.sub(rb'"Frame":([0-9.]+)', lambda m: b'"Frame":%g' % (float(m[1]) / 2), text)
+    hits = re.findall(rb'"Frame":([0-9.]+),"Label":"SE_EVT_Weapon_Forge_Add"', text)
+    assert len(hits) == 3 and hits == re.findall(rb'"Frame":([0-9.]+),"Particle":', text)
+    assert all(0 <= float(v) <= 200 for v in re.findall(rb'"Frame":([0-9.]+)', text))
+    assert data[off:off+size] == source[off:off+size] and not data[off+size]
+    room = size
+    while off + room < len(data) and not data[off+room]:
+        room += 1
+    assert len(text) < room
+    data[off:off+room] = text.ljust(room, b'\0')
+    struct.pack_into('<I', data, slot+8, len(text))
+    for c in curves:
+        keys = slice(c.keys_off, c.keys_off + 16*c.nkeys)
+        assert data[keys] == source[keys]
+    assert len(data) == len(source) and u32(data, fskas(data)[0].o + 0x40) == 200
+    current = load(path)
+    assert current in (source, data), 'Unexpected clip changes since backup'
+    if current != data:
+        path.write_bytes(zstandard.ZstdCompressor(level=19).compress(data))
+    assert load(path) == data
+    print(path.name, len(curves), 'curves, hits', hits, 'changed bytes', sum(x != y for x,y in zip(source,data)), 'rewritten', current != data)
+
+
+if __name__ == '__main__':
+    for sex in 'MF':
+        retime(AB / f'342{sex}A/W3/AB_342{sex}A_W3_Dance.bfres.zst')
