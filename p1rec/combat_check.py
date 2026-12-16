@@ -6,7 +6,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 HOOKS = {
-    'duel': (0x794a84, 0x76bed0, 0x79770c, 0x1868330, 0x6c9898, 0x1086afc, 0x107e080, 0x107ecc0, 0x7641a0),
+    'duel': (0x794a84, 0x76bed0, 0x79770c, 0x1868330, 0x6c9898, 0x1086afc, 0x107e080, 0x107ecc0, 0x7641a0, 0x15f4ff0, 0x15f4ce0, 0x15f3ef4, 0x15f8254, 0x15f8714,
+             0x15f3c68, 0x15f3cc8, 0x15f3d38, 0x15f3da4, 0x15f3e10, 0x15f3e7c),
     'dwspell': (0x7ec5ac,),
     'shieldscene': (0x1086ae8, 0x1089540, 0x11299a8, 0x1128e34, 0x1129124),
     'repairhammer': (0x7baf38, 0x820c6c),
@@ -59,13 +60,14 @@ def check(root):
     if not {0xa9047fe8, 0xa903ffec} <= spell:  # stp x8/x12, xzr, [sp,#64/56]
         raise ValueError('Incomplete Dual Wield lookup keys')
     # Each attack_magic expansion subtracts 0x105 from the kind/purpose pair.
-    # Grant, remembered slot, strike, forecast, spend, animation, both picker
-    # checks, plus the separate look hook must agree.
-    for owner, expected in [('duel', 8), ('dwspell', 1)]:
+    # Both strike types, weapon pairing restriction, and the look filter.
+    if 0x15f3bd8 in records:
+        raise ValueError('Dual Wield must retain both inventory lists')
+    for owner, expected in [('duel', 3), ('dwspell', 2)]:
         words = (int.from_bytes(records[a], 'little') for a in owned[owner])
         if sum(w & 0xfffffc00 == 0x51041400 for w in words) != expected:
             raise ValueError(f'{owner}: check Dual Wield attack magic filters')
-    print('combat hooks and selected-tome lookup: ok')
+    print('combat hooks and follow-up item lookup: ok')
 
 
 if __name__ == '__main__':

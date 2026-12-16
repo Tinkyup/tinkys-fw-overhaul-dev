@@ -93,11 +93,11 @@ New in 2.0.0. Each class path gets its own command in the unit menu.
 | **Repair** | Blacksmith; Credna in any class except while mounted or flying | Restores 10 uses to an adjacent ally's equipped weapon (not magic). |
 | **Energize** | Awakened | Moves up to 5 uses from the unit's equipped magic to an adjacent ally's equipped magic (up to its max). The ally must have magic equipped; the two tomes don't need to match. |
 | **Dance** | Dancer | Now a command of its own in the unit menu. |
-| **Backstab** | Rogue, Ranger, Shadow Seeker, Trickster | The unit vanishes and foes can't target it. Its next attack is a guaranteed critical hit, halves the foe's Spd on hit, and takes the foe's weapon on a kill. |
+| **Backstab** | Rogue, Ranger, Shadow Seeker, Trickster | The unit fades out on the map and foes can't target it. It fades in as combat begins. Its next attack is a guaranteed critical hit, halves the foe's Spd on hit, and takes the foe's weapon on a kill. |
 | **Soar** | Wing Soldier, Celestial Trooper, Badhbh Cath | The unit flies high. Foes can't target it until its next phase, and it can't counter meanwhile. |
 | **Rev Up** | Armored Ornius Rider, Bardinger, Orichaldia, The Cavalier, Light Cavalry | Spd x1.25 and Mov +1 until the unit attacks. That attack gets Atk +1 for each space moved that turn. |
 | **Bau Cry** | Dragoon, Bau Lord | Confusion (no counterattacks) on foes in a cone in front of the unit. Trigger % = Str. |
-| **Dual Wield** | Caladrius, High Savant | Equip a weapon and choose a black or white attack spell. On its next attack the unit strikes with the weapon, then casts the spell (1 use per cast). |
+| **Dual Wield** | Caladrius, High Savant | Choose a weapon and an attack spell in either order, or two different attack spells. The unit uses them in order on its next attack. After a weapon pick, weapons are greyed out. |
 
 Backstab, Rev Up and Dual Wield last until the unit attacks with them, and can't be used again before that.
 

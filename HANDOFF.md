@@ -297,13 +297,9 @@ was in the cloud /tmp and is gone. Re-running in place relies on each script dro
 re-verify that path this session.
 
 **Dual Wield (Caladrius, High Savant), how it works now** (`p1rec/duel_code.py`, comments there quote the owner and main.mem):
-- Pick: weapon, then tome; recorded in DWP (0x22B3FD0, 2 x 16 bytes). DWF (0x22B3D10): bit 0 = Dual Wield fight, bit 1 = the
-  fight's weapon is itself a tome (at range the game equips the tome). DFH sets DWF; DFR finds the weapon as the game's 0x79EE28 does.
-- DWC (hook at ActionAttack 0x107ECE4): per side-0 strike, even count = weapon strike, odd = tome strike. Picks the clip
-  (Attack1/2/C for the weapon, AttackM2 for the tome; left alone when DWF bit 1 is set) and, on the weapon strike, saves
-  {look, spell} in DWX (0x22B3FF0) and clears look+0x2D60 so no spell effect plays; the tome strike puts it back.
-- DWM (0x107E0BC, the strike-prep call to 0x10AF320): same clear / put-back before the actor caches spell and attack mode.
-- `dw_spell_code.py` + `dw_spell_data.py`: the look key FWDW_<tome AID> gives the fight the tome's spell visuals (AssetTable rows).
+- Pick a weapon and attack spell in either order or two distinct attack spells. Both menus show inventory and offensive magic. DWROW and DWDRAW return the same eligibility as DWA. The first item equips normally, with the ID cached at 0x22B3D2C for the second menu. PID_D stores the follow-up ID. DPI returns 30 on missing/exhausted items. No slot swaps. The game's actual combat item still determines the opening strike. Check auto-equipping at range.
+- DWD and PREVIEW use 0x7A4280 before and after substituting the second item. DWU spends the follow-up from the fight log. DWF 1 = weapon then spell, 3 = two spells, 7 = spell then weapon. DWM and DWC use DWEFFECT during preparation and playback. For two spells, DWNAME uses the source AssetTable's FWDW_ rows to compile primary spell names. Rebuild duel_code.py then dw_spell_code.py after changing these rows. DWX saves the scene spell. For a weapon follow-up DWL adds its weapon keys and the equipped spell key.
+- Backstab fades out on activation. BFRAME at 0x1086AFC uses the combat model's alpha for a single 16-update fade from Approach or Attack. AEH only clears state. Keep Answerer's Cry separate. Visually verify both combat changes in game.
 - Logging builds: `python3 duel_code.py --dwlog` prints FWD (DFH), FWC / FWc (DWC before / after: side, clip hash, DWF, SD) to
   Eden's log via svc 0x27. **Never ship a log build.** Clip hashes: Attack1 0x3AF772C9, AttackM1 0x23F6E9EC, AttackM2 0x23F6E9ED.
 
