@@ -1,6 +1,6 @@
 # Tinky's FW Overhaul: dev project
 
-This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE000`, update `131072`). The [pack README](out143/04007EF01F8AE000/README.md) sets the version. The December 16 handoff covers **v2.0.0a WIP**.
+This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE000`, update `131072`). The [pack README](out143/04007EF01F8AE000/README.md) sets the version. The December 16 handoff covers **v2.0.0b**.
 
 - **Start with [HANDOFF.md §12](HANDOFF.md#12-transition-checklist)** and the latest dev log entries. The per-unit Outfit button replaced the global boon. Edit only the main AssetTable. Keep retired builders outside the pack.
 - Full handoff: [HANDOFF.md](HANDOFF.md). It covers the layout, the build steps, how patches are written and the verified game-code addresses.

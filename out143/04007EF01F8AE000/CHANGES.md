@@ -14499,3 +14499,7 @@ Verification follow-up: cry_replay.py (local ARM64 fixture with synthetic adjace
 
 ### 2026-12-16 — 2.0.0b release build
 Owner requested publication of the Answerer's Cry WIP. Release notes in release/changelog_2.0.0b.md compared with v2.0.0a. Updated the README version and Dual Wield description. Source baseline e41487c, backup deliver195/Tinkys FW Overhaul v2.0.0a wip.zip. Build with p1rec/package.sh release. Main IPS 8c362c38232a62ddaa0ba0e45dc87ef1. ARM64 fixture results above. In-game verification pending.
+
+### 2026-12-16 — Released 2.0.0b
+Published https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0b at 02:47:46 UTC. Verified public Latest status and tag at 71d1f2d. Asset Tinkys.FW.Overhaul.v2.0.0b.zip, 580791475 bytes. GitHub and local SHA-256 both 5b0e192d93e79b6d0d466853c57005469595c7a715863ba787e185b4c41788c9.
+p1rec/package.sh release, deliver195/release-2.0.0b.log, four clean format checks, exit 0 and zip integrity passed. Compared all 1129 files with the preceding WIP. Only README.md and CHANGES.md changed. All 47 USen/EUen files matched. ARM64 crash replay and fade_test.py passed. No fresh in-game test or deployment during GitHub publication.

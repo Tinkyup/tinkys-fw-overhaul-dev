@@ -1,9 +1,9 @@
 # Tinky's FW Overhaul — handoff for Claude Code
 
 Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, game update folder `131072`).
-Release baseline [2.0.0a](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0a) is commit `e79fea3`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
+Release baseline [2.0.0b](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0b) is commit `71d1f2d`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
 
-**Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0a WIP** as of 2026-12-16.
+**Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0b** as of 2026-12-16.
 Check the [pack README](out143/04007EF01F8AE000/README.md) for the current version and the
 [dev log](out143/04007EF01F8AE000/CHANGES.md) for the latest script order, backups and test results.
 Read the log before redoing work or ruling something out. Older dated sections and design proposals record earlier builds.
@@ -280,7 +280,7 @@ Each script kept its main-table path. Some also edit other files, so check backu
 
 ## 13. Release snapshot at 2.0.0a (2026-12-15)
 
-> This section describes the December 15 release. For the current WIP, use sections 10–12. The WIP stores the spell choice per roster character. Verify persistence in game after reloading.
+> This section describes the December 15 release. For the current release, use sections 10–12. The WIP stores the spell choice per roster character. Verify persistence in game after reloading.
 
 **Class commands ("path commands", new in 2.0.0).** One command per class path, in Job.bin 戦技スキル (never 所持スキル: a command
 there never reaches the unit menu, see the 12-15 Protect entry). Player-facing table: README "Class commands".
