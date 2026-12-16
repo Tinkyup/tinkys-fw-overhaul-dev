@@ -14446,3 +14446,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 ## 2026-12-16: Stage combat code before replacing the project IPS
 - p1rec/patch_publish.py, exefs/build_varpatches.py and repair_hammer_code.py, duel_code.py, dw_spell_code.py, shield_scene_code.py. Gap search now sees the candidate without first writing a stripped IPS. Commit metadata and IPS after assembly, restore metadata on replacement errors. Backup be58eaf. Script order unchanged.
 - Assembled all four against the current pack without publishing. Duel, spell and shield matched byte for byte. Repair differed only at the five masks widened by skill_limit_code.py. Forced an IPS replacement error on fixtures, verified rollback and successful retry. No game changes.
+
+## 2026-12-16: Protect shares one wait budget for setup and approach
+- p1rec/shield_scene_code.py removes MPL's second counter reset, keeps HK reset at scene creation. Two NOPs preserve all existing branch placements. Backup 4198872 and local deliver195/protect-budget, records bak_shieldscene/written.json.
+- Built twice, IPS fd79d29c, skill_limit_code.py last and --check OK, OC sites clean. Not tested in game. Test right and upper adjacent attacks plus fast-forward.

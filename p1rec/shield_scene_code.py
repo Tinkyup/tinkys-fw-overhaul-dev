@@ -176,9 +176,9 @@ STEPF = 0x3d088889   # 2026-12-13: 1/30 per frame (0.5 s at 60 fps) for the pre-
 #  front action, e.g. ActionApproach) and then its mover (+0x260, 0x1089530, HM). HG at 0x1086AE8: in a marked scene, while the
 #  pre-place step runs (PLG >= 2), the main characters (slot 0 / 1: the foe and the ally) skip their action queues, so the foe's run and
 #  strike start only once the guard is on the spot; their movers, models and the guard (slot 2 / 3) run on. Safety: at most HGMAX
-#  skipped calls per scene (HGC, cleared by MPL), then the queues run again whatever PLG is.
+#  skipped calls per scene (HGC, cleared once by HK), then the queues run again whatever PLG is.
 HGC = 0x22b3d20; assert 0x22b3d08 <= HGC and HGC + 4 <= 0x22b3d30   # free word below duel_code.py's SMK (grep of p1rec/*.py, 2026-12-14)
-HGMAX = 150   # 2 main characters x 75 frames (the step is 30 frames)
+HGMAX = 150   # shared by setup and movement, counted per queue visit
 chk(0x1086ae8, 'add x0, x0, #0x118'); chk(0x1086aec, 'bl #0x10858a0'); chk(0x1086af8, 'add x0, x19, #0x260')
 # Protect: hold both main queues from the first update, including PLG=0
 # before the guard's mover initializes. Only PLG=1 releases them normally.
@@ -413,7 +413,7 @@ C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
       'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'str s16,[x9,#%#x]' % (DIST & 0xfff),
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
-      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff), 'adrp x11,%#x' % (HGC & ~0xfff), 'str wzr,[x11,#%#x]' % (HGC & 0xfff)] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
+      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff), 'nop', 'nop'] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
       'ldp s22,s23,[x16,#0x30]', 'fmsub s20,s26,s23,s20', 'fmadd s21,s26,s22,s21',
       'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + ['bl {HIDEW}'] + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',   # 2026-12-14: run clip for the step in (0.5 s, FIXR in HM)
