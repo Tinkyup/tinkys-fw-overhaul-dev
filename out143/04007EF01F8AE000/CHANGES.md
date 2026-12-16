@@ -14630,3 +14630,7 @@ deliver195/release-2.0.0c-replacement.log, four clean format checks, exit 0, ZIP
 
 ### 2026-12-16 — Ranged Protect clearance
 Backup 5f05d62e, bak_shieldscene/written.json. shield_scene_code.py then skill_limit_code.py and --check, combat_check.py. For initial distances above 6 and a foe in the guard's half-plane, use 6.5 back and 1.5 sideways. Preserve vertical exception and near placement. ARM64 ranged.py 768 matching, 1024 control, vertical.py 96, approach.py 72 and postrun.py passed. Diagonals can close to 4.16 during approach. Untested in game.
+
+### 2026-12-16 — Backstab Attack transition
+Backup f834bdde and bak_duel/written.json and dpi.json. duel_code.py then dw_spell_code.py, skill_limit_code.py then --check, combat_check.py. Removed the immediate map show in BSV at RVS and the REV bypasses in SHW and UAH. Map status stays hidden, combat model starts its 16 steps at Approach or Attack. Move the no-effect map restore to BFIN for living units at results, including skipped animation.
+ARM64 pending.py verified attack preparation, hidden body/markers and 36 alpha paths, reveal.py both entries, exp.py completed/partial/skipped, notice/empty loot and cry_replay passed. Updated local fade_test.py expectation for pending map refresh, then 1200 Attack paths, criticals, Protect and Duel replays passed. Untested in game.

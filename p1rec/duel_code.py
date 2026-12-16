@@ -449,7 +449,7 @@ CF += [('L', 'HASF'), 'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp', 'str w1,[sp,#0x1
 #      redone at the end. Tried first in Eden and never ran for Backstab: 0x7BAF1C in the BMAP-motion player 0x7BAE60, and
 #      0x7B7DE0 after 0x7B7BF0's 0x96D920 call, which commands with 表示 bit 0 skip): SID_FW_隠密 -> fade out with Bmap_BrazeArts_ShadowBladeA_Start; SID_FW_天翔 -> fade out, no extra effect
 #      (the command's own wind effect plays).
-#  BSV(x0 unit): holds SID_[e]FW_隠密[効果] -> shown at once. From RVS (real hostile battles, before the fight is shown) and ATK.
+#  BSV(x0 unit): holds SID_[e]FW_隠密[効果] -> arm combat reveal only. From RVS (real hostile battles, before the fight is shown) and ATK.
 #  FXP(x0 unit, w1 phase army) from PH (each unit's phase start, before the game's status tick): on the map and holding
 #      SID_[e]FW_天翔[効果]: its own army's phase -> fades back in (child of the phase proc kept at PHP; Eden 2026-12-13: by PSS
 #      time the status has already ended, so PSS never saw it), else hidden; holding SID_[e]FW_隠密[効果] -> hidden (also hides the unit
@@ -518,14 +518,14 @@ NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]'
       ('L', 'GVo')] + _E
 NEWF += [('L', 'SQ1'), 'adrp x9,%#x' % GP, 'str x0,[x9,#%#x]' % (SQP & 0xfff), 'adrp x19,0x220d000', 'b @0x7634b8',
          ('L', 'SQ2'), 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (SQP & 0xfff), 'ldp x20,x19,[sp,#0x20]', 'b @0x763520']
-# REV (2026-12-13): the unit BSV last showed for its attack; SHW leaves that one shown. FXP's Backstab hide clears it.
+# REV identifies the pending combat reveal. Map visibility still follows the status.
 REV = 0x22b3fc8; assert REV >= 0x22b3fb0 + 0x18 and REV + 8 <= 0x22b4000 and REV & ~0xfff == GP
 # SMK 0 awaits the first attack, 1..16 reveals the attacker, 17 is
 # finished. Never reset to zero at result apply while REV is live.
 SMK = 0x22b3d30; assert 0x22b3d08 < SMK and SMK + 8 <= 0x22b3d40 and SMK & ~0xfff == GP
 NEWF += [('L', 'BSV')] + _P + ['mov x19,x0', 'cbz x19,{BVo}'] + _hdS(BSE_N, 1) + ['cbz w1,{BVo}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BVo}',
       'adrp x9,%#x' % GP, 'str x19,[x9,#%#x]' % (REV & 0xfff), 'strb wzr,[x9,#%#x]' % (SMK & 0xfff)] + \
-      _fade('xzr', 19, None, 0) + (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + \
+      (['mov w9,#0x62', 'mov x10,#0', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + \
       [('L', 'BVo')] + _E
 # GHOST (2026-12-13, owner: "backstab - if you make unit completely [in]visible it should have some marker so the player still can
 #  select the unit"): after FXP's phase-start hide of a Backstab holder of the player's army (army 0), its model's alpha is set to
@@ -568,9 +568,8 @@ NEWF += [('L', 'FXP')] + _P + ['mov x19,x0', 'mov w20,w1', 'cbz x19,{FXo}', 'ldr
 # Only 0x6C9898 supplies the map unit and duration verified below. The shared
 # fade also receives embedded objects (0x136506C passes object + 0x70).
 # For a hidden holder keep the body hidden instead of scheduling a fade-in.
-# BSV's attacker (REV) and ordinary units retain the native duration in s8.
-SHWB = [('L', 'SHW')] + _P + ['mov x19,x0', 'cbz x19,{BGo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{BGshow}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{BGshow}',
-         'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {BGshow}'] + \
+# Even after Attack is confirmed a Backstab holder stays hidden on the map.
+SHWB = [('L', 'SHW')] + _P + ['mov x19,x0', 'cbz x19,{BGo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{BGshow}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{BGshow}'] + \
         _hdS(BSE_N, 1) + ['cbz w1,{BGshow}', 'mov x0,x19', 'bl {HSN}', 'cbz w0,{BGshow}'] + _phide('BGn') + \
         (['mov w9,#0x68', 'mov x10,#1', 'mov x11,x19', 'mov w12,#0', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [
          'b {BGo}', ('L', 'BGshow'), 'mov x0,x19', 'fmov s0,s8', 'bl @0x820500', ('L', 'BGo')] + _E
@@ -1109,12 +1108,12 @@ HPB, SDB = [[x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labels
 #  done, else the eased value from [unit+0xB4] toward it. _phide keeps the player's hidden unit visible to its markers by putting the
 #  fader at 1.0 and the body at 0 directly, so any later fade toward a value above 0 (the rewind's unit refresh is one; which call it
 #  is was NOT traced) drew the body again. UAH at 0x821304 'fmov s0, s8': when the fade's end value is above 0 and the unit is of the
-#  player's army, holds SID_[e]FW_隠密[効果] and is not REV (BSV's reveal for its attack), s0 = 0 (body stays hidden); else s8 as
+#  player's army, holds SID_[e]FW_隠密[効果] even when the combat reveal is armed, s0 = 0 (body stays hidden); else s8 as
 #  before. Markers still read the fader. Other armies unchanged (their fader itself is at 0).
 UAB = [('L', 'UAH'), 'stp x29,x30,[sp,#-0x20]!', 'str x0,[sp,#0x10]', 'mov x0,x19', 'bl {UAC}', 'mov w9,w0', 'ldr x0,[sp,#0x10]', 'ldp x29,x30,[sp],#0x20',
        'fmov s0,s8', 'cbz w9,{UAo}', 'movi d0,#0', ('L', 'UAo'), 'b @0x821308',
        ('L', 'UAC')] + _P + ['mov x19,x0', 'mov w20,#0', 'ldr s0,[x19,#0xb8]', 'fcmp s0,#0.0', 'b.le {UCo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{UCo}',
-       'ldrb w8,[x19,#0x828]', 'cbz w8,{UCo}', 'adrp x9,%#x' % GP, 'ldr x9,[x9,#%#x]' % (REV & 0xfff), 'cmp x9,x19', 'b.eq {UCo}'] + army(22, 19) + [
+       'ldrb w8,[x19,#0x828]', 'cbz w8,{UCo}'] + army(22, 19) + [
        'cbnz w22,{UCo}'] + _hdS(BSE_N, 1) + ['cbz w1,{UCo}', 'mov x0,x19', 'bl {HSN}', 'and w20,w0,#1', ('L', 'UCo'), 'mov w0,w20'] + _E
 UAB = [x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']) for x in UAB]
 
@@ -1249,6 +1248,8 @@ place_small([('L','BFIN'),'stp x19,x30,[sp,#-0x10]!','mov x19,x0',
     'cmp x8,x19','b.ne {BFdone}',('L','BFvisible'),
     'mov w8,#16','strb w8,[x9,#%#x]' % (SMK & 4095),
     'ldrsh w8,[x19,#0x1ec]','cmp w8,#0','b.le {BFdone}',
+    # Restore the map fader only at results, including skipped combat.
+    ] + _fade('xzr',19,None,0) + [
     'ldr x0,[x19,#0x108]','cbz x0,{BFdone}','mov w1,#1','fmov s0,#1.0','bl @0x10a3380',
     ('L','BFdone'),'ldp x19,x30,[sp],#0x10','ret'])
 CF = ['bl @%#x' % labelsN['BFIN'] if x == 'bl {BFIN}' else x for x in CF]
@@ -1358,7 +1359,7 @@ print('LootQueue',hex(labelsN['LootQueue']),hex(labelsN['LootNotice']))
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 C.insert(C.index(('L','CMs')), 'bl @%#x'%labelsF['LootCapture'])
-print('LootCapture',hex(labelsF['LootCapture']))
+print('LootCapture',hex(labelsF['LootCapture']),'BSV',hex(labelsN['BSV']),'RVS',hex(labelsF['RVS']))
 C[C.index('bl {GBdamage}')] = 'bl @%#x' % labelsN['GBdamage']
 print('GBdamage', hex(labelsN['GBdamage']))
 if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB of gaps
