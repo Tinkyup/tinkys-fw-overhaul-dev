@@ -212,12 +212,35 @@ CV = [('L', 'HV'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x1
  'ldr x11,[x9,#0x340]', 'cbz x11,{HVs}', 'ldrh w12,[x11,#0x20]', 'cbz w12,{HVs}', 'ldr x11,[x11,#0x28]', 'ldr x11,[x11]', 'cbz x11,{HVs}',
  'mov w12,wzr', ('L', 'HVh'), 'ldrb w13,[x11],#1', 'cbz w13,{HVc}', 'lsl w14,w12,#5', 'sub w14,w14,w12', 'add w12,w14,w13', 'b {HVh}',
  ('L', 'HVc'), 'movz w13,#%#x' % (CMD & 0xffff), 'movk w13,#%#x,lsl #16' % (CMD >> 16), 'cmp w12,w13', 'b.eq {HVo}',
- ('L', 'HVs'), 'mov x0,x19', 'mov x1,x20', 'fmov s0,#1.0', 'bl @0x820bc0',
+ # Only these two gestures need the command-scene exception. Keep the
+ # original voice path for all other non-Command Strategy gestures.
+ ('L', 'HVs'), 'sub sp,sp,#0x10'] + mov64(8, fnv('SID_FW_疾走')) + mov64(10, fnv('SID_FW_双持')) + [
+ 'stp x8,x10,[sp]', 'mov x2,sp', 'mov w3,#2', 'mov w0,wzr', 'mov x1,x9', 'bl {OURS}',
+ 'add sp,sp,#0x10', 'mov x1,x20', 'fmov s0,#1.0', 'cbz w0,{HVnormal}', 'mov x0,x19',
+ ('L', 'HVcommand'), 'bl @0x820bc0', 'b {HVo}',
+ ('L', 'HVnormal'), 'mov x0,x19', 'bl @0x820bc0',
  ('L', 'HVo'), 'ldr x20,[sp,#0x30]', 'ldp x9,x19,[sp,#0x20]', 'ldp x0,x1,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40',
  'ldr x8,[x9,#0x358]', 'b @0x7baf3c']
 GA = fwsw.make_gaps2(gapasm)(0x1200000, 0x15ff000); labels, code = GA.assemble(far(C))
-# HV has its own window (0x1200000-0x15ff000 is full; 2026-12-15)
-GV = fwsw.make_gaps2(gapasm)(0xa00000, 0xb00000); lv, cv = GV.assemble(far(CV))
+# HV has its own window from 0xA00000 (0x1200000-0x15ff000 is full; 2026-12-15)
+GV = fwsw.make_gaps2(gapasm)(0xa00000, 0x1a40000)
+GV.G = [a for a in GV.G if a < 0xb00000 or a >= 0x1900000]
+CV = ["bl @%#x" % labels["OURS"] if t == "bl {OURS}" else t for t in CV]
+lv, cv = GV.assemble(far(CV))
+# 0x820BC0 saves LR at sp+0x20 before the scene check. Compare the low
+# 32 bits (PAC in the high bits) with the relocated return PC, including
+# when the next instruction is a gap branch. Leave the busy check intact.
+chk(0x820bc8, 'sub sp, sp, #0x40')
+chk(0x820bd0, 'stp x29, x30, [sp, #0x18]')
+chk(0x820c6c, 'tbnz w8, #7, #0x820c84')
+chk(0x820c7c, 'bl #0x100100')
+retpc = lv['HVcommand'] + 4
+gate, words = GV.assemble(far([('L','HVgate'), 'tst w8,#0x80', 'b.eq {HVplay}',
+    'ldr w9,[sp,#0x20]', 'adrp x10,%#x' % (retpc & ~4095), 'add x10,x10,#%#x' % (retpc & 4095),
+    'cmp w9,w10', 'b.eq {HVplay}', 'b @0x820c84', ('L','HVplay'), 'b @0x820c70']))
+assert not set(words) & set(cv)
+cv.update(words)
+cv[0x820c6c] = b(0x820c6c, gate['HVgate'], False)
 assert not set(cv) & set(code); labels.update(lv); code.update(cv)
 for a in (0x7baf18, 0x7baf38, 0x81fb60, 0x7ec58c, 0x110a340, 0x10afbec): assert cover(a) is None, hex(a)
 code[0x7baf38] = b(0x7baf38, labels['HV'], False)
