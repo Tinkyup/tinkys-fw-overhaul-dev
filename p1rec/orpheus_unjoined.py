@@ -9,14 +9,14 @@ Fix: every row that has the alternative [AID_オルフェウス, !青軍(, Spine
 (, Spine)]: data form, Vision material and the unknown portrait while he has not joined, whatever his army key.
 加入_<name> is the game's per-character joined variable (made at 0x6877xx; vanilla Variable.bin 条件 read 加入_<lord>);
 AssetTable 条件 read variables (vanilla AID_ジェスター). That 加入_オルフェウス resolves in AssetTable 条件 is not verified.
-Both AssetTables; backups bak_orpheusunjoined/; idempotent; run after orpheus_army_key.py."""
+The source AssetTable; backups bak_orpheusunjoined/; idempotent; run after orpheus_army_key.py."""
 import sys, os, struct, shutil
 for q in ('/home/claude', '/home/claude/gd', '/home/claude/work72'): sys.path.insert(0, q)
 from isfile import IsFile
 from isschema import Schema
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_orpheusunjoined/'
-FILES = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+FILES = [R + 'Mods/romfs/GameData/AssetTable.bin']
 ARMY, JOIN = '!青軍', '!加入_オルフェウス'
 def want(c):
     out = list(c)

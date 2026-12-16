@@ -3,7 +3,7 @@ Scored in the cloth model (blendwork/halidle.py) on her shipped Battlemaster bod
 crossings bare / 3 cm tube: Battlemaster AB_378FA 68 / 233 (sleeve flaps Hr_ Ir_, skirt Er_), Brigand AB_314FA 0 / 0 (cloth inside the body 0.6 %);
 the other female axe idles 414FA 0 / 18, 342FA 0 / 10, 021FA 16 / 56, 999FA 24 / 84, 103FA 54 / 97, 344FA 98 / 240.
 AnimSet.bin: new row AB_990FA_W3, clone of AB_992FC_W2 (idle slots only), the four idle slots = 'AB_314FA_W3&'. Attacks / critical stay the Battlemaster's.
-AssetTable.bin (both copies): new last row [AID_ハルヴィン, JID_バトルマスター, 斧] -> AB_990FA_W3 (every outfit; not The Eternal).
+AssetTable.bin: new last row [AID_ハルヴィン, JID_バトルマスター, 斧] -> AB_990FA_W3 (every outfit; not The Eternal).
 All 4 idle slots = the Brigand's (the juggling loop, p1rec/halvin_juggle_idle.py, was dropped on 2026-12-10; don't run it). Run after gilchris_idle.py. Backups bak_halidle/; idempotent; diffs against the backups."""
 import sys, os, shutil
 sys.path[:0] = ['/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/animtool']
@@ -12,8 +12,7 @@ from dump import cell
 from isfile import IsFile
 from transplant import Merger
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_halidle/'; os.makedirs(BK, exist_ok=True)
-F = {'AnimSet.bin': D + 'Mods/romfs/GameData/AnimSet.bin', 'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin',
-     'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+F = {'AnimSet.bin': D + 'Mods/romfs/GameData/AnimSet.bin', 'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 for k, p in F.items():
     if not os.path.exists(BK + k): shutil.copy(p, BK + k)
 NEW, SRC = 'AB_990FA_W3', 'AB_314FA_W3'; IDLE = ('IdleStart', 'IdleLoop', 'IdleDStart', 'IdleDLoop')
@@ -29,7 +28,7 @@ A, B = SK(F['AnimSet.bin']), SK(BK + 'AnimSet.bin'); assert list(A.rows) == list
 print(NEW, {n[j]: A.get(NEW, j) for j in range(len(n)) if A.get(NEW, j) not in (None, '', 0, [], 0.0)})
 COND = [['AID_ハルヴィン', 'JID_バトルマスター', '斧']]
 def rows(T): return [[cell(T.K, T.i['rows'] + T.t['rs'] * r, f) for f in T.F] for r in range(T.i['count'])]
-for k in ('AssetTable.bin', 'AssetTable_timeskip.bin'):
+for k in ('AssetTable.bin',):
     P = F[k]; T = SK(P); R = rows(T); an = [f[0].replace('\n', ' ') for f in T.F].index('アニメ'); rs = T.t['rs']; m = T.i['count']
     if not any(x[0] == COND for x in R):
         tm = next(r for r in range(2853) if R[r][0] and R[r][an] and all(v in (0, None, [], '', 0.0) for j, v in enumerate(R[r]) if j not in (0, an)))

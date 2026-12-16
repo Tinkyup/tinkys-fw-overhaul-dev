@@ -1,5 +1,5 @@
 """AssetTable rows for the mount-only outfit copies of capework/mount_variant.py (owner 2026-12-09, Lysander on the Great Knight,
-Fianna's ribbons on Badhbh Cath). Two new last rows in both AssetTable copies (like gilchris_idle.py):
+Fianna's ribbons on Badhbh Cath). Two new last rows in the source AssetTable (like gilchris_idle.py):
   [AID_フィアナ, デフォルト衣装, JID_バイヴ・カハ] -> 体モデル CD_037q
   [AID_ライサンダー, デフォルト衣装, JID_グレートナイト] -> 体モデル CD_045q
 No Part token here (FWT3 is not allowed in the source tables): make_exclude.py adds '3部' to these two rows in the no-outfits table and
@@ -12,7 +12,7 @@ from dump import cell
 from isfile import IsFile
 from transplant import Merger
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_mountvariant/'; os.makedirs(BK, exist_ok=True)
-F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin', 'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 NEW = [([['AID_フィアナ', 'デフォルト衣装', 'JID_バイヴ・カハ']], 'CD_037q'), ([['AID_ライサンダー', 'デフォルト衣装', 'JID_グレートナイト']], 'CD_045q'),
        ([['AID_ウルタンド', 'デフォルト衣装', 'JID_ホーリーランサー']], 'CD_027q'),   # Ultand as Sentinel (2026-12-09)
        ([['AID_カイ', 'デフォルト衣装', 'JID_飛駝兵'], ['AID_カイ', 'デフォルト衣装', 'JID_騎甲駝兵'], ['AID_カイ', 'デフォルト衣装', 'JID_カラドリオス']], 'CD_017q')]   # Cai on the Ornius classes and Caladrius (2026-12-09)

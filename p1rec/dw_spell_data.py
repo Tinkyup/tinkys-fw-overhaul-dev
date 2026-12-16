@@ -4,7 +4,7 @@ clip's Signal_Shoot through 0x10F23C0 -> 0x10D4C70 slot 2) from the AssetTable f
 +0x2D60). Tomes give it through their own row [[AID_<tome>]] -> 魔法 Magic_<spell>, which only matches when the tome is equipped.
 dw_spell_code.py adds the key 'FWDW_' + the Dual Wield tome's アセットフラグ to the unit's look keys while the unit holds
 SID_[e]FW_双持[効果]. This script adds, for every legacy tome or white attack spell with an アセットフラグ whose last [[AID]]-only row has a 魔法,
-one new last row [['FWDW_<AID>']] -> 魔法 = the same spell (no 武器色, so the weapon keeps its colour), in both AssetTable copies.
+one new last row [['FWDW_<AID>']] -> 魔法 = the same spell (no 武器色, so the weapon keeps its colour), in the source AssetTable.
 A later matching row wins field by field (0x7F1AC0), so these rows override the class's own 魔法 (e.g. WP_Javelin).
 Template: an existing row holding only 条件 and 魔法 (as clothfix_rows.py). Backup bak_dwspell/; idempotent."""
 import sys, os, shutil
@@ -14,7 +14,7 @@ from dump import cell
 from isfile import IsFile
 from transplant import Merger
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_dwspell/'; os.makedirs(BK, exist_ok=True)
-F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin', 'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 I = SK(D + 'Mods/romfs/GameData/Item.bin'); IN = [f[0] for f in I.F]; ki, ai = IN.index('種類'), IN.index('アセットフラグ')
 purpose = IN.index('用途')
 assert (I.F[ki][3], I.F[purpose][3]) == (0x48, 0x49)

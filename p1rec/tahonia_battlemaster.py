@@ -1,5 +1,5 @@
 """Owner 2026-12-08: "move tahonia class ability to battlemaster". Coiled Strike (SID_FW_ucls_タホウニア + SID_[e]FW_ucls_タホウニア):
-class marker (必要スキル, field 30) The Eternal -> Battlemaster; help tag USen / CNzh; AssetTable (main + Timeskip option) row
+class marker (必要スキル, field 30) The Eternal -> Battlemaster; help tag USen / CNzh; AssetTable row
 [AID_タホウニア, JID_ジ・エターナル, 格闘, ...] -> AB_993FA_W5 (running strike on a counter from 2+ spaces) -> JID_バトルマスター.
 Effects unchanged. Backups bak_tahbm/ (first run). Idempotent, edits the current files. Run again after a script that rebuilds
 AssetTable / Skill.bin from an older backup (mars_dragon_data.py, lyrah_dragon_data.py)."""
@@ -9,7 +9,7 @@ from sk import SK
 from dump import cell
 import msbtx
 O = '/home/claude/out143/04007EF01F8AE000/'; R = O + 'Mods/romfs/'; BK = '/home/claude/p1rec/bak_tahbm/'; os.makedirs(BK, exist_ok=True)
-F = {'Skill.bin': R + 'GameData/Skill.bin', 'AssetTable.bin': R + 'GameData/AssetTable.bin', 'AssetTable_ts.bin': O + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin',
+F = {'Skill.bin': R + 'GameData/Skill.bin', 'AssetTable.bin': R + 'GameData/AssetTable.bin',
      'USen_Skill.msbt.zst': R + 'Msg/USen/Skill.msbt.zst', 'CNzh_Skill.msbt.zst': R + 'Msg/CNzh/Skill.msbt.zst'}
 for n, p in F.items():
     if not os.path.exists(BK + n): shutil.copy(p, BK + n)
@@ -28,7 +28,7 @@ for l, (old, new) in TXT.items():
         assert M.texts[i].decode().rstrip('\0') == old + new[len(new.split('】' if l == 'CNzh' else ']')[0]) + 1:], M.texts[i].decode()
         M.texts[i] = t; open(p, 'wb').write(zstandard.ZstdCompressor(level=19).compress(M.encode()))
 def rows(A): return [[cell(A.K, A.i['rows'] + A.t['rs'] * r, f) for f in A.F] for r in range(A.i['count'])]
-for n in ('AssetTable.bin', 'AssetTable_ts.bin'):
+for n in ('AssetTable.bin',):
     A = SK(F[n]); assert A.F[0][:2] == ('条件', 'string[,]') or list(A.F[0][:2]) == ['条件', 'string[,]']
     hit = [r for r, v in enumerate(rows(A)) if v[0] and v[0][0][:1] == ['AID_タホウニア'] and 'AB_993FA_W5' in repr(v)]; assert len(hit) == 1, hit
     a = A.i['rows'] + A.t['rs'] * hit[0]; c = cell(A.K, a, A.F[0]); assert len(c) == 1 and c[0][1] in ('JID_ジ・エターナル', 'JID_バトルマスター')

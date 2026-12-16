@@ -2,7 +2,7 @@
 The set's idle (AB_999MD) twists the torso about 40 degrees to the side while the horse faces the other way, so his long cape (CD_115) slides off the left flank.
 New clips AB_991MD_W1..W3 IdleLoop / IdleStart = the game's clips with five rider bones baked: spine turned by TURN degrees about the vertical (half in Spine1, half
 in Spine2), neck and both upper arms turned back by the same angle, so head, shield and weapon keep their directions. IdleStart ramps the turn in. Horse and events unchanged.
-AnimSet.bin: new rows AB_991MD_W1..3 (those two slots; the low-HP idles = the game's AB_999MD clips). AssetTable.bin (both copies): new last row AID_ギルキルス + 重騎移動 + デフォルト衣装 -> AB_991MD_W#.
+AnimSet.bin: new rows AB_991MD_W1..3 (those two slots; the low-HP idles = the game's AB_999MD clips). AssetTable.bin: new last row AID_ギルキルス + 重騎移動 + デフォルト衣装 -> AB_991MD_W#.
 Run after ludia_idle.py. Backups bak_gilidle/; idempotent; diffs against the backups."""
 import sys, os, shutil, struct
 sys.path[:0] = ['/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/animtool']
@@ -18,8 +18,7 @@ from bake_clip import entry
 from fk import euler
 from verify import verify
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_gilidle/'; os.makedirs(BK, exist_ok=True)
-F = {'AnimSet.bin': D + 'Mods/romfs/GameData/AnimSet.bin', 'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin',
-     'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+F = {'AnimSet.bin': D + 'Mods/romfs/GameData/AnimSet.bin', 'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 for k, p in F.items():
     if not os.path.exists(BK + k): shutil.copy(p, BK + k)
 TURN = {'W1': 21, 'W2': 27, 'W3': 22}; SLOTS = ('IdleLoop', 'IdleStart')
@@ -57,7 +56,7 @@ A, B = SK(F['AnimSet.bin']), SK(BK + 'AnimSet.bin'); assert list(A.rows) == list
 for k in NEW: print(k, {n[j]: A.get(k, j) for j in range(len(n)) if A.get(k, j) not in (None, '', 0, [], 0.0)})
 COND = [['AID_ギルキルス', '重騎移動', 'デフォルト衣装']]
 def rows(T): return [[cell(T.K, T.i['rows'] + T.t['rs'] * r, f) for f in T.F] for r in range(T.i['count'])]
-for k in ('AssetTable.bin', 'AssetTable_timeskip.bin'):
+for k in ('AssetTable.bin',):
     P = F[k]; T = SK(P); R = rows(T); an = [f[0].replace('\n', ' ') for f in T.F].index('アニメ'); rs = T.t['rs']; m = T.i['count']
     if not any(x[0] == COND for x in R):
         tm = next(r for r in range(2853) if R[r][0] and R[r][an] and all(v in (0, None, [], '', 0.0) for j, v in enumerate(R[r]) if j not in (0, an)))

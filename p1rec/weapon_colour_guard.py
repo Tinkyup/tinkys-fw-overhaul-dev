@@ -3,14 +3,14 @@ monster weapons whose material already has ChangeColorR0 (matb of W1_507 giant, 
 with 武器色 0 the code now falls back to the unit's first colour, which would change their look. Every AssetTable row with
 one of those models in 右手 / 左手 and 武器色 == 0 gets 武器色 0x00000001 (bytes R 1, G 0, B 0, A 0: not 0, so the fallback
 is skipped; as close to the old 0 as a non-zero value gets; byte order from the setter 0xBEE6A0 reading [x3]..[x3+3] and
-the temple golems' 0xFFAB8888). Both AssetTables; backups bak_wepcol/asset<n>.bin; idempotent; only those cells differ."""
+the temple golems' 0xFFAB8888). The source AssetTable; backups bak_wepcol/asset<n>.bin; idempotent; only those cells differ."""
 import sys, os, struct, shutil
 for q in ('/home/claude', '/home/claude/gd', '/home/claude/work72'): sys.path.insert(0, q)
 from isfile import IsFile
 from isschema import Schema
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_wepcol/'
-FILES = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+FILES = [R + 'Mods/romfs/GameData/AssetTable.bin']
 MODELS = ('W1_507', 'W1_509L', 'W1_509R', 'W3_510', 'W3_510x')
 os.makedirs(BK, exist_ok=True)
 for n, path in enumerate(FILES):

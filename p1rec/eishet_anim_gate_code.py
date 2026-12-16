@@ -18,7 +18,7 @@ Traced in code (vanilla main.mem):
 - Keys: the set at [0x2219db0] (buckets, index = hash & 0xfff, node {hash, next}); the condition test passes the
   container 0x2219d98 and reads [x1+0x18] (0x7F726C-0x7F7290). Condition atoms are hashed with 0x7AC700 (FNV-1 64 of
   the UTF-8 text, 0 -> ~0; '!' prefix -> negative list, 0x7F420C-0x7F4244). The stub repeats that lookup inline.
-Row found by content: in both AssetTables only row 2223 (as of 2026-12-03) has the list [AB_103FA_W#] (asserted below;
+Row found by content: in the source AssetTable only row 2223 (as of 2026-12-03) has the list [AB_103FA_W#] (asserted below;
 the Iliana named row 5542 has [AB_998FA_W3, AB_414FA_W3, AB_103FA_W3, AB_700FA_W3], which the gate does not touch).
 
 Patch (base IPS, in place, records in bak_gateeishet/written.json): 0x7F21A4 -> b stub. Stub: flag test as the game;
@@ -56,9 +56,9 @@ def fnv(s):
     h = 0xcbf29ce484222325
     for c in s.encode(): h = ((h * 0x100000001b3) & (2 ** 64 - 1)) ^ c
     return h or 2 ** 64 - 1
-# ---- data: the row the gate is for, both AssetTables
+# ---- data: the row the gate is for, the source AssetTable
 ANIM = 'AB_103FA_W#'
-for P in (R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'):
+for P in (R + 'Mods/romfs/GameData/AssetTable.bin',):
     A = SK(P); rs = A.t['rs']; b0 = A.i['rows']; F = A.F
     assert F[0][0] == '条件' and F[11][0] == 'アニメ' and F[11][-1] == 0x80 and F[11][1] == 'string[]', F[11]
     hit = []

@@ -1,6 +1,5 @@
-"""Build the 'exclude' pack (no timeskip outfits in Part 1, no same-outfit-in-every-class lock)
+"""Build the outfit reference tree for the single-pack merge.
 from the 'include' pack. Usage: python3 make_exclude.py <include_dir> <out_dir>
-- drops the "Timeskip looks in Part 1" folder
 - AssetTable.bin = vanilla + every row edit the include pack made on top of the original timeskip file
   (only rows the timeskip file left vanilla; asserts otherwise) + appended rows
 - Person.bin 前期/後期デフォルト兵種 back to vanilla (Fortuna: Unemployed + The Apsaras)
@@ -18,7 +17,6 @@ TSO = glob.glob('/home/claude/ts_orig/**/AssetTable.bin', recursive=True)[0]
 inc, out = sys.argv[1], sys.argv[2]
 if os.path.exists(out): shutil.rmtree(out)
 shutil.copytree(inc, out)
-shutil.rmtree(os.path.join(out, 'Timeskip looks in Part 1'), ignore_errors=True)
 G = os.path.join(out, 'Mods/romfs/GameData/')
 
 rw = lambda Q, r: [cell(Q.K, Q.i['rows'] + Q.t['rs'] * r, f) for f in Q.F]

@@ -6,7 +6,7 @@ own person set: AssetTable row [AID_オルヘル] -> アニメ [AB_021FA_W0, AE_
 (repair.py). Credna's person row [AID_クレール] had only [AE_006M], and the game has no AB_006 AnimSet row.
 Same pattern for Credna:
   - AnimSet.bin: new row AB_006MA_W0 (copy of AB_342MA_W0: 兵種名 鍛冶師男素手, only Dance = AB_342MA_W3_Dance).
-  - AssetTable.bin (both copies: Mods and 'Timeskip looks in Part 1'): the row [[AID_クレール]] アニメ [AE_006M] ->
+  - AssetTable.bin: the row [[AID_クレール]] アニメ [AE_006M] ->
     [AB_006MA_W0, AE_006M], edited in place (Orchel's row is in the same place in the table, after the class rows).
 Tested in Eden before this script (test files built the same way): a unit given Credna's look (Person アセットフラグ AID_クレール),
 The Trident with a lance, makes the hammering motion with the spark streaks during Repair, as a unit with Orchel's look does.
@@ -18,8 +18,7 @@ from sk import SK
 from dump import cell
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_crednahammer/'; os.makedirs(BK, exist_ok=True)
 AN = D + 'Mods/romfs/GameData/AnimSet.bin'
-AT = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin',
-      'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+AT = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 for k, p in [('AnimSet.bin', AN)] + list(AT.items()):
     if not os.path.exists(BK + k): shutil.copy(p, BK + k)
 NEW, SRC, OLD, ANIM = 'AB_006MA_W0', 'AB_342MA_W0', ['AE_006M'], ['AB_006MA_W0', 'AE_006M']

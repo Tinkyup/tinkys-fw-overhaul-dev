@@ -1,7 +1,7 @@
 """Owner 2026-12-01: Orpheus in data form in Dagsion "as long as he reverts back when joined and is normal in combat".
 Why the previous [AID_オルフェウス, 拠点, !デモ] never matched: the condition set for script-placed characters (0x114DAA0)
 adds デモ whenever the scene manager [0x2273900] exists and 拠点 for the hub scene type (0x11B68C0() == 1), so in Dagsion
-デモ is set as well. New conditions (both AssetTable files):
+デモ is set as well. New conditions (the source AssetTable):
   6191 / 6192 (white colours): [AID_オルフェウス, 拠点, !加入_オルフェウス] (+ Spine for 6192)
   6181 (Vision material / footsteps / keyword): [SID_電子兵, !AID_オルフェウス] (the game's data soldiers as before, not
        Orpheus via his hub row flag) and [AID_オルフェウス, 拠点, !加入_オルフェウス].
@@ -12,7 +12,7 @@ sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72'); s
 from sk import SK
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'
-PATHS = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+PATHS = [R + 'Mods/romfs/GameData/AssetTable.bin']
 J = ['AID_オルフェウス', '拠点', '!加入_オルフェウス']
 NEW = {6181: [['SID_電子兵', '!AID_オルフェウス'], J], 6191: [J], 6192: [J + ['Spine']]}
 OLD = {6181: [['SID_電子兵'], ['AID_オルフェウス', '拠点', '!デモ']],

@@ -14,7 +14,7 @@ rebuilds from them.
   Then skill_tiers_fix.py and check_class_abilities.py.
 - Person.bin PID_FW_ライラー 強制スキル: + SID_[e]FW_Lyrah_竜化守り before the display rows.
 - Variable.bin end section: FW_ライラー竜化 (stamp of the check where she transformed, as FW_マーズ竜化), start value 0.
-- AssetTable.bin (main + Timeskip option): rows [JID_ライラー竜_２部] (CD_530) and [JID_ライラー竜_３部] (CD_530x) get the
+- AssetTable.bin: rows [JID_ライラー竜_２部] (CD_530) and [JID_ライラー竜_３部] (CD_530x) get the
   alternatives [JID_FW_ライラー竜, !3部] / [JID_FW_ライラー竜, 3部]; row [AID_ライラー, JID_ライラー竜]... (Lyrah dragon look)
   gets [AID_FW_ライラー, JID_FW_ライラー竜]. No rows added."""
 import sys, os, struct, shutil, subprocess
@@ -26,9 +26,8 @@ from dump import cell
 from transplant import Merger
 R = '/home/claude/out143/04007EF01F8AE000/'; G = R + 'Mods/romfs/GameData/'; BK = '/home/claude/p1rec/bak_lyrahdragon/'
 os.makedirs(BK, exist_ok=True)
-TS = R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'
 FILES = {'Job.bin': G + 'Job.bin', 'Item.bin': G + 'Item.bin', 'Variable.bin': G + 'Variable.bin', 'Skill.bin': G + 'Skill.bin',
-         'Person.bin': G + 'Person.bin', 'AssetTable.bin': G + 'AssetTable.bin', 'AssetTable_ts.bin': TS}
+         'Person.bin': G + 'Person.bin', 'AssetTable.bin': G + 'AssetTable.bin'}
 for n, p in FILES.items():
     if not os.path.exists(BK + n): shutil.copy(p, BK + n)
     shutil.copy(BK + n, p)
@@ -94,7 +93,7 @@ def setcond(K, a, conds):
     struct.pack_into('<HH', K.data, a, len(conds), 16); K.set_ptr(a + 8, ('d', no))
 ADD = {(('JID_ライラー竜_２部',),): [NJ, '!3部'], (('JID_ライラー竜_３部',),): [NJ, '3部'],
        (('AID_ライラー', 'JID_ライラー竜'), ('AID_ライラー', 'AID_ライラー竜'), ('PID_竜化_ライラー',)): ['AID_FW_ライラー', NJ]}
-for P in (G + 'AssetTable.bin', TS):
+for P in (G + 'AssetTable.bin',):
     A = SK(P); n = A.i['count']; rs = A.t['rs']; b0 = A.i['rows']; f0 = A.F[0]; done = []
     before = [[cell(A.K, b0 + rs * r, f) for f in A.F] for r in range(n)]
     for r in range(n):

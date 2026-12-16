@@ -2,7 +2,7 @@
 game's own data soldiers and Katarina / Hannibal get the data look this way).
 - Variable.bin: FW_オルフェウス電子 (end section like FW_周回, not saved), written by orpheus_roam_code.py at every hub load:
   1 while PID_オルフェウス is not on the player side (0x6EC820, mask 0xF1), 0 once he is.
-- AssetTable.bin (both files): the alternative [AID_オルフェウス, 拠点, !加入_オルフェウス] of rows 6181 (keyword SID_電子兵 +
+- AssetTable.bin: the alternative [AID_オルフェウス, 拠点, !加入_オルフェウス] of rows 6181 (keyword SID_電子兵 +
   Vision material / footsteps), 6191 / 6192 (white colours) becomes [AID_オルフェウス, FW_オルフェウス電子] (+ Spine for 6192).
   加入_オルフェウス is no Variable.bin name (vanilla look conditions use Variable.bin names, e.g. 進行_... in row 1639), so the
   old alternative may never have matched. No 拠点 any more: while he is not recruited he is in data form everywhere.
@@ -35,7 +35,7 @@ rowsv = {cell(K, i['rows'] + tt['rs'] * r, Fd[0]): i['rows'] + tt['rs'] * r for 
 a, b = rowsv[VAR], rowsv['FW_周回']
 print(VAR, [cell(K, a, f) for f in Fd][1:] == [cell(K, b, f) for f in Fd][1:], [(f[0], cell(K, a, f)) for f in Fd if cell(K, a, f) not in (0, None, [], '')])
 # ---- AssetTable
-PATHS = [G + 'AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+PATHS = [G + 'AssetTable.bin']
 OLDJ = ['AID_オルフェウス', '拠点', '!加入_オルフェウス']; NEWJ = ['AID_オルフェウス', VAR]
 for n_, P in enumerate(PATHS):
     if not os.path.exists(BK + 'asset%d.bin' % n_): shutil.copy(P, BK + 'asset%d.bin' % n_)

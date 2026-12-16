@@ -8,7 +8,7 @@ his own stats. Data part (code: beckon_code.py part 3). Always from p1rec/bak_ma
   Hit 90 (the game's playable dragon attacks IID_竜化攻撃_*), weight 0, no rank, flags 53 (as the elephant's weapons).
 - Variable.bin (end section, like FW_周回): FW_マーズ竜化 (turns left), FW_マーズ竜化済 (used on this map); also Beckoning's
   FW_誘引I (beckoned unit index) and FW_誘引T (turns left), used by beckon_code.py.
-- AssetTable.bin (main + Timeskip option): row [JID_マーズ竜] (dragon model CD_527 + battle animations) and row
+- AssetTable.bin: row [JID_マーズ竜] (dragon model CD_527 + battle animations) and row
   [AID_マーズ, JID_マーズ竜] (Mars dragon look) get the extra alternative with JID_FW_マーズ竜. No rows added."""
 import sys, os, struct, shutil
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd'): sys.path.insert(0, p)
@@ -18,9 +18,8 @@ from isschema import Schema
 from dump import cell
 from transplant import Merger
 R = '/home/claude/out143/04007EF01F8AE000/'; G = R + 'Mods/romfs/GameData/'; BK = '/home/claude/p1rec/bak_marsdragon/'
-TS = R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'
 FILES = {'Job.bin': G + 'Job.bin', 'Item.bin': G + 'Item.bin', 'Variable.bin': G + 'Variable.bin',
-         'AssetTable.bin': G + 'AssetTable.bin', 'AssetTable_ts.bin': TS}
+         'AssetTable.bin': G + 'AssetTable.bin'}
 for n, p in FILES.items():
     if not os.path.exists(BK + n): shutil.copy(p, BK + n)
     shutil.copy(BK + n, p)
@@ -67,7 +66,7 @@ def setcond(K, a, conds):
         for q, t in enumerate(cl): K.set_ptr(inner + 8 * q, ('s', t))
         struct.pack_into('<HH', K.data, no + 16 * m, len(cl), 8); K.set_ptr(no + 16 * m + 8, ('d', inner))
     struct.pack_into('<HH', K.data, a, len(conds), 16); K.set_ptr(a + 8, ('d', no))
-for P in (G + 'AssetTable.bin', TS):
+for P in (G + 'AssetTable.bin',):
     A = SK(P); n = A.i['count']; rs = A.t['rs']; b0 = A.i['rows']; f0 = A.F[0]; done = []
     before = [[cell(A.K, b0 + rs * r, f) for f in A.F] for r in range(n)]
     for r in range(n):

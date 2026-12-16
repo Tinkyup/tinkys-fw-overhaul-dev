@@ -5,7 +5,7 @@ The stub at 0x6C7014 (class_abil_patch.py) reads only the first skill of the fir
 work. Per pair a new empty marker SID_[e]FW_job_<class>＋<class> goes into 所持スキル (Job field 14) of every Job that has one of the
 classes' own markers (dismounted rows too), and the units' rows ask for it in place of the old marker.
 Lyrah: only her [e] row has a class marker (the other one is her dragon form). Dyan: also SID_[e]FW_王臣[m].
-Tahonia: the AssetTable row of her running strike gets a second group for The Eternal (main + Timeskip option).
+Tahonia: the AssetTable row of her running strike gets a second group for The Eternal.
 Nydine, Twin Tomes: magic uses x2 for black and white (SID_魔法[全]); 配置確率 0xEE on the [e] row marks it for twin_tomes_code.py
 (both magic types usable). Twin Tomes and Supply Line texts: uses do not stack (0x85E9A0 keeps the highest multiplier).
 Help tags name every class. Backups bak_clspair/ (first run); idempotent, edits the current files. Run again after tahonia_battlemaster.py,
@@ -66,7 +66,6 @@ OWN = {'マクシム': ("[Battlemaster/The Eternal] Defeating a foe grants\nAvo+
    '【瓦尔基里姆／圣转神将】黑魔法与白魔法的\n使用次数变为2倍。（不与兵种自身的倍率叠加）\n自己的行动阶段开始时，小幅回复自己的HP。')}
 O = '/home/claude/out143/04007EF01F8AE000/'; R = O + 'Mods/romfs/'; BK = '/home/claude/p1rec/bak_clspair/'; os.makedirs(BK, exist_ok=True)
 F = {'Skill.bin': R + 'GameData/Skill.bin', 'Job.bin': R + 'GameData/Job.bin', 'AssetTable.bin': R + 'GameData/AssetTable.bin',
-     'AssetTable_ts.bin': O + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin',
      'USen_Skill.msbt.zst': R + 'Msg/USen/Skill.msbt.zst', 'CNzh_Skill.msbt.zst': R + 'Msg/CNzh/Skill.msbt.zst'}
 for n, p in F.items():
     if not os.path.exists(BK + n): shutil.copy(p, BK + n)
@@ -125,7 +124,7 @@ for n, (l, f, wd) in enumerate((('USen', wen, 55), ('CNzh', wcn, 24))):
     print(l, 'texts changed', ch)
 # ---- Tahonia
 def rows(A): return [[cell(A.K, A.i['rows'] + A.t['rs'] * r, f) for f in A.F] for r in range(A.i['count'])]
-for n in ('AssetTable.bin', 'AssetTable_ts.bin'):
+for n in ('AssetTable.bin',):
     A = SK(F[n]); hit = [r for r, v in enumerate(rows(A)) if v[0] and v[0][0][:1] == ['AID_タホウニア'] and 'AB_993FA_W5' in repr(v)]; assert len(hit) == 1, hit
     a = A.i['rows'] + A.t['rs'] * hit[0]; c = cell(A.K, a, A.F[0]); w = [[c[0][0], x] + c[0][2:] for x in ('JID_バトルマスター', 'JID_ジ・エターナル')]
     if c != w: A.rows['@'] = a; A.nested('@', 0, w); A.save(F[n])

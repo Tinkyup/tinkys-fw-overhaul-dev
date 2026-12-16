@@ -1,6 +1,6 @@
 """Owner 2026-12-03: Orpheus shows in data form in Dagsion, but his talk portrait is still the normal one; use the game's own
 "unknown Orpheus" portrait (容姿情報 FID_オルフェウス通信: face 162Unknown, voice Orp0, 会話フェイス ノイズ再生 = 1).
-- AssetTable.bin (both files: Mods and 'Timeskip looks in Part 1'): the Orpheus-only data-form row (white colours; 条件
+- AssetTable.bin: the Orpheus-only data-form row (white colours; 条件
   [AID_オルフェウス, SID_電子兵] / [AID_オルフェウス, FW_オルフェウス電子], no Spine) gets 容姿 = オルフェウス通信.
   His normal row (AID_オルフェウス, 容姿 オルフェウス) comes earlier; a later matching row's 容姿 wins, the same way the
   game's own Part 3 rows swap portraits (checked below on the vanilla table).
@@ -34,7 +34,7 @@ base = {row[F_YOSHI]: r for r, row in enumerate(vrows) if row[F_YOSHI] and row[0
 print('vanilla: %d distinct 容姿 values, all have FID_ rows; Part 3 portrait rows %d, e.g.' % (len(vals), len(p3)),
       [(r, c, v, 'base row', base.get(v[:-2])) for r, c, v in p3[:3]])
 
-PATHS = [G + 'AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+PATHS = [G + 'AssetTable.bin']
 for n_, P in enumerate(PATHS):
     b = BK + 'asset%d.bin' % n_
     if not os.path.exists(b): shutil.copy(P, b)

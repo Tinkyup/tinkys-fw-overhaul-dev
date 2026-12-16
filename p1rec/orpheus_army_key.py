@@ -10,7 +10,7 @@ the unit pool holds his unit, else the person's (0x7EFCC0); 0x7EFCC0 and all its
 key. Saves checked: before he joins his unit is not in the pool (Part 1 saves, pools of 0-7); once joined it is, force =
 player -> 青軍. The game itself tests 青軍 in 条件 (row 992 [拠点, 青軍]). Key sets with / without 青軍 hash differently, so
 the look cache (0x7ECE40) cannot reuse a stale result.
-Both AssetTables (Mods/romfs and "Timeskip looks in Part 1"); rows found by content; backups bak_orpheusarmy/ before the
+The source AssetTable; rows found by content; backups bak_orpheusarmy/ before the
 first run; idempotent. Run after orpheus_keyword.py / orpheus_portrait.py / lyrah_newpid.py (they rebuild from older
 backups) and before mount_gate_fix.py is re-run if those are."""
 import sys, os, struct, shutil
@@ -19,7 +19,7 @@ from isfile import IsFile
 from isschema import Schema
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_orpheusarmy/'
-FILES = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+FILES = [R + 'Mods/romfs/GameData/AssetTable.bin']
 OLD, NEW = 'FW_オルフェウス電子', '!青軍'
 os.makedirs(BK, exist_ok=True)
 for n, path in enumerate(FILES):

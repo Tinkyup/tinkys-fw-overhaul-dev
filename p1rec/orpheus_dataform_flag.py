@@ -3,13 +3,13 @@ orpheus_roam_code.py). The join version (orpheus_dataform_join.py) had dropped t
   6191 / 6192: [AID_オルフェウス, SID_電子兵] (+ Spine) as the first alternative, the hub alternative kept;
   6181: [SID_電子兵] (the game's data soldiers and Orpheus with the flag), the hub alternative kept.
 The flag only comes from his own hub row, which only places him before he joins; battles never pass it.
-Both AssetTable files; backups bak_orpheusflag/. Every other row checked unchanged. Idempotent."""
+The source AssetTable; backups bak_orpheusflag/. Every other row checked unchanged. Idempotent."""
 import sys, os, shutil
 sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude/gd')
 from sk import SK
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'
-PATHS = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+PATHS = [R + 'Mods/romfs/GameData/AssetTable.bin']
 J = ['AID_オルフェウス', '拠点', '!加入_オルフェウス']
 OLD = {6181: [['SID_電子兵', '!AID_オルフェウス'], J], 6191: [J], 6192: [J + ['Spine']]}
 NEW = {6181: [['SID_電子兵'], J], 6191: [['AID_オルフェウス', 'SID_電子兵'], J], 6192: [['AID_オルフェウス', 'SID_電子兵', 'Spine'], J + ['Spine']]}

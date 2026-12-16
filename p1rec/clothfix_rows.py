@@ -1,5 +1,5 @@
 """AssetTable rows for the Blender-pass outfit copies of capework/clothfix.py (owner 2026-12-09: all units in their current class and
-paired classes). For each copy in blendwork/fixes.json, one new last row per class in both AssetTable copies:
+paired classes). For each copy in blendwork/fixes.json, one new last row per class in the source AssetTable:
   [AID_<unit>, デフォルト衣装, JID_<class>] -> 体モデル <copy>
 as mount_variant_rows.py (make_exclude.py adds '3部' in the no-outfits table, pack_switch turns it into FWT3). Classes that already wear a
 mount copy are left out (buildfix.py). Backup bak_clothfix/; idempotent. Run after mount_variant_rows.py."""
@@ -10,7 +10,7 @@ from dump import cell
 from isfile import IsFile
 from transplant import Merger
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_clothfix/'; os.makedirs(BK, exist_ok=True)
-F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin', 'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 NEW = [([['AID_' + f['unit'], 'デフォルト衣装', j]], f['new']) for f in json.load(open('/home/claude/blendwork/fixes.json')) for j in f['jids']]
 def rows(T): return [[cell(T.K, T.i['rows'] + T.t['rs'] * r, f) for f in T.F] for r in range(T.i['count'])]
 for k, P in F.items():

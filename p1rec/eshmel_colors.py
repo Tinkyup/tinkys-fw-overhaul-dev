@@ -1,12 +1,12 @@
 """Owner 2026-11-30: Eshmel's outfit (class) colours, AssetTable rows [AID_イシュマール, 男] and [AID_イシュマール, 女]:
 マスク０ (primary) F0F7F9 unchanged; マスク１ (secondary) 607384 -> gold FFD54A (owner: flipped); マスク２ (tertiary) D4DCDC unchanged.
-Both AssetTable.bin files (main, `Timeskip looks in Part 1`). Backups bak_eshcolor/."""
+The source AssetTable. Backups bak_eshcolor/."""
 import sys, os, shutil
 sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude/gd')
 from sk import SK
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'
-FILES = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+FILES = [R + 'Mods/romfs/GameData/AssetTable.bin']
 NEW = {'マスク０': 'f0f7f9ff', 'マスク１': 'ffd54aff', 'マスク２': 'd4dcdcff'}
 OLD = {'マスク０': 'f0f7f9ff', 'マスク１': '607384ff', 'マスク２': 'd4dcdcff'}
 os.makedirs('/home/claude/p1rec/bak_eshcolor', exist_ok=True)

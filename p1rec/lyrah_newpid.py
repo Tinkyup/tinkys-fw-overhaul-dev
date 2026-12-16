@@ -5,17 +5,16 @@ Part 1 and Part 2 to chapter 5) is no longer the same unit. Always starts from t
   roster 91, skills, growths, ranks, RID_ライラー, learn set LID_ライラー) with プロフィール PRF_FW_ライラー and アセットフラグ
   AID_FW_ライラー. PID_ライラー back to the game's own row (every field from the base game's Person.bin).
 - Profile.bin: PRF_FW_ライラー = copy of the Lyrah entry (row PRF_ライラー) with no condition.
-- AssetTable.bin (both files): copies of rows 2210-2213 (Lyrah's own look) with AID_FW_ライラー in place of AID_ライラー,
+- AssetTable.bin: copies of rows 2210-2213 (Lyrah's own look) with AID_FW_ライラー in place of AID_ライラー,
   inserted after row 2217; rows 2214-2217 lose the !SID_[e]FW_Lyrah_veil added earlier (back to the game's rows).
 - Reliance.bin (scout rows, special supports), Facility.bin (perch questions), FacilityScene.bin (facility reaction),
   Situation.bin (Dagsion entry): every PID_ライラー -> PID_FW_ライラー (none of these rows is in the base game).
 - Timeline_Com.bin メインスカウト許可: 'ライラー' -> 'FW_ライラー'. Hub_000.bin row ライラー_FW: PID and !キャラ配置済 key.
 
-WARNING (2026-12-03): DO NOT RE-RUN casually. This script restores Person.bin, both AssetTable.bin files (Mods and
-'Timeskip looks in Part 1') and the other tables above from bak_lyrpid/ (made 2026-12-02, older than later edits), so
+WARNING (2026-12-03): DO NOT RE-RUN casually. This script restores Person.bin, AssetTable.bin and the other tables above from bak_lyrpid/ (made 2026-12-02, older than later edits), so
 every later edit to those files is silently undone. If it is ever re-run, re-run afterwards every script that edited
 those files after 2026-12-02 13:50, at least orpheus_portrait.py and then mount_gate_fix.py (mount_gate_fix.py last:
-orpheus_portrait.py also rebuilds both AssetTables from its own backup bak_orpheusface/). Check CHANGES.md for anything
+orpheus_portrait.py also rebuilds the source AssetTable from its own backup bak_orpheusface/). Check CHANGES.md for anything
 else logged after that time.
 """
 import sys, struct, shutil
@@ -26,7 +25,6 @@ from dump import cell, key
 from addrow import add_row
 from sk import SK
 R = '/home/claude/out143/04007EF01F8AE000/'; G = R + 'Mods/romfs/GameData/'; BK = '/home/claude/p1rec/bak_lyrpid/'
-TS = R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'
 OLD, NEW = 'PID_ライラー', 'PID_FW_ライラー'
 def ld(name): return IsFile(open(BK + name, 'rb').read())
 def rename_strings(K, old, new, labels=True):
@@ -66,9 +64,9 @@ K.set_ptr(o + 48, ('s', 'PRF_FW_ライラー'))
 a = o + 32; K.ptr.pop(a + 8, None); struct.pack_into('<HH', K.data, a, 0, 8); struct.pack_into('<Q', K.data, a + 8, 0)
 struct.pack_into('<H', K.data, o + 0x10, S.inst[0]['count'])
 open(G + 'Profile.bin', 'wb').write(K.encode())
-# ---------------- AssetTable (both files)
+# ---------------- AssetTable
 NEG = '!SID_[e]FW_Lyrah_veil'
-for src, dst in ((BK + 'AssetTable.bin', G + 'AssetTable.bin'), (BK + 'AssetTable_timeskip.bin', TS)):
+for src, dst in ((BK + 'AssetTable.bin', G + 'AssetTable.bin'),):
     A = SK(src); rs = A.t['rs']; b0 = A.i['rows']; cnt = A.i['count']; J = 0
     before = [[cell(A.K, b0 + rs * r, f) for f in A.F] for r in range(cnt)]
     for r in range(2210, 2218): assert 'AID_ライラー' in str(before[r][0]), r

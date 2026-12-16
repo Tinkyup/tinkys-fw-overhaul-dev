@@ -8,7 +8,7 @@ Changes:
 - Variable.bin FW_非周回 (copy of FW_周回 with 初期値 1; written by orpheus_roam_code.py as 1 - FW_周回 at every hub load).
 - Reliance.bin: Solel's and Lyrah's スカウト終了フラグ -> [FW_非周回] (set = Not Recruitable): recruitable only while the
   NG+ test holds (Elite Enemies + Clear Data Carry-Over ON, a route clear), wherever she is talked to.
-- AssetTable.bin (both files) rows 2214-2217: each alternative gets !SID_[e]FW_Lyrah_veil (the playable record's hidden
+- AssetTable.bin rows 2214-2217: each alternative gets !SID_[e]FW_Lyrah_veil (the playable record's hidden
   ability, which no story copy carries), so your Lyrah keeps her own look; the story Raksha is unchanged.
 Backups p1rec/bak_slsep/. Idempotent."""
 import sys, os, struct, shutil
@@ -23,8 +23,6 @@ R = '/home/claude/out143/04007EF01F8AE000/'; G = R + 'Mods/romfs/GameData/'
 BK = '/home/claude/p1rec/bak_slsep/'; os.makedirs(BK, exist_ok=True)
 for f in ('Variable.bin', 'Reliance.bin', 'AssetTable.bin'):
     if not os.path.exists(BK + f): shutil.copy(G + f, BK + f)
-TS = R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'
-if not os.path.exists(BK + 'AssetTable_ts.bin'): shutil.copy(TS, BK + 'AssetTable_ts.bin')
 VAR = 'FW_非周回'
 K = IsFile(open(G + 'Variable.bin', 'rb').read()); Sc = Schema(K)
 i = [x for x in Sc.inst if x['name'] == '変数'][0]; tt = Sc.types[i['type']]; Fd = tt['fields']
@@ -57,7 +55,7 @@ K2 = IsFile(open(G + 'Reliance.bin', 'rb').read()); S2 = Schema(K2); x2 = [q for
 print('scout rows gated', sum(1 for r in range(x2['count']) if cell(K2, x2['rows'] + t2['rs'] * r, t2['fields'][jf]) == [VAR]))
 # AssetTable
 NEG = '!SID_[e]FW_Lyrah_veil'
-for P in (G + 'AssetTable.bin', TS):
+for P in (G + 'AssetTable.bin',):
     A = SK(P); rs = A.t['rs']; b0 = A.i['rows']; cnt = A.i['count']
     before = [[cell(A.K, b0 + rs * r, f) for f in A.F] for r in range(cnt)]
     for r in (2214, 2215, 2216, 2217):

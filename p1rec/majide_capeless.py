@@ -5,14 +5,14 @@ AssetTable (Nov 2026, "Majide always wears his caped outfit") had set CD_095 on 
 are CD_095(-A) in the base game. He has no Part 3-only outfit row (not in P3_PIDS), so that one row is his own-outfit look
 in every Part.
 Change: those rows go back to CD_095(-A), matched against the base game's AssetTable (gd/x) by every other cell; the
-variant row stays CD_095. Both AssetTables; backups p1rec/bak_majidecapeless/; idempotent; diffed against the backup."""
+variant row stays CD_095. The source AssetTable; backups p1rec/bak_majidecapeless/; idempotent; diffed against the backup."""
 import sys, os, shutil
 for q in ('/home/claude', '/home/claude/gd', '/home/claude/work72'): sys.path.insert(0, q)
 from isfile import IsFile
 from isschema import Schema
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_majidecapeless/'
-FILES = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+FILES = [R + 'Mods/romfs/GameData/AssetTable.bin']
 OLD, NEW = 'CD_095', 'CD_095(-A)'
 V = IsFile(open('/home/claude/gd/x/GameData/AssetTable.bin', 'rb').read()); VS = Schema(V); vi = VS.inst[0]; vt = VS.types[vi['type']]
 VN = [f[0] for f in vt['fields']]; VB = VN.index('体モデル')

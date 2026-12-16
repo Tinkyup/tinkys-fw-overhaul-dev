@@ -1,7 +1,7 @@
 """Owner 2026-12-09: "make her battlemaster class model preview hold a short axe instead. (and her eternal holds a sagaris)".
 The class-change / exam preview shows the class's Job.bin CC表示武器: IID_銀の斧 for both Battlemaster and The Eternal (field +0x208,
 resolved by the Job row builder 0x677F8C through 0x676760 like CC必要アイテム). That field is per class, so changing it would change every
-unit's preview. Instead, new last rows in both AssetTable copies, copies of the game's weapon rows, with Halvin's asset tag added:
+unit's preview. Instead, new last rows in the source AssetTable, copies of the game's weapon rows, with Halvin's asset tag added:
   [AID_ハルヴィン, AID_銀の斧, JID_バトルマスター]   -> copy of row [AID_ショートアクス] (右手 W3_006, 魔法 WP_HandAxe, Metal2)
   [AID_ハルヴィン, AID_銀の斧, JID_ジ・エターナル] -> copy of row [AID_サガリス]     (右手 W3_007, 魔法 WP_HandAxe, Metal2)
 Owner 2026-12-09 follow-up: "make her brigand and warrior hold a hand axe":
@@ -16,7 +16,7 @@ from dump import cell
 from isfile import IsFile
 from transplant import Merger
 D = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_prevaxe/'; os.makedirs(BK, exist_ok=True)
-F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin', 'AssetTable_timeskip.bin': D + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin'}
+F = {'AssetTable.bin': D + 'Mods/romfs/GameData/AssetTable.bin'}
 NEW = [([['AID_ハルヴィン', 'AID_銀の斧', 'JID_バトルマスター']], 'AID_ショートアクス'), ([['AID_ハルヴィン', 'AID_銀の斧', 'JID_ジ・エターナル']], 'AID_サガリス'),
        ([['AID_ハルヴィン', 'AID_鉄の斧', 'JID_ブリガンド']], 'AID_手斧'), ([['AID_ハルヴィン', 'AID_銀の斧', 'JID_ウォーリアー']], 'AID_手斧')]
 def rows(T): return [[cell(T.K, T.i['rows'] + T.t['rs'] * r, f) for f in T.F] for r in range(T.i['count'])]

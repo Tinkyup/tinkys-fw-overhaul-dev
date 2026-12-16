@@ -6,7 +6,7 @@ Fix: that alternative -> [AID_オルフェウス, FW_オルフェウス電子(, 
 hub load (orpheus_roam_code.py: 1 while he is not on the player side, 0 once he is), so hub activities follow his join
 state; changing it also invalidates the look cache (0x7ECE40). The alternative [AID_オルフェウス, !加入_オルフェウス(, Spine)]
 (orpheus_unjoined.py) is kept for everything else; that 加入_オルフェウス resolves in a 条件 is still NOT verified.
-Both AssetTables; backups bak_orpheushub/ before the first run; idempotent; only those 条件 cells differ from the backup.
+The source AssetTable; backups bak_orpheushub/ before the first run; idempotent; only those 条件 cells differ from the backup.
 Run after orpheus_unjoined.py (and so after orpheus_army_key.py / orpheus_keyword.py / orpheus_portrait.py / lyrah_newpid.py)."""
 import sys, os, struct, shutil
 for q in ('/home/claude', '/home/claude/gd', '/home/claude/work72'): sys.path.insert(0, q)
@@ -14,7 +14,7 @@ from isfile import IsFile
 from isschema import Schema
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'; BK = '/home/claude/p1rec/bak_orpheushub/'
-FILES = [R + 'Mods/romfs/GameData/AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+FILES = [R + 'Mods/romfs/GameData/AssetTable.bin']
 OLD, NEW = '!青軍', 'FW_オルフェウス電子'
 os.makedirs(BK, exist_ok=True)
 for n, path in enumerate(FILES):

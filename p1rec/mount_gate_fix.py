@@ -5,7 +5,7 @@ AssetTable row with no on-foot test, and the outfit lock (Person 前期/後期�
 playable lords (1630/1631/1646/1663/1678/1697/1715/1734/1747) use [AID, (weapon), SID_歩兵, デフォルト衣装, !重装移動,
 !資格試験]; SID_歩兵 is in Job 属性スキル of infantry classes only.
 
-AssetTable.bin, both files (Mods/romfs and 'Timeskip looks in Part 1'), rows found by content (numbers as of 2026-12-03):
+AssetTable.bin, rows found by content (numbers as of 2026-12-03):
 - Solel   2182 [AID_ソレル, デフォルト衣装, 槍] -> AB_003MA_W2
           => [AID_ソレル, 槍, SID_歩兵, デフォルト衣装, !重装移動, !資格試験]
 - Gladius 2154 [AID_グラディウス, デフォルト衣装, 剣] -> AB_119MA_W1
@@ -23,8 +23,8 @@ AssetTable.bin, both files (Mods/romfs and 'Timeskip looks in Part 1'), rows fou
 Story Raksha / Lyrah rows (AID_ライラー) and every デモ group are untouched. Only 条件 of the 4 rows changes.
 
 Edits the current files in place (later edits such as orpheus_portrait.py survive). First-run backups p1rec/bak_mountgate/
-asset0.bin (Mods) / asset1.bin (Timeskip). Idempotent.
-ORDER: lyrah_newpid.py and orpheus_portrait.py rebuild both AssetTables from their own older backups; if either is
+asset0.bin (Mods). Idempotent.
+ORDER: lyrah_newpid.py and orpheus_portrait.py rebuild the source AssetTable from their own older backups; if either is
 ever re-run, run this script again afterwards."""
 import sys, os, shutil
 for p in ('/home/claude', '/home/claude/work72', '/home/claude/gd', '/home/claude/work33', '/home/claude/p1rec'): sys.path.insert(0, p)
@@ -34,7 +34,7 @@ from isschema import Schema
 from dump import cell
 R = '/home/claude/out143/04007EF01F8AE000/'; G = R + 'Mods/romfs/GameData/'
 BK = '/home/claude/p1rec/bak_mountgate/'; os.makedirs(BK, exist_ok=True)
-PATHS = [G + 'AssetTable.bin', R + 'Timeskip looks in Part 1/Romfs/GameData/AssetTable.bin']
+PATHS = [G + 'AssetTable.bin']
 TAIL = ['SID_歩兵', 'デフォルト衣装', '!重装移動', '!資格試験']
 # (name, expected row as of 2026-12-03, アニメ, old 条件, new 条件)
 T = [('Gladius', 2154, ['AB_119MA_W1'], [['AID_グラディウス', 'デフォルト衣装', '剣']], [['AID_グラディウス', '剣'] + TAIL]),
