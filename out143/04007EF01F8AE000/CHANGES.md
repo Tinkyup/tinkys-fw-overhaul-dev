@@ -14467,3 +14467,6 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 ## 2026-12-16: Fail on unreadable tables and check map schemas
 - p1rec/format_check.py now fails on missing baselines, parse failures and empty scans. Dispos and HubDispos use indirect groups, so validate containers, pointer bounds and schema layouts separately. DispoN uses the matching update Dispos baseline. Previous version 498871d. No game change.
 - Checked 343 map containers and 29 flat tables in the existing onepack tree. Rejected a malformed Skill.bin fixture. Nested map row contents are not exhaustively validated.
+
+## 2026-12-16: Refuse incomplete combat builds
+- p1rec/combat_check.py in package.sh on source and output. Checks active record ownership for the four combat scripts, hook branches, absence of the retired camera hook, overlap in the main IPS and the spell lookup target. Backup abdfec1. Passed on main IPS 971863bb. No gameplay change.
