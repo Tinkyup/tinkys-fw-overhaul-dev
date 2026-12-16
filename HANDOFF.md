@@ -4,6 +4,13 @@ Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, g
 Release baseline [2.0.0b](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0b) is commit `71d1f2d`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
 
 **Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0b** as of 2026-12-16.
+
+**Standing deployment request from the owner** — After every validated mod update on this PC, install the finished package to both live folders. From the repo root in WSL run `python3 p1rec/install_live.py "deliver195/<built zip>" --install`. Omit `--install` for comparison only. The script checks the ZIP against onepack, copies only changed or missing package files and verifies SHA-256. Keep unrelated files and emulator settings intact.
+
+- `C:\Switch\Fire Emblem Fortune's Weave\ObeliskChamber-0.2.0\mods`
+- `C:\Switch\Fire Emblem Fortune's Weave\user\load\04007EF01F8AE000`
+
+Report deployment failures and whether ObeliskChamber **Set up** is pending after IPS changes. Supersedes older install snapshots in this document.
 Check the [pack README](out143/04007EF01F8AE000/README.md) for the current version and the
 [dev log](out143/04007EF01F8AE000/CHANGES.md) for the latest script order, backups and test results.
 Read the log before redoing work or ruling something out. Older dated sections and design proposals record earlier builds.
