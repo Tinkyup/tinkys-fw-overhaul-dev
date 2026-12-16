@@ -269,6 +269,8 @@ Each script kept its main-table path. Some also edit other files, so check backu
 
 ## 11. Combat handoff
 
+- All-class commands use Person.bin 強制戦技 (17). Run `joingear_1214.py` → `credna_repair.py` → `personal_commands.py` if rebuilding these rows. The last step grants Ultand Pray, Bertrand and Gladius Duel, and Maxim Backstab. These four grants do not inherit Repair’s mounted restriction. Verify the packaged Person.bin, including after an outfit rebuild.
+
 - Protect after v2.0.0b (WIP only). Hold the blocking spot through the ally's counterattack. In `shield_scene_code.py`, HQ releases the ally, HM maintains the guard position and HS2 selects GuardLoop for the placed guard. HoldMover now blocks native movement after pinning and replaces Run and BackStep until the scene ends. Complete the post-guard action independently of the loop so the next attack can proceed. Check both guard slots, melee and ranged counters, follow-up hits and fast-forward in game.
 
 - Dual Wield uses unit status and the chosen spell. Keep the shared `dw_magic.py` rule in the picker, stored selection, attack, forecast, animation, uses and look hook. Item kinds 5 and 6 with purpose 1 match the native attack list at 0x15A7670. Healing and support spells stay out.
