@@ -14442,3 +14442,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 ## 2026-12-16: Preserve other packages during release and WIP builds
 - p1rec/package.sh stages a new archive in deliver195, verifies CRCs, then replaces only the requested filename. Previous script in 2738913. No game change.
 - Tested the packaging tail with a failed input and a valid fixture. Failure kept the previous target, success replaced it and both preserved an unrelated zip.
+
+## 2026-12-16: Stage combat code before replacing the project IPS
+- p1rec/patch_publish.py, exefs/build_varpatches.py and repair_hammer_code.py, duel_code.py, dw_spell_code.py, shield_scene_code.py. Gap search now sees the candidate without first writing a stripped IPS. Commit metadata and IPS after assembly, restore metadata on replacement errors. Backup be58eaf. Script order unchanged.
+- Assembled all four against the current pack without publishing. Duel, spell and shield matched byte for byte. Repair differed only at the five masks widened by skill_limit_code.py. Forced an IPS replacement error on fixtures, verified rollback and successful retry. No game changes.

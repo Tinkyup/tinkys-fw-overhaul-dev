@@ -2,12 +2,13 @@ import sys,struct,re,json,glob,os
 sys.path.insert(0,'.')
 from varpatch import *
 R='/home/claude/out143/04007EF01F8AE000/'
-def used():
+def used(replacement=None):
     u=set()
     # 2026-12-13: also the IPS of retired packs that may still sit in a player's mods folder (Screen Space Reflections Max
     # Quality, removed 2026-12-07, used the gaps 0x17EEE24 / 0x17F9104; new code placed there was overwritten in Eden)
     for f in glob.glob(R+'*/exefs/*.ips')+glob.glob('/home/claude/p1rec/bak_ssrmax_removed/*.ips'):
-        d=open(f,'rb').read(); p=5
+        d = replacement[1] if replacement and f == replacement[0] else open(f,'rb').read()
+        p=5
         while d[p:p+4]!=b'EEOF':
             a,n=struct.unpack_from('>IH',d,p); p+=6
             for k in range(a-0x100,a-0x100+n): u.add(k)

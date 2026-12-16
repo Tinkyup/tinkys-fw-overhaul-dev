@@ -42,14 +42,11 @@ for a in (json.load(open(WR)) if os.path.exists(WR) else []): RECS.pop(a, None)
 def cover(addr):
     o = addr + 0x100
     return next((a for a, v in RECS.items() if a <= o < a + len(v)), None)
-def wr(rs):
-    o = bytearray(b'IPS32')
-    for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
-    open(BP, 'wb').write(bytes(o + b'EEOF'))
-wr(RECS)
+from patch_publish import reserve, publish
 sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
 from gapasm import *
 import gapasm, fwsw
+reserve(gapasm, BP, RECS)
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 def fnv(t):
@@ -916,7 +913,7 @@ for _c in _ZC0:
     except (IndexError, AssertionError): continue
 assert _ok is not None, len(DPB)
 labelsH, codeH = _ok; assert not set(codeH) & set(code0); code0.update(codeH); labelsN['DPI'] = labelsH['DPI']; labelsN['DFH'] = labelsH['DFH']; print('DPI', hex(labelsN['DPI']), 'DFH', hex(labelsN['DFH']), file=sys.stderr)
-json.dump({'DPI': labelsN['DPI']}, open('/home/claude/p1rec/bak_duel/dpi.json', 'w'))   # for dw_spell_code.py's DWL
+dpi_metadata = {'DPI': labelsN['DPI']}   # for dw_spell_code.py's DWL
 NEWD = far([x if not isinstance(x, str) else x.replace('{HSN}', '@%#x' % labelsN['HSN']).replace('{DPI}', '@%#x' % labelsN['DPI']).replace('{DFH}', '@%#x' % labelsN['DFH']) for x in NEWD])
 if LOGON: NEWD = _f(NEWD)
 GAD = fwsw.make_gaps2(gapasm)(0x900000, 0xb00000); labelsD, codeD = GAD.assemble(NEWD); assert not set(codeD) & set(code0); code0.update(codeD); labelsN.update(labelsD)
@@ -1250,5 +1247,5 @@ code[0x6e0dc0] = b(0x6e0dc0, labels['PH'], False); code[0x6cc240] = b(0x6cc240, 
 code[0x794a84] = b(0x794a84, labels['SBH'], False); code[0x7974c8] = b(0x7974c8, labels['GH'], False); code[0x7975b4] = b(0x7975b4, labels['GM'], False); code[0x7b960c] = b(0x7b960c, labels['DH'], False); code[0x79ab20] = b(0x79ab20, labels['CM'], True); new = {}
 for a, x in code.items():
     assert cover(a) is None, hex(a); new[a + 0x100] = bytearray(struct.pack('<I', x))
-RECS.update(new); wr(RECS); json.dump(sorted(new), open(WR, 'w'))
+RECS.update(new); publish(BP, cur, RECS, WR, new, dpi=dpi_metadata)
 print({k: hex(labels[k]) for k in ('TF', 'PH', 'DP', 'GR', 'FIND', 'MINE', 'HC', 'GS', 'SB', 'GH', 'CM', 'DH')}, 'words', len(code))

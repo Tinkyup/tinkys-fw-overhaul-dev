@@ -78,16 +78,13 @@ for a in (json.load(open(WR)) if os.path.exists(WR) else []): RECS.pop(a, None)
 def cover(addr):
     o = addr + 0x100
     return next((a for a, v in RECS.items() if a <= o < a + len(v)), None)
-def wr(rs):
-    o = bytearray(b'IPS32')
-    for a in sorted(rs): o += struct.pack('>IH', a, len(rs[a])) + bytes(rs[a])
-    open(BP, 'wb').write(bytes(o + b'EEOF'))
-wr(RECS)
+from patch_publish import reserve, publish
 if '--remove' in sys.argv:
-    json.dump([], open(WR, 'w')); print('shield scene: removed'); sys.exit(0)
+    publish(BP, cur, RECS, WR, []); print('shield scene: removed'); sys.exit(0)
 sys.path[:0] = ['/home/claude/exefs', '/home/claude/p1rec']; os.chdir('/home/claude/exefs')
 from gapasm import *
 import gapasm, fwsw
+reserve(gapasm, BP, RECS)
 def chk(a, t):
     i = next(md.disasm(bytes(mem[a:a + 4]), a)); assert (i.mnemonic + ' ' + i.op_str).strip() == t, (hex(a), i.mnemonic, i.op_str)
 chk(0x1109898, 'ldr w9, [x20, #0x2c0c]'); chk(0x110989c, 'tbnz w9, #0x10, #0x110a6a0'); chk(0x110a6a0, 'orr w8, w8, #0x40')
@@ -572,5 +569,5 @@ RECS.update(new)
 sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]
 assert not _hit, ('records on ObeliskChamber sites', _hit)
-wr(RECS); json.dump(sorted(new), open(WR, 'w'))
+publish(BP, cur, RECS, WR, new)
 print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS', 'HW', 'HP0', 'HD', 'HC', 'HM', 'HQ')}, 'words', len(code))
