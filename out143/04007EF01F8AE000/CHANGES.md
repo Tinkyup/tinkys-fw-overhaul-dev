@@ -14550,3 +14550,6 @@ Backup 7581569. p1rec/duel_code.py GH calls GBdamage for live marked guards. 79F
 
 ### Goliath War Cry (approved)
 p1rec/personal_commands.py after joingear_1214.py and credna_repair.py. Backup 8fa08c8 and bak_personal_commands/Person.bin. Add SID_FW_鬨の声 to playable PID_ゴライアス field 17 only, keeping the existing once-per-map marker and ordinary targeting. All cells checked against backup, two passes. Untested in game.
+
+### Duel adjacent target selection
+Backup 3fdbef2. Bertrand (Battlemaster, axe) has Duel via Person.bin. No class filter on Duel. Owner found failures against adjacent bow and axe enemies. Exact rejected predicate not confirmed. p1rec/duel_code.py DuelTiles at 778950 replaces 7800E0 for one-tile Duel actors only. Check four neighboring map tiles with 756A10, TargetData 77F5B0, resolved unit 6EC380, 756B40, army and sight checks. Same visitor as 780D6C, no equipment test. Existing DE active-duel lock remains. Other commands retain native checks including deliberate repair_mounted.py. Rebuilt duel_code.py, dw_spell_code.py, skill_limit_code.py --check and combat_check.py. ARM64 duel_tiles.py stubbed map services checked all directions, exclusions and non-Duel forwarding. Untested in game.

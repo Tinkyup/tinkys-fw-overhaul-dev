@@ -1162,6 +1162,35 @@ _resolve = labelsH['DFresolve']
 code0[_resolve] = b(_resolve,labelsN['DWNAME'],True)
 place_small(BCB)
 place_small(BFB)
+# Direct Duel is a one-tile mark. Build the same TargetData and invoke the
+# same visitor as 780D6C, independently of equipment or counter range.
+# Preserve native iteration for all other commands and multi-tile units.
+place_small([('L','DuelTiles')] + _P + [
+    'mov x19,x0','mov x20,x1','mov x21,x4',
+    'stp x2,x3,[sp,#0x50]','ldr w8,[x0,#0x14]','cmp w8,#1','b.hi {DTnative}',
+    'ldrh w22,[x1]','and w22,w22,#0x7fff','cbz w22,{DTnative}'] + _hdS('SID_FW_決闘',1) + [
+    'cmp w1,w22','b.ne {DTnative}','add x0,x19,#8','bl @0x6ec380','mov x20,x0',
+    'mov w22,wzr','mov w23,wzr','cbz x20,{DTexit}',
+    ('L','DTloop'),'ldp w2,w3,[x19,#0xc]','cmp w23,#2','b.hs {DTvert}',
+    'cbnz w23,{DTright}','sub w2,w2,#1','b {DTtile}',
+    ('L','DTright'),'add w2,w2,#1','b {DTtile}',
+    ('L','DTvert'),'b.ne {DTdown}','sub w3,w3,#1','b {DTtile}',
+    ('L','DTdown'),'add w3,w3,#1',
+    ('L','DTtile'),'cmp w2,#32','b.hs {DTnext}','cmp w3,#32','b.hs {DTnext}',
+    'stp w2,w3,[sp,#0x50]','mov w0,w2','mov w1,w3','bl @0x756a10','cbz w0,{DTnext}',
+    'ldp w2,w3,[sp,#0x50]','mov x1,x19','add x0,sp,#0x40','bl @0x77f5b0',
+    'ldrb w8,[sp,#0x45]','cbz w8,{DTnext}','add x0,sp,#0x45','bl @0x6ec380',
+    'cbz x0,{DTnext}','mov x24,x0','bl @0x756b40','cbz w0,{DTnext}',
+    'ldr x8,[x20,#0x1b8]','cbz x8,{DTnext}','ldrb w11,[x8,#0x10]',
+    'ldr x8,[x24,#0x1b8]','cbz x8,{DTnext}','ldrb w12,[x8,#0x10]'] + hostile(11,12,'DTnext') + [
+    'mov x0,x20','mov x1,x24','bl @0x6cb7b0','cbz w0,{DTnext}',
+    'ldr x0,[x21,#0x20]','cbz x0,{DTexit}','ldr x8,[x0]','ldr x8,[x8,#0x30]',
+    'add x1,sp,#0x40','blr x8','mov w22,#1',
+    ('L','DTnext'),'add w23,w23,#1','cmp w23,#4','b.lo {DTloop}',
+    ('L','DTexit'),'mov w0,w22','b {DTreturn}',
+    ('L','DTnative'),'ldp x2,x3,[sp,#0x50]','mov x0,x19','mov x1,x20','mov x4,x21',
+    'bl @0x7800e0',('L','DTreturn')] + _E)
+
 # Reuse the game's packed stat evaluator (7A6970) with a private one-element
 # stat deque on the stack. No writes to any participant's live snapshot.
 def guard_top(reg, dst):
@@ -1422,6 +1451,9 @@ for site in (0x15f3c68,0x15f3cc8,0x15f3d38,0x15f3da4,0x15f3e10,0x15f3e7c,0x15f82
     chk(site,'bl #0x15f5640')
     assert cover(site) is None
     code[site] = b(site,labelsN['DWROW'],True)
+chk(0x778950,'bl #0x7800e0')
+assert cover(0x778950) is None
+code[0x778950] = b(0x778950,labelsN['DuelTiles'],True)
 chk(0x1652048,'strb w8, [x0, #0x52]')
 assert cover(0x1652048) is None
 code[0x1652048] = b(0x1652048,labelsN['DWLOCK'],False)
