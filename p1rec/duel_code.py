@@ -418,6 +418,7 @@ CF += [('L', 'RVS')] + _P + ['mov x19,x0', 'cbz x19,{RSo}', 'bl {BSV}', 'mov x0,
 #  SID_[e]FW_隠密[効果] and the side 1 unit (battle +0x320; the battle is 0x79A6C0's x19 = the caller's x19, saved by _P at
 #  [sp,#0x10]) is at HP <= 0 (the HP loop runs before 0x79AB20 calls 0x79A6C0), the attacker gets a copy of that unit's
 #  equipped weapon (u16 Item index at unit +0x7A0, as 0x7EC58C reads it; row = [[0x22099F8]+0x40][index]) through the
+#  map battle's ordinary drop queue (LootQueue). Outside that proc use the existing
 #  game's own row-item add 0x6D3F40(unit, row, 0, 0) (the map-row builder's call, 0x6D7CF4; puts it in the inventory
 #  unit +0x33C via 0x715100). The 6 slots full (0x715100 stores nothing then): the weapon goes to the convoy.
 CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0', 'mov w20,w0', 'cbz x19,{AKo}'] + \
@@ -426,7 +427,8 @@ CF += [('L', 'ATK')] + _P + ['mov x19,x0', 'ldr x23,[sp,#0x10]', 'bl @0x6d09c0',
         'ldrh w13,[x11,#0x7a0]', ('L', 'AKL'), 'mov w9,#0x42', 'bl {LOG}', 'mov w0,w24'] if LOGON else []) + ['cbz w0,{AKs}', 'cbz x23,{AKs}',
       'ldr x22,[x23,#0x320]', 'cbz x22,{AKs}', 'cmp x22,x19', 'b.eq {AKs}', 'ldrsh w8,[x22,#0x1ec]', 'cmp w8,#0', 'b.gt {AKs}',
       'ldrh w8,[x22,#0x7a0]', 'cbz w8,{AKs}', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{AKs}', 'ldr x9,[x9,#0x40]', 'cbz x9,{AKs}',
-      'ldr x1,[x9,x8,lsl #3]', 'cbz x1,{AKs}', 'mov x24,x1', 'mov w21,w8', 'add x9,x19,#0x33c', 'mov w10,#0',
+      'ldr x1,[x9,x8,lsl #3]', 'cbz x1,{AKs}', 'mov x24,x1', 'mov w21,w8',
+      'bl {LootQueue}', 'cbnz w0,{AKs}', 'add x9,x19,#0x33c', 'mov w10,#0',
       ('L', 'AKf'), 'add x12,x9,w10,uxtw #3', 'ldrh w11,[x12]', 'cbz w11,{AKad}', 'add w10,w10,#1', 'cmp w10,#6', 'b.lo {AKf}',
       # the 6 weapon / item slots are full (0x715100 then stores nothing): to the convoy as 0x715640 hands a slot over,
       # 0x8A25C0([[[0x216AFB8]]+8], &record, 1) with x8 = an 8-byte result; record = Item index | 1 << 32 (0x6D3F40's form)
@@ -1322,6 +1324,27 @@ for _block in (C,C2):
             _block[_idx]='bl @%#x'%labelsN[_op[4:-1]]
 print({k:hex(labelsN[k]) for k in ('DStatus','DOwner','ActiveDuel')})
 
+# 7B8CB0 calls 79AAA0(proc+0xb0), then 79AB20 calls 79A6C0.
+# _P + 79A6C0 frame = 0xd0. Verify the signed LR's low word (ASLR)
+# AND saved caller x19 before using any proc fields. Never treat a
+# standalone battle as a proc. Append the same 8-byte one-count item
+# as 7BC86C, via the game's growable vector helper. 7B97B0 checks
+# non-empty, 7B98A0 presents and awards all drops, then clears the list.
+for _a,_t in [(0x7b8cac,'add x0, x0, #0xb0'),(0x7b8cb0,'bl #0x79aaa0'),
+              (0x79aab0,'stp x29, x30, [sp, #-0x30]!'),(0x79aab8,'stp x20, x19, [sp, #0x20]'),
+              (0x79ab20,'bl #0x79a6c0'),(0x79a6c4,'sub sp, sp, #0x70'),
+              (0x7b98a0,'bl #0x8b7e20'),(0x8b776c,'str x8, [x20], #8')]:
+    chk(_a,_t)
+place_small([('L','LootQueue'),'mov w0,#0','ldr w9,[sp,#0xd8]',
+    'adrp x10,0x7b8000','add x10,x10,#0xcb4','cmp w9,w10','b.ne {LootReturn}',
+    'ldr x9,[sp,#0xf8]','sub x10,x23,#0xb0','cmp x9,x10','b.ne {LootReturn}',
+    'ldr x10,[x23,#0x28]','cmp x10,x19','b.ne {LootReturn}',
+    'ldr x10,[x19,#0x1b8]','cbz x10,{LootReturn}','ldrb w10,[x10,#0x10]','cbnz w10,{LootReturn}',
+    'mov w10,#0x5a38','add x0,x9,x10','mov x10,#1','orr x10,x21,x10,lsl #32',
+    'str x10,[sp,#0x50]','str x30,[sp,#0x58]','add x1,sp,#0x50','bl @0x8b75a0',
+    'ldr x30,[sp,#0x58]','mov w0,#1',('L','LootReturn'),'ret'])
+CF[CF.index('bl {LootQueue}')]='bl @%#x'%labelsN['LootQueue']
+print('LootQueue',hex(labelsN['LootQueue']))
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 C[C.index('bl {GBdamage}')] = 'bl @%#x' % labelsN['GBdamage']

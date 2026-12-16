@@ -14593,3 +14593,7 @@ Backup 9ba6d4e and bak_shieldscene. shield_scene_code.py then skill_limit_code.p
 
 ### 2026-12-16 — Prestige Dance table order
 First packaging pass rejected the appended status after zz_exclpad. prestige_scale.py (same bak_prestige_scale, intermediate ffad9a2) swaps the final two rows and relocations, keeping the physical slot numbers. Existing IDs except the exclusion sentinel unchanged. Repeat stable, 849 class checks and 89 family audit passed. Untested in game.
+
+### 2026-12-16 — Backstab loot notice
+Backup ffad9a2 IPS, bak_duel/written.json and dpi.json. duel_code.py then dw_spell_code.py, skill_limit_code.py, --check and combat_check.py. ATK verifies ProcMapSeqBattle by 7B8CB4 low LR word and caller x19, side 0 player only. Append once via 8B75A0 to proc+5A38. Native 7B97B0 dispatches via 8B7E20. Old inventory/convoy path outside that context. ARM64 synthetic tests passed 16 ATK cases, native append with and without existing loot and dispatch to mocked award, four bypasses. Untested in game including full inventory handling.
+Protect retest: guard_end supersedes guard_hold with stop at 108964C, facing_frame passed both slots with missing trig fixtures populated and native code mapped through 108A178. Spacing, approach, guard stats, Duel dispatch and phase, attack confirm replays passed.
