@@ -14544,3 +14544,6 @@ Run duel_code.py, dw_spell_code.py, skill_limit_code.py and --check, combat_chec
 
 ### Repair gesture and impact timing
 Backup 29e2595 and p1rec/bak_repairspeed. Run python3 animtool/repair_speed.py after repair_forge_signals.py. Only the 342MA and 342FA forge Dance clips change. 400 to 200 frames with 401 float samples per curve and unchanged pose coefficients. Halved all event times including the three matched forge sounds and sparks and B_Cancel. No sound bank, skill or cutscene edits. Both clips verified on disk, 238 curves each, second run no writes. Untested in game.
+
+### Protect block damage (approved)
+Backup 7581569. p1rec/duel_code.py GH calls GBdamage for live marked guards. 79F444/79F8C8 normal damage uses 7A5290 and guard snapshot Def B0 or Res C0 via 7A4280 plus DE/F0 or E0/F2 and packed modifiers. Evaluate on private stack with 7A6970, keeping damage modifiers, fixed damage, rounded-up half and 1 HP floor. Missing snapshots and special paths retain native result. Forecast/AI unchanged. Rebuilt duel_code.py, dw_spell_code.py, skill_limit_code.py with --check and combat_check.py. Local ARM64 guard_stats.py (stubbed attack and type helpers) passed physical, magic, modifiers, fixed defense and fallbacks. Untested in game.

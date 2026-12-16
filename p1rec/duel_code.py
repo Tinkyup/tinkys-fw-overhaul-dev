@@ -271,10 +271,10 @@ C += [('L', 'SB'), 'stp x29,x30,[sp,#-0x50]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
 # so the shielder never lost HP). The normal hit path gets it from 0x7A6970(attacking side x27) (0x797708, then stored at
 # 0x797EB8), a pure function (no stores), so GH calls it here.
 C += [('L', 'GH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'str x8,[sp,#0x20]', 'mov x19,x8',
-      'mov x0,x27', 'bl @0x7a6970', 'mov w20,w0'] + (['mov w10,w20', 'ldr w11,[x19,#0x60]', 'ldr x12,[x19,#0x18]', 'mov w13,#0', 'mov w9,#0x48', 'bl {LOG}'] if SLOG else []) + [
-      'cmp w20,#0', 'b.le {GHr}',
       'ldr x0,[x19,#0x18]', 'cbz x0,{GHr}', 'bl {SM}', 'cmp w0,#8', 'b.hs {GHr}',
       'ldr w9,[x19,#0x60]', 'cmp w9,#0', 'b.le {GHu}',
+      'bl {GBdamage}', 'mov w20,w0'] + (['mov w10,w20', 'ldr w11,[x19,#0x60]', 'ldr x12,[x19,#0x18]', 'mov w13,#0', 'mov w9,#0x48', 'bl {LOG}'] if SLOG else []) + [
+      'cmp w20,#0', 'b.le {GHr}','ldr w9,[x19,#0x60]',
       'add w16,w20,#1', 'lsr w16,w16,#1', 'sub w9,w9,w16', 'mov w10,#1', 'cmp w9,#1', 'csel w9,w9,w10,gt', 'str w9,[x19,#0x60]',   # 2026-12-13: down to 1 HP (Eden: a guard left at 0 HP was not removed, it stayed on the map at 0 HP and stopped guarding)
       ('L', 'GHr'), 'ldr x8,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30',
       'ldrb w8,[x8,#0x10]', 'b @0x7974cc',
@@ -1162,6 +1162,34 @@ _resolve = labelsH['DFresolve']
 code0[_resolve] = b(_resolve,labelsN['DWNAME'],True)
 place_small(BCB)
 place_small(BFB)
+# Reuse the game's packed stat evaluator (7A6970) with a private one-element
+# stat deque on the stack. No writes to any participant's live snapshot.
+def guard_top(reg, dst):
+    return [f'ldr x8,[{reg},#0xa8]','cbz x8,{GBfallback}',f'ldr x9,[{reg},#0xa0]',
+            'add x8,x8,x9',f'ldr x9,[{reg},#0x88]','cbz x9,{GBfallback}',
+            'sub x8,x8,#1','lsr x10,x8,#4','and x8,x8,#0xf','ldr x9,[x9,x10,lsl #3]',
+            'cbz x9,{GBfallback}','mov w10,#0xf4',f'umaddl {dst},w8,w10,x9']
+
+place_small([('L','GBdamage')] + _P + [
+    'sub sp,sp,#0xd0','mov x21,sp','add x8,sp,#0xb0','str x8,[sp,#0x88]',
+    'add x8,sp,#0xc0','str x8,[sp,#0xb0]','mov x8,#1','stp xzr,x8,[sp,#0xa0]'] +
+    guard_top('x19','x22') + guard_top('x27','x23') + [
+    # 79F444 normal damage path. Preserve scripted attacks and fixed damage.
+    'mov x0,x27','bl @0x7a1180','and w0,w0,#1','cbz w0,{GBfallback}',
+    'mov x0,x27','bl @0x7a5290','stp x0,x1,[sp,#0xc0]',
+    'mov x0,x21','bl @0x7a6970','mov w24,w0',
+    'mov x0,x27','bl @0x7a4280','and w0,w0,#1','cbz w0,{GBphys}',
+    'add x8,x22,#0xc0','ldrh w9,[x22,#0xf2]','ldrh w10,[x22,#0xe0]','b {GBdef}',
+    ('L','GBphys'),'add x8,x22,#0xb0','ldrh w9,[x22,#0xf0]','ldrh w10,[x22,#0xde]',
+    # Apply additive defense terms before the guard's two multipliers (79F8C8).
+    ('L','GBdef'),'ldp x11,x12,[x8]','stp x11,x12,[sp,#0xc0]',
+    'ldrh w11,[x8,#2]','add w9,w9,w10','add w9,w9,w11','strh w9,[sp,#0xc2]',
+    'mov x0,x21','bl @0x7a6970','subs w24,w24,w0','csel w24,w24,wzr,gt',
+    'ldp x8,x9,[x23]','stp x8,x9,[sp,#0xc0]','strh w24,[sp,#0xc0]',
+    'mov x0,x21','b {GBeval}',('L','GBfallback'),'mov x0,x27',
+    ('L','GBeval'),'bl @0x7a6970','add sp,sp,#0xd0'] + _E)
+
+
 # MapUnitCommandAttackMenu constructs both physical and spell rows here.
 # Narrow the native enabled flag only. Keep the selected copy if still in
 # its original slot, otherwise accept a unique match after inventory moves.
@@ -1223,6 +1251,8 @@ for _B in ((PHB, STB, HPB, SDB, AEB) if DVLOG else (PHB, STB, HPB, SDB, AEB, UAB
     assert codeP is not None and not set(codeP) & set(code0); code0.update(codeP); labelsN.update(labelsP)
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
+C[C.index('bl {GBdamage}')] = 'bl @%#x' % labelsN['GBdamage']
+print('GBdamage', hex(labelsN['GBdamage']))
 if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB of gaps
 GA = fwsw.make_gaps2(gapasm)(0xa00000 if SLOG else 0xb00000, 0x1000000)
 if SLOG: GA.G = [g for g in GA.G if not any(g <= x < g + 4 * GA.cap[g] for x in code0)]
