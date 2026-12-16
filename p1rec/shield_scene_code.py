@@ -388,6 +388,7 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
      
       'fmov s21,s16', 'fadd s16,s16,s17', 'fcmp s16,s18', 'b.lt {MS}',
       'fmov s16,s18', 'str s16,[x0,#0x44]', 'fsub s16,s16,s21', 'cmp w10,#2', 'b.lo {MFe}', 'b.ne {MF3}',
+      ('L','FinishOpening'),
       # 2026-12-13 pre-place step done before the guard action started: hold the guard pose, no mover state 3
       'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff)] + ['bl {StepToBlock}', 'bl {ALLYS}', 'bl {FFOES}'] + PLAY(0x6c4e9ec9, 0x3e2aaaab) + ['b @0x108964c',
       ('L', 'MF3'), 'mov w10,#1', 'str w10,[x9,#%#x]' % (PLG & 0xfff), 'bl {StepToBlock}', 'bl {ALLYS}', 'bl {FFOES}', 'mov w17,#3',
@@ -411,18 +412,25 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
 #  step now completes on the next frame (rate 1.0 instead of STEPF, no run clip), BACK = 10.0, and HQ no longer starts the way back
 #  (p stays 1: the guard holds the spot for the rest of the scene; later strikes take HC's p >= 1 path, no step). Previous version
 #  /tmp only (shield_scene_code.py of commit c631bc2).
-C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'mov w11,w17', 'ldr w12,[x16,#0x28]', 'ldr w13,[x16,#0x2c]']) + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbnz w10,{MPJ}',
+C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'mov w11,w17', 'ldr w12,[x16,#0x28]', 'ldr w13,[x16,#0x2c]']) + ['adrp x9,%#x' % (PLG & ~0xfff),  # HM already checked PLG
       'adrp x11,0x216b000', 'ldr x11,[x11,#0x488]', 'ldr x11,[x11]', 'cbz x11,{MPJ}',
       'sub w10,w17,#2', 'add x10,x10,x10,lsl #1', 'add x10,x11,x10,lsl #3', 'ldr x10,[x10,#0x28]', 'cbz x10,{MPJ}',
       'mov w12,#3', 'sub w12,w12,w17', 'add x12,x12,x12,lsl #1', 'add x12,x11,x12,lsl #3', 'ldr x12,[x12,#0x28]', 'cbz x12,{MPJ}',
       'ldp s20,s21,[x10,#0x28]', 'ldp s22,s23,[x12,#0x28]', 'fsub s22,s22,s20', 'fsub s23,s23,s21',
       'fmul s16,s22,s22', 'fmadd s16,s23,s23,s16', 'fsqrt s16,s16', 'fmov s17,#0.5', 'fcmp s16,s17', 'b.lt {MPJ}',
-      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'str s16,[x9,#%#x]' % (DIST & 0xfff),
+      'fdiv s22,s22,s16', 'fdiv s23,s23,s16', 'stp s22,s23,[x16,#0x30]', 'str s16,[x9,#%#x]' % (DIST & 0xfff), 'fmov s24,s16',
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
-      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff), 'nop', 'nop'] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
-      'mov x15,x10', 'ldp s20,s21,[x16,#0x30]', 'fmov s18,#%s' % BACK, 'fmul s20,s20,s18', 'fmul s21,s21,s18', 'fneg s20,s20', 'fneg s21,s21',
-      'ldp s22,s23,[x16,#0x30]', 'fmsub s20,s26,s23,s20', 'fmadd s21,s26,s22,s21',
-      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + ['bl {HIDEW}'] + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',   # 2026-12-14: run clip for the step in (0.5 s, FIXR in HM)
+      'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
+      # RTE leaves the enemy direction in s22/s23.
+      'mov x15,x10', 'fmov s18,#%s' % -BACK, 'fmul s20,s22,s18', 'fmul s21,s23,s18',
+      'fmsub s20,s26,s23,s20', 'fmadd s21,s26,s22,s21',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + ['bl {HIDEW}',
+      # Side-on adjacent attacks can cut directly to impact. Use the final
+      # block on the first update. s27 = signed dot product from RTE.
+      'fmov s17,#6.0','fcmp s24,s17','b.hi {RunOpening}',
+      'fabs s27,s27','fmov s17,#1.0','fcmp s27,s17','b.hs {RunOpening}',
+      'str s17,[x0,#0x44]','adrp x9,%#x' % (PLG & ~0xfff),
+      ('L','OpenNow'),'b @0x108964c',('L','RunOpening')] + FACE(False) + PLAY(0x33d65cb7, -1.0) + ['b @0x108964c',   # 2026-12-14: run clip for the step in (0.5 s, FIXR in HM)
       ('L', 'MPJ'), 'ldr w8,[x0,#0x28]', 'b @0x1089544',
       # MA (owner 2026-12-12 test: "guarding unit is overlapping with guard target": the ally's one-time move did not hold): every frame,
       # in the pinned ally's own mover update, its position = the pinned (x, z) while the pre-place flag is set; then the original update.
@@ -620,6 +628,7 @@ hold_labels, hold_code = fwsw.make_gaps2(gapasm)(0x1800000, 0x18ff000).assemble(
 C2 = ['bl @%#x' % labels6['StepToBlock'] if t == 'bl {StepToBlock}' else t for t in C2]
 C2 = ['b @%#x' % hold_labels['HoldMover'] if t == 'b {HoldMover}' else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
+code3[labels3['OpenNow']] = b(labels3['OpenNow'],labels2['FinishOpening'],False)
 C = ['b @%#x' % hold_labels['HoldGuard'] if t == 'b {HoldGuard}' else t for t in C]
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert all(hold_code.keys().isdisjoint(other) for other in (code, code2, code3, code4, code5, code6))

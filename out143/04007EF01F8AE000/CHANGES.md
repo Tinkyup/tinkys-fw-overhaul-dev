@@ -14574,3 +14574,6 @@ Backup 93441db, bak_duel/written.json. duel_code.py then dw_spell_code.py then s
 
 ### 2026-12-16 — Repair command effect cues
 Backup 7ef1567 and p1rec/bak_repaircues. Run animtool/repair_speed.py after repair_forge_signals.py. Previous sample rebake did not resolve ~2s delay. Both custom Dance motions lacked the original Chant/Shoot cues. 11070D4..1107100 reads Signal_Shoot into +24 as frame / 60, 10C06B4 reads +24 for effect timing. Now cue Chant on impact 1, Shoot on impact 2 with matching 380 MA/FA payloads. No global wait or mechanics change. Both clips verified idempotent. End delay unverified in game.
+
+### 2026-12-16 — Protect left/above opening
+Backup 22f603d, p1rec/bak_shieldscene/written.json. Run shield_scene_code.py then skill_limit_code.py and --check. In MPL, perpendicular adjacent attack (distance <=6, absolute projection <1) starts at the finished block instead of waiting 8 updates. Other angles and ranged fights keep the run. Both slots, all 96 placement cases, 72 approach, hold, native mover and facing checks passed in ARM64 replay. Camera framing unverified in game.
