@@ -14519,3 +14519,6 @@ WIP IPS 2ff6f17ba4fd88753aad2a78df3929e7. Repeat assembly matched. Simulated str
 
 ### Live deployment after 21a9dc3
 Owner requested both ObeliskChamber mods and Eden user/load after every validated update. See HANDOFF.md and p1rec/install_live.py. Installed the existing v2.0.0b WIP ZIP with --install. Compared 1129 files per folder by SHA-256, updated and verified six files in ObeliskChamber and 22 in Eden including missing optional files. Both main IPS files match 2ff6f17ba4fd88753aad2a78df3929e7. Left Eden's older AB_990FA_W3_IdleLoop.bfres.zst in place. No game data source edits or new backup folders. ObeliskChamber Set up and in-game checks pending.
+
+### Protect through combat conclusion
+Backup 7979316. p1rec/shield_scene_code.py HM now exits via 108964C once placed. Previously MH pinned first but 1089544 could dispatch movement that changed position again. HoldMover completes the mover state, preserves the state 3 signal for 1129C00 and replaces active Run or BackStep with GuardLoop. Only a placed partner in a marked scene qualifies. Ran shield_scene_code, skill_limit_code, --check and combat_check. Records bak_shieldscene/written.json. Local ARM64 guard_end.py passed 28 action cases, 120 ticks per slot and 32 movement/clip cases. Untested in game.

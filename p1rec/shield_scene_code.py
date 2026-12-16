@@ -397,7 +397,7 @@ C += [('L', 'HC')] + MK(CJ) + ['ldr x16,[x0,#8]', 'cbz x16,{%s}' % CJ, 'ldr w17,
       #  ally's side before the foe's strike, so he stood behind her; owner: "tobias has trouble running into the position"): once
       #  the step is done (p >= 1) and the pre-place ran (PLG set), the guard's position = ORIG (the ally's spot) every frame.
       ('L', 'MH'), 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{MJ}',
-      'adrp x9,%#x' % (ORIG & ~0xfff), 'add x9,x9,#%#x' % (ORIG & 0xfff), 'ldr d17,[x9]', 'str d17,[x16,#0x28]', 'b {MJ}',
+      'adrp x9,%#x' % (ORIG & ~0xfff), 'add x9,x9,#%#x' % (ORIG & 0xfff), 'ldr d17,[x9]', 'str d17,[x16,#0x28]', 'b {HoldMover}',
       ]
 # 2026-12-13 (owner video: "units are just teleporting, they don't have walking animations ... I want it so the guard unit is
 #  already at the ally's position at the enemy round start, and the ally is in the back by 10 spaces"; frames 9.2-13 s: the guard ran
@@ -442,6 +442,23 @@ HOLD = [('L', 'HoldGuard'), 'ldr x16,[x19,#8]', 'ldr w17,[x16,#0x60]',
         'movz w9,#0xaaab', 'movk w9,#0x3e2a,lsl #16', 'fmov s0,w9',
         'fmov s1,#-1.0', 'fmov s2,#1.0', 'ldp x29,x30,[sp,#0x10]', 'b @0x1129158',
         ('L', 'OldStep'), 'b @0x1129128']
+# Once placed, never hand an active mover back to 1089544. Its three
+# paths write position *after* MH pins it (1089720, 1089648, 10898DC).
+# Preserve state 3 for one queue update (1129C00), then settle to idle.
+# Check the current motion just as 10897EC does. Leave damage and other
+# non-travel motions alone. The enclosing HM already checked the scene,
+# partner slot, completed placement and PLG. The approach never enters MH.
+chk(0x10897ec,'ldr w8, [x0, #0x78]')
+chk(0x1129c00,'ldr w8, [x21, #0x288]')
+chk(0x108964c,'ldr x19, [sp, #0x10]')
+HOLD += [('L','HoldMover'),'ldr w8,[x0,#0x28]','cbz w8,{HoldMotion}',
+         'cmp w8,#3','mov w9,#3','csel w9,wzr,w9,eq','str w9,[x0,#0x28]',
+         'str wzr,[x0,#0x40]','str wzr,[x0,#0x2c]',
+         ('L','HoldMotion'),'ldr x9,[x16,#0x170]','cbz x9,{HoldDone}',
+         'ldr w8,[x9,#0x78]','movz w9,#0x5cb7','movk w9,#0x33d6,lsl #16',
+         'cmp w8,w9','b.eq {HoldPose}','movz w9,#0x1873','movk w9,#0x8245,lsl #16',
+         'cmp w8,w9','b.ne {HoldDone}',('L','HoldPose')] + PLAY(0x6c4e9ec9,0x3e2aaaab) + [
+         ('L','HoldDone'),'b @0x108964c']
 # 2026-12-12 (owner: "position the guarding unit at where the guard target is supposed to stand, and move the guard target behind and
 # leave at least 3 units space"): MPL now puts the shielder on the ally's own spot and moves the ally BACK units further from the foe
 # (its map unit gets bit 27 too, so the map does not put it back; HZ clears it when the scene ends). Previous version
@@ -552,8 +569,9 @@ C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x'
 if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
     C2 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C2]
-GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
 hold_labels, hold_code = fwsw.make_gaps2(gapasm)(0x1800000, 0x18ff000).assemble(HOLD)
+C2 = ['b @%#x' % hold_labels['HoldMover'] if t == 'b {HoldMover}' else t for t in C2]
+GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
 C = ['b @%#x' % hold_labels['HoldGuard'] if t == 'b {HoldGuard}' else t for t in C]
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert all(hold_code.keys().isdisjoint(other) for other in (code, code2, code3, code4, code5, code6))
