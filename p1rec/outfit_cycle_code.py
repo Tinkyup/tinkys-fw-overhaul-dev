@@ -1,4 +1,7 @@
-"""Owner 2026-12-03 (per-unit outfit choice; design/outfit_toggle_design.md; owner: class / exam screen button, cutscenes keep
+"""For current part selection, see the later updates below and the FT routine.
+
+Historical implementation notes follow.
+Owner 2026-12-03 (per-unit outfit choice; design/outfit_toggle_design.md; owner: class / exam screen button, cutscenes keep
 the game's looks, build the cycle now, alternate looks later from the owner's list). The game's saved per-person variable
 衣装_<name> (hash at person ext+0x570, built by the Person loader 0x687A30) selects: 0 auto, 1 class outfit (兵種優先, no
 デフォルト衣装), 2 own outfit (固有優先 + デフォルト衣装) (person look keys 0x7EFF6C-0x7F0160). New values:

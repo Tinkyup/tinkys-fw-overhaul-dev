@@ -1,4 +1,7 @@
-"""One pack, step 4 data (owner 2026-12-03; owner: AssetTable rows OK, class-change list fixed). Package-time merge of the
+"""This merge supplies the per-unit Outfit button. The original global switch is fixed OFF.
+
+Historical implementation notes follow.
+One pack, step 4 data (owner 2026-12-03; owner: AssetTable rows OK, class-change list fixed). Package-time merge of the
 with-outfits (W) and no-outfits (N, make_exclude.py) looks into one tree, read by pack_switch_outfit_code.py:
   usage: pack_switch_outfit_data.py <W tree> <N tree> <out tree>   (trees = .../04007EF01F8AE000; writes AssetTable.bin and
   Person.bin into <out tree>/Mods/romfs/GameData/; out may be W itself)

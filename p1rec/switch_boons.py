@@ -1,4 +1,7 @@
-"""Owner 2026-12-03 (one pack with in-game switches; design/pack_switch_design.md): two Boons of Salvation used as switches,
+"""Only Original Difficulty is built. The kind 65 description below documents the old migration.
+
+Historical implementation notes follow.
+Owner 2026-12-03 (one pack with in-game switches; design/pack_switch_design.md): two Boons of Salvation used as switches,
 copies of the Carry-Over row (one level, cost 0, no clear requirement), listed right after Clear Data Carry-Over:
 - kind 65, key 5章以降 (variables 因果報酬_レベル_5章以降 / 因果報酬_状態_5章以降): Original Outfits
 - kind 66, key 6章以降 (variables 因果報酬_レベル_6章以降 / 因果報酬_状態_6章以降): Original Difficulty

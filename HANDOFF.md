@@ -1,12 +1,14 @@
 # Tinky's FW Overhaul — handoff for Claude Code
 
 Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, game update folder `131072`).
-Current builds are named **v1.6**. The full change log, with every change, its script and its backup, is
-`04007EF01F8AE000/CHANGES.md` (about 6,150 lines). **Read it before saying something can't be done or redoing work.**
+**Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0a WIP** as of 2026-12-16.
+Check the [pack README](out143/04007EF01F8AE000/README.md) for the current version and the
+[dev log](out143/04007EF01F8AE000/CHANGES.md) for the latest script order, backups and test results.
+Read the log before redoing work or ruling something out. Older dated sections and design proposals record earlier builds.
 
 ---
 
-**Open to-do list for the owner's PC (2026-12-04): [design/todo_local.md](design/todo_local.md).**
+**Historical to-do list for the owner's PC (2026-12-04): [design/todo_local.md](design/todo_local.md).**
 
 ## 1. Owner's standing rules (keep all of these)
 
@@ -19,20 +21,20 @@ Current builds are named **v1.6**. The full change log, with every change, its s
 - Game text: keep the game's own wording style, and never put English in Chinese (CNzh) text.
 - Help-text limits: 3 lines; 55 characters per line in EN, 24 in CN.
 - Zip names: no underscores.
-- The no-difficulty packs keep base AI, growths and skirmish enemies.
+- The Original Difficulty reference tree retains base AI, growths and skirmish enemies.
 - Don't write "untested" in changelogs meant for players. CHANGES.md is the dev log and does mark untested items.
 - When the owner says a version is released, log it in CHANGES.md.
 - Untrusted downloads go in their own directory. Run Python on them with `-I`.
 
 ---
 
-## 2. Layout (as it was in the cloud workspace)
+## 2. Workspace layout
 
-Every script uses absolute paths under `/home/claude/`. Either recreate that layout (Linux/WSL) or search and replace the root.
+Use WSL Ubuntu. Verify that `readlink -f /home/claude` resolves to this checkout before running scripts with absolute paths.
 
 | Path | What it is |
 |---|---|
-| `/home/claude/out143/04007EF01F8AE000/` | **Mod source tree** (= contents of the "with outfits" zip). `Mods/romfs` (data), `Mods/exefs` (code IPS), optional feature folders (e.g. `Supports x2`, `Hard Enemies +10 Levels`, `Timeskip looks in Part 1`…), `README.md`, `CHANGES.md` |
+| `/home/claude/out143/04007EF01F8AE000/` | **Mod source tree** containing the main Mods folder, documented options, Licenses, README.md and CHANGES.md. |
 | `/home/claude/p1rec/` | ~400 build and patch scripts, `package.sh`, backups (`*.before_*.bin`, `bak_*/`) |
 | `/home/claude/exefs/` | Code tools: `main.mem` (game code image), `adrp.npz`, `disasm.py`, `callers.py`, `sref.py`, `gapasm.py`, `ctx.py` (`fstart`) |
 | `/home/claude/*.py`, `gd/`, `work72/` | Shared libraries: `isfile.py` (IsFile container), `isschema.py` (Schema), `gd/dump.py` (`cell`, `key`), `work72/sk.py`… |
@@ -40,41 +42,32 @@ Every script uses absolute paths under `/home/claude/`. Either recreate that lay
 | `/home/claude/excl/`, `/home/claude/nodiff/`, `/home/claude/onepack/`, `/home/claude/deliver195/` | Created by `package.sh`: no-outfits and no-difficulty reference trees, the single-pack tree, the output zip |
 | `/mnt/user-data/uploads/131072/` | The owner's game dump (romfs + exefs). On the owner's PC: `C:\Switch\Fire Emblem Fortune's Weave\updates\131072` (2nd PC: `C:\Fortune's Weave\updates\131072`) |
 
-**Dev kit zip** (sent with this file) contains `p1rec/` (save backups excluded), `exefs/` (tools, `main.mem`, `adrp.npz`), the
-top-level `*.py`, `gd/*.py`, `work72/*.py` and `iconjob/*.py`. To recreate the tree:
-1. Extract the dev kit to `/home/claude/`.
-2. Extract `Tinkys FW Overhaul v1.6 with outfits.zip` into `/home/claude/out143/`.
-
-Two more zips go into `/home/claude/` the same way:
-- **dev kit addon:** `work33/`, `deploy/`, `ts_orig/` and `gd/x/GameData` (base-game data). The build needs these.
-- **dev kit old scripts:** every other folder the scripts refer to, for example `repo/fefw-editor` (`fefw_core.py`, `fefw_save.py`, from github.com/Antiadvocate/fefw-editor), `in143`, `mods`, `msg_in`, `out_mod`, `vanilla`, `layin/Common.arc` and `layin/Gmap.arc`. Only older scripts use these.
-
-Still not included: the save backups (`savebak_*`) and the `send*/` delivery folders.
-
----
+Use the checked-out source tree. A packaged zip already contains merged data and cannot replace it.
+Keep `work33/`, `deploy/`, `ts_orig/` and `gd/x/GameData/` available. Treat the game dumps as read-only.
 
 ## 3. Build and package
 
+From WSL, build the WIP and record the actual exit status.
+
 ```bash
 cd /home/claude/p1rec
-(bash package.sh release > /tmp/pkg.log 2>&1; echo "exit $?" >> /tmp/pkg.log)
-grep -c "problems \[\] 0" /tmp/pkg.log   # must print 4
-tail -1 /tmp/pkg.log                       # must print "exit 0"
+log=../deliver195/wip-build.log
+mkdir -p ../deliver195
+rc=0
+bash package.sh >"$log" 2>&1 || rc=$?
+echo "exit $rc" >>"$log"
+grep -c 'problems \[\] 0' "$log"
+tail -1 "$log"
 ```
 
-`package.sh` runs these steps (single pack since 2026-12-03; the 4-zip version is `package.before_onepack.sh`):
-1. `check_class_abilities.py` and `format_check.py` on the source (`out143`, the with-outfits tree).
-2. `make_exclude.py` (no-outfits tree, `/home/claude/excl/`) and `make_nodiff.py` (no-difficulty tree, `/home/claude/nodiff/w/`):
-   built only as inputs / references, not shipped.
-3. `/home/claude/onepack/` = copy of the source without the `Timeskip looks in Part 1` / `Hard Enemies +10 Levels` folders, plus
-   `pack_switch_dispos_data.py` (GameData/DispoN from the no-difficulty tree) and `pack_switch_outfit_data.py` (merged
-   AssetTable.bin / Person.bin from the two outfit trees, checked row by row), then the two checks again.
-4. Zips it: `Tinkys FW Overhaul v1.6.zip`.
+Require four clean format checks and a final `exit 0`. Check the source and staged folder checks, combat hooks,
+Obelisk sites, and zip integrity in the log. The WIP output is `deliver195/Tinkys FW Overhaul v<version> wip.zip`.
+Use `bash package.sh release` for the release filename. A failed build leaves the previous zip in place.
 
-The in-game switches are the boons Original Outfits (kind 65) / Original Difficulty (kind 66): `switch_boons.py`, reader
-`fwsw.py`, hooks `pack_switch_*_code.py`; design notes in `design/pack_switch_design.md`.
-
-The version comes from `README.md` (`Version: x.y`).
+1. `pack_folders.py` checks the source against `pack_folders.txt`. Package checks include class abilities, skill loops, skill limits, schema formats, Obelisk sites and combat hooks.
+2. `make_exclude.py` builds the outfit reference under `excl/`. `make_nodiff.py` builds the Original Difficulty reference under `nodiff/w/`.
+3. In `onepack/`, `msg_euen.py` copies USen to EUen. `pack_switch_dispos_data.py` builds DispoN. `pack_switch_outfit_data.py` merges AssetTable and Person, then `outfit_alt_data.py` applies alternate looks.
+4. The staged folder set and data are checked again. The script tests the temporary zip before replacing the requested output.
 
 ---
 
@@ -228,3 +221,49 @@ scripts `warcry_taunt_code.py`, `repair_hammer_code.py`, `channel_uses_code.py`,
   have 強制装備 IID_無し; 周期 03 ends at the unit's next phase start, 06 after its next combat, 09 at the next player phase start.
 - Open: see the "NOT tested" lines of the three entries (sounds, the bow-draw gesture, the approved classes themselves,
   enemies, Channel on a tome). Testing used test-only Job.bin files kept in the project files, never in the repo.
+
+## 10. Single-pack ownership
+
+| Task | Edit or inspect | Preserve |
+|---|---|---|
+| Outfit data and spell visuals | `out143/04007EF01F8AE000/Mods/romfs/GameData/AssetTable.bin` through the relevant patch script | `ts_orig/` is the original comparison input for `make_exclude.py`. The archived editable copy is obsolete. |
+| Per-unit Outfit button | `p1rec/outfit_cycle_code.py`, `outfit_alt_data.py`, `pack_switch_outfit_code.py` | Default looks follow the current part with character-specific exceptions. Values 3 and 4 select earlier and later looks. Value 5 selects the available alternate. Leave cutscenes alone. |
+| Original Difficulty | `switch_boons.py`, `fwsw.py`, `pack_switch_dispos_code.py` | Kind 66 remains active. Enemy Level Bonus is separate. The former kind 65 Original Outfits reader returns OFF for old saves. |
+| Merged options | `merge_required_folders.py` reads `bak_reqmerge/*.ips` for Class Abilities Follow Class, Keep Own Mount and Dining Invite Anyone | Use `perch_voice_base.py` for Perch Voices and `cleardata_carry.py` for the carry-over boon. Keep their manifests and backups. |
+| Legacy compatibility | `exefs/build_varpatches.py` provides shared helpers used by gap allocation | Keep `bak_ssrmax_removed/*.ips` reserved. The ordinary Screen Space Reflections option still ships. |
+
+The 32 outfit-related scripts now target one editable table. Commit `5092a5b` records the migration.
+Some historical scripts restore entire earlier tables. Inspect the script and the latest relevant CHANGES entry before running it.
+Keep `p1rec/retired/`, `*.before_*`, camera archives and backups outside the build order.
+The four-zip workflow, separate Timeskip and Hard +10 folders, and the global Original Outfits boon are historical.
+The original proposal in `design/pack_switch_design.md` predates the per-unit button.
+
+### AssetTable script inventory
+
+These are the 32 development scripts changed in `5092a5b`. The list is a reference, not an execution order.
+Each script kept its main-table path. Some also edit other files, so check backups and prerequisites before running any of them.
+
+| Area | Scripts in `p1rec/` |
+|---|---|
+| Colours and materials (7) | [`cavalier_rider_colour.py`](p1rec/cavalier_rider_colour.py), [`colour_swap13.py`](p1rec/colour_swap13.py), [`colour_swap14.py`](p1rec/colour_swap14.py), [`eshmel_colors.py`](p1rec/eshmel_colors.py), [`eshmel_eye.py`](p1rec/eshmel_eye.py), [`eshmel_swap.py`](p1rec/eshmel_swap.py), [`weapon_colour_guard.py`](p1rec/weapon_colour_guard.py) |
+| Combat visuals, animations and previews (7) | [`credna_hammer.py`](p1rec/credna_hammer.py), [`dw_spell_data.py`](p1rec/dw_spell_data.py), [`eishet_anim_gate_code.py`](p1rec/eishet_anim_gate_code.py), [`gilchris_idle.py`](p1rec/gilchris_idle.py), [`halvin_idle.py`](p1rec/halvin_idle.py), [`halvin_preview_axe.py`](p1rec/halvin_preview_axe.py), [`ludia_idle.py`](p1rec/ludia_idle.py) |
+| Outfits, classes and mounts (6) | [`class_pairs.py`](p1rec/class_pairs.py), [`clothfix_rows.py`](p1rec/clothfix_rows.py), [`majide_capeless.py`](p1rec/majide_capeless.py), [`mount_gate_fix.py`](p1rec/mount_gate_fix.py), [`mount_variant_rows.py`](p1rec/mount_variant_rows.py), [`tahonia_battlemaster.py`](p1rec/tahonia_battlemaster.py) |
+| Character records and forms (5) | [`lyrah_dragon_data.py`](p1rec/lyrah_dragon_data.py), [`lyrah_newpid.py`](p1rec/lyrah_newpid.py), [`maria_uw_look.py`](p1rec/maria_uw_look.py), [`mars_dragon_data.py`](p1rec/mars_dragon_data.py), [`sl_separate.py`](p1rec/sl_separate.py) |
+| Orpheus (7) | [`orpheus_army_key.py`](p1rec/orpheus_army_key.py), [`orpheus_dataform_flag.py`](p1rec/orpheus_dataform_flag.py), [`orpheus_dataform_join.py`](p1rec/orpheus_dataform_join.py), [`orpheus_hub_join.py`](p1rec/orpheus_hub_join.py), [`orpheus_keyword.py`](p1rec/orpheus_keyword.py), [`orpheus_portrait.py`](p1rec/orpheus_portrait.py), [`orpheus_unjoined.py`](p1rec/orpheus_unjoined.py) |
+
+## 11. Combat handoff
+
+- Dual Wield uses unit status and the chosen spell. Keep the shared `dw_magic.py` rule in the picker, stored selection, attack, forecast, animation, uses and look hook. Item kinds 5 and 6 with purpose 1 match the native attack list at 0x15A7670. Healing and support spells stay out.
+- The Thoron crash involved the optional string pointer of a look key. Keep the zero pointer paired with the hash in `dw_spell_code.py`. The old patch reproduced an invalid read at 0x7ECA70 under ARM64 emulation. See commits `0a88635` and `b284e5c`.
+- For Dual Wield code changes the relative order is `duel_code.py`, `dw_spell_code.py`, then `skill_limit_code.py` last and `skill_limit_code.py --check`. Check the full dev log first when rebuilding other patches. `dw_spell_data.py` updates visuals. `pathcmd5.py --text-only` updates help without editing abilities.
+- The old camera hook at 0x10B51DC must remain absent. `bak_camlog/retired.json` and `bak_guardcam/retired.json` are historical. Duel and Protect reuse addresses from those manifests. Deleting records by the old lists would damage live code.
+- Pending in-game checks include weapon → Thoron and weapon → Nosferatu through confirmation and combat, one use per cast, matching forecast, map voices for Dual Wield and Rev Up, and Protect with the ally on the right and melee attacks from above or the right. Keep emulator fixtures, static checks and actual gameplay results separate.
+
+## 12. Transition checklist
+
+1. Verify the checkout, branch, `git status`, and `/home/claude` target. Read the owner's rules, the latest [dev log](out143/04007EF01F8AE000/CHANGES.md) entries and the [current README](out143/04007EF01F8AE000/README.md). Sections 7–9 and the December 11 path-command handoff are dated snapshots.
+2. Follow [§10](#10-single-pack-ownership) for source ownership and [§11](#11-combat-handoff) for combat. Never use a generated tree, old release zip or archived script as the current source. Ask for explicit approval before changing abilities or learnsets.
+3. Compare the top-level folders with `p1rec/pack_folders.txt` using `python3 p1rec/pack_folders.py out143/04007EF01F8AE000` from the project root. The cleanup baseline has 38 folders including Mods and Licenses. Investigate any mismatch. For an intentional folder change update the manifest and player README together. Avoid regenerating the manifest from an unreviewed installation.
+4. Build as in [§3](#3-build-and-package). For maintenance changes compare decompressed files against the previous good zip. Expect the dev log to change. Verify all IPS files, game data, assets and messages separately from documentation.
+5. Packaging and deployment are separate. Compare the actual installed main IPS with the WIP before diagnosing a report. At the December 16 audit Obelisk still had the pre-fix IPS (MD5 `971863bbd27054239d0361e488cecc7a`). The corrected WIP had `f952958c1089c2cea1dff7619b4a3c86`. Recheck after each update. After an authorized install with IPS changes, rerun ObeliskChamber **Set up**. Keep USen and EUen synchronized on direct installs.
+6. Record changes, backup locations, build checks and remaining in-game tests in CHANGES.md in the same commit as each fix. Update this checklist when the workflow changes.

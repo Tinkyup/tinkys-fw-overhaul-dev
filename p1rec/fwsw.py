@@ -1,4 +1,7 @@
-"""Shared pieces for the one-pack switch hooks (owner 2026-12-03, design/pack_switch_design.md).
+"""Original Difficulty uses kind 66. The former kind 65 reader returns OFF for compatibility.
+
+Historical implementation notes follow.
+Shared pieces for the one-pack switch hooks (owner 2026-12-03, design/pack_switch_design.md).
 The switches are Boons of Salvation (switch_boons.py): kind 65 key 5章以降 = Original Outfits, kind 66 key 6章以降 =
 Original Difficulty. A switch is ON when 因果報酬_レベル_<key> >= 1 (bought) and 因果報酬_状態_<key> != 1 (the game's own
 ON / OFF test, 0x9EC5AC). Variables are looked up in the store [[0x220AB10]+0x30] with 0x65CD00 and key = FNV-1 64 of the

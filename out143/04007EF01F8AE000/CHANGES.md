@@ -14487,3 +14487,6 @@ Archived class and mount folder builders, standalone Perch and Max Quality scrip
 
 ### 2026-12-16 — Validate package folders before staging and publication
 p1rec/package.sh calls pack_folders.py on out143 and onepack against pack_folders.txt, derived from the prior WIP zip. Replaces the two silent folder exclusions. Previous script 4201a5f. Checked the live source and temporary fixtures with 38 folders, four obsolete additions, one unknown addition and missing Mods. Unexpected and missing folders correctly stopped validation. No gameplay edits, untested in game.
+
+### 2026-12-16 — Transition guide and cleanup verification
+HANDOFF.md sections 3 and 10–12 cover the single-pack build, all 32 AssetTable scripts, retired components, combat checks and deployment. Updated CLAUDE.md and the local AGENTS.md entry points, marked older design and command notes historical, clarified script docstrings. Backup cff7b3d and deliver195/retirement-check/AGENTS.before.md. Checked the 32 paths against the migration and verified docstring-only Python changes. WIP build at cff7b3d passed four format checks, both folder checks, zip integrity and exit 0. Compared 1,129 decompressed files with the pre-cleanup WIP saved in deliver195/retirement-check. Only CHANGES.md differed. All 37 IPS files matched. No deployment or in-game test.

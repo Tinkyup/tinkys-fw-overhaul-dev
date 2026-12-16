@@ -1,5 +1,5 @@
 """Build the outfit reference tree for the single-pack merge.
-from the 'include' pack. Usage: python3 make_exclude.py <include_dir> <out_dir>
+Run with python3 make_exclude.py <source_dir> <out_dir>.
 - AssetTable.bin = vanilla + every row edit the include pack made on top of the original timeskip file
   (only rows the timeskip file left vanilla; asserts otherwise) + appended rows
 - Person.bin 前期/後期デフォルト兵種 back to vanilla (Fortuna: Unemployed + The Apsaras)

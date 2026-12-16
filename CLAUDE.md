@@ -1,7 +1,8 @@
 # Tinky's FW Overhaul: dev project
 
-This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE000`, update `131072`). The current build is **v1.6**.
+This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE000`, update `131072`). The [pack README](out143/04007EF01F8AE000/README.md) sets the version. The December 16 handoff covers **v2.0.0a WIP**.
 
+- **Start with [HANDOFF.md §12](HANDOFF.md#12-transition-checklist)** and the latest dev log entries. The per-unit Outfit button replaced the global boon. Edit only the main AssetTable. Keep retired builders outside the pack.
 - Full handoff: [HANDOFF.md](HANDOFF.md). It covers the layout, the build steps, how patches are written and the verified game-code addresses.
 - Dev log: [out143/04007EF01F8AE000/CHANGES.md](out143/04007EF01F8AE000/CHANGES.md). It lists every change with its script, its backup and the order to run code scripts in. **Read it before saying something can't be done, and before redoing work.**
 
@@ -20,7 +21,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
   - The rebuilt "with outfits" zip matches the released v1.6 zip: all 362 entries have the same size and CRC.
 - `capework/` (cape tools: skl.py, ud.py, resdic.py, cape_like_*.py, bird_col.py, fan_col.py, cape_eshmel_grow.py) and `capein/` (its input models) were added by the owner on 2026-12-04.
 - Still missing, but only older scripts use them: `repo/fefw-editor` (`fefw_core`, `fefw_save`, `fefw_layer`), `lord195`, `save143`, `work160`, `animtool`, `asf`, `work155`, `sync193`, `work68`.
-- Build: `cd /home/claude/p1rec && bash package.sh release`. Check that `grep -c "problems \[\] 0"` on the log prints 4 and that the log ends with `exit 0`. Zips go to `/home/claude/deliver195/`.
+- Build the WIP from `/home/claude/p1rec` with `bash package.sh`. Use `release` for a release build. See [HANDOFF.md §3](HANDOFF.md#3-build-and-package) for validation and output paths.
 
 ## Git / GitHub / cloud sessions
 
@@ -44,7 +45,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 - Always keep both US and UK text updated (owner, 2026-12-10). The zips get Msg/EUen = the mod's Msg/USen from `package.sh`; a direct install into the live mods folder must copy every changed USen file to EUen too.
 - Help-text limits: 3 lines, at most 55 characters per line in EN and 24 in CN.
 - Zip names have no underscores.
-- The no-difficulty packs keep the base AI, growths and skirmish enemies.
+- Keep base AI, growths and skirmish enemies in the Original Difficulty reference tree.
 - Player-facing changelogs never say "untested". CHANGES.md is the dev log and does mark untested items.
 - When the owner says a version is released, log it in CHANGES.md.
 - Untrusted downloads go in their own directory, and Python runs on them with `-I`.

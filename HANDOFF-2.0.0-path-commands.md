@@ -1,3 +1,5 @@
+> Historical snapshot. Start with the [current transition checklist](HANDOFF.md#12-transition-checklist) before following these notes.
+
 # Handoff: 2.0.0 class path commands (2026-12-11)
 
 Written for the next session that picks up the 2.0.0 path-command work. Read the repo's `CLAUDE.md`, `HANDOFF.md` and

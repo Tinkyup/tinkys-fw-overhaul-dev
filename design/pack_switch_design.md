@@ -1,3 +1,5 @@
+> Historical snapshot. Start with the [current transition checklist](../HANDOFF.md#12-transition-checklist) before following these notes.
+
 DESIGN PROPOSAL: ONE PACK WITH TWO IN-GAME SWITCHES (Outfits, Difficulty changes)
 
 This is static analysis only. No repo files were changed and nothing was tested in game.

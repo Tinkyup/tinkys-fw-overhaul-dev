@@ -1,4 +1,7 @@
-"""One pack, step 4 code (owner 2026-12-03; design 1a / 1b; owner: AssetTable rows OK, class-change list fixed): the Original
+"""The per-unit Outfit button is current. SWO is fixed OFF. See outfit_cycle_code.py for FWT3.
+
+Historical implementation notes follow.
+One pack, step 4 code (owner 2026-12-03; design 1a / 1b; owner: AssetTable rows OK, class-change list fixed): the Original
 Outfits switch (fwsw.py, boon kind 65; ON = the no-outfits pack's looks).
 (1) Look keys. The global key builder 0x7F0920 (once per key-set build; part keys '0部'..'3部' from Part [[0x220AB10]+0x3C])
     ends with 'bl 0x7F7860' at 0x7F0E08 -> bl KS: runs that call, then adds the key FWSW while the switch is OFF and the
