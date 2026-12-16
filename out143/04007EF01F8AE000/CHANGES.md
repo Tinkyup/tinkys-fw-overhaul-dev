@@ -14609,3 +14609,7 @@ p1rec/mallet_armor.py, backups p1rec/bak_mallet_armor. Added Hammer's SID_重装
 
 ### 2026-12-16 — Prepare 2.0.0c
 Owner requested release of the current WIP. Baseline 0ec3e712. Version in README.md, player notes release/changelog_2.0.0c.md since 71d1f2d. Build with p1rec/package.sh release. Compare with the Mallet WIP before publication. In-game follow-up remains for mounted Protect, Backstab item notice, Repair end timing and Duel.
+
+### 2026-12-16 — Released 2.0.0c
+Published https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0c at 08:01:25 UTC. Verified Latest, public, tag b76a4c50e3b25989a45a2ad175d85408c880e156. Tinkys.FW.Overhaul.v2.0.0c.zip 580784132 bytes, GitHub and local SHA-256 d1b727673e6b76867e90e3b6790a22372f70625f1d5fefd7afc97a2f677ada11.
+p1rec/package.sh release, deliver195/release-2.0.0c.log, four clean format checks, exit 0, ZIP verified. Only README.md and CHANGES.md differ from the preceding Mallet WIP. install_live.py verified 1129 files per install, both paths. No new gameplay test.

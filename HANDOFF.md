@@ -1,9 +1,9 @@
 # Tinky's FW Overhaul — handoff for Claude Code
 
 Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, game update folder `131072`).
-Release baseline [2.0.0b](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0b) is commit `71d1f2d`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
+Release baseline [2.0.0c](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0c) is commit `b76a4c50`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
 
-**Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0b** as of 2026-12-16.
+**Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0c** as of 2026-12-16.
 
 **Standing deployment request from the owner** — After every validated mod update on this PC, install the finished package to both live folders. From the repo root in WSL run `python3 p1rec/install_live.py "deliver195/<built zip>" --install`. Omit `--install` for comparison only. The script checks the ZIP against onepack, copies only changed or missing package files and verifies SHA-256. Keep unrelated files and emulator settings intact.
 
@@ -273,7 +273,7 @@ Each script kept its main-table path. Some also edit other files, so check backu
 
 - All-class commands use Person.bin 強制戦技 (17). Run `joingear_1214.py` → `credna_repair.py` → `personal_commands.py` if rebuilding these rows. The last step grants Ultand Pray, Bertrand and Gladius Duel, and Maxim Backstab. These four grants do not inherit Repair’s mounted restriction. Verify the packaged Person.bin, including after an outfit rebuild.
 
-- Protect after v2.0.0b (WIP only). Hold the blocking spot through the ally's counterattack. In `shield_scene_code.py`, HQ releases the ally, HM maintains the guard position and HS2 selects GuardLoop for the placed guard. HoldMover now blocks native movement after pinning and replaces Run and BackStep until the scene ends. Complete the post-guard action independently of the loop so the next attack can proceed. Check both guard slots, melee and ranged counters, follow-up hits and fast-forward in game.
+- Protect in v2.0.0c. Hold the blocking spot through the ally's counterattack. In `shield_scene_code.py`, HQ releases the ally, HM maintains the guard position and HS2 selects GuardLoop for the placed guard. HoldMover now blocks native movement after pinning and replaces Run and BackStep until the scene ends. Complete the post-guard action independently of the loop so the next attack can proceed. Check both guard slots, melee and ranged counters, follow-up hits and fast-forward in game.
 
 - Dual Wield uses unit status and the chosen spell. Keep the shared `dw_magic.py` rule in the picker, stored selection, attack, forecast, animation, uses and look hook. Item kinds 5 and 6 with purpose 1 match the native attack list at 0x15A7670. Healing and support spells stay out.
 - The Thoron crash involved the optional string pointer of a look key. Keep the zero pointer paired with the hash in `dw_spell_code.py`. The old patch reproduced an invalid read at 0x7ECA70 under ARM64 emulation. See commits `0a88635` and `b284e5c`.
