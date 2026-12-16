@@ -427,4 +427,7 @@ E = [
      ('strs', 120, ['SID_[e]特別な踊り（個人極）[効果]', 'SID_[e]特別な踊り（個人極）[回復]', 'SID_[e]特別な踊り[演出]', 'SID_[e]FW_P_特別な踊り[拡散]'])]),
    ('strs', 119, ['SID_[e]FW_P_特別な踊り[付与]']), ('disable', 'SID_[e]特別な踊り（個人極）[付与]')]),
 ]
+for entry in E:
+    if entry[0] in {"SID_FW_P_" + n for n in ("闇討ち","鎧葬流","活発","機械の体","殺意")}:
+        entry[-1].append(("clr", 122))
 FAMILY = {e[0]: e[1] for e in E}

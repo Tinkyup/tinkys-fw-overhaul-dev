@@ -14559,3 +14559,6 @@ Backup 5b83fed. p1rec/shield_scene_code.py HM starts placement from PLG even wit
 
 ### Bertrand personal tiers (approved)
 Backup c3ff25e. tier_drop_code.py FAM matched SID_鎧葬流 only. Add SID_鎧葬流＋ to removal at 6C86D4 when SID_FW_P_鎧葬流 is present. No learned/save edits. Stage with patch_publish. Ran tier_drop_code.py and skill_limit_code.py (--check OK), combat_check.py. ARM64 tier.py with synthetic high IDs and stubbed 854320 checked 16 combinations of base, plus, prestige and unrelated. Untested in game. Verify level 101 display after reload. Prior stat stacking unknown.
+
+### 2026-12-15 — Prestige Burst references
+p1rec/prestige_burst.py --apply after Skill edits, backup bak_prestige_burst/Skill.bin. prestige_data.py now clears field 122 when rebuilding. Only five inherited plus links changed (Leda, Bertrand, Cai, Orchel, Dietrich), Flow preserved. Repeated and compared parsed cells. Default audit checks 89 Growth grants and 131 predecessors. All six tier_drop_code fallback families cover their learned tiers after Bertrand fix. No save edits. Untested in game.
