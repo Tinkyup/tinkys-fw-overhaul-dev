@@ -679,17 +679,9 @@ _DPI = [('L','DPI'), 'stp x9,x30,[sp,#-0x10]!', 'mov x0,x21', 'mov w1,#68',
        _LEFT('x13', 'x14', 'QPn') + ['mov w10,w12', 'ret',
         ('L', 'QPn'), 'add x13,x13,#8', 'add w12,w12,#1', 'cmp w12,#30', 'b.lo {QPs}',
         ('L', 'QPr'), 'ret']
-NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
-         'mov x19,x0', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (DWT & 0xfff), 'cbz x19,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
-         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0',
-         'adrp x9,%#x' % GP, 'bl {DFH}'] + \
-        (['mov w9,#0x75', 'mov x10,x21', 'mov w11,w22', 'mov w12,w23', 'ldrb w13,[x19,#0x10]', 'bl {LOG}'] if LOGON else []) + ['cbz w23,{DDv}',
-         'ldr x9,[x19,#8]', 'cbz x9,{DDv}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
-         'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DDv}',
-         ('L', 'DDl'), 'cbz x10,{DDd}', 'ldrb w14,[x13,#4]', 'sub w14,w14,#3', 'cmp w14,#1', 'b.hi {DDn}', 'ldrb w14,[x13,#2]', 'cmp w14,w11',
-         'cinc w12,w12,eq', ('L', 'DDn'), 'add x13,x13,#0x40', 'sub x10,x10,#1', 'b {DDl}',
-         ('L', 'DDd')] + (['mov w22,w12', 'mov w9,#0x76', 'ldr x10,[x19,#0x18]', 'mov w11,w12', 'ldrb w12,[x19,#0x10]', 'mov x13,x19', 'bl {LOG}', 'mov w12,w22'] if LOGON else []) + [
-         'and w12,w12,#1', 'cbz w12,{DDv}',
+# Both simulation and forecast use the same tome lookup, temporary BU
+# snapshot and restore. Only the real strike writes the combat log marker.
+_TOME_HIT = [
          'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'bl {DPI}',
          ('L', 'DDs'), 'add x13,x21,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DDs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DDs2}',
          'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', ] + _LEFT('x13', 'x14', 'DDs2') + ['mov x20,x14', 'b {DDf}',
@@ -707,7 +699,19 @@ NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[s
          'ldr w9,[sp,#0x58]', 'sub w8,w8,w9', 'cmp w8,#0', 'csel w8,wzr,w8,lt', 'strh w8,[x22]', 'mov x0,x19', 'bl @0x7a6970', 'mov w21,w0',
          'ldrh w8,[x22,#0x50]', 'ldrh w9,[x22]', 'orr w8,w9,w8,lsl #16', 'str w8,[sp,#0x54]',
          'stur x23,[x19,#0x2c]', 'str x24,[x19,#0x38]',
-         'mov x10,#0', 'add x12,sp,#0x60', ('L', 'DDc2'), 'ldr w11,[x12,x10]', 'str w11,[x22,x10]', 'add x10,x10,#4', 'cmp x10,#0xf4', 'b.lo {DDc2}',
+         'mov x10,#0', 'add x12,sp,#0x60', ('L', 'DDc2'), 'ldr w11,[x12,x10]', 'str w11,[x22,x10]', 'add x10,x10,#4', 'cmp x10,#0xf4', 'b.lo {DDc2}']
+NEWD = [('L', 'DWD'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
+         'mov x19,x0', 'adrp x9,%#x' % GP, 'str xzr,[x9,#%#x]' % (DWT & 0xfff), 'cbz x19,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
+         'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}'] + _hdS(DWE_N, 1) + ['mov w22,w1', 'cbz w1,{DDv}', 'mov x0,x21', 'bl {HSN}', 'mov w23,w0',
+         'adrp x9,%#x' % GP, 'bl {DFH}'] + \
+        (['mov w9,#0x75', 'mov x10,x21', 'mov w11,w22', 'mov w12,w23', 'ldrb w13,[x19,#0x10]', 'bl {LOG}'] if LOGON else []) + ['cbz w23,{DDv}',
+         'ldr x9,[x19,#8]', 'cbz x9,{DDv}', 'add x9,x9,#0xbf0', 'mov x10,#0x2008', 'ldrsw x10,[x9,x10]', 'ldrb w11,[x19,#0x10]', 'mov w12,#0',
+         'add x13,x9,#8', 'cmp x10,#0x80', 'b.hi {DDv}',
+         ('L', 'DDl'), 'cbz x10,{DDd}', 'ldrb w14,[x13,#4]', 'sub w14,w14,#3', 'cmp w14,#1', 'b.hi {DDn}', 'ldrb w14,[x13,#2]', 'cmp w14,w11',
+         'cinc w12,w12,eq', ('L', 'DDn'), 'add x13,x13,#0x40', 'sub x10,x10,#1', 'b {DDl}',
+         ('L', 'DDd')] + (['mov w22,w12', 'mov w9,#0x76', 'ldr x10,[x19,#0x18]', 'mov w11,w12', 'ldrb w12,[x19,#0x10]', 'mov x13,x19', 'bl {LOG}', 'mov w12,w22'] if LOGON else []) + [
+         'and w12,w12,#1', 'cbz w12,{DDv}',
+         ] + _TOME_HIT + [
          'adrp x9,%#x' % GP, 'add x9,x9,#%#x' % (DWT & 0xfff), 'stp x19,x20,[x9]'] + \
         (['ldr x8,[x19,#8]', 'ldrb w9,[x19,#0x10]', 'eor w9,w9,#1', 'mov w10,#0x2f8', 'umaddl x8,w9,w10,x8', 'add x8,x8,#0x10',
           'ldr x9,[x8,#0xa8]', 'mov w13,#0', 'cbz x9,{DDq}', 'ldr x10,[x8,#0xa0]', 'add x9,x9,x10', 'ldr x10,[x8,#0x88]', 'sub x9,x9,#1',
@@ -935,7 +939,40 @@ _ROUTE = [
     ('L','RVgot'), 'cmp w8,#30','mov w0,#30','csel w0,w8,w0,ls','b {RVret}',
     ('L','RVzero'), 'mov w0,wzr', ('L','RVret'), 'ldp x19,x30,[sp],#0x10','ret',
     ('L','RVmatch'), 'cmp w10,w1','ccmp w11,w2,#0,eq','ccmp w12,w3,#0,eq','ccmp w13,w4,#0,eq','ret']
-DPB = far(_DPI + _STATE + _ROUTE + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
+# BattleInfoWindow and CmdBtlCombatWindow share 18680C0. At 1868330
+# x0 is the side and w20 the displayed count. Return the ordinary number
+# via 1868334, or a formatted pair via the T_Num path at 18685C4.
+chk(0x1868330, 'bl #0x7a6970')
+chk(0x1868334, 'mov w21, w0')
+chk(0x18683d0, 'bl #0x7abde0')
+chk(0x18685c4, 'adrp x1, #0x1b0b000')
+def pair_format(fmt):
+    buf = (fmt.encode()+bytes(16))[:16]
+    return mov64(8,int.from_bytes(buf[:8],'little')) + mov64(9,int.from_bytes(buf[8:],'little')) + ['stp x8,x9,[sp,#0x40]']
+_FREST = ['ldp x23,x24,[sp,#0x30]','ldp x21,x22,[sp,#0x20]','ldp x19,x20,[sp,#0x10]','ldp x29,x30,[sp],#0x160']
+_FORECAST = [('L','PREVIEW'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp',
+    'stp x19,x20,[sp,#0x10]','stp x21,x22,[sp,#0x20]','stp x23,x24,[sp,#0x30]',
+    'mov x19,x0','str w20,[sp,#0x158]', 'bl @0x7a6970','str w0,[sp,#0x15c]',
+    'ldrb w8,[x19,#0x10]', 'cbnz w8,{DDv}', 'ldr x21,[x19,#0x18]', 'cbz x21,{DDv}',
+    'ldr x8,[x21,#0x188]', 'cbz x8,{DDv}', 'ldr x8,[x19,#8]', 'cbz x8,{DDv}',
+    'ldr w8,[x8,#0x2c0c]', 'tst w8,#1', 'b.eq {DDv}'] + _hdS('SID_[e]FW_疾走[効果]',1) + [
+    'cbz w1,{FPdual}', 'mov x0,x21','bl @%#x' % labelsN['HSN'], 'cbz w0,{FPdual}',
+    'mov x0,x21','bl {RVCOUNT}','cbz w0,{DDv}',
+    # Re-evaluate base damage before the game's damage multipliers. Do not
+    # grant any skills, write the battle log or commit the temporary base.
+    'ldr x8,[x19,#0xa8]', 'cbz x8,{DDv}', 'ldr x9,[x19,#0xa0]', 'add x8,x8,x9',
+    'ldr x9,[x19,#0x88]', 'cbz x9,{DDv}', 'sub x8,x8,#1','lsr x10,x8,#4','and x8,x8,#0xf',
+    'ldr x9,[x9,x10,lsl #3]','cbz x9,{DDv}', 'mov w10,#0xf4','umaddl x22,w8,w10,x9',
+    'ldrsh w23,[x22]', 'cmp w23,#0','b.lt {DDv}','add w8,w23,w0','strh w8,[x22]',
+    'mov x0,x19','bl @0x7a6970','strh w23,[x22]','str w0,[sp,#0x15c]','b {DDv}',
+    ('L','FPdual'),'cmp w20,#2','b.eq {FPread}','cmp w20,#4','b.ne {DDv}',
+    ('L','FPread')] + _hdS(DWE_N,1) + [
+    'cbz w1,{DDv}', 'mov x0,x21','bl @%#x' % labelsN['HSN'], 'cbz w0,{DDv}'] + _TOME_HIT + [
+    'ldr w1,[sp,#0x15c]', 'cmp w1,w21','b.eq {DDv}', 'mov w2,w21','ldr w8,[sp,#0x158]',
+    'cmp w8,#4','b.eq {FPfour}'] + pair_format('%d+%d') + ['b {FPwrite}',('L','FPfour')] + pair_format('(%d+%d)×2') + [
+    ('L','FPwrite'), 'add x0,sp,#0x40','bl @0x7abde0'] + _FREST + ['b @0x18685c4',
+    ('L','DDv'),'ldr w0,[sp,#0x15c]'] + _FREST + ['b @0x1868334']
+DPB = far(_DPI + _STATE + _ROUTE + _FORECAST + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
            'ldrb w12,[x10,#0x48]', 'cmp w12,#5', 'b.ne {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
           (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
             'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
@@ -950,6 +987,8 @@ for _c in _ZC0:
 assert _ok is not None, len(DPB)
 labelsH, codeH = _ok; assert not set(codeH) & set(code0); code0.update(codeH); labelsN['DPI'] = labelsH['DPI']; labelsN['DFH'] = labelsH['DFH']; print('DPI', hex(labelsN['DPI']), 'DFH', hex(labelsN['DFH']), file=sys.stderr)
 CF = ['bl @%#x' % labelsH[x[4:-1]] if x in ('bl {RVCOUNT}','bl {STATE}') else x for x in CF]
+assert cover(0x1868330) is None
+code0[0x1868330] = b(0x1868330, labelsH['PREVIEW'], False)
 assert cover(0x76bed0) is None
 code0[0x76bed0] = b(0x76bed0, labelsH['RVPATH'], False)
 dpi_metadata = {'DPI': labelsN['DPI']}   # for dw_spell_code.py's DWL
