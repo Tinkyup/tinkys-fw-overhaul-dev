@@ -14434,3 +14434,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 - Owner reports both silent. Checked main.mem: the call from HV to 0x820BC0 can skip playback at 0x820C6C on scene bit 7, like Duel's animation listener. This cause is not confirmed by a runtime trace.
 - p1rec/repair_hammer_code.py: use OURS to match the two skill rows by key after HV's Strategy / gesture checks. Give only their call a distinct return PC. HVgate allows that caller through the scene check by comparing saved LR low word to the relocated PC. Keep the voice busy test and all other callers' scene check. HV uses gaps in 0xA00000 and 0x1900000 windows. No skill data changed.
 - Local backup deliver195/command-voice/ and commit 25f6818. Records bak_repairhammer/written.json. Run repair_hammer_code.py then skill_limit_code.py and --check. Two identical builds, skill limit ok, OC sites 0 problems. Verify audible shouts and absence of duplicates on both commands.
+
+## 2026-12-16: Retire the withdrawn camera experiment and measuring build
+- Archived cam_log.py and guard_camera_code.py as text beside their renamed retired.json manifests in bak_camlog and bak_guardcam. Backup in e1d68ff. Neither script belongs in the build order.
+- Verified 0x10B51DC is unpatched. All 150 and 74 still-present record starts respectively belong to Duel and Protect. No IPS edits or in-game changes. Checked skill_limit_code.py --check.
