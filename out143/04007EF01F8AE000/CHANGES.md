@@ -14470,3 +14470,6 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 
 ## 2026-12-16: Refuse incomplete combat builds
 - p1rec/combat_check.py in package.sh on source and output. Checks active record ownership for the four combat scripts, hook branches, absence of the retired camera hook, overlap in the main IPS and the spell lookup target. Backup abdfec1. Passed on main IPS 971863bb. No gameplay change.
+
+### 2026-12-15 — Dual Wield spell lookup crash
+Obelisk crash LR 0xEEE7D4 returns to DWL with the FWDW_AID_トロン hash. On a key miss 0x7ECA68 reads the optional string pointer, previously a stale skill hash. p1rec/dw_spell_code.py now initializes both full key pairs. Backup deliver195/thoron-crash, ownership bak_dwspell/written.json. Rebuilt dw_spell_code then skill_limit_code. Only two instructions changed, skill limit and Obelisk site checks passed. Untested in game.

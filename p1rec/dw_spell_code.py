@@ -61,7 +61,8 @@ def _LEFT(slot, row, skip):
 DPI = json.load(open('/home/claude/p1rec/bak_duel/dpi.json'))['DPI']
 C = [('L', 'DWL'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
      'cbz x19,{DLo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{DLo}'] + mov64(8, fnv('SID_[e]FW_双持[効果]')) + [
-     'str x8,[sp,#0x40]', 'str wzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
+     # Both lookup keys are {hash, optional string}. The second key overlaps the first.
+     'str x8,[sp,#0x40]', 'str xzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
      'ldr w1,[sp,#0x48]', 'and w1,w1,#0x7fff', 'cbz w1,{DLo}', 'str w1,[sp,#0x30]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x30', 'bl @0x8534f0',
      'and w0,w0,#1', 'cbz w0,{DLo}',
      'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DLo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DLo}', 'mov x21,x19', 'bl @%#x' % DPI,
@@ -70,7 +71,7 @@ C = [('L', 'DWL'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0
      ('L', 'DLn'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DLs}', 'b {DLo}',
      ('L', 'DLf'), 'ldr x11,[x14,#0x1b8]', 'cbz x11,{DLo}'] + mov64(12, fnv('FWDW_')) + mov64(13, 0x100000001b3) + [
      ('L', 'DLh'), 'ldrb w15,[x11],#1', 'cbz w15,{DLd}', 'mul x12,x12,x13', 'eor x12,x12,x15', 'b {DLh}',
-     ('L', 'DLd'), 'str x12,[sp,#0x38]', 'mov x0,x20', 'add x1,sp,#0x38', 'bl @0x7ec960',
+     ('L', 'DLd'), 'stp x12,xzr,[sp,#0x38]', 'mov x0,x20', 'add x1,sp,#0x38', 'bl @0x7ec960',
      ('L', 'DLo'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x60', 'mov x0,x19', 'b @0x7ec5b0']
 GA = fwsw.make_gaps2(gapasm)(0x700000, 0x1a00000); labels, code = GA.assemble(far(C))
 assert cover(0x7ec5ac) is None
