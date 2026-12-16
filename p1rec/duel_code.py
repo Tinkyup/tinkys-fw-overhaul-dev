@@ -729,9 +729,12 @@ def H31(t):
     return h
 assert H31('Attack1') == 0x3af772c9 and H31('AttackM2') == 0x23f6e9ed and H31('AttackMC') == H31('AttackM1') + 0x12 == 0x23f6e9fe and H31('AttackC') == 0x3af772db
 _AH = lambda r, n: ['movz %s,#%#x' % (r, H31(n) & 0xffff), 'movk %s,#%#x,lsl #16' % (r, H31(n) >> 16)]
-# DWC crit (2026-12-14, owner: "When Dual wield second hit is a critical, there is no animation and the battle stalls"): a critical
-#  asks for AttackC; swapping it for AttackM2 (a plain cast) stalled the scene. AttackC is now left alone, so a critical tome strike
-#  plays the weapon's critical (its damage is still the tome's, DWD).
+# 10B7F0C / 10B7F48 / 10B7F50 choose AttackC / SC / MC. Route all
+# three through effect selection. Never substitute a noncritical clip
+# (prior AttackM2 stall). dw_critical.py fills missing weapon-set MCs.
+chk(0x10b7f0c,'add w20, w20, #0x12')
+chk(0x10b7f48,'add w20, w8, #0xcc')
+chk(0x10b7f54,'orr w20, w8, w9')
 # DWC magic mode (2026-12-15, owner: "I selected the shining spear + thoron, but cai attacked with fire instead? ... it also was just
 #  waving the spear instead of attacking with it for the first attack"). Measured in Eden (log build, Kai, Sorel's lance+5 + Thoron,
 #  adjacent axe enemy): the fight's side-0 strikes came as AttackM1 (weapon strike, 30) / AttackM2 (tome strike, 34) / enemy Attack1 /
@@ -755,17 +758,23 @@ _AH = lambda r, n: ['movz %s,#%#x' % (r, H31(n) & 0xffff), 'movk %s,#%#x,lsl #16
 _LOOK = lambda F: [x.replace('@F', F) for x in ['ldr x12,[x0,#8]', 'cbz x12,{@F}', 'ldr x12,[x12,#0x328]', 'cbz x12,{@F}', 'ldr x12,[x12,#0x58]', 'cbz x12,{@F}', 'ldr x12,[x12,#0x188]', 'cbz x12,{@F}']]
 DCB = [('L', 'DWC')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x43', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq1}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq1'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['ldr x20,[x0,#0x18]', 'adrp x16,%#x' % GP, 'ldrb w17,[x16,#%#x]' % (DWF & 0xfff), 'cbz w17,{DCz}', 'cbz x20,{DCo}',
          'ldr w17,[x20,#8]', 'cbnz w17,{DCo}', 'ldr w17,[x20,#0x40]'] + _AH('w16', 'AttackM1') + ['sub w16,w17,w16', 'cmp w16,#2', 'b.ls {DCm}',
-         'cmp w16,#0x12', 'b.eq {DCm}'] + _AH('w16', 'Attack1') + ['sub w17,w17,w16', 'cmp w17,#0x21', 'b.hi {DCo}',
-         'mov x16,#1', 'lsl x16,x16,x17', 'movz x17,#7', 'movk x17,#0,lsl #16', 'movk x17,#2,lsl #32', 'tst x16,x17', 'b.eq {DCo}',   # 2026-12-14: AttackC (bit 0x12) no longer (was #4,lsl #16; the word stays so later lists keep their gaps): a critical keeps its own clip
+         'cmp w16,#0x12','b.eq {DCm}','cmp w16,#0xcc','b.eq {DCm}'] + _AH('w16','Attack1') + [
+         'sub w17,w17,w16','cmp w17,#2','b.ls {DCm}','cmp w17,#0x12','b.eq {DCm}','cmp w17,#0x21','b.ne {DCo}',
          ('L', 'DCm'), 'mov x16,x20', 'mov w15,#0', 'mov w14,#64',
          ('L', 'DCl'), 'ldr x16,[x16,#0x30]', 'cbz x16,{DCd}', 'subs w14,w14,#1', 'b.eq {DCo}', 'ldr w17,[x16,#8]', 'cbnz w17,{DCl}', 'add w15,w15,#1', 'b {DCl}',
          ('L','DCd'),'and w15,w15,#1','stp x15,x30,[sp,#-0x10]!','bl {DWEFFECT}','ldp x15,x30,[sp],#0x10',
-         'adrp x17,%#x' % GP,'ldrb w17,[x17,#0xd10]','cmp w17,#3','b.eq {DCo}',
-         'cmp w17,#7','cinc w15,w15,eq','and w15,w15,#1','ldr w17,[x20,#0x40]'] + _AH('w16','AttackM1') + [
-         'sub w16,w17,w16','cbz w15,{DCweapon}','cmp w16,#0x12','b.eq {DCo}',
-         ] + _AH('w17','AttackM2') + [
-         'str w17,[x20,#0x40]','b {DCo}',('L','DCweapon'),'cmp w16,#0x12','b.eq {DCx}','cmp w16,#2','b.hi {DCo}'] + _AH('w17','Attack1') + [
-         'str w17,[x20,#0x40]','b {DCo}',('L','DCx')] + _AH('w17','AttackC') + ['str w17,[x20,#0x40]','b {DCo}',
+         'ldr w17,[x20,#0x40]'] + _AH('w16','AttackM1') + [
+         'sub w16,w17,w16','cmp w16,#0x12','b.eq {DCcrit}','cmp w16,#0xcc','b.eq {DCcrit}'] + _AH('w14','AttackC') + [
+         'cmp w17,w14','b.eq {DCcrit}','adrp x17,%#x' % GP,'ldrb w17,[x17,#0xd10]',
+         'cmp w17,#3','b.eq {DCo}','cmp w17,#7','cinc w15,w15,eq','and w15,w15,#1',
+         'cbz w15,{DCweapon}'] + _AH('w17','AttackM2') + [
+         'b {DCwrite}',('L','DCweapon'),'cmp w16,#2','b.hi {DCo}'] + _AH('w17','Attack1') + [
+         'b {DCwrite}',('L','DCcrit'),'adrp x14,%#x' % GP,'ldrb w16,[x14,#0xd10]',
+         'cmp w16,#3','b.eq {DCmagic}','cmp w16,#7','cinc w15,w15,eq','and w15,w15,#1',
+         'cbnz w15,{DCmagic}'] + _AH('w16','AttackSC') + [
+         'cmp w17,w16','b.eq {DCo}','ldrb w17,[x14,#0xd11]','cmp w17,#3','b.eq {DCbow}'] + _AH('w17','AttackC') + [
+         'b {DCwrite}',('L','DCbow'),'mov w17,w16','b {DCwrite}',('L','DCmagic')] + _AH('w17','AttackMC') + [
+         ('L','DCwrite'),'str w17,[x20,#0x40]','b {DCo}',
          ('L','DCz'),'adrp x14,%#x' % GP,'add x14,x14,#0xff0','stp xzr,xzr,[x14]',
          ('L', 'DCo')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp x11,x12,[sp,#0x20]', 'str x13,[sp,#0x30]', 'mov w9,#0x63', 'mov x10,#0', 'mov x11,#0', 'ldr x13,[x0,#0x18]', 'adrp x12,%#x' % GP, 'ldrb w12,[x12,#%#x]' % (DWF & 0xfff), 'cbz x13,{DLq2}', 'ldr w10,[x13,#8]', 'ldr w11,[x13,#0x40]', ('L', 'DLq2'), 'bl {LOG}', 'ldr x13,[sp,#0x30]', 'ldp x11,x12,[sp,#0x20]', 'ldp x9,x10,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40'] if DWLOG else []) + ['b @0x107ece8']
 # DWC tome fight (2026-12-15 evening): when the fight's weapon is itself the tome (DWF bit 1; at range the game equips the tome, as the
@@ -963,11 +972,11 @@ _FORECAST = [('L','PREVIEW'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp',
 DPB = far(_DPI + _STATE + _ROUTE + _FORECAST + [
            ('L','DFH'),'stp x9,x30,[sp,#-0x10]!','cbz w23,{DFnone}',
            *second_item('DFnone'),'mov w11,#1',*attack_magic('x14','w12','DFweapon'),'b {DFbase}',
-           ('L','DFweapon'),'mov w11,#5',('L','DFbase'),'bl {DFR}','cbz x10,{DFnone}',
+           ('L','DFweapon'),'ldrb w8,[x14,#0x48]','adrp x9,%#x' % GP,'strb w8,[x9,#0xd11]','mov w11,#5',('L','DFbase'),'bl {DFR}','cbz x10,{DFnone}',
            *attack_magic('x10','w12','DFphysical'),'orr w11,w11,#2','cmp w11,#3','b.ne {DFs}',
            'ldr x0,[x10,#0x1b8]','cbz x0,{DFnone}','bl @0x7ac700',
            ('L','DFresolve'),'nop','adrp x9,%#x' % GP,'str x0,[x9,#0xd38]','mov w11,#3','b {DFs}',
-           ('L','DFphysical'),'cmp w11,#1','b.eq {DFs}',('L','DFnone'),'mov w11,wzr',
+           ('L','DFphysical'),'ldrb w8,[x10,#0x48]','adrp x9,%#x' % GP,'strb w8,[x9,#0xd11]','cmp w11,#1','b.eq {DFs}',('L','DFnone'),'mov w11,wzr',
            ('L','DFs'),'ldp x9,x30,[sp],#0x10','strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
           (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
             'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
