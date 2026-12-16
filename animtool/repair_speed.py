@@ -66,8 +66,30 @@ def retime(path):
         assert struct.unpack_from('<201f',data,c.frames_off) == tuple(range(201))
         assert all(data[c.keys_off+i*16:c.keys_off+i*16+4] ==
                    source[c.keys_off+i*32:c.keys_off+i*32+4] for i in range(201))
+    sampled = bytes(data)
+    # The combat command uses Dance, not the map Command gesture. Cue the
+    # effect while hammering. Match the corresponding vanilla 380 Dance
+    # signal payloads without changing range, B_Cancel, sounds or sparks.
+    pos = ('-0.3906495,1.081826,-0.3258146,0' if '342MA' in path.name
+           else '-0.3592871,0.9820282,-0.2330246,0')
+    def cue(t, frame, kind, extra=b''):
+        anchor = b'"Signal_Particle":{"Frame":'+frame+b','
+        assert t.count(anchor) == 1
+        return t.replace(anchor,b'"Signal_'+kind+b'":{"Frame":'+frame+extra+b'},'+anchor)
+    text = cue(text,hits[0],b'Chant',b',"ShootDir":[0,0,1,0]')
+    text = cue(text,hits[1],b'Shoot',b',"ShootPos":['+pos.encode()+b']')
+    assert len(text) < room
+    frames = list(map(float,re.findall(rb'"Frame":([0-9.]+)',text)))
+    assert frames == sorted(frames) and frames[-1] <= 200 and b'"Signal_B_Cancel":{"Frame":182}' in text
+    assert text.count(b'"Signal_Shoot"') == text.count(b'"Signal_Chant"') == 1
+    data[off:off+room] = text.ljust(room,b'\0')
+    struct.pack_into('<I',data,slot+8,len(text))
     current = load(path)
-    assert current in (source, previous, data), 'Unexpected clip changes since backup'
+    assert current in (source, previous, sampled, data), 'Unexpected clip changes since backup'
+    timing_backup = ROOT / 'p1rec/bak_repaircues' / path.name
+    timing_backup.parent.mkdir(exist_ok=True)
+    if not timing_backup.exists():
+        shutil.copyfile(path,timing_backup)
     backup = ROOT / 'p1rec/bak_repairkeys' / path.name
     backup.parent.mkdir(exist_ok=True)
     if not backup.exists():

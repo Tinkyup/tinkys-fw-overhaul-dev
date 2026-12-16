@@ -14571,3 +14571,6 @@ animtool/repair_speed.py after repair_forge_signals.py, original bak_repairspeed
 
 ### 2026-12-16 — Duel selector coverage
 Backup 93441db, bak_duel/written.json. duel_code.py then dw_spell_code.py then skill_limit_code.py and --check. Move DuelTiles from 778950 (only 7 dispatch entries at 1B7666C take 7768F0) to 7768B0 after actor check. Preserve status lock, visibility, valid unit, hostility and one-tile tests. ARM64 dispatch with mocked map services passed all 29 entries and non-Duel fallback. Unconfirmed which entry the reported enemies used. Untested in game.
+
+### 2026-12-16 — Repair command effect cues
+Backup 7ef1567 and p1rec/bak_repaircues. Run animtool/repair_speed.py after repair_forge_signals.py. Previous sample rebake did not resolve ~2s delay. Both custom Dance motions lacked the original Chant/Shoot cues. 11070D4..1107100 reads Signal_Shoot into +24 as frame / 60, 10C06B4 reads +24 for effect timing. Now cue Chant on impact 1, Shoot on impact 2 with matching 380 MA/FA payloads. No global wait or mechanics change. Both clips verified idempotent. End delay unverified in game.
