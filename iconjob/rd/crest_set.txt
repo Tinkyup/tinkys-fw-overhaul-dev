@@ -1,0 +1,139 @@
+000 b ~wind,20,20,43 saber,21,21,40 wing,10,16,22,-13
+001 v ~moon,25,19,45 hand,21,25,34,33 knife,15,13,26,4 *star,32,8,13
+002 u ~spark ring,19,20,39 gem,19,19,31 -star,20,19,17 *star,5,7,15
+003 t *wind,16,20,44 boot,22,19,38,18 wing,12,14,-22,6
+004 r ring,17,23,30 arrow,21,19,39 *spark,9,32,21
+005 v ~moon antler,19,20,39 lyre,21,25,25,15
+006 i moon,14,18,36 bell,23,22,30,-20 -star,25,22,11
+007 n moon,16,20,39 lyre,25,22,26,18 *star,20,6,12
+033 i ~spark,25,13,40 sword,20,20,41,43 +gem,15,25,13 -star,24,16,9
+034 m ~ring,21,20,42 raven,16,19,36,8 star,30,29,18
+035 n *wind horse,17,21,37,6 moon,27,28,23,-28
+036 b ~ring,21,16,38 hand,15,26,34,31 flame,26,12,23
+037 o *wind sword,17,20,48,28 wing,28,17,26
+038 r ~spark wheel,18,22,38 +spark,18,22,31 !saber,28,13,26
+039 t ~sun helm,17,21,39 sword,30,21,37,24
+040 g ~spark,19,15,42 fist,19,24,34,-17 +flame,18,9,21
+041 i ~ring wind,22,13,45 hand,19,23,36,-23 -star,18,24,12
+042 d ~wind moon,18,19,37,45 moon,24,22,32,-135 +star,19,20,14
+043 m ~spark axe,21,19,42,29 drop,12,27,17
+044 n ~ring sword,19,19,46,-36 eye,20,23,32,5
+045 r ~moon saber,20,17,40,20 +drop,26,28,20
+046 v *spark,17,9,31 hand,20,28,29,64 gem,21,13,24,-15
+047 o ~sun stag,20,20,40
+048 m *wind flame,13,24,32,12 arrow,20,21,38
+049 b ~ring dancer,19,19,41,65 star,9,30,13
+050 a ~sun warhorn,19,23,35,-16 *wind,26,10,30,-12
+051 r ~flame axe,17,17,36,-25 chalice,25,25,26,10
+052 v *wind banner,20,22,39,9 -star,21,14,14
+053 o *spark,11,33,32 hammer,23,18,42,-7 +bolt,12,26,22,-12
+054 u ~ring shield,20,23,33 -sword,20,24,22 crown,20,8,20
+055 v ~antler sword,20,18,43,180 tower,20,30,25
+056 g ~spark shield,19,20,38 -leaf,19,18,20,-39
+057 r ~ring spear,26,18,38,26 shield,15,23,33,-13 -bolt,15,23,19
+058 t ~scroll pawn,14,23,32 banner,28,17,29,11
+059 n ~sun scroll,16,23,33,-13 quill,25,17,33,1
+060 d ~ring knife,18,18,41,-25 drop,27,25,21 -cross,27,27,9
+061 m *wind sword,19,19,41,14 rose,12,27,23
+062 g ~sun staff,16,20,40,-16 leaf,26,26,22,15
+063 b ~wave trident,18,18,39,-10 wave,20,30,31
+064 u ~spark hand,14,25,33,55 wind,23,13,30,-10
+065 g wing,14,18,-28 wing,26,18,28 shield,20,25,23 -heart,20,24,11
+066 b *wind,16,19,40 arrow,20,19,40,95 +star,26,25,13
+067 n ~moon arrow,20,19,43 wind,18,23,36,-5
+068 r ~banner horse,20,22,39,-7 knife,11,13,22,-77
+069 o ~moon wolf,21,21,40,13 -bolt,13,25,17
+070 v *wind hawk,20,19,39,36 +knife,21,31,22,88
+071 r ~sun dragon,18,18,37,24 spear,25,22,38,142
+072 i ~mask,23,18,40 hood,17,22,36,-9 saber,26,22,32
+073 a ~spark banner,15,22,36,16 crown,25,17,26
+074 o *wind hood,20,21,39,7 moon,29,12,19,-18
+075 b *wind,17,22,45 spear,19,19,45,38 +wing,11,25,22,-29
+076 u ~ring wind,20,21,43,-26 star,14,13,13
+077 v ~sun horse,20,21,40,-13 +spear,30,14,28,43
+078 m ~spark sword,20,20,36,-45 sword,20,20,36,45 gem,20,21,14
+079 r *wind,15,25,42 fist,21,20,39,37 -bolt,22,21,18
+080 v ~ring helm,17,21,40 banner,29,22,26,12
+081 g ~wing scroll,20,19,36,-20 key,24,24,26,9
+082 a ~spark,20,10,42 dancer,18,20,41,9 heart,27,13,16
+083 i ~wind lyre,16,20,33,-19 rose,28,27,21
+084 a ~spark saber,15,21,33,-8 saber,24,24,31,-6
+085 o ~bead mask,18,21,37,-11 star,31,8,18
+086 v *wind hoof,18,19,36,-27 +star,25,25,17
+087 r ~flame shield,20,21,39 -flame,20,18,22
+088 i ~star book,16,17,31,-23 book,25,26,30,17
+089 n moon,19,17,37 wolf,21,24,36,-7
+090 a ~wind ring,18,21,34 gem,19,21,25,23 *star,31,8,21
+091 i ~moon fan,16,18,31,-30 knife,24,22,35,14
+092 o ~banner scale,19,22,34,12 gem,28,11,18
+093 b ~spark mask,15,21,33,-17 mask,26,17,28,21
+094 g ~sun vialwing,16,20,36,8 cross,29,24,19
+095 a ~ring sun,20,20,38 -star,20,20,16
+096 u ~star buckler,20,20,39 star,20,19,24
+097 g ~leaf hood,18,19,37 leaf,28,26,21,5
+098 r ~wind vial,12,17,25,-25 fist,25,23,34,15
+099 t ~spark hand,20,21,40,7 -gem,20,25,15
+100 i ~wind ring,20,20,36 moon,17,20,27 star,27,20,17
+101 b ~ring bow,20,20,36 arrow,20,19,41
+102 u ~moon gem,19,17,34 -bolt,20,14,21 wave,21,31,32
+103 i ~ring staff,19,20,41,4 star,28,11,14 +spark,10,30,14
+104 v *spark,9,30,28 hammer,21,18,40,15 flame,26,29,22
+105 t ~antler snake,18,17,36,2 sword,23,22,40,26
+106 n ~wind bow,18,22,39,-18 arrow,23,20,36,24
+107 a ~sun crown,16,15,30 hand,23,26,29,65
+108 v ~ring book,18,27,34 staff,23,14,31,-53
+109 i ~moon eye,19,17,35 key,22,27,26,16
+110 t ~spark chainmail,19,21,40 -gem,20,15,12
+111 g ~wing cross,20,18,39 +star,20,16,15
+112 o ~shield elephant,20,20,41
+113 v ~wind wheel,15,24,31 +spark,15,24,23 scroll,27,15,26,4
+114 n ~raven,24,18,41 wing,18,21,39,-8 +moon,13,10,18
+115 t ~ring vortex,19,20,38,32
+116 m ~sun flame,21,19,37,13 wave,16,29,28
+117 r ~spark spear,23,20,46,44 buckler,14,23,26
+118 v ~wind tower,20,18,32 +wheel,13,32,17 +wheel,28,32,17
+119 m ~ring sword,18,21,43,197 wing,29,12,22
+120 i ~ring shield,20,20,38 -lyre,20,18,23
+121 b ~wing lyre,16,18,32 shield,28,26,24
+122 g ~sun lyre,19,24,32 cross,21,10,20
+123 u ~ring wave,21,23,41 +heart,14,11,20
+124 b ~moon wave,20,18,-38,12 wave,19,29,27
+125 n ~sun lantern,17,20,35,-9 +flame,17,23,12 sword,32,21,34,13
+126 r ~spark heart,19,22,39 -flame,20,22,22
+127 m ~wind flame,17,20,40 star,29,25,18
+128 i ~moon book,19,27,37,9 lantern,22,12,21 +star,22,13,10
+129 t ~ring gem,21,20,40 -shield,20,17,18 *spark,31,29,15
+130 a ~shield helm,20,24,34 crown,20,8,24
+131 r ~banner sword,18,21,46,47 crown,17,14,25,-7
+132 m ~hand dagger,16,18,32,20 drop,26,26,23
+133 r ~sun crown,20,13,34 -bolt,20,14,17 fist,19,29,22
+134 v ~wind wolf,17,18,36 chain,28,29,26
+135 m ~wolf knife,13,17,29 knife,20,22,29 knife,27,27,29
+136 t *wind wolf,20,21,40,-14 wind,10,26,26
+137 d ~ring book,18,23,34,-10 +cross,20,13,21
+138 r ~flame mask,19,21,36,11 -bolt,17,20,24
+139 v ~star fist,16,22,34,-13 staff,29,19,27,-34
+140 m ~eye bow,19,19,37,29 arrow,22,19,35,-12
+141 b *wind arrow,13,16,29 arrow,25,22,34 arrow,32,32,23
+142 g ~wind boot,18,24,34,32 +wing,12,12,-20,30
+143 o ~ring bow,16,16,30,13 quill,22,23,34,-4
+144 n ~spark book,20,24,38 +quill,25,12,24,14
+145 v ~ring scroll,16,20,34,9 bolt,25,19,33
+146 i ~moon eye,20,20,39,-8 -star,20,20,13
+147 b ~spark boot,22,19,37,-17 star,11,27,14
+148 o ~wind scroll,19,19,36,31 +quill,27,24,26,-21
+149 r ~ring knife,19,18,40,63 +spark,34,23,19
+150 v *wind fist,20,21,39,-35 star,9,10,15
+151 n ~ring pawn,18,21,36 sword,27,21,32,36
+152 m ~wind arrow,17,17,34,79 boot,26,25,31
+153 a ~shield crown,20,11,23 sword,19,24,30,-44 sword,21,24,30,44
+154 d ~ring tower,17,23,33 moon,29,9,21
+155 o ~scroll key,19,21,40,9 +star,28,14,14
+156 g ~ring lantern,18,18,31 key,27,25,26,-22
+157 i ~spark eye,20,24,38 moon,19,10,17,-90
+158 a ~wind scroll,17,22,34,-7 crown,26,12,24
+159 n ~hand dagger,13,19,26,-20 dagger,26,21,29,17 +wind,19,7,22
+160 i ~spark hand,17,22,34,28 moon,27,13,24
+161 a ~sun warhorn,19,24,35,-13 crown,17,9,20
+162 u ~ring hawk,19,24,38 star,20,8,17
+163 r *wind fist,14,22,32,-10 fist,28,18,26,25

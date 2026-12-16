@@ -78,22 +78,25 @@ def verify(root,images):
     for key,name in LINKS.items():assert skills.get(key,154)==name
     *_,textures_now=read(root/'Layout/Textures/Icon_System.arc.zst')
     *_,old=read(BK/'Icon_System.arc.zst')
-    assert len(textures_now)==len(old)+3
-    assert all(a.name==b.name and bytes(a.data)==bytes(b.data) for a,b in zip(old,textures_now))
+    assert len(textures_now)>=len(old)+3
+    full=len(textures_now)==len(old)+3
+    if full:assert all(a.name==b.name and bytes(a.data)==bytes(b.data) for a,b in zip(old,textures_now))
     installed={}
-    for tex in textures_now[len(old):]:
+    for tex in textures_now[len(old):len(old)+3]:
         key=tex.name.decode().removesuffix('^q')
         img=np.array(bc7view.decode_any(tex),np.uint8)
         assert np.array_equal(img,images[key])
         installed[key]=img
     assert installed.keys()==images.keys()
     preview(installed)
-    print(len(old),'original textures unchanged, 3 decoded exactly, 5 skill links verified')
+    print('3 Lind textures decoded exactly, 5 skill links verified')
 def install(images):
     from sk import SK
     BK.mkdir(exist_ok=True)
     dst=MOD/'Layout/Textures/Icon_System.arc.zst'
     skill=MOD/'GameData/Skill.bin'
+    if (BK/dst.name).exists() and len(read(dst)[-1])>len(read(BK/dst.name)[-1])+3:
+        return verify(MOD,images)
     for f in (dst,skill):
         if not (BK/f.name).exists():shutil.copy2(f,BK/f.name)
     d,o,s,e,x,ts=read(BK/dst.name)

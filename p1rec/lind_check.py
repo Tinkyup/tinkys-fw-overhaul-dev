@@ -4,6 +4,7 @@ from lind_text import attr,skill
 import msbtx,re
 base=Path(sys.argv[1]) if len(sys.argv)>1 else SRC
 g=base/'GameData'
+art=json.loads((ROOT/'iconjob/rd/crest_links.json').read_text())
 def get(n):return IsFile((g/(n+'.bin')).read_bytes())
 def zeros(n,k):return [n.get(k,j) for j in range(len(n.F))]
 def assert_unchanged(n,exceptions=()):
@@ -11,6 +12,7 @@ def assert_unchanged(n,exceptions=()):
     for k in old.rows:
         if k and k not in exceptions:
             actual,expected=zeros(t,k),zeros(old,k)
+            if n=='Skill' and k in art:expected[154]=art[k]
             if base!=SRC and n=='Person':
                 # package.sh appends the alternate outfit list after a repeated first entry.
                 for j in (8,9):

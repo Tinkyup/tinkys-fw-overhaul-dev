@@ -1,0 +1,91 @@
+B00 a ~sun tower,18,20,38 -star,18,23,13 wing,28,17,24
+B01 a ~ring knight,11,21,32 knight,27,23,-36
+B02 a ~wind sword,22,19,45,30 hand,13,29,23,-22
+B03 a ~wing face,15,22,35 sun,29,13,21
+B04 a ~ring horse,16,17,34 knight,26,27,28
+B05 a ~star robe,17,20,41 shield,26,26,24 -heart,26,25,12
+B06 a ~sun face,20,23,36 crown,18,8,21,-10
+B07 a ~ring book,19,27,35 key,22,14,25,12
+B08 a ~shield robe,14,21,37 robe,29,27,-24
+B09 a ~sun ring,20,20,39 +dancer,19,21,28,-12
+B10 a ~moon bear,17,19,36 shield,27,27,21
+B11 a ~wind mask,12,17,26,-17 lyre,26,23,30,13
+B12 a ~ring trident,12,21,31,-17 saber,24,20,32,3 +star,16,9,14
+B13 a ~antler knight,21,20,39 buckler,12,28,23
+B14 a ~sun lantern,18,18,33,-10 +star,18,19,14 handcup,21,21,36
+B15 a ~ring face,13,18,30 face,28,24,-32
+B16 a ~hawk sword,18,17,38,-38 saber,21,21,34
+B17 a ~flame gem,18,21,34 wing,29,12,22
+B18 a ~leaf gem,22,21,34 wing,11,12,-22
+B19 a ~ring scale,19,19,36 quill,28,26,21
+B20 a ~sun wolf,19,24,36 crown,16,9,22,8
+B21 a ~wing book,20,25,36 sword,20,16,31,180
+B22 a ~moon bow,16,20,31 axe,25,20,-32,-11
+P00 d ~flame eye,20,23,40 flame,20,9,20
+P01 b ~wind knight,21,21,-37,-17 wind,14,28,28
+P02 m ~spark axe,21,20,41,-18 -drop,30,18,11 crown,10,10,19,-22
+P03 i ~sun mask,18,19,35,-12 +bell,30,11,17,25
+P04 v ~scroll quill,18,19,41 bolt,27,26,25
+P05 r ~spark crown,17,22,33,-19 dagger,23,18,34,23
+P06 t ~eye knife,18,18,34,-18 leaf,25,25,26,-15
+P07 b ~wind trident,21,21,43,36 +fish,11,14,23,-29
+P08 g ~ring face,18,19,38 cross,29,26,20,9
+P09 o ~sun hood,17,20,37 eye,27,26,26,-9
+P10 b ~shield tower,19,23,33 cross,20,10,21
+P11 m ~moon scythe,21,19,41,14 skull,13,26,21
+P12 v ~wing crown,20,23,37,10 star,19,8,16
+P13 n ~ring mask,19,20,36 saber,24,22,34,10
+P14 b ~spark tower,19,20,39 shield,20,24,24 -star,20,23,13
+P15 g ~leaf knight,21,23,36 +wing,10,12,-20
+P16 o ~ring banner,16,21,34,13 spear,29,20,41,14
+P17 r ~spark sword,18,20,44,-36 skull,21,23,27,8
+P18 u ~sun rose,19,21,39 -star,19,20,20
+P19 v ~wind lyre,19,20,39,-9 +quill,32,21,19,-20
+P20 g ~moon fan,19,25,35,-14 star,15,10,17
+P21 d ~snake vial,19,22,35,13 -drop,17,30,11
+P22 z ~wind hand,18,24,35,-13 +bolt,28,12,25
+P23 r ~flame wheel,17,22,34 +spark,17,22,26 wing,28,12,26
+P24 b ~wing veil,19,20,41 shield,22,23,26 -cross,22,21,15
+P25 i ~ring dancer,20,22,36,123 wind,17,11,24,-28
+P26 o ~sun sword,21,20,41,29 star,16,15,25
+P27 m ~ring heart,14,16,29,-18 heart,26,24,26,16
+P28 g ~leaf hood,20,19,36 staff,26,22,26,-10
+P29 i ~spark ring,20,20,39 wind,20,19,32,-32 +star,14,14,13
+P30 i ~moon veil,20,20,42 -eye,21,20,24,-12
+P31 v ~wind mask,18,21,36,17 +quill,30,10,19
+P32 o ~sun chalice,19,24,34 +leaf,23,11,22,7
+P33 r ~flame helm,17,22,37 axe,29,19,28,-15
+P34 i ~ring crown,20,12,30 book,20,27,33,-5
+P35 t ~spark hammer,18,21,39,0 +wing,29,9,23,-6
+P36 u ~moon star,20,15,30 handcup,20,20,38
+P37 r ~spark hawk,20,18,39,-13 flame,19,30,22
+P38 g ~wind chalice,17,23,33,19 cross,27,12,23,-18
+P39 b ~shield spear,20,20,46,43 +banner,14,12,21,13
+P40 v ~ring crown,20,21,39 -sun,19,25,12 +wing,8,11,-16
+P41 o ~spark dancer,18,21,39,-16 +fan,30,12,20,25
+P42 g ~wind feast,18,24,37 leaf,26,13,23,-10
+P43 b ~sun banner,20,20,40,-13 -gem,24,14,13
+P44 o ~moon hawk,18,21,35,12 +quill,27,25,26
+P45 m ~eye wolf,17,19,39,8 drop,29,30,15
+P46 n ~moon bow,14,17,30 arrow,21,20,37,8 +star,30,11,16
+P47 v ~wind wheel,19,22,36 +spark,19,22,30 helm,19,14,21
+P48 i ~moon skull,19,22,32 snake,19,14,32,-15
+P49 b ~shield spear,12,21,39,4 tower,26,24,29
+P50 t ~sun hoof,20,20,38 heart,20,23,19
+P51 i ~book hood,20,20,40 eye,20,20,26
+P52 m ~ring rose,19,25,30 crown,20,11,28,9
+P53 i ~scroll quill,20,19,37,4 +drop,28,30,14
+P54 b ~wind horse,22,20,-39,14 wind,27,30,25,7
+P55 o ~hand scale,19,21,38,-11 scroll2,30,14,18
+P56 r ~spark fan,19,20,41,17 -star,18,16,14
+P57 g ~ring snake,20,20,42,-18 +star,10,26,12
+P58 r ~wind axe,20,19,42,10 -bolt,29,17,14
+P59 n ~spark knife,18,18,37,-9 +drop,27,29,17
+P60 d ~wave fish,20,19,38,-28 +wind,17,29,25
+P61 m ~moon cat,18,20,37 drop,30,27,17
+P62 t ~wind mask,20,19,42 -sword,20,21,30
+P63 z ~eye ring,18,22,34 arrow,21,19,38,9
+P64 a ~ring dancer,19,23,34,9 +bead,8,10,9 +bead,20,5,8 +bead,32,9,10
+PathCaladrius v ~wind wing,20,20,37 +cross,13,13,21
+PathDancer v ~fan dancer,18,20,39,-13 +wind,26,26,29
+PathSmith v ~flame hammer,18,16,35,12 +star,30,28,18

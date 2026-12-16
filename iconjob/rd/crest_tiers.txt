@@ -1,0 +1,75 @@
+活発 b ~wind bootwing,18,20,41,9 +star,30,23,15
+軍師の才 n ~ring scroll,16,22,32,-9 pawn,27,19,25
+狙い撃ち u ~spark arrow,20,19,42 !eye,17,23,24,-15
+暴風 b ~wind vortex,19,20,38,-40 bolt,21,20,30
+応急手当 g ~sun hand,14,24,34,25 cross,26,14,25
+殺意 m ~flame eye,19,19,38,13 dagger,24,22,31
+闇呼び i ~star moon,19,20,40,27 hood,24,26,27
+怪力 r ~spark fist,20,20,42,-15 chain,19,29,27,47
+歴戦の強者 v ~wind helm,18,19,40 -saber,14,19,23 +star,32,13,14
+不退の覚悟 o ~sun shield,21,21,37 -tower,20,20,20
+入れ知恵 t ~scroll face,15,21,37 quill,29,20,28,-11
+大技 r *spark,31,9,28 sword,20,21,43,35 +saber,13,13,26
+安全策 g ~ring shield,18,21,35 +hand,28,20,26,-10
+疾走攻撃 b *wind horse,16,20,37,-8 spear,27,18,33,49
+闇討ち n ~eye hood,22,22,-38 knife,14,21,27,-65
+守護騎士の務め u ~wing knight,17,19,38 shield,27,25,25 -cross,27,24,12
+女神の恩寵 g ~sun handcup,19,19,37 +rose,22,14,23
+負けず嫌い v ~wind fist,15,23,36,9 +flame,29,14,25
+成長の兆し g ~ring leaf,23,18,33,-13 leaf,10,26,-18,16
+鎧葬流 m ~moon chainmail,18,22,37 -bolt,19,22,26 axe,27,14,27
+瞬転 i ~wind wing,14,22,31 star,25,16,32
+重量級の戦士 v ~ring greave,20,21,38,-19
+助太刀 b ~spark sword,16,19,38,25 sword,28,20,32,25
+戦場の作劇 i ~mask book,20,26,37 quill,17,13,-26
+冒険王の英運 o ~wind crown,19,14,30 die,24,26,23,19
+商会の支配人 v ~book scale,20,18,37 key,19,29,21,34
+はやぶさ b *wind hawk,18,20,40,-21 star,32,13,14
+死にそびれ r ~moon skull,17,22,35 flame,29,17,26
+淑光 a ~ring torch,19,20,37,-19 +wing,27,15,21
+機械の体 t ~shield chainmail,20,20,39 wheel,21,24,22 +spark,21,24,18
+用心棒 o ~ring knight,22,20,-39 saber,15,24,30,-17
+心の余裕 g ~moon heart,20,22,36 -star,20,22,17 +leaf,27,9,14
+臨戦態勢 b *wind sword,24,19,42,16 buckler,12,26,24
+精霊の声 g ~ring wing,13,17,-25 wing,27,17,25 flame,20,24,22
+先手必勝 r ~wind saber,20,21,39,-12 +spark,28,11,20
+引き留め役 b ~ring hand,20,19,38,-9 chain,11,28,21,-19
+一発勝負 o ~spark die,18,21,34,-21 +star,30,11,14
+順応 t ~moon wave,19,20,39 wing,23,14,24
+気分屋 m ~mask flame,19,21,39,-11 star,29,25,18
+破戒僧 v ~ring fist,21,20,38 cross,11,26,20,-34
+愛馬との連携 b ~hoof horse,21,21,38 wing,10,16,-22,-10
+狩人の待ち伏せ d ~leaf hood,18,19,35 bow,26,24,28,11
+集中 u ~ring eye,20,21,38 +star,20,21,14 +star,20,6,8
+治癒の心得 g ~spark book,20,24,37 cross,20,13,26
+疾風 b *wind quill,19,18,38,14 wind,22,28,29
+強行突破 r ~spark helm,18,20,37,12 +bolt,28,17,30
+斧包丁 v ~ring axehead,18,20,38,-15 +star,31,10,16
+暴れ斧 m *wind axe,18,20,39,19 +flame,28,25,25
+車上の戦闘術 o ~banner wheel,15,24,33 +spark,15,24,25 spear,25,16,33,39
+強弓使い r ~ring bow,18,20,39,-27 arrow,21,20,35,-15
+熟練の反撃術 n ~spark buckler,21,18,34 knife,20,22,34,16
+白銀の乙女 b ~moon face,18,21,39 wing,27,13,25
+暴虐 m ~spark helm,21,23,37 +antler,20,11,33
+部族の秘技 o ~ring antler,20,16,38 mask,20,24,26
+救世の光 u ~wing cross,19,22,36 +sun,18,10,20
+朱き魔力 m ~ring staff,18,20,36,3 flame,25,14,23
+雲手 t ~wave hand,19,21,-36,25 wind,22,19,33
+鋼玉の守護 b ~wing shield,20,21,38 -gem,20,19,21
+弓姫 a ~ring bow,23,23,33 arrow,20,21,35 crown,11,9,19,-19
+覇気 m ~sun sword,19,20,39,0 +crown,19,24,27
+猪突猛進 r *wind boar,19,21,40,-11
+冷静沈着 b ~ring hand,16,23,35,12 star,29,14,22
+神秘の加護 i ~sun moon,17,18,35 gem,26,22,23 +star,23,11,13
+戦神の眼 r ~spark helm,19,19,40 eye,19,21,29
+銀の精神 b ~wing lanternstaff,18,19,39,10 +star,30,12,12
+ピュトーンの流儀 t ~moon snake,21,19,36,-29 knife,15,23,31
+大魔結界 i ~star ring,21,20,41 shield,20,20,27 -bolt,20,19,18
+障壁 g ~wing ring,20,20,39 tower,20,23,25
+狙撃大回避 b *wind quill,17,21,35,-12 arrow,25,20,27,57
+特別な踊り m ~rose dancer,19,22,36,12 +star,28,9,19
+獣の衝動 r ~moon cat,20,21,40,7 -bolt,21,12,18
+直撃 v ~spark buckler,16,23,31 arrow,22,17,36
+勝利の風 t ~wind banner,17,20,36,9 +wing,26,18,27
+夜光 n ~star moon,19,19,37,-22 eye,25,22,24
+業師 i ~mask handcup,18,21,38 +die,22,15,23,-14

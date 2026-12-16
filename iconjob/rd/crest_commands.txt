@@ -1,0 +1,26 @@
+SID_冥炎の主（自身） m ~ring torch,19,20,41,16 +flame,21,10,25
+SID_FW_突進（騎馬） v *wind horse,20,22,37,-8 spear,21,11,36,68
+SID_FW_熱狂の歌（マーナ） r ~spark lyre,20,22,36 +flame,20,12,21
+SID_FW_冷狂の歌（マーナ） b ~moon lyre,20,19,35 wave,20,29,31
+SID_FW_狂騒の歌（マーナ） i ~wind lyre,20,21,36 mask,20,17,22
+SID_[e]FW_誘引 i ~moon hand,17,23,34,29 eye,23,11,28
+SID_[e]FW_disp_Gaitz d ~sun fist,17,22,36,-7 wind,23,22,31
+SID_[e]FW_disp_Goliath r ~spark cat,18,20,37,11 axe,28,23,26
+SID_[e]FW_Lyrah_竜化守り i ~wing dragon,17,19,36 shield,28,25,24 -star,28,25,13
+SID_FW_城壁の構え t ~ring tower,20,19,36 shield,20,27,22
+SID_FW_敵_咄嗟の回避 b *wind boot2,18,20,39,22 +wind,23,11,27
+SID_FW_リポストの構え r ~wind shield,15,22,32,-18 sword,23,19,41,38
+SID_FW_鬨の声 r ~spark warhorn,16,23,34,-11 +wind,28,10,24,-12
+SID_FW_修理 v *spark,26,15,28 forge,21,28,33 hammer,15,13,26,-60
+SID_FW_決闘 m ~ring sword,20,21,41,-45 sword,20,21,41,45 +star,20,20,12
+SID_FW_盾の守り b ~sun knight,25,20,34 shield,15,23,32,-11 -star,15,23,16
+SID_FW_祈り g ~ring hand,12,24,29,24 hand,28,24,-29,-24 star,20,9,20
+SID_FW_集中 i ~moon lotus,20,26,35 star,20,10,19
+SID_FW_狙い n ~eye ring,16,22,32 arrow,22,18,34 +star,16,24,12
+SID_[e]FW_狙い[速さ半減] v ~wind boot,19,19,37 chain,20,23,32,62
+SID_FW_隠密 n ~moon hood,18,20,39 dagger,28,22,30,27
+SID_FW_天翔 b *wind hawk,20,21,36,-32 +star,12,8,16
+SID_FW_疾走 t *wind wheel,14,24,29 +spark,14,24,24 wing,27,14,30
+SID_FW_竜哮 r ~flame dragon,17,20,39 +wind,32,23,19,34
+SID_FW_双持 i ~wind book,17,26,33,-12 sword,23,18,39,34 +star,10,10,16
+SID_FW_充填 u ~ring bolt,20,17,35 handcup,20,21,36

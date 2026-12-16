@@ -130,6 +130,10 @@ def skills():
     s.sptr(CLS,154,'IconRD_LinVigil')
     s.sptr(LEARN,154,'IconRD_LinRites')
     s.save(path('Skill'))
+    s=SK(path('Skill'))
+    for k,name in json.loads((ROOT/'iconjob/rd/crest_links.json').read_text()).items():
+        if s.get(k,154)!=name:s.sptr(k,154,name)
+    s.save(path('Skill'))
     return s
 def learn(s):
     f=IsFile(path('Growth').read_bytes());i,t=table(f,'技能習得')
