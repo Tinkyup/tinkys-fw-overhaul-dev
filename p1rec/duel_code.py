@@ -30,6 +30,7 @@ on the map when index +0x828 != 0 (as beckon_code.py), HP s16 +0x1EC > 0.
 Also holds Shield Ally (owner 2026-12-10, data shield_ally.py): hooks GS (inside GR, 配置確率 0xFB), SB 0x794A84, GH 0x7974C8,
 CM 0x79AB20, DH 0x7B960C, and a pending-death fallback at the start of PH; see the Shield Ally entry in CHANGES.md. Handle cache is now 33 words (甲 乙 印 強化 盾 護), flag +0x84.
 Run after warcry_taunt_code.py and the other in-place code scripts, before skill_limit_code.py. Not tested in game."""
+from dw_magic import attack_magic
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_duel/'; os.makedirs(BK, exist_ok=True)
@@ -517,14 +518,14 @@ NEWF = PHG + [('L', 'GV')] + _P + ['mov x19,x0', 'cbz x19,{GVo}', 'ldr w20,[x1]'
       'adrp x2,%#x' % (SHADOW_START & ~0xfff), 'add x2,x2,#%#x' % (SHADOW_START & 0xfff), 'mov w3,#1', 'mov x22,x0', 'bl @0x76e9d0'] + \
       (['mov w9,#0x68', 'mov x10,x22', 'mov x11,x19', 'mov w12,w21', 'mov w13,w20', 'bl {LOG}'] if LOGON else []) + ['b {GVo}',
       # GVd (2026-12-13, owner: Dual Wield "should let you then select which weapon and magic"; picked option: equip the tome, then
-      #  use Dual Wield): granting SID_[e]FW_双持[効果] -> the equipped item (slot +3 bit 0) if it is a tome (row +0x48 5) with uses left
+      #  use Dual Wield): granting SID_[e]FW_双持[効果] -> the equipped item (slot +3 bit 0) if it is attack magic with uses left
       #  trades places (8-byte slot entries) with the first such tome of the 30 slots, the one DWD / DWU use. The weapon is the item
       #  the unit attacks with (picked in the attack list as usual).
       ('L', 'GVd'), 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{GVo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{GVo}',
-      'add x10,x19,#0x33c', 'mov w11,#0', 'mov x12,#0', 'mov x13,#0',
-      ('L', 'GDl'), 'ldrh w14,[x10]', 'cbz w14,{GDn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{GDn}', 'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {GDn}',
+      'add x10,x19,#0x33c', 'mov w11,#30', 'mov x12,#0', 'mov x13,#0',
+      ('L', 'GDl'), 'ldrh w14,[x10]', 'cbz w14,{GDn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{GDn}', *attack_magic('x15', 'w14', 'GDn'),
       ] + _LEFT('x10', 'x15', 'GDn') + ['cbnz x12,{GDe}', 'mov x12,x10', ('L', 'GDe'), 'ldrb w15,[x10,#3]', 'and w15,w15,#1', 'cbz w15,{GDn}', 'mov x13,x10',
-      ('L', 'GDn'), 'add x10,x10,#8', 'add w11,w11,#1', 'cmp w11,#30', 'b.lo {GDl}',
+      ('L', 'GDn'), 'add x10,x10,#8', 'subs w11,w11,#1', 'b.ne {GDl}',
       'cbz x12,{GVo}', 'cbz x13,{GVo}', 'cmp x12,x13', 'b.eq {GVo}', 'ldr x14,[x12]', 'ldr x15,[x13]', 'str x15,[x12]', 'str x14,[x13]'] + \
       (['mov w9,#0x64', 'mov x10,x19', 'ldr w11,[x12]', 'ldr w12,[x13]', 'mov w13,#0', 'bl {LOG}'] if LOGON else []) + [('L', 'GVo')] + _E
 NEWF += [('L', 'SQ1'), 'adrp x9,%#x' % GP, 'str x0,[x9,#%#x]' % (SQP & 0xfff), 'adrp x19,0x220d000', 'b @0x7634b8',
@@ -646,8 +647,8 @@ NEWF += [('L', 'SQD')] + _P + ['mov x21,x0', 'adrp x22,%#x' % GP, 'add x22,x22,#
 #  another case).
 #  DWD at 0x79770C: only side 0 (the unit that started the combat, so its own attack; a counter in the foe's phase keeps the
 #  plain weapon strikes and does not use the status up), the attacker's map unit has SID_[e]FW_双持[効果] and its side already has an odd number of strikes in this
-#  combat (its 2nd, 4th strike): tome = the first item with row +0x48 5 (6 is not taken: staves are also 'magic' there) in the unit's 30 item slots (unit +0x33C, 8 bytes each), else
-#  IID_ファイアー (Fire); the snapshot is saved, [BU+0x2C] / [BU+0x38] are set to the tome and 0x79EE00 recomputes Atk (+0x50:
+#  combat (its 2nd, 4th strike): tome = the chosen usable attack spell or the first usable attack spell in the unit's 30 item slots (unit +0x33C, 8 bytes each),
+#  the snapshot is saved, [BU+0x2C] / [BU+0x38] are set to the tome and 0x79EE00 recomputes Atk (+0x50:
 #  Mag + the tome's might). 0x79F290 is not called again (with a borrowed tome it takes the support / cannot-use paths, which give
 #  0: seen in Eden): the strike's base damage +0 = the weapon's base + (magic Atk - weapon Atk) - (foe Res - foe Def), foe Def /
 #  Res = the other side's snapshot +0xB0 / +0xC0 (0x79F290's choice by 0x7A4280); at least 0. The damage is read (0x7A6970, the
@@ -675,16 +676,16 @@ _STATE = [('L','STATE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp',
 _DPI = [('L','DPI'), 'stp x9,x30,[sp,#-0x10]!', 'mov x0,x21', 'mov w1,#68',
         'bl {STATE}', 'ldp x9,x30,[sp],#0x10', 'mov w10,wzr', 'cbz x0,{QPr}',
         'ldr w15,[x0,#0x20]', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
-        ('L', 'QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}', 'ldrb w17,[x14,#0x48]', 'cmp w17,#5', 'b.ne {QPn}'] + \
+        ('L', 'QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}', *attack_magic('x14', 'w17', 'QPn')] + \
        _LEFT('x13', 'x14', 'QPn') + ['mov w10,w12', 'ret',
         ('L', 'QPn'), 'add x13,x13,#8', 'add w12,w12,#1', 'cmp w12,#30', 'b.lo {QPs}',
         ('L', 'QPr'), 'ret']
 # Both simulation and forecast use the same tome lookup, temporary BU
 # snapshot and restore. Only the real strike writes the combat log marker.
 _TOME_HIT = [
-         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'mov x20,#0', 'bl {DPI}',
+         'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DDv}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DDv}', 'bl {DPI}',
          ('L', 'DDs'), 'add x13,x21,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DDs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DDs2}',
-         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DDs2}', ] + _LEFT('x13', 'x14', 'DDs2') + ['mov x20,x14', 'b {DDf}',
+         *attack_magic('x14', 'w15', 'DDs2'), ] + _LEFT('x13', 'x14', 'DDs2') + ['mov x20,x14', 'b {DDf}',
          ('L', 'DDs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DDs}', 'b {DDv}',
          ('L', 'DDf')] + (['mov w9,#0x78', 'mov x10,x20', 'ldr x11,[x19,#0xa8]', 'ldr x12,[x19,#0xa0]', 'ldr x13,[x19,#0x88]', 'bl {LOG}'] if LOGON else []) + ['ldr x8,[x19,#0xa8]', 'cbz x8,{DDv}', 'ldr x9,[x19,#0xa0]', 'add x8,x8,x9', 'ldr x9,[x19,#0x88]', 'cbz x9,{DDv}', 'sub x8,x8,#1',
          'lsr x10,x8,#4', 'and x8,x8,#0xf', 'ldr x9,[x9,x10,lsl #3]', 'cbz x9,{DDv}', 'mov w10,#0xf4', 'umaddl x22,w8,w10,x9',
@@ -815,7 +816,7 @@ NEWV = [('L', 'DVS'), 'and w16,w8,#0x80', 'cbz w16,{DVk}', 'cbz x20,{DVd}', 'ldr
          ('L', 'DVk'), 'b @0x10ef804', ('L', 'DVd'), 'b @0x10ef850']
 # DWU at the 4 calls of the real fight's result apply 0x7A2950(BU, results) in 0x79AAAC (before 0x79AB20's after-combat event, so
 #  the status is still held): side 0 / 1 holder of the Dual Wield status -> its tome (the slot DWD uses: first of the 30 with row
-#  +0x48 5 and uses left, +2) loses one use per strike of this side in the battle log (type 3 / 4) that names it, unless it is the
+#  +0x48 5 or 6, +0x49 1 and uses left, +2) loses one use per strike of this side in the battle log (type 3 / 4) that names it, unless it is the
 #  equipped item (then the game spent it already). +3 bit 3 cleared as 0x7A2B88 does. Then 0x7A2950 as before.
 # DUB (2026-12-13): seen in the owner's Eden log, DWU ran 10 times in one fight and took 1 use each time (tome 10 -> 0). It now
 #  spends once per (battle, unit, battle-log count): 3 words at 0x22B3FB0 (page tail, after SQP).
@@ -825,7 +826,7 @@ NEWE += [('L', 'DWU'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[s
          'ldr x8,[x21,#0x188]', 'cbz x8,{DUo}'] + _hdS(DWE_N, 1) + ['cbz w1,{DUo}', 'mov x0,x21', 'bl {HSN}', 'cbz w0,{DUo}',
          'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DUo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DUo}', 'bl {DPI}',
          ('L', 'DUs'), 'add x22,x21,#0x33c', 'add x22,x22,x10,lsl #3', 'ldrh w12,[x22]', 'cbz w12,{DUs2}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DUs2}',
-         'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DUs2}', ] + _LEFT('x22', 'x14', 'DUs2') + ['b {DUf}',
+         *attack_magic('x14', 'w15', 'DUs2'), ] + _LEFT('x22', 'x14', 'DUs2') + ['b {DUf}',
          ('L', 'DUs2'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DUs}', 'b {DUo}',
          ('L', 'DUf'), 'ldrb w24,[x14,#0x57]', 'ldr w17,[x22,#4]', 'and w17,w17,#0xf', 'mul w24,w24,w17', 'ldrh w23,[x14,#0x10]', 'ubfx w23,w23,#0,#12', 'ldr x8,[x19,#0x38]', 'cbz x8,{DUe}', 'ldrh w8,[x8,#0x10]', 'ubfx w8,w8,#0,#12',
          'cmp w8,w23', 'b.eq {DUo}',
@@ -883,7 +884,7 @@ if LOGON: NEWF = _f(NEWF)
 GAN = fwsw.make_gaps2(gapasm)(0x600000, 0x800000); labelsN, codeN = GAN.assemble(NEWF); assert not set(codeN) & set(code0); code0.update(codeN)
 CF = [x if not isinstance(x, str) else x.replace('{BSV}', '@%#x' % labelsN['BSV']) for x in CF]
 # DFH bit 1 (2026-12-15 evening, owner: "FIRST STRIKE - WEAPON STRIKE WITH PROPER MELEE OR RANGED WEAPON (SPEAR, SWORD, AXE,
-#  GAUNTLET, OR BOW ETC) ANIMATION / SECOND STRIKE - TOME MAGIC"): bit 1 is now set only when the fight's weapon is a tome (種類 5, row
+#  GAUNTLET, OR BOW ETC) ANIMATION / SECOND STRIKE - TOME MAGIC"): bit 1 is now set only when the fight's weapon is attack magic (種類 5 or 6, 用途 1, row
 #  +0x48), not for any weapon reaching 2 spaces (that took in bows and the Levin Sword, whose strikes then kept the magic clips).
 # DPI / DFH (2026-12-15) in the zero padding below 0x600000, placed before NEWD (same scan as the DW pieces further down)
 import numpy as _np
@@ -973,7 +974,7 @@ _FORECAST = [('L','PREVIEW'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp',
     ('L','FPwrite'), 'add x0,sp,#0x40','bl @0x7abde0'] + _FREST + ['b @0x18685c4',
     ('L','DDv'),'ldr w0,[sp,#0x15c]'] + _FREST + ['b @0x1868334']
 DPB = far(_DPI + _STATE + _ROUTE + _FORECAST + [('L', 'DFH'), 'mov w11,w23', 'cbz w23,{DFs}', 'mov x13,x30', 'bl {DFR}', 'mov x30,x13', 'cbz x10,{DFs}',
-           'ldrb w12,[x10,#0x48]', 'cmp w12,#5', 'b.ne {DFs}', 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
+           *attack_magic('x10', 'w12', 'DFs'), 'orr w11,w11,#2', ('L', 'DFs'), 'strb w11,[x9,#%#x]' % (DWF & 0xfff)] +
           (['stp x29,x30,[sp,#-0x10]!', 'mov x16,x9', 'mov w17,w11', 'mov w9,#0x44', 'bl {DFR}', 'mov w11,w17', 'mov x12,#0',
             'cbz x10,{DFq}', 'ldrb w12,[x10,#0x5d]', 'ldrh w13,[x10,#0x10]', 'orr w12,w12,w13,lsl #16', ('L', 'DFq'), 'ldrb w13,[x19,#0x10]',
             'bl @%#x' % labels0['LOG'], 'mov x9,x16', 'ldp x29,x30,[sp],#0x10'] if DWLOG else []) + ['ret',
@@ -1153,7 +1154,7 @@ labelsV, codeV = GAV.assemble(far(NEWV)); assert not set(code) & set(codeV); cod
 #  - DWB0 (0x15F3B68): an item menu being built takes DWB (DWMM = that menu, DWMO = its mode; no request -> DWMM = 0).
 #  - DWB1 (0x15F3BD8): mode 2 (tome) skips the belongings rows. DWB2 (0x15F3EF4): magic list flag 0 in mode 1, 2 in mode 2.
 #  - DWA (0x15F4CE0): in the Dual Wield menu, mode 1 equips the weapon (0x6DAA00; a row it cannot equip only beeps), DWB = 2,
-#    label 0x11 (the tome menu); mode 2 (DWT) takes only a tome (種類 5) with uses left and puts it first among those (the one DWD /
+#    label 0x11 (the tome menu); mode 2 (DWT) takes only attack magic (種類 5/6, 用途 1) with uses left and puts it first among those (the one DWD /
 #    DWU use; GVd's swap), DWMM = 0, label 0x17 (the game's skill confirm); any other row beeps.
 #  Nothing unit-, class- or map-specific. Cancel (B) leaves the menus as the game does; the next item menu build clears DWMM.
 # 2026-12-14: DWB / DWMO moved off 0x22b3d20 (shield_scene_code.py's HGC word); DWK = the 双持 item's +0x54 word.
@@ -1200,9 +1201,9 @@ _DWPREC = ['stp x9,x30,[sp,#-0x20]!', 'stp x10,x13,[sp,#0x10]',
 # DWT(x0 unit, x1 slot): the tome in that slot trades places with the first tome with uses left (GVd's swap). Uses x9-x17.
 NEWW += [('L', 'DWT'), 'add x13,x0,#0x33c', 'mov w0,#0', 'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DTo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DTo}',
          'add x13,x13,x1,lsl #3', 'ldrh w14,[x13]', 'cbz w14,{DTo}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{DTo}',
-         'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {DTo}'] + _LEFT('x13', 'x15', 'DTo') + [
+         *attack_magic('x15', 'w14', 'DTo')] + _LEFT('x13', 'x15', 'DTo') + [
          'sub x10,x13,x1,lsl #3'] + _DWPREC + ['mov w0,#1', 'mov w11,#0', 'mov x12,#0',
-         ('L', 'DTl'), 'ldrh w14,[x10]', 'cbz w14,{DTn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{DTn}', 'ldrb w14,[x15,#0x48]', 'cmp w14,#5', 'b.ne {DTn}'] + \
+         ('L', 'DTl'), 'ldrh w14,[x10]', 'cbz w14,{DTn}', 'ldr x15,[x9,x14,lsl #3]', 'cbz x15,{DTn}', *attack_magic('x15', 'w14', 'DTn')] + \
          _LEFT('x10', 'x15', 'DTn') + ['mov x12,x10', 'b {DTd}',
          ('L', 'DTn'), 'add x10,x10,#8', 'add w11,w11,#1', 'cmp w11,#30', 'b.lo {DTl}',
          ('L', 'DTd'), 'cbz x12,{DTo}', 'cmp x12,x13', 'b.eq {DTo}', 'ldr x14,[x12]', 'ldr x15,[x13]',

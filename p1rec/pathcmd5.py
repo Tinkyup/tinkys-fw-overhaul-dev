@@ -19,10 +19,13 @@ DW, DWE = 'SID_FW_双持', 'SID_[e]FW_双持[効果]'
 JOBS = ['JID_カラドリオス', 'JID_カラドリオス下馬', 'JID_ハイエピタフ', 'JID_ハイエピタフ下馬']
 CMD = 'MID_BtlMenu_Skill_DualWield'
 T = {'MSID_FW_DualWield': ('MSID_Guard', 'Dual Wield', '双持'),
-     'MSID_H_FW_DualWield': ('MSID_H_Guard', "Pick a weapon to equip, then a tome. Until the unit\nattacks, it strikes twice: the weapon it attacks\nwith, then that tome (uses 1 per cast).",
-                             '先选择要装备的武器与黑魔法。直到本单位\n攻击为止，攻击时连续攻击2次：先用所选武器，\n再以该黑魔法追击（消耗使用次数）。'),   # 2026-12-14: the command opens a weapon pick, then a tome pick
-     'MSID_H_R_FW_DualWield': ('MSID_H_R_Def_Avo', 'Next attack: weapon, then black magic.', '下次攻击连续攻击2次：先武器后黑魔法。')}
+     'MSID_H_FW_DualWield': ('MSID_H_Guard', "Equip a weapon and choose a black or white attack\nspell. The unit's next attack strikes twice, first\nwith its weapon, then with the spell (costs 1 use).",
+                             '选择要装备的武器与攻击型黑魔法或白魔法。\n下次攻击时连续攻击2次，先使用武器，\n再以所选魔法追击（消耗1次使用次数）。'),
+     'MSID_H_R_FW_DualWield': ('MSID_H_R_Def_Avo', 'Next attack uses a weapon, then the chosen spell.', '下次攻击连续攻击2次，先用武器再用所选魔法。')}
 MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'Dual Wield', '双持')}
+if sys.argv[1:] == ['--text-only']:
+    Build('dw_white_text').text(T, {})
+    sys.exit(0)
 X = Build('pathcmd5'); S = X.S
 assert [X.sf[j] for j in (5, 31, 49, 52, 53, 119, 120, 141, 144, 147, 148, 151, 152, 154)] == \
     ['コマンド名', '無効スキル', '重複数', '周期', '寿命', '同時習得スキル', '付与効果スキル', '発動エフェクト', '命中エフェクト', '戦闘モーション',

@@ -53,6 +53,18 @@ def check(root):
     dpi = json.loads((HERE/'bak_duel/dpi.json').read_text())['DPI']
     if dpi not in owned['duel'] or not any(destination(a)==dpi for a in owned['dwspell']):
         raise ValueError('Re-run dw_spell_code.py after duel_code.py')
+    # DWL passes a hash and a nullable string pointer. A hash alone leaves
+    # the skill ID in the pointer field on the native lookup's miss path.
+    spell = {int.from_bytes(records[a], 'little') for a in owned['dwspell']}
+    if not {0xa9047fe8, 0xa903ffec} <= spell:  # stp x8/x12, xzr, [sp,#64/56]
+        raise ValueError('Incomplete Dual Wield lookup keys')
+    # Each attack_magic expansion subtracts 0x105 from the kind/purpose pair.
+    # Grant, remembered slot, strike, forecast, spend, animation, both picker
+    # checks, plus the separate look hook must agree.
+    for owner, expected in [('duel', 8), ('dwspell', 1)]:
+        words = (int.from_bytes(records[a], 'little') for a in owned[owner])
+        if sum(w & 0xfffffc00 == 0x51041400 for w in words) != expected:
+            raise ValueError(f'{owner}: check Dual Wield attack magic filters')
     print('combat hooks and selected-tome lookup: ok')
 
 

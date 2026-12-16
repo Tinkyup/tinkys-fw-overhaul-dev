@@ -5,11 +5,12 @@ keys at 0x7EC5A8 (0x7F0E40: its IID hash and アセットフラグ [row+0x1B8], 
 The battle scene loads the spell set named by the resolved AssetTable 魔法 (0x1090FC0 -> +0x2D60) and the cast clip's Signal_Shoot
 plays it (0x10F23C0 -> 0x10D4C70 slot 2).
 DWL at 0x7EC5AC ('mov x0, x19', reached after the weapon keys, also from repair_hammer_code.py's HK3): when the unit holds
-SID_[e]FW_双持[効果] (skill set +0x6D0, 0x8534F0), the Dual Wield tome (the first of the 30 item slots unit+0x33C with row +0x48 5
+SID_[e]FW_双持[効果] (skill set +0x6D0, 0x8534F0), the Dual Wield tome (the first of the 30 item slots unit+0x33C with row +0x48 5 or 6, +0x49 1
 and uses left from duel_code.py's DPI slot, the one DWD / DWU use) gives the key FNV-1 64('FWDW_' + its アセットフラグ). dw_spell_data.py's rows
 [['FWDW_<AID>']] then set 魔法 to that tome's spell. Nothing unit-, class- or map-specific.
 Base IPS in place, records bak_dwspell/written.json, own window 0x700000-0x1A00000 (small gaps; far() turns every conditional branch into a skip over b). ORDER: after repair_hammer_code.py and duel_code.py, before the
 last skill_limit_code.py."""
+from dw_magic import attack_magic
 import os, sys, json, struct, shutil
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
 BP = R + 'Mods/exefs/%s.ips' % bid; BK = '/home/claude/p1rec/bak_dwspell/'; os.makedirs(BK, exist_ok=True)
@@ -62,12 +63,12 @@ DPI = json.load(open('/home/claude/p1rec/bak_duel/dpi.json'))['DPI']
 C = [('L', 'DWL'), 'stp x29,x30,[sp,#-0x60]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]',
      'cbz x19,{DLo}', 'ldr x8,[x19,#0x188]', 'cbz x8,{DLo}'] + mov64(8, fnv('SID_[e]FW_双持[効果]')) + [
      # Both lookup keys are {hash, optional string}. The second key overlaps the first.
-     'str x8,[sp,#0x40]', 'str xzr,[sp,#0x48]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
+     'stp x8,xzr,[sp,#0x40]', 'add x0,sp,#0x48', 'add x1,sp,#0x40', 'bl @0x849560',
      'ldr w1,[sp,#0x48]', 'and w1,w1,#0x7fff', 'cbz w1,{DLo}', 'str w1,[sp,#0x30]', 'add x0,x19,#0x6d0', 'add x1,sp,#0x30', 'bl @0x8534f0',
      'and w0,w0,#1', 'cbz w0,{DLo}',
      'adrp x9,0x2209000', 'ldr x9,[x9,#0x9f8]', 'cbz x9,{DLo}', 'ldr x9,[x9,#0x40]', 'cbz x9,{DLo}', 'mov x21,x19', 'bl @%#x' % DPI,
      ('L', 'DLs'), 'add x13,x19,#0x33c', 'add x13,x13,x10,lsl #3', 'ldrh w12,[x13]', 'cbz w12,{DLn}', 'ldr x14,[x9,x12,lsl #3]', 'cbz x14,{DLn}',
-     'ldrb w15,[x14,#0x48]', 'cmp w15,#5', 'b.ne {DLn}'] + _LEFT('x13', 'x14', 'DLn') + ['b {DLf}',
+     *attack_magic('x14', 'w15', 'DLn')] + _LEFT('x13', 'x14', 'DLn') + ['b {DLf}',
      ('L', 'DLn'), 'add w10,w10,#1', 'cmp w10,#30', 'b.lo {DLs}', 'b {DLo}',
      ('L', 'DLf'), 'ldr x11,[x14,#0x1b8]', 'cbz x11,{DLo}'] + mov64(12, fnv('FWDW_')) + mov64(13, 0x100000001b3) + [
      ('L', 'DLh'), 'ldrb w15,[x11],#1', 'cbz w15,{DLd}', 'mul x12,x12,x13', 'eor x12,x12,x15', 'b {DLh}',
