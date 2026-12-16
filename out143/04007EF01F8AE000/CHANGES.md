@@ -14606,3 +14606,6 @@ Direct requests authorize the specified changes, including abilities and learnse
 
 ### 2026-12-16 — Credna's Mallet
 p1rec/mallet_armor.py, backups p1rec/bak_mallet_armor. Added Hammer's SID_重装特効 to Item field 52 on base and +1 through +3. Existing equip skills preserved. Updated both help labels USen and CNzh, EUen mirrored during packaging. Verified all parsed fields against backup, 16-byte list entries, help limits and stable hashes after rerun. Untested in game.
+
+### 2026-12-16 — Prepare 2.0.0c
+Owner requested release of the current WIP. Baseline 0ec3e712. Version in README.md, player notes release/changelog_2.0.0c.md since 71d1f2d. Build with p1rec/package.sh release. Compare with the Mallet WIP before publication. In-game follow-up remains for mounted Protect, Backstab item notice, Repair end timing and Duel.
