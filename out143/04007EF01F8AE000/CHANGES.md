@@ -14481,3 +14481,6 @@ Local ARM64 fixture with stubbed engine dependencies (deliver195/arm-test/white_
 
 ### 2026-12-16 — Retire the separate Timeskip AssetTable
 Moved the old option tree intact to p1rec/retired outside out143. The 32 patch scripts that addressed both copies now target the main AssetTable only. make_exclude.py still compares against ts_orig for the outfit merge. Backup b284e5c and existing per-script backups. Compiled all 32 scripts and ran dw_spell_data.py with no change to the main table. Historical restore scripts were not run. No gameplay change intended, untested in game.
+
+### 2026-12-16 — Archive retired generators
+Archived class and mount folder builders, standalone Perch and Max Quality scripts, the unused difficulty variant and the old four-pack script under p1rec/retired as text. Separated the obsolete direct batch in exefs/build_varpatches.py from its imported helpers. Removed obsolete intermediate README edits and folder cleanup in make_nodiff.py, a dead path in pack_switch_dispos_code.py and a stale camera comment. Previous tree 5092a5b. Compiled edited scripts and verified both SSR compatibility reservations via used(). No IPS or gameplay edits. Untested in game.

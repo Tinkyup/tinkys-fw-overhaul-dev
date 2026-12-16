@@ -1,6 +1,4 @@
-"""Owner 2026-12-04: three optional code folders become required -> merged into the base IPS (Mods/exefs), folders removed:
-'Class Abilities Follow Class' (69 records, builder exefs/class_abil_patch.py), 'Keep Own Mount' (3, exefs/keep_mount.py /
-p1rec/keep_mount.py), 'Dining Invite Anyone' (1). All records are 4-byte words.
+"""Reapply the three merged patches from bak_reqmerge. Original builders are archived as text in p1rec/retired.
 Checked before merging (2026-12-04): no byte of them is patched by the base IPS or by any other folder in out143.
 How it runs: if a folder exists (first run, or its builder was run again and recreated it), its IPS is copied to
 p1rec/bak_reqmerge/<folder>.ips (the source from then on) and the folder is deleted. Then the records of all three copies

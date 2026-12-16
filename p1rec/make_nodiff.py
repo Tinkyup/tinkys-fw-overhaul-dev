@@ -1,4 +1,4 @@
-"""Turn a built pack tree (…/04007EF01F8AE000) into its "no difficulty changes" version, in place.
+"""Prepare the Original Difficulty reference tree in place for pack_switch_dispos_data.py.
 Left out (owner's choice, 2026-11-29): the Hard enemy stat buff, enemy skills by class and Hard bosses' extra skill,
 12-enemy skirmishes. Enemy levels following the army stay.
 - Skill.bin SID_難易度_強化: multipliers and its learn-with skill (hidden Hit +30) back to the base game's.
@@ -8,13 +8,11 @@ Left out (owner's choice, 2026-11-29): the Hard enemy stat buff, enemy skills by
 - Gmap.bin 勢力 メンバー: base game's member lists (4-6 per force).
 - Dispos Tr*E_* (44 encounter maps): rebuilt from the base game's files (its 6 enemy slots per side) plus the pack's 8
   player slots per side (deploy/skirmish_player12.py).
-- Option folder "Hard Enemies +10 Levels": removed.
 - Growths: Person personal growths, Job class growths and base-game skills' growth bonuses back to the base game's.
 - Enemy AI passes (ai_arts.py / ai_wake_weak.py / ai_flag_heal.py, logged in ai_changes.json / 2 / 3): reverted
   (incl. the no-0-damage flag and the captains' healing items).
-- README: the difficulty lines and that folder's row rewritten.
 Usage: make_nodiff.py <tree>"""
-import sys, os, glob, shutil, struct
+import sys, os, glob, struct
 sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/gd'); sys.path.insert(0, '/home/claude/work33')
 from isfile import IsFile
 from isschema import Schema
@@ -141,29 +139,10 @@ for _log in ('/home/claude/p1rec/ai_changes3.json', '/home/claude/p1rec/ai_chang
         _n += 1
     open(_p, 'wb').write(_K.encode())
 log.append(('Dispos', 'enemy AI pass reverted, cells', _n))
-# Dispos encounter maps, Hard +10 folder
+# Dispos encounter maps
 tr = glob.glob(GD + 'Dispos/Tr*E_*.bin')
 sys.path.insert(0, '/home/claude/deploy'); import skirmish_player12 as SP; _bm = SP.bfmap(); _res = []
 for p in tr:     # back to the base game's enemy side, but with the pack's player slots per side (8) (owner, 2026-11-30)
     _res.append(SP.extend(V + 'Dispos/' + os.path.basename(p), p, _bm))
 log.append(('Dispos', 'encounter maps rebuilt from the base game + %d player slots' % SP.N, len(tr), [r for r in _res if not isinstance(r[1], dict) or any(v < SP.N for v in r[1].values())]))
-if os.path.isdir(T + '/Hard Enemies +10 Levels'): shutil.rmtree(T + '/Hard Enemies +10 Levels'); log.append(('folder removed', 'Hard Enemies +10 Levels'))
-# README
-R = T + '/README.md'; s = open(R, encoding='utf8').read()
-rep = [("An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave.",
-        "An overhaul of classes, skills and recruitment for Fire Emblem Fortune's Weave. **This is the version without the difficulty changes** (no Hard enemy stat buff, no extra enemy skills, no 12-enemy skirmishes; enemy levels still follow your army)."),
-       ("- **Hard bosses:** every chapter boss gets one extra skill on Hard that fits their class (e.g. Relentless Pursuit for swordsmen, Great Sniper Evasion for archers) *(untested)*.\n", ""),
-       ("- **Hard difficulty:**\n  - enemies get HP ×1.5, Str/Mag/Def/Res ×1.25, Dex/Spd ×1.2; the level bonus is the game's +5, or +10 with the optional `Hard Enemies +10 Levels` code patch;\n  - the hidden Hit +30 is removed.\n",
-        "- **Hard difficulty, enemy skills and skirmish sizes** are the base game's in this version.\n")]
-rep += [("- **Dismounted classes** have the same growth rates as their mounted versions.\n", ""),
-        ("- **Charioteer** growths are raised to 80. **Priest's** growth total is lowered to 60.\n", "- **Growths** are the base game's in this version, for every unit and every class, so you can use your own growth modifier with it. Units the base game gives no growths (Fortuna, Orpheus) keep the mod's design minus 10.\n"),
-        ("- **Growths** of every added unit are the game's own value +10.\n", "")]
-for _tag in ('- **Enemies no longer wait forever**', '- **Captains carry potions**', '- **Enemies grow like your units**'):
-    if _tag in s: rep.append((s[s.index(_tag):s.index('\n', s.index(_tag)) + 1], ''))
-rep += [(s[s.index('- **Smarter enemies**'):s.index('\n', s.index('- **Smarter enemies**')) + 1], '')] if '- **Smarter enemies**' in s else []
-for a, b in rep:
-    if a in s: s = s.replace(a, b)
-    else: log.append(('README: text not found', a[:50]))
-s = '\n'.join(l for l in s.split('\n') if not l.startswith('| `Hard Enemies +10 Levels`'))
-open(R, 'w', encoding='utf8').write(s)
 for x in log: print(*x)

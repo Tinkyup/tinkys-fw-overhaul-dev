@@ -659,7 +659,7 @@ DWE_N = 'SID_[e]FW_双持[効果]'
 #  strike, so the real fight, simulated right before its battle scene, leaves it for DWC). 0x22B3D10: free (grep of p1rec/*.py;
 #  shield_scene_code.py HGC is 0x22B3D20, SMK 0x22B3D30).
 DWF = 0x22b3d10; assert 0x22b3d08 <= DWF and DWF < 0x22b3d20 and DWF & ~0xfff == GP
-DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG, before guard_camera CG
+DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG
 # Saved state per roster PID. Game FNV-1 on Person.key extended by '_D'
 # or '_R'. Missing variable, changed inventory or exhausted tome falls back
 # to scanning from zero. Keep x9 for all three callers of DPI.

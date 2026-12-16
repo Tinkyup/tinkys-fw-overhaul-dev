@@ -1,5 +1,5 @@
 """One pack, step 2 (owner 2026-12-03; design/pack_switch_design.md 2.1 / 2.6): the Original Difficulty switch (boon kind 66,
-fwsw.py) selects the no-difficulty map files and turns off the Hard +10 levels.
+fwsw.py) selects the no-difficulty map files independently of the Enemy Level Bonus boon.
 Dispos (checked in code): the map-file loader 0x6BAFE0 (callers 0x7266AC map setup, 0x865B90, 0x16DA000 battle hint) builds
 'GameData/Dispos/' (16 bytes at 0x1B080A2, copied with one ldp at 0x6BB154) + name + '.bin' (0x1B17349), copies it into the
 string at [sp+0x48] (data pointer x21, 0x6BB1D0 / 0x6BB224) and loads it with 0x66CC80(&path, sret x8 = [sp+0x60] list of
@@ -9,9 +9,7 @@ files; empty list = not found, 0x6BB270).
 - 0x6BB24C 'bl 0x66CC80' -> bl DB: calls 0x66CC80; when the list is empty and the path has 'N' at index 14 (only set by DA),
   that byte becomes 's' (same length, 'GameData/Dispos/') and 0x66CC80 runs again, so a map without a DispoN file loads the
   normal one. romfs GameData/DispoN/ holds the no-difficulty set (pack_switch_dispos_data.py).
-Hard +10 (was the option folder 'Hard Enemies +10 Levels': 0x6D8544 / 0x6D93E4 -> add w1, w1, #5 on the Hard level bonus
-read from the variable at 0x6D8540 / 0x6D93E0): now in the base IPS, the +5 only when the switch is OFF (difficulty changes on).
-- 0x6D8544 'b 0x6D85D0' -> b HA: bl SWD; switch OFF -> w1 += 5; b 0x6D85D0. Same at 0x6D93E4 -> 0x6D9470.
+Enemy Level Bonus hooks at 0x6D8544 and 0x6D93E4
   Owner 2026-12-06 (Enemy Level Bonus boon, enemy_level_boon.py): HA / HB now add fwsw.el_sub's value instead (not set: 5,
   else the boon's 0..20, OFF: 0), whatever Original Difficulty is. Previous version pack_switch_dispos_code.before_enemylv.py.
   Both return points call 0x6D8F40 at once (x16 / x17 are dead there).
@@ -24,7 +22,7 @@ over): the first version tested and wrote index 15, which is the '/' ('GameData/
 fallback never ran and every map without a DispoN file loaded an empty list. Previous script: pack_switch_dispos_code.before_idx14.py.
 The fallback never runs: 0x66CC80 always lists the requested path itself (found 2026-12-07). DispoN holds every map file instead
 (pack_switch_dispos_data.py); DB is left in place and does nothing.
-Registers: x16 = switch result (unused in 0x6BAFE0; dead at the +10 sites). SWD preserves everything else.
+Registers: x16 = switch result (unused in 0x6BAFE0; dead at the level bonus sites). SWD preserves everything else.
 Base IPS, in place, records in p1rec/bak_pswdispos/written.json (first-run IPS backup base.ips)."""
 import os, sys, json, struct, shutil, re
 R = '/home/claude/out143/04007EF01F8AE000/'; bid = 'DB93B0125F4850601D61C3EDDE012F8EB2ECFE77000000000000000000000000'
@@ -62,10 +60,9 @@ FN = list(md.disasm(bytes(mem[0x6bafe0:0x6bcb08]), 0x6bafe0))
 assert not any(re.search(r'\b[xw]1[67]\b', i.op_str) for i in FN), 'x16/x17 in 0x6BAFE0'
 # x21 is not written between 0x6BB224 and 0x6BB24C
 assert not [i for i in FN if 0x6bb228 <= i.address < 0x6bb24c and re.match(r'[xw]21\b', i.op_str)]
-# ---- Hard +10 sites (the option folder's records)
+# ---- Enemy Level Bonus sites
 for a, rb, ret in ((0x6d8544, 0x6d8540, 0x6d85d0), (0x6d93e4, 0x6d93e0, 0x6d9470)):
     chk(rb, 'ldr w1, [x0, #0x20]'); chk(a, 'b #%#x' % ret); chk(ret, 'mov x0, x19'); chk(ret + 4, 'bl #0x6d8f40')
-FOLDER = R + 'Hard Enemies +10 Levels/exefs/%s.ips' % bid
 for a in (0x6bb14c, 0x6bb24c, 0x6d8544, 0x6d93e4, 0x6d84c4, 0x6d9364, 0x6d84ec, 0x6d938c): assert cover(a) is None, hex(a)
 G = Gaps(0x1400000, 0x1c00000)
 code = {}

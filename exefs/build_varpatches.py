@@ -1,3 +1,4 @@
+"""Shared IPS helpers. The obsolete batch generator is archived in p1rec/retired/exefs/."""
 import sys,struct,re,json,glob,os
 sys.path.insert(0,'.')
 from varpatch import *
@@ -42,15 +43,3 @@ def write(folder,recs,U):
     os.makedirs(R+folder+'/exefs',exist_ok=True); open(R+folder+'/exefs/%s.ips'%bid,'wb').write(ips)
     for a,w in recs:
         for k in range(4): U.add(a+k)
-if __name__=='__main__':
-    U=used()
-    P=[('Squads of 10',override('部隊編成_人数',10)),
-       ('World Map Move 5',override('Gmap_基本移動力',5)),
-       ('Blade Power Pool 200',override('Gmap_刃鳴り_パワー_最大値',200)),
-       ('Blade Power Recharge 10',override('Gmap_刃鳴り_パワー_回復量_ターン',10)),
-       ('More Idle Events',override('Gmap_待機イベント_発生率',40)),
-       ('Better Exploration Finds',override('Gmap_探索_Bad_確率',5)+override('Gmap_探索_Good_確率',55)),
-       ('Bath Always Succeeds',[(0x1436eec,asm('mov w0,#1'))])]
-    assert struct.unpack_from('<I',mem,0x1436eec)[0]==b(0x1436eec,0x6fcc90,True)
-    for f,r in P:
-        print(f,len(r)); write(f,r,U)
