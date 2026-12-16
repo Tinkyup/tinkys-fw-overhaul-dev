@@ -145,14 +145,14 @@ for lab, fn in (('ADD', 0x6cc220), ('REM', 0x6ccb40)):
 # ---- MINE(x0 unit) -> w0 = slot k (0-15) of the first duel marker it holds, or 16; x1 = handle table
 C += [('L', 'MINE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0',
       'bl {HC}', 'mov w20,#16', 'mov x21,x0', 'cbz x0,{Mo}', 'mov w20,#0',
-      ('L', 'Ml'), 'ldr w1,[x21,w20,uxtw #2]', 'mov x0,x19', 'bl {HAS}', 'cbnz w0,{Mo}', 'add w20,w20,#1', 'cmp w20,#16', 'b.lo {Ml}',
+      ('L', 'Ml'), 'ldr w1,[x21,w20,uxtw #2]', 'mov x0,x19', 'bl {DStatus}', 'cbnz w0,{Mo}', 'add w20,w20,#1', 'cmp w20,#16', 'b.lo {Ml}',
       ('L', 'Mo'), 'mov w0,w20', 'mov x1,x21', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x30', 'ret']
 # ---- TF(x0 actor, x1 target): original sight check, then the duel lock
 C += [('L', 'TF'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'mov x19,x0', 'mov x20,x1',
       'bl @0x6cb7b0', 'and w0,w0,#1', 'cbz w0,{To}', 'cbz x19,{T1}', 'cbz x20,{T1}'] + army(21, 19) + army(22, 20) + hostile(21, 22, 'T1') + [
       'mov x0,x20', 'bl {INV}', 'cbnz w0,{T0}',
       'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {T1}', 'eor w8,w0,#8', 'ldr w21,[x1,w8,uxtw #2]',
-      'mov x0,x20', 'mov w1,w21', 'bl {HAS}', 'cbnz w0,{T1}', 'mov w0,w21', 'bl {FIND}', 'cbz x0,{T1}', ('L', 'T0'), 'mov w0,#0', 'b {To}',
+      'mov x0,x20', 'mov w1,w21', 'bl {DStatus}', 'cbnz w0,{T1}', ('L', 'T0'), 'mov w0,#0', 'b {To}',
       ('L', 'T1'), 'mov w0,#1',
       ('L', 'To'), 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x40', 'ret']
 # ---- TFA(x0 actor, x1 target): the enemy AI's target walkers. TF, then War Cry's taunt: an actor that holds the War Cry debuff
@@ -185,8 +185,7 @@ C += [('L', 'PH'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp', 'stp x0,x1,[sp,#0x1
 # ---- DP(x0 unit, w1 phase army)
 C += [('L', 'DP'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp,#0x10]', 'stp x21,x22,[sp,#0x20]', 'stp x23,x24,[sp,#0x30]',
       'mov x19,x0', 'mov w20,w1', 'cbz x19,{Do}', 'ldr x8,[x19,#0x188]', 'cbz x8,{Do}', 'ldrb w8,[x19,#0x828]', 'cbz w8,{Do}',
-      'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.hs {Do}', 'mov w21,w0', 'mov x22,x1', 'eor w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]',
-      'bl {FIND}'] + (['mov x12,x0', 'mov w10,w21', 'ldrsh w11,[x19,#0x1ec]', 'mov w13,w20', 'mov w9,#0x44', 'bl {LOG}'] if LOGON else []) + ['cbnz x0,{Dp}',
+      'mov x0,x19', 'bl {PhaseDuel}', 'cmp w0,#16', 'b.hs {Do}', 'mov w21,w0', 'mov x22,x1', 'mov x0,x2'] + (['mov x12,x0', 'mov w10,w21', 'ldrsh w11,[x19,#0x1ec]', 'mov w13,w20', 'mov w9,#0x44', 'bl {LOG}'] if LOGON else []) + ['cbnz x0,{Dp}',
       'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {REM}', 'cmp w21,#8', 'b.hs {Do}', 'ldr w1,[x22,#0x40]', 'mov x0,x19', 'bl {REM}', 'b {Do}',
       ('L', 'Dp'), 'mov x23,x0', 'cmp w21,#8', 'b.hs {Do}'] + army(24, 19) + ['cmp w20,w24', 'b.eq {Db}'] + army(24, 23) + [
       'cmp w20,w24', 'b.ne {Do}',
@@ -212,7 +211,7 @@ C += [('L', 'GR')] + (['stp x29,x30,[sp,#-0x40]!', 'stp x9,x10,[sp,#0x10]', 'stp
      hostile(21, 22, 'Gd') + ([ 'mov w8,#3', 'str w8,[sp,#0x40]' ] if LOGON else []) + [
       'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Gd}', 'cbz x1,{Gd}', 'mov x22,x1'] + ([ 'mov w8,#4', 'str w8,[sp,#0x40]' ] if LOGON else []) + [
       'mov w21,#0',
-      ('L', 'Gk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Gn}',
+      ('L', 'Gk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {DOwner}', 'cbnz x0,{Gn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {DOwner}', 'cbnz x0,{Gn}',
       'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}'] + ([ 'mov w8,#5', 'str w8,[sp,#0x40]' ] if LOGON else []) + GVC + ['b {Gd}',
       ('L', 'Gn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {Gk}',
       ('L', 'Gd')] + (['cbz x20,{Gdx}', 'ldr w10,[sp,#0x40]', 'mov w11,w21', 'ldrsh w12,[x20,#0x1ec]', 'mov x13,x19', 'mov w9,#0x47', 'bl {LOG}', ('L', 'Gdx')] if LOGON else []) + ['ldp x0,x1,[sp,#0x30]', 'ldp x21,x22,[sp,#0x20]', 'ldp x19,x20,[sp,#0x10]', 'ldp x29,x30,[sp],#0x50',
@@ -327,7 +326,7 @@ C2 += [('L', 'PAIR'), 'stp x29,x30,[sp,#-0x40]!', 'mov x29,sp', 'stp x19,x20,[sp
       army(21, 19) + army(22, 20) + hostile(21, 22, 'Pd0') + [
        'mov w21,#0x200', 'mov x0,x19', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Pd}', 'mov w21,#0x300', 'mov x0,x20', 'bl {MINE}', 'cmp w0,#16', 'b.lo {Pd}',
        'mov w21,#0x400', 'cbz x1,{Pd}', 'mov x22,x1', 'mov w21,#0',
-       ('L', 'Pk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Pn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {FIND}', 'cbnz x0,{Pn}',
+       ('L', 'Pk'), 'ldr w0,[x22,w21,uxtw #2]', 'bl {DOwner}', 'cbnz x0,{Pn}', 'add w8,w21,#8', 'ldr w0,[x22,w8,uxtw #2]', 'bl {DOwner}', 'cbnz x0,{Pn}',
        'ldr w1,[x22,w21,uxtw #2]', 'mov x0,x19', 'bl {ADD}', 'add w8,w21,#8', 'ldr w1,[x22,w8,uxtw #2]', 'mov x0,x20', 'bl {ADD}', 'b {Pd}',
        ('L', 'Pn'), 'add w21,w21,#1', 'cmp w21,#8', 'b.lo {Pk}', 'b {Pd}',
        ('L', 'Pd0'), 'mov w21,#0x180',
@@ -1280,6 +1279,49 @@ for _B in ((PHB, STB, HPB, SDB, AEB) if DVLOG else (PHB, STB, HPB, SDB, AEB, UAB
     if codeP is None and DVLOG:   # TEMPORARY Eden-only log build: the rest of the page padding (see GA0)
         labelsP, codeP = GA0.assemble(_B)
     assert codeP is not None and not set(codeP) & set(code0); code0.update(codeP); labelsN.update(labelsP)
+# The merged skill set reported 甲2 on a first attempt in Eden. Only
+# 6CC220's status list (+550, vector +20) represents actual grants.
+place_small([('L','DStatus'),'add x8,x0,#0x550',
+    'ldp x8,x9,[x8,#0x20]','mov w0,wzr','cbz w1,{DSret}',
+    ('L','DSloop'),'cmp x8,x9','b.hs {DSret}','ldr w10,[x8],#4',
+    'and w10,w10,#0x7fff','cmp w10,w1','b.ne {DSloop}','mov w0,#1',('L','DSret'),'ret'])
+# DOwner checks availability for pair allocation. DPartner additionally
+# requires hostility to the requesting unit. No distance limit after marking.
+place_small([('L','DOwner'),'mov x1,xzr',('L','DPartner')]+_P+[
+    'mov w20,w0','mov x23,x1','adrp x8,0x220a000','ldr x8,[x8,#0x350]',
+    'cbz x8,{DOmiss}','ldr x8,[x8,#0x38]','cbz x8,{DOmiss}',
+    'movz x9,#0x7be0','movk x9,#8,lsl #16','add x21,x8,x9','mov w22,#4',
+    ('L','DOarmy'),'ldr x19,[x21]','add x21,x21,#0x18',
+    ('L','DOunit'),'cbz x19,{DOnext}','ldr x8,[x19,#0x188]','cbz x8,{DOnext}',
+    'ldrb w8,[x19,#0x828]','cbz w8,{DOskip}','ldrsh w8,[x19,#0x1ec]',
+    'cmp w8,#0','b.le {DOskip}','mov x0,x19','mov w1,w20',
+    'bl @%#x'%labelsN['DStatus'],'cbz w0,{DOskip}','cbz x23,{DOhit}',
+    'ldr x8,[x19,#0x1b8]','cbz x8,{DOskip}','ldrb w11,[x8,#0x10]',
+    'ldr x8,[x23,#0x1b8]','cbz x8,{DOskip}','ldrb w12,[x8,#0x10]']+hostile(11,12,'DOskip')+[
+    ('L','DOhit'),'mov x0,x19','b {DOret}',('L','DOskip'),'ldr x19,[x19,#0x1b0]','b {DOunit}',
+    ('L','DOnext'),'subs w22,w22,#1','b.ne {DOarmy}',('L','DOmiss'),'mov x0,xzr',('L','DOret')]+_E)
+# Keep raw MINE for phase cleanup if a marker has lost its partner. All
+# menu, targeting and grant paths skip orphan slots, including earlier ones.
+place_small([('L','ActiveDuel')]+_P+['mov x19,x0',('L','RawCall'),'bl @0x8534f0',
+    'mov w20,w0','mov w23,w0','mov x21,x1','mov x2,xzr','b {ADcheck}',
+    ('L','ADnext'),'add w20,w20,#1','cmp w20,#16','b.hs {ADout}',
+    'ldr w1,[x21,w20,uxtw #2]','mov x0,x19','bl @%#x'%labelsN['DStatus'],'cbz w0,{ADnext}',
+    ('L','ADcheck'),'cmp w20,#16','b.hs {ADout}','eor w8,w20,#8',
+    'ldr w0,[x21,w8,uxtw #2]','mov x1,x19','bl @%#x'%labelsN['DPartner'],'cbz x0,{ADnext}','mov x2,x0',
+    ('L','ADout'),'mov w0,w20','mov x1,x21','mov w3,w23']+_E)
+# x2 is the live partner or zero. Only phase cleanup needs the first
+# orphan (w3) when there is no active slot left.
+place_small([('L','PhaseDuel'),'stp x29,x30,[sp,#-0x10]!',
+    'bl @%#x'%labelsN['ActiveDuel'],'cmp w0,#16','csel w0,w0,w3,lo',
+    'ldp x29,x30,[sp],#0x10','ret'])
+for _block in (C,C2):
+    for _idx,_op in enumerate(_block):
+        if _op=='bl {MINE}':
+            _block[_idx]='bl @%#x'%labelsN['ActiveDuel']
+        elif _op in ('bl {DStatus}','bl {DOwner}','bl {PhaseDuel}'):
+            _block[_idx]='bl @%#x'%labelsN[_op[4:-1]]
+print({k:hex(labelsN[k]) for k in ('DStatus','DOwner','ActiveDuel')})
+
 GAF = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GAF.G = [g for g in GAF.G if not any(g <= x < g + 4 * GAF.cap[g] for x in code0)]; labelsF, codeF = GAF.assemble(CF); assert not set(codeF) & set(code0); code0.update(codeF)
 C = [x if not isinstance(x, str) else _re0.sub(r'\{(FIND|FINDA|INV|RVS|RVP|FXP|GV|PHX|SBF|GST)\}', lambda m: '@%#x' % {**labelsF, **labelsN}[m.group(1)], x) for x in C]
 C[C.index('bl {GBdamage}')] = 'bl @%#x' % labelsN['GBdamage']
@@ -1288,6 +1330,7 @@ if SLOG: C = far(C)   # 2026-12-13: with the --slog lines C spans more than 1 MB
 GA = fwsw.make_gaps2(gapasm)(0xa00000 if SLOG else 0xb00000, 0x1000000)
 if SLOG: GA.G = [g for g in GA.G if not any(g <= x < g + 4 * GA.cap[g] for x in code0)]
 labels, code = GA.assemble(C); labels['FIND'] = labelsF['FIND']; assert not set(code) & set(code0); code.update(code0)
+code[labelsN['RawCall']] = b(labelsN['RawCall'],labels['MINE'],True)
 import re as _re
 C2 = [x if not isinstance(x, str) else _re.sub(r'\{(TF|MINE|FIND|HAS|ADD)\}', lambda m: '@%#x' % labels[m.group(1)], x) for x in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1600000, 0x1a00000); GA2.G = [g for g in GA2.G if not any(g <= x < g + 4 * GA2.cap[g] for x in list(codeF) + list(code0))]; labels2, code2 = GA2.assemble(C2)
