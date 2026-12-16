@@ -1,4 +1,4 @@
-"""Double Repair playback after repair_forge_signals.py, preserving all pose samples."""
+"""Double Repair playback after repair_forge_signals.py, one key per frame."""
 from pathlib import Path
 import re
 import shutil
@@ -50,8 +50,28 @@ def retime(path):
         keys = slice(c.keys_off, c.keys_off + 16*c.nkeys)
         assert data[keys] == source[keys]
     assert len(data) == len(source) and u32(data, fskas(data)[0].o + 0x40) == 200
+    previous = bytes(data)
+    for c in curves:
+        # Retain the original allocations and relocation slots. Recompute normalized
+        # linear segments between successive even poses, including the end pose.
+        values = [struct.unpack_from('<f', source, c.keys_off+32*i)[0] for i in range(201)]
+        struct.pack_into('<H', data, c.o+0x12, 201)
+        struct.pack_into('<201f', data, c.frames_off, *range(201))
+        for i,v in enumerate(values):
+            struct.pack_into('<4f',data,c.keys_off+16*i,v,values[min(i+1,200)]-v,0,0)
+    updated = [c for b in fskas(data)[0].bones for c in b.curves]
+    assert len(updated) == len(curves)
+    for c in updated:
+        assert (c.nkeys,c.start,c.end) == (201,0,200)
+        assert struct.unpack_from('<201f',data,c.frames_off) == tuple(range(201))
+        assert all(data[c.keys_off+i*16:c.keys_off+i*16+4] ==
+                   source[c.keys_off+i*32:c.keys_off+i*32+4] for i in range(201))
     current = load(path)
-    assert current in (source, data), 'Unexpected clip changes since backup'
+    assert current in (source, previous, data), 'Unexpected clip changes since backup'
+    backup = ROOT / 'p1rec/bak_repairkeys' / path.name
+    backup.parent.mkdir(exist_ok=True)
+    if not backup.exists():
+        shutil.copyfile(path,backup)
     if current != data:
         path.write_bytes(zstandard.ZstdCompressor(level=19).compress(data))
     assert load(path) == data

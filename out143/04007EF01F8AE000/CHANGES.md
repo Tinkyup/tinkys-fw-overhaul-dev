@@ -14565,3 +14565,6 @@ p1rec/prestige_burst.py --apply after Skill edits, backup bak_prestige_burst/Ski
 
 ### 2026-12-15 — Protect approach target
 shield_scene_code.py (bak_shieldscene, rerun skill_limit_code.py afterwards). 10AED18 now checks PIN+8 and the sub-slot weak reference. No redirection on the released ally's counter or unrelated targets. 72 ARM64 approach cases, 96 placement cases, hold/facing replays passed. Untested in game, relationship to reported stretched model unconfirmed.
+
+### 2026-12-15 — Repair end timing experiment
+animtool/repair_speed.py after repair_forge_signals.py, original bak_repairspeed, intermediate bak_repairkeys. Both 200-frame clips now use 201 samples instead of 401. All integer poses and 3 impact/sound frames retained per clip. Repeat run unchanged. Untested in game. No evidence yet that this controls the separate end wait.
