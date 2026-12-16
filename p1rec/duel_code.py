@@ -1324,20 +1324,19 @@ for _block in (C,C2):
             _block[_idx]='bl @%#x'%labelsN[_op[4:-1]]
 print({k:hex(labelsN[k]) for k in ('DStatus','DOwner','ActiveDuel')})
 
-# 7B8CB0 calls 79AAA0(proc+0xb0), then 79AB20 calls 79A6C0.
-# _P + 79A6C0 frame = 0xd0. Verify the signed LR's low word (ASLR)
-# AND saved caller x19 before using any proc fields. Never treat a
-# standalone battle as a proc. Append the same 8-byte one-count item
-# as 7BC86C, via the game's growable vector helper. 7B97B0 checks
-# non-empty, 7B98A0 presents and awards all drops, then clears the list.
-for _a,_t in [(0x7b8cac,'add x0, x0, #0xb0'),(0x7b8cb0,'bl #0x79aaa0'),
-              (0x79aab0,'stp x29, x30, [sp, #-0x30]!'),(0x79aab8,'stp x20, x19, [sp, #0x20]'),
-              (0x79ab20,'bl #0x79a6c0'),(0x79a6c4,'sub sp, sp, #0x70'),
+# 79AAA0 commits only once (79AAA8). Both 7B8CB0 and 7BEA00
+# can pass proc+0xb0, while 7BEB90 does so via the +0x98 interface.
+# Match the actual ProcMapSeqBattle singleton rather than caller frames.
+# Append one normal drop to its vector. 7B97B0 checks non-empty,
+# 7B98A0 presents and awards the drops, then clears the list.
+for _a,_t in [(0x7b0a08,'adrp x8, #0x2218000'),(0x7b0a14,'str x21, [x8, #0x820]'),
+              (0x7b0a20,'add x0, x21, #0xb0'),(0x7b0b1c,'str xzr, [x21, #0x5a38]'),
+              (0x7b8cb0,'bl #0x79aaa0'),(0x7bea00,'bl #0x79aaa0'),(0x7beb90,'bl #0x79aaa0'),
               (0x7b98a0,'bl #0x8b7e20'),(0x8b776c,'str x8, [x20], #8')]:
     chk(_a,_t)
-place_small([('L','LootQueue'),'mov w0,#0','ldr w9,[sp,#0xd8]',
-    'adrp x10,0x7b8000','add x10,x10,#0xcb4','cmp w9,w10','b.ne {LootReturn}',
-    'ldr x9,[sp,#0xf8]','sub x10,x23,#0xb0','cmp x9,x10','b.ne {LootReturn}',
+place_small([('L','LootQueue'),'mov w0,#0','adrp x9,0x2218000',
+    'ldr x9,[x9,#0x820]','cbz x9,{LootReturn}',
+    'add x10,x9,#0xb0','cmp x10,x23','b.ne {LootReturn}',
     'ldr x10,[x23,#0x28]','cmp x10,x19','b.ne {LootReturn}',
     'ldr x10,[x19,#0x1b8]','cbz x10,{LootReturn}','ldrb w10,[x10,#0x10]','cbnz w10,{LootReturn}',
     'mov w10,#0x5a38','add x0,x9,x10','mov x10,#1','orr x10,x21,x10,lsl #32',
