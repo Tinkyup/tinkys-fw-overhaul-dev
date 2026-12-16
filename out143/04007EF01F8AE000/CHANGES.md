@@ -14438,3 +14438,7 @@ Owner 2026-12-11: "the taunt is just not working"; "deeply study the game code .
 ## 2026-12-16: Retire the withdrawn camera experiment and measuring build
 - Archived cam_log.py and guard_camera_code.py as text beside their renamed retired.json manifests in bak_camlog and bak_guardcam. Backup in e1d68ff. Neither script belongs in the build order.
 - Verified 0x10B51DC is unpatched. All 150 and 74 still-present record starts respectively belong to Duel and Protect. No IPS edits or in-game changes. Checked skill_limit_code.py --check.
+
+## 2026-12-16: Preserve other packages during release and WIP builds
+- p1rec/package.sh stages a new archive in deliver195, verifies CRCs, then replaces only the requested filename. Previous script in 2738913. No game change.
+- Tested the packaging tail with a failed input and a valid fixture. Failure kept the previous target, success replaced it and both preserved an unrelated zip.

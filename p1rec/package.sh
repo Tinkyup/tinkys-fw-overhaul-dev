@@ -42,6 +42,11 @@ python3 /home/claude/p1rec/format_check.py $P
 python3 /home/claude/p1rec/oc_sites_check.py $P
 V=$(grep -m1 -oP 'Version: \K[0-9.]+[a-z]*( test)?' $SRC/README.md)
 if [ "$1" = release ]; then T="v$V"; else T="v${V} wip"; fi
-rm -f $OUT/*.zip
-(cd $ONE && zip -qr "$OUT/Tinkys FW Overhaul ${T}.zip" 04007EF01F8AE000)
-ls $OUT/*.zip
+mkdir -p "$OUT"
+dest="$OUT/Tinkys FW Overhaul ${T}.zip"
+stage=$(mktemp -d "$OUT/.package.XXXXXXXX")
+trap 'rm -f -- "$stage/pack.zip"; rmdir -- "$stage"' EXIT
+(cd "$ONE" && zip -qr "$stage/pack.zip" 04007EF01F8AE000)
+unzip -tq "$stage/pack.zip"
+mv -fT -- "$stage/pack.zip" "$dest"
+ls -l -- "$dest"
