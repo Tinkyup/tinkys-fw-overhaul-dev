@@ -14577,3 +14577,6 @@ Backup 7ef1567 and p1rec/bak_repaircues. Run animtool/repair_speed.py after repa
 
 ### 2026-12-16 — Protect left/above opening
 Backup 22f603d, p1rec/bak_shieldscene/written.json. Run shield_scene_code.py then skill_limit_code.py and --check. In MPL, perpendicular adjacent attack (distance <=6, absolute projection <1) starts at the finished block instead of waiting 8 updates. Other angles and ranged fights keep the run. Both slots, all 96 placement cases, 72 approach, hold, native mover and facing checks passed in ARM64 replay. Camera framing unverified in game.
+
+### 2026-12-16 — Bertrand Duel investigation, temporary Eden trace
+Backup 7cba375 and deliver195/duel-probe/regular.ips. p1rec/duel_eden_probe.py --install after normal live installation, --restore BEFORE next rebuild. Only Eden, no package/source IPS changes. Addresses pinned to this build. Person field 17 and Job field 19 both feed unit+5B0 via 856AA0. Their 85FFC0/860240 callbacks do the same insertion. Direct menu enabled +52 set by 1A2EFCC from 1A33A90 including gimmick gate, DE and target test. No class check there. FWI item/expected/actor/xy, FWG gimmick, FWM slot (10 hex = none), FWD resolved SID and xy, FWB bounds, FWT unit, FWV valid, FWS sight, FWR visitor result, FWE menu result. ARM64 dispatch with mocked map and output service passed 29 modes. Untested in game.
