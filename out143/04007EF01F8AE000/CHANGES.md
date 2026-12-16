@@ -14562,3 +14562,6 @@ Backup c3ff25e. tier_drop_code.py FAM matched SID_鎧葬流 only. Add SID_鎧葬
 
 ### 2026-12-15 — Prestige Burst references
 p1rec/prestige_burst.py --apply after Skill edits, backup bak_prestige_burst/Skill.bin. prestige_data.py now clears field 122 when rebuilding. Only five inherited plus links changed (Leda, Bertrand, Cai, Orchel, Dietrich), Flow preserved. Repeated and compared parsed cells. Default audit checks 89 Growth grants and 131 predecessors. All six tier_drop_code fallback families cover their learned tiers after Bertrand fix. No save edits. Untested in game.
+
+### 2026-12-15 — Protect approach target
+shield_scene_code.py (bak_shieldscene, rerun skill_limit_code.py afterwards). 10AED18 now checks PIN+8 and the sub-slot weak reference. No redirection on the released ally's counter or unrelated targets. 72 ARM64 approach cases, 96 placement cases, hold/facing replays passed. Untested in game, relationship to reported stretched model unconfirmed.

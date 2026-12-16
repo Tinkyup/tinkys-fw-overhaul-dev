@@ -512,8 +512,12 @@ C2 += [('L', 'ALLYS')] + ALLY() + ['ret', ('L', 'FFOES')] + FFOE() + ['ret']
 # ally's spot), the run-to point (and the stop distance read from it) is the shielder's instead. Read from the code; not tested in game.
 chk(0x10aed18, 'stp xzr, xzr, [x20]'); chk(0x10aed1c, 'adrp x8, #0x21e6000')
 C4 = [('L', 'HAP'), 'stp xzr,xzr,[x20]', 'adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cbz w10,{HAPo}',
+       # Only redirect an approach against the pinned ally until HQ releases it.
+       'ldr x10,[x9,#%#x]' % ((PIN + 8) & 0xfff), 'cmp x10,x19', 'b.ne {HAPo}',
        'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HAPo}', 'ldr x11,[x21]', 'cbz x11,{HAPo}',
-       'add w10,w10,#2', 'mov w12,#0x18', 'umaddl x11,w10,w12,x11', 'ldr x12,[x11,#0x28]', 'cbz x12,{HAPo}', 'mov x19,x12',
+       'add w10,w10,#2', 'mov w12,#0x18', 'umaddl x11,w10,w12,x11',
+       'ldr x12,[x11,#0x20]', 'cbz x12,{HAPo}', 'ldr x12,[x12,#8]', 'cmn x12,#1', 'b.eq {HAPo}',
+       'ldr x12,[x11,#0x28]', 'cbz x12,{HAPo}', 'mov x19,x12',
        ('L', 'HAPo'), 'b @0x10aed1c']
 # 2026-12-14 (owner video 15-42: melee foes "running in place" during guarding). Traced in Eden with log builds (FWB / FWW / FWS / FWR):
 #  1. the foe's run mover moved its character each frame, but its model stayed on the map tile and 0x108D4E0 (per frame: character <-
@@ -579,6 +583,10 @@ if LOGON:
     C4 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C4]   # 2026-12-13 eve: HD with its ORIG path did not fit in 0x1000000-0x1100000 (nor beside HAP): own window 0x800000-0x900000 (no script in the code ORDER uses it; 16 free gaps, 2026-12-13)
 GA4 = fwsw.make_gaps2(gapasm)(0x1100000, 0x1400000); GA4.G = [g for g in GA4.G if not any(g <= x < g + 4 * GA4.cap[g] for x in code3)]
 if LOGON: GA4.G = GA3.G[GA3.i:]; GA4.cap = GAL.cap; GA4.i = 0   # log build: C4 with HRL in the padding too
+if not LOGON:
+    split = C4.index("b @0x10aed1c") + 1
+    C5 += C4[:split]
+    C4 = C4[split:]
 labels4, code4 = GA4.assemble(C4)
 GA5 = fwsw.make_gaps2(gapasm)(0x800000, 0x900000); labels5, code5 = GA5.assemble(C5); assert not set(code5) & (set(code3) | set(code4) | set(code6))   # HAP: 0x1500000-0x1600000 is full; not 0x1600000-0x1a00000 (duel_code.py fills it, its stubs then ran out of branch range)
 C2 = [t.replace('b {MPL}', 'b @%#x' % labels3['MPL']).replace('b {MA}', 'b @%#x' % labels3['MA']).replace('{ALLYS}', '@%#x' % labels3['ALLYS']).replace('{FFOES}', '@%#x' % labels3['FFOES']) if isinstance(t, str) else t for t in C2]
