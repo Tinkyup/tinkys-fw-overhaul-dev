@@ -643,7 +643,7 @@ DWE_N = 'SID_[e]FW_双持[効果]'
 #  shield_scene_code.py HGC is 0x22B3D20, SMK 0x22B3D30).
 DWF = 0x22b3d10; assert 0x22b3d08 <= DWF and DWF < 0x22b3d20 and DWF & ~0xfff == GP
 DWT = 0x22b3f48; assert 0x22b3f44 <= DWT and DWT + 0x10 <= 0x22b3f60 and DWT & ~0xfff == GP   # free: after ARCG
-# PID_D stores the secondary item ID. DPI returns slot 30 on a stale
+# PID_D packs both picks (layout at DWT). DPI returns slot 30 on a stale
 # choice. Never substitute the next spell or reorder the inventory.
 DWX = 0x22b3ff0; assert DWX + 16 <= 0x22b4000 and DWX & ~0xfff == GP
 _STATE = [('L','STATE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp',
@@ -661,7 +661,7 @@ def attack_item(row, tmp, skip):
             f'cmp {tmp},#7', 'b.hi {' + skip + '}']
 _DPI = [('L','DPI'), 'stp x9,x30,[sp,#-0x10]!', 'mov x0,x21', 'mov w1,#68',
         'bl {STATE}', 'ldp x9,x30,[sp],#0x10', 'mov w10,#30', 'cbz x0,{QPr}',
-        'ldr w15,[x0,#0x20]', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
+        'ldr w15,[x0,#0x20]', 'ubfx w15,w15,#0,#12', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
         ('L','QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}',
         *attack_item('x14','w17','QPn'), *_LEFT('x13','x14','QPn'), 'mov w10,w12','ret',
         ('L','QPn'),'add x13,x13,#8','add w12,w12,#1','cmp w12,#30','b.lo {QPs}',('L','QPr'),'ret']
@@ -1162,6 +1162,24 @@ _resolve = labelsH['DFresolve']
 code0[_resolve] = b(_resolve,labelsN['DWNAME'],True)
 place_small(BCB)
 place_small(BFB)
+# MapUnitCommandAttackMenu constructs both physical and spell rows here.
+# Narrow the native enabled flag only. Keep the selected copy if still in
+# its original slot, otherwise accept a unique match after inventory moves.
+place_small([('L','DWLOCK'),'cbz w8,{DLstore}'] + _P + [
+    'mov x19,x0','ldr x20,[x19,#0x58]','cbz x20,{DLyes}'] + _hdS(DWE_N,1) + [
+    'cbz w1,{DLyes}','mov x0,x20','bl @%#x' % labelsN['HSN'],'cbz w0,{DLyes}',
+    'mov x0,x20','mov w1,#68','bl @%#x' % labelsH['STATE'],'cbz x0,{DLno}',
+    'ldr w9,[x0,#0x20]','lsr w10,w9,#17','cbz w10,{DLno}',
+    'ldr w11,[x19,#0x28]','cmp w11,#30','b.hs {DLno}','add x12,x20,#0x33c',
+    'add x13,x12,x11,lsl #3',
+    'ldrh w13,[x13]','cmp w13,w10','b.ne {DLno}',
+    'ubfx w9,w9,#12,#5','cmp w11,w9','b.eq {DLyes}',
+    'mov w14,wzr',('L','DLscan'),'cmp w14,w11','b.eq {DLnext}',
+    'add x13,x12,x14,lsl #3','ldrh w13,[x13]','cmp w13,w10','b.eq {DLno}',
+    ('L','DLnext'),'add w14,w14,#1','cmp w14,#30','b.lo {DLscan}',
+    ('L','DLyes'),'mov w8,#1','b {DLout}',('L','DLno'),'mov w8,wzr',
+    ('L','DLout'),'mov x0,x19'] + _E[:-1] + [
+    ('L','DLstore'),'strb w8,[x0,#0x52]','b @0x165204c'])
 # The attacker's result event used to call BSV again, putting BFRAME
 # back at alpha zero with no further attack to start it during EXP.
 # Preserve the fallback for commands that didn't enter RVS. Restore the
@@ -1186,11 +1204,11 @@ place_small([('L','DWROW'),'adrp x9,%#x' % GP,'ldr x9,[x9,#0xd18]','cmp x9,x19',
     'add x13,x1,x8,lsl #3','add x13,x13,#0x33c','ldrh w12,[x13]','cbz w12,{Dno}',
     'adrp x9,0x2209000','ldr x9,[x9,#0x9f8]','cbz x9,{Dno}','ldr x9,[x9,#0x40]','cbz x9,{Dno}',
     'ldr x14,[x9,x12,lsl #3]','cbz x14,{Dno}',*attack_item('x14','w15','Dno'),*_LEFT('x13','x14','Dno'),
-    'adrp x8,%#x' % GP,'ldrb w10,[x8,#0xd25]','cmp w10,#2','b.ne {Dusable}',
+    'adrp x8,%#x' % GP,'ldrb w10,[x8,#0xd25]','cmp w10,#2','b.ne {DfirstFits}','lsr w11,w12,#12','cbnz w11,{Dno}',
     'ldrh w11,[x8,#0xd2c]','cbz w11,{Dno}','cmp w11,w12','b.eq {Dno}',
     'sub w15,w15,#5','cmp w15,#1','b.ls {Dusable}',
     'ldr x14,[x9,x11,lsl #3]','cbz x14,{Dno}',*attack_magic('x14','w15','Dno'),
-    ('L','Dusable'),'mov x0,x13','b @0x6ea680',('L','Dno'),'mov w0,wzr','ret'])
+    ('L','DfirstFits'),'lsr w11,w12,#15','cbnz w11,{Dno}',('L','Dusable'),'mov x0,x13','b @0x6ea680',('L','Dno'),'mov w0,wzr','ret'])
 
 for _B in ((PHB, STB, HPB, SDB, AEB) if DVLOG else (PHB, STB, HPB, SDB, AEB, UAB)):   # --dvlog (TEMPORARY): no UAB, for gap room   # 2026-12-13: PHX / GST + SBF each in the first window with room (outside C's 0xa00000-0x1000000 and C2's 0x1600000..)
     _B = far(_B)
@@ -1252,7 +1270,7 @@ NEWW += [('L', 'DWA'), _g('x9'), 'ldr x10,[x9,#%#x]' % (DWMM & 0xfff), 'cbz x10,
          'mov x0,x19','bl @%#x' % labelsN['DWVALID'],'cbz w0,{DAf}','cmp w20,#1', 'b.ne {DAt}',
          'add x8,x22,#0x33c', 'add x8,x8,x21,lsl #3', 'ldrb w8,[x8,#3]', 'and w8,w8,#1', 'cbnz w8,{DAk}',
          'mov x0,x22', 'mov w1,w21', 'bl @0x6daa00', 'and w0,w0,#1', 'cbz w0,{DAf}', ('L', 'DAk'), _g('x9'),
-         'add x8,x22,x21,lsl #3','ldrh w8,[x8,#0x33c]','strh w8,[x9,#0xd2c]', 'mov w10,#2', 'strb w10,[x9,#%#x]' % (DWB & 0xfff), 'mov w21,#0x11', 'b {DAs}',
+         'add x8,x22,x21,lsl #3','ldrh w8,[x8,#0x33c]','strh w8,[x9,#0xd2c]','strb w21,[x9,#0xd2e]', 'mov w10,#2', 'strb w10,[x9,#%#x]' % (DWB & 0xfff), 'mov w21,#0x11', 'b {DAs}',
          ('L', 'DAt'), 'mov x0,x22', 'mov x1,x21', 'bl {DWT}', 'cbz w0,{DAf}',
          # the item menu reused the action ([0x220D148] +8): set it up again for 双持 as its press did (vtable +0x268 = 0x1A33970
          #  on a stand-in item: DirectSkillMenuItem vtable, +0x54 = DWK; +0x238 / +0x260 / K read nothing else)
@@ -1263,10 +1281,12 @@ NEWW += [('L', 'DWA'), _g('x9'), 'ldr x10,[x9,#%#x]' % (DWMM & 0xfff), 'cbz x10,
          ('L', 'DAs'), 'adrp x8,0x220f000', 'ldr x8,[x8,#0x890]', 'cbz x8,{DAr}', 'str w21,[x8,#0x98]', ('L', 'DAr'), 'mov w0,#2'] + _E + [
          ('L', 'DAf'), 'mov w0,#1'] + _E + [('L', 'DAb'), 'mov w0,#1', 'ret',
          ('L', 'DAo'), 'ldrb w8,[x0,#0x60]', 'b @0x15f4ce4']
-# DWT saves only the follow-up under the unit PID. No slot swaps.
+# PID_D bits 0..11 secondary IID, 12..16 original primary slot, 17..31 primary IID.
+# Commit together after pick two. A cancelled menu must not replace an existing pair.
 NEWW += [('L','DWT'),'stp x19,x30,[sp,#-0x10]!','add x19,x0,x1,lsl #3',
          'ldrh w19,[x19,#0x33c]','mov w1,#68','bl @%#x' % labelsH['STATE'],
-         'cbz x0,{DTdone}','str w19,[x0,#0x20]','mov w0,#1',('L','DTdone'),
+         'cbz x0,{DTdone}','adrp x9,%#x' % GP,'ldrh w10,[x9,#0xd2c]','ldrb w9,[x9,#0xd2e]',
+         'orr w19,w19,w9,lsl #12','orr w19,w19,w10,lsl #17','str w19,[x0,#0x20]','mov w0,#1',('L','DTdone'),
          'ldp x19,x30,[sp],#0x10','ret']
 # Placed piece by piece in the zero padding between functions below 0x600000 (gaps_free.json, which the other lists use, starts at
 #  0x600000 and is nearly used up): runs of >= 5 zero words right after a ret / retab / b / br, not in the IPS; each piece in one
@@ -1372,6 +1392,9 @@ for site in (0x15f3c68,0x15f3cc8,0x15f3d38,0x15f3da4,0x15f3e10,0x15f3e7c,0x15f82
     chk(site,'bl #0x15f5640')
     assert cover(site) is None
     code[site] = b(site,labelsN['DWROW'],True)
+chk(0x1652048,'strb w8, [x0, #0x52]')
+assert cover(0x1652048) is None
+code[0x1652048] = b(0x1652048,labelsN['DWLOCK'],False)
 chk(0x15f4ff0,'pacibsp')
 assert cover(0x15f4ff0) is None
 code[0x15f4ff0] = b(0x15f4ff0,labelsN['DWDRAW'],False)
