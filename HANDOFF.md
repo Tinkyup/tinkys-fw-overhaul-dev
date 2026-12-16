@@ -262,6 +262,8 @@ Each script kept its main-table path. Some also edit other files, so check backu
 
 ## 11. Combat handoff
 
+- Protect after v2.0.0b (WIP only). Hold the blocking spot through the ally's counterattack. In `shield_scene_code.py`, HQ releases the ally, HM maintains the guard position and HS2 selects GuardLoop for the placed guard. The normal BackStep animation can still run even when its movement is skipped. Complete the post-guard action independently of the loop so the next attack can proceed. Check both guard slots, melee and ranged counters, follow-up hits and fast-forward in game.
+
 - Dual Wield uses unit status and the chosen spell. Keep the shared `dw_magic.py` rule in the picker, stored selection, attack, forecast, animation, uses and look hook. Item kinds 5 and 6 with purpose 1 match the native attack list at 0x15A7670. Healing and support spells stay out.
 - The Thoron crash involved the optional string pointer of a look key. Keep the zero pointer paired with the hash in `dw_spell_code.py`. The old patch reproduced an invalid read at 0x7ECA70 under ARM64 emulation. See commits `0a88635` and `b284e5c`.
 - For Dual Wield code changes the relative order is `duel_code.py`, `dw_spell_code.py`, then `skill_limit_code.py` last and `skill_limit_code.py --check`. Check the full dev log first when rebuilding other patches. `dw_spell_data.py` updates visuals. `pathcmd5.py --text-only` updates help without editing abilities.

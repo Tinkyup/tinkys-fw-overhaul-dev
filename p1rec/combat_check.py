@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 HOOKS = {
     'duel': (0x794a84, 0x76bed0, 0x79770c, 0x1868330, 0x6c9898),
     'dwspell': (0x7ec5ac,),
-    'shieldscene': (0x1086ae8, 0x1089540, 0x11299a8),
+    'shieldscene': (0x1086ae8, 0x1089540, 0x11299a8, 0x1128e34, 0x1129124),
     'repairhammer': (0x7baf38, 0x820c6c),
 }
 

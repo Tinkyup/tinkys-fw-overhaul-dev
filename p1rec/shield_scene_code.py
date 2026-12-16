@@ -275,7 +275,7 @@ if TRACE:   # ActionCoGuard's update: x20 (free until 0x1129B90) -> A +0x28 at t
 #     current) * |p|. When p reaches 1: mover state = 3 (ActionCoGuard's update waits for that before GuardLoop / DamageN) and this
 #     frame's mover update is skipped (0x108964C, the function's exit) so that state 3 survives until the next frame.
 #  HQ at 0x1128E34 'mov w10, #0x20a8' (start shared by ActionPostCoGuard / PostCoAttackBackstep): for ActionPostCoGuard with p > 0,
-#     p = -p: the shielder goes back while the game plays its BackStep.
+#     release the ally's pin for its counter. Keep p positive for HM. HS2 handles the guard's stance.
 chk(0x11299a8, 'bl #0x10892a0'); chk(0x11299ac, 'ldr x8, [x19, #8]'); chk(0x1089540, 'ldr w8, [x0, #0x28]'); chk(0x1089544, 'cmp w8, #3')
 chk(0x108964c, 'ldr x19, [sp, #0x10]'); chk(0x1128e34, 'mov w10, #0x20a8'); chk(0x1128e30, 'ldr x8, [x0, #8]')
 # 2026-12-12 (model flag): the map side put the shielder's node back every frame (0x72B5BC -> 0x822B60 -> 0x821040). 0x821040 leaves
@@ -426,10 +426,22 @@ C += [
       ('L', 'HQ'), 'mov w10,#0x20a8', 'ldr x16,[x0]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {Q0}',
       'ldr s16,[x8,#0x2a4]', 'fcmp s16,#0.0', 'b.le {Q0}', 'adrp x17,%#x' % (PIN & ~0xfff), 'str xzr,[x17,#%#x]' % ((PIN + 8) & 0xfff),
       ('L', 'Q0'), 'b @0x1128e38']
-# HS2 at 0x1129124 'bl 0x1089b80' (ActionPostCoGuard / PostCoAttackBackstep start: the game's own move to position + direction x
-# distance): in a marked scene ActionPostCoGuard skips it. Owner 2026-12-12: the guard "disappears suddenly afterwards". Read: that
-# mover (state 1) and HM's step back both moved the shielder, and when p reached 0 the map got his model back and put it on his
-# tile at once (inferred from the code, not measured). Now only HM moves him back (at half the step-in rate), BackStep still plays.
+# HS2: HQ frees the ally for its counter but the guard holds position.
+# Skipping only the mover left BackStep playing in place. Finish this action
+# via the game's own no-step transition before starting GuardLoop so the
+# queue never waits for a looping motion to end. Keep the native eligibility
+# checks and the authenticated tail call, skipping BackStep's speed write.
+chk(0x1128f38, 'ldr w8, [x0, #0x10]'); chk(0x1128f60, 'ret')
+chk(0x1129130, 'ldp x22, x21, [sp, #0x20]'); chk(0x1129144, 'ldp x29, x30, [sp, #0x10]')
+chk(0x1129158, 'ldr x8, [x19, #8]'); chk(0x112916c, 'b #0x1097fc0')
+HOLD = [('L', 'HoldGuard'), 'ldr x16,[x19,#8]', 'ldr w17,[x16,#0x60]',
+        'sub w17,w17,#2', 'cmp w17,#1', 'b.hi {OldStep}',
+        'ldr s16,[x16,#0x2a4]', 'fcmp s16,#0.0', 'b.le {OldStep}',
+        'mov x0,x19', 'bl @0x1128f38', 'ldp x22,x21,[sp,#0x20]',
+        'movz w1,#0x9ec9', 'movk w1,#0x6c4e,lsl #16',
+        'movz w9,#0xaaab', 'movk w9,#0x3e2a,lsl #16', 'fmov s0,w9',
+        'fmov s1,#-1.0', 'fmov s2,#1.0', 'ldp x29,x30,[sp,#0x10]', 'b @0x1129158',
+        ('L', 'OldStep'), 'b @0x1129128']
 # 2026-12-12 (owner: "position the guarding unit at where the guard target is supposed to stand, and move the guard target behind and
 # leave at least 3 units space"): MPL now puts the shielder on the ally's own spot and moves the ally BACK units further from the foe
 # (its map unit gets bit 27 too, so the map does not put it back; HZ clears it when the scene ends). Previous version
@@ -443,7 +455,7 @@ C += [
 # unchanged. If no guard happens in the scene he stays on the spot until the scene ends (HZ clears bit 27). Previous version
 # shield_scene_code.before_preplace.py.
 chk(0x1129124, 'bl #0x1089b80'); chk(0x1129128, 'ldr x8, [x19, #8]')
-C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S2}', 'b @0x1129128',
+C += [('L', 'HS2')] + MK('S2') + ['ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S2}', 'b {HoldGuard}',
       ('L', 'S2'), 'bl @0x1089b80', 'b @0x1129128']
 if T2: C += [('L', 'TCS')] + TC + ['ret', ('L', 'TMS')] + TM + ['ret']   # the log subroutines go last so the hooks stay compact
 if LOGON:
@@ -541,7 +553,11 @@ if LOGON:
     C = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C]
     C2 = [t.replace('{LOG}', '@%#x' % labels3['LOG']) if isinstance(t, str) else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
+hold_labels, hold_code = fwsw.make_gaps2(gapasm)(0x1800000, 0x18ff000).assemble(HOLD)
+C = ['b @%#x' % hold_labels['HoldGuard'] if t == 'b {HoldGuard}' else t for t in C]
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
+assert all(hold_code.keys().isdisjoint(other) for other in (code, code2, code3, code4, code5, code6))
+code.update(hold_code)
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)
 assert not set(code4) & (set(code) | set(code2) | set(code3))
 assert not set(code5) & (set(code) | set(code2) | set(code3) | set(code4))
