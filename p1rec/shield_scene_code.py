@@ -425,7 +425,9 @@ C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x
       'ldp s18,s19,[x16,#0x28]', 'fsub s16,s20,s18', 'fsub s17,s21,s19', 'stp s16,s17,[x0,#0x48]',
       'mov w11,#2', 'str w11,[x9,#%#x]' % (PLG & 0xfff)] + RTE + ['movz w17,#0x126f', 'movk w17,#0x3a83,lsl #16', 'str w17,[x0,#0x44]'] + [   # w11: x10 still holds the ally (2026-12-12 log: it was overwritten with 1, so the ally never moved)
       # RTE leaves the enemy direction in s22/s23.
-      'mov x15,x10', 'fmov s18,#%s' % -BACK, 'fmul s20,s22,s18', 'fmul s21,s23,s18',
+      # Side guard and vertical attack in either orientation. Preserve the
+      # block point and lateral camera offset. Only the ally steps farther.
+      'mov x15,x10', 'bl {GuardGap}','fmul s20,s22,s18', 'fmul s21,s23,s18',
       'fmsub s20,s26,s23,s20', 'fmadd s21,s26,s22,s21',
       'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + ['bl {HIDEW}',
       # Side-on adjacent attacks can cut directly to impact. Use the final
@@ -465,6 +467,9 @@ HOLD = [('L', 'HoldGuard'), 'ldr x16,[x19,#8]', 'ldr w17,[x16,#0x60]',
 # Check the current motion just as 10897EC does. Leave damage and other
 # non-travel motions alone. The enclosing HM already checked the scene,
 # partner slot, completed placement and PLG. The approach never enters MH.
+chk(0x10897f4,'mov w9, #0x4faf')
+chk(0x10897f8,'movk w9, #0xbf98, lsl #16')
+chk(0x1089818,'bl #0x1097fc0')
 chk(0x10897ec,'ldr w8, [x0, #0x78]')
 chk(0x1129c00,'ldr w8, [x21, #0x288]')
 chk(0x108964c,'ldr x19, [sp, #0x10]')
@@ -483,7 +488,11 @@ HOLD += [('L','HoldMover'),'ldr w8,[x0,#0x28]','cbz w8,{HoldMotion}',
          'str wzr,[x0,#0x40]','str wzr,[x0,#0x2c]',
          ('L','HoldMotion'),'ldr x9,[x16,#0x170]','cbz x9,{HoldDone}',
          'ldr w8,[x9,#0x78]','movz w9,#0x5cb7','movk w9,#0x33d6,lsl #16',
-         'cmp w8,w9','b.eq {HoldPose}','movz w9,#0x1873','movk w9,#0x8245,lsl #16',
+         # Arrival already requested GuardLoop. If still running, use
+         # the native stop from 10897E0..1089818 for both travel hashes.
+         'cmp w8,w9','b.eq {HoldStop}','movz w9,#0x4faf','movk w9,#0xbf98,lsl #16',
+         'cmp w8,w9','b.ne {HoldCheckStep}',('L','HoldStop')] + PLAY(0x0723d4b8,0.5) + [
+         'b {HoldDone}',('L','HoldCheckStep'),'movz w9,#0x1873','movk w9,#0x8245,lsl #16',
          'cmp w8,w9','b.ne {HoldDone}',('L','HoldPose')] + PLAY(0x6c4e9ec9,0x3e2aaaab) + [
          ('L','HoldDone'),'b @0x108964c']
 # 2026-12-12 (owner: "position the guarding unit at where the guard target is supposed to stand, and move the guard target behind and
@@ -552,8 +561,12 @@ chk(0x108e3bc, 'ldp x8, x19, [x21, #8]'); chk(0x108e3d0, 'ldr w20, [x8, #0x70]')
 HUD = [('L', 'HHU'), 'ldr w9,[x8,#0x74]', 'ldrb w8,[x8,#0x70]', 'and w9,w9,#0x80000000', 'cbz w9,{HUo}', 'and w8,w8,#0xffffffbf', ('L', 'HUo'), 'b @0x108dce8',
        ('L', 'HHS'), 'ldr x9,[x21,#8]', 'ldr w9,[x9,#0x74]', 'and w9,w9,#0x80000000', 'cbz w9,{HHo}', 'and w20,w20,#0xffffffbf', ('L', 'HHo'), 'ldr w9,[x1,#8]', 'b @0x108e45c']
 i0 = C.index(('L', 'HM')); i1 = C.index(('L', 'HQ')); C3 = C2; C2 = C[i0:i1]; C = C[:i0] + C[i1:]   # 2026-12-12: the first window is full: HM in 0x1400000-0x1500000, MPL in 0x1500000-0x1600000
-GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG + STEPBLOCK)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
-C3 = [t.replace('{HIDEW}', '@%#x' % labels6['HIDEW']) if isinstance(t, str) else t for t in C3]
+GAP = [('L','GuardGap'),'fmov s18,#%s' % -BACK,
+      'fabs s19,s22','fmov s20,#0.125','fcmp s19,s20','b.hs {NormalGap}',
+      'fabs s19,s27','fmov s20,#1.0','fcmp s19,s20','b.hs {NormalGap}',
+      'fmov s18,#-6.5',('L','NormalGap'),'ret']
+GA6 = fwsw.make_gaps2(gapasm)(0xa00000, 0xaff000); labels6, code6 = GA6.assemble(HIDEW + HG + STEPBLOCK + GAP)   # 2026-12-14 night: HIDEW / HG in 0xA00000.. (0x1500000.. and 0x800000.. are full; 0xA00000.. had 170 free words after duel_code.py)
+C3 = [t.replace('{GuardGap}', '@%#x' % labels6['GuardGap']).replace('{HIDEW}', '@%#x' % labels6['HIDEW']) if isinstance(t, str) else t for t in C3]
 if LOGON:   # 2026-12-14 night TEMPORARY Eden-only log build: LOG / HEX in the zero page padding after the text segment (0x1A452F0..0x1A46000,
     #  as duel_code.py --dvlog; Eden maps the whole page). Never ship (ObeliskChamber not checked); 0x1500000.. has no room for it.
     GAL = fwsw.make_gaps2(gapasm)(0x1500000, 0x1600000); GAL.G = list(range(0x1a45300, 0x1a45f00, 0x20)); GAL.cap = {a_: 8 for a_ in GAL.G}; GAL.i = 0

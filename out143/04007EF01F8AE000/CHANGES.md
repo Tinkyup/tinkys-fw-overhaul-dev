@@ -14613,3 +14613,6 @@ Owner requested release of the current WIP. Baseline 0ec3e712. Version in README
 ### 2026-12-16 — Released 2.0.0c
 Published https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0c at 08:01:25 UTC. Verified Latest, public, tag b76a4c50e3b25989a45a2ad175d85408c880e156. Tinkys.FW.Overhaul.v2.0.0c.zip 580784132 bytes, GitHub and local SHA-256 d1b727673e6b76867e90e3b6790a22372f70625f1d5fefd7afc97a2f677ada11.
 p1rec/package.sh release, deliver195/release-2.0.0c.log, four clean format checks, exit 0, ZIP verified. Only README.md and CHANGES.md differ from the preceding Mallet WIP. install_live.py verified 1129 files per install, both paths. No new gameplay test.
+
+### 2026-12-16 — Protect run and spacing follow-up
+Backup 547221c9 and bak_shieldscene. shield_scene_code.py then skill_limit_code.py, --check, combat_check.py. Match both native travel hashes in 10897E0..1089818, fall back to native stop after GuardLoop request. Independent of class. Vertical attacks with guard left/right use 6.5 back, 1.5 lateral, both directions. 96 placement, 72 approach, 40 mover/clip, 28 end cases, timed turns passed. Untested in game.
