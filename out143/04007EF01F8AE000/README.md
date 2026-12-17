@@ -1,6 +1,14 @@
 # Tinky's FW Overhaul
 
-**Version: 2.0.0c**
+**Version: 2.0.1**
+
+### New in 2.0.1
+
+- Lind joins with **Monoceros Nero**. His recruitment requirements are listed below.
+- Nero has Paired Magic-Sight, Paired Miracle and Canto. At maximum bond, Nero adds 10 percentage points each to Strength and Magic growth and 5 to Luck growth.
+- Look for Nero at **Oleance Plains**, **Desert Escapeway** and **Daimos Plateau**. Each has a 10% chance of Nero, 80% Wild Horse and 10% of the original rare mount.
+- In Part 3, Cai sells Nero for 15,000 gold on Monday, Wednesday, Friday and Sunday. Enable Mount Deeds for purchases.
+- Back up existing saves before upgrading. Lind expands the support roster from 89 to 90. This ZIP does not migrate old save files.
 
 An overhaul of classes, skills, recruitment and difficulty for Fire Emblem Fortune's Weave. Dozens of story characters become recruitable, all eight Flame Lords join as main lords in Part 3, and enemies scale with your army.
 
@@ -229,7 +237,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 
 ### Part 3
 
-- **Lind** can be recruited in Dagsion during free time with a cleared route and both **Elite Enemies** and **Clear Data Carry-Over** on. He joins at Lv 1 as a High Savant with Angela and a Magic Staff. The boons control the offer. Switching them off later does not dismiss him.
+- **Lind** can be recruited in Dagsion during free time with a cleared route and both **Elite Enemies** and **Clear Data Carry-Over** on. He joins at Lv 1 as a High Savant with Angela, a Magic Staff and Monoceros Nero. The boons control the offer. Switching them off later does not dismiss him.
 - Lind has the standard +10 percentage points to all nine personal growths. Return Blade adds 15% of Magic to sword attacks and 15% of Strength to magic attacks. The bonus rises to 20% at Lv 35 and 25% at Lv 100. Prestige also restores 20% of damage dealt as HP.
 - At Lv 20 Lind learns Last Rites, an equippable skill granting Hit +15 and Crit +10 against wounded foes. As a High Savant, Grave Vigil lets him strike first when able to counter below half HP and raises Diadem of Revival's activation rate from half his Luck to his full Luck while below half HP.
 

@@ -14674,3 +14674,9 @@ Overworld/capture PID construction at 0x15023A0 and 0x1547540 needs PID_動物_F
 
 ### 2026-12-17 — Lind joins with Monoceros Nero
 Run python3 -B p1rec/lind_nero.py after nero_actor.py. Backup p1rec/bak_lindnero/Person.bin. Only PID_FW_リンド Person field 10 自動騎乗 changes to RID_FW_Nero, following Io and Alexandra. No forced bond, exclusivity, class, enemy or save changes. No existing playable Lind unit records found in 33 local save files checked. Untested in game. Check first Part 3 recruitment and save/reload.
+
+### 2026-12-17 — Version 2.0.1
+Release build via p1rec/package.sh release from e5d88dd7 gameplay data. Includes Lind, revised ability art, Monoceros Nero, three wild habitats and Lind's starting mount. Previous documentation in e5d88dd7. No additional gameplay edits. Recruitment, capture and save compatibility still need in-game verification.
+
+### 2.0.1 — Dialogue and text revision
+Run python3 -B p1rec/dialogue201.py --apply after the other text generators, including gift_renown.py. First-run backups in p1rec/bak_dialogue201. Rewrites 56 distinct labels across EN and CN, with UK copied from US at package time. Adjusted Solel and Gilchris's response to reported deaths, seven endings, Myson and exploration dialogue, Order of Mithras terminology, 19 gift hints, seven item descriptions and combat/boon help. Optional folder requirements remain in README. No story scene, ability effect, voice ID or recruitment condition changes. Check rendered wrapping, optional dialogue and ending conditions in game.
