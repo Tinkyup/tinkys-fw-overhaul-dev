@@ -14813,3 +14813,17 @@ their own Thanks clips and lips at unused 15–18 in both language indexes,
 plus existing gratitude, delight or suggestion where available. No IPS changes.
 Verify A during observation, lip sync and timing in both languages. Untested in game.
 format_check.py validates both voice indexes against the original entry hashes and new paths separately from GameData.
+
+## Perch questions and idle observation audited separately
+Run p1rec/perch_native.py (includes perch_questions.py), then perch_check.py.
+Backup p1rec/bak_perch_dialogue/before.txt and changed binaries, base 6941adc2.
+Person 90 minus Eshmel gives 89 question partners including PID_FW_リンド.
+Facility has 95 question sets with variants. FacilityScene includes Eshmel too.
+0x1621C60 reads the facility profile code. 0x115A770 resolves references
+before numbered voice. Bird.msbt USen and CNzh keep text intact. Drop story
+voice links on Sol/Lyr/Hyo/Day, use dedicated numbers on Gan/Lec/Hyo/Day.
+Churness and Chiara use copies of their matching 9-variant recordings.
+New single cues and both indexes use the units' own audio and lips, including
+Lechner interjections cut at pauses. No modification to any event.
+1246 standard lines per locale, 982 distinct clips per voice language.
+Repeat build identical. No IPS changes. Untested in game.

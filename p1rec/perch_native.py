@@ -2,13 +2,14 @@
 Run from project root. Vanilla input is read-only. No event or combat edits.
 """
 from pathlib import Path
+import perch_questions as qa
 import hashlib, zlib, zstandard
 from struct import pack, unpack_from, pack_into, iter_unpack
 
 ROOT = Path(__file__).resolve().parents[1]
 V = Path('/mnt/user-data/uploads/131072/romfs/Sound')
 M = ROOT/'out143/04007EF01F8AE000/Mods/romfs/Sound'
-BACK = ROOT/'p1rec/bak_perch_native'
+BACK = ROOT/'p1rec/bak_perch_dialogue'
 HAPPY = (11,15,16,17,18,36,37,38,40)
 MISSING = 'Cas Mna Lon Fot Tah Ish Gan Gil Lec Shi Cir Che Hyo Day Orp Sol Lyr Lin'.split()
 # Reserve unoccupied happy numbers for short acknowledgments from the same actor.
@@ -125,16 +126,19 @@ def sound_assets(outputs):
                  for a,b,c in zip(fields[::3],fields[1::3],fields[2::3])}
         assert len(entries)*3==len(fields)
         extra=bytearray()
-        for dst,src in sorted(aliases.items()):
-            code=src[:4]
+        for dst,src in sorted((aliases|qa.SNIPS).items()):
+            code=dst[:4]
             name=f'V_{lang}_PTV_{dst}'
             av=f'V_{lang}_AV_{src}'
-            audio,kind=entries[av]
+            audio,kind=entries[av] if dst not in qa.SNIPS else (None,bytes([1]))
             assert name not in entries and kind==b'\x01'
             path=f'stream/V_{lang}/V/{lang}/PTV/{code}/{name}.opus'
             lip=f'lipsync/V/{lang}/PTV/{code}/{name}.lips'
-            outputs[Path(path)]=(V/audio).read_bytes()
-            outputs[Path(lip)]=(V/f'lipsync/V/{lang}/AV/{code}/Thanks/{av}.lips').read_bytes()
+            if dst in qa.SNIPS:
+                outputs[Path(path)],outputs[Path(lip)]=qa.clips_for_question(V,lang,dst)
+            else:
+                outputs[Path(path)]=(V/audio).read_bytes()
+                outputs[Path(lip)]=(V/f'lipsync/V/{lang}/AV/{code}/Thanks/{av}.lips').read_bytes()
             extra.extend(name.encode().translate(invert)+b'\0'+path.encode().translate(invert)+b'\0'+kind+b'\0')
             entries[name]=(path,kind)
         outputs[index]=raw[:-4]+extra+bytes(4)
@@ -171,9 +175,11 @@ def build():
         if not rows:continue
         assert not done.intersection(rows)
         done.update(rows)
+        qa.populate(bank,rows)
         result=bank.extend(rows,parent,child)
         new=Bank(result)
         old=read(path)
+        qa.populate(old,rows)
         assert new.seq.keys()==old.seq.keys()|rows.keys() and new.single==old.single
         for name,clips in rows.items():
             assert new.bird(name)==((name,parent),[(k,child) for k in clips])
@@ -187,6 +193,7 @@ def build():
         outputs[path.relative_to(V)]=zstandard.ZstdCompressor(level=16).compress(result)
         print(path.name,len(rows))
     assert done==WANT.keys(),WANT.keys()-done
+    qa.dialogue(M,V,outputs)
     return outputs
 
 if __name__=='__main__':
@@ -197,17 +204,17 @@ if __name__=='__main__':
         lines=[]
         for path in sorted(outputs):
             dest=M/path
-            if dest.exists():
-                (BACK/path).parent.mkdir(parents=True,exist_ok=True)
-                (BACK/path).write_bytes(dest.read_bytes())
-            lines.append(f'{path} '+('backup' if dest.exists() else 'absent'))
+            if dest.exists() and dest.read_bytes()!=outputs[path]:
+                (BACK/str(path).replace("../","romfs/")).parent.mkdir(parents=True,exist_ok=True)
+                (BACK/str(path).replace("../","romfs/")).write_bytes(dest.read_bytes())
+            lines.append(f'{path} '+('unchanged' if dest.exists() and dest.read_bytes()==outputs[path] else 'backup' if dest.exists() else 'absent'))
         manifest.write_text('\n'.join(lines)+'\n')
     assert [x.split()[0] for x in manifest.read_text().splitlines()]==list(map(str,sorted(outputs)))
     changes=0
     for path,data in outputs.items():
         dest=M/path
         if dest.exists() and dest.read_bytes()==data:continue
-        if dest.exists():assert dest.read_bytes()==(BACK/path).read_bytes()
+        if dest.exists():assert dest.read_bytes()==(BACK/str(path).replace("../","romfs/")).read_bytes()
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_bytes(data)
         changes+=1
@@ -223,7 +230,7 @@ def check_index(path):
     raw=path.read_bytes()
     inv=bytes(range(255,-1,-1))
     tail=bytearray()
-    for dst in sorted(aliases):
+    for dst in sorted(aliases|qa.SNIPS):
         name=f'V_{lang}_PTV_{dst}'
         audio=f'stream/V_{lang}/V/{lang}/PTV/{dst[:4]}/{name}.opus'
         lips=f'lipsync/V/{lang}/PTV/{dst[:4]}/{name}.lips'
