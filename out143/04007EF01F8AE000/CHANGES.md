@@ -14698,3 +14698,7 @@ Run python3 iconjob/rd/solel_soul.py last after Person, Skill and crest passes. 
 Only playable Solel uses SID_FW_SolSoul in place of the forced class version. Inserted before the exclusion pad.
 Verified identical effect fields, unchanged other forced lists, new 40 px gold flame crest and all 860 earlier textures.
 No save loadout changes. Untested in game.
+
+## 2.0.1 re-release (2026-12-17)
+Rebuilt with p1rec/package.sh release for the Lind, Nero and Solel fixes above. Four clean format checks, ZIP integrity passed and all file CRCs except this log match the installed WIP build. No additional in-game testing.
+ZIP SHA-256 daa58b14ec505609b865f4f1ea07c7cec388e89ce674ed556577cb7baa618ec5
