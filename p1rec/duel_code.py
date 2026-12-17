@@ -1331,7 +1331,14 @@ chk(0x7b97b0,'ldr x8, [x0, #0x5a40]')
 chk(0x7b98a0,'bl #0x8b7e20')
 chk(0x7b0a14,'str x21, [x8, #0x820]')
 assert cover(0x7b97b0) is None
-place_small([('L','LootQueue'),'mov w0,#0','adrp x9,0x2218000',
+# Return handled before both the notice and direct transfer for non-player gear.
+# Titanus swords and Golem axes carry Item.flags bit 2. Enemy Worm and
+# Banshee are unflagged copies, unlike normal player attack magic.
+place_small([('L','LootQueue'),'mov w0,#1',
+    'ldrh w9,[x24,#0x48]','sub w9,w9,#0x100','cmp w9,#6','b.hi {LootReturn}',
+    'ldrb w9,[x24,#0x150]','and w9,w9,#4','cbnz w9,{LootReturn}',
+    'cmp w21,#505','b.eq {LootReturn}','cmp w21,#507','b.eq {LootReturn}',
+    'mov w0,#0','adrp x9,0x2218000',
     'ldr x9,[x9,#0x820]','cbz x9,{LootReturn}',
     'ldr x10,[x9,#0xd8]','cmp x10,x19','b.ne {LootReturn}',
     'ldr x10,[x9,#0x3d0]','cmp x10,x22','b.ne {LootReturn}',

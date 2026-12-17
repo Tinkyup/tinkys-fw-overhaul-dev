@@ -14764,3 +14764,11 @@ Static geometry checked. Untested in game, movement and final cape clearance nee
 ## 2.0.1 refreshed release for existing clears
 Rebuilt with p1rec/package.sh release. Four clean format checks and archive integrity passed. All 1,137 file CRCs match the local WIP. Includes recruitment, theatre text, diadem and mounted appearance changes above. No user saves included.
 ZIP SHA-256 cfd46a5e5d6cc930f10eacb4f995ff2e3aae49323a4bc062a06a9bfeb436226c
+
+## Backstab player weapon filter
+Backup 341bc4ae. duel_code.py LootQueue checks Item +0x48/+0x49 (normal offensive kinds 0..6)
+and flags +0x150 bit 2 before either notice or direct award. Includes Titanus sword and Golem axe
+exclusions and unflagged enemy Worm/Banshee IDs 505/507. Ordinary enemy drops untouched.
+Run duel_code.py, dw_spell_code.py, skill_limit_code.py and --check, combat_check.py.
+bak_duel/written.json and dpi.json. ARM64 normal_loot.py checked Item.bin and 32 popup cases.
+Untested in game.
