@@ -14692,3 +14692,9 @@ Run python3 p1rec/nero_coat.py after nero_actor.py. Backup p1rec/bak_nerocoat.
 The mane colors left the base coat white. Built BD_269n from the update with a graphite coat and green markings,
 renamed the embedded textures and updated the material keys. Checked 11 ASTC levels and 10 bindings
 including the wild actor. Original BD_269a untouched. Untested in game.
+
+## Solel's third personal, 2.0.1 follow-up
+Run python3 iconjob/rd/solel_soul.py last after Person, Skill and crest passes. Backup p1rec/bak_solsoul.
+Only playable Solel uses SID_FW_SolSoul in place of the forced class version. Inserted before the exclusion pad.
+Verified identical effect fields, unchanged other forced lists, new 40 px gold flame crest and all 860 earlier textures.
+No save loadout changes. Untested in game.
