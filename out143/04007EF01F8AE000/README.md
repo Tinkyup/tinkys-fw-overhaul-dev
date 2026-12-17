@@ -1,6 +1,14 @@
 # Tinky's FW Overhaul
 
-**Version: 2.0.1**
+**Version: 2.0.2**
+
+### New in 2.0.2
+
+- Equip multiple rings, staves, wands and other accessories together. Equipping another shield still replaces the first. Inventory capacity stays the same.
+- Dual Wield preserves both attack choices through Fortuna’s rewind. If the stored pair is incomplete, normal Attack remains available without a free follow-up.
+- Backstab skips monster, siege and other enemy-only weapons. Regular loot drops are unchanged.
+- Lind and Lyrah gain Burst immunity. Lind’s hair sits closer to his cape when mounted.
+- Added voice reactions for Eshmel’s idle observations and repaired missing audio for perch questions. Restored dialogue reactions for Churness, Chiara and Orpheus.
 
 ### New in 2.0.1
 

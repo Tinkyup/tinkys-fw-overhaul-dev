@@ -14856,3 +14856,11 @@ and refresh, and all 23,104 ordered pairs of type/use values from Item.bin.
 Repeat patch stable. Four package format checks, OC sites and ZIP passed.
 Installed and verified both live paths. Untested in game. Check menus,
 stat bonuses, class changes and persistence after save/load.
+
+## 2026-12-17 — Release 2.0.2
+
+Previous release commit 341bc4ae. Includes d06a94b3 through bc5a78d0.
+Built with bash package.sh release from p1rec. Four format checks, 38 folders,
+OC sites, combat checks and ZIP integrity passed. Compared 1,555 files with
+the last 2.0.1 WIP. Only README.md and CHANGES.md differ. No new in-game tests.
+ZIP SHA256 c4b9f2bfb5c0693d9037671b089e8bd6e2675ccc2e10300ba35cb60b5dc0a0f0.
