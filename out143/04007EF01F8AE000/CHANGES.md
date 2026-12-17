@@ -14686,3 +14686,9 @@ Run python3 p1rec/lind_street.py from the project root on 2.0.1. Backup p1rec/ba
 Updated lind_data.py for fresh builds too. The cloned placement's parent still named the Part 1 group.
 Set the parent to Part 3 and move Lind to (79.9,39,48.5) between the Armorer and Blacksmith.
 Only the parent and pose changed. Checked Part 3 clearance and unchanged free-time and boon conditions. Untested in game.
+
+## Nero coat, 2.0.1 follow-up
+Run python3 p1rec/nero_coat.py after nero_actor.py. Backup p1rec/bak_nerocoat.
+The mane colors left the base coat white. Built BD_269n from the update with a graphite coat and green markings,
+renamed the embedded textures and updated the material keys. Checked 11 ASTC levels and 10 bindings
+including the wild actor. Original BD_269a untouched. Untested in game.

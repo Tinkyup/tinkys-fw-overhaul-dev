@@ -25,7 +25,8 @@ def verify(root):
  assert SK(root/'Job.bin').K.find_label(rid)
  a=assets(SK(root/files[1]))
  wild,hub=[r for r in a if aid in str(r[0])]
- assert wild[0]==[[aid]] and wild[5:8]==['BD_269a','BD_Mane11','BD_Tail11']
+ model='BD_269n' if (root.parent/'Character/BD/269n/BD_269n.bfres.zst').exists() else 'BD_269a'
+ assert wild[0]==[[aid]] and wild[5:8]==[model,'BD_Mane11','BD_Tail11']
  assert hub[0]==[[aid,'拠点']] and hub[11]==['AB_266MC_W0']
  assert wild[41:45]==next(r[41:45] for r in a if [rid,'柄1','!戦車移動'] in r[0])
  print(root,'wild actor ok')
