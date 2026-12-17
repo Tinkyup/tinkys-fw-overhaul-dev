@@ -14760,3 +14760,7 @@ Generate HR_16l from update HR_164 with a tapered 29 degree rear lift on both me
 rotated normals and tangents and new texture keys. Minimum mesh height rises about 10 cm at rest.
 Appended one playable High Savant hair rule excluding hub, baths and demos. No cutscene edits.
 Static geometry checked. Untested in game, movement and final cape clearance need visual verification.
+
+## 2.0.1 refreshed release for existing clears
+Rebuilt with p1rec/package.sh release. Four clean format checks and archive integrity passed. All 1,137 file CRCs match the local WIP. Includes recruitment, theatre text, diadem and mounted appearance changes above. No user saves included.
+ZIP SHA-256 cfd46a5e5d6cc930f10eacb4f995ff2e3aae49323a4bc062a06a9bfeb436226c
