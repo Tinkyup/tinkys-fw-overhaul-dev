@@ -14783,3 +14783,10 @@ usability including range. Legacy single-ID records no longer grant a free secon
 duel_code.py, dw_spell_code.py, skill_limit_code.py, --check and combat_check.py.
 bak_duel/written.json and dpi.json. ARM64 rewind_lock.py 76 cases and normal_loot.py pass.
 Rebuild ObeliskChamber for IPS changes. Untested in game.
+
+## Mounted Lind hair sits closer to cape
+Owner side view showed excessive space with the 29 degree lift. Run p1rec/lind_hair.py
+after nero_hub.py. Backup 4248c7a3 and p1rec/bak_lindhair/HR_16l.bfres.zst.
+Rear rotation now tapers from 9 degrees at center to 14 over the shoulders.
+Lowest mesh point 1.346 m instead of 1.411 m. Same material and selector.
+Repeat output identical. New fit untested in game.

@@ -1,5 +1,5 @@
 """After nero_hub.py. Private rear hair mesh for playable mounted High Savant Lind."""
-import sys, struct, shutil, zstandard
+import sys, struct, shutil, zstandard, hashlib
 from pathlib import Path
 import numpy as np
 sys.path[:0]=['capework','work72','work33','gd','.']
@@ -38,10 +38,13 @@ for o,n,fmt,p in vtx.positions(d):
   return np.ndarray((n,width),dtype,buffer=d,offset=start+offset,strides=(stride,np.dtype(dtype).itemsize))
  x,y,z=p.T
  # Ease away from the crown and keep the face and front locks untouched.
- angle=np.deg2rad(29)*smooth((-z-.092)/.12)*smooth((1.69-y)/.16)
+ # Let the central locks drape. The shoulder trim needs slightly more room.
+ lift=9+5*smooth((np.abs(x)-.045)/.09)
+ angle=np.deg2rad(lift)*smooth((-z-.092)/.12)*smooth((1.69-y)/.16)
  c,s=np.cos(angle),np.sin(angle)
  pivot=np.array([0,1.635,-.14])
  result=turn(p-pivot,c,s)+pivot
+ assert result[:,2].min()>-.4 and result[:,1].min()<1.4
  mask=angle>0
  for j in range(d[o+76]):
   a=u(o+8)+16*j
@@ -92,7 +95,11 @@ assert path.read_bytes() in (bak.read_bytes(),tmp.read_bytes())
 for ext,data in [('bfres',d),('matb',m)]:
  dst=M/f'Character/HR/16l/{new}.{ext}.zst'
  dst.parent.mkdir(parents=True,exist_ok=True)
- assert not dst.exists() or skl.load(dst)==data
+ if dst.exists() and skl.load(dst)!=data:
+  assert ext=='bfres' and hashlib.sha256(dst.read_bytes()).hexdigest()=='89a420ae8b22645068dec6d6992d88e44a3b271a9bd9718af2097cd3dd18c058'
+  prev=bak.parent/dst.name
+  if not prev.exists():shutil.copy2(dst,prev)
+  assert prev.read_bytes()==dst.read_bytes()
  dst.write_bytes(zstandard.ZstdCompressor(level=15).compress(data))
  assert skl.load(dst)==data
 path.write_bytes(tmp.read_bytes())
