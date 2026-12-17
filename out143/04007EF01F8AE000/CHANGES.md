@@ -14772,3 +14772,14 @@ exclusions and unflagged enemy Worm/Banshee IDs 505/507. Ordinary enemy drops un
 Run duel_code.py, dw_spell_code.py, skill_limit_code.py and --check, combat_check.py.
 bak_duel/written.json and dpi.json. ARM64 normal_loot.py checked Item.bin and 32 popup cases.
 Untested in game.
+
+## Dual Wield after Fortuna rewind
+Backup d06a94b3. command_state.py after Lind, Variable.before_commandstate90.bin.
+PID_D maximum 99999 could not fit any complete pair (minimum 131073). Raise only those 90
+limits to INT_MAX. Old save behavior on rewind not reproduced live. DWLOCK uses the granted
+status vector instead of the merged skill cache. Without a complete opening ID allow native
+Attack, DPI returns no follow-up. Valid pairs still require the exact first choice and native
+usability including range. Legacy single-ID records no longer grant a free second strike.
+duel_code.py, dw_spell_code.py, skill_limit_code.py, --check and combat_check.py.
+bak_duel/written.json and dpi.json. ARM64 rewind_lock.py 76 cases and normal_loot.py pass.
+Rebuild ObeliskChamber for IPS changes. Untested in game.

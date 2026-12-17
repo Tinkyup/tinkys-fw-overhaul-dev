@@ -50,9 +50,9 @@ assert s.get(CROWN,31)==[[JOB]] and s.get(CROWN,23)==1017
 assert all(s.get(k,30)==[[JOB]] for k in (HIGH,LOW,CLS))
 assert [s.get(k,24) for k in (HIGH,LOW,CLS)]==[4,5,5]
 assert all([s.get(k,j) for j in (23,25)]==[1012,1014] for k in (HIGH,LOW,CLS))
-from command_state import inspect
+from command_state import inspect,pair_limits
 vs=inspect((g/'Variable.bin').read_bytes())[3]
-prior=inspect((HERE/'bak_lind2/GameData/Variable.bin').read_bytes())[3]
+prior=inspect(pair_limits((HERE/'bak_lind2/GameData/Variable.bin').read_bytes()))[3]
 assert len(vs)==len(prior)+2 and all(vs[n]==row for n,row in prior.items())
 roster=[k for k in p.rows if k and p.get(k,3)&1]
 assert len(roster)==90

@@ -29,10 +29,28 @@ def inspect(raw):
     assert list(result) == sorted(result)
     return k, i, t, result
 
+def pair_limits(raw):
+    # Opening item occupies bits 17..31. Keep all current IDs in the signed
+    # positive range without changing the saved variable numbers or defaults.
+    k,i,t,rows=inspect(raw)
+    changed=False
+    assert t['fields'][3][:2]==('最大値','int')
+    for j,(section,r) in enumerate(rows.values()):
+        if section=='状況' and r[0] and r[0].startswith('PID_') and r[0].endswith('_D'):
+            assert r[3] in (99999,0x7fffffff)
+            if r[3]==0x7fffffff:continue
+            changed=True
+            r[3]=0x7fffffff
+            struct.pack_into('<i',k.data,i['rows']+j*t['rs']+t['fields'][3][3],r[3])
+    if not changed:return raw
+    out=k.encode()
+    assert inspect(out)[3]==rows
+    return out
+
 def ensure_state(raw,roster):
     groups={'状況':[pid+'_D' for pid in roster],'限定':[pid+'_R' for pid in roster]}
     existing={r[0] for _,r in inspect(raw)[3].values()}
-    if all(n in existing for names in groups.values() for n in names):return raw
+    if all(n in existing for names in groups.values() for n in names):return pair_limits(raw)
     k, i, t, old = inspect(raw)
     b, size = i['rows'], t['rs']
     assert size == 104
@@ -67,7 +85,7 @@ def ensure_state(raw,roster):
     out=k.encode()
     assert inspect(out)[3]==expected
     print(len(old),'unchanged rows,',len(adds),'new saved variables')
-    return out
+    return pair_limits(out)
 
 if __name__=='__main__':
     game=root/'out143/04007EF01F8AE000/Mods/romfs/GameData'

@@ -659,7 +659,8 @@ def attack_item(row, tmp, skip):
             f'cmp {tmp},#7', 'b.hi {' + skip + '}']
 _DPI = [('L','DPI'), 'stp x9,x30,[sp,#-0x10]!', 'mov x0,x21', 'mov w1,#68',
         'bl {STATE}', 'ldp x9,x30,[sp],#0x10', 'mov w10,#30', 'cbz x0,{QPr}',
-        'ldr w15,[x0,#0x20]', 'ubfx w15,w15,#0,#12', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
+        'ldr w15,[x0,#0x20]', 'lsr w11,w15,#17','cbz w11,{QPr}',
+        'ubfx w15,w15,#0,#12', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
         ('L','QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}',
         *attack_item('x14','w17','QPn'), *_LEFT('x13','x14','QPn'), 'mov w10,w12','ret',
         ('L','QPn'),'add x13,x13,#8','add w12,w12,#1','cmp w12,#30','b.lo {QPs}',('L','QPr'),'ret']
@@ -1219,14 +1220,20 @@ place_small([('L','GBdamage')] + _P + [
     ('L','GBeval'),'bl @0x7a6970','add sp,sp,#0xd0'] + _E)
 
 
+# Rewinds restore the live status list separately from the merged skills.
+place_small([('L','DStatus'),'add x8,x0,#0x550',
+    'ldp x8,x9,[x8,#0x20]','mov w0,wzr','cbz w1,{DSret}',
+    ('L','DSloop'),'cmp x8,x9','b.hs {DSret}','ldr w10,[x8],#4',
+    'and w10,w10,#0x7fff','cmp w10,w1','b.ne {DSloop}','mov w0,#1',('L','DSret'),'ret'])
 # MapUnitCommandAttackMenu constructs both physical and spell rows here.
 # Narrow the native enabled flag only. Keep the selected copy if still in
 # its original slot, otherwise accept a unique match after inventory moves.
 place_small([('L','DWLOCK'),'cbz w8,{DLstore}'] + _P + [
     'mov x19,x0','ldr x20,[x19,#0x58]','cbz x20,{DLyes}'] + _hdS(DWE_N,1) + [
-    'cbz w1,{DLyes}','mov x0,x20','bl @%#x' % labelsN['HSN'],'cbz w0,{DLyes}',
-    'mov x0,x20','mov w1,#68','bl @%#x' % labelsH['STATE'],'cbz x0,{DLno}',
-    'ldr w9,[x0,#0x20]','lsr w10,w9,#17','cbz w10,{DLno}',
+    'cbz w1,{DLyes}','mov x0,x20','bl @%#x' % labelsN['DStatus'],'cbz w0,{DLyes}',
+    'mov x0,x20','mov w1,#68','bl @%#x' % labelsH['STATE'],'cbz x0,{DLyes}',
+    # A missing pair cannot supply a follow-up. Leave ordinary Attack usable.
+    'ldr w9,[x0,#0x20]','lsr w10,w9,#17','cbz w10,{DLyes}',
     'ldr w11,[x19,#0x28]','cmp w11,#30','b.hs {DLno}','add x12,x20,#0x33c',
     'add x13,x12,x11,lsl #3',
     'ldrh w13,[x13]','cmp w13,w10','b.ne {DLno}',
@@ -1280,12 +1287,6 @@ for _B in ((PHB, STB, HPB, SDB, AEB) if DVLOG else (PHB, STB, HPB, SDB, AEB, UAB
     if codeP is None and DVLOG:   # TEMPORARY Eden-only log build: the rest of the page padding (see GA0)
         labelsP, codeP = GA0.assemble(_B)
     assert codeP is not None and not set(codeP) & set(code0); code0.update(codeP); labelsN.update(labelsP)
-# The merged skill set reported 甲2 on a first attempt in Eden. Only
-# 6CC220's status list (+550, vector +20) represents actual grants.
-place_small([('L','DStatus'),'add x8,x0,#0x550',
-    'ldp x8,x9,[x8,#0x20]','mov w0,wzr','cbz w1,{DSret}',
-    ('L','DSloop'),'cmp x8,x9','b.hs {DSret}','ldr w10,[x8],#4',
-    'and w10,w10,#0x7fff','cmp w10,w1','b.ne {DSloop}','mov w0,#1',('L','DSret'),'ret'])
 # DOwner checks availability for pair allocation. DPartner additionally
 # requires hostility to the requesting unit. No distance limit after marking.
 place_small([('L','DOwner'),'mov x1,xzr',('L','DPartner')]+_P+[
