@@ -14747,3 +14747,9 @@ Part and normal clear checks remain. No new clear or unit is written. Requires O
 Run python3 p1rec/lind_diadem.py after the 2.0.1 skill passes. Backup p1rec/bak_linddiadem.
 The old IconSkill_ name did not exist. Verified IconBlood_SID_再生の天冠 in update 131072 Icon_Skill.arc.zst.
 Only field 154 on the three Lind diadem rows changed. Generator and audit updated. Untested in game.
+
+## Prevent Nero overlapping riders in the hub
+Run python3 p1rec/nero_hub.py after nero_actor.py and nero_coat.py. Backup p1rec/bak_nerohub.
+The 34 appended mount rows followed the vanilla hub clear. Reapply that clear for Nero riders only,
+before the standalone animal rows. All prior rows preserved. 38 simulated model cases passed.
+Owner screenshot shows Lind in Dagsion. Hub fix untested in game.
