@@ -14790,3 +14790,10 @@ after nero_hub.py. Backup 4248c7a3 and p1rec/bak_lindhair/HR_16l.bfres.zst.
 Rear rotation now tapers from 9 degrees at center to 14 over the shoulders.
 Lowest mesh point 1.346 m instead of 1.411 m. Same material and selector.
 Repeat output identical. New fit untested in game.
+
+## Lind and Lyrah Burst immunity
+Run p1rec/lind_lyrah_burst.py after the playable Person rows are built.
+Backup p1rec/bak_lind_lyrah_burst/Person.bin. Added SID_汚染無効 and
+SID_バースト無効 to forced skills on PID_FW_リンド and PID_FW_ライラー.
+Matches Eishet and Yanjin. No save, enemy or IPS changes. Repeat hash identical.
+Untested in game.
