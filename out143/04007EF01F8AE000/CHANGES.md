@@ -14709,3 +14709,11 @@ Updated lind_data.py and lind_check.py for fresh builds. Only slots 1 through 3 
 Use Lyrah and Solel's combined boon flag, duplicate placement check and free-time test, followed by monthly talk in slot 4.
 Like Lyrah, Lind can appear here after joining if he has no other placement. Scout permission checks remain separate.
 All other hub data compared after resolving pointers. Untested in game.
+
+## Theatre Likes and restored roster text
+Run python3 p1rec/roster_visible.py after roster writers. Backup p1rec/bak_rostervisible.
+The theatre panel resolves the profile at 0x15cc64c, then reads Likes at +0x90 at 0x15cc6fc.
+In USen and CNzh nine playable profiles had restored text but still carried the empty vanilla record's ATR1 byte 69 value 2.
+Matched the value 1 of the 81 other playable Likes entries for all 53 restored roster records per language,
+including the corresponding hobbies, dislikes, positions and career entries. Labels and wording unchanged.
+Verified all 90 playable profiles for hobby, likes and dislikes. EUen packaged from USen. Untested in game.
