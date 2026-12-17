@@ -5,8 +5,8 @@ Checked 2026-12-04: for each of the 43 Msg files the mod ships in USen, the base
 files are byte-identical (compressed .msbt.zst). So EUen = a copy of the mod's USen file gives UK players the same text
 the base game would (US spelling, as the base game's EUen already uses for these files).
 Usage: msg_euen.py <tree .../04007EF01F8AE000>   (package.sh runs it on the single pack; out143 is not changed).
-With the game dump present every file is checked again; without it (cloud) each file must be one of the 47 checked here
-(43 on 2026-12-04, Audience / Ending / System_Hub / System_Bmap on 2026-12-10)."""
+With the game dump present every file is checked again. Cloud builds allow the 48 verified tables
+(43 on 2026-12-04, Audience / Ending / System_Hub / System_Bmap on 2026-12-10, Ride on 2026-12-16)."""
 import sys, os, shutil, filecmp
 T = sys.argv[1] + '/Mods/romfs/Msg/'; VAN = '/mnt/user-data/uploads/131072/romfs/Msg/'
 CHECKED = {
@@ -17,7 +17,7 @@ CHECKED = {
     'LikesDislikes', 'Meal', 'Roster', 'Scout', 'ScoutInfo', 'Serve', 'Skill', 'Stage_Act',
     'Stage_Watch', 'System_Facility', 'Thermae',
     # checked 2026-12-10 (update 131072 files staged from the owner's PC): USen == EUen byte-identical
-    'Audience', 'Ending', 'System_Hub', 'System_Bmap',
+    'Audience', 'Ending', 'System_Hub', 'System_Bmap', 'Ride',
 }
 src = sorted(os.listdir(T + 'USen'))
 have_dump = os.path.isdir(VAN + 'EUen')
