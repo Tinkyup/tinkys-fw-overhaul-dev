@@ -14827,3 +14827,14 @@ New single cues and both indexes use the units' own audio and lips, including
 Lechner interjections cut at pauses. No modification to any event.
 1246 standard lines per locale, 982 distinct clips per voice language.
 Repeat build identical. No IPS changes. Untested in game.
+
+## Restore dialogue reactions for Churness, Chiara and Orpheus
+Run python3 -B p1rec/three_voices.py after perch_native.py and dialogue edits.
+Before files and missing audio list in p1rec/bak_three_voices. 0x115A770
+follows JP/EN references before the 0x115ADB4 PartVoice fallback, which
+resolves the speaker at 0x114DE20 and tests V_PTV_<id>_<number> at 0x115AE38.
+USen/CNzh 35 banks each. Set 290 missing numbers and replace 32 defeat
+references per locale. Preserve written lines, events and 60 ambient bubbles.
+Fill remaining Cir0 and Che0 tracks from the same characters' 9 variants.
+Orp0 retains six existing phrases. No IPS changes. Second run zero writes.
+Untested in game. Check hub dialogue, theatre and training with EN and JP.
