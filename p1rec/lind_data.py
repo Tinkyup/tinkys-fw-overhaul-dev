@@ -259,7 +259,7 @@ def hub():
     exec(src,ns)
     f=ns['F']=IsFile(path('HubDispos/Hub_000').read_bytes())
     rs,slots=ns['CH'];g='キャラ_A1_3部'
-    pos=(68.342,39.,53.874,-135.905)
+    pos=(79.9,39.,48.5,18.)
     import math
     for group,size,offset in [(x,rs,80) for x in ('キャラ_A1_3部','キャラXXX_A1_3部','キャラISM_A1_3部')]+[('ロケータ_A1_V自由行動_3部',ns['LC'][0],56)]:
         _,c,b=ns['grp'](group)
@@ -267,7 +267,7 @@ def hub():
         print('clearance',group,round(dist,2));assert dist>2
     src,=ns['find_rows']('キャラ_A1_1部',rs,'ライラー_FW')
     o=ns['append_row'](g,rs,src)
-    ptr(f,o+32,PID);ptr(f,o+40,'リンド_FW3')
+    ptr(f,o+8,g);ptr(f,o+32,PID);ptr(f,o+40,'リンド_FW3')
     struct.pack_into('<4f',f.data,o+80,*pos)
     ns['set_scripts'](o,slots,[('フラグチェック',['FW_周回']),('!フラグチェック',['FW_非周回']),('!加入中',[NM]),('!キャラ配置済',[NM]),('自由行動',[]),('月会話',[])])
     store(f,'HubDispos/Hub_000')

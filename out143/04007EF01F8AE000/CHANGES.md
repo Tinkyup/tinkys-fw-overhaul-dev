@@ -14680,3 +14680,9 @@ Release build via p1rec/package.sh release from e5d88dd7 gameplay data. Includes
 
 ### 2.0.1 — Dialogue and text revision
 Run python3 -B p1rec/dialogue201.py --apply after the other text generators, including gift_renown.py. First-run backups in p1rec/bak_dialogue201. Rewrites 56 distinct labels across EN and CN, with UK copied from US at package time. Adjusted Solel and Gilchris's response to reported deaths, seven endings, Myson and exploration dialogue, Order of Mithras terminology, 19 gift hints, seven item descriptions and combat/boon help. Optional folder requirements remain in README. No story scene, ability effect, voice ID or recruitment condition changes. Check rendered wrapping, optional dialogue and ending conditions in game.
+
+## Lind in Dagsion, 2.0.1 follow-up
+Run python3 p1rec/lind_street.py from the project root on 2.0.1. Backup p1rec/bak_lindstreet.
+Updated lind_data.py for fresh builds too. The cloned placement's parent still named the Part 1 group.
+Set the parent to Part 3 and move Lind to (79.9,39,48.5) between the Armorer and Blacksmith.
+Only the parent and pose changed. Checked Part 3 clearance and unchanged free-time and boon conditions. Untested in game.
