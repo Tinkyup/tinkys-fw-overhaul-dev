@@ -75,11 +75,15 @@ rr=SK(g/'Reliance.bin')
 assert len(rr.rows)==90 and list(rr.rows)[-1]==RID
 assert all(len(rr.get(k,0))==90 for k in rr.rows)
 assert len([r for f,o,r in entries('Reliance','特殊支援') if PID in r])==6
-cur=None;offer=[]
+cur=None;offer=[];part3={}
 for f,o,r in entries('Reliance','スカウト'):
     cur=key(f,o) or cur
     if cur==PID:offer.append(r[:7])
-assert offer==[[9,1,1,1,['FW_周回'],['FW_非周回'],0]],offer
+    if r[0]==9 and cur in (PID,'PID_ソレル','PID_FW_ライラー'):
+        assert cur not in part3
+        part3[cur]=r
+assert offer==[[9,1,1,1,[],[],0]],offer
+assert part3[PID]==part3['PID_ソレル']==part3['PID_FW_ライラー']
 for name,section in [('FacilityScene','施設_キャラ反応'),('Facility','止まり木質問'),('Ending','後日談_表示順')]:
     row,=[r for f,o,r in entries(name,section) if r[0]==PID]
     if name=='Facility':assert row[2:12]==[A[a] for a in bird_answers]

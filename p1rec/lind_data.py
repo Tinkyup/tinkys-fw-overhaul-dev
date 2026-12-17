@@ -212,7 +212,8 @@ def bonds():
     a=next(x for x in range(b,b+i['count']*rs,rs) if key(f,x)=='PID_FW_ライラー')
     o=insert(f,'スカウト',lambda x:x==a+8*rs,PID)
     assert f.data[o+32]==9 and f.data[o+36]&1
-    strings(f,o+40,['FW_周回']);strings(f,o+56,['FW_非周回'])
+    # Preserve Lyrah's route 9 lists. Both fixed and roaming placement gate NG+.
+    assert not u(f,o+40) and not u(f,o+56)
     store(f,'Reliance')
 def lind_location(f):
     i,t=table(f,'状況')

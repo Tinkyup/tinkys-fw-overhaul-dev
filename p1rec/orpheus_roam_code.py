@@ -133,11 +133,10 @@ assert [(lambda i: (i.mnemonic + ' ' + i.op_str).strip())(next(md.disasm(bytes(m
 CLR = [('L', 'CLR'), 'pacibsp', 'stp x29,x30,[sp,#-0x50]!', 'str x25,[sp,#0x10]', 'stp x24,x23,[sp,#0x20]', 'stp x22,x21,[sp,#0x30]',
        'stp x20,x19,[sp,#0x40]', 'mov x29,sp', 'mov w20,#0', 'b @0x7191c8']
 # owner 2026-12-02: Solel / Lyrah are not placed by the random free-roam placement unless FW_周回 is set (or they are in the army)
-# Before recruitment Lind may only use the gated Part 3 fixed placement.
-# After recruitment keep his normal army activities even if a boon is toggled.
+# In Part 3 Lind uses the same army and NG+ checks as Solel and Lyrah.
 SL = [('L', 'slq')] + mov64(9, fnv('PID_FW_リンド')) + [
-      'cmp x0,x9', 'b.ne {sls}', 'mov w8,#0xf1', 'str w8,[sp,#0x40]',
-      'add x0,sp,#0x18', 'add x1,sp,#0x40', 'bl @0x6ec820', 'cbnz x0,{go}', 'b {slno}',
+      'cmp x0,x9', 'b.ne {sls}', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]', 'cbz x8,{slno}',
+      'ldr w8,[x8,#0x3c]', 'cmp w8,#3', 'b.eq {slc}', 'b {slno}',
       ('L','sls')] + mov64(9, fnv('PID_ソレル')) + ['cmp x0,x9', 'b.eq {slc}'] + mov64(9, fnv('PID_FW_ライラー')) + ['cmp x0,x9', 'b.ne {go}',
       ('L', 'slc'), 'mov w8,#0xf1', 'str w8,[sp,#0x40]', 'add x0,sp,#0x18', 'add x1,sp,#0x40', 'bl @0x6ec820', 'cbnz x0,{go}',
       'ldr w8,[sp,#0x38]', 'cbnz w8,{go}',

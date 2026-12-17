@@ -14724,3 +14724,12 @@ The Situation group existed without a location child. Copied only Solel's Part 3
 under PID_FW_リンド. Updated lind_data.py for fresh builds and lind_check.py to verify the child as well as the label.
 Game code at 0xfb4e3c queries 0x910f00 for whereabouts. The separate random roam gate still excludes unjoined Lind.
 All 664 previous rows retained. No save or recruitment switch changes. Fixed placement untested in game.
+
+## Lind NG+ placement and recruitment parity
+Run python3 p1rec/lind_ng_roam.py on the fixed-only 2.0.1 tree. Backups and written.json in p1rec/bak_lindng.
+For full regenerations orpheus_roam_code.py and lind_data.py now include the fix directly. Do not replay the
+in-place conversion on a regenerated IPS. The previous pre-join branch at 0x17bf150 always skipped roaming.
+Check state Part +0x3c == 3 before entering Solel and Lyrah's existing army/NG+ path at 0x17c34f4.
+Fixed Dagsion row remains a fallback. The common gate checks both boons and clear roster for unjoined units.
+Route 9 now matches all Solel and Lyrah scout fields, including both empty flag lists. No earlier scout routes.
+Requires ObeliskChamber Set up for executable change. Untested in game.
