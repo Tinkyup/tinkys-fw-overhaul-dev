@@ -25,6 +25,10 @@ files = []
 for d in sys.argv[1:]: files += glob.glob(os.path.join(d, '**', '*.bin'), recursive=True)
 for fn in sorted(set(files)):
     folder = os.path.basename(os.path.dirname(fn))
+    if folder == "Sound" and os.path.basename(fn) in ("V_EN.bin", "V_JP.bin"):
+        from perch_native import check_index
+        check_index(fn)
+        continue
     map_table = folder in ('Dispos','HubDispos','DispoN')
     b = os.path.join(BASE, ('Dispos' if folder == 'DispoN' else folder) if map_table else '', os.path.basename(fn))
     if not os.path.isfile(b):

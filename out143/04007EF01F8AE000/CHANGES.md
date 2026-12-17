@@ -14797,3 +14797,19 @@ Backup p1rec/bak_lind_lyrah_burst/Person.bin. Added SID_汚染無効 and
 SID_バースト無効 to forced skills on PID_FW_リンド and PID_FW_ライラー.
 Matches Eishet and Yanjin. No save, enemy or IPS changes. Repeat hash identical.
 Untested in game.
+
+## Eshmel perch song reactions for 18 missing voice IDs
+Run python3 -B p1rec/perch_native.py after orpheus_voice.py using update 131072.
+First-run manifest p1rec/bak_perch_native/before.txt, all 70 overrides absent.
+Native path 0x1468060 -> 0x14C67F0 reads the resolved appearance via 0x7EE2E0
+(AssetTable 容姿情報 voice at +0x20). 0x14C6820 formats V_PTV_<ID>_Bird.
+0x1016B0 checks forward and reverse CRC32. At 0x14681F4..0x146836C the
+played suffix selects FacilityScene 施設_PTV表情. Facility 止まり木質問 and
+Bird.msbt cover replies and dialogue separately. Existing IPS tries native first.
+Added 18 sequence rows to four Sound/Data/Voice System banks. Fourteen use
+the nine native reaction numbers, including Cir0 and Che0 via their own 9
+variant recordings. Gan0, Lec0, Day0 and Hyo0 have sparse PTV sets. Reused
+their own Thanks clips and lips at unused 15–18 in both language indexes,
+plus existing gratitude, delight or suggestion where available. No IPS changes.
+Verify A during observation, lip sync and timing in both languages. Untested in game.
+format_check.py validates both voice indexes against the original entry hashes and new paths separately from GameData.
