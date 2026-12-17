@@ -214,11 +214,29 @@ def bonds():
     assert f.data[o+32]==9 and f.data[o+36]&1
     strings(f,o+40,['FW_周回']);strings(f,o+56,['FW_非周回'])
     store(f,'Reliance')
+def lind_location(f):
+    i,t=table(f,'状況')
+    rs=t['rs']
+    rows=range(i['rows'],i['rows']+i['count']*rs,rs)
+    def values(o):return [cell(f,o,a) for a in t['fields']]
+    solel,=[o for o in rows if key(f,o)=='PID_ソレル']
+    lind,=[o for o in rows if key(f,o)==PID]
+    expected=[[['3部']],1454,1,1,0,'帝都ダグシオン',None,None]
+    group=[]
+    for o in range(solel+rs,rows.stop,rs):
+        if key(f,o):break
+        if values(o)==expected:group.append(o)
+    source,=group
+    if lind+rs==rows.stop or key(f,lind+rs):
+        insert(f,'状況',lambda x:x==source,at=(lind-i['rows'])//rs+1)
+    assert key(f,lind+rs) is None and values(lind+rs)==expected
+
 def life():
     for nm,section,lab in [('FacilityScene','施設_キャラ反応','キャラ反応_'+NM),('Facility','止まり木質問','PCHQ_'+NM),('Ending','後日談_表示順',None),('Situation','状況',PID)]:
         f=IsFile(path(nm).read_bytes());i,t=table(f,section)
         if nm=='Situation':
             insert(f,section,lambda x:key(f,x)=='PID_FW_ライラー',PID)
+            lind_location(f)
         else:
             def lyr(x):return x+32 in f.ptr and f.target(x+32)[1]=='PID_FW_ライラー'
             pos=None

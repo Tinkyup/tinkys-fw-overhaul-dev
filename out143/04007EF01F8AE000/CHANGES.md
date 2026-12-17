@@ -14717,3 +14717,10 @@ In USen and CNzh nine playable profiles had restored text but still carried the 
 Matched the value 1 of the 81 other playable Likes entries for all 53 restored roster records per language,
 including the corresponding hobbies, dislikes, positions and career entries. Labels and wording unchanged.
 Verified all 90 playable profiles for hobby, likes and dislikes. EUen packaged from USen. Untested in game.
+
+## Lind's Part 3 whereabouts
+Run python3 p1rec/lind_whereabouts.py on the existing 2.0.1 tree. Backup p1rec/bak_lindwhere.
+The Situation group existed without a location child. Copied only Solel's Part 3 Dagsion location (1454/01/01)
+under PID_FW_リンド. Updated lind_data.py for fresh builds and lind_check.py to verify the child as well as the label.
+Game code at 0xfb4e3c queries 0x910f00 for whereabouts. The separate random roam gate still excludes unjoined Lind.
+All 664 previous rows retained. No save or recruitment switch changes. Fixed placement untested in game.

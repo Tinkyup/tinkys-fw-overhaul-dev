@@ -12,6 +12,8 @@ def assert_unchanged(n,exceptions=()):
     for k in old.rows:
         if k and k not in exceptions:
             actual,expected=zeros(t,k),zeros(old,k)
+            if n=='Person' and k=='PID_ソレル':
+                expected[13]=['SID_FW_SolSoul' if a=='SID_魂の漲り' else a for a in expected[13]]
             if n=='Skill' and k in art:expected[154]=art[k]
             if base!=SRC and n=='Person':
                 # package.sh appends the alternate outfit list after a repeated first entry.
@@ -56,8 +58,8 @@ assert len(roster)==90
 for suffix,section in [('_D','状況'),('_R','限定')]:
     names=[r[0] for sec,r in vs.values() if sec==section]
     assert all(names.count(k+suffix)==1 for k in roster)
-numbers=[u(s.K,s.o(k)+22) for k in [CLS,BASE,PLUS,PRE,CROWN,HIGH,LOW,LEARN,PAD]]
-assert numbers==list(range(numbers[0],numbers[0]+9))
+numbers=[u(s.K,s.o(k)+22) for k in [CLS,BASE,PLUS,PRE,CROWN,HIGH,LOW,LEARN,'SID_FW_SolSoul',PAD]]
+assert numbers==list(range(numbers[0],numbers[0]+10))
 assert all([PRE] in s.get(k,31) for k in (BASE,PLUS))
 f=get('Growth');o=f.find_label(LID);b=f.target(o+32)[1]
 lessons=[(f.data[x+32],f.data[x+33],f.data[x+34],f.target(x+40)[1]) for x in range(b,b+u(f,o+18)*72,72)]
@@ -81,7 +83,12 @@ assert offer==[[9,1,1,1,['FW_周回'],['FW_非周回'],0]],offer
 for name,section in [('FacilityScene','施設_キャラ反応'),('Facility','止まり木質問'),('Ending','後日談_表示順')]:
     row,=[r for f,o,r in entries(name,section) if r[0]==PID]
     if name=='Facility':assert row[2:12]==[A[a] for a in bird_answers]
-assert get('Situation').find_label(PID)
+cur=None
+locations=[]
+for f,o,r in entries('Situation','状況'):
+    cur=key(f,o) or cur
+    if cur==PID and not key(f,o):locations.append(r)
+assert locations==[[[['3部']],1454,1,1,0,'帝都ダグシオン',None,None]],locations
 assert [r[7] for f,o,r in entries('Variable','変数') if r[0]=='ファストトラベル_'+NM]==[[['面識_'+NM]]]
 f=get('Timeline_Com');h=f.find_label('メインスカウト許可');b=f.target(h+32)[1]
 assert sum(f.target(f.target(b+i*216+48)[1])[1]==NM for i in range(u(f,h+18)))==1
