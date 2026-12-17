@@ -89,7 +89,8 @@ ns={};exec((HERE/'build_hub2.py').read_text().split('log=[]')[0],ns)
 f=ns['F']=get('HubDispos/Hub_000')
 rs,slots=ns['CH']
 o,=ns['find_rows']('キャラ_A1_3部',rs,PID)
-assert ns['get_scripts'](o,slots)==[('フラグチェック',['FW_周回']),('!フラグチェック',['FW_非周回']),('!加入中',[NM]),('!キャラ配置済',[NM]),('自由行動',[]),('月会話',[])]
+assert [ns['s'](o+a) for a,b in slots]==['フラグチェック','!キャラ配置済','自由行動','月会話',None,None]
+assert ns['get_scripts'](o,slots)==[('フラグチェック',['FW_周回']),('!キャラ配置済',[NM]),('自由行動',[]),('月会話',[])]
 assert [x for x,(kind,v) in f.ptr.items() if kind=='s' and f.pstr(v)==PID]==[o+32]
 print('Original people, profiles, skills, new equipment, class, progression, supports, hub and scout gate OK')
 voices=set()

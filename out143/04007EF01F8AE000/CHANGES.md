@@ -14702,3 +14702,10 @@ No save loadout changes. Untested in game.
 ## 2.0.1 re-release (2026-12-17)
 Rebuilt with p1rec/package.sh release for the Lind, Nero and Solel fixes above. Four clean format checks, ZIP integrity passed and all file CRCs except this log match the installed WIP build. No additional in-game testing.
 ZIP SHA-256 daa58b14ec505609b865f4f1ea07c7cec388e89ce674ed556577cb7baa618ec5
+
+## Lind's fixed hub conditions after the 2.0.1 reissue
+Run python3 p1rec/lind_slots.py after lind_street.py on the reissue. Backup p1rec/bak_lindslots.
+Updated lind_data.py and lind_check.py for fresh builds. Only slots 1 through 3 take conditions.
+Use Lyrah and Solel's combined boon flag, duplicate placement check and free-time test, followed by monthly talk in slot 4.
+Like Lyrah, Lind can appear here after joining if he has no other placement. Scout permission checks remain separate.
+All other hub data compared after resolving pointers. Untested in game.

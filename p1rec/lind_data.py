@@ -269,7 +269,8 @@ def hub():
     o=ns['append_row'](g,rs,src)
     ptr(f,o+8,g);ptr(f,o+32,PID);ptr(f,o+40,'リンド_FW3')
     struct.pack_into('<4f',f.data,o+80,*pos)
-    ns['set_scripts'](o,slots,[('フラグチェック',['FW_周回']),('!フラグチェック',['FW_非周回']),('!加入中',[NM]),('!キャラ配置済',[NM]),('自由行動',[]),('月会話',[])])
+    # Three predicates only. FW_周回 already checks both boons. Slot four starts actions.
+    ns['set_scripts'](o,slots,[('フラグチェック',['FW_周回']),('!キャラ配置済',[NM]),('自由行動',[]),('月会話',[])])
     store(f,'HubDispos/Hub_000')
 def build():
     s=skills();learn(s);person(s);bonds();life();allow();hub()
