@@ -14733,3 +14733,12 @@ Check state Part +0x3c == 3 before entering Solel and Lyrah's existing army/NG+ 
 Fixed Dagsion row remains a fallback. The common gate checks both boons and clear roster for unjoined units.
 Route 9 now matches all Solel and Lyrah scout fields, including both empty flag lists. No earlier scout routes.
 Requires ObeliskChamber Set up for executable change. Untested in game.
+
+## Lind on existing Part 3 clears
+Observed on the running 006 game after the roaming fix. All three PIDs were in the candidate vector.
+The live 0x8f1b20 route-clear maps held Solel and Lyrah in slots 3 and 9, but playable Lind in none.
+At 0x911ae4 the unjoined Part 3 path checks the individual PID. A miss selects status 2 at 0x911adc
+instead of 1, which triggers additional restrictions at 0xfb4d18 and prevents ordinary scouting.
+Run python3 p1rec/lind_clear_status.py after the other IPS passes. Backup and written.json in p1rec/bak_lindclear.
+Only this call at 0x911b0c treats PID_FW_リンド as eligible with FW_周回 active. Existing unit, lost-unit,
+Part and normal clear checks remain. No new clear or unit is written. Requires OC Set up. Untested in game.
