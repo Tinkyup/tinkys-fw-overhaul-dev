@@ -14838,3 +14838,21 @@ references per locale. Preserve written lines, events and 60 ambient bubbles.
 Fill remaining Cir0 and Che0 tracks from the same characters' 9 variants.
 Orp0 retains six existing phrases. No IPS changes. Second run zero writes.
 Untested in game. Check hub dialogue, theatre and training with EN and JP.
+
+## 2026-12-17 — Accessory equipment (2.0.1 WIP)
+
+Run python3 -B p1rec/accessory_slots.py after base IPS rebuilds. First IPS
+backup and owned record offsets in p1rec/bak_accessory_slots/{base.ips,written.json}.
+At 0x7154A0 the native equip function used 0x712D40 to clear the first
+equipped accessory of matching use. Restrict that swap to type 13, use 26
+(shield). At 0x6DF90C the auto pass now checks only for an equipped shield,
+using the post-success mask bookkeeping space at 0x6DF8BC for the lookup.
+Keep existing eligibility, inventory capacity, weapon swap and effect rules.
+No item data, loadout or save edits.
+
+p1rec/test_accessory_slots.py (Unicorn 2) passed 100 ordered synthetic pairs,
+30 shield placements in six item slots, auto equip with stubbed eligibility
+and refresh, and all 23,104 ordered pairs of type/use values from Item.bin.
+Repeat patch stable. Four package format checks, OC sites and ZIP passed.
+Installed and verified both live paths. Untested in game. Check menus,
+stat bonuses, class changes and persistence after save/load.
