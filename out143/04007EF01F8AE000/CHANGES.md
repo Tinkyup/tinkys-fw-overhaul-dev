@@ -14753,3 +14753,10 @@ Run python3 p1rec/nero_hub.py after nero_actor.py and nero_coat.py. Backup p1rec
 The 34 appended mount rows followed the vanilla hub clear. Reapply that clear for Nero riders only,
 before the standalone animal rows. All prior rows preserved. 38 simulated model cases passed.
 Owner screenshot shows Lind in Dagsion. Hub fix untested in game.
+
+## Mounted Lind hair clearance
+Run python3 -B p1rec/lind_hair.py after nero_hub.py. Backup p1rec/bak_lindhair/AssetTable.bin.
+Generate HR_16l from update HR_164 with a tapered 29 degree rear lift on both meshes and shadow,
+rotated normals and tangents and new texture keys. Minimum mesh height rises about 10 cm at rest.
+Appended one playable High Savant hair rule excluding hub, baths and demos. No cutscene edits.
+Static geometry checked. Untested in game, movement and final cape clearance need visual verification.
