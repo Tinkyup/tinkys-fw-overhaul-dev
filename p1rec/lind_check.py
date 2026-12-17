@@ -44,6 +44,7 @@ assert {k for k in jobs.rows if k and s.get(CLS,30)[0][0] in jobs.get(k,14)}=={'
 assert all('SID_FW_双持' in jobs.get(k,19) for k in ['JID_ハイエピタフ','JID_ハイエピタフ下馬'])
 assert all(k in s.rows for k in p.get(PID,13))
 assert CROWN in p.get(PID,13) and CLS in p.get(PID,13)
+assert all(s.get(k,154)=='IconBlood_SID_再生の天冠' for k in (CROWN,HIGH,LOW))
 assert all(k in p.get(PID,13) for k in (HIGH,LOW))
 assert s.get(CROWN,31)==[[JOB]] and s.get(CROWN,23)==1017
 assert all(s.get(k,30)==[[JOB]] for k in (HIGH,LOW,CLS))

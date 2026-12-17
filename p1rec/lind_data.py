@@ -113,13 +113,13 @@ def skills():
     s.nested(CLS,30,[[JOB]])
     nums(CLS,{23:1012,24:5,25:1014})
     # One visible blood mark. Disjoint conditions avoid rolling twice.
-    s.sptr(CROWN,154,'IconSkill_SID_再生の天冠')
+    s.sptr(CROWN,154,'IconBlood_SID_再生の天冠')
     s.nested(CROWN,31,[[JOB]])
     s.strs(CROWN,119,['SID_血印'])
     for k,cmp,roll in [(HIGH,4,1017),(LOW,5,1016)]:
         s.strs(k,119,[]);s.nested(k,30,[[JOB]])
         nums(k,{8:0,140:32775,23:1012,24:cmp,25:1014,26:3,27:roll,28:5,29:1005})
-        s.sptr(k,154,'IconSkill_SID_再生の天冠')
+        s.sptr(k,154,'IconBlood_SID_再生の天冠')
     ident(LEARN,'LastRites','IconRD_112')
     s.nested(LEARN,30,[])
     nums(LEARN,{15:170,22:0,23:1013,24:6,25:1012,26:3,61:15,62:0,63:10})

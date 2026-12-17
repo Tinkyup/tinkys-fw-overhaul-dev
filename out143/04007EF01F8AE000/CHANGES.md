@@ -14742,3 +14742,8 @@ instead of 1, which triggers additional restrictions at 0xfb4d18 and prevents or
 Run python3 p1rec/lind_clear_status.py after the other IPS passes. Backup and written.json in p1rec/bak_lindclear.
 Only this call at 0x911b0c treats PID_FW_リンド as eligible with FW_周回 active. Existing unit, lost-unit,
 Part and normal clear checks remain. No new clear or unit is written. Requires OC Set up. Untested in game.
+
+## Lind's Diadem of Revival icon
+Run python3 p1rec/lind_diadem.py after the 2.0.1 skill passes. Backup p1rec/bak_linddiadem.
+The old IconSkill_ name did not exist. Verified IconBlood_SID_再生の天冠 in update 131072 Icon_Skill.arc.zst.
+Only field 154 on the three Lind diadem rows changed. Generator and audit updated. Untested in game.
