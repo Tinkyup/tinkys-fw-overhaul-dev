@@ -15098,3 +15098,16 @@ combinations checked against the tables. Untested in game.
   deliver195/preview12/before-gear and IPS records in that preview's
   written.json. test_preview12.py covers inline and heap names, two
   primary colors and unrelated models. Untested in game.
+
+## 2026-12-18 — 2.0.5 release build for 131072
+
+- Promote the Change Look and six-god preview above. Run bash package.sh release
+  from p1rec. package_preview12.sh --merge runs after outfit_alt_data and before
+  final checks for both WIP and release. It needs the local 1.2 dump and Unicorn.
+  Source remains out143 plus the builders. IPS records and backups stay under
+  deliver195/preview12 as above. Previous release baseline 899ce1a8.
+- The first combined check caught eight rows after the reclass exclusion pad.
+  preview12_data.py finish_skills moves the pad last, preserving all eight
+  skill numbers. Backup in the previous 2.0.4 Outfit Preview ZIP. Compare
+  gameplay files with that ZIP and validate the skill fields separately.
+  Combined release untested in game. Obelisk Set up for changed IPS.

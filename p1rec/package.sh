@@ -35,6 +35,7 @@ python3 /home/claude/p1rec/msg_euen.py $P
 python3 /home/claude/p1rec/pack_switch_dispos_data.py $P $ND/w/04007EF01F8AE000
 py_retry /home/claude/p1rec/pack_switch_outfit_data.py $SRC /home/claude/excl/04007EF01F8AE000 $P | tail -3
 py_retry /home/claude/p1rec/outfit_alt_data.py $P
+bash /home/claude/p1rec/package_preview12.sh --merge
 python3 /home/claude/p1rec/check_class_abilities.py $P/Mods/romfs
 python3 /home/claude/p1rec/skill_loop_check.py $P/Mods/romfs   # a 必要 / 無効スキル loop crashes the game
 python3 /home/claude/p1rec/format_check.py $P

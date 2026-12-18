@@ -5,7 +5,7 @@ cd /home/claude
 title=04007EF01F8AE000
 ver=$(grep -m1 -oP 'Version: \K[0-9.]+[a-z]*' "out143/$title/README.md")
 orig="deliver195/Tinkys FW Overhaul v$ver wip.zip"
-test -s "$orig"
+if [[ ${1:-} != --merge ]]; then test -s "$orig"; fi
 cmp out143/$title/Mods/exefs/DB93*.ips onepack/$title/Mods/exefs/DB93*.ips
 python3 -B p1rec/preview12_data.py
 python3 -B p1rec/preview12_agarthan.py
@@ -17,6 +17,10 @@ python3 -B p1rec/preview12_layout.py
 export LD_LIBRARY_PATH="$PWD/deliver195/arm-test/root/usr/lib/x86_64-linux-gnu"
 python3 -IB p1rec/test_preview12.py
 python3 -IB p1rec/test_blessing12.py
+if [[ ${1:-} == --merge ]]; then
+ cp -r deliver195/preview12/Mods/. "onepack/$title/Mods/"
+ exit 0
+fi
 stage=$(mktemp -d deliver195/preview12/build.XXXXXX)
 mkdir "$stage/$title"
 cp -r deliver195/preview12/Mods "$stage/$title/"

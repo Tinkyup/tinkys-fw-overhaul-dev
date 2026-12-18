@@ -1,6 +1,13 @@
 # Tinky's FW Overhaul
 
-**Version: 2.0.4**
+**Version: 2.0.5**
+
+### New in 2.0.5
+
+- Change Look is available under Assign in Inventory and on the class change and exam screens. Use the class screen for a live 3D preview. Outfits and headgear leave your inventory and stats alone.
+- Four extra outfits use unit colours. Bow quivers and Gladius sheaths follow the weapon grip colour.
+- Jurah, Smyrnos, Aurora, Mars, Credna and Kalla gain personal abilities and discounts on their own blessings. Each can invoke their own blessing for free once per map.
+- This pack still targets game update 131072. It includes selected features from 1.2.
 
 ### New in 2.0.4
 
@@ -365,7 +372,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 
 ## Looks
 
-- **Outfit button** (class change and exam screens): each unit cycles through class outfit → Part 1-2 look → Part 3 look (if they have one) → alternate look (if they have one).
+- **Change Look** saves choices per unit. Up and Down select Accessories, Extra or Basic. Left and Right cycle choices. Changing Basic clears Extra. Press A to review, then A to apply. B goes back or cancels.
   - Alternate looks: Benditz without his eyepatch, Tahonia's body double, Majide with a cloak, Shenlo as the Herald of Death, Bertrand as King of Brezarant, and Orchel unmasked.
   - Until you press it, units show their Part 1-2 look in Parts 1-2 and their Part 3 look in Part 3. Lyrah always shows as Lyrah unless you pick Raksha.
 - **Class previews:** the 3D preview also shows master and divine classes in Parts 1 and 2.

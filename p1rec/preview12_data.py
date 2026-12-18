@@ -48,6 +48,33 @@ def wardrobe():
    w.writerow([pid,people.get(pid,32),aid,vals(2),[list(map(hex,vals(j))) for j in (27,28,29)],'CD_191g/193g/195g/197g' if aid=='AID_タホウニア' else ' / '.join('CD_'+str(i)+'#' for i in range(189+people.get(pid,32),198,2))])
 if __name__=='__main__':wardrobe()
 
+def finish_skills(s):
+ # Keep the preview's eight skill numbers stable for existing saves.
+ import struct
+ key='SID_[e]FW_zz_exclpad'
+ f=s.K
+ start=s.o(key)
+ size=s.t['rs']
+ end=s.i['rows']+s.i['count']*size
+ assert end-start==9*size and s.o('SID_FW_GaleEye')==end-size
+ def move(a):
+  if start<=a<end:return a+8*size if a<start+size else a-size
+  return a
+ number=lambda o:struct.unpack_from('<H',f.data,o+22)[0]
+ ids={k:number(o) for k,o in s.rows.items() if k!=key}
+ last=max(ids.values())+1
+ assert last<32768
+ f.data[start:end]=f.data[start+size:end]+f.data[start:start+size]
+ f.ptr={move(a):(kind,move(v) if kind=='d' else v) for a,(kind,v) in f.ptr.items()}
+ f.labels=sorted([move(a),label] for a,label in f.labels)
+ f.slot_order=sorted(move(a) for a in f.slot_order)
+ for o in range(start,end,size):
+  struct.pack_into('<H',f.data,o+16,(o-s.i['rows'])//size)
+ struct.pack_into('<H',f.data,end-size+22,last)
+ s.reload()
+ assert s.o(key)==end-size
+ assert all(struct.unpack_from('<H',s.K.data,s.o(k)+22)[0]==v for k,v in ids.items())
+
 def gods():
  import preview12_dawn as dawn
  import preview12_personals as personal
@@ -85,6 +112,7 @@ def gods():
  import preview12_blessing as blessing
  blessing.data(s,t,regular,out,stage,save)
  personal.add(s,t)
+ finish_skills(s)
  s=save(s,'Skill');t=save(t,'Person')
  for name,tag in zip(blessing.names[:3],personal.tags,strict=True):
   sid='SID_FW_'+tag
