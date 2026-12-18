@@ -14908,12 +14908,6 @@ Both together grant Hit +30 and Crit +20. Updated USen and CNzh help
 and README. No ID, loadout, growth, save or IPS changes. Four condition
 combinations checked against the tables. Untested in game.
 
-## 2026-12-18 — Jurah, Smyrnos and Aurora alternate battle outfits (131072 WIP)
-- Backported CD_002x, CD_005x and CD_010x from the owner's patch 1.2 dump, including all three BFRES/MATB pairs under Mods/romfs/Character/CD. Each material uses embedded textures or an unchanged shared body texture. No P2 tables, recruitment rules or executable imported.
-- p1rec/outfit_alt_data.py adds BATTLE_LOOKS to the value 5 menu list and inserts body-only rows after each default in the merged main AssetTable. FWALT plus the matching AID and !デモ select the body and the P2 footstep and clothing sounds. The old class and original choices stay available. Cutscenes excluded.
-- Pre-change source, IPS and record list in deliver195/patch12/before-outfits, also commit 78ca6a30. Run p1rec/outfit_cycle_code.py then p1rec/skill_limit_code.py, then package.sh from p1rec. Code records in p1rec/bak_ocycle/written.json.
-- WIP format, skill, hook and ZIP checks passed. deliver195/patch12/testcycle.py checked 540 menu decisions across 90 units, prior decisions on unaffected units, unchanged non-cycle IPS records and packed models, sounds and filters. Untested in game.
+## 2026-12-18 — Release 2.0.4
 
-## 2026-12-18 — Anna default outfit backport (131072 WIP)
-- Copied the 1.2 CD_163.bfres.zst and CD_163.matb.zst together to Mods/romfs/Character/CD/163. This replaces the body wherever CD_163 is loaded. No outfit selector, AssetTable, animation, event, save or IPS edits.
-- Local import and checks in deliver195/patch12/backport_anna.py. Original 131072 pair and previous ZIP manifest in deliver195/patch12/before-anna. Source baseline c87372f3 had no override. The mesh has 36,094 visible LOD 0 triangles and all six embedded textures match 131072. Untested in game.
+- Added goodies.
