@@ -9,6 +9,7 @@ test -s "$orig"
 cmp out143/$title/Mods/exefs/DB93*.ips onepack/$title/Mods/exefs/DB93*.ips
 python3 -B p1rec/preview12_data.py
 python3 -B p1rec/preview12_agarthan.py
+python3 -B iconjob/rd/preview_gods.py
 python3 -B p1rec/preview12.py
 python3 -B p1rec/preview12_layout.py
 export LD_LIBRARY_PATH="$PWD/deliver195/arm-test/root/usr/lib/x86_64-linux-gnu"

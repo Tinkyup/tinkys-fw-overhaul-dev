@@ -73,7 +73,7 @@ def install(L,lines,entry,word,hooks,b,fnv,mov64):
   label='cost%x'%a;hooks[a]=label
   c+=[L(label),'bl {discount}',f'mov w{reg},w0',f'b @{back:#x}']
  c+=[L('discount')]+lines('stp x29,x30,[sp,#-64]!;stp x19,x20,[sp,#16];mov x19,x0;bl @0x9ec820;adrp x8,0x220a000;ldr x8,[x8,#0xb10];mov w9,#0x58;cbz x8,{getcost};ldrb w8,[x8,#13];cmp w8,#2;mov w9,#1;csel w8,w9,w8,hi;lsl w9,w8,#1;add w9,w9,#0x58')+[L('getcost')]+lines('ldrh w20,[x19,x9];tst w0,#255;b.eq {basecost};mov w1,w20;bl @0x9ec440;mov w20,w0')+[L('basecost')]+lines('ldr x0,[x19,#8];cbz x0,{costret};bl @0x7ac700')
- for name in names[3:]:
+ for name in names:
   c+=mov64(8,fnv('MIR_'+name))+['cmp x0,x8']+mov64(9,fnv('PID_'+name))+['b.eq {recruited}']
  c+=['b {costret}',L('recruited')]+lines('str x9,[sp,#32];mov w8,#1;str w8,[sp,#40];add x0,sp,#40;bl @0x6ec490')+[L('member')]+lines('cbz x0,{costret};ldr x8,[x0,#0x188];ldr x9,[x0,#0x1b0];str x9,[sp,#48];cbz x8,{nextmember};ldr x0,[x8,#8];bl @0x7ac700;ldr x9,[sp,#32];cmp x0,x9;b.eq {half}')+[L('nextmember'),'ldr x0,[sp,#48]','b {member}',L('half')]+lines('lsr w20,w20,#1')+[L('costret')]+lines('mov w0,w20;ldp x19,x20,[sp,#16];ldp x29,x30,[sp],#64;ret')
  return c

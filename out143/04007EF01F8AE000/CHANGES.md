@@ -15038,3 +15038,18 @@ combinations checked against the tables. Untested in game.
 - Backup deliver195/preview12/before-prestige. Same preview build
   as above. Verified the first three entries for Aurora, Jurah and
   Smyrnos and compared all Person and Skill fields. Untested in game.
+
+### 2026-12-18 — Six divine personals (preview only)
+- p1rec/preview12_data.py calls preview12_personals.py after blessing
+  data. Earthly Barrier now gives allies within two spaces Def and Res
+  ×1.25 and retains Ddg +20. Arcane Wisdom rolls Mag ÷ 2 percent.
+- Added Warpath (Str ÷ 2 percent effectiveness), Smith’s Insight
+  (Dark Moon attack action, 0.75 physical and magical defenses, no
+  roll), and Gale’s Eye (Hit +30 and Crit +15 at distance 2+). Each
+  uses the second personal display pass, before any aura. New localized
+  help and three original icons from iconjob/rd/preview_gods.py.
+- preview12_blessing.py applies the existing owner check for all six
+  sand discounts. test_blessing12.py checks presence and absence.
+  Run bash p1rec/package_preview12.sh on a built WIP. Backup in
+  deliver195/preview12/before-six, IPS records in preview12/written.json
+  under deliver195. Requires Obelisk Set up. Untested in game.

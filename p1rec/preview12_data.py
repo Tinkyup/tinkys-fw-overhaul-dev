@@ -50,6 +50,7 @@ if __name__=='__main__':wardrobe()
 
 def gods():
  import preview12_dawn as dawn
+ import preview12_personals as personal
  from preview12_layout import v
  names=['アウロラ','ジュラ','スミルノス']
  skills=['神秘の加護（加入）','女神の結界','魔術の神智']
@@ -80,9 +81,19 @@ def gods():
   labels[s.get(sid,2)]=s.get(sid,2)
   for dep in s.get(sid,120):assert dep in s.rows
   assert ('IconSkill_SID_'+skill.split('（')[0]).encode() in msbtx.raw(str(v/'Layout/Textures/Icon_Skill.arc.zst'))
+ personal.adjust(s)
  import preview12_blessing as blessing
  blessing.data(s,t,regular,out,stage,save)
+ personal.add(s,t)
  s=save(s,'Skill');t=save(t,'Person')
+ for name,tag in zip(blessing.names[:3],personal.tags,strict=True):
+  sid='SID_FW_'+tag
+  forced=t.get('PID_'+name,13)
+  assert [k for k in forced if s.get(k,130)==237][0]==sid
+  assert forced.count(sid)==1 and s.get(sid,154)=='IconRD_'+tag
+ assert [s.get('SID_FW_ForgeBook',j) for j in (19,21,23,40,68,69)]==[8,1,0,1,0x3f400000,0x3f400000]
+ assert [s.get('SID_FW_Warpath',j) for j in (19,23,24,25,38)]==[6,1017,5,1001,1]
+ assert [s.get('SID_FW_GaleEye',j) for j in (23,24,25,61,63)]==[1020,4,2,30,15]
  for f in p.glob('Msg/*/Skill.msbt.zst'):
   rel=f.relative_to(p)
   if f.parent.name=='EUen':continue
@@ -97,6 +108,7 @@ def gods():
    value=new.texts[new.labels[source]]
    if k in old.labels:old.texts[old.labels[k]]=value
    else:old.add(k,value,'MSID_MysticalProtection')
+  personal.messages(old,f.parent.name)
   write(out/rel,old.encode())
   check,_=msbtx.load(str(out/rel))
   assert check.texts==old.texts

@@ -34,7 +34,10 @@ for i,n in enumerate(names):
  string(person+256,'PID_'+n)
  assert run('eligible')==ext+32*i
  x(0,get(ext+32*i+16))
- assert run('discount')==(50 if i>=3 else 100)
+ assert run('discount')==50
+ string(person+256,'PID_カイ');x(0,get(ext+32*i+16))
+ assert run('discount')==100
+ string(person+256,'PID_'+n)
  run(0x1a336c8,0x1a3376c)
  assert get(menu+20,1)==15 and get(menu+40,4)==i+2 and get(menu+152,4)==26
  assert get(val+32,4)==256+(2<<i)-1
