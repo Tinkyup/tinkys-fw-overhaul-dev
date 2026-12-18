@@ -15029,3 +15029,12 @@ combinations checked against the tables. Untested in game.
   after WIP or rerun gods() for the data-only overlay. Compared skill
   rows, verified only the join row changed. test_blessing12.py passed.
   No IPS changes. Untested in game.
+
+### 2026-12-18 — Prestige first on the three P2 gods (preview)
+- preview12_data.gods moves the P2 personals to the 0xED personal
+  display pass immediately before each god's existing aura. pslots.py
+  and ability_views_code.py walk type 10 before those rows. Unlocked
+  Prestige stays first. No changes to learnsets, effects or costs.
+- Backup deliver195/preview12/before-prestige. Same preview build
+  as above. Verified the first three entries for Aurora, Jurah and
+  Smyrnos and compared all Person and Skill fields. Untested in game.

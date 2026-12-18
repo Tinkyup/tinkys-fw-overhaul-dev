@@ -62,7 +62,15 @@ def gods():
   assert s.get(sid,8)==10
   before=t.get(pid,13)
   assert sid not in before
-  t.strs(pid,13,before+[sid])
+  # pslots and ability_views_code collect type 10 first, then 0xED
+  # in forced-list order. Keep the added personal ahead of the aura.
+  aura='SID_[e]FW_disp_'+dict(zip(names,['Aurora','Jurah','Smyrnos']))[who]
+  idx=before.index(aura)
+  assert s.get(aura,130)==0xed and not s.get(sid,130)
+  assert not any(s.get(k,130)==0xed for k in before[:idx])
+  s.num(sid,8,0)
+  s.num(sid,130,0xed)
+  t.strs(pid,13,before[:idx]+[sid]+before[idx:])
   if sid==dawn.sid:
    dawn.apply(s)
    continue
