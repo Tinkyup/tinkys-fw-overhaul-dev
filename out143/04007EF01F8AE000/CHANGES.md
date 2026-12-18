@@ -15125,3 +15125,12 @@ combinations checked against the tables. Untested in game.
   test_blessing12.py covers ID alias, all six owners, subsequent turns,
   resume branch, new map and paid sand deduction. test_preview12.py passed.
   Untested in game. Requires Obelisk Set up.
+
+### 2026-12-18 — Re-release 2.0.5 with the Blessing fix
+- Reuse the validated 131072 WIP from c3154742 exactly, including the
+  preview12.py IPS and changes above. Only Mods/exefs and CHANGES.md
+  differ from the initial package. Keep the existing v2.0.5 tag and URL.
+- Backup of asset 903460125 and release metadata in
+  deliver195/rollback-205-903460125. Replacement ZIP SHA-256
+  85be8c2c6fa26df0d5e8b4af48fb02f57b4aff154497d0a0b01ac6a96d951d2d.
+  Obelisk Set up completed locally. No additional in-game test.

@@ -1,3 +1,9 @@
+### 2.0.5 re-release · Blessing fix
+
+Each god can use their free Blessing command once per map. A new turn or the end of a blessing’s effect no longer restores that use. The regular Blessing menu still charges Divine Sand at the applicable price and preserves each god’s free use.
+
+If you downloaded the first 2.0.5 ZIP, download it again and replace the previous mod files. ObeliskChamber users should run **Set up** again after installing the replacement.
+
 ### Change Look
 
 - Open Change Look below Assign in Inventory, or use the class change and exam screens for a live 3D preview. Up and Down select a row. Left and Right change the choice. Choose Basic to clear an Extra outfit. Press A twice to review and apply, or B to go back.
@@ -17,6 +23,6 @@ Each of the six gods can invoke their own blessing for free once per map while n
 
 ### Installation
 
-Use the attached mod ZIP with **game update 131072**. This release brings selected features from 1.2 to that version. Follow the included README for optional folders. ObeliskChamber users upgrading from 2.0.4 should run **Set up** again.
+Use the attached mod ZIP with **game update 131072**. This release brings selected features from 1.2 to that version. Follow the included README for optional folders. ObeliskChamber users upgrading from older versions should also run **Set up**.
 
 **Back up your saves before upgrading.** If upgrading from before 2.0.1, Lind expands the support roster from 89 to 90. The ZIP does not migrate old saves.
