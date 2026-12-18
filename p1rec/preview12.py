@@ -51,9 +51,10 @@ assert word(0x149d82c)==gapasm.adrp(0x149d82c,0x220a000,9)
 hooks[0x149d82c]='refresh'
 c+=[L('refresh')]+lines('mov x20,x0; b @0x149d880')
 hook(0x149d874,'ldr x8,[x19,#0x18]')
+# 1713fe0..17140f4 pairs directions 15..18 with 19..22. Fold after A/B.
 # Vtable 20c98a8, ClassChangeJobMenu. Read pressed edges, never held input.
 c+=entry(0x171391c,'ldr x8,[x22]','input')+lines('ldr x8,[x22];ldr x9,[x19];adrp x10,0x20c9000;add x10,x10,#0x8a8;cmp x9,x10;b.eq {classinput};adrp x10,0x2112000;add x10,x10,#0x518;cmp x9,x10;b.ne {normal};add x12,x19,#0x400;b {readstate}')+[L('classinput')]+lines(scene)+[L('readstate')]+lines(
- 'cbz x12,{normal};ldrb w10,[x12,#0xf3];cbz w10,{normal};ldr w9,[x8,#0x3b8];mov x0,x19;mov w1,#2;tst w9,#2;b.ne {use};mov w1,#1;tst w9,#1;b.ne {use};tst w9,#0x400;b.ne {use};mov w1,#3;tst w9,#0x1000;b.ne {use};mov w1,#5;tst w9,#0x2000;b.ne {use};mov w1,#6;tst w9,#0x8000;b.ne {use};mov w1,#0;tst w9,#0x4000;b.ne {use};tst w9,#0x80;b.ne {use};b @0x1713f3c')
+ 'cbz x12,{normal};ldrb w10,[x12,#0xf3];cbz w10,{normal};ldr w9,[x8,#0x3b8];mov x0,x19;mov w1,#2;tst w9,#2;b.ne {use};mov w1,#1;tst w9,#1;b.ne {use};orr w9,w9,w9,lsr #4;mov w1,#5;tst w9,#0x8000;b.ne {use};mov w1,#6;tst w9,#0x10000;b.ne {use};mov w1,#3;tst w9,#0x20000;b.ne {use};mov w1,#0;tst w9,#0x40000;b.ne {use};b @0x1713f3c')
 c+=[L('normal'),'b @0x1713920',L('use'),'bl {select}','mov w20,#0xd','b @0x1713f30']
 c+=[L('select')]+lines('stp x29,x30,[sp,#-0x40]!;mov x29,sp;stp x19,x20,[sp,#0x10];stp x21,x22,[sp,#0x20];stp x23,x24,[sp,#0x30];mov x20,x0;mov w23,w1;ldr x9,[x20];adrp x10,0x2112000;add x10,x10,#0x518;cmp x9,x10;b.ne {classowner};add x21,x20,#0x400;ldr x8,[x20,#0x470];cbz x8,{fail};ldr x19,[x8,#0x188];b {owner}')+[L('classowner')]+lines(scene+
  'mov x21,x12;cbz x21,{fail};adrp x10,0x2234000;ldr x10,[x10,#0x120];cbz x10,{clear};ldp x8,x9,[x10,#0x30];cmp x8,x9;b.eq {clear};ldr x8,[x8];cbz x8,{clear};ldr x9,[x20,#0x428];cbz x9,{clear};ldr x9,[x9,#0x188];ldr x19,[x8,#0x188];cmp x19,x9;b.ne {clear};')+[L('owner')]+lines('cbz x19,{clear};ldr x10,[x19,#0x18];ldr x11,[x10,#0x570];cbz x11,{clear};ldrb w8,[x21,#0xf3];cbz w8,{first};ldr w9,[x21,#0xf4];eor w9,w9,w11;tst w9,#0xffffff;b.ne {clear};cmp w8,#128;b.lo {pick};and w8,w8,#0x7f;cmp w23,#2;b.eq {undialog};cmp w23,#1;b.ne {endinput};add x0,x10,#0x570;mov w1,w8;bl @0x719980;b {clear}')
@@ -102,6 +103,7 @@ for key,target in [('L_BattleStatus',0x15bffe0),('L_BasicStatus',0x15b9dd0)]:
  c+=lookup('x23',key)+lines(f'mov x1,x24;bl @{target:#x}')
 c+=lines('ldrb w24,[x21,#0xf3]')
 c+=['b {menuonly}',L('invpaint')]
+c+=show('x22','K0','cmp w24,#0;cset w2,eq')
 for key in ['M0','D0']:
  c+=show('x22',key,'cmp w24,#128;cset w2,hs' if key=='D0' else 'cmp w24,#0;cset w2,ne')
 c+=lines('cbz w24,{donepaint};cmp w24,#128;b.hs {dialog}')

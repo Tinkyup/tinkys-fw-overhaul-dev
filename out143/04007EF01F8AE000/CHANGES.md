@@ -15053,3 +15053,15 @@ combinations checked against the tables. Untested in game.
   Run bash p1rec/package_preview12.sh on a built WIP. Backup in
   deliver195/preview12/before-six, IPS records in preview12/written.json
   under deliver195. Requires Obelisk Set up. Untested in game.
+
+### 2026-12-18 — Change Look directions and cursor (preview only)
+- p1rec/preview12.py now reads translated menu press bits 15–18
+  and 19–22 from +0x3b8, matching 0x1713fe0–0x17140f4. The old
+  handler interpreted Up as Down and missed Down. A reviews/applies,
+  B backs out. Removed unrelated button aliases.
+- preview12_layout.py centers the shared hand on the row and hides
+  the Inventory submenu behind the selector via K0 until exit.
+  test_preview12.py derives directions from native X/Y adjustments
+  at 0x735308–0x735578 and tests both direction groups and ignored
+  inputs. 874 ARM64 cycles passed. Same package command, backup and
+  IPS record file as above. Requires Set up. Untested in game.

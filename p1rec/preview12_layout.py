@@ -193,7 +193,8 @@ def layout():
  for code in options:
   index=0 if code.startswith('A') else 2 if code in ('R1','R3','R4','R5') else 1
   items.append(visible(link(code,'FWRow'+code,-346,ys[index]),False))
- create('FWFocus',menu,[pos(visible(section(menu,'L_Cursor'),True),-352,16),
+ # L_Cursor artwork extends above its anchor. Align its center to the tab.
+ create('FWFocus',menu,[pos(visible(section(menu,'L_Cursor'),True),-352,-26),
     *[pos(visible(section(tab,'L_Arrow'+side),True),68+x,0) for side,x in [('L',-200),('R',200)]]])
  for i,y in enumerate(ys):
   items.append(visible(link('C'+str(i),'FWFocus',0,y),False))
@@ -210,7 +211,10 @@ def layout():
  name='blyt/Common_SubMenu.bflyt'
  z=old[name];seq=parts(z)
  last=max(i for i,q in enumerate(seq) if q[:4]==b'pae1')
- seq[last:last]=[visible(link('M0','FWMenu',0,80),False),visible(link('D0','FWConfirm',0,-84),False)]
+ first=next(i for i,q in enumerate(seq) if q[:4]==b'pas1')+1
+ assert pane(seq[first-2])=='RootPane'
+ gate=rename(pos(section(menu,'N_Menu'),0,0,1920,1080),'K0')
+ seq[first:last]=[gate,begin,*seq[first:last],end,visible(link('M0','FWMenu',0,80),False),visible(link('D0','FWConfirm',0,-84),False)]
  old[name]=finish(z,seq)
  # All parts must be resolvable from common resources.
  names=set(old)|set(unpack(msbtx.raw(str(original('Layout/Common.arc.zst')))))

@@ -71,6 +71,12 @@ def run(a,stop):
  emu.emu_start(a,stop,count=3800)
  assert emu.reg_read(UC_ARM64_REG_PC)==stop,(hex(a),hex(emu.reg_read(UC_ARM64_REG_PC)))
  assert emu.reg_read(UC_ARM64_REG_SP)==0x24f0000
+# Use the actual TBNZ instructions for -Y, +Y, -X and +X as our oracle.
+def direction(site):
+ ins=get(site,4)
+ assert ins&0xff00001f==0x37000009
+ return 1<<((ins>>19)&31)
+UP,DOWN,LEFT,RIGHT=map(direction,[0x735464,0x7354f4,0x735308,0x7353c8])
 def use(mask):
  x(19,menu);x(22,pad);put(pad+32+0x3b8,mask,4);run(0x171391c,0x1713f30)
 def check(v):
@@ -97,21 +103,21 @@ for pid in list(t.rows):
   def focus(row):
    assert visible&{'M0C0','M0C1','M0C2'}=={'M0C'+str(row)},visible
   focus(0)
-  for ear in [1,2,3,4,0]:use(16384);check(first+16*ear)
-  use(4096);check(first+64);use(16384)
-  use(32768);focus(1)
+  for ear in [1,2,3,4,0]:use(RIGHT);check(first+16*ear)
+  use(LEFT);check(first+64);use(RIGHT)
+  use(DOWN);focus(1)
   for row,subset in [(1,[base,6,7,8,9]),(2,[n for n in choices if n<6])]:
    idx=subset.index(first if row==1 else base)
    for step in [-1,1]:
     for j in range(len(subset)):
-     use(4096 if step<0 else 16384);idx=(idx+step)%len(subset);check(subset[idx]);focus(row)
-   use(32768);focus((row+1)%3)
+     use(LEFT if step<0 else RIGHT);idx=(idx+step)%len(subset);check(subset[idx]);focus(row)
+   use(DOWN);focus((row+1)%3)
   use(2);check(0);assert not writes
-  openpreview();use(1024);check(first+128);assert not writes
-  use(16384);check(first+128);use(2);check(first);assert not writes
-  use(8192);focus(2);use(32768);focus(0)
-  use(16384);check(first+16)
-  use(4096);check(first);use(1);use(1);check(0);assert writes==[first]
+  openpreview();use(1);check(first+128);assert not writes
+  use(RIGHT);check(first+128);use(2);check(first);assert not writes
+  use(UP);focus(2);use(DOWN);focus(0)
+  use(RIGHT);check(first+16)
+  use(LEFT);check(first);use(1);use(1);check(0);assert writes==[first]
   num+=1
 assert num>=810
 assert sounds[-3:]==['SE_SYS_Cursor_Menu','SE_SYS_Decide_M','SE_SYS_Costume_Change'] and 'SE_SYS_Cancel_M' in sounds
@@ -152,7 +158,18 @@ assert bytes(emu.mem_read(x(0),20))==b'MID_KeyHelp_Costume\0'
 saved=0x29;put(val+32,saved,1);writes.clear()
 x(0,item);run(0x17e7954,0x17e7a88)
 assert get(menu+0x4f3,1)==saved and 'M0R9' in visible and 'M0A2' in visible
-use(16384);use(32768);use(16384);use(1);use(1)
+assert 'K0' not in visible
+for unrelated in (0x80,0x400,0x1000,0x2000,0x4000):
+ x(19,menu);x(22,pad);put(pad+32+0x3b8,unrelated,4)
+ run(0x171391c,0x1713f3c)
+ focus(0)
+ assert get(menu+0x4f3,1)==saved and not writes
+for row in (1,2,0):
+ use(DOWN<<4);focus(row)
+for row in (2,1,0):
+ use(UP<<4);focus(row)
+use(RIGHT<<4);use(LEFT<<4);use(RIGHT);use(DOWN);use(RIGHT);use(1);use(1)
+assert 'K0' in visible
 assert writes==[0x31] and get(menu+0x4f3,1)==0
 put(item+0x99,0,1);x(0,item);run(0x17e7954,0x17e7958)
 print('inventory selection, accessory, save, Arts passthrough passed')
