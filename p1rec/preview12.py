@@ -30,7 +30,7 @@ ft=dst(0x7f0164)
 oc={i-256 for i in json.loads((root/'p1rec/bak_ocycle/written.json').read_text())}
 ftv,=[a for a in oc if word(a)==gapasm.adrp(a,0x2273000,8)]
 def hook(a,op):
- assert a not in r and word(a)==asm(op),(hex(a),hex(word(a)),op)
+ assert a not in r and word(a)==(gapasm.adrp(a,0x1b26000,0) if op=='adrp x0,0x1b26000' else asm(op)),(hex(a),hex(word(a)),op)
 def L(name):return ('L',name)
 def lines(s):return [i.strip() for i in s.split(';') if i.strip()]
 hooks={}
@@ -52,15 +52,18 @@ hooks[0x149d82c]='refresh'
 c+=[L('refresh')]+lines('mov x20,x0; b @0x149d880')
 hook(0x149d874,'ldr x8,[x19,#0x18]')
 # Vtable 20c98a8, ClassChangeJobMenu. Read pressed edges, never held input.
-c+=entry(0x171391c,'ldr x8,[x22]','input')+lines('ldr x8,[x22];ldr x9,[x19];adrp x10,0x20c9000;add x10,x10,#0x8a8;cmp x9,x10;b.ne {normal};'+scene+
- 'cbz x12,{normal};ldrb w10,[x12,#0xf3];cbz w10,{normal};ldr w9,[x8,#0x3b8];mov x0,x19;mov w1,#2;tst w9,#2;b.ne {use};mov w1,#1;tst w9,#1;b.ne {use};mov w1,#3;tst w9,#0x1000;b.ne {use};tst w9,#0x2000;b.ne {use};mov w1,#0;tst w9,#0x8000;b.ne {use};tst w9,#0x4000;b.ne {use};tst w9,#0x80;b.ne {use};b @0x1713f3c')
+c+=entry(0x171391c,'ldr x8,[x22]','input')+lines('ldr x8,[x22];ldr x9,[x19];adrp x10,0x20c9000;add x10,x10,#0x8a8;cmp x9,x10;b.eq {classinput};adrp x10,0x2112000;add x10,x10,#0x518;cmp x9,x10;b.ne {normal};add x12,x19,#0x400;b {readstate}')+[L('classinput')]+lines(scene)+[L('readstate')]+lines(
+ 'cbz x12,{normal};ldrb w10,[x12,#0xf3];cbz w10,{normal};ldr w9,[x8,#0x3b8];mov x0,x19;mov w1,#2;tst w9,#2;b.ne {use};mov w1,#1;tst w9,#1;b.ne {use};mov w1,#3;tst w9,#0x1000;b.ne {use};mov w1,#5;tst w9,#0x2000;b.ne {use};mov w1,#6;tst w9,#0x8000;b.ne {use};mov w1,#0;tst w9,#0x4000;b.ne {use};tst w9,#0x80;b.ne {use};b @0x1713f3c')
 c+=[L('normal'),'b @0x1713920',L('use'),'bl {select}','mov w20,#0xd','b @0x1713f30']
-c+=[L('select')]+lines('stp x29,x30,[sp,#-0x40]!;mov x29,sp;stp x19,x20,[sp,#0x10];stp x21,x22,[sp,#0x20];stp x23,x24,[sp,#0x30];mov x20,x0;mov w23,w1;'+scene+
- 'mov x21,x12;cbz x21,{fail};adrp x10,0x2234000;ldr x10,[x10,#0x120];cbz x10,{clear};ldp x8,x9,[x10,#0x30];cmp x8,x9;b.eq {clear};ldr x8,[x8];cbz x8,{clear};ldr x9,[x20,#0x428];cbz x9,{clear};ldr x9,[x9,#0x188];ldr x19,[x8,#0x188];cmp x19,x9;b.ne {clear};cbz x19,{clear};ldr x10,[x19,#0x18];ldr x11,[x10,#0x570];cbz x11,{clear};ldrb w8,[x21,#0xf3];cbz w8,{first};ldr w9,[x21,#0xf4];cmp w9,w11;b.ne {clear};cmp w8,#128;b.lo {pick};and w8,w8,#0x7f;cmp w23,#2;b.eq {undialog};cmp w23,#1;b.ne {endinput};add x0,x10,#0x570;mov w1,w8;bl @0x719980;b {clear}')
+c+=[L('select')]+lines('stp x29,x30,[sp,#-0x40]!;mov x29,sp;stp x19,x20,[sp,#0x10];stp x21,x22,[sp,#0x20];stp x23,x24,[sp,#0x30];mov x20,x0;mov w23,w1;ldr x9,[x20];adrp x10,0x2112000;add x10,x10,#0x518;cmp x9,x10;b.ne {classowner};add x21,x20,#0x400;ldr x8,[x20,#0x470];cbz x8,{fail};ldr x19,[x8,#0x188];b {owner}')+[L('classowner')]+lines(scene+
+ 'mov x21,x12;cbz x21,{fail};adrp x10,0x2234000;ldr x10,[x10,#0x120];cbz x10,{clear};ldp x8,x9,[x10,#0x30];cmp x8,x9;b.eq {clear};ldr x8,[x8];cbz x8,{clear};ldr x9,[x20,#0x428];cbz x9,{clear};ldr x9,[x9,#0x188];ldr x19,[x8,#0x188];cmp x19,x9;b.ne {clear};')+[L('owner')]+lines('cbz x19,{clear};ldr x10,[x19,#0x18];ldr x11,[x10,#0x570];cbz x11,{clear};ldrb w8,[x21,#0xf3];cbz w8,{first};ldr w9,[x21,#0xf4];cmp w9,w11;b.ne {clear};cmp w8,#128;b.lo {pick};and w8,w8,#0x7f;cmp w23,#2;b.eq {undialog};cmp w23,#1;b.ne {endinput};add x0,x10,#0x570;mov w1,w8;bl @0x719980;b {clear}')
 c+=[L('endinput'),'mov w0,#1','b {end}',L('pick')]+lines('cmp w23,#2;b.eq {clear};cmp w23,#1;b.ne {browse};orr w8,w8,#128')+[L('undialog')]+lines('strb w8,[x21,#0xf3];b {paint}')
 c+=[L('first')]+lines('cbnz w23,{clear};mov w23,#4;str w11,[x21,#0xf4];adrp x9,0x220a000;ldr x9,[x9,#0xb10];cbz x9,{fail};ldr x0,[x9,#0x30];add x1,x10,#0x570;bl @0x65cd00;mov w8,#0;cbz x0,{browse};ldrb w8,[x0,#0x20]')
-c+=[L('browse')]+lines('mov w22,w8;mov w24,#4')+[L('loop')]+lines('mov w13,w8;bl @0x149d850;cmp w23,#3;b.ne {next};cmp w1,w22;b.eq {prev};mov w8,w1;subs w24,w24,#1;b.ne {loop};b {clear}')
-c+=[L('prev'),'mov w1,w13',L('next'),'strb w1,[x21,#0xf3]','b {paint}',L('clear'),'strb wzr,[x21,#0xf3]',L('paint')]
+c+=[L('browse')]+lines('and w22,w8,#0x70;and w8,w8,#15;cmp w23,#5;b.lo {body};add w10,w22,#16;add w11,w22,#64;cmp w23,#6;csel w22,w10,w11,eq;cmp w22,#80;sub w10,w22,#80;csel w22,w10,w22,hs;mov w1,w8;b {next}')
+c+=[L('body')]+lines('cmp w23,#4;b.ne {step};mov w1,w8;cmp w8,#1;b.eq {next};cmp w8,#3;b.lo {default};cmp w8,#9;b.ls {next}')+[L('default'),'mov w1,#1','b {next}']
+c+=[L('step')]+lines('mov w24,#8;orr w22,w22,w8')+[L('loop')]+lines('mov w13,w8;cmp w8,#6;b.lo {oldcycle};add w1,w8,#1;cmp w8,#9;csinc w1,w1,wzr,ne;b {stepped}')
+c+=[L('oldcycle')]+lines('bl @0x149d850;cmp w1,#1;mov w10,#6;csel w1,w10,w1,eq')+[L('stepped')]+lines('cmp w23,#3;b.ne {next};and w10,w22,#15;cmp w1,w10;b.eq {prev};mov w8,w1;subs w24,w24,#1;b.ne {loop};b {clear}')
+c+=[L('prev'),'mov w1,w13',L('next'),'and w22,w22,#0x70','orr w1,w1,w22','strb w1,[x21,#0xf3]','b {paint}',L('clear'),'strb wzr,[x21,#0xf3]',L('paint')]
 # Render the scene only on entry. Reuse 131072's native unit/stat binders.
 def address(s):
  a=bytes(mem).find(s.encode()+b'\0',0x1a46000)
@@ -73,7 +76,12 @@ def show(layout,key,test):
  return lines(f'{name(key)};mov x0,{layout};{test};bl @0x1593c40')
 def lookup(layout,key):
  return lines(f'{name(key) if len(key)==2 else address(key)};mov x0,{layout};bl @0x1592960')
+c+=lines('cmp w23,#4;b.eq {silent};sub sp,sp,#0x60;movi d0,#0;add x0,sp,#0x10;bl @0x10c830;cmp w23,#2;b.eq {cancelcue};cmp w23,#1;b.ne {cursorcue};ldrb w9,[x21,#0xf3];cbz w9,{applycue}')
+for tag,sound in [('decidecue','Decide_M'),('cancelcue','Cancel_M'),('cursorcue','Cursor_Menu'),('applycue','Costume_Change')]:
+ c+=[L(tag)]+lines(address('SE_SYS_'+sound)+';b {playcue}')
+c+=[L('playcue')]+lines('mov x0,x1;movi d0,#0;fmov s1,#1.0;mov x8,sp;add x2,sp,#0x10;mov w4,#0x10001;mov w3,wzr;mov w5,wzr;bl @0xff2d0;add x0,sp,#0x10;bl @0x10cff0;add sp,sp,#0x60')+[L('silent')]
 c+=lines('sub sp,sp,#0x20;add x22,x20,#0x350;ldrb w24,[x21,#0xf3]')
+c+=lines('add x8,x20,#0x400;cmp x8,x21;b.eq {invpaint}')
 c+=show('x22','K0','cmp w24,#0;cset w2,eq')
 for key in ['F0','M0','D0']:
  c+=show('x22',key,'cmp w24,#128;cset w2,hs' if key=='D0' else 'cmp w24,#0;cset w2,ne')
@@ -89,28 +97,48 @@ c+=[L('stats')]+lookup('x23','L_Status')+['mov x23,x0']
 for key,target in [('L_BattleStatus',0x15bffe0),('L_BasicStatus',0x15b9dd0)]:
  c+=lookup('x23',key)+lines(f'mov x1,x24;bl @{target:#x}')
 c+=lines('ldrb w24,[x21,#0xf3]')
+c+=['b {menuonly}',L('invpaint')]
+for key in ['M0','D0']:
+ c+=show('x22',key,'cmp w24,#128;cset w2,hs' if key=='D0' else 'cmp w24,#0;cset w2,ne')
+c+=lines('cbz w24,{donepaint};cmp w24,#128;b.hs {dialog}')
 c+=[L('menuonly')]+lookup('x22','M0')+['mov x23,x0']
-# The original per-person cycle sends 3 to 4 only if the unit has a
-# present look, and 4 to 5 only if an extra outfit is available.
-for v in [4,5]:
- c+=lines(f'mov w8,#{v-1};bl @0x149d850;mov w10,w1')
- c+=show('x23','R'+str(v),f'cmp w10,#{v};cset w2,eq')
-for v in [1,3,4,5]:
- c+=show('x23','F'+str(v),f'cmp w24,#{v};cset w2,eq')
-c+=['b {donepaint}',L('dialog')]+lookup('x22','D0')+['mov x23,x0']
-for v in [1,3,4,5]:
- c+=show('x23','D'+str(v),f'cmp w24,#{v+128};cset w2,eq')
+for prefix in ['R','D']:
+ if prefix=='D':c+=['b {donepaint}',L('dialog')]+lookup('x22','D0')+['mov x23,x0']
+ for n in [1,3,4,5,6,7,8,9]:
+  c+=show('x23',prefix+str(n),f'and w10,w24,#15;cmp w10,#{n};cset w2,eq')
+ for n in range(5):
+  c+=show('x23','A'+str(n),f'and w10,w24,#0x70;cmp w10,#{16*n};cset w2,eq')
 c+=[L('donepaint'),'add sp,sp,#0x20']
-c+=lines('bl @0x14962a0;b {end}')+[L('fail'),'mov w0,#0',L('end')]+lines('ldp x23,x24,[sp,#0x30];ldp x21,x22,[sp,#0x20];ldp x19,x20,[sp,#0x10];ldp x29,x30,[sp],#0x40;ret')
+# Opening already plays the class menu cue at 16eb194. Other edges bypass
+# the usual menu handler. Mirror its sound parameter constructor and cleanup.
+
+
+c+=lines('add x8,x20,#0x400;cmp x8,x21;b.eq {endinput};bl @0x14962a0;b {end}')+[L('fail'),'mov w0,#0',L('end')]+lines('ldp x23,x24,[sp,#0x30];ldp x21,x22,[sp,#0x20];ldp x19,x20,[sp,#0x10];ldp x29,x30,[sp],#0x40;ret')
 # Preview only for the selected person, never while story events are running.
 for tag in ['mv','ft']:
  if tag=='mv':c+=entry(0x7effa8,'add x1,x24,#0x570',tag)
  else:c+=[L(tag)]
  c+=lines(scene+f'cbz x12,{{{tag}off}};ldrb w13,[x12,#0xf3];and w13,w13,#0x7f;cbz w13,{{{tag}off}};adrp x14,0x2273000;ldr x14,[x14,#0x900];cbnz x14,{{{tag}off}};ldr x14,[x19,#0x18];ldr w14,[x14,#0x570];ldr w12,[x12,#0xf4];cmp w14,w12;b.ne {{{tag}off}}')
- if tag=='mv':c+=lines('cmp w13,#1;mov w8,#1;cinc w8,w8,ne;b @0x7effbc')+[L('mvoff'),'add x1,x24,#0x570','b @0x7effac']
- else:c+=['str w13,[sp,#0x10]',L('ftoff'),'adrp x8,0x2273000']
-# A gap-chain branch can follow FTv, and remains in place.
+ if tag=='mv':c+=lines('and w13,w13,#15;cmp w13,#1;mov w8,#1;cinc w8,w8,ne;b @0x7effbc')+[L('mvoff'),'add x1,x24,#0x570','b @0x7effac']
+ else:c+=['str w13,[sp,#0x10]',L('ftoff')]
+from fwsw import mov64,fnv
+ak,=[a for a in oc if word(a)==asm('stp x29,x30,[sp,#-0x40]!')]
+c+=lines('adrp x8,0x2273000;ldr x8,[x8,#0x900];cbnz x8,{resumetags}')
+for kind,shift,tags in [('bodytag',0,['IID_衣装A_ソレル系','IID_衣装B_アガルタ系','IID_衣装C_ハルハリ系','IID_衣装D_戦士系']),('eartag',4,['IID_耳A_垂れ耳','IID_耳B_バイソン','IID_耳C_イヌ','IID_耳D_ウサギ'])]:
+ c+=lines(f'ldr w9,[sp,#0x10];ubfx w9,w9,#{shift},#4')
+ for i,k in enumerate(tags):
+  c+=[f'cmp w9,#{i+(1 if shift else 6)}','b.ne {'+kind+str(i)+'}']+mov64(1,fnv(k))+[f'bl @{ak:#x}']+mov64(1,fnv('獣耳装備' if shift else '特別衣装'))+[f'bl @{ak:#x}','b {'+kind+'end}',L(kind+str(i))]
+ c+=[L(kind+'end')]
+c+=lines('ldr w9,[sp,#0x10];and w9,w9,#15;str w9,[sp,#0x10]')+[L('resumetags'),'adrp x8,0x2273000']
 c+=['b @%#x'%(ftv+4)]
+mv=dst(0x7effb8)
+assert mv in oc and word(mv)==asm('ldrb w8,[x0,#0x20]')
+c+=[L('savedmv')]+lines('ldrb w8,[x0,#0x20];and w8,w8,#15;cmp w8,#3;mov w9,#2;csel w8,w9,w8,hs;b @0x7effbc')
+# A gap-chain branch can follow FTv, and remains in place.
+import preview12_inventory
+c+=preview12_inventory.install(entry,L,lines,address)
+import preview12_blessing
+c+=preview12_blessing.install(L,lines,entry,word,hooks,b,fnv,mov64)
 # Use only verified padding after a terminating instruction, as in duel_code.
 import numpy as np
 G=make_gaps2(gapasm)(0,0)
@@ -138,9 +166,10 @@ for left,a in enumerate(G.G):
 else:raise ValueError(('No contiguous branch window',len(c),len(G.G)))
 labels,code=G.assemble(c)
 for a,k in hooks.items():code[a]=b(a,labels[k],k=='open')
+code[mv]=b(mv,labels['savedmv'])
 code[ftv]=b(ftv,labels['ft'])
 code[0x149d874]=asm('ret')
-assert set(code)&set(r)=={ftv}
+assert set(code)&set(r)=={ftv,mv,0x729240}
 for a,w in code.items():r[a]=struct.pack('<I',w)
 buf=b'IPS32'+b''.join(struct.pack('>IH',a+256,len(v))+v for a,v in sorted(r.items()))+b'EEOF'
 dest=out/'Mods/exefs'/path.name

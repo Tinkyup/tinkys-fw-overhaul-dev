@@ -14965,3 +14965,35 @@ combinations checked against the tables. Untested in game.
   on cancel or apply. No IPS change. Backup deliver195/preview12/before-gate.
 - Run bash p1rec/package_preview12.sh. Check serialized pane ancestry
   and the preview state tests. In-game rendering pending.
+
+### 2026-12-18 — Inventory Change Look and P2 selector preview (131072 only)
+- Trace 1.2 SubDressUpMenuItem creation at 1806d18, label at 1807de0,
+  press at 1807eb0 and preview at 180d2a0. preview12_inventory.py
+  marks the 17e2328 caller, extends UnitSubMenu by 16 bytes and appends
+  Change Look after Assign at 17e6f3c. Only the marked item redirects
+  Arts name/enable/press. Inventory edits the selected unit over the roster.
+  The standalone 1.2 3D scene is not ported. Use Class Change for live 3D.
+- preview12.py and preview12_layout.py use short message aliases, button
+  cues, left/right body and up/down headgear, A twice to save, B to back out.
+  preview12_data.py imports 230 conditional main AssetTable rows including
+  two fallbacks, preserving the unit's three masks, plus 132 model files.
+  variants.csv reports build codes and native patterns (# resolved by game).
+- Run bash p1rec/package_preview12.sh after the usual WIP. Rebuild from
+  onepack, then data, IPS, layouts and localized messages, then tests.
+  Preview overlay and written.json in deliver195/preview12, backups there
+  in before-feedback, before-p2 and oc-before-complete. OC-only experiment.
+  test_preview12.py passes 874 cycles plus Inventory construction, state,
+  owner, sounds and Arts checks. Rendering and audio untested in game.
+
+### 2026-12-18 — P2 personal skills and Blessing command in same preview
+- preview12_data.py appends the three join passives and their dependency,
+  retaining the mod personals. preview12_blessing.py adds the command
+  for the six MIR owners with effects. Fortuna's rewind is separate.
+  Hooks at 1a33b80 / 1a336c8 route to 1890ed0, action 15, label 26.
+  FW_BlessingMap resets via the existing 729240 hook. Free command
+  skips payment at 763c08. Ordinary menu uses the recruited P2 gods'
+  half-price rule. The command blocks any already active blessing.
+- Same build, backups and preview scope above. test_blessing12.py runs
+  the native callback with simulated game records. All six pass eligibility,
+  action, price and reuse checks. Untested in game including existing saves,
+  effect playback, turn reset and interactions with other blessing mods.

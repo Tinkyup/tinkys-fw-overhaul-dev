@@ -15,6 +15,11 @@ def write(path,d):
  assert msbtx.raw(str(path))==d
 def original(rel):
  return src/rel if (src/rel).exists() else v/rel
+aliases={k:'MID_FWLook'+str(i) for i,k in enumerate(
+ ['MID_KeyHelp_EquipPreview','MID_EquipPreview_Confirm','MID_EquipPreview_Asset','MID_EquipPreview_Costume',
+  *('MID_EquipPreview_'+v for v in keys.values())])}
+aliases['MID_EquipPreview_HeadGear']='MID_FWH'
+aliases['MID_EquipPreview_Costume_Default']='MID_FWN'
 def messages():
  for table,count in [('System',16),('Tutorial',8)]:
   files=sorted((p/'Msg').glob('*/'+table+'.msbt.zst'))
@@ -28,6 +33,12 @@ def messages():
    assert len(changes)==count and all(t.strip(bytes(1)) for t in changes.values()),(rel,changes.keys())
    if table=='System':
     changes['MID_KeyHelp_Costume']=changes['MID_KeyHelp_EquipPreview']
+    item,_=msbtx.load(str(f.with_name('Item.msbt.zst')))
+    for n in range(1,9):
+     changes['MID_FWItem'+str(n)]=item.texts[item.labels['MIID_Extra0'+str(n)]]
+     assert changes['MID_FWItem'+str(n)].strip(bytes(1))
+    for key,alias in aliases.items():
+     changes[alias]=changes[key]
     for k,button in [('Decide',0xe0e0),('Cancel',0xe0e1)]:
      changes['MID_FW'+k]=chr(button).encode()+b'  '+native.texts[native.labels['MID_Menu_'+k]]
    for k,t in changes.items():
@@ -87,7 +98,10 @@ def visible(q,on):
  return q
 def label(q,key,size=25):
  assert q[:4]==b'txt1' and struct.unpack_from('<I',q,100)[0]==168
- q=q[:168]+key.encode()+b'\0'
+ key=aliases.get(key,key)
+ q=visible(q[:168],True)+key.encode()+b'\0'
+ q[84:88]=bytes(4)
+ q[94]=0
  q+=bytes(-len(q)%4)
  struct.pack_into('<I',q,128,168)
  struct.pack_into('<ff',q,112,size*.8,size)
@@ -158,13 +172,16 @@ def layout():
  create('FWInventory',tab,[caption(tab,'Heading','MID_SysMenu_Inventory',0,0,450,40,29)])
  # Reuse native window materials, tabs and cursor. The old program owns
  # per-person outfit IDs, so only choices returned by its cycle are shown.
- for vnum,suffix in keys.items():
-  value='MID_EquipPreview_'+suffix
-  tabname='FWTab'+str(vnum)
-  create(tabname,tab,[section(tab,'Bg'),caption(tab,'T_Txt',value,0,1,382,36,29)])
-  rowname='FWRow'+str(vnum)
-  create(rowname,row,[section(row,'Frm'),
-    caption(row,'T_Txt','MID_EquipPreview_'+('Costume' if vnum==1 else 'Asset'),82,0,150,36,25),
+ options={'R'+str(k):'MID_EquipPreview_'+v for k,v in keys.items()}
+ options.update({'R'+str(i+5):'MID_FWItem'+str(i+4) for i in range(1,5)})
+ options.update({'A'+str(i):'MID_FWItem'+str(i) for i in range(1,5)})
+ options['A0']='MID_EquipPreview_Costume_Default'
+ for code,value in options.items():
+  tabname='FWTab'+code
+  create(tabname,tab,[section(tab,'Bg'),caption(tab,'T_Txt',value,0,1,390,36,26)])
+  category='HeadGear' if code[0]=='A' else ('Asset' if code in ('R3','R4') else 'Costume' if code=='R1' else 'Dress')
+  create('FWRow'+code,row,[section(row,'Frm'),
+    caption(row,'T_Txt','MID_EquipPreview_'+category,82,0,150,36,23),
     part(section(row,'L_Change'),tabname)])
  for k in ['Decide','Cancel']:
   create('FW'+k,btn,[pos(section(btn,'Wdw'),-150,0,300,54),
@@ -173,21 +190,27 @@ def layout():
  title=label(section(menu,'T_Help'),'MID_KeyHelp_EquipPreview',32)
  title[9]=0;title[92]=0
  items.append(pos(title,0,-44,650,42))
- for i,n in enumerate(keys):
-  y=-98-48*i
-  items.append(link('R'+str(n),'FWRow'+str(n),-346,y))
-  items.extend([visible(pos(rename(section(menu,'N_Menu'),'F'+str(n)),0,y),False),begin,
-    pos(section(menu,'L_Cursor') if not i else rename(section(menu,'L_Cursor'),'Cursor'+str(n)),-360,15),
-    pos(rename(section(tab,'L_ArrowL'),'Prev'+str(n)),-142,0),
-    pos(rename(section(tab,'L_ArrowR'),'Next'+str(n)),278,0),end])
+ for code in options:
+  items.append(visible(link(code,'FWRow'+code,-346,-185 if code[0]=='A' else -108),False))
+ for i,y in enumerate([-108,-185]):
+  for side,x in [('L',-142),('R',278)]:
+   q=pos(rename(section(tab,'L_Arrow'+side),side+str(i)),x,y)
+   if i:struct.pack_into('<f',q,64,90)
+   items.append(q)
  items.extend([link('Cancel','FWCancel',-168,-301),link('Decide','FWDecide',168,-301)])
  create('FWMenu',menu,items)
  # Use the native preview dialog, with the pending look and actual button icons.
  q=label(section(dialog,'T_Text'),'MID_EquipPreview_Confirm',32)
  dialogparts=[pos(section(dialog,'Wdw'),0,0,940,334),pos(q,0,92,890,68),
   pos(section(dialog,'ContentsLine_T'),0,46),pos(section(dialog,'ContentsLine_B'),0,-40)]
- for n in keys:dialogparts.append(visible(link('D'+str(n),'FWTab'+str(n),0,3),False))
+ for code in options:
+  dialogparts.append(visible(link(code.replace('R','D'),'FWTab'+code,0,-18 if code[0]=='A' else 23),False))
  create('FWConfirm',dialog,dialogparts+[link('Back','FWCancel',-169,-97),link('Apply','FWDecide',169,-97)])
+ name='blyt/Common_SubMenu.bflyt'
+ z=old[name];seq=parts(z)
+ last=max(i for i,q in enumerate(seq) if q[:4]==b'pae1')
+ seq[last:last]=[visible(link('M0','FWMenu',0,80),False),visible(link('D0','FWConfirm',0,-84),False)]
+ old[name]=finish(z,seq)
  # All parts must be resolvable from common resources.
  names=set(old)|set(unpack(msbtx.raw(str(original('Layout/Common.arc.zst')))))
  for n,z in old.items():

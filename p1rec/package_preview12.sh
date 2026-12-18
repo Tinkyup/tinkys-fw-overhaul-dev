@@ -7,10 +7,12 @@ ver=$(grep -m1 -oP 'Version: \K[0-9.]+[a-z]*' "out143/$title/README.md")
 orig="deliver195/Tinkys FW Overhaul v$ver wip.zip"
 test -s "$orig"
 cmp out143/$title/Mods/exefs/DB93*.ips onepack/$title/Mods/exefs/DB93*.ips
+python3 -B p1rec/preview12_data.py
 python3 -B p1rec/preview12.py
 python3 -B p1rec/preview12_layout.py
 export LD_LIBRARY_PATH="$PWD/deliver195/arm-test/root/usr/lib/x86_64-linux-gnu"
 python3 -IB p1rec/test_preview12.py
+python3 -IB p1rec/test_blessing12.py
 stage=$(mktemp -d deliver195/preview12/build.XXXXXX)
 mkdir "$stage/$title"
 cp -r deliver195/preview12/Mods "$stage/$title/"
@@ -20,7 +22,7 @@ cp "$orig" "$stage/test.zip"
 cp "out143/$title/CHANGES.md" "$stage/$title/"
 {
  echo '# Outfit preview test for update 131072'
- echo 'In Class Change or the exam screen, press Change Look. Browse with the directional buttons. Press A to review, then A to apply. B returns to browsing or discards the preview. The usual class controls return when you close the preview.'
+ echo 'In Class Change or the exam screen, press Change Look. Inventory also has Change Look under Assign. Left/right cycles outfits and up/down cycles ears. Use Class Change to see the 3D preview. Press A to review, then A to apply. B returns to browsing or discards the preview. The usual class controls return when you close the preview.'
  echo
  cat "onepack/$title/README.md"
 } > "$stage/$title/README.md"
