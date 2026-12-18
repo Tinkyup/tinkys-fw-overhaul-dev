@@ -15010,3 +15010,12 @@ combinations checked against the tables. Untested in game.
   generates the preview overlay and written.json. test_preview12.py checks
   24-bit key uniqueness, focus wrapping, active values, confirm and cancel.
   874 simulated cycles pass. Layout and controls untested in game.
+
+### 2026-12-18 — Agarthan Uniform palette
+- preview12_agarthan.py runs after preview12_data.py in package_preview12.sh.
+  Build the eight CD_192/193 bodies from original P2 inputs. DressEM lacked
+  CM. Use Dress_ColorMaskEM with the existing EM and new green (secondary,
+  red panels) and blue (tertiary, light purple) mask channels. Re-encode
+  changed BC blocks and CM mip chains. Verify EM/MU/NM unchanged and
+  decode CM to test channel coverage. Backup as above in before-rows.
+  Material and emission appearance untested in game.
