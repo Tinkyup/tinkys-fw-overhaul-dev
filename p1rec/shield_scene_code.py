@@ -139,25 +139,34 @@ BACK = 4.5
 RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp s25,#0.0', 'b.le {RT1}', 'fneg s26,s26', ('L', 'RT1'),
        'fmul s27,s16,s22', 'fmadd s27,s17,s23,s27', 'fmul s27,s27,s26', 'fmov s28,#%s' % ARC, 'fcmp s27,#0.0', 'b.le {RT2}', 'fneg s28,s28', ('L', 'RT2'),
        'adrp x9,%#x' % (ARCG & ~0xfff), 'str s28,[x9,#%#x]' % (ARCG & 0xfff)]   # s16/s17 = d (ally - guard), s22/s23 = u; out: s26 = S, ARCG
-# 2026-12-14 night (owner: "is it possible to not show OTHER UNITS on the map (other than the guarding and guarded units) during guard?").
-#  Read: the game's command battle hides the map with 0x110CF60(1) (from 0x110D9C0): every unit of 0x6EC490(0xF) / the army lists gets
-#  [[unit+0xE8]+0x120] = 0 (except [info+0x100]) and the nodes in [unit+0xF0 .. +0xF8) get 0, then [[0x2243630]+0x4B8] bit 2 is set;
-#  0x110CF60(0) (from 0x110CE70, which HZ already calls when a marked scene ends) sets them all back to 1 and clears the bit. HIDEW
-#  (called by MPL when the guard's pre-place starts): the same for every unit of the four army lists whose node is not the node of a
-#  scene character (slots 0-3, [[char+0x58]+8]); scene characters are not touched; then bit 2, so HZ's existing call restores them.
-HIDEW = [('L', 'HIDEW'), 'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{HWr}']
+# Only the full command camera owns map-wide visibility. Simple combat can
+# run MPL without the paired zoom-out. Require native hide (110CF60), mode 3
+# (110D9F4) and a scene eligible for the HZ exit (10F53EC..10F5490).
+# Never manufacture the native hide bit. Keep movement and block placement
+# independent of whether this display pass runs.
+chk(0x110cf84, 'ldrb w8, [x19, #0x4b8]')
+chk(0x110d9d8, 'bl #0x110cf60')
+chk(0x10f5464, 'mov w9, #0x2040')
+CAMERA_HIDE = ['adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{MapOnly}',
+         'ldrb w9,[x9,#0x4b8]', 'tst w9,#4', 'b.eq {MapOnly}',
+         'adrp x9,0x2219000', 'ldr w9,[x9,#0x380]', 'cmp w9,#3', 'b.ne {MapOnly}', 'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{MapOnly}',
+         'ldr x10,[x9,#8]', 'cbz x10,{MapOnly}', 'bl {HIDEW}', ('L','MapOnly')]
+HIDEW = [('L','HIDEW'), 'ldr w10,[x10,#0x70]',
+         'mov w11,#0x21c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
 for _k in range(4):
     HIDEW += ['ldr x%d,[x9,#%#x]' % (_k + 1, 0x28 + 0x18 * _k), 'cbz x%d,{HN%d}' % (_k + 1, _k), 'ldr x%d,[x%d,#0x58]' % (_k + 1, _k + 1), 'cbz x%d,{HN%d}' % (_k + 1, _k),
               'ldr x%d,[x%d,#8]' % (_k + 1, _k + 1), ('L', 'HN%d' % _k)]
 HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9,#0x38]', 'cbz x9,{HWr}',
           'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
           ('L', 'HWA'), 'ldr x11,[x9]', 'add x9,x9,#0x18',
-          ('L', 'HWU'), 'cbz x11,{HWN}', 'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {HWX}', 'cmp x12,x2', 'b.eq {HWX}',
+          ('L', 'HWU'), 'cbz x11,{HWN}',
+          'ldr x12,[x11,#8]', 'cbz x12,{HWnode}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
+          ('L','HWnode'), 'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {HWX}', 'cmp x12,x2', 'b.eq {HWX}',
           'cmp x12,x3', 'b.eq {HWX}', 'cmp x12,x4', 'b.eq {HWX}', 'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
           ('L', 'HWS'), 'cmp x5,x6', 'b.hs {HWX}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
           ('L', 'HWX'), 'ldr x11,[x11,#0x1b0]', 'b {HWU}',
           ('L', 'HWN'), 'subs w10,w10,#1', 'b.ne {HWA}',
-          'adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{HWr}', 'ldr w10,[x9,#0x4b8]', 'orr w10,w10,#4', 'str w10,[x9,#0x4b8]', ('L', 'HWr'), 'ret']
+          ('L', 'HWr'), 'ret']
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
 CNT3 = 0x22b3de4   # --log guard-line counter (PIN + 0x24, free; log builds only)
 CNT = 0x22b3f70   # --log frame counter for FWA (2026-12-13: moved, ARCG + 0x18 is the ally's slide offset now; log builds only)
@@ -429,7 +438,7 @@ C2 = [('L', 'MPL')] + LG('E', ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x
       # block point and lateral camera offset. Only the ally steps farther.
       'mov x15,x10', 'bl {GuardGap}','fmul s20,s22,s18', 'fmul s21,s23,s18',
       'fmsub s20,s26,s23,s20', 'fmadd s21,s26,s22,s21',
-      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + WALK('f', False, SETF) + ['bl {HIDEW}',
+      'ldp s16,s17,[x15,#0x28]', 'adrp x9,%#x' % (PIN & ~0xfff), 'add x9,x9,#%#x' % (PIN & 0xfff), 'stp s16,s17,[x9]', 'stp s16,s17,[x9,#0x18]', 'str x15,[x9,#8]', 'stp s20,s21,[x9,#0x10]'] + LG('F', ['ldr w10,[x12,#0x28]', 'ldr w11,[x12,#0x2c]', 'mov x12,x16', 'mov x13,x15']) + LG('P', ['ldr w10,[x16,#0x28]', 'ldr w11,[x16,#0x2c]', 'ldr w12,[x15,#0x28]', 'ldr w13,[x15,#0x2c]']) + CAMERA_HIDE + [
       # Side-on adjacent attacks can cut directly to impact. Use the final
       # block on the first update. s27 = signed dot product from RTE.
       'fmov s17,#6.0','fcmp s24,s17','b.hi {RunOpening}',
@@ -683,5 +692,5 @@ RECS.update(new)
 sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]
 assert not _hit, ('records on ObeliskChamber sites', _hit)
-publish(BP, cur, RECS, WR, new)
+publish(BP, cur, RECS, WR, new, visibility={'HIDEW': labels6['HIDEW'], 'HZ': labels['HZ']})
 print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS', 'HW', 'HP0', 'HD', 'HC', 'HM', 'HQ')}, 'words', len(code))

@@ -14864,3 +14864,18 @@ Built with bash package.sh release from p1rec. Four format checks, 38 folders,
 OC sites, combat checks and ZIP integrity passed. Compared 1,555 files with
 the last 2.0.1 WIP. Only README.md and CHANGES.md differ. No new in-game tests.
 ZIP SHA256 c4b9f2bfb5c0693d9037671b089e8bd6e2675ccc2e10300ba35cb60b5dc0a0f0.
+
+## 2026-12-17 — Simple Animations and Protect (local WIP)
+
+Backup 968682ff and deliver195/simple202/before.ips. Run shield_scene_code.py,
+skill_limit_code.py, skill_limit_code.py --check and combat_check.py.
+bak_shieldscene/written.json owns the IPS records. visibility.json lists
+the HIDEW and HZ entries. Previously MPL set bit 27 on all armies and
+hid nonparticipants independently of the full combat opener. HIDEW even
+set the game's hide flag. Require the native hide bit (110CF84), display
+mode 3 (110D9F4) and a compatible exit (10F53EC and 10F5460) before
+either army-wide operation. Keep native flag ownership and guard placement.
+Offline ARM64 fixture reproduced the bystander loss in map mode on 2.0.2.
+Both guard slots passed the new map and full camera cases. The 96 current
+melee placement cases and ranged checks passed. Untested in game. See
+p1rec/simple_animations.md for the command audit and remaining tests.
