@@ -61,7 +61,7 @@ def intercept(u,pc,*args):
  elif pc==0x1593c40:
   key=readname()
   parent=layouts[x(0)]
-  assert key in ['K0','F0','M0','D0'] if parent=='host' else key[0]=='A' or key[0]==parent[0].replace('M','R')
+  assert key in ['K0','F0','M0','D0'] if parent=='host' else key[0] in 'AC' or key[0]==parent[0].replace('M','R')
   if parent!='host':key=parent+key
   (visible.add if x(2) else visible.discard)(key)
  else:x(0,1)
@@ -84,24 +84,33 @@ def openpreview():
  bound.clear();x(20,menu);run(0x16eb178,0x16eb17c);assert x(0)==1 and bound==binders,bound
 t=SK(root/'out143/04007EF01F8AE000/Mods/romfs/GameData/Person.bin')
 for j in range(6):put(unit+0x33c+8*j,j%3,2)
-num=0
+num=0;owners=set()
 for pid in list(t.rows):
  if not pid or not pid.startswith('PID_') or not t.get(pid,3)&1:continue
  h=fnv('衣装_'+pid[4:]);put(ext+0x570,h)
+ assert h&0xffffff not in owners;owners.add(h&0xffffff)
  choices=[1,3]+[4]*(pid in P3_PIDS)+[5]*(pid in PIDS)+[6,7,8,9]
  for saved in [None,0,2,*choices]:
   put(val+32,saved or 0,1);writes.clear();openpreview()
   first=saved if saved in choices else 1
-  for ear in [1,2,3,4,0]:use(32768);check(first+16*ear)
-  use(8192);check(first+64);use(32768)
-  check(first);idx=choices.index(first)
-  for step in [-1,1]:
-   for j in range(len(choices)):
-    use(4096 if step<0 else 16384);idx=(idx+step)%len(choices);check(choices[idx])
+  base=first if first<6 else 1
+  def focus(row):
+   assert visible&{'M0C0','M0C1','M0C2'}=={'M0C'+str(row)},visible
+  focus(0)
+  for ear in [1,2,3,4,0]:use(16384);check(first+16*ear)
+  use(4096);check(first+64);use(16384)
+  use(32768);focus(1)
+  for row,subset in [(1,[base,6,7,8,9]),(2,[n for n in choices if n<6])]:
+   idx=subset.index(first if row==1 else base)
+   for step in [-1,1]:
+    for j in range(len(subset)):
+     use(4096 if step<0 else 16384);idx=(idx+step)%len(subset);check(subset[idx]);focus(row)
+   use(32768);focus((row+1)%3)
   use(2);check(0);assert not writes
-  openpreview();use(1);check(first+128);assert not writes
+  openpreview();use(1024);check(first+128);assert not writes
   use(16384);check(first+128);use(2);check(first);assert not writes
-  use(16384);check(choices[(choices.index(first)+1)%len(choices)])
+  use(8192);focus(2);use(32768);focus(0)
+  use(16384);check(first+16)
   use(4096);check(first);use(1);use(1);check(0);assert writes==[first]
   num+=1
 assert num>=810
@@ -143,7 +152,7 @@ assert bytes(emu.mem_read(x(0),20))==b'MID_KeyHelp_Costume\0'
 saved=0x29;put(val+32,saved,1);writes.clear()
 x(0,item);run(0x17e7954,0x17e7a88)
 assert get(menu+0x4f3,1)==saved and 'M0R9' in visible and 'M0A2' in visible
-use(16384);use(32768);use(1);use(1)
+use(16384);use(32768);use(16384);use(1);use(1)
 assert writes==[0x31] and get(menu+0x4f3,1)==0
 put(item+0x99,0,1);x(0,item);run(0x17e7954,0x17e7958)
 print('inventory selection, accessory, save, Arts passthrough passed')

@@ -22,7 +22,7 @@ cp "$orig" "$stage/test.zip"
 cp "out143/$title/CHANGES.md" "$stage/$title/"
 {
  echo '# Outfit preview test for update 131072'
- echo 'In Class Change or the exam screen, press Change Look. Inventory also has Change Look under Assign. Left/right cycles outfits and up/down cycles ears. Use Class Change to see the 3D preview. Press A to review, then A to apply. B returns to browsing or discards the preview. The usual class controls return when you close the preview.'
+ echo 'In Class Change or the exam screen, press Change Look. Inventory also has Change Look under Assign. Up/down selects Accessories, Extra or Basic. Left/right changes the focused row. Choosing a Basic look clears the Extra override. Cosmetics use no inventory slots. Use Class Change to see the 3D preview. Press A to review, then A to apply. B returns to browsing or discards the preview. The usual class controls return when you close the preview.'
  echo
  cat "onepack/$title/README.md"
 } > "$stage/$title/README.md"

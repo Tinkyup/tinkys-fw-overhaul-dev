@@ -14997,3 +14997,16 @@ combinations checked against the tables. Untested in game.
   the native callback with simulated game records. All six pass eligibility,
   action, price and reuse checks. Untested in game including existing saves,
   effect playback, turn reset and interactions with other blessing mods.
+
+### 2026-12-18 — P2 preview focus and navigation
+- Native reference: TUT_Hub_EquipPreview_002 / DLC_002 and 1812634..1812ad4.
+  preview12_layout.py uses 48-unit pitch, one cursor with unrotated
+  arrows on the selected row, and a compact confirm button. preview12.py
+  stores focus and underlying Basic in f7. Up/down selects Accessories,
+  Extra or Basic. Left/right edits. Changing Basic clears Extra. Plus or A
+  opens review. Cosmetics are independent of inventory by owner request.
+  Past/Present are Basic choices. Existing class header and 3D host remain.
+- Backup deliver195/preview12/before-rows. bash p1rec/package_preview12.sh
+  generates the preview overlay and written.json. test_preview12.py checks
+  24-bit key uniqueness, focus wrapping, active values, confirm and cancel.
+  874 simulated cycles pass. Layout and controls untested in game.

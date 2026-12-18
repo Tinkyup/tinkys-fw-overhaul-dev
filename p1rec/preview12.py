@@ -37,7 +37,7 @@ hooks={}
 def entry(addr,op,name):
  hook(addr,op);hooks[addr]=name;return [L(name)]
 # Examiner owns f0, f1, f2, then alignment space before the pointer at f8.
-# f3 holds the temporary value, f4..f7 the unique low word of the outfit key.
+# f3 holds the temporary value, f4..f6 the unique low 24 bits of the outfit key. f7 packs basic and focus.
 scene='adrp x12,0x2289000; ldr x12,[x12,#0x410];'
 c=entry(0x1497ec4,'sturh wzr,[x21,#0xf1]','init')+lines('sturh wzr,[x21,#0xf1]; strb wzr,[x21,#0xf3]; str wzr,[x21,#0xf4]; b @0x1497ec8')
 # Only the class menu's original enabled Outfit action opens a preview.
@@ -53,17 +53,21 @@ c+=[L('refresh')]+lines('mov x20,x0; b @0x149d880')
 hook(0x149d874,'ldr x8,[x19,#0x18]')
 # Vtable 20c98a8, ClassChangeJobMenu. Read pressed edges, never held input.
 c+=entry(0x171391c,'ldr x8,[x22]','input')+lines('ldr x8,[x22];ldr x9,[x19];adrp x10,0x20c9000;add x10,x10,#0x8a8;cmp x9,x10;b.eq {classinput};adrp x10,0x2112000;add x10,x10,#0x518;cmp x9,x10;b.ne {normal};add x12,x19,#0x400;b {readstate}')+[L('classinput')]+lines(scene)+[L('readstate')]+lines(
- 'cbz x12,{normal};ldrb w10,[x12,#0xf3];cbz w10,{normal};ldr w9,[x8,#0x3b8];mov x0,x19;mov w1,#2;tst w9,#2;b.ne {use};mov w1,#1;tst w9,#1;b.ne {use};mov w1,#3;tst w9,#0x1000;b.ne {use};mov w1,#5;tst w9,#0x2000;b.ne {use};mov w1,#6;tst w9,#0x8000;b.ne {use};mov w1,#0;tst w9,#0x4000;b.ne {use};tst w9,#0x80;b.ne {use};b @0x1713f3c')
+ 'cbz x12,{normal};ldrb w10,[x12,#0xf3];cbz w10,{normal};ldr w9,[x8,#0x3b8];mov x0,x19;mov w1,#2;tst w9,#2;b.ne {use};mov w1,#1;tst w9,#1;b.ne {use};tst w9,#0x400;b.ne {use};mov w1,#3;tst w9,#0x1000;b.ne {use};mov w1,#5;tst w9,#0x2000;b.ne {use};mov w1,#6;tst w9,#0x8000;b.ne {use};mov w1,#0;tst w9,#0x4000;b.ne {use};tst w9,#0x80;b.ne {use};b @0x1713f3c')
 c+=[L('normal'),'b @0x1713920',L('use'),'bl {select}','mov w20,#0xd','b @0x1713f30']
 c+=[L('select')]+lines('stp x29,x30,[sp,#-0x40]!;mov x29,sp;stp x19,x20,[sp,#0x10];stp x21,x22,[sp,#0x20];stp x23,x24,[sp,#0x30];mov x20,x0;mov w23,w1;ldr x9,[x20];adrp x10,0x2112000;add x10,x10,#0x518;cmp x9,x10;b.ne {classowner};add x21,x20,#0x400;ldr x8,[x20,#0x470];cbz x8,{fail};ldr x19,[x8,#0x188];b {owner}')+[L('classowner')]+lines(scene+
- 'mov x21,x12;cbz x21,{fail};adrp x10,0x2234000;ldr x10,[x10,#0x120];cbz x10,{clear};ldp x8,x9,[x10,#0x30];cmp x8,x9;b.eq {clear};ldr x8,[x8];cbz x8,{clear};ldr x9,[x20,#0x428];cbz x9,{clear};ldr x9,[x9,#0x188];ldr x19,[x8,#0x188];cmp x19,x9;b.ne {clear};')+[L('owner')]+lines('cbz x19,{clear};ldr x10,[x19,#0x18];ldr x11,[x10,#0x570];cbz x11,{clear};ldrb w8,[x21,#0xf3];cbz w8,{first};ldr w9,[x21,#0xf4];cmp w9,w11;b.ne {clear};cmp w8,#128;b.lo {pick};and w8,w8,#0x7f;cmp w23,#2;b.eq {undialog};cmp w23,#1;b.ne {endinput};add x0,x10,#0x570;mov w1,w8;bl @0x719980;b {clear}')
+ 'mov x21,x12;cbz x21,{fail};adrp x10,0x2234000;ldr x10,[x10,#0x120];cbz x10,{clear};ldp x8,x9,[x10,#0x30];cmp x8,x9;b.eq {clear};ldr x8,[x8];cbz x8,{clear};ldr x9,[x20,#0x428];cbz x9,{clear};ldr x9,[x9,#0x188];ldr x19,[x8,#0x188];cmp x19,x9;b.ne {clear};')+[L('owner')]+lines('cbz x19,{clear};ldr x10,[x19,#0x18];ldr x11,[x10,#0x570];cbz x11,{clear};ldrb w8,[x21,#0xf3];cbz w8,{first};ldr w9,[x21,#0xf4];eor w9,w9,w11;tst w9,#0xffffff;b.ne {clear};cmp w8,#128;b.lo {pick};and w8,w8,#0x7f;cmp w23,#2;b.eq {undialog};cmp w23,#1;b.ne {endinput};add x0,x10,#0x570;mov w1,w8;bl @0x719980;b {clear}')
 c+=[L('endinput'),'mov w0,#1','b {end}',L('pick')]+lines('cmp w23,#2;b.eq {clear};cmp w23,#1;b.ne {browse};orr w8,w8,#128')+[L('undialog')]+lines('strb w8,[x21,#0xf3];b {paint}')
 c+=[L('first')]+lines('cbnz w23,{clear};mov w23,#4;str w11,[x21,#0xf4];adrp x9,0x220a000;ldr x9,[x9,#0xb10];cbz x9,{fail};ldr x0,[x9,#0x30];add x1,x10,#0x570;bl @0x65cd00;mov w8,#0;cbz x0,{browse};ldrb w8,[x0,#0x20]')
-c+=[L('browse')]+lines('and w22,w8,#0x70;and w8,w8,#15;cmp w23,#5;b.lo {body};add w10,w22,#16;add w11,w22,#64;cmp w23,#6;csel w22,w10,w11,eq;cmp w22,#80;sub w10,w22,#80;csel w22,w10,w22,hs;mov w1,w8;b {next}')
-c+=[L('body')]+lines('cmp w23,#4;b.ne {step};mov w1,w8;cmp w8,#1;b.eq {next};cmp w8,#3;b.lo {default};cmp w8,#9;b.ls {next}')+[L('default'),'mov w1,#1','b {next}']
-c+=[L('step')]+lines('mov w24,#8;orr w22,w22,w8')+[L('loop')]+lines('mov w13,w8;cmp w8,#6;b.lo {oldcycle};add w1,w8,#1;cmp w8,#9;csinc w1,w1,wzr,ne;b {stepped}')
-c+=[L('oldcycle')]+lines('bl @0x149d850;cmp w1,#1;mov w10,#6;csel w1,w10,w1,eq')+[L('stepped')]+lines('cmp w23,#3;b.ne {next};and w10,w22,#15;cmp w1,w10;b.eq {prev};mov w8,w1;subs w24,w24,#1;b.ne {loop};b {clear}')
-c+=[L('prev'),'mov w1,w13',L('next'),'and w22,w22,#0x70','orr w1,w1,w22','strb w1,[x21,#0xf3]','b {paint}',L('clear'),'strb wzr,[x21,#0xf3]',L('paint')]
+# Upper nibble stores the remembered basic while an extra overrides it.
+c+=[L('browse')]+lines('and w22,w8,#0x70;and w8,w8,#15;cmp w23,#4;b.ne {move};mov w1,w8;cmp w8,#2;b.eq {default};cbz w8,{default};cmp w8,#9;b.ls {initial}')+[L('default'),'mov w1,#1',L('initial')]+lines('cmp w1,#6;mov w9,#1;csel w9,w9,w1,hs;lsl w9,w9,#4;strb w9,[x21,#0xf7];b {next}')
+c+=[L('move')]+lines('ldrb w9,[x21,#0xf7];and w10,w9,#15;cmp w23,#5;b.lo {edit};add w11,w10,#1;add w12,w10,#2;cmp w23,#6;csel w10,w11,w12,eq;cmp w10,#3;sub w11,w10,#3;csel w10,w11,w10,hs;bfi w9,w10,#0,#4;strb w9,[x21,#0xf7];b {paint}')
+c+=[L('edit')]+lines('cmp w10,#2;b.eq {basic};cbnz w10,{extra};add w10,w22,#16;add w11,w22,#64;cmp w23,#0;csel w22,w10,w11,eq;cmp w22,#80;sub w10,w22,#80;csel w22,w10,w22,hs;mov w1,w8;b {next}')
+c+=[L('extra')]+lines('lsr w9,w9,#4;cmp w8,#6;mov w10,#5;csel w8,w10,w8,lo;add w1,w8,#1;sub w11,w8,#1;cmp w23,#0;csel w1,w1,w11,eq;cmp w1,#4;mov w11,#9;csel w1,w11,w1,eq;cmp w1,#10;csel w1,w10,w1,eq;cmp w1,#5;csel w1,w9,w1,eq;b {next}')
+c+=[L('basic'),'lsr w8,w9,#4']
+c+=[L('step')]+lines('mov w24,#8;orr w22,w22,w8')+[L('loop')]+lines('mov w13,w8;b {oldcycle}')
+c+=[L('oldcycle')]+lines('bl @0x149d850')+[L('stepped')]+lines('cmp w23,#3;b.ne {setbasic};and w10,w22,#15;cmp w1,w10;b.eq {prev};mov w8,w1;subs w24,w24,#1;b.ne {loop};b {clear}')
+c+=[L('prev'),'mov w1,w13',L('setbasic'),'lsl w9,w1,#4','orr w9,w9,#2','strb w9,[x21,#0xf7]',L('next'),'and w22,w22,#0x70','orr w1,w1,w22','strb w1,[x21,#0xf3]','b {paint}',L('clear'),'strb wzr,[x21,#0xf3]',L('paint')]
 # Render the scene only on entry. Reuse 131072's native unit/stat binders.
 def address(s):
  a=bytes(mem).find(s.encode()+b'\0',0x1a46000)
@@ -104,8 +108,13 @@ c+=lines('cbz w24,{donepaint};cmp w24,#128;b.hs {dialog}')
 c+=[L('menuonly')]+lookup('x22','M0')+['mov x23,x0']
 for prefix in ['R','D']:
  if prefix=='D':c+=['b {donepaint}',L('dialog')]+lookup('x22','D0')+['mov x23,x0']
+ if prefix=='R':
+  for i in range(3):
+   c+=show('x23','C'+str(i),f'ldrb w10,[x21,#0xf7];and w10,w10,#15;cmp w10,#{i};cset w2,eq')
+  c+=show('x23','R0','and w10,w24,#15;cmp w10,#6;cset w2,lo')
  for n in [1,3,4,5,6,7,8,9]:
-  c+=show('x23',prefix+str(n),f'and w10,w24,#15;cmp w10,#{n};cset w2,eq')
+  read='ldrb w10,[x21,#0xf7];lsr w10,w10,#4' if prefix=='R' and n<6 else 'and w10,w24,#15'
+  c+=show('x23',prefix+str(n),f'{read};cmp w10,#{n};cset w2,eq')
  for n in range(5):
   c+=show('x23','A'+str(n),f'and w10,w24,#0x70;cmp w10,#{16*n};cset w2,eq')
 c+=[L('donepaint'),'add sp,sp,#0x20']
@@ -118,7 +127,7 @@ c+=lines('add x8,x20,#0x400;cmp x8,x21;b.eq {endinput};bl @0x14962a0;b {end}')+[
 for tag in ['mv','ft']:
  if tag=='mv':c+=entry(0x7effa8,'add x1,x24,#0x570',tag)
  else:c+=[L(tag)]
- c+=lines(scene+f'cbz x12,{{{tag}off}};ldrb w13,[x12,#0xf3];and w13,w13,#0x7f;cbz w13,{{{tag}off}};adrp x14,0x2273000;ldr x14,[x14,#0x900];cbnz x14,{{{tag}off}};ldr x14,[x19,#0x18];ldr w14,[x14,#0x570];ldr w12,[x12,#0xf4];cmp w14,w12;b.ne {{{tag}off}}')
+ c+=lines(scene+f'cbz x12,{{{tag}off}};ldrb w13,[x12,#0xf3];and w13,w13,#0x7f;cbz w13,{{{tag}off}};adrp x14,0x2273000;ldr x14,[x14,#0x900];cbnz x14,{{{tag}off}};ldr x14,[x19,#0x18];ldr w14,[x14,#0x570];ldr w12,[x12,#0xf4];eor w14,w14,w12;tst w14,#0xffffff;b.ne {{{tag}off}}')
  if tag=='mv':c+=lines('and w13,w13,#15;cmp w13,#1;mov w8,#1;cinc w8,w8,ne;b @0x7effbc')+[L('mvoff'),'add x1,x24,#0x570','b @0x7effac']
  else:c+=['str w13,[sp,#0x10]',L('ftoff')]
 from fwsw import mov64,fnv
