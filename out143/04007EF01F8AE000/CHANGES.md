@@ -15076,3 +15076,13 @@ combinations checked against the tables. Untested in game.
   bronze armor. Keep existing primary masks and add missing B inputs
   to the clothing material only. 26 variants, all mip levels.
 - No executable or game table changes. Untested in game.
+
+### 2026-12-18 — Quivers and Gladius sheath (preview)
+- p1rec/preview12_quivers.py after preview12_colors.py in
+  package_preview12.sh. All 21 W4 quiver models use Mat_Wep R0,
+  the same setter at 0x10A742C as the grips. Preserve the separate
+  arrow material on 054y and the 014 texture names on 018.
+- CD_119 and CD_z19 have the sheath on the dress atlas. Mask only
+  the teal panel to Mat_Dress R0 (0x10A73B0), keeping fittings and
+  ties. Backups in deliver195/preview12/before-quivers and before-gear.
+  Checked encoded masks and software renders. Untested in game.
