@@ -4,17 +4,18 @@ import bfresw as B
 from divine_armor_colour import dec,down,pad
 import numpy as np
 import copy,hashlib
-def encode(t):
+def encode(t,em):
  assert t.fmt==0x3406
  rgb=dec(t,0)[:t.h,:t.w,:3].astype(np.float32)
  r,g,b=rgb.transpose(2,0,1)
- # Reject neutral undersuit and deep purple edging. Feather compressed edge pixels.
+ # Use the authored glow map, including red tracery painted into the base.
  ramp=lambda v:np.clip(v,0,1)
- red=ramp((r-np.maximum(g,b)-10)/20)
- lilac=ramp((b-g-6)/9)*ramp((b-r-2)/6)*ramp((b-105)/23)
- mask=np.stack((0*r,red,lilac),axis=-1)
- gray=(red*np.minimum(224,1.21*r+40)+lilac*np.minimum(225,b*1.08))
- delta=gray[...,None]-rgb*(red+lilac)[...,None]
+ glow=dec(em,0)[:t.h,:t.w,:3].max(2).astype(np.float32)/255
+ red=ramp((r-np.maximum(g,b)-10)/20)*(1-glow)
+ lilac=ramp((b-g-4)/7)*ramp((b-r-1)/4)*ramp((b-46)/22)*(1-glow)
+ mask=np.stack((glow,red,lilac),axis=-1)
+ gray=glow*174+red*np.minimum(224,1.21*r+40)+lilac*np.minimum(225,b*1.08+25)
+ delta=gray[...,None]-rgb*(glow+red+lilac)[...,None]
  bc=cm=t.data
  for lv in range(t.mips):
   w,h=max(1,t.w>>lv),max(1,t.h>>lv)
@@ -30,7 +31,7 @@ def encode(t):
   cm=B.put_level_blocks(cm,t,lv,encoded)
   if lv==0:
    decoded=B.astc_decode(encoded)[:t.h,:t.w]
-   for i,k in enumerate([red,lilac],1):
+   for i,k in enumerate([glow,red,lilac]):
     assert (k>.95).sum()>5000 and decoded[:,:,i][k>.95].mean()>220
     print(i,int((k>.95).sum()),round(decoded[:,:,i][k>.95].mean(),2),flush=True)
  return bc,cm
@@ -42,8 +43,9 @@ def build():
   mat=f.with_name(f.name.replace('bfres','matb'))
   d=msbtx.raw(str(f));_,o,n=B.bfres_bntx(d);bx=B.bntx_parse(d[o:o+n])
   bc,=[t for t in bx['texs'] if t.name.endswith(b'_BC')]
-  key=hashlib.sha256(bc.data).digest()
-  if key not in cache:cache[key]=encode(bc)
+  em,=[t for t in bx['texs'] if t.name.endswith(b'_EM')]
+  key=hashlib.sha256(bc.data+em.data).digest()
+  if key not in cache:cache[key]=encode(bc,em)
   keep={t.name:t.data for t in bx['texs'] if t!=bc}
   cm=copy.deepcopy(bc);cm.name=bc.name[:-2]+b'CM'
   bc.data,cm.data=cache[key]

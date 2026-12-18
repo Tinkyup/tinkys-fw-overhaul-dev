@@ -173,3 +173,32 @@ assert 'K0' in visible
 assert writes==[0x31] and get(menu+0x4f3,1)==0
 put(item+0x99,0,1);x(0,item);run(0x17e7954,0x17e7958)
 print('inventory selection, accessory, save, Arts passthrough passed')
+
+# Model the material callback with a linear test gamma. Check both native
+# string representations, skipped materials, and the original continuation.
+part,app,mat,ptr,vt=[0x2420000+0x1000*j for j in range(5)]
+for addr,value in [(part+240,ptr),(ptr+24,ptr),(ptr+312,ptr+512),
+ (ptr+320,ptr+544),(ptr+512,mat+1024),(ptr+528,mat),(mat,vt),
+ (vt+64,0x24c0000),(0x216ca70,ptr+96)]:put(addr,value)
+wr(ptr+96,struct.pack('<f',1.))
+wr(mat+1024+376,b'\x10Mat_Body')
+wr(mat+376,b'\x12Mat_Dress')
+colors=[]
+def glow_stub(u,pc,*args):
+ if pc==0x24c0000:
+  assert x(0)==mat and x(2)==13 and bytes(u.mem_read(x(1),13))==b'EmissionColor'
+  colors.append(struct.unpack('<4f',u.reg_read(UC_ARM64_REG_Q0).to_bytes(16,'little')))
+ u.reg_write(UC_ARM64_REG_PC,x(30))
+for addr in [0x24c0000,0x1a428b0]:emu.hook_add(UC_HOOK_CODE,glow_stub,begin=addr,end=addr)
+for model,rgb,expected in [(b'CD_192a',[30,60,120],(.25,.5,1,1)),
+ (b'Character/CD/193g/CD_193g',[100,25,50],(1,.25,.5,1)),
+ (b'CD_190a',[255,0,0],None),(b'CD_194a',[0,255,0],None),(b'CD_412',[0,0,255],None)]:
+ colors.clear()
+ if len(model)>22:
+  wr(app+184,struct.pack('<QQQ',33,len(model),app+600));wr(app+600,model)
+ else:wr(app+184,bytes([2*len(model)])+model)
+ wr(app+56,bytes(rgb))
+ x(19,part);x(20,0x1b2b000);x(21,app)
+ run(0x10a73e4,0x10a73e8)
+ assert x(20)==0x1b2b964 and colors==([] if expected is None else [expected]),(model,colors)
+print('Agarthan primary emission and unrelated body controls passed')

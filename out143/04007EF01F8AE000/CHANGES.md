@@ -15086,3 +15086,15 @@ combinations checked against the tables. Untested in game.
   the teal panel to Mat_Dress R0 (0x10A73B0), keeping fittings and
   ties. Backups in deliver195/preview12/before-quivers and before-gear.
   Checked encoded masks and software renders. Untested in game.
+
+### 2026-12-18 — Agarthan glow and padding (preview)
+- p1rec/preview12_agarthan.py masks the authored emission texture to
+  primary, keeps red plates on secondary and includes shaded lavender
+  panels on tertiary. preview12_glow.py in preview12.py after blessing
+  uses 0x10A73E4 between the Cavalier and accessory setters. Match
+  CD_192 and CD_193, then set Mat_Dress EmissionColor from primary
+  with the Cavalier gamma and peak normalization.
+- bash p1rec/package_preview12.sh then Obelisk Set up. Backup in
+  deliver195/preview12/before-gear and IPS records in that preview's
+  written.json. test_preview12.py covers inline and heap names, two
+  primary colors and unrelated models. Untested in game.

@@ -150,6 +150,8 @@ import preview12_inventory
 c+=preview12_inventory.install(entry,L,lines,address)
 import preview12_blessing
 c+=preview12_blessing.install(L,lines,entry,word,hooks,b,fnv,mov64)
+import preview12_glow
+c+=preview12_glow.install(entry,L,lines,mov64)
 # Use only verified padding after a terminating instruction, as in duel_code.
 import numpy as np
 G=make_gaps2(gapasm)(0,0)
