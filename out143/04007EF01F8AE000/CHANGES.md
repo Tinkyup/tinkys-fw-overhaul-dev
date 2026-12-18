@@ -15019,3 +15019,13 @@ combinations checked against the tables. Untested in game.
   changed BC blocks and CM mip chains. Verify EM/MU/NM unchanged and
   decode CM to test channel coverage. Backup as above in before-rows.
   Material and emission appearance untested in game.
+
+### 2026-12-18 — Aurora's Dawn's Judgment (preview)
+- preview12_data.gods calls preview12_dawn.py for SID_神秘の加護（加入）
+  only. Keep its undead check, replace Shld+5 with Atk+5 and Hit+20
+  (57/58,61), unique MSBT keys in all locales. Original Blinking Star
+  family and MIR_アウロラ half sand cost remain unchanged.
+- Backup deliver195/preview12/before-dawn. Run package_preview12.sh
+  after WIP or rerun gods() for the data-only overlay. Compared skill
+  rows, verified only the join row changed. test_blessing12.py passed.
+  No IPS changes. Untested in game.

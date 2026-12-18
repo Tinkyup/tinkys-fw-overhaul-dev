@@ -49,6 +49,7 @@ def wardrobe():
 if __name__=='__main__':wardrobe()
 
 def gods():
+ import preview12_dawn as dawn
  from preview12_layout import v
  names=['アウロラ','ジュラ','スミルノス']
  skills=['神秘の加護（加入）','女神の結界','魔術の神智']
@@ -62,6 +63,9 @@ def gods():
   before=t.get(pid,13)
   assert sid not in before
   t.strs(pid,13,before+[sid])
+  if sid==dawn.sid:
+   dawn.apply(s)
+   continue
   key=s.get(sid,0)
   labels[key+'_FW12']=key
   s.sptr(sid,0,key+'_FW12')
@@ -77,6 +81,7 @@ def gods():
   old,_=msbtx.load(str(regular/rel if (regular/rel).exists() else v/rel))
   new,_=msbtx.load(str(f))
   system,_=msbtx.load(str(f.with_name('System.msbt.zst')))
+  dawn.messages(old,f.parent.name)
   label,helptext=blessing.text(f.parent.name,system)
   old.add('MSID_FW_Blessing',label,'MSID_MysticalProtection')
   old.add('MSID_H_FW_Blessing',helptext,'MSID_H_MysticalProtection')
