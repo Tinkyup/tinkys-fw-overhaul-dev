@@ -14879,3 +14879,10 @@ Offline ARM64 fixture reproduced the bystander loss in map mode on 2.0.2.
 Both guard slots passed the new map and full camera cases. The 96 current
 melee placement cases and ranged checks passed. Untested in game. See
 p1rec/simple_animations.md for the command audit and remaining tests.
+
+## 2026-12-17 — Release 2.0.3
+
+Package 4ee85fcc with the Simple Animations fix for Protect. Only README.md
+and CHANGES.md changed since the local WIP. Backup at 4ee85fcc and
+deliver195/pub203. Build with bash package.sh release from p1rec.
+Offline ARM64 checks passed. Untested in game. No save changes.

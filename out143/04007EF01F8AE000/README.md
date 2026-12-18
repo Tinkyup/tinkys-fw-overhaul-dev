@@ -1,6 +1,10 @@
 # Tinky's FW Overhaul
 
-**Version: 2.0.2**
+**Version: 2.0.3**
+
+### New in 2.0.3
+
+- Fixed Protect hiding other units on the map when Simple Animations is on. Full combat scenes still hide bystanders during the block.
 
 ### New in 2.0.2
 
