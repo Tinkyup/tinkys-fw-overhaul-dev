@@ -20,7 +20,7 @@ cp "$orig" "$stage/test.zip"
 cp "out143/$title/CHANGES.md" "$stage/$title/"
 {
  echo '# Outfit preview test for update 131072'
- echo 'In Class Change or the exam screen, press Change Outfit. Browse with the directional buttons. A applies the preview and B discards it. The usual class controls return when you close the preview.'
+ echo 'In Class Change or the exam screen, press Change Look. Browse with the directional buttons. Press A to review, then A to apply. B returns to browsing or discards the preview. The usual class controls return when you close the preview.'
  echo
  cat "onepack/$title/README.md"
 } > "$stage/$title/README.md"

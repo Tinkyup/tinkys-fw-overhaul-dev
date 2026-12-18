@@ -27,6 +27,11 @@ scene,menu,group,vec,unit,person,ext,pad,store,val=[0x2300000+i*0x2000 for i in 
 emu.reg_write(UC_ARM64_REG_SP,0x24f0000)
 for a,v in [(0x2289410,scene),(menu,0x20c98a8),(0x2234120,group),(group+48,vec),(group+56,vec+8),(vec,unit),(unit+0x188,person),(person+24,ext),(menu+0x428,unit),(pad,pad+32),(0x220ab10,store),(store+48,store+80),(0x2273900,0)]:put(a,v)
 visible=set();writes=[]
+layouts={menu+0x350:'host'}
+bound=[]
+def readname():
+ return bytes(emu.mem_read(x(1),22)).split(b'\0')[0].decode()
+binders=[0x15a45e0,0x15a89f0,0x15bffe0,0x15b9dd0]
 def intercept(u,pc,*args):
  if pc==0x65cd00:
   assert x(1)==ext+0x570
@@ -34,28 +39,47 @@ def intercept(u,pc,*args):
  elif pc==0x719980:
   assert x(0)==ext+0x570
   writes.append(x(1))
+ elif pc==0x1592960:
+  parent=layouts[x(0)];key=readname()
+  assert key in {'host':['F0','M0','D0'],'F0':['L_UnitInfo','L_MasteryInfo','L_Status']+['L_Item%02d'%j for j in range(6)],'L_Status':['L_BattleStatus','L_BasicStatus']}[parent]
+  ptr=0x2400000+len(layouts)*16
+  if key in layouts.values():ptr=next(k for k,j in layouts.items() if j==key)
+  layouts[ptr]=key;x(0,ptr)
+ elif pc==0x7abde0:
+  assert x(0)==0x1ac83df and x(1)<6
+  wr(0x2430000,('L_Item%02d'%x(1)).encode()+b'\0');x(0,0x2430000)
+ elif pc in [0x15915b0,0x15ac040]:
+  slot=int(layouts[x(0)][-2:])
+  address=get(menu+0x428)+0x33c+slot*8
+  if pc==0x15915b0:assert x(1)==int(bool(get(address,2)))
+  else:assert x(1)==address and get(address,2) and x(5)==0x1acbd15 and x(6)==0x1af52b4
+ elif pc in binders:
+  assert x(1)==get(menu+0x428)
+  bound.append(pc)
  elif pc==0x1593c40:
-  assert x(0)==menu+0x350
-  key=bytes(emu.mem_read(x(1),3))
-  assert key in [b'F1\0',b'F3\0',b'F4\0',b'F5\0']
-  (visible.add if x(2) else visible.discard)(key[1]-48)
+  key=readname()
+  assert key in {'host':['K0','F0','M0','D0'],'M0':['R4','R5','F1','F3','F4','F5'],'D0':['D1','D3','D4','D5']}[layouts[x(0)]]
+  (visible.add if x(2) else visible.discard)(key)
  else:x(0,1)
  emu.reg_write(UC_ARM64_REG_PC,x(30))
-for a in [0x65cd00,0x719980,0x1593c40,0x14962a0]:emu.hook_add(UC_HOOK_CODE,intercept,begin=a,end=a)
+for a in [0x65cd00,0x719980,0x1593c40,0x14962a0,0x1592960,0x7abde0,0x15915b0,0x15ac040,*binders]:emu.hook_add(UC_HOOK_CODE,intercept,begin=a,end=a)
 def run(a,stop):
- emu.emu_start(a,stop,count=1600)
+ emu.emu_start(a,stop,count=3800)
  assert emu.reg_read(UC_ARM64_REG_PC)==stop,(hex(a),hex(emu.reg_read(UC_ARM64_REG_PC)))
  assert emu.reg_read(UC_ARM64_REG_SP)==0x24f0000
 def use(mask):
  x(19,menu);x(22,pad);put(pad+32+0x3b8,mask,4);run(0x171391c,0x1713f30)
 def check(v):
- assert get(scene+0xf3,1)==v and visible==({v} if v else set()),(pid,saved,v,visible)
+ assert get(scene+0xf3,1)==v and ("K0" in visible)==(not v) and ("D0" in visible)==(v>127),(pid,saved,v,visible)
  if v:
+  assert {"F0","M0","F"+str(v&127)}<=visible and ("R4" in visible)==(4 in choices) and ("R5" in visible)==(5 in choices),visible
+  if v>127:assert "D"+str(v&127) in visible
   x(19,person);x(24,ext);run(0x7effa8,0x7effbc)
-  assert x(8)==min(v,2)
+  assert x(8)==min(v&127,2)
 def openpreview():
- x(20,menu);run(0x16eb178,0x16eb17c);assert x(0)==1
+ bound.clear();x(20,menu);run(0x16eb178,0x16eb17c);assert x(0)==1 and bound==binders,bound
 t=SK(root/'out143/04007EF01F8AE000/Mods/romfs/GameData/Person.bin')
+for j in range(6):put(unit+0x33c+8*j,j%3,2)
 num=0
 for pid in list(t.rows):
  if not pid or not pid.startswith('PID_') or not t.get(pid,3)&1:continue
@@ -69,7 +93,10 @@ for pid in list(t.rows):
    for j in range(len(choices)):
     use(4096 if step<0 else 16384);idx=(idx+step)%len(choices);check(choices[idx])
   use(2);check(0);assert not writes
-  openpreview();use(1);check(0);assert writes==[first]
+  openpreview();use(1);check(first+128);assert not writes
+  use(16384);check(first+128);use(2);check(first);assert not writes
+  use(32768);check(choices[(choices.index(first)+1)%len(choices)])
+  use(8192);check(first);use(1);use(1);check(0);assert writes==[first]
   num+=1
 assert num==630
 clone=0x2316000

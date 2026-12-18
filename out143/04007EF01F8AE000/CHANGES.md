@@ -14933,3 +14933,25 @@ combinations checked against the tables. Untested in game.
 - test_preview12.py uses Unicorn to exercise 630 cases for 90 units,
   including reverse browsing, cancellation and applying. Check mismatched
   characters and cloned units separately. Untested in game.
+
+### 2026-12-18 — Change Look panel and localized preview dialogs on 131072
+
+- Baseline 22323c3f. Back up the previous staged files in
+  deliver195/preview12/before-panel. Keep oc-original for the pre-preview rollback.
+  Run bash p1rec/package_preview12.sh after the regular WIP. The staged IPS
+  record list is deliver195/preview12/written.json. Re-run Obelisk Set up.
+- preview12_layout.py merges 38 EquipPreview and Dialog_Preview layouts and
+  animations into CommonMenu. Bind adapted parts from Hub_Temple_JobSelect.
+  Merge 16 System labels and eight Tutorial entries from 1.2 for 12 locales,
+  preserve unrelated messages and use US English in EUen. Native tutorial text
+  is present for reference. Inventory entry and headgear editing are not enabled.
+- preview12.py uses 131072 unit, item, mastery and status renderers. Up/down or
+  left/right browse enabled outfits. Confirm opens a second dialog. Back returns
+  to the previous step. No save write until confirmed. Keeps the class scene,
+  omits the 1.2 equipment transaction, graphs and separate camera.
+- test_preview12.py checks 630 cycles including available rows, inventory calls,
+  cancel and apply in ARM emulation. UI rendering untested in game.
+- Installed only in Obelisk for this preview, rollback with
+  python3 deliver195/preview12/oc_panel.py restore while closed using the
+  oc-before-expanded backup. Verified all 27 staged files and 11 bound labels
+  per locale. Set up completed in 275s, --check current. Reached Continue.
