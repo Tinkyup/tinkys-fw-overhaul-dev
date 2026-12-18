@@ -9,6 +9,7 @@ test -s "$orig"
 cmp out143/$title/Mods/exefs/DB93*.ips onepack/$title/Mods/exefs/DB93*.ips
 python3 -B p1rec/preview12_data.py
 python3 -B p1rec/preview12_agarthan.py
+python3 -B p1rec/preview12_colors.py
 python3 -B iconjob/rd/preview_gods.py
 python3 -B p1rec/preview12.py
 python3 -B p1rec/preview12_layout.py

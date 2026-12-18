@@ -15065,3 +15065,14 @@ combinations checked against the tables. Untested in game.
   at 0x735308–0x735578 and tests both direction groups and ignored
   inputs. 874 ARM64 cycles passed. Same package command, backup and
   IPS record file as above. Requires Set up. Untested in game.
+
+### 2026-12-18 — Three more outfit palettes (Obelisk preview)
+- p1rec/package_preview12.sh runs preview12_colors.py after the
+  Agarthan builder. Backup in deliver195/preview12/before-colors.
+  Rebuilds from the patch dump and checks BFRES textures and MATB.
+- Sunbearer Finery uses secondary on red fabric and tertiary on
+  ivory drapery. Har Hali Regalia uses secondary on teal and tertiary
+  on olive trim. Arena-King Garb retains its collar and adds tertiary
+  bronze armor. Keep existing primary masks and add missing B inputs
+  to the clothing material only. 26 variants, all mip levels.
+- No executable or game table changes. Untested in game.
