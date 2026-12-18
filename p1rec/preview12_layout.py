@@ -201,10 +201,30 @@ def layout():
  write(out/rel,archive(d,old))
  rel='Layout/Hub.arc.zst';d=msbtx.raw(str(original(rel)));files=unpack(d)
  name='blyt/Hub_Temple_JobSelect.bflyt';z=files[name];seq=parts(z)
- i=next(i for i,q in enumerate(seq) if q[:4]==b'prt1' and pane(q)=='L_KeyHelp')
- seq[i:i+1]=[rename(pos(section(menu,'N_Menu'),0,0),'K0'),begin,seq[i],end,
+ # K0 is visible precisely when the preview byte is zero. Keep the entire
+ # original page under that gate, including panes animated by the examiner.
+ first=next(i for i,q in enumerate(seq) if q[:4]==b'pas1')+1
+ last=max(i for i,q in enumerate(seq) if q[:4]==b'pae1')
+ assert pane(seq[first-2])=='RootPane' and pane(seq[first])=='Left'
+ gate=rename(pos(section(menu,'N_Menu'),0,0,1920,1080),'K0')
+ seq[first:last]=[gate,begin,*seq[first:last],end,
    visible(link('F0','FWLook',0,0),False),visible(link('M0','FWMenu',548,-158),False),
    visible(link('D0','FWConfirm',0,0),False)]
- files[name]=finish(z,seq);write(out/rel,archive(d,files))
+ files[name]=finish(z,seq)
+ # Check the serialized hierarchy for closed, browsing and confirming states.
+ parents=[];paths={}
+ for q in parts(files[name]):
+  if q[:4] in panes:
+   current=pane(q)
+   paths[current]=tuple(parents)
+  elif q[:4]==b'pas1':parents.append(current)
+  elif q[:4]==b'pae1':parents.pop()
+ assert not parents and gate[8]&1
+ for q in parts(z):
+  if q[:4] in panes and pane(q)!='RootPane':
+   assert paths[pane(q)][:2]==('RootPane','K0'),pane(q)
+ for n in ('F0','M0','D0'):
+  assert paths[n]==('RootPane',) and not section(files[name],n)[8]&1
+ write(out/rel,archive(d,files))
  print(len(additions),'native layouts and animations,',sum(n.startswith('blyt/FW') for n in old),'bound layouts')
 if __name__=='__main__':layout();messages()

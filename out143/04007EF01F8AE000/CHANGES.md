@@ -14955,3 +14955,13 @@ combinations checked against the tables. Untested in game.
   python3 deliver195/preview12/oc_panel.py restore while closed using the
   oc-before-expanded backup. Verified all 27 staged files and 11 bound labels
   per locale. Set up completed in 275s, --check current. Reached Continue.
+
+### 2026-12-18 — Hide the class page during Change Look
+
+- The previous K0 gate covered only L_KeyHelp. The owner's screenshot
+  showed both class panels still in front of the outfit view. In
+  preview12_layout.py put the original RootPane children under K0 and
+  keep F0, M0 and D0 outside it. The existing controller restores K0
+  on cancel or apply. No IPS change. Backup deliver195/preview12/before-gate.
+- Run bash p1rec/package_preview12.sh. Check serialized pane ancestry
+  and the preview state tests. In-game rendering pending.
