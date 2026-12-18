@@ -15111,3 +15111,17 @@ combinations checked against the tables. Untested in game.
   skill numbers. Backup in the previous 2.0.4 Outfit Preview ZIP. Compare
   gameplay files with that ZIP and validate the skill fields separately.
   Combined release untested in game. Obelisk Set up for changed IPS.
+
+### 2026-12-18 — Blessing command limit (post-2.0.5 WIP)
+- p1rec/preview12_blessing.py under preview12.py uses the same 15-bit
+  handle mask as the patched menu (0x1A33B64). The old 12-bit check
+  aliases Blessing 4174 to 78. Reset FW_BlessingMap on fresh placement
+  at 0x727660, leaving 0x729240 to Beckon. Each dispatch at 0x1890EF4
+  defaults to paid. Only the god command sets a one-shot waiver and
+  its own usage bit. Standard menu payment retains existing discounts.
+- Regenerate with package.sh or rebuild the IPS on the validated 2.0.5
+  stage via p1rec/preview12.py. Records in deliver195/preview12/written.json.
+  Backups in deliver195/blessfix and the original 2.0.5 ZIP.
+  test_blessing12.py covers ID alias, all six owners, subsequent turns,
+  resume branch, new map and paid sand deduction. test_preview12.py passed.
+  Untested in game. Requires Obelisk Set up.

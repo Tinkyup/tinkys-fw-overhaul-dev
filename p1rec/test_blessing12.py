@@ -7,11 +7,25 @@ for a,v in [(0x216aed0,pad),(pad,scene),(unit+0x1b8,group),(person+8,person+256)
  put(a,v)
 def string(a,s):wr(a,s.encode()+b'\0')
 string(pad+512,cmd)
+skills=SK(D/'Mods/romfs/GameData/Skill.bin')
+sid=struct.unpack_from('<H',skills.K.data,skills.o(cmd)+22)[0]
+assert 4096<=sid<32768
+table=0x2100000
+put(pad+24+64,table)
+put(table+(sid&4095)*8,0)
+put(table+sid*8,pad+256)
+put(pad+0x54,sid|(3<<15),4)
+put(0x220a338,scene)
+put(0x222eb08,store+1024)
 put(scene+28,255,1)
 for i,n in enumerate(names):
  r=ext+32*i;d=ext+512+256*i
  put(r,i+2,4);put(r+16,d);put(d+8,d+128);string(d+128,'MIR_'+n);put(d+88,100,2)
 def stub(u,pc,*args):
+ if pc==0x918a60:
+  u.reg_write(UC_ARM64_REG_PC,pc+4);return
+ if pc==0x73df60:
+  u.reg_write(UC_ARM64_REG_PC,x(30));return
  if pc in (0x1890ed0,0x1890f64):u.reg_write(UC_ARM64_REG_PC,x(30) if pc==0x1890f64 else pc+4);return
  if pc==0x65cd00:
   assert get(x(1))==fnv(var)
@@ -28,6 +42,15 @@ def run(a,end=0x2400000):
  assert emu.reg_read(UC_ARM64_REG_PC)==end
  return x(0)
 x(19,pad)
+x(0,pad)
+assert run('isBless')==1
+put(pad+0x54,sid&4095,4);x(0,pad)
+assert not run('isBless')
+put(pad+0x54,sid|(3<<15),4)
+put(val+32,0x13f,4)
+run(0x727660,0x727664)
+assert get(val+32,4)==0
+put(store+1024+32,1,1)
 string(person+256,'PID_カイ')
 assert not run('eligible')
 for i,n in enumerate(names):
@@ -49,4 +72,29 @@ for i,n in enumerate(names):
  put(scene+28,255,1);string(person+256,'PID_'+n)
  assert not run('eligible')
  x(19,pad)
+ for turn in (1,2,3,10):
+  put(scene+26,turn,2)
+  run(0x727640,0x72766c)
+  run(0x1a33b80,0x1a33b8c)
+  assert x(0)==0
+  run(0x1a336c8,0x1a33768)
+  assert get(val+32,4)==(2<<i)-1
+assert get(val+32,4)==63
+run(0x727660,0x727664)
+for n in names:
+ string(person+256,'PID_'+n)
+ assert run('eligible')
+print('Extended Blessing ID',sid,'turn changes, resume, denied recasts and fresh-map reset passed')
+# Normal menu dispatch clears stale waivers, charges sand and leaves uses intact.
+for used in (0,63):
+ put(val+32,used|256,4)
+ put(pad+8,pad+16);put(pad+16+96,ext)
+ x(0,pad);run(0x1890ed0)
+ assert get(val+32,4)==used
+ string(person+256,'PID_'+names[0])
+ put(vec+104,200,4);x(19,ext);x(23,0x220a000)
+ run(0x763c08,0x918b68)
+ assert get(vec+104,4)==150 and get(val+32,4)==used
+ emu.reg_write(UC_ARM64_REG_SP,0x24f0000)
+print('Paid menu: 50 sand spent before and after free uses, independent of usage mask')
 print('Six owner checks, native blessing dispatch, prices, non-stacking and reuse passed')

@@ -52,18 +52,21 @@ def install(L,lines,entry,word,hooks,b,fnv,mov64):
  c+=entry(0x1a336c8,'ldr x8,[x19]','blessPress')+lines('mov x0,x19;bl {isBless};cbnz w0,{cast};ldr x8,[x19];b @0x1a336cc')
  # Callback at 1890ed0 consumes only closure->item (+8) and item->miracle
  # (+60). It schedules map action 0xf, choosing the original human proc label.
- c+=[L('cast')]+lines('bl {eligible};cbz x0,{reject};ldr w8,[x1,#0x20];orr w8,w8,w2;orr w8,w8,#0x100;str w8,[x1,#0x20];sub sp,sp,#0x80;add x9,sp,#0x10;str x9,[sp,#8];str x0,[sp,#0x70];mov x0,sp;bl @0x1890ed0;add sp,sp,#0x80;mov w0,#2;b @0x1a3376c')+[L('reject'),'b @0x1a33768']
- c+=[L('isBless')]+lines('ldr w8,[x0,#0x54];and x8,x8,#0xfff;adrp x9,0x216a000;ldr x9,[x9,#0x8c0];ldr x9,[x9];ldr x9,[x9,#0x40];ldr x8,[x9,x8,lsl #3];cbz x8,{nobless};ldr x0,[x8,#8];cbz x0,{nobless};stp x29,x30,[sp,#-16]!;bl @0x7ac700;ldp x29,x30,[sp],#16')+mov64(9,fnv(cmd))+lines('cmp x0,x9;cset w0,eq;ret')+[L('nobless'),'mov w0,wzr','ret']
+ # Each dispatch defaults to paid, even after an interrupted free action.
+ # Only the god command arms a waiver after the native action is queued.
+ c+=entry(0x1890ef4,'ldr x8,[x20]','paidDefault')+lines('bl {var};cbz x0,{queued};ldr w8,[x0,#0x20];and w8,w8,#0x3f;str w8,[x0,#0x20]')+[L('queued')]+lines('ldr x8,[x20];b @0x1890ef8')
+ c+=[L('cast')]+lines('bl {eligible};cbz x0,{reject};sub sp,sp,#0x80;str w2,[sp];add x9,sp,#0x10;str x9,[sp,#8];str x0,[sp,#0x70];mov x0,sp;bl @0x1890ed0;bl {var};cbz x0,{finishCast};ldr w2,[sp];ldr w8,[x0,#0x20];orr w8,w8,w2;orr w8,w8,#0x100;str w8,[x0,#0x20]')+[L('finishCast')]+lines('add sp,sp,#0x80;mov w0,#2;b @0x1a3376c')+[L('reject'),'b @0x1a33768']
+ c+=[L('isBless')]+lines('ldr w8,[x0,#0x54];and x8,x8,#0x7fff;adrp x9,0x216a000;ldr x9,[x9,#0x8c0];ldr x9,[x9];ldr x9,[x9,#0x40];ldr x8,[x9,x8,lsl #3];cbz x8,{nobless};ldr x0,[x8,#8];cbz x0,{nobless};stp x29,x30,[sp,#-16]!;bl @0x7ac700;ldp x29,x30,[sp],#16')+mov64(9,fnv(cmd))+lines('cmp x0,x9;cset w0,eq;ret')+[L('nobless'),'mov w0,wzr','ret']
  c+=[L('var')]+lines('stp x29,x30,[sp,#-32]!;adrp x0,0x220a000;ldr x0,[x0,#0xb10];cbz x0,{vret};ldr x0,[x0,#0x30];cbz x0,{vret}')+mov64(8,fnv(var))+lines('str x8,[sp,#16];add x1,sp,#16;bl @0x65cd00')+[L('vret'),'ldp x29,x30,[sp],#32','ret']
  c+=[L('eligible')]+lines('stp x29,x30,[sp,#-64]!;stp x19,x20,[sp,#16];stp x21,x22,[sp,#32];adrp x8,0x216a000;ldr x8,[x8,#0xed0];ldr x8,[x8];cbz x8,{no};ldrsb w8,[x8,#0x1c];cmp w8,#0;b.ge {no};bl @0x1a2ec50;cbz x0,{no};ldr x8,[x0,#0x1b8];cbz x8,{no};ldrb w8,[x8,#0x10];cbnz w8,{no};ldr x8,[x0,#0x188];cbz x8,{no};ldr x0,[x8,#8];bl @0x7ac700')
  for i,n in enumerate(names):
   c+=mov64(8,fnv('PID_'+n))+['cmp x0,x8',f'b.ne {{not{i}}}',f'mov w21,#{1<<i}']+mov64(22,fnv('MIR_'+n))+['b {find}',L('not'+str(i))]
  c+=['b {no}',L('find')]+lines('bl {var};cbz x0,{no};ldr w9,[x0,#0x20];tst w9,w21;b.ne {no};mov x20,x0;adrp x8,0x220a000;ldr x8,[x8,#0xb10];ldr x8,[x8,#0xa0];cbz x8,{no};ldp x19,x9,[x8,#8];str x9,[sp,#48]')+[L('search')]+lines('ldr x9,[sp,#48];cmp x19,x9;b.hs {no};ldr x8,[x19,#16];cbz x8,{advance};ldr x0,[x8,#8];cbz x0,{advance};bl @0x7ac700;cmp x0,x22;b.eq {found}')+[L('advance'),'add x19,x19,#32','b {search}',L('found')]+lines('mov x0,x19;mov x1,x20;mov w2,w21;b {eret}')+[L('no'),'mov x0,xzr',L('eret')]+lines('ldp x21,x22,[sp,#32];ldp x19,x20,[sp,#16];ldp x29,x30,[sp],#64;ret')
- # One usage mask. Reset on turn-one player phase, chain the existing phase hook.
- site=0x729240;w=word(site);assert w>>26==37
- target=site+(((w&0x3ffffff)^0x2000000)-0x2000000)*4
- hooks[site]='blessReset'
- c+=[L('blessReset'),f'bl @{target:#x}']+lines('adrp x8,0x220a000;ldr x8,[x8,#0x338];cbz x8,{resetdone};ldrb w9,[x8,#0x18];cbnz w9,{resetdone};ldrh w9,[x8,#0x1a];cmp w9,#1;b.ne {resetdone};bl {var};cbz x0,{resetdone};str wzr,[x0,#0x20]')+[L('resetdone'),'b @0x729244']
+ # Clear only on fresh deployment. The resume branch skips the placement call.
+ # Leave the phase hook to Beckon and never refresh uses on a turn boundary.
+ assert word(0x727660)==b(0x727660,0x73df60,True)
+ hooks[0x727660]='blessReset'
+ c+=[L('blessReset')]+lines('bl @0x73df60;bl {var};cbz x0,{resetdone};str wzr,[x0,#0x20]')+[L('resetdone'),'b @0x727664']
  assert word(0x763c08)==b(0x763c08,0x918a60,True)
  hooks[0x763c08]='blessSpend'
  c+=[L('blessSpend')]+lines('bl {var};cbz x0,{normalcost};ldr w8,[x0,#0x20];tst w8,#0x100;b.eq {normalcost};and w8,w8,#0xff;str w8,[x0,#0x20];b @0x763c0c')+[L('normalcost')]+lines('ldr x8,[x23,#0xb10];ldr x0,[x8,#0xa0];mov x1,x19;bl @0x918a60;b @0x763c0c')

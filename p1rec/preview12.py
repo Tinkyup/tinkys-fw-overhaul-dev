@@ -182,7 +182,7 @@ for a,k in hooks.items():code[a]=b(a,labels[k],k=='open')
 code[mv]=b(mv,labels['savedmv'])
 code[ftv]=b(ftv,labels['ft'])
 code[0x149d874]=asm('ret')
-assert set(code)&set(r)=={ftv,mv,0x729240}
+assert set(code)&set(r)=={ftv,mv}
 for a,w in code.items():r[a]=struct.pack('<I',w)
 buf=b'IPS32'+b''.join(struct.pack('>IH',a+256,len(v))+v for a,v in sorted(r.items()))+b'EEOF'
 dest=out/'Mods/exefs'/path.name
