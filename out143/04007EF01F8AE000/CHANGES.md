@@ -14886,3 +14886,15 @@ Package 4ee85fcc with the Simple Animations fix for Protect. Only README.md
 and CHANGES.md changed since the local WIP. Backup at 4ee85fcc and
 deliver195/pub203. Build with bash package.sh release from p1rec.
 Offline ARM64 checks passed. Untested in game. No save changes.
+
+## 2026-12-17 — Last Rites+ (local WIP after 2.0.3)
+
+Run p1rec/lind_rites.py after Lind, Solel and icon data. Backups in
+p1rec/bak_lindrites and a714d20d. Growth adds the equippable tier at 35
+alongside Return Blade+. Tier priorities 1 and 2 follow the 6FF85C walk.
+Base stays 4165, plus is 4166, SolSoul moves to 4167, hidden full-HP
+poison helper 4168 and final pad 4169. Saved skill references use SID
+hashes. The helper requires the equipped upgrade and the foe's Poison
+status from Poison Killer. Wounded foes use the original branch only.
+USen and CNzh help updated, EUen copied by package.sh. No IPS edits.
+Local save backups and staging under deliver195/rites. Untested in game.

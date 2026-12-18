@@ -251,7 +251,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 
 - **Lind** can be recruited in Dagsion during free time with a cleared route and both **Elite Enemies** and **Clear Data Carry-Over** on. He joins at Lv 1 as a High Savant with Angela, a Magic Staff and Monoceros Nero. The boons control the offer. Switching them off later does not dismiss him.
 - Lind has the standard +10 percentage points to all nine personal growths. Return Blade adds 15% of Magic to sword attacks and 15% of Strength to magic attacks. The bonus rises to 20% at Lv 35 and 25% at Lv 100. Prestige also restores 20% of damage dealt as HP.
-- At Lv 20 Lind learns Last Rites, an equippable skill granting Hit +15 and Crit +10 against wounded foes. As a High Savant, Grave Vigil lets him strike first when able to counter below half HP and raises Diadem of Revival's activation rate from half his Luck to his full Luck while below half HP.
+- At Lv 20 Lind learns Last Rites, an equippable skill granting Hit +15 and Crit +10 against wounded foes. At Lv 35, Last Rites+ also grants the same bonus against poisoned foes at full HP. As a High Savant, Grave Vigil lets him strike first when able to counter below half HP and raises Diadem of Revival's activation rate from half his Luck to his full Luck while below half HP.
 
 - **All eight Flame Lords** join as main lords; you don't have to clear each lord's route first.
 - The gods, Anna, Maria and the other added recruits carry over from the clear data like normal recruits.

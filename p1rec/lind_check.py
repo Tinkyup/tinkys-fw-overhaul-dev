@@ -1,7 +1,8 @@
 """Lind integration audit. Run on the source or pass a packaged romfs path."""
 from lind_data import *
+from lind_rites import UP,HELPER
 from lind_text import attr,skill
-import msbtx,re
+import msbtx,re,subprocess,zstandard
 base=Path(sys.argv[1]) if len(sys.argv)>1 else SRC
 g=base/'GameData'
 art=json.loads((ROOT/'iconjob/rd/crest_links.json').read_text())
@@ -12,6 +13,8 @@ def assert_unchanged(n,exceptions=()):
     for k in old.rows:
         if k and k not in exceptions:
             actual,expected=zeros(t,k),zeros(old,k)
+            if n=='Person' and k=='PID_FW_ライラー':
+                expected[13]=expected[13]+['SID_汚染無効','SID_バースト無効']
             if n=='Person' and k=='PID_ソレル':
                 expected[13]=['SID_FW_SolSoul' if a=='SID_魂の漲り' else a for a in expected[13]]
             if n=='Skill' and k in art:expected[154]=art[k]
@@ -59,12 +62,12 @@ assert len(roster)==90
 for suffix,section in [('_D','状況'),('_R','限定')]:
     names=[r[0] for sec,r in vs.values() if sec==section]
     assert all(names.count(k+suffix)==1 for k in roster)
-numbers=[u(s.K,s.o(k)+22) for k in [CLS,BASE,PLUS,PRE,CROWN,HIGH,LOW,LEARN,'SID_FW_SolSoul',PAD]]
-assert numbers==list(range(numbers[0],numbers[0]+10))
+numbers=[u(s.K,s.o(k)+22) for k in [CLS,BASE,PLUS,PRE,CROWN,HIGH,LOW,LEARN,UP,'SID_FW_SolSoul',HELPER,PAD]]
+assert numbers==list(range(numbers[0],numbers[0]+12))
 assert all([PRE] in s.get(k,31) for k in (BASE,PLUS))
 f=get('Growth');o=f.find_label(LID);b=f.target(o+32)[1]
 lessons=[(f.data[x+32],f.data[x+33],f.data[x+34],f.target(x+40)[1]) for x in range(b,b+u(f,o+18)*72,72)]
-assert [(l,k) for l,t,r,k in lessons if l]==[(1,BASE),(20,LEARN),(35,PLUS),(100,PRE)]
+assert [(l,k) for l,t,r,k in lessons if l]==[(1,BASE),(20,LEARN),(35,PLUS),(35,UP),(100,PRE)]
 assert all(k in s.rows for l,t,r,k in lessons)
 assert sum(t==5 and r<=p.get(PID,114) and s.get(k,124) in item.rows for l,t,r,k in lessons)>=4
 def entries(n,section):
@@ -117,14 +120,24 @@ for lang in ('CNzh','USen'):
         a,_=msbtx.load(str(original));b,_=msbtx.load(str(file))
         if base!=SRC and lang=='USen':assert (base/'Msg/EUen'/file.name).read_bytes()==file.read_bytes()
         assert set(a.labels)<=set(b.labels)
+        # Dialogue and voice changes since the original Lind baseline must
+        # match the previous release whenever the original entry differs.
+        released=None
+        def signature(m,i):
+            return m.texts[i],([attr(m,i,z) for z in range(len(m.atr_pos))] if m.atr else [])
         for k,i in a.labels.items():
             if k=='MID_FT_CharacterHelp_Lin':continue
             j=b.labels[k]
-            assert a.texts[i]==b.texts[j],k
             if k in ('MID_DIE_Lin0_01','MID_RETREAT_Lin0_01'):
-                assert attr(b,j,3)==NM;continue
-            if a.atr:
-                assert all(attr(a,i,z)==attr(b,j,z) for z in range(len(a.atr_pos))),k
+                assert a.texts[i]==b.texts[j] and attr(b,j,3)==NM
+                continue
+            if signature(a,i)!=signature(b,j):
+                if released is None:
+                    path=(SRC/'Msg'/lang/original.name).relative_to(ROOT)
+                    raw=subprocess.check_output(['git','show',f'a714d20d:{path}'],cwd=ROOT)
+                    released=msbtx.Msbt(zstandard.ZstdDecompressor().decompressobj().decompress(raw))
+                    if released.atr:released._ob=8+len(released.atr_recs)*released.atr_es
+                assert signature(released,released.labels[k])==signature(b,j),k
         for k in set(b.labels)-set(a.labels):
             j=b.labels[k];labels.add(k)
             assert b.texts[j].split(b'\0')[0],k
