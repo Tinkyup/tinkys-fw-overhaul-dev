@@ -362,6 +362,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 ## Looks
 
 - **Outfit button** (class change and exam screens): each unit cycles through class outfit → Part 1-2 look → Part 3 look (if they have one) → alternate look (if they have one).
+  - Jurah, Smyrnos and Aurora can select their 1.2 battle outfits as alternate looks. The models are included for update 131072.
   - Alternate looks: Benditz without his eyepatch, Tahonia's body double, Majide with a cloak, Shenlo as the Herald of Death, Bertrand as King of Brezarant, and Orchel unmasked.
   - Until you press it, units show their Part 1-2 look in Parts 1-2 and their Part 3 look in Part 3. Lyrah always shows as Lyrah unless you pick Raksha.
 - **Class previews:** the 3D preview also shows master and divine classes in Parts 1 and 2.

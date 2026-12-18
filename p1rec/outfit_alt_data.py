@@ -99,7 +99,14 @@ PICKS = [('AID_イシュマールフード', 'AID_イシュマール', 'AID_イ�
          # owner 2026-12-06: "add bertrand part 2 outfit (king, not timeskip) as his alt" (row 1722: CD_018v / HD_018x / HR_018v)
          ('AID_ベルトランブレザラント王', 'AID_ベルトラン', 'AID_ベルトラン', 'PID_ベルトラン', 'alt')]
 # Owner 2026-12-04: Orchel's value 5 is her unmasked Part 2 look (ORCHEL_MAXIM below), not a picked variant.
-PIDS = [p[3] for p in PICKS if p[4] == 'alt'] + ['PID_オルヘル']
+# Backported P2 battle outfits. Only the per-unit alternate selects these bodies.
+# Values are body model, footstep and clothing sounds from AssetTable_P2 rows 42–44.
+BATTLE_LOOKS = {
+    'PID_ジュラ': ('CD_002x', 'Heels', 'ClothCloak'),
+    'PID_スミルノス': ('CD_005x', 'Boots', 'ClothCloak'),
+    'PID_アウロラ': ('CD_010x', 'Heels', 'MetalClothes1'),
+}
+PIDS = list(BATTLE_LOOKS) + [p[3] for p in PICKS if p[4] == 'alt'] + ['PID_オルヘル']
 P12_PIDS = [p[3] for p in PICKS if p[4] == 'p12']   # value 4 must stay reachable (normal look in Parts 1-2)
 # Owner 2026-12-03 (button order class -> P1-2 -> P3 (skip if none) -> alternate): the main PIDs (no '_' after PID_) whose
 # Person AID (field 137) appears with FWT3 in a 条件 alternative of the merged AssetTable, i.e. the unit has a Part 3-only
@@ -347,6 +354,20 @@ if __name__ == '__main__':
         i_, ro, _ = rows(); assert (cell(K, ro(new_blz), FN['表情アニメ']), cell(K, ro(new_blz), FN['容姿'])) == ('AF_021e', 'オルヘル仮面無し豹変')
         insert(uh, q3 + 1, [[O, 'FWT3', 'FWALT', '!デモ']], colours_from=base)
         insert(bb, q3 + 2, [[O, 'FWT3', 'FWALT', '!デモ', x] for x in GR])
+        # Clone only a body row, leaving the character's face, hair, accessories,
+        # animations and class/mount conditions in their existing rows.
+        for pid, (body, step, cloth) in BATTLE_LOOKS.items():
+            aid = PP.get(pid, 137)
+            assert aid == pid.replace('PID_', 'AID_') and pid not in P3_PIDS
+            i_, ro, conds = rows()
+            base = one(conds, lambda c: c == [[aid, x] for x in ('JID_無職', 'デフォルト衣装', 'デモ', '拠点')])
+            assert cell(K, ro(base), FN['体モデル']) == body[:-1]
+            insert(base, base + 1, [[aid, 'FWALT', '!デモ']])
+            _, ro, _ = rows()
+            for index, value in ((1, body), (19, step), (21, cloth)):
+                f = t['fields'][index]
+                assert f[1] == 'string', f
+                K.set_ptr(ro(base + 1) + f[3], ('s', value))
         return dict(jester_head=jh, jester_body=jb, orchel_new=(q3 + 1, q3 + 2), orchel_blaze=new_blz + 2)
 
     def BERTRAND():   # owner 2026-12-06: Part 1 look at value 3 in every Part; king (row 1722) at value 5
