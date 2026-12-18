@@ -354,6 +354,27 @@ if __name__ == '__main__':
         i_, ro, _ = rows(); assert (cell(K, ro(new_blz), FN['表情アニメ']), cell(K, ro(new_blz), FN['容姿'])) == ('AF_021e', 'オルヘル仮面無し豹変')
         insert(uh, q3 + 1, [[O, 'FWT3', 'FWALT', '!デモ']], colours_from=base)
         insert(bb, q3 + 2, [[O, 'FWT3', 'FWALT', '!デモ', x] for x in GR])
+        # Split rather than stack head accessories. Keep story conditions on
+        # the original rows and change just one field in each gameplay copy.
+        for cond, field, old, new in (
+            (['AID_コウカ'], 13, ['AC_107(Jnt_C_Head)'], ['AC_107x(Jnt_C_Head)']),
+            (['AID_ゴライアス', 'FWT3'], 4, 'HR_029y', 'HR_029k'),
+        ):
+            _, ro, conds = rows()
+            base = one(conds, lambda c: c == [cond])
+            f = t['fields'][field]
+            assert cell(K, ro(base), f) == old
+            # AC_107 holds the flower and feathers. The special-outfit
+            # ornament AC_107x goes with the class body only.
+            keep = ['デモ', 'デフォルト衣装', 'JID_無職', '拠点'] if field == 13 else ['デモ']
+            insert(base, base + 1, [cond + ['!' + token for token in keep]])
+            _, ro, _ = rows()
+            set_cond(ro(base), [cond + [token] for token in keep])
+            if field == 13:
+                set_list(ro(base + 1), f, new)
+            else:
+                K.set_ptr(ro(base + 1) + f[3], ('s', new))
+            assert cell(K, ro(base), f) == old and cell(K, ro(base + 1), f) == new
         # Clone only a body row, leaving the character's face, hair, accessories,
         # animations and class/mount conditions in their existing rows.
         for pid, (body, step, cloth) in BATTLE_LOOKS.items():

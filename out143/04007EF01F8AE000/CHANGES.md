@@ -14911,3 +14911,13 @@ combinations checked against the tables. Untested in game.
 ## 2026-12-18 — Release 2.0.4
 
 - Added goodies.
+
+## 2026-12-18 — Character appearance and effect backports for 131072
+- Run python3 -B p1rec/backport_looks.py with the local 1.2 dump before package.sh.
+  Baseline 899ce1a8, local table backup in deliver195/before-look12.
+  Checked nine revised meshes including the existing replacement and imported
+  two additional model/material pairs. The detailed effects use the matching
+  particle files and data registry. No simplified map aura is specified.
+- pack_switch_outfit_data.py preserves the three extra asset info records.
+  outfit_alt_data.py splits gameplay and event conditions for the new hair
+  and head accessory. Existing per-unit choices stay intact. Untested in game.

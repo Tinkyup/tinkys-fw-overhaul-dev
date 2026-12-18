@@ -96,6 +96,17 @@ for r in range(nW, nN):
 cnt = I(True)['count']
 for row in range(cnt): struct.pack_into('<H', D.data, ro(row) + 0x10, row)
 os.makedirs(GD(O), exist_ok=True)
+# The reference tree predates the three detailed aura bindings. Only
+# append the three model keys, preserving all preexisting reference rows.
+sc = Schema(AW.K)
+info = sc.inst[1]
+info_size = sc.types[info['type']]['rs']
+dest_info = Schema(D).inst[1]
+assert info['count'] == 310 and dest_info['count'] == 307
+models = ('CD_010x', 'CD_002x', 'CD_005x')
+offsets = [AW.K.find_label(model) for model in models]
+assert offsets == [info['rows'] + i * info_size for i in range(307,310)]
+mg.insert_rows(info['name'], None, offsets, info_size)
 open(GD(O) + 'AssetTable.bin', 'wb').write(D.encode())
 # ---------------- verify AssetTable
 X = SK(GD(O) + 'AssetTable.bin'); assert X.i['count'] == nN + stats['dup']
