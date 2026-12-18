@@ -5,8 +5,14 @@ UP=LEARN+'＋'
 HELPER='SID_[e]FW_終祷[毒]'
 SOUL='SID_FW_SolSoul'
 HELP='MSID_H_FW_LastRitesPlus'
-TEXT={'USen':'Grants Hit+15 and Crit+10 during combat\nif foe is below full HP or is poisoned.',
-      'CNzh':'敌人生命值未满或处于中毒状态时，\n战斗中命中+15、必杀+10。'}
+TEXT={'USen':'Grants Hit+15 and Crit+10 if foe is below full HP.\nGrants Hit+15 and Crit+10 if foe is poisoned.\nBoth effects can stack.',
+      'CNzh':'敌人生命值未满时，命中+15、必杀+10。\n敌人中毒时，命中+15、必杀+10。\n两种效果可叠加。'}
+# Accept the exact pre-stacking outputs from c0e726c8 on upgrade.
+PREVIOUS={
+    'GameData/Skill.bin': 'c912314fd53c1f11cdb58ab9c84b3d7a3befbe91c58f39e4e76cf162e1b08e10',
+    'Msg/USen/Skill.msbt.zst': '3c818b3edfad6844a155591e4332f9ae2062742732bdccce927920e967937b18',
+    'Msg/CNzh/Skill.msbt.zst': '3c8fee07b9876a79f553f88903bf392c9e70aeeea7171b6b7d5de22714a05022',
+}
 backup=HERE/'bak_lindrites'
 def source(rel):
     p=SRC/rel
@@ -34,10 +40,12 @@ def build():
     s.sptr(UP,1,'MID_Plus')
     s.strs(UP,119,[HELPER])
     for k in (UP,HELPER):s.sptr(k,2,HELP)
-    # Same HP operands as Last Rites. Equality covers the disjoint full-HP case.
-    for j,v in {8:0,15:0,24:1,140:4}.items():s.num(HELPER,j,v)
+    # Poison Killer checks foe status without an HP threshold.
+    poison='SID_毒殺し'
+    for j in range(22,30):s.num(HELPER,j,s.get(poison,j))
+    for j,v in {8:0,15:0,140:4}.items():s.num(HELPER,j,v)
     s.nested(HELPER,30,[[UP]])
-    s.nested(HELPER,33,s.get('SID_毒殺し',33))
+    s.nested(HELPER,33,s.get(poison,33))
     outputs={p:s.K.encode()}
     p,b=source('GameData/Growth.bin')
     f=IsFile(b.read_bytes())
@@ -73,7 +81,10 @@ def build():
         m.add(HELP,text.encode()+b'\0','MSID_H_FW_LastRites')
         outputs[p]=zstandard.ZstdCompressor(level=16).compress(m.encode())
     for p,data in outputs.items():
-        assert p.read_bytes() in (data,(backup/p.relative_to(SRC)).read_bytes()),p
+        rel=p.relative_to(SRC)
+        current=p.read_bytes()
+        if current not in (data,(backup/rel).read_bytes()):
+            assert hashlib.sha256(current).hexdigest()==PREVIOUS.get(str(rel)),p
         if p.suffix=='.bin':Schema(IsFile(data))
     for p,data in outputs.items():
         if p.read_bytes()!=data:p.write_bytes(data)
@@ -91,14 +102,18 @@ def check(root):
     assert s.get(UP,119)==[HELPER] and s.get(HELPER,30)==[[UP]]
     assert s.get(LEARN,31)==[[UP]] and s.get(UP,1)=='MID_Plus'
     assert s.get(HELPER,33)==[['SID_毒']]
-    for k in (LEARN,UP,HELPER):
-        assert [s.get(k,j) for j in (22,23,25,61,63)]==[0,1013,1012,15,10]
+    for k in (LEARN,UP):
+        assert [s.get(k,j) for j in (22,23,24,25,33)]==[0,1013,6,1012,[]]
+    assert all(s.get(HELPER,j)==s.get('SID_毒殺し',j) for j in range(22,30))
     for wounded in (False,True):
         for poison in (False,True):
-            def active(k):
-                return {1:not wounded,6:wounded}[s.get(k,24)] and (not s.get(k,33) or poison)
-            assert active(LEARN)==wounded
-            assert sum(active(k) for k in (UP,HELPER))==int(wounded or poison)
+            def bonus(rows):
+                return tuple(sum(s.get(k,j) for k in rows if
+                                 (poison if s.get(k,33) else wounded)) for j in (61,63))
+            count=int(wounded)+int(poison)
+            assert bonus([LEARN])==(15*wounded,10*wounded)
+            assert bonus([UP,HELPER])==(15*count,10*count)
+            print('wounded',wounded,'poison',poison,'Hit/Crit',bonus([UP,HELPER]))
     f=IsFile((root/'GameData/Growth.bin').read_bytes())
     h=f.find_label(LID)
     start=f.target(h+32)[1]

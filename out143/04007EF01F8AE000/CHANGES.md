@@ -14898,3 +14898,12 @@ hashes. The helper requires the equipped upgrade and the foe's Poison
 status from Poison Killer. Wounded foes use the original branch only.
 USen and CNzh help updated, EUen copied by package.sh. No IPS edits.
 Local save backups and staging under deliver195/rites. Untested in game.
+
+## 2026-12-18 — Stack Last Rites+ bonuses
+
+Run p1rec/lind_rites.py. Backups at c0e726c8, deliver195/rites_stack
+and original generator inputs in p1rec/bak_lindrites. Helper 4168 now
+uses Poison Killer's conditions independently of the wounded check.
+Both together grant Hit +30 and Crit +20. Updated USen and CNzh help
+and README. No ID, loadout, growth, save or IPS changes. Four condition
+combinations checked against the tables. Untested in game.
