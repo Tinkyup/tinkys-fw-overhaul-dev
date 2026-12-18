@@ -14921,3 +14921,15 @@ combinations checked against the tables. Untested in game.
 - pack_switch_outfit_data.py preserves the three extra asset info records.
   outfit_alt_data.py splits gameplay and event conditions for the new hair
   and head accessory. Existing per-unit choices stay intact. Untested in game.
+### 2026-12-18 — Experimental outfit preview on 131072
+
+- Run bash p1rec/package_preview12.sh after the standard WIP build.
+  The WIP ZIP and commit 95badce2 remain the unmodified baseline.
+  preview12.py stages IPS changes in deliver195/preview12 with written.json.
+  preview12_layout.py adds four choice groups to the existing Hub menu.
+- Port the 1.2 preview and confirmation interaction to Class Change using
+  the mod's per-person options. No separate dressing scene, free camera
+  or independent cosmetic slots. The normal install keeps the instant switch.
+- test_preview12.py uses Unicorn to exercise 630 cases for 90 units,
+  including reverse browsing, cancellation and applying. Check mismatched
+  characters and cloned units separately. Untested in game.
