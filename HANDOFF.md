@@ -284,6 +284,8 @@ Each script kept its main-table path. Some also edit other files, so check backu
 
 ## 12. Transition checklist
 
+For native 1.2.0 and later ports, read the [living port log](native12/PORTING.md) before the steps below. Record new misses, fixes and retests there alongside CHANGES.md. Use the [native build and audit](native12/README.md) for 1.2. The package and deployment procedure below covers 131072.
+
 1. Verify the checkout, branch, `git status`, and `/home/claude` target. Read the owner's rules, the latest [dev log](out143/04007EF01F8AE000/CHANGES.md) entries and the [current README](out143/04007EF01F8AE000/README.md). Sections 7–9 and the December 11 path-command handoff are dated snapshots.
 2. Follow [§10](#10-single-pack-ownership) for source ownership and [§11](#11-combat-handoff) for combat. Never use a generated tree, old release zip or archived script as the current source. Direct owner requests authorize the specified changes. Ask before adding other ability or learnset changes.
 3. Compare the top-level folders with `p1rec/pack_folders.txt` using `python3 p1rec/pack_folders.py out143/04007EF01F8AE000` from the project root. The cleanup baseline has 38 folders including Mods and Licenses. Investigate any mismatch. For an intentional folder change update the manifest and player README together. Avoid regenerating the manifest from an unreviewed installation.

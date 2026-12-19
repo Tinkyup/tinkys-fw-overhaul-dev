@@ -2,6 +2,8 @@
 
 For ObeliskChamber 1.2 with main build BDE67CF40E0FE77113188F3AA9D01DD545C6B536 only. Keep the 131072 pack and saves separate. This WIP requires recompilation after installing the patches. Start with a separate 1.2 save. Save conversion is outside the scope of this build.
 
+Read the [living port log](PORTING.md) when starting a port. Add a dated entry for every missed check, fix and player retest.
+
 ## Reproduce in WSL
 
 Use the corresponding 131072 WIP archive as input. Run from the project root with assertions enabled. The 131072 package.sh and install_live.py do not build or install the native version.
@@ -17,7 +19,11 @@ python3 -IB p1rec/test_growth_method.py shared12
 python3 -IB native12/test_cost.py
 python3 -B native12/test_outfits.py
 python3 -B native12/test_level.py
+python3 -B native12/test_status_slots.py
+python3 -B native12/test_tiers.py
+python3 -B native12/test_wardrobe.py
 python3 -B native12/check_pointers.py
+# Preserve manifest.csv from the installed build before running package.py.
 python3 -B native12/package.py
 ```
 
@@ -28,6 +34,15 @@ FW_GAME selects the game root, FW12 the patch dump and FW_WIP the input ZIP. Use
 - romfs.csv records each source path and the three additional P2 tables. A dash for the staged digest means the game provides that file. layers.csv, overlay.csv, members.csv and p2-keys.csv record layer, field, container and ID decisions. The main AssetTable is the only modified AssetTable. The seven support and seven spell backports now use native data.
 - coverage.csv and relocations.csv account for the legacy IPS records. extra-words.csv tracks rebuilt code. The root Gentler Burst duplicate was never a runtime module. Only its exefs copy is used. The stock appearance menu replaces the preview backport and the six-owner discount runs inside native pricing.
 - manifest.csv gives the SHA-256 of each deployed file. Offline checks cover formats, branches, selected emulated hooks and archive contents. They cannot establish runtime register assumptions, indirect calls or save compatibility.
+
+For an existing 1.2 profile, close the game and run `python3 -B native12/update.py <previous-manifest.csv>` without an install flag to review the diff. Use the same command with `--install` to back up and apply it. Keep the previous stage and backup. Follow [the compiler evidence instructions](AUDIT.md#recheck) during the rebuild. After it finishes run the compiler check, then run the following in WSL.
+
+```sh
+python3 -B native12/check_recruits.py
+python3 -B native12/audit_live.py
+```
+
+The first compares the installed skill expansion, growths and all four Part 1 recruit gates with the archived profile. The second archives successful final checks under `deliver195/native12/history/`. The temporary `--building` check does not write a history entry. The dated ZIP contains proof and a manifest, not the game or a rollback package.
 
 ## In-game checks
 

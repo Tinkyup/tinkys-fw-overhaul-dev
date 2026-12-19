@@ -15316,3 +15316,6 @@ native12/wardrobe.py reads the logical pip and last index directly at 1814d70 be
 
 ## 2026-12-19 — Native 1.2 — Special outfit priority
 native12/outfits.py and wardrobe.py select the class resolver path and suppress explicit period and FWALT overrides during an active dress without writing the underlying choice. test_wardrobe.py exercised four dresses plus none across six saved modes. Emulated tests passed, in-game untested. Same backup and native build order as Bertrand above.
+
+## 2026-12-19 — Native 1.2 — Preserve 1.2 port evidence and verify recruitment gates on every route
+Added native12/PORTING.md, handoff and validation steps. check_recruits.py checks Anna, Aurora, Jurah and Smyrnos against the previous mod across nine routes. audit_live.py archives each successful evidence set under deliver195/native12/history. Additive tooling only, no game files changed or backup required. Recruitment, level, status slots, tiers, wardrobe, cost, shared growth tests and live audit passed. In-game route events not retested.

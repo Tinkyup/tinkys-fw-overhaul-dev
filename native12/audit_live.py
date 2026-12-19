@@ -1,11 +1,12 @@
 """Check an installed native build against ObeliskChamber's mod loading rules."""
 from common import *
 import re,json
+if not __debug__:raise RuntimeError("Live audit requires Python assertions")
 oc=game/'ObeliskChamber-0.2.0'
 mods=oc/'mods'
 proof=work/'proof'
-with (work/'manifest.csv').open(encoding='utf-8-sig') as f:
-    manifest={r['File']:r['SHA256'] for r in csv.DictReader(f)}
+manifest_bytes=(work/'manifest.csv').read_bytes()
+manifest={r['File']:r['SHA256'] for r in csv.DictReader(manifest_bytes.decode('utf-8-sig').splitlines())}
 paths=set()
 writes={}
 modules=set()
@@ -39,7 +40,8 @@ sites=(oc/'tools/build/recomp/games/fefw/builds'/build/'main.sites').read_text()
 reserved={int(s,16)-0x7100000000 for s in re.findall(r'(?m)^(?:inline|entryhook|midhook|dynimm|patch|jtable)\s+(0x[\da-fA-F]+)',sites)}
 assert reserved and not reserved.intersection(a&~3 for a in writes)
 covered=set()
-for line in (proof/'mod_patched.txt').read_text().splitlines():
+patched=(proof/'mod_patched.txt').read_text()
+for line in patched.splitlines():
     if line.startswith('#') or not line:continue
     a,b=map(lambda s:int(s,16),line.split())
     covered.update(range(a,b))
@@ -64,4 +66,38 @@ if not staged:
     entries=[line.split('\t') for line in result if line and not line.startswith('#')]
     assert all(r[0]=='applied' for r in entries) and {r[1] for r in entries}==modules,entries[:2]
     assert json.loads((oc/'build/done.json').read_text())['main_build_id'].upper()==build
-    print('Applied modules verified. Executable SHA256',sha((oc/'ObeliskChamber.exe').read_bytes()))
+    exe_hash=sha((oc/'ObeliskChamber.exe').read_bytes())
+    print('Applied modules verified. Executable SHA256',exe_hash)
+
+    # The next stage replaces the working ledgers. Retain the exact manifest
+    # and compiler evidence from each completed check outside the pack.
+    from datetime import datetime, timezone
+    import tempfile
+    history=work/'history'
+    history.mkdir(exist_ok=True)
+    now=datetime.now(timezone.utc)
+    summary=dict(checked_utc=now.isoformat(),main_id=build,files=len(manifest),
+                 romfs_paths=len(paths),modules=len(modules),records=records,
+                 patched_bytes=byte_count,reserved_sites=len(reserved),
+                 executable_sha256=exe_hash,
+                 manifest_sha256=sha(manifest_bytes),
+                 scope='Installed bytes and compiler evidence only')
+    evidence=[work/n for n in ('manifest.csv','proof/module_main.cpp','proof/mod_patched.txt')]
+    # Only the manifest and compiler proof above were audited. Other CSVs
+    # are workspace context and can be older than the installed build.
+    evidence.extend(work/n for n in ('romfs.csv','overlay.csv','layers.csv','p2-keys.csv',
+        'coverage.csv','relocations.csv','extra-words.csv','native-skills.csv',
+        'hook-context.csv','branch-check.csv','page-check.csv') if (work/n).is_file())
+    with tempfile.NamedTemporaryFile(dir=history) as tmp:
+        with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as z:
+            z.writestr('audit.json',json.dumps(summary,indent=2))
+            for p in evidence:z.write(p,p.relative_to(work))
+        with zipfile.ZipFile(tmp) as z:
+            assert z.testzip() is None
+            assert sha(z.read('manifest.csv'))==summary['manifest_sha256']
+            assert z.read('proof/mod_patched.txt').decode().splitlines()==patched.splitlines()
+            assert z.read('proof/module_main.cpp').decode().replace('\r\n','\n')==compiled
+        out=history/(now.strftime('%Y%m%dT%H%M%S%fZ')+'-'+build[:8]+'.zip')
+        # Link only the completed archive. TemporaryFile cleans up its name.
+        os.link(tmp.name,out)
+    print('Local audit history',out)

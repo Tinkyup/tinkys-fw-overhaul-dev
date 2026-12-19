@@ -54,3 +54,31 @@ job=readfile('mods','Job')
 bonus=struct.unpack_from('<9h',job.data,index(job)['JID_ザ・トライデント']+0x178)
 assert tuple(a+b for a,b in zip(overlay['PID_アウロラ'],bonus))==(60,90,60,45,45,80,95,70,85)
 
+
+# Follow unnamed route rows under their PID. Check the actual source pack,
+# including the scout end switches, rather than deriving gates from Person.
+def scout_rows(f):
+    sheet_id=next(j for j,i in enumerate(Schema(f).inst) if i['name']=='スカウト')
+    fields=[q[0] for q in sheet(f,sheet_id)[1]['fields']]
+    pid=None
+    result={}
+    for name,data in values(f,sheet_id):
+        pid=name or pid
+        if pid not in recruits:continue
+        row=dict(zip(fields,data,strict=True))
+        slot=(pid,int(row['ルート']))
+        assert slot not in result,slot
+        result[slot]=row
+    return result
+
+recruits=('PID_アンナ','PID_アウロラ','PID_ジュラ','PID_スミルノス')
+expected=scout_rows(readfile('mods-131072','Reliance'))
+current=scout_rows(readfile('mods','Reliance'))
+assert set(current)==set(expected)=={(pid,r) for pid in recruits for r in range(1,10)}
+for slot,row in current.items():
+    assert row==expected[slot],(slot,row,expected[slot])
+p2='Reliance_P2.bin'
+layer=oc/'mods'/gd/p2
+if not layer.exists():layer=native/'romfs/GameData'/p2
+assert all(i['name']!='スカウト' for i in Schema(IsFile(layer.read_bytes())).inst)
+print('36 Part 1 scout rows match the archived mod. Part 3 scripted joins require separate review.')
