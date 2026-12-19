@@ -15134,3 +15134,14 @@ combinations checked against the tables. Untested in game.
   deliver195/rollback-205-903460125. Replacement ZIP SHA-256
   85be8c2c6fa26df0d5e8b4af48fb02f57b4aff154497d0a0b01ac6a96d951d2d.
   Obelisk Set up completed locally. No additional in-game test.
+
+### 2026-12-18 — WIP, 1.2 god magic and special supports
+- Run python3 p1rec/god_magic12.py on the 2.0.5 source before packaging.
+  Backups in p1rec/Growth.before_god_magic12.bin and
+  p1rec/Reliance.before_god_magic12.bin. No IPS or loadout edits.
+- Jurah learns Wind, Cutting Gale, Blizzard and Fimbulvetr Night.
+  Smyrnos starts with Bolting in place of Ice Blade and learns Agnea's
+  Arrow and Fimbulvetr Night earlier. Remove their two duplicate unlocks.
+- Append the seven Reliance_P2 combat bonuses without editing affinities.
+  Nomved lacks a bond row in this build. Activation is unverified.
+  Repeated the builder and checked decoded rows. Untested in game.
