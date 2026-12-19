@@ -4,6 +4,8 @@ Start here with [HANDOFF §12](../HANDOFF.md#12-transition-checklist), the [buil
 
 ## Carry this forward
 
+Apply the [current outfit review rules](#outfit-review-rules) to every new battle look and every port. The older approval scores below are historical.
+
 For each port, copy the checklist below into a new dated entry, keeping old results. For every regression, correction or player retest, add a line in the same commit as CHANGES.md. Record the trigger, the check that missed it, the fix, the test that now catches it and what still needs a player. Preserve contradictory results. A player report reopens a case even if a mock passed.
 
 ```text
@@ -106,7 +108,7 @@ Check each added garment against the body, personal dress, train and other added
 
 Review stage `review-_4kdcqgj` uses build BDE67CF40E0FE77113188F3AA9D01DD545C6B536 and v2.0.5 WIP input SHA-256 87c8ec3b1233f5418fde6d55241aff91da043c023facd5988d18be98acba0860. Keep review-oa86xy_j, before-refit.csv and atelier-before-refit. The old live screenshots in ChangeLook establish the original faults. Offline renders in Refit approximate head materials and lighting. They do not establish the game's outline, cloth simulation, effect color or particle placement.
 
-Use three independent reviews on the same revision. Keep the first failures alongside the retest.
+This first review used lower thresholds. The [current rules](#outfit-review-rules) supersede them.
 
 1. Concept requires 90/100 and at least 80% in each category. Score personal identity out of 30, divine class construction 30, integration 25 and all-angle visibility 15. Missing or floating required pieces fail regardless of total. Compare personal, class and special using Aurora, Jurah and Smyrnos as controls. Mars, Kalla and Credna initially scored 85, 74 and 91. Revised four-angle studies scored 93, 90 and 94 before final seating adjustments.
 2. Construction requires no exposed gaps or crossings in eight angles and in idle, attack and recovery, no new degenerate or reversed faces, correct weight and tangent frames and a fastener surface within 3 mm. Record buried seams separately. Test the staged files after packing. Use native12/test_battle.py and Blender with --python-exit-code 1 on blendwork/test_divine.py and blendwork/check_kalla.py. The first Blender survey approximates cloth tips and type 2 capsules and reports contacts across layers. A successful exit verifies the comparison ran. It does not certify clearance. Recheck primary and fallback animations in game.
@@ -133,3 +135,23 @@ Motion/idle.log and extended.log show no targeted contacts in 49 and 224 overlap
 The three reviewers used eight offline angles per unit from Motion/final0–2.png. Concept scores for Mars, Kalla and Credna were 94, 92 and 94. Style was 9/10 each. Static construction passed. Mars and Kalla remain open for motion approval. The 10-second rotations approximate heads, materials and light. They do not show in-game particles. Test signature weapon effects separately from the verified material colors.
 
 Stage `review-0_p714nd` used the preceding checked stage for unchanged files. Include optional RomFS entries and verify every ledger digest before packaging. Archive SHA-256 da8057c0f7065964017bd45d8527a74ab609476722fd7696c483403744db79c2. Native update from before-refit.csv backed up to before-update-ipy7wjd4 and changed only CHANGES.md and the three private battle models. The live audit matched 1765 files and 35 IPS modules. No recompilation. Restart confirmed version 1.2.0. The owner selected offline views after short keyboard inputs failed to progress past the title demo. Save 006 and the updated Change Look previews remain unchecked. Earlier ChangeLook screenshots predate this fit. The game was closed at the title screen.
+
+## Outfit review rules
+
+Effective 2026-12-19. Assign independent concept, construction and style reviewers. Give each the same packed model, its hash, the owner's references and the corresponding personal and class outfits. Compare the changes against Aurora, Jurah and Smyrnos. Score each outfit separately. The earlier Mars, Kalla and Credna scores fall below these thresholds. Reopen them before approval.
+
+1. **Concept** requires at least 95/100 and 90% in each category. Keep the breakdown for personal identity (30), divine class construction (30), integration (25) and readability across angles (15). For integer scores the minima are 27, 27, 23 and 14. Specify which original pieces the class design replaces. Reject an unchanged class silhouette with personal parts simply stacked on it.
+2. **Construction** requires intact topology, weights, tangent frames and seams across all five detail levels. Check for new reversed or degenerate faces, self-intersections and detached pieces. Check both sides of fittings and require anchors within 3 mm at rest. Inspect raised legs, lowered arms, shoulder bends, braid travel, train folds, idle transitions, attacks and recovery. Every unexplained contact blocks approval. Record the pair, clip, frame and a close-up. A hidden seam needs geometric evidence before exclusion.
+3. **Style** requires at least 9.5/10 per outfit. Compare shapes, materials, line thickness, shading, ornament size, embroidery edges, fasteners, footwear and the glow and particles of the signature weapon. Review the game view and the close-up independently.
+
+Require eight evenly spaced full views, eight waist close-ups, unobstructed hip profiles, shoulder and footwear details, and movement evidence. Record the file or frame for each finding. A single visible crossing, exposed lining sliver, clipped motif, stray feather, folded-back panel, detached piece or broken trim vetoes the revision regardless of score. Missing evidence stays open. Recheck all three reviews after a change. Report static and motion decisions separately. Offline poses approximate the solver. Verify game animation selection, collisions and effects in Change Look and battle before final approval.
+
+### 2026-12-19 — Kalla waist regression
+
+Withdraw the previous static approval. The owner spotted a level strip across the clasp and feathers through the embroidery. The old checker allowed dress contact with the peplum, omitted fan against peplum and missed a small rear lining shard. The stricter LOD 0 bind test rejects the installed stage with 465, 11 and 3 triangle pairs respectively. These counts measure intersections, not the number of visible defects.
+
+Run `bash blendwork/study_kalla.sh` from the repo root in WSL. It applies `blendwork/kalla_waist.patch` to isolated copies under deliver195/native12, builds a private CD_x07, checks the packed geometry and runs all three Blender surveys. A nonzero exit is expected while motion fails. For a different model run `blender -b -t 3 --python-exit-code 1 --python blendwork/check_kalla.py -- MODEL` and repeat with `--extended` and `--stress` after MODEL. Validate the source component IDs and donor fan triangle order again on a new dump. The targeted rear seam test covers fan triangle 1739 against 3184–3186. It cannot certify the entire fan against itself.
+
+The offline study removes complete sprigs and stems with the ruff. The five removed face counts are 5892, 4251, 3128, 1259 and 516. It seats the clasp in a curved rim, recesses the rear lining and tapers the petal embroidery. In deliver195/native12/Waist, compare before7 with curve7, curve0–7, clear2/6 and look0/4. The waist alone improved from 67/100 and 5/10 to 96/100 (29, 29, 24, 14) and 9.5/10. All 21 bind checks cleared. This is a **motion rejection**.
+
+The high side curve hides the white train but worsens dress to peplum contact from 5 to 15 of 49 idle samples and 10 to 24 of 108 generic attack samples. Inspect the 318FA raised leg and 418FA rear petals. Fan to peplum contacts occur in 15/49 idle, 1/224 extended and 15/108 attack samples. The 418FA extended run also reports 11 dress to peplum and 102 skin to fan samples. Confirm which contacts are visible. Track the upper fan and rim weights relative to the moving train before changing the resting height again. No live test or deployment of the study.

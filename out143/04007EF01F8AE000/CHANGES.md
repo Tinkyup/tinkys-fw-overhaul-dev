@@ -15357,3 +15357,8 @@ native12/armour.py and native12/divine.py now taper both sides of the Mars mantl
 
 ## 2026-12-19 — Native 1.2 — Remove Kalla’s feather mantle
 native12/armour.py removes the personal shoulder ruff at all five levels of detail from CD_x07 only. Retain the chest flower, crossed laces, braid, train and Apsaras shoulder leaf, now weighted to the underlying arm. blendwork/check_kalla.py verifies the surviving personal faces before testing. Backups in deliver195/native12 include review-lkm6pppy and before-refit.csv. The new posture checks and in-game review are recorded in native12/PORTING.md.
+
+## 2026-12-19 — Native 1.2 — Tighten outfit reviews and reject Kalla’s waist in motion
+The previous static approval missed the flat gold edge, protruding sprigs and rear seam. The three independent review rules in native12/PORTING.md supersede the earlier thresholds. blendwork/check_kalla.py tests dress, skin, fan and peplum pairs and a rear seam in the packed model at rest and in sampled poses. It reports offending frames and rejects missing required clips. The unchanged review-0_p714nd baseline now fails at rest.
+
+Offline only. Run bash blendwork/study_kalla.sh to rebuild blendwork/kalla_waist.patch on disposable copies and run native12/test_battle.py --kalla-model plus all three Blender checks. The study reproduced SHA-256 cfb94ec623f3edfdbf4496e8457b8e092e0723d6278ce80817eccb5b3bfc8013. Five detail levels and 21 rest checks passed. Static waist concept 96/100 and style 9.5/10. Construction vetoed all three motion surveys, including the fan through the heart band in 318FA. Preserve the baseline in deliver195/native12/review-0_p714nd and source revision dc6680c3. No production assets, saves, package or installation changed. Study untested in game.

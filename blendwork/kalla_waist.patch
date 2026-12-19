@@ -1,0 +1,129 @@
+--- a/native12/armour.py
++++ b/native12/armour.py
+@@ -195,7 +195,12 @@
+         # Sweep the outer edge around the long plait in the 312 bow idle.
+         # Keep the weight sample on the unflared ring.
+         q=(xyz[fan]-[.199,.815,.096])/[.095,.085,.115]
+-        xyz[fan]+=np.exp(-(q*q).sum(1))[:,None]*[.035,0,-.015]
++        xyz[fan]+=np.exp(-(q*q).sum(1))[:,None]*[.024,0,-.022]
++        # Recess the fan lining below the outside panel at the rear seam.
++        delta=(xyz-[.1445,.8326,-.1837])/[.016,.028,.013]
++        fold=np.exp(-(delta**2).sum(1))*fan
++        xyz[:,0]-=.003*fold
++        xyz[:,2]+=.004*fold
+         def follow(mask,src,radius):
+             dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
+             mix=np.zeros((mask.sum(),len(host)))
+@@ -273,6 +278,14 @@
+             # embroidery, anklets and the independent white train in place.
+             side=np.clip((abs(x)-.15)/.055,0,1)
+             xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
++            panel_id=panels(p,t,tex)
++            tail=panel_id==761
++            xyz[tail,1]+=.083*np.clip((1.044-xyz[tail,1])/.14,0,1)
++            xyz[tail,2]-=.055*np.clip((xyz[tail,2]-.03)/.08,0,1)
++            wrap=panel_id==1135
++            xyz[wrap,0]*=1-.095*np.clip((.99-y[wrap])/.052,0,1)
++            trim=np.isin(panel_id,[1188,6128,2479,4528,1983,5253])
++            xyz[trim,1]+=.032*np.clip((1.023-xyz[trim,1])/.071,0,1)
+         if k=='x04' and i==1:
+             # Keep the sun on the spine. Taper both wings clear of the
+             # bracers while leaving the original centre fold vertical.
+@@ -389,6 +402,13 @@
+         y=1.007-.149*v-.018*v*petal
+         z=(.133+.081*r)*np.cos(theta)-.012
+         x,y,z=hip_fit(x,y,z)
++        top=(1-v)**1.45
++        y-=top*(.027+.028*np.exp(-((np.sin(theta)/.42)**2))+.002*np.sin(theta)**2)
++        # Raise the rim over both hips, leaving the clasp clear.
++        y+=.013*top*np.sin(theta)**6
++        x*=1+.027*top+.02*v
++        x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
++        z+=.012*np.cos(theta)*(top+v)
+         # Follow the fan's flare without raising the scallop into the braid.
+         x+=.003*np.exp(-((x-.21)/.075)**2-((z-.04)/.08)**2)*v
+         panel(cloth[k][0],np.dstack([x,y,z]),'belt')
+@@ -411,7 +431,11 @@
+     mesh=Q(d,sh(d,1)+24)
+     if k=='x07':
+         _,p,tex,faces,_=bfres_shapes(raw)[1]
+-        ruff=panels(p,faces,tex)==209
++        # Remove complete side sprigs and stems along with the ruff.
++        drop_panels=np.isin(panels(p,faces,tex),
++                            [209, 404, 470, 575, 607, 626, 690, 911,
++                             7396, 7485, 7569, 7580, 7644, 7700, 7706,
++                             7362, 1268, 2659, 4415, 5614, 6115, 6853])
+     for l in range(5):
+         m=mesh+l*56
+         assert H(d,m+52)==1 and I(d,m+40)==1
+@@ -419,9 +443,9 @@
+         idx=np.frombuffer(d,'<u2',I(d,m+44),a).astype(int)+I(d,m+48)
+         if k=='x07':
+             tri=idx.reshape(-1,3)
+-            cut=ruff[tri]
++            cut=drop_panels[tri]
+             assert np.array_equal(cut.any(1),cut.all(1))
+-            assert cut.all(1).sum()==[2504,2316,1952,772,300][l]
++            assert cut.all(1).sum()==[5892,4251,3128,1259,516][l]
+             idx=tri[~cut.all(1)].ravel()
+         used,idx=np.unique(idx,return_inverse=True)
+         if l==0:patch_start=len(used)
+--- a/native12/divine.py
++++ b/native12/divine.py
+@@ -148,20 +148,34 @@
+                 paint(h<.17,'46619d')
+                 paint(h<.085,'9ee0ed',True,100)
+         else:
+-            paint(...,'193c47')
++            # Petal motifs follow the same angular phase as the scalloped mesh.
+             phase=14*np.pi*u
++            leaf=abs((7*u+.5)%1-.5)
+             scallop=v-.16*np.cos(phase)
+-            paint(scallop>.42,'306467')
+-            paint(scallop>.52,'3f8480')
+-            paint(scallop>.65,'59998e')
+-            gilt((abs(scallop-.52)<.018)|(v>.969)|(v<.045))
+-            leaf=((7*u+.5)%1-.5)
+-            gilt((abs(leaf)<.016)&(v>.45))
+-            h=leaf*4.9
+-            t=(.49-v)*7
+-            heart=(h*h+t*t-1)**3-h*h*t**3
+-            paint(heart<0,'d06386')
+-            paint((heart<0)&(heart>-.25),'ee9faf',True,48)
++            paint(...,'18353f')
++            paint(v<.23,'214d50')
++            paint(scallop>.39,'27545c')
++            paint(scallop>.52,'357471')
++            paint(scallop>.65,'519385')
++            paint((scallop>.69)&(leaf<.39),'71ad9d')
++            paint(abs(scallop-.54)<.04,'284f50')
++            gilt((abs(scallop-.54)<.018)|(v>.968)|(v<.038))
++            # Split bud with a shaded fold, bright tip and tapered gold calyx.
++            bud=(v-.252)/.358
++            width=.215*np.sqrt(np.clip(1-((bud-.4)/.6)**2,0,1))*(1-.46*bud)
++            inside=(bud>0)&(bud<1)&(leaf<width)&(bud>.1*((leaf-.097)/.102)**2)
++            paint(inside,'923958')
++            if tag==b'BC':
++                # Feather the folds over two atlas texels and taper to a point.
++                def blend(dist,color):
++                    alpha=np.clip(.5+dist*(x1-x0)/7,0,1)[inside,None]
++                    old=rgb[inside,:3].astype(float)
++                    rgb[inside,:3]=old+(list(bytes.fromhex(color))-old)*alpha
++                blend(width*.84-leaf,'df7394')
++                blend(width*.53-leaf,'f3abb1')
++                blend(.097*(.83-bud)-leaf,'b44269')
++            gilt((leaf<.017)&(v>.65))
++            paint((leaf+.6*abs(v-.68)<.024),'ffcca2',True,48)
+         if tag==b'BC':
+             light=.925+.063*np.cos(u*12.57)+.038*np.cos(u*31.4+v*3.1)
+             rgb[:,:,:3]=np.clip(rgb[:,:,:3]*light[:,:,None],0,255)
+@@ -239,7 +253,8 @@
+         for lv in range(t.mips):
+             w,h,W,H,_=B.level_geom(t,lv)
+             pix=np.asarray(im.resize((w,h),Image.Resampling.BOX))
+-            blocks=B.astc_encode(np.pad(pix,((0,8*H-h),(0,8*W-w),(0,0)),mode='edge'),t.fmt==0x3406,quality='-fast')
++            quality='-medium' if k=='x07' and lv==0 and tag==b'BC' else '-fast'
++            blocks=B.astc_encode(np.pad(pix,((0,8*H-h),(0,8*W-w),(0,0)),mode='edge'),t.fmt==0x3406,quality=quality)
+             t.data=B.put_level_blocks(t.data,t,lv,blocks)
+     bx['texs'].sort(key=lambda t:t.name)
+     # bfresw expects the model dictionary writer, not the table module.
