@@ -55,9 +55,12 @@ def build(gap,used):
           ('L','PeriodLabel'),'ldr w10,[x19,#96]','cmp w23,w10','csel x1,x8,x9,eq',
           'cmp w10,#2','ccmp w23,#1,#0,eq','b.ne {LabelDone}',
           'adrp x1,0x1c74000','add x1,x1,#0x74b',('L','LabelDone'),'b @0x1814be8',
-          ('L','PeriodSelect'),'mov x1,x0','bl {Limits}','cmp w20,w12','b.hi {Skip}',
-          'mov w1,#3','cbz w20,{SavePeriod}','mov w1,#4','b.eq {SavePeriod}',
-          'mov w1,#5',('L','SavePeriod'),'bl {Merge}',('L','Skip'),'b @0x1814dcc',
+          # The shared arrows may remap w1 via row+0x70. Read the logical
+          # pip directly, before the stock setter drops the row pointer.
+          ('L','PeriodSelect'),'ldp w8,w9,[x0,#96]','cmp w9,w8','b.hi {Invalid}',
+          'cmp w8,#2','b.hi {Invalid}','mov w1,#3','cbz w9,{Picked}',
+          'cmp w9,w8','cset w1,ne','add w1,w1,#4',
+          ('L','Picked'),'b @0x1814d78',('L','Invalid'),'b @0x1814e04',
           ('L','Visible'),'cbz x0,{Hidden}','ldr x8,[x0,#24]','add x1,x8,#0x570',
           'adrp x8,0x224a000','ldr x8,[x8,#0xb10]','cbz x8,{Hidden}',
           'ldr x0,[x8,#48]','bl {Index}','cmp w8,#1','ccmp w12,#0,#4,eq',
@@ -70,7 +73,7 @@ def build(gap,used):
           ('L','NoVar'),'ldp x0,x30,[sp],#32','ret']
     emit(seq,{0x18151bc:'Init',0x1815360:'Refresh',0x181558c:'Select',
               0x18149ec:'PeriodInit',0x1814b74:'PeriodRefresh',0x1814be4:'PeriodLabel',
-              0x1814dc8:'PeriodSelect',0x14e369c:'Visible',
+              0x1814d70:'PeriodSelect',0x1814dc8:'+Merge',0x14e369c:'Visible',
               **{p:'+Merge' for p in (0x14c026c,0x14c0ffc,0x14c1320,0x14c1468,
                  0x14c1790,0x14c1b1c,0x14c1c88,0x14e2684,0x14e37dc,0x14e3894)}})
     ins(0x14e3700,'ldrb w1,[x0,#32]')
@@ -82,7 +85,6 @@ def build(gap,used):
         ins(p+28,'nop')
     ins(0x1814730,'mov w0,#1','ret')
     ins(0x1814bbc,'mov w23,w22')
-    ins(0x1814d70,'cmp w1,#2')
     ins(0x1814dac,'add x0,x8,#0x570')
     ins(0x18155b8,'ret')
     ins(0x1814df0,'ret')

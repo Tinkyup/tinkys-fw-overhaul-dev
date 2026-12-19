@@ -27,12 +27,13 @@ put(row,vt+256)
 put(vt+272,end+12)
 def stub(u,p,*args):
     # Unicorn does not implement the authenticated return in vector growth.
-    if p==0x14e3dac:
+    if p in (0x14e3dac,0x1739c98,0x1813720,0x18137c0,0x1739ca0):
         u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
         return
     if p==0x719c00:
         assert get(0)==ext+0x570
         put(var+32,get(1))
+    elif p==end+16:setr(0,1)
     elif p==end+4:setr(0,unit)
     elif p==end+8:pass
     elif p==end+12:setr(0,category)
@@ -65,7 +66,11 @@ for pid in roster.rows:
         assert get(0)==int(i==1 and pid in P3_PIDS),(pid,i)
         if not get(0):continue
         for j,v in enumerate(periods):
-            setr(0,ext+0x570);setr(20,j)
+            put(row+96,len(periods)-1+(j<<32))
+            setr(0,row);setr(1,j)
+            run(0x1814d70,0x1814d78)
+            setr(0,ext+0x570)
+            u.reg_write(UC_ARM64_REG_LR,0x1814dcc)
             run(0x1814dc8,0x1814dcc)
             assert readn(var+32)==0x3200+v
             setr(1,ext+0x570)
@@ -79,6 +84,25 @@ for pid in roster.rows:
             setr(1,ext+0x570)
             run(0x1815360,0x181539c)
             assert get(23)==1
+# Run the common arrow handlers, native stepper, virtual setter and refresh.
+put(0x21b52f8,menu+0x180);put(menu+0x180,menu)
+ui=0x25b0000
+put(ui,vt+1024);put(vt+1024+0x1d0,end+16);put(vt+1024+0x258,0x1814d60)
+put(ext+0x570,fnv('衣装_ベルトラン'))
+put(var+32,0x3003)
+put(ui+96,2)
+for mapped in (False,True):
+    put(ui+112,ui+512);put(ui+120,ui+512+12*mapped)
+    put(ui+512,2<<32);put(ui+520,1)
+    for pc,order in [(0x1813690,[1,2,0]),(0x1813730,[2,1,0])]:
+        for j in order:
+            setr(0,ui);setr(1,1)
+            u.reg_write(UC_ARM64_REG_LR,end)
+            run(pc,end)
+            assert readn(ui+100)==j and readn(var+32)==0x3000+[3,5,4][j],(j,readn(var+32))
+            setr(1,ext+0x570)
+            run(0x1814b74,0x1814b90)
+            assert get(22)==j
 def call(pc):
     setr(0,row)
     u.reg_write(UC_ARM64_REG_LR,end)
