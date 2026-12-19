@@ -11,12 +11,18 @@ Start at 09be0914 or its native branch descendant with the corresponding WIP. In
 (cd p1rec && bash package.sh)
 python3 -B native12/sites.py
 python3 -B native12/stage.py
+python3 -B native12/layers.py
 python3 -B native12/verify.py
 ```
 
 FW_GAME selects the game root, FW12 selects the **patch overlay** (default updates/1.2), and FW_WIP selects the input archive. Use the partial patch as the overlay. Check unresolved paths against a separate full installation before approving them. Both NSO headers are checked. The site scanner uses the decoded text segment from deliver195/patch12/seg00 or seg10 if LZ4 decoding fails and verifies its NSO digest. Do not disable Python assertions.
 
 The tested input was the local 2.0.5 WIP, SHA-256 ff714bc015ea8bf4be95a3ed3641c3c098af35f9879637d6ca475e1e3cdc9d7b. ZIP timestamps may vary. Rebuild all three steps together. Reports are under deliver195/native12. latest.txt selects the most recent completed stage. Keep the verification output with the corresponding stage.
+
+If updates/1.2/exefs/main is absent the default switches to patch 1.2.
+layers.csv compares native plus base against native plus 131072 plus base
+on every staged path. Matching hashes settle the choice between these
+two sources. They cannot establish whether a file was deleted.
 
 ## What the review tree contains
 

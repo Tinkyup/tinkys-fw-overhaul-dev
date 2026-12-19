@@ -15160,3 +15160,11 @@ combinations checked against the tables. Untested in game.
   lookups and atlas round trip. Eleven native P2 key overlaps remain.
   Main IPS incomplete. Untested in game pending native client and full
   effective RomFS. Do not install this stage.
+
+### Native 1.2 offline fallback audit
+- Rollback 346cff60. native12/common.py also discovers patch 1.2.
+  Run python3 -B native12/layers.py after staging for layers.csv.
+  Rechecked 1,758 paths. Of 565 missing paths with a prior baseline,
+  562 agree between the two fallback rules. Reward.bin differs and
+  the W4_300_Qv model and material exist only in 131072. No game writes.
+  Loader selection and runtime behavior remain untested.

@@ -5,7 +5,10 @@ sys.path[:0]=[str(root/p) for p in ('','gd','exefs','work72','p1rec')]
 game=Path(os.getenv('FW_GAME',"/mnt/c/Switch/Fire Emblem Fortune's Weave"))
 old=game/'updates/131072'
 base=game/'base'
-native=Path(os.getenv('FW12',game/'updates/1.2'))
+default12=game/'updates/1.2'
+if not (default12/'exefs/main').is_file():
+    default12=game/'patch 1.2'
+native=Path(os.getenv('FW12',default12))
 oldid='DB93B0125F4850601D61C3EDDE012F8EB2ECFE77'
 build='BDE67CF40E0FE77113188F3AA9D01DD545C6B536'
 title='04007EF01F8AE000'
