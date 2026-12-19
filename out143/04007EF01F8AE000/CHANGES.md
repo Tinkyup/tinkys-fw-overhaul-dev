@@ -15298,3 +15298,6 @@ Crash 16567e0 via 165dbe8 (deliver195/native12/crash19b). native12/adapt.py move
 
 ## 2026-12-19 — Native 1.2 — Restore Prestige tier grouping across 1.2 skill registries
 native12/registry.py translates 131072 stock slots using their original occupants and preserves mod tier runs above 1.2 add-ons. Place P2 Aurora base next to its main counterpart. No skill payload or save edits. Run stage.py, relocate.py, verify.py and test_tiers.py before package.py and update.py. Backup review-slots19 and before-tier19.csv. Old tables reproduced both duplicate rows and correct Jurah. Native walk and status emulation passed for all 90 Prestige pairs across three layer scenarios and 18 selection cases. Existing saves and in-game rendering untested.
+
+## 2026-12-19 — Native 1.2 — Decouple 1.2 cosmetic choices from inventory and expose per-unit outfit indices
+native12/wardrobe.py and outfits.py, run stage.py, relocate.py, verify.py, test_wardrobe.py, package.py, update.py and recompile. Backup review-ts9ei54c and before-selector.csv. Store compatible visual choices in bits 8–10 and 12–14 of the per-unit outfit integer. Preserve the low byte and existing inventory. Emulated selector reads and writes across 90 entries, confirmation, rollback and asset keys. In-game rendering and save reload untested.

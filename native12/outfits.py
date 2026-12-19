@@ -18,6 +18,7 @@ def has(s,yes,no):
         'ldr x15,[x15,#8]','b {'+s+'}']
 def build_hooks(composed,reserved):
     from growth_hooks import assemble
+    import wardrobe
     gap=composed['gapasm']
     gap.used=lambda:reserved
     # Native values 1/2 are class/personal. Treat 3-5 as personal, then
@@ -32,7 +33,7 @@ def build_hooks(composed,reserved):
           'ldr x8,[x24,#0xb10]','ldr x0,[x8,#0x30]','ldr x10,[x19,#0x18]',
           'add x1,x10,#0x570','bl @0x65cd00','cbz x0,{Default}',
           'adrp x8,0x22b3000','ldr x8,[x8,#0xbf0]','cbnz x8,{Default}',
-          'ldrb w9,[x0,#0x20]','cmp w9,#3','b.eq {Early}','cmp w9,#4','b.eq {Late}',
+          ('L','CosSite'),'nop','cmp w9,#3','b.eq {Early}','cmp w9,#4','b.eq {Late}',
           'cmp w9,#5','b.ne {Default}']+key('FWALT')+['b {Late}',('L','Default'),
           'ldr x9,[x19,#0x18]','ldr x9,[x9,#0x570]']+mov(10,fnv('衣装_FW_ライラー'))+[
           'cmp w9,w10','b.eq {Late}','ldr x8,[x24,#0xb10]','cbz x8,{Done}',
@@ -74,4 +75,10 @@ def build_hooks(composed,reserved):
     for p,name in {0x14c1314:'Start',0x14c13bc:'Add',0x7f03a4:'Value',0x7f03f8:'Part',0x7f0940:'Global',0x7f16f8:'Anim'}.items():
         words[p]=gap.b(p,labels[name])
     assert not reserved.intersection(words)
+    gap.used=lambda:reserved|set(words)
+    cos,cwords=assemble([('L','Cosmetics'),'str x30,[sp,#24]']+wardrobe.cosmetics()+['ldr x30,[sp,#24]','ret'],gap)
+    site=labels['CosSite']
+    words[site]=gap.b(site,cos['Cosmetics'],True)
+    words.update(cwords)
+    words.update(wardrobe.build(gap,reserved|set(words)))
     return words
