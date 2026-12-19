@@ -15190,3 +15190,14 @@ bak_growthmethod/written.json. Bypass the native +1D0 last-tier disable
 test at 1965078 only for kind 70. test_growth_method.py passed the enabled
 predicate for all modes, ordinary boon dispatch, input, text and RNG.
 Untested in game.
+
+## Full Protect bystanders (131072 WIP)
+Backup 5f3d2533, p1rec/shield_scene_code.py and bak_shieldscene.
+Run shield_scene_code.py then skill_limit_code.py and --check, combat_check.py.
+HIDEW uses the actual protector and the two main actors. Recheck on
+HoldFacing after placement so late full zoom and refreshed bystanders are
+covered. Visibility still requires mode 3, the native map-hide bit and
+an HZ-compatible scene. No bystander writes during simple combat.
+test_simple_animations.py passed both sides, delayed zoom, four occupied
+slots, child nodes and exit. 96 melee placements, ranged and 480 facing
+updates passed. Untested in game.

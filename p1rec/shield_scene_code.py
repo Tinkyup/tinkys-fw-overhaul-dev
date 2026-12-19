@@ -150,14 +150,25 @@ chk(0x10f5464, 'mov w9, #0x2040')
 # The map writer at 821068 honors bit 27 independently of visibility.
 # Protect the participants even if zoom-in hasn't hidden the map yet.
 chk(0x821068, 'and w8, w8, #0x8000000')
-CAMERA_HIDE = ['mov w15,wzr','adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{Actors}',
-         'ldrb w9,[x9,#0x4b8]', 'tst w9,#4', 'b.eq {Actors}',
-         'adrp x9,0x2219000', 'ldr w9,[x9,#0x380]', 'cmp w9,#3', 'cset w15,eq',
-         ('L','Actors'),'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{MapOnly}',
-         'ldr x10,[x9,#8]', 'cbz x10,{MapOnly}', 'bl {HIDEW}', ('L','MapOnly')]
+def camera_hide(late=False):
+    skip = 'FacingDone' if late else 'Actors'
+    done = 'FacingDone' if late else 'MapOnly'
+    target = '@%#x' % labels6['HIDEW'] if late else '{HIDEW}'
+    return ([] if late else ['mov w15,wzr']) + [
+        'adrp x9,0x2243000','ldr x9,[x9,#0x630]','cbz x9,{%s}' % skip,
+        'ldrb w9,[x9,#0x4b8]','tst w9,#4','b.eq {%s}' % skip,
+        'adrp x9,0x2219000','ldr w9,[x9,#0x380]','cmp w9,#3',
+    ] + (['b.ne {FacingDone}','mov w15,#1','mov x16,x19'] if late else ['cset w15,eq',('L','Actors')]) + [
+        'adrp x9,0x216b000','ldr x9,[x9,#0x488]','ldr x9,[x9]','cbz x9,{%s}' % done,
+        'ldr x10,[x9,#8]','cbz x10,{%s}' % done,'bl '+target,
+    ] + ([] if late else [('L','MapOnly')])
+CAMERA_HIDE = camera_hide()
 HIDEW = [('L','HIDEW'), 'ldr w10,[x10,#0x70]',
          'mov w11,#0x21c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
-for _k in range(4):
+# Main slots 0/1 and the actual protector in x16. The other support
+# slot may be occupied by an unrelated map unit.
+HIDEW += ['ldr x3,[x16,#0x58]','cbz x3,{HWr}','ldr x3,[x3,#8]','cbz x3,{HWr}']
+for _k in range(2):
     HIDEW += ['ldr x%d,[x9,#%#x]' % (_k + 1, 0x28 + 0x18 * _k), 'cbz x%d,{HN%d}' % (_k + 1, _k), 'ldr x%d,[x%d,#0x58]' % (_k + 1, _k + 1), 'cbz x%d,{HN%d}' % (_k + 1, _k),
               'ldr x%d,[x%d,#8]' % (_k + 1, _k + 1), ('L', 'HN%d' % _k)]
 HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9,#0x38]', 'cbz x9,{HWr}',
@@ -165,7 +176,7 @@ HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9
           ('L', 'HWA'), 'ldr x11,[x9]', 'add x9,x9,#0x18',
           ('L', 'HWU'), 'cbz x11,{HWN}',
           'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {Actor}', 'cmp x12,x2', 'b.eq {Actor}',
-          'cmp x12,x3', 'b.eq {Actor}', 'cmp x12,x4', 'b.eq {Actor}', 'cbz w15,{HWX}',
+          'cmp x12,x3', 'b.eq {Actor}', 'cbz w15,{HWX}',
           'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
           ('L', 'HWS'), 'cmp x5,x6', 'b.hs {Actor}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
           ('L','Actor'),'ldr x12,[x11,#8]', 'cbz x12,{HWX}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
@@ -656,6 +667,11 @@ FACING = [('L','HoldFacing'),'ldr w9,[x19,#0x60]','sub w10,w9,#2',
          'ldr x11,[x10,#0x20]','cbz x11,{FacingDone}','ldr x11,[x11,#8]',
          'cmn x11,#1','b.eq {FacingDone}','mov x16,x19','bl @%#x' % labels3['FFOES'],
          ('L','FacingDone'),'add x0,x19,#0x1f0','b @0x1086b54']
+# Placement can precede the native zoom and map nodes can be shown
+# again. Recheck from the active protector after the mover each frame.
+# Fast exit in map mode. Never set the engine hide bit ourselves.
+n = FACING.index(('L','FacingDone'))
+FACING[n:n] = camera_hide(late=True)
 assert cover(0x1086b50) is None
 face_labels, face_code = GA5.assemble(FACING)
 assert face_code.keys().isdisjoint(code5)

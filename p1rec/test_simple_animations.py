@@ -78,7 +78,11 @@ def main():
       put(actor+0x58,model+0x1000*i)
       put(model+0x1000*i+8,nodes[i])
       put(model+0x1000*i+0x130,model+0x400)
-     put(table+24*(5-slot)+0x28,0)
+     # Even a bystander occupying the fourth scene slot must disappear.
+     other=0x3070000
+     put(table+24*(5-slot)+0x28,other)
+     put(other+0x58,model+0x3000)
+     put(model+0x3008,nodes[3])
      for camera,hidden,flags in [(1,0,64),(1,4,64),(3,0,64),(3,4,0x2040),(3,4,0x140),(3,4,0xc0),(3,4,64)]:
       for node in nodes:
        put(node+0x120,1,1);put(node+0x520,1,1);put(node-0x260,8,4)
@@ -89,11 +93,23 @@ def main():
       assert g==(10,10) and a[0]==14.5 and abs(a[1]-10)==1.5
       assert get(board+0x4b8,4)==hidden|16
       assert got==([(1,1,0x8000008)]*3+[(0,0,0x8000008)] if full else [(1,1,0x8000008)]*3+[(1,1,8)] if flags==64 else [(1,1,8)]*4)
+      def frame():
+       x(19,guard)
+       emu.emu_start(0x1086b50,0x1086b54,count=8000)
+       assert emu.reg_read(UC_ARM64_REG_PC)==0x1086b54
+       assert read(guard+0x28)==g and read(ally+0x28)==a
+       assert all(get(n+off,1)==1 for n in nodes[:3] for off in (0x120,0x520))
+       return [get(nodes[3]+off,1) for off in (0x120,0x520)]
+      put(nodes[3]+0x120,1,1);put(nodes[3]+0x520,1,1)
+      assert frame()==([0,0] if full else [1,1])
       if flags==64:
+       # Both camera and hide bit may arrive after placement.
+       put(0x2219380,3,4);put(board+0x4b8,20,4)
+       assert frame()==[0,0]
        calls.clear()
        x(30,0x2400000)
        emu.emu_start(0x10f5490,0x2400000,count=8000)
-       assert calls==[0x110ce70]+[0x7c9360]*(camera!=1)
+       assert calls==[0x110ce70,0x7c9360]
        assert get(0x2219380,4)==1
        assert all(get(node-0x260,4)==8 for node in nodes)
     print('Protect visibility passed for both guard slots across seven camera states')
