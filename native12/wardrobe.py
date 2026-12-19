@@ -2,7 +2,7 @@
 independent 3-bit cosmetic choices in the same per-person integer."""
 from common import *
 from outfits import fnv,key
-from outfit_alt_data import PIDS,P3_PIDS
+from divine_roster import PIDS,P3_PIDS
 from growth_hooks import assemble
 
 def build(gap,used):

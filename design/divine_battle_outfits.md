@@ -1,6 +1,14 @@
-# Queued battle outfits for Mars, Kalla and Credna
+# Battle outfits for Mars, Kalla and Credna
 
-Requested 2026-12-19 for native 1.2.0. Design brief only. Mesh work, collision validation and effects are pending.
+Native 1.2.0, 2026-12-19. Rejected the first pass that recolored full class bodies. The second pass starts with personal rigs. Compare the three Blender outfit studies in deliver195/native12/studio after running blendwork/render_battle.py.
+
+Aurora keeps hip jewelry and a blue to rose skirt, adding Trident shoulders and a split front. Jurah carries the Avatar fan behind a jewel sash. Smyrnos keeps his neck ring and dark indigo gold trim with the Avatar bodice and no large wings. The three new looks apply the same selective borrowing.
+
+- Mars retains the sun pendant, open chest, striped cape, tassels and terracotta skirt. Blade contributes one raised pauldron, a sword arm guard and paired articulated hip panels. The Smoldering Sword lights the edge and belt tabs.
+- Kalla keeps the peacock shoulders and diagonal heart border under a graduated petal fan. Apsaras contributes the forearm flare, shoulder leaves and luminous breast ornament. Her bow supplies the jade tone.
+- Credna keeps the hood, gold chevrons, jewel belt and long plum robe. Eternal plates frame the stole and hips. The mallet supplies the cobalt light. The oversized halo and ropes stay on the class uniform.
+
+The checks below remain useful for live testing. Blender approximates cloth settling. Static contact measurements include layered garments. Dynamic collision, mounts, the in-game shader and emitter brightness still require playtesting.
 
 ## Reference comparison
 

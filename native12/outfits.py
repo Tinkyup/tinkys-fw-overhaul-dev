@@ -63,7 +63,7 @@ def build_hooks(composed,reserved):
     # The native normal-outfit enumerator saves x28 and never uses it.
     # Run its own resolve/hash/destroy loop for the available variants.
     # The vector insert at 14c0740 also de-duplicates identical model hashes.
-    from outfit_alt_data import PIDS,P3_PIDS
+    from divine_roster import PIDS,P3_PIDS
     def allow(pids,label):
         seq=['ldr x9,[x19,#0x18]','ldr w9,[x9,#0x570]']
         for pid in pids:
@@ -79,7 +79,13 @@ def build_hooks(composed,reserved):
     code += allow(P3_PIDS,'Advance')[:-1]+[('L','CheckAlt'),'mov w28,#4']+allow(PIDS,'Advance')+[
              ('L','Finish'),'mov w28,#1',('L','Advance'),'add w28,w28,#1',
              'mov w22,#0x3f800000','b {Try}',('L','Stock'),'cmp x21,x22','b @0x14c13c0']
-    labels,words=assemble(code,gap)
+    split=code.index(('L','Start'))
+    labels,words=assemble(code[:split],gap)
+    gap.used=lambda:reserved|set(words)
+    more,extra=assemble(code[split:],gap)
+    assert not words.keys()&extra.keys()
+    labels.update(more)
+    words.update(extra)
     for p,name in {0x14c1314:'Start',0x14c13bc:'Add',0x7f020c:'Legacy',0x7f03a4:'Value',0x7f03f8:'Part',0x7f0940:'Global',0x7f16f8:'Anim'}.items():
         words[p]=gap.b(p,labels[name])
     assert not reserved.intersection(words)

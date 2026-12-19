@@ -52,8 +52,8 @@ def verify():
     dest=work/(work/'latest.txt').read_text().strip()
     ledger=read('romfs.csv')
     paths={r['Folder']+'/'+r['Path'] for r in ledger}
-    import braids
-    generated={'Mods/'+p for p in braids.extra}
+    import braids,battle
+    generated={'Mods/'+p for p in (braids.extra|battle.extra)}
     assert generated<=paths
     with zipfile.ZipFile(source) as z:
         assert paths-generated-{'Outfit Unlock/romfs/GameData/Costume_P2.bin'}-{'Mods/romfs/GameData/'+n+'_P2.bin' for n in ('Skill','Person')}=={n.split('/',1)[1] for n in z.namelist() if '/romfs/' in n and not n.endswith('/')}

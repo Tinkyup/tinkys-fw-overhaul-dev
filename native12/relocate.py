@@ -282,6 +282,8 @@ def main():
             extra.append((mainpath,hex(addr),hex(more[addr]),purpose))
     import lyrah
     lyrah.prioritize(composed,reserved,mainwords,result,extra,mainpath)
+    import battle
+    battle.particles(composed,reserved,modules,result,extra)
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'

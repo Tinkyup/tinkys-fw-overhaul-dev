@@ -1,7 +1,7 @@
 """Exercise native appearance entries with mocked asset hashes and variable reads."""
 from common import *
 from outfits import fnv
-from outfit_alt_data import PIDS,P3_PIDS
+from divine_roster import PIDS,P3_PIDS
 sys.path.insert(0,str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packages'))
 from unicorn import *
 from unicorn.arm64_const import *

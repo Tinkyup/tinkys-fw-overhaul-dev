@@ -15331,3 +15331,6 @@ native12/braids.py runs at the end of stage.py. Per-stage before-braids.bin.bak 
 
 ## 2026-12-19 — Native 1.2 — Trace empty Blaze gauge icons on added units
 Read-only native12/check_blaze_icons.py after installation. Emulated the installed 1.2 selector with mocked skill membership from Person plus simultaneous grants. All three textures present, four nonimmune profiles return an empty key. Exact UI pane and save state unverified. No gameplay change or backup required. Theodora install and audit evidence in native12/PORTING.md.
+
+## 2026-12-19 — Native 1.2 — Fit divine battle armour to Mars, Kalla and Credna
+native12/stage.py after braids, battle.py, armour.py and divine.py build three FWALT bodies and weapon-matched emissions. relocate.py runs battle.particles after Lyrah. Full rebuild replaces individual IPS reruns. Baseline review-08h2apbt, before-battle.bin.bak and before-divine.csv. Verified stage review-ghdhvlvd, native wardrobe, test_battle and Blender static pose comparison. Some cloth contacts remain. Live visuals and dynamic collision untested.
