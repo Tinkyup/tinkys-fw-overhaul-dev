@@ -15173,3 +15173,8 @@ combinations checked against the tables. Untested in game.
 - Run p1rec/growth_method.py and p1rec/growth_method_code.py after the enemy sliders, before package.sh. Backups and written.json in p1rec/bak_growthmethod, including retired FixedGrowths.
 - Reward kind 70 after Increased EXP. Free levels 1/2/3 select Fixed/Mixed/Random. Unset uses Mixed. Localized Achievement text in English and Simplified Chinese.
 - Branch at 0x6e26d0 selects the old fixed target or vanilla dispatch or native roll path. Random replaces the unit seed load at 0x8ce64c with a locked game RNG draw. No save rewrite. Untested in game.
+
+### Growth Method offline 1.2 candidate
+- Merge 13f32bc3. Rollback for the native candidate is be7a96e7. Run native12/growth.py after sites, stage, layers and verify. It builds only a disabled file under deliver195/native12/growth from the shared p1rec/growth_hooks.py. Keep p1rec/bak_growthmethod as the 131072 backup.
+- Verify the three localized tables and provisional Reward.bin. The 1.2 stage covers 1,758 paths, 36 IPS modules and 32,703 records. Pending fallback and loader checks remain in native12/README.md.
+- p1rec/test_growth_method.py passed on onepack and native12, including the native seed prologue, 3 successive draws, wraparound and invalid values. Store and UI calls emulated. Untested in game. Integrate menu slots with the other sliders before activating the native candidate.

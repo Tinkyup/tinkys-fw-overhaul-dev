@@ -4,7 +4,7 @@ This branch stages a review tree only. Keep it out of both live mod folders. The
 
 ## Reproduce
 
-Start at 09be0914 or its native branch descendant with the corresponding WIP. In WSL, from /home/claude, use the commands below. The legacy package.sh builds the 131072 input only. Keep that ZIP separate from the release.
+Start at 13f32bc3 or its native branch descendant with the corresponding WIP. In WSL, from /home/claude, use the commands below. The legacy package.sh builds the 131072 input only. Keep that ZIP separate from the release.
 
 ```sh
 # Only if the input ZIP is missing
@@ -17,7 +17,7 @@ python3 -B native12/verify.py
 
 FW_GAME selects the game root, FW12 selects the **patch overlay** (default updates/1.2), and FW_WIP selects the input archive. Use the partial patch as the overlay. Check unresolved paths against a separate full installation before approving them. Both NSO headers are checked. The site scanner uses the decoded text segment from deliver195/patch12/seg00 or seg10 if LZ4 decoding fails and verifies its NSO digest. Do not disable Python assertions.
 
-The tested input was the local 2.0.5 WIP, SHA-256 ff714bc015ea8bf4be95a3ed3641c3c098af35f9879637d6ca475e1e3cdc9d7b. ZIP timestamps may vary. Rebuild all three steps together. Reports are under deliver195/native12. latest.txt selects the most recent completed stage. Keep the verification output with the corresponding stage.
+The tested input was the local 2.0.5 WIP, SHA-256 abadf453750929913321aa12e6bc155e34b26191defffa689c0dc0ff6d4bb2c7. ZIP timestamps may vary. Rebuild all steps together. Reports are under deliver195/native12. latest.txt selects the most recent completed stage. Keep the verification output with the corresponding stage.
 
 If updates/1.2/exefs/main is absent the default switches to patch 1.2.
 layers.csv compares native plus base against native plus 131072 plus base
@@ -38,3 +38,25 @@ two sources. They cannot establish whether a file was deleted.
 Obtain a complete effective native RomFS and matching Obelisk compiler profile, hook sites and no-mod smoke test in a separate location. Check the 565 missing-base paths and 823 potential mod-only paths. Verify add-ons, message namespaces and every table layer. Bring up expanded skill storage, masks, save and roster support before any gameplay tests. Rebuild trampolines and dispatch tables from native function boundaries. Re-run the skill-limit pass last, check branch reach, register use, native hook conflicts and collisions across modules. The main IPS and all optional modules stay disabled until verified.
 
 Validate gear-free Change Look, palette emission and weapon accessories, XP, unit grants, recruitment and all six blessing owners. Exercise paid and free commands in both orders with expiry, rewind, resume, a fresh map and replay. Test copied saves only after the compatibility hooks pass. Validate both difficulty profiles, optional toggles and rollback. No release or live installation is produced by these scripts.
+
+## Growth Method
+
+After verify.py, run the following in WSL with the local Unicorn test environment.
+
+```sh
+python3 -B native12/growth.py
+export LD_LIBRARY_PATH="$PWD/deliver195/arm-test/root/usr/lib/x86_64-linux-gnu"
+python3 -IB p1rec/test_growth_method.py native12
+python3 -IB p1rec/test_growth_method.py onepack
+```
+
+The separate candidate in deliver195/native12/growth is disabled. The old
+FixedGrowths folder must remain retired. The level dispatch at 0x6e27b0
+uses the fixed path at 0x6e27cc or the native game rules for Mixed.
+Random draws from [0x21b0c40] under the lock at 0x21e6898 when the
+seed routine reaches 0x8ceb4c. The growth type uses level handle 70 from
+[0x2278750]. Check Reward.bin against the effective 1.2 table when available.
+Reallocate padding against the combined IPS and compose the A and lateral
+handlers with the two enemy sliders before enabling. Verify the relocated
+menu vtable slots and the recompiler's handling of indirect calls. In game,
+check the current value, save/reload and separate consecutive level-ups.
