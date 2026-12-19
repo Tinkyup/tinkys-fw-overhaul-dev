@@ -147,9 +147,13 @@ RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp
 chk(0x110cf84, 'ldrb w8, [x19, #0x4b8]')
 chk(0x110d9d8, 'bl #0x110cf60')
 chk(0x10f5464, 'mov w9, #0x2040')
-CAMERA_HIDE = ['adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{MapOnly}',
-         'ldrb w9,[x9,#0x4b8]', 'tst w9,#4', 'b.eq {MapOnly}',
-         'adrp x9,0x2219000', 'ldr w9,[x9,#0x380]', 'cmp w9,#3', 'b.ne {MapOnly}', 'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{MapOnly}',
+# The map writer at 821068 honors bit 27 independently of visibility.
+# Protect the participants even if zoom-in hasn't hidden the map yet.
+chk(0x821068, 'and w8, w8, #0x8000000')
+CAMERA_HIDE = ['mov w15,wzr','adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{Actors}',
+         'ldrb w9,[x9,#0x4b8]', 'tst w9,#4', 'b.eq {Actors}',
+         'adrp x9,0x2219000', 'ldr w9,[x9,#0x380]', 'cmp w9,#3', 'cset w15,eq',
+         ('L','Actors'),'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{MapOnly}',
          'ldr x10,[x9,#8]', 'cbz x10,{MapOnly}', 'bl {HIDEW}', ('L','MapOnly')]
 HIDEW = [('L','HIDEW'), 'ldr w10,[x10,#0x70]',
          'mov w11,#0x21c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
@@ -160,10 +164,11 @@ HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9
           'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
           ('L', 'HWA'), 'ldr x11,[x9]', 'add x9,x9,#0x18',
           ('L', 'HWU'), 'cbz x11,{HWN}',
-          'ldr x12,[x11,#8]', 'cbz x12,{HWnode}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
-          ('L','HWnode'), 'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {HWX}', 'cmp x12,x2', 'b.eq {HWX}',
-          'cmp x12,x3', 'b.eq {HWX}', 'cmp x12,x4', 'b.eq {HWX}', 'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
-          ('L', 'HWS'), 'cmp x5,x6', 'b.hs {HWX}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
+          'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {Actor}', 'cmp x12,x2', 'b.eq {Actor}',
+          'cmp x12,x3', 'b.eq {Actor}', 'cmp x12,x4', 'b.eq {Actor}', 'cbz w15,{HWX}',
+          'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
+          ('L', 'HWS'), 'cmp x5,x6', 'b.hs {Actor}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
+          ('L','Actor'),'ldr x12,[x11,#8]', 'cbz x12,{HWX}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
           ('L', 'HWX'), 'ldr x11,[x11,#0x1b0]', 'b {HWU}',
           ('L', 'HWN'), 'subs w10,w10,#1', 'b.ne {HWA}',
           ('L', 'HWr'), 'ret']

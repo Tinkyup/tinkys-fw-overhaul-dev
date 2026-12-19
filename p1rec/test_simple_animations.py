@@ -83,17 +83,17 @@ def main():
       for node in nodes:
        put(node+0x120,1,1);put(node+0x520,1,1);put(node-0x260,8,4)
       put(board+0x4b8,hidden|16,4);put(0x2219380,camera,4);put(scene+0x270,flags,4)
-      t,g,a=trial(slot,-5,0,0,5,0,0)
+      t,g,a=trial(slot,0,5,-5,0,0,0)
       got=[(get(node+0x120,1),get(node+0x520,1),get(node-0x260,4)) for node in nodes]
       full=camera==3 and hidden and flags==64
-      assert g==(10,10)
+      assert g==(10,10) and a[0]==14.5 and abs(a[1]-10)==1.5
       assert get(board+0x4b8,4)==hidden|16
-      assert got==([(1,1,0x8000008)]*3+[(0,0,0x8000008)] if full else [(1,1,8)]*4)
-      if full:
+      assert got==([(1,1,0x8000008)]*3+[(0,0,0x8000008)] if full else [(1,1,0x8000008)]*3+[(1,1,8)] if flags==64 else [(1,1,8)]*4)
+      if flags==64:
        calls.clear()
        x(30,0x2400000)
        emu.emu_start(0x10f5490,0x2400000,count=8000)
-       assert calls==[0x110ce70,0x7c9360]
+       assert calls==[0x110ce70]+[0x7c9360]*(camera!=1)
        assert get(0x2219380,4)==1
        assert all(get(node-0x260,4)==8 for node in nodes)
     print('Protect visibility passed for both guard slots across seven camera states')

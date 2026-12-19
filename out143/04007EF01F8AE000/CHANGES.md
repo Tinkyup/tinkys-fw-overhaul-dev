@@ -15158,3 +15158,13 @@ combinations checked against the tables. Untested in game.
 ## Growth Method right-hand label
 - Restore native Unlocked in T_Annotation. Use the selected reward message in Common_KeyHelpOnOff T_Txt through the original localization path at 0x19659fc. No input or leveling changes.
 - Run p1rec/growth_method_code.py after sliders and package.sh. Backup p1rec/bak_growthright and current records bak_growthmethod/written.json. Test p1rec/test_growth_method.py. Untested in game.
+
+## Protect placement during zoom-in
+Backup 8bb1d925 and deliver195/bridge/before.ips. Run p1rec/shield_scene_code.py
+(bak_shieldscene), skill_limit_code.py and --check, then combat_check.py.
+4ee85fcc gated bit 27 together with map hiding. Native 821068 allows map
+writes when this bit and +20 are clear. Mark scene nodes in HZ-compatible
+Protect even before mode 3 and hide confirmation. Bystanders still require
+both. HZ clears the flags. test_simple_animations.py passed the bridge
+orientation and cleanup across both slots, plus 96 melee placements and
+ranged replays. Actual camera timing and rendered clearance untested in game.
