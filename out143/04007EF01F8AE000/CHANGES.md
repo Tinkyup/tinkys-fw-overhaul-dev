@@ -15340,3 +15340,6 @@ armour.py and battle.py via stage.py. Fitted Blade open sandals, Apsaras heels a
 
 ## 2026-12-19 — Native 1.2 — Extend handle color to weapon and shield paint
 native12/accents.py runs after battle.expand in stage.py. Uses read-only stock files for new paths and before-accents for staged sources in review-oa86xy_j. 200 models inspected, 117 weapon and five shield atlases changed. test_accents.py checked all 122 bindings, Silver Gauntlets fixed cyan 2614 to 0. Excludes emission, warm metal, neutral surfaces and non-equipment shaders. Static checks passed, live colors untested.
+
+## 2026-12-19 — Native 1.2 — Check Kalla’s braid against each battle outfit component
+Added a read-only Blender report in blendwork/check_kalla.py and recorded the Change Look review in native12/PORTING.md. Installed review-oa86xy_j with native12/update.py from before-divine.csv, backup before-update-3o9k60ov. Recompiled and verified with native12/audit_live.py. Save 006 showed all three outfits and shoes. Kalla’s braid crosses the added shoulder. Static shoulder and jewel contacts occurred in 49 of 49 poses, zero in a separate uninstalled fit study. Some fan and arm contacts remain. The study and offline 360 videos are local under deliver195/native12/ChangeLook (study.py, turn.py, rotate.cpp, back.py, turn.sh). No live changes for the study. Dynamic combat and sound untested.
