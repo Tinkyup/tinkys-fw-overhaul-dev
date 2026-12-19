@@ -15289,3 +15289,6 @@ native12/test_level.py follows the actual level write or unchanged path and veri
 
 ## 2026-12-19 — Native 1.2 — Audit 1.2 skill expansion and recruit growths
 native12/check_recruits.py verifies installed skill opcodes including eight moved Undying Stock masks, Gentler Burst, four recruit profiles against mods-131072 and the observed Aurora class totals. Passed on review-18jrfzo5. Read-only test, no backup needed.
+
+## 2026-12-19 — Native 1.2 — Prioritize matched recruitment and aura rows in 1.2 unit status
+Run native12/relocate.py then test_personal_rows.py. Preserve first row and packed handles, prefer the matched tagged personal and aura pair on Aurora, Jurah and Smyrnos. Original scan retained without a pair. Prior stage review-18jrfzo5. Reproduced original gap with synthetic unnamed personal. All 30 simulated selection cases passed. Live UI and save contents untested.

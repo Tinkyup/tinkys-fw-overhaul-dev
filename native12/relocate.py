@@ -280,6 +280,17 @@ def main():
         for addr in more.keys()-overlap:
             mainwords[addr]=more[addr]
             extra.append((mainpath,hex(addr),hex(more[addr]),purpose))
+    import personal_rows
+    replacement,additional=personal_rows.build(composed,reserved|set(mainwords),alloc)
+    hook=alloc[0xd419d0]
+    assert mainwords[hook]==0x52800018 and mainwords[hook+4]==0x794e4268
+    assert mainwords[alloc[0xd5af88]]==0xaa1603e0
+    mainwords[hook]=replacement
+    idx,= [i for i,r in enumerate(result) if r[0]==mainpath and r[1]==hex(0xd419d0)]
+    result[idx]=(*result[idx][:-1],hex(replacement))
+    for addr,w in additional.items():
+        mainwords[addr]=w
+        extra.append((mainpath,hex(addr),hex(w),'personal status rows'))
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'
