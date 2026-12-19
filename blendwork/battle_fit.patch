@@ -530,7 +530,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -484,3 +818,244 @@
+@@ -484,3 +818,248 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -624,6 +624,10 @@
 +        coords(patch)[guard,1]=1.367-.005*pad+.85*(Y[guard]-1.33)
 +        coords(patch)[guard,2]+=.0062*pad
 +        refit_frames(patch,np.stack([X,Y,Z],axis=1),add)
++        # Match the lining's hinge to the left rear plate on recovery.
++        q=(coords(orig)-[.174,1.060,-.098])/[.088,.103,.072]
++        lining=ramp(1-np.sum(q*q,axis=1))**2
++        bind(orig,(group==2)&(lining>0),{'C_Spine1':1.},.055*lining)
 +    if k=='x07':
 +        # Transfer one continuous sweep from hips into both skirt layers.
 +        def bell(buf,mask,lower=False):

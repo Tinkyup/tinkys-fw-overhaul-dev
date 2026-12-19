@@ -210,3 +210,8 @@ Reproduce with `bash blendwork/study_kalla.sh --all` on the 1.2 inputs. The roll
 
 * In 998FA AttackS1 frame 12, the rear petals crossed the strap on the right leg. Fade the thigh influence before the waist and exclude the last 9 × 113 peplum vertices. Confirm no belt, train or body weights change. Compare the 135 changed fan weights with Clearance/gold.
 * Repeated the full study with the candidate patch in Clearance/fan.patch. All three packed files matched kalla-study-dGcTeOS8. AttackS1 cleared and the dress against fan count dropped from seven to four. Six AttackSC frames still fail, including 144 and 168 where some individual triangle counts increased. No idle or wing failure. Inspect the knee, rear train and belt before deployment.
+
+### 2026-12-19 — Fit Credna's lining beneath the left rear hip plate on recovery
+
+* Ease the coat lining toward Spine1 at the left rear anchor. AttackC frames 192 and 198 cleared. Fourteen of 35 attacks still flag plates against coat, twelve also flag badges. All 119 idle samples passed.
+* Combined offline check in kalla-study-XkzcwVNd. All three packed assets matched Clearance/sleeve0. Maintain the attack veto.

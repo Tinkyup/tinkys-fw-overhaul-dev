@@ -15392,3 +15392,7 @@ blendwork/battle_fit.patch adds a gold-edged teal leaf around the arm beneath th
 ## 2026-12-19 — Native 1.2 — Clear the right thigh strap during Kalla's bow wind-up
 
 blendwork/battle_fit.patch eases the rear petals with the right thigh. Backup a65b5bc5 and deliver195/native12/Clearance/gold. Tested with the blendwork/study_kalla.sh --all workflow using the candidate patch in kalla-study-dGcTeOS8. AttackS1 frame 12 cleared and the idle suites passed. Six AttackSC frames still fail, as do the Mars and Credna attack checks. No character motion or live changes. Untested in game.
+
+## 2026-12-19 — Native 1.2 — Fit Credna's lining beneath the left rear hip plate on recovery
+
+blendwork/battle_fit.patch, backup f5008399 and the prior packed models in kalla-study-dGcTeOS8. Ease the coat lining toward Spine1 at the left rear anchor. AttackC frames 192 and 198 cleared. Fourteen of 35 attacks still flag plates against coat, twelve also flag badges. All 119 idle samples passed. Tested together in kalla-study-XkzcwVNd via bash blendwork/study_kalla.sh --all. Exit 1 on remaining attacks. Untested in game. No deployment or motion edits.
