@@ -15265,3 +15265,6 @@ native12/stage.py, tables12.py and registry.py build fresh review directories un
 
 ## 2026-12-18 — Native 1.2 — Rebuild native 1.2 patch candidates and integrate the native outfit selector
 native12/align.py, skills.py, relocate.py, adapt.py, pages.py, symbols.py, selector.py, outfits.py and growth.py operate on the archived 131072 WIP and write Candidates plus relocations.csv and extra-words.csv. No source IPS edits. Preserve native Change Appearance, add part and alternate choices with native model deduplication, port the Eishet gate and replace the old price hook to avoid stacking. Exclude inert Gentler Burst duplicate. Offline ARM64 checks passed for shared Growth Method, 36 blessing prices and test_outfits.py including 63 person lists with mocked calls. Full recompiler compatibility, register assumptions, visuals and gameplay untested in game.
+
+## 2026-12-18 — Native 1.2 — Validate and package the merged native 1.2 build
+native12/package.py audits all 35 runtime IPS modules and every RomFS output, creates the WIP and digest manifest, and verifies all bytes before a first install into the empty 1.2 profile. Backup is before-install in the active review directory and the preserved 131072 profile. Offline audit passed 31547 writes, 28621 reachable words and 1678 ZIP files. Recompile and play checks separate. Untested in game.
