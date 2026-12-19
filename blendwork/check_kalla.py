@@ -91,6 +91,18 @@ personal=base[3]
 sprigs=[404,470,575,607,626,690,911,7396,7485,7569,7580,7644,7700,7706,
         7362,1268,2659,4415,5614,6115,6853]
 panel_count=int(np.isin(gr,labels).sum())-23+1792
+# The fitted right wing replaces the 636-face left pauldron. Identify
+# the packed variant by count and independently verify every donor UV.
+wing=len(f)==len(base[3])-5892+panel_count+320-636+453+13
+if wing:
+ collar=gr==253
+ islands=parts(np.c_[duv,np.zeros(len(duv))],df[collar])
+ gr[collar]=-1
+ gr[np.flatnonzero(collar)[np.isin(islands,[6455,7295,7357,7461,7601,8458,
+                          9720,10705,11275,11395,11426,11684])]]=253
+ assert (gr==253).sum()==453
+ labels[0]=253
+ panel_count+=453+13-636
 mounted=len(f)==len(base[3])-5892+panel_count+320
 if mounted:panel_count+=320
 for removed,ids in [(2504,[209]),(5892,[209]+sprigs)]:
@@ -106,7 +118,10 @@ if refit:
  fan_uv=duv[df[gr==3]]*[1,.5]+[0,.5]
 else:
  labels.extend([1956,40,9975,1362,6911,3812])
+if wing:
+ wing_uv=duv[df[gr==253]]*[1,.5]+[0,.5]
 gr=gr[np.isin(gr,labels)]
+if wing:gr=np.r_[gr,np.full(13,253)]
 t=f[start:start+len(gr)]
 assert set(gr)==set(labels) and (uv[t,1]>.499).all()
 assert np.array_equal(b.sh[1][2],f)
@@ -118,7 +133,14 @@ if refit:
   pad=f[start+len(gr):-1792]
   anchors=np.unique(pad)
   assert len(pad)==320 and len(anchors)==162
-  assert {b.NM[b.mtb[i]] for i in b.sh[1][3][np.unique(groups[0])].ravel()}=={'Jnt_L_Arm1Twist'}
+  if wing:
+   assert np.allclose(uv[groups[0][:-13]],wing_uv,atol=.001)
+   _,ids=np.unique(np.round(p*100000),axis=0,return_inverse=True)
+   faces=ids.ravel()[groups[0]]
+   edges=np.stack([faces,np.roll(faces,1,1)],axis=2).reshape(-1,2)
+   assert np.all(np.unique(np.sort(edges,axis=1),axis=0,return_counts=True)[1]==2)
+   assert set(map(tuple,edges))==set(map(tuple,edges[:,::-1]))
+  assert {b.NM[b.mtb[i]] for i in b.sh[1][3][np.unique(groups[0])].ravel()}=={('Jnt_R_' if wing else 'Jnt_L_')+'Arm1Twist'}
   ends=anchors[:160].reshape(10,16)
   gaps=[]
  groups.append(f[-1792:])
@@ -132,7 +154,9 @@ checks=['hair/'+str(i) for i in labels]
 if refit:
  checks+=['train/fan','train/peplum','body/shoulder','body/jewel',
           'dress/peplum','dress/fan','fan/peplum','skin/peplum','skin/fan','rear seam/lining']
- if mounted:checks+=['pad/arm','pad/dress','pad/leaf','pad/hair','arm gap','leaf gap']
+ if mounted:
+  target_name='wing' if wing else 'leaf'
+  checks+=['pad/arm','pad/dress','pad/'+target_name,'pad/hair','arm gap',target_name+' gap']
 def test(P,H):
  a=tree(np.vstack(H),np.vstack([shape[2]+sum(len(o) for o in H[:i]) for i,shape in enumerate(h.sh)]))
  hits=[len(a.overlap(tree(P[1],t))) if P[1][t,1].max()>=min(q[:,1].min() for q in H) else 0 for t in groups]
@@ -195,7 +219,7 @@ for family in families:
   results.extend(hits)
 assert len(results)>=(224 if extended else 108 if stress else 49)
 print('all',len(results),np.count_nonzero(results,axis=0))
-if mounted:print('maximum support gaps mm at arm and leaf',np.max(gaps,axis=0)*1000)
+if mounted:print('maximum support gaps mm at arm and',target_name,np.max(gaps,axis=0)*1000)
 print('poses with hair touching the shoulder or jewel',sum(bool(r[:2].any()) for r in results))
 if refit:
  assert not np.any(results), ('poses with contacts',failures(np.count_nonzero(results,axis=0)))
