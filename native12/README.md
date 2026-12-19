@@ -16,6 +16,8 @@ done
 python3 -IB p1rec/test_growth_method.py shared12
 python3 -IB native12/test_cost.py
 python3 -B native12/test_outfits.py
+python3 -B native12/test_level.py
+python3 -B native12/check_pointers.py
 python3 -B native12/package.py
 ```
 
@@ -23,7 +25,7 @@ FW_GAME selects the game root, FW12 the patch dump and FW_WIP the input ZIP. Use
 
 ## Audit
 
-- romfs.csv records each source path and the two additional P2 tables. A dash for the staged digest means the game provides that file. layers.csv, overlay.csv, members.csv and p2-keys.csv record layer, field, container and ID decisions. The main AssetTable is the only modified AssetTable. The seven support and seven spell backports now use native data.
+- romfs.csv records each source path and the three additional P2 tables. A dash for the staged digest means the game provides that file. layers.csv, overlay.csv, members.csv and p2-keys.csv record layer, field, container and ID decisions. The main AssetTable is the only modified AssetTable. The seven support and seven spell backports now use native data.
 - coverage.csv and relocations.csv account for the legacy IPS records. extra-words.csv tracks rebuilt code. The root Gentler Burst duplicate was never a runtime module. Only its exefs copy is used. The stock appearance menu replaces the preview backport and the six-owner discount runs inside native pricing.
 - manifest.csv gives the SHA-256 of each deployed file. Offline checks cover formats, branches, selected emulated hooks and archive contents. They cannot establish runtime register assumptions, indirect calls or save compatibility.
 

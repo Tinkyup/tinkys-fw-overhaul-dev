@@ -20,7 +20,7 @@ put(0x224ab10,var)
 def intercept(u,pc,*args):
     if pc==0x65cd00:
         key=int.from_bytes(u.mem_read(u.reg_read(UC_ARM64_REG_X1),8),'little')
-        assert key in (0x6ba9f673e109044c,0x00b241f5491e9447),hex(key)
+        assert key in (0x6ba9f673e109044c,0x00b241f5491e9447,0xf9f8f6b5886c23a0),hex(key)
         setr(0,var if key==0x6ba9f673e109044c else 0)
         u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
 u.hook_add(UC_HOOK_CODE,intercept)
@@ -39,8 +39,31 @@ for name in ['Person','Person_P2']:
             setr(22,start+1)
             setr(8,0)
             setr(10,255)
-            u.emu_start(0x6d7634,0x6d7658,count=1800)
-            assert u.reg_read(UC_ARM64_REG_PC)==0x6d7658
+            stop=0x6d7670 if end!=start else 0x6d7690
+            u.emu_start(0x6d7634,stop,count=1800)
+            assert u.reg_read(UC_ARM64_REG_PC)==stop
+            assert u.mem_read(unit+0x1f2,1)[0]==end
             assert u.reg_read(UC_ARM64_REG_X8)==end,(pid,start,end,u.reg_read(UC_ARM64_REG_X8))
             assert u.reg_read(UC_ARM64_REG_SP)==0x2400000
 print('36 world-map level checks passed on main and P2 people')
+
+# Real personal rates with a neutral class and no active modifiers.
+f=IsFile((dest/'Mods/romfs/GameData/Growth.bin').read_bytes())
+h=f.find_label('EID_ユニットレベル')
+assert struct.unpack_from('<H',f.data,h+18)[0]==255
+for l in range(2,256):assert struct.unpack_from('<BxH',f.data,f.ptr[h+32][1]+40*(l-1)+32)==(l,100)
+job=0x2330000
+for name in ['Person','Person_P2']:
+ people=SK(dest/'Mods/romfs/GameData'/(name+'.bin'))
+ for pid in ['PID_アウロラ','PID_ジュラ','PID_スミルノス']:
+  o=people.o(pid)
+  u.mem_write(person,bytes(people.K.data[o:o+people.t['rs']]))
+  for i in range(9):
+   put(var+32,0)
+   put(job-8,i)
+   u.reg_write(UC_ARM64_REG_SP,0x2400000)
+   for j,v in enumerate([unit,job-8,person,job,0]):setr(j,v)
+   u.emu_start(0x6d77a0,0x6d77ec,count=5000)
+   assert u.reg_read(UC_ARM64_REG_PC)==0x6d77ec
+   assert u.reg_read(UC_ARM64_REG_X9)==struct.unpack_from('<H',people.K.data,o+0x21c+2*i)[0]>0
+print('54 growth checks passed')

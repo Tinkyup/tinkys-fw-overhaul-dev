@@ -15283,3 +15283,6 @@ native12/timeskip.py via stage.py expands Costume_P2 for 90 roster entries with 
 
 ## 2026-12-19 — Native 1.2 — Check migrated jumps and apply verified native updates
 Run native12/check_pointers.py and package.py after relocate.py. Includes conditional relays and reachable ADRP bounds. update.py accepts prior manifest and --install with backup before-update-* in stage. Prior zip review-85_xpvct. Runtime pointer values untested in game.
+
+## 2026-12-19 — Native 1.2 — Exercise the level write and all nine personal growth inputs
+native12/test_level.py follows the actual level write or unchanged path and verifies the 255-level EXP table and 54 personal growth inputs with neutral class and mocked variables. Test only, backup bf67448a. Untested in game. README lists the third P2 table.
