@@ -15304,3 +15304,6 @@ native12/wardrobe.py and outfits.py, run stage.py, relocate.py, verify.py, test_
 
 ## 2026-12-19 — Native 1.2 — Classify Lyrah’s Puppet Strings as her first personal and show Beckoner’s Embrace
 Run stage.py (registry.py calls lyrah.py), relocate.py, verify.py and test_tiers.py before package.py and update.py. Backup deliver195/native12/Skill.before_lyrah19.bin, before-lyrah19.csv, selector-install-8dvsgkpw. Promote the existing Avatar/Druid magic effect to visible class type. Preserve all trigger conditions, including dragon-only healing. Type 10 for all three learned Strings tiers and order them ahead of Divine Body on the status page. No grant, loadout or save edits. Emulated 36 status selections across three overlay modes. In-game behavior untested.
+
+## 2026-12-19 — Native 1.2 — Remove obsolete equipped Puppet Strings copies from native saves
+native12/lyrah_saves.py, dry run then --install after the personal category patch. Scanned active account slots 000–007. Backups deliver195/native12/lyrah-save-backup-yitfu1j9. Eight files changed, all learned skill lists preserved. Reversing the single list edit reproduced the original unpacked payloads. No changes to the archived 131072 profile. In-game reload untested.
