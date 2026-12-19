@@ -239,8 +239,10 @@ def bfres_shapes(d):
             aoff = H(d, a + 0x0c); bi = d[a + 0x0e]
             raw = np.frombuffer(bytes(d[starts[bi]:starts[bi] + strides[bi] * nv]), dtype=np.uint8).reshape(nv, strides[bi])
             attrs[an] = (fmt, raw[:, aoff:])
-        f, r = attrs['_p0']; assert f == 0x0518, hex(f)
-        pos = np.frombuffer(np.ascontiguousarray(r[:, :12]).tobytes(), dtype='<f4').reshape(nv, 3).astype(float)
+        f, r = attrs['_p0']; assert f in (0x0518, 0x0515), hex(f)
+        # Half4 class shields store XYZ in the first three components.
+        dtype = np.dtype('<f4' if f == 0x0518 else '<f2')
+        pos = np.frombuffer(np.ascontiguousarray(r[:, :3*dtype.itemsize]).tobytes(), dtype=dtype).reshape(nv, 3).astype(float)
         uv = None
         if '_u0' in attrs:
             f, r = attrs['_u0']; assert f in (0x0512, 0x0112, 0x0212), hex(f)   # half x2 / unorm16 x2 / snorm16 x2

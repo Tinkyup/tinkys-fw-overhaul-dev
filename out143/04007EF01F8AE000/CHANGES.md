@@ -15322,3 +15322,6 @@ Added native12/PORTING.md, handoff and validation steps. check_recruits.py check
 
 ## 2026-12-19 — Native 1.2 — Queue divine battle designs and collision acceptance checks
 design/divine_battle_outfits.md records observed body and aura mappings and proposed design studies for Mars, Kalla and Credna. Linked from design/todo_local.md. Documentation only. No build script, backup or in-game change.
+
+## 2026-12-19 — Native 1.2 — Audit weapon and shield tint masks including Silver Gauntlets
+Read-only native12/audit_accents.py after install. p1rec/bfresw.py reads half4 positions as well as float3. Report in design/weapon-accent-audit.md and deliver195/native12/accent-audit.csv. 200 models scanned, 208 material measurements. No backup or game changes. Screenshot supplied by owner, other candidates not verified in game.

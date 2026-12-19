@@ -62,3 +62,6 @@ Title `04007EF01F8AE000`, 2.0.5 WIP, branch `codex/native-1.2`. Old main `DB93B0
 - Gameplay source through `d98bc9ad` including `49e0d99a`. Stage `review-abqu0qz7`, backup `before-update-pgrp2yy_` under that stage. The installed ZIP contained 1,679 files, 1,641 unique RomFS paths, 35 runtime modules, 32,628 records and 130,509 patched bytes. The final audit avoided 186 reserved sites and found both growth callbacks. Treat counts as comparison points.
 - The player reported Bertrand's skip and the personal-mode preview conflict before these two fixes. **Pending in game** after them are both arrow directions, actual battle rendering, cancel/reload, Part 3 joins, high-level world-map transitions, and the remaining play checklist above. Emulation, archive checks and a current compiler result cover different risks.
 
+### 2026-12-19 — Weapon and shield audit
+
+The Silver Gauntlets grip receives color but the blue detail lies outside its mask. A port check that compares only the material files misses fixed accents already present in the source. Run [the UV and binding census](../design/weapon-accent-audit.md) and compare contrasting units. Art review is still open.
