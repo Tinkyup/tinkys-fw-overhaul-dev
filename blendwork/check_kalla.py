@@ -93,7 +93,9 @@ sprigs=[404,470,575,607,626,690,911,7396,7485,7569,7580,7644,7700,7706,
 panel_count=int(np.isin(gr,labels).sum())-23+1792
 # The fitted right wing replaces the 636-face left pauldron. Identify
 # the packed variant by count and independently verify every donor UV.
-wing=len(f)==len(base[3])-5892+panel_count+320-636+453+13
+delta=len(f)-(len(base[3])-5892+panel_count+320-636+453+13)
+wing=delta in (0,540)
+quill=delta==540
 if wing:
  collar=gr==253
  islands=parts(np.c_[duv,np.zeros(len(duv))],df[collar])
@@ -102,7 +104,7 @@ if wing:
                           9720,10705,11275,11395,11426,11684])]]=253
  assert (gr==253).sum()==453
  labels[0]=253
- panel_count+=453+13-636
+ panel_count+=453+13-636+delta
 mounted=len(f)==len(base[3])-5892+panel_count+320
 if mounted:panel_count+=320
 for removed,ids in [(2504,[209]),(5892,[209]+sprigs)]:
@@ -131,6 +133,18 @@ if refit:
  labels.append('peplum')
  if mounted:
   pad=f[start+len(gr):-1792]
+  if quill:
+   pad,clasp=pad[:320],pad[320:]
+   qid=np.unique(clasp)
+   assert len(qid)==272 and len(clasp)==540
+   shell=tree(p,clasp)
+   assert not any(not set(clasp[i]).intersection(clasp[j]) for i,j in shell.overlap(shell))
+   assert not np.intersect1d(qid,np.unique(pad)).size
+   edges=np.stack([clasp,np.roll(clasp,1,1)],axis=2).reshape(-1,2)
+   assert np.all(np.unique(np.sort(edges,axis=1),axis=0,return_counts=True)[1]==2)
+   assert set(map(tuple,edges))==set(map(tuple,edges[:,::-1]))
+   assert {b.NM[b.mtb[i]] for i in b.sh[1][3][qid].ravel()}=={'Jnt_R_Arm1Twist'}
+   fit=[]
   anchors=np.unique(pad)
   assert len(pad)==320 and len(anchors)==162
   if wing:
@@ -157,6 +171,8 @@ if refit:
  if mounted:
   target_name='wing' if wing else 'leaf'
   checks+=['pad/arm','pad/dress','pad/'+target_name,'pad/hair','arm gap',target_name+' gap']
+  if quill:
+   checks+=['quill/'+name for name in ('skin','dress','wing','pin','hair','attachment','arm')]
 def test(P,H):
  a=tree(np.vstack(H),np.vstack([shape[2]+sum(len(o) for o in H[:i]) for i,shape in enumerate(h.sh)]))
  hits=[len(a.overlap(tree(P[1],t))) if P[1][t,1].max()>=min(q[:,1].min() for q in H) else 0 for t in groups]
@@ -179,6 +195,15 @@ def test(P,H):
    row=[max(target.find_nearest(v)[3] for v in P[1][ends[ring]]) for target,ring in [(skin,1),(leaf,8)]]
    gaps.append(row)
    hits.extend(int(distance>.003) for distance in row)
+   if quill:
+    fitting=tree(P[1],clasp)
+    hits.extend(len(fitting.overlap(x)) for x in (skin,dress,leaf,support,a))
+    # The lip spans three points along the underside of the gold stem.
+    # Measure both ends of the foot too. A single near vertex can pivot.
+    contact=[max(target.find_nearest(v)[3] for v in P[1][qid[indices]])
+             for target,indices in ((leaf,[14,15,16]),(skin,[121,122]))]
+    fit.append(contact)
+    hits.extend(int(distance>.003) for distance in contact)
  assert len(hits)==len(checks)
  return np.array(hits)
 def failures(row):
@@ -186,6 +211,7 @@ def failures(row):
 print('components',checks)
 rest=test([r[1] for r in b.sh],[r[1] for r in h.sh])
 print('bind',rest)
+if quill:print('quill bind mm',np.array(fit)*1000)
 if refit:
  assert not rest.any(), ('rest triangle pairs',failures(rest))
  host=tree(np.vstack([b.sh[0][1],p]),np.vstack([b.sh[0][2],f[:start]+len(b.sh[0][1])]))
@@ -219,6 +245,7 @@ for family in families:
   results.extend(hits)
 assert len(results)>=(224 if extended else 108 if stress else 49)
 print('all',len(results),np.count_nonzero(results,axis=0))
+if quill:print("maximum quill gaps mm at wing and arm",np.max(fit,axis=0)*1000)
 if mounted:print('maximum support gaps mm at arm and',target_name,np.max(gaps,axis=0)*1000)
 print('poses with hair touching the shoulder or jewel',sum(bool(r[:2].any()) for r in results))
 if refit:

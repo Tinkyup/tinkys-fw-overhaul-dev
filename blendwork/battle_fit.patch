@@ -135,7 +135,7 @@
          def follow(mask,src,radius):
              dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
              mix=np.zeros((mask.sum(),len(host)))
-@@ -214,13 +275,121 @@
+@@ -214,13 +275,188 @@
          follow(jewel,np.vstack([orig,vert(d,0)]),.007)
          # Arch the upper petals over the moving edge of the crossed laces.
          xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
@@ -149,6 +149,56 @@
      uv(patch)[:,1]=.5+.5*uv(patch)[:,1]
 +    if k=="x07":return wing_seat(d,patch,idx.reshape(-1,3),wing)
      return patch,idx.reshape(-1,3)
++
++def setting():
++    # Apsara wing quill swept from the underside of the gold stem down
++    # the outside of the upper arm. Each section gives the two axial
++    # limits in mm, angle around the arm, inside radius and ridge height.
++    rows=[
++        (104,166,-27.65,105,5),
++        (105,164,-28.1,90,8),
++        (106,162,-27,75,11),
++        (106,160,-28,62,15),
++        (107,158,-24,55,17),
++        (108,157,-17,48,17),
++        (109,157,-9,45,17),
++        (110,157,0,44,16),
++        (112,157,10,44,14),
++        (115,157,20,43,5.5),
++        (119,155,30,43,6),
++        (124,153,40,43,10),
++        (130,150,50,43,9),
++        (137,148,58,43,6),
++        (146,148,66,43,3)]
++    section=[(-1,.21,0),(-.9,.44,1),(-.74,.50,1),(-.64,.56,2),(-.48,.68,3),
++             (-.14,.90,4),(0,1,5),(.14,.90,4),(.48,.68,3),(.64,.56,2),
++             (.74,.50,1),(.9,.44,1),(1,.21,0),(.9,.04,1),(.5,.01,2),
++             (0,0,4),(-.5,.01,2),(-.9,.04,1)]
++    points=[];tex=[];faces=[]
++    n=len(section)
++    for j,(l,r,theta,radius,height) in enumerate(rows):
++        a=np.radians(theta)
++        for h,(w,d,c) in enumerate(section):
++            x=l+(w+1)*(r-l)*.5
++            sweep=np.interp(j,[0,2,3,4,5,6],[90,90,68,48,24,0])
++            crest=np.radians(theta+sweep)
++            R=radius+np.interp(x,[103,120,140,160,171],[-13,-6,7,16,17])*max(0,1-j/4)
++            if j==0:R=105+.45*(x-132)
++            R-=np.interp(x,[125,139,146,155],[0,1,1,1.1])*np.interp(j,[5,6,7,8,9],[0,2.94,1.2,1,0])
++            points.append([x,R*np.cos(a)+d*height*np.cos(crest),R*np.sin(a)+d*height*np.sin(crest)])
++            tex.append((1 if j in (0,1,len(rows)-1) or (j<5 and h>12) else c,j))
++            i=j*n+h
++            nxt=j*n+(h+1)%n
++            if j:faces.extend([(i-n,nxt-n,nxt),(i-n,nxt,i)])
++    for j in (0,len(rows)-1):
++        center=len(points)
++        points.append(np.mean(points[j*n:j*n+n],axis=0))
++        tex.append((1,j))
++        for h in range(n):
++            u=j*n+h;v=j*n+(h+1)%n
++            faces.append((center,u,v) if j else (center,v,u))
++    return np.array(points),np.array(faces),np.array(tex)
++
 +
 +def wing_seat(d,patch,add,mask):
 +    # Bridge the two exposed edges of the collar cut. Traverse each
@@ -255,12 +305,29 @@
 +    T=np.cross(N,np.eye(3)[np.argmin(abs(N),axis=1)])
 +    pad[:,28:32]=pack_axis(N,1)
 +    pad[:,32:36]=pack_axis(unit(T),3)
-+    return np.vstack((patch,pad)),np.vstack((add,tri+len(patch)))
++    q,ft,tex=setting()
++    clasp=np.zeros((len(q),48),dtype=np.uint8)
++    clasp[:,44:]=[128,128,0,255]
++    clasp[:,36:40]=patch[mask][0,36:40]
++    clasp[:,:16].view('<f4')[:]=[1,0,0,0]
++    q[:,1]-=19
++    c=2**-.5
++    axes=np.array([[-c,-c,0],[-c,c,0],[0,0,1.]])
++    coords(clasp)[:]=[-.126,1.346,-.017]+q@axes.T/1000
++    uv(clasp)[:]=np.c_[(30+26*tex[:,0])/512,.5+(4+tex[:,1]*.33)/1024]
++    a,b,c=coords(clasp)[ft].astype(float).transpose(1,0,2)
++    normal=np.zeros_like(q)
++    for col in ft.T:np.add.at(normal,col,np.cross(b-a,c-a))
++    N=unit(normal)
++    T=np.cross(N,np.eye(3)[np.argmin(abs(N),axis=1)])
++    clasp[:,28:32]=pack_axis(N,1)
++    clasp[:,32:36]=pack_axis(unit(T),3)
++    return np.vstack((patch,pad,clasp)),np.vstack((add,tri+len(patch),ft+len(patch)+len(pad)))
 +
 
  def panels(p,t,tex):
      # Classify lower-detail vertices by both position and atlas island.
-@@ -232,6 +401,16 @@
+@@ -232,6 +468,16 @@
      missing=np.setdiff1d(np.arange(len(p)),ref)
      ids[missing]=ids[ref[cKDTree(q[ref]).query(q[missing])[1]]]
      return ids
@@ -277,7 +344,7 @@
 
  def tailor(k,d):
      # Seat the foot inside the shoe while leaving the ankle joint and
-@@ -255,16 +434,7 @@
+@@ -255,16 +501,7 @@
          foot[:,1]+=.028*np.clip((.105-y)/.085,0,1)
          foot[:,2]*=1-.29*w
          foot[:,2]+=.026*w*np.clip(-z/.055,0,1)
@@ -295,7 +362,7 @@
      for i,(name,p,tex,t,a) in enumerate(bfres_shapes(d)):
          if not name.endswith('__Mat_Dress') or name.startswith('Shadow'):continue
          buf=vert(d,i)
-@@ -279,6 +449,22 @@
+@@ -279,6 +516,22 @@
              side=np.clip((abs(x)-.15)/.055,0,1)
              xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
              panel_id=panels(p,t,tex)
@@ -318,7 +385,7 @@
              tail=panel_id==761
              xyz[tail,1]+=.083*np.clip((1.044-xyz[tail,1])/.14,0,1)
              xyz[tail,2]-=.055*np.clip((xyz[tail,2]-.03)/.08,0,1)
-@@ -297,11 +483,18 @@
+@@ -297,11 +550,18 @@
              edge=(g==1)*np.clip((abs(xyz[:,0])-.16)/.24,0,1)*np.clip((1.52-xyz[:,1])/.32,0,1)
              xyz[:,0]*=1-.2*edge
              xyz[:,2]-=.07*edge
@@ -338,7 +405,7 @@
              xyz[:,2]+=tabs*.066*np.clip((1.03-y)/.111,0,1)
          if k=='x06':
              # The central gold stripe shares the mantle's cut, including
-@@ -315,18 +508,61 @@
+@@ -315,18 +575,61 @@
                  w=(g==278)*np.clip((.94-y)/.70,0,1)
                  xyz[:,1]+=w*(.13+.57*abs(x))
                  xyz[:,0]*=1-.15*w
@@ -402,7 +469,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +617,47 @@
+@@ -381,17 +684,47 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -455,7 +522,7 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -419,6 +685,7 @@
+@@ -419,6 +752,7 @@
      patch,add=armour(k,d,donor)
      tailor(k,d)
      patch,add=drape(k,d,raw,patch,add)
@@ -463,7 +530,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -484,3 +751,239 @@
+@@ -484,3 +818,239 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -717,7 +784,23 @@
          # Crossed bands echo the indigo cloak and olive selvedge.
          band=y-.29*abs(x-82)
          skirt=green*(x<159)*(y<253)
-@@ -200,7 +203,7 @@
+@@ -79,6 +82,15 @@
+
+ def embroidery(k,tag,fabric):
+     """Matching painted, metal and emissive threads on the fitted panels."""
++    if k=='x07':
++        # Six padded swatches above the peplum, clear of all donor UVs.
++        for i,color in enumerate(('af7a4e','dcba8b','315554','3e7474','5fa3a2','70c5bd')):
++            if tag==b'BC':value=[*bytes.fromhex(color),255]
++            elif tag==b'MU':value=[155,95,250,255] if i<2 else [0,158,255,255]
++            elif tag==b'EM':value=[0,0,0,255]
++            elif tag==b'NM':value=128
++            else:raise ValueError(tag)
++            fabric[:48,4*(17+26*i):4*(43+26*i)]=value
+     for j,(x0,y0,x1,y1) in enumerate(armour.cloth[k]):
+         # Pad every island before generating mip levels.
+         region=fabric[4*y0-12:4*y1+12,4*x0-12:4*x1+12]
+@@ -200,7 +212,7 @@
      y=y.astype('f')/4
      if k=='x04':
          # Repeat the pendant as a rayed disk inside the indigo V.
@@ -726,7 +809,7 @@
          r=np.hypot(u,v)
          # Use the personal medallion's engraved rays on the final drape.
          disk=r<29
-@@ -221,6 +224,45 @@
+@@ -221,6 +233,45 @@
          b[drop<13]=[218,170,99]
          b[drop<9]=[77,43,75]
          b[drop<5]=[83,136,183]
@@ -772,7 +855,7 @@
 
  def atlas(d,other,k,a):
      def parse(raw):
-@@ -231,14 +273,17 @@
+@@ -231,14 +282,17 @@
      donor={t.name[-2:]:t for t in parse(other)['texs']}
      def top(t):return B.astc_decode(B.level_blocks(t,0),t.fmt==0x3406).copy()
      coat=top(donor[b'BC'])
@@ -792,7 +875,7 @@
              for lv in range(t.mips):
                  w,h,W,H,_=B.level_geom(t,lv)
                  t.data=B.put_level_blocks(t.data,t,lv,np.broadcast_to(np.array([252,253]+[255]*6+[0]*6+[255,255],'u1'),(H,W,16)))
-@@ -247,7 +292,12 @@
+@@ -247,7 +301,12 @@
          if tag==b'BC':mantle(k,original)
          if tag==b'EM':original[:,:,:3]=0
          extra=coat if tag==b'BC' else top(donor[tag])
