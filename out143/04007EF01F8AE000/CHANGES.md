@@ -15286,3 +15286,6 @@ Run native12/check_pointers.py and package.py after relocate.py. Includes condit
 
 ## 2026-12-19 — Native 1.2 — Exercise the level write and all nine personal growth inputs
 native12/test_level.py follows the actual level write or unchanged path and verifies the 255-level EXP table and 54 personal growth inputs with neutral class and mocked variables. Test only, backup bf67448a. Untested in game. README lists the third P2 table.
+
+## 2026-12-19 — Native 1.2 — Audit 1.2 skill expansion and recruit growths
+native12/check_recruits.py verifies installed skill opcodes including eight moved Undying Stock masks, Gentler Burst, four recruit profiles against mods-131072 and the observed Aurora class totals. Passed on review-18jrfzo5. Read-only test, no backup needed.
