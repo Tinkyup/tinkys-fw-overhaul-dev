@@ -22,20 +22,17 @@ items = [
     ('L','Confirm'),'mov x19,x0','mov w20,#1','bl {Step}','mov w0,#13','b @0x19640bc',
     ('L','Toggle'),'ldrb w20,[x0,#0x60]','cmp w20,#70','b.eq {Cycle}','b @0x1964100',
     ('L','Cycle'),'mov x19,x0','mov w20,#1','bl {Step}','mov w0,#13','b @0x19642a4',
-    ('L','Draw'),'mov w0,w22','cmp w22,#70','b.eq {Value}','b @0x1964428',
-    ('L','Value'),'sub w8,w1,#1','cmp w8,#2','b.ls {Show}','mov w1,#2',
-    # Num_Off hides the digit-only T_Num00. Carry the row in saved x26
-    # through the cost widget, then localize its value in T_Annotation.
-    ('L','Show'),'bl @0x9ec300','mov x26,x0','mov x0,x20','mov x1,x21',
+    ('L','Draw'),'mov w0,w22','cmp w22,#70','b.eq {Show}','b @0x1964428',
+    # Keep Num_Off for this row. Leave the native Unlocked annotation intact.
+    ('L','Show'),'mov x0,x20','mov x1,x21',
     'mov w2,wzr','mov x3,xzr','mov x4,xzr','mov w5,wzr','b @0x1964860',
-    ('L','Annotation'),'adrp x8,0x216a000','ldrb w9,[x20,#0x60]',
-    'cmp w9,#70','b.ne {Opened}','cbz x26,{Opened}','ldr x1,[x26,#0x28]',
-    'mov x9,#-1','b @0x1964b50',('L','Opened'),'b @0x1964b44',
-    # Replace the boolean key hint with the mode position, including on unset saves.
+    # Resolve the mode label like MID_Config_Enable in Common_KeyHelpOnOff.
+    # Native message lookup and T_Txt use Info.fcpx, including __System_CNzh.
     ('L','Hint'),'mov w0,w22','cmp w22,#70','b.eq {Index}','b @0x1965994',
     ('L','Index'),'bl {Read}','mov w22,w0','mov x0,x20','mov w1,#1','bl @0x15915b0',
-    'mov w8,#0x2f30','movk w8,#0x33,lsl #16','add w8,w8,w22','str w8,[sp]',
-    'mov x0,sp','b @0x1965a7c',
+    'mov w0,#70','mov w1,w22','bl @0x9ec300','cbz x0,{Fallback}',
+    'ldr x1,[x0,#0x28]','cbz x1,{Fallback}','b @0x19659fc',
+    ('L','Fallback'),'b @0x19659f4',
     # w23 is saved by the caller and unused until after the growth callback.
     ('L','Level'),'stp x0,x8,[sp,#-16]!','bl {Read}','mov w23,w0','ldp x0,x8,[sp],#16',
     'cmp w23,#1','b.ne {NotFixed}','b @0x6e26ec',

@@ -34,7 +34,7 @@ used = gapasm.used((str(ips), raw))
 gapasm.used = lambda: used
 from growth_hooks import items, assemble
 items = items.copy()
-hooks = {0x1964b40:'Annotation',0x1965990:'Hint',0x19640fc:'Toggle',0x1964424:'Draw',0x6e26d0:'Level',0x8ce64c:'Seed'}
+hooks = {0x1965990:'Hint',0x19640fc:'Toggle',0x1964424:'Draw',0x6e26d0:'Level',0x8ce64c:'Seed'}
 for a,name in [(0x19791f4,'Confirm'),(0x196c470,'Right'),(0x19716a8,'Left')]:
     assert rs[a+256] == struct.pack('<I',gapasm.asm('cmp w8,#68'))
     hooks[a] = 'Check'+name
