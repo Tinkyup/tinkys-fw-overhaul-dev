@@ -72,6 +72,8 @@ def run():
         ledger.append(('Mods',rel,'compose native P2','-',sha((native/rel).read_bytes()),'-',sha((dest/'Mods'/rel).read_bytes())))
     from timeskip import expand
     expand(dest,ledger)
+    import braids
+    braids.expand(dest,ledger)
     report('overlay.csv','Table Key Field Name Base NativeP2 Mod Result',changes)
     report('romfs.csv','Folder Path Action Previous Native Mod Staged',ledger)
     report('members.csv','Path Member Action',decisions)

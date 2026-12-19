@@ -65,3 +65,7 @@ Title `04007EF01F8AE000`, 2.0.5 WIP, branch `codex/native-1.2`. Old main `DB93B0
 ### 2026-12-19 — Weapon and shield audit
 
 The Silver Gauntlets grip receives color but the blue detail lies outside its mask. A port check that compares only the material files misses fixed accents already present in the source. Run [the UV and binding census](../design/weapon-accent-audit.md) and compare contrasting units. Art review is still open.
+
+### 2026-12-19 — Theodora's cape
+
+Check both the ordinary and interference hair override for every period. Static Blender passes on CD_022y across 26 poses per hair detected overlaps in 20 and 17 samples respectively before adjustment, zero afterward. Weighted tips are approximated. Check live idle, guard, mount, spinning attacks, transitions and original cutscenes. Stage backups must use a non-table extension and the BFRES dictionary builder must resolve to capework/resdic.py.
