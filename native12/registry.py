@@ -10,6 +10,30 @@ def index(f):
 def ids(f):
     return {k:struct.unpack_from('<H',f.data,o+22)[0] for k,o in index(f).items()}
 
+def skill_order(m,stock,first):
+    # 0x6ff97c walks by registry number and joins nondecreasing tiers.
+    # Preserve the source mod's swaps between native bases and inert helpers.
+    # Translate low slots through their stock owner, and keep the high block
+    # ordered above all native layers. P2 has a second Aurora base record.
+    prior=ids(IsFile((old/'romfs/GameData/Skill.bin').read_bytes()))
+    assert prior.keys()==stock.keys()
+    with zipfile.ZipFile(source) as z:
+        original=ids(IsFile(z.read(title+'/Mods/romfs/GameData/Skill.bin')))
+    assert original.keys()==index(m).keys()
+    slots={prior[k]:stock[k] for k in prior}
+    alias='SID_神秘の加護'
+    split=original[alias]
+    high=sorted(set(original.values())-slots.keys())
+    assert high[0]>max(slots) and len(high)==len(original)-len(slots)
+    slots.update({i:first+j+int(i>split) for j,i in enumerate(high)})
+    for k,o in index(m).items():
+        struct.pack_into('<H',m.data,o+22,slots[original[k]])
+    result=ids(m)
+    assert len(set(result.values()))==len(original)
+    assert result[alias]+1 not in result.values()
+    assert result['SID_[e]FW_zz_exclpad']==max(result.values())<32768
+    return result
+
 def rebase(name,m,b):
     # Preserve the game's primary registry numbers and reserve all add-on slots.
     stock=ids(b)
@@ -20,6 +44,10 @@ def rebase(name,m,b):
         if not path.exists():path=ancestor(rel)
         if path.exists():taken.update(ids(IsFile(path.read_bytes())).values())
     first=max(taken)+1
+    if name=='Skill':
+        result=skill_order(m,stock,first)
+        assert set(result.values())&taken==set(stock.values())
+        return
     order=index(m)
     assert stock.keys()<=order.keys()
     for k,o in order.items():
@@ -66,6 +94,11 @@ def overlay(name,folder):
                 if v!=mod:
                     audit.append((name,k,j,field[0],str(old),str(v),str(mod),str(result)))
             expected[k,j]=result
+    if name=='Skill':
+        k='SID_神秘の加護'
+        ref[k]=ids(m)[k]+1
+        assert ref[k] not in ids(m).values() and len(set(ref.values()))==len(ref)
+        struct.pack_into('<H',p.data,dst[k]+22,ref[k])
     data=p.encode()
     test=IsFile(data)
     assert ids(test)==ref

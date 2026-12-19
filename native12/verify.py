@@ -80,7 +80,8 @@ def verify():
     collisions=[]
     for name in ['Skill','Person','Item']:
         f=IsFile((gd/(name+'.bin')).read_bytes())
-        h=IsFile((native/('romfs/GameData/'+name+'_P2.bin')).read_bytes())
+        layer='romfs/GameData/'+name+'_P2.bin'
+        h=IsFile(((dest/'Mods'/layer if (dest/'Mods'/layer).exists() else native/layer)).read_bytes())
         from tables12 import offsets,key
         def ids(f):
             return {key(f,o):struct.unpack_from('<H',f.data,o+22)[0] for o in offsets(f,0)}
