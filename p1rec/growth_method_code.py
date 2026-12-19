@@ -39,6 +39,12 @@ for a,name in [(0x19791f4,'Confirm'),(0x196c470,'Right'),(0x19716a8,'Left')]:
     assert rs[a+256] == struct.pack('<I',gapasm.asm('cmp w8,#68'))
     hooks[a] = 'Check'+name
     items += [('L',hooks[a]),'cmp w8,#70','b.eq {'+name+'}','cmp w8,#68','b @%#x'%(a+4)]
+# Native +1D0 chooses DisableDefault when there is no higher tier.
+# This one row is a cyclic selector. Return through the original epilogue.
+assert gapasm.mem[0x1965078:0x196507c] == struct.pack('<I',gapasm.asm('ldrb w20,[x0,#0x60]'))
+hooks[0x1965078]='Selectable'
+items += [('L','Selectable'),'ldrb w20,[x0,#0x60]','cmp w20,#70',
+          'b.ne {TierCheck}','b @0x1965278',('L','TierCheck'),'b @0x196507c']
 labels,code = assemble(items,gapasm)
 for a,name in hooks.items():
     if not name.startswith('Check'): assert not used.intersection(range(a,a+4))

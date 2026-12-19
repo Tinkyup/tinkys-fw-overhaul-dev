@@ -28,6 +28,7 @@ while raw[i:i+4]!=b'EEOF':
     a,z=struct.unpack_from('>IH',raw,i);i+=6
     wr(a-256,raw[i:i+z]);i+=z
 targets={
+    0x1965288:0x1994748,0x1965078:0x1994538,0x196507c:0x199453c,0x1965060:0x1994520,
     0x150:0x170,
     0x2238620:0x2278750,
     0x220ab10:0x224ab10,
@@ -108,8 +109,19 @@ def run(start,end,frame=0):
         raise
     assert emu.reg_read(UC_ARM64_REG_PC)==end,(hex(start),hex(emu.reg_read(UC_ARM64_REG_PC)))
     assert emu.reg_read(UC_ARM64_REG_SP)==0x24f0000-frame
+# Exercise the native enable predicate and each exit of the new branch.
+put(addr(0x1965288),0xd65f03c0,4)
+for kind in (1,68,69,71):
+    put(menu+96,kind,1)
+    x(0,menu)
+    run(addr(0x1965078),addr(0x196507c))
+    assert x(20)==kind
 put(menu+96,70,1)
 for mode in [0,1,2,3,4,255]:
+    put(val+32,mode,4)
+    x(0,menu)
+    run(addr(0x1965060),0x230f000)
+    assert x(0)==1
     current=mode if 1<=mode<=3 else 2
     for start,end,delta in [(addr(0x19791f0),addr(0x19640bc),1),(addr(0x19640fc),addr(0x19642a4),1),
                             (plus,0x230f000,1),(minus,0x230f000,-1)]:

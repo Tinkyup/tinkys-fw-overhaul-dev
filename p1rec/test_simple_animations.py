@@ -78,24 +78,72 @@ def main():
       put(actor+0x58,model+0x1000*i)
       put(model+0x1000*i+8,nodes[i])
       put(model+0x1000*i+0x130,model+0x400)
-     put(table+24*(5-slot)+0x28,0)
+     # Even a bystander occupying the fourth scene slot must disappear.
+     other=0x3070000
+     put(table+24*(5-slot)+0x28,other)
+     put(other+0x58,model+0x3000)
+     put(model+0x3008,nodes[3])
      for camera,hidden,flags in [(1,0,64),(1,4,64),(3,0,64),(3,4,0x2040),(3,4,0x140),(3,4,0xc0),(3,4,64)]:
       for node in nodes:
        put(node+0x120,1,1);put(node+0x520,1,1);put(node-0x260,8,4)
       put(board+0x4b8,hidden|16,4);put(0x2219380,camera,4);put(scene+0x270,flags,4)
-      t,g,a=trial(slot,-5,0,0,5,0,0)
+      t,g,a=trial(slot,0,5,-5,0,0,0)
       got=[(get(node+0x120,1),get(node+0x520,1),get(node-0x260,4)) for node in nodes]
       full=camera==3 and hidden and flags==64
-      assert g==(10,10)
+      assert g==(10,10) and a[0]==14.5 and abs(a[1]-10)==1.5
       assert get(board+0x4b8,4)==hidden|16
-      assert got==([(1,1,0x8000008)]*3+[(0,0,0x8000008)] if full else [(1,1,8)]*4)
-      if full:
+      assert got==([(1,1,0x8000008)]*3+[(0,0,0x8000008)] if full else [(1,1,0x8000008)]*3+[(1,1,8)] if flags==64 else [(1,1,8)]*4)
+      def frame():
+       x(19,guard)
+       emu.emu_start(0x1086b50,0x1086b54,count=8000)
+       assert emu.reg_read(UC_ARM64_REG_PC)==0x1086b54
+       assert read(guard+0x28)==g and read(ally+0x28)==a
+       assert all(get(n+off,1)==1 for n in nodes[:3] for off in (0x120,0x520))
+       return [get(nodes[3]+off,1) for off in (0x120,0x520)]
+      put(nodes[3]+0x120,1,1);put(nodes[3]+0x520,1,1)
+      assert frame()==([0,0] if full else [1,1])
+      if flags==64:
+       # Both camera and hide bit may arrive after placement.
+       put(0x2219380,3,4);put(board+0x4b8,20,4)
+       assert frame()==[0,0]
        calls.clear()
        x(30,0x2400000)
        emu.emu_start(0x10f5490,0x2400000,count=8000)
        assert calls==[0x110ce70,0x7c9360]
        assert get(0x2219380,4)==1
        assert all(get(node-0x260,4)==8 for node in nodes)
+    # Feed the hook into the native distance check and actual XYZ stores.
+    from unicorn.arm64_const import UC_ARM64_REG_Q7,UC_ARM64_REG_S4,UC_ARM64_REG_S5,UC_ARM64_REG_S6
+    mem=(base/'exefs/main.mem').read_bytes()
+    wr(0x82115c,mem[0x82115c:0x8211a4])
+    def advance(node):
+     x(20,node);put(guard+0xe8,node);x(19,guard)
+     emu.reg_write(UC_ARM64_REG_Q7,0)
+     for r in (UC_ARM64_REG_S4,UC_ARM64_REG_S5,UC_ARM64_REG_S6):
+      emu.reg_write(r,0)
+     emu.emu_start(0x821158,0x8211a4,count=300)
+     assert emu.reg_read(UC_ARM64_REG_PC)==0x8211a4
+     return struct.unpack('fff',rd(node+0x130,12))
+    for slot in (2,3):
+     for i,actor in enumerate([foe,ally,guard]):
+      put(table+24*(slot if i==2 else (3-slot if i==0 else slot-2))+0x28,actor)
+     put(table+24*(5-slot)+0x28,other)
+     for camera,hidden in [(1,0),(3,4)]:
+      put(board+0x4b8,hidden|16,4);put(0x2219380,camera,4);put(scene+0x270,64,4)
+      trial(slot,0,5,-5,0,0,0)
+      x(30,0x2400000)
+      emu.emu_start(0x10f5490,0x2400000,count=8000)
+      for node in nodes:wr(node+0x130,struct.pack('ffff',6,3,-6,0))
+      assert advance(nodes[0])==advance(nodes[3])==(0,0,0)
+      for node in nodes[1:3]:
+       values=[advance(node) for _ in range(12)]
+       assert values[-1]==(0,0,0)
+       if camera==1:
+        assert 6>values[0][0]>5 and all(a[0]>b[0] for a,b in zip(values,values[1:]))
+        assert all(x==2*y==-z for x,y,z in values)
+       else: assert values==[(0,0,0)]*12
+      assert get(0x22b3df8)==0
+    print('Simple Protect return passed, two actors only, 12 updates, both sides')
     print('Protect visibility passed for both guard slots across seven camera states')
 
 if __name__=='__main__':

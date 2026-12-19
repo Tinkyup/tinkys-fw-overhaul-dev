@@ -15193,3 +15193,69 @@ combinations checked against the tables. Untested in game.
 Backup e1c320e5. Rebuild the disabled offline candidate with native12/growth.py.
 Native +1D0 at 1994520, hook 1994538. ARM64 replay passed the kind 70
 enabled return and ordinary 68, 69 and 71 paths. Untested in game.
+
+
+## Protect placement during zoom-in
+Backup 8bb1d925 and deliver195/bridge/before.ips. Run p1rec/shield_scene_code.py
+(bak_shieldscene), skill_limit_code.py and --check, then combat_check.py.
+4ee85fcc gated bit 27 together with map hiding. Native 821068 allows map
+writes when this bit and +20 are clear. Mark scene nodes in HZ-compatible
+Protect even before mode 3 and hide confirmation. Bystanders still require
+both. HZ clears the flags. test_simple_animations.py passed the bridge
+orientation and cleanup across both slots, plus 96 melee placements and
+ranged replays. Actual camera timing and rendered clearance untested in game.
+
+## Dual Wield pair recovery after Fortuna
+Backup fab40038. Run p1rec/duel_code.py (bak_duel), dw_spell_code.py
+(bak_dwspell), skill_limit_code.py and --check, then combat_check.py.
+The native consecutive-hit skill survives separately from the two picks.
+DWT keeps the last four distinct PID_D confirmations at 22B3E20..3F
+between Repair and the skill handles. PairRead prefers complete PID_D,
+falls back by low 32 bits of the PID_D hash when incomplete. Both DWLOCK
+and DPI read it. No status means no menu lock. An active grant with no
+recoverable history disables Attack until renewed or expired. The mirror
+is process-local and cannot reconstruct earlier overwritten pairs.
+test_dw_restore.py passed four concurrent actors, a fifth without a pair,
+native priority, disabled rows, expiry and truncated/empty variables. Local
+ARM64 replays passed 76 lock cases, forecast and actual strikes, inventory,
+and use counts. Exact Fortuna restore and live combat untested in game.
+
+## Growth Method enabled at Random (131072 WIP)
+Backup 0149a09c and deliver195/fullguard/before.ips. growth_method_code.py,
+bak_growthmethod/written.json. Bypass the native +1D0 last-tier disable
+test at 1965078 only for kind 70. test_growth_method.py passed the enabled
+predicate for all modes, ordinary boon dispatch, input, text and RNG.
+Untested in game.
+
+## Full Protect bystanders (131072 WIP)
+Backup 5f3d2533, p1rec/shield_scene_code.py and bak_shieldscene.
+Run shield_scene_code.py then skill_limit_code.py and --check, combat_check.py.
+HIDEW uses the actual protector and the two main actors. Recheck on
+HoldFacing after placement so late full zoom and refreshed bystanders are
+covered. Visibility still requires mode 3, the native map-hide bit and
+an HZ-compatible scene. No bystander writes during simple combat.
+test_simple_animations.py passed both sides, delayed zoom, four occupied
+slots, child nodes and exit. 96 melee placements, ranged and 480 facing
+updates passed. Untested in game.
+
+## Simple Protect return (131072 WIP)
+Backup 70b7dd6b. shield_scene_code.py (bak_shieldscene) then skill_limit_code.py,
+--check and combat_check.py. HZ arms the two map model identities only in
+mode 1 with no native hide. At 821158 blend rendered XYZ toward the current
+map target over 12 updates. No gameplay coordinates changed. HK resets the
+two counters and validity pointer. New state at 22B3DE8..DFF.
+test_simple_animations.py exercised the native position writes for both
+guard slots, bystanders, full bypass and final coordinates. Live timing
+and appearance untested. Refresh the preview IPS and WIP after this change.
+
+## Version-specific Obelisk deployment
+Backup 64f36430. install_live.py respects mods.layout for 131072 and
+retains the original path for pre-layout installations. The launcher
+migrated during installation. Verified 451 misplaced files against the
+installer log and onepack and moved them to deliver195/fullguard/misplaced.
+Backed up the 131072 INI in deliver195/fullguard and corrected its mods
+path. ZIP verification checked 1797 files per install, including the
+return transition. No game data or saves edited by the installer fix.
+
+## Native branch sync
+Merge d4578c8e through the latest 131072 WIP including Protect, Dual Wield and Growth Method. Backup fe1f8bdb. Keep 131072 IPS as relocation input only.

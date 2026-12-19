@@ -147,23 +147,41 @@ RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp
 chk(0x110cf84, 'ldrb w8, [x19, #0x4b8]')
 chk(0x110d9d8, 'bl #0x110cf60')
 chk(0x10f5464, 'mov w9, #0x2040')
-CAMERA_HIDE = ['adrp x9,0x2243000', 'ldr x9,[x9,#0x630]', 'cbz x9,{MapOnly}',
-         'ldrb w9,[x9,#0x4b8]', 'tst w9,#4', 'b.eq {MapOnly}',
-         'adrp x9,0x2219000', 'ldr w9,[x9,#0x380]', 'cmp w9,#3', 'b.ne {MapOnly}', 'adrp x9,0x216b000', 'ldr x9,[x9,#0x488]', 'ldr x9,[x9]', 'cbz x9,{MapOnly}',
-         'ldr x10,[x9,#8]', 'cbz x10,{MapOnly}', 'bl {HIDEW}', ('L','MapOnly')]
+# The map writer at 821068 honors bit 27 independently of visibility.
+# Protect the participants even if zoom-in hasn't hidden the map yet.
+chk(0x821068, 'and w8, w8, #0x8000000')
+def camera_hide(late=False):
+    skip = 'FacingDone' if late else 'Actors'
+    done = 'FacingDone' if late else 'MapOnly'
+    target = '@%#x' % labels6['HIDEW'] if late else '{HIDEW}'
+    return ([] if late else ['mov w15,wzr']) + [
+        'adrp x9,0x2243000','ldr x9,[x9,#0x630]','cbz x9,{%s}' % skip,
+        'ldrb w9,[x9,#0x4b8]','tst w9,#4','b.eq {%s}' % skip,
+        'adrp x9,0x2219000','ldr w9,[x9,#0x380]','cmp w9,#3',
+    ] + (['b.ne {FacingDone}','mov w15,#1','mov x16,x19'] if late else ['cset w15,eq',('L','Actors')]) + [
+        'adrp x9,0x216b000','ldr x9,[x9,#0x488]','ldr x9,[x9]','cbz x9,{%s}' % done,
+        'ldr x10,[x9,#8]','cbz x10,{%s}' % done,'bl '+target,
+    ] + ([] if late else [('L','MapOnly')])
+CAMERA_HIDE = camera_hide()
 HIDEW = [('L','HIDEW'), 'ldr w10,[x10,#0x70]',
          'mov w11,#0x21c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
-for _k in range(4):
+# Main slots 0/1 and the actual protector in x16. The other support
+# slot may be occupied by an unrelated map unit.
+HIDEW += ['ldr x3,[x16,#0x58]','cbz x3,{HWr}','ldr x3,[x3,#8]','cbz x3,{HWr}']
+for _k in range(2):
     HIDEW += ['ldr x%d,[x9,#%#x]' % (_k + 1, 0x28 + 0x18 * _k), 'cbz x%d,{HN%d}' % (_k + 1, _k), 'ldr x%d,[x%d,#0x58]' % (_k + 1, _k + 1), 'cbz x%d,{HN%d}' % (_k + 1, _k),
               'ldr x%d,[x%d,#8]' % (_k + 1, _k + 1), ('L', 'HN%d' % _k)]
-HIDEW += ['adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9,#0x38]', 'cbz x9,{HWr}',
+HIDEW += ['ldr w10,[x16,#0x60]','cmp w10,#2','csel x10,x1,x2,eq',
+          'adrp x11,0x22b3000','str x3,[x11,#0xde8]','str x10,[x11,#0xdf0]',
+          'adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9,#0x38]', 'cbz x9,{HWr}',
           'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
           ('L', 'HWA'), 'ldr x11,[x9]', 'add x9,x9,#0x18',
           ('L', 'HWU'), 'cbz x11,{HWN}',
-          'ldr x12,[x11,#8]', 'cbz x12,{HWnode}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
-          ('L','HWnode'), 'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {HWX}', 'cmp x12,x2', 'b.eq {HWX}',
-          'cmp x12,x3', 'b.eq {HWX}', 'cmp x12,x4', 'b.eq {HWX}', 'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
-          ('L', 'HWS'), 'cmp x5,x6', 'b.hs {HWX}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
+          'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {Actor}', 'cmp x12,x2', 'b.eq {Actor}',
+          'cmp x12,x3', 'b.eq {Actor}', 'cbz w15,{HWX}',
+          'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
+          ('L', 'HWS'), 'cmp x5,x6', 'b.hs {Actor}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
+          ('L','Actor'),'ldr x12,[x11,#8]', 'cbz x12,{HWX}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
           ('L', 'HWX'), 'ldr x11,[x11,#0x1b0]', 'b {HWU}',
           ('L', 'HWN'), 'subs w10,w10,#1', 'b.ne {HWA}',
           ('L', 'HWr'), 'ret']
@@ -210,13 +228,13 @@ ZFADE = ['adrp x8,0x222c000', 'ldr x0,[x8,#0x600]', 'cbz x0,{Z2}', 'ldrb w9,[x0,
          'movz w9,#0xcccd', 'movk w9,#0x3dcc,lsl #16', 'fmov s0,w9', 'bl @0x80f1c0', 'adrp x8,0x222c000', 'ldr x0,[x8,#0x600]', 'cbz x0,{Z2}',
          'ldr w9,[sp,#0x10]', 'strb w9,[x0,#0x1e0]', ('L', 'Z2')]
 chk(0x10f6398, 'ldr x0, [x20, #0x600]'); chk(0x10f63ac, 'bl #0x80f1c0'); chk(0x80f1d8, 'ldrb w8, [x0, #0x1e0]')
-C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff), 'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'str wzr,[x16,#%#x]' % (HGC & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
+C = [('L', 'HK'), 'adrp x16,%#x' % (PLG & ~0xfff),  'str wzr,[x16,#%#x]' % (PLG & 0xfff), 'str wzr,[x16,#%#x]' % (HGC & 0xfff), 'ldr w9,[x20,#0x2c0c]', 'ldrb w16,[x20,#0x612]', 'cmp w16,#3', 'b.ne {C3}', 'ldr x16,[x20,#0x618]', 'cbnz x16,{SET}',
      ('L', 'C3'), 'ldrb w16,[x20,#0x90a]', 'cmp w16,#3', 'b.ne {BK}', 'ldr x16,[x20,#0x910]', 'cbz x16,{BK}',
      ('L', 'SET'), 'and w16,w9,#0x10000', 'cbnz w16,{BK}', 'orr w9,w9,#0x10000', 'ldr w16,[x19,#0x74]', 'orr w16,w16,#0x80000000', 'str w16,[x19,#0x74]'] + LG('K', ['mov w17,w9', 'ldr x10,[x20,#0x618]', 'ldr x11,[x20,#0x910]', 'mov w12,w9', 'ldr x13,[x20,#0x28]']) + (['mov w9,w17'] if LOGON else []) + [
      ('L', 'BK'), 'b @0x110989c',
      ('L', 'HZ'), 'adrp x16,0x216b000', 'ldr x16,[x16,#0x488]', 'ldr x16,[x16]', 'cbz x16,{Z0}', 'ldr x16,[x16,#8]', 'cbz x16,{Z0}',
      'ldr w16,[x16,#0x74]', 'and w16,w16,#0x80000000', 'cbz w16,{Z0}',
-     'stp x29,x30,[sp,#-0x20]!', 'mov x29,sp'] + WALKZ + ['bl @0x110ce70', 'adrp x8,0x2219000', 'ldr w9,[x8,#0x380]', 'cmp w9,#1', 'b.eq {Z1}',
+     'stp x29,x30,[sp,#-0x20]!', 'bl {ReturnStart}'] + WALKZ + ['bl @0x110ce70', 'adrp x8,0x2219000', 'ldr w9,[x8,#0x380]', 'cmp w9,#1', 'b.eq {Z1}',
      'mov w9,#1', 'str w9,[x8,#0x380]', 'bl @0x7c9360', ('L', 'Z1')] + ZFADE + ['ldp x29,x30,[sp],#0x20', 'ret',
      ('L', 'Z0'), 'b @0x110ce70',
      ('L', 'HS'), 'fmov s1,w10', 'ldr x16,[x19]', 'adrp x17,0x2045000', 'add x17,x17,#0x6d8', 'cmp x16,x17', 'b.ne {S0}',
@@ -651,11 +669,50 @@ FACING = [('L','HoldFacing'),'ldr w9,[x19,#0x60]','sub w10,w9,#2',
          'ldr x11,[x10,#0x20]','cbz x11,{FacingDone}','ldr x11,[x11,#8]',
          'cmn x11,#1','b.eq {FacingDone}','mov x16,x19','bl @%#x' % labels3['FFOES'],
          ('L','FacingDone'),'add x0,x19,#0x1f0','b @0x1086b54']
+# Placement can precede the native zoom and map nodes can be shown
+# again. Recheck from the active protector after the mover each frame.
+# Fast exit in map mode. Never set the engine hide bit ourselves.
+n = FACING.index(('L','FacingDone'))
+FACING[n:n] = camera_hide(late=True)
 assert cover(0x1086b50) is None
 face_labels, face_code = GA5.assemble(FACING)
 assert face_code.keys().isdisjoint(code5)
 code5.update(face_code)
-hold_labels, hold_code = fwsw.make_gaps2(gapasm)(0x1800000, 0x18ff000).assemble(HOLD)
+# Store node identities only, never load through a cached pointer. HK
+# cancels any unfinished blend. HZ arms the two counters in map mode.
+# 22b3de8..dff is between CNT3 and Repair's 22b3e00.
+assert CNT3+4 == 0x22b3de8
+chk(0x821158,'ldr q1, [x20, #0x130]')
+chk(0x82117c,'str s4, [x20, #0x130]')
+chk(0x821194,'mov v1.s[2], v6.s[0]')
+RETURN = [('L','ReturnStart'),'mov x29,sp','adrp x9,0x2219000','ldr w9,[x9,#0x380]',
+          'cmp w9,#1','b.ne {ReturnSkip}','adrp x9,0x2243000',
+          'ldr x9,[x9,#0x630]','cbz x9,{ReturnSkip}','ldrb w9,[x9,#0x4b8]',
+          'tst w9,#4','b.ne {ReturnSkip}','adrp x9,0x22b3000',
+          'ldr x10,[x9,#0xde8]','cbz x10,{ReturnSkip}',
+          'mov w10,#12','orr x10,x10,x10,lsl #32','str x10,[x9,#0xdf8]',
+          ('L','ReturnSkip'),'ret',
+          # Native v7 holds the map target. Ease out from the rendered
+          # position. The final update always writes the exact map target.
+          ('L','ReturnFrame'),'ldr q1,[x20,#0x130]','adrp x9,0x22b3000',
+          'ldr x10,[x9,#0xdf8]','cbz x10,{ReturnNative}',
+          'add x9,x9,#0xde8','ldp x10,x11,[x9]','cmp x20,x10','b.eq {ReturnTick}',
+          'cmp x20,x11','b.ne {ReturnNative}','add x9,x9,#4',
+          ('L','ReturnTick'),'ldr w10,[x9,#16]','cbz w10,{ReturnNative}',
+          'sub w10,w10,#1','str w10,[x9,#16]','cbz w10,{ReturnNative}',
+          'add w10,w10,#2','ucvtf s16,w10','fmov s17,#2.0','fdiv s16,s17,s16',
+          'fsub v17.4s,v7.4s,v1.4s','fmul v17.4s,v17.4s,v16.s[0]',
+          'fadd v7.4s,v1.4s,v17.4s','mov v7.s[3],wzr',
+          'fmov s4,s7','mov s5,v7.s[1]','mov s6,v7.s[2]',
+          ('L','ReturnNative'),'b @0x82115c',
+          ('L','ReturnReset'),'adrp x16,0x22b3000','str xzr,[x16,#0xdf8]',
+          'str xzr,[x16,#0xde8]',('L','ReturnResume'),'nop']
+from growth_hooks import assemble as dense_assemble
+hold_labels,hold_code = dense_assemble(HOLD+RETURN,gapasm)
+
+C = ['bl @%#x' % hold_labels['ReturnStart'] if t=='bl {ReturnStart}' else t for t in C]
+assert cover(0x821158) is None
+hold_code[0x821158] = b(0x821158,hold_labels['ReturnFrame'],False)
 C2 = ['bl @%#x' % labels6['StepToBlock'] if t == 'bl {StepToBlock}' else t for t in C2]
 C2 = ['b @%#x' % hold_labels['HoldMover'] if t == 'b {HoldMover}' else t for t in C2]
 GA2 = fwsw.make_gaps2(gapasm)(0x1400000, 0x1500000); labels2, code2 = GA2.assemble(C2)
@@ -663,6 +720,7 @@ code3[labels3['OpenNow']] = b(labels3['OpenNow'],labels2['FinishOpening'],False)
 C = ['b @%#x' % hold_labels['HoldGuard'] if t == 'b {HoldGuard}' else t for t in C]
 GA = fwsw.make_gaps2(gapasm)(0x1000000, 0x1100000); labels, code = GA.assemble(C)   # 1 MB: conditional branches reach
 assert all(hold_code.keys().isdisjoint(other) for other in (code, code2, code3, code4, code5, code6))
+hold_code[hold_labels['ReturnResume']] = b(hold_labels['ReturnResume'],labels['HK'],False)
 code.update(hold_code)
 code[0x1086b50] = b(0x1086b50, face_labels["HoldFacing"], False)
 assert not set(code) & set(code2) and not set(code) & set(code3) and not set(code2) & set(code3)
@@ -672,7 +730,7 @@ assert not set(code6) & (set(code) | set(code2) | set(code3) | set(code4))
 for d in (code2, code3, code4, code5, code6): code.update(d)
 for d in (labels2, labels3, labels4, labels5, labels6): labels.update(d)
 assert cover(0x1109898) is None and cover(0x10f5490) is None and cover(0x11290fc) is None and cover(0x11295f0) is None
-code[0x1109898] = b(0x1109898, labels['HK'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
+code[0x1109898] = b(0x1109898, hold_labels['ReturnReset'], False); code[0x10f5490] = b(0x10f5490, labels['HZ'], False); code[0x11290fc] = b(0x11290fc, labels['HS'], False); code[0x11295f0] = b(0x11295f0, labels['HW'], False); new = {}
 assert cover(0x11297f8) is None; code[0x11297f8] = b(0x11297f8, labels['HD'], False)
 for site, lb in ((0x11299a8, 'HC'), (0x1089540, 'HM'), (0x1128e34, 'HQ'), (0x1129124, 'HS2')):
     assert cover(site) is None, hex(site); code[site] = b(site, labels[lb], False)
