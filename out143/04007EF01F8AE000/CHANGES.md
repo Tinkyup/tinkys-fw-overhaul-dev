@@ -15277,3 +15277,6 @@ native12/adapt.py restores Unit from x28 instead of the x19 scratch buffer at 6d
 
 ## 2026-12-19 — Native 1.2 — Keep native god identities without the forced body tag
 native12/registry.py drops the blank P2 playable god marker on Aurora, Jurah and Smyrnos during stage.py. Preserves their mod abilities and native identity skills. Verified merged records. Status display and outfits untested in game. Backup review-85_xpvct.
+
+## 2026-12-19 — Native 1.2 — Expand the Salvation appearance reward across the roster
+native12/timeskip.py via stage.py expands Costume_P2 for 90 roster entries with native unlock conditions and updates US/UK/CN help. Preserves the five native exceptions. layers.py and verify.py passed. Distinct models depend on available assets. Backup review-85_xpvct. Untested in game.

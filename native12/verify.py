@@ -53,7 +53,7 @@ def verify():
     ledger=read('romfs.csv')
     paths={r['Folder']+'/'+r['Path'] for r in ledger}
     with zipfile.ZipFile(source) as z:
-        assert paths-{'Mods/romfs/GameData/'+n+'_P2.bin' for n in ('Skill','Person')}=={n.split('/',1)[1] for n in z.namelist() if '/romfs/' in n and not n.endswith('/')}
+        assert paths-{'Outfit Unlock/romfs/GameData/Costume_P2.bin'}-{'Mods/romfs/GameData/'+n+'_P2.bin' for n in ('Skill','Person')}=={n.split('/',1)[1] for n in z.namelist() if '/romfs/' in n and not n.endswith('/')}
     assert not list(dest.rglob('*.ips'))
     def effective(folder,rel):
         p=dest/folder/rel
@@ -90,7 +90,7 @@ def verify():
         assert not set(a.values()) & set(b.values()),name
     report('p2-keys.csv','Table Key MainID NativeP2ID',collisions)
     assert len(collisions)==11
-    assert sorted(p.name for p in dest.rglob('*_P2.bin'))==['Person_P2.bin','Skill_P2.bin']
+    assert sorted(p.name for p in dest.rglob('*_P2.bin'))==['Costume_P2.bin','Person_P2.bin','Skill_P2.bin']
     print(len(collisions),'shared keys with distinct native P2 numbers')
 if __name__=='__main__':
     options()
