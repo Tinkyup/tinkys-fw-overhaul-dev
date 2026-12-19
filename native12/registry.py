@@ -53,7 +53,9 @@ def overlay(name,folder):
                 mod=cell(m,custom[k],field)
                 old=cell(b,base_rows[k],field) if k in base_rows else None
                 if name=='Person' and j==13 and v!=old:
-                    result=mod+[s for s in v if s not in old and s not in mod]
+                    result=mod+[s for s in v if s not in old and s not in mod
+                                  and not (k in ('PID_アウロラ','PID_ジュラ','PID_スミルノス')
+                                           and s=='SID_神位_プレイアブル')]
                     obj=SK.__new__(SK)
                     obj.K=p;obj.F=fields;obj.rows=dst;obj.log=[]
                     obj.strs(k,j,result)

@@ -15274,3 +15274,6 @@ native12/audit_live.py and AUDIT.md record the guide audit. Backup deliver195/na
 
 ## 2026-12-19 — Native 1.2 — Correct both native world-map level clamps
 native12/adapt.py restores Unit from x28 instead of the x19 scratch buffer at 6d7634 and 6d7650. Run relocate.py then test_level.py. Passed 36 emulated checks with poisoned x19 on Aurora, Jurah and Smyrnos. Prior archive review-85_xpvct under deliver195/native12. Untested in game.
+
+## 2026-12-19 — Native 1.2 — Keep native god identities without the forced body tag
+native12/registry.py drops the blank P2 playable god marker on Aurora, Jurah and Smyrnos during stage.py. Preserves their mod abilities and native identity skills. Verified merged records. Status display and outfits untested in game. Backup review-85_xpvct.
