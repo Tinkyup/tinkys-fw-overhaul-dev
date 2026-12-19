@@ -186,8 +186,7 @@ def mantle(k,original):
     y=y.astype('f')/4
     if k=='x04':
         # Repeat the pendant as a rayed disk inside the indigo V.
-        u=1.269*(x-138)-.146*(y-125)
-        v=y-125-.2504*(x-138)
+        u,v=np.broadcast_arrays(1.18*(x-138.25),y-125)
         r=np.hypot(u,v)
         # Use the personal medallion's engraved rays on the final drape.
         disk=r<29

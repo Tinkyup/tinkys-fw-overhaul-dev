@@ -261,7 +261,6 @@ def tailor(k,d):
         g=panels(p,t,tex) if k!='x07' else None
         uv(buf)[:,1]*=.5
         x,y,z=p.copy().T
-        # Cut the cape on the weapon side and reveal the class hip plates.
         xyz=coords(buf)
         if k=='x07' and i==1:
             # Gather the long side sprays above the fan. Keep the central
@@ -269,12 +268,16 @@ def tailor(k,d):
             side=np.clip((abs(x)-.15)/.055,0,1)
             xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
         if k=='x04' and i==1:
-            # Sweep the mantle away from the arm blade. Its short edge
-            # continues the diagonal across the new indigo overskirt.
+            # Keep the sun on the spine. Taper both wings clear of the
+            # bracers while leaving the original centre fold vertical.
             w=(g==1)*np.clip((1.36-y)/1.12,0,1)
-            xyz[:,1]+=w*(.39-.38*x+.10*abs(x))
-            xyz[:,0]+=w*(.105-.42*x)
+            xyz[:,1]+=w*(.34+.21*x*x)
+            xyz[:,0]*=1-.47*w
             xyz[:,2]*=1-.21*w
+            # Recess only the outer folds behind the elbow sweep.
+            edge=(g==1)*np.clip((abs(xyz[:,0])-.16)/.24,0,1)*np.clip((1.52-xyz[:,1])/.32,0,1)
+            xyz[:,0]*=1-.2*edge
+            xyz[:,2]-=.07*edge
             w=(g==756)*np.clip((.91-y)/.58,0,1)
             xyz[:,1]+=w*(.105-.21*x)
             xyz[:,0]*=1-.13*w
