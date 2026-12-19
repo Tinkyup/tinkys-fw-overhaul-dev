@@ -15201,3 +15201,13 @@ an HZ-compatible scene. No bystander writes during simple combat.
 test_simple_animations.py passed both sides, delayed zoom, four occupied
 slots, child nodes and exit. 96 melee placements, ranged and 480 facing
 updates passed. Untested in game.
+
+## Simple Protect return (131072 WIP)
+Backup 70b7dd6b. shield_scene_code.py (bak_shieldscene) then skill_limit_code.py,
+--check and combat_check.py. HZ arms the two map model identities only in
+mode 1 with no native hide. At 821158 blend rendered XYZ toward the current
+map target over 12 updates. No gameplay coordinates changed. HK resets the
+two counters and validity pointer. New state at 22B3DE8..DFF.
+test_simple_animations.py exercised the native position writes for both
+guard slots, bystanders, full bypass and final coordinates. Live timing
+and appearance untested. Refresh the preview IPS and WIP after this change.
