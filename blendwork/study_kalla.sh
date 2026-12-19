@@ -41,6 +41,7 @@ pids=()
 export OPENBLAS_NUM_THREADS=1
 if [[ $mode == --all ]]; then
     python3 -B blendwork/check_mars_palette.py "$study/CD_x04.bfres.zst"
+    python3 -B blendwork/check_kalla_palette.py "$model"
     blender -b -t 3 --python-exit-code 1 --python blendwork/check_outfit_details.py -- \
         "$study" > "$study/details.check" 2>&1 &
     pids+=("$!")

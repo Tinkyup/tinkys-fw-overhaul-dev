@@ -94,6 +94,10 @@ panel_count=int(np.isin(gr,labels).sum())-23+1792
 # The fitted right wing replaces the 636-face left pauldron. Identify
 # the packed variant by count and independently verify every donor UV.
 delta=len(f)-(len(base[3])-5892+panel_count+320-636+453+13)
+caped=len(f)==len(base[3])-9012+panel_count-636+1420+2452
+if caped:
+ labels[0]=-253
+ panel_count+=2452+1420-636
 wing=delta in (0,540)
 quill=delta==540
 if wing:
@@ -107,9 +111,13 @@ if wing:
  panel_count+=453+13-636+delta
 mounted=len(f)==len(base[3])-5892+panel_count+320
 if mounted:panel_count+=320
-for removed,ids in [(2504,[209]),(5892,[209]+sprigs)]:
+applique=[1141,1217,1411,1561,1680,1880,2144,2481,3192,3939,4529,5166,6010,
+          6020,6273,6473,6654,6753]
+for removed,ids in [(9012,[2,43,162,209]+sprigs+applique),(2504,[209]),(5892,[209]+sprigs)]:
  if len(f)==len(base[3])-removed+panel_count:
-  personal=base[3][~np.isin(parts(base[1],base[3]),ids)]
+  blocks=parts(base[1],base[3])
+  keep=~np.isin(blocks,ids)
+  personal=base[3][keep]
   assert len(personal)==len(base[3])-removed
   break
 start=len(personal)
@@ -125,9 +133,65 @@ if wing:
 gr=gr[np.isin(gr,labels)]
 if wing:gr=np.r_[gr,np.full(13,253)]
 t=f[start:start+len(gr)]
-assert set(gr)==set(labels) and (uv[t,1]>.499).all()
+assert set(gr)==set(labels[1:] if caped else labels) and (uv[t,1]>.499).all()
 assert np.array_equal(b.sh[1][2],f)
 groups=[t[gr==i] for i in labels]
+if caped:
+ sleeve=f[start+len(gr):-1792-2452]
+ cape=f[-1792-2452:-1792-596]
+ band=f[-1792-596:-1792]
+ groups[0]=cape
+ assert len(sleeve)==1420
+ shirt=df[parts(dp,df)==40]
+ shirt=shirt[~np.isin(shirt,np.unique(shirt)[[292,450]]).any(1)]
+ assert np.allclose(uv[sleeve[:568]],duv[shirt]*[1,.5]+[0,.5],atol=.001)
+ _,cp,cu,ct,_=B.bfres_shapes(don.d)[2]
+ cg=parts(cp,ct)
+ bell=ct[cg==3]
+ idx=parts(np.c_[cu,np.zeros(len(cu))],bell)
+ axis=(1.220-cp[:,0]-cp[:,1])*2**-.5
+ crop=(axis[bell].min(1)>.280)&(cp[bell,2].min(1)>-.12)
+ faces=np.vstack([bell[~np.isin(idx,[1,2])|crop],ct[cg==59]])
+ assert len(faces)==834
+ assert np.allclose(uv[sleeve[568:-18]],cu[faces]*[1,.5]+[0,.5],atol=.001)
+ collar=df[parts(dp,df)==253]
+ gi=parts(np.c_[duv,np.zeros(len(duv))],collar)
+ shell=collar[np.isin(gi,[6238,6449,6456,6473,9346,12185,12800,12852,
+                         6455,7295,7357,7461,7601,8458,9720,10705,11275,11395,11426,11684])]
+ assert np.allclose(uv[cape[:1825]],duv[shell]*[1,.5]+[0,.5],atol=.001)
+ # Check seams in position space across the UV splits and new lining.
+ _,weld=np.unique(np.rint(p*100000),axis=0,return_inverse=True)
+ shell=weld.ravel()[cape]
+ edges=np.stack([shell,np.roll(shell,1,1)],axis=2).reshape(-1,2)
+ assert len(np.unique(edges,axis=0))==len(edges)
+ assert set(map(tuple,edges))==set(map(tuple,edges[:,::-1]))
+ # The original stepped wing has overlapping relief. Check the two
+ # new lining closures and the sewn vent independently of that carving.
+ surface=tree(p,cape)
+ revised={1340,1823,*range(1825,len(cape))}
+ for i,j in surface.overlap(surface):
+  if i<j and (i in revised or j in revised):
+   assert set(shell[i]).intersection(shell[j]), ('lining through shell',i,j)
+ # Test both sides of the back seam instead of accepting any near point.
+ tips=np.unique(cape)
+ tips=tips[(abs(p[tips,0])<1e-6)&(abs(p[tips,1]-1.293)<.001)]
+ assert len(tips)==4 and len(np.unique(p[tips],axis=0))==2
+ anchor=f[:start][blocks[keep]==3696]
+ assert len(anchor)>0
+ # The band meets the two necklace beads and catches the centre seam.
+ fasteners=[f[:start][blocks[keep]==part] for part in [3089,5110]]
+ band_ids=np.unique(band)
+ def nearest_mark(xyz):
+  dist=np.linalg.norm(p[band_ids]-xyz,axis=1)
+  assert dist.min()<1.e-6
+  return band_ids[dist.argmin()]
+ eyelets=[nearest_mark([x,1.338,-.0932]) for x in [-.0654,.0654]]
+ catch=nearest_mark([0,1.2932,-.1261])
+ band_faces=weld.ravel()[band]
+ edges=np.stack([band_faces,np.roll(band_faces,1,1)],axis=2).reshape(-1,2)
+ assert len(np.unique(edges,axis=0))==len(edges)
+ assert set(map(tuple,edges))==set(map(tuple,edges[:,::-1]))
+ seating=[]
 if refit:
  assert np.allclose(uv[groups[3]],fan_uv,atol=.001), 'fan triangle order changed'
  labels.append('peplum')
@@ -164,15 +228,20 @@ if refit:
  seam=groups[3][1739:1740]
  lining=groups[3][3184:3187]
  assert len(lining)==3 and not np.intersect1d(seam,lining).size
-checks=['hair/'+str(i) for i in labels]
+checks=['hair/'+('cape' if i==-253 else str(i)) for i in labels]
 if refit:
- checks+=['train/fan','train/peplum','body/shoulder','body/jewel',
+ checks+=['train/fan','train/peplum','body/cape' if caped else 'body/shoulder','body/jewel',
           'dress/peplum','dress/fan','fan/peplum','skin/peplum','skin/fan','rear seam/lining']
  if mounted:
   target_name='wing' if wing else 'leaf'
   checks+=['pad/arm','pad/dress','pad/'+target_name,'pad/hair','arm gap',target_name+' gap']
   if quill:
    checks+=['quill/'+name for name in ('skin','dress','wing','pin','hair','attachment','arm')]
+ if caped:
+  checks+=['sleeve/'+name for name in ('skin','dress','cape','hair','fan','train','belt','jewel')]
+  checks+=['band/'+j for j in ('skin','dress','cape','hair','arm')]
+  checks+=['band/self','seam gap','right bead gap','left bead gap','band to cape gap']
+  checks+=['cape/'+name for name in ('fan','train','belt','jewel')]
 def test(P,H):
  a=tree(np.vstack(H),np.vstack([shape[2]+sum(len(o) for o in H[:i]) for i,shape in enumerate(h.sh)]))
  hits=[len(a.overlap(tree(P[1],t))) if P[1][t,1].max()>=min(q[:,1].min() for q in H) else 0 for t in groups]
@@ -204,6 +273,23 @@ def test(P,H):
              for target,indices in ((leaf,[14,15,16]),(skin,[121,122]))]
     fit.append(contact)
     hits.extend(int(distance>.003) for distance in contact)
+  if caped:
+   arm=tree(P[1],sleeve)
+   back=tree(P[1],cape)
+   layers=(fan,train,belt,tree(P[1],groups[1]))
+   hits.extend(len(arm.overlap(x)) for x in (skin,dress,back,a,*layers))
+   trim=tree(P[1],band)
+   hits.extend(len(trim.overlap(layer)) for layer in (skin,dress,back,a,arm))
+   anchor_tree=tree(P[1],anchor)
+   hits.append(sum(i<j and not set(band_faces[i]).intersection(band_faces[j])
+                   for i,j in trim.overlap(trim)))
+   gaps_now=[max(anchor_tree.find_nearest(q)[3] for q in P[1][tips])]
+   gaps_now.extend(tree(P[1],target).find_nearest(P[1][pin])[3]
+                   for target,pin in zip(fasteners,eyelets))
+   gaps_now.append(back.find_nearest(P[1][catch])[3])
+   seating.append(gaps_now)
+   hits.extend(int(gap>.003) for gap in gaps_now)
+   hits.extend(len(back.overlap(x)) for x in layers)
  assert len(hits)==len(checks)
  return np.array(hits)
 def failures(row):
@@ -215,7 +301,7 @@ if quill:print('quill bind mm',np.array(fit)*1000)
 if refit:
  assert not rest.any(), ('rest triangle pairs',failures(rest))
  host=tree(np.vstack([b.sh[0][1],p]),np.vstack([b.sh[0][2],f[:start]+len(b.sh[0][1])]))
- for item in ([pad,groups[1]] if mounted else groups[:2]):
+ for item in ([pad,groups[1]] if mounted else groups[:2]+([sleeve] if caped else [])):
   gap=min(host.find_nearest(x)[3] for x in p[np.unique(item)])
   print('fastener minimum gap in mm',gap*1000)
   assert gap<=.003
@@ -245,6 +331,7 @@ for family in families:
   results.extend(hits)
 assert len(results)>=(224 if extended else 108 if stress else 49)
 print('all',len(results),np.count_nonzero(results,axis=0))
+if caped:print('max mm seam, right bead, left bead, band to cape',np.max(seating,axis=0)*1000)
 if quill:print("maximum quill gaps mm at wing and arm",np.max(fit,axis=0)*1000)
 if mounted:print('maximum support gaps mm at arm and',target_name,np.max(gaps,axis=0)*1000)
 print('poses with hair touching the shoulder or jewel',sum(bool(r[:2].any()) for r in results))
