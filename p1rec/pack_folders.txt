@@ -21,7 +21,6 @@ Echo Bundles
 Enemy Copies Not Deployable
 Enemy Levels Whole Army
 Faster Renown
-FixedGrowths
 Gentler Burst for Normal Units
 Licenses
 Mods

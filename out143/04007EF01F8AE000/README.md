@@ -62,6 +62,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 | Boon | Cost | What it does |
 |---|---|---|
 | **Original Difficulty** | Free | ON gives you the base game's enemies: no HP bonus, no added class skills or boss skills, base growths and caps of 99, base AI, and base-size skirmishes. Off by default. Your own units keep the mod's changes. Applies from the next map. |
+| **Growth Method** | Free | After Increased EXP, use Left, Right or Confirm to cycle Fixed, Mixed (default vanilla rules) and Random (fresh game RNG seed per level). Remove any old FixedGrowths folder before setup. |
 | **Enemy Level Bonus** | Free | Extra levels for enemies on Hard, from +0 to +20 (Left / Right or A to change). **It is +5 until you change it**, also with Original Difficulty ON. The base game adds no levels on Hard; for that, set it to +0 or switch it OFF. |
 | **Enemy HP x1.5** | Free | Enemies on Hard have 1.5 times their HP. **It is on until you turn it off**: buy it, then switch it OFF. It does nothing while Original Difficulty is ON. Applies from the next map. |
 | **No Level Cap** | 10000 karma shards | Your units can level past 99, up to 255. |
@@ -443,7 +444,6 @@ Each of these is a separate folder that you can turn on or off. "Instead of" com
 | `Faster Renown` | Every Renown gain is doubled (losses are not). |
 | `Better Gifts` | Gifts give twice the support points. Can be used together with `Supports x2`. |
 | `Supports x2` | Supports build twice as fast: every support gain is doubled (losses are not doubled). |
-| `FixedGrowths` | Every level-up uses fixed growth instead of random growth (see its own README). |
 
 ---
 

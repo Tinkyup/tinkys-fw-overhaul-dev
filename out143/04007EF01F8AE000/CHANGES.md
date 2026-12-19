@@ -15168,3 +15168,8 @@ combinations checked against the tables. Untested in game.
   562 agree between the two fallback rules. Reward.bin differs and
   the W4_300_Qv model and material exist only in 131072. No game writes.
   Loader selection and runtime behavior remain untested.
+
+## 2026-12-18 Growth Method (131072)
+- Run p1rec/growth_method.py and p1rec/growth_method_code.py after the enemy sliders, before package.sh. Backups and written.json in p1rec/bak_growthmethod, including retired FixedGrowths.
+- Reward kind 70 after Increased EXP. Free levels 1/2/3 select Fixed/Mixed/Random. Unset uses Mixed. Localized Achievement text in English and Simplified Chinese.
+- Branch at 0x6e26d0 selects the old fixed target or vanilla dispatch or native roll path. Random replaces the unit seed load at 0x8ce64c with a locked game RNG draw. No save rewrite. Untested in game.
