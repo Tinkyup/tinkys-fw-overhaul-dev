@@ -15259,3 +15259,6 @@ return transition. No game data or saves edited by the installer fix.
 
 ## Native branch sync
 Merge d4578c8e through the latest 131072 WIP including Protect, Dual Wield and Growth Method. Backup fe1f8bdb. Keep 131072 IPS as relocation input only.
+
+## 2026-12-18 — Native 1.2 — Rebase the current WIP on the configured 1.2 RomFS and merge P2 overlays
+native12/stage.py, tables12.py and registry.py build fresh review directories under deliver195/native12. The source 2.0.5 WIP and previous review directories are the backups. Resolve 1.2 over 131072, rebase primary global numbers for Skill, Item and Person, preserve local order and names, remap 226 custom item categories plus 396 stock changes, merge Anna flag bits, and copy mod changes into Skill_P2 and Person_P2 while retaining native grant additions. No AssetTable layer edits. layers.py and verify.py check 1758 inputs plus 2 new outputs. p1rec/format_check.py accepts an optional native schema overlay. 31 tables, 343 map containers, 851 class checks, 50 EN pairs and loop checks passed. IDs, recruitment, skill grant order and layer priority untested in game. No installation.

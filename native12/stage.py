@@ -27,7 +27,8 @@ def run():
                 action='USen parity'
                 if result==b:result=None
             elif b is None:
-                action='pending missing base' if a is not None else 'pending custom path'
+                b=a
+                action='131072 fallback with mod' if a is not None else 'mod-only path'
                 result=m
             elif rel=='romfs/GameData/Reliance.bin':
                 from tables12 import table
@@ -62,6 +63,14 @@ def run():
                 dst.write_bytes(encoded)
                 assert decode(dst.read_bytes())==result
             ledger.append((folder,rel,action,*[sha(q) if q is not None else '-' for q in (a,b,m,result)]))
+    from registry import overlay
+    changes=[]
+    for name in ['Person','Skill']:
+        rel='romfs/GameData/'+name+'_P2.bin'
+        assert not (dest/'Mods'/rel).exists()
+        changes.extend(overlay(name,dest/'Mods/romfs/GameData'))
+        ledger.append(('Mods',rel,'compose native P2','-',sha((native/rel).read_bytes()),'-',sha((dest/'Mods'/rel).read_bytes())))
+    report('overlay.csv','Table Key Field Name Base NativeP2 Mod Result',changes)
     report('romfs.csv','Folder Path Action Previous Native Mod Staged',ledger)
     report('members.csv','Path Member Action',decisions)
     print(len(ledger),collections.Counter(x[2] for x in ledger))

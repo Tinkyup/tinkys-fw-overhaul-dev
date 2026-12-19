@@ -106,16 +106,24 @@ def items(a,b,m):
     i,t=sheet(m,0)
     fld=t['fields'][72]
     assert fld[:3]==('カテゴリ','u8',1)
-    edited=0
+    mapping={}
+    for k in x:
+        prev,new=int(x[k][72]),int(y[k][72])
+        assert mapping.setdefault(prev,new)==new
+    edited=custom=0
     for o in offsets(m,0):
         k=key(m,o)
         if k in x and x[k][72]!=y[k][72]:
             assert cell(m,o,fld)==int(x[k][72])
             m.data[o+fld[3]]=int(y[k][72])
             edited+=1
+        if k not in x:
+            prev=cell(m,o,fld)
+            m.data[o+fld[3]]=mapping[prev]
+            custom+=prev!=mapping[prev]
         if k and k.startswith('IID_クレールの大槌'):
             assert 'SID_重装特効' in cell(m,o,t['fields'][52])
-    assert edited==396,edited
+    assert edited==396 and custom==226,(edited,custom)
 def group(f,j,r):
     i,t=sheet(f,j)
     p=i['rows']+48*r
@@ -188,7 +196,7 @@ def table(rel,a,b,m):
     if name=='Skill':
         assert values(a,2)==values(m,2)
         replace_sheet(m,b,2)
-        state='native blessing schema, review P2 skill ID conflicts'
+        state='native blessing schema, merge P2 skills separately'
     elif name=='AssetTable':
         asset(a,b,m)
         # The optional flying variant was in the legacy P0 override.
@@ -207,7 +215,13 @@ def table(rel,a,b,m):
         assert values(a,1)==values(m,1)
         replace_sheet(m,b,1)
     elif name=='Person':
-        state='hold mod Anna flags and god IDs pending recruitment hooks'
+        idx=lambda f:{key(f,o):o for o in offsets(f,0)}
+        field=sheet(m,0)[1]['fields'][3]
+        aa,bb,mm=[idx(f)['PID_アンナ'] for f in (a,b,m)]
+        v,w,z=[cell(f,o,field) for f,o in [(a,aa),(b,bb),(m,mm)]]
+        assert (v,w,z)==(57,187,39)
+        m.data[mm+field[3]]=z | (w & ~v)
+        state='merge Anna flag bits and native registry'
     elif name=='Growth':
         spells(m)
         state='inherit seven native spell rows, verify P2 personal hooks'
@@ -221,6 +235,9 @@ def table(rel,a,b,m):
         reduce_rows(m,1,388)
         state='inherit seven P2 bonuses'
     else:return None,'pending '+rel
+    if name in ('Person','Skill','Item'):
+        from registry import rebase
+        rebase(name,m,b)
     result=m.encode()
     assert [s for s in Schema(IsFile(result)).types.values()]==list(Schema(b).types.values()),name
     return result,state

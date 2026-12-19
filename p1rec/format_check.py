@@ -31,6 +31,9 @@ for fn in sorted(set(files)):
         continue
     map_table = folder in ('Dispos','HubDispos','DispoN')
     b = os.path.join(BASE, ('Dispos' if folder == 'DispoN' else folder) if map_table else '', os.path.basename(fn))
+    if os.environ.get('FW_FORMAT_OVERLAY'):
+        overlay = os.path.join(os.environ['FW_FORMAT_OVERLAY'], os.path.relpath(b, BASE))
+        if os.path.isfile(overlay): b = overlay
     if not os.path.isfile(b):
         raise FileNotFoundError(f'Missing update baseline for {fn}: {b}')
     K = IsFile(open(fn,'rb').read())

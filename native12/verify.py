@@ -53,7 +53,7 @@ def verify():
     ledger=read('romfs.csv')
     paths={r['Folder']+'/'+r['Path'] for r in ledger}
     with zipfile.ZipFile(source) as z:
-        assert paths=={n.split('/',1)[1] for n in z.namelist() if '/romfs/' in n and not n.endswith('/')}
+        assert paths-{'Mods/romfs/GameData/'+n+'_P2.bin' for n in ('Skill','Person')}=={n.split('/',1)[1] for n in z.namelist() if '/romfs/' in n and not n.endswith('/')}
     assert not list(dest.rglob('*.ips'))
     def effective(folder,rel):
         p=dest/folder/rel
@@ -75,7 +75,8 @@ def verify():
     rom=dest/'Mods/romfs'
     gd=rom/'GameData'
     for test,folder in [('format_check',dest),('skill_loop_check',rom),('check_class_abilities',rom)]:
-        subprocess.run([sys.executable,'-B',str(root/'p1rec'/(test+'.py')),str(folder)],check=True)
+        subprocess.run([sys.executable,'-B',str(root/'p1rec'/(test+'.py')),str(folder)],check=True,
+                       env=dict(os.environ,FW_FORMAT_OVERLAY=str(native/'romfs/GameData')))
     collisions=[]
     for name in ['Skill','Person','Item']:
         f=IsFile((gd/(name+'.bin')).read_bytes())
@@ -86,9 +87,11 @@ def verify():
         a,b=ids(f),ids(h)
         for k in sorted(a.keys()&b.keys()):
             collisions.append((name,k,a[k],b[k]))
+        assert not set(a.values()) & set(b.values()),name
     report('p2-keys.csv','Table Key MainID NativeP2ID',collisions)
-    print(len(collisions),'duplicate keys require native loader review')
-    assert not list(dest.rglob('*_P2.bin'))
+    assert len(collisions)==11
+    assert sorted(p.name for p in dest.rglob('*_P2.bin'))==['Person_P2.bin','Skill_P2.bin']
+    print(len(collisions),'shared keys with distinct native P2 numbers')
 if __name__=='__main__':
     options()
     verify()

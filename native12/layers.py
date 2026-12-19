@@ -20,14 +20,14 @@ def audit():
                 state='explicit 1.2'
                 assert x==r['Native'],rel
             else:
-                assert r['Native']=='-' and x==r['Previous'],rel
+                assert r['Native']==x and x==r['Previous'],rel
                 if x=='-':state='no stock file'
                 elif x==y:state='same fallback'
                 elif y=='-':state='only 131072'
                 else:state='different fallbacks'
             rows.append((r['Folder'],rel,state,x,y))
     with zipfile.ZipFile(source) as z:
-        assert sorted(title+'/'+folder+'/'+rel for folder,rel,*_ in rows)==sorted(
+        assert sorted(title+'/'+folder+'/'+rel for folder,rel,*_ in rows if not rel.endswith(('Person_P2.bin','Skill_P2.bin')))==sorted(
             n for n in z.namelist() if '/romfs/' in n and not n.endswith('/'))
     report('layers.csv','Folder Path Evidence ChainedSHA256 DirectSHA256',rows)
     print(native,len(rows),collections.Counter(row[2] for row in rows))
