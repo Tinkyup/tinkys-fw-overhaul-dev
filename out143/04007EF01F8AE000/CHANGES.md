@@ -15188,3 +15188,8 @@ combinations checked against the tables. Untested in game.
 - Restore native Unlocked in T_Annotation. Use the selected reward message in Common_KeyHelpOnOff T_Txt through the original localization path at 0x19659fc. No input or leveling changes.
 - Run p1rec/growth_method_code.py after sliders and package.sh. Backup p1rec/bak_growthright and current records bak_growthmethod/written.json. Test p1rec/test_growth_method.py. Untested in game.
 - Native candidate uses the original 0x1994ecc message path. Run native12/growth.py and the native12 test. Rollback e3bfdd6b.
+
+## Native 1.2 Growth Method final tier
+Backup e1c320e5. Rebuild the disabled offline candidate with native12/growth.py.
+Native +1D0 at 1994520, hook 1994538. ARM64 replay passed the kind 70
+enabled return and ordinary 68, 69 and 71 paths. Untested in game.

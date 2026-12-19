@@ -60,8 +60,15 @@ code += [('L','A'),'ldrb w8,[x0,#0x60]','cmp w8,#70','b.eq {Confirm}',
          'adrp x22,0x2278000','b @0x1992ba4']
 for name,action in [('Plus','Right'),('Minus','Left')]:
     code += [('L',name),'ldrb w8,[x0,#0x60]','cmp w8,#70','b.eq {'+action+'}','mov w0,wzr','ret']
+# Kind 70 cycles at the last tier. Use the native true epilogue.
+assert struct.unpack_from('<Q',data,vt+0x1d0)[0]==0x1994520
+for a,ins in [(0x1994538,'ldrb w20, [x0, #0x60]'),(0x1994738,'mov w0, #1')]:
+    i=next(gapasm.md.disasm(text[a:a+4],a))
+    assert i.mnemonic+' '+i.op_str==ins
+code += [('L','Selectable'),'ldrb w20,[x0,#0x60]','cmp w20,#70',
+         'b.ne {TierCheck}','b @0x1994738',('L','TierCheck'),'b @0x199453c']
 labels,words=assemble(code,gapasm)
-hooks={0x1994e50:'Hint',0x1992ba0:'A',0x19935bc:'Toggle',0x19938f4:'Draw',0x6e27b0:'Level',0x8ceb4c:'Seed'}
+hooks={0x1994538:'Selectable',0x1994e50:'Hint',0x1992ba0:'A',0x19935bc:'Toggle',0x19938f4:'Draw',0x6e27b0:'Level',0x8ceb4c:'Seed'}
 for a,name in hooks.items():words[a]=gapasm.b(a,labels[name])
 table=struct.unpack_from('<I',nso,0x34)[0]+vt
 for j,name in [(39,'Plus'),(40,'Minus')]:words[table+j*8]=labels[name]
