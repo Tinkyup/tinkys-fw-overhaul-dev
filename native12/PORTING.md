@@ -215,3 +215,8 @@ Reproduce with `bash blendwork/study_kalla.sh --all` on the 1.2 inputs. The roll
 
 * Ease the coat lining toward Spine1 at the left rear anchor. AttackC frames 192 and 198 cleared. Fourteen of 35 attacks still flag plates against coat, twelve also flag badges. All 119 idle samples passed.
 * Combined offline check in kalla-study-XkzcwVNd. All three packed assets matched Clearance/sleeve0. Maintain the attack veto.
+
+### 2026-12-19 — Ease both Mars cape folds to clear the forearm guard in the backswing
+
+* Use a symmetric curve with the centreline fixed. Attaching the lower cape directly to the arm increased cape against skin contacts. The new curve clears the guard at frames 48, 54, 60 and 66. The last still has a skin contact. All 129 idle samples passed, 29 of 35 attacks remain flagged. The peak cape against skin triangle count went from 806 to 811.
+* Combined offline check in kalla-study-XkzcwVNd. All three packed assets matched Clearance/sleeve0. Maintain the attack veto.

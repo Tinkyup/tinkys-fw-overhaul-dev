@@ -530,7 +530,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -484,3 +818,248 @@
+@@ -484,3 +818,256 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -764,6 +764,14 @@
 +        coords(orig)[:,1]+=.0038*turn
 +        coords(orig)[:,2]+=turn*(.0157-.095*(c+.04))
 +        bind(orig,turn>0,{'R_Arm1Twist':.916,'R_Clavicle':.084},turn*.445)
++        # Bow the two side folds away from the forearm in the backswing.
++        # Use the same falloff on either side and keep the centreline fixed.
++        xx,yy,zz=coords(orig).T
++        q=(np.c_[abs(xx),yy,zz]-[.26,1.08,-.26])/[.29,.37,.29]
++        fold=cape*np.exp(-1.25*np.sum(q*q,axis=1))*ramp((1.32-yy)/.15)
++        xx-=.010*fold*np.clip(xx/.25,-1,1)
++        yy-=.030*fold
++        zz-=.065*fold
 +        frames(d,1,orig,np.stack([a,b,c],axis=1))
 +
 +        # The shoulder needs the same hinge as the moving fold beneath.

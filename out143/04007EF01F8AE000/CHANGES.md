@@ -15396,3 +15396,7 @@ blendwork/battle_fit.patch eases the rear petals with the right thigh. Backup a6
 ## 2026-12-19 — Native 1.2 — Fit Credna's lining beneath the left rear hip plate on recovery
 
 blendwork/battle_fit.patch, backup f5008399 and the prior packed models in kalla-study-dGcTeOS8. Ease the coat lining toward Spine1 at the left rear anchor. AttackC frames 192 and 198 cleared. Fourteen of 35 attacks still flag plates against coat, twelve also flag badges. All 119 idle samples passed. Tested together in kalla-study-XkzcwVNd via bash blendwork/study_kalla.sh --all. Exit 1 on remaining attacks. Untested in game. No deployment or motion edits.
+
+## 2026-12-19 — Native 1.2 — Ease both Mars cape folds to clear the forearm guard in the backswing
+
+blendwork/battle_fit.patch, backup 8556df77 and the prior packed models in kalla-study-dGcTeOS8. Use a symmetric curve with the centreline fixed. Attaching the lower cape directly to the arm increased cape against skin contacts. The new curve clears the guard at frames 48, 54, 60 and 66. The last still has a skin contact. All 129 idle samples passed, 29 of 35 attacks remain flagged. The peak cape against skin triangle count went from 806 to 811. Tested together in kalla-study-XkzcwVNd via bash blendwork/study_kalla.sh --all. Exit 1 on remaining attacks. Untested in game. No deployment or motion edits.
