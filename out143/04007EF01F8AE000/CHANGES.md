@@ -15145,3 +15145,18 @@ combinations checked against the tables. Untested in game.
 - Append the seven Reliance_P2 combat bonuses without editing affinities.
   Nomved lacks a bond row in this build. Activation is unverified.
   Repeated the builder and checked decoded rows. Untested in game.
+
+### 2026-12-19 — Native 1.2 offline stage on codex/native-1.2
+- Base and rollback point 09be0914. Keep the 131072 WIP and installed
+  game intact. Run native12/sites.py, stage.py and verify.py in order
+  from the repo root. Each stage uses a fresh deliver195/native12/review-*
+  tree. See native12/README.md for inputs and remaining gates.
+- native12/tables12.py, hub12.py, resources.py and models.py rebase
+  native schemas, magic and support layers, shop scripts, messages,
+  layouts and icons, and check the outfit deltas. No live or save writes.
+- 1,758 RomFS paths, 32,521 records across 37 IPS files, nine disabled
+  option candidates. Passed 343 map container checks, 29 table checks,
+  skill-loop and 851 class ability checks, 50 US/UK pairs, 866 texture
+  lookups and atlas round trip. Eleven native P2 key overlaps remain.
+  Main IPS incomplete. Untested in game pending native client and full
+  effective RomFS. Do not install this stage.
