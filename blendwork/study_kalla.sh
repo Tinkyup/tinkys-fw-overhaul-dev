@@ -40,6 +40,7 @@ LD_LIBRARY_PATH="$root/deliver195/arm-test/root/usr/lib/x86_64-linux-gnu${LD_LIB
 pids=()
 export OPENBLAS_NUM_THREADS=1
 if [[ $mode == --all ]]; then
+    python3 -B blendwork/check_mars_palette.py "$study/CD_x04.bfres.zst"
     blender -b -t 3 --python-exit-code 1 --python blendwork/check_outfit_details.py -- \
         "$study" > "$study/details.check" 2>&1 &
     pids+=("$!")

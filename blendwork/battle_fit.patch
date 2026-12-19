@@ -337,7 +337,19 @@
          v,u=np.mgrid[0:1:9j,-1:1:113j]
 --- a/native12/divine.py
 +++ b/native12/divine.py
-@@ -200,7 +200,7 @@
+@@ -34,7 +34,10 @@
+         dye(green*(x>=159)*(x<350)*(y<307),'233650')
+         dye(green*(x<211)*(y>=309)*(y<418),'a44032')
+         dye(red,'c77938')
+-        dye(red*(x<160)*(y>230),'801c28')
++        # The two waist inlays share the sandal sole's warm underpaint.
++        # Keep crimson off their emission footprint, including edge texels.
++        waist=(x<30)&(y>472)
++        dye(red*(x<160)*(y>230)*~waist,'801c28')
+         # Crossed bands echo the indigo cloak and olive selvedge.
+         band=y-.29*abs(x-82)
+         skirt=green*(x<159)*(y<253)
+@@ -200,7 +203,7 @@
      y=y.astype('f')/4
      if k=='x04':
          # Repeat the pendant as a rayed disk inside the indigo V.
@@ -346,7 +358,7 @@
          r=np.hypot(u,v)
          # Use the personal medallion's engraved rays on the final drape.
          disk=r<29
-@@ -221,6 +221,16 @@
+@@ -221,6 +224,45 @@
          b[drop<13]=[218,170,99]
          b[drop<9]=[77,43,75]
          b[drop<5]=[83,136,183]
@@ -360,6 +372,69 @@
 +        b[field&(gem<5.5)]=[53,87,158]
 +        b[field&(gem<3.5)]=[102,163,234]
 +        b[field&(gem<1.7)]=[201,228,255]
++
++def blade_arm(other,coat,base_color,mask):
++    # Preserve Blade's native unit colours on the right shoulder and bracer.
++    # Limit the padded UV footprint to these pieces. The hip plates and
++    # sandals share the class atlas and keep their tailored finishes.
++    from PIL import ImageDraw
++    from scipy.ndimage import binary_dilation
++    _,pos,uv,tri,_=B.bfres_shapes(other)[1]
++    parts=armour.parts(pos,tri)
++    arm=[4,343,123,1200,1277,1561]
++    other_parts=[6560,1689,1680,6313,5766,2955,6396,3195,4150,5929,4045,6334]
++    assert set(arm+other_parts)<=set(parts)
++    def footprint(ids):
++        im=Image.new('1',(2048,2048))
++        draw=ImageDraw.Draw(im)
++        for face in (uv[tri[np.isin(parts,ids)]]*2048).tolist():
++            draw.polygon([tuple(p) for p in face],1)
++        return np.asarray(im)
++    hit=footprint(arm)
++    keep=footprint(other_parts)
++    assert not np.any(hit&keep&(mask[:,:,:3].max(2)>32)), 'shared colour island'
++    hit=binary_dilation(hit,iterations=10)&~keep
++    for x0,y0,x1,y1 in armour.cloth['x04']:
++        assert not hit[y0*4-12:y1*4+12,x0*4-12:x1*4+12].any()
++    tint=np.zeros_like(mask)
++    tint[:,:,3]=255
++    tint[hit,:3]=mask[hit,:3]
++    coat[hit]=base_color[hit]
++    return tint
 
  def atlas(d,other,k,a):
      def parse(raw):
+@@ -231,14 +273,17 @@
+     donor={t.name[-2:]:t for t in parse(other)['texs']}
+     def top(t):return B.astc_decode(B.level_blocks(t,0),t.fmt==0x3406).copy()
+     coat=top(donor[b'BC'])
+-    livery(k,coat,top(donor[b'CM']))
++    mask=top(donor[b'CM'])
++    livery(k,coat,mask)
++    if k=='x04':
++        tint=blade_arm(other,coat,top(donor[b'BC']),mask)
+     for tag in (b'BC',b'MU',b'NM',b'EM',b'CM'):
+         t=personal.get(tag)
+         if t is None:
+             t=donor[tag]
+             t.name=a.encode()+b'_'+tag
+             bx['texs'].append(t);bx['order'].append(t.name)
+-        if tag==b'CM':
++        if tag==b'CM' and k!='x04':
+             for lv in range(t.mips):
+                 w,h,W,H,_=B.level_geom(t,lv)
+                 t.data=B.put_level_blocks(t.data,t,lv,np.broadcast_to(np.array([252,253]+[255]*6+[0]*6+[255,255],'u1'),(H,W,16)))
+@@ -247,7 +292,12 @@
+         if tag==b'BC':mantle(k,original)
+         if tag==b'EM':original[:,:,:3]=0
+         extra=coat if tag==b'BC' else top(donor[tag])
+-        embroidery(k,tag,extra)
++        if tag==b'CM':
++            original[:,:,:3]=0
++            original[:,:,3]=255
++            extra=tint
++        else:
++            embroidery(k,tag,extra)
+         assert original.shape==extra.shape==(2048,2048,4)
+         im=Image.fromarray(np.vstack((original,extra)))
+         for lv in range(t.mips):
