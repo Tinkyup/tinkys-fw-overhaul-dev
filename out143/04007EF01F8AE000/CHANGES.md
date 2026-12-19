@@ -15268,3 +15268,6 @@ native12/align.py, skills.py, relocate.py, adapt.py, pages.py, symbols.py, selec
 
 ## 2026-12-18 — Native 1.2 — Validate and package the merged native 1.2 build
 native12/package.py audits all 35 runtime IPS modules and every RomFS output, creates the WIP and digest manifest, and verifies all bytes before a first install into the empty 1.2 profile. Backup is before-install in the active review directory and the preserved 131072 profile. Offline audit passed 31547 writes, 28621 reachable words and 1678 ZIP files. Recompile and play checks separate. Untested in game.
+
+## 2026-12-18 — Native 1.2 — Audit the installed 1.2 build against ObeliskChamber mod loading rules
+native12/audit_live.py and AUDIT.md record the guide audit. Backup deliver195/native12/review-85_xpvct/before-install. Deployed 1678 verified files to mods only, then rebuilt using fefw_build.py with 1.2 plus 131072 base ExeFS, fma. Current check passed, 35 modules applied and 126185 patched bytes verified. Startup with isolated save and shader directories rendered for 50 seconds, with 252 expected native overlay overlaps. Gameplay and save compatibility untested. Both old profiles still matched the archived WIP.
