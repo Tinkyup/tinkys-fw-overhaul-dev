@@ -15280,3 +15280,6 @@ native12/registry.py drops the blank P2 playable god marker on Aurora, Jurah and
 
 ## 2026-12-19 — Native 1.2 — Expand the Salvation appearance reward across the roster
 native12/timeskip.py via stage.py expands Costume_P2 for 90 roster entries with native unlock conditions and updates US/UK/CN help. Preserves the five native exceptions. layers.py and verify.py passed. Distinct models depend on available assets. Backup review-85_xpvct. Untested in game.
+
+## 2026-12-19 — Native 1.2 — Check migrated jumps and apply verified native updates
+Run native12/check_pointers.py and package.py after relocate.py. Includes conditional relays and reachable ADRP bounds. update.py accepts prior manifest and --install with backup before-update-* in stage. Prior zip review-85_xpvct. Runtime pointer values untested in game.

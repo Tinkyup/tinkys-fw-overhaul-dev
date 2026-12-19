@@ -52,6 +52,9 @@ def audit():
      if p in seen:continue
      seen.add(p)
      w=used[p]
+     if w&0x9f000000==0x90000000:
+        from pages import page
+        assert 0<=page(p,w)<0x22f5000,hex(p)
      if edge(w):follow(p,target(w,p))
      if w&0xfc000000!=0x14000000 and w not in (0xd65f03c0,0xd65f0fff) and w&0xfffffc1f!=0xd61f0000:follow(p,p+4)
     print(len(used),'writes and',len(seen),'reachable words checked')
