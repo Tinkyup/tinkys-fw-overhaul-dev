@@ -9,7 +9,16 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 GAME = Path("/mnt/c/Switch/Fire Emblem Fortune's Weave")
 TITLE = '04007EF01F8AE000'
-TARGETS = (GAME/'ObeliskChamber-0.2.0/mods', GAME/'user/load'/TITLE)
+def playable_mods(chamber):
+    layout = chamber/'mods.layout'
+    if not layout.exists():
+        return chamber/'mods'
+    if 'mods-131072 = update 131072' not in layout.read_text(encoding='utf-8-sig'):
+        raise ValueError(f'Unrecognized ObeliskChamber layout: {layout}')
+    return chamber/'mods-131072'
+
+
+TARGETS = (playable_mods(GAME/'ObeliskChamber-0.2.0'), GAME/'user/load'/TITLE)
 
 
 def digest(path):

@@ -15211,3 +15211,12 @@ two counters and validity pointer. New state at 22B3DE8..DFF.
 test_simple_animations.py exercised the native position writes for both
 guard slots, bystanders, full bypass and final coordinates. Live timing
 and appearance untested. Refresh the preview IPS and WIP after this change.
+
+## Version-specific Obelisk deployment
+Backup 64f36430. install_live.py respects mods.layout for 131072 and
+retains the original path for pre-layout installations. The launcher
+migrated during installation. Verified 451 misplaced files against the
+installer log and onepack and moved them to deliver195/fullguard/misplaced.
+Backed up the 131072 INI in deliver195/fullguard and corrected its mods
+path. ZIP verification checked 1797 files per install, including the
+return transition. No game data or saves edited by the installer fix.
