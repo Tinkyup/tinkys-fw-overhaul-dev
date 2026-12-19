@@ -17,6 +17,7 @@ def x(n,v=None):
 native=sys.argv[1]=='native12'
 if native:
     wr(0,(root/'deliver195/patch12/seg10').read_bytes())
+    wr(0x1a76000,(root/'deliver195/patch12/seg11').read_bytes())
     path=next((root/'deliver195/native12/growth').glob('BDE6*.ips.disabled'))
 else:
     wr(0,(root/'exefs/main.mem').read_bytes())
@@ -47,7 +48,7 @@ targets={
     0x1964860:0x1993d30,
     0x1964b40:0x1994010, 0x1964b50:0x1994020,
     0x1965990:0x1994e50, 0x1965994:0x1994e54,
-    0x1965a7c:0x1994f4c, 0x15915b0:0x15ab7b0,
+    0x1965a94:0x1994f64, 0xa60820:0xa667e0, 0x1594f20:0x15af120, 0x15915b0:0x15ab7b0,
     0x1ae3d4d:0x1b1576d,
     0x6e26d0:0x6e27b0,
     0x6e26ec:0x6e27cc,
@@ -67,6 +68,7 @@ for a,v in [(menu+8,menu),(menu+addr(0x150),menu),(addr(0x2238620),handles),(han
     put(a,v)
 put(0x719cb8 if native else 0x719a38,0xd65f03c0,4)
 put(0x22c0638 if native else 0x2280318,0)
+put(0x21b04a0 if native else 0x216a778,unit)
 calls=[]
 def intercept(u,pc,*args):
     if pc==0x65cd00:
@@ -80,7 +82,13 @@ def intercept(u,pc,*args):
         assert x(0)==menu and x(1)==1
     elif pc==addr(0x9ec300):
         assert x(0)==70 and 1<=x(1)<=3
-        x(0,val+x(1))
+        x(0,val+0x100*x(1))
+    elif pc==addr(0xa60820):
+        assert x(1)==unit+current*64
+        x(0,unit+0x800)
+    elif pc==addr(0x1594f20):
+        assert bytes(emu.mem_read(x(1),6))==b'T_Txt\0' and x(0)==menu
+        x(0,menu+0x500)
     elif pc in [addr(0x1a41ed0),addr(0x1a41ee0)]:
         assert x(0)==addr(0x21a6898)
     elif pc in [addr(0x19658c0),addr(0x1965380),addr(0x19643a0)]:
@@ -114,14 +122,13 @@ for mode in [0,1,2,3,4,255]:
     x(22,70);x(1,mode)
     x(20,menu)
     run(addr(0x1964424),addr(0x1964860))
-    assert x(26)==val+current and x(3)==0 and x(2)==0
-    put(x(26)+40,unit+current*64)
-    x(25,0x88888888)  # Native cost widget uses w25 for the label color.
+    assert x(3)==0 and x(2)==0
     run(addr(0x1964b40),addr(0x1964b50))
-    assert x(1)==unit+current*64
+    assert x(1)==addr(0x1ae3d4d)
+    for j in range(1,4):put(val+0x100*j+40,unit+j*64)
     x(22,70)
-    run(addr(0x1965990),addr(0x1965a7c))
-    assert bytes(emu.mem_read(x(0),4))==f'{current}/3'.encode()+b'\0'
+    run(addr(0x1965990),addr(0x1965a94))
+    assert (x(0),x(1),x(2))==(menu+0x500,unit+0x800,0)
     x(0,55);x(8,store)
     run(addr(0x6e26d0),{1:addr(0x6e26ec),2:addr(0x6e26d4),3:addr(0x6e2710)}[current])
     assert (x(0),x(8),x(23))==(55,store,current)

@@ -15183,3 +15183,8 @@ combinations checked against the tables. Untested in game.
 - The Chinese modes appeared as identical squares in T_Num00 (Number.fcpx). Use T_Annotation (System.fcpx) for the localized mode and show 1/3, 2/3 or 3/3 in the key hint. Other kinds retain their original path.
 - Run p1rec/growth_method_code.py after the sliders, then package.sh. Previous IPS and record list in p1rec/bak_growthdisplay. New records in bak_growthmethod/written.json. Untested in game.
 - Native offline candidate uses 0x1994010 and 0x1994e50. Run native12/growth.py and p1rec/test_growth_method.py native12. Both builds passed the emulated setter and display tests. Rollback 1dc684a5.
+
+## Growth Method right-hand label
+- Restore native Unlocked in T_Annotation. Use the selected reward message in Common_KeyHelpOnOff T_Txt through the original localization path at 0x19659fc. No input or leveling changes.
+- Run p1rec/growth_method_code.py after sliders and package.sh. Backup p1rec/bak_growthright and current records bak_growthmethod/written.json. Test p1rec/test_growth_method.py. Untested in game.
+- Native candidate uses the original 0x1994ecc message path. Run native12/growth.py and the native12 test. Rollback e3bfdd6b.

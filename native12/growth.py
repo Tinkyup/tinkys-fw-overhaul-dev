@@ -45,8 +45,8 @@ targets={
     '0x1965380':'0x1994840','0x19643a0':'0x1993870','0x19640bc':'0x199357c',
     '0x1964100':'0x19935c0','0x19642a4':'0x1993798','0x1964428':'0x19938f8',
     '0x9ec300':'0x9edce0','0x1964860':'0x1993d30',
-    '0x1964b50':'0x1994020','0x1964b44':'0x1994014','0x1965994':'0x1994e54',
-    '0x15915b0':'0x15ab7b0','0x1965a7c':'0x1994f4c','0x6e26ec':'0x6e27cc',
+    '0x1965994':'0x1994e54',
+    '0x15915b0':'0x15ab7b0','0x19659fc':'0x1994ecc','0x19659f4':'0x1994ec4','0x6e26ec':'0x6e27cc',
     '0x6e26d4':'0x6e27b4','0x6e2710':'0x6e27f0','0x8ce650':'0x8ceb50',
     '0x21a6000':'0x21e6000','0x1a41ed0':'0x1a72740','0x1a41ee0':'0x1a72750',
     '0x216a000':'0x21b0000','#0xf10':'#0xc40'}
@@ -61,7 +61,7 @@ code += [('L','A'),'ldrb w8,[x0,#0x60]','cmp w8,#70','b.eq {Confirm}',
 for name,action in [('Plus','Right'),('Minus','Left')]:
     code += [('L',name),'ldrb w8,[x0,#0x60]','cmp w8,#70','b.eq {'+action+'}','mov w0,wzr','ret']
 labels,words=assemble(code,gapasm)
-hooks={0x1994010:'Annotation',0x1994e50:'Hint',0x1992ba0:'A',0x19935bc:'Toggle',0x19938f4:'Draw',0x6e27b0:'Level',0x8ceb4c:'Seed'}
+hooks={0x1994e50:'Hint',0x1992ba0:'A',0x19935bc:'Toggle',0x19938f4:'Draw',0x6e27b0:'Level',0x8ceb4c:'Seed'}
 for a,name in hooks.items():words[a]=gapasm.b(a,labels[name])
 table=struct.unpack_from('<I',nso,0x34)[0]+vt
 for j,name in [(39,'Plus'),(40,'Minus')]:words[table+j*8]=labels[name]

@@ -17,7 +17,7 @@ python3 -B native12/verify.py
 
 FW_GAME selects the game root, FW12 selects the **patch overlay** (default updates/1.2), and FW_WIP selects the input archive. Use the partial patch as the overlay. Check unresolved paths against a separate full installation before approving them. Both NSO headers are checked. The site scanner uses the decoded text segment from deliver195/patch12/seg00 or seg10 if LZ4 decoding fails and verifies its NSO digest. Do not disable Python assertions.
 
-The tested input was the local 2.0.5 WIP, SHA-256 428592bc5e465db63a5173a56ba13305122195c9e9b57d97dd8e43911dc7b1e1. ZIP timestamps may vary. Rebuild all steps together. Reports are under deliver195/native12. latest.txt selects the most recent completed stage. Keep the verification output with the corresponding stage.
+The tested input was the local 2.0.5 WIP, SHA-256 2ae387561ebca0fa630f7ce4df13d0db86bfdc0601578dbe3f092ade6a4de621. ZIP timestamps may vary. Rebuild all steps together. Reports are under deliver195/native12. latest.txt selects the most recent completed stage. Keep the verification output with the corresponding stage.
 
 If updates/1.2/exefs/main is absent the default switches to patch 1.2.
 layers.csv compares native plus base against native plus 131072 plus base
