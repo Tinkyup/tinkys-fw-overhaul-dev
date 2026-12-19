@@ -45,6 +45,12 @@ def sites(x,y):
         moves[p]=q
     moves.update({0xf8960c:0xf90c6c,0xf8961c:0xf90cc4,0xf896a8:0xf90d50,
                   0x14c6820:0x14d3604,0x7ec5b0:0x7ece7c})
+    # Repeated destructor sequences aligned to the previous field number.
+    # Follow Job02 and Person00 to their new slots, including the clear.
+    for p,q in [(0x163bd14,0x16597d4),(0x163bd74,0x1659834)]:
+        for off in (0,4):
+            assert int(y[(q+off)//4])==int(x[(p+off)//4])+(4<<10)
+        moves[p]=q
     return moves
 
 def redundant_growth(raw,y,branch,edge):
@@ -75,6 +81,13 @@ def operands(data,alloc,x,y):
     for p in (0x1114d10,0x11165ac):
         assert data[p]==0xf940c660
         result[p]=0xf940c780  # ldr x0,[x28,#0x188]
+    # Slot4 hangs off Job02+0x48. Old Job02 now aliases Person00 and
+    # corrupts L_Person01 while leaving the real fourth pointer uninitialized.
+    assert y[0x16597d4//4]==0xf942aa60 and y[0x165a4e4//4]==0xf942ab20
+    for p in (0x75cce4,0x766f14,0x767774,0x7893a4):
+        w=data[p]
+        assert w&0xfffffc00==0xf9429800
+        result[p]=w+(4<<10)
     # The 1.2 status page shifted its unit and personal slots by 32 bytes.
     for p in [0x76776c,0xd3c014,0xd3c52c,0xd655ac,0x1502724,0x150f3a8,0x15140f8,0x1515ae4]:
         w=data[p]

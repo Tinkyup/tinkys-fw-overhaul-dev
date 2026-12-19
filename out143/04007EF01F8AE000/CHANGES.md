@@ -15292,3 +15292,6 @@ native12/check_recruits.py verifies installed skill opcodes including eight move
 
 ## 2026-12-19 — Native 1.2 — Prioritize matched recruitment and aura rows in 1.2 unit status
 Run native12/relocate.py then test_personal_rows.py. Preserve first row and packed handles, prefer the matched tagged personal and aura pair on Aurora, Jurah and Smyrnos. Original scan retained without a pair. Prior stage review-18jrfzo5. Reproduced original gap with synthetic unnamed personal. All 30 simulated selection cases passed. Live UI and save contents untested.
+
+## 2026-12-19 — Native 1.2 — Separate personal and fourth class row storage
+Crash 16567e0 via 165dbe8 (deliver195/native12/crash19b). native12/adapt.py moves four Job02 references from +530 to +550 and both destructor entry hooks to 16597d4 and 1659834. The old initialization overwrote the second personal pointer, leaving class slot four uninitialized. Supersedes the unactivated targeted selector in review-hJly6RO3. Run relocate.py, test_status_slots.py, check_pointers.py, package.py then update.py with the prior manifest. Emulated class initialization, reads, empty padding and destruction passed with the reported poison value. Prior active executable backed up in review-hJly6RO3/before-update-5sp5jcs_. Untested in game.
