@@ -15334,3 +15334,6 @@ Read-only native12/check_blaze_icons.py after installation. Emulated the install
 
 ## 2026-12-19 — Native 1.2 — Fit divine battle armour to Mars, Kalla and Credna
 native12/stage.py after braids, battle.py, armour.py and divine.py build three FWALT bodies and weapon-matched emissions. relocate.py runs battle.particles after Lyrah. Full rebuild replaces individual IPS reruns. Baseline review-08h2apbt, before-battle.bin.bak and before-divine.csv. Verified stage review-ghdhvlvd, native wardrobe, test_battle and Blender static pose comparison. Some cloth contacts remain. Live visuals and dynamic collision untested.
+
+## 2026-12-19 — Native 1.2 — Fit divine footwear and route class footstep sounds
+armour.py and battle.py via stage.py. Fitted Blade open sandals, Apsaras heels and Eternal boots and greaves, with Boots, Heels and Boots respectively. Backup review-ghdhvlvd, before-battle.bin.bak and before-sandal.bfres.bak. Five LODs, UV emission and Blender closeups checked. In-game stance, sound and clips untested.

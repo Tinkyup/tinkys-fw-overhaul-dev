@@ -23,6 +23,7 @@ def route(raw):
         o=edit(f,0,r)
         o.nested(0,0,[[aid,'FWALT','!デモ','!劇場']])
         o.sptr(0,1,body(k))
+        o.sptr(0,19,'Heels' if k=='x07' else 'Boots')
     i,t=sheet(src,1)
     ref=src.find_label('CD_002x')
     for k,_,_,_,bone in looks:

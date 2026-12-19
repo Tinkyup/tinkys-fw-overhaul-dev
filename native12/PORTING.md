@@ -82,3 +82,6 @@ Theodora installation at review-08h2apbt, backup before-update-wwsekxo3, audit 2
 - Native stage.py runs battle.expand after braids. Keep before-battle.bin.bak. Check the main AssetTable only, both +8 keys and labels on sheet 1, and the later CD_z07 override. The new models use CD_x04, CD_x07 and CD_x06, personal cloth and qualified class parts. Preserve all five mesh levels, BNTX dictionaries, texture hash pairs and the MATB blend tail.
 - Keep both chooser enumerators in sync. Split the allocator at Start if adding PIDs exceeds the conditional branch window. Recheck the Model_Legend_RadialB branch and appearance body offset after relocation. test_battle.py checks short and heap strings, unchanged originals, signature RGB, mesh bounds and lit UVs. Rebuild the executable after changing either IPS.
 
+### Battle footwear
+
+Check feet, toe bends, instep straps, shoe soles and sound as a separate pass. A personal rig retains bare feet until the shoes are fitted. Match the class footstep tags on FWALT only. Use the existing foot, toe, knee and calf palette indices. Check the smallest LOD as well as the inspection model.

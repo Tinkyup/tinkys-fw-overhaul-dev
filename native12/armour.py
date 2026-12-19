@@ -31,6 +31,11 @@ def armour(k,d,donor):
     ids={'x04':[4,343,123,6586,1561,1200,6619,6923,1277,6560,1689,1680,6313],
          'x07':[3,1956,2742,6499,40,9975,1362,6911,3812,4862],
          'x06':[419,4182,4676,316,341,5025,4678,412,117,6447,108,6269,35,6932]}
+    shoes={'x04':[5766,2955,6396,3195,4150,5929,4045,6334],
+           'x07':[2490,5725,5827,3702,2629,6763],
+           'x06':[1424,3986,1461,3991,1534,4030,1418,3987,2327,4483,
+                  1068,3722,1183,3796,1086,3735,3911,1241]}
+    ids[k]+=shoes[k]
     i=next(j for j,r in enumerate(bfres_shapes(donor)) if '_Dress__' in r[0])
     name,p,tex,t,a=bfres_shapes(donor)[i]
     assert all(a[n][1].shape[1]==l for n,l in [('_p0',32),('_i0',12),('_w0',48),('_u0',8)])
@@ -52,7 +57,7 @@ def armour(k,d,donor):
         shoulder=y>1.42
         xyz[shoulder,1]+=.032
         xyz[shoulder,2]+=.021
-        hip=y<1.12
+        hip=(y<1.12)&(y>.7)
         hip&=abs(x)<.35
         xyz[hip,0]*=1.09;xyz[hip,2]*=1.15
         xyz[hip,1]+=.035
@@ -75,8 +80,21 @@ def armour(k,d,donor):
         xyz[shoulder,0]*=1.12
         xyz[shoulder,1]+=.026
         xyz[shoulder,2]+=.023
-        xyz[~shoulder,2]*=1.22
-        xyz[~shoulder,0]*=1.10
+        hip=(y>.65)&~shoulder
+        xyz[hip,2]*=1.22
+        xyz[hip,0]*=1.10
+    shoe=np.isin(g,shoes[k])
+    if k=='x04':
+        strap=shoe&~np.isin(g,[5766,2955])
+        xyz[strap,1]+=.023*np.clip((y[strap]-.025)/.036,0,1)
+        xyz[shoe,0]*=1.045
+        xyz[shoe,2]*=1.03
+    if k=='x07':
+        xyz[shoe,0]*=1.035
+        xyz[shoe,2]*=1.055
+    if k=='x06':
+        xyz[shoe,0]*=1.04
+    assert min(xyz[shoe,1])>-.015 and min(xyz[shoe,1])<.01
     # Remap palette indices by joint. If a donor garment chain has no
     # counterpart, transfer the host's local skirt weights spatially.
     orig=vert(d,1)
@@ -87,7 +105,11 @@ def armour(k,d,donor):
     wt=patch[:,:16].view('<f4')
     remap=np.array([host.index(n) if n in host and 'ClothCD' not in n else -1 for n in names])
     mapped=remap[inds]
+    for side in 'LR':
+        tassel='Jnt_'+side+'_ClothCD1__L'+side.lower()+'_00'
+        if tassel in names:mapped[(inds==names.index(tassel))&shoe[:,None]]=host.index('Jnt_'+side+'_Leg2')
     fallback=((mapped<0)&(wt>0)).any(1)
+    assert not fallback[shoe].any(), set(np.array(names)[inds[shoe][wt[shoe]>0]])-set(host)
     if k=='x07':fallback|=g==3
     inds[:]=mapped.clip(min=0)
     inds[fallback]=orig[near[fallback],36:40]
@@ -111,6 +133,24 @@ def armour(k,d,donor):
     return patch,idx.reshape(-1,3)
 
 def tailor(k,d):
+    # Seat the foot inside the shoe while leaving the ankle joint and
+    # toe animation intact. Blade sandals are open, Apsaras heels rise at the back.
+    foot=coords(vert(d,0))
+    x,y,z=foot.T.copy()
+    w=np.clip((.145-y)/.094,0,1)
+    if k=='x04':
+        foot[:,1]+=(.019-.17*y)*w
+        foot[:,2]+=.008*w
+        foot[:,0]-=.10*(x-np.sign(x)*.107)*w
+    if k=='x07':
+        foot[:,1]+=w*(.018+.037*np.clip((.115-z)/.15,0,1))
+        foot[:,0]-=.26*(x-np.sign(x)*.088)*w
+        foot[:,2]*=1-.17*w
+    if k=='x06':
+        w=np.clip((.42-y)/.29,0,1)
+        foot[:,0]-=.41*(x-np.sign(x)*.105)*w
+        foot[:,1]+=.028*np.clip((.105-y)/.085,0,1)
+        foot[:,2]*=1-.29*w
     for i,(name,p,_,t,a) in enumerate(bfres_shapes(d)):
         if not name.endswith('__Mat_Dress') or name.startswith('Shadow'):continue
         buf=vert(d,i)
