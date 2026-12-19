@@ -55,8 +55,35 @@
          hip=(y<1.12)&(y>.7)
          hip&=abs(x)<.35
          xyz[hip,0]*=1.09;xyz[hip,2]*=1.15
-@@ -155,8 +196,9 @@
+@@ -140,10 +181,17 @@
+         xyz[jewel,2]=(.114+.27*(z[jewel]-.10)-.018*(xyz[jewel,0]/.09)**2
+                       +.038*np.clip((h-1.141)/.05,0,1)+.22*(h-1.125))
+         shoulder=g==6499
+-        # Angle the Apsaras leaf over the bow arm without the personal ruff.
+-        c,s=np.cos(.76),np.sin(.76)
+-        leaf=(xyz[shoulder]-[.177,1.345,-.024])*[.92,1,.82]
+-        xyz[shoulder]=leaf@np.array([[c,s,0],[-s,c,0],[0,0,1]])*1.09+[.32,1.325,-.055]
++        # Keep the class shoulder line and front petals. Recess the rear
++        # curl away from the personal scroll and round the edge by the braid.
++        X=.284+.72*(x[shoulder]-.281)
++        Z=-.022+.79*(z[shoulder]+.019)
++        Y=y[shoulder]-.012
++        rear=np.clip((-Z-.019)/.047,0,1)
++        X+=.026*rear*np.clip((.227-X)/.069,0,1)+.022*np.clip((.215-X)/.066,0,1)*np.clip((.066-Z)/.055,0,1)
++        Z+=.025*np.clip((Z-.002)/.024,0,1)*np.clip((.206-X)/.048,0,1)
++        Z+=.033*np.clip((-Z-.028)/.062,0,1)
++        Y+=.014*rear*np.clip((.245-X)/.05,0,1)
++        xyz[shoulder]=np.column_stack([X,Y,Z])
+     else:
+         # Seat the clasps beyond the stole and widen the outer epaulettes.
+         shoulder=y>1.2
+@@ -153,10 +201,14 @@
+         hip=(y>.65)&~shoulder
+         xyz[hip,2]*=1.22
          xyz[hip,0]*=1.10
++        plates=np.isin(g,[419,4182,4676,316])
++        xyz[plates,0]*=.991
++        xyz[plates,2]*=.933
          # Rest the arm guards on the close-cut sleeve.
          arm=np.isin(g,[35,6932])
 -        xyz[arm,1]-=.047
@@ -67,7 +94,7 @@
      shoe=np.isin(g,shoes[k])
      if k=='x04':
          strap=shoe&~np.isin(g,[5766,2955])
-@@ -201,6 +243,9 @@
+@@ -201,6 +253,9 @@
          fold=np.exp(-(delta**2).sum(1))*fan
          xyz[:,0]-=.003*fold
          xyz[:,2]+=.004*fold
@@ -77,10 +104,97 @@
          def follow(mask,src,radius):
              dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
              mix=np.zeros((mask.sum(),len(host)))
-@@ -279,6 +324,22 @@
+@@ -214,13 +269,80 @@
+         follow(jewel,np.vstack([orig,vert(d,0)]),.007)
+         # Arch the upper petals over the moving edge of the crossed laces.
+         xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
+-        # Seat the leaf on the actual shoulder. Exclude the deleted cloth.
+-        skin=vert(d,0)[np.unique(bfres_shapes(d)[0][3])]
+-        follow(shoulder,skin,.01)
++        inds[shoulder]=host.index("Jnt_L_Arm1Twist")
++        wt[shoulder]=[1,0,0,0]
+     assert np.allclose(wt.sum(1),1,atol=.01)
+     refit_frames(patch,p[used],idx.reshape(-1,3))
+     uv(patch)[:,1]=.5+.5*uv(patch)[:,1]
++    if k=="x07":return pauldron_seat(d,patch,idx.reshape(-1,3),shoulder)
+     return patch,idx.reshape(-1,3)
++
++def pauldron_seat(d,patch,add,mask):
++    """A padded mount between the two shoulder cords, under the gilded leaf."""
++    M=np.array([[1,1,0],[-1,1,0],[0,0,2**.5]])/2**.5
++    origin=np.array([.126,1.346,-.017])
++    skin=vert(d,0)
++    st=bfres_shapes(d)[0][3]
++    lt=add[mask[add].all(1)]
++    count=len(slots(d))
++    def intersect(buf,triangles,x,z,upper):
++        a,b,c=((coords(buf)[triangles]-origin)@M*1000).transpose(1,0,2)
++        ab,ac=b-a,c-a
++        det=ab[:,0]*ac[:,2]-ab[:,2]*ac[:,0]
++        det[abs(det)<1e-9]=np.nan
++        u=((x-a[:,0])*ac[:,2]-(z-a[:,2])*ac[:,0])/det
++        v=((z-a[:,2])*ab[:,0]-(x-a[:,0])*ab[:,2])/det
++        y=a[:,1]+u*ab[:,1]+v*ac[:,1]
++        hit=np.where((u>=0)&(v>=0)&(u+v<=1)&(y>0)&(y<100))[0]
++        assert len(hit),(x,z,upper)
++        j=hit[y[hit].argmin() if upper else y[hit].argmax()]
++        sample=buf[triangles[j]]
++        mass=np.zeros(count)
++        ratio=np.array([1-u[j]-v[j],u[j],v[j]])
++        np.add.at(mass,sample[:,36:40],sample[:,:16].view('<f4')*ratio[:,None])
++        return y[j],mass
++    rings=[(.05,.0,20),(.68,.0,20),(1.,.0,14),(1.,.12,14),
++           (.95,.17,22),(1.04,.80,22),(1.06,.86,14),(1.04,1.,14),
++           (.68,1.,20),(.05,1.,20)]
++    steps=16
++    pad=np.zeros((len(rings)*steps+2,48),dtype=np.uint8)
++    pad[:,44:]=[128,128,0,255]
++    faces=[]
++    def place(i,r,t,tex,angle):
++        x=44+4*t+(7+2*t)*r*np.cos(angle)
++        z=-6+(14+1*t)*r*np.sin(angle)
++        low,wt=intersect(skin,st,x,z,False)
++        high,plate=intersect(patch,lt,x,z,True)
++        y=(low+1.55)*(1-t)+(high-1.85)*t
++        assert high-low>5
++        coords(pad)[i]=origin+np.array([x,y,z])@M.T/1000
++        mass=wt*(1-t)+plate*t
++        best=np.argsort(-mass)[:4]
++        pad[i,36:40]=best
++        pad[i,:16].view('<f4')[:]=mass[best]/mass[best].sum()
++        uv(pad)[i]=[(56+30*np.cos(angle))/512,.5+tex/1024]
++    for j,(r,t,tex) in enumerate(rings):
++        for k in range(steps):
++            i=j*steps+k
++            n=j*steps+(k+1)%steps
++            place(i,r,t,tex,2*np.pi*k/steps)
++            if j:faces.extend([(i-steps,i,n),(i-steps,n,n-steps)])
++            if j==0:faces.append((len(pad)-2,i,n))
++            if j==len(rings)-1:faces.append((len(pad)-1,n,i))
++    place(-2,0,0,20,0)
++    place(-1,0,1,20,0)
++    tri=np.array(faces)
++    P=coords(pad).astype(float)
++    a,b,c=P[tri].transpose(1,0,2)
++    normal=np.zeros_like(P)
++    for col in tri.T:np.add.at(normal,col,np.cross(b-a,c-a))
++    def unit(vec):return vec/np.linalg.norm(vec,axis=1,keepdims=True)
++    N=unit(normal)
++    T=np.cross(N,np.eye(3)[np.argmin(abs(N),axis=1)])
++    pad[:,28:32]=pack_axis(N,1)
++    pad[:,32:36]=pack_axis(unit(T),3)
++    return np.vstack((patch,pad)),np.vstack((add,tri+len(patch)))
++
+
+ def panels(p,t,tex):
+     # Classify lower-detail vertices by both position and atlas island.
+@@ -279,6 +401,25 @@
              side=np.clip((abs(x)-.15)/.055,0,1)
              xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
              panel_id=panels(p,t,tex)
++            # Nest the left scroll beneath the return of the shoulder shell.
++            scroll=np.isin(panel_id,[6010,6020,6273,6473,6654,6753])
++            xyz[scroll,0]-=.027*np.clip((x[scroll]-.100)/.070,0,1)
 +            # Fit the personal blossom backs to the white train. Offsets
 +            # measured against CD_007 and limited at adjacent petals.
 +            flowers={
@@ -100,7 +214,7 @@
              tail=panel_id==761
              xyz[tail,1]+=.083*np.clip((1.044-xyz[tail,1])/.14,0,1)
              xyz[tail,2]-=.055*np.clip((xyz[tail,2]-.03)/.08,0,1)
-@@ -297,6 +358,13 @@
+@@ -297,6 +438,13 @@
              edge=(g==1)*np.clip((abs(xyz[:,0])-.16)/.24,0,1)*np.clip((1.52-xyz[:,1])/.32,0,1)
              xyz[:,0]*=1-.2*edge
              xyz[:,2]-=.07*edge
@@ -114,7 +228,7 @@
              w=(g==756)*np.clip((.91-y)/.58,0,1)
              xyz[:,1]+=w*(.105-.21*x)
              xyz[:,0]*=1-.13*w
-@@ -315,8 +383,26 @@
+@@ -315,8 +463,33 @@
                  w=(g==278)*np.clip((.94-y)/.70,0,1)
                  xyz[:,1]+=w*(.13+.57*abs(x))
                  xyz[:,0]*=1-.15*w
@@ -137,11 +251,18 @@
 +                xyz[:,2]*=1-.17*hip
 +                # Set the gold knot over the tabard and taper its ends into the chain.
 +                clasp=g==1327
++                # Close the ends of the chain over the lifted clasp.
++                last=np.isin(g,[1336,1788])
++                xyz[last,2]+=.0105
++                xyz[last,0]*=.945
++                xyz[last,1]-=.0014
++                link=np.isin(g,[1132,1812])
++                xyz[link,2]+=.0105*np.clip((.986-y[link])/.032,0,1)
 +                xyz[clasp,2]+=.042*np.clip((.96-y[clasp])/.02,0,1)
                  # Close the bell around each arm.
                  arm=w*np.clip((abs(x)-.34)/.16,0,1)
                  xyz[:,2]+=(.005-z)*.61*arm
-@@ -327,6 +413,24 @@
+@@ -327,6 +500,24 @@
  cloth={'x04':[(10,99,286,272),(303,99,447,272)],
         'x06':[(8,8,88,338),(99,8,181,134)],
         'x07':[(8,12,305,105)]}
@@ -166,7 +287,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +485,34 @@
+@@ -381,17 +572,42 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -177,6 +298,14 @@
 +        tuck=np.clip(1-2.1*v,0,1)
 +        x-=.035*tuck
 +        y-=.060*tuck
++        # Continue the lower gold corner beneath the folded belt.
++        corner=np.clip((v-.75)*4,0,1)*np.clip((u+.25)/.95,0,1)
++        y-=.026*corner
++        z-=.019*corner+.011*np.clip((v-.82)/.10,0,1)*np.clip((u-.55)/.35,0,1)
++        x-=.019*corner
++        # Roll the full sash under the upper edge of the waist wrap.
++        roll=np.clip((1.263-y)/.067,0,1)
++        z-=.019*roll*roll*(3-2*roll)*np.clip((.142-x)/.043,0,1)
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      elif k=='x06':
          # Hammer-shaped tabard between the two plaques, diamond tip

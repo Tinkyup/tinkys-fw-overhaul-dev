@@ -77,6 +77,21 @@ for k,src,family,w in [('04','420a','420MA','W1'),('06','414a','414MA','W3')]:
         if k=='06':layers['mantle']=(P[j],mant)
         surfaces={key:tree(*surface) for key,surface in layers.items()}
         if k=='06' and clip=='bind':
+            backing=np.vstack((P[0],P[1]))
+            base_faces=np.vstack((b.sh[0][2],f[:len(orig)]+len(P[0])))
+            base_tree=tree(backing,base_faces)
+            for outside,inside in [(419,316),(4182,4676)]:
+                outer,inner=(armor[ids==part] for part in (outside,inside))
+                assert len(outer) and len(inner)
+                seat=tree(P[1],inner)
+                # A vertex of either layer can be nearest the other surface.
+                for label,pts,faces,other in [('lining',backing,base_faces,base_tree),
+                                              ('shell',P[1],outer,tree(P[1],outer))]:
+                    gap=min(min(seat.find_nearest(pt)[3] for pt in pts[np.unique(faces)]),
+                            min(other.find_nearest(pt)[3] for pt in P[1][np.unique(inner)]))
+                    hits=len(seat.overlap(other))
+                    print(name,inside,label,'anchor mm',gap*1000,'contacts',hits)
+                    if hits or gap>.003:failures[f'{name}/{inside}/{label}']=(hits,gap*1000)
             for side in [35,6932]:
                 points=P[1][np.unique(armor[ids==side])]
                 gap=min(surfaces['coat'].find_nearest(point)[3] for point in points)

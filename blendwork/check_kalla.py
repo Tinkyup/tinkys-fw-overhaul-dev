@@ -50,14 +50,17 @@ personal=base[3]
 # Identify the cut by face count, then independently verify every surviving UV.
 sprigs=[404,470,575,607,626,690,911,7396,7485,7569,7580,7644,7700,7706,
         7362,1268,2659,4415,5614,6115,6853]
+panel_count=int(np.isin(gr,labels).sum())-23+1792
+mounted=len(f)==len(base[3])-5892+panel_count+320
+if mounted:panel_count+=320
 for removed,ids in [(2504,[209]),(5892,[209]+sprigs)]:
- if len(f)==len(base[3])-removed+np.isin(gr,labels).sum()-23+1792:
+ if len(f)==len(base[3])-removed+panel_count:
   personal=base[3][~np.isin(parts(base[1],base[3]),ids)]
   assert len(personal)==len(base[3])-removed
   break
 start=len(personal)
 assert np.allclose(uv[f[:start]],base[2][personal]*[1,.5],atol=.001)
-refit=len(f)-start==np.isin(gr,labels).sum()-23+1792
+refit=len(f)-start==panel_count
 if refit:
  gr[(gr==3)&(dp[df,1].max(1)>.85)&(dp[df,1].max(1)<.87)]=-1
  fan_uv=duv[df[gr==3]]*[1,.5]+[0,.5]
@@ -71,7 +74,14 @@ groups=[t[gr==i] for i in labels]
 if refit:
  assert np.allclose(uv[groups[3]],fan_uv,atol=.001), 'fan triangle order changed'
  labels.append('peplum')
- groups.append(f[start+len(gr):])
+ if mounted:
+  pad=f[start+len(gr):-1792]
+  anchors=np.unique(pad)
+  assert len(pad)==320 and len(anchors)==162
+  assert {b.NM[b.mtb[i]] for i in b.sh[1][3][np.unique(groups[0])].ravel()}=={'Jnt_L_Arm1Twist'}
+  ends=anchors[:160].reshape(10,16)
+  gaps=[]
+ groups.append(f[-1792:])
  assert len(groups[-1])==1792
  # Two separate sheets at the rear hip. The original thin bright shard
  # was visible from one quarter view even with all external pairs clear.
@@ -82,6 +92,7 @@ checks=['hair/'+str(i) for i in labels]
 if refit:
  checks+=['train/fan','train/peplum','body/shoulder','body/jewel',
           'dress/peplum','dress/fan','fan/peplum','skin/peplum','skin/fan','rear seam/lining']
+ if mounted:checks+=['pad/arm','pad/dress','pad/leaf','pad/hair','arm gap','leaf gap']
 def test(P,H):
  a=tree(np.vstack(H),np.vstack([shape[2]+sum(len(o) for o in H[:i]) for i,shape in enumerate(h.sh)]))
  hits=[len(a.overlap(tree(P[1],t))) if P[1][t,1].max()>=min(q[:,1].min() for q in H) else 0 for t in groups]
@@ -96,6 +107,14 @@ def test(P,H):
   dress=tree(P[1],f[:start])
   hits.extend(len(x.overlap(y)) for x,y in [(dress,belt),(dress,fan),(fan,belt),
               (skin,belt),(skin,fan),(tree(P[1],seam),tree(P[1],lining))])
+  if mounted:
+   support=tree(P[1],pad)
+   leaf=tree(P[1],groups[0])
+   hits.extend(len(support.overlap(x)) for x in (skin,dress,leaf,a))
+   # The full contact rings must stay seated during the animation.
+   row=[max(target.find_nearest(v)[3] for v in P[1][ends[ring]]) for target,ring in [(skin,1),(leaf,8)]]
+   gaps.append(row)
+   hits.extend(int(distance>.003) for distance in row)
  assert len(hits)==len(checks)
  return np.array(hits)
 def failures(row):
@@ -106,7 +125,7 @@ print('bind',rest)
 if refit:
  assert not rest.any(), ('rest triangle pairs',failures(rest))
  host=tree(np.vstack([b.sh[0][1],p]),np.vstack([b.sh[0][2],f[:start]+len(b.sh[0][1])]))
- for item in groups[:2]:
+ for item in ([pad,groups[1]] if mounted else groups[:2]):
   gap=min(host.find_nearest(x)[3] for x in p[np.unique(item)])
   print('fastener minimum gap in mm',gap*1000)
   assert gap<=.003
@@ -136,6 +155,7 @@ for family in families:
   results.extend(hits)
 assert len(results)>=(224 if extended else 108 if stress else 49)
 print('all',len(results),np.count_nonzero(results,axis=0))
+if mounted:print('maximum support gaps mm at arm and leaf',np.max(gaps,axis=0)*1000)
 print('poses with hair touching the shoulder or jewel',sum(bool(r[:2].any()) for r in results))
 if refit:
  assert not np.any(results), ('poses with contacts',failures(np.count_nonzero(results,axis=0)))
