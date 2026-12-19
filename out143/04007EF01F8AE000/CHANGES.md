@@ -15178,3 +15178,8 @@ combinations checked against the tables. Untested in game.
 - Merge 13f32bc3. Rollback for the native candidate is be7a96e7. Run native12/growth.py after sites, stage, layers and verify. It builds only a disabled file under deliver195/native12/growth from the shared p1rec/growth_hooks.py. Keep p1rec/bak_growthmethod as the 131072 backup.
 - Verify the three localized tables and provisional Reward.bin. The 1.2 stage covers 1,758 paths, 36 IPS modules and 32,703 records. Pending fallback and loader checks remain in native12/README.md.
 - p1rec/test_growth_method.py passed on onepack and native12, including the native seed prologue, 3 successive draws, wraparound and invalid values. Store and UI calls emulated. Untested in game. Integrate menu slots with the other sliders before activating the native candidate.
+
+## Growth Method display fix
+- The Chinese modes appeared as identical squares in T_Num00 (Number.fcpx). Use T_Annotation (System.fcpx) for the localized mode and show 1/3, 2/3 or 3/3 in the key hint. Other kinds retain their original path.
+- Run p1rec/growth_method_code.py after the sliders, then package.sh. Previous IPS and record list in p1rec/bak_growthdisplay. New records in bak_growthmethod/written.json. Untested in game.
+- Native offline candidate uses 0x1994010 and 0x1994e50. Run native12/growth.py and p1rec/test_growth_method.py native12. Both builds passed the emulated setter and display tests. Rollback 1dc684a5.
