@@ -14,11 +14,20 @@ def x(n,v=None):
     r=getattr(sys.modules['unicorn.arm64_const'],'UC_ARM64_REG_X'+str(n))
     if v is not None:emu.reg_write(r,v)
     return emu.reg_read(r)
-native=sys.argv[1]=='native12'
+shared=sys.argv[1]=='shared12'
+native=sys.argv[1]=='native12' or shared
 if native:
     wr(0,(root/'deliver195/patch12/seg10').read_bytes())
     wr(0x1a76000,(root/'deliver195/patch12/seg11').read_bytes())
-    path=next((root/'deliver195/native12/growth').glob('BDE6*.ips.disabled'))
+    stage=root/'deliver195/native12'
+    path=next((stage/('shared-growth' if shared else 'growth')).glob('BDE6*.ips.disabled'))
+    if shared:
+        import csv
+        with (stage/'relocations.csv').open(encoding='utf-8-sig') as f:
+            mapped={int(r['Old'],16):r for r in csv.DictReader(f) if r['Module'].startswith('Mods/')}
+        for r in mapped.values():
+            if r['State']=='candidate':put(int(r['New'],16),int(r['Word'],16),4)
+        def moved(p):return int(mapped[p]['New'],16)
 else:
     wr(0,(root/'exefs/main.mem').read_bytes())
     path=next((root/sys.argv[1]/'04007EF01F8AE000/Mods/exefs').glob('DB93*.ips'))
@@ -58,6 +67,7 @@ targets={
     0x8ce64c:0x8ceb4c,
     0x8ce650:0x8ceb50,
 }
+if shared:targets[0x19791f0]=0x1992ba0
 def addr(old):return targets[old] if native else old
 # Follow the actual menu vtable when exercising left and right.
 vt=0x1fcc000+1885624-25*8 if native else 0x21537e0
@@ -166,13 +176,14 @@ for kind in [1,68,69]:
     assert x(1)==addr(0x1ae3d4d)
     run(addr(0x1965990),addr(0x1965994))
     assert x(0)==kind
-    if native:
+    if native and not shared:
         put(menu+96,kind,1)
         x(0,menu)
         run(0x1992ba0,0x1992ba4)
         assert x(0)==menu and x(22)==0x2278000 and not calls
         continue
     for a in [0x19791f4,0x196c470,0x19716a8]:
+        if shared:a=moved(a)
         x(8,kind)
         run(a,a+4)
         assert bool(emu.reg_read(UC_ARM64_REG_NZCV)&(1<<30))==(kind==68)

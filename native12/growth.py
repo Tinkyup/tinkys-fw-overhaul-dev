@@ -23,7 +23,8 @@ import gapasm
 text=text_segment(native).tobytes()
 gapasm.mem=bytearray(text)
 # Isolated prototype. Reallocate in the combined native build.
-gapasm.used=lambda:set()
+occupied=globals().get('occupied',set())
+gapasm.used=lambda:occupied
 data=(root/'deliver195/patch12/seg12').read_bytes()
 ro=(root/'deliver195/patch12/seg11').read_bytes()
 nso=(native/'exefs/main').read_bytes()
@@ -67,13 +68,21 @@ for a,ins in [(0x1994538,'ldrb w20, [x0, #0x60]'),(0x1994738,'mov w0, #1')]:
     assert i.mnemonic+' '+i.op_str==ins
 code += [('L','Selectable'),'ldrb w20,[x0,#0x60]','cmp w20,#70',
          'b.ne {TierCheck}','b @0x1994738',('L','TierCheck'),'b @0x199453c']
+shared=globals().get('shared',{})
+if shared:
+    for name,addr in shared.items():
+        code += [('L','Check'+name),'cmp w8,#70','b.eq {'+name+'}','cmp w8,#68',f'b @{addr:#x}']
 labels,words=assemble(code,gapasm)
 hooks={0x1994538:'Selectable',0x1994e50:'Hint',0x1992ba0:'A',0x19935bc:'Toggle',0x19938f4:'Draw',0x6e27b0:'Level',0x8ceb4c:'Seed'}
+if shared:
+    hooks.pop(0x1992ba0)
+    hooks.update({addr-4:'Check'+name for name,addr in shared.items()})
 for a,name in hooks.items():words[a]=gapasm.b(a,labels[name])
 table=struct.unpack_from('<I',nso,0x34)[0]+vt
-for j,name in [(39,'Plus'),(40,'Minus')]:words[table+j*8]=labels[name]
-out=work/'growth'
+if not shared:
+    for j,name in [(39,'Plus'),(40,'Minus')]:words[table+j*8]=labels[name]
+out=work/('shared-growth' if shared else 'growth')
 out.mkdir(exist_ok=True)
 patch=out/(build.ljust(64,'0')+'.ips.disabled')
 patch.write_bytes(b'IPS32'+b''.join(struct.pack('>IH',a+256,4)+struct.pack('<I',v) for a,v in sorted(words.items()))+b'EEOF')
-print('Native Growth Method',len(words),'words. Reward fallback provisional.',patch)
+print('Native Growth Method',len(words),'words. Reward row checked.',patch)
