@@ -13,36 +13,42 @@ put(vt+32,end+4)
 put(vt+16,end+8)
 put(unit+0x188,person)
 put(0x21b05e0,reg)
+put(0x21afcd0,reg+0x300)
+put(reg+0x300,reg+0x400)
 put(reg,reg+0x100)
 put(reg+0x140,arr)
 put(reg+0x148,arr+1871*8)
 for i in range(1859,1867):
     a=items+256*(i-1859)
     put(arr+i*8,a)
-    put(a+16,i)
+    put(a+16,i-1859)
     put(a+0x49,30+(i<1863))
 put(row,vt+256)
 put(vt+272,end+12)
 def stub(u,p,*args):
+    # Unicorn does not implement the authenticated return in vector growth.
+    if p==0x14e3dac:
+        u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
+        return
     if p==0x719c00:
         assert get(0)==ext+0x570
         put(var+32,get(1))
     elif p==end+4:setr(0,unit)
     elif p==end+8:pass
     elif p==end+12:setr(0,category)
-    elif p==0x6ea760:
-        assert get(1)==unit
-        setr(0,int(readn(get(0),2)!=blocked))
-    elif p in (0x712270,0x715220,0x6daa20,0x6daad0):raise AssertionError(hex(p))
+    elif p==0x652310:setr(0,row+0x1000+get(1)*16)
+    elif p==0x1a730b0:pass
+    elif p in (0x6ea760,0x712270,0x715220,0x6daa20,0x6daad0):raise AssertionError(hex(p))
     else:return
     u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
 u.hook_add(UC_HOOK_CODE,stub)
+u.hook_add(UC_HOOK_INTR,lambda u,n,*args:sys.exit(hex(u.reg_read(UC_ARM64_REG_PC))))
 roster=SK(work/(work/'latest.txt').read_text().strip()/'Outfit Unlock/romfs/GameData/Costume_P2.bin')
 for pid in roster.rows:
     put(ext+0x570,fnv('衣装_'+pid[4:]))
-    choices=[0,1,2]+[3,4]*(pid in P3_PIDS)+[5]*(pid in PIDS)
-    if pid in ('PID_ベルトラン','PID_オルヘル'):assert len(choices)==6
-    if pid=='PID_アウロラ':assert choices==[0,1,2,5]
+    war=pid=='PID_ベルトラン'
+    choices=[1,2]+[5]*(pid in PIDS and not war)
+    periods=[3,5,4] if war else [3,4]
     put(var+32,0x3200)
     for i in list(range(len(choices)))+list(reversed(range(len(choices)))):
         setr(0,ext+0x570);setr(20,i)
@@ -53,22 +59,49 @@ for pid in roster.rows:
         assert (get(8),get(9))==(i,len(choices)-1)
         setr(1,ext+0x570)
         run(0x1815360,0x181539c)
-        assert get(23)==i and get(1) in (0x1c7474b,0x1c7476c,0x1c74789,0x1b01d6b,0x1af2319,0x1b191f2)
+        assert get(23)==i and get(1)==[0x1c7476c,0x1c74789,0x1b191f2][i]
+        setr(0,person)
+        run(0x14e369c,0x14e3720)
+        assert get(0)==int(i==1 and pid in P3_PIDS),(pid,i)
+        if not get(0):continue
+        for j,v in enumerate(periods):
+            setr(0,ext+0x570);setr(20,j)
+            run(0x1814dc8,0x1814dcc)
+            assert readn(var+32)==0x3200+v
+            setr(1,ext+0x570)
+            run(0x18149ec,0x1814a24)
+            assert (get(8),get(9))==(j,len(periods)-1)
+            setr(1,ext+0x570)
+            run(0x1814b74,0x1814b90)
+            setr(23,get(22))
+            run(0x1814bc8,0x1814be8)
+            assert get(1)=={3:0x1b01d6b,4:0x1af2319,5:0x1c7474b}[v]
+            setr(1,ext+0x570)
+            run(0x1815360,0x181539c)
+            assert get(23)==1
 def call(pc):
     setr(0,row)
     u.reg_write(UC_ARM64_REG_LR,end)
     run(pc,end)
 u.mem_write(unit+0x33c,bytes(range(48)))
 for category,start,base,shift in [(30,1863,0x14e7ff0,8),(31,1859,0x14e82e0,12)]:
-    for blocked in (start,0):
-        put(row+8,row+256);put(row+16,row+256);put(row+24,row+352)
+    for ish in (False,True):
+        put(ext+0x570,fnv('衣装_イシュマール' if ish else '衣装_ジュラ'))
+        for a in (8,16,24):put(row+a,0)
         setr(0,unit);setr(19,row)
-        run(0x14e14b4,0x14e235c)
-        assert [readn(a,2) for a in range(row+256,readn(row+16,8),24)]==[i for i in range(start,start+4) if i!=blocked]
+        u.emu_start(0x14e14b4,0x14e235c,count=30000)
+        assert u.reg_read(UC_ARM64_REG_PC)==0x14e235c
+        entries=range(readn(row+8,8),readn(row+16,8),24)
+        assert [readn(a,2) for a in entries]==[i for i in range(start,start+4) if ish or i!=1859]
+        put(menu+0x120,row);setr(0,menu)
+        run(0x1813bb0,0x1813bd4)
+        assert get(0)==1
     for i in range(5):
         prev=readn(var+32)
         item=readn(arr+8*(start+i-1),8) if i else 0
-        setr(1,item);call(base+80)
+        put(vt+288,base+80)
+        setr(0,menu);setr(1,i)
+        run(0x1814510,0x18145c0)
         assert readn(var+32)==(prev&~(7<<shift))|(i<<shift)
         call(base)
         assert get(0)==item
@@ -82,6 +115,11 @@ u.hook_add(UC_HOOK_MEM_INVALID,lambda u,a,p,*args:print(history,hex(p),hex(u.reg
 put(0x21b52f8,menu+0x180)
 put(menu+0x180,menu)
 for offset,base in [(24,0x14e7ff0),(40,0x14e82e0)]:
+    a=row+0x4000+offset*16
+    put(row+offset*8+8,a);put(row+offset*8+16,a+96)
+    for j in range(4):
+        put(a+j*24,(1863 if offset==24 else 1859)+j)
+        put(a+j*24+16,j+1)
     put(menu+offset,row+offset*8)
     put(row+offset*8,vt+offset*8+512)
     put(vt+offset*8+544,base+80)
@@ -103,9 +141,9 @@ assert readn(var+32)==0x1101 and readn(menu+80,1)==2
 # Native 14e33d0 rebuilds both vectors then snapshots the committed values.
 for offset,start in [(24,1863),(40,1859)]:
     obj=row+offset*8
-    put(obj+8,row+512+offset)
-    put(obj+16,row+536+offset)
-    put(row+512+offset,start)
+    put(obj+8,row+512+offset*4)
+    put(obj+16,row+536+offset*4)
+    put(row+512+offset*4,start);put(row+528+offset*4,1)
     put(vt+offset*8+536,0x14e7ff0 if offset==24 else 0x14e82e0)
 setr(0,menu)
 u.emu_start(0x14e2ae0,0x14e2c0c,count=3000)

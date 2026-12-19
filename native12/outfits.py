@@ -23,8 +23,13 @@ def build_hooks(composed,reserved):
     gap.used=lambda:reserved
     # Native values 1/2 are class/personal. Treat 3-5 as personal, then
     # insert the part override using the original, unmodified saved value.
-    code=[('L','Value'),'ldrb w8,[x0,#0x20]','sub w9,w8,#3','cmp w9,#2','mov w9,#2',
-          'csel w8,w9,w8,ls','b @0x7f03a8',('L','Part'),
+    code=[('L','Value'),'ldrb w8,[x0,#0x20]','adrp x9,0x22b3000','ldr x9,[x9,#0xbf0]',
+          'cbnz x9,{Unchanged}','cmp w8,#1','mov w9,#2',
+          'csel w8,w8,w9,eq',('L','Unchanged'),'b @0x7f03a8',('L','Legacy'),
+          'adrp x9,0x22b3000','ldr x9,[x9,#0xbf0]','cbnz x9,{LegacyRead}',
+          'ldr w8,[x0,#32]','cbz w8,{Ignore}','mov x0,x21','add x1,x22,#0x570',
+          'bl @0x65cd00','cbz x0,{Keep}','ldrb w8,[x0,#32]','cbnz w8,{Ignore}',
+          ('L','LegacyRead'),'ldr w8,[x0,#32]','b @0x7f0210',('L','Keep'),'b @0x7f0214',('L','Ignore'),'b @0x7f0334',('L','Part'),
           'stp x29,x30,[sp,#-0x20]!','mov x29,sp','str wzr,[sp,#0x10]',
           'ldr x10,[x19,#0x18]','ldr x11,[x10,#0x570]','cbz x11,{Default}',
           'ldr x8,[x24,#0xb10]','cbz x8,{Default}','mov w0,#0x28','bl @0x9b16a0',
@@ -72,7 +77,7 @@ def build_hooks(composed,reserved):
              ('L','Finish'),'mov w28,#1',('L','Advance'),'add w28,w28,#1',
              'mov w22,#0x3f800000','b {Try}',('L','Stock'),'cmp x21,x22','b @0x14c13c0']
     labels,words=assemble(code,gap)
-    for p,name in {0x14c1314:'Start',0x14c13bc:'Add',0x7f03a4:'Value',0x7f03f8:'Part',0x7f0940:'Global',0x7f16f8:'Anim'}.items():
+    for p,name in {0x14c1314:'Start',0x14c13bc:'Add',0x7f020c:'Legacy',0x7f03a4:'Value',0x7f03f8:'Part',0x7f0940:'Global',0x7f16f8:'Anim'}.items():
         words[p]=gap.b(p,labels[name])
     assert not reserved.intersection(words)
     gap.used=lambda:reserved|set(words)

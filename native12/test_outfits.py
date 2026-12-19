@@ -51,7 +51,7 @@ for v in range(6):
     put(var+32,v)
     setr(0,var)
     run(0x7f03a4,0x7f03a8)
-    assert get(8)==min(v,2)
+    assert get(8)==(1 if v==1 else 2)
     put(ext+0x570,1)
     keys=[]
     run(0x7f03f8,0x7f03fc)

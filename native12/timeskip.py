@@ -46,4 +46,24 @@ def expand(dest,ledger):
         assert msbtx.Msbt(result).texts==m.texts and sum(a!=b for a,b in zip(texts,m.texts))==2
         p.write_bytes(zstandard.ZstdCompressor(level=6).compress(result))
         ledger[i]=(*r[:2],'merged + Salvation look description',*r[3:-1],sha(result))
+    war_label(dest,ledger)
     print(len(roster),'playable look records')
+
+def war_label(dest,ledger):
+    # The removed Default choice supplies Bertrand's third localized label.
+    seen=set()
+    for i,r in enumerate(ledger):
+        if r[0]!='Mods' or not r[1].endswith('/System.msbt.zst'):continue
+        lang=r[1].split('/')[2]
+        if lang not in ('USen','EUen','CNzh'):continue
+        p=dest/r[0]/r[1]
+        m=msbtx.Msbt(decode(p.read_bytes()))
+        if m.atr:m._ob=8+len(m.atr_recs)*m.atr_es
+        m.texts[m.labels['MID_EquipPreview_Costume_Default']]=(
+            '过去（战争篇）' if lang=='CNzh' else 'Past (War)').encode()+b'\0'
+        result=m.encode()
+        assert msbtx.Msbt(result).texts==m.texts
+        p.write_bytes(zstandard.ZstdCompressor(level=6).compress(result))
+        ledger[i]=(*r[:-1],sha(result))
+        seen.add(lang)
+    assert len(seen)==3
