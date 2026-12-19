@@ -15337,3 +15337,6 @@ native12/stage.py after braids, battle.py, armour.py and divine.py build three F
 
 ## 2026-12-19 — Native 1.2 — Fit divine footwear and route class footstep sounds
 armour.py and battle.py via stage.py. Fitted Blade open sandals, Apsaras heels and Eternal boots and greaves, with Boots, Heels and Boots respectively. Backup review-ghdhvlvd, before-battle.bin.bak and before-sandal.bfres.bak. Five LODs, UV emission and Blender closeups checked. In-game stance, sound and clips untested.
+
+## 2026-12-19 — Native 1.2 — Extend handle color to weapon and shield paint
+native12/accents.py runs after battle.expand in stage.py. Uses read-only stock files for new paths and before-accents for staged sources in review-oa86xy_j. 200 models inspected, 117 weapon and five shield atlases changed. test_accents.py checked all 122 bindings, Silver Gauntlets fixed cyan 2614 to 0. Excludes emission, warm metal, neutral surfaces and non-equipment shaders. Static checks passed, live colors untested.

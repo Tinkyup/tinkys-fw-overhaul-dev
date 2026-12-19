@@ -85,3 +85,7 @@ Theodora installation at review-08h2apbt, backup before-update-wwsekxo3, audit 2
 ### Battle footwear
 
 Check feet, toe bends, instep straps, shoe soles and sound as a separate pass. A personal rig retains bare feet until the shoes are fitted. Match the class footstep tags on FWALT only. Use the existing foot, toe, knee and calf palette indices. Check the smallest LOD as well as the inspection model.
+
+### Weapon and shield paint
+
+Run native12/accents.py in stage.py after battle.expand. Compare mip 0 coverage from audit_accents.py with test_accents.py and painted.csv. Recheck 8×8 ASTC tiles, all mip levels, EM resolution independently of BC, existing CM slots without ChangeColor parameters and vice versa. Keep archive-only and newly generated paths distinct in layers.py and verify.py. Silver Gauntlets W5_004 had 2,614 fixed blue candidates before, none after. Test actual units in contrasting palettes. Gold metal and warm leather are deliberately outside the paint heuristic.

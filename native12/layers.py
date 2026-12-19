@@ -8,9 +8,11 @@ def candidates(rel):
 
 def audit():
     rows=[]
+    masks=set()
     with (work/'romfs.csv').open(encoding='utf-8-sig') as f:
         for r in csv.DictReader(f):
             rel=r['Path']
+            if r['Action']=='new handle mask':masks.add(rel)
             chained,direct=candidates(rel)
             def digest(p):
                 return sha(decode(p.read_bytes())) if p.is_file() else '-'
@@ -29,7 +31,7 @@ def audit():
     import braids,battle
     assert (braids.extra|battle.extra) <= {r[1] for r in rows if r[0]=='Mods'}
     with zipfile.ZipFile(source) as z:
-        assert sorted(title+'/'+folder+'/'+rel for folder,rel,*_ in rows if rel not in (braids.extra|battle.extra) and not rel.endswith(('Costume_P2.bin','Person_P2.bin','Skill_P2.bin')))==sorted(
+        assert sorted(title+'/'+folder+'/'+rel for folder,rel,*_ in rows if rel not in (braids.extra|battle.extra|masks) and not rel.endswith(('Costume_P2.bin','Person_P2.bin','Skill_P2.bin')))==sorted(
             n for n in z.namelist() if '/romfs/' in n and not n.endswith('/'))
     report('layers.csv','Folder Path Evidence ChainedSHA256 DirectSHA256',rows)
     print(native,len(rows),collections.Counter(row[2] for row in rows))

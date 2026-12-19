@@ -54,6 +54,7 @@ def verify():
     paths={r['Folder']+'/'+r['Path'] for r in ledger}
     import braids,battle
     generated={'Mods/'+p for p in (braids.extra|battle.extra)}
+    generated.update('Mods/'+r['Path'] for r in ledger if r['Action']=='new handle mask')
     assert generated<=paths
     with zipfile.ZipFile(source) as z:
         assert paths-generated-{'Outfit Unlock/romfs/GameData/Costume_P2.bin'}-{'Mods/romfs/GameData/'+n+'_P2.bin' for n in ('Skill','Person')}=={n.split('/',1)[1] for n in z.namelist() if '/romfs/' in n and not n.endswith('/')}

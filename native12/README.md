@@ -18,6 +18,8 @@ done
 python3 -IB p1rec/test_growth_method.py shared12
 python3 -IB native12/test_cost.py
 python3 -B native12/test_outfits.py
+python3 -B native12/test_battle.py
+python3 -B native12/test_accents.py
 python3 -B native12/test_level.py
 python3 -B native12/test_status_slots.py
 python3 -B native12/test_tiers.py
@@ -43,6 +45,12 @@ python3 -B native12/audit_live.py
 ```
 
 The first compares the installed skill expansion, growths and all four Part 1 recruit gates with the archived profile. The second archives successful final checks under `deliver195/native12/history/`. The temporary `--building` check does not write a history entry. The dated ZIP contains proof and a manifest, not the game or a rollback package.
+
+## Battle outfits and accents
+
+In the per-unit Outfit menu, set the cosmetic costume to None and choose the special variant in the normal outfit row for Mars, Kalla or Credna. Their battle outfits use the emission colors of the Smoldering Sword, Kalla’s Bow and Credna’s Mallet. Weapon and shield paint follows the handle color where a paint region is detected. Metallic trim and glowing details can retain their original colors.
+
+Rebuilding the models requires scipy, Pillow and astcenc. After staging, run Blender in background mode on blendwork/test_divine.py and blendwork/render_battle.py for pose comparisons and outfit studies.
 
 ## In-game checks
 
