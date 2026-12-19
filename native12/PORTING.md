@@ -205,3 +205,8 @@ Reproduce with `bash blendwork/study_kalla.sh --all` on the 1.2 inputs. The roll
 * A small support can pass the 3 mm ring test while appearing disconnected. Review Clearance/Kalla-Wing.png against Clearance/gold/wingview.png and wingback.png. Inspect the underside in the rear view and the join in the forward quarter view. Preserve her cords, braid path and actual Apsaras right wing.
 * Run bash blendwork/study_kalla.sh --all. The 540-face gold and teal fitting wraps the right upper arm and extends a lip over the stem. Its six swatches occupy a free strip above the peplum in the second atlas half. Keep the fitting on R_Arm1Twist. Check the closed shell, five contact pairs and all five seating points in blendwork/check_kalla.py. The worst sampled lip and foot gaps were 2.48 and 2.81 mm respectively, rounded up.
 * The three packed files in kalla-study-A2bMiKtk matched Clearance/gold. The wing, support and fitting passed all three suites. This remains offline. The attack vetoes from kalla-study-9mobqnOU still apply.
+
+### 2026-12-19 — Kalla rear petals
+
+* In 998FA AttackS1 frame 12, the rear petals crossed the strap on the right leg. Fade the thigh influence before the waist and exclude the last 9 × 113 peplum vertices. Confirm no belt, train or body weights change. Compare the 135 changed fan weights with Clearance/gold.
+* Repeated the full study with the candidate patch in Clearance/fan.patch. All three packed files matched kalla-study-dGcTeOS8. AttackS1 cleared and the dress against fan count dropped from seven to four. Six AttackSC frames still fail, including 144 and 168 where some individual triangle counts increased. No idle or wing failure. Inspect the knee, rear train and belt before deployment.

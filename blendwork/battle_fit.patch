@@ -530,7 +530,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -484,3 +818,239 @@
+@@ -484,3 +818,244 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -668,6 +668,11 @@
 +        frames(d,3,train,old)
 +        frames(d,1,orig,np.stack([x,y,z],axis=1))
 +        refit_frames(patch,np.stack([X,Y,Z],axis=1),add)
++        # Let the rear petals follow the right thigh strap through the
++        # wind-up. Fade the influence before reaching the waist seam.
++        delta=(coords(patch)-[-.048,.739,-.238])/[.168,.172,.165]
++        follow=ramp(1-np.sum(delta*delta,axis=1))**2
++        bind(patch,(follow>0)&(np.arange(len(patch))<len(patch)-9*113),{'R_Leg1Twist':1.},.36*follow)
 +    if k=='x04':
 +        cape=group==1
 +        # Refit the shoulder fold over the raised upper arm.

@@ -15388,3 +15388,7 @@ blendwork/battle_fit.patch replaces Kalla's left pauldron with the Apsaras right
 ## 2026-12-19 — Native 1.2 — Seat the right wing on Kalla's upper arm
 
 blendwork/battle_fit.patch adds a gold-edged teal leaf around the arm beneath the wing. blendwork/check_kalla.py checks the shell, intersections and seating at three lip points and two arm points. Backup 21bf5e19 and deliver195/native12/Clearance/mount0. Rebuilt with bash blendwork/study_kalla.sh --all into kalla-study-A2bMiKtk. Five detail levels and rest checks passed. The wing assembly passed 49 regular, 224 extended and 108 stress samples. The full run returned 1 on the pre-existing skirt, Mars and Credna attack contacts. Body, skeleton and clips unchanged. Untested in game. No deployment.
+
+## 2026-12-19 — Native 1.2 — Clear the right thigh strap during Kalla's bow wind-up
+
+blendwork/battle_fit.patch eases the rear petals with the right thigh. Backup a65b5bc5 and deliver195/native12/Clearance/gold. Tested with the blendwork/study_kalla.sh --all workflow using the candidate patch in kalla-study-dGcTeOS8. AttackS1 frame 12 cleared and the idle suites passed. Six AttackSC frames still fail, as do the Mars and Credna attack checks. No character motion or live changes. Untested in game.
