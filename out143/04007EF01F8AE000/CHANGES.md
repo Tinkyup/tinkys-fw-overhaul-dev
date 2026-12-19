@@ -15354,3 +15354,6 @@ Final refit review in review-_4kdcqgj passed native packaging, all five detail l
 
 ## 2026-12-19 — Native 1.2 — Center the sun mantle and fit Kalla’s shoulder
 native12/armour.py and native12/divine.py now taper both sides of the Mars mantle, center the sun and fold the edges back behind the arm blade. Kalla’s turquoise leaf follows the feather mantle. Backups in deliver195/native12 include atelier-before-motion, before-motion.csv and review-_4kdcqgj. Live baseline is review-oa86xy_j with before-refit.csv. blendwork/check_mantles.py compares the cape and arm gear through idle, transitions and AttackC. Also run blendwork/check_kalla.py with its extended and generic stress modes. See native12/PORTING.md for the results. Combat visibility untested in game at packaging.
+
+## 2026-12-19 — Native 1.2 — Remove Kalla’s feather mantle
+native12/armour.py removes the personal shoulder ruff at all five levels of detail from CD_x07 only. Retain the chest flower, crossed laces, braid, train and Apsaras shoulder leaf, now weighted to the underlying arm. blendwork/check_kalla.py verifies the surviving personal faces before testing. Backups in deliver195/native12 include review-lkm6pppy and before-refit.csv. The new posture checks and in-game review are recorded in native12/PORTING.md.

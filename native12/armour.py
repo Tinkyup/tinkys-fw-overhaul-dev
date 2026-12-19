@@ -140,7 +140,10 @@ def armour(k,d,donor):
         xyz[jewel,2]=(.114+.27*(z[jewel]-.10)-.018*(xyz[jewel,0]/.09)**2
                       +.038*np.clip((h-1.141)/.05,0,1)+.22*(h-1.125))
         shoulder=g==6499
-        xyz[shoulder]=(xyz[shoulder]-[.177,1.345,-.024])*[.93,.94,.89]+[.343,1.392,.014]
+        # Angle the Apsaras leaf over the bow arm without the personal ruff.
+        c,s=np.cos(.76),np.sin(.76)
+        leaf=(xyz[shoulder]-[.177,1.345,-.024])*[.92,1,.82]
+        xyz[shoulder]=leaf@np.array([[c,s,0],[-s,c,0],[0,0,1]])*1.09+[.32,1.325,-.055]
     else:
         # Seat the clasps beyond the stole and widen the outer epaulettes.
         shoulder=y>1.2
@@ -193,19 +196,22 @@ def armour(k,d,donor):
         # Keep the weight sample on the unflared ring.
         q=(xyz[fan]-[.199,.815,.096])/[.095,.085,.115]
         xyz[fan]+=np.exp(-(q*q).sum(1))[:,None]*[.035,0,-.015]
+        def follow(mask,src,radius):
+            dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
+            mix=np.zeros((mask.sum(),len(host)))
+            np.add.at(mix,(np.arange(mask.sum())[:,None,None],src[:,36:40][ii]),
+                      src[:,:16].view('<f4')[ii]/(radius+dist[:,:,None])**2)
+            best=np.argsort(-mix,axis=1)[:,:4]
+            mass=np.take_along_axis(mix,best,1)
+            inds[mask]=best
+            wt[mask]=mass/mass.sum(1,keepdims=True)
         # The chest flower spans three moving sections of the torso.
-        # Follow the local blend on the bodice and skin, including the tip.
-        src=np.vstack([orig,vert(d,0)])
-        dist,ii=cKDTree(coords(src)).query(xyz[jewel],k=10)
-        mix=np.zeros((jewel.sum(),len(host)))
-        np.add.at(mix,(np.arange(jewel.sum())[:,None,None],src[:,36:40][ii]),
-                  src[:,:16].view('<f4')[ii]/(.007+dist[:,:,None])**2)
-        best=np.argsort(-mix,axis=1)[:,:4]
-        mass=np.take_along_axis(mix,best,1)
-        inds[jewel]=best
-        wt[jewel]=mass/mass.sum(1,keepdims=True)
+        follow(jewel,np.vstack([orig,vert(d,0)]),.007)
         # Arch the upper petals over the moving edge of the crossed laces.
         xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
+        # Seat the leaf on the actual shoulder. Exclude the deleted cloth.
+        skin=vert(d,0)[np.unique(bfres_shapes(d)[0][3])]
+        follow(shoulder,skin,.01)
     assert np.allclose(wt.sum(1),1,atol=.01)
     refit_frames(patch,p[used],idx.reshape(-1,3))
     uv(patch)[:,1]=.5+.5*uv(patch)[:,1]
@@ -403,12 +409,22 @@ def combine(k,raw,donor):
     orig=vert(d,1)
     v=Q(d,sh(d,1)+16)
     mesh=Q(d,sh(d,1)+24)
+    if k=='x07':
+        _,p,tex,faces,_=bfres_shapes(raw)[1]
+        ruff=panels(p,faces,tex)==209
     for l in range(5):
         m=mesh+l*56
         assert H(d,m+52)==1 and I(d,m+40)==1
         a=base+I(d,m+32)
         idx=np.frombuffer(d,'<u2',I(d,m+44),a).astype(int)+I(d,m+48)
+        if k=='x07':
+            tri=idx.reshape(-1,3)
+            cut=ruff[tri]
+            assert np.array_equal(cut.any(1),cut.all(1))
+            assert cut.all(1).sum()==[2504,2316,1952,772,300][l]
+            idx=tri[~cut.all(1)].ravel()
         used,idx=np.unique(idx,return_inverse=True)
+        if l==0:patch_start=len(used)
         assert len(used)+len(patch)<65536
         ix=np.r_[idx.ravel(),add.ravel()+len(used)].astype('<u2')
         put(d,m+32,n+len(index));put(d,m+44,len(ix));put(d,m+48,len(vertices)//48)
@@ -442,5 +458,5 @@ def combine(k,raw,donor):
                         struct.pack_into('<Q',d,off,Q(d,off)+inc)
     put(d,24,r+inc);put(d,28,len(d)+inc);put(d,r+4,r+inc)
     d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
-    assert np.allclose(vert(d,1)[len(np.unique(bfres_shapes(raw)[1][3])):][:len(patch)],patch)
+    assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
     return d

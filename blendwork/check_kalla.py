@@ -46,8 +46,12 @@ _,dp,_,df,_=B.bfres_shapes(don.d)[1]
 gr=parts(dp,df)
 labels=[6499,2742,4862,3,2490,5725,5827,3702,2629,6763]
 base=B.bfres_shapes(s.Body('CD_007').d)[1]
-start=len(base[3])
-assert np.allclose(uv[f[:start]],base[2][base[3]]*[1,.5],atol=.001)
+personal=base[3]
+if len(f)==len(personal)-2504+np.isin(gr,labels).sum()-23+1792:
+ personal=personal[parts(base[1],personal)!=209]
+ assert len(personal)==len(base[3])-2504
+start=len(personal)
+assert np.allclose(uv[f[:start]],base[2][personal]*[1,.5],atol=.001)
 refit=len(f)-start==np.isin(gr,labels).sum()-23+1792
 if refit:
  gr[(gr==3)&(dp[df,1].max(1)>.85)&(dp[df,1].max(1)<.87)]=-1
