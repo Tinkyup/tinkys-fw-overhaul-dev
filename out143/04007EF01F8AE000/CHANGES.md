@@ -15183,3 +15183,10 @@ test_dw_restore.py passed four concurrent actors, a fifth without a pair,
 native priority, disabled rows, expiry and truncated/empty variables. Local
 ARM64 replays passed 76 lock cases, forecast and actual strikes, inventory,
 and use counts. Exact Fortuna restore and live combat untested in game.
+
+## Growth Method enabled at Random (131072 WIP)
+Backup 0149a09c and deliver195/fullguard/before.ips. growth_method_code.py,
+bak_growthmethod/written.json. Bypass the native +1D0 last-tier disable
+test at 1965078 only for kind 70. test_growth_method.py passed the enabled
+predicate for all modes, ordinary boon dispatch, input, text and RNG.
+Untested in game.
