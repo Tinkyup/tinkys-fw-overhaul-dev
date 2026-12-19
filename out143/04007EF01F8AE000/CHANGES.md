@@ -15328,3 +15328,6 @@ Read-only native12/audit_accents.py after install. p1rec/bfresw.py reads half4 p
 
 ## 2026-12-19 — Native 1.2 — Keep Theodora’s inner braids clear of her cape across class changes
 native12/braids.py runs at the end of stage.py. Per-stage before-braids.bin.bak preserves main AssetTable. Generate HR_022q/r BFRES and MATB from HR_022y/k, change only Zl/Zr root pitch +7 degrees and stiffness 0.2 to 0.6 before renaming. Two FWT3 hair-only overrides cover both interference flags, exclude demo and theater. Original assets unchanged. layers.py and verify.py account for four new files. Two identical generations, Blender test_theodora.py static 37/52 overlaps to 0/52 with approximated weighted tips, format, class, loop, selector, wardrobe, relocation and pointer checks passed. In-game motion untested. Install via native12/update.py with before-braid.csv and automatic before-update backup. No IPS change intended.
+
+## 2026-12-19 — Native 1.2 — Trace empty Blaze gauge icons on added units
+Read-only native12/check_blaze_icons.py after installation. Emulated the installed 1.2 selector with mocked skill membership from Person plus simultaneous grants. All three textures present, four nonimmune profiles return an empty key. Exact UI pane and save state unverified. No gameplay change or backup required. Theodora install and audit evidence in native12/PORTING.md.

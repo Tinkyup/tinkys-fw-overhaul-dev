@@ -69,3 +69,9 @@ The Silver Gauntlets grip receives color but the blue detail lies outside its ma
 ### 2026-12-19 — Theodora's cape
 
 Check both the ordinary and interference hair override for every period. Static Blender passes on CD_022y across 26 poses per hair detected overlaps in 20 and 17 samples respectively before adjustment, zero afterward. Weighted tips are approximated. Check live idle, guard, mount, spinning attacks, transitions and original cutscenes. Stage backups must use a non-table extension and the BFRES dictionary builder must resolve to capework/resdic.py.
+
+### 2026-12-19 — Empty Overblaze icon for added units
+
+After installation run `python3 -B native12/check_blaze_icons.py` with the WSL environment from README. The installed selector at 0x190d7e4 checks Machine, Heaven and Underworld handles. 0x190d8ac selects from 0x21870a0. Slot zero is an empty string. The gauge renderer also has an empty fallback at 0x192d7e8. Check all playable Person forced skills, simultaneous grants and intended immunity, even if old bytes match. The previous mod also omitted types on Fortuna, Shenlo, Gilchris and Orpheus. Native 1.2 had 78 typed, 8 immune without a type and 4 for review. Confirm the affected UI pane and current save in game. Adding SID_冥府値 also grants SID_掌握バースト and requires a separate gameplay decision.
+
+Theodora installation at review-08h2apbt, backup before-update-wwsekxo3, audit 20261219T095830408113Z-BDE67CF4.zip. 1,683 files and 1,645 unique RomFS paths. Runtime modules and patched bytes unchanged. Legacy user/load still matches the archived 131072 profile for AssetTable.
