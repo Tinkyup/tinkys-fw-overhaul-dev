@@ -45,6 +45,8 @@ def rebase(name,m,b):
         if path.exists():taken.update(ids(IsFile(path.read_bytes())).values())
     first=max(taken)+1
     if name=='Skill':
+        from lyrah import classify
+        classify(m)
         result=skill_order(m,stock,first)
         assert set(result.values())&taken==set(stock.values())
         return

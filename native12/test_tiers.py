@@ -62,4 +62,18 @@ for mode in ('main','merged','overlay'):
         run(0x165da0c,0x165da10)
         output=[int.from_bytes(u.mem_read(slots+256*j+60,4),'little') for j in range(3)]
         assert output==[active[k] for k in expected],(mode,who,output)
- print(mode,len(FAMILY),'Prestige pairs and 6 status selections passed')
+ from lyrah import strings,magic,heal
+ assert s.get(heal,30)==[['SID_ナバテア竜','SID_撃破済み']]
+ assert s.get(magic,8)==11 and s.get(magic,140)==32783
+ assert all(s.get(k,8)==10 for k in strings)
+ body='SID_神威の肉体'
+ veil='SID_[e]FW_disp_Lyrah'
+ for count in (1,2,3):
+    for grants in ([body,veil,*strings[:count]],[*strings[:count],body,veil]):
+        for j,k in enumerate(grants):u.mem_write(vector+4*j,struct.pack('<I',active[k]))
+        put(unit+0x6f8,vector+len(grants)*4)
+        setr(27,page);u.reg_write(UC_ARM64_REG_SP,0x2400000)
+        run(0x165da0c,0x165da10)
+        output=[int.from_bytes(u.mem_read(slots+256*j+60,4),'little') for j in range(3)]
+        assert output==[active[k] for k in (strings[count-1],body,veil)],(mode,count,output)
+ print(mode,len(FAMILY),'Prestige pairs and 12 status selections passed')

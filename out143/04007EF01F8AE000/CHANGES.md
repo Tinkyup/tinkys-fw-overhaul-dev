@@ -15301,3 +15301,6 @@ native12/registry.py translates 131072 stock slots using their original occupant
 
 ## 2026-12-19 — Native 1.2 — Decouple 1.2 cosmetic choices from inventory and expose per-unit outfit indices
 native12/wardrobe.py and outfits.py, run stage.py, relocate.py, verify.py, test_wardrobe.py, package.py, update.py and recompile. Backup review-ts9ei54c and before-selector.csv. Store compatible visual choices in bits 8–10 and 12–14 of the per-unit outfit integer. Preserve the low byte and existing inventory. Emulated selector reads and writes across 90 entries, confirmation, rollback and asset keys. In-game rendering and save reload untested.
+
+## 2026-12-19 — Native 1.2 — Classify Lyrah’s Puppet Strings as her first personal and show Beckoner’s Embrace
+Run stage.py (registry.py calls lyrah.py), relocate.py, verify.py and test_tiers.py before package.py and update.py. Backup deliver195/native12/Skill.before_lyrah19.bin, before-lyrah19.csv, selector-install-8dvsgkpw. Promote the existing Avatar/Druid magic effect to visible class type. Preserve all trigger conditions, including dragon-only healing. Type 10 for all three learned Strings tiers and order them ahead of Divine Body on the status page. No grant, loadout or save edits. Emulated 36 status selections across three overlay modes. In-game behavior untested.
