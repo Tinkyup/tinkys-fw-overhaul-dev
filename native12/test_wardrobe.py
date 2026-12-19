@@ -182,5 +182,17 @@ put(var+32,0x3205)
 setr(19,person);setr(24,0x224a000);setr(23,0x2259000)
 t.keys=[]
 run(0x7f03f8,0x7f03fc)
-assert t.keys==[fnv(k) for k in ('IID_衣装B_アガルタ系','特別衣装','IID_耳C_イヌ','獣耳装備','FWALT','FWT3')]
+assert t.keys==[fnv(k) for k in ('IID_衣装B_アガルタ系','特別衣装','IID_耳C_イヌ','獣耳装備')]
+for v in range(6):
+    for dress in range(5):
+        data=v+(dress<<8)
+        put(var+32,data);setr(0,var)
+        run(0x7f03a4,0x7f03a8)
+        assert get(8)==(1 if dress or v==1 else 2)
+        t.keys=[]
+        run(0x7f03f8,0x7f03fc)
+        if dress:
+            assert t.keys==[fnv('IID_衣装'+['A_ソレル系','B_アガルタ系','C_ハルハリ系','D_戦士系'][dress-1]),fnv('特別衣装')]
+        elif v==5:assert t.keys==[fnv('FWALT'),fnv('FWT3')]
+        assert readn(var+32)==data
 print(len(roster.rows),'roster entries, bidirectional indices, cosmetic filters, read/write and model keys passed')

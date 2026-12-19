@@ -15313,3 +15313,6 @@ Native only. Backup deliver195/native12/review-z8aqfr7o and before-redesign.csv.
 
 ## 2026-12-19 — Native 1.2 — Bertrand period arrows
 native12/wardrobe.py reads the logical pip and last index directly at 1814d70 before dispatch, bypassing optional shared remapping. test_wardrobe.py runs both native arrows, wraparound and virtual period writes with and without a simulated remap. Emulation passed. In-game untested. Backup review-79y2jwl3 + before-preview.csv under deliver195/native12. Rebuild via stage.py, relocate.py, verify.py and package.py, update.py then recompile.
+
+## 2026-12-19 — Native 1.2 — Special outfit priority
+native12/outfits.py and wardrobe.py select the class resolver path and suppress explicit period and FWALT overrides during an active dress without writing the underlying choice. test_wardrobe.py exercised four dresses plus none across six saved modes. Emulated tests passed, in-game untested. Same backup and native build order as Bertrand above.

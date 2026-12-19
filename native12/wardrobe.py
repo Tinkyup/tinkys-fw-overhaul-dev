@@ -171,4 +171,6 @@ def cosmetics():
             seq += [f'cmp w9,#{n}','b.ne {'+label+'}']+key('IID_'+group+s)+key('特別衣装' if shift==8 else '獣耳装備')+[
                 f'b {{CosDone{shift}}}',('L',label)]
         seq += [('L',f'CosDone{shift}'),'nop']
-    return seq+['ldrb w9,[sp,#16]']
+    # Do not also insert the personal period/alternate keys over a dress.
+    return seq+['ldr w8,[sp,#16]','ubfx w9,w8,#8,#3','sub w9,w9,#1',
+                'cmp w9,#4','and w9,w8,#255','csel w9,wzr,w9,lo']

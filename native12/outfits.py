@@ -24,7 +24,10 @@ def build_hooks(composed,reserved):
     # Native values 1/2 are class/personal. Treat 3-5 as personal, then
     # insert the part override using the original, unmodified saved value.
     code=[('L','Value'),'ldrb w8,[x0,#0x20]','adrp x9,0x22b3000','ldr x9,[x9,#0xbf0]',
-          'cbnz x9,{Unchanged}','cmp w8,#1','mov w9,#2',
+          'cbnz x9,{Unchanged}',
+          # A dress uses the class path to avoid personal body overrides.
+          'ldr w9,[x0,#32]','ubfx w9,w9,#8,#3','sub w9,w9,#1','cmp w9,#4',
+          'mov w9,#1','csel w8,w9,w8,lo','cmp w8,#1','mov w9,#2',
           'csel w8,w8,w9,eq',('L','Unchanged'),'b @0x7f03a8',('L','Legacy'),
           'adrp x9,0x22b3000','ldr x9,[x9,#0xbf0]','cbnz x9,{LegacyRead}',
           'ldr w8,[x0,#32]','cbz w8,{Ignore}','mov x0,x21','add x1,x22,#0x570',
