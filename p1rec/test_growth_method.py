@@ -6,7 +6,7 @@ sys.path.insert(0,str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packag
 from unicorn import *
 from unicorn.arm64_const import *
 emu=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
-emu.mem_map(0,0x2500000)
+emu.mem_map(0,0x2800000)
 wr=emu.mem_write
 def put(a,v,n=8):wr(a,v.to_bytes(n,'little'))
 def get(a,n=8):return int.from_bytes(emu.mem_read(a,n),'little')
@@ -26,6 +26,9 @@ handle=handles+70*40
 for a,v in [(menu+8,menu),(menu+0x150,menu),(0x2238620,handles),(handle,17),
             (0x220ab10,store),(store+48,store+80),(0x216af10,rng),(unit+448,12345)]:
     put(a,v)
+# Unicorn does not implement authenticated returns. Use plain RET in the test VM.
+put(0x719a38,0xd65f03c0,4)
+put(0x2280318,0)
 calls=[]
 def intercept(u,pc,*args):
     if pc==0x65cd00:
@@ -33,7 +36,10 @@ def intercept(u,pc,*args):
         x(0,val)
     elif pc==0x719980:
         assert x(0)==handle
-        put(val+32,x(1),4)
+        calls.append(pc)
+        return
+    elif pc==0x15915b0:
+        assert x(0)==menu and x(1)==1
     elif pc==0x9ec300:
         assert x(0)==70 and 1<=x(1)<=3
         x(0,val+x(1))
@@ -49,6 +55,7 @@ def run(start,end):
     calls.clear()
     emu.reg_write(UC_ARM64_REG_SP,0x24f0000)
     x(30,0x230f000)
+    emu.ctl_flush_tb()
     emu.emu_start(start,end,count=500)
     assert emu.reg_read(UC_ARM64_REG_PC)==end,(hex(start),hex(emu.reg_read(UC_ARM64_REG_PC)))
     assert emu.reg_read(UC_ARM64_REG_SP)==0x24f0000
@@ -64,8 +71,16 @@ for mode in [0,1,2,3,4,255]:
         assert x(0)==(1 if end==0x230f000 else 13)
     put(val+32,mode,4)
     x(22,70);x(1,mode)
-    run(0x1964424,0x19647d0)
-    assert x(23)==val+current
+    x(20,menu)
+    run(0x1964424,0x1964860)
+    assert x(26)==val+current and x(3)==0 and x(2)==0
+    put(x(26)+40,unit+current*64)
+    x(25,0x88888888)  # Native cost widget uses w25 for the label color.
+    run(0x1964b40,0x1964b50)
+    assert x(1)==unit+current*64
+    x(22,70)
+    run(0x1965990,0x1965a7c)
+    assert bytes(emu.mem_read(x(0),4))==f'{current}/3'.encode()+b'\0'
     x(0,55);x(8,store)
     run(0x6e26d0,{1:0x6e26ec,2:0x6e26d4,3:0x6e2710}[current])
     assert (x(0),x(8),x(23))==(55,store,current)
@@ -84,6 +99,12 @@ for mode in [0,1,2,3,4,255]:
             assert bytes(emu.mem_read(rng,16))==struct.pack('<4I',b,c,d,new)
         else:assert x(19)==12345 and not calls and bytes(emu.mem_read(rng,16))==state
 for kind in [1,68,69]:
+    put(menu+96,kind,1)
+    x(20,menu);x(22,kind)
+    run(0x1964b40,0x1964b50)
+    assert x(1)==0x1ae3d4d
+    run(0x1965990,0x1965994)
+    assert x(0)==kind
     for a in [0x19791f4,0x196c470,0x19716a8]:
         x(8,kind)
         run(a,a+4)

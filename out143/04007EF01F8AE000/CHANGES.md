@@ -15150,3 +15150,7 @@ combinations checked against the tables. Untested in game.
 - Run p1rec/growth_method.py and p1rec/growth_method_code.py after the enemy sliders, before package.sh. Backups and written.json in p1rec/bak_growthmethod, including retired FixedGrowths.
 - Reward kind 70 after Increased EXP. Free levels 1/2/3 select Fixed/Mixed/Random. Unset uses Mixed. Localized Achievement text in English and Simplified Chinese.
 - Branch at 0x6e26d0 selects the old fixed target or vanilla dispatch or native roll path. Random replaces the unit seed load at 0x8ce64c with a locked game RNG draw. No save rewrite. Untested in game.
+
+## Growth Method display fix
+- The Chinese modes appeared as identical squares in T_Num00 (Number.fcpx). Use T_Annotation (System.fcpx) for the localized mode and show 1/3, 2/3 or 3/3 in the key hint. Other kinds retain their original path.
+- Run p1rec/growth_method_code.py after the sliders, then package.sh. Previous IPS and record list in p1rec/bak_growthdisplay. New records in bak_growthmethod/written.json. Untested in game.
