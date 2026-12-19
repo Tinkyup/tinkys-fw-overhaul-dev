@@ -4,8 +4,10 @@ import test_outfits as t
 from audit_accents import coverage
 import argparse
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--kalla-model',type=Path,help='Validate an offline body against the staged materials')
-study=parser.parse_args().kalla_model
+models=parser.add_mutually_exclusive_group()
+models.add_argument('--kalla-model',type=Path,help='Validate an offline body against the staged materials')
+models.add_argument('--models',type=Path,help='Validate a directory of all three offline bodies')
+study=parser.parse_args()
 out=work/(work/'latest.txt').read_text().strip()
 blob=(out/'Candidates/Divine Glow Follows Colors.ips.disabled').read_bytes()
 for i in range(5,len(blob)-4,10):
@@ -30,7 +32,9 @@ for k,_,pid,w,bone in looks:
     for mode in (True,False):
         tint(body(k),mode,rgb)
         tint('CD_0'+k[1:],mode,[1]*3)
-    model=study if k=='x07' and study else out/'Mods'/path(k,'bfres')
+    model=out/'Mods'/path(k,'bfres')
+    if study.models:model=study.models/model.name
+    elif k=='x07' and study.kalla_model:model=study.kalla_model
     d=decode(model.read_bytes())
     m=decode((out/'Mods'/path(k,'matb')).read_bytes())
     assert B.matb_build(B.matb_parse(m[:-56]))==m[:-56]
