@@ -77,6 +77,138 @@ def livery(k,b,c):
         dye(bib*(gem<3),'95d5ff')
     b[:,:,:3]=rgb.clip(0,255).astype('uint8')
 
+def embroidery(k,tag,fabric):
+    """Matching painted, metal and emissive threads on the fitted panels."""
+    for j,(x0,y0,x1,y1) in enumerate(armour.cloth[k]):
+        # Pad every island before generating mip levels.
+        region=fabric[4*y0-12:4*y1+12,4*x0-12:4*x1+12]
+        v,u=np.indices(region.shape[:2],dtype='f')
+        u=2*np.clip((u-12)/(4*(x1-x0)),0,1)-1
+        v=np.clip((v-12)/(4*(y1-y0)),0,1)
+        if tag==b'NM':
+            region[:]=128
+            continue
+        a=abs(u)
+        rgb=np.empty_like(region)
+        def paint(mask,color,metal=False,em=0):
+            if tag==b'BC':value=[*bytes.fromhex(color),255]
+            elif tag==b'MU':value=[155,95,250,255] if metal else [0,158,255,255]
+            elif tag==b'EM':value=[em,em,em,255]
+            else:raise ValueError(tag)
+            rgb[mask]=value
+        def gilt(mask):paint(mask,'efbd69',True)
+        if k=='x04':
+            paint(...,'223657' if not j else '681f32')
+            if not j:
+                # Solar rosette and swaying lines follow the diagonal hem.
+                wave=v+.075*np.cos(4*u)
+                paint(wave>.64,'152542')
+                paint((wave>.67)&(wave<.76),'87363a')
+                gilt((abs(wave-.66)<.009)|(abs(wave-.77)<.013))
+                gilt(abs(wave-.855+.038*np.cos(12*np.pi*u))<.009)
+                h=(u-.16)*1.4
+                t=(v-.468)*2.18+.42*h
+                r=np.hypot(h,t)
+                angle=np.arctan2(t,h)
+                gilt((abs(r-(.236-.095*abs(np.sin(4*angle))))<.012)&(r>.129))
+                gilt((abs(r-.123)<.01)|(abs(r-.067)<.008))
+                gilt((abs(np.sin(4*angle))<.17)&(r<.2)&(r>.126))
+                paint(r<.045,'ffa449',True,130)
+                gilt(v>.958)
+            else:
+                paint(a>.62,'253853')
+                gilt((a>.88)|(abs(a-.61)<.046))
+                diamond=a+.96*abs(((v*4)%1)-.5)
+                gilt(abs(diamond-.48)<.046)
+                paint(diamond<.17,'ff8d4f',True,85)
+        elif k=='x06':
+            paint(...,'462740')
+            if not j:
+                # Echo the paired golden Vs of the hood and mantle.
+                paint(a>.68,'ede5d3')
+                gilt((a>.93)|(abs(a-.68)<.044)|(v>.974))
+                gilt((abs(v+.18*a-.38)<.018)|(abs(v+.18*a-.95)<.017))
+                h=u*.225
+                t=v-.608
+                r=np.hypot(h,t)
+                gilt((abs(r-.16)<.008)|(abs(r-.144)<.004))
+                gilt(abs(abs(h)+.64*abs(t)-.094)<.009)
+                paint(abs(h)+.64*abs(t)<.066,'46619d')
+                paint(abs(h)+.64*abs(t)<.031,'9ee0ed',True,80)
+                gilt((abs(abs(t)-.13-.57*abs(h))<.006)&(a<.68))
+                gilt((abs(abs(t)-.21-.30*abs(h))<.006)&(a<.68))
+                gilt((a<.035)&(abs(t)>.196))
+            else:
+                paint(a>.78,'f6edd9')
+                gilt((a>.94)|(abs(a-.78)<.034)|(v>.932)|(v<.056))
+                line=v+.21*a
+                gilt((abs(line-.35)<.026)|(abs(line-.78)<.019))
+                h=a+abs(v-.54)*.93
+                gilt(h<.235)
+                paint(h<.17,'46619d')
+                paint(h<.085,'9ee0ed',True,100)
+        else:
+            paint(...,'193c47')
+            phase=14*np.pi*u
+            scallop=v-.16*np.cos(phase)
+            paint(scallop>.42,'306467')
+            paint(scallop>.52,'3f8480')
+            paint(scallop>.65,'59998e')
+            gilt((abs(scallop-.52)<.018)|(v>.969)|(v<.045))
+            leaf=((7*u+.5)%1-.5)
+            gilt((abs(leaf)<.016)&(v>.45))
+            h=leaf*4.9
+            t=(.49-v)*7
+            heart=(h*h+t*t-1)**3-h*h*t**3
+            paint(heart<0,'d06386')
+            paint((heart<0)&(heart>-.25),'ee9faf',True,48)
+        if tag==b'BC':
+            light=.925+.063*np.cos(u*12.57)+.038*np.cos(u*31.4+v*3.1)
+            rgb[:,:,:3]=np.clip(rgb[:,:,:3]*light[:,:,None],0,255)
+        region[:]=rgb
+
+def mantle(k,original):
+    # Back-facing islands only. Keep the existing weave, shadows and lining.
+    if k=='x07':
+        # Pick out the existing raised cross-laces between the necklace
+        # and the chest flower. Taper to teal where the braids pass over.
+        for lo,hi,center in [(19.6,23.3,356),(32.7,36.3,356),
+                             (16.5,19.2,362),(29.5,32.3,362)]:
+            strip=original[round(4*lo):round(4*hi),4*(center-23):4*(center+23),:3]
+            v,u=np.mgrid[-1:1:complex(len(strip)), -1:1:complex(strip.shape[1])]
+            edge=np.clip((.93-abs(u))*4,0,1)[...,None]
+            gold=np.array([247,194,113])*(.78+.22*np.cos(v*np.pi))[...,None]
+            strip[:]=strip*(1-edge)+edge*gold
+        return
+    b=original[:,:,:3]
+    y,x=np.ogrid[:2048,:2048]
+    x=x.astype('f')/4
+    y=y.astype('f')/4
+    if k=='x04':
+        # Repeat the pendant as a rayed disk inside the indigo V.
+        u=1.269*(x-138)-.146*(y-125)
+        v=y-125-.2504*(x-138)
+        r=np.hypot(u,v)
+        # Use the personal medallion's engraved rays on the final drape.
+        disk=r<29
+        b[disk]=b[((351+v[disk]*1.26)*4).astype(int),((237+u[disk]*1.26)*4).astype(int)]
+        b[abs(r-31)<.65]=[222,164,82]
+        b[(abs(u)<.85)&(r>31)&(r<45)]=[226,164,86]
+        b[(abs(u)+abs(abs(v)-45)<3)]=[245,199,109]
+    else:
+        # A double arch frames the long personal stripe, carrying the
+        # Eternal's paired arcs across the shortened white cloak.
+        u=abs(x-118)
+        r=np.hypot(u,(y-258)*.68)
+        panel=(y>168)&(y<352)&(u<78)
+        stroke=panel&((abs(r-51)<2.6)|(abs(r-59)<1.4))
+        b[stroke]=[194,145,71]
+        b[panel&(r>53)&(r<58)]=[78,47,78]
+        drop=abs(u-55)+abs(y-258)*.67
+        b[drop<13]=[218,170,99]
+        b[drop<9]=[77,43,75]
+        b[drop<5]=[83,136,183]
+
 def atlas(d,other,k,a):
     def parse(raw):
         _,p,n=B.bfres_bntx(raw)
@@ -99,8 +231,10 @@ def atlas(d,other,k,a):
                 t.data=B.put_level_blocks(t.data,t,lv,np.broadcast_to(np.array([252,253]+[255]*6+[0]*6+[255,255],'u1'),(H,W,16)))
             continue
         original=top(t)
+        if tag==b'BC':mantle(k,original)
         if tag==b'EM':original[:,:,:3]=0
         extra=coat if tag==b'BC' else top(donor[tag])
+        embroidery(k,tag,extra)
         assert original.shape==extra.shape==(2048,2048,4)
         im=Image.fromarray(np.vstack((original,extra)))
         for lv in range(t.mips):

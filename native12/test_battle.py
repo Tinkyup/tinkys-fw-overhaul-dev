@@ -39,9 +39,31 @@ for k,_,pid,w,bone in looks:
     lit=(coverage(d,tx.w,tx.h,'Mat_Dress')&(glow>20)).sum()
     assert lit>100
     v=armour.vert(d,1)
+    weights=v[:,:16].view('<f4')
+    assert np.isfinite(armour.coords(v)).all() and np.isfinite(armour.uv(v)).all()
+    assert np.allclose(weights.sum(1),1,atol=.01)
+    assert (v[:,36:40][weights>0]<len(armour.slots(d))).all()
+    triangles=1792 if k=='x07' else 3200
+    reference=None
     for j in range(5):
         q=B.Q(d,armour.sh(d,1)+24)+56*j
         idx=np.frombuffer(d,'<u2',B.I(d,q+44),armour.pool(d)+B.I(d,q+32)).astype('i4')+B.I(d,q+48)
         assert max(idx)<len(v) and B.I(d,B.Q(d,q)+4)==len(idx)
         assert B.I(d,B.Q(d,q+24))==2*len(idx)
+        panel=idx[-triangles*3:].reshape(-1,3)
+        assert np.all(armour.uv(v)[panel,1]>.5)
+        if reference is None:
+            reference=v[panel]
+            a,b,c=armour.coords(v)[panel].transpose(1,0,2)
+            normal=np.cross(b-a,c-a)
+            assert np.all(np.linalg.norm(normal,axis=1)>1e-9)
+            def unpack(offset):
+                raw=v[:,offset:offset+4].copy().view('<u4').ravel()
+                return (((raw[:,None]>>np.array([0,10,20]))+512)%1024-512)/511.
+            n,tan=unpack(28)[panel],unpack(32)[panel]
+            assert np.all((n*normal[:,None,:]).sum(2)>0)
+            for axis in [n,tan]:
+                assert np.allclose(np.linalg.norm(axis,axis=2),1,atol=.002)
+            assert np.max(np.abs((n*tan).sum(2)))<.004
+        assert np.array_equal(reference,v[panel])
     print(k,w,rgb,lit,'lit texels, both string layouts and 5 LODs passed')

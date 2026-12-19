@@ -25,11 +25,61 @@ def vert(d,i):
 def coords(buf):return buf[:,16:28].view('<f4')
 def uv(buf):return buf[:,40:44].view('<f2')
 
+def pack_axis(vec,sign):
+    bits=np.rint(vec*511).astype(np.int32)&1023
+    word=bits[:,0]|bits[:,1]<<10|bits[:,2]<<20
+    return (word.astype('<u4')|np.asarray(sign,'<u4')<<30).view('u1').reshape(-1,4)
+
+def refit_frames(buf,old,faces):
+    # Rotate each authored tangent frame with its area-weighted one-ring.
+    # Preserve normal splits, tangent handedness and the original engraving.
+    def directions(p):
+        a,b,c=p[faces].transpose(1,0,2).astype(float)
+        total=np.zeros_like(p,dtype=float)
+        n=np.cross(b-a,c-a)
+        for col in faces.T:np.add.at(total,col,n)
+        return total/np.linalg.norm(total,axis=1,keepdims=True).clip(1e-15)
+    before,after=directions(old),directions(coords(buf))
+    axis=np.cross(before,after)
+    dot=(before*after).sum(1)
+    changed=(np.linalg.norm(axis,axis=1)>1e-5)&(dot>-.999999)
+    z=axis[changed]
+    for i in (28,32):
+        raw=buf[changed,i:i+4].copy().view('<u4').ravel()
+        v=(((raw[:,None]>>np.array([0,10,20]))+512)%1024-512)/511.
+        w=np.cross(z,v)
+        out=v+w+np.cross(z,w)/(1+dot[changed,None])
+        buf[changed,i:i+4]=pack_axis(out.clip(-1,1),raw>>30)
+
+def hip_fit(x,y,z):
+    # Ease the waist in at the sides and keep the depth over the train.
+    f=np.clip((y-.68)/.10,0,1)*np.clip((1.028-y)/.10,0,1)
+    return x*(1-.14*f),y,z+.15*f*(z+.016)
+
+def train_weights(d,buf):
+    # Sample at matching height and angle on the inner wrap. A plain
+    # nearest vertex can be several rings lower on the flared outer skirt.
+    train=vert(d,3)
+    q=coords(buf).copy()
+    a=q[:,[0,2]]+[0,.019]
+    a/=np.linalg.norm(a,axis=1,keepdims=True).clip(.1)
+    f=np.clip((q[:,1:2]-.58)/.15,0,1)
+    q[:,[0,2]]+=f*(a*[.17,.12]+[0,-.019]-q[:,[0,2]])
+    dist,near=cKDTree(coords(train)).query(q,k=14)
+    scores=np.zeros((len(buf),len(slots(d))))
+    np.add.at(scores,(np.arange(len(buf))[:,None,None],train[:,36:40][near]),
+              train[:,:16].view('<f4')[near]/(.01+dist[:,:,None])**2)
+    best=np.argsort(-scores,axis=1)[:,:4]
+    mass=np.take_along_axis(scores,best,1)
+    buf[:,36:40]=best
+    buf[:,:16].view('<f4')[:]=mass/mass.sum(1,keepdims=True)
+    return buf
+
 def armour(k,d,donor):
     # Label connected pieces by first sorted position on the locked donor.
     # Keep each complete shell, no open triangle cuts through decorative edges.
     ids={'x04':[4,343,123,6586,1561,1200,6619,6923,1277,6560,1689,1680,6313],
-         'x07':[3,1956,2742,6499,40,9975,1362,6911,3812,4862],
+         'x07':[3,2742,6499,4862],
          'x06':[419,4182,4676,316,341,5025,4678,412,117,6447,108,6269,35,6932]}
     shoes={'x04':[5766,2955,6396,3195,4150,5929,4045,6334],
            'x07':[2490,5725,5827,3702,2629,6763],
@@ -42,6 +92,12 @@ def armour(k,d,donor):
     group=parts(p,t)
     assert set(ids[k])<=set(group)
     selected=np.isin(group,ids[k])
+    if k=='x07':
+        # Hidden closure across the class skirt goes straight through the
+        # waist on an open wrap. Remove the cap, retaining its perimeter.
+        cap=(group==3)&(p[t,1].max(1)>.85)&(p[t,1].max(1)<.87)
+        assert cap.sum()==23
+        selected &= ~cap
     used,idx=np.unique(t[selected],return_inverse=True)
     patch=vert(donor,i)[used].copy()
     assert np.allclose(coords(patch),p[used]) and np.allclose(uv(patch),tex[used])
@@ -62,18 +118,29 @@ def armour(k,d,donor):
         xyz[hip,0]*=1.09;xyz[hip,2]*=1.15
         xyz[hip,1]+=.035
     elif k=='x07':
-        # Short graduated fan over the long wrap. Raise the front to keep
-        # the pink embroidered diagonal visible. Leave the back train long.
+        # The personal wrap already has a belt and side feathers. Drape
+        # just the open fan outside its hip section, with the train inside.
         fan=g==3
-        xyz[fan,0]*=.82
-        xyz[fan,1]+=.10*np.clip((y[fan]-.40)/.39,0,1)
-        xyz[fan,1]+=((.94-y)*(.21+.31*np.clip((z+.38)/.58,0,1)))[fan]
-        xyz[fan,2]*=.94
-        xyz[fan,2]*=1-.29*np.clip((y[fan]-.52)/.36,0,1)
+        u,v=x[fan],z[fan]+.016
+        drop=.94-y[fan]
+        r=np.hypot(u/.221,v/.171)
+        # Keep relief between the overlapping blade edges. Projecting
+        # everything to the same cylinder causes coincident faces.
+        scale=np.maximum(.82,.28+(.897+.53*drop)/r)
+        xyz[fan,0]=u*scale
+        xyz[fan,2]=v*scale-.019
+        xyz[fan,1]=.887-drop*(.71-.30*np.clip((v+.39)/.65,0,1))
+        xyz[fan]=np.column_stack(hip_fit(*xyz[fan].T))
         jewel=g==2742
-        xyz[jewel,2]+=.022
-        xyz[g==6499,1]+=.035
-        xyz[g==6499,2]+=.024
+        # Bow the chest ornament around the lower edge of the bodice.
+        # The two braids sweep inwards above the top points.
+        xyz[jewel,0]*=.68
+        h=1.18+(y[jewel]-1.288)*.51
+        xyz[jewel,1]=h
+        xyz[jewel,2]=(.114+.27*(z[jewel]-.10)-.018*(xyz[jewel,0]/.09)**2
+                      +.038*np.clip((h-1.141)/.05,0,1)+.22*(h-1.125))
+        shoulder=g==6499
+        xyz[shoulder]=(xyz[shoulder]-[.177,1.345,-.024])*[.93,.94,.89]+[.343,1.392,.014]
     else:
         # Seat the clasps beyond the stole and widen the outer epaulettes.
         shoulder=y>1.2
@@ -83,6 +150,10 @@ def armour(k,d,donor):
         hip=(y>.65)&~shoulder
         xyz[hip,2]*=1.22
         xyz[hip,0]*=1.10
+        # Rest the arm guards on the close-cut sleeve.
+        arm=np.isin(g,[35,6932])
+        xyz[arm,1]-=.047
+        xyz[arm,0]*=.974
     shoe=np.isin(g,shoes[k])
     if k=='x04':
         strap=shoe&~np.isin(g,[5766,2955])
@@ -117,26 +188,47 @@ def armour(k,d,donor):
     if k=='x07':
         # Interpolate on the actual personal train. Matching vertices at UV
         # seams get identical weights. Mix matching joints before truncation.
-        train=vert(d,3)
-        fan=np.flatnonzero(g==3)
-        distance,nearest=cKDTree(coords(train)).query(xyz[fan],k=10)
-        weights=1/(.002+distance)**2
-        score=np.zeros((len(fan),len(host)))
-        np.add.at(score,(np.arange(len(fan))[:,None,None],train[:,36:40][nearest]),
-                  train[:,:16].view('<f4')[nearest]*weights[:,:,None])
-        best=np.argsort(-score,axis=1)[:,:4]
-        mass=np.take_along_axis(score,best,1)
-        inds[fan]=best
-        wt[fan]=mass/mass.sum(1,keepdims=True)
+        patch[fan]=train_weights(d,patch[fan])
+        # Sweep the outer edge around the long plait in the 312 bow idle.
+        # Keep the weight sample on the unflared ring.
+        q=(xyz[fan]-[.199,.815,.096])/[.095,.085,.115]
+        xyz[fan]+=np.exp(-(q*q).sum(1))[:,None]*[.035,0,-.015]
+        # The chest flower spans three moving sections of the torso.
+        # Follow the local blend on the bodice and skin, including the tip.
+        src=np.vstack([orig,vert(d,0)])
+        dist,ii=cKDTree(coords(src)).query(xyz[jewel],k=10)
+        mix=np.zeros((jewel.sum(),len(host)))
+        np.add.at(mix,(np.arange(jewel.sum())[:,None,None],src[:,36:40][ii]),
+                  src[:,:16].view('<f4')[ii]/(.007+dist[:,:,None])**2)
+        best=np.argsort(-mix,axis=1)[:,:4]
+        mass=np.take_along_axis(mix,best,1)
+        inds[jewel]=best
+        wt[jewel]=mass/mass.sum(1,keepdims=True)
+        # Arch the upper petals over the moving edge of the crossed laces.
+        xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
     assert np.allclose(wt.sum(1),1,atol=.01)
+    refit_frames(patch,p[used],idx.reshape(-1,3))
     uv(patch)[:,1]=.5+.5*uv(patch)[:,1]
     return patch,idx.reshape(-1,3)
+
+def panels(p,t,tex):
+    # Classify lower-detail vertices by both position and atlas island.
+    # The front vestments and mantle overlap at their attachment points.
+    ids=np.zeros(len(p),int)
+    ids[t]=parts(p,t)[:,None]
+    ref=np.unique(t)
+    q=np.c_[p,tex*1.5]
+    missing=np.setdiff1d(np.arange(len(p)),ref)
+    ids[missing]=ids[ref[cKDTree(q[ref]).query(q[missing])[1]]]
+    return ids
 
 def tailor(k,d):
     # Seat the foot inside the shoe while leaving the ankle joint and
     # toe animation intact. Blade sandals are open, Apsaras heels rise at the back.
-    foot=coords(vert(d,0))
-    x,y,z=foot.T.copy()
+    feet=vert(d,0)
+    foot=coords(feet)
+    before=foot.copy()
+    x,y,z=before.T
     w=np.clip((.145-y)/.094,0,1)
     if k=='x04':
         foot[:,1]+=(.019-.17*y)*w
@@ -151,27 +243,153 @@ def tailor(k,d):
         foot[:,0]-=.41*(x-np.sign(x)*.105)*w
         foot[:,1]+=.028*np.clip((.105-y)/.085,0,1)
         foot[:,2]*=1-.29*w
-    for i,(name,p,_,t,a) in enumerate(bfres_shapes(d)):
+        foot[:,2]+=.026*w*np.clip(-z/.055,0,1)
+    def frames(i,buf,prior):
+        mesh=Q(d,sh(d,i)+24)
+        lod=[]
+        for j in range(5):
+            m=mesh+j*56
+            assert I(d,m+40)==1
+            f=np.frombuffer(d,'<u2',I(d,m+44),pool(d)+I(d,m+32))
+            lod.append(f.astype(int).reshape(-1,3)+I(d,m+48))
+        refit_frames(buf,prior,np.vstack(lod))
+    frames(0,feet,before)
+    for i,(name,p,tex,t,a) in enumerate(bfres_shapes(d)):
         if not name.endswith('__Mat_Dress') or name.startswith('Shadow'):continue
         buf=vert(d,i)
         assert np.allclose(coords(buf),p)
+        g=panels(p,t,tex) if k!='x07' else None
         uv(buf)[:,1]*=.5
-        x,y,z=p.T
+        x,y,z=p.copy().T
         # Cut the cape on the weapon side and reveal the class hip plates.
         xyz=coords(buf)
+        if k=='x07' and i==1:
+            # Gather the long side sprays above the fan. Keep the central
+            # embroidery, anklets and the independent white train in place.
+            side=np.clip((abs(x)-.15)/.055,0,1)
+            xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
+        if k=='x04' and i==1:
+            # Sweep the mantle away from the arm blade. Its short edge
+            # continues the diagonal across the new indigo overskirt.
+            w=(g==1)*np.clip((1.36-y)/1.12,0,1)
+            xyz[:,1]+=w*(.39-.38*x+.10*abs(x))
+            xyz[:,0]+=w*(.105-.42*x)
+            xyz[:,2]*=1-.21*w
+            w=(g==756)*np.clip((.91-y)/.58,0,1)
+            xyz[:,1]+=w*(.105-.21*x)
+            xyz[:,0]*=1-.13*w
+            xyz[g==1960,2]+=.023
+            tabs=np.isin(g,[875,1403,2142,2648,3122])
+            xyz[:,2]+=tabs*.066*np.clip((1.03-y)/.111,0,1)
         if k=='x06':
-            w=np.clip((1.48-y)/.44,0,1)*np.clip((abs(x)-.15)/.15,0,1)
-            xyz[:,0]*=1-w*.20*np.clip((1.18-y)/.32,0,1)
-            xyz[:,1]+=.22*w*np.clip((1.04-y)/.4,0,1)
+            # The central gold stripe shares the mantle's cut, including
+            # its depth. Side points lift higher to frame the greaves.
+            back=(g==843) if i==1 else (g==0)
+            w=back*np.clip((1.29-y)/1.24,0,1)
+            xyz[:,1]+=w*(.395+.48*abs(x))
+            xyz[:,0]*=1-.24*w
+            xyz[:,2]*=1-.32*w
             if i==1:
-                # Border of the two hanging stole ends.
-                w=np.clip((z-.13)/.045,0,1)*np.clip((1.29-y)/.57,0,1)
-                xyz[:,1]+=.16*w
+                w=(g==278)*np.clip((.94-y)/.70,0,1)
+                xyz[:,1]+=w*(.13+.57*abs(x))
+                xyz[:,0]*=1-.15*w
+                w=(g==2)*np.clip((1.22-y)/.61,0,1)
+                xyz[:,1]+=.23*w*np.clip((.39-abs(x))/.13,0,1)
+                # Close the bell around each arm.
+                arm=w*np.clip((abs(x)-.34)/.16,0,1)
+                xyz[:,2]+=(.005-z)*.61*arm
+                xyz[:,1]+=(1.64-.91*abs(x)-y)*.73*arm
+        frames(i,buf,np.column_stack([x,y,z]))
+
+# Unoccupied regions of the donor atlases, in 512-unit coordinates.
+cloth={'x04':[(10,99,286,272),(303,99,447,272)],
+       'x06':[(8,8,88,338),(99,8,181,134)],
+       'x07':[(8,12,305,105)]}
+
+def drape(k,d,raw,patch,add):
+    """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
+    host=slots(d)
+    def panel(box,p,anchor):
+        nonlocal patch,add
+        nr,nc=p.shape[:2]
+        v,u=np.mgrid[0:1:nr*1j,0:1:nc*1j]
+        x0,y0,x1,y1=box
+        buf=np.zeros((nr*nc,48),'u1')
+        coords(buf)[:]=p.reshape(-1,3)
+        uv(buf)[:]=np.c_[((x0+u*(x1-x0))/512).ravel(),(.5+(y0+v*(y1-y0))/1024).ravel()]
+        buf[:,44:]=[128,128,0,255]
+        def unit(q):return q/np.linalg.norm(q,axis=2,keepdims=True)
+        down,across=np.gradient(p,axis=(0,1))
+        if anchor=='belt':
+            across[:,0]=across[:,-1]=(across[:,0]+across[:,-1])*.5
+        buf[:,28:32]=pack_axis(unit(np.cross(down,across)).reshape(-1,3),1)
+        buf[:,32:36]=pack_axis(unit(across).reshape(-1,3),3)
+        wt=buf[:,:16].view('<f4')
+        if anchor=='belt':
+            train_weights(raw,buf)
+        else:
+            # Blend neighbouring weights on the corresponding underlying
+            # surface. Exclude loose chains, sleeve ends and cloak.
+            source=vert(d,0 if anchor=='chest' else 1)
+            if anchor=='skirt':
+                _,pos,tex,t,_=bfres_shapes(raw)[1]
+                group=panels(pos,t,tex)
+                source=source[group==(756 if k=='x04' else 278)]
+            dist,ii=cKDTree(coords(source)).query(coords(buf),k=12)
+            mix=np.zeros((len(buf),len(host)))
+            np.add.at(mix,(np.arange(len(buf))[:,None,None],source[:,36:40][ii]),
+                      source[:,:16].view('<f4')[ii]/(.035+dist[:,:,None])**2)
+            best=np.argsort(-mix,axis=1)[:,:4]
+            mass=np.take_along_axis(mix,best,1)
+            buf[:,36:40]=best
+            wt[:]=mass/mass.sum(1,keepdims=True)
+        a=np.arange(len(buf)).reshape(nr,nc)[:-1,:-1].ravel()+len(patch)
+        add=np.vstack([add,np.c_[a,a+nc,a+1],np.c_[a+1,a+nc,a+nc+1]])
+        patch=np.vstack([patch,buf])
+    v,u=np.mgrid[0:1:21j,-1:1:41j]
+    if k=='x04':
+        # Side-tied Blade wrap with a raised sword-side corner.
+        theta=1.36*u-.22-.17*np.maximum(u,0)**8*v
+        x=(.234+.034*v)*np.sin(theta)
+        y=.944-v*(.36+.158*u+.065*np.cos(2.5*u)-.138*u**8)-.024*np.cos(theta)
+        z=(.207+.022*v+.004*np.sin(5*theta))*np.cos(theta)-.014
+        z+=.012*np.sin(np.pi*v)*np.cos(4*theta)
+        panel(cloth[k][0],np.dstack([x,y,z]),'skirt')
+        # Curved bandolier, tucked beneath the sun pendant and sash.
+        x=-.165+.288*v+.064*u
+        y=1.493-.343*v+.042*u
+        z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
+        panel(cloth[k][1],np.dstack([x,y,z]),'chest')
+    elif k=='x06':
+        # Hammer-shaped tabard between the two plaques, diamond tip
+        # aligned with the personal robe and the clasp above.
+        x=u*(.079+.033*v+.018*np.cos(2*np.pi*v))
+        y=.94-v*(.546-.105*abs(u))
+        z=.113+.062*np.clip(3*v-.16,0,1)-.014*u*u+.004*np.cos(3*np.pi*u)
+        panel(cloth[k][0],np.dstack([x,y,z]),'skirt')
+        x=u*(.18-.07*v)
+        y=1.469-.278*v-(.079+.018*v)*(1-abs(u))
+        z=.174-.057*u*u+.013*(1-v)-.012*v
+        panel(cloth[k][1],np.dstack([x,y,z]),'chest')
+    else:
+        v,u=np.mgrid[0:1:9j,-1:1:113j]
+        theta=np.pi*u
+        petal=np.cos(14*theta)
+        r=v*(1.26-.26*v)
+        x=(.167+.101*r)*np.sin(theta)
+        y=1.007-.149*v-.018*v*petal
+        z=(.133+.081*r)*np.cos(theta)-.012
+        x,y,z=hip_fit(x,y,z)
+        # Follow the fan's flare without raising the scallop into the braid.
+        x+=.003*np.exp(-((x-.21)/.075)**2-((z-.04)/.08)**2)*v
+        panel(cloth[k][0],np.dstack([x,y,z]),'belt')
+    return patch,add
 
 def combine(k,raw,donor):
     d=bytearray(raw)
     patch,add=armour(k,d,donor)
     tailor(k,d)
+    patch,add=drape(k,d,raw,patch,add)
     r,s=bfres_check(d)
     _,base,n,_,_=s[1]
     assert len(s)==5 and base==pool(d) and base+n==s[2][1]
