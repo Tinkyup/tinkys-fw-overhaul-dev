@@ -69,6 +69,12 @@ def redundant_growth(raw,y,branch,edge):
 def operands(data,alloc,x,y):
     from pages import page
     result={}
+    # In 1.2 the growth routine carries Unit* in x28. x19 is a
+    # temporary buffer, including during world-map roster generation.
+    assert y[0x6d6e98//4]==0xaa0003fc
+    for p in (0x1114d10,0x11165ac):
+        assert data[p]==0xf940c660
+        result[p]=0xf940c780  # ldr x0,[x28,#0x188]
     # The 1.2 status page shifted its unit and personal slots by 32 bytes.
     for p in [0x76776c,0xd3c014,0xd3c52c,0xd655ac,0x1502724,0x150f3a8,0x15140f8,0x1515ae4]:
         w=data[p]
