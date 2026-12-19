@@ -651,15 +651,30 @@ _STATE = [('L','STATE'), 'stp x29,x30,[sp,#-0x30]!', 'mov x29,sp',
           'eor x0,x0,x9', 'mul x0,x0,x8', 'ldr w9,[sp,#0x20]', 'eor x0,x0,x9',
           'stp x0,xzr,[sp,#0x10]', 'adrp x8,0x220a000', 'ldr x8,[x8,#0xb10]',
           'cbz x8,{STnil}', 'ldr x0,[x8,#0x30]', 'cbz x0,{STnil}',
-          'add x1,sp,#0x10', 'bl @0x65cd00', 'b {STret}',
+          'add x1,sp,#0x10', 'bl @0x65cd00', 'ldr w1,[sp,#0x10]', 'b {STret}',
           ('L','STnil'), 'mov x0,xzr', ('L','STret'), 'ldp x29,x30,[sp],#0x30', 'ret']
 def attack_item(row, tmp, skip):
     # Item kind 0..7 and purpose 1, from Item.bin.
     return [f'ldrh {tmp},[{row},#0x48]', f'sub {tmp},{tmp},#0x100',
             f'cmp {tmp},#7', 'b.hi {' + skip + '}']
+# A snapshot can retain the native consecutive-hit status without PID_D.
+# Mirror four recent confirmations by PID_D hash in the page tail between
+# repair and G. Never keep a unit pointer. Prefer complete native history.
+assert G == 0x22b3e40
+_PAIR = [('L','PairRead'),'stp x29,x30,[sp,#-16]!','mov w1,#68','bl {STATE}',
+         'ldp x29,x30,[sp],#16','cbz x0,{PairMiss}','ldr w8,[x0,#0x20]',
+         'lsr w10,w8,#17','cbz w10,{PairFind}','lsl w10,w8,#20','cbnz w10,{PairOk}',
+         ('L','PairFind'),'adrp x10,0x22b3000','add x10,x10,#0xe20','mov w11,#4',
+         ('L','PairLoop'),'ldp w12,w8,[x10],#8','cmp w12,w1','b.eq {PairOk}',
+         'subs w11,w11,#1','b.ne {PairLoop}',('L','PairMiss'),'mov w8,wzr',
+         ('L','PairOk'),'mov w0,w8','ret',
+         ('L','PairSave'),'str w19,[x0,#0x20]','lsr w8,w19,#17','cbz w8,{PairEnd}',
+         'adrp x10,0x22b3000','add x10,x10,#0xe20','mov w11,#4','mov w8,w19',
+         ('L','PairPush'),'ldp w12,w13,[x10]','stp w1,w8,[x10],#8','cmp w12,w1','b.eq {PairEnd}',
+         'mov w1,w12','mov w8,w13','subs w11,w11,#1','b.ne {PairPush}',('L','PairEnd'),'ret']
 _DPI = [('L','DPI'), 'stp x9,x30,[sp,#-0x10]!', 'mov x0,x21', 'mov w1,#68',
-        'bl {STATE}', 'ldp x9,x30,[sp],#0x10', 'mov w10,#30', 'cbz x0,{QPr}',
-        'ldr w15,[x0,#0x20]', 'lsr w11,w15,#17','cbz w11,{QPr}',
+        'bl {PairRead}', 'ldp x9,x30,[sp],#0x10', 'mov w10,#30', 'cbz x0,{QPr}',
+        'mov w15,w0', 'lsr w11,w15,#17','cbz w11,{QPr}',
         'ubfx w15,w15,#0,#12', 'cbz w15,{QPr}', 'add x13,x21,#0x33c', 'mov w12,#0',
         ('L','QPs'), 'ldrh w11,[x13]', 'cmp w11,w15', 'b.ne {QPn}', 'ldr x14,[x9,x11,lsl #3]', 'cbz x14,{QPn}',
         *attack_item('x14','w17','QPn'), *_LEFT('x13','x14','QPn'), 'mov w10,w12','ret',
@@ -968,7 +983,7 @@ _FORECAST = [('L','PREVIEW'), 'stp x29,x30,[sp,#-0x160]!', 'mov x29,sp',
     ('L','DDv'),'ldr w0,[sp,#0x15c]'] + _FREST + ['b @0x1868334']
 # DWF bit 1 = primary spell, bit 2 = secondary weapon. The battle
 # look contains the follow-up spell. Preserve the primary effect separately.
-DPB = far(_DPI + _STATE + _ROUTE + _FORECAST + [
+DPB = far(_DPI + _PAIR + _STATE + _ROUTE + _FORECAST + [
            ('L','DFH'),'stp x9,x30,[sp,#-0x10]!','cbz w23,{DFnone}',
            *second_item('DFnone'),'mov w11,#1',*attack_magic('x14','w12','DFweapon'),'b {DFbase}',
            ('L','DFweapon'),'ldrb w8,[x14,#0x48]','adrp x9,%#x' % GP,'strb w8,[x9,#0xd11]','mov w11,#5',('L','DFbase'),'bl {DFR}','cbz x10,{DFnone}',
@@ -1231,9 +1246,9 @@ place_small([('L','DStatus'),'add x8,x0,#0x550',
 place_small([('L','DWLOCK'),'cbz w8,{DLstore}'] + _P + [
     'mov x19,x0','ldr x20,[x19,#0x58]','cbz x20,{DLyes}'] + _hdS(DWE_N,1) + [
     'cbz w1,{DLyes}','mov x0,x20','bl @%#x' % labelsN['DStatus'],'cbz w0,{DLyes}',
-    'mov x0,x20','mov w1,#68','bl @%#x' % labelsH['STATE'],'cbz x0,{DLyes}',
-    # A missing pair cannot supply a follow-up. Leave ordinary Attack usable.
-    'ldr w9,[x0,#0x20]','lsr w10,w9,#17','cbz w10,{DLyes}',
+    # Don't let native consecutive attacks duplicate an arbitrary item.
+    'mov x0,x20','bl @%#x' % labelsH['PairRead'],'mov w9,w0',
+    'lsr w10,w9,#17','cbz w10,{DLno}','lsl w11,w9,#20','cbz w11,{DLno}',
     'ldr w11,[x19,#0x28]','cmp w11,#30','b.hs {DLno}','add x12,x20,#0x33c',
     'add x13,x12,x11,lsl #3',
     'ldrh w13,[x13]','cmp w13,w10','b.ne {DLno}',
@@ -1434,7 +1449,7 @@ NEWW += [('L', 'DWA'), _g('x9'), 'ldr x10,[x9,#%#x]' % (DWMM & 0xfff), 'cbz x10,
 NEWW += [('L','DWT'),'stp x19,x30,[sp,#-0x10]!','add x19,x0,x1,lsl #3',
          'ldrh w19,[x19,#0x33c]','mov w1,#68','bl @%#x' % labelsH['STATE'],
          'cbz x0,{DTdone}','adrp x9,%#x' % GP,'ldrh w10,[x9,#0xd2c]','ldrb w9,[x9,#0xd2e]',
-         'orr w19,w19,w9,lsl #12','orr w19,w19,w10,lsl #17','str w19,[x0,#0x20]','mov w0,#1',('L','DTdone'),
+         'orr w19,w19,w9,lsl #12','orr w19,w19,w10,lsl #17','bl @%#x' % labelsH['PairSave'],'mov w0,#1',('L','DTdone'),
          'ldp x19,x30,[sp],#0x10','ret']
 # Placed piece by piece in the zero padding between functions below 0x600000 (gaps_free.json, which the other lists use, starts at
 #  0x600000 and is nearly used up): runs of >= 5 zero words right after a ret / retab / b / br, not in the IPS; each piece in one

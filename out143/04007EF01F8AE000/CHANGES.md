@@ -15168,3 +15168,18 @@ Protect even before mode 3 and hide confirmation. Bystanders still require
 both. HZ clears the flags. test_simple_animations.py passed the bridge
 orientation and cleanup across both slots, plus 96 melee placements and
 ranged replays. Actual camera timing and rendered clearance untested in game.
+
+## Dual Wield pair recovery after Fortuna
+Backup fab40038. Run p1rec/duel_code.py (bak_duel), dw_spell_code.py
+(bak_dwspell), skill_limit_code.py and --check, then combat_check.py.
+The native consecutive-hit skill survives separately from the two picks.
+DWT keeps the last four distinct PID_D confirmations at 22B3E20..3F
+between Repair and the skill handles. PairRead prefers complete PID_D,
+falls back by low 32 bits of the PID_D hash when incomplete. Both DWLOCK
+and DPI read it. No status means no menu lock. An active grant with no
+recoverable history disables Attack until renewed or expired. The mirror
+is process-local and cannot reconstruct earlier overwritten pairs.
+test_dw_restore.py passed four concurrent actors, a fifth without a pair,
+native priority, disabled rows, expiry and truncated/empty variables. Local
+ARM64 replays passed 76 lock cases, forecast and actual strikes, inventory,
+and use counts. Exact Fortuna restore and live combat untested in game.
