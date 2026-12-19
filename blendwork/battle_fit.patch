@@ -1,6 +1,15 @@
 --- a/native12/armour.py
 +++ b/native12/armour.py
-@@ -69,6 +69,24 @@
+@@ -49,6 +49,8 @@
+         v=(((raw[:,None]>>np.array([0,10,20]))+512)%1024-512)/511.
+         w=np.cross(z,v)
+         out=v+w+np.cross(z,w)/(1+dot[changed,None])
++        # Avoid accumulating quantization error between successive fittings.
++        out/=np.linalg.norm(out,axis=1,keepdims=True).clip(1e-15)
+         buf[changed,i:i+4]=pack_axis(out.clip(-1,1),raw>>30)
+
+ def hip_fit(x,y,z):
+@@ -69,6 +71,24 @@
      scores=np.zeros((len(buf),len(slots(d))))
      np.add.at(scores,(np.arange(len(buf))[:,None,None],train[:,36:40][near]),
                train[:,:16].view('<f4')[near]/(.01+dist[:,:,None])**2)
@@ -25,7 +34,7 @@
      best=np.argsort(-scores,axis=1)[:,:4]
      mass=np.take_along_axis(scores,best,1)
      buf[:,36:40]=best
-@@ -113,6 +131,29 @@
+@@ -113,6 +133,33 @@
          shoulder=y>1.42
          xyz[shoulder,1]+=.032
          xyz[shoulder,2]+=.021
@@ -52,10 +61,14 @@
 +        xyz[:,2]+=edge*((z+.05)*.36-.008)
 +        wrist=(g==343)*np.clip((-.55-x)/.045,0,1)
 +        xyz[:,2]+=wrist*(z+.058)*.20
++        # End the bracer above the gold wristband along the forearm axis.
++        lip=.42*cuff*np.maximum(.586-x-y,0)*np.clip((1.809-y+x)/.105,0,1)
++        xyz[:,0]+=lip
++        xyz[:,1]+=lip
          hip=(y<1.12)&(y>.7)
          hip&=abs(x)<.35
          xyz[hip,0]*=1.09;xyz[hip,2]*=1.15
-@@ -140,10 +181,17 @@
+@@ -140,10 +187,19 @@
          xyz[jewel,2]=(.114+.27*(z[jewel]-.10)-.018*(xyz[jewel,0]/.09)**2
                        +.038*np.clip((h-1.141)/.05,0,1)+.22*(h-1.125))
          shoulder=g==6499
@@ -73,11 +86,13 @@
 +        Z+=.025*np.clip((Z-.002)/.024,0,1)*np.clip((.206-X)/.048,0,1)
 +        Z+=.033*np.clip((-Z-.028)/.062,0,1)
 +        Y+=.014*rear*np.clip((.245-X)/.05,0,1)
++        # Roll the inner rim out of the arc of the braid, keep the peak.
++        X+=.018+.012*np.clip((.210-X)/.055,0,1)
 +        xyz[shoulder]=np.column_stack([X,Y,Z])
      else:
          # Seat the clasps beyond the stole and widen the outer epaulettes.
          shoulder=y>1.2
-@@ -153,10 +201,14 @@
+@@ -153,10 +209,14 @@
          hip=(y>.65)&~shoulder
          xyz[hip,2]*=1.22
          xyz[hip,0]*=1.10
@@ -94,7 +109,7 @@
      shoe=np.isin(g,shoes[k])
      if k=='x04':
          strap=shoe&~np.isin(g,[5766,2955])
-@@ -201,6 +253,9 @@
+@@ -201,6 +261,9 @@
          fold=np.exp(-(delta**2).sum(1))*fan
          xyz[:,0]-=.003*fold
          xyz[:,2]+=.004*fold
@@ -104,7 +119,7 @@
          def follow(mask,src,radius):
              dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
              mix=np.zeros((mask.sum(),len(host)))
-@@ -214,13 +269,80 @@
+@@ -214,13 +277,80 @@
          follow(jewel,np.vstack([orig,vert(d,0)]),.007)
          # Arch the upper petals over the moving edge of the crossed laces.
          xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
@@ -188,7 +203,42 @@
 
  def panels(p,t,tex):
      # Classify lower-detail vertices by both position and atlas island.
-@@ -279,6 +401,25 @@
+@@ -232,6 +362,16 @@
+     missing=np.setdiff1d(np.arange(len(p)),ref)
+     ids[missing]=ids[ref[cKDTree(q[ref]).query(q[missing])[1]]]
+     return ids
++
++def frames(d,i,buf,prior):
++    mesh=Q(d,sh(d,i)+24)
++    lod=[]
++    for j in range(5):
++        m=mesh+j*56
++        assert I(d,m+40)==1
++        f=np.frombuffer(d,'<u2',I(d,m+44),pool(d)+I(d,m+32))
++        lod.append(f.astype(int).reshape(-1,3)+I(d,m+48))
++    refit_frames(buf,prior,np.vstack(lod))
+
+ def tailor(k,d):
+     # Seat the foot inside the shoe while leaving the ankle joint and
+@@ -255,16 +395,7 @@
+         foot[:,1]+=.028*np.clip((.105-y)/.085,0,1)
+         foot[:,2]*=1-.29*w
+         foot[:,2]+=.026*w*np.clip(-z/.055,0,1)
+-    def frames(i,buf,prior):
+-        mesh=Q(d,sh(d,i)+24)
+-        lod=[]
+-        for j in range(5):
+-            m=mesh+j*56
+-            assert I(d,m+40)==1
+-            f=np.frombuffer(d,'<u2',I(d,m+44),pool(d)+I(d,m+32))
+-            lod.append(f.astype(int).reshape(-1,3)+I(d,m+48))
+-        refit_frames(buf,prior,np.vstack(lod))
+-    frames(0,feet,before)
++    frames(d,0,feet,before)
+     for i,(name,p,tex,t,a) in enumerate(bfres_shapes(d)):
+         if not name.endswith('__Mat_Dress') or name.startswith('Shadow'):continue
+         buf=vert(d,i)
+@@ -279,6 +410,25 @@
              side=np.clip((abs(x)-.15)/.055,0,1)
              xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
              panel_id=panels(p,t,tex)
@@ -214,7 +264,7 @@
              tail=panel_id==761
              xyz[tail,1]+=.083*np.clip((1.044-xyz[tail,1])/.14,0,1)
              xyz[tail,2]-=.055*np.clip((xyz[tail,2]-.03)/.08,0,1)
-@@ -297,6 +438,13 @@
+@@ -297,11 +447,18 @@
              edge=(g==1)*np.clip((abs(xyz[:,0])-.16)/.24,0,1)*np.clip((1.52-xyz[:,1])/.32,0,1)
              xyz[:,0]*=1-.2*edge
              xyz[:,2]-=.07*edge
@@ -228,7 +278,13 @@
              w=(g==756)*np.clip((.91-y)/.58,0,1)
              xyz[:,1]+=w*(.105-.21*x)
              xyz[:,0]*=1-.13*w
-@@ -315,8 +463,33 @@
+             xyz[g==1960,2]+=.023
+-            tabs=np.isin(g,[875,1403,2142,2648,3122])
++            tabs=np.isin(g,[875,1403,2142,2648,3122,1024,1657,2355,3015,3628])
+             xyz[:,2]+=tabs*.066*np.clip((1.03-y)/.111,0,1)
+         if k=='x06':
+             # The central gold stripe shares the mantle's cut, including
+@@ -315,18 +472,61 @@
                  w=(g==278)*np.clip((.94-y)/.70,0,1)
                  xyz[:,1]+=w*(.13+.57*abs(x))
                  xyz[:,0]*=1-.15*w
@@ -262,7 +318,11 @@
                  # Close the bell around each arm.
                  arm=w*np.clip((abs(x)-.34)/.16,0,1)
                  xyz[:,2]+=(.005-z)*.61*arm
-@@ -327,6 +500,24 @@
+                 xyz[:,1]+=(1.64-.91*abs(x)-y)*.73*arm
+-        frames(i,buf,np.column_stack([x,y,z]))
++        frames(d,i,buf,np.column_stack([x,y,z]))
+
+ # Unoccupied regions of the donor atlases, in 512-unit coordinates.
  cloth={'x04':[(10,99,286,272),(303,99,447,272)],
         'x06':[(8,8,88,338),(99,8,181,134)],
         'x07':[(8,12,305,105)]}
@@ -287,7 +347,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +572,42 @@
+@@ -381,17 +581,47 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -298,6 +358,11 @@
 +        tuck=np.clip(1-2.1*v,0,1)
 +        x-=.035*tuck
 +        y-=.060*tuck
++        # Turn the outer corner up behind the lowest tier of the guard.
++        lip=np.clip((.33-v)/.33,0,1)*np.clip((.52-u)/1.52,0,1)
++        y+=.054*lip
++        x+=.018*lip
++        z+=.016*lip
 +        # Continue the lower gold corner beneath the folded belt.
 +        corner=np.clip((v-.75)*4,0,1)*np.clip((u+.25)/.95,0,1)
 +        y-=.026*corner
@@ -335,6 +400,157 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
+@@ -419,6 +649,7 @@
+     patch,add=armour(k,d,donor)
+     tailor(k,d)
+     patch,add=drape(k,d,raw,patch,add)
++    articulate(k,d,raw,patch,add)
+     r,s=bfres_check(d)
+     _,base,n,_,_=s[1]
+     assert len(s)==5 and base==pool(d) and base+n==s[2][1]
+@@ -484,3 +715,142 @@
+     d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
+     assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
+     return d
++
++def articulate(k,d,raw,patch,add):
++    names=slots(d)
++    orig=vert(d,1)
++    _,p,u,t,_=bfres_shapes(raw)[1]
++    group=panels(p,t,u)
++    def ramp(x):return np.clip(x,0,1)
++    def bind(buf,mask,channels,factor=1.):
++        old=buf[mask]
++        if not len(old):return
++        mass=np.zeros((len(old),len(names)))
++        def restrict(x):
++            return x[mask] if isinstance(x,np.ndarray) else x
++        alpha=np.broadcast_to(restrict(factor),(len(old),))
++        np.add.at(mass,(np.arange(len(old))[:,None],old[:,36:40]),old[:,:16].view('<f4')*(1-alpha[:,None]))
++        for name,value in channels.items():
++            mass[:,names.index('Jnt_'+name)]+=alpha*restrict(value)
++        order=np.argsort(-mass,axis=1)[:,:4]
++        keep=np.take_along_axis(mass,order,axis=1)
++        assert np.all(keep.sum(1)>.65)
++        buf[mask,36:40]=order
++        buf[:,:16].view('<f4')[mask]=keep/keep.sum(1,keepdims=True)
++    def spine(buf,mask):
++        x,y,z=coords(buf).T
++        top=ramp((y-1.13)/.17)
++        hip=ramp((1.17-y)/.14)
++        bind(buf,mask,{'C_Hip':hip,'C_Spine1':1-hip-top,'C_Spine2':top})
++    def skirt(buf,mask):
++        x,y,z=coords(buf).T
++        front=ramp((z+.03)/.14)
++        center=ramp((.24-abs(x))/.155)*front
++        bend=ramp((1.01-y)/.31)
++        side=ramp(.5+x/(.245 if k=='x04' else .20))
++        leg=bend*(1-.74*center) if k=='x06' else bend
++        bind(buf,mask,{'C_Hip':1-bend,'C_Apron0':bend-leg,'L_Leg1Twist':leg*side,'R_Leg1Twist':leg*(1-side)})
++        if k=='x06':spine(buf,mask&(y>=1.04))
++        # At the knee bring the long skirt back to the shin for a folded leg.
++        shin=ramp((.65-y)/.21)*ramp((.09-z)/.16)
++        bind(buf,mask&(shin>0),{'L_Leg2':side,'R_Leg2':1-side},shin*.87)
++    x,y,z=coords(orig).T.copy()
++    X,Y,Z=coords(patch).T.copy()
++    if k=='x06':
++        # Move both layers of the centre front together through the lunge.
++        layers=np.isin(group,[278,2,1327,1336,1788,1505,1532,1132,1812,876,1945,1300,1370])
++        middle=layers&(abs(x)<.335)
++        tuck=middle*(group==2)*(.15+.85*ramp((z+.10)/.10))*ramp((1.24-y)/.09)*ramp((y-.84)/.14)
++        coords(orig)[:,2]-=.011*tuck*np.sign(z)
++        coords(orig)[:,0]*=1-.023*tuck
++        frames(d,1,orig,np.stack([x,y,z],axis=1))
++        spine(orig,middle&(y>=1.04)&(y<1.37))
++        spine(patch,np.arange(len(X))>=len(X)-861)
++        skirt(orig,middle&(y<1.04))
++        skirt(patch,((np.arange(len(X))<len(X)-861)&(Y>.68)&(Y<1.18))|(np.arange(len(X))>=len(X)-1722)&(Y<1.04))
++        spine(patch,(Y>=1.04)&(Y<1.18)&(abs(X)<.34))
++        coords(patch)[-861:,2]+=.004*ramp((1.29-Y[-861:])/.09)
++        for sign,side in [(1,'L_'),(-1,'R_')]:
++            sleeve=(group==2)&(x*sign>.28)&(y>1.14)
++            # Fit a common moving shell at the badge.
++            def sleeve_fit(q,mask,alpha):
++                a,b,c=coords(q).T
++                elbow=ramp((abs(a)-b+.70)/.25)
++                bind(q,mask,{side+'Arm1Twist':1-elbow,side+'Arm2':elbow},alpha)
++            sleeve_fit(orig,sleeve,ramp((abs(x)-.25)/.055)*ramp((.60-abs(x))/.09)*ramp((y-1.14)/.06))
++            sleeve_fit(patch,(X*sign>.33)&(Y>1.26)&(Y<1.41),1.)
++        # Keep the forearm clear of the raised badge in a bent pose.
++        # Keep the rim above the crook of the elbow.
++        guard=(abs(X)>.325)&(Y>1.26)&(Y<1.41)
++        pad=ramp((-Z[guard]-.025)/.065)
++        coords(patch)[guard,0]=.84*X[guard]+(.025-.004*pad)*np.sign(X[guard])
++        coords(patch)[guard,1]=1.367-.005*pad+.85*(Y[guard]-1.33)
++        coords(patch)[guard,2]+=.0062*pad
++        refit_frames(patch,np.stack([X,Y,Z],axis=1),add)
++    if k=='x07':
++        # Follow the lower ribs at the flower and the tucked fabric below it.
++        jewel=(abs(X)<.11)&(Y>1.08)&(Y<1.24)
++        coords(patch)[jewel,2]+=.005*ramp((Y[jewel]-1.125)/.038)
++        # Draw in the upper flare along the arm swing.
++        fan=(Y>.45)&(Y<1.01)
++        # Compress all three layers consistently in the narrow part of the flare.
++        def taper(buf,active,scale):
++            a,b,c=coords(buf).T
++            use=active*ramp((abs(a)-.13)/.10)*ramp((b-.49)/.15)*ramp((1.-b)/.14)
++            a*=1-scale*use
++        taper(patch,fan,.145)
++        coords(patch)[:,2]-=.027*fan*ramp((abs(X)-.096)/.072)*ramp((Z-.063)/.089)*ramp((.84-Y)/.11)
++        # Tuck the inner robe behind the two front petals.
++        fold=(abs(x)<.185)*(y<.785)*(y>.61)*ramp((z-.04)/.069)
++        coords(orig)[:,2]-=.024*fold+.009*ramp((z-.08)/.05)*ramp((.87-y)/.055)*ramp((y-.74)/.04)*ramp((.23-abs(x))/.04)
++        coords(orig)[:,0]*=1-.080*(abs(x)<.19)*ramp((y-.94)/.04)*ramp((1.05-y)/.04)
++        taper(orig,(abs(x)<.34)&(y<1.01),.13)
++        train=vert(d,3)
++        old=coords(train).copy()
++        taper(train,1.,.193)
++        frames(d,3,train,old)
++        frames(d,1,orig,np.stack([x,y,z],axis=1))
++        refit_frames(patch,np.stack([X,Y,Z],axis=1),add)
++    if k=='x04':
++        cape=group==1
++        # Refit the shoulder fold over the raised upper arm.
++        xx,yy,zz=coords(orig).T
++        lift=cape*ramp((abs(x)-.22)/.095)*ramp((y-1.24)/.115)*ramp((1.52-y)/.11)
++        yy+=.061*lift
++        # Pull the outer shoulder edge in along the upper arm.
++        shorten=.070*cape*ramp((-x-.226)/.095)*ramp((y-1.23)/.12)*ramp((z+.255)/.108)
++        xx+=shorten
++        yy+=shorten*.92
++        collar=cape*ramp((y-1.39)/.10)*ramp((.255-abs(x))/.09)
++        yy+=.014*collar
++        zz-=.06*cape*ramp((.83-y)/.13)
++        zz-=.011*collar*ramp((-z)/.065)
++        near=cape*ramp((-x-.18)/.09)*ramp((y-1.33)/.105)*ramp((-z-.06)/.08)
++        yy-=.036*near
++        zz+=.055*near*ramp((-x-.240)/.048)
++        yy+=.014*near*ramp((x+.29)/.037)
++        zz-=.055*cape*ramp((abs(x)-.12)/.14)*ramp((1.39-y)/.11)*ramp((y-.88)/.2)
++        shoulder=(X<-.1)&(Y>1.415)&(np.arange(len(X))<len(X)-1722)
++        coords(patch)[:,1]+=.017*shoulder*ramp((-X-.18)/.14)
++        coords(patch)[:,2]+=.033*shoulder*ramp((Z-.01)/.045)*ramp((1.55-Y)/.1)
++        cuff=(X<-.35)&(Y<1.395)&(Y>1.01)&(np.arange(len(X))<len(X)-1722)
++        # The rear plate and the raised cape fold share the arm twist.
++        back=ramp((-xx-.19)/.083)*ramp((yy-1.22)/.13)*ramp((-zz-.076)/.095)
++        bind(orig,cape&(back>0),{'R_Arm1Twist':1.},.94*back)
++        rim=ramp((-X-.185)/.083)*ramp((-Z-.06)/.083)
++        bind(patch,shoulder&(rim>0),{'R_Arm1Twist':1.},.94*rim)
++        offset=(Y-X-1.663)*.5
++        coeff=cuff*ramp((X+.696)/.125)
++        coords(patch)[:,0]-=.21*offset*coeff
++        coords(patch)[:,1]+=.21*offset*coeff
++        coords(patch)[:,2]+=.19*(Z+.048)*coeff
++        # Allow the wrist to curl with the palm, keep the lip off the elbow.
++        wrist=ramp((-X-.54)/.055)*ramp((X+.73)/.09)
++        bind(patch,cuff&(wrist>0),{'R_Hand':1.},.65*wrist)
++        coords(patch)[:,2]+=.014*cuff*ramp((Z+.055)/.052)*ramp((X+.51)/.10)
++        # Bias the bell towards the underlying forearm twist.
++        bind(patch,cuff,{'R_Arm2Twist':1.},.62*ramp((-X-.38)/.15)*(1-wrist))
++        frames(d,1,orig,np.stack([x,y,z],axis=1))
++        refit_frames(patch,np.stack([X,Y,Z],axis=1),add)
++        skirt(orig,np.isin(group,[756,875,1403,2142,2648,3122,1024,1657,2355,3015,3628])&(y<1.04))
++        skirt(patch,((np.arange(len(X))<len(X)-861)&(Y>.68)&(Y<1.18)&(abs(X)<.34))|(np.arange(len(X))>=len(X)-1722)&(Y<1.04))
 --- a/native12/divine.py
 +++ b/native12/divine.py
 @@ -34,7 +34,10 @@

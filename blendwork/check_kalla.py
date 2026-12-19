@@ -26,6 +26,46 @@ for body in (b,h):
  for n,u in s.udm(body).items():
   if u.get('cloth_use_mass_param',[0])[0]:u['cloth_use_mass_param']=[0]
   if len(u.get('col',[]))>2 and u['col'][2]==2:u['col'][2]=0
+def bind_hair(body,hair):
+    # HR_007 skips the neck and look joints. Rebuild its missing parent
+    # chain in the body bind frame, retaining local offsets below the head.
+    import struct
+    previous=hair.W0
+    rest={}
+    for n in hair.NM:
+        parent=hair.par[n]
+        if n in body.W0 and n.startswith('Jnt_'):
+            rest[n]=body.W0[n]
+        elif parent is None:
+            rest[n]=previous[n]
+        else:
+            rest[n]=rest[parent]@np.linalg.inv(previous[parent])@previous[n]
+    start=struct.unpack_from('<Q',hair.d,hair.d.index(b'FSKL')+32)[0]
+    inv=np.frombuffer(hair.d,'<f4',hair.ns*12,start).reshape(-1,3,4)
+    for i,j in enumerate(hair.mtb[:hair.ns]):
+        n=hair.NM[j]
+        assert np.allclose(np.linalg.inv(rest[n])[:3],inv[i],atol=1e-5),n
+    hair.W0=rest
+
+def attached_hair(body,hair,pose):
+    # HR_007 omits Loc_C_Trans and the neck/look chain. Use body joint
+    # displacement in bind space, preserving each hair joint's own axes.
+    w={}
+    for n in hair.NM:
+        parent=hair.par[n]
+        if n in pose and n.startswith('Jnt_'):
+            w[n]=pose[n]@np.linalg.inv(body.W0[n])@hair.W0[n]
+        elif parent is None:
+            w[n]=hair.W0[n]
+        else:
+            w[n]=w[parent]@np.linalg.inv(hair.W0[parent])@hair.W0[n]
+    for n in ('Jnt_C_Spine2','Jnt_C_Head','Jnt_L_Clavicle'):
+        assert np.allclose(w[n]@np.linalg.inv(hair.W0[n]),pose[n]@np.linalg.inv(body.W0[n]))
+    return w
+
+
+bind_hair(b,h)
+
 def tree(p,t):
  return BVHTree.FromPolygons(p.tolist(),t.tolist(),all_triangles=True)
 import importlib.util
@@ -145,10 +185,10 @@ for family in families:
   d,A,_=c
   hits=[]
   for frame in range(0,A.frames,3 if extended else 12):
-   def pose(o):
-    w=o.pose(d,A,frame)
+   def settle(o,w):
     return o.skin(s.gsettle(o,w,s.gcols(o,w),[],pat='.')[0])
-   contacts=test(pose(b),pose(h))
+   w=b.pose(d,A,frame)
+   contacts=test(settle(b,w),settle(h,attached_hair(b,h,w)))
    if contacts.any():print(family,clip,frame,failures(contacts))
    hits.append(contacts)
   print(key,clip,len(hits),np.count_nonzero(hits,axis=0),flush=True)
