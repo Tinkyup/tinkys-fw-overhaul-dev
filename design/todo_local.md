@@ -2,6 +2,10 @@
 
 Owner's wording kept in quotes. Status 2026-12-04: items 1-3 built (untested in game, see CHANGES.md); item 4 findings only, blocked.
 
+## Queued 2026-12-19
+
+[Mars, Kalla and Credna battle outfits](divine_battle_outfits.md) including the reference comparison, Blender collision checks and particle bindings.
+
 ## 1. Maria and Castor outfit cycles: same approach as playable Lyrah — BUILT 2026-12-04 (outfit_alt_data.py MARIA_CASTOR; Castor knight = CD_348a, owner)
 "fix maria and castor exactly the way you fixed lyrah in outfit switching"
 - **Maria:** "class outfit (add if not present), outfit/hair/accessories 104, outfit/hair/accessories 105".

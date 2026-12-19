@@ -15319,3 +15319,6 @@ native12/outfits.py and wardrobe.py select the class resolver path and suppress 
 
 ## 2026-12-19 — Native 1.2 — Preserve 1.2 port evidence and verify recruitment gates on every route
 Added native12/PORTING.md, handoff and validation steps. check_recruits.py checks Anna, Aurora, Jurah and Smyrnos against the previous mod across nine routes. audit_live.py archives each successful evidence set under deliver195/native12/history. Additive tooling only, no game files changed or backup required. Recruitment, level, status slots, tiers, wardrobe, cost, shared growth tests and live audit passed. In-game route events not retested.
+
+## 2026-12-19 — Native 1.2 — Queue divine battle designs and collision acceptance checks
+design/divine_battle_outfits.md records observed body and aura mappings and proposed design studies for Mars, Kalla and Credna. Linked from design/todo_local.md. Documentation only. No build script, backup or in-game change.
