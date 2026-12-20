@@ -325,3 +325,11 @@ Compare the 419a class model and the battle skirt at the same camera angle on bo
 Use blendwork/battle12/kalla_vines.py, export_game.py --kalla, then check_vines.py against the full body. The quick waist-height filter missed the heel swinging up to the rear clasp in AttackSC frames 138–168. Recheck the hand at 192–204. The final trim and seam passed the 220 captured and approximated poses offline. The live game still needs visual review. See the [Blender instructions](../blendwork/battle12/README.md).
 
 Installed battle12-preview-z_ajs6dv over battle12-preview-yuy4m1wu with native12/update.py. Only CD_x07.bfres.zst and CHANGES.md changed. The stage holds the previous manifest and before-update-2w2i01ik for rollback. Verified 1,766 files and 35 IPS modules. Archive SHA256 5ebd9b87e6db1e108e44a826c3e83bf40c11069d28228e59ea251cbe6b77f292. Audit history/20261220T192243021134Z-BDE67CF4.zip.
+
+## 2026-12-20 • Native BDE67CF4 • Kalla’s upper vine and personal greens
+
+Inspect the right side under the gold-edged ruffle. The continuous upper vine joins all ten stems. Keep its five attachments, the two lower curved vines, the staggered eleven lower leaves and the eleven on the left. For this revision CD_007 shape 1 vertices 9651 and 9045 supply the vine and leaf flags respectively. Keep the green stems and folded sage leaves on the personal half of the CD_x07 atlas. All 9,048 exported vine and leaf vertices sampled green with zero emission at full detail. The original gold waist and hem remain separate.
+
+Use the [Blender instructions](../blendwork/battle12/README.md). Confirm the CD_007 override on part 6 and group 22 Jnt_C_SkirtF0 when porting. Check the hand at IdleDStart frames 30 and 36, the heel at AttackSC 138–168 and the hand at 192–204. The new garlands, 32 stem connections and seam passed all 220 offline pose samples with approximated cloth. Check live cloth in game separately.
+
+Installed battle12-preview-ee0h5eoj over battle12-preview-z_ajs6dv with native12/update.py. Only CD_x07.bfres.zst and CHANGES.md changed. The stage holds the previous manifest and before-update-5b4hnkk_ for rollback. Verified 1,766 files and 35 IPS modules. Archive SHA256 afead64efc01f85dc1627b61ab85c087d957fe6db38c59887c89eb323483d0f0. Audit history/20261220T195354877354Z-BDE67CF4.zip.

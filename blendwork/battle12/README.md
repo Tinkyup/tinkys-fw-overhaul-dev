@@ -8,7 +8,7 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Arm coils, belt, rear ribbon, double gold vines and enamel leaves over the middle skirt, 15 rose hearts with jade drops | W4_017_Bw · jade |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Arm coils, belt, rear ribbon, green vines and folded leaves over the middle skirt, 15 rose hearts with jade drops | W4_017_Bw · jade |
 | [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
 | [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
@@ -60,7 +60,7 @@ and approximated class cloth where captures are missing.
 
 - Kalla’s battle row now hides the quiver. Check the restored middle skirt
   and ribbon during Attack SC and Attack S2. Check the drawing hand in
-  IdleDStart and the spacing between the two gold vines on each hip.
+  IdleDStart and the spacing between the vines on each hip. Check the upper band under the right ruffle.
 - Inspect Mars’s heel at sample 16 and the inner wrap at samples 22 and 35.
   The coat retains its original proportions. Watch the sheath as the coat
   swings forward in IdleStart and Attack C.
@@ -70,16 +70,19 @@ and approximated class cloth where captures are missing.
 
 ### Kalla’s leaf garlands
 
-The **Leaf garlands** mesh follows the two different fans on CD_419a.
-On Kalla’s right, ten long leaves start at individual pins below the
-ruffle and cross the twin gold bands. Eleven leaves hang in the gaps
-along the lower band. Her left hip has the shorter pair of bands with
-eleven hanging leaves. Each pair has two end clasps and short stays.
-Keep the spacing around the drawing hand when refitting the pins.
-The leaves use gold, jade and mint from the existing dress material.
-Their `fw_vertex` value selects the class chain’s vertex color flags only.
+The **Leaf garlands** mesh combines the asymmetric Apsaras pattern with
+Kalla’s own green vines. The top band connects ten stems below the right
+ruffle. Their folded leaves cross the two lower vines and alternate with
+eleven hanging leaves. The opposite hip carries a shorter double vine
+with eleven leaves. Check the drawing arm and heel against the whole
+mesh during AttackSC, including frames 138–168 and 192–204.
 
-To refit the chains, run the first command on a copy of the packed file.
+The green and sage surfaces sample the personal half of the battle
+atlas. CD_007 shape 1 vertices 9651 and 9045 supply the vine and leaf
+color flags. The right fan uses the existing skirt bones. Keep the
+fitted flounce weights at each stem and verify all 32 connections.
+
+To refit the vines, run the first command on a copy of the packed file.
 Compare the result before replacing Kalla.blend. The second check uses
 the local 220-pose cloth capture after the game export.
 

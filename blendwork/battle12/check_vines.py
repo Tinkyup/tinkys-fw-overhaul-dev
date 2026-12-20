@@ -52,6 +52,9 @@ def verify(root, motion):
     pts,tri,uv,idx,w,labels = design(p,f,w)
     p,f,weights = load(6)
     assert np.allclose(p[f],pts[tri],atol=1e-6)
+    with np.load(root/'6.0.npz',allow_pickle=False) as data:
+        assert np.allclose(data['uv'][f],uv,atol=1e-6)
+    assert pieces[6]['source']=='007' and pieces[6]['material']=='Kalla • Personal details'
     v = np.zeros((len(pts),weights.shape[1]))
     np.add.at(v,(np.arange(len(v))[:,None],idx),w)
     assert np.allclose(weights[f],v[tri],atol=1e-6)
@@ -65,26 +68,33 @@ def verify(root, motion):
             rows[side,high].append(j)
     assert rows == {(-1,True): list(range(10)), (1,True): [],
                     (-1,False): list(range(11)), (1,False): list(range(11))}
+    crown, = [(start,end) for tag,start,end in labels if tag[0]=='crown']
+    assert crown[1]-crown[0]==366
     joints = {('vine','stay'), ('rail','stay'), ('rail','clasp'),
               ('stay','clasp'), ('clasp','bud'), ('rail','bud')}
     for n,key in enumerate(keys):
         a = tree(base[n],outfit)
         b = tree(trim[n],f)
         for x,y in a.overlap(b):
-            # Only the four clasp posts and ten upper pins pierce the flounce.
+            # Only the four clasp posts and five upper pins pierce the flounce.
             assert x>=edge and shells[y][0] in ('clasp','pin'),(key,x,shells[y])
+        mounted = set()
         for x,y in b.overlap(b):
             if x>=y or set(tri[x]) & set(tri[y]):
                 continue
             u,r = shells[x],shells[y]
             assert u[1]==r[1] and u!=r,(key,u,r)
             if r[0]=='leaf':
-                assert not r[2] and (u[0]=='vine' or
-                       (u[0]=='stay' and r[3]==u[2]%11)),(key,u,r)
+                if r[2]:
+                    assert u[0]=='crown',(key,u,r)
+                else:
+                    assert u[0]=='vine' or (u[0]=='stay' and r[3]==u[2]%11),(key,u,r)
+                mounted.add(r)
             elif r[0]=='pin':
-                assert u[0]=='leaf' and u[2] and u[3]==r[2],(key,u,r)
+                assert u[0]=='crown' or (u[0]=='leaf' and u[2] and u[3]==r[2]),(key,u,r)
             else:
                 assert (u[0],r[0]) in joints,(key,u,r)
+        assert len(mounted)==32,(key,len(mounted))
         # The six added faces span the previous notch beneath the ruffle.
         patch = tree(base[n],outfit[-6:])
         assert not patch.overlap(tree(base[n],outfit[:edge])),key
