@@ -116,7 +116,7 @@
          def follow(mask,src,radius):
              dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
              mix=np.zeros((mask.sum(),len(host)))
-@@ -214,13 +263,268 @@
+@@ -214,13 +263,270 @@
          follow(jewel,np.vstack([orig,vert(d,0)]),.007)
          # Arch the upper petals over the moving edge of the crossed laces.
          xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
@@ -126,7 +126,9 @@
      assert np.allclose(wt.sum(1),1,atol=.01)
      refit_frames(patch,p[used],idx.reshape(-1,3))
      uv(patch)[:,1]=.5+.5*uv(patch)[:,1]
-     return patch,idx.reshape(-1,3)
+-    return patch,idx.reshape(-1,3)
++    guard={'x04':[4,343,123],'x06':[35,6932],'x07':[]}
++    return patch,idx.reshape(-1,3),np.flatnonzero(np.isin(g,guard[k]))
 +
 +def apsara_sleeve(d,donor,patch,add):
 +    # The fitted stocking is in Dress. The cuff, lining and overlaid
@@ -224,6 +226,7 @@
 +            seam[:,32:36]=pack_axis(T/np.linalg.norm(T,axis=1,keepdims=True),3)
 +            local=np.vstack([local,edge+len(buf)])
 +            buf=np.vstack([buf,seam])
++        ease_arm('x07',buf,local,np.arange(len(buf)))
 +        add=np.vstack([add,local+len(patch)])
 +        patch=np.vstack([patch,buf])
 +    return patch,add
@@ -388,7 +391,7 @@
 
  def panels(p,t,tex):
      # Classify lower-detail vertices by both position and atlas island.
-@@ -232,6 +536,16 @@
+@@ -232,6 +538,16 @@
      missing=np.setdiff1d(np.arange(len(p)),ref)
      ids[missing]=ids[ref[cKDTree(q[ref]).query(q[missing])[1]]]
      return ids
@@ -405,7 +408,7 @@
 
  def tailor(k,d):
      # Seat the foot inside the shoe while leaving the ankle joint and
-@@ -255,16 +569,7 @@
+@@ -255,16 +571,7 @@
          foot[:,1]+=.028*np.clip((.105-y)/.085,0,1)
          foot[:,2]*=1-.29*w
          foot[:,2]+=.026*w*np.clip(-z/.055,0,1)
@@ -423,7 +426,7 @@
      for i,(name,p,tex,t,a) in enumerate(bfres_shapes(d)):
          if not name.endswith('__Mat_Dress') or name.startswith('Shadow'):continue
          buf=vert(d,i)
-@@ -279,6 +584,22 @@
+@@ -279,6 +586,22 @@
              side=np.clip((abs(x)-.15)/.055,0,1)
              xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
              panel_id=panels(p,t,tex)
@@ -446,7 +449,7 @@
              tail=panel_id==761
              xyz[tail,1]+=.083*np.clip((1.044-xyz[tail,1])/.14,0,1)
              xyz[tail,2]-=.055*np.clip((xyz[tail,2]-.03)/.08,0,1)
-@@ -297,11 +618,18 @@
+@@ -297,11 +620,18 @@
              edge=(g==1)*np.clip((abs(xyz[:,0])-.16)/.24,0,1)*np.clip((1.52-xyz[:,1])/.32,0,1)
              xyz[:,0]*=1-.2*edge
              xyz[:,2]-=.07*edge
@@ -466,7 +469,7 @@
              xyz[:,2]+=tabs*.066*np.clip((1.03-y)/.111,0,1)
          if k=='x06':
              # The central gold stripe shares the mantle's cut, including
-@@ -315,18 +643,61 @@
+@@ -315,18 +645,61 @@
                  w=(g==278)*np.clip((.94-y)/.70,0,1)
                  xyz[:,1]+=w*(.13+.57*abs(x))
                  xyz[:,0]*=1-.15*w
@@ -530,7 +533,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +752,49 @@
+@@ -381,17 +754,49 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -585,7 +588,7 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -410,6 +813,7 @@
+@@ -410,15 +815,45 @@
          x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
          z+=.012*np.cos(theta)*(top+v)
          # Follow the fan's flare without raising the scallop into the braid.
@@ -593,11 +596,33 @@
          x+=.003*np.exp(-((x-.21)/.075)**2-((z-.04)/.08)**2)*v
          panel(cloth[k][0],np.dstack([x,y,z]),'belt')
      return patch,add
-@@ -419,6 +823,16 @@
-     patch,add=armour(k,d,donor)
+
++def ease_arm(k,buf,faces,ids):
++    # Compact, smooth offsets across the elbow and the lip of the guard.
++    # Centre, radius and displacement are in millimetres in the bind pose.
++    # All split vertices on a cuff receive the same displacement.
++    centres,delta={
++        'x04':([[-525,1093,-69,55],[-434,1276,1,62],[-450,1220,0,60]],
++               [[4.2451,2.0378,.6609],[-2.261,4.4758,4.3223],[-7.2482,-4.5941,1.7065]]),
++        'x06':([[-374,1368,-60,72],[-355,1348,7,66],[360,1368,12,68]],
++               [[-7.5,1.4924,7.5],[-4.8006,5.6273,.0729],[-5.9009,4.741,-3.5086]]),
++        'x07':([[-293,1155,35,49],[-349,1081,-9,44],[-392,1049,-23,49],[-334,1119,33,42]],
++               [[-1.2807,-.9371,.018],[-1.8717,-.5297,2.5603],[-1.6175,-4.7875,-.5016],[2.4556,-2.1324,-2.9613]])
++    }[k]
++    axis=np.array(centres)
++    before=coords(buf).copy()
++    local=(before[ids,None].astype(float)*1000-axis[None,:,:3])/axis[None,:,3:]
++    coords(buf)[ids]+=np.exp(-np.sum(local**2,axis=2))@delta/1000
++    refit_frames(buf,before,faces)
++
+ def combine(k,raw,donor):
+     d=bytearray(raw)
+-    patch,add=armour(k,d,donor)
++    patch,add,guard=armour(k,d,donor)
      tailor(k,d)
      patch,add=drape(k,d,raw,patch,add)
 +    articulate(k,d,raw,patch,add)
++    if len(guard):ease_arm(k,patch,add,guard)
 +    if k=='x07':
 +        # The low cuff overlaps the skirt's vertical range. Install it
 +        # after skirt weighting and keep the peplum last at every LOD.
@@ -610,7 +635,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -433,9 +847,14 @@
+@@ -433,9 +868,14 @@
          _,p,tex,faces,_=bfres_shapes(raw)[1]
          # Remove complete side sprigs and stems along with the ruff.
          drop_panels=np.isin(panels(p,faces,tex),
@@ -627,7 +652,7 @@
      for l in range(5):
          m=mesh+l*56
          assert H(d,m+52)==1 and I(d,m+40)==1
-@@ -445,7 +864,7 @@
+@@ -445,7 +885,7 @@
              tri=idx.reshape(-1,3)
              cut=drop_panels[tri]
              assert np.array_equal(cut.any(1),cut.all(1))
@@ -636,7 +661,7 @@
              idx=tri[~cut.all(1)].ravel()
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +903,414 @@
+@@ -484,3 +924,414 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
