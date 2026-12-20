@@ -15594,3 +15594,8 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 
 - Added an idle override for Credna with axes and hammers as the Eternal, excluding story, theater, base and dungeon contexts. The four idle slots reference AB_342MA_W3. Other animation slots still fall through to the existing set.
 - native12/credna_idle.py runs after battle routing in stage.py. battle_fit12.py also retains the binding. Backup in battle12-preview-qxkz54zm/Mods/romfs/GameData and before-credna files at staging. Verified the four donor animations, unchanged other rows, schema, binding and idempotence. In-game check pending.
+
+### 2026-12-20 • Native 1.2 • Finish Credna’s white breastplate with gold edges and even blue channels
+
+- Replaced the diagonal color break on the torso with ivory enamel and gold edging. Traced the full blue channels from CD_414a’s color mask. The hood, shoulders, gauntlets, cloth, studs and waist are separate.
+- Run blendwork/battle12/credna_enamel.py --source to prepare the class masks, apply it in Blender to the previous Credna.blend, then export_game.py and atlas, pack and check x06 in native12/battle_fit12.py. Backup in 98aa61a7 and deliver195/native12/shieldfit/torso. Verified 29,432 triangles, all five distances and both effect bindings. The packed inset mask including padding has a median of 188 and first percentile of 177. In-game check pending.

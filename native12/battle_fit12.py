@@ -571,6 +571,14 @@ def check_mask(k,d):
                 assert sun[round(1403+y*radius),round(947+x*radius)]>65
             assert sun[round(1403+y*130),round(947+x*130)]<16
     if k=='x06':
+        # Check the engraved lines across the white breastplate, including
+        # the sections where the previous mask dropped to zero.
+        from scipy.ndimage import label
+        mask=next(t for t in bntx(donor)['texs'] if t.name.endswith(b'_CM'))
+        channels,_=label(B.astc_decode(B.level_blocks(mask,0),False)[1700:2048,:360,0]>127)
+        piping=channels==channels[164,176]
+        values=glow[1700:2048,:360][piping]
+        assert len(values)==12095 and values.min()>110 and np.percentile(values,1)>163
         def rivets(model):
             t=next(t for t in bntx(model)['texs'] if t.name.endswith(b'_BC'))
             return B.level_blocks(t,0)[177:184,234:255]
