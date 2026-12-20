@@ -4,6 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
 from prepare import FITS,verify
+from credna_plate import keep_fitted
 to=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 to.mkdir(exist_ok=True,parents=True)
 def extract(obj,lod):
@@ -47,6 +48,7 @@ def extract(obj,lod):
     if lod:obj.modifiers.remove(dec)
     return result
 for name,(k,*_) in FITS.items():
+    if '--credna' in sys.argv and name!='Credna':continue
     path=root/(name+'.blend')
     verify(name,path)
     folder=to/k
@@ -61,7 +63,11 @@ for name,(k,*_) in FITS.items():
         inf=dict(object=obj.name,source=obj['source_asset'][3:],shape=obj['source_shape'],material=obj.active_material.name,groups=list(obj.vertex_groups.keys()))
         for lod in range(5):
             data=extract(obj,lod)
-            if lod==0:assert len(data['f'])==len(obj.data.polygons)
+            if lod==0:
+                assert len(data['f'])==len(obj.data.polygons)
+                full=data
+            elif name=='Credna' and inf['source']=='414a' and inf['shape'] in (2,3):
+                data=keep_fitted(full,data,inf['shape'])
             np.savez(folder/f'{len(parts)}.{lod}.npz',**data)
         parts.append(inf)
     (folder/'parts.json').write_text(json.dumps(parts,indent=2))

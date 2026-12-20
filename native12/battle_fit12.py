@@ -46,6 +46,11 @@ def atlas(k,cl):
                 else:
                     assert j and channel==b'EM'
                     plane[:,:,:3]=0
+            if k=='x06' and j==0 and channel==b'BC':
+                # CD_414a's six rivets share three islands between the sleeve
+                # trim (ends at 1413) and glove details (start at 1473).
+                original=B.astc_decode(B.level_blocks(tx,0),tx.fmt==0x3406)
+                plane[1416:1472,1872:2040]=original[1416:1472,1872:2040]
             layers.append(plane)
         if k=='x04':
             top=np.hstack([layers[0],layers[2]])
@@ -71,6 +76,10 @@ def atlas(k,cl):
             if lv:im=im.resize((w,h),Image.Resampling.BOX)
             arr=np.pad(np.asarray(im),((0,8*V-h),(0,8*W-w),(0,0)),mode='edge')
             blocks=B.astc_encode(arr,t.fmt==0x3406,quality='-fast')
+            if k=='x06' and channel==b'BC' and lv==0:
+                # Transfer the original BC blocks losslessly at full detail.
+                blocks=blocks.copy()
+                blocks[177:184,234:255]=B.level_blocks(maps[0][channel],0)[177:184,234:255]
             t.data=B.put_level_blocks(t.data,t,lv,blocks)
             assert np.array_equal(B.level_blocks(t,lv),blocks)
         print(k,t.name,im.size,t.size,flush=True)
@@ -516,7 +525,9 @@ def stage(rel,data):
     if all((old/name).read_bytes()==raw for name,raw in payload.items()):
         print('Already staged',old)
         return
-    assert old==source.parent,'Restage against the latest mod before installing another revision'
+    if old!=source.parent:
+        assert old.name=='battle12-preview-shktmiel'
+        assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x06','bfres')}
     new=Path(tempfile.mkdtemp(prefix='battle12-preview-',dir=work))
     print('Stage',new,flush=True)
     for name in ('latest.txt','romfs.csv','manifest.csv'):
