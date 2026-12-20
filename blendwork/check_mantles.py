@@ -43,6 +43,10 @@ for k,src,family,w in [('04','420a','420MA','W1'),('06','414a','414MA','W3')]:
          [419,4182,4676,316,341,5025,4678,412,117,6447,108,6269,35,6932,1424,3986,1461,3991,1534,4030,1418,3987,2327,4483,1068,3722,1183,3796,1086,3735,3911,1241])
     ids=ids[np.isin(ids,sel)]
     armor=f[len(orig):-3200]
+    strapped=k=='06' and len(armor)==len(ids)+60
+    if strapped:
+        armor,returns=armor[:-60],armor[-60:]
+        assert np.array_equal(q[returns[:30]],q[returns[30:,::-1]])
     assert len(armor)==len(ids)
     guard=armor[np.isin(ids,[4,343,123] if k=='04' else [35,6932])]
     personal=parts(v,orig)
@@ -86,10 +90,44 @@ for k,src,family,w in [('04','420a','420MA','W1'),('06','414a','414MA','W3')]:
         pairs+=['coat/guard','wrap/coat','chest/robe','chest/coat','plates/coat',
                 'mantle/guard','mantle/skin','mantle/cape','wrap/knot','chest/collar']
         pairs+=['lining/back','plates/torso','plates/sleeve','sleeve/hand','plates/hand','shell/backing']
+        if strapped:
+            from scipy.spatial import cKDTree
+            # Use the full white cloth and the free span of the back sash.
+            # The neckline is a stitched seam shared with the clasp.
+            part=personal[v[orig,2].min(1).argmin()]
+            ribbon=layer(part)
+            assert len(ribbon)==290
+            panels['ribbon']=ribbon[q[ribbon,1].max(1)<1.415]
+            links=layer(612,730,941,1005,1288,1328,1507,1533,1817,1855,2127,2196,2472)
+            assert len(links)==752
+            panels['chain']=links
+            pairs+=['ribbon/cloth','chain/ribbon']
+            panels['straps']=returns[:30]
+            pairs+=['straps/torso','straps/robe','straps/sleeve','straps/hand','straps/wrap']
+            edges=panels['straps'].ravel()
+            rim=np.unique(panels['plates'])
+            dist,idx=cKDTree(q[rim]).query(q[edges])
+            assert np.max(dist)<1e-6
+            mates=rim[idx]
+            for layer in ('shell','backing'):
+                assert np.isin(mates,panels[layer]).reshape(-1,3).any(1).all()
+            print(name,'waist straps',len(edges)//3,'stitched faces')
+            def areas(points):
+                a,b,c=points[np.vstack([panels['plates'],panels['straps']])].transpose(1,0,2)
+                return np.linalg.norm(np.cross(b-a,c-a),axis=1)
+            resting=areas(q)
+            assert np.all(resting>0)
+            idle_ratio=[]
     assert all(len(t) for t in panels.values())
     print(name,'pair order',pairs,flush=True)
     def test(P,clip,frame):
         layers={key:(P[1],t) for key,t in panels.items()}
+        if strapped:
+            assert np.max(abs(P[1][edges]-P[1][mates]))<1e-5, (clip,frame,'split keeper')
+            layers['cloth']=(P[j],b.sh[j][2])
+            if clip.startswith('Idle'):
+                ratio=areas(P[1])/resting
+                idle_ratio.append([ratio[:-30].min(),ratio[-30:].min()])
         layers['skin']=(P[0],b.sh[0][2])
         if k=='06':
             layers['mantle']=(P[j],mant)
@@ -142,6 +180,9 @@ for k,src,family,w in [('04','420a','420MA','W1'),('06','414a','414MA','W3')]:
         all_contacts.extend(tests)
         print(name,clip,len(tests),'contact frames',np.count_nonzero(tests,axis=0),'max pairs',np.max(tests,axis=0),flush=True)
     assert len(all_contacts)>=150
+    if strapped:
+        print(name,'minimum idle area ratios, plates and fasteners',np.min(idle_ratio,axis=0))
+        assert np.min(idle_ratio)>.25, 'collapsed waist face'
     frames=np.count_nonzero(all_contacts,axis=0)
     failures[name]={p:(r,int(n)) for p,r,n in zip(pairs,bind,frames) if r or n}
     print(name,len(all_contacts),'bind pairs and motion frames',failures[name],flush=True)

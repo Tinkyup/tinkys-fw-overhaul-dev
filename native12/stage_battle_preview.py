@@ -13,7 +13,7 @@ from common import build, decode, game, sha, work
 # Pin the three reviewed files so a later experiment needs its own motion review.
 REVIEW = {
     "x04": "c67e13bd4f42e79d69fbdb0283a37315efe0e65b283aa9a50695cb101f96586f",
-    "x06": "d0fe8c0f9479a1b860bbe23a2e6b65d72ca14794198747bc16f4e9e88fa329c7",
+    "x06": "81b3c0c7c709e19e17562487a4f219924ef0e5fd3950678c472289480473d4ca",
     "x07": "c5f000526af0886ea8e2da0b306bd8d065afea6953ad2fe3bc5ba9ea0e737d08",
 }
 
@@ -63,7 +63,10 @@ def stage(study):
     # Attack contacts are allowed in this preview. Require the original
     # rear-coat defect and both tailored openings to stay clear.
     assert "CD_x06 AttackC 35 contact frames" in log
-    for pair in ("lining/back", "plates/torso", "sleeve/hand"):
+    assert "CD_x06 waist straps 30 stitched faces" in log
+    assert "CD_x06 154 bind pairs and motion frames" in log
+    assert "CD_x06 minimum idle area ratios" in log
+    for pair in ("ribbon/cloth", "chain/ribbon", "straps/torso", "straps/robe", "lining/back", "plates/torso", "sleeve/hand"):
         assert repr(pair) in log and not re.search(rf"^CD_x06 AttackC [0-9]+ {pair} ", log, re.M), pair
     attacks = (study / "stress.check").read_text()
     assert "all 108 " in attacks and "'quiver/fan'" in attacks

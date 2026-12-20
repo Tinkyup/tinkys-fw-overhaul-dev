@@ -617,7 +617,7 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -410,15 +844,50 @@
+@@ -410,15 +844,51 @@
          x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
          z+=.012*np.cos(theta)*(top+v)
          # Follow the fan's flare without raising the scallop into the braid.
@@ -657,6 +657,7 @@
      patch,add=drape(k,d,raw,patch,add)
 +    articulate(k,d,raw,patch,add)
 +    if len(guard):ease_arm(k,patch,add,guard)
++    if k=='x06':patch,add=waist_straps(patch,add)
 +    if k=='x07':
 +        # The low cuff overlaps the skirt's vertical range. Install it
 +        # after skirt weighting and keep the peplum last at every LOD.
@@ -669,7 +670,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -433,9 +902,14 @@
+@@ -433,9 +903,14 @@
          _,p,tex,faces,_=bfres_shapes(raw)[1]
          # Remove complete side sprigs and stems along with the ruff.
          drop_panels=np.isin(panels(p,faces,tex),
@@ -686,7 +687,7 @@
      for l in range(5):
          m=mesh+l*56
          assert H(d,m+52)==1 and I(d,m+40)==1
-@@ -445,7 +919,7 @@
+@@ -445,7 +920,7 @@
              tri=idx.reshape(-1,3)
              cut=drop_panels[tri]
              assert np.array_equal(cut.any(1),cut.all(1))
@@ -695,7 +696,7 @@
              idx=tri[~cut.all(1)].ravel()
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +958,643 @@
+@@ -484,3 +959,802 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -900,6 +901,118 @@
 +        coords(orig)[:,1]+=.006*seam+lift
 +        coords(orig)[:,2]+=dz*(flare+cos)+dy*sin*np.sqrt(2.)
 +        frames(d,1,orig,before)
++        # The original plate crests turn with the hip. A continuously
++        # increasing spine weight across the badge folds its face in half.
++        # Share one hinge across each crest, preserving the lower skirt
++        # links and the seat of the longer backing against the doublet.
++        a,b,c=coords(patch).copy().T
++        front=shell*ramp((c-.027)/.083)
++        field=front*ramp((b-.972)/.071)*ramp((1.18-b)/.025)
++        coords(patch)[:,0]+=.01744*np.sign(a)*field
++        coords(patch)[:,1]+=field*(b-1.06)*.213
++        coords(patch)[:,2]+=.00832*front*ramp((b-1.)/.125)*ramp((1.18-b)/.025)
++        bind(patch,field>0,{'C_Hip':.704,'C_Spine1':.296},field*.73)
++        # The leading corner on the forward leg needs room for the
++        # ribs at the end of the two-handed hammer swing.
++        lift=shell*ramp((b-1.035)/.072)*ramp((c-.028)/.102)*ramp(a/.087)
++        bind(patch,lift>0,{'C_Spine1':1.},.108*lift)
++        coords(patch)[:,1]-=.016*lift
++
++        # Return the crest toward the doublet without narrowing the opening.
++        # The forward leg compresses the free side in the hammer backswing.
++        a,b,c=coords(patch).copy().T
++        f=ramp((c-.05)/.106)
++        depth=shell*ramp((b-1.035)/.101)*(.010+.026*f)
++        radial=depth/np.hypot(a,c).clip(.01)
++        coords(patch)[:,0]-=radial*a*(1-.48*f)
++        coords(patch)[:,2]-=radial*c
++        pull=shell*ramp((b-1.035)/.081)*ramp(a/.088)*ramp((c-.048)/.096)
++        bind(patch,pull>0,{'C_Spine1':1.},.12*pull)
++        # Fold both rows of the waist stays around the side seam. Move
++        # each split corner with its other normals, preserving the bevel.
++        rings=[[7050,7047,7045,7044,7042,7039,7036],
++               [6956,6953,6951,6950,6948,6945,6941],
++               [6056,6053,6051,6050,6048,6045,6043],
++               [5787,5784,5782,5781,5779,5776,5774]]
++        seat=coords(patch).copy()
++        for row,ring in enumerate(rings):
++            for col,idx in enumerate(ring):
++                x,y,z=seat[idx]
++                assert 1.162<y<1.173 and x*(-1 if row%2==0 else 1)>.11
++                match=plates&~shell&(np.linalg.norm(seat-seat[idx],axis=1)<.00015)
++                assert match[idx]
++                inset=[7,11,20,19,15,2,1][col]*(.001 if row<2 else .00055)
++                coords(patch)[match]-=inset*np.array([x,0,z])/np.hypot(x,z)
++
++
++        # Preserve the diamonds when the right side of the screen
++        # foreshortens in 414MA. The lower tiers tip along the thigh.
++        # The table holds offsets at the joined vertices of 414a,
++        # including the two backing lips. Move the split UVs together.
++        from common import root
++        fit=np.loadtxt(root/'blendwork/credna_waist.tsv')
++        controls=fit[:,0].astype(int)
++        rest=coords(patch).copy()
++        assert plates[controls].all()
++        assert np.max(abs(rest[controls]*1000-fit[:,1:4]))<.006
++        distance,nearest=cKDTree(rest[controls]).query(rest)
++        on_rim=plates&(distance<.000002)
++        coords(patch)[on_rim]+=fit[nearest[on_rim],4:7]*.001
++        transfer=fit[nearest,7]*.01
++        skin=patch[:,:16].view('<f4')
++        for bone,sign in [('C_Hip',-1),('C_Spine1',1)]:
++            match=(patch[:,36:40]==names.index('Jnt_'+bone))&(skin>0)
++            row,col=np.nonzero(match&(on_rim&(transfer!=0))[:,None])
++            assert len(row)==np.count_nonzero(on_rim&(transfer!=0))
++            skin[row,col]+=sign*transfer[row]
++        assert skin[on_rim].min()>=0
++        assert np.max(abs(skin[on_rim].sum(1)-1))<1e-5
++
++        # Keep the plum chevron on the outside of the white mantle.
++        # Sample the underlying cloth over the width of the free panel
++        # and carry the chain above it, tapering at the two fasteners.
++        _,p,_,t,_=bfres_shapes(raw)[1]
++        original_parts=parts(p,t)
++        panel=original_parts[p[t,2].min(1).argmin()]
++        stripe=np.unique(t[original_parts==panel])
++        assert len(t[original_parts==panel])==290
++        links=[612,730,941,1005,1288,1328,1507,1533,1817,1855,2127,2196,2472]
++        chain=np.unique(t[np.isin(original_parts,links)])
++        assert len(chain)==601
++        stripe=np.r_[stripe,chain]
++        _,_,_,sheet,_=bfres_shapes(raw)[3]
++        white=coords(vert(d,3))
++        sheet=sheet[(abs(white[sheet,0].mean(1))<.205)&(white[sheet,2].mean(1)<-.06)]
++        abc=white[sheet].astype(float)
++        a0,b0,c0=abc.transpose(1,0,2)
++        axes=np.linalg.pinv(np.stack([b0-a0,c0-a0],axis=2))
++        here=coords(orig)[stripe].copy()
++        blend=np.einsum('tij,vtj->vti',axes,here[:,None]-a0)
++        bary=np.concatenate([1-blend.sum(-1,keepdims=True),blend],axis=2).clip(0,1)
++        bary/=bary.sum(-1,keepdims=True)
++        gap=np.linalg.norm(here[:,None]-np.einsum('vtj,tji->vti',bary,abc),axis=2)
++        closest=gap.argmin(1)
++        rows=np.arange(len(stripe))
++        assert gap[rows[:-len(chain)],closest[:-len(chain)]].max()<.025
++        cloth=vert(d,3)[sheet[closest]]
++        mass=np.zeros((len(rows),len(names)))
++        amount=.95*ramp((1.41-here[:,1])/.174)
++        tail=slice(-len(chain),None)
++        span=abs(here[tail,0])
++        amount[tail]*=ramp((.185-span)/.035)
++        np.add.at(mass,(rows[:,None],orig[stripe,36:40]),
++                  orig[stripe,:16].view('<f4')*(1-amount[:,None]))
++        np.add.at(mass,(rows[:,None,None],cloth[:,:,36:40]),
++                  cloth[:,:,:16].view('<f4')*bary[rows,closest,:,None]*amount[:,None,None])
++        order=np.argsort(-mass,axis=1,kind='stable')[:,:4]
++        influence=np.take_along_axis(mass,order,1)
++        orig[stripe,36:40]=order
++        orig[:,:16].view('<f4')[stripe]=influence/influence.sum(1,keepdims=True)
++        prior=coords(orig).copy()
++        drape=ramp((1.45-here[:,1])/.17)*(.004+.006*ramp((1.-here[:,1])/.26))
++        drape[tail]=.008*(.45+.55*ramp((.2-span)/.132))
++        coords(orig)[stripe,2]-=drape
++        frames(d,1,orig,prior)
 +        refit_frames(patch,metal,add)
 +    if k=='x07':
 +        # Hold the clasp inside the lining through the draw.
@@ -1339,6 +1452,53 @@
 +    for j,node in enumerate(mv.resdic.build(names)):
 +        struct.pack_into('<IHHQ',d,dic+8+16*j,*node,pointers[j])
 +    assert [x[3] for x in mv.resdic.read(d,dic)[1:]]==names
++
++
++def waist_straps(patch,add):
++    # A short keeper and a broad return fasten each tasset to the
++    # taller waist stay. Endpoints share the exact positions and skin
++    # weights of the two metal rims at every LOD.
++    table=[
++        ([313,315,1038,1042,1044,1045,1048,1049,986,988,229],
++         [6058,895,6053,6022,6019,6017,6016,878]),
++        ([489,492,2676,2691,2693,2694,2697,2698,2611,2613,405],
++         [5789,863,5784,5753,5750,5748,5747,849])]
++    triangles=[]
++    outside=[]
++    for lip,stay in table:
++        outside.extend(lip)
++        for start,order in [(0,'oi'),(2,'oioioioiooioo')]:
++            i=j=start
++            for step in order:
++                if step=='o':
++                    triangles.append([lip[i],lip[i+1],stay[j]])
++                    i+=1
++                else:
++                    triangles.append([lip[i],stay[j+1],stay[j]])
++                    j+=1
++            assert (i,j)==((1,1) if start==0 else (10,7))
++    top=np.array(triangles)
++    top[:15]=top[:15,::-1]
++    # Two-sided cloth with the plum tabard's woven gold selvedge.
++    triangles=np.vstack([top,top[:,::-1]])
++    cloth=patch[triangles.ravel()].copy()
++    p=coords(cloth).reshape(-1,3,3).astype(float)
++    a,b,c=p.transpose(1,0,2)
++    n=np.cross(b-a,c-a)
++    assert (n[:15,1]>0).all() and (n[15:30,1]>0).all()
++    n/=np.linalg.norm(n,axis=1,keepdims=True)
++    u=np.isin(triangles,outside)
++    uv(cloth)[:]=np.c_[(49+28*u.ravel())/512,
++                         .5+(17+np.arctan2(abs(p[:,:,0]),p[:,:,2]).ravel()*25)/1024]
++    tex=uv(cloth).reshape(-1,3,2).astype(float)
++    tangent=np.linalg.inv(tex[:,1:]-tex[:,:1])@(p[:,1:]-p[:,:1])
++    t=tangent[:,0]/np.linalg.norm(tangent[:,0],axis=1,keepdims=True)
++    sign=np.where((np.cross(n,t)*tangent[:,1]).sum(1)>0,1,3)
++    cloth[:,28:32]=pack_axis(n.repeat(3,0),1)
++    cloth[:,32:36]=pack_axis(t.repeat(3,0),sign.repeat(3))
++    cloth[:,44:]=[128,128,0,255]
++    faces=np.arange(len(cloth)).reshape(-1,3)+len(patch)
++    return np.vstack([patch,cloth]),np.vstack([add[:-3200],faces,add[-3200:]])
 --- a/native12/divine.py
 +++ b/native12/divine.py
 @@ -15,6 +15,84 @@
@@ -1515,7 +1675,7 @@
          r=np.hypot(u,v)
          # Use the personal medallion's engraved rays on the final drape.
          disk=r<29
-@@ -214,13 +304,130 @@
+@@ -214,13 +304,132 @@
          u=abs(x-118)
          r=np.hypot(u,(y-258)*.68)
          panel=(y>168)&(y<352)&(u<78)
@@ -1598,7 +1758,7 @@
 +        # Reface the branching Eternal relief in plum. Project a pair of
 +        # chased chevrons and a faceted stone onto each mirrored UV island.
 +        from scipy.ndimage import distance_transform_edt
-+        inlay=np.zeros(coat.shape[:2],bool)
++        inlay=np.zeros(coat.shape[:2],np.uint8)
 +        for part,x0,y0 in [(341,.191,1.469),(419,.135,1.043)]:
 +            faces=t[groups==part]
 +            ids=armour.parts(np.c_[u,np.zeros(len(u))],faces)
@@ -1642,14 +1802,16 @@
 +            iy,ix=nearest
 +            edge=(dist>0)&(dist<3)&layer[iy,ix]
 +            out[edge]=out[iy[edge],ix[edge]]
-+            # The old luminous scroll continues across the side UV seam.
-+            # Keep the weapon-coloured emission outside the new inlays.
-+            if part==419:inlay[start[1]:stop[1],start[0]:stop[0]]|=dist<3
++            # Retire only the scroll. Re-light the stone at the same
++            # intensity as the lines on the pauldrons and both front gems.
++            field=inlay[start[1]:stop[1],start[0]:stop[0]]
++            if part==419:field[dist<3]=1
++            field[layer&(stone<.010)]=2
 +        return inlay
 
  def atlas(d,other,k,a):
      def parse(raw):
-@@ -231,23 +438,35 @@
+@@ -231,23 +440,48 @@
      donor={t.name[-2:]:t for t in parse(other)['texs']}
      def top(t):return B.astc_decode(B.level_blocks(t,0),t.fmt==0x3406).copy()
      coat=top(donor[b'BC'])
@@ -1661,6 +1823,14 @@
 +    if k=='x04':
 +        tint=blade_arm(other,coat,top(donor[b'BC']),mask)
 +    if k in ('x04','x06'):inlay=fitting_metals(k,other,coat,mask)
++    if k=='x06':
++        # A neutral, constant mask lets the dress material apply W3_020
++        # once. Keep a one-pixel transition at the edges for the mip chain.
++        signal=top(donor[b'EM'])
++        signal[inlay==1,:3]=0
++        signal[inlay==2,:3]=154
++        embroidery(k,b'EM',signal)
++        light=np.clip((signal[:,:,0].astype(float)-15)/30,0,1)
      for tag in (b'BC',b'MU',b'NM',b'EM',b'CM'):
          t=personal.get(tag)
          if t is None:
@@ -1685,7 +1855,12 @@
 +            extra=tint
 +        else:
 +            embroidery(k,tag,extra)
-+            if k=='x06' and tag==b'EM':extra[inlay,:3]=0
++            if k=='x06':
++                if tag==b'EM':extra[:,:,:3]=np.rint(154*light[:,:,None])
++                if tag==b'BC':
++                    active=light>0
++                    weight=light[active,None]
++                    extra[active,:3]=np.rint(extra[active,:3]*(1-weight)+weight*[68,86,148])
          assert original.shape==extra.shape==(2048,2048,4)
          im=Image.fromarray(np.vstack((original,extra)))
          for lv in range(t.mips):
