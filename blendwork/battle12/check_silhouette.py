@@ -10,7 +10,7 @@ def tree(p,f):
     return BVHTree.FromPolygons(p.tolist(),f.tolist(),all_triangles=True)
 
 
-def verify(root, motion, source):
+def verify(root, motion, source, bands):
     with np.load(motion,allow_pickle=False) as poses:
         matrices,keys,bones=poses['M'],poses['keys'],list(poses['bones'])
     assert keys[0]=='bind' and all('AttackSC_'+j in keys for j in ('138','144','198'))
@@ -45,6 +45,15 @@ def verify(root, motion, source):
             assert np.array_equal(f[which[f[:,0]]],seq[z['f']])
             f=f[~which[f[:,0]]]
             fan=v[:,seq]
+            arm=np.load(bands)
+            cord=[]
+            for tag in (1408,1245,1075,2513,2659,3113):
+                strand=np.isin(src,arm['ids'+str(tag)])
+                assert (strand[f].any(1)==strand[f].all(1)).all()
+                cord.append(f[strand[f[:,0]]])
+                assert len(cord[-1])==120
+                f=f[~strand[f[:,0]]]
+            straps=v
         points.append(v)
         faces.append(f+offset)
         offset+=len(p)
@@ -52,12 +61,22 @@ def verify(root, motion, source):
     leaf=ff[z['leaf'][ff[:,0]]]
     clasp=ff[z['clasp'][ff[:,0]]]
     rest=np.vstack(faces)
+    dress=faces[1]
     for n,k in enumerate(keys):
         q=fan[n]
         assert tree(q,leaf).overlap(tree(q,clasp)),(k,'loose fan')
-        body=tree(np.vstack([p[n] for p in points]),rest)
+        pos=np.vstack([p[n] for p in points])
+        body=tree(pos,rest)
+        cloth=tree(pos,dress)
+        fronds=tree(q,leaf)
+        checks=[]
+        for faceset in cord:
+            band=tree(straps[n],faceset)
+            assert cloth.overlap(band) and fronds.overlap(band),(k,'detached band')
+            assert not any(t.overlap(band) for t in checks),(k,'crossed bands')
+            checks.append(band)
         assert not tree(q,ff).overlap(body),(k,'contact with outfit')
-    print('Necklace and fronds clear, clasp attached across',len(keys),'samples')
+    print('Six bands seated and separated, necklace and fronds clear, clasp attached across',len(keys),'samples')
 
 
 if __name__=='__main__':

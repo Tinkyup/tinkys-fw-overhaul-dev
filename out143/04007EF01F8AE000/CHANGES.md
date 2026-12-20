@@ -15609,3 +15609,9 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 
 - S_008 had an accessory color mask that neutralized the blue details, with no emission map. Moved the center jewel and both four-petal rosettes onto their own linear emission channel. Copied the CD_002x dress emission color, alpha and intensity at build time. The grip, metal, other color regions and effect files are unchanged.
 - Run native12/shield_finish.py through stage.py after accents. Backup in battle12-preview-qxkz54zm and before-shields at staging. Verified all nine regions after compression, inactive surroundings, 192 at p90, material linkage, matched parameter values and repeatability. In-game check pending.
+
+### 2026-12-20 • Native 1.2 • Seat Kalla’s shoulder leaves with three fitted bands on each arm
+
+- Lowered and reweighted the original shoulder fans and joined them to the bodice with six fitted bands. The pale back ornament, crossed back straps, necklace, battle chest, hidden quiver and animation clips are preserved.
+- Run blendwork/battle12/kalla_arms.py --source with the old CD_x07 export, kmotion2.npz and bands.npz output, then apply the bands to the saved Blender scene, export_game.py --kalla and check_silhouette.py with the new final argument bands.npz. Backup in Git 98aa61a7 and deliver195/native12/armfit/before.blend and before-x07. Intermediate model saved as Shoulders.blend.
+- Both ends of each tie stayed mounted, no two bands intersected, and the leaves, clasp and 24 rear joints passed 220 sampled Blender poses with estimated cloth motion. Some ties can meet the skin near the sewn ends during limb compression. In-game visual check pending.
