@@ -15155,6 +15155,9 @@ combinations checked against the tables. Untested in game.
 - Backup ee72de4. Run blendwork/battle12/prepare.py in Blender 5.0.1 to
   check the packed sources, including the hood anchors and split seams.
   No runtime files changed. No IPS scripts need to run for this source edit.
-- In Blender the hood cleared the arms, shoulder guards and its own folds
-  across 155 source poses and 745 interpolated frames. Hair proxy contacts
-  remained inside the lining in 27 of those 900 checks. Untested in game.
+- Follow-up to 41574de. Deepen the lining at the nape and tuck the hidden
+  top of the stole down by up to 19 mm. The exposed stole and its anchors
+  stay in place. This clears the 27 remaining hair reference contacts.
+- In Blender the hood cleared the arms, shoulder guards, head, hair
+  reference, hammer and its own folds across 155 source poses and 745
+  interpolated frames. Verify hair motion in game after packing.

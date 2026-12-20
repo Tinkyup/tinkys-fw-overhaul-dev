@@ -34,8 +34,8 @@ and Credna from left to right.
 Run from the repository root. The default check opens the files read-only
 and checks the rig links, vertex weights, topology counts, packed textures,
 glow links, ribbon and coat dimensions. On Credna it also checks the two
-shoulder folds, the chain and stole anchors, and matching weights across
-the hood's UV seams.
+shoulder folds, the chain and stole anchors, the concealed top of the stole
+and matching weights across the hood's UV seams.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/prepare.py
@@ -67,17 +67,23 @@ and approximated class cloth where captures are missing.
 
 ### Credna’s hood
 
-The previous fit crossed the skin in seven poses and the shoulder guards in
-140. The revised hood clears both, the face and its own folds in all 155
-source poses and 745 estimated frames between samples in the same clips.
-The smallest measured gaps were 4.5 mm at the skin and 2.8 mm at the guards.
-The 900 hood triangles and original UVs are intact.
+In the original fit (ee72de4), the hood crossed the skin in seven source
+poses and the shoulder guards in 140. The first refit (41574de) cleared
+both. The hair reference still reached the lining in 27 of 900 checks.
 
-The head and hair were temporary fitting references. The estimated hair
-touches the inner lining in four source poses (31–34) and 23 intermediate
-frames. None of those intersections was visible in the 24 directions checked.
-Verify the actual hair motion in game. The packed-file check above covers the
-saved rig and mesh. The fitting captures are separate.
+The lining now sits deeper at the nape. Two concealed rows at the top of
+the stole tuck down by up to 19 mm inside the hood. The exposed length of
+the stole, its attachment points, the chain, all 900 hood triangles and the
+original UVs are intact.
+
+The saved rig cleared the arms, shoulder guards, head, glasses, hair,
+hammer and the hood's own folds in 155 supplied poses and 745 interpolated
+frames within the same clips. The smallest measured gaps were 4.56 mm to
+the skin, 2.88 mm to the guards and 1.41 mm to the hair reference.
+
+The head and hair were temporary fitting references. Check the final hair
+motion in game, especially during the recovery in Attack C. The packed-file
+check above covers the saved rig and mesh. The motion captures are separate.
 
 ## Game integration
 
