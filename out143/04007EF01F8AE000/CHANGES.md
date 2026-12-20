@@ -15134,3 +15134,16 @@ combinations checked against the tables. Untested in game.
   deliver195/rollback-205-903460125. Replacement ZIP SHA-256
   85be8c2c6fa26df0d5e8b4af48fb02f57b4aff154497d0a0b01ac6a96d951d2d.
   Obelisk Set up completed locally. No additional in-game test.
+
+### 2026-12-20 — 1.2 compatibility, Kalla, Mars and Credna battle sources
+- Add the fitted CD_x07, CD_x04 and CD_x06 Blender sources under
+  blendwork/battle12. Keep Kalla’s long heart petals and full rear ties,
+  Mars’s original-size coat and Credna’s folded hood. Outfit and weapon
+  emission share a color per rig. The sword mask is a fitted preview.
+- Run blendwork/battle12/prepare.py in Blender 5.0.1 to verify the packed
+  sources. Extraction writes to a new directory. Baseline c52b864 has the
+  previous log. No existing model, game table, IPS or release ZIP changed.
+- Reopened and rendered all three. Verified geometry, weights, UVs, textures
+  and rig data against the fittings. See blendwork/battle12/README.md for
+  the 691-sample motion review and known contacts. LOD generation and packing
+  need the local 1.2 toolchain. Untested in game.
