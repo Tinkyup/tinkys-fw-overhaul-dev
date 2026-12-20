@@ -94,7 +94,9 @@ panel_count=int(np.isin(gr,labels).sum())-23+1792
 # The fitted right wing replaces the 636-face left pauldron. Identify
 # the packed variant by count and independently verify every donor UV.
 delta=len(f)-(len(base[3])-5892+panel_count+320-636+453+13)
-caped=len(f)==len(base[3])-9012+panel_count-636+1420+2452
+low_flowers=[79,84,230,357,574,783,1063,1331,1127,1633,1629]
+cape_cut=len(base[3])+panel_count-636+1420+2452-len(f)
+caped=cape_cut in (9012,10174)
 if caped:
  labels[0]=-253
  panel_count+=2452+1420-636
@@ -113,7 +115,8 @@ mounted=len(f)==len(base[3])-5892+panel_count+320
 if mounted:panel_count+=320
 applique=[1141,1217,1411,1561,1680,1880,2144,2481,3192,3939,4529,5166,6010,
           6020,6273,6473,6654,6753]
-for removed,ids in [(9012,[2,43,162,209]+sprigs+applique),(2504,[209]),(5892,[209]+sprigs)]:
+for removed,ids in [(10174,[2,43,162,209]+sprigs+applique+low_flowers),
+                    (9012,[2,43,162,209]+sprigs+applique),(2504,[209]),(5892,[209]+sprigs)]:
  if len(f)==len(base[3])-removed+panel_count:
   blocks=parts(base[1],base[3])
   keep=~np.isin(blocks,ids)
@@ -122,6 +125,52 @@ for removed,ids in [(9012,[2,43,162,209]+sprigs+applique),(2504,[209]),(5892,[20
   break
 start=len(personal)
 assert np.allclose(uv[f[:start]],base[2][personal]*[1,.5],atol=.001)
+if cape_cut==10174:
+ # The silk uses a doubled UV seam. Weld by position to test both rims.
+ pool=B.Q(b.d,B.Q(b.d,0xb0)+8)
+ shape=B.Q(b.d,B.Q(b.d,40)+40)+96*3
+ silk=B.bfres_shapes(b.d)[3][1]
+ for lod,(expected,width) in enumerate([(2816,64),(2816,64),(2016,56),(1536,48),(768,32)]):
+  mesh=B.Q(b.d,shape+24)+56*lod
+  count=B.I(b.d,mesh+44)
+  assert count==expected*3
+  tri=np.frombuffer(b.d,'<u2',count,pool+B.I(b.d,mesh+32)).astype(int).reshape(-1,3)
+  q=silk[B.I(b.d,mesh+48):][:tri.max()+1]
+  assert np.isfinite(q).all() and q[:,1].min()>.60
+  panels=len(q)-4*(width+1)
+  outer,inner=np.split(q[:panels],2)
+  assert np.allclose(np.linalg.norm(outer-inner,axis=1),.0018,atol=1e-6)
+  v=B.Q(b.d,shape+16)
+  assert B.I(b.d,B.Q(b.d,v+56))==48
+  raw=np.frombuffer(b.d,'u1',len(q)*48,pool+B.I(b.d,v+72)+48*B.I(b.d,mesh+48)).reshape(-1,48)
+  tex=raw[:,40:44].view('<f2').astype(float)
+  assert np.all(abs(np.linalg.det(tex[tri[:,1:]]-tex[tri[:,:1]]))>1e-10), ('UV collapse',lod)
+  joints=raw[:,np.r_[0:16,36:40]]
+  assert np.array_equal(*np.split(joints[:panels],2))
+  ends=np.arange(panels).reshape(2,-1,width+1)[:,[0,-1]].transpose(1,0,2).ravel()
+  assert np.array_equal(raw[ends,:28],raw[panels:,:28])
+  assert np.array_equal(joints[ends],joints[panels:])
+  for rim in np.split(raw[panels:,28:36],2):
+   assert np.array_equal(*np.split(rim,2)), ('inverted rim frame',lod)
+  weld=np.unique(np.rint(q*1e6),axis=0,return_inverse=True)[1].ravel()[tri]
+  edges=np.stack((weld,np.roll(weld,-1,axis=1)),axis=-1).reshape(-1,2)
+  assert np.all(edges[:,0]!=edges[:,1])
+  assert len(np.unique(edges,axis=0))==len(edges)
+  assert set(map(tuple,edges))==set(map(tuple,edges[:,::-1]))
+  shell=tree(q,tri)
+  for i,j in shell.overlap(shell):
+   assert set(weld[i]).intersection(weld[j]),('underskirt self contact',lod,i,j)
+ spray=f[:start][blocks[keep]==761]
+ leaf=tree(p,spray)
+ weld=np.unique(np.rint(p*1e5),axis=0,return_inverse=True)[1].ravel()[spray]
+ for i,j in leaf.overlap(leaf):
+  assert set(weld[i]).intersection(weld[j]),('leaf through leaf',i,j)
+ rear_leaves=f[:start][np.isin(blocks[keep],[761,3313,4748,2024,5858,1318,6766])]
+ for key in (3313,4748,2024,5858,1318,6766):
+  stud=f[:start][blocks[keep]==key]
+  assert not leaf.overlap(tree(p,stud)),('inset stud',key)
+  assert min(leaf.find_nearest(v)[3] for v in p[np.unique(stud)])<.003,('loose stud',key)
+ print('Five closed underskirt meshes and six rear studs checked')
 refit=len(f)-start==panel_count
 if refit:
  gr[(gr==3)&(dp[df,1].max(1)>.85)&(dp[df,1].max(1)<.87)]=-1
@@ -232,6 +281,8 @@ checks=['hair/'+('cape' if i==-253 else str(i)) for i in labels]
 if refit:
  checks+=['train/fan','train/peplum','body/cape' if caped else 'body/shoulder','body/jewel',
           'dress/peplum','dress/fan','fan/peplum','skin/peplum','skin/fan','rear seam/lining']
+ if cape_cut==10174:
+  checks+=['train/skin','leaves/skin','leaves/peplum','leaves/cape','leaves/sleeve']
  if mounted:
   target_name='wing' if wing else 'leaf'
   checks+=['pad/arm','pad/dress','pad/'+target_name,'pad/hair','arm gap',target_name+' gap']
@@ -256,6 +307,11 @@ def test(P,H):
   dress=tree(P[1],f[:start])
   hits.extend(len(x.overlap(y)) for x,y in [(dress,belt),(dress,fan),(fan,belt),
               (skin,belt),(skin,fan),(tree(P[1],seam),tree(P[1],lining))])
+  if cape_cut==10174:
+   hits.append(len(train.overlap(skin)))
+   row_leaves=tree(P[1],rear_leaves)
+   hits.extend(len(row_leaves.overlap(target)) for target in
+               (skin,belt,tree(P[1],groups[0]),tree(P[1],sleeve)))
   if mounted:
    support=tree(P[1],pad)
    leaf=tree(P[1],groups[0])

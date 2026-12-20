@@ -530,7 +530,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +752,47 @@
+@@ -381,17 +752,49 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -554,6 +554,8 @@
 +        # Roll the full sash under the upper edge of the waist wrap.
 +        roll=np.clip((1.263-y)/.067,0,1)
 +        z-=.019*roll*roll*(3-2*roll)*np.clip((.142-x)/.043,0,1)
++        # Turn the hem back under the red waist fold.
++        y+=.036*np.clip((v-.845)/.155,0,1)
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      elif k=='x06':
          # Hammer-shaped tabard between the two plaques, diamond tip
@@ -583,7 +585,15 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -419,6 +820,16 @@
+@@ -410,6 +813,7 @@
+         x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
+         z+=.012*np.cos(theta)*(top+v)
+         # Follow the fan's flare without raising the scallop into the braid.
++        x+=.010*np.sin(theta)*top*np.clip((.07-z)/.10,0,1)
+         x+=.003*np.exp(-((x-.21)/.075)**2-((z-.04)/.08)**2)*v
+         panel(cloth[k][0],np.dstack([x,y,z]),'belt')
+     return patch,add
+@@ -419,6 +823,16 @@
      patch,add=armour(k,d,donor)
      tailor(k,d)
      patch,add=drape(k,d,raw,patch,add)
@@ -600,7 +610,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -433,9 +844,12 @@
+@@ -433,9 +847,14 @@
          _,p,tex,faces,_=bfres_shapes(raw)[1]
          # Remove complete side sprigs and stems along with the ruff.
          drop_panels=np.isin(panels(p,faces,tex),
@@ -611,20 +621,22 @@
 +                             7362, 1268, 2659, 4415, 5614, 6115, 6853,
 +                             # Clear the raised rear appliqué, including its studs.
 +                             1141, 1217, 1411, 1561, 1680, 1880, 2144, 2481, 3192,
-+                             3939, 4529, 5166, 6010, 6020, 6273, 6473, 6654, 6753])
++                             3939, 4529, 5166, 6010, 6020, 6273, 6473, 6654, 6753,
++                             # Retire eleven complete low bud and leaf islands.
++                             79,84,230,357,574,783,1063,1331,1127,1633,1629])
      for l in range(5):
          m=mesh+l*56
          assert H(d,m+52)==1 and I(d,m+40)==1
-@@ -445,7 +859,7 @@
+@@ -445,7 +864,7 @@
              tri=idx.reshape(-1,3)
              cut=drop_panels[tri]
              assert np.array_equal(cut.any(1),cut.all(1))
 -            assert cut.all(1).sum()==[5892,4251,3128,1259,516][l]
-+            assert cut.all(1).sum()==[9012,6579,4574,1871,730][l]
++            assert cut.all(1).sum()==[10174,7295,4986,2075,834][l]
              idx=tri[~cut.all(1)].ravel()
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +898,260 @@
+@@ -484,3 +903,414 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -736,7 +748,6 @@
 +        bind(patch,(abs(X)<.11)&(Y>1.08)&(Y<1.24),{'C_Spine1':1-top,'C_Spine2':top})
 +        bell(patch,(Y>.22)&(Y<1.01))
 +        bell(orig,(y<1.02)&~np.isin(group,[2,43,162,7367,8017,8145,1372,1421,1497,1766,4977,5003,5039,5059]),True)
-+        bell(vert(d,3),np.ones(len(vert(d,3)),bool),True)
 +        # Follow the lower ribs at the flower and the tucked fabric below it.
 +        jewel=(abs(X)<.11)&(Y>1.08)&(Y<1.24)
 +        coords(patch)[jewel,2]+=.005*ramp((Y[jewel]-1.125)/.038)
@@ -760,14 +771,166 @@
 +        coords(orig)[:,2]-=.024*fold+.009*ramp((z-.08)/.05)*ramp((.87-y)/.055)*ramp((y-.74)/.04)*ramp((.23-abs(x))/.04)
 +        coords(orig)[:,0]*=1-.080*(abs(x)<.19)*ramp((y-.94)/.04)*ramp((1.05-y)/.04)
 +        taper(orig,(abs(x)<.34)&(y<1.01),.13)
++        # Cut a separate lined underskirt under the Apsaras petals.
++        # Use CD_007's native white silk and return the facing at both
++        # edges. The original Keep shape includes a solid disc at the hip.
 +        train=vert(d,3)
-+        old=coords(train).copy()
-+        taper(train,1.,.193)
++        def stride(buf,mask,weight):
++            a,b,c=coords(buf).T
++            side=.5+.5*np.tanh(a/.032)
++            swing=(.5+.5*np.tanh((.896-b)/.053))*(1-.43*np.exp(-(a/.064)**2))
++            bind(buf,mask,{'C_Hip':1-swing,'L_Leg1Twist':swing*side,
++                           'R_Leg1Twist':swing*(1-side)},weight)
++        a,b,c=coords(patch).T.copy()
++        fan=fan & (np.arange(len(fan))<len(fan)-1017)
++        side=fan*ramp((abs(a)-.142)/.045)*ramp((.115-abs(c+.027))/.092)*ramp((b-.723)/.134)
++        coords(patch)[:,0]+=a*.039*side*ramp((.859-b)/.049)
++        stride(patch,fan,ramp((b-.485)/.168)*ramp((.895-b)/.094)*ramp((.172-c)/.075)*ramp((.889-b)/.078)*ramp((.88-b-.044*ramp((c-.066)/.045))/.051))
++        outer=ramp((a-.185)/.08)*ramp((c-.018)/.075)*ramp((.742-b)/.13)*fan
++        coords(patch)[:,0]-=.012*outer
++        coords(patch)[:,2]-=.011*outer
++        coords(patch)[:,0]-=.006*fan*ramp((-a-.10)/.064)*ramp((b-.782)/.072)*ramp((.036-c)/.075)*ramp((.857-b)/.04)
++        def underlay(theta,v):
++            end=.697+.05*np.cos(theta)+.071*np.exp(-((theta-.09)/.495)**2)
++            y=.876+(end-.876)*v
++            y-=.021*(1-v)*ramp((-np.sin(theta)-.53)/.32)*ramp((.43-np.cos(theta))/.49)
++            ripple=.0019*v*np.cos(12*theta)
++            rx=.176+.020*ramp((.862-y)/.17)+ripple
++            rx-=.004*ramp((y-.817)/.043)*ramp((-np.sin(theta)-.52)/.28)*ramp((.37-np.cos(theta))/.43)
++            rz=.134+.023*ramp((.878-y)/.23)+.020*ramp((y-.814)/.043)*ramp(np.cos(theta)*1.53)+ripple
++            return np.stack((rx*np.sin(theta),y,rz*np.cos(theta)-.017),axis=-1)
++        def unit(q):
++            return q/np.linalg.norm(q,axis=-1,keepdims=True).clip(1e-10)
++        for l,(width,steps) in enumerate([(64,10),(64,10),(56,8),(48,7),(32,5)]):
++            mesh=Q(d,sh(d,3)+24)+56*l
++            first=I(d,mesh+48)
++            count=(width+1)*(steps+1)*2
++            assert first+count+4*(width+1)<=(I(d,mesh+104) if l<4 else len(train))
++            buf=train[first:first+count]
++            v,u=np.mgrid[0:1:complex(steps+1),-1:1:complex(width+1)]
++            theta=np.pi*u
++            shell=underlay(theta,v)
++            down,across=np.gradient(shell,axis=(0,1))
++            across[:,0]=across[:,-1]=(across[:,0]+across[:,-1])*.5
++            normal=unit(np.cross(down,across))
++            lining=shell-.0018*normal
++            coords(buf)[:]=np.vstack((shell,lining)).reshape(-1,3)
++            buf[:,28:32]=pack_axis(np.vstack((normal,-normal)).reshape(-1,3),1)
++            buf[:,32:36]=pack_axis(unit(np.vstack((across,across))).reshape(-1,3),3)
++            buf[count//2:,32:36]=pack_axis(unit(across).reshape(-1,3),1)
++            buf[:,44:]=[128,128,0,255]
++            uv(buf)[:]=np.tile(np.stack([(375+70*u)/512,(258+194*v)/1024],-1).reshape(-1,2),(2,1))
++            active=np.ones(count,bool)
++            stride(buf,active,1.)
++            a1,b1,c1=coords(buf).T
++            anchor=ramp((b1-.811)/.065)*ramp((-a1-.098)/.044)*ramp((.076-c1)/.087)
++            bind(buf,active,{'C_Hip':1.},.22*anchor)
++            grid=np.arange(count//2).reshape(v.shape)
++            a=grid[:-1,:-1].ravel()
++            row=width+1
++            front=np.vstack([np.c_[a,a+row,a+1],np.c_[a+1,a+row,a+row+1]])
++            # Give each turned edge a continuous outward normal and
++            # a narrow UV strip. Copy weights across the folded cloth.
++            n=count//2
++            buf[n:,:16]=buf[:n,:16]
++            buf[n:,36:40]=buf[:n,36:40]
++            rims=[]
++            for ring,direction in [(grid[0],1),(grid[-1],-1)]:
++                start=count+len(rims)*2*row
++                rim=train[first+start:first+start+2*row]
++                rim[:]=buf[np.r_[ring,ring+n]]
++                tangent=unit(across[0 if direction>0 else -1])
++                edge=direction*unit(np.cross(tangent,coords(rim)[row:]-coords(rim)[:row]))
++                rim[:,28:32]=pack_axis(np.tile(edge,(2,1)),1)
++                rim[:,32:36]=pack_axis(np.tile(tangent,(2,1)),1)
++                uv(rim)[row:,1]+=direction*2/1024
++                strip=np.arange(start,start+row)
++                if direction<0:strip=strip[::-1]
++                j,h=strip[:-1],strip[1:]
++                rims.append(np.vstack((np.c_[j,h,j+row],np.c_[h,h+row,j+row])))
++            tris=np.vstack((front,n+front[:,::-1],*rims))
++            idx=tris.astype('<u2').ravel()
++            assert len(idx)<=I(d,mesh+44)
++            loc=pool(d)+I(d,mesh+32)
++            d[loc:loc+idx.nbytes]=idx.tobytes()
++            put(d,mesh+44,len(idx))
++            put(d,Q(d,mesh)+4,len(idx))
++            put(d,Q(d,mesh+24),idx.nbytes)
++        # Sew the remaining blossoms onto a single diagonal above the
++        # opening. Keep the neighbouring leaves on the same cloth hinge.
++        buds=np.isin(group,[2441,3504,3379,3833,4448,4555,3685,5046,5130])
++        a,b,c=coords(orig)[buds].T.copy()
++        theta=(a-.018)*3.25
++        height=.814+.235*(b-.40)+.12*a
++        xyz=underlay(theta,np.zeros(len(theta)))
++        xyz[:,1]=height
++        xyz[:,2]+=.009+.44*(c-.094)
++        coords(orig)[buds]=xyz
++        bell(orig,buds)
++        # Keep the original overlapping, downturned leaves. Seat the
++        # stems on the crossed waist straps, with air below the cape.
++        a,b,c=p.T
++        leaves=group==761
++        angle=np.arctan2(a,-c)
++        side=np.sin(angle)**2
++        # Bend the intact spray toward the rear with a single polar map.
++        # Compress the side drop gradually so the two faces stay ordered.
++        radius=np.hypot(a,c)
++        q=(radius-.067-.049*side)/(.164-.038*side)
++        root=1.007+.034*side+.024*ramp((c+.024)/.064)+.023*ramp((1.016-b)/.12)
++        reach=b-1.095+.054*side
++        yy=root+(.83-.57*side)*reach
++        phi=angle*.618
++        dist=.155+.062*q-.023*side+.013*(1.-q)*side+.027*reach
++        dest=np.c_[np.sin(phi)*dist,yy,-np.cos(phi)*dist/1.18-.007]
++        leaf=coords(orig)
++        leaf[leaves]=dest[leaves]
++        bell(orig,leaves)
++        # Fasten each paired leaf at its root on the visible face.
++        for sign,key in [(-1,2024),(1,5858),(-1,1318),(1,6766),(-1,3313),(1,4748)]:
++            selected=group==key
++            index=0 if key in (3313,4748) else 1 if key in (2024,5858) else 2
++            phi,depth=[(.08,.189),(.392,.186),(.702,.177)][index]
++            axis=np.array([sign*np.sin(phi),0,-np.cos(phi)])
++            along=axis[[0,2]]*[1.,1/1.18]
++            r=depth*along+[0,-.007]
++            faces=leaf[t[group[t[:,0]]==761]]
++            E=faces[:,1:]-faces[:,:1]
++            M=E[:,:,[0,2]]
++            valid=abs(np.linalg.det(M))>1e-9
++            bary=np.einsum('vi,vij->vj',r-faces[valid,0][:,[0,2]],np.linalg.inv(M[valid]))
++            inside=valid.nonzero()[0][(bary.min(1)>=0)&(bary.sum(1)<=1)]
++            assert len(inside),(index,phi)
++            normal=np.cross(E[inside,0],E[inside,1])
++            pts=faces[inside,0]
++            height=pts[:,1]+((pts[:,[0,2]]-r)*normal[:,[0,2]]).sum(1)/normal[:,1]
++            centre=np.array([r[0],height.max(),r[1]])
++            axis=normal[height.argmax()]
++            axis=axis/np.linalg.norm(axis)*np.sign(axis[1])
++            # Aim the domed face out along the corresponding leaf.
++            local=leaf[selected]-leaf[selected].mean(0)
++            normal=np.linalg.svd(local,full_matrices=False)[2][-1]
++            if normal.dot(axis)<0:normal=-normal
++            rotation=np.cross(normal,axis)
++            arc=np.cross(rotation,local)
++            turned=local+arc+np.cross(rotation,arc)/(1+normal.dot(axis))
++            # Repeat the pointed gold veins in the trim directly below.
++            up=np.array([sign*np.sin(phi),0.,-np.cos(phi)])
++            up-=up.dot(axis)*axis
++            up/=np.linalg.norm(up)
++            vein=turned@up
++            leaf[selected]=centre+axis*([.0025,.0034,.00145][index])+.38*turned+.37*vein[:,None]*up
++            bell(orig,selected)
++        inner=np.isin(group,[1135,3695])*ramp((.908-y)/.241)*ramp((z-.029)/.061)
++        coords(orig)[:,1]+=.126*inner
++        # Return the tip of the dark overlap under the curved slit.
++        edge=(group==1135)*ramp((.806-y)/.098)*ramp((z-.044)/.036)*ramp((.122-abs(x))/.055)
++        coords(orig)[:,1]+=.042*edge
 +        # Tuck the upper petals at the right hip under the flared cuff.
 +        xx,yy,zz=coords(orig).T
-+        m=(group==761)*ramp((-xx-.138)/.063)*ramp((yy-.99)/.047)*ramp((zz+.182)/.107)
++        m=(group==761)*ramp((zz-.007)/.039)*ramp((-xx-.138)/.063)*ramp((yy-.99)/.047)*ramp((zz+.182)/.107)
 +        coords(orig)[:]+=m[:,None]*[.031,-.013,-.008]
-+        frames(d,3,train,old)
++
 +        frames(d,1,orig,np.stack([x,y,z],axis=1))
 +        refit_frames(patch,np.stack([X,Y,Z],axis=1),add)
 +        # Let the rear petals follow the right thigh strap through the
@@ -870,6 +1033,9 @@
 +        xx-=.010*fold*np.clip(xx/.25,-1,1)
 +        yy-=.030*fold
 +        zz-=.065*fold
++        # Seat the red waist fold over the lower corner of the sash.
++        fold=(group==756)*ramp((c-.071)/.038)*ramp((b-1.149)/.037)*ramp((1.23-b)/.026)
++        zz+=.008*fold*np.exp(-((a-.074)/.053)**2)
 +        frames(d,1,orig,np.stack([a,b,c],axis=1))
 +
 +        # The shoulder needs the same hinge as the moving fold beneath.
@@ -984,7 +1150,61 @@
          # Crossed bands echo the indigo cloak and olive selvedge.
          band=y-.29*abs(x-82)
          skirt=green*(x<159)*(y<253)
-@@ -200,7 +281,7 @@
+@@ -105,7 +186,6 @@
+                 paint(wave>.64,'152542')
+                 paint((wave>.67)&(wave<.76),'87363a')
+                 gilt((abs(wave-.66)<.009)|(abs(wave-.77)<.013))
+-                gilt(abs(wave-.855+.038*np.cos(12*np.pi*u))<.009)
+                 h=(u-.16)*1.4
+                 t=(v-.468)*2.18+.42*h
+                 r=np.hypot(h,t)
+@@ -131,13 +211,10 @@
+                 h=u*.225
+                 t=v-.608
+                 r=np.hypot(h,t)
+-                gilt((abs(r-.16)<.008)|(abs(r-.144)<.004))
+                 gilt(abs(abs(h)+.64*abs(t)-.094)<.009)
+                 paint(abs(h)+.64*abs(t)<.066,'46619d')
+                 paint(abs(h)+.64*abs(t)<.031,'9ee0ed',True,80)
+-                gilt((abs(abs(t)-.13-.57*abs(h))<.006)&(a<.68))
+                 gilt((abs(abs(t)-.21-.30*abs(h))<.006)&(a<.68))
+-                gilt((a<.035)&(abs(t)>.196))
+             else:
+                 paint(a>.78,'f6edd9')
+                 gilt((a>.94)|(abs(a-.78)<.034)|(v>.932)|(v<.056))
+@@ -181,9 +258,29 @@
+             rgb[:,:,:3]=np.clip(rgb[:,:,:3]*light[:,:,None],0,255)
+         region[:]=rgb
+
+-def mantle(k,original):
+-    # Back-facing islands only. Keep the existing weave, shadows and lining.
++def mantle(k,original,d):
+     if k=='x07':
++        # The underside of the original leaves faces out along the back.
++        # Give it the same celadon sheen as the front.
++        fabric=original[4*166:4*204,4*276:4*326,:3]
++        shade=np.clip(fabric[:,:,1:2].astype(float)/98,.52,1.22)
++        from PIL import ImageDraw
++        from scipy.ndimage import binary_dilation
++        _,p,u,t,_=B.bfres_shapes(d)[1]
++        # Select the contiguous underside within the personal atlas half.
++        points=u*[512,1024]
++        island=armour.parts(np.c_[u,np.zeros(len(u))],t)
++        centre=points[t].mean(1)
++        at=np.linalg.norm(centre-[301,184],axis=1).argmin()
++        leaves=t[island==island[at]]
++        assert len(leaves)>100
++        mask=Image.new('1',(fabric.shape[1],fabric.shape[0]))
++        brush=ImageDraw.Draw(mask)
++        for tri in (points[leaves]-[276,166])*4:
++            brush.polygon(list(map(tuple,tri)),fill=1)
++        use=binary_dilation(np.asarray(mask),iterations=3)
++        fabric[use]=np.clip(shade[use]*[145,187,183],0,255)
++
+         # Pick out the existing raised cross-laces between the necklace
+         # and the chest flower. Taper to teal where the braids pass over.
+         for lo,hi,center in [(19.6,23.3,356),(32.7,36.3,356),
+@@ -200,7 +297,7 @@
      y=y.astype('f')/4
      if k=='x04':
          # Repeat the pendant as a rayed disk inside the indigo V.
@@ -993,7 +1213,17 @@
          r=np.hypot(u,v)
          # Use the personal medallion's engraved rays on the final drape.
          disk=r<29
-@@ -221,6 +302,45 @@
+@@ -214,13 +311,158 @@
+         u=abs(x-118)
+         r=np.hypot(u,(y-258)*.68)
+         panel=(y>168)&(y<352)&(u<78)
+-        stroke=panel&((abs(r-51)<2.6)|(abs(r-59)<1.4))
++        stroke=panel&((abs(r-48)<1.4)|(abs(r-52)<1.0))
+         b[stroke]=[194,145,71]
+-        b[panel&(r>53)&(r<58)]=[78,47,78]
+-        drop=abs(u-55)+abs(y-258)*.67
++        b[panel&(r>49)&(r<52)]=[78,47,78]
++        drop=abs(u-50)+abs(y-258)*.67
          b[drop<13]=[218,170,99]
          b[drop<9]=[77,43,75]
          b[drop<5]=[83,136,183]
@@ -1036,19 +1266,128 @@
 +    tint[hit,:3]=mask[hit,:3]
 +    coat[hit]=base_color[hit]
 +    return tint
++
++def fitting_metals(k,other,coat,mask):
++    # Isolate the donor metal by triangular UV islands. Leave tinted
++    # enamel, the borders of the cloth panels and the soles untouched.
++    from PIL import ImageDraw
++    from scipy.ndimage import binary_dilation
++    _,p,u,t,_=next(r for r in B.bfres_shapes(other) if '_Dress__' in r[0])
++    groups=armour.parts(p,t)
++    ids=([1200,1277,1561,6560,1689,1680,6313] if k=='x04' else
++         [316,419,4182,4676,341,5025,4678,412,117,6447,108,6269,35,6932])
++    stamp=Image.new('1',(2048,2048))
++    draw=ImageDraw.Draw(stamp)
++    for face in (u[t[np.isin(groups,ids)]]*2048).tolist():
++        draw.polygon([tuple(a) for a in face],1)
++    area=binary_dilation(np.asarray(stamp),iterations=6)
++    rgb=coat[:,:,:3].astype('f')
++    r,g,b=rgb.transpose(2,0,1)
++    bright=(rgb.max(2)-rgb.min(2)<41)&(g>75)
++    if k=='x04':
++        # Warm edge highlights echo the personal cuffs.
++        area&=bright&(mask[:,:,:3].max(2)<28)
++        coat[area,:3]=np.clip((g[area,None]/172)*[244,187,92],0,255)
++    else:
++        # Dark chased channels around the ivory panel, soft gold at the joins.
++        area&=bright&(g>140)
++        coat[area,:3]=np.clip((g[area,None]/208)*[202,153,91],0,255)
++
++        # Reface the branching Eternal relief in plum. Project a pair of
++        # chased chevrons and a faceted stone onto each mirrored UV island.
++        from scipy.ndimage import distance_transform_edt
++        inlay=np.zeros(coat.shape[:2],bool)
++        for part,x0,y0 in [(341,.191,1.469),(419,.135,1.043)]:
++            faces=t[groups==part]
++            ids=armour.parts(np.c_[u,np.zeros(len(u))],faces)
++            # Include the relief between the fields, leave gilt rims clear.
++            selection=[5848,6144,5936,5825,5997,5633] if part==341 else [935,940,946,947,948,950,953]
++            tile=faces[np.isin(ids,selection)]
++            start=(u[tile].min((0,1))*2048).astype(int)-7
++            stop=(u[tile].max((0,1))*2048).astype(int)+8
++            out=coat[start[1]:stop[1],start[0]:stop[0],:3]
++            pos=np.zeros((*out.shape[:2],3),float)
++            for tri in tile:
++                uv=u[tri]*2048-start
++                lo=uv.min(0).astype(int)
++                hi=uv.max(0).astype(int)+1
++                M=(uv[1:]-uv[:1]).T
++                if abs(np.linalg.det(M))<1e-6:continue
++                xy=np.mgrid[lo[0]:hi[0],lo[1]:hi[1]].reshape(2,-1).T
++                bc=(xy+.5-uv[0])@np.linalg.inv(M).T
++                bary=np.c_[1-bc.sum(1),bc]
++                inside=bary.min(1)>=0
++                ix,iy=xy[inside].T
++                pos[iy,ix]=bary[inside]@p[tri]
++            active=pos[:,:,1]>0
++            h,v,z=pos.transpose(2,0,1)
++            old=out.copy()
++            layer=active&(z>(.045 if part==341 else -.045))
++            if part==419:layer&=(v>.990)&(v<1.082)
++            x=np.abs(h+x0)
++            y=v-y0
++            out[layer]=np.clip((1.04+2.3*y[layer,None])*[93,53,88],0,255)
++            out[layer&((abs(y+.028-.46*x)<.004)|(abs(y+.014-.46*x)<.002))]=[239,185,95]
++            stone=x+.73*abs(y-.014)
++            out[layer&(stone<.019)]=[255,209,126]
++            out[layer&(stone<.013)]=[61,97,160]
++            out[layer&(stone<.007)]=[139,208,242]
++            if part==419:
++                mix=np.clip((z+.045)/.145,0,1)
++                mix=(mix*mix*(3-2*mix))[:,:,None]
++                out[:]=np.rint(out*mix+old*(1-mix))
++            dist,nearest=distance_transform_edt(~active,return_indices=True)
++            iy,ix=nearest
++            edge=(dist>0)&(dist<3)&layer[iy,ix]
++            out[edge]=out[iy[edge],ix[edge]]
++            # The old luminous scroll continues across the side UV seam.
++            # Keep the weapon-coloured emission outside the new inlays.
++            if part==419:inlay[start[1]:stop[1],start[0]:stop[0]]|=dist<3
++        return inlay
++
++def slit_border(d,coat):
++    # Fit the personal rose hearts into the narrow diagonal opening.
++    # Work in the fitted panel plane so the curved donor UVs cannot
++    # rotate or squash the high and low ends of the row.
++    _,p,u,t,_=B.bfres_shapes(d)[1]
++    uv=u*[2048,4096]-[0,2048]
++    triangles=t[(uv[t,0].min(1)<86)&(uv[t,1].max(1)>1640)&(p[t,2].min(1)>.132)]
++    for tri in triangles:
++        a=uv[tri]
++        lo=a.min(0).astype(int)
++        hi=a.max(0).astype(int)+1
++        M=(a[1:]-a[:1]).T
++        if abs(np.linalg.det(M))<1.e-6:continue
++        xy=np.mgrid[lo[0]:hi[0],lo[1]:hi[1]].reshape(2,-1).T
++        bc=(xy+.5-a[0])@np.linalg.inv(M).T
++        bary=np.c_[1-bc.sum(1),bc]
++        x,y,z=(bary@p[tri]).T
++        ok=bary.min(1)>=0
++        for cx in [-.073,-.118,-.163]:
++            dx=x-cx
++            dy=y-(.812+.778*cx)
++            h=(.79*dx+.61*dy)/.014
++            v=(.79*dy-.61*dx)/.015
++            dist=h*h+(.98*v-.65*np.sqrt(abs(h)))**2
++            for radius,color in [(1.29,[188,128,69]),(1.,[254,214,146]),(.78,[180,53,93]),(.50,[249,140,169])]:
++                ix,iy=xy[ok&(dist<radius)].T
++                coat[iy,ix,:3]=color
 
  def atlas(d,other,k,a):
      def parse(raw):
-@@ -231,14 +351,18 @@
+@@ -231,23 +473,36 @@
      donor={t.name[-2:]:t for t in parse(other)['texs']}
      def top(t):return B.astc_decode(B.level_blocks(t,0),t.fmt==0x3406).copy()
      coat=top(donor[b'BC'])
 -    livery(k,coat,top(donor[b'CM']))
 +    mask=top(donor[b'CM'])
 +    livery(k,coat,mask)
-+    if k=="x07":apsara_trim(other,coat,mask)
++    if k=="x07":
++        apsara_trim(other,coat,mask)
++        slit_border(d,coat)
 +    if k=='x04':
 +        tint=blade_arm(other,coat,top(donor[b'BC']),mask)
++    if k in ('x04','x06'):inlay=fitting_metals(k,other,coat,mask)
      for tag in (b'BC',b'MU',b'NM',b'EM',b'CM'):
          t=personal.get(tag)
          if t is None:
@@ -1060,8 +1399,10 @@
              for lv in range(t.mips):
                  w,h,W,H,_=B.level_geom(t,lv)
                  t.data=B.put_level_blocks(t.data,t,lv,np.broadcast_to(np.array([252,253]+[255]*6+[0]*6+[255,255],'u1'),(H,W,16)))
-@@ -247,7 +371,12 @@
-         if tag==b'BC':mantle(k,original)
+             continue
+         original=top(t)
+-        if tag==b'BC':mantle(k,original)
++        if tag==b'BC':mantle(k,original,d)
          if tag==b'EM':original[:,:,:3]=0
          extra=coat if tag==b'BC' else top(donor[tag])
 -        embroidery(k,tag,extra)
@@ -1071,6 +1412,7 @@
 +            extra=tint
 +        else:
 +            embroidery(k,tag,extra)
++            if k=='x06' and tag==b'EM':extra[inlay,:3]=0
          assert original.shape==extra.shape==(2048,2048,4)
          im=Image.fromarray(np.vstack((original,extra)))
          for lv in range(t.mips):
