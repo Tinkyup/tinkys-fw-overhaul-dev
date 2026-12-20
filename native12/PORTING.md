@@ -275,3 +275,8 @@ For battle outfit fitting, compare the same decoded attacks before and after eve
 
 - Recheck the entire upper rim on each side. The previous check of only the nearest point missed a visible open channel behind the armor. Retain both bind anchors within 3 mm. Inspect the belt lip from above and the two blue diamonds in the hammer stance. Match the source coordinates in blendwork/credna_waist.tsv after fitting 414a. Remap its indices on any topology change. Use the same fitted coordinates and weights on every split at the rim and regenerate the double-sided attachment faces last.
 - Require no split seam, no triangle under 25 percent rest area on the idle plates or fasteners, and no crossing of the free rear stripe with the white mantle or the chain with the stripe. Test IdleDLoop 6 and 90. Check the full width of the rear chevron and the hanging clasp. The Mc and Mt cloth chains can settle differently despite matching rest positions. Rerender from the current vertex count after adding geometry.
+
+### Mars’s left guard
+
+- Confirm that anatomical left is screen right in the front view. Check signed normals, tangent handedness, all five face lists, colored mask islands and the bracer blade’s twist. Reverse the corner mapping for the mantle seam check. Pair Rr/Rl and Mr/Mh on this rig. Verify the sun stays centered and the lower mantle responds to the cloth joints.
+- Recheck guard face area at 420MA IdleStart 36 and 42 and AttackC 204. A clean skin test alone missed an elbow return folded to under one percent of its resting area. Inspect the cape and waist separately in deep swings. Keep strict attack contacts visible in the report even when staging an idle-cleared playtest.

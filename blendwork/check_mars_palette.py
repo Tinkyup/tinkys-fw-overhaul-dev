@@ -19,8 +19,8 @@ x, y, z = p[faces].mean(1).T
 u, v = uv[faces].mean(1).T
 h, w = cm.shape[:2]
 samples = cm[(v*h).astype(int) % h, (u*w).astype(int) % w]
-shoulder = (y > 1.4) & (x < 0) & (v > .5)
-bracer = (x < -.36) & (y < 1.4) & (v > .5)
+shoulder = (y > 1.4) & (x > 0) & (v > .5)
+bracer = (x > .36) & (y < 1.4) & (v > .5)
 assert (samples[shoulder, 1] > 127).sum() > 700
 assert (samples[bracer, 1] > 127).sum() > 900
 assert (samples[bracer, 0] > 127).sum() > 200

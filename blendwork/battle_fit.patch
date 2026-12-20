@@ -617,7 +617,7 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -410,15 +844,51 @@
+@@ -410,15 +844,54 @@
          x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
          z+=.012*np.cos(theta)*(top+v)
          # Follow the fan's flare without raising the scallop into the braid.
@@ -657,6 +657,9 @@
      patch,add=drape(k,d,raw,patch,add)
 +    articulate(k,d,raw,patch,add)
 +    if len(guard):ease_arm(k,patch,add,guard)
++    if k=='x04':
++        cape_faces=left_arm(d,raw,patch,add,guard)
++
 +    if k=='x06':patch,add=waist_straps(patch,add)
 +    if k=='x07':
 +        # The low cuff overlaps the skirt's vertical range. Install it
@@ -670,7 +673,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -433,9 +903,14 @@
+@@ -433,9 +906,14 @@
          _,p,tex,faces,_=bfres_shapes(raw)[1]
          # Remove complete side sprigs and stems along with the ruff.
          drop_panels=np.isin(panels(p,faces,tex),
@@ -687,16 +690,22 @@
      for l in range(5):
          m=mesh+l*56
          assert H(d,m+52)==1 and I(d,m+40)==1
-@@ -445,7 +920,7 @@
+@@ -445,8 +923,13 @@
              tri=idx.reshape(-1,3)
              cut=drop_panels[tri]
              assert np.array_equal(cut.any(1),cut.all(1))
 -            assert cut.all(1).sum()==[5892,4251,3128,1259,516][l]
 +            assert cut.all(1).sum()==[10174,7295,4986,2075,834][l]
              idx=tri[~cut.all(1)].ravel()
++        if k=='x04':
++            tri=idx.reshape(-1,3)
++            reverse=cape_faces[tri]
++            assert np.array_equal(reverse.all(1),reverse.any(1))
++            tri[reverse.all(1)]=tri[reverse.all(1),::-1]
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +959,802 @@
+         assert len(used)+len(patch)<65536
+@@ -484,3 +967,892 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -1499,6 +1508,96 @@
 +    cloth[:,44:]=[128,128,0,255]
 +    faces=np.arange(len(cloth)).reshape(-1,3)+len(patch)
 +    return np.vstack([patch,cloth]),np.vstack([add[:-3200],faces,add[-3200:]])
++
++
++def left_arm(d,raw,patch,add,guard):
++    # Continue Mars's mantle past the elbow in a single sweep. Blend
++    # into the fitted shoulders at the top, following the original cloth
++    # chains below. Leave the sun panel broader than the side pleats.
++    def ramp(x):return np.clip(x,0,1)
++    orig=vert(d,1)
++    _,p,u,t,_=bfres_shapes(raw)[1]
++    cape=panels(p,t,u)==1
++    ids=np.flatnonzero(cape)
++    old=coords(orig).copy()
++    x,y,z=p[ids].T
++    target=p[ids].copy()
++    target[:,0]*=1-.56*ramp((1.36-y)/.89)
++    target[:,1]+=.34*ramp((1.37-y)/1.14)-.07*ramp((abs(x)-.20)/.33)
++    target[:,2]-=.20*ramp((1.34-y)/.45)
++    f=ramp((1.32-y)/.33)
++    f=f*f*(3-2*f)
++    coords(orig)[ids]+=(target-old[ids])*f[:,None]
++    coords(orig)[ids,0]*=1+.29*ramp((.49-abs(x))/.31)*ramp((1.3-y)/.53)
++    names=slots(d)
++    w=np.zeros((len(ids),len(names)))
++    for src,share in ((orig,1-f),(vert(raw,1),f)):
++        np.add.at(w,(np.arange(len(ids))[:,None],src[ids,36:40]),
++                  src[:,:16].view('<f4')[ids]*share[:,None])
++    order=np.argsort(-w,axis=1,kind='stable')[:,:4]
++    weights=np.take_along_axis(w,order,1)
++    orig[ids,36:40]=order
++    orig[:,:16].view('<f4')[ids]=weights/weights.sum(1,keepdims=True)
++    frames(d,1,orig,old)
++
++    # Reflect the cloth seat as well as the metal. The class uses Rr/Rl
++    # for the short folds, Mr/Mh at the hem. Keep the centre chain intact.
++    def other(n):
++        if n.startswith('Jnt_L_'):n='Jnt_R_'+n[6:]
++        elif n.startswith('Jnt_R_'):n='Jnt_L_'+n[6:]
++        for src,dst in (('Rr','Rl'),('Rl','Rr'),('Mr','Mh'),('Mh','Mr')):
++            if '__'+src in n:return n.replace('__'+src,'__'+dst)
++        return n
++    lookup=np.array([names.index(other(n)) if other(n) in names else -1 for n in names])
++    def reflect(buf,selected):
++        coords(buf)[selected,0]*=-1
++        slots2=lookup[buf[selected,36:40]]
++        assert (slots2[buf[selected,:16].copy().view('<f4')>0]>=0).all()
++        buf[selected,36:40]=slots2.clip(min=0)
++        for k in (28,32):
++            packed=buf[selected,k:k+4].copy().view('<u4').ravel()
++            # Invert X and reverse the bitangent sign on reflected UVs.
++            packed=(packed&0xfffffc00)|((-packed)&1023)
++            if k==32:packed=(packed&0x3fffffff)|((-(packed>>30)&3)<<30)
++            buf[selected,k:k+4]=packed.view('u1').reshape(-1,4)
++    reflect(orig,ids)
++    shoulder=(coords(patch)[:,1]>1.415)&(coords(patch)[:,0]<-.1)
++    shoulder[-1722:]=False
++    pieces=shoulder.copy()
++    pieces[guard]=True
++    assert len(guard)==1709 and shoulder.sum()==1138
++    reflect(patch,pieces)
++    reverse=pieces[add]
++    assert np.array_equal(reverse.all(1),reverse.any(1))
++    add[reverse.all(1)]=add[reverse.all(1),::-1]
++    # The free hand turns inwards much more tightly than the sword hand.
++    # Round back the inner lip without moving the wrist or the blade edge.
++    prior=coords(patch).copy()
++    x,y,z=prior[guard].T
++    t=ramp((.625-x)/.13)
++    edge=ramp((z+.06)/.075)*ramp((.57-x)/.116)
++    b=.5*(x+y-1.663)
++    coords(patch)[guard]+=np.c_[b,b,z+.04]*t[:,None]*.116981
++    coords(patch)[guard]+=np.c_[87.69140*edge-16.63407*t,
++                                -58.32431*edge+16.63407*t,
++                                -27.17087*edge+8.34423*t]*.001
++    # Seat the return on the forearm. Let the blade turn as one piece
++    # above the cuff without picking up the individual hand weights.
++    def forearm(influence,twist):
++        skin=patch[:,:16].view('<f4')
++        w=np.zeros((len(guard),len(names)))
++        np.add.at(w,(np.arange(len(guard))[:,None],patch[guard,36:40]),
++                  skin[guard]*(1-influence[:,None]))
++        w[:,names.index('Jnt_L_Arm2')]+=influence*(1-twist)
++        w[:,names.index('Jnt_L_Arm2Twist')]+=influence*twist
++        order=np.argsort(-w,axis=1,kind='stable')[:,:4]
++        weights=np.take_along_axis(w,order,1)
++        patch[guard,36:40]=order
++        skin[guard]=weights/weights.sum(1,keepdims=True)
++    forearm(.90027236*ramp((.688-x)/.156),.353473*ramp((.59-x)/.156))
++    forearm(ramp((x-.49)/.115)*ramp((x+y-1.7)/.115),.75)
++    refit_frames(patch,prior,add)
++    return cape
 --- a/native12/divine.py
 +++ b/native12/divine.py
 @@ -15,6 +15,84 @@
@@ -1701,7 +1800,7 @@
 +        b[field&(gem<1.7)]=[201,228,255]
 +
 +def blade_arm(other,coat,base_color,mask):
-+    # Preserve Blade's native unit colours on the right shoulder and bracer.
++    # Preserve Blade's native unit colours on the mirrored left shoulder and bracer.
 +    # Limit the padded UV footprint to these pieces. The hip plates and
 +    # sandals share the class atlas and keep their tailored finishes.
 +    from PIL import ImageDraw

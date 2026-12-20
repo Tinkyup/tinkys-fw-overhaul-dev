@@ -57,7 +57,13 @@ for k,src,family,w in [('04','420a','420MA','W1'),('06','414a','414MA','W3')]:
     assert len(guard) and len(cloak)
     if k=='04':
         center=(v[orig,0]==0)&(parts(v,orig)==1)[:,None]
-        assert np.max(abs(q[f[:len(orig)][center],0]))<.0001
+        # The left-hand fit reverses winding only on the mirrored mantle.
+        # Restore corner order before mapping the original centre seam.
+        corners=f[:len(orig)].copy()
+        if q[guard,0].mean()>0:
+            assert np.all(q[guard,0]>0)
+            corners[personal==1]=corners[personal==1,::-1]
+        assert np.max(abs(q[corners[center],0]))<.0001
     panels=dict(cape=cloak,guard=guard,wrap=lower,chest=upper,
                 robe=layer(756 if k=='04' else 278),
                 plates=armor[np.isin(ids,[6560,1689,1680,6313] if k=='04' else [316,419,4182,4676])])
