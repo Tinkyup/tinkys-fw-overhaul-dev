@@ -82,6 +82,8 @@ def run():
     star_spear.expand(dest,ledger)
     import credna_idle
     credna_idle.expand(dest,ledger)
+    import shield_finish
+    shield_finish.expand(dest,ledger)
     report('overlay.csv','Table Key Field Name Base NativeP2 Mod Result',changes)
     report('romfs.csv','Folder Path Action Previous Native Mod Staged',ledger)
     report('members.csv','Path Member Action',decisions)

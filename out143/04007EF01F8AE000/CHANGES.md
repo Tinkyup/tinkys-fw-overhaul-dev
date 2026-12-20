@@ -15599,3 +15599,8 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 
 - Replaced the diagonal color break on the torso with ivory enamel and gold edging. Traced the full blue channels from CD_414a’s color mask. The hood, shoulders, gauntlets, cloth, studs and waist are separate.
 - Run blendwork/battle12/credna_enamel.py --source to prepare the class masks, apply it in Blender to the previous Credna.blend, then export_game.py and atlas, pack and check x06 in native12/battle_fit12.py. Backup in 98aa61a7 and deliver195/native12/shieldfit/torso. Verified 29,432 triangles, all five distances and both effect bindings. The packed inset mask including padding has a median of 188 and first percentile of 177. In-game check pending.
+
+### 2026-12-20 • Native 1.2 • Route Silver Shield accents through the unit weapon palette
+
+- Removed the fixed blue material default and tint under the original S_004 red mask, and renamed the material and shape dictionary keys to the weapon binding. Preserved silver outside the mask and the original mask, normal map and material map.
+- native12/shield_finish.py runs after accents in native12/stage.py. Backups in battle12-preview-qxkz54zm and before-shields at staging. Reparsed both dictionaries, verified 24,116 mask texels, neutral base color and repeatability. Runtime color selection needs an in-game check with two units.
