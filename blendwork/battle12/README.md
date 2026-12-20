@@ -139,7 +139,7 @@ the actual outfit. Use the same cloth capture for both checks.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/export_game.py" -- "$B" --kalla
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_silhouette.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz" "$D/shape.npz" "$D/../armfit/bands.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_silhouette.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz" "$D/shape.npz" "$D/../leafrestore/tie.npz"
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_vines.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz"
 python3 -B native12/battle_fit12.py --kalla --atlas
 ```
@@ -196,26 +196,32 @@ The head and hair were temporary fitting references. Check the final hair
 motion in game, especially during the recovery in Attack C. The packed-file
 check above covers the saved rig and mesh. The motion captures are separate.
 
-### Kalla’s arm bands and lighter train
+### Kalla’s arm wraps and train
 
-Use the previous scene and its matching export from 98aa61a7. The local
-armfit folder holds both inputs. Rebuild the shoulder bands first, then
-the 32 leaves, uniform class train and single rose at the waist.
+Start with the battle scene from f9910cf6 in leafrestore/before.blend.
+The armfit/before-x07 input is the matching export for 98aa61a7, used
+to identify the original shoulder vertices. Keep the files separate.
 
 ```sh
 S=blendwork/battle12
 B=deliver195/native12/battle12
-D=deliver195/native12/armfit
-PYTHONPATH=native12 python3 -B "$S/kalla_arms.py" --source "$D/before-x07" "$B/credna-review/kmotion2.npz" "$D/bands.npz"
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_arms.py" -- "$D/before.blend" "$D/bands.npz" "$D/Shoulders.blend"
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_vines.py" -- "$D/Shoulders.blend" "$D/Vines.blend"
-PYTHONPATH=native12 python3 -B "$S/kalla_train.py" --source "$D/plain.npz"
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_train.py" -- "$D/Vines.blend" "$D/plain.npz" "$D/Kalla.blend"
+D=deliver195/native12/leafrestore
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_vines.py" -- "$D/before.blend" "$D/Leaves.blend"
+PYTHONPATH=native12 python3 -B "$S/kalla_train.py" --source "$D/all.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_train.py" -- "$D/Leaves.blend" "$D/all.npz" "$D/Heart.blend"
+PYTHONPATH=native12 python3 -B "$S/kalla_arms.py" --source "$D/../armfit/before-x07" "$B/credna-review/kmotion2.npz" "$D/tie.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_arms.py" -- "$D/Heart.blend" "$D/tie.npz" "$D/Kalla.blend"
 ```
 
-The bands use CD_007 material flags and four deform influences at most.
-After exporting, run the silhouette, back and vine checks. Each shoulder
-band should meet the bodice and the leaf fan throughout the motion capture.
+Heart.blend corresponds to 1d960ac9, with both close-set garlands,
+32 leaves, a uniform class train and one rose on the gold waist clasp.
+The six purple cords use the original CD_007 mesh fitted to the battle
+body. Their returns follow the backs of the upper arms. Both green
+spirals retain their personal positions and weights. The battle rig
+lacks the personal leaf chains, so the fans follow its shoulder and
+twist joints. Test both arms with the leaves hidden as well as visible.
+Check the fitted scene with the motion, back and vine tests above before
+replacing the project scene. Check bow draw and recovery again in game.
 
 ## Game integration
 

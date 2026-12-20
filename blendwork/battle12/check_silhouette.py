@@ -48,11 +48,25 @@ def verify(root, motion, source, bands):
             arm=np.load(bands)
             cord=[]
             for tag in (1408,1245,1075,2513,2659,3113):
-                strand=np.isin(src,arm['ids'+str(tag)])
-                assert (strand[f].any(1)==strand[f].all(1)).all()
-                cord.append(f[strand[f[:,0]]])
-                assert len(cord[-1])==120
-                f=f[~strand[f[:,0]]]
+                key=str(tag)
+                ids=arm['ids'+key]
+                strand=np.isin(src,ids)
+                take=strand[f].any(1)
+                cord.append(f[take])
+                # The inner ends tuck into the dress.
+                # Blender may reorder faces and rotate the starting corner.
+                def oriented(face):
+                    return sorted(tuple(np.roll(t,-np.argmin(t))) for t in face)
+                assert oriented(src[cord[-1]])==oriented(arm['tri'+key])
+                seq=np.array([idx[s] for s in ids])
+                assert np.allclose(p[seq],arm['p'+key],rtol=0,atol=1e-6)
+                f=f[~take]
+
+            for tag in ('1408','1245','1075','2513','2659','3113'):
+                path=arm['p'+tag]
+                assert path[:,2].min()<-.05 and path[:,2].max()>.067
+            coils=np.array([idx[s] for s in arm['coil']])
+            assert np.allclose(p[coils],arm['arm_p'],rtol=0,atol=1e-6)
             straps=v
         points.append(v)
         faces.append(f+offset)
