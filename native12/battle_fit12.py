@@ -650,7 +650,7 @@ def check(k,rows):
             assert np.array_equal(x['p'],shapes[3][1][x['src']])
             assert np.array_equal(x['src'][x['f']],original[3][3])
         total+=len(shapes[3][3])
-    assert total=={'x04':35323,'x07':42172,'x06':29432}[k]
+    assert total=={'x04':35323,'x07':41748,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:
@@ -694,7 +694,12 @@ def stage(rel,data):
     if all((old/name).read_bytes()==raw for name,raw in payload.items()):
         print('Already staged',old)
         return
-    if '--kalla' in sys.argv:
+    if '--mars-sheath' in sys.argv and '--kalla' in sys.argv:
+        # Rebase the pending visibility fix and the outfit on the live stage.
+        changed={n for n,v in payload.items() if (old/n).read_bytes()!=v}
+        assert changed=={'Mods/'+rel,'Mods/'+path('x07','bfres')}
+        assert restore_mars_sheath((old/'Mods'/rel).read_bytes())==data
+    elif '--kalla' in sys.argv:
         # Kalla's mesh and baked fabric share a single model archive.
         assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x07','bfres')}
     elif '--mars-sheath' in sys.argv:

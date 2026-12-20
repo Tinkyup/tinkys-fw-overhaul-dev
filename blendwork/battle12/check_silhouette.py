@@ -1,0 +1,64 @@
+"""Verify the exported Kalla fronds, necklace and train against the outfit."""
+from pathlib import Path
+import sys
+import json
+import numpy as np
+from mathutils.bvhtree import BVHTree
+
+
+def tree(p,f):
+    return BVHTree.FromPolygons(p.tolist(),f.tolist(),all_triangles=True)
+
+
+def verify(root, motion, source):
+    with np.load(motion,allow_pickle=False) as poses:
+        matrices,keys,bones=poses['M'],poses['keys'],list(poses['bones'])
+    assert keys[0]=='bind' and all('AttackSC_'+j in keys for j in ('138','144','198'))
+    z=dict(np.load(source,allow_pickle=False))
+    parts=json.loads((root/'parts.json').read_text())
+    assert len(parts)==8
+    points=[]
+    faces=[]
+    offset=0
+    for j,part in enumerate(parts):
+        with np.load(root/f'{j}.0.npz',allow_pickle=False) as a:
+            p,i,w,f,src=[a[k] for k in ('p','i','w','f','src')]
+        names=part['groups']
+        ix=np.array([bones.index(g) if g in bones else -1 for g in names])[i]
+        assert not ((ix<0)&(w>0)).any()
+        b=np.zeros((len(p),len(bones)))
+        np.add.at(b,(np.arange(len(p))[:,None],ix),w)
+        sel=b.max(0)>0
+        v=np.einsum('ekij,nk,nj->eni',matrices[:,sel],b[:,sel],
+                    np.c_[p,np.ones(len(p))],optimize=True)[:,:,:3].astype('f')
+        if j==1:
+            assert not z['remove'][src].any()
+            train=z['train'][src]
+            assert train.sum()==2558 and train[f[:,0]].sum()==3307
+            assert np.array_equal(p[train],z['stock'][src[train]])
+        if j==4:
+            # Separate only the original leaf fans and pendant from the cuffs.
+            idx={s:i for i,s in enumerate(src)}
+            seq=np.array([idx[s] for s in z['src']])
+            which=np.isin(src,z['src'])
+            assert (which[f].all(1)==which[f].any(1)).all()
+            assert np.array_equal(f[which[f[:,0]]],seq[z['f']])
+            f=f[~which[f[:,0]]]
+            fan=v[:,seq]
+        points.append(v)
+        faces.append(f+offset)
+        offset+=len(p)
+    ff=z['f']
+    leaf=ff[z['leaf'][ff[:,0]]]
+    clasp=ff[z['clasp'][ff[:,0]]]
+    rest=np.vstack(faces)
+    for n,k in enumerate(keys):
+        q=fan[n]
+        assert tree(q,leaf).overlap(tree(q,clasp)),(k,'loose fan')
+        body=tree(np.vstack([p[n] for p in points]),rest)
+        assert not tree(q,ff).overlap(body),(k,'contact with outfit')
+    print('Necklace and fronds clear, clasp attached across',len(keys),'samples')
+
+
+if __name__=='__main__':
+    verify(*(Path(s) for s in sys.argv[sys.argv.index('--')+1:]))

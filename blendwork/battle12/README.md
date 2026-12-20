@@ -8,7 +8,7 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, 15 rose hearts with jade drops | W4_017_Bw · jade |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, 15 rose hearts with jade drops | W4_017_Bw · jade |
 | [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
 | [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
@@ -93,10 +93,9 @@ Use the two original pleat strips for the gold material. Keep the feather
 tips green. Recheck all ten inlays separately against the class glow mask.
 Measure each lit patch in 3D against CD_419a within 5% of its class area.
 Check the end tips in AttackSC 72 and 162 and AttackS2 72. Fit the backing
-under the ties without reducing the entire ornament. The pale mint flounce
-behind the leaves uses the outer face only. Keep the dark piping, gold hem
-and inner lining separate. The packed image records fw_mint_flounce so
-a repeat build retains the same color.
+under the ties without reducing the entire ornament. The mint flounce uses the
+outer face only. Keep the dark inner lining. The silhouette pass below
+applies the plain class weave after the earlier waist material pass.
 
 To rebuild both ornaments and the waist materials, run these commands
 from the root with the local 1.2 class archives available. Use the resulting
@@ -117,6 +116,41 @@ for this update. The atlas step is necessary for waist material changes.
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_vines.py -- blendwork/battle12/Kalla.blend /tmp/Kalla.blend
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/check_vines.py -- deliver195/native12/battle12/CD_x07 deliver195/native12/battle12/credna-review/kmotion2.npz
 ```
+
+### Kalla’s necklace, shoulder leaves and class train
+
+Use the saved scene for normal edits. To recreate this fitting pass, start
+from the hip and garland fit at d1eb6755, also backed up locally under
+`deliver195/native12/trainfit`. The source step reads the native class and
+personal models. The Blender step copies a previously fitted scene unchanged
+after checking the mesh identities. For new design parameters, use the
+pre-fit backup as input.
+
+```sh
+D=deliver195/native12/trainfit
+B=deliver195/native12/battle12
+S=blendwork/battle12
+PYTHONPATH=native12 python3 -B "$S/kalla_silhouette.py" --source "$D/shape.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_silhouette.py" -- "$D/before.blend" "$D/shape.npz" "$D/Kalla.blend"
+```
+
+After comparing the result and updating the packed scene, export and check
+the actual outfit. Use the same cloth capture for both checks.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/export_game.py" -- "$B" --kalla
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_silhouette.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz" "$D/shape.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_vines.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz"
+python3 -B native12/battle_fit12.py --kalla --atlas
+```
+
+The personal necklace and fan share the back clasp. The Apsaras palette
+lacks the original cloak pivots. Check the four exported influences on
+each leaf and test against the whole skirt in AttackSC 138, 144 and 198.
+Use all 2,558 class train vertices and preserve the rose hearts and jade
+drops. The teal ruffle gets the class gold hem. Both waist ties and the
+mint fabric behind the garlands stay plain. Check for residual glow on
+the ties and retain all ten hip inlays after texture compression.
 
 ### Credna’s hood
 

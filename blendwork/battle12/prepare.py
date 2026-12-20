@@ -13,7 +13,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 # Authoring IDs only. Registering runtime entries belongs to the 1.2 packer.
 FITS = {
-    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 29074, 42172, 173),
+    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 28239, 41748, 173),
     "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 26612, 35323, 184),
     "Credna": ("CD_x06", "CD_414a", "CD_006", "W3_020", 25559, 29432, 160),
 }
