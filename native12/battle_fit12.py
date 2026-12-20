@@ -555,8 +555,20 @@ def check_mask(k,d):
                     sizes.append(size)
         print('Kalla: 10 class hip inlays verified, area percentages',np.round(np.array(sizes)*100,1))
     if k=='x04':
-        for x,y in [(44,1219),(158,1217),(208,1316)]:
-            assert glow[y:y+24,x:x+90].max()>100
+        # The Blade sandal straps have no class emission. Its platform
+        # carries three lit bars on a different part of the sheet.
+        for x,y,w,h in [(44,1219,100,34),(158,1217,92,31),(208,1316,98,35),(208,1351,54,6)]:
+            assert class_glow[y:y+h,x:x+w].max()<16 and glow[y:y+h,x:x+w].max()<16
+        for x in (968,991,1013):
+            assert glow[3:12,x:x+11].max()>100
+        # Eight sun rays and center, with no emission in the outer rim.
+        sun=glow[2048:,:2048]
+        assert sun[1403,947]>128
+        for a in np.arange(8)*np.pi/4:
+            x,y=np.cos(a),np.sin(a)
+            for radius in (55,72,91):
+                assert sun[round(1403+y*radius),round(947+x*radius)]>65
+            assert sun[round(1403+y*130),round(947+x*130)]<16
     if k=='x06':
         def rivets(model):
             t=next(t for t in bntx(model)['texs'] if t.name.endswith(b'_BC'))
