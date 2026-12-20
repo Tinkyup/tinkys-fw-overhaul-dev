@@ -15625,3 +15625,7 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 ### 2026-12-20 • Native 1.2 • Restore Kalla’s original 32-leaf skirt spacing
 
 Restored the two original close-set garlands on the battle outfit. Rebuilt only the vines using blendwork/battle12/kalla_vines.py on f9910cf6. Updated prepare.py, check_vines.py and native12/battle_fit12.py for the restored count. Backup in deliver195/native12/leafrestore (before.blend, before-x07 and CD_x07.bfres.zst). Compared all five levels to the pre-thinning armfit reference, then checked the remaining seven meshes and textures against the installed source. The 220 sampled Blender poses and native model checks passed. Staged for the next Kalla update. Not tested in game.
+
+### 2026-12-20 • Native 1.2 • Move Kalla’s original heart into the waist clasp
+
+blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across the full outer train with a single CD_007 rose inset in the center of the gold belt. Remapped only the 38 clasp vertices to a larger area in her personal atlas. native12/battle_fit12.py carries the clasp normal and material maps with it. Backups and renders in deliver195/native12/leafrestore (Leaves.blend before the change, Heart.blend after). Checked the front and back train and clasp in Blender. Pending the combined shoulder export and native checks. Not tested in game.

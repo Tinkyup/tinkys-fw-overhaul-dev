@@ -8,7 +8,7 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, pale back ornament and crossed ties, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, three rose hearts with jade drops | W4_017_Bw · jade |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, pale back ornament and crossed ties, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, one rose in the gold waist clasp | W4_017_Bw · jade |
 | [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, eight-ray sun, sash, cuff and unlit sandal ties | W1_020 · ember |
 | [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | White and gold breastplate, blue channels, folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
@@ -200,7 +200,7 @@ check above covers the saved rig and mesh. The motion captures are separate.
 
 Use the previous scene and its matching export from 98aa61a7. The local
 armfit folder holds both inputs. Rebuild the shoulder bands first, then
-the 32 leaves and the three remaining train accents.
+the 32 leaves, uniform class train and single rose at the waist.
 
 ```sh
 S=blendwork/battle12

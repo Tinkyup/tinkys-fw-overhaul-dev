@@ -45,6 +45,9 @@ def atlas(k,cl):
             # sheet so their pale enamel does not recolor her belt.
             if k=='x07' and j==1 and channel in (b'NM',b'MU'):
                 plane[1088:2032,1184:2016]=plane[:944,1216:2048].copy()
+                from kalla_train import waist_sample
+                y,x,v,u=waist_sample()
+                plane[y,x]=plane[v.astype(int),u.astype(int)]
             if channel in (b'BC',b'EM'):
                 fn=dst/(stem+('_EM' if channel==b'EM' else '_BC' if j!=1 else '')+'.png')
                 if fn.exists():
