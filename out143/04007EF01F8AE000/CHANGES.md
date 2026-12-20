@@ -15507,3 +15507,10 @@ Stage the three models for playtesting with native12/stage_battle_preview.py. Ke
 ### 2026-12-20 • Native 1.2 outfit studio checkpoint
 
 Private Blender studies in deliver195/native12/studio, separate private Git project for private fitting. Local extraction in deliver195/native12/recut01/export_studio.py and panel.py. Original staged battle-preview-uo4anpi2 preserved. Recut builders remain in recut01 and blendwork/recut.py. No install, no motion or save edits. Six packed Blender files reopened with tools/verify.py, all 18 outfit rigs checked, tools/contacts.py smoke passed on 3 samples per wearer. Check GitHub Actions for the 691-sample audit results. Continue with Mars attack contacts, Kalla stress and quiver clearance, Credna left hip coverage. Design approval and game test pending. Rebuild only in a fresh studio checkout.
+
+### 2026-12-20 • Native 1.2 playtest of the reworked divine outfits
+
+- Imported the five battle pieces per unit from blendwork/battle12 at 87faea63 including Credna’s second hood refit, Kalla’s rear ribbon and Mars’s full coat. The personal and class outfits remain available separately.
+- Run blendwork/battle12/export_game.py in Blender, then native12/battle_fit12.py --atlas --stage. The latter binds the game materials, builds five distances and a shadow, and retargets Credna’s lower particle to an existing robe joint in the main AssetTable. No animation, IPS or save edits.
+- The Blender source checks passed. Read back geometry, skin influences, UVs, effect joints and materials. Sampled 18 poses per unit with offline cloth settling. In-game appearance and contacts remain untested on this build.
+- Native stage battle12-preview-shktmiel retains before-save and the three previous ledgers. Previous complete stage battle-preview-uo4anpi2. Use native12/package.py and native12/update.py with the saved before-manifest.csv. The update saves affected live files under before-update-* inside the new stage.
