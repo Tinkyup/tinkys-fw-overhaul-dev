@@ -15476,3 +15476,34 @@ Backup 101cf83b, deliver195/native12/marsflow/fit.before.patch and battle-previe
 Study kalla-study-w1lw2RLN, x04 1022de5bb7a3. All 129 idles cleared the monitored contacts. All 35 attack samples clear the bracer against arm and cape. No sampled guard face fell below 25 percent resting area. Strict motion still fails on 30/35 attack samples including cape/skin, waist wrap, chest and shoulder contacts. native12/test_battle.py passed 65 person lists, six variants, eight animation cases and five levels. Untested in game. Offline views use simplified materials.
 
 Stage the three models for playtesting with native12/stage_battle_preview.py. Keep before-save, before-latest.txt, before-romfs.csv and before-manifest.csv in battle-preview-uo4anpi2. Package with native12/package.py. Use native12/update.py with the prior manifest and --install, retain the before-update backup and verify with native12/audit_live.py. No executable or IPS changes.
+
+### 2026-12-20 — 1.2 compatibility, Kalla, Mars and Credna battle sources
+- Add the fitted CD_x07, CD_x04 and CD_x06 Blender sources under
+  blendwork/battle12. Keep Kalla’s long heart petals and full rear ties,
+  Mars’s original-size coat and Credna’s folded hood. Outfit and weapon
+  emission share a color per rig. The sword mask is a fitted preview.
+- Run blendwork/battle12/prepare.py in Blender 5.0.1 to verify the packed
+  sources. Extraction writes to a new directory. Baseline c52b864 has the
+  previous log. No existing model, game table, IPS or release ZIP changed.
+- Reopened and rendered all three. Verified geometry, weights, UVs, textures
+  and rig data against the fittings. See blendwork/battle12/README.md for
+  the 691-sample motion review and known contacts. LOD generation and packing
+  need the local 1.2 toolchain. Untested in game.
+
+### 2026-12-20 — 1.2 compatibility, Credna hood clearance
+- Refit the CD_x06 hood and blend the side folds with the clavicles. The
+  chain and stole stay anchored to the upper spine. Preserve the topology,
+  UVs, textures, rig, other garments and weapon glow. Refresh Front.jpg.
+- Backup ee72de4. Run blendwork/battle12/prepare.py in Blender 5.0.1 to
+  check the packed sources, including the hood anchors and split seams.
+  No runtime files changed. No IPS scripts need to run for this source edit.
+- Follow-up to 41574de. Deepen the lining at the nape and tuck the hidden
+  top of the stole down by up to 19 mm. The exposed stole and its anchors
+  stay in place. This clears the 27 remaining hair reference contacts.
+- In Blender the hood cleared the arms, shoulder guards, head, hair
+  reference, hammer and its own folds across 155 source poses and 745
+  interpolated frames. Verify hair motion in game after packing.
+
+### 2026-12-20 • Native 1.2 outfit studio checkpoint
+
+Private Blender studies in deliver195/native12/studio, separate private Git project for private fitting. Local extraction in deliver195/native12/recut01/export_studio.py and panel.py. Original staged battle-preview-uo4anpi2 preserved. Recut builders remain in recut01 and blendwork/recut.py. No install, no motion or save edits. Six packed Blender files reopened with tools/verify.py, all 18 outfit rigs checked, tools/contacts.py smoke passed on 3 samples per wearer. Check GitHub Actions for the 691-sample audit results. Continue with Mars attack contacts, Kalla stress and quiver clearance, Credna left hip coverage. Design approval and game test pending. Rebuild only in a fresh studio checkout.
