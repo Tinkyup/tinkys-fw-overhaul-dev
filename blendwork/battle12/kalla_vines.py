@@ -52,13 +52,14 @@ def design(p, f, weights):
         faces.append(face)
         uvs.append((np.array(coords)*[6, 11] + color)/2048)
 
-    def sweep(rings, colors, label):
+    def sweep(rings, colors, label, gold=0):
         # Winding follows the section around the direction of travel.
         start = len(faces)
         n = len(colors)
         for j, (r, s) in enumerate(zip(rings, rings[1:])):
             x, y = (1,-1) if j%2 else (-1,1)
             for h, color in enumerate(colors):
+                if j < gold: color=GOLD
                 k = (h+1)%n
                 surface((r[h],r[k],s[k]), color, [(-1,x),(1,x),(1,y)])
                 surface((r[h],s[k],s[h]), color, [(-1,x),(1,y),(-1,y)])
@@ -67,95 +68,139 @@ def design(p, f, weights):
                 surface((ids[0],ids[h],ids[h+1]), GOLD, [(-1,0),(1,1),(1,-1)])
         parts.append((label,start,len(faces)))
 
+    # Measured from the axes of CD_419a's 32 separate skirt pendants.
+    # Each tuple gives the root angles, slant positions in mm, flare
+    # angles and lengths. The two hips have different constructions.
+    guides = {
+        -1: ([-145,-131,-119,-106,-93,-81,-67,-54,-41,-28,-15],
+             [-383,-338,-296,-263,-248,-247,-252,-263,-291,-329,-380],
+             [-4,-4,-3,-4,-2,1,2,4,7,6,5],
+             [129,133,140,147,148,147,146,145,143,142,142]),
+        1: ([54,61,69,76,84,92,101,108,115,121,126],
+            [-316,-290,-271,-254,-244,-237,-231,-227,-234,-251,-273],
+            [-12,-11,-9,-5,-1,0,0,2,5,7,10],
+            [149,151,152,151,151,152,154,155,154,149,141])
+    }
+    top_slant = [-412,-387,-374,-371,-373,-377,-388,-402,-422,-439]
     ends = []
-    for side, lo, hi in [(-1, -126., -32.), (1, 53., 119.)]:
-        def arc(t):
-            return lo+(hi-lo)*t
 
-        def path(t, second):
-            # The high rail turns into the low rail at both ends.
-            sag = np.sin(np.pi*t)
-            d = (-453 if side<0 else -432) + (126 if side<0 else 83)*sag
-            d += (3 if side<0 else 9)*(2*t-1)
-            if side<0:
-                # Lower the scallop locally where the drawing hand sweeps.
-                d += (94 if second else 73)*np.exp(-((t-.39)/.214)**2)
-                d += 28*np.exp(-((t-.755)/.197)**2)
-            return d - (58*sag**.88 if second else 0)
+    def unit(x):
+        return x/np.linalg.norm(x)
 
-        def local(t, second):
-            return anchor(arc(t),path(t,second))
+    def ray(angle):
+        a=np.radians(angle)
+        edge=np.array([np.cos(a),0,-np.sin(a)])
+        down=np.array([np.sin(a),-1,np.cos(a)])/np.sqrt(2)
+        return edge,down,np.cross(down,edge)
 
-        # A fitted chain bridges the hollow of each pleat. Smooth the support
-        # heights along the arc, retaining clearance at the high points.
-        ts = np.linspace(0,1,41)
-        sections = {}
-        for high in [False, True]:
-            raw = [local(t,high) for t in ts]
-            samples = np.array([np.dot(pos,out) for pos,_,_,_,out in raw])
-            sep = abs(np.arange(len(ts))[:,None]-np.arange(len(ts)))
-            envelope = (samples-2.25*sep).max(axis=1)
-            kernel = np.exp(-.33*sep**2)
-            kernel /= kernel.sum(axis=1,keepdims=True)
-            lift = kernel @ envelope + 9.0 + 6*np.exp(-((ts-.37)/.105)**2) * (side<0)
-            if side<0:
-                # Tuck the forward clasp down into the return fold.
-                lift -= 17*np.clip((ts-.81)/.19,0,1)**2
-            sections[high] = []
-            for j,(pos,w,edge,down,out) in enumerate(raw):
-                if high and j in (0,len(ts)-1):
-                    lift[j] = np.dot(sections[False][j][0],out)
-                center = pos+(lift[j]-samples[j])*out
-                sections[high].append((center,w,edge,down,out))
-            if not high:
-                ends.extend((side,*sections[high][j]) for j in (0,-1))
-            r = 4.2 if not high else 3.25
-            verts = []
-            centers = sections[high]
-            for j,(pos,w,edge,down,out) in enumerate(centers):
-                tangent = centers[min(j+1,len(ts)-1)][0]-centers[max(j-1,0)][0]
-                axis = np.cross(out,tangent)
-                axis /= np.linalg.norm(axis)
-                verts.append([point(pos+v*r*out+u*r*axis,w)
-                              for u,v in [(1,0),(.55,.83),(-.55,.83),(-1,0),(0,-.8)]])
-            sweep(verts,[GOLD]*5,('vine',side,high))
+    def spline(values,x):
+        j=min(int(x),len(values)-2)
+        t=x-j
+        a,b=values[j:j+2]
+        m=(b-values[j-1])/2 if j else b-a
+        n=(values[j+2]-a)/2 if j<len(values)-2 else b-a
+        return a+t*(m+t*(3*(b-a)-2*m-n+t*(2*(a-b)+m+n)))
 
-        def leaf(t, high, lean, length, width):
-            pos,w,edge,down,out = sections[high][round(40*t)]
-            # A ridged, pointed leaf in a rolled gold setting. The stem
-            # follows the vine at its root. The blade clears the scallop.
-            rings = []
-            for l,span in [(.0,.13),(.145,.18),(.33,.73),(.51,1),(.72,.81),(.91,.35),(.999,.05)]:
-                drift = lean*length*l*(1.35-.65*l)
-                rise = (10 if high else 13)*l*(2-l)
-                center = pos + length*l*down + drift*edge + rise*out
-                lateral = edge-lean*(1.35-1.30*l)*down
-                lateral /= np.linalg.norm(lateral)
-                section = [(1,0),(.74,.23),(.07,.44),(-.07,.44),(-.74,.23),(-1,0),(-.62,-.14),(.62,-.14)]
-                rings.append([point(center+width*span*(x*lateral+y*out),w) for x,y in section])
-            sweep(rings,[GOLD,JADE,GOLD,MINT,GOLD,GOLD,GOLD,GOLD],('leaf',side,high,round(t,3)))
+    def guide(angles,slant,base):
+        samples=[]
+        for t in np.arange(0,len(angles)-.99,.25):
+            angle,d=spline(angles,t),spline(slant,t)
+            edge,down,out=ray(angle)
+            _,w,_,_,_=anchor(angle,d*np.sqrt(2))
+            height=spline(base,t)
+            samples.append((d*down+height*out,w,edge,down,out))
+        return samples
 
-        # Allow the hand through the larger opening at the start of the
-        # shorter chain during IdleDStart. Keep the long drops staggered.
-        roots = np.linspace(.072,.928,9) if side<0 else [.10,.30,.425,.55,.68,.81,.94]
-        for j,t in enumerate(roots):
-            wave = np.sin(np.pi*t)
-            lean = side*(.135 if j%2 else -.085)
-            leaf(t,False,lean,86+12*wave+(j%2)*8,15+2*wave)
-        for j,t in enumerate(np.linspace(.19,.81,5)):
-            stem = 11 if side<0 and j==1 else 14
-            leaf(t,True,side*.69,stem+12*np.sin(np.pi*t)**1.8,10.)
+    def wire(samples,label,r):
+        rings=[]
+        for j,(pos,w,edge,down,out) in enumerate(samples):
+            axis=unit(np.cross(out,samples[min(j+1,len(samples)-1)][0]-samples[max(0,j-1)][0]))
+            rings.append([point(pos+r*(v*out+u*axis),w)
+                          for u,v in [(1,0),(.55,.83),(-.55,.83),(-1,0),(0,-.8)]])
+        sweep(rings,[GOLD]*5,label)
 
-    # Two riveted leaf clasps per hip. Fit each post along the actual
+    def branch(nodes,side,j,high,span=11.8):
+        rings=[]
+        # A gilded collar, narrow stem and folded blade. The two-tone
+        # enamel is recessed inside the rim and continuous central rib.
+        section=[(1,0),(.66,.26),(.115,.41),(-.115,.41),(-.66,.26),(-1,0),(-.52,-.18),(.52,-.18)]
+        for t,r in [(0,.35),(.066,.55),(.095,.36),(.185,.33),(.225,.52),
+                    (.37,.84),(.55,1),(.76,.77),(.95,.25),(1,.075)]:
+            pos,w,edge,down,out=nodes(t)
+            rings.append([point(pos+span*r*(u*edge+v*out),w) for u,v in section])
+        sweep(rings,[GOLD,JADE,GOLD,MINT,GOLD,GOLD,GOLD,GOLD],('leaf',side,high,j),gold=4)
+
+    for side,(old,d,flare,lengths) in guides.items():
+        if side<0:
+            ang=np.interp(old,[-145,-93,-81,-15],[-129,-91.875,-81,-23])
+            d=np.array(d)+[43,19,20,38,60,61,45,31,28,24,43]
+            heights=[677,689.5,682,691,705,706,701,689,676,663,659]
+        else:
+            ang=np.interp(old,[54,92,126],[55,92,121])
+            ang[1:4]=[59.,74.,80.]
+            d=np.array(d)+[23,9,8,4,3,2,0,0,-4,-6,-4]
+            heights=[704,708,724,725,720,720,730,732,732,726,718]
+        lower=guide(ang,d,heights)
+        inner=guide(ang,d-25,heights)
+        wire(lower,('vine',side,False),4.4)
+        wire(inner,('rail',side,False),3.8)
+        for j in [0,-1]:
+            wire([lower[j],inner[j]],('stay',side,j),4.2)
+            ends.append((side,None,*inner[j]))
+        for j,delta in enumerate(flare):
+            root,w,edge,down,out=lower[j*4]
+            direction=unit(down+edge*np.radians(delta)*(np.hypot(root[0],root[2])+95)/lengths[j])
+            lateral=unit(np.cross(out,direction))
+            def curve(t):
+                center=root+lengths[j]*t*direction+(23*t-12*t*t)*out
+                return center,w,lateral,direction,out
+            branch(curve,side,j,False)
+        if side>0:
+            continue
+        # Long upper leaves sit across the pair of rails, staggered
+        # between the lower leaves as on the class skirt.
+        a=[-120.,-110.,-101.,-91.,-81.,-75.,-68.,-46.,-37.,-28.]
+        high=guide(a,np.array(top_slant)+[41,28,26,28,34,47,54,41,55,59],
+                   [688,690,690,693,690,688,676,673,666,661])
+        # Each upper stem has a small gold ferrule sewn under the ruffle.
+        # The tips pass over the two visible crossbars.
+        for j,node in enumerate(high[::4]):
+            ends.append((side,j,*node))
+        for j in range(10):
+            top,w0,_,_,normal=high[4*j]
+            # Leave room for the passing forearm in AttackSC.
+            slot=4*j+2-(j==6)
+            end,w1,_,along,n1=lower[slot]
+            # Keep the top drops long enough to overlap the two thin
+            # horizontal bands, including where they rise at the sides.
+            ext=max(8.,120.-np.linalg.norm(end-top))
+            end=end+ext*unit(along+(j-4.5)*.07*lower[slot][2])+n1*(9+ext*.10)
+            def spoke(t):
+                w=w0*(1-t)+w1*t
+                out=unit(normal*(1-t)+n1*t)
+                down=unit(end-top)
+                edge=unit(np.cross(out,down))
+                center=top*(1-t)+end*t+out*((13 if j==0 else 8)*np.sin(t*np.pi)+t)
+                return center,w,edge,down,out
+            branch(spoke,side,j,True,11.)
+
+    # Two riveted leaf clasps per hip and ten upper pins. Fit each post along the actual
     # surface normal ray through its seat, including across doubled folds.
-    for side, pos, w, edge, down, out in ends:
+    for side, pin, pos, w, edge, down, out in ends:
         v = xyz[f]
         mat = np.stack([v[:,0]-v[:,2], v[:,1]-v[:,2], np.tile(out,(len(v),1))], axis=2)
         use = abs(np.linalg.det(mat))>1e-6
         test = np.einsum('nij,nj->ni', np.linalg.inv(mat[use]), pos-v[use,2])
         ok = (test[:,0]>=0)&(test[:,1]>=0)&(test[:,0]+test[:,1]<=1)
         depth = test[ok,2].min()
-        assert 3 < depth < 35
+        assert 3 < depth < 34
+        if pin is not None:
+            rings = []
+            for h,scale in [(-depth-2.0,2.8),(0.,5.5),(3.,5.4),(6.,2.4)]:
+                rings.append([point(pos+h*out+scale*(np.cos(t)*edge-np.sin(t)*down),w)
+                              for t in np.arange(6)*np.pi/3])
+            sweep(rings,[GOLD]*6,('pin',side,pin))
+            continue
         rings = []
         shape = [(0.,1.3),(-.68,.46),(-.82,0),(-.64,-.68),
                  (0,-1.45),(.64,-.68),(.82,0),(.68,.46)]
@@ -163,7 +208,7 @@ def design(p, f, weights):
             rings.append([point(pos+h*out+scale*(x*edge-y*down),w) for x,y in shape])
         sweep(rings,[GOLD]*8,('clasp',side))
         rings = [[point(pos+h*out+scale*(x*edge-y*down),w) for x,y in shape]
-                 for h,scale in [(6.5,8.4),(7.9,8.6),(11.5,1.25)]]
+                 for h,scale in [(6.95,7.4),(8.8,7.5),(11.7,1.25)]]
         sweep(rings,[JADE]*4+[MINT]*4,('bud',side))
 
     wt = np.array(wt)

@@ -58,21 +58,33 @@ def verify(root, motion):
     trim = pose(6,p,weights)
     shells = [tag for tag,start,end in labels for _ in range(end-start)]
     assert len(shells)==len(f)
+    rows = {(side, high): [] for side in (-1,1) for high in (False,True)}
+    for tag,_,_ in labels:
+        if tag[0]=='leaf':
+            _,side,high,j = tag
+            rows[side,high].append(j)
+    assert rows == {(-1,True): list(range(10)), (1,True): [],
+                    (-1,False): list(range(11)), (1,False): list(range(11))}
+    joints = {('vine','stay'), ('rail','stay'), ('rail','clasp'),
+              ('stay','clasp'), ('clasp','bud'), ('rail','bud')}
     for n,key in enumerate(keys):
         a = tree(base[n],outfit)
         b = tree(trim[n],f)
         for x,y in a.overlap(b):
-            # Only the four fasteners pierce the flounce.
-            assert x>=edge and shells[y][0]=='clasp',(key,x,shells[y])
+            # Only the four clasp posts and ten upper pins pierce the flounce.
+            assert x>=edge and shells[y][0] in ('clasp','pin'),(key,x,shells[y])
         for x,y in b.overlap(b):
             if x>=y or set(tri[x]) & set(tri[y]):
                 continue
             u,r = shells[x],shells[y]
             assert u[1]==r[1] and u!=r,(key,u,r)
             if r[0]=='leaf':
-                assert u[0]=='vine' and u[2]==r[2],(key,u,r)
+                assert not r[2] and (u[0]=='vine' or
+                       (u[0]=='stay' and r[3]==u[2]%11)),(key,u,r)
+            elif r[0]=='pin':
+                assert u[0]=='leaf' and u[2] and u[3]==r[2],(key,u,r)
             else:
-                assert u[0]=='vine' or (u[0]=='clasp' and r[0]=='bud'),(key,u,r)
+                assert (u[0],r[0]) in joints,(key,u,r)
         # The six added faces span the previous notch beneath the ruffle.
         patch = tree(base[n],outfit[-6:])
         assert not patch.overlap(tree(base[n],outfit[:edge])),key

@@ -13,7 +13,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 # Authoring IDs only. Registering runtime entries belongs to the 1.2 packer.
 FITS = {
-    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 26772, 38246, 173),
+    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 28156, 40934, 173),
     "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 26612, 35323, 184),
     "Credna": ("CD_x06", "CD_414a", "CD_006", "W3_020", 25559, 29432, 160),
 }
@@ -207,7 +207,7 @@ def verify(name, path):
         assert len(coll.objects["Kalla • Rear ribbon and gold drops"].data.polygons) == 1512
         assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 926
         leaves = coll.objects["Kalla • Leaf garlands"]
-        assert leaves["leaf_count"] == 26 and len(leaves.data.polygons) == 4912
+        assert leaves["leaf_count"] == 32 and len(leaves.data.polygons) == 7600
         assert leaves.active_material == coll.objects[leaves["fitted_to"]].active_material
     if name == "Mars":
         assert len(coll.objects["Mars • Holster and sheath"].data.polygons) == 2432

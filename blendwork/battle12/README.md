@@ -70,12 +70,14 @@ and approximated class cloth where captures are missing.
 
 ### Kalla’s leaf garlands
 
-The separate **Leaf garlands** mesh follows the flounce. The two outer
-chains carry 16 folded leaves and the two inner chains carry 10 smaller
-leaves. The hand passes through the wider opening on the short chain.
-The four clasps are pinned into the cloth. The leaves use the dress
-material’s existing gold, jade and mint regions. Their `fw_vertex` value
-selects the class chain’s vertex color flags only.
+The **Leaf garlands** mesh follows the two different fans on CD_419a.
+On Kalla’s right, ten long leaves start at individual pins below the
+ruffle and cross the twin gold bands. Eleven leaves hang in the gaps
+along the lower band. Her left hip has the shorter pair of bands with
+eleven hanging leaves. Each pair has two end clasps and short stays.
+Keep the spacing around the drawing hand when refitting the pins.
+The leaves use gold, jade and mint from the existing dress material.
+Their `fw_vertex` value selects the class chain’s vertex color flags only.
 
 To refit the chains, run the first command on a copy of the packed file.
 Compare the result before replacing Kalla.blend. The second check uses
