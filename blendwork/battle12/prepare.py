@@ -13,8 +13,8 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 # Authoring IDs only. Registering runtime entries belongs to the 1.2 packer.
 FITS = {
-    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 23634, 32408, 173),
-    "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 24412, 32891, 179),
+    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 24240, 33328, 173),
+    "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 26612, 35323, 184),
     "Credna": ("CD_x06", "CD_414a", "CD_006", "W3_020", 25559, 29432, 160),
 }
 WEAPON = "Equipment • fitted preview"
@@ -122,7 +122,7 @@ def check_glow(name, weapon, target):
         for socket, channel in [("Emission Color", "Color"), ("Emission Strength", role)]:
             link, = bsdf.inputs[socket].links
             assert link.from_node == control and link.from_socket.name == channel
-        expected = 7 if role == "Weapon" else 5
+        expected = (5 if name == "Mars" else 7) if role == "Weapon" else 5.5
         assert group.nodes[role + " strength"].inputs[1].default_value == expected
 
 
@@ -186,7 +186,7 @@ def verify(name, path):
     rig, = [o for o in coll.objects if o.type == "ARMATURE"]
     assert len(rig.data.bones) == bones
     meshes = [o for o in coll.objects if o.type == "MESH"]
-    assert len(meshes) == 5 and len(bpy.data.meshes) == len(meshes) + 1
+    assert len(meshes) == (6 if name in ("Kalla", "Mars") else 5) and len(bpy.data.meshes) == len(meshes) + 1
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles
@@ -204,7 +204,9 @@ def verify(name, path):
             assert abs(sum(g.weight for g in v.groups) - 1) < 1e-5, (obj.name, v.index)
     if name == "Kalla":
         assert len(coll.objects["Kalla • Rear ribbon and gold drops"].data.polygons) == 1512
+        assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 920
     if name == "Mars":
+        assert len(coll.objects["Mars • Holster and sheath"].data.polygons) == 2432
         coat = coll.objects["Mars • Full-length coat"]
         assert len(coat.data.vertices) == 3132 and len(coat.data.polygons) == 5636
         assert (coat.dimensions - Vector((1.401701, .578974, 1.345246))).length < 1e-5

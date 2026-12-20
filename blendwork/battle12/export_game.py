@@ -1,4 +1,4 @@
-"""Export the five rigged pieces in each approved battle scene, excluding preview weapons."""
+"""Export the rigged pieces in each approved battle scene, excluding preview weapons."""
 import sys,json,bpy,numpy as np
 from pathlib import Path
 root=Path(__file__).resolve().parent
@@ -58,11 +58,12 @@ for name,(k,*_) in FITS.items():
             assert Path(im.name).name==im.name and im.name.endswith('.png')
             (folder/im.name).write_bytes(im.packed_file.data)
     parts=[]
-    for obj in bpy.data.collections['Battle'].objects:
+    for obj in sorted(bpy.data.collections['Battle'].objects, key=lambda ob: ob.name.endswith('Apsaras middle skirt')):
         if obj.type!='MESH':continue
         inf=dict(object=obj.name,source=obj['source_asset'][3:],shape=obj['source_shape'],material=obj.active_material.name,groups=list(obj.vertex_groups.keys()))
         for lod in range(5):
-            data=extract(obj,lod)
+            # Keep the narrow, fitted edge between the two skirts across distance switches.
+            data=full if lod and obj.name.endswith('Apsaras middle skirt') else extract(obj,lod)
             if lod==0:
                 assert len(data['f'])==len(obj.data.polygons)
                 full=data

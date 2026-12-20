@@ -1,26 +1,28 @@
 # Battle outfits for the 1.2 compatibility update
 
 Open the packed files in Blender 5.0.1. Each contains the fitted outfit, its rig,
-a hidden weapon preview and studio lighting. The comparison shows Kalla, Mars
-and Credna from left to right.
+a hidden weapon preview and studio lighting. The earlier comparison below shows Kalla, Mars
+and Credna before the December 20 fitting pass.
 
 ![Kalla in jade, Mars in navy and ember, Credna in plum and white](Front.jpg)
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Original arm coils and belt, full rear ribbon, 15 rose hearts with jade drops | W4_017_Bw · jade |
-| [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original full-size coat, sun disk, sash and cuff | W1_020 · ember |
-| [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, shell chain, stole and winged buckle | W3_020 · blue |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Original arm coils and belt, full rear ribbon, restored middle skirt, 15 rose hearts with jade drops | W4_017_Bw · jade |
+| [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
+| [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
 ## Inspect a fit
 
-- The **Battle** collection contains five skinned meshes. Reveal the armature
+- The **Battle** collection has six meshes on Kalla and Mars and five on Credna.
+  Reveal the armature
   in the Outliner to pose them. Kalla’s **Rear ribbon and gold drops** and
   Mars’s **Full-length coat** can each be selected independently.
 - Use **F12** to see emission. The **Weapon glow** shader group shares one
   color and master brightness across the outfit and handheld weapon. The
-  mask strengths are 5 for cloth and 7 for the weapon. The bow and hammer
-  use archive masks. Mars’s sword uses a fitted preview mask.
+  outfit strength is 5.5 as on Aurora, Jurah and Smyrnos. The bow and hammer
+  use archive masks at 7. Mars’s sword uses a fitted preview mask at 5.
+  Scene lighting affects the lit material independently of the emission mask.
 - Enable **Equipment • fitted preview** for the viewport and render to see
   the weapon at rest. For Credna, select **Battle with hammer** as the scene
   camera to include the entire hammer. The weapon is a placement reference.
@@ -41,10 +43,9 @@ and matching weights across the hood's UV seams.
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/prepare.py
 ```
 
-For a new fitting pass, use the directory containing the approved three-view
-Blender scenes as input. Choose a new output directory. The script isolates
-the battle fits, recenters each complete rig and checks the saved files.
-Review those files before replacing the checked-in copies.
+Use the current packed scenes for edits. The optional extractor below is for
+updated comparison scenes with the same fitted geometry and glow groups.
+Earlier comparison scenes lack the added parts and will fail validation.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/prepare.py -- --source /path/to/battle --output /path/to/new-directory
@@ -52,15 +53,16 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwor
 
 ## Motion review
 
-The fitting pass used 371 Kalla, 165 Mars and 155 Credna poses including rest.
+The earlier fitting pass used 371 Kalla, 165 Mars and 155 Credna poses including rest.
 The widest gap across 27,855 paired seam vertices was 0.0084 mm or less.
 The seam test excludes layered pieces. Motion uses captured body transforms
 and approximated class cloth where captures are missing.
 
-- Kalla’s ribbon clears the petal train. Inspect its contact with the quiver
-  in seven samples and the raised ruffle in twelve.
+- Kalla’s battle row now hides the quiver. Check the restored middle skirt
+  and ribbon during Attack SC and Attack S2.
 - Inspect Mars’s heel at sample 16 and the inner wrap at samples 22 and 35.
-  The coat retains its original proportions.
+  The coat retains its original proportions. Watch the sheath as the coat
+  swings forward in IdleStart and Attack C.
 - Credna’s hood stays seated against the chest and stole. The side folds follow
   the clavicles, the rim bends with the neck and head, and the back chain stays
   anchored to the upper spine. Check the hammer against the lower robe.
@@ -87,7 +89,17 @@ check above covers the saved rig and mesh. The motion captures are separate.
 
 ## Game integration
 
-These are LOD0 authoring sources. The fitted meshes have different topology
-and bone palettes from the older outfits. Use the local 1.2 toolchain to
-build the remaining LODs, bind the game materials, pack the models and test
-them in game. The current package and its outfit table are unchanged.
+These packed scenes supply the native 1.2 meshes and emission masks.
+Run from the project root in WSL with the local battle12 inputs available.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/export_game.py -- deliver195/native12/battle12
+python3 -B native12/battle_fit12.py --atlas
+```
+
+The packer preserves CD_004's separate PartsA and shadow. The personal
+holster's five distance meshes use the same transform in mars_sheath.py.
+Keep the fitted Blender mesh and that transform in sync. The packer checks
+the render mesh against the saved scene and checks inlay coverage on the
+decoded atlas. See the [native port log](../../native12/PORTING.md) for
+staging, installation and remaining live checks.

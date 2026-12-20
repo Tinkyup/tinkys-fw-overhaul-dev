@@ -1,8 +1,10 @@
-"""Build 1.2 playtest assets from the five fitted battle pieces per unit."""
+"""Build 1.2 playtest assets from the fitted battle pieces."""
 from divine import read,path,emission,looks,work,decode,sha,struct,sys,np,B,mv,skl,zstandard,armour
 from PIL import Image
 import json, re
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'blendwork'/'battle12'))
+from mars_sheath import hang
 from braids import ud
 from bfresw import Q,I,H
 from armour import sh,put,pack_axis
@@ -184,6 +186,24 @@ class Layout:
             assert H(d,q+50)==H(other,z+50)==0
             d[q+52:q+stride]=other[z+52:z+stride]
             inverses[slots.index(name)]=inverse(other,H(other,z+44))
+        # The original scabbard chains now hang from the Blade's C0 pivot.
+        # Recompute only their inverse binds relative to that pivot. Character
+        # motion, the mantle and the class skirt retain their own transforms.
+        from scipy.spatial.transform import Rotation
+        def bind(name):
+            if name=='Jnt_C_SkirtC0':
+                rows=np.frombuffer(inverses[slots.index(name)],'<f4').reshape(3,4)
+                return np.linalg.inv(np.vstack([rows,[0,0,0,1]]))
+            b=personal[names.index(name)]
+            assert '__Sr_' in name or '__Sw_' in name
+            local=np.eye(4)
+            local[:3,:3]=Rotation.from_euler('xyz',b['r'][:3]).as_matrix()@np.diag(b['s'])
+            local[:3,3]=b['t']
+            return bind(names[b['parent']])@local
+        personal=skl.bones(raw)[0]
+        for name in slots:
+            if '__Sr_' in name or '__Sw_' in name:
+                inverses[slots.index(name)]=np.linalg.inv(bind(name))[:3].astype('<f4').tobytes()
         for j,b in enumerate(keep,count):
             q=bones+stride*j
             p=b['off']
@@ -278,13 +298,19 @@ class Layout:
         return bytes(d)
 
 # Each list groups Blender pieces into one compatible native draw call.
-groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
+groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
 def combine(k,layout,root):
     d=layout.d
     parts=json.loads((root/'parts.json').read_text())
     sources={s['source']:B.bfres_shapes(archive(s['source'])) for s in parts}
     selected=groups[k]
-    assert sorted(sum(selected.values(),[]))==list(range(5))
+    # CD_004_PartsA is a separately drawn, fully rigged holster. Preserve
+    # the original five distance meshes and dedicated shadow, without also
+    # baking a duplicate into the coat or main shadow.
+    if k=='x04':
+        assert len(parts)==6 and parts[5]['source']=='004' and parts[5]['shape']==3
+    main_count=len(parts)-(k=='x04')
+    assert sorted(sum(selected.values(),[]))==list(range(main_count))
     def encode(j,lod,stride,count,attrs,shadow):
         info=parts[j]
         src=info['source']
@@ -341,7 +367,7 @@ def combine(k,layout,root):
                 polys=[]
                 verts=[]
                 ix=0
-                for part in (range(5) if shadow else selected[j]):
+                for part in (range(main_count) if shadow else selected[j]):
                     b,f,p,js=encode(part,4 if shadow else l,stride,count,attrs,shadow)
                     blocks.append(b)
                     polys.append(f+ix)
@@ -358,6 +384,25 @@ def combine(k,layout,root):
                 for a in range(2):
                     struct.pack_into('<6f',d,Q(d,o+56)+48*l+24*a,*center,*extent)
                 struct.pack_into('<f',d,Q(d,o+64)+4*l,max(1.4,np.linalg.norm(extent)))
+            elif k=='x04' and j in (3,5):
+                raw=layout.raw
+                assert 'PartsA' in name
+                assert layout.palette[:len(armour.slots(raw))]==armour.slots(raw)
+                # The holster shares the personal coat quadrant of the atlas.
+                count_idx=I(raw,m+44)
+                tri=np.frombuffer(raw,'<u2',count_idx,armour.pool(raw)+I(raw,m+32)).reshape(-1,3)
+                first=I(raw,m+48)
+                last=I(raw,m+56+48) if l+1<levels else I(raw,v+80)
+                assert first==count_v and tri.max()<last-first
+                base=armour.pool(raw)+I(raw,v+72)+first*stride
+                buf=np.frombuffer(raw,'u1',(last-first)*stride,base).reshape(-1,stride).copy()
+                col=stride-attrs['_p0'][1].shape[1]
+                pos=buf[:,col:col+12].view('<f4')
+                pos[:]=hang(pos,tri,j==5)
+                if j==3:
+                    col=stride-attrs['_u0'][1].shape[1]
+                    uv=buf[:,col:col+4].view('<f2')
+                    uv[:]=(uv.astype(float)+[1,0])*.5
             else:
                 # Optional parts absent in the source have one zero-area primitive.
                 raw=layout.raw
@@ -394,12 +439,15 @@ def pack(k,cl):
     combine(k,a,dest)
     raw=a.finish((dest/'fabric.bntx').read_bytes())
     m=read(source,path(k,'matb'))
+    mat=B.matb_parse(m[:-56])
     if k!='x04':
         # Class template has two material slots. Retain the calibrated skin and emissive dress.
-        mat=B.matb_parse(m[:-56])
         assert [B._cs(t['name']) for t in mat['mats']]==[b'Mat_Body',b'Mat_Dress',b'Mat_Gradation']
         mat['mats']=mat['mats'][:2]
-        m=B.matb_build(mat)
+    params={p:v for p,v,_ in mat['mats'][1]['params']}
+    # Aurora, Jurah and Smyrnos all use 5.5 on the dress. Keep weapon RGB.
+    params[b'EmissionIntensity'][:]=[5.5]
+    m=B.matb_build(mat)+(m[-56:] if k=='x04' else b'')
     for ext,data in [('bfres',raw),('matb',m)]:
         f=folder/f'CD_{k}.{ext}.zst'
         payload=zstandard.ZstdCompressor(level=6).compress(data)
@@ -432,6 +480,32 @@ def bindings():
     assert values(IsFile(fixed),1)==after
     return rel,fixed,dict(after)
 
+def check_mask(k,d):
+    # Compare lit pixels actually sampled by surviving class UVs, excluding
+    # removed geometry and unused areas of the texture sheet.
+    from audit_accents import coverage
+    def intensity(model):
+        t=next(t for t in bntx(model)['texs'] if t.name.endswith(b'_EM'))
+        return B.astc_decode(B.level_blocks(t,0),False)[:,:,:3].max(2)
+    glow=intensity(d)
+    used=coverage(d,glow.shape[1],glow.shape[0],'Mat_Dress')
+    donor=archive(next(cl for key,cl,*_ in looks if key==k))
+    keep=used[:2048,:2048] & (intensity(donor)>20)
+    ratio=(glow[:2048,:2048][keep]>20).mean()
+    p90=np.percentile(glow[used & (glow>20)],90)
+    # Reference dress p90 values after ASTC are 194, 193 and 188.
+    assert keep.sum()>9000 and ratio>.98 and 185<=p90<=198,(k,ratio,p90)
+    if k=='x04':
+        for x,y in [(44,1219),(158,1217),(208,1316)]:
+            assert glow[y:y+24,x:x+90].max()>100
+    if k=='x06':
+        def rivets(model):
+            t=next(t for t in bntx(model)['texs'] if t.name.endswith(b'_BC'))
+            return B.level_blocks(t,0)[177:184,234:255]
+        assert np.array_equal(rivets(d),rivets(donor))
+        assert glow[1418:1470,1874:2038].max()<20
+    print(k,'retained class emission coverage',round(100*ratio,2),'percent, p90',p90,flush=True)
+
 def check(k,rows):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'blendwork'))
     # The survey helper substitutes a positions-only reader at import time.
@@ -446,12 +520,16 @@ def check(k,rows):
     assert len(anchors)==2 and all(n in b.W0 for n in anchors),anchors
     mats=decode(root.with_suffix('.matb.zst').read_bytes())
     if k=='x04':
-        assert mats==read(source,path(k,'matb'))
+        assert mats[-56:]==read(source,path(k,'matb'))[-56:]
         mats=mats[:-56]
     mat=B.matb_parse(mats)
     assert B.matb_build(mat)==mats
+    params={p:v for p,v,_ in mat['mats'][1]['params']}
+    weapon_id=next(w for key,_,_,w,_ in looks if k==key)
+    assert params[b'EmissionIntensity']==[5.5] and params[b'EmissionColor']==emission(source,weapon_id)
     mn=[B._cs(m['name']).decode() for m in mat['mats']]
     assert all(f'CD_{k}_{c}'.encode() in [t.name for t in bntx(d)['texs']] for c in ('BC','NM','EM','CM','MU'))
+    check_mask(k,d)
     parts=json.loads((root/'parts.json').read_text())
     palette=np.array([b.NM[t] for t in b.mtb])
     shapes=B.bfres_shapes(d)
@@ -493,7 +571,29 @@ def check(k,rows):
             assert face==len(ff)
             if lod==0:total+=face
         assert pos==len(p)
-    assert total=={'x04':32891,'x07':32408,'x06':29432}[k]
+    if k=='x04':
+        stock=archive('004')
+        original=B.bfres_shapes(stock)
+        for j in (3,5):
+            _,p,u,tri,attrs=shapes[j]
+            _,p0,u0,t0,a0=original[j]
+            assert np.array_equal(tri,t0)
+            assert np.array_equal(u,((u0+[1,0])*.5).astype('<f2') if j==3 else u0)
+            for l in range(d[sh(d,j)+91]):
+                def indices(raw):
+                    m=Q(raw,sh(raw,j)+24)+56*l
+                    return np.frombuffer(raw,'<u2',I(raw,m+44),armour.pool(raw)+I(raw,m+32))
+                assert np.array_equal(indices(d),indices(stock))
+                m=Q(d,sh(d,j)+24)+56*l
+                start=I(d,m+48)
+                end=I(d,m+56+48) if l+1<d[sh(d,j)+91] else len(p)
+                target=hang(p0[start:end],indices(stock).reshape(-1,3),j==5)
+                assert np.array_equal(p[start:end],target)
+        with np.load(root/'5.0.npz',allow_pickle=False) as x:
+            assert np.array_equal(x['p'],shapes[3][1][x['src']])
+            assert np.array_equal(x['src'][x['f']],original[3][3])
+        total+=len(shapes[3][3])
+    assert total=={'x04':35323,'x07':33328,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:
@@ -539,7 +639,7 @@ def stage(rel,data):
         return
     if old!=source.parent:
         assert old.name=='battle12-preview-shktmiel'
-        assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x06','bfres')}
+        assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}==set(payload)
     new=Path(tempfile.mkdtemp(prefix='battle12-preview-',dir=work))
     print('Stage',new,flush=True)
     for name in ('latest.txt','romfs.csv','manifest.csv'):
