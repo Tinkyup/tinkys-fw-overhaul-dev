@@ -71,16 +71,16 @@ and approximated class cloth where captures are missing.
 ### Kalla’s leaf garlands and hip ornaments
 
 The **Leaf garlands** mesh combines the asymmetric Apsaras pattern with
-Kalla’s own green vines. The top band connects five stems below the right
+Kalla’s own green vines. The top band connects ten stems below the right
 ruffle. Their folded leaves cross the two lower vines and alternate with
-six hanging leaves. The opposite hip carries a shorter double vine
-with six leaves. Check the drawing arm and heel against the whole
+eleven hanging leaves. The opposite hip carries a shorter double vine
+with eleven leaves. Check the drawing arm and heel against the whole
 mesh during AttackSC, including frames 138–168 and 192–204.
 
 The green and sage surfaces sample the personal half of the battle
 atlas. CD_007 shape 1 vertices 9651 and 9045 supply the vine and leaf
 color flags. The right fan uses the existing skirt bones. Keep the
-fitted flounce weights at each stem and verify all 17 connections. Measure
+fitted flounce weights at each stem and verify all 32 connections. Measure
 spacing at the widest part of each leaf. The drawing hand in IdleDStart
 36 and wrist in AttackSC 204 clear the outward and inward curves of the
 leaves. Keep the stems at regular intervals along each vine.
@@ -200,7 +200,7 @@ check above covers the saved rig and mesh. The motion captures are separate.
 
 Use the previous scene and its matching export from 98aa61a7. The local
 armfit folder holds both inputs. Rebuild the shoulder bands first, then
-the 17 leaves and the three remaining train accents.
+the 32 leaves and the three remaining train accents.
 
 ```sh
 S=blendwork/battle12
