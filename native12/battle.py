@@ -6,7 +6,9 @@ def edit(f,j,rows):
     obj.K=f;obj.F=sheet(f,j)[1]['fields'];obj.rows=dict(enumerate(rows));obj.log=[]
     return obj
 
-def body(k):return 'CD_'+k+('(-A)' if k=='x04' else '')
+def body(k):
+    # Mars's personal sheath and its shadow both use PartsA. Leave it visible.
+    return 'CD_'+k
 
 def route(raw):
     src,f=IsFile(raw),IsFile(raw)

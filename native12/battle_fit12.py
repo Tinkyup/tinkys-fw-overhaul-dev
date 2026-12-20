@@ -459,6 +459,29 @@ def pack(k,cl):
         assert decode(f.read_bytes())==data
         print(f.name,len(payload),sha(payload),flush=True)
 
+def restore_mars_sheath(data):
+    # Older fitted-model inputs still suppress PartsA on Mars's battle row.
+    # Never change the stock outfit, cutscenes, or the effect registration.
+    from battle import IsFile,values,edit,offsets,body
+    table=IsFile(data)
+    rows=values(table,0)
+    condition=str([['AID_マーズ','FWALT','!デモ','!劇場']])
+    [i]=[i for i,(_,r) in enumerate(rows) if r[0]==condition]
+    name=body('x04')
+    assert name=='CD_x04'
+    old=rows[i][1][1]
+    if old==name:
+        return data
+    assert old=='CD_x04(-A)',old
+    edit(table,0,[offsets(table,0)[i]]).sptr(0,1,name)
+    result=table.encode()
+    dest=IsFile(result)
+    label,row=rows[i]
+    rows[i]=(label,(row[0],name,*row[2:]))
+    assert values(dest,0)==rows
+    assert values(dest,1)==values(IsFile(data),1)
+    return result
+
 def bindings():
     from battle import IsFile,values,edit,offsets
     rel='romfs/GameData/AssetTable.bin'
@@ -482,7 +505,7 @@ def bindings():
     assert 'null(Loc_C_Quiver)' in vv[j][1][13]
     assert [i for i,(a,b) in enumerate(zip(v[j][1],vv[j][1],strict=True)) if a!=b]==[13]
     assert values(IsFile(fixed),1)==after
-    return rel,fixed,dict(after)
+    return rel,restore_mars_sheath(fixed),dict(after)
 
 def check_mask(k,d):
     # Compare lit pixels actually sampled by surviving class UVs, excluding
@@ -604,6 +627,8 @@ def check(k,rows):
             if lod==0:total+=face
         assert pos==len(p)
     if k=='x04':
+        assert shapes[3][0]=='CD_x04_PartsA__Mat_Dress'
+        assert shapes[5][0]=='ShadowModel_PartsA__Mat_Dress'
         stock=archive('004')
         original=B.bfres_shapes(stock)
         for j in (3,5):
@@ -672,6 +697,11 @@ def stage(rel,data):
     if '--kalla' in sys.argv:
         # Kalla's mesh and baked fabric share a single model archive.
         assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x07','bfres')}
+    elif '--mars-sheath' in sys.argv:
+        # The fitted holster already exists in the model. Change only the
+        # main table after checking the delta against the installed copy.
+        assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+rel}
+        assert restore_mars_sheath((old/'Mods'/rel).read_bytes())==data
     elif old!=source.parent:
         assert old.name=='battle12-preview-shktmiel'
         assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}==set(payload)
