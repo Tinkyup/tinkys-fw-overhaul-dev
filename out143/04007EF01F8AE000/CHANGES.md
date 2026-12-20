@@ -15604,3 +15604,8 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 
 - Removed the fixed blue material default and tint under the original S_004 red mask, and renamed the material and shape dictionary keys to the weapon binding. Preserved silver outside the mask and the original mask, normal map and material map.
 - native12/shield_finish.py runs after accents in native12/stage.py. Backups in battle12-preview-qxkz54zm and before-shields at staging. Reparsed both dictionaries, verified 24,116 mask texels, neutral base color and repeatability. Runtime color selection needs an in-game check with two units.
+
+### 2026-12-20 • Native 1.2 • Light the Ice Mirror gems with Jurah’s battle palette
+
+- S_008 had an accessory color mask that neutralized the blue details, with no emission map. Moved the center jewel and both four-petal rosettes onto their own linear emission channel. Copied the CD_002x dress emission color, alpha and intensity at build time. The grip, metal, other color regions and effect files are unchanged.
+- Run native12/shield_finish.py through stage.py after accents. Backup in battle12-preview-qxkz54zm and before-shields at staging. Verified all nine regions after compression, inactive surroundings, 192 at p90, material linkage, matched parameter values and repeatability. In-game check pending.
