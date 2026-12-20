@@ -487,7 +487,7 @@
              xyz[:,2]+=tabs*.066*np.clip((1.03-y)/.111,0,1)
          if k=='x06':
              # The central gold stripe shares the mantle's cut, including
-@@ -315,18 +663,61 @@
+@@ -315,18 +663,72 @@
                  w=(g==278)*np.clip((.94-y)/.70,0,1)
                  xyz[:,1]+=w*(.13+.57*abs(x))
                  xyz[:,0]*=1-.15*w
@@ -520,8 +520,19 @@
 +                xyz[clasp,2]+=.042*np.clip((.96-y[clasp])/.02,0,1)
                  # Close the bell around each arm.
                  arm=w*np.clip((abs(x)-.34)/.16,0,1)
++                if i==1:
++                    # Ease the opening around the wrist while retaining the hanging point.
++                    tip=np.clip((.730-abs(x))/.085,0,1)
++                    fade=np.clip((abs(x)-.528)/.062,0,1)*(g==2)*tip
++                    arm*=1-.20*np.clip((abs(x)-.39)/.075,0,1)*tip
++                    arm-=w*.70*fade*np.clip((z+.27)/.12,0,1)
                  xyz[:,2]+=(.005-z)*.61*arm
                  xyz[:,1]+=(1.64-.91*abs(x)-y)*.73*arm
++                if i==1:
++                    dy=xyz[:,1]-1.64+.91*abs(x)
++                    radial=np.stack([.91*dy*np.sign(x),dy,xyz[:,2]+.055],axis=1)
++                    radius=np.maximum(.05,np.linalg.norm(radial,axis=1))
++                    xyz+=radial*(.018*fade*np.clip((z+.25)/.12,0,1)/radius)[:,None]
 -        frames(i,buf,np.column_stack([x,y,z]))
 +        frames(d,i,buf,np.column_stack([x,y,z]))
 
@@ -551,7 +562,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +772,49 @@
+@@ -381,17 +783,49 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -606,7 +617,7 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -410,15 +833,45 @@
+@@ -410,15 +844,50 @@
          x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
          z+=.012*np.cos(theta)*(top+v)
          # Follow the fan's flare without raising the scallop into the braid.
@@ -631,6 +642,11 @@
 +    before=coords(buf).copy()
 +    local=(before[ids,None].astype(float)*1000-axis[None,:,:3])/axis[None,:,3:]
 +    coords(buf)[ids]+=np.exp(-np.sum(local**2,axis=2))@delta/1000
++    if k=='x06':
++        # Sweep the front return up the sleeve. The rear seat stays fixed.
++        a,_,c=coords(buf)[ids].T
++        edge=np.clip((c+.045)/.08,0,1)
++        coords(buf)[ids]+=np.stack([-.018*np.sign(a)*edge,.0194*edge,-.016*edge],axis=1)
 +    refit_frames(buf,before,faces)
 +
  def combine(k,raw,donor):
@@ -653,7 +669,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -433,9 +886,14 @@
+@@ -433,9 +902,14 @@
          _,p,tex,faces,_=bfres_shapes(raw)[1]
          # Remove complete side sprigs and stems along with the ruff.
          drop_panels=np.isin(panels(p,faces,tex),
@@ -670,7 +686,7 @@
      for l in range(5):
          m=mesh+l*56
          assert H(d,m+52)==1 and I(d,m+40)==1
-@@ -445,7 +903,7 @@
+@@ -445,7 +919,7 @@
              tri=idx.reshape(-1,3)
              cut=drop_panels[tri]
              assert np.array_equal(cut.any(1),cut.all(1))
@@ -679,10 +695,35 @@
              idx=tri[~cut.all(1)].ravel()
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +942,435 @@
+@@ -484,3 +958,470 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
++
++def cover_elbows(d):
++    # CD_006 ends each arm mesh inside the sleeve. Extend its existing
++    # coverage to the next concealed ring for this battle costume only.
++    # Keep all vertices, joint weights, hands and exposed wrists unchanged.
++    p=coords(vert(d,0))
++    for lod,expected in enumerate([(103,103),(97,95),(80,80),(30,30),(6,1)]):
++        m=Q(d,sh(d,0)+24)+56*lod
++        assert H(d,m+52)==1 and I(d,m+40)==1
++        count=I(d,m+44)
++        assert I(d,Q(d,m)+4)==count and I(d,Q(d,m+24))==count*2
++        pos=pool(d)+I(d,m+32)
++        faces=np.frombuffer(d,'<u2',count,pos).reshape(-1,3)
++        xyz=p[faces.astype(int)+I(d,m+48)]
++        x,y,z=xyz.transpose(2,0,1)
++        covered=(abs(x)-y<-.60)&(y>1.05)&(y<1.30)&(abs(x)>.36)
++        cut=covered.all(1)
++        assert tuple(int(np.sum(cut&(x*side>0).all(1))) for side in [-1,1])==expected
++        kept=faces[~cut]
++        # Retain the buffer allocations and aligned offsets for subsequent LODs.
++        faces[:len(kept)]=kept
++        faces[len(kept):]=0
++        put(d,m+44,kept.size)
++        put(d,Q(d,m)+4,kept.size)
++        put(d,Q(d,m+24),kept.nbytes)
 +
 +def articulate(k,d,raw,patch,add):
 +    names=slots(d)
@@ -725,6 +766,7 @@
 +    x,y,z=coords(orig).T.copy()
 +    X,Y,Z=coords(patch).T.copy()
 +    if k=='x06':
++        cover_elbows(d)
 +        # Move both layers of the centre front together through the lunge.
 +        layers=np.isin(group,[278,2,1327,1336,1788,1505,1532,1132,1812,876,1945,1300,1370])
 +        middle=layers&(abs(x)<.335)
@@ -740,12 +782,21 @@
 +        coords(patch)[-861:,2]+=.004*ramp((1.29-Y[-861:])/.09)
 +        for sign,side in [(1,'L_'),(-1,'R_')]:
 +            sleeve=(group==2)&(x*sign>.28)&(y>1.14)
-+            # Fit a common moving shell at the badge.
++            # Keep the badge on the upper arm. Retain the personal elbow and cuff weights.
 +            def sleeve_fit(q,mask,alpha):
 +                a,b,c=coords(q).T
 +                elbow=ramp((abs(a)-b+.70)/.25)
 +                bind(q,mask,{side+'Arm1Twist':1-elbow,side+'Arm2':elbow},alpha)
-+            sleeve_fit(orig,sleeve,ramp((abs(x)-.25)/.055)*ramp((.60-abs(x))/.09)*ramp((y-1.14)/.06))
++            # Return the fold to the original elbow, twist and cloth joints.
++            # Keep a little upper-arm influence only at the inside of the bend.
++            base=ramp((abs(x)-.25)/.055)*ramp((.60-abs(x))/.09)*ramp((y-1.14)/.06)
++            crease=((abs(x)-.494)/.081)**2+((y-1.205)/.085)**2+((z+.003)/.066)**2
++            release=ramp((abs(x)-y+1.01)/.082)*(1-.15*np.exp(-crease))
++            # Ramp along the forearm, keeping the original armhole and badge seat.
++            # Let the elbow joint carry the fold at maximum flexion.
++            bend=ramp((abs(x)+.16*(1.24-y)-.34)/.165)*ramp((abs(x)-.335)/.024)
++            sleeve_fit(orig,sleeve,base*(1-release*bend))
++            bind(orig,sleeve&(bend>0)&(bend<1),{side+'Elbow':1.},1.6*bend*(1-bend))
 +            sleeve_fit(patch,(X*sign>.33)&(Y>1.26)&(Y<1.41),1.)
 +        # The left edge of the coat must slide beneath the raised hip
 +        # plate on the final step, without moving the arm badge.

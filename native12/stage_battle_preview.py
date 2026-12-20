@@ -7,12 +7,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+from check_credna_sleeve import check as check_credna_sleeve
 from common import build, decode, game, sha, work
 
 # Pin the three reviewed files so a later experiment needs its own motion review.
 REVIEW = {
     "x04": "c67e13bd4f42e79d69fbdb0283a37315efe0e65b283aa9a50695cb101f96586f",
-    "x06": "f9ba11978200774798551cbc572136aebf690c706f0b3807f0e5211f2c62cdfd",
+    "x06": "78f99ad15460345d876e24671937392ad3f03506c31de9facf129000788ed57d",
     "x07": "4c61328887185df82b79b9c44ec693c8a9ae5220111f5cca32fe259602992eb2",
 }
 
@@ -25,6 +26,7 @@ def stage(study):
     latest = work / "latest.txt"
     old = work / latest.read_text().strip()
     assert old.resolve().parent == work.resolve()
+    check_credna_sleeve(study / "CD_x06.bfres.zst")
     paths = {}
     for key, digest in REVIEW.items():
         name = f"CD_{key}.bfres.zst"
