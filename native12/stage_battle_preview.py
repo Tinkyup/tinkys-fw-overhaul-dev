@@ -13,7 +13,7 @@ from common import build, decode, game, sha, work
 # Pin the three reviewed files so a later experiment needs its own motion review.
 REVIEW = {
     "x04": "c67e13bd4f42e79d69fbdb0283a37315efe0e65b283aa9a50695cb101f96586f",
-    "x06": "78f99ad15460345d876e24671937392ad3f03506c31de9facf129000788ed57d",
+    "x06": "d0fe8c0f9479a1b860bbe23a2e6b65d72ca14794198747bc16f4e9e88fa329c7",
     "x07": "4c61328887185df82b79b9c44ec693c8a9ae5220111f5cca32fe259602992eb2",
 }
 
@@ -59,6 +59,11 @@ def stage(study):
         for clip in ("bind", "IdleLoop", "IdleStart", "IdleDLoop", "IdleDStart"):
             pattern = "" if clip == "bind" else r" \d+ contact frames"
             assert re.search(rf"^CD_{key} {clip}{pattern} \[0(?:,?\s+0)+\]", log, re.M), clip
+    # Attack contacts are allowed in this preview. Require the original
+    # rear-coat defect and both tailored openings to stay clear.
+    assert "CD_x06 AttackC 35 contact frames" in log
+    for pair in ("lining/back", "plates/torso", "sleeve/hand"):
+        assert repr(pair) in log and not re.search(rf"^CD_x06 AttackC [0-9]+ {pair} ", log, re.M), pair
     assert "all 108 " in (study / "stress.check").read_text()
     new = Path(tempfile.mkdtemp(prefix="battle-preview-", dir=work))
     print("Stage", new, flush=True)

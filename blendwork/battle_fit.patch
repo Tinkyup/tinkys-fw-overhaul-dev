@@ -695,7 +695,7 @@
              idx=tri[~cut.all(1)].ravel()
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +958,470 @@
+@@ -484,3 +958,535 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -836,6 +836,71 @@
 +        q=(coords(orig)-[.174,1.060,-.098])/[.088,.103,.072]
 +        lining=ramp(1-np.sum(q*q,axis=1))**2
 +        bind(orig,(group==2)&(lining>0),{'C_Spine1':1.},.055*lining)
++        # Take in the sides of the doublet and its paired tassets together.
++        # The two raised crests and the central tabard keep their original cut.
++        before=coords(orig).copy()
++        metal=coords(patch).copy()
++        coat,robe=group==2,group==278
++        x,y,z=before.T
++        sleeves=coat&(abs(x)>.25)&(y>.91)
++        def side_seam(buf,rest,mask):
++            a,b,c=rest.T
++            edge=mask*ramp((1.249-b)/.162)*ramp((.264-abs(c))/.125)
++            # Ease off the upper edge on the free side during the opening turn.
++            edge*=1-.45*ramp((b-1.014)/.086)*ramp((a-.08)/.08)
++            tuck=edge*ramp((b-.826)/.183)*ramp((.097-c)/.145)*ramp((abs(a)-.065)/.06)
++            coords(buf)[:,0]-=.112*(a-np.sign(a)*.065)*tuck
++            seat=edge*ramp((b-.807)/.192)*ramp((abs(a)-.06)/.13)*ramp((.103-c)/.145)
++            coords(buf)[:,1]-=(.003+.004*ramp((.10-c)/.2))*seat*ramp((b-.81)/.14)
++            # Allow the back of the plate to roll forward as the knee rises.
++            bind(buf,seat>0,{'C_Apron0':1.},.198*seat)
++        side_seam(orig,before,(coat|robe)&~sleeves)
++        plates=(np.arange(len(X))<len(X)-1722)&(Y>.7)&(Y<1.18)
++        side_seam(patch,metal,plates)
++        # The short outer tassets turn over the longer backing at the rear.
++        # Follow that hinge without prying the gold return off the lining.
++        islands=parts(metal,add)
++        shell=np.zeros(len(metal),bool)
++        for key in np.unique(islands[plates[add].all(1)]):
++            idx=np.unique(add[islands==key])
++            if .86<metal[idx,1].min()<.89:shell[idx]=True
++        assert shell.sum()==898+899
++        a,b,c=metal.T
++        rim=shell*ramp((-.092-c)/.064)*ramp((1.04-b)/.116)*ramp((.268-abs(a))/.069)
++        coords(patch)[:,2]-=.0015*rim
++        bind(patch,rim>0,{'R_Leg1Twist':a<0,'L_Leg1Twist':a>0},.05*rim)
++
++        # Set the purple robe inside the white back, including the lower gold hem.
++        taper=robe*ramp((.124-z)/.22)*ramp((y-.849)/.127)*ramp((1.32-y)/.109)
++        coords(orig)[:,2]+=.023*taper
++        dart=robe*ramp((y-.99)/.13)*ramp((1.33-y)/.11)*ramp((-.017-z)/.059)*ramp((abs(x)-.078)/.075)
++        coords(orig)[:,0]-=.002*dart*np.sign(x)
++        hem=coat*ramp((1.04-y)/.17)*ramp((-.037-z)/.093)*ramp((.177-abs(x))/.082)
++        coords(orig)[:,2]-=.020*hem
++
++        # Rotate the long point away from the hammer hand. Ease the inside of
++        # the bell while leaving the shoulder badge and the elbow seat alone.
++        right=sleeves&(x<0)
++        along=-x-y
++        fold=right*ramp((along+.93)/.213)*ramp((.004-z)/.07)**2
++        bell=ramp((-.073-z)/.111)
++        elbow=fold*ramp((-.504-along)/.198)
++        seam=np.maximum(elbow,bell*fold)*(1-.85*ramp((along+.596)/.23))
++        pull=(.029*elbow*(1-bell)+.127*fold*bell)*ramp((-.375-along)/.245)
++        # Keep the fourth joint at the elbow when the hammer hand turns over.
++        pull*=ramp((along+.70)/.14)
++        bind(orig,pull>0,{'R_Hand':1.},pull)
++        dy,dz=.5*(y-x-1.659),z+.053
++        flare=(.15-.142*bell)*fold
++        cuff=.003*right*ramp((along+.726)/.19)*ramp((1.67+x-y)/.062)
++        angle=-.129*right*ramp((along+.9)/.36)*bell
++        sin,cos=np.sin(angle),np.cos(angle)-1
++        lift=dy*(flare+cos)-dz*sin/np.sqrt(2.)-cuff
++        coords(orig)[:,0]-=.011*seam+lift
++        coords(orig)[:,1]+=.006*seam+lift
++        coords(orig)[:,2]+=dz*(flare+cos)+dy*sin*np.sqrt(2.)
++        frames(d,1,orig,before)
++        refit_frames(patch,metal,add)
 +    if k=='x07':
 +        # Hold the clasp inside the lining through the draw.
 +        before=coords(orig).copy()

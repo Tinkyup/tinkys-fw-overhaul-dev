@@ -64,17 +64,36 @@ for k,src,family,w in [('04','420a','420MA','W1'),('06','414a','414MA','W3')]:
         pairs+=['chest/pendant','wrap/tabs','guard/skin','cape/shoulder']
     else:
         panels['coat']=layer(2)
+        panels['shell']=armor[np.isin(ids,[419,4182])]
+        panels['backing']=armor[np.isin(ids,[316,4676])]
+        # Classify once in the rest mesh. The sleeves and the torso share one
+        # component, and a sleeve hitting the hip can obscure a back panel fault.
+        coat=panels['coat']
+        robe=panels['robe']
+        x,y,z=q[coat].mean(1).T
+        panels['torso']=coat[abs(x)<=.29]
+        panels['sleeve']=coat[abs(x)>.29]
+        panels['back']=coat[(z<-.06)&(y<1.25)&(y>.742)&(abs(x)<.207)]
+        x,y,z=q[robe].mean(1).T
+        panels['lining']=robe[(z<-.03)&(y<1.27)&(y>.717)]
+        # Use the actual draw list after the outfit's concealed-arm mask.
+        _,body,skin,*_=b.sh[0]
+        hand=skin[(body[skin,0]<-.34).all(1)]
+        assert len(hand)
         panels.update(knot=layer(1327),collar=layer(329))
         [(j,mant)]=[(j,faces[parts(rest,faces)==0]) for j,(shape,rest,faces,*_) in enumerate(b.sh)
                     if j!=1 and shape.endswith('__Mat_Dress')]
         pairs+=['coat/guard','wrap/coat','chest/robe','chest/coat','plates/coat',
                 'mantle/guard','mantle/skin','mantle/cape','wrap/knot','chest/collar']
+        pairs+=['lining/back','plates/torso','plates/sleeve','sleeve/hand','plates/hand','shell/backing']
     assert all(len(t) for t in panels.values())
     print(name,'pair order',pairs,flush=True)
     def test(P,clip,frame):
         layers={key:(P[1],t) for key,t in panels.items()}
         layers['skin']=(P[0],b.sh[0][2])
-        if k=='06':layers['mantle']=(P[j],mant)
+        if k=='06':
+            layers['mantle']=(P[j],mant)
+            layers['hand']=(P[0],hand)
         surfaces={key:tree(*surface) for key,surface in layers.items()}
         if k=='06' and clip=='bind':
             backing=np.vstack((P[0],P[1]))
