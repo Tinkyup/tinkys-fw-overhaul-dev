@@ -298,7 +298,7 @@ class Layout:
         return bytes(d)
 
 # Each list groups Blender pieces into one compatible native draw call.
-groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5,6]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
+groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5,6,7]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
 def combine(k,layout,root):
     d=layout.d
     parts=json.loads((root/'parts.json').read_text())
@@ -312,6 +312,7 @@ def combine(k,layout,root):
     if k=='x07':
         assert parts[6]['object']=='Kalla • Leaf garlands'
         assert parts[6]['source']=='007' and parts[6]['shape']==1
+        assert parts[7]['object']=='Kalla • Apsaras hip jewels' and parts[7]['source']=='419a'
     main_count=len(parts)-(k=='x04')
     assert sorted(sum(selected.values(),[]))==list(range(main_count))
     def encode(j,lod,stride,count,attrs,shadow):
@@ -493,11 +494,28 @@ def check_mask(k,d):
     glow=intensity(d)
     used=coverage(d,glow.shape[1],glow.shape[0],'Mat_Dress')
     donor=archive(next(cl for key,cl,*_ in looks if key==k))
-    keep=used[:2048,:2048] & (intensity(donor)>20)
+    class_glow=intensity(donor)
+    keep=used[:2048,:2048] & (class_glow>20)
     ratio=(glow[:2048,:2048][keep]>20).mean()
     p90=np.percentile(glow[used & (glow>20)],90)
     # Reference dress p90 values after ASTC are 194, 193 and 188.
     assert keep.sum()>9000 and ratio>.98 and 185<=p90<=198,(k,ratio,p90)
+    if k=='x07':
+        # Overall coverage cannot detect an entire removed ornament. Check
+        # each of the five class inlays per hip on the exported face centers.
+        with np.load(folder/'CD_x07/7.0.npz') as hips:
+            src=hips['src'][hips['f'][:1044]]
+            _,p,u,_,_=B.bfres_shapes(donor)[1]
+            assert np.allclose(hips['uv'][hips['f'][:1044]],u[src])
+            x,y=(u[src].mean(1)*2048).astype(int).T
+            pos=p[src].mean(1)
+            angles=np.degrees(np.arctan2(pos[:,0],pos[:,2]))
+            zone=np.digitize(abs(angles),[60,79,107,124])
+            for side in (-1,1):
+                for j in range(5):
+                    select=(angles*side>0)&(zone==j)&(class_glow[y,x]>20)
+                    assert select.sum()>=7 and (glow[y[select],x[select]]>20).all(),(side,j)
+        print('Kalla: 10 class hip inlays verified')
     if k=='x04':
         for x,y in [(44,1219),(158,1217),(208,1316)]:
             assert glow[y:y+24,x:x+90].max()>100
@@ -596,7 +614,7 @@ def check(k,rows):
             assert np.array_equal(x['p'],shapes[3][1][x['src']])
             assert np.array_equal(x['src'][x['f']],original[3][3])
         total+=len(shapes[3][3])
-    assert total=={'x04':35323,'x07':41080,'x06':29432}[k]
+    assert total=={'x04':35323,'x07':42172,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:
@@ -641,8 +659,7 @@ def stage(rel,data):
         print('Already staged',old)
         return
     if '--kalla' in sys.argv:
-        # This fitting only adds the clasps, vines and leaves. Preserve
-        # all other installed meshes, bindings, materials and effects.
+        # Kalla's mesh and baked fabric share a single model archive.
         assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x07','bfres')}
     elif old!=source.parent:
         assert old.name=='battle12-preview-shktmiel'

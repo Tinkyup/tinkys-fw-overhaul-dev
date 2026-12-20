@@ -13,7 +13,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 # Authoring IDs only. Registering runtime entries belongs to the 1.2 packer.
 FITS = {
-    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 28221, 41080, 173),
+    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 29074, 42172, 173),
     "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 26612, 35323, 184),
     "Credna": ("CD_x06", "CD_414a", "CD_006", "W3_020", 25559, 29432, 160),
 }
@@ -186,7 +186,7 @@ def verify(name, path):
     rig, = [o for o in coll.objects if o.type == "ARMATURE"]
     assert len(rig.data.bones) == bones
     meshes = [o for o in coll.objects if o.type == "MESH"]
-    assert len(meshes) == {"Kalla": 7, "Mars": 6, "Credna": 5}[name]
+    assert len(meshes) == {"Kalla": 8, "Mars": 6, "Credna": 5}[name]
     assert len(bpy.data.meshes) == len(meshes) + 1
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
@@ -211,6 +211,10 @@ def verify(name, path):
         assert leaves["fitted_to"] == "Kalla • Apsaras middle skirt"
         assert leaves["source_asset"] == "CD_007" and leaves["source_shape"] == 1
         assert leaves.active_material == coll.objects["Kalla • Original • CD_007_Dress"].active_material
+        hip = coll.objects["Kalla • Apsaras hip jewels"]
+        assert hip["source_asset"] == "CD_419a" and hip["source_shape"] == 1
+        assert hip.active_material.name == "Kalla • Battle"
+        assert (len(hip.data.vertices), len(hip.data.polygons)) == (853,1092)
     if name == "Mars":
         assert len(coll.objects["Mars • Holster and sheath"].data.polygons) == 2432
         coat = coll.objects["Mars • Full-length coat"]

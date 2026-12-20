@@ -8,13 +8,13 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Arm coils, belt, rear ribbon, green vines and folded leaves over the middle skirt, 15 rose hearts with jade drops | W4_017_Bw · jade |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, 15 rose hearts with jade drops | W4_017_Bw · jade |
 | [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
 | [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
 ## Inspect a fit
 
-- The **Battle** collection has seven meshes on Kalla, six on Mars and five on Credna.
+- The **Battle** collection has eight meshes on Kalla, six on Mars and five on Credna.
   Reveal the armature
   in the Outliner to pose them. Kalla’s **Rear ribbon and gold drops** and
   Mars’s **Full-length coat** can each be selected independently.
@@ -68,7 +68,7 @@ and approximated class cloth where captures are missing.
   the clavicles, the rim bends with the neck and head, and the back chain stays
   anchored to the upper spine. Check the hammer against the lower robe.
 
-### Kalla’s leaf garlands
+### Kalla’s leaf garlands and hip ornaments
 
 The **Leaf garlands** mesh combines the asymmetric Apsaras pattern with
 Kalla’s own green vines. The top band connects ten stems below the right
@@ -80,11 +80,32 @@ mesh during AttackSC, including frames 138–168 and 192–204.
 The green and sage surfaces sample the personal half of the battle
 atlas. CD_007 shape 1 vertices 9651 and 9045 supply the vine and leaf
 color flags. The right fan uses the existing skirt bones. Keep the
-fitted flounce weights at each stem and verify all 32 connections.
+fitted flounce weights at each stem and verify all 32 connections. Measure
+spacing at the widest part of each leaf. The drawing hand in IdleDStart
+36 and wrist in AttackSC 204 clear the outward and inward curves of the
+leaves. Keep the stems at regular intervals along each vine.
+
+The two **Apsaras hip jewels** retain all 1,044 class triangles and their
+original UVs. The back of each ornament attaches to the teal waistband
+with two concealed fasteners. Check the forward right fastener in AttackS1
+12 and 66. The gold pleats share a texture area with the feather tips.
+Use the two original pleat strips for the gold material. Keep the feather
+tips green. Recheck all ten inlays separately against the class glow mask.
+
+To rebuild both ornaments and the waist materials, run these commands
+from the root with the local 1.2 class archives available. Use the resulting
+scene as input to the vine step if both features need rebuilding.
+
+```sh
+PYTHONPATH=native12 python3 -B blendwork/battle12/kalla_hips.py --source /tmp/hips.npz
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_hips.py -- blendwork/battle12/Kalla.blend /tmp/hips.npz /tmp/plated.blend
+```
 
 To refit the vines, run the first command on a copy of the packed file.
 Compare the result before replacing Kalla.blend. The second check uses
-the local 220-pose cloth capture after the game export.
+the local 220-pose cloth capture after the game export. Use --kalla
+with export_game.py and --kalla --atlas --stage with native12/battle_fit12.py
+for this update. The atlas step is necessary for waist material changes.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_vines.py -- blendwork/battle12/Kalla.blend /tmp/Kalla.blend

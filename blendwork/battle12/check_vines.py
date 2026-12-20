@@ -68,6 +68,25 @@ def verify(root, motion):
             rows[side,high].append(j)
     assert rows == {(-1,True): list(range(10)), (1,True): [],
                     (-1,False): list(range(11)), (1,False): list(range(11))}
+    # Measure the row where the blades are widest. The old gaps were
+    # hidden by evenly staggered tips and by the camera in front views.
+    for side,high in [(-1,True),(-1,False),(1,False)]:
+        blades = [pts[np.unique(tri[start:end])].reshape(10,8,3)[5].mean(0)
+                  for tag,start,end in labels if tag[:3]==('leaf',side,high)]
+        x,_,z = np.array(blades).T
+        gaps = np.diff(np.degrees(np.arctan2(x,z)))
+        print('Blade intervals in degrees',side,high,gaps.round(1))
+        assert gaps.min()>0 and gaps.max()/gaps.min() < (1.35 if side>0 else 1.65)
+    assert pieces[7]['object']=='Kalla • Apsaras hip jewels'
+    hp,hf,hw = load(7)
+    hips = pose(7,hp,hw)
+    assert len(hf)==1044+4*12
+    with np.load(root/'1.0.npz',allow_pickle=False) as dress:
+        waist = dress['uv'][dress['f']].mean(1)*2048
+        belt = np.flatnonzero((waist[:,0]>1000)&(waist[:,0]<1195)&
+                              (waist[:,1]>1210)&(waist[:,1]<1360))
+    with np.load(root/'0.0.npz',allow_pickle=False) as body:
+        seats = set(belt+len(body['f']))
     crown, = [(start,end) for tag,start,end in labels if tag[0]=='crown']
     assert crown[1]-crown[0]==366
     joints = {('vine','stay'), ('rail','stay'), ('rail','clasp'),
@@ -75,6 +94,13 @@ def verify(root, motion):
     for n,key in enumerate(keys):
         a = tree(base[n],outfit)
         b = tree(trim[n],f)
+        jewels = tree(hips[n],hf[:1044])
+        mounts = tree(hips[n],hf[1044:])
+        assert not a.overlap(jewels) and not b.overlap(jewels), (key,'hip panel')
+        anchors = a.overlap(mounts)
+        assert all(x in seats for x,y in anchors), (key,'mount outside belt',anchors[:4])
+        assert {y//12 for x,y in anchors}==set(range(4)), (key,'belt attachment')
+        assert {y//12 for x,y in jewels.overlap(mounts)}==set(range(4)), (key,'plate attachment')
         for x,y in a.overlap(b):
             # Only the four clasp posts and five upper pins pierce the flounce.
             assert x>=edge and shells[y][0] in ('clasp','pin'),(key,x,shells[y])

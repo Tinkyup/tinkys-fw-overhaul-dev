@@ -80,7 +80,7 @@ def design(p, f, weights):
              [129,133,140,147,148,147,146,145,143,142,142]),
         1: ([54,61,69,76,84,92,101,108,115,121,126],
             [-316,-290,-271,-254,-244,-237,-231,-227,-234,-251,-273],
-            [-13,-8,-8,-5,-1,0,0,2,5,7,10],
+            [-12,-9,-6,-4,-2,0,2,4,6,8,10],
             [149,151,152,151,151,152,154,155,154,149,141])
     }
     top_slant = [-412,-387,-374,-371,-373,-377,-388,-402,-422,-439]
@@ -140,8 +140,8 @@ def design(p, f, weights):
             d=np.array(d)+[43,19,20,38,60,61,45,31,28,24,43]
             heights=[677,689.5,682,691,705,706,701,689,676,663,659]
         else:
-            ang=np.interp(old,[54,92,126],[55,92,121])
-            ang[1:4]=[60.,75.5,80.]
+            # Space the eleven roots along the arc, including the drawing hand.
+            ang=np.array([55.,61.7,68.5,75.,81.6,88.2,94.8,101.4,108.,114.6,121.])
             d=np.array(d)+[23,9,8,4,3,2,0,0,-4,-6,-4]
             heights=[704,708,724,725,720,720,730,732,732,726,718]
         lower=guide(ang,d,heights)
@@ -157,6 +157,9 @@ def design(p, f, weights):
             lateral=unit(np.cross(out,direction))
             def curve(t):
                 center=root+lengths[j]*t*direction+(23*t-12*t*t)*out
+                # Return the stem under the fingers in IdleDStart frame 36.
+                if side>0 and j==2:
+                    center-=12*np.sin(np.pi*np.sqrt(t))*out
                 return center,w,lateral,direction,out
             branch(curve,side,j,False,16.5 if side>0 and j<=3 else 19.5)
         if side>0:
@@ -177,9 +180,9 @@ def design(p, f, weights):
         # The upper vine ties together all ten roots below the ruffle.
         wire(high,('crown',side,True),3.9)
         for j in (0,2,4,8,9):
-            ends.append((side,j,*high[j*4]))
+            ends.append((side,j,*high[4*j]))
         for j in range(10):
-            root=4*j-2*(j==6)
+            root=4*j
             top,w0,_,_,normal=high[root]
             # Leave room for the passing forearm in AttackSC.
             slot=4*j+2
@@ -190,17 +193,27 @@ def design(p, f, weights):
             end=end+ext*unit(along+(j-4.5)*.07*lower[slot][2])+n1*(9+ext*.10)
             def spoke(t):
                 w=w0*(1-t)+w1*t
-                if j==6:
+                if j in (4,6):
                     # Flex with the neighbouring fold at the wrist, retaining
                     # the exact band weights at both ends of the leaf.
                     influence=.09*np.sin(t*np.pi)**.75
                     w*=1-influence
-                    w[22]+=influence
+                    w[26 if j==4 else 22]+=influence
                 out=unit(normal*(1-t)+n1*t)
                 down=unit(end-top)
                 edge=unit(np.cross(out,down))
-                bend={4:6,6:-8,7:14}.get(j,0)
-                center=top*(1-t)+end*t+out*t+(out*({0:13,6:20}.get(j,8))+edge*bend)*np.sin(t*np.pi)
+                bend={4:5,7:3}.get(j,0)
+                center=top*(1-t)+end*t+out*t+(out*({0:13,6:12,7:26}.get(j,8))+edge*bend)*np.sin(t*np.pi)
+                if j==6:
+                    # Bow around the wrist in AttackSC 204 without sliding the
+                    # root along the band. Preserve the four-weight limit.
+                    ang=np.arctan2(top[0],top[2])
+                    across,_,away=ray(np.degrees(ang))
+                    center+=(20*away-6*across)*np.sin(t*np.pi)**.55
+                    influence=.10*np.sin(t*np.pi)**.44
+                    w[np.argsort(-w)[4:]]=0
+                    w*=1-influence
+                    w[22]+=influence
                 return center,w,edge,down,out
             branch(spoke,side,j,True,15.5)
 

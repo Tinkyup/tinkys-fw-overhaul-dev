@@ -333,3 +333,11 @@ Inspect the right side under the gold-edged ruffle. The continuous upper vine jo
 Use the [Blender instructions](../blendwork/battle12/README.md). Confirm the CD_007 override on part 6 and group 22 Jnt_C_SkirtF0 when porting. Check the hand at IdleDStart frames 30 and 36, the heel at AttackSC 138–168 and the hand at 192–204. The new garlands, 32 stem connections and seam passed all 220 offline pose samples with approximated cloth. Check live cloth in game separately.
 
 Installed battle12-preview-ee0h5eoj over battle12-preview-z_ajs6dv with native12/update.py. Only CD_x07.bfres.zst and CHANGES.md changed. The stage holds the previous manifest and before-update-5b4hnkk_ for rollback. Verified 1,766 files and 35 IPS modules. Archive SHA256 afead64efc01f85dc1627b61ab85c087d957fe6db38c59887c89eb323483d0f0. Audit history/20261220T195354877354Z-BDE67CF4.zip.
+
+## 2026-12-20 • Native BDE67CF4 • Kalla’s Apsaras hip fittings and spacing
+
+The owner’s in-game views exposed wide gaps between leaves and a dark band in place of the class ornament. The previous 99.6% glow check measured only surviving geometry. It missed both deleted settings despite their intact mask. When porting, recover both closed shells from CD_419a dress vertices 7570 and 7923. Verify all 1,044 original triangles, five glowing inset regions per side and Kalla’s bow color. Keep the four additional fasteners under the plates. Restrict warm gold to the two pleated strips. A broad UV selection also gilded two feather tips.
+
+Follow the [Blender instructions](../blendwork/battle12/README.md). The left hand clears the shaped stem during IdleDStart 36. Recheck the right panel mount in AttackS1 12 and 66 and the leaf curve at AttackSC 204. Measure spacing along each fan at the widest blade section. All 220 offline poses with approximated cloth passed for the fitted ornaments, connections and flounce seam. The rebuild reproduced the vertices, triangles, UVs, weights and albedo. Inspect the live cloth and lighting in game separately.
+
+Stage battle12-preview-utnciyw0 follows battle12-preview-ee0h5eoj. Only CD_x07.bfres.zst and CHANGES.md changed. Archive SHA256 ecc9e59a6540bc757c511354ea784ca80ec4bcf0a17ffe3b3960bdf689d4479f. The dry run verified the expected two changes. The launcher was open at the first install attempt. Record the backup and audit history when deployed.
