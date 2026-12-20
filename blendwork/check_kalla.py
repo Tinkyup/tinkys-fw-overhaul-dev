@@ -304,7 +304,16 @@ if refit:
   checks+=['band/'+j for j in ('skin','dress','cape','hair','arm')]
   checks+=['band/self','seam gap','right bead gap','left bead gap','band to cape gap']
   checks+=['cape/'+name for name in ('fan','train','belt','jewel')]
-def test(P,H):
+# Test the actual arrow case and fletching in the animated socket frame.
+# The bow class keys this locator independently of the hip.
+with_case='Loc_FanMount' in b.NM
+if with_case:
+ case_path='Character/W/W4_017_Qv/W4_017_Qv.bfres.zst'
+ path=next(Path(r)/case_path for r in (s.MOD,s.RR) if (Path(r)/case_path).exists())
+ _,qpoints,_,qfaces,_=next(t for t in B.bfres_shapes(s.AB2.load(str(path))) if 'Shadow' not in t[0])
+ assert len(qfaces)==1978 and b.par['Loc_C_Quiver']=='Loc_FanMount'
+ checks+=['quiver/'+x for x in ('fan','peplum','train','dress','skin','sleeve','cape')]
+def test(P,H,pose):
  a=tree(np.vstack(H),np.vstack([shape[2]+sum(len(o) for o in H[:i]) for i,shape in enumerate(h.sh)]))
  hits=[len(a.overlap(tree(P[1],t))) if P[1][t,1].max()>=min(q[:,1].min() for q in H) else 0 for t in groups]
  if refit:
@@ -357,12 +366,16 @@ def test(P,H):
    seating.append(gaps_now)
    hits.extend(int(gap>.003) for gap in gaps_now)
    hits.extend(len(back.overlap(x)) for x in layers)
+ if with_case:
+  matrix=pose['Loc_C_Quiver']
+  case=tree(qpoints@matrix[:3,:3].T+matrix[:3,3],qfaces)
+  hits.extend(len(case.overlap(layer)) for layer in (fan,belt,train,dress,skin,arm,back))
  assert len(hits)==len(checks)
  return np.array(hits)
 def failures(row):
  return {name:int(count) for name,count in zip(checks,row) if count}
 print('components',checks)
-rest=test([r[1] for r in b.sh],[r[1] for r in h.sh])
+rest=test([r[1] for r in b.sh],[r[1] for r in h.sh],b.W0)
 print('bind',rest)
 if quill:print('quill bind mm',np.array(fit)*1000)
 if refit:
@@ -391,7 +404,7 @@ for family in families:
    def settle(o,w):
     return o.skin(s.gsettle(o,w,s.gcols(o,w),[],pat='.')[0])
    w=b.pose(d,A,frame)
-   contacts=test(settle(b,w),settle(h,attached_hair(b,h,w)))
+   contacts=test(settle(b,w),settle(h,attached_hair(b,h,w)),w)
    if contacts.any():print(family,clip,frame,failures(contacts))
    hits.append(contacts)
   print(key,clip,len(hits),np.count_nonzero(hits,axis=0),flush=True)

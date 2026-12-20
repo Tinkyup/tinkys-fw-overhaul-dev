@@ -14,7 +14,7 @@ from common import build, decode, game, sha, work
 REVIEW = {
     "x04": "c67e13bd4f42e79d69fbdb0283a37315efe0e65b283aa9a50695cb101f96586f",
     "x06": "d0fe8c0f9479a1b860bbe23a2e6b65d72ca14794198747bc16f4e9e88fa329c7",
-    "x07": "4c61328887185df82b79b9c44ec693c8a9ae5220111f5cca32fe259602992eb2",
+    "x07": "c5f000526af0886ea8e2da0b306bd8d065afea6953ad2fe3bc5ba9ea0e737d08",
 }
 
 
@@ -54,6 +54,7 @@ def stage(study):
     for check, count in [("idle", 49), ("extended", 224)]:
         log = (study / (check + ".check")).read_text()
         assert "Error:" not in log and re.search(rf"^all {count} \[(?:\s*0)+\]", log, re.M)
+        assert "'quiver/fan'" in log and "'quiver/peplum'" in log
     log = (study / "mantles.check").read_text()
     for key in ("x04", "x06"):
         for clip in ("bind", "IdleLoop", "IdleStart", "IdleDLoop", "IdleDStart"):
@@ -64,7 +65,9 @@ def stage(study):
     assert "CD_x06 AttackC 35 contact frames" in log
     for pair in ("lining/back", "plates/torso", "sleeve/hand"):
         assert repr(pair) in log and not re.search(rf"^CD_x06 AttackC [0-9]+ {pair} ", log, re.M), pair
-    assert "all 108 " in (study / "stress.check").read_text()
+    attacks = (study / "stress.check").read_text()
+    assert "all 108 " in attacks and "'quiver/fan'" in attacks
+    assert not re.search(r"'quiver/(?:fan|peplum|train)':", attacks)
     new = Path(tempfile.mkdtemp(prefix="battle-preview-", dir=work))
     print("Stage", new, flush=True)
     for name in ("latest.txt", "romfs.csv", "manifest.csv"):
