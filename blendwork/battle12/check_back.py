@@ -1,0 +1,75 @@
+"""Verify Kalla's back fittings on exported vertices and sampled game poses."""
+from pathlib import Path
+import sys
+import json
+import numpy as np
+from mathutils.bvhtree import BVHTree
+
+
+def tree(points, faces):
+    ids=np.unique(faces)
+    return BVHTree.FromPolygons(points[ids].tolist(),np.searchsorted(ids,faces).tolist(),all_triangles=True)
+
+
+def verify(root, motion, source):
+    z=dict(np.load(source,allow_pickle=False))
+    parts=json.loads((root/'parts.json').read_text())
+    with np.load(motion,allow_pickle=False) as poses:
+        matrices,keys,bones=poses['M'],poses['keys'],list(poses['bones'])
+    assert len(parts)==8 and keys[0]=='bind'
+    points=[]
+    faces=[]
+    tags=[]
+    offset=0
+    for j,part in enumerate(parts):
+        with np.load(root/f'{j}.0.npz',allow_pickle=False) as a:
+            p,i,w,f,src=[a[k] for k in ('p','i','w','f','src')]
+        idx=np.array([bones.index(g) if g in bones else -1 for g in part['groups']])[i]
+        assert not ((idx<0)&(w>0)).any()
+        b=np.zeros((len(p),len(bones)))
+        np.add.at(b,(np.arange(len(p))[:,None],idx),w)
+        sel=b.max(0)>0
+        v=np.einsum('ekij,nk,nj->eni',matrices[:,sel],b[:,sel],
+                    np.c_[p,np.ones(len(p))],optimize=True)[:,:,:3].astype('f')
+        if j==4:
+            lookup={s:i for i,s in enumerate(src)}
+            seq=np.array([lookup[s] for s in z['src']])
+            added=np.isin(src,z['src'])
+            assert np.array_equal(added[f].all(1),added[f].any(1))
+            assert np.array_equal(f[added[f[:,0]]],seq[z['f']])
+            assert np.allclose(p[seq],z['p'],rtol=0,atol=1e-6)
+            f=f[~added[f[:,0]]]
+            back=v[:,seq]
+        points.append(v)
+        faces.append(f+offset)
+        tags.extend([j]*len(f))
+        offset+=len(p)
+
+    ff=z['f']
+    groups=z['g'][ff[:,0]]
+    rest=np.vstack(faces)
+    tags=np.array(tags)
+    # Each stud, clasp, scroll, and tie must stay mounted. Side ties and
+    # the tip of the center drop are sewn into the upper back of the bodice.
+    joints=[(3916,4542),(4839,3916,4542),(3018,3916,4542),(5624,3916,4542),
+            (3018,2598,1414),(5624,6445,7534),(2598,1414),(6445,7534),
+            (1324,1414),(8483,7534),(1245,1414),(2659,7534),(1245,4542),
+            (2659,4542),(1408,1414),(2513,7534)]
+    joints.extend((a,1414) for a in [1688,1872,2013,2261])
+    joints.extend((a,7534) for a in [7547,7859,8124,8361])
+    split={s:ff[np.isin(groups,s)] for pair in joints for s in (pair[:1],pair[1:])}
+    for n,key in enumerate(keys):
+        q=back[n]
+        pieces={s:tree(q,f) for s,f in split.items()}
+        for pair in joints:
+            assert pieces[pair[:1]].overlap(pieces[pair[1:]]),(key,'unseated',pair)
+        outfit=tree(np.vstack([p[n] for p in points]),rest)
+        hits=tree(q,ff).overlap(outfit)
+        assert {(groups[a],tags[b]) for a,b in hits}=={(1408,1),(2513,1),(4542,1)},(key,'attachment')
+        for a,b in hits:
+            assert z['p'][ff[a],1].max()<1.235,(key,'outside seam',groups[a])
+    print(len(joints),'mounted joints, three bodice anchors, no other contacts across',len(keys),'poses')
+
+
+if __name__=='__main__':
+    verify(*(Path(s) for s in sys.argv[sys.argv.index('--')+1:]))

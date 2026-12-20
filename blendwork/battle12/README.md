@@ -8,7 +8,7 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, 15 rose hearts with jade drops | W4_017_Bw · jade |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, pale back ornament and crossed ties, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, 15 rose hearts with jade drops | W4_017_Bw · jade |
 | [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
 | [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
@@ -151,6 +151,30 @@ Use all 2,558 class train vertices and preserve the rose hearts and jade
 drops. The teal ruffle gets the class gold hem. Both waist ties and the
 mint fabric behind the garlands stay plain. Check for residual glow on
 the ties and retain all ten hip inlays after texture compression.
+
+### Kalla’s upper-back fitting
+
+To rebuild the ornament, use the output of the silhouette step above or
+the archived scene at 5b437be8. The local backup is in `backfit`. Reusing
+a finished back fitting copies it unchanged. The personal back and belt
+share color islands in CD_007. Keep the separate back UVs and copy the
+normal and material maps to the same offset in the atlas.
+
+```sh
+F=deliver195/native12/backfit
+PYTHONPATH=native12 python3 -B "$S/kalla_back.py" --source "$F/back.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_back.py" -- "$F/before.blend" "$F/back.npz" "$F/Kalla.blend"
+```
+
+After replacing the packed scene and exporting it, repeat both motion
+checks above and run the additional fitting check below. It tests the
+24 joins between the gold buds, scrolls, drop and ties, and the three
+anchor points on the back of the bodice. Check the hair separately
+in game. Run the atlas step after export to rebuild the model.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_back.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz" "$F/back.npz"
+```
 
 ### Credna’s hood
 

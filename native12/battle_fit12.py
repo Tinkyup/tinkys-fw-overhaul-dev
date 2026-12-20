@@ -41,6 +41,10 @@ def atlas(k,cl):
                 assert channel==b'EM'
                 plane=np.full((2048,2048,4),255,'u1')
             assert plane.shape==(2048,2048,4)
+            # The back scrolls use a separate patch of Kalla's personal
+            # sheet so their pale enamel does not recolor her belt.
+            if k=='x07' and j==1 and channel in (b'NM',b'MU'):
+                plane[1088:2032,1184:2016]=plane[:944,1216:2048].copy()
             if channel in (b'BC',b'EM'):
                 fn=dst/(stem+('_EM' if channel==b'EM' else '_BC' if j!=1 else '')+'.png')
                 if fn.exists():
@@ -650,7 +654,7 @@ def check(k,rows):
             assert np.array_equal(x['p'],shapes[3][1][x['src']])
             assert np.array_equal(x['src'][x['f']],original[3][3])
         total+=len(shapes[3][3])
-    assert total=={'x04':35323,'x07':41748,'x06':29432}[k]
+    assert total=={'x04':35323,'x07':44383,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:
