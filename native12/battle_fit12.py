@@ -298,7 +298,7 @@ class Layout:
         return bytes(d)
 
 # Each list groups Blender pieces into one compatible native draw call.
-groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
+groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5,6]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
 def combine(k,layout,root):
     d=layout.d
     parts=json.loads((root/'parts.json').read_text())
@@ -309,6 +309,9 @@ def combine(k,layout,root):
     # baking a duplicate into the coat or main shadow.
     if k=='x04':
         assert len(parts)==6 and parts[5]['source']=='004' and parts[5]['shape']==3
+    if k=='x07':
+        assert parts[6]['object']=='Kalla • Leaf garlands'
+        assert parts[6]['source']=='419a' and parts[6]['shape']==1
     main_count=len(parts)-(k=='x04')
     assert sorted(sum(selected.values(),[]))==list(range(main_count))
     def encode(j,lod,stride,count,attrs,shadow):
@@ -593,7 +596,7 @@ def check(k,rows):
             assert np.array_equal(x['p'],shapes[3][1][x['src']])
             assert np.array_equal(x['src'][x['f']],original[3][3])
         total+=len(shapes[3][3])
-    assert total=={'x04':35323,'x07':33328,'x06':29432}[k]
+    assert total=={'x04':35323,'x07':38246,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:
@@ -637,7 +640,11 @@ def stage(rel,data):
     if all((old/name).read_bytes()==raw for name,raw in payload.items()):
         print('Already staged',old)
         return
-    if old!=source.parent:
+    if '--kalla' in sys.argv:
+        # This fitting only adds the clasps, vines and leaves. Preserve
+        # all other installed meshes, bindings, materials and effects.
+        assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x07','bfres')}
+    elif old!=source.parent:
         assert old.name=='battle12-preview-shktmiel'
         assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}==set(payload)
     new=Path(tempfile.mkdtemp(prefix='battle12-preview-',dir=work))
@@ -660,6 +667,7 @@ if __name__=='__main__':
     if not __debug__:raise RuntimeError('Enable validation assertions')
     rel,data,rows=bindings()
     for k,cl,*_ in looks:
+        if '--kalla' in sys.argv and k!='x07':continue
         if '--atlas' in sys.argv:atlas(k,cl)
         if '--check' not in sys.argv:pack(k,cl)
     for k in names:check(k,rows)

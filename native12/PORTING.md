@@ -309,3 +309,11 @@ Installed and verified 1,765 files, 35 IPS modules and both compiled menu callba
 Use native12/star_spear.py after weapon accents. Resolve the actual item AID, W2_013 material and Loc_TrailRoot binding. Read emission RGB from CD_010x Mat_Dress and the animated ramps from both Model_Legend_GodAquamarine_Radial effects. Check the four targeted emitter records in shared MagicWP, their peak values, unrelated sets, handle color and intensity. Retest the spear in shade and in battle.
 
 Installed star-spear-a_7k9tvf, 1,766 files verified including the new override, 35 IPS modules unchanged. Audit history/20261220T183907310085Z-BDE67CF4.zip. Prior stage battle12-preview-orc5gyfa. To undo in isolation, restore the old material and log from before-update-y417r_gm and remove this new MagicWP override after checking for later edits.
+
+## 2026-12-20 • Native BDE67CF4 • Kalla’s leaf garlands
+
+The Apsaras layer and its metalwork are separate. Check both side views for the paired gold vines and staggered jade pendants. Compare the upper return of the flounce with the lining under the ruffle. Preserve the six faces closing the previous notch. Check the actual battle atlas at the gold, jade and mint UV islands including metallic response and zero emission. On a new game update recheck the class chain’s vertex-color source at 419a shape 1 index 11858 before reusing it.
+
+Rebuild with the [Blender notes](../blendwork/battle12/README.md), then run native12/battle_fit12.py --kalla --stage on the native profile. Keep the prior stage and check the manifest diff. The 220-sample Blender review covered the new trim and seam, including IdleDStart frame 36 and AttackSC frames 192 and 204. Check real cloth movement separately. The prior 33,328 triangles, UVs and atlas are intact at full detail. The first WIP was superseded before installation.
+
+From star-spear-a_7k9tvf to battle12-preview-yuy4m1wu. Rollback of this change alone uses before-update-9m3fi8me in that stage. Only CD_x07.bfres.zst and CHANGES.md changed. Installed 1,766 files, 35 IPS modules verified. Checked Star Spear aquamarine, Kalla’s table, quiver override and material. DB93 profile remains separate. Archive SHA256 3be84ec9e979ad25e38ce1ae343242b7fbcea505e897f6eb8f574428c597e119. Audit history/20261220T185640624944Z-BDE67CF4.zip.

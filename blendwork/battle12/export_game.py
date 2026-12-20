@@ -49,6 +49,7 @@ def extract(obj,lod):
     return result
 for name,(k,*_) in FITS.items():
     if '--credna' in sys.argv and name!='Credna':continue
+    if '--kalla' in sys.argv and name!='Kalla':continue
     path=root/(name+'.blend')
     verify(name,path)
     folder=to/k
@@ -58,12 +59,14 @@ for name,(k,*_) in FITS.items():
             assert Path(im.name).name==im.name and im.name.endswith('.png')
             (folder/im.name).write_bytes(im.packed_file.data)
     parts=[]
-    for obj in sorted(bpy.data.collections['Battle'].objects, key=lambda ob: ob.name.endswith('Apsaras middle skirt')):
+    # Append the fitted layer and its trim after the original five meshes.
+    order={'Kalla • Apsaras middle skirt':1,'Kalla • Leaf garlands':2}
+    for obj in sorted(bpy.data.collections['Battle'].objects, key=lambda ob: order.get(ob.name,0)):
         if obj.type!='MESH':continue
         inf=dict(object=obj.name,source=obj['source_asset'][3:],shape=obj['source_shape'],material=obj.active_material.name,groups=list(obj.vertex_groups.keys()))
         for lod in range(5):
-            # Keep the narrow, fitted edge between the two skirts across distance switches.
-            data=full if lod and obj.name.endswith('Apsaras middle skirt') else extract(obj,lod)
+            # Keep the fitted edge and fine enamel borders across distance switches.
+            data=full if lod and obj.name in order else extract(obj,lod)
             if lod==0:
                 assert len(data['f'])==len(obj.data.polygons)
                 full=data

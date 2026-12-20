@@ -13,7 +13,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parent
 # Authoring IDs only. Registering runtime entries belongs to the 1.2 packer.
 FITS = {
-    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 24240, 33328, 173),
+    "Kalla": ("CD_x07", "CD_419a", "CD_007", "W4_017_Bw", 26772, 38246, 173),
     "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 26612, 35323, 184),
     "Credna": ("CD_x06", "CD_414a", "CD_006", "W3_020", 25559, 29432, 160),
 }
@@ -186,7 +186,8 @@ def verify(name, path):
     rig, = [o for o in coll.objects if o.type == "ARMATURE"]
     assert len(rig.data.bones) == bones
     meshes = [o for o in coll.objects if o.type == "MESH"]
-    assert len(meshes) == (6 if name in ("Kalla", "Mars") else 5) and len(bpy.data.meshes) == len(meshes) + 1
+    assert len(meshes) == {"Kalla": 7, "Mars": 6, "Credna": 5}[name]
+    assert len(bpy.data.meshes) == len(meshes) + 1
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles
@@ -204,7 +205,10 @@ def verify(name, path):
             assert abs(sum(g.weight for g in v.groups) - 1) < 1e-5, (obj.name, v.index)
     if name == "Kalla":
         assert len(coll.objects["Kalla • Rear ribbon and gold drops"].data.polygons) == 1512
-        assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 920
+        assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 926
+        leaves = coll.objects["Kalla • Leaf garlands"]
+        assert leaves["leaf_count"] == 26 and len(leaves.data.polygons) == 4912
+        assert leaves.active_material == coll.objects[leaves["fitted_to"]].active_material
     if name == "Mars":
         assert len(coll.objects["Mars • Holster and sheath"].data.polygons) == 2432
         coat = coll.objects["Mars • Full-length coat"]

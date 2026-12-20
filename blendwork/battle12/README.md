@@ -8,13 +8,13 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Original arm coils and belt, full rear ribbon, restored middle skirt, 15 rose hearts with jade drops | W4_017_Bw · jade |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Arm coils, belt, rear ribbon, double gold vines and enamel leaves over the middle skirt, 15 rose hearts with jade drops | W4_017_Bw · jade |
 | [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
 | [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
 ## Inspect a fit
 
-- The **Battle** collection has six meshes on Kalla and Mars and five on Credna.
+- The **Battle** collection has seven meshes on Kalla, six on Mars and five on Credna.
   Reveal the armature
   in the Outliner to pose them. Kalla’s **Rear ribbon and gold drops** and
   Mars’s **Full-length coat** can each be selected independently.
@@ -59,13 +59,32 @@ The seam test excludes layered pieces. Motion uses captured body transforms
 and approximated class cloth where captures are missing.
 
 - Kalla’s battle row now hides the quiver. Check the restored middle skirt
-  and ribbon during Attack SC and Attack S2.
+  and ribbon during Attack SC and Attack S2. Check the drawing hand in
+  IdleDStart and the spacing between the two gold vines on each hip.
 - Inspect Mars’s heel at sample 16 and the inner wrap at samples 22 and 35.
   The coat retains its original proportions. Watch the sheath as the coat
   swings forward in IdleStart and Attack C.
 - Credna’s hood stays seated against the chest and stole. The side folds follow
   the clavicles, the rim bends with the neck and head, and the back chain stays
   anchored to the upper spine. Check the hammer against the lower robe.
+
+### Kalla’s leaf garlands
+
+The separate **Leaf garlands** mesh follows the flounce. The two outer
+chains carry 16 folded leaves and the two inner chains carry 10 smaller
+leaves. The hand passes through the wider opening on the short chain.
+The four clasps are pinned into the cloth. The leaves use the dress
+material’s existing gold, jade and mint regions. Their `fw_vertex` value
+selects the class chain’s vertex color flags only.
+
+To refit the chains, run the first command on a copy of the packed file.
+Compare the result before replacing Kalla.blend. The second check uses
+the local 220-pose cloth capture after the game export.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_vines.py -- blendwork/battle12/Kalla.blend /tmp/Kalla.blend
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/check_vines.py -- deliver195/native12/battle12/CD_x07 deliver195/native12/battle12/credna-review/kmotion2.npz
+```
 
 ### Credna’s hood
 
