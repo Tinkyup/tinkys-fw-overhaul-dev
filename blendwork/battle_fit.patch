@@ -116,7 +116,7 @@
          def follow(mask,src,radius):
              dist,ii=cKDTree(coords(src)).query(xyz[mask],k=10)
              mix=np.zeros((mask.sum(),len(host)))
-@@ -214,13 +263,270 @@
+@@ -214,13 +263,288 @@
          follow(jewel,np.vstack([orig,vert(d,0)]),.007)
          # Arch the upper petals over the moving edge of the crossed laces.
          xyz[jewel,2]+=.0075*np.exp(-((xyz[jewel,1]-1.15)/.031)**2)
@@ -216,17 +216,35 @@
 +            seam=buf[[np.flatnonzero(inverse.ravel()[used]==inverse.ravel()[i])[0] for i in lip]].copy()
 +            edge=np.array([face for i in range(1,10) for face in
 +                           [(i+1,i,(21-i)%20),(i+1,(21-i)%20,20-i)]])
-+            uv(seam)[:]=[56/512,.5+16/1024]
++            # Walk both banks of the slit from wrist to elbow. Give
++            # the gilt return its own strip along the gold engraving.
++            side=np.arange(1,11)
++            other=(1-side)%20
++            mid=coords(seam)[side]+coords(seam)[other]
++            length=np.r_[0,np.cumsum(np.linalg.norm(np.diff(mid,axis=0),axis=1))]
++            u=185+81*length/length[-1]
++            uv(seam)[side]=np.c_[u,np.full(10,1053)]/2048
++            uv(seam)[other]=np.c_[u,np.full(10,1059)]/2048
 +            a,b,c=coords(seam)[edge].astype(float).transpose(1,0,2)
 +            normal=np.zeros((20,3))
 +            for col in edge.T:np.add.at(normal,col,np.cross(b-a,c-a))
 +            N=normal/np.linalg.norm(normal,axis=1,keepdims=True)
-+            T=np.cross(N,np.eye(3)[np.argmin(abs(N),axis=1)])
++            T=np.empty_like(N)
++            T[side]=T[other]=np.gradient(mid,axis=0)
++            T-=N*np.sum(T*N,axis=1,keepdims=True)
 +            seam[:,28:32]=pack_axis(N,1)
 +            seam[:,32:36]=pack_axis(T/np.linalg.norm(T,axis=1,keepdims=True),3)
 +            local=np.vstack([local,edge+len(buf)])
 +            buf=np.vstack([buf,seam])
 +        ease_arm('x07',buf,local,np.arange(len(buf)))
++        # Fold the inside of the bell away from the flower on bow draw.
++        before=coords(buf).copy()
++        dist=(before[:,None]*1000-[[-404,1044,54],[-420,1002,56]])/[57,64,37]
++        turn=ramp((1.076-before[:,1])/.027)*ramp((-before[:,0]-.350)/.024)
++        turn*=ramp((before[:,2]-.020)/.020)
++        coords(buf)[:]+=turn[:,None]*np.exp(-np.sum(dist**2,axis=2))@[
++            [-3.65032,-1.45780,-7.26782],[4.50292,-.70138,-4.04089]]/1000
++        refit_frames(buf,before,local)
 +        add=np.vstack([add,local+len(patch)])
 +        patch=np.vstack([patch,buf])
 +    return patch,add
@@ -391,7 +409,7 @@
 
  def panels(p,t,tex):
      # Classify lower-detail vertices by both position and atlas island.
-@@ -232,6 +538,16 @@
+@@ -232,6 +556,16 @@
      missing=np.setdiff1d(np.arange(len(p)),ref)
      ids[missing]=ids[ref[cKDTree(q[ref]).query(q[missing])[1]]]
      return ids
@@ -408,7 +426,7 @@
 
  def tailor(k,d):
      # Seat the foot inside the shoe while leaving the ankle joint and
-@@ -255,16 +571,7 @@
+@@ -255,16 +589,7 @@
          foot[:,1]+=.028*np.clip((.105-y)/.085,0,1)
          foot[:,2]*=1-.29*w
          foot[:,2]+=.026*w*np.clip(-z/.055,0,1)
@@ -426,7 +444,7 @@
      for i,(name,p,tex,t,a) in enumerate(bfres_shapes(d)):
          if not name.endswith('__Mat_Dress') or name.startswith('Shadow'):continue
          buf=vert(d,i)
-@@ -279,6 +586,22 @@
+@@ -279,6 +604,22 @@
              side=np.clip((abs(x)-.15)/.055,0,1)
              xyz[:,1]+=side*np.clip((1.04-y)*.72,0,.26)*np.clip((y-.58)/.09,0,1)
              panel_id=panels(p,t,tex)
@@ -449,7 +467,7 @@
              tail=panel_id==761
              xyz[tail,1]+=.083*np.clip((1.044-xyz[tail,1])/.14,0,1)
              xyz[tail,2]-=.055*np.clip((xyz[tail,2]-.03)/.08,0,1)
-@@ -297,11 +620,18 @@
+@@ -297,11 +638,18 @@
              edge=(g==1)*np.clip((abs(xyz[:,0])-.16)/.24,0,1)*np.clip((1.52-xyz[:,1])/.32,0,1)
              xyz[:,0]*=1-.2*edge
              xyz[:,2]-=.07*edge
@@ -469,7 +487,7 @@
              xyz[:,2]+=tabs*.066*np.clip((1.03-y)/.111,0,1)
          if k=='x06':
              # The central gold stripe shares the mantle's cut, including
-@@ -315,18 +645,61 @@
+@@ -315,18 +663,61 @@
                  w=(g==278)*np.clip((.94-y)/.70,0,1)
                  xyz[:,1]+=w*(.13+.57*abs(x))
                  xyz[:,0]*=1-.15*w
@@ -533,7 +551,7 @@
 
  def drape(k,d,raw,patch,add):
      """Loft fitted front panels and a closed scalloped peplum on the personal rig."""
-@@ -381,17 +754,49 @@
+@@ -381,17 +772,49 @@
          x=-.165+.288*v+.064*u
          y=1.493-.343*v+.042*u
          z=.149-.043*np.clip((y-1.40)/.09,0,1)-.092*(x/.20)**2+.005*np.cos(4*u)
@@ -588,7 +606,7 @@
          panel(cloth[k][1],np.dstack([x,y,z]),'chest')
      else:
          v,u=np.mgrid[0:1:9j,-1:1:113j]
-@@ -410,15 +815,45 @@
+@@ -410,15 +833,45 @@
          x+=.009*np.exp(-((x-.21)/.085)**2-((z-.04)/.1)**2)*v
          z+=.012*np.cos(theta)*(top+v)
          # Follow the fan's flare without raising the scallop into the braid.
@@ -635,7 +653,7 @@
      r,s=bfres_check(d)
      _,base,n,_,_=s[1]
      assert len(s)==5 and base==pool(d) and base+n==s[2][1]
-@@ -433,9 +868,14 @@
+@@ -433,9 +886,14 @@
          _,p,tex,faces,_=bfres_shapes(raw)[1]
          # Remove complete side sprigs and stems along with the ruff.
          drop_panels=np.isin(panels(p,faces,tex),
@@ -652,7 +670,7 @@
      for l in range(5):
          m=mesh+l*56
          assert H(d,m+52)==1 and I(d,m+40)==1
-@@ -445,7 +885,7 @@
+@@ -445,7 +903,7 @@
              tri=idx.reshape(-1,3)
              cut=drop_panels[tri]
              assert np.array_equal(cut.any(1),cut.all(1))
@@ -661,7 +679,7 @@
              idx=tri[~cut.all(1)].ravel()
          used,idx=np.unique(idx,return_inverse=True)
          if l==0:patch_start=len(used)
-@@ -484,3 +924,414 @@
+@@ -484,3 +942,435 @@
      d=d[:base+n]+index+d[base+n:s[3][1]]+vertices+d[s[3][1]:]
      assert np.allclose(vert(d,1)[patch_start:][:len(patch)],patch)
      return d
@@ -729,6 +747,14 @@
 +                bind(q,mask,{side+'Arm1Twist':1-elbow,side+'Arm2':elbow},alpha)
 +            sleeve_fit(orig,sleeve,ramp((abs(x)-.25)/.055)*ramp((.60-abs(x))/.09)*ramp((y-1.14)/.06))
 +            sleeve_fit(patch,(X*sign>.33)&(Y>1.26)&(Y<1.41),1.)
++        # The left edge of the coat must slide beneath the raised hip
++        # plate on the final step, without moving the arm badge.
++        before=coords(orig).copy()
++        dist=(before*1000-[-194,816,82])/[77,75,86]
++        ease=(group==2)*ramp((1.04-before[:,1])/.14)*np.exp(-np.sum(dist**2,axis=1))
++        ease*=ramp((before[:,2]-.016)/.043)
++        coords(orig)[:]+=ease[:,None]*[-.00776,-.000865,-.00463]
++        frames(d,1,orig,before)
 +        # Carry the tabard on the front cloth pivot through the high knee.
 +        front=(np.arange(len(X))>=len(X)-1722)&(np.arange(len(X))<len(X)-861)
 +        side=ramp(.5+X/.247)
@@ -760,6 +786,12 @@
 +        lining=ramp(1-np.sum(q*q,axis=1))**2
 +        bind(orig,(group==2)&(lining>0),{'C_Spine1':1.},.055*lining)
 +    if k=='x07':
++        # Hold the clasp inside the lining through the draw.
++        before=coords(orig).copy()
++        dist=(before-[0,1.293,-.122])/[.049,.033,.024]
++        reach=np.sum(dist**2,axis=1)
++        coords(orig)[:,2]+=.00062*np.exp(-reach)*ramp(1.8-reach)
++        frames(d,1,orig,before)
 +        # Transfer one continuous sweep from hips into both skirt layers.
 +        def bell(buf,mask,lower=False):
 +            a,b,c=coords(buf).T
@@ -1076,6 +1108,13 @@
 +        q=(coords(patch)-[.09,.788,.175])/[.104,.08,.095]
 +        coords(patch)[:]+=front[:,None]*np.exp(-np.sum(q*q,axis=1))[:,None]*[-.0023,.0034,-.0148]
 +        refit_frames(patch,np.stack([a,b,c],axis=1),add)
++
++        # Ease the bottom corner of the sash off the lower ribs.
++        before=coords(patch).copy()
++        dist=(before-[.145,1.190,.075])/[.020,.017,.020]
++        rib=upper*ramp((before[:,0]-.036)/.06)*np.exp(-np.sum(dist**2,axis=1))
++        coords(patch)[:]+=rib[:,None]*[-.000190,.000552,.000520]
++        refit_frames(patch,before,add)
 --- a/native12/divine.py
 +++ b/native12/divine.py
 @@ -15,6 +15,84 @@

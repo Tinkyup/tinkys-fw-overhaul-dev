@@ -203,6 +203,17 @@ if caped:
  faces=np.vstack([bell[~np.isin(idx,[1,2])|crop],ct[cg==59]])
  assert len(faces)==834
  assert np.allclose(uv[sleeve[568:-18]],cu[faces]*[1,.5]+[0,.5],atol=.001)
+ if cape_cut==10174:
+  # The gilt cuff return used to sample one point on all 18 triangles.
+  # Check the strip after packing, including the half-float UV rounding.
+  shape=B.Q(b.d,B.Q(b.d,40)+40)+96
+  for lod in range(5):
+   mesh=B.Q(b.d,shape+24)+56*lod
+   tri=np.frombuffer(b.d,'<u2',B.I(b.d,mesh+44),pool+B.I(b.d,mesh+32)).astype(int).reshape(-1,3)
+   bridge=tri[-1792-2452-18:-1792-2452]+B.I(b.d,mesh+48)
+   pixels=uv[bridge].astype(float)*2048
+   assert np.all((pixels>=[184,1052])&(pixels<=[267,1060])), ('cuff trim',lod)
+   assert np.all(np.linalg.det(pixels[:,1:]-pixels[:,:1])<0), ('cuff UV winding',lod)
  collar=df[parts(dp,df)==253]
  gi=parts(np.c_[duv,np.zeros(len(duv))],collar)
  shell=collar[np.isin(gi,[6238,6449,6456,6473,9346,12185,12800,12852,
