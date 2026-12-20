@@ -15147,3 +15147,14 @@ combinations checked against the tables. Untested in game.
   and rig data against the fittings. See blendwork/battle12/README.md for
   the 691-sample motion review and known contacts. LOD generation and packing
   need the local 1.2 toolchain. Untested in game.
+
+### 2026-12-20 — 1.2 compatibility, Credna hood clearance
+- Refit the CD_x06 hood and blend the side folds with the clavicles. The
+  chain and stole stay anchored to the upper spine. Preserve the topology,
+  UVs, textures, rig, other garments and weapon glow. Refresh Front.jpg.
+- Backup ee72de4. Run blendwork/battle12/prepare.py in Blender 5.0.1 to
+  check the packed sources, including the hood anchors and split seams.
+  No runtime files changed. No IPS scripts need to run for this source edit.
+- In Blender the hood cleared the arms, shoulder guards and its own folds
+  across 155 source poses and 745 interpolated frames. Hair proxy contacts
+  remained inside the lining in 27 of those 900 checks. Untested in game.

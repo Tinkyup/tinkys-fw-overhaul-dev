@@ -126,6 +126,38 @@ def check_glow(name, weapon, target):
         assert group.nodes[role + " strength"].inputs[1].default_value == expected
 
 
+def check_hood(meshes):
+    """Check the folded CD_006 hood in Credna's combined personal mesh."""
+    obj, = [o for o in meshes if o["fw_shape"] == 11]
+    assert obj["source_asset"] == "CD_006" and obj["source_shape"] == 1
+    # Source vertex IDs survive compaction and include the UV splits.
+    spans = [(98, 101), (398, 505), (3281, 3440), (5758, 6102), (6978, 6998)]
+    ids = {i for lo, hi in spans for i in range(lo, hi + 1)}
+    # Corners of the original hood triangles seated against the chain and stole.
+    anchors = {
+        450, 451, 504, 505, 3342, 3345, 3353, 3354, 3356, 3430, 3431, 3432,
+        3433, 3436, 5758, 5759, 5760, 5761, 5762, 5767, 5770, 5772, 5774,
+        5775, 5779, 5920, 5921, 5922, 5923, 5924, 5929, 5932, 5934, 5936,
+        5937, 5941,
+    }
+    index = obj.data.attributes["fw_vertex"].data
+    hood = {s.value: v for s, v in zip(index, obj.data.vertices) if s.value in ids}
+    assert hood.keys() == ids
+    seams = {}
+    for source, v in hood.items():
+        weights = {obj.vertex_groups[g.group].name: g.weight for g in v.groups}
+        assert 1 <= len(weights) <= 4 and min(weights.values()) > 0
+        point = tuple(v.co)
+        assert seams.setdefault(point, weights) == weights, ("Split hood seam", source)
+        if source in anchors:
+            assert weights == {"Jnt_C_Spine2": 1.0}, ("Loose chain or stole", source)
+    assert len(seams) == 452
+    for side, sign in (("L", 1), ("R", -1)):
+        clavicle = f"Jnt_{side}_Clavicle"
+        fold = [w.get(clavicle, 0) for p, w in seams.items() if sign * p[0] > .15]
+        assert fold and sum(fold) / len(fold) > .25, ("Rigid hood fold", side)
+
+
 def verify(name, path):
     target, template, base, weapon, vertices, triangles, bones = FITS[name]
     scene = load(path)
@@ -168,6 +200,8 @@ def verify(name, path):
         coat = coll.objects["Mars • Full-length coat"]
         assert len(coat.data.vertices) == 3132 and len(coat.data.polygons) == 5636
         assert (coat.dimensions - Vector((1.401701, .578974, 1.345246))).length < 1e-5
+    if name == "Credna":
+        check_hood(meshes)
     check_glow(name, weapon, target)
     print(f"{name} {target}: {vertices} vertices, {triangles} triangles, {bones} bones, {weapon} linked")
 

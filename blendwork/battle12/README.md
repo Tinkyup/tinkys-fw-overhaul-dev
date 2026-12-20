@@ -33,7 +33,9 @@ and Credna from left to right.
 
 Run from the repository root. The default check opens the files read-only
 and checks the rig links, vertex weights, topology counts, packed textures,
-glow links, ribbon and coat dimensions.
+glow links, ribbon and coat dimensions. On Credna it also checks the two
+shoulder folds, the chain and stole anchors, and matching weights across
+the hood's UV seams.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/prepare.py
@@ -48,7 +50,7 @@ Review those files before replacing the checked-in copies.
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/prepare.py -- --source /path/to/battle --output /path/to/new-directory
 ```
 
-## Motion review and game integration
+## Motion review
 
 The fitting pass used 371 Kalla, 165 Mars and 155 Credna poses including rest.
 The widest gap across 27,855 paired seam vertices was 0.0084 mm or less.
@@ -59,9 +61,25 @@ and approximated class cloth where captures are missing.
   in seven samples and the raised ruffle in twelve.
 - Inspect Mars’s heel at sample 16 and the inner wrap at samples 22 and 35.
   The coat retains its original proportions.
-- Credna’s hood overlaps the chest and stole and follows the upper spine.
-  The raised shoulder crosses its edge during AttackC. Skin contact occurs in
-  samples 7–11 and 34–35. Also check the hammer against the lower robe.
+- Credna’s hood stays seated against the chest and stole. The side folds follow
+  the clavicles, the rim bends with the neck and head, and the back chain stays
+  anchored to the upper spine. Check the hammer against the lower robe.
+
+### Credna’s hood
+
+The previous fit crossed the skin in seven poses and the shoulder guards in
+140. The revised hood clears both, the face and its own folds in all 155
+source poses and 745 estimated frames between samples in the same clips.
+The smallest measured gaps were 4.5 mm at the skin and 2.8 mm at the guards.
+The 900 hood triangles and original UVs are intact.
+
+The head and hair were temporary fitting references. The estimated hair
+touches the inner lining in four source poses (31–34) and 23 intermediate
+frames. None of those intersections was visible in the 24 directions checked.
+Verify the actual hair motion in game. The packed-file check above covers the
+saved rig and mesh. The fitting captures are separate.
+
+## Game integration
 
 These are LOD0 authoring sources. The fitted meshes have different topology
 and bone palettes from the older outfits. Use the local 1.2 toolchain to
