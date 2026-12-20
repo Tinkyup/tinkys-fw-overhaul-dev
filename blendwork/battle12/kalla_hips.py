@@ -29,7 +29,7 @@ def source(output):
     keep = np.unique(plate)
     assert (len(plate), len(keep)) == (1044, 821)
     assert (points[keep,1] > .82).all()
-    # Bake two clothing materials from the original class detail values.
+    # Bake waist materials from the original class detail values.
     # Constrain their padding to the closest UV island to protect adjacent trim.
     def atlas(suffix):
         t, = [t for t in bntx(raw)['texs'] if t.name.endswith(suffix)]
@@ -42,9 +42,12 @@ def source(output):
              ((faces>=20283) & (faces<=20399))).all(1)
     cloth = (ids[faces[:,0]] == ids[1927]) & (y.min(1)>1210)
     assert metal.sum() == 323 and cloth.sum() == 176, (metal.sum(), cloth.sum())
+    # Outer face of the middle flounce. Its dark lining uses a different island.
+    tier = (faces.min(1)>=20774) & (faces.max(1)<=21160)
+    assert tier.sum()==658 and np.all(ids[faces[tier]]==ids[21044])
     regions = Image.new('L',(2048,2048))
     draw = ImageDraw.Draw(regions)
-    for tri, tag in zip(pixels, np.select([metal, cloth], [2, 3], default=1), strict=True):
+    for tri, tag in zip(pixels, np.select([metal, cloth, tier], [2, 3, 4], default=1), strict=True):
         draw.polygon(tri.ravel().tolist(), int(tag))
     regions = np.asarray(regions)
     dist, indices = distance_transform_edt(regions==0, return_indices=True)
@@ -52,25 +55,37 @@ def source(output):
     lit = atlas(b'_EM')[:,:,:3].max(2)
     bc = atlas(b'_BC')[:,:,:3]
     slots = (tags >= 2) & (dist <= 5) & (lit == 0)
+    mid_row, mid_col = np.nonzero(slots & (tags==4))
+    slots &= tags != 4
     row, col = np.nonzero(slots)
     # Echo Kalla's yellow-gold edging in the flutes. The leather above
     # takes a sea-green tint while preserving the donor's grain and values.
     gold = bc[slots]*[1.12, 1.045, .735]
     teal = bc[slots]*[.26, .81, .69]
     colors = np.where((tags[slots]==2)[:,None], gold, teal).round().clip(0,255).astype('u1')
-    np.savez(output, p=points[keep], uv=uv[keep], src=keep,
+    np.savez(output, p=points[keep], uv=uv[keep], src=keep, mid_row=mid_row, mid_col=mid_col,
              f=np.searchsorted(keep,plate), row=row, col=col, colors=colors)
 
 
 def fit(p, groups):
-    # Wrap around the fitted waistband. Slide each end behind the hanging
-    # ribbons and draw the backing closer at the crown of the mount.
+    # Keep the five lit fields close to their class areas. Take up the
+    # smaller battle belt at the borders and in the leather above the gems.
     theta = np.arctan2(p[:,0],p[:,2])
-    axis = np.sign(theta)*np.pi/2
-    angle = axis+(theta-axis)*.69+np.sign(theta)*.225
-    y = (p[:,1]-.821)*.79+.832
-    r = np.hypot(p[:,0],p[:,2]) + np.where(p[:,0]<0,.014,.020) + (p[:,1]-y)*.44
-    r -= .002*np.clip((y-.93)/.045,0,1)
+    t = abs(theta)-np.pi/2
+    # Angular offsets at each inlay edge, in degrees from the front.
+    spread = np.interp(np.degrees(abs(theta)),
+        [40, 44, 58, 62, 77, 80, 104, 108, 123, 126, 139, 143],
+        [0, -.85, .65, -.65, .65, 0, 0, -.5, .5, -.38, .38, 0])
+    angle = np.sign(theta)*(np.pi/2 + .81*t + .264 + np.radians(spread))
+    # The outer tips tuck below the ties. The center point stays clear
+    # of the feather row while the hand folds in during AttackSC.
+    height = 1.12 + .07*np.clip((abs(t)-.2)/.2,0,1)
+    low = .821 + .088*(t/.9)**2
+    y = low + (p[:,1]-low)*height + .007
+    top = .925 + .042*t*t
+    y = np.minimum(y,top) + np.maximum(0,y-top)*.42
+    y -= np.where(t<0,.065,.069)*(t/.9)**2
+    r = np.hypot(p[:,0],p[:,2]) + np.where(p[:,0]<0,.022,.027) + (p[:,1]-y)*.47
     pts = np.stack([np.sin(angle)*r,y,np.cos(angle)*r],axis=1)
     return pts, *skinning(pts,groups)
 
@@ -104,9 +119,10 @@ def mounted(ref, z):
         a = np.radians(angle)
         direction = np.array([np.sin(a),0,np.cos(a)])
         # Raise the forward right fastening above the top fold in AttackS1.
-        back, _, _, _ = panel.ray_cast((0,.949 if angle==-89 else .936,0),direction)
+        level = {-89:.949, 92:.942}.get(angle,.936)
+        back, _, _, _ = panel.ray_cast((0,level,0),direction)
         seat, _, _, depth = belt.ray_cast(back,-direction)
-        assert .012 < depth < .022
+        assert .020 < depth < .029
         start = sum(map(len,blocks))
         across = np.array([np.cos(a),0,-np.sin(a)])
         # Rectangular bronze tenons hidden behind the side plates.
@@ -167,12 +183,25 @@ def build(start, data, output):
                 obj.vertex_groups[int(g)].add([j],float(v),'REPLACE')
     image = bpy.data.images['Kalla_BC.png']
     assert image.packed_file and tuple(image.size)==(2048,2048)
-    # Use uncorrected sRGB values for byte-exact transfer outside the two islands.
+    # Use uncorrected sRGB values for byte-exact transfer outside the fitted islands.
     space = image.colorspace_settings.name
     image.colorspace_settings.name = 'Non-Color'
     pixels = np.empty((2048,2048,4), 'f4')
     image.pixels.foreach_get(pixels.ravel())
     pixels[2047-z['row'], z['col'], :3] = z['colors']/255
+    # Lift only the sea-green face behind the vines toward the lower
+    # skirt's pale mint. Preserve the piping, gold hem, alpha and lining.
+    # Rebuilding from the packed scene must never brighten it twice.
+    if not image.get('fw_mint_flounce'):
+        y, x = 2047-z['mid_row'], z['mid_col']
+        cloth = pixels[y,x,:3]*255
+        red, green, blue = cloth.T
+        fabric = np.clip((green-red-4)/22,0,1)
+        piping = np.clip((green-red-59)/11,0,1)*np.clip((85-red)/38,0,1)
+        tint = (fabric*(1-piping))[:,None]
+        pale = np.minimum(cloth*.50+[122,147,138],255)
+        pixels[y,x,:3] = (cloth + tint*(pale-cloth)).round()/255
+        image['fw_mint_flounce'] = 1
     image.pixels.foreach_set(pixels.ravel())
     image.update()
     image.pack()

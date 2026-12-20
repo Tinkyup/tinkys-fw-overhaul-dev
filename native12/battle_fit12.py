@@ -511,11 +511,22 @@ def check_mask(k,d):
             pos=p[src].mean(1)
             angles=np.degrees(np.arctan2(pos[:,0],pos[:,2]))
             zone=np.digitize(abs(angles),[60,79,107,124])
+            # The mask can cover every triangle even if the actual jewels
+            # have shrunk. Compare each lit patch in 3D on the same faces.
+            def panel_area(tri):
+                a,b,c=tri.transpose(1,0,2)
+                return .5*np.linalg.norm(np.cross(b-a,c-a),axis=1)
+            original=panel_area(p[src])
+            fitted=panel_area(hips['p'][hips['f'][:1044]])
+            sizes=[]
             for side in (-1,1):
                 for j in range(5):
                     select=(angles*side>0)&(zone==j)&(class_glow[y,x]>20)
                     assert select.sum()>=7 and (glow[y[select],x[select]]>20).all(),(side,j)
-        print('Kalla: 10 class hip inlays verified')
+                    size=fitted[select].sum()/original[select].sum()
+                    assert .95<=size<=1.05,(side,j,size)
+                    sizes.append(size)
+        print('Kalla: 10 class hip inlays verified, area percentages',np.round(np.array(sizes)*100,1))
     if k=='x04':
         for x,y in [(44,1219),(158,1217),(208,1316)]:
             assert glow[y:y+24,x:x+90].max()>100

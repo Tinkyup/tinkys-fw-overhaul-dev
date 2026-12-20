@@ -91,6 +91,12 @@ with two concealed fasteners. Check the forward right fastener in AttackS1
 12 and 66. The gold pleats share a texture area with the feather tips.
 Use the two original pleat strips for the gold material. Keep the feather
 tips green. Recheck all ten inlays separately against the class glow mask.
+Measure each lit patch in 3D against CD_419a within 5% of its class area.
+Check the end tips in AttackSC 72 and 162 and AttackS2 72. Fit the backing
+under the ties without reducing the entire ornament. The pale mint flounce
+behind the leaves uses the outer face only. Keep the dark piping, gold hem
+and inner lining separate. The packed image records fw_mint_flounce so
+a repeat build retains the same color.
 
 To rebuild both ornaments and the waist materials, run these commands
 from the root with the local 1.2 class archives available. Use the resulting
