@@ -151,7 +151,9 @@ def design(p, f, weights):
         for j in [0,-1]:
             wire([lower[j],inner[j]],('stay',side,j),4.2)
             ends.append((side,None,*inner[j]))
+        # Leave every other leaf off, retaining both end leaves.
         for j,delta in enumerate(flare):
+            if j%2:continue
             root,w,edge,down,out=lower[j*4]
             direction=unit(down+edge*np.radians(delta)*(np.hypot(root[0],root[2])+95)/lengths[j])
             lateral=unit(np.cross(out,direction))
@@ -181,7 +183,7 @@ def design(p, f, weights):
         wire(high,('crown',side,True),3.9)
         for j in (0,2,4,8,9):
             ends.append((side,j,*high[4*j]))
-        for j in range(10):
+        for j in range(0,10,2):
             root=4*j
             top,w0,_,_,normal=high[root]
             # Leave room for the passing forearm in AttackSC.

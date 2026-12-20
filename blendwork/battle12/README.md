@@ -8,9 +8,9 @@ and Credna before the December 20 fitting pass.
 
 | Rigged source | Battle ID | Class | Personal details | Linked glow |
 | --- | --- | --- | --- | --- |
-| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, pale back ornament and crossed ties, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, 15 rose hearts with jade drops | W4_017_Bw · jade |
-| [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, sun disk, sash and cuff | W1_020 · ember |
-| [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | Folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
+| [Kalla](Kalla.blend) | CD_x07 | Apsaras · CD_419a | Gold necklace, shoulder fans, pale back ornament and crossed ties, arm coils, belt, rear ribbon, ten hip jewels, green vines and folded leaves, three rose hearts with jade drops | W4_017_Bw · jade |
+| [Mars](Mars.blend) | CD_x04 | Blade · CD_420a | Original coat, belt, sword and sheath, eight-ray sun, sash, cuff and unlit sandal ties | W1_020 · ember |
+| [Credna](Credna.blend) | CD_x06 | Eternal · CD_414a | White and gold breastplate, blue channels, folded hood, silver sleeve studs, shell chain, stole and winged buckle | W3_020 · blue |
 
 ## Inspect a fit
 
@@ -71,16 +71,16 @@ and approximated class cloth where captures are missing.
 ### Kalla’s leaf garlands and hip ornaments
 
 The **Leaf garlands** mesh combines the asymmetric Apsaras pattern with
-Kalla’s own green vines. The top band connects ten stems below the right
+Kalla’s own green vines. The top band connects five stems below the right
 ruffle. Their folded leaves cross the two lower vines and alternate with
-eleven hanging leaves. The opposite hip carries a shorter double vine
-with eleven leaves. Check the drawing arm and heel against the whole
+six hanging leaves. The opposite hip carries a shorter double vine
+with six leaves. Check the drawing arm and heel against the whole
 mesh during AttackSC, including frames 138–168 and 192–204.
 
 The green and sage surfaces sample the personal half of the battle
 atlas. CD_007 shape 1 vertices 9651 and 9045 supply the vine and leaf
 color flags. The right fan uses the existing skirt bones. Keep the
-fitted flounce weights at each stem and verify all 32 connections. Measure
+fitted flounce weights at each stem and verify all 17 connections. Measure
 spacing at the widest part of each leaf. The drawing hand in IdleDStart
 36 and wrist in AttackSC 204 clear the outward and inward curves of the
 leaves. Keep the stems at regular intervals along each vine.
@@ -109,7 +109,7 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwor
 To refit the vines, run the first command on a copy of the packed file.
 Compare the result before replacing Kalla.blend. The second check uses
 the local 220-pose cloth capture after the game export. Use --kalla
-with export_game.py and --kalla --atlas --stage with native12/battle_fit12.py
+with export_game.py and --kalla --atlas with native12/battle_fit12.py
 for this update. The atlas step is necessary for waist material changes.
 
 ```sh
@@ -139,7 +139,7 @@ the actual outfit. Use the same cloth capture for both checks.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/export_game.py" -- "$B" --kalla
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_silhouette.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz" "$D/shape.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_silhouette.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz" "$D/shape.npz" "$D/../armfit/bands.npz"
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/check_vines.py" -- "$B/CD_x07" "$B/credna-review/kmotion2.npz"
 python3 -B native12/battle_fit12.py --kalla --atlas
 ```
@@ -147,8 +147,8 @@ python3 -B native12/battle_fit12.py --kalla --atlas
 The personal necklace and fan share the back clasp. The Apsaras palette
 lacks the original cloak pivots. Check the four exported influences on
 each leaf and test against the whole skirt in AttackSC 138, 144 and 198.
-Use all 2,558 class train vertices and preserve the rose hearts and jade
-drops. The teal ruffle gets the class gold hem. Both waist ties and the
+Use all 2,558 class train vertices and keep the two front hearts and one
+rear heart with their jade drops. The teal ruffle gets the class gold hem. Both waist ties and the
 mint fabric behind the garlands stay plain. Check for residual glow on
 the ties and retain all ten hip inlays after texture compression.
 
@@ -195,6 +195,27 @@ the skin, 2.88 mm to the guards and 1.41 mm to the hair reference.
 The head and hair were temporary fitting references. Check the final hair
 motion in game, especially during the recovery in Attack C. The packed-file
 check above covers the saved rig and mesh. The motion captures are separate.
+
+### Kalla’s arm bands and lighter train
+
+Use the previous scene and its matching export from 98aa61a7. The local
+armfit folder holds both inputs. Rebuild the shoulder bands first, then
+the 17 leaves and the three remaining train accents.
+
+```sh
+S=blendwork/battle12
+B=deliver195/native12/battle12
+D=deliver195/native12/armfit
+PYTHONPATH=native12 python3 -B "$S/kalla_arms.py" --source "$D/before-x07" "$B/credna-review/kmotion2.npz" "$D/bands.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_arms.py" -- "$D/before.blend" "$D/bands.npz" "$D/Shoulders.blend"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_vines.py" -- "$D/Shoulders.blend" "$D/Vines.blend"
+PYTHONPATH=native12 python3 -B "$S/kalla_train.py" --source "$D/plain.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_train.py" -- "$D/Vines.blend" "$D/plain.npz" "$D/Kalla.blend"
+```
+
+The bands use CD_007 material flags and four deform influences at most.
+After exporting, run the silhouette, back and vine checks. Each shoulder
+band should meet the bodice and the leaf fan throughout the motion capture.
 
 ## Game integration
 

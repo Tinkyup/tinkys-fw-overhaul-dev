@@ -66,8 +66,8 @@ def verify(root, motion):
         if tag[0]=='leaf':
             _,side,high,j = tag
             rows[side,high].append(j)
-    assert rows == {(-1,True): list(range(10)), (1,True): [],
-                    (-1,False): list(range(11)), (1,False): list(range(11))}
+    assert rows == {(-1,True): list(range(0,10,2)), (1,True): [],
+                    (-1,False): list(range(0,11,2)), (1,False): list(range(0,11,2))}
     # Measure the row where the blades are widest. The old gaps were
     # hidden by evenly staggered tips and by the camera in front views.
     for side,high in [(-1,True),(-1,False),(1,False)]:
@@ -120,7 +120,7 @@ def verify(root, motion):
                 assert u[0]=='crown' or (u[0]=='leaf' and u[2] and u[3]==r[2]),(key,u,r)
             else:
                 assert (u[0],r[0]) in joints,(key,u,r)
-        assert len(mounted)==32,(key,len(mounted))
+        assert len(mounted)==17,(key,len(mounted))
         # The six added faces span the previous notch beneath the ruffle.
         patch = tree(base[n],outfit[-6:])
         assert not patch.overlap(tree(base[n],outfit[:edge])),key
