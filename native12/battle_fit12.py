@@ -408,7 +408,7 @@ def pack(k,cl):
         print(f.name,len(payload),sha(payload),flush=True)
 
 def bindings():
-    from battle import IsFile,values
+    from battle import IsFile,values,edit,offsets
     rel='romfs/GameData/AssetTable.bin'
     data=(source/rel).read_bytes()
     old=b'Model_Legend_RadialB (Jnt_R_ClothCD1__Cr_02)'
@@ -418,6 +418,18 @@ def bindings():
     before=values(IsFile(data),1)
     after=values(IsFile(fixed),1)
     assert [n for (n,v),(k,w) in zip(before,after,strict=True) if (n,v)!=(k,w)]==['CD_x06']
+    # Mask the bow's attached prop only on Kalla's gameplay battle row.
+    table=IsFile(fixed)
+    v=values(table,0)
+    [j]=[a for a,(_,r) in enumerate(v) if r[1]=='CD_x07']
+    assert 'FWALT' in v[j][1][0] and v[j][1][13]=='[]'
+    edit(table,0,[offsets(table,0)[j]]).strs(0,13,['null(Loc_C_Quiver)'])
+    fixed=table.encode()
+    vv=values(IsFile(fixed),0)
+    assert [i for i,(a,b) in enumerate(zip(v,vv,strict=True)) if a!=b]==[j]
+    assert 'null(Loc_C_Quiver)' in vv[j][1][13]
+    assert [i for i,(a,b) in enumerate(zip(v[j][1],vv[j][1],strict=True)) if a!=b]==[13]
+    assert values(IsFile(fixed),1)==after
     return rel,fixed,dict(after)
 
 def check(k,rows):

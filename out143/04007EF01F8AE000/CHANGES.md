@@ -15519,3 +15519,8 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 
 - `blendwork/battle12/credna_plate.py`, Credna.blend, export_game.py and `native12/battle_fit12.py`. Recess the folded inside face of the left pauldron, retain both fitted plates at distance, return all six rivets to 414a class silver including the original full resolution BC blocks. Both rear diamond centers are plum cloth. Balance the paired UV widths and local skinning on the shell and lining without changing animations.
 - Backup in `deliver195/native12/battle12/credna-review/` (before.blend, before-x06, before.bfres.zst) and Git ca491de5. Build with the battle12 Blender exporter then the native fitter. In the 911-frame offline W3 sample plus bind, the local pauldron intersections cleared and median absolute rear R/L width error dropped from 43% to 5%. Deep attacks and camera foreshortening still change the projected width. Checked packed weights, triangles and class stud blocks. In-game retest pending.
+
+### 2026-12-20 • Native 1.2 Kalla quiver override
+
+- `native12/battle_fit12.py` bindings() uses the native null(Loc_C_Quiver) accessory on CD_x07. The signature bow requests the prop, and the class and battle rigs both have the socket. Preserving the bow and its action data avoids a global equipment change.
+- The main AssetTable round trip changed only accessory field 13 on the FWALT Kalla gameplay condition relative to the last install. No demo, theater, class, personal or equipment row edits. Backup in battle12-preview-shktmiel/Mods. Verify visibility in Change Look and combat in game.
