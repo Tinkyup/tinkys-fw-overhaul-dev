@@ -15589,3 +15589,8 @@ Private Blender studies in deliver195/native12/studio, separate private Git proj
 
 - Extended the fire emission to the eight raised rays inside the gold rim and kept the center lit. Cleared emission on both red sandal straps while retaining the separate class sole bars.
 - Run blendwork/battle12/mars_sandals.py on the previous Mars.blend, export_game.py, then atlas, pack and check x04 in native12/battle_fit12.py. Backups in Git 98aa61a7 and deliver195/native12/shieldfit/mars. Packed model passed the eight ray, rim, strap, sole, binding and five distance checks. In-game check pending.
+
+### 2026-12-20 • Native 1.2 • Give Credna the Blacksmith axe idle as the Eternal
+
+- Added an idle override for Credna with axes and hammers as the Eternal, excluding story, theater, base and dungeon contexts. The four idle slots reference AB_342MA_W3. Other animation slots still fall through to the existing set.
+- native12/credna_idle.py runs after battle routing in stage.py. battle_fit12.py also retains the binding. Backup in battle12-preview-qxkz54zm/Mods/romfs/GameData and before-credna files at staging. Verified the four donor animations, unchanged other rows, schema, binding and idempotence. In-game check pending.
