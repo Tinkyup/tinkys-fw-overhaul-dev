@@ -78,6 +78,8 @@ def run():
     battle.expand(dest,ledger)
     import accents
     accents.expand(dest,ledger)
+    import star_spear
+    star_spear.expand(dest,ledger)
     report('overlay.csv','Table Key Field Name Base NativeP2 Mod Result',changes)
     report('romfs.csv','Folder Path Action Previous Native Mod Staged',ledger)
     report('members.csv','Path Member Action',decisions)

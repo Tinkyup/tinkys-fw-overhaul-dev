@@ -303,3 +303,9 @@ From battle12-preview-shktmiel to battle12-preview-orc5gyfa. The input and outpu
 - Offline contact checks still find the moving coat or hilt in Mars’s transition and attacks and some Kalla layers during extended attacks. The normal standing samples for the new tier and free sheath cleared their local tests. No animation edits. Retest Change Look and combat after launch.
 
 Installed and verified 1,765 files, 35 IPS modules and both compiled menu callbacks. Native package SHA256 1b956d881492823dbeed6a1b270f9d50fd8e00dc9f8fea539afe8c58c75defba. Roll back the changed files from before-update-cmtudn27 in the new stage. Audit archive history/20261220T182849510021Z-BDE67CF4.zip. The wardrobe test passed for 90 entries and the installed effects check confirmed all three pairs of joints and weapon RGB. The legacy DB93 profile stayed separate.
+
+## 2026-12-20 • Native BDE67CF4 • Star Spear
+
+Use native12/star_spear.py after weapon accents. Resolve the actual item AID, W2_013 material and Loc_TrailRoot binding. Read emission RGB from CD_010x Mat_Dress and the animated ramps from both Model_Legend_GodAquamarine_Radial effects. Check the four targeted emitter records in shared MagicWP, their peak values, unrelated sets, handle color and intensity. Retest the spear in shade and in battle.
+
+Installed star-spear-a_7k9tvf, 1,766 files verified including the new override, 35 IPS modules unchanged. Audit history/20261220T183907310085Z-BDE67CF4.zip. Prior stage battle12-preview-orc5gyfa. To undo in isolation, restore the old material and log from before-update-y417r_gm and remove this new MagicWP override after checking for later edits.
