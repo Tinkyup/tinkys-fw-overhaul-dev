@@ -303,6 +303,31 @@ python3 -B "$S/check_summer.py" "$C/before" "$B" "$C/fit.npz" "$M"
 Repeat check_silhouette.py, check_back.py and check_vines.py with the
 motion samples above. Validate the remaining cloth motion in game.
 
+### Kalla’s hip plates at the class position
+
+This pass follows the bare shoulder and leg pass. It moves the existing
+hip jewel mesh to the front of each hip, takes its weights from the skirt
+beneath and restores the class glow on the plate islands. It replaces the
+placement made by kalla_hips.py, so run it again after that script. The
+input scene must not contain the pass already. The scene from 1cfbc6c5 and
+its export are in `deliver195/native12/kalla-plates/before`.
+
+```sh
+S=blendwork/battle12
+B=deliver195/native12/battle12
+C=deliver195/native12/kalla-plates
+M="$B/credna-review/kmotion2.npz"
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+python3 -B "$S/kalla_hips.py" --source "$C/hips.npz"
+python3 -B "$S/kalla_plates.py" --source "$C/hips.npz" "$C/glow.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_plates.py" -- "$C/before/Kalla.blend" "$C/hips.npz" "$C/glow.npz" "$C/before/CD_x07" "$M" "$C/after/Kalla.blend"
+```
+
+Update the packed scene, export to a scratch directory and copy only
+`7.*.npz` and Kalla_EM.png into the build folder. Then run
+`battle_fit12.py --kalla --atlas` and the five checks. check_vines.py
+allows brief skirt contact in the bow clips, below the class outfit’s own.
+
 ## Game integration
 
 These packed scenes supply the native 1.2 meshes and emission masks.

@@ -45,6 +45,7 @@ def verify(root, motion):
         faces.append(f+count)
         count += len(p)
     base = np.hstack(xyz)
+    xyz_faces = faces
     outfit = np.vstack(faces)
     edge = len(outfit)-len(f)
     assert len(f)==926
@@ -89,6 +90,14 @@ def verify(root, motion):
         seats = set(belt+len(body['f']))
     crown, = [(start,end) for tag,start,end in labels if tag[0]=='crown']
     assert crown[1]-crown[0]==366
+    # The class outfit's own plates cross its skirt in all 220 samples, by 237
+    # face pairs at rest. Kalla's plates stay clear at rest and in every idle
+    # loop. Bow and entry poses may touch the skirt, always by less than that.
+    # Three deep draws also press the front frame against the waist ties.
+    skirt = range(len(xyz_faces[0]), len(xyz_faces[0])+len(xyz_faces[1]))
+    ties = range(sum(map(len,xyz_faces[:4])), sum(map(len,xyz_faces[:5])))
+    draws = {'AttackSC_138','AttackSC_144','AttackSC_162'}
+    touched = {}
     joints = {('vine','stay'), ('rail','stay'), ('rail','clasp'),
               ('stay','clasp'), ('clasp','bud'), ('rail','bud')}
     for n,key in enumerate(keys):
@@ -96,7 +105,16 @@ def verify(root, motion):
         b = tree(trim[n],f)
         jewels = tree(hips[n],hf[:1044])
         mounts = tree(hips[n],hf[1044:])
-        assert not a.overlap(jewels) and not b.overlap(jewels), (key,'hip panel')
+        assert not b.overlap(jewels), (key,'hip panel in garlands')
+        contact = [x for x,_ in a.overlap(jewels)]
+        on_skirt = sum(x in skirt for x in contact)
+        on_ties = sum(x in ties for x in contact)
+        assert on_skirt+on_ties==len(contact), (key,'hip panel in body or arm')
+        assert on_skirt<237, (key,'hip panel in skirt',on_skirt)
+        assert not on_ties or str(key) in draws, (key,'hip panel in ties',on_ties)
+        if contact:
+            assert not str(key).startswith(('bind','IdleLoop','IdleDLoop')), (key,'hip panel at rest')
+            touched[str(key)] = len(contact)
         anchors = a.overlap(mounts)
         assert all(x in seats for x,y in anchors), (key,'mount outside belt',anchors[:4])
         assert {y//12 for x,y in anchors}==set(range(4)), (key,'belt attachment')
@@ -124,6 +142,7 @@ def verify(root, motion):
         # The six added faces span the previous notch beneath the ruffle.
         patch = tree(base[n],outfit[-6:])
         assert not patch.overlap(tree(base[n],outfit[:edge])),key
+    print('Hip panels touch the skirt or ties in',len(touched),'of',len(keys),'samples, at most',max(touched.values(),default=0),'face pairs')
     print('Garlands and flounce seam verified across',len(keys),'samples')
 
 

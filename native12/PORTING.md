@@ -457,3 +457,9 @@ Checked 632 braid tip triangles across 220 poses with no chest intersections. Li
 - [x] With OPENBLAS_NUM_THREADS=1 the Blender overlap check found zero contacts in 144 poses per Mars model across three estimated grip placements and 422 poses per Credna model, including all 210 frames of 414MA AttackC. This is a settled-cloth approximation.
 - [x] Native package f749a56ffc3bd4cd723baddcdbdb4ee9ec21ae68409e55e832b9794fc4179bcf installed with update.py. All 1,769 files verified. Audit history/20261221T052201600172Z-BDE67CF4.zip. No IPS changes. The 2.0.6 packer uses the saved before-manifest.csv and reproduced the published ZIP byte for byte.
 - [ ] Confirm the hilt from the sword side and both ankles during live movement. For rollback remove only the added CD_004.bfres.zst override, restore the five prior files from before-update-qxtliplw/mods and restore the before- copies of latest.txt, manifest.csv and romfs.csv.
+
+### 2026-12-21 • Kalla’s hip plates at the class position
+
+Stage battle12-preview-6m_omepl follows clearance-2lfnt49z. Rebuild with [kalla_plates.py](../blendwork/battle12/README.md#kallas-hip-plates-at-the-class-position). Compare any future plate fit with CD_419a from the front, not only by inlay area. The area and mask checks passed while the plates sat 25 degrees too far back. Compare lit area at 0, 35 and -35 degrees. The class plates cross their own skirt in all 220 samples, so check_vines.py now sets limits on skirt contact instead of forbidding it.
+
+Package SHA256 d596107af994dbbf5fd9d9132708d62a99ace5eb2b140632b59e292fea83ca70, 1,769 files. The dry run against the stage’s before-manifest.csv changes CHANGES.md and CD_x07.bfres.zst only. No IPS changes, so no Set up. Not installed at the time of writing because the game was running. In-game check pending. Roll back with deliver195/native12/kalla-plates/before.

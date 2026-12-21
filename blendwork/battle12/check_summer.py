@@ -72,7 +72,9 @@ def check_mesh(before, after, plan):
             shorts = f[groups[f[:, 0]] == groups[np.flatnonzero(v == 13389)[0]]]
             rim = boundary(p, shorts)
             assert len(rim) == 22 and p[rim, 1].min() > .87
-        for attr in ('p', 'uv', 'i', 'w'):
+        # kalla_plates.py later moved the hip plates to the class position.
+        # Their faces and UVs stay, and check_vines.py covers the new fit.
+        for attr in ('uv',) if j == 7 else ('p', 'uv', 'i', 'w'):
             np.testing.assert_allclose(out[attr][new], src[attr][old], atol=1e-6, rtol=0)
     print('Original body and all surviving garment faces match. Both leg linings closed.')
 
@@ -85,11 +87,24 @@ def check_color(before, after):
         maps = {t.name: t for t in bntx(raw)['texs']}
         base = maps.pop(b'CD_x07_BC')
         pixels = B.astc_decode(B.level_blocks(base, 0), base.fmt == 0x3406)
-        return {name: t.data for name, t in maps.items()}, pixels[:, :, :3].astype('i2')
+        glow = maps.pop(b'CD_x07_EM')
+        glow = B.astc_decode(B.level_blocks(glow, 0), False)[:, :, :3].astype('i2')
+        return {name: t.data for name, t in maps.items()}, pixels[:, :, :3].astype('i2'), glow
 
-    old_maps, old = read(before)
-    new_maps, new = read(after)
+    old_maps, old, old_glow = read(before)
+    new_maps, new, new_glow = read(after)
     assert old_maps == new_maps
+    # Only the hip plates' own islands carry the restored class glow. The
+    # margin covers the compression blocks around their edges.
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import binary_dilation
+    plates = Image.new('L', (2048, 4096))
+    draw = ImageDraw.Draw(plates)
+    with np.load(after / 'CD_x07/7.0.npz') as mesh:
+        for tri in mesh['uv'][mesh['f']] * 2048:
+            draw.polygon(tri.ravel().tolist(), 1, 1)
+    near = binary_dilation(np.asarray(plates) > 0, iterations=12)
+    assert np.array_equal(old_glow[~near], new_glow[~near]), 'glow outside the hip plates'
     mat = 'CD_x07.matb.zst'
     assert (before / mat).read_bytes() == (after / mat).read_bytes()
     y, x = np.ogrid[:4096, :2048]
