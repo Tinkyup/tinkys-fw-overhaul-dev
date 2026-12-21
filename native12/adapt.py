@@ -115,6 +115,9 @@ def operands(data,alloc,x,y):
     result[0x1823b0c]=0xf941ad29
     assert data[0x184ebf4]==0xf941a929
     result[0x184ebf4]=0xf941ad29
+    # Second load from the page at 0xf7f428. pages.py converts one per page.
+    assert data[0xf7f438]==0x9125a108
+    result[0xf7f438]=0x912e6108 # add x8,x8,#0xb98
     return result
 
 def adrp(pc,op,dest):
