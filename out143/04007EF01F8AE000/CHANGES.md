@@ -15704,3 +15704,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The clear data army walk reads the unit pool from 0x224a358 in 1.2. The port moved the page but kept the old low half, so the walk read 0x224a350. This one runs when Part 3 is cleared (the bak_cdgameclear code). A wrong pointer there can skip an army list or crash. Which one happened was not established.
 - One word changes at 0x1575284 in the Mods IPS, 0xf941a929 to 0xf941ad29. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
 - native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
+
+### 2026-12-21 • Native 1.2 WIP • Clear data gear walk, first copy
+
+- Same stale low half as the previous entry, in the first of two gear walks (the bak_cdgear code). It now reads 0x224a358.
+- One word changes at 0x180adac in the Mods IPS, 0xf941a929 to 0xf941ad29. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
+- native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.

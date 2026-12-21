@@ -111,6 +111,8 @@ def operands(data,alloc,x,y):
     # above and the low half is in a separate load.
     assert data[0x1577d44]==0xf941a929
     result[0x1577d44]=0xf941ad29 # ldr x9,[x9,#0x358]
+    assert data[0x1823b0c]==0xf941a929
+    result[0x1823b0c]=0xf941ad29
     return result
 
 def adrp(pc,op,dest):
