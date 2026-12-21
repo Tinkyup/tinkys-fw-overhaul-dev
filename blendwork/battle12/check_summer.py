@@ -1,0 +1,125 @@
+"""Verify Kalla's shoulder, stocking removal and pink dye in the exported build."""
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+from kalla_silhouette import shells
+
+
+def boundary(p, f):
+    weld = np.unique(p.round(5), axis=0, return_inverse=True)[1].ravel()
+    pairs = f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    _, idx, n = np.unique(np.sort(weld[pairs], axis=1), axis=0,
+                          return_index=True, return_counts=True)
+    return pairs[idx[n == 1]]
+
+
+def check_leg(folder, poses):
+    names = json.loads((folder / 'parts.json').read_text())[0]['groups']
+    bones = list(poses['bones'])
+    mapping = np.array([bones.index(n) if n in bones else -1 for n in names])
+    for level in range(5):
+        data = dict(np.load(folder / f'0.{level}.npz'))
+        p, f = data['p'], data['f']
+        leg = (p[:, 0] < 0) & (p[:, 1] > .136) & (p[:, 1] < .710)
+        assert leg.sum() > 12
+        # Test the actual seam after decimation, including duplicate UVs.
+        assert not leg[boundary(p, f)].all(1).any(), ('open shin', level)
+        ids = mapping[data['i'][leg]]
+        w = np.zeros((len(ids), len(bones)))
+        assert not ((ids < 0) & (data['w'][leg] > 0)).any()
+        np.add.at(w, (np.arange(len(ids))[:, None], ids), data['w'][leg])
+        joints = w.max(0) > 0
+        deformed = np.einsum('ekij,nk,nj->eni', poses['M'][:, joints], w[:, joints],
+                             np.c_[p[leg], np.ones(len(ids))], optimize=True)
+        _, first, ix = np.unique(p[leg].round(5), axis=0, return_index=True,
+                                 return_inverse=True)
+        delta = deformed - deformed[:, first][:, ix.ravel()]
+        assert np.max(np.abs(delta)) < 1e-6, ('leg seam', level)
+    print('Right leg continuous at five levels across', len(poses['keys']), 'samples')
+
+
+def check_mesh(before, after, plan):
+    # Faces in the remaining dress, the leaf attachments and all the other
+    # layers should retain their positions, UVs and skinning.
+    for j in range(8):
+        src = dict(np.load(before / f'{j}.0.npz'))
+        out = dict(np.load(after / f'{j}.0.npz'))
+        p, f, v = out['p'], out['f'], out['src']
+        old, new = src['f'], f
+        if j == 0:
+            new = f[:len(old)]
+            neck, leg, shoulder, side = np.split(f[len(old):], [52, 618, 666])
+            assert np.array_equal(p[side], plan['side_p'][plan['side_f']])
+            assert len(side) == 108
+            rim = boundary(p, f)
+            x, y, _ = p[rim[np.isin(rim, side).all(1)]].mean(1).T
+            assert not ((y > 1.01) & (y < 1.125) & (x < -.045)).any(), 'open flank'
+            assert np.array_equal(v[neck], plan['neck'])
+            assert np.array_equal(p[leg], plan['p'][plan['f']])
+            assert np.array_equal(p[shoulder], plan['shoulder_p'][plan['shoulder_f']])
+            assert not np.any(np.isin(v[rim], plan['neck']))
+            assert p[rim][((p[rim][:, :, 0] > 0) & (p[rim][:, :, 2] > .045)).all(1), :, 1].max() < 1.25
+        if j == 1:
+            assert not np.isin(v, plan['cut']).any()
+            old = old[~np.isin(src['src'][old], plan['cut']).any(1)]
+            lining = (v[f] == 23129).any(1) & (p[f, 0].mean(1) < 0)
+            assert lining.sum() == 12
+            new = f[~lining]
+            groups = shells(p, f)
+            shorts = f[groups[f[:, 0]] == groups[np.flatnonzero(v == 13389)[0]]]
+            rim = boundary(p, shorts)
+            assert len(rim) == 22 and p[rim, 1].min() > .87
+        for attr in ('p', 'uv', 'i', 'w'):
+            np.testing.assert_allclose(out[attr][new], src[attr][old], atol=1e-6, rtol=0)
+    print('Original body and all surviving garment faces match. Both leg linings closed.')
+
+
+def check_color(before, after):
+    from battle_fit12 import B, bntx, decode
+
+    def read(folder):
+        raw = decode((folder / 'CD_x07.bfres.zst').read_bytes())
+        maps = {t.name: t for t in bntx(raw)['texs']}
+        base = maps.pop(b'CD_x07_BC')
+        pixels = B.astc_decode(B.level_blocks(base, 0), base.fmt == 0x3406)
+        return {name: t.data for name, t in maps.items()}, pixels[:, :, :3].astype('i2')
+
+    old_maps, old = read(before)
+    new_maps, new = read(after)
+    assert old_maps == new_maps
+    mat = 'CD_x07.matb.zst'
+    assert (before / mat).read_bytes() == (after / mat).read_bytes()
+    y, x = np.ogrid[:4096, :2048]
+    train = (y >= 1590) & (y < 2048) & (x < 1290)
+    assert np.array_equal(old[train], new[train])
+
+    def magenta(rgb):
+        r, g, b = rgb.transpose(2, 0, 1)
+        return (r > g + 40) & (b > g + 16) & (g < .59 * r) & ~train
+
+    r, g, b = old.transpose(2, 0, 1)
+    tips = train & (y > 1970) & (r > 250) & (b > g + 25)
+    pink = np.median(old[tips], axis=0)
+    was = magenta(old)
+    assert was.sum() > 200000 and not magenta(new).any()
+    for name, area in {
+        'fringe': (y > 458) & (y < 747) & (x < 313),
+        'bodice': (x > 1800) & (y > 510) & (y < 745),
+        'clasp': (x < 416) & (y > 3140),
+        'straps': (y > 850) & (y < 1100),
+    }.items():
+        assert (was & area).sum() > 5000
+        rgb = np.median(new[was & area], axis=0)
+        assert np.max(np.abs(rgb - pink)) <= 4, (name, rgb, pink)
+        print(name, rgb, 'train', pink)
+
+
+if __name__ == '__main__':
+    before, after, data, motion = map(Path, sys.argv[1:])
+    with np.load(data) as plan, np.load(motion) as poses:
+        check_mesh(before / 'CD_x07', after / 'CD_x07', plan)
+        check_leg(after / 'CD_x07', poses)
+    check_color(before, after)

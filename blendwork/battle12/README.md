@@ -264,6 +264,45 @@ python3 -B native12/battle_fit12.py --kalla --atlas
 PYTHONPATH=native12 python3 -B "$S/kalla_palette.py" --check "$C/before" "$B"
 ```
 
+### Kalla’s bare shoulder and leg
+
+The same edit removes both faces of the fabric at her right waist
+(UV islands 4717 and 20214). Mirror the skin from the left flank and
+keep its upper edge inside the bodice. The gold outline stays open.
+
+Start from the studio colors in e69343e1. The pre-edit scene, exports,
+compressed game files and manifests are under
+`deliver195/native12/kalla-bare/before`. Keep that backup intact.
+The body uses the exposed side of CD_419a to rebuild the missing skin.
+The new leg shares the original ankle ring. UV cuts stay on the face
+corners so lower detail levels keep a continuous shin. Both shorts
+openings have a lining. The remaining pink comes from the train tips.
+
+```sh
+S=blendwork/battle12
+B=deliver195/native12/battle12
+C=deliver195/native12/kalla-bare
+M="$B/credna-review/kmotion2.npz"
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+python3 -B "$S/kalla_summer.py" --source "$C/before/CD_x07" "$C/fit.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_summer.py" -- "$C/before/Kalla.blend" "$C/fit.npz" "$C/Kalla.blend"
+```
+
+Review the result and update the packed Kalla.blend before exporting.
+Keep the six unchanged outfit meshes from the previous export. Check
+the retained faces, the seam in motion and the decoded colors.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/export_game.py" -- "$C/export" --kalla
+cmp "$C/before/CD_x07/Kalla_EM.png" "$C/export/CD_x07/Kalla_EM.png"
+cp "$C/export/CD_x07"/{0,1}.*.npz "$C/export/CD_x07/"{Kalla_BC.png,Kalla_Base.png,parts.json} "$B/CD_x07/"
+python3 -B native12/battle_fit12.py --kalla --atlas
+python3 -B "$S/check_summer.py" "$C/before" "$B" "$C/fit.npz" "$M"
+```
+
+Repeat check_silhouette.py, check_back.py and check_vines.py with the
+motion samples above. Validate the remaining cloth motion in game.
+
 ## Game integration
 
 These packed scenes supply the native 1.2 meshes and emission masks.
