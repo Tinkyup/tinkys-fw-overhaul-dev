@@ -6,6 +6,7 @@ import sys
 import numpy as np
 
 from kalla_silhouette import shells
+from kalla_waist import HEM, dress_parts
 
 
 def boundary(p, f):
@@ -44,9 +45,10 @@ def check_leg(folder, poses):
 def check_mesh(before, after, plan):
     # Faces in the remaining dress, the leaf attachments and all the other
     # layers should retain their positions, UVs and skinning.
-    for j in range(8):
+    # kalla_waist.py removed the middle skirt (5) and rebuilt the garlands (6).
+    for j in (0, 1, 2, 3, 4, 7):
         src = dict(np.load(before / f'{j}.0.npz'))
-        out = dict(np.load(after / f'{j}.0.npz'))
+        out = dict(np.load(after / f'{6 if j == 7 else j}.0.npz'))
         p, f, v = out['p'], out['f'], out['src']
         old, new = src['f'], f
         if j == 0:
@@ -67,15 +69,26 @@ def check_mesh(before, after, plan):
             old = old[~np.isin(src['src'][old], plan['cut']).any(1)]
             lining = (v[f] == 23129).any(1) & (p[f, 0].mean(1) < 0)
             assert lining.sum() == 12
-            new = f[~lining]
+            train, flounce, pleats, pink = dress_parts(src['p'], src['f'], src['uv'][src['f']]*2048)
+            stays = ~np.isin(src['src'][src['f']], plan['cut']).any(1) & ~flounce & ~pink
+            old = src['f'][stays]
+            # The pleat lining and hem follow the surviving faces.
+            new = f[~lining][:len(old)]
+            assert len(f)-lining.sum()-len(old) == pleats.sum()+2*HEM
             groups = shells(p, f)
             shorts = f[groups[f[:, 0]] == groups[np.flatnonzero(v == 13389)[0]]]
             rim = boundary(p, shorts)
             assert len(rim) == 22 and p[rim, 1].min() > .87
         # kalla_plates.py later moved the hip plates to the class position.
-        # Their faces and UVs stay, and check_vines.py covers the new fit.
+        # Their faces and UVs stay, and check_waist.py covers the new fit.
         for attr in ('uv',) if j == 7 else ('p', 'uv', 'i', 'w'):
-            np.testing.assert_allclose(out[attr][new], src[attr][old], atol=1e-6, rtol=0)
+            a, b = out[attr][new], src[attr][old]
+            if j == 1 and attr == 'p':
+                # The top of the train is wider since kalla_waist.py.
+                same = (b[:, :, 1].max(1) < .58) | ~train[stays]
+                assert abs(a - b).max() < .035
+                a, b = a[same], b[same]
+            np.testing.assert_allclose(a, b, atol=1e-6, rtol=0)
     print('Original body and all surviving garment faces match. Both leg linings closed.')
 
 
@@ -100,7 +113,7 @@ def check_color(before, after):
     from scipy.ndimage import binary_dilation
     plates = Image.new('L', (2048, 4096))
     draw = ImageDraw.Draw(plates)
-    with np.load(after / 'CD_x07/7.0.npz') as mesh:
+    with np.load(after / 'CD_x07/6.0.npz') as mesh:
         for tri in mesh['uv'][mesh['f']] * 2048:
             draw.polygon(tri.ravel().tolist(), 1, 1)
     near = binary_dilation(np.asarray(plates) > 0, iterations=12)

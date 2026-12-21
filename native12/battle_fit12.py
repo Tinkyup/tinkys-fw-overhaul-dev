@@ -305,7 +305,7 @@ class Layout:
         return bytes(d)
 
 # Each list groups Blender pieces into one compatible native draw call.
-groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5,6,7]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
+groups={'x04':{0:[0,2],1:[1,3,4]},'x07':{0:[0,3],1:[1,2,4,5,6]},'x06':{0:[0],1:[1],2:[2,4],3:[3]}}
 def combine(k,layout,root):
     d=layout.d
     parts=json.loads((root/'parts.json').read_text())
@@ -317,9 +317,9 @@ def combine(k,layout,root):
     if k=='x04':
         assert len(parts)==6 and parts[5]['source']=='004' and parts[5]['shape']==3
     if k=='x07':
-        assert parts[6]['object']=='Kalla • Leaf garlands'
-        assert parts[6]['source']=='007' and parts[6]['shape']==1
-        assert parts[7]['object']=='Kalla • Apsaras hip jewels' and parts[7]['source']=='419a'
+        assert parts[5]['object']=='Kalla • Leaf garlands'
+        assert parts[5]['source']=='007' and parts[5]['shape']==1
+        assert parts[6]['object']=='Kalla • Apsaras hip jewels' and parts[6]['source']=='419a'
     main_count=len(parts)-(k=='x04')
     assert sorted(sum(selected.values(),[]))==list(range(main_count))
     def encode(j,lod,stride,count,attrs,shadow):
@@ -537,7 +537,7 @@ def check_mask(k,d):
     if k=='x07':
         # Overall coverage cannot detect an entire removed ornament. Check
         # each of the five class inlays per hip on the exported face centers.
-        with np.load(folder/'CD_x07/7.0.npz') as hips:
+        with np.load(folder/'CD_x07/6.0.npz') as hips:
             src=hips['src'][hips['f'][:1044]]
             _,p,u,_,_=B.bfres_shapes(donor)[1]
             assert np.allclose(hips['uv'][hips['f'][:1044]],u[src])
@@ -650,7 +650,7 @@ def check(k,rows):
                     uv=x['uv']
                     if 'base' not in parts[part]['material']:
                         if k=='x04':uv[:,0]=(uv[:,0]+(part==4))/2
-                        uv[:,1]=(uv[:,1]+(part==3 if k=='x04' else part==4 or (k=='x07' and part==6)))/2
+                        uv[:,1]=(uv[:,1]+(part==3 if k=='x04' else part==4 or (k=='x07' and part==5)))/2
                     assert np.array_equal(u[r],uv.astype('<f2'))
                     face+=len(x['f'])
                     pos+=n
@@ -681,7 +681,7 @@ def check(k,rows):
             assert np.array_equal(x['p'],shapes[3][1][x['src']])
             assert np.array_equal(x['src'][x['f']],original[3][3])
         total+=len(shapes[3][3])
-    assert total=={'x04':35323,'x07':44241,'x06':29432}[k]
+    assert total=={'x04':35323,'x07':39378,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:

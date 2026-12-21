@@ -16,7 +16,7 @@ def verify(root, motion, source):
     parts=json.loads((root/'parts.json').read_text())
     with np.load(motion,allow_pickle=False) as poses:
         matrices,keys,bones=poses['M'],poses['keys'],list(poses['bones'])
-    assert len(parts)==8 and keys[0]=='bind'
+    assert len(parts)==7 and keys[0]=='bind'
     points=[]
     faces=[]
     tags=[]

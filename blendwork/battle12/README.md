@@ -14,7 +14,7 @@ and Credna before the December 20 fitting pass.
 
 ## Inspect a fit
 
-- The **Battle** collection has eight meshes on Kalla, six on Mars and five on Credna.
+- The **Battle** collection has seven meshes on Kalla, six on Mars and five on Credna.
   Reveal the armature
   in the Outliner to pose them. Kalla’s **Rear ribbon and gold drops** and
   Mars’s **Full-length coat** can each be selected independently.
@@ -69,6 +69,10 @@ and approximated class cloth where captures are missing.
   anchored to the upper spine. Check the hammer against the lower robe.
 
 ### Kalla’s leaf garlands and hip ornaments
+
+This section and the passes below it describe earlier scenes. The last pass
+removed the middle skirt and replaced the garlands. check_vines.py applies
+only to scenes before it and is kept in Git at 6096baef.
 
 The **Leaf garlands** mesh combines the asymmetric Apsaras pattern with
 Kalla’s own green vines. The top band connects ten stems below the right
@@ -327,6 +331,31 @@ Update the packed scene, export to a scratch directory and copy only
 `7.*.npz` and Kalla_EM.png into the build folder. Then run
 `battle_fit12.py --kalla --atlas` and the five checks. check_vines.py
 allows brief skirt contact in the bow clips, below the class outfit’s own.
+
+### Kalla’s waist without the middle skirt
+
+This pass follows the hip plates. It removes the mint flounce, the pink
+scallops under the gold pleats and the teal middle skirt. It lines the
+pleats, widens the top of the train around the hips and hangs a mirrored
+garland from the waistband on each side. The scene from adb5b2c4 and its
+export are in `deliver195/native12/kalla-skirt/before`. Restore both to
+bring the layers back.
+
+```sh
+S=blendwork/battle12
+B=deliver195/native12/battle12
+C=deliver195/native12/kalla-skirt
+M="$B/credna-review/kmotion2.npz"
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_waist.py" -- "$C/before/Kalla.blend" "$M" "$C/Kalla.blend"
+```
+
+Update the packed scene, export with `--kalla` and copy every part and
+parts.json into the build folder. Remove the old `7.*.npz`. The three
+textures do not change. Then run `battle_fit12.py --kalla --atlas`,
+check_waist.py, check_silhouette.py, check_back.py, check_summer.py and
+check_braid_tips.py. Set `HUNG` in prepare.py and the triangle total in
+battle_fit12.py if the mesh changes.
 
 ## Game integration
 

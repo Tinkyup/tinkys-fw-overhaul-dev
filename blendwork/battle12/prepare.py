@@ -17,6 +17,8 @@ FITS = {
     "Mars": ("CD_x04", "CD_420a", "CD_004", "W1_020", 26612, 35323, 184),
     "Credna": ("CD_x06", "CD_414a", "CD_006", "W3_020", 25559, 29432, 160),
 }
+# Vertices and triangles once kalla_waist.py has removed the middle skirt.
+HUNG = (26596, 39378)
 WEAPON = "Equipment • fitted preview"
 COLORS = {
     "Kalla": (.0724, .4107, .179),
@@ -186,8 +188,11 @@ def verify(name, path):
     rig, = [o for o in coll.objects if o.type == "ARMATURE"]
     assert len(rig.data.bones) == bones
     meshes = [o for o in coll.objects if o.type == "MESH"]
-    assert len(meshes) == {"Kalla": 8, "Mars": 6, "Credna": 5}[name]
+    hung = any(o.get("fw_waist_garlands") for o in meshes)
+    assert len(meshes) == {"Kalla": 7 if hung else 8, "Mars": 6, "Credna": 5}[name]
     assert len(bpy.data.meshes) == len(meshes) + 1
+    if hung:
+        vertices, triangles = HUNG
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles
@@ -205,10 +210,17 @@ def verify(name, path):
             assert abs(sum(g.weight for g in v.groups) - 1) < 1e-5, (obj.name, v.index)
     if name == "Kalla":
         assert len(coll.objects["Kalla • Rear ribbon and gold drops"].data.polygons) == 1512
-        assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 926
+        # kalla_waist.py removes the middle skirt and hangs the garlands
+        # from the waistband. Earlier scenes keep the layer and 32 leaves.
+        dress = coll.objects["Kalla • CD_419a_Dress"]
+        hung = bool(dress.get("fw_waist_garlands"))
+        assert hung != ("Kalla • Apsaras middle skirt" in coll.objects)
+        if not hung:
+            assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 926
         leaves = coll.objects["Kalla • Leaf garlands"]
-        assert leaves["leaf_count"] == 32 and len(leaves.data.polygons) == 7746
-        assert leaves["fitted_to"] == "Kalla • Apsaras middle skirt"
+        assert leaves["leaf_count"] == (22 if hung else 32)
+        assert hung or len(leaves.data.polygons) == 7746
+        assert leaves["fitted_to"] == ("Kalla • CD_419a_Dress" if hung else "Kalla • Apsaras middle skirt")
         assert leaves["source_asset"] == "CD_007" and leaves["source_shape"] == 1
         assert leaves.active_material == coll.objects["Kalla • Original • CD_007_Dress"].active_material
         hip = coll.objects["Kalla • Apsaras hip jewels"]

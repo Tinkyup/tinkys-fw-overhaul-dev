@@ -16,7 +16,7 @@ def verify(root, motion, source, bands):
     assert keys[0]=='bind' and all('AttackSC_'+j in keys for j in ('138','144','198'))
     z=dict(np.load(source,allow_pickle=False))
     parts=json.loads((root/'parts.json').read_text())
-    assert len(parts)==8
+    assert len(parts)==7
     points=[]
     faces=[]
     offset=0
@@ -35,7 +35,12 @@ def verify(root, motion, source, bands):
             assert not z['remove'][src].any()
             train=z['train'][src]
             assert train.sum()==2558 and train[f[:,0]].sum()==3307
-            assert np.array_equal(p[train],z['stock'][src[train]])
+            # kalla_waist.py widens the narrow top around the hips. The
+            # petals below keep the class shape.
+            stock=z['stock'][src[train]]
+            petal=stock[:,1]<.58
+            assert petal.sum()>1500 and np.array_equal(p[train][petal],stock[petal])
+            assert abs(p[train]-stock).max()<.035
         if j==4:
             # Separate only the original leaf fans and pendant from the cuffs.
             idx={s:i for i,s in enumerate(src)}

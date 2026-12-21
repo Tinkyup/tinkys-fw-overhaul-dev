@@ -469,3 +469,9 @@ Package SHA256 d596107af994dbbf5fd9d9132708d62a99ace5eb2b140632b59e292fea83ca70,
 Stage credna-train-0gx4n65x follows battle12-preview-6m_omepl. Rebuild with clearance.py --restage. Do not weight the train to the shins above the knee. The boot test alone passed while the train hung off the hips, so test_clearance.py now also compares the hip layers with the original robe. It allows brief boot contact in the hammer attack only.
 
 Update an install of clearance-2lfnt49z with battle12-preview-6m_omepl/before-manifest.csv. Together with Kalla’s plates the update changes CHANGES.md, CD_414a, CD_x06 and CD_x07. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/credna-train/before.
+
+### 2026-12-21 • Kalla’s waist without the middle skirt
+
+Stage battle12-preview-ym2m2y8l follows credna-train-0gx4n65x. Rebuild with [kalla_waist.py](../blendwork/battle12/README.md#kallas-waist-without-the-middle-skirt). CD_x07 now has seven Blender parts. The garlands are part 5 and the hip plates part 6. The hidden lining of the train still crosses the hips, so check_waist.py tests for hip skin outside the cloth instead of any contact.
+
+The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending, mainly the train top and garlands in the bow attacks. Roll back with deliver195/native12/kalla-skirt/before.
