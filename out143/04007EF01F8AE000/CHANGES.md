@@ -15710,3 +15710,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Same stale low half as the previous entry, in the first of two gear walks (the bak_cdgear code). It now reads 0x224a358.
 - One word changes at 0x180adac in the Mods IPS, 0xf941a929 to 0xf941ad29. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
 - native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
+
+### 2026-12-21 • Native 1.2 WIP • Clear data gear walk, second copy
+
+- Same stale low half, in the second gear walk. It now reads 0x224a358.
+- One word changes at 0x1838b54 in the Mods IPS, 0xf941a929 to 0xf941ad29. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
+- native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.

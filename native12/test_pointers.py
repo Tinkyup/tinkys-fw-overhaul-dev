@@ -168,7 +168,7 @@ def test():
     return wrong,unproven
 
 # Sites still waiting for their own fix.
-KNOWN={0x1838b54,0xf7e818,0x31822c,0x1933bb8}
+KNOWN={0xf7e818,0x31822c,0x1933bb8}
 if __name__=='__main__':
     wrong,unproven=test()
     if '--list' in sys.argv:
