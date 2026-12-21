@@ -118,6 +118,9 @@ def operands(data,alloc,x,y):
     # Second load from the page at 0xf7f428. pages.py converts one per page.
     assert data[0xf7f438]==0x9125a108
     result[0xf7f438]=0x912e6108 # add x8,x8,#0xb98
+    # Displaced load replayed in the aura hook. Its page comes from the game.
+    assert data[0x31822c]==0x91259294 and y[0x10af984//4]==0x91289e94
+    result[0x31822c]=0x91289e94 # add x20,x20,#0xa27
     return result
 
 def adrp(pc,op,dest):

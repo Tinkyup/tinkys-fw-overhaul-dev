@@ -15722,3 +15722,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The army match hook in command battles walked the vector at 0x2296968. The request list is at 0x2296b98 in 1.2. The map part of army matching uses other code and was already right.
 - One word changes at 0xf7e818 in the Mods IPS, 0x9125a108 to 0x912e6108. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
 - native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
+
+### 2026-12-21 • Native 1.2 WIP • Accessory color material
+
+- The aura hook repeats the instruction it replaces, and it still repeated the old one. The three color calls after it named Negotiation_SP_Scouting_Yan_m01 instead of Mat_Acc. It now matches the 1.2 instruction.
+- One word changes at 0x31822c in the Mods IPS, 0x91259294 to 0x91289e94. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
+- native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
