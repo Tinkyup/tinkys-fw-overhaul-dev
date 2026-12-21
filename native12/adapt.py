@@ -107,6 +107,10 @@ def operands(data,alloc,x,y):
         if page(p,w)==0x22b3000:result[p]=adrp(alloc[p],w,0x22f4000)
         if p in (0x1576c70,0x18228b8,0x184ebe8):result[p]=adrp(alloc[p],w,0x224a000)
         if p==0x1874854:result[p]=adrp(alloc[p],w,0x2259000)
+    # The unit pool pointer moved from 0x220a350 to 0x224a358. Its page is set
+    # above and the low half is in a separate load.
+    assert data[0x1577d44]==0xf941a929
+    result[0x1577d44]=0xf941ad29 # ldr x9,[x9,#0x358]
     return result
 
 def adrp(pc,op,dest):
