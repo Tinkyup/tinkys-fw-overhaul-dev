@@ -379,17 +379,19 @@ That step also gives the trim its metal in the MU sheet. Then run
 `kalla_design.py --check "$C/before" deliver195/native12/battle12` and the
 checks of the previous section.
 
-## Kalla train bell (not yet applied to the packed scene)
+## Kalla second string of leaves (not yet applied to the packed scene)
 
-`kalla_puff.py` moves the feathered train outward by height only: nothing at
-the waist seam, most at 0.64 m, nothing at the petal tips. The ribbon, hip
-jewels, garlands and pleat hems on or outside the train ride with it. Counts,
-UVs, weights and `fw_vertex` do not change. Previewed at 45 mm and 80 mm in a
-cloud session on 2026-12-21, in the rest pose only. Not run against
-kmotion2.npz and not built for the game.
+`kalla_tier.py` copies each garland's two vines and eleven leaves and lets
+the copy down from the same clasps, 95 mm at the side, so the leaves cover
+the step between the pleats and the train. Skin comes from the dress face
+behind each point. `prepare.py` accepts the new totals (`TIERED`) and 44
+leaves once the garland carries `fw_second_string`. Previewed in a cloud
+session on 2026-12-21, in the rest pose only. Not run against kmotion2.npz
+and not built for the game. Set the triangle total in battle_fit12.py to
+44754 when it is applied.
 
 ```sh
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_puff.py -- before/Kalla.blend Kalla.blend 80
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_tier.py -- before/Kalla.blend Kalla.blend 95
 ```
 
 Then export with `--kalla`, run `battle_fit12.py --kalla --atlas` and the

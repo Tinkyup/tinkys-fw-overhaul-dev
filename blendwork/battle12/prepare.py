@@ -19,6 +19,8 @@ FITS = {
 }
 # Vertices and triangles once kalla_waist.py has removed the middle skirt.
 HUNG = (26596, 39378)
+# The same once kalla_tier.py has hung the second string of leaves.
+TIERED = (29336, 44754)
 WEAPON = "Equipment • fitted preview"
 COLORS = {
     "Kalla": (.0724, .4107, .179),
@@ -193,6 +195,9 @@ def verify(name, path):
     assert len(bpy.data.meshes) == len(meshes) + 1
     if hung:
         vertices, triangles = HUNG
+    tiered = any(o.get("fw_second_string") for o in meshes)
+    if tiered:
+        vertices, triangles = TIERED
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles
@@ -218,7 +223,7 @@ def verify(name, path):
         if not hung:
             assert len(coll.objects["Kalla • Apsaras middle skirt"].data.polygons) == 926
         leaves = coll.objects["Kalla • Leaf garlands"]
-        assert leaves["leaf_count"] == (22 if hung else 32)
+        assert leaves["leaf_count"] == (44 if leaves.get("fw_second_string") else 22 if hung else 32)
         assert hung or len(leaves.data.polygons) == 7746
         assert leaves["fitted_to"] == ("Kalla • CD_419a_Dress" if hung else "Kalla • Apsaras middle skirt")
         assert leaves["source_asset"] == "CD_007" and leaves["source_shape"] == 1
