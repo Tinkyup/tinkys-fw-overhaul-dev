@@ -678,7 +678,7 @@ def check(k,rows):
             assert np.array_equal(x['p'],shapes[3][1][x['src']])
             assert np.array_equal(x['src'][x['f']],original[3][3])
         total+=len(shapes[3][3])
-    assert total=={'x04':35323,'x07':45299,'x06':29432}[k]
+    assert total=={'x04':35323,'x07':44639,'x06':29432}[k]
     family,weapon={'x04':('420MA','W1'),'x06':('414MA','W3'),'x07':('418FA','W4')}[k]
     count=0
     for clip in ['IdleLoop','IdleStart','AttackC' if k!='x07' else 'AttackS1']:

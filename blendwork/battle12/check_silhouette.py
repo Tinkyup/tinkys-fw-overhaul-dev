@@ -46,28 +46,26 @@ def verify(root, motion, source, bands):
             f=f[~which[f[:,0]]]
             fan=v[:,seq]
             arm=np.load(bands)
-            cord=[]
-            for tag in (1408,1245,1075,2513,2659,3113):
-                key=str(tag)
-                ids=arm['ids'+key]
-                strand=np.isin(src,ids)
-                take=strand[f].any(1)
-                cord.append(f[take])
-                # The inner ends tuck into the dress.
-                # Blender may reorder faces and rotate the starting corner.
-                def oriented(face):
-                    return sorted(tuple(np.roll(t,-np.argmin(t))) for t in face)
-                assert oriented(src[cord[-1]])==oriented(arm['tri'+key])
-                seq=np.array([idx[s] for s in ids])
-                assert np.allclose(p[seq],arm['p'+key],rtol=0,atol=1e-6)
+            # The retired six tubes provide vertex-color references only.
+            pool=np.concatenate([arm['ids'+str(k)] for k in (1408,1245,1075,2513,2659,3113)])
+            assert set(src)&set(pool)==set(pool[:132])
+            vines=[]
+            for first in (0,66):
+                mask=np.isin(src,pool[first:first+66])
+                take=mask[f].any(1)
+                assert mask[f[take]].all() and take.sum()==128
+                vines.append(f[take])
                 f=f[~take]
-
-            for tag in ('1408','1245','1075','2513','2659','3113'):
-                path=arm['p'+tag]
-                assert path[:,2].min()<-.05 and path[:,2].max()>.067
+            for end,seat in [(10697,19860),(10724,19770)]:
+                assert np.allclose(v[:,idx[end]],v[:,idx[seat]],rtol=0,atol=1.e-6)
+            rear=np.load(Path(bands).parent.parent/'backfit/back.npz')
+            trim=np.isin(src,rear['src'])
+            f=f[~trim[f[:,0]]]
             coils=np.array([idx[s] for s in arm['coil']])
             assert np.allclose(p[coils],arm['arm_p'],rtol=0,atol=1e-6)
-            straps=v
+            wraps=f[np.isin(f[:,0],coils)]
+            other=f[~np.isin(f[:,0],coils)]+offset
+            spiral=v
         points.append(v)
         faces.append(f+offset)
         offset+=len(p)
@@ -75,22 +73,21 @@ def verify(root, motion, source, bands):
     leaf=ff[z['leaf'][ff[:,0]]]
     clasp=ff[z['clasp'][ff[:,0]]]
     rest=np.vstack(faces)
-    dress=faces[1]
+    outside=np.vstack([t for i,t in enumerate(faces) if i!=4]+[other])
     for n,k in enumerate(keys):
         q=fan[n]
         assert tree(q,leaf).overlap(tree(q,clasp)),(k,'loose fan')
         pos=np.vstack([p[n] for p in points])
         body=tree(pos,rest)
-        cloth=tree(pos,dress)
         fronds=tree(q,leaf)
-        checks=[]
-        for faceset in cord:
-            band=tree(straps[n],faceset)
-            assert cloth.overlap(band) and fronds.overlap(band),(k,'detached band')
-            assert not any(t.overlap(band) for t in checks),(k,'crossed bands')
-            checks.append(band)
+        outer=tree(pos,outside)
+        for faceset in vines:
+            stem=tree(spiral[n],faceset)
+            assert stem.overlap(tree(spiral[n],wraps)) and stem.overlap(fronds),(k,'loose stem')
+            assert not stem.overlap(outer),(k,'stem contacts outfit')
+            assert not stem.overlap(tree(q,ff[~z['leaf'][ff[:,0]]])),(k,'stem contacts necklace')
         assert not tree(q,ff).overlap(body),(k,'contact with outfit')
-    print('Six bands seated and separated, necklace and fronds clear, clasp attached across',len(keys),'samples')
+    print('Both arm vines connected to original coils and leaves, back mounts secure, necklace clear across',len(keys),'samples')
 
 
 if __name__=='__main__':

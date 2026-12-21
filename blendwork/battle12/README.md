@@ -147,8 +147,8 @@ python3 -B native12/battle_fit12.py --kalla --atlas
 The personal necklace and fan share the back clasp. The Apsaras palette
 lacks the original cloak pivots. Check the four exported influences on
 each leaf and test against the whole skirt in AttackSC 138, 144 and 198.
-Use all 2,558 class train vertices and keep the two front hearts and one
-rear heart with their jade drops. The teal ruffle gets the class gold hem. Both waist ties and the
+Use all 2,558 class train vertices. The final train pass moves the
+heart to the waist clasp. The teal ruffle gets the class gold hem. Both waist ties and the
 mint fabric behind the garlands stay plain. Check for residual glow on
 the ties and retain all ten hip inlays after texture compression.
 
@@ -215,13 +215,24 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kall
 
 Heart.blend corresponds to 1d960ac9, with both close-set garlands,
 32 leaves, a uniform class train and one rose on the gold waist clasp.
-The six purple cords use the original CD_007 mesh fitted to the battle
-body. Their returns follow the backs of the upper arms. Both green
-spirals retain their personal positions and weights. The battle rig
-lacks the personal leaf chains, so the fans follow its shoulder and
-twist joints. Test both arms with the leaves hidden as well as visible.
-Check the fitted scene with the motion, back and vine tests above before
-replacing the project scene. Check bow draw and recovery again in game.
+The last command produces the intermediate six-cord scene at de4ccda0.
+For the current fit, start with that scene and its export. Local backups
+are in petalseat. Rebuild from the project root.
+
+```sh
+S=blendwork/battle12
+D=deliver195/native12/petalseat
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_seat.py" -- "$D/before.blend" "$D/before-x07" "$D/tie.npz" "$D/Kalla.blend"
+```
+
+This pass removes all six purple cords. It mounts the original shoulder
+leaves to the scrolls on the back of the bodice and extends each CD_007
+arm vine from its existing tip to the underside of the corresponding fan.
+The original spirals keep their personal positions and weights. The
+battle skeleton lacks the personal leaf chains, so the tips follow the
+upper arms and twist joints. Compare the result, update Kalla.blend and
+run the export, silhouette, back and garland checks above. The motion
+tests use estimated cloth. Verify hair, draw and recovery in game.
 
 ## Game integration
 

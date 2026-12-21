@@ -39,6 +39,12 @@ def verify(root, motion, source):
             assert np.array_equal(f[added[f[:,0]]],seq[z['f']])
             assert np.allclose(p[seq],z['p'],rtol=0,atol=1e-6)
             f=f[~added[f[:,0]]]
+            # Identify original fan faces at the two new scroll seams.
+            rootpos=np.array([p[lookup[10697]],p[lookup[10724]]])
+            near=(np.linalg.norm(p[:,None]-rootpos,axis=2).min(1)<.047)
+            fan=np.isin(src,np.load(Path(source).parent.parent/'trainfit/shape.npz')['src'])
+            seams=set(offset+np.flatnonzero(near & fan))
+
             back=v[:,seq]
         points.append(v)
         faces.append(f+offset)
@@ -58,6 +64,7 @@ def verify(root, motion, source):
     joints.extend((a,1414) for a in [1688,1872,2013,2261])
     joints.extend((a,7534) for a in [7547,7859,8124,8361])
     split={s:ff[np.isin(groups,s)] for pair in joints for s in (pair[:1],pair[1:])}
+    mounted=set()
     for n,key in enumerate(keys):
         q=back[n]
         pieces={s:tree(q,f) for s,f in split.items()}
@@ -65,10 +72,17 @@ def verify(root, motion, source):
             assert pieces[pair[:1]].overlap(pieces[pair[1:]]),(key,'unseated',pair)
         outfit=tree(np.vstack([p[n] for p in points]),rest)
         hits=tree(q,ff).overlap(outfit)
+        fan_hits=[(a,b) for a,b in hits if tags[b]==4]
+        for a,b in fan_hits:
+            assert groups[a] in (1324,1408,1414,1688,1872,2013,2261,2513,3018,3916,5624,6445,7534), (key,groups[a])
+            assert seams.intersection(rest[b]),(key,'contact beyond upper seam',groups[a])
+            mounted.add(int(groups[a]))
+        hits=[(a,b) for a,b in hits if tags[b]!=4]
         assert {(groups[a],tags[b]) for a,b in hits}=={(1408,1),(2513,1),(4542,1)},(key,'attachment')
         for a,b in hits:
             assert z['p'][ff[a],1].max()<1.235,(key,'outside seam',groups[a])
-    print(len(joints),'mounted joints, three bodice anchors, no other contacts across',len(keys),'poses')
+    print('Shoulder seam contacts',sorted(mounted))
+    print(len(joints),'mounted joints, three bodice anchors, checked against outfit across',len(keys),'poses')
 
 
 if __name__=='__main__':
