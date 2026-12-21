@@ -41,7 +41,7 @@ test_pointers.py now checks every consumer of each page, compares replayed instr
 | Where | What was found | How checked |
 |---|---|---|
 | `FacilityScene.bin` against native `FacilityScene_P2.bin`, sheet 施設_キャラ反応 | Four reactions exist in both with different expressions: Jura (mod ニコ, native 喜び), Smyrnos (期待, None), Aurora (喜び, None), Anna (喜び, None) | Row comparison. Which one the game uses was not traced |
-| Fields with no typed proof | 1,195 field words could not be tied to a known object by the tracer. They were filtered by whether the same offset moves in stock 1.2 code, and only the candidates that raised were read. The rest are not individually proven | Register tracing plus stock shift counts |
+| Fields with no typed proof | 1,195 field words could not be tied to a known object by the tracer. All are graded now, see [Smaller field reads](#smaller-field-reads) | Register tracing plus stock shift counts, then a second pass per struct and offset |
 
 ## Checked, fine
 
@@ -63,6 +63,21 @@ test_pointers.py now checks every consumer of each page, compares replayed instr
 | Skill IDs above 4095 | Highest is 4310. `check_recruits.py` passes on 4,663 native sites and 132 expanded masks |
 
 Four voice line labels in `LG_1_M12` (Cle and Mys, `_003` and `_004`) are missing from the mod's text in every language. They exist in the base game too, so this is older than 1.2 and is not a pointer problem.
+
+## Smaller field reads
+
+Second pass over the 1,195 words, grouped by object and offset (482 groups) and compared with stock 1.2 code. One row per read is in [small-reads-2026-12-21.csv](small-reads-2026-12-21.csv).
+
+| Grade | Reads |
+|---|---|
+| Right for 1.2 | 1,177 |
+| Wrong | 5, all listed above (rows 1 to 5) and fixed |
+| Cannot be proven | 13 |
+
+- Of the 1,177, 489 are low halves of global addresses, 456 struct fields, 56 stack slots and 25 table columns. 110 are strings and hash data that the first pass read as instructions. The rest is mod data, string bytes and one word of unreachable code.
+- The 13 are in two code bodies, from 0xea2e74 (12) and 0x168bb24 (1). No branch or pointer to them was found in either build, so nothing shows which object they use. Following every patched word from the game's code also does not reach them. They do nothing as long as that holds. 1.2 addresses: 0xea6298, 0xeb57b4, 0xecfb4c, 0xecfb58, 0xecfe88, 0xecfe94, 0xed4a78, 0xec3998, 0xed9d4c, 0xed3730, 0xed8dd0, 0xedbc90, 0x168db04.
+- Row 6 above was outside this set.
+- Where a read had several possible objects it was graded on those with stock accessors. 521 other reads that the first pass tied to an object without a stock check were not checked again. AssetTable, Costume restriction and Skill blessing rows are larger in 1.2. No read here was found to use them, but that was not proven for every read.
 
 ## Not covered
 
