@@ -43,9 +43,10 @@ FW_GAME selects the game root, FW12 the patch dump and FW_WIP the input ZIP. Use
 - coverage.csv and relocations.csv account for the legacy IPS records. extra-words.csv tracks rebuilt code. The root Gentler Burst duplicate was never a runtime module. Only its exefs copy is used. The stock appearance menu replaces the preview backport and the six-owner discount runs inside native pricing.
 - manifest.csv gives the SHA-256 of each deployed file. Offline checks cover formats, branches, selected emulated hooks and archive contents. They cannot establish runtime register assumptions, indirect calls or save compatibility.
 
-For an existing 1.2 profile, close the game and run `python3 -B native12/update.py <previous-manifest.csv>` without an install flag to review the diff. Use the same command with `--install` to back up and apply it. Keep the previous stage and backup. Follow [the compiler evidence instructions](AUDIT.md#recheck) during the rebuild. After it finishes run the compiler check, then run the following in WSL.
+For an existing 1.2 profile, close the game and run `python3 -B native12/update.py <previous-manifest.csv>` without an install flag to review the diff. Use the same command with `--install` to back up and apply it. Keep the previous stage and backup. If an IPS file changed, run the following in WSL with the game and launcher closed. It runs ObeliskChamber Set up, keeps the [compiler evidence](AUDIT.md#recheck) and then runs the compiler check and the two scripts below it.
 
 ```sh
+python3 -B native12/setup_live.py
 python3 -B native12/check_recruits.py
 python3 -B native12/audit_live.py
 ```

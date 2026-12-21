@@ -15742,3 +15742,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - test_gods_exp.py runs the old and new code on real Person rows. All recruited gods earn their own EXP again, two real guests still do not, and 240 combinations of rank, side and guest skill give the 131072 result. It covers the classifier and the apply step, not a whole battle.
 - The Fielding Gods tutorial is still the game’s own text and is now wrong for this mod. The panel behind 0x14987a8 was not identified. Lost EXP does not come back.
 - Backup: the previous ledgers in deliver195/native12/codefix and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending: a god and Fortuna each fight, kill and use a staff, then one command battle, and a guest’s kill still pays the others.
+
+### 2026-12-21 • Native 1.2 WIP • Set up run after code changes
+
+- Owner rule: "Always set up obelisk for me if any code patch changes". Recorded in CLAUDE.md, HANDOFF.md §1 and §12a and the 1.2 README. native12/setup_live.py runs ObeliskChamber's own build command after an install, saves the compiler evidence and runs the compiler check, check_recruits.py and audit_live.py.
+- First run after the six pointer fixes and the gods’ experience fix. All 35 modules applied, 32,788 records found in the built code, compiler check current. The executable changed from 237480e9 to f06caa60. The previous one is in stage codefix-n_ty7i2h, before-update-az2i65yp. Both fixes are now active. In-game checks pending.
