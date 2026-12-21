@@ -379,6 +379,22 @@ That step also gives the trim its metal in the MU sheet. Then run
 `kalla_design.py --check "$C/before" deliver195/native12/battle12` and the
 checks of the previous section.
 
+## Kalla train bell (not yet applied to the packed scene)
+
+`kalla_puff.py` moves the feathered train outward by height only: nothing at
+the waist seam, most at 0.64 m, nothing at the petal tips. The ribbon, hip
+jewels, garlands and pleat hems on or outside the train ride with it. Counts,
+UVs, weights and `fw_vertex` do not change. Previewed at 45 mm and 80 mm in a
+cloud session on 2026-12-21, in the rest pose only. Not run against
+kmotion2.npz and not built for the game.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/kalla_puff.py -- before/Kalla.blend Kalla.blend 80
+```
+
+Then export with `--kalla`, run `battle_fit12.py --kalla --atlas` and the
+Kalla checks above.
+
 ## Game integration
 
 These packed scenes supply the native 1.2 meshes and emission masks.
