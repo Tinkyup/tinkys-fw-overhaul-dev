@@ -15745,5 +15745,5 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 
 ### 2026-12-21 • Native 1.2 WIP • Set up run after code changes
 
-- Owner rule: "Always set up obelisk for me if any code patch changes". Recorded in CLAUDE.md, HANDOFF.md §1 and §12a and the 1.2 README. native12/setup_live.py runs ObeliskChamber's own build command after an install, saves the compiler evidence and runs the compiler check, check_recruits.py and audit_live.py.
+- Owner rule: "Always set up obelisk for me if any code patch changes". Recorded in CLAUDE.md, HANDOFF.md (standing deployment request, §1 and §12a) and the 1.2 README. native12/setup_live.py runs ObeliskChamber's own build command after an install, saves the compiler evidence and runs the compiler check, check_recruits.py and audit_live.py.
 - First run after the six pointer fixes and the gods’ experience fix. All 35 modules applied, 32,788 records found in the built code, compiler check current. The executable changed from 237480e9 to f06caa60. The previous one is in stage codefix-n_ty7i2h, before-update-az2i65yp. Both fixes are now active. In-game checks pending.

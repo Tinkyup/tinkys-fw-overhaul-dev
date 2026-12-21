@@ -48,6 +48,7 @@ Read the log before redoing work or ruling something out. Older dated sections a
   Keep combat changes generic (nothing unit- or map-specific), and study the game code before changing combat.
 
 ---
+- "Always set up obelisk for me if any code patch changes" (owner, 2026-12-20). See the standing deployment request above.
 
 ## 2. Workspace layout
 
