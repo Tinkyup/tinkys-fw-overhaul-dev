@@ -18,6 +18,7 @@ from kalla_silhouette import shells
 
 RUFFLE, TRAIN, CORSET = 1942, 3307, 1110   # face counts of these pieces in part 1 (dress); each count is unique there
 GOLD = np.array([214, 171, 98.])
+FADE = [.2, .8]                            # depth of the skirt fade in metres, and its strength
 DEEP = np.array([52, 109, 112.])
 
 
@@ -90,7 +91,7 @@ def paint(parts, src, which):
         sm = np.array([np.nanmedian(np.take(raw, range(i-3, i+4), mode='wrap')) for i in range(91)]); top = {k-45: sm[k] for k in range(91)}
         def fade(P, C):
             b = np.round(np.degrees(np.arctan2(P[:, 0], P[:, 2]))/4); y0 = np.array([top.get(k, P[i, 1]) for i, k in enumerate(b)])
-            w = np.clip((P[:, 1]-(y0-.2))/.2, 0, 1)**1.8*.8; teal = ~((C[:, 0] > C[:, 2]+25) & (C[:, 0] > 120))          # everything but the gold stripes
+            w = np.clip((P[:, 1]-(y0-FADE[0]))/FADE[0], 0, 1)**1.8*FADE[1]; teal = ~((C[:, 0] > C[:, 2]+25) & (C[:, 0] > 120))          # everything but the gold stripes
             ratio = DEEP/np.array([163, 209, 197.]); return C*(1-w[:, None])+C*ratio*w[:, None], teal & (w > 0)
         log['C fade texels'] = texel_faces(p, f, uv, sh[TRAIN], fade, img, other)
     if 'e' in which:
