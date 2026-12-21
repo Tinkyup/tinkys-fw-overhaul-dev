@@ -234,6 +234,36 @@ upper arms and twist joints. Compare the result, update Kalla.blend and
 run the export, silhouette, back and garland checks above. The motion
 tests use estimated cloth. Verify hair, draw and recovery in game.
 
+### Kalla’s studio colors
+
+The fitted scene from 6bf45888 and its export are in
+`deliver195/native12/kallacolor/before`. The color pass uses CD_419a’s
+cloth regions and CD_007’s existing leaf and belt swatches. The pink
+tips follow each gold outline. The waist clasp retains its single rose.
+The two packed base colors share one game texture.
+
+```sh
+S=blendwork/battle12
+B=deliver195/native12/battle12
+C=deliver195/native12/kallacolor
+PYTHONPATH=native12 python3 -B "$S/kalla_palette.py" --source "$C/before/CD_x07" "$C/dye.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_palette.py" -- "$C/before/Kalla.blend" "$C/dye.npz" "$C/Kalla.blend"
+```
+
+Compare the result, update the packed Kalla.blend and export to a scratch
+directory. Check the mesh arrays against the previous export. Blender can
+round regenerated tangents slightly differently. Use the preserved mesh
+arrays in the build and copy only Kalla_BC.png and Kalla_Base.png from the
+new export. Check the final game model against the previous one.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/export_game.py" -- "$C/export" --kalla
+cmp "$C/before/CD_x07/Kalla_EM.png" "$C/export/CD_x07/Kalla_EM.png"
+cp "$C/export/CD_x07/Kalla_BC.png" "$C/export/CD_x07/Kalla_Base.png" "$B/CD_x07/"
+python3 -B native12/battle_fit12.py --kalla --atlas
+PYTHONPATH=native12 python3 -B "$S/kalla_palette.py" --check "$C/before" "$B"
+```
+
 ## Game integration
 
 These packed scenes supply the native 1.2 meshes and emission masks.
