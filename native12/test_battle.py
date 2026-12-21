@@ -4,6 +4,7 @@ import test_outfits as t
 from audit_accents import coverage
 import argparse
 parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--legacy-panels',action='store_true',help='Check the retired fixed-count panel studies')
 models=parser.add_mutually_exclusive_group()
 models.add_argument('--kalla-model',type=Path,help='Validate an offline body against the staged materials')
 models.add_argument('--models',type=Path,help='Validate a directory of all three offline bodies')
@@ -37,8 +38,9 @@ for k,_,pid,w,bone in looks:
     elif k=='x07' and study.kalla_model:model=study.kalla_model
     d=decode(model.read_bytes())
     m=decode((out/'Mods'/path(k,'matb')).read_bytes())
-    assert B.matb_build(B.matb_parse(m[:-56]))==m[:-56]
-    dress=B.matb_parse(m[:-56])['mats'][1]
+    material=m[:-56] if study.legacy_panels or k=='x04' else m
+    assert B.matb_build(B.matb_parse(material))==material
+    dress=B.matb_parse(material)['mats'][1]
     assert next(v for p,v,_ in dress['params'] if p==b'EmissionColor')==rgb
     _,o,n=B.bfres_bntx(d)
     tex={q.name:q for q in B.bntx_parse(d[o:o+n])['texs']}
@@ -47,6 +49,17 @@ for k,_,pid,w,bone in looks:
     glow=B.astc_decode(B.level_blocks(tx,0),False)[:,:,:3].max(2)
     lit=(coverage(d,tx.w,tx.h,'Mat_Dress')&(glow>20)).sum()
     assert lit>100
+    if not study.legacy_panels:
+        # The fitted outfits use independent UV layouts and per-part LODs.
+        # Bind the Blender export checks to the exact files being packaged.
+        import battle_fit12 as fit
+        assert d==decode((fit.folder/model.name).read_bytes())
+        assert m==decode((fit.folder/f'CD_{k}.matb.zst').read_bytes())
+        table=(out/'Mods/romfs/GameData/AssetTable.bin').read_bytes()
+        assert table==fit.bindings()[1]
+        fit.check(k,dict(values(IsFile(table),1)))
+        print(k,w,rgb,lit,'lit texels and both string layouts passed')
+        continue
     v=armour.vert(d,1)
     weights=v[:,:16].view('<f4')
     assert np.isfinite(armour.coords(v)).all() and np.isfinite(armour.uv(v)).all()

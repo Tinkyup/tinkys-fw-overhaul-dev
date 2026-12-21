@@ -42,6 +42,38 @@ Successful final runs of `audit_live.py` save a dated ZIP in `deliver195/native1
 - [ ] Exercise both arrows from every pip, wrap, change unit, preview, confirm, cancel, reopen and reload. Test Bertrand, Orchel, Aurora, Eshmel, Solel and Castor. Check color, hair, class and mounted poses, cloth and particles in preview and battle. Check event isolation.
 - [ ] Check Growth Method and both sliders, owned and paid blessings, Protect in both animation modes, Dual Wield after Fortuna rewind and Eishet riding. Check the original difficulty profile separately. Mark each case passed, failed or pending with evidence.
 
+## Native 1.2.0 release transition
+
+**2026-12-21 · v2.0.6-native-1.2 · codex/native-1.2**. Use this checklist alongside the general checks above. [Current handoff, stage and rollback](../HANDOFF.md#12a-native-12-release-handoff). The dated entries below preserve earlier failures and abandoned designs. A check mark records evidence for this release only. Copy the checklist with empty boxes for the next game update.
+
+### Baseline and packaging
+
+- [x] Record title 04007EF01F8AE000, source DB93B0125F4850601D61C3EDDE012F8EB2ECFE77, target BDE67CF40E0FE77113188F3AA9D01DD545C6B536 and final gameplay commit 5ba47b62. The local v2.0.5 WIP input hashes to 87c8ec3b1233f5418fde6d55241aff91da043c023facd5988d18be98acba0860. Use the verified final stage for release reproduction.
+- [x] Preserve the 131072 profile and the native stage separately. Capture previous manifests, savedata backups and compiler proof locally. Compare the packaged files to the installed manifest, including all 49 USen/EUen pairs and license. Limit release differences to the two player documents.
+- [x] Run the installed audit. Count 35 IPS modules, 32,763 writes, 131,049 patched bytes and 1,730 unique RomFS paths. Check reserved sites and both compiled callbacks. Check branch targets, hook contexts and pages with check_pointers.py. Preserve its changed-context and landing report for manual review on every port.
+- [ ] On the next game version, rebuild the overlay and recheck every changed landing, source and fallback. Compare the first boot with a full hub, map, battle and save cycle. Keep old saves isolated until cross-version behavior is established.
+
+### Data, commands and wardrobe
+
+- [x] Rerun the native growth, level, blessing cost, skill slot, Prestige, outfit, wardrobe and recruitment checks. Evidence includes 54 growth cases, 36 blessing prices, both status destructors, 90 Prestige pairs, 90 wardrobe entries and all 36 Part 1 scout rows. Keep the P2 and runtime order checks separate.
+- [ ] Check all three growth methods and both sliders after reload. Cross the map level cap, compare the nine growth inputs, test all six free blessings on successive turns and maps and confirm paid prices. Retain native spell and support acquisitions.
+- [ ] Verify Lyrah’s tiers, Avatar and dragon healing on a new save and backed-up native slots. Check Prestige and class rows through repeated unit swaps. Inspect the Overblaze gauge for Fortuna, Shenlo, Gilchris and Orpheus. check_blaze_icons.py still reports 78 typed, eight immune and four for review. Avoid assigning new types without a design decision.
+- [ ] Exercise Part 1 eligibility boundaries and Part 3 Anna shop and god quests independently. Check Protect with both animation settings, Dual Wield in both orders and two spells after rewind, Backstab visibility, Answerer’s Cry and Eishet riding.
+- [ ] Cycle both wardrobe arrows and all six modes, Bertrand’s periods, Orchel, Eshmel’s accessory, zero ownership, full inventory, Extra priority, cancel, clear and reload. Compare Theodora’s two braid variants against her cape. Check the native Salvation reward and avoid duplicate body tags.
+
+### Models, weapon colors and movement
+
+- [x] Compare the complete staged model and material payloads with the fitted exports. Validate all five detail levels, emission, texture references, weights, both effect joints, 18 pose samples each and short and long aura names. Mars has 35,323 triangles, Credna 29,432 and Kalla 44,241. Use the current export layout instead of assuming fixed armor indices at the end of each mesh.
+- [x] Check 122 handle-mask bindings, the Silver Gauntlets regression, Silver Shield neutral accent, Ice Mirror center and eight petals and Star Spear’s four emitters and twelve color keys. Compare with the signature weapons and inspect the optional color override separately.
+- [x] Preserve the CD_x07 FWALT quiver suppression, HR_x07 model, shadow and material. Check AssetTable field 4 only for the hair change and preserve the demo and theater exclusions. Run `python3 -B native12/kalla_braids.py --review` followed by the [braid check](#2026-12-21--kallas-battle-braid-tips). Verify both tips, the lifted left edge, ten inlays, both garment linings and the ankle seam. Recheck the fitted shoulder vines and garlands in motion.
+- [ ] Compare Kalla’s original, class and battle views while turning and drawing the bow. Watch for the old quiver, pink side panel, shoulder gap, braid clipping, train contraction, leaf spacing and clasp duplication. Inspect Mars’s mantle through recovery, sword clearance, sheath visibility, sun rim and unlit sandal stripes. Inspect Credna’s hood, left shoulder, studs, torso glow, flexible rear diamonds and axe idle in The Eternal.
+- [ ] Use two contrasting unit palettes and outdoor and indoor lighting. Verify the Silver Shield in mounted combat, Ice Mirror from both sides, Star Spear bloom and the three aura attachments. Apply the full outfit review rules below and retain unresolved motion contacts until observed in game.
+
+### Release verification
+
+- [x] Release ZIP SHA-256 `92c7a3a0035ed9d7871cd98e2c25941b178f4db4f6e98adae53a498af141c0d8`. Archive integrity and all 1,766 non-document files matched the audited WIP. Local proof is in `deliver195/native12/history/20261221T045724605988Z-BDE67CF4.zip`.
+- [ ] For any future replacement, download the published asset, compare SHA-256 and tag target, and record the previous digest, backup path and install implications. Keep unrelated branch work and private studio inputs outside the release ZIP.
+
 ## 2026-12-19 · 131072 to native 1.2.0
 
 Title `04007EF01F8AE000`, 2.0.5 WIP, branch `codex/native-1.2`. Old main `DB93B0125F4850601D61C3EDDE012F8EB2ECFE77` → native `BDE67CF40E0FE77113188F3AA9D01DD545C6B536`. Use the native overlay above 131072. The active ObeliskChamber profile is `mods`. Preserve `mods-131072` and the old `user/load` tree. Save compatibility across game versions remains unproven.

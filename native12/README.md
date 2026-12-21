@@ -1,4 +1,8 @@
-# Native 1.2 development build
+# Native 1.2 development and release builds
+
+[v2.0.6 release](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.6-native-1.2) · [Player install guide](../release/changelog_2.0.6-native-1.2.md) · [Stage and rollback](../HANDOFF.md#12a-native-12-release-handoff) · [Migration checklist](PORTING.md#native-120-release-transition)
+
+To reproduce the release from its verified local stage and matching manifest, run `python3 -B native12/release206.py`. The output goes to `deliver195/native12/release206`. Keep that stage intact. The original migration recipe below creates a new working build and requires the later model, hair and equipment steps in the port log.
 
 For ObeliskChamber 1.2 with main build BDE67CF40E0FE77113188F3AA9D01DD545C6B536 only. Keep the 131072 pack and saves separate. This WIP requires recompilation after installing the patches. Start with a separate 1.2 save. Save conversion is outside the scope of this build.
 

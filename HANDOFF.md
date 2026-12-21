@@ -1,9 +1,13 @@
-# Tinky's FW Overhaul — handoff for Claude Code
+# Tinky’s FW Overhaul — native 1.2 handoff
+
+**Start with [§12](#12-transition-checklist) and [§12a](#12a-native-12-release-handoff).** The native release is v2.0.6 for game 1.2.0. Use the [native migration checklist](native12/PORTING.md#checklist-for-the-next-update).
+
+## Historical 131072 environment
 
 Mod for **Fire Emblem: Fortune's Weave** (Switch, title ID `04007EF01F8AE000`, game update folder `131072`).
 Release baseline [2.0.0c](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.0c) was tagged at `b76a4c50`. The replacement ZIP uses `881f4822` including gameplay through `01a90c02`. SHA-256 `2e1cfb6406eb26dfd70c55fe3ff6ec4fc7d1ae889e0c7424bfe007a49f192e48`. Original ZIP in `deliver195/rollback-2.0.0c-b76a4c50/original.zip`. Work continues on `claude/project-thread-fwub49`. See §13 for release history, §14 for the Eden test procedure and §15 for earlier open items.
 
-**Read [§12](#12-transition-checklist) first.** This handoff covers **v2.0.0c** as of 2026-12-16.
+The following 131072 snapshot covers v2.0.0c as of 2026-12-16.
 
 **Standing deployment request from the owner** — After every validated mod update on this PC, install the finished package to both live folders. From the repo root in WSL run `python3 p1rec/install_live.py "deliver195/<built zip>" --install`. Omit `--install` for comparison only. The script checks the ZIP against onepack, copies only changed or missing package files and verifies SHA-256. Keep unrelated files and emulator settings intact.
 
@@ -284,6 +288,8 @@ Each script kept its main-table path. Some also edit other files, so check backu
 
 ## 12. Transition checklist
 
+For the current branch follow [§12a](#12a-native-12-release-handoff) and the [release migration record](native12/PORTING.md#native-120-release-transition). Keep both game versions isolated.
+
 For native 1.2.0 and later ports, read the [living port log](native12/PORTING.md) before the steps below. Record new misses, fixes and retests there alongside CHANGES.md. Use the [native build and audit](native12/README.md) for 1.2. The package and deployment procedure below covers 131072.
 
 1. Verify the checkout, branch, `git status`, and `/home/claude` target. Read the owner's rules, the latest [dev log](out143/04007EF01F8AE000/CHANGES.md) entries and the [current README](out143/04007EF01F8AE000/README.md). Sections 7–9 and the December 11 path-command handoff are dated snapshots.
@@ -292,6 +298,34 @@ For native 1.2.0 and later ports, read the [living port log](native12/PORTING.md
 4. Build as in [§3](#3-build-and-package). For maintenance changes compare decompressed files against the previous good zip. Expect the dev log to change. Verify all IPS files, game data, assets and messages separately from documentation.
 5. Packaging and deployment are separate. Compare the actual installed main IPS with the WIP before diagnosing a report. At the December 16 audit Obelisk still had the pre-fix IPS (MD5 `971863bbd27054239d0361e488cecc7a`). The Dual Wield WIP (`f952958c1089c2cea1dff7619b4a3c86`) was installed by the 01:55 Answerer’s Cry crash. The subsequent world-map fix built at 02:09 has MD5 `8c362c38232a62ddaa0ba0e45dc87ef1`. Recheck after each update. After an authorized install with IPS changes, rerun ObeliskChamber **Set up**. Keep USen and EUen synchronized on direct installs.
 6. Record changes, backup locations, build checks and remaining in-game tests in CHANGES.md in the same commit as each fix. Update this checklist when the workflow changes.
+
+## 12a. Native 1.2 release handoff
+
+**2026-12-21 · [v2.0.6 for game 1.2.0](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.6-native-1.2)** · `codex/native-1.2` · title `04007EF01F8AE000` · main `BDE67CF40E0FE77113188F3AA9D01DD545C6B536`. This section takes precedence over earlier deployment notes on this branch. [Player notes](release/changelog_2.0.6-native-1.2.md) · [Migration checklist](native12/PORTING.md#checklist-for-the-next-update) · [Blender sources](blendwork/battle12/README.md).
+
+### Restore the right build
+
+- The last gameplay commit is `5ba47b62`. The verified stage under `deliver195/native12/` is `kalla-braid-pbqb_tw5`. Its WIP SHA-256 is `fa1cbcf85b06de70105e49afd00ea6b01b758fd2ad207e9424ea333c12145103`. Preserve the ZIP and matching manifest. The preceding stage is `battle12-preview-ip0bqvt1`. The braid update backed up the previous table and log in `before-update-vbj0tldw`. For rollback also remove the two newly added HR_x07 files from that profile and restore its prior manifest and ledgers.
+- Release file `release206/Tinkys.FW.Overhaul.v2.0.6.Native.1.2.zip` has SHA-256 `92c7a3a0035ed9d7871cd98e2c25941b178f4db4f6e98adae53a498af141c0d8`. Run `python3 -B native12/release206.py` from the root with the matching local WIP and manifest. This checks the source digest, replaces only README.md and CHANGES.md with player documentation, tests ZIP integrity and rechecks every payload. The release contains no saves, source scenes or compiler proofs. For a new revision start a new stage and update the release inputs.
+- The old 131072 build starts with DB93B012. Keep its saves, `mods-131072` and `user/load` separate. The active native profile is ObeliskChamber’s `mods`. Use [native build steps](native12/README.md), WSL Ubuntu and the 1.2 overlay above 131072. The older build scripts in §3 and §12 steps 3–5 are for 131072. A fresh checkout also needs local dumps, decoded segments, stage inputs and Blender exports. Avoid rerunning the initial migration over the live stage.
+- Before updating, preserve the previous ZIP, manifest, ledgers, profile, saves, ExeFS and executable. Close game and launcher. Run `native12/package.py`, then `native12/update.py` with the previous manifest for a dry run. Review the file list before adding `--install`. The updater expects a development manifest and cannot remove retired paths. A player ZIP has different documentation hashes. Use a clean profile for it. Run ObeliskChamber **Set up** on first install or changed IPS. Recheck compiler evidence and run `check_recruits.py` and `audit_live.py` from native12. Keep proof and saves local.
+
+### Changes carried into the pack
+
+| Area | Current result and maintenance entry points |
+| --- | --- |
+| Native gameplay | Native menu and P2 overlay merges, relocated IPS, expanded skill IDs, independent class and personal status slots, Prestige grouping, Lyrah’s personal tiers, level clamps, reward roster, growth selection and blessing pricing. Preserve the native support and spell rows. See `registry.py`, `skills.py`, `growth.py`, `lyrah.py` and the December 19 port notes. Never rerun the historical save edit as an install step. |
+| Combat and wardrobe | Protect scene visibility and return positions, Dual Wield after rewind, period choices, cosmetics independent of inventory, Bertrand’s pip order, Orchel’s alternate and extra-costume priority. Check both the native appearance menu and combat. Theodora has two gameplay hair variants for cape clearance. |
+| Mars, CD_x04 | Keep the fitted mantle and guard, waist and tabs, PartsA holster and sheath with shadow, complete glowing sun with metal rim and class sandal finish. Check the actual equipped prop and its visibility flags. |
+| Credna, CD_x06 | Hood clearance, seated left pauldron, class rivets, flexible double-sided robe with balanced diamonds, white and gold chest with even blue channels. Preserve Hr_02 and the Eternal axe-only Blacksmith idle in `credna_idle.py`. |
+| Kalla, CD_x07 | Full class train, layered flounce, paired vine bands, 32 leaves, jade hip plates, single waist heart, pale back ornament, crossed back straps, original necklace, close leaf shoulders supported by arm vines. Superseded designs include the wing cape and three front wires. Preserve the hidden quiver, teal and pale pink finish, exposed shoulder, leg and flank, gold frame, and HR_x07 fitted tips. See `kalla_summer.py` and `native12/kalla_braids.py`. |
+| Equipment | Handle-color regions, Silver Shield unit accent, Ice Mirror center and eight Jurah-colored petals, Aurora’s Star Spear emission and particles. Keep the three outfit glows paired with their signature weapons. See `shield_finish.py`, `star_spear.py` and `battle_fit12.py`. |
+
+### Evidence and next play session
+
+The audit at `history/20261221T045724605988Z-BDE67CF4.zip` covers 1,768 files, 1,730 RomFS paths, 35 IPS modules, 32,763 records, 131,049 bytes, 186 reserved sites avoided and both compiled growth callbacks. Test logs are in `deliver195/native12/release206`. The retired panel validator failed on the new UV layout. The current `test_battle.py` checks actual staged bodies and materials against the fitted exports, five detail levels, two aura string layouts and 18 poses per wearer. Reserve `--legacy-panels` for the older studies. Kalla’s 632 braid-tip triangles had zero chest contacts in 220 sampled poses. These checks do not certify live cloth simulation.
+
+Continue with the [release migration record](native12/PORTING.md#native-120-release-transition). Prioritize Part 3 recruitment, high-level world map and save reload, combat after rewind, gauge types, both outfit arrows and the final battle models in motion. Keep the historical failures below for diagnosis.
 
 ## 13. Release snapshot at 2.0.0a (2026-12-15)
 
