@@ -1,6 +1,6 @@
 # Pointer audit of the native 1.2 pack, 2026-12-21
 
-Read-only audit. Nothing in the pack, its tables or its code was changed. Six addresses or offsets still carry pre-1.2 values. The proposed fixes below are **not applied** and none of the effects has been played.
+This audit was read-only and covers stage clearance-2lfnt49z. It found six addresses or offsets with pre-1.2 values. **All six were fixed afterwards**, in 6efcbbf3 to 22398075. None of the effects has been played.
 
 ## Inputs
 
@@ -16,7 +16,7 @@ Addresses are old → 1.2. "Stock" is unmodified game code. Old and 1.2 stock co
 
 ## Confirmed mismatches
 
-| # | Where | Now in the pack | Should be | Compared with |
+| # | Where | In the audited pack | Fixed value | Compared with |
 |---|---|---|---|---|
 | 1 | Part 3 clear data at game clear (`bak_cdgameclear`), 0x1577d44 → 0x1575284 | `ldr x9,[x9,#0x350]` = 0x224a350 | `#0x358` | The stock army walk this was transcribed from reads +0x350 at 0x1331384 and +0x358 at 0x133a184 |
 | 2 | Clear data gear walk (`bak_cdgear`), 0x1823b0c → 0x180adac | same | `#0x358` | same |
@@ -34,7 +34,7 @@ What the code shows about each effect:
 
 Causes: `pages.relocate` converts one consumer per `adrp`, so a second consumer keeps its old low half (4). `adapt.operands` sets page 0x224a000 for 0x1576c70, 0x18228b8 and 0x184ebe8 and leaves the low half (1 to 3). Replayed instructions are not compared with the 1.2 instruction at the hook (5). Menu offsets inside older slider code were not all moved (6).
 
-A test for the next pass should check every consumer of each page, compare every replayed instruction with the 1.2 site, and fail on any of these six.
+test_pointers.py now checks every consumer of each page, compares replayed instructions with the 1.2 site and checks the selected row field of the sliders. It reports exactly these six on the audited build and none after the fixes.
 
 ## Suspicious, needs a look in game
 
