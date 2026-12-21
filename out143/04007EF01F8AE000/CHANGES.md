@@ -15734,3 +15734,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - On redraw the Enemy Levels row compared itself with menu field +0x150. 1.2 keeps the selected row at +0x170, as the other two sliders already did. The row could draw with the wrong highlight.
 - One word changes at 0x1933bb8 in the Mods IPS, 0xf940a908 to 0xf940b908. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
 - native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
+
+### 2026-12-21 • Native 1.2 WIP • Gods earn experience again
+
+- The 1.2 update added a rule that treats gods like guest units. A unit whose Person 身分 is 3 gets no EXP, Class EXP or Skill EXP, and its share goes to the rest of the party. The game’s new Fielding Gods tutorial says the same. 131072 has no such test, so the mod’s gods earned EXP there. It affects Jurah, Mars, Smyrnos, Credna, Kalla, Aurora and Fortuna. Fortuna’s 身分 is 0 in the game and 3 in the mod. Anna, Cai, Bertrand and Sorel are not affected.
+- native12/gods.py turns off the test in 25 places of the Mods IPS by comparing 身分 with 255 instead of 3. They cover battle and action EXP, command battles, miasma and world map EXP, class mastery and skill EXP items, and the EXP and mastery display. No map or character has its own case. No table, ability or learnset changes. Real guests stay excluded through SID_ゲスト.
+- test_gods_exp.py runs the old and new code on real Person rows. All recruited gods earn their own EXP again, two real guests still do not, and 240 combinations of rank, side and guest skill give the 131072 result. It covers the classifier and the apply step, not a whole battle.
+- The Fielding Gods tutorial is still the game’s own text and is now wrong for this mod. The panel behind 0x14987a8 was not identified. Lost EXP does not come back.
+- Backup: the previous ledgers in deliver195/native12/codefix and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending: a god and Fortuna each fight, kill and use a staff, then one command battle, and a guest’s kill still pays the others.

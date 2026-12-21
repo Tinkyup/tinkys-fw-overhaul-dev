@@ -475,3 +475,9 @@ Update an install of clearance-2lfnt49z with battle12-preview-6m_omepl/before-ma
 Stage battle12-preview-ym2m2y8l follows credna-train-0gx4n65x. Rebuild with [kalla_waist.py](../blendwork/battle12/README.md#kallas-waist-without-the-middle-skirt). CD_x07 now has seven Blender parts. The garlands are part 5 and the hip plates part 6. The hidden lining of the train still crosses the hips, so check_waist.py tests for hip skin outside the cloth instead of any contact.
 
 The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending, mainly the train top and garlands in the bow attacks. Roll back with deliver195/native12/kalla-skirt/before.
+
+### 2026-12-21 • Pointer fixes and gods’ experience
+
+- The six mismatches from the [pointer audit](POINTER-AUDIT-2026-12-21.md) are fixed in adapt.py, one commit each. test_pointers.py follows every page to all of its loads, compares replayed instructions with the 1.2 site and checks the selected row field of the sliders. It reported exactly those six before the fixes. Run it after relocate.py.
+- 1.2 excludes gods from EXP in 25 compiled copies of one test. gods.py turns them off and test_gods_exp.py compares the result with 131072. When a new update arrives, search for `ldrb wR,[xN,#0x34]` followed by a comparison with 3.
+- Stage codefix-n_ty7i2h follows battle12-preview-ym2m2y8l. Set up is required.

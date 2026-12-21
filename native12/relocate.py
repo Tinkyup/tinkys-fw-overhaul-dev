@@ -280,6 +280,11 @@ def main():
         for addr in more.keys()-overlap:
             mainwords[addr]=more[addr]
             extra.append((mainpath,hex(addr),hex(more[addr]),purpose))
+    import gods
+    for addr,w in gods.words(y).items():
+        assert addr not in reserved and not any(addr in words for words in modules.values()),hex(addr)
+        mainwords[addr]=w
+        extra.append((mainpath,hex(addr),hex(w),'gods earn EXP'))
     import lyrah
     lyrah.prioritize(composed,reserved,mainwords,result,extra,mainpath)
     import battle
