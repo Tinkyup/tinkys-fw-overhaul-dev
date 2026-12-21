@@ -48,6 +48,9 @@ def atlas(k,cl):
                 from kalla_train import waist_sample
                 y,x,v,u=waist_sample()
                 plane[y,x]=plane[v.astype(int),u.astype(int)]
+            if k=='x07' and j==0 and channel==b'MU':
+                from kalla_design import trim_metal
+                trim_metal(dst,plane)
             if channel in (b'BC',b'EM'):
                 fn=dst/(stem+('_EM' if channel==b'EM' else '_BC' if j!=1 else '')+'.png')
                 if fn.exists():

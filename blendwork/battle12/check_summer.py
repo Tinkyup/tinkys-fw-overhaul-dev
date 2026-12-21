@@ -106,11 +106,18 @@ def check_color(before, after):
 
     old_maps, old, old_glow = read(before)
     new_maps, new, new_glow = read(after)
+    # kalla_design.py repaints the shorts and petals and adds the slit trim.
+    # Its own check covers those texels and the trim's metal.
+    assert old_maps.pop(b'CD_x07_MU') and new_maps.pop(b'CD_x07_MU')
     assert old_maps == new_maps
     # Only the hip plates' own islands carry the restored class glow. The
     # margin covers the compression blocks around their edges.
     from PIL import Image, ImageDraw
     from scipy.ndimage import binary_dilation
+    from kalla_design import FADE, regions
+    short, petals, height, trim = regions(after / 'CD_x07')
+    design = np.zeros((4096, 2048), bool)
+    design[:2048] = binary_dilation(short | (petals & (height > FADE[1])) | (trim > 0), np.ones((3, 3)), iterations=8)
     plates = Image.new('L', (2048, 4096))
     draw = ImageDraw.Draw(plates)
     with np.load(after / 'CD_x07/6.0.npz') as mesh:
@@ -122,7 +129,7 @@ def check_color(before, after):
     assert (before / mat).read_bytes() == (after / mat).read_bytes()
     y, x = np.ogrid[:4096, :2048]
     train = (y >= 1590) & (y < 2048) & (x < 1290)
-    assert np.array_equal(old[train], new[train])
+    assert np.array_equal(old[train & ~design], new[train & ~design])
 
     def magenta(rgb):
         r, g, b = rgb.transpose(2, 0, 1)

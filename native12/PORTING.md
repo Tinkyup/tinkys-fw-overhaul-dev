@@ -481,3 +481,9 @@ The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-
 - The six mismatches from the [pointer audit](POINTER-AUDIT-2026-12-21.md) are fixed in adapt.py, one commit each. test_pointers.py follows every page to all of its loads, compares replayed instructions with the 1.2 site and checks the selected row field of the sliders. It reported exactly those six before the fixes. Run it after relocate.py.
 - 1.2 excludes gods from EXP in 25 compiled copies of one test. gods.py turns them off and test_gods_exp.py compares the result with 131072. When a new update arrives, search for `ldrb wR,[xN,#0x34]` followed by a comparison with 3.
 - Stage codefix-n_ty7i2h follows battle12-preview-ym2m2y8l. Set up is required.
+
+### 2026-12-21 • Kalla’s skirt colors, slit trim and leaf lengths
+
+Stage battle12-preview-jxys23af follows codefix-n_ty7i2h. Rebuild with [kalla_design.py](../blendwork/battle12/README.md#kallas-skirt-colors-slit-trim-and-leaf-lengths). It finds the petals and the front opening from the exported mesh, so run it again if either moves.
+
+The update changes the docs and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-design/before.

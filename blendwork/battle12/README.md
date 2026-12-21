@@ -357,6 +357,28 @@ check_waist.py, check_silhouette.py, check_back.py, check_summer.py and
 check_braid_tips.py. Set `HUNG` in prepare.py and the triangle total in
 battle_fit12.py if the mesh changes.
 
+### Kalla’s skirt colors, slit trim and leaf lengths
+
+The last pass so far. It dyes the shorts, starts the petals in deep teal
+at the waistband, paints a gold edge on both sides of the front opening and
+varies the garland leaves. The mesh keeps its faces. The scene before it and
+its export are in `deliver195/native12/kalla-design/before`.
+
+```sh
+S=blendwork/battle12
+C=deliver195/native12/kalla-design
+M=deliver195/native12/battle12/credna-review/kmotion2.npz
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+python3 -B "$S/kalla_design.py" --source "$C/before/CD_x07" "$C/colors.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_design.py" -- "$C/before/Kalla.blend" "$M" "$C/colors.npz" "$C/Kalla.blend"
+```
+
+Update the packed scene, export with `--kalla`, copy the export with
+Kalla_BC.png into the build folder and run `battle_fit12.py --kalla --atlas`.
+That step also gives the trim its metal in the MU sheet. Then run
+`kalla_design.py --check "$C/before" deliver195/native12/battle12` and the
+checks of the previous section.
+
 ## Game integration
 
 These packed scenes supply the native 1.2 meshes and emission masks.

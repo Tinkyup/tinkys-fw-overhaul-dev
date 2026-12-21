@@ -28,6 +28,8 @@ PATH = np.array([(30, .918), (33, .898), (37, .874), (43, .857), (52, .845),
                  (63, .832), (76, .821), (90, .815), (104, .819), (117, .829),
                  (128, .843), (137, .857), (143, .873), (147, .896), (150, .918)])
 ROOTS = np.linspace(47, 133, 11)
+# Leaf width follows its length by this power. 0 keeps every leaf the same.
+FULL = 0
 LENGTH = [.086, .096, .106, .113, .118, .120, .118, .113, .106, .096, .086]
 
 
@@ -309,7 +311,7 @@ def garlands(p, f, W, jewels, fit):
                             (.71, .58, .02), (.9, .25, 0), (1, .045, 0)]:
             c = root+(tip-root)*t+face*.007*np.sin(np.pi*t)
             w = limit((w0*(1-t)+w1*t)[None])[0]
-            rings.append([shape.point(c+.0165*r*(u*side+v*face)-notch*.090*abs(u)*down, w)
+            rings.append([shape.point(c+.0165*(size/.106)**FULL*r*(u*side+v*face)-notch*.090*abs(u)*down, w)
                           for u, v in section])
         # Ring order follows the outward side of the blade.
         flip = np.dot(np.cross(side, face), down) < 0
