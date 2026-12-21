@@ -51,6 +51,11 @@ def check_mesh(before, after, plan):
         out = dict(np.load(after / f'{6 if j == 7 else j}.0.npz'))
         p, f, v = out['p'], out['f'], out['src']
         old, new = src['f'], f
+        if j == 4 and len(f) < len(old):
+            # kalla_openback.py removed the jade plate and the four back laces.
+            gone = json.loads((Path(__file__).resolve().parent/'kalla_openback.json').read_text())
+            old = old[~np.isin(src['src'][old], gone['src']).all(1)]
+            assert len(src['f'])-len(old) == gone['faces'] and len(old) == len(f)
         if j == 0:
             new = f[:len(old)]
             neck, leg, shoulder, side = np.split(f[len(old):], [52, 618, 666])
@@ -117,7 +122,9 @@ def check_color(before, after):
     from kalla_design import FADE, regions
     short, petals, height, trim = regions(after / 'CD_x07')
     design = np.zeros((4096, 2048), bool)
-    design[:2048] = binary_dilation(short | (petals & (height > FADE[1])) | (trim > 0), np.ones((3, 3)), iterations=8)
+    # kalla_hemtrim.py deepened the skirt fade; its texels are listed in kalla_hemtrim_fade.png.
+    fade = np.asarray(Image.open(Path(__file__).resolve().parent/'kalla_hemtrim_fade.png')) > 0
+    design[:2048] = binary_dilation(short | (petals & (height > FADE[1])) | (trim > 0) | fade, np.ones((3, 3)), iterations=8)
     plates = Image.new('L', (2048, 4096))
     draw = ImageDraw.Draw(plates)
     with np.load(after / 'CD_x07/6.0.npz') as mesh:

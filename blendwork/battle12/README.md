@@ -405,7 +405,7 @@ total in battle_fit12.py hold the new counts.
 
 ### Kalla’s gold hem trim and skirt fade
 
-The last pass so far. The owner chose two of the A B C E previews of
+The owner chose two of the A B C E previews of
 `kalla_abce.py` and `kalla_abce2.py`. `kalla_hemtrim.py` adds a thin round
 gold cord (900 triangles) along the visible hem of the back ruffle. It is
 appended to the garland mesh after both strings, with the gold of the belt
@@ -428,6 +428,29 @@ Then export, copy the export with Kalla_BC.png into the build folder and run
 `battle_fit12.py --kalla --atlas` and the Kalla checks. `TRIMMED` in
 prepare.py, `TRIM` in check_waist.py and the triangle total in
 battle_fit12.py hold the new counts.
+
+### Kalla’s open back
+
+The last pass so far. The owner chose option a (“nothing”) of the back
+options in `kalla_backopt_preview.py`. `kalla_openback.py` removes the jade
+plate (283 faces) and the four back laces (232 faces) from the original
+CD_007 dress mesh. They are separate pieces, and the collar centre with the
+gold heart stays. `kalla_openback.json` lists their source vertices, and
+check_summer.py leaves those faces out when it compares the original dress.
+The scene before this pass is in `deliver195/native12/kalla-open/before`.
+
+```sh
+S=blendwork/battle12
+C=deliver195/native12/kalla-open
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+python3 -B "$S/kalla_openback.py" data <export of the previous scene>/CD_x07 "$S/kalla_openback.json"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_openback.py" -- apply "$C/before/Kalla.blend" "$S/kalla_openback.json" "$C/Kalla.blend"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_openback.py" -- check "$C/before/Kalla.blend" "$C/Kalla.blend" "$S/kalla_openback.json"
+```
+
+Then export, copy the export into the build folder and run
+`battle_fit12.py --kalla --atlas` and the Kalla checks. `OPENED` in
+prepare.py and the triangle total in battle_fit12.py hold the new counts.
 
 ## Game integration
 

@@ -23,6 +23,8 @@ HUNG = (26596, 39378)
 TIERED = (29336, 44754)
 # The same once kalla_hemtrim.py has added the gold cord on the ruffle hem.
 TRIMMED = (29792, 45654)
+# The same once kalla_openback.py has removed the jade plate and the back laces.
+OPENED = (29391, 45139)
 WEAPON = "Equipment • fitted preview"
 COLORS = {
     "Kalla": (.0724, .4107, .179),
@@ -202,6 +204,8 @@ def verify(name, path):
         vertices, triangles = TIERED
     if any(o.get("fw_hem_trim") for o in meshes):
         vertices, triangles = TRIMMED
+    if any(o.get("fw_open_back") for o in meshes):
+        vertices, triangles = OPENED
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles

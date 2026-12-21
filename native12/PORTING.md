@@ -499,3 +499,9 @@ The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-
 Stage battle12-preview-yb2x95lv follows battle12-preview-a8en2sq8. Rebuild with [kalla_hemtrim.py](../blendwork/battle12/README.md#kallas-gold-hem-trim-and-skirt-fade). The leaf garlands are still part 5. Faces from 11,232 on are the hem cord.
 
 The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-hem/before.
+
+### 2026-12-21 • Kalla’s open back
+
+Stage battle12-preview-hf4fmkir follows battle12-preview-yb2x95lv. Rebuild with [kalla_openback.py](../blendwork/battle12/README.md#kallas-open-back). Part 4 loses the jade plate and the four back laces. check_back.py and check_summer.py read kalla_openback.json.
+
+The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-open/before.
