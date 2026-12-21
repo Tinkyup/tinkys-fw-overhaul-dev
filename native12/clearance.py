@@ -63,13 +63,18 @@ def fit(raw, k):
             fade = smooth((-x-.18)/.23)*smooth((1.41-y)/.28)*smooth((y-.38)/.42)
             pos[keep,2] -= .10*fade[keep]
         else:
-            flare = smooth((.81-y)/.49)*keep
+            # Start the flare under each outfit's own side plates.
+            top,out,back,follow,knee,fade = ((.86,.11,.18,.45,.70,.40) if k=='x06'
+                else (.74,.08,.24,.55,.74,.50))
+            flare = smooth((top-y)/(top-.34))*keep
             rear = smooth((.12-z)/.22)
-            pos[:,0] += flare*x*(.07/.29)
-            pos[:,2] -= flare*rear*.12
-            # Follow the nearer shin during the backswing, crossing smoothly
-            # between legs at the back. Keep the simulated hem flexible.
-            mix = .76*smooth((.98-y)/.50)*rear*keep
+            pos[:,0] += flare*x*(out/.29)
+            pos[:,2] -= flare*rear*back
+            # Only the lower hem follows the nearer shin, crossing smoothly
+            # between legs at the back. Any shin weight above the knee pulls
+            # the train off the hips in wide stances and exposes the side
+            # plates and plum layer.
+            mix = follow*smooth((knee-y)/fade)*rear*keep
             ids = np.flatnonzero(mix>0)
             left = smooth((x[ids]+.14)/.28)
             w = field('_w0',count*4).view('<f4')
@@ -105,6 +110,36 @@ def expected(out,k,raw):
     if k in ('x04','x06') and (out/path('004','bfres')).exists():
         return fit(raw,k)
     return raw
+
+
+def restage():
+    """Apply a revised Credna train over the current stage."""
+    latest = work/'latest.txt'
+    old = work/latest.read_text().strip()
+    assert old.resolve().parent == work.resolve()
+    [base] = work.glob('clearance-*/before-cloth')
+    dest = Path(tempfile.mkdtemp(prefix='credna-train-',dir=work))
+    print(dest,flush=True)
+    for n in ('latest.txt','romfs.csv','manifest.csv'):
+        shutil.copy2(work/n,dest/('before-'+n))
+    for n in ('Candidates','Mods','Divine Glow Follows Colors','Outfit Unlock'):
+        shutil.copytree(old/n,dest/n)
+    with (dest/'before-romfs.csv').open(encoding='utf-8-sig') as f:
+        rows = list(csv.reader(f))
+    for k in keys:
+        n = path(k,'bfres')
+        result = fit(decode((base/n).read_bytes()),k)
+        prev = decode((old/'Mods'/n).read_bytes())
+        [row] = [r for r in rows if r[:2]==['Mods',n]]
+        assert row[-1]==sha(prev)
+        assert (result!=prev)==(k in ('414a','x06')),k
+        if result==prev:continue
+        (dest/'Mods'/n).write_bytes(zstandard.ZstdCompressor(level=8).compress(result))
+        row[-1] = sha(result)
+    with (dest/'cloth-romfs.csv').open('w',encoding='utf-8-sig',newline='') as f:
+        csv.writer(f).writerows(rows)
+    shutil.copy2(dest/'cloth-romfs.csv',work/'romfs.csv')
+    latest.write_text(dest.name+'\n')
 
 
 def stage():
@@ -153,4 +188,5 @@ def stage():
 
 
 if __name__=='__main__':
-    stage()
+    import sys
+    restage() if '--restage' in sys.argv else stage()
