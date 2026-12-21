@@ -46,9 +46,9 @@ Read the log before redoing work or ruling something out. Older dated sections a
 - (Thread 12-13..12-15) Work on your own and decide yourself; build and playtest in Eden yourself, and don't call a fix done
   before testing it the way the guard fixes were tested. Install every release build in Eden and in ObeliskChamber.
   Keep combat changes generic (nothing unit- or map-specific), and study the game code before changing combat.
+- "Always set up obelisk for me if any code patch changes" (owner, 2026-12-20). See the standing deployment request above.
 
 ---
-- "Always set up obelisk for me if any code patch changes" (owner, 2026-12-20). See the standing deployment request above.
 
 ## 2. Workspace layout
 
