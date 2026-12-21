@@ -313,6 +313,10 @@ For battle outfit fitting, compare the same decoded attacks before and after eve
 - Confirm that anatomical left is screen right in the front view. Check signed normals, tangent handedness, all five face lists, colored mask islands and the bracer blade’s twist. Reverse the corner mapping for the mantle seam check. Pair Rr/Rl and Mr/Mh on this rig. Verify the sun stays centered and the lower mantle responds to the cloth joints.
 - Recheck guard face area at 420MA IdleStart 36 and 42 and AttackC 204. A clean skin test alone missed an elbow return folded to under one percent of its resting area. Inspect the cape and waist separately in deep swings. Keep strict attack contacts visible in the report even when staging an idle-cleared playtest.
 
+### 2026-12-21 • Pointer audit of the 1.2 pack
+
+Read-only. [Full report](POINTER-AUDIT-2026-12-21.md). All existing checks passed, but tracing every address against stock 1.2 found six values that were not moved: three reads of the unit pool in the clear data code (0x1575284, 0x180adac, 0x1838b54), the army match request list (0xf7e818), the accessory material name in the aura hook (0x31822c) and the Enemy Level slider's menu field (0x1933bb8). Fixes are proposed there and not applied. `check_pointers.py` missed them because it compares sites and pages, not the second consumer of a page or the replayed instruction. Nothing was played.
+
 ### 2026-12-20 • Integrate the five-piece battle outfits from 87faea63
 
 Use the reworked sources under blendwork/battle12. The earlier studio trials and the older collision scripts target different topology. Preserve the original full coat and all 23 channels on Mars. Retain the personal skeleton and merge the Blade skirt chains. Kalla and Credna use the class skeleton and two material slots. On Credna use Hr_02 for the lower effect. The old Cr_02 belongs to the personal robe.
