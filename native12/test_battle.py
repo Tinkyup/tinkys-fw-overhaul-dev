@@ -53,7 +53,9 @@ for k,_,pid,w,bone in looks:
         # The fitted outfits use independent UV layouts and per-part LODs.
         # Bind the Blender export checks to the exact files being packaged.
         import battle_fit12 as fit
-        assert d==decode((fit.folder/model.name).read_bytes())
+        from clearance import expected
+        export=decode((fit.folder/model.name).read_bytes())
+        assert d==(export if study.models else expected(out/'Mods',k,export))
         assert m==decode((fit.folder/f'CD_{k}.matb.zst').read_bytes())
         table=(out/'Mods/romfs/GameData/AssetTable.bin').read_bytes()
         assert table==fit.bindings()[1]

@@ -446,3 +446,10 @@ python3 -B native12/kalla_braids.py
 ```
 
 Checked 632 braid tip triangles across 220 poses with no chest intersections. Live motion remains to be checked in game. Installed with native12/update.py and verified all 1,768 files. Backup before-update-vbj0tldw in the stage. Remove both new HR_x07 files on rollback and restore the backed-up table and log. No IPS changes. Audit history/20261221T044704237855Z-BDE67CF4.zip. Package SHA256 fa1cbcf85b06de70105e49afd00ea6b01b758fd2ad207e9424ea333c12145103.
+
+### Native 1.2 WIP after v2.0.6 • Mars and Credna cloth
+
+- [x] Run native12/clearance.py over kalla-braid-pbqb_tw5, then native12/test_battle.py and native12/test_clearance.py. Preserve the final cloth pass after future battle exports. Stage clearance-2lfnt49z contains all four baseline models in before-cloth. The new CD_004 override activates the post-fit checks for x04 and x06. CD_414a is the shared class model.
+- [x] With OPENBLAS_NUM_THREADS=1 the Blender overlap check found zero contacts in 144 poses per Mars model across three estimated grip placements and 422 poses per Credna model, including all 210 frames of 414MA AttackC. This is a settled-cloth approximation.
+- [x] Native package f749a56ffc3bd4cd723baddcdbdb4ee9ec21ae68409e55e832b9794fc4179bcf installed with update.py. All 1,769 files verified. Audit history/20261221T052201600172Z-BDE67CF4.zip. No IPS changes. The 2.0.6 packer uses the saved before-manifest.csv and reproduced the published ZIP byte for byte.
+- [ ] Confirm the hilt from the sword side and both ankles during live movement. For rollback remove only the added CD_004.bfres.zst override, restore the five prior files from before-update-qxtliplw/mods and restore the before- copies of latest.txt, manifest.csv and romfs.csv.

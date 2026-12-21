@@ -24,7 +24,9 @@ def verify(out):
     assert (out/rel).read_bytes()==raw
     for k in names:
         for ext in ['matb','bfres']:
-            assert decode((out/path(k,ext)).read_bytes())==decode((folder/f'CD_{k}.{ext}.zst').read_bytes())
+            from clearance import expected
+            raw=decode((folder/f'CD_{k}.{ext}.zst').read_bytes())
+            assert decode((out/path(k,ext)).read_bytes())==(expected(out,k,raw) if ext=='bfres' else raw)
 
 
 def run():

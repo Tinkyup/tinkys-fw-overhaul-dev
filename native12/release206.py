@@ -20,7 +20,10 @@ def main():
     source = stage / "Tinkys FW Overhaul 1.2 WIP.zip"
     assert digest(source.read_bytes()) == DIGEST
     notes = (ROOT / "release/changelog_2.0.6-native-1.2.md").read_bytes()
-    with (WORK / "manifest.csv").open(encoding="utf-8-sig") as f:
+    # The first post-release garment stage saved the matching manifest
+    # before the working package gained CD_004.
+    frozen = WORK / "clearance-2lfnt49z" / "before-manifest.csv"
+    with (frozen if frozen.is_file() else WORK / "manifest.csv").open(encoding="utf-8-sig") as f:
         manifest = {r['File']: r['SHA256'] for r in csv.DictReader(f)}
     assert len(manifest) == 1768
     assert sum('/USen/' in n for n in manifest) == 49

@@ -707,6 +707,11 @@ def stage(rel,data):
         for ext in ('bfres','matb'):
             name=f'CD_{k}.{ext}.zst'
             raw=(folder/name).read_bytes()
+            if ext=='bfres' and k in ('x04','x06'):
+                from clearance import expected
+                body=decode(raw)
+                fitted=expected(old/'Mods',k,body)
+                if fitted!=body:raw=zstandard.ZstdCompressor(level=8).compress(fitted)
             # Preserve compressed bytes where the material was unchanged.
             prev=(source/path(k,ext)).read_bytes()
             payload['Mods/'+path(k,ext)]=prev if decode(prev)==decode(raw) else raw
