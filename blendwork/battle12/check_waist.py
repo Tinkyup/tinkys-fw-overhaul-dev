@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kalla_silhouette import shells
 from kalla_waist import HEM, Motion, exposed, tree
 
+# Garland faces of the first string with its clasps, and of the second string.
+FIRST, SECOND = 5856, 5376
+
 
 def verify(root, motion):
     pieces = json.loads((root/'parts.json').read_text())
@@ -76,17 +79,22 @@ def verify(root, motion):
                 (keys[e], 'gap under the pleats', p[i])
     print('Train closed behind the pleat hem', flush=True)
 
-    # Garlands: 11 leaves, two vines and two budded clasps on each hip.
+    # Garlands: 11 leaves, two vines and two budded clasps on each hip. The
+    # second string from kalla_tier.py repeats the leaves and vines. It meets
+    # the first one in the clasps, so tell them apart by face order.
     gp, gf, _, gw = load('Kalla • Leaf garlands')
     assert pieces[names.index('Kalla • Leaf garlands')]['source'] == '007'
-    part = shells(gp, gf)[gf[:, 0]]
     kinds = {}
-    for g in np.unique(part):
-        q = gf[part == g]
-        s = 1 if gp[q][:, :, 0].mean() > 0 else -1
-        kinds.setdefault((s, {156: 'leaf', 486: 'vine'}.get(len(q), 'clasp')), []).append(q)
+    strings = [gf[:FIRST], gf[FIRST:]]
+    for string in strings:
+        assert len(string) in (FIRST, SECOND)
+        part = shells(gp, string)[string[:, 0]]
+        for g in np.unique(part):
+            q = string[part == g]
+            s = 1 if gp[q][:, :, 0].mean() > 0 else -1
+            kinds.setdefault((s, {156: 'leaf', 486: 'vine'}.get(len(q), 'clasp')), []).append(q)
     for s in (-1, 1):
-        assert [len(kinds[s, k]) for k in ('leaf', 'vine', 'clasp')] == [11, 2, 4], {k: len(v) for k, v in kinds.items()}
+        assert [len(kinds[s, k]) for k in ('leaf', 'vine', 'clasp')] == [22, 4, 4], {k: len(v) for k, v in kinds.items()}
 
     hp, hf, _, hw = load('Kalla • Apsaras hip jewels')
     assert len(hf) == 1044+4*12
@@ -109,9 +117,10 @@ def verify(root, motion):
                 against[name][key] = against[name].get(key, 0)+n
         # Every leaf stays on a vine and the upper vine in both clasps.
         for s in (-1, 1):
-            vines = tree(G[e], np.vstack(kinds[s, 'vine']))
-            assert all(tree(G[e], q).overlap(vines) for q in kinds[s, 'leaf']), (key, 'loose leaf')
-            assert sum(bool(tree(G[e], q).overlap(vines)) for q in kinds[s, 'clasp']) >= 2, (key, 'loose vine')
+            for n in (0, 1):
+                vines = tree(G[e], np.vstack(kinds[s, 'vine'][2*n:2*n+2]))
+                assert all(tree(G[e], q).overlap(vines) for q in kinds[s, 'leaf'][11*n:11*n+11]), (key, n, 'loose leaf')
+                assert sum(bool(tree(G[e], q).overlap(vines)) for q in kinds[s, 'clasp']) >= 2, (key, n, 'loose vine')
         hit = len(tree(posed[e], f[~belt]).overlap(jewels))
         assert hit < 237, (key, 'hip plate in skirt', hit)
         if hit:

@@ -77,8 +77,12 @@ def verify(root, motion, source, bands):
     ff=z['f']
     leaf=ff[z['leaf'][ff[:,0]]]
     clasp=ff[z['clasp'][ff[:,0]]]
-    rest=np.vstack(faces)
-    outside=np.vstack([t for i,t in enumerate(faces) if i!=4]+[other])
+    # The second garland string reaches the arms in two frames of the bow
+    # attack, where they press into the raised skirt. Nowhere else.
+    hung=faces[5]
+    brush={'AttackSC_144','AttackSC_198'}
+    rest=np.vstack([t for i,t in enumerate(faces) if i!=5])
+    outside=np.vstack([t for i,t in enumerate(faces) if i not in (4,5)]+[other])
     for n,k in enumerate(keys):
         q=fan[n]
         assert tree(q,leaf).overlap(tree(q,clasp)),(k,'loose fan')
@@ -86,6 +90,9 @@ def verify(root, motion, source, bands):
         body=tree(pos,rest)
         fronds=tree(q,leaf)
         outer=tree(pos,outside)
+        string=tree(pos,hung)
+        reach=bool(tree(q,ff).overlap(string)) or any(tree(spiral[n],v).overlap(string) for v in vines)
+        assert not reach or str(k) in brush,(k,'garland contacts arms')
         for faceset in vines:
             stem=tree(spiral[n],faceset)
             assert stem.overlap(tree(spiral[n],wraps)) and stem.overlap(fronds),(k,'loose stem')

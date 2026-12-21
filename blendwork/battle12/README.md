@@ -379,6 +379,30 @@ That step also gives the trim its metal in the MU sheet. Then run
 `kalla_design.py --check "$C/before" deliver195/native12/battle12` and the
 checks of the previous section.
 
+### Kalla’s second string of leaves
+
+The last pass so far. `kalla_tier.py` hangs two more vines and eleven
+leaves under each garland, 95 mm lower at the side and from the same
+clasps, so the leaves cover the step between the pleats and the train.
+It uses the garland builder of `kalla_waist.py` with the train as the
+seat, so the string is mirrored and clears the cloth in all samples. The
+first version (78ec1e78) copied the first string and cut into the pleats
+and train in motion. The scene before this pass and its export are in
+`deliver195/native12/kalla-tier/before`.
+
+```sh
+S=blendwork/battle12
+C=deliver195/native12/kalla-tier
+M=deliver195/native12/battle12/credna-review/kmotion2.npz
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_tier.py" -- "$C/before/Kalla.blend" "$M" "$C/Kalla.blend" 95
+```
+
+Update the packed scene, export with `--kalla`, copy the export into the
+build folder and run `battle_fit12.py --kalla --atlas` and the Kalla checks
+above. The textures do not change. `TIERED` in prepare.py and the triangle
+total in battle_fit12.py hold the new counts.
+
 ## Game integration
 
 These packed scenes supply the native 1.2 meshes and emission masks.

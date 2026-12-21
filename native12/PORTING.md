@@ -487,3 +487,9 @@ The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-
 Stage battle12-preview-jxys23af follows codefix-n_ty7i2h. Rebuild with [kalla_design.py](../blendwork/battle12/README.md#kallas-skirt-colors-slit-trim-and-leaf-lengths). It finds the petals and the front opening from the exported mesh, so run it again if either moves.
 
 The update changes the docs and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-design/before.
+
+### 2026-12-21 • Second string of leaves on Kalla’s skirt
+
+Stage battle12-preview-a8en2sq8 follows battle12-preview-jxys23af. Rebuild with [kalla_tier.py](../blendwork/battle12/README.md#kallas-second-string-of-leaves). The leaf garlands are still part 5. Faces from 5,856 on are the second string.
+
+The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-tier/before.

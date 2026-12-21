@@ -30,6 +30,8 @@ PATH = np.array([(30, .918), (33, .898), (37, .874), (43, .857), (52, .845),
 ROOTS = np.linspace(47, 133, 11)
 # Leaf width follows its length by this power. 0 keeps every leaf the same.
 FULL = 0
+# How far a leaf tip follows the cloth behind it instead of its root.
+BEND = 1
 LENGTH = [.086, .096, .106, .113, .118, .120, .118, .113, .106, .096, .086]
 
 
@@ -193,8 +195,11 @@ class Shape:
         self.parts.append((label, start, len(self.f)))
 
 
-def garlands(p, f, W, jewels, fit):
-    """One garland from the left side's surfaces, mirrored with mirrored skin."""
+def garlands(p, f, W, jewels, fit, low=False):
+    """One garland from the left side's surfaces, mirrored with mirrored skin.
+
+    With low the parts below the pleat hem rest on the train and follow it.
+    """
     pleats, train = f
     cover = tree(p, pleats)
     under = tree(p, train)
@@ -242,7 +247,13 @@ def garlands(p, f, W, jewels, fit):
         if y < h[0]:
             r += (h[0]-y)*.9
         k = np.argmin(abs(h-y))
-        return r, rows[k][2]
+        w = rows[k][2]
+        if low and y < h[0]:
+            deep = both(a, y, under, train)
+            r = max(deep[0], rows[0][1])
+            t = smooth((h[0]-y)/.03)
+            w = w*(1-t)+deep[1]*t
+        return r, w
 
     from numpy import interp
     span = np.linspace(PATH[0, 0], PATH[-1, 0], 49)
@@ -310,7 +321,7 @@ def garlands(p, f, W, jewels, fit):
                             (.366, .79, .091), (.446, 1, .112), (.54, .88, .065),
                             (.71, .58, .02), (.9, .25, 0), (1, .045, 0)]:
             c = root+(tip-root)*t+face*.007*np.sin(np.pi*t)
-            w = limit((w0*(1-t)+w1*t)[None])[0]
+            w = limit((w0*(1-t*BEND)+w1*t*BEND)[None])[0]
             rings.append([shape.point(c+.0165*(size/.106)**FULL*r*(u*side+v*face)-notch*.090*abs(u)*down, w)
                           for u, v in section])
         # Ring order follows the outward side of the blade.
