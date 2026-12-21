@@ -493,3 +493,9 @@ The update changes the docs and CD_x07 only. No IPS changes, so no Set up. In-ga
 Stage battle12-preview-a8en2sq8 follows battle12-preview-jxys23af. Rebuild with [kalla_tier.py](../blendwork/battle12/README.md#kallas-second-string-of-leaves). The leaf garlands are still part 5. Faces from 5,856 on are the second string.
 
 The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-tier/before.
+
+### 2026-12-21 • Gold hem trim and skirt fade on Kalla
+
+Stage battle12-preview-yb2x95lv follows battle12-preview-a8en2sq8. Rebuild with [kalla_hemtrim.py](../blendwork/battle12/README.md#kallas-gold-hem-trim-and-skirt-fade). The leaf garlands are still part 5. Faces from 11,232 on are the hem cord.
+
+The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-hem/before.

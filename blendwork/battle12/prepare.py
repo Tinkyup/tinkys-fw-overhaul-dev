@@ -21,6 +21,8 @@ FITS = {
 HUNG = (26596, 39378)
 # The same once kalla_tier.py has hung the second string of leaves.
 TIERED = (29336, 44754)
+# The same once kalla_hemtrim.py has added the gold cord on the ruffle hem.
+TRIMMED = (29792, 45654)
 WEAPON = "Equipment • fitted preview"
 COLORS = {
     "Kalla": (.0724, .4107, .179),
@@ -198,6 +200,8 @@ def verify(name, path):
     tiered = any(o.get("fw_second_string") for o in meshes)
     if tiered:
         vertices, triangles = TIERED
+    if any(o.get("fw_hem_trim") for o in meshes):
+        vertices, triangles = TRIMMED
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles

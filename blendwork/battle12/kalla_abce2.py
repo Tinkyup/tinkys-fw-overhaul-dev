@@ -39,6 +39,7 @@ def tube(paths, R, k, src_p, src_W, M, near=12, sigma=.012, faces=None):
         bw = np.random.default_rng(1).dirichlet((1, 1, 1), 40); S = np.einsum('sk,tkd->tsd', bw, src_p[faces]).reshape(-1, 3)
         _, i = cKDTree(S).query(mids); t, sidx = np.divmod(i, len(bw)); W = np.einsum('nk,nkb->nb', bw[sidx], src_W[faces[t]])
     posed = np.einsum('ekij,nk,nj->eni', M, W, np.c_[P, np.ones(len(P))], optimize=True)[:, :, :3]
+    tube.rest = P, W
     return posed.astype('f4'), F
 
 

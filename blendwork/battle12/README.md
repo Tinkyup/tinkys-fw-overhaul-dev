@@ -381,7 +381,7 @@ checks of the previous section.
 
 ### Kalla’s second string of leaves
 
-The last pass so far. `kalla_tier.py` hangs two more vines and eleven
+`kalla_tier.py` hangs two more vines and eleven
 leaves under each garland, 95 mm lower at the side and from the same
 clasps, so the leaves cover the step between the pleats and the train.
 It uses the garland builder of `kalla_waist.py` with the train as the
@@ -402,6 +402,32 @@ Update the packed scene, export with `--kalla`, copy the export into the
 build folder and run `battle_fit12.py --kalla --atlas` and the Kalla checks
 above. The textures do not change. `TIERED` in prepare.py and the triangle
 total in battle_fit12.py hold the new counts.
+
+### Kalla’s gold hem trim and skirt fade
+
+The last pass so far. The owner chose two of the A B C E previews of
+`kalla_abce.py` and `kalla_abce2.py`. `kalla_hemtrim.py` adds a thin round
+gold cord (900 triangles) along the visible hem of the back ruffle. It is
+appended to the garland mesh after both strings, with the gold of the belt
+fittings, and each ring is pinned to the closest point of the ruffle. The
+same pass bakes the deeper skirt fade into Kalla_BC. The laces and the
+bodice veins were previewed only. The scene before this pass and its export
+are in `deliver195/native12/kalla-hem/before`.
+
+```sh
+S=blendwork/battle12
+C=deliver195/native12/kalla-hem
+M=deliver195/native12/battle12/credna-review/kmotion2.npz
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+python3 -B "$S/kalla_hemtrim.py" data "$C/before/CD_x07" "$M" "$C/data.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_hemtrim.py" -- apply "$C/before/Kalla.blend" "$M" "$C/data.npz" "$C/Kalla.blend"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_hemtrim.py" -- check "$C/before/Kalla.blend" "$C/Kalla.blend" "$C/data.npz"
+```
+
+Then export, copy the export with Kalla_BC.png into the build folder and run
+`battle_fit12.py --kalla --atlas` and the Kalla checks. `TRIMMED` in
+prepare.py, `TRIM` in check_waist.py and the triangle total in
+battle_fit12.py hold the new counts.
 
 ## Game integration
 

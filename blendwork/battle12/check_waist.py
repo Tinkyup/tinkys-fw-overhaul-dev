@@ -16,6 +16,8 @@ from kalla_waist import HEM, Motion, exposed, tree
 
 # Garland faces of the first string with its clasps, and of the second string.
 FIRST, SECOND = 5856, 5376
+# kalla_hemtrim.py appends the gold cord on the ruffle hem after both strings.
+TRIM = 900
 
 
 def verify(root, motion):
@@ -85,7 +87,9 @@ def verify(root, motion):
     gp, gf, _, gw = load('Kalla • Leaf garlands')
     assert pieces[names.index('Kalla • Leaf garlands')]['source'] == '007'
     kinds = {}
-    strings = [gf[:FIRST], gf[FIRST:]]
+    assert len(gf) in (FIRST+SECOND, FIRST+SECOND+TRIM), len(gf)
+    strings = [gf[:FIRST], gf[FIRST:FIRST+SECOND]]
+    cord = gf[FIRST+SECOND:]
     for string in strings:
         assert len(string) in (FIRST, SECOND)
         part = shells(gp, string)[string[:, 0]]
@@ -106,8 +110,17 @@ def verify(root, motion):
     hanging = np.vstack([q for (s, k), v in kinds.items() if k != 'clasp' for q in v])
     against = {'cloth': {}, 'hip plates': {}, 'body or arms': {}, 'ties and belt': {}}
     touched = {}
+    rim = {'body or arms': {}, 'leaves': {}, 'ties and belt': {}, 'hip plates': {}}
     for e, key in enumerate(keys):
         g = tree(G[e], hanging)
+        if len(cord):
+            # The hem cord rides on the ruffle's edge by design; it must stay off her skin.
+            c = tree(G[e], cord)
+            for name, other in (('body or arms', tree(B[e], bf)), ('body or arms', tree(A[e], af)), ('leaves', g),
+                                ('ties and belt', tree(T[e], tf)), ('hip plates', tree(H[e], hf))):
+                n = len(c.overlap(other))
+                if n:
+                    rim[name][key] = rim[name].get(key, 0)+n
         jewels, mounts = tree(H[e], hf[:1044]), tree(H[e], hf[1044:])
         for name, other in (('cloth', tree(posed[e], cover)), ('hip plates', jewels),
                             ('body or arms', tree(B[e], bf)), ('body or arms', tree(A[e], af)),
@@ -131,6 +144,11 @@ def verify(root, motion):
     for name, tab in against.items():
         print('Garlands against', name, len(tab), 'samples, most', max(tab.values(), default=0),
               sorted(tab.items(), key=lambda t: -t[1])[:6], flush=True)
+    if len(cord):
+        for name, tab in rim.items():
+            print('Hem cord against', name, len(tab), 'samples, most', max(tab.values(), default=0),
+                  sorted(tab.items(), key=lambda t: -t[1])[:6], flush=True)
+        assert not rim['body or arms'], 'hem cord on skin'
     print('Hip plates touch the skirt in', len(touched), 'samples, at most', max(touched.values(), default=0), flush=True)
     for name in ('cloth', 'hip plates', 'body or arms'):
         calm = [k for k in against[name] if k.startswith(('bind', 'IdleLoop'))]
