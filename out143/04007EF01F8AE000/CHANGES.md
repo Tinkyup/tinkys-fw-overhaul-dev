@@ -15728,3 +15728,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The aura hook repeats the instruction it replaces, and it still repeated the old one. The three color calls after it named Negotiation_SP_Scouting_Yan_m01 instead of Mat_Acc. It now matches the 1.2 instruction.
 - One word changes at 0x31822c in the Mods IPS, 0x91259294 to 0x91289e94. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
 - native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
+
+### 2026-12-21 • Native 1.2 WIP • Enemy Levels slider redraw
+
+- On redraw the Enemy Levels row compared itself with menu field +0x150. 1.2 keeps the selected row at +0x170, as the other two sliders already did. The row could draw with the wrong highlight.
+- One word changes at 0x1933bb8 in the Mods IPS, 0xf940a908 to 0xf940b908. The change is in native12/adapt.py. Approved by the owner after the pointer audit (native12/POINTER-AUDIT-2026-12-21.md).
+- native12/test_pointers.py finds this site before the fix and passes it after. Backup: the previous ledgers in deliver195/native12/codefix/base and stage battle12-preview-ym2m2y8l. Needs Set up in ObeliskChamber. In-game check pending.
