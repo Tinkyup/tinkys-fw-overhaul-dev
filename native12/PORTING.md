@@ -401,3 +401,16 @@ Installed through native12/update.py. Archive SHA256 4b8b2ea8b4993290ab6402e00c4
 Stage battle12-preview-ip0bqvt1 follows battle12-preview-5iyrpow0. Rebuild with [kalla_summer.py](../blendwork/battle12/README.md#kallas-bare-shoulder-and-leg) from e69343e1 using deliver195/native12/kalla-bare/before. Both layers of the right waist fabric are removed. The skin follows the opposite flank beneath the gold outline. Checked the attached leaves, vines and garlands, 220 poses with estimated cloth, five detail levels, 18 native pose samples and all ten hip inlays. Compare under game lighting in Change Look and battle.
 
 Installed through native12/update.py. Archive SHA256 26ac3117d451c5344489e23a2d013b06ff1f428c27b57980a27fb410178ce962. The live Kalla model matched SHA256 67f6e39613321eee563da78ea26f58ea305f5b035dcd3fd9149fd04db7c7ca2f. Only CHANGES.md and CD_x07.bfres.zst changed. Backup in battle12-preview-ip0bqvt1/before-update-rxxypl1d. Verified 1,766 files and the unchanged 35 IPS modules. The DB93B012 profile remains separate. No new Set up. Audit history/20261221T042358244956Z-BDE67CF4.zip.
+
+### 2026-12-21 • Kalla’s battle braid tips
+
+Stage kalla-braid-pbqb_tw5 follows battle12-preview-ip0bqvt1. The main AssetTable assigns HR_x07 only on Kalla’s gameplay FWALT row. Preserve this binding and the hair and material files in future builds. The ends follow the chest, tapering into normal hair movement above. Rebuild from the project root with the battle12 inputs available.
+
+```sh
+python3 -B native12/kalla_braids.py --review
+B=deliver195/native12/battle12
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwork/battle12/check_braid_tips.py -- deliver195/native12/kalla-braid/HR0.npz "$B/CD_x07" "$B/credna-review/kmotion2.npz"
+python3 -B native12/kalla_braids.py
+```
+
+Checked 632 braid tip triangles across 220 poses with no chest intersections. Live motion remains to be checked in game. Installed with native12/update.py and verified all 1,768 files. Backup before-update-vbj0tldw in the stage. Remove both new HR_x07 files on rollback and restore the backed-up table and log. No IPS changes. Audit history/20261221T044704237855Z-BDE67CF4.zip. Package SHA256 fa1cbcf85b06de70105e49afd00ea6b01b758fd2ad207e9424ea333c12145103.

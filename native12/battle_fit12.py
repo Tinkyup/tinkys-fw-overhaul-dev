@@ -513,7 +513,10 @@ def bindings():
     assert [i for i,(a,b) in enumerate(zip(v[j][1],vv[j][1],strict=True)) if a!=b]==[13]
     assert values(IsFile(fixed),1)==after
     from credna_idle import assets
-    return rel,assets(restore_mars_sheath(fixed)),dict(after)
+    table = IsFile(assets(restore_mars_sheath(fixed)))
+    [j] = [i for i, (_, row) in enumerate(values(table, 0)) if row[1] == 'CD_x07']
+    edit(table, 0, [offsets(table, 0)[j]]).sptr(0, 4, 'HR_x07')
+    return rel,table.encode(),dict(after)
 
 def check_mask(k,d):
     # Compare lit pixels actually sampled by surviving class UVs, excluding

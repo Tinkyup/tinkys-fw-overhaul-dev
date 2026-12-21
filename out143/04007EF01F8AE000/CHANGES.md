@@ -15654,3 +15654,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Matched the feather fringe, bodice accents, waist heart and sandal straps to the train tips. Compared the decoded colors and confirmed the original train, emission, normal and material maps are unchanged. No IPS changes.
 - Rebuild with blendwork/battle12/kalla_summer.py from e69343e1, export_game.py and native12/battle_fit12.py --kalla --atlas. See the Blender README for check_summer.py and the motion checks. The original scene, game files, export and manifests are in deliver195/native12/kalla-bare/before. Stage battle12-preview-ip0bqvt1 follows battle12-preview-5iyrpow0. Use native12/package.py and native12/update.py with the stage’s before-manifest.csv.
 - Checked the Blender renders, all five detail levels, 220 sampled poses with estimated cloth, 18 native pose samples and ten hip inlays. Verified that applying the edit again leaves the packed Blender file byte-identical. In-game check pending.
+
+### 2026-12-21 • Native 1.2 • Kalla’s battle braids
+
+- Fitted the ends of both braids over the raised breastplate on CD_x07. The tips follow Spine2, blending back to hair physics above the plate. Matched the accessories and shadow. The main AssetTable changes just the hair field on the FWALT row, which excludes demos and theater. Original and class models retain HR_007.
+- Run native12/kalla_braids.py with the battle_fit12.py binding change. Stage kalla-braid-pbqb_tw5 follows battle12-preview-ip0bqvt1. The previous table is before-braids.bin in the stage, alongside before-manifest.csv, before-romfs.csv and before-latest.txt. Package and deploy with native12/package.py and native12/update.py. No IPS change.
+- Blender check_braid_tips.py verified the tips across 220 poses against the chest. Reviewed the front and profile offline. In-game movement pending.
