@@ -9,8 +9,8 @@ Left out (owner's choice, 2026-11-29): the Hard enemy stat buff, enemy skills by
 - Dispos Tr*E_* (44 encounter maps): rebuilt from the base game's files (its 6 enemy slots per side) plus the pack's 8
   player slots per side (deploy/skirmish_player12.py).
 - Growths: Person personal growths, Job class growths and base-game skills' growth bonuses back to the base game's.
-- Enemy AI passes (ai_arts.py / ai_wake_weak.py / ai_flag_heal.py, logged in ai_changes.json / 2 / 3): reverted
-  (incl. the no-0-damage flag and the captains' healing items).
+- Enemy AI passes (ai_arts.py / ai_wake_weak.py / ai_flag_heal.py / enemy_ai_pass4.py, logged in ai_changes.json / 2 / 3 / 4): reverted
+  (incl. the no-0-damage flag, the healing items and the captains' battalions). Person 強制戦技 stays: base-game AI rows never try it.
 Usage: make_nodiff.py <tree>"""
 import sys, os, glob, struct
 sys.path.insert(0, '/home/claude/work72'); sys.path.insert(0, '/home/claude'); sys.path.insert(0, '/home/claude/gd'); sys.path.insert(0, '/home/claude/work33')
@@ -121,7 +121,7 @@ G.save(GD + 'Gmap.bin'); log.append(('Gmap', 'member lists restored', n))
 # Undone newest first; every logged cell goes back to its earlier value (person and current value checked first).
 import json as _json
 _n = 0
-for _log in ('/home/claude/p1rec/ai_changes3.json', '/home/claude/p1rec/ai_changes2.json', '/home/claude/p1rec/ai_changes.json'):
+for _log in [_p for _p in ('/home/claude/p1rec/ai_changes4.json',) if os.path.exists(_p)] + ['/home/claude/p1rec/ai_changes3.json', '/home/claude/p1rec/ai_changes2.json', '/home/claude/p1rec/ai_changes.json']:
   for _f in _json.load(open(_log)):
     _p = GD + 'Dispos/' + _f['file']
     if _f['new_file']:
@@ -133,7 +133,7 @@ for _log in ('/home/claude/p1rec/ai_changes3.json', '/home/claude/p1rec/ai_chang
         _fld = _c.get('field', '攻撃'); _b = _K.target(_lab[_c['group']] + 0x20)[1]; _o = _b + _t['rs'] * _c['idx']
         assert cell(_K, _o, _F['個人']) == _c['pid'] and cell(_K, _o, _F[_fld]) == _c['new'], (_f['file'], _c)
         _a = _o + _F[_fld][3]
-        if isinstance(_c['new'], int): struct.pack_into('<I', _K.data, _a, _c['old'])
+        if isinstance(_c['new'], int): struct.pack_into('<B' if _F[_fld][1] == 'u8' else '<I', _K.data, _a, _c['old'])
         elif _c['old'] is None: _K.ptr.pop(_a, None); _K.data[_a:_a + 8] = bytes(8)
         else: _K.set_ptr(_a, ('s', _c['old']))
         _n += 1
