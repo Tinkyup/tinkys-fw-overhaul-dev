@@ -738,6 +738,9 @@ def stage(rel,data):
         changed={n for n,v in payload.items() if (old/n).read_bytes()!=v}
         assert changed=={'Mods/'+rel,'Mods/'+path('x07','bfres')}
         assert restore_mars_sheath((old/'Mods'/rel).read_bytes())==data
+    elif '--credna' in sys.argv:
+        # Credna's robe only (hood D, 2026-12-22): her model archive alone changes.
+        assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x06','bfres')}
     elif '--kalla' in sys.argv:
         # Kalla's mesh and baked fabric share a single model archive.
         assert {n for n,v in payload.items() if (old/n).read_bytes()!=v}=={'Mods/'+path('x07','bfres')}
@@ -770,6 +773,7 @@ if __name__=='__main__':
     rel,data,rows=bindings()
     for k,cl,*_ in looks:
         if '--kalla' in sys.argv and k!='x07':continue
+        if '--credna' in sys.argv and k!='x06':continue
         if '--atlas' in sys.argv:atlas(k,cl)
         if '--check' not in sys.argv:pack(k,cl)
     for k in names:check(k,rows)

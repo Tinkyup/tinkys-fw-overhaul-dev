@@ -169,7 +169,9 @@ def check_hood(meshes):
     edge = {s.value: v for s, v in zip(index, obj.data.vertices) if s.value in top}
     assert edge.keys() == top
     for source, v in edge.items():
-        assert 1.48 < v.co.z < 1.49, ("Stole edge outside the fold", source)
+        # Hood D (apply_hood.py, 2026-12-22) folds lower: its stole top sits at 1.456-1.463.
+        lo, hi = (1.45, 1.47) if obj.get("fw_hood") == "D" else (1.48, 1.49)
+        assert lo < v.co.z < hi, ("Stole edge outside the fold", source)
         weights = {obj.vertex_groups[g.group].name: g.weight for g in v.groups}
         assert weights == {"Jnt_C_Spine2": 1.0}, ("Loose stole edge", source)
 
