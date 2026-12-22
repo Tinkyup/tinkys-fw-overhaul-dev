@@ -15955,3 +15955,13 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Left at 4 lines' worth of text: 6 EN ability helps and 6 EN item helps outside the approved list.
 - ORDER: help_wrap.py, then help_shorten.py --apply, after any script that rewrites these labels.
 - `native12/stage_helptext.py` runs both on the current 1.2 stage. Written, not run yet (the stages are on the owner's PC).
+
+### 2026-12-22 • Native 1.2 • One size for all English menu text (code patch built and tested outside the game; not staged, not installed, untested in game)
+- Owner chose "One size for all English" (card, 23:20Z); Chinese stays full size.
+- `native12/textsize.py` (new), called at the end of relocate.py. Hook at 0x196e234 in the fit function (1.2 address 0x196df20; 131072 0x193eca0), before the game's own narrowing test. When the text language (0x21f5ba8) starts with "en" it scales letter width, height and spacing together, one fixed size per kind of box:
+  - help boxes (font width 22.05, at least 64 high, narrower than 432): box width / 961 units, so 0.85 in the 368-wide info boxes, 0.83 in the 360-wide class boxes, 0.80 in the 346-wide unit status box;
+  - name rows (font width 24.5, 35-36 high, 192-240 wide): 0.755. The 230-wide battle key help is left alone.
+- A text still wider than its box is narrowed further by the game as before: ability names over 508 units (one: "Self-Proclaimed Protector"), and the few helps with a line over 961.
+- Not covered: single-line boxes outside those rows (titles, buttons, class lists, the 246-wide pop-up title); they keep the game's own size and narrowing.
+- `native12/test_textsize.py` runs the hook on the stock 1.2 code (unicorn), including the game's own packing of the box size: one size for every length up to the limits, fits the box, seven other language codes identical to stock on all 514 kinds of text box in Battle, Common, CommonMenu, Gmap and Hub. Passed here against the Candidates of stage jobintro-tk2m7u9d plus the hook (59 words, no overlap).
+- 1.2 only: no 131072 record was made. Changes the main IPS, so it needs Set up after the install.

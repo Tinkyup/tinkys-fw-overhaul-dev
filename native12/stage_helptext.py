@@ -1,7 +1,8 @@
 """Stage the help-text line breaks and approved shorter wording on the current stage (like stage_unitpct.py).
 
 Runs p1rec/help_wrap.py, then p1rec/help_shorten.py --apply, on a copy of the latest stage (Skill and Item msbt; USen, EUen,
-CNzh) and rewrites those romfs.csv rows. No code changes. Run package.py and update.py afterwards."""
+CNzh) and rewrites those romfs.csv rows. Run relocate.py afterwards (textsize.py, the
+English text size, is code), then package.py, update.py and setup_live.py."""
 from common import *
 import csv,os,shutil,subprocess,tempfile
 def stage():
