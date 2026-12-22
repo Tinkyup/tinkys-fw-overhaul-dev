@@ -15976,7 +15976,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `native12/test_textsize.py` runs the hook on the stock 1.2 code (unicorn), including the game's own packing of the box size: one size for every length up to the limits, fits the box, seven other language codes identical to stock on all 514 kinds of text box in Battle, Common, CommonMenu, Gmap and Hub. Passed here against the Candidates of stage jobintro-tk2m7u9d plus the hook (59 words, no overlap).
 - 1.2 only: no 131072 record was made. Changes the main IPS, so it needs Set up after the install.
 
-### 2026-12-22 • Enemy arts, potions and captains' gambits (script written and tried on a copy; NOT applied, waiting for the owner's approval; untested in game)
+### 2026-12-22 • Enemy arts, potions and captains' gambits (approved; 131072 source applied; not staged for 1.2, not installed, untested in game)
 - Owner: "check enemy behavior. i hardly ever notice any enemy using any combat art" / "give more enemies potions and make them drink when hp is in range for healing" / "give captain units generic battalions that fit them too so they can use gambits".
 - Cause: 3360 of the 3449 enemy rows belong to persons without 強制戦技, LID_汎用 teaches passives only, and 2860 rows use AI_AT_Attack, which never tries an art.
 - Bug in AI pass 1 (ai_arts.py): 77 rows got an art / gambit AI with an empty 攻撃引数. It parses to -1 (0x120A6FC) and commands 70 / 80 (0x12C7000, 0x12A59E0) give up on a negative argument, so those rows never used either.
@@ -15984,3 +15984,4 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `p1rec/enemy_ai_pass4.py` (rules in its header): arts for 618 persons (186 in world-map forces), 2350 rows that now try arts, 625 potions, 回復率B 65 / 55 / 50 by potion, battalions for 21 captain rows, the 77 arguments set to 1. Backup `p1rec/bak_enemyai4/`, log `p1rec/ai_changes4.json` (both made on the first real run). For a native 1.2 stage pass --vanilla with that version's GameData.
 - `p1rec/make_nodiff.py` reverts ai_changes4.json when it exists, so Original Difficulty keeps the base AI, items and battalions.
 - Checked on a copy of GameData: second run identical; the 6101 changed cells match the log and nothing else differs except 強制戦技; format_check problems 0; make_nodiff gives the same Dispos rows with and without this pass. Not checked: the 1.2 game code and tables, difficulty in play.
+- Owner approved the full list (card, 23:46Z). Applied to the source tree; the list is the approved one (`p1rec/enemy_ai_pass4_approved.json`), format_check problems 0. `native12/stage_enemyai.py` (written, not run yet) stages it for 1.2 and stops if the list would differ or if an Original Difficulty row could use a new art.
