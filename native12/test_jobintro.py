@@ -297,3 +297,30 @@ for g,((_,rows),(_,vrows)) in enumerate(zip(new,van)):
     nb.append((g,vrows[0][1][8],sum(kind_(r[2])=='bow' for _,r in rows[1:]),sp))
 assert all(n>0 for _,_,n,_ in nb),nb
 print('row centres: bows in every group; centres by kind:',nb)
+# Weapon models (2026-12-22, the horse-shaped bow): every item a row carries resolves through its
+# asset flag (Item field 78) to AssetTable rows; no row whose key sets hold that flag may set a
+# body, head, hair or mount model (a key collision would put such a model in the hand), and the
+# hand models it sets (右手, 左手) must come from the weapon folders (W*). IID_馬殺しの弓 passes:
+# its W4_008_Bw is the game's own bow, whose two limbs are rearing horses (same geometry in the
+# game's file and the mod's).
+import ast as _ast
+_a=IsFile((stage/'Mods/romfs/GameData/AssetTable.bin').read_bytes())
+_,_t=jobintro_table.sheet(_a,0);_nm=[q[0] for q in _t['fields']]
+_NOT={'体モデル','体格','頭モデル','髪モデル','馬モデル','馬衣装1','馬衣装2'}
+_rows=[(_ast.literal_eval(r[0]),r) for _,r in jobintro_table.values(_a,0) if r[0]!='None']
+bad=[];seen=set();nrow=0
+for _,rows in new:
+    for _,r in rows[1:]:
+        iid=r[2]
+        if not iid or iid in seen:continue
+        seen.add(iid);aid=I_.get(iid,78)
+        if not aid:continue
+        for alts,rr in _rows:
+            if not any(aid in alt for alt in alts):continue
+            nrow+=1
+            for j in range(1,len(rr)):
+                if rr[j] in ('None','','[]','null','0','0.0'):continue
+                if _nm[j] in _NOT:bad.append((iid,_nm[j],rr[j]))
+                elif _nm[j] in ('右手','左手') and not rr[j].startswith('W'):bad.append((iid,_nm[j],rr[j]))
+assert not bad,bad
+print('weapon models: %d items, %d AssetTable rows on their asset flags, no body/head/mount model, hands from W*'%(len(seen),nrow))
