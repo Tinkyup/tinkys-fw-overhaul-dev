@@ -112,7 +112,74 @@ for m in masks:
         for _,r in rows[1:]:
             if not seen[r[7],m]:continue
             assert any(v[0]==r[0] for v in vis) or (r[7]&jobintro_table.EXTRA and any(v[7]&jobintro_table.EXTRA for v in vis)),(m,r[:2])
-            assert any(v[1]==r[1] for v in vis),(m,r[:2])
+            # A class no vanilla row shows (jobintro_table.ADDED) needs what the vanilla rank-4 rows need (条件 8).
+            assert any(v[1]==r[1] for v in vis) or (r[1] in jobintro_table.ADDED and any(v[7]==8 for v in vis)),(m,r[:2])
     if m==0:fresh=[sum(seen[r[7],0] for _,r in rows[1:]) for _,rows in new]
 assert fresh[:3]==[len(rows)-1 for _,rows in new[:3]] and not any(fresh[3:]),fresh
+shown={r[1] for _,rows in new for _,r in rows[1:]}
+assert set(jobintro_table.ADDED)<=shown,set(jobintro_table.ADDED)-shown
 print('story gating: masks',len(masks),'rows',sum(len(rows)-1 for _,rows in new),'no-progress mask shows groups 0-2 only',fresh)
+# Mounts and weapons: every mounted row rides one mount of its class's own kind (with a coat
+# AssetTable has for it), and every row's item is one arms() allows, or the class's vanilla item.
+gd=stage/'Mods/romfs/GameData'
+ride=jobintro_table.mounts(gd)
+pick,pool,items,types,ok,base=jobintro_table.arms(gd)
+P=jobintro_table.SK(gd/'Person.bin');J=jobintro_table.SK(gd/'Job.bin');I=jobintro_table.SK(gd/'Item.bin')
+own={r[1]:set() for _,rows in van for _,r in rows[1:]}
+for _,rows in van:
+    for _,r in rows[1:]:own[r[1]].add(r[2])
+for j,i in jobintro_table.ADDED.items():own[j]={i}
+kinds={};tally={}
+for _,rows in new:
+    for _,r in rows[1:]:
+        rids=[k for k in r[6] if k.startswith('RID_')]
+        if r[1] in ride:
+            [rid]=rids;coat=[k for k in r[6] if k.startswith('柄')]
+            assert rid in ride[r[1]] and (coat[0] if coat else None) in ride[r[1]][rid],(r[1],r[6])
+            kinds.setdefault(r[1],set()).add(rid)
+        sx='女' if (P.get(r[0],32)==2 if jobintro.MARK not in r[6] else '女' in r[6]) else '男'
+        allowed=set(pool(r[1],sx,jobintro_table.TIER.get(J.get(r[1],3),4)))|own[r[1]]
+        assert r[2] in allowed,(r[0],r[1],r[2])
+        assert any(I.get(r[2],4) in pick.allow(r[1],I.get(v,4)) for v in own[r[1]]) or (r[2] in own[r[1]] and not pool(r[1],sx,jobintro_table.TIER.get(J.get(r[1],3),4))),(r[1],r[2])
+        if r[1]=='JID_バイヴ・カハ':assert I.get(r[2],4)==jobintro_table.BLACK,r[2]
+        if r[1]=='JID_ジ・エターナル':assert I.get(r[2],4)==2,r[2]
+        tally.setdefault(r[1],set()).add(I.get(r[2],4))
+print('mounts: mounted classes',len(ride),'shown with',sum(len(v)>1 for v in kinds.values()),'having 2+ mounts;',
+      'weapons: classes with 2+ weapon types',sum(len(v)>1 for v in tally.values()),'of',len(tally))
+# Ishmal's look in the demo: with the mark in the key set, 0x7efba0 gets a copy built from the
+# row's keys; without it, the save's own look, unchanged.
+from outfits import fnv
+SET=0x2259db0;LOOKS=0x2360000;BUCKETS=0x2370000;NODES=0x2378000
+def avatar(keys,shared=()):
+    u,_=machine(state)
+    got=[]
+    def hook(u,pc,size,_):
+        if pc==jobintro.AVATAR_KEYS:
+            x0=u.reg_read(UC_ARM64_REG_X0);got.append((x0,bytes(u.mem_read(x0+0x20,8))))
+            u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
+    u.hook_add(UC_HOOK_CODE,hook,begin=jobintro.AVATAR_KEYS,end=jobintro.AVATAR_KEYS)
+    node=NODES
+    for table,vec,words in ((0x18,0x30,keys),(0x60,0x78,shared)):
+        base=BUCKETS+(0 if table==0x18 else 0x8000)
+        u.mem_write(SET+table,struct.pack('<Q',base))
+        u.mem_write(SET+vec,struct.pack('<QQ',0x100,0x100+8*len(words)))
+        for t in words:
+            h=fnv(t);slot=base+8*(h&0xfff)
+            nxt=struct.unpack('<Q',u.mem_read(slot,8))[0]
+            u.mem_write(node,struct.pack('<QQ',h,nxt));u.mem_write(slot,struct.pack('<Q',node));node+=16
+    save=bytes([1,1,3,7,5,0,0,0])
+    u.mem_write(LOOKS+0x20,save)
+    u.reg_write(UC_ARM64_REG_X0,LOOKS);u.reg_write(UC_ARM64_REG_X30,STOP);u.reg_write(UC_ARM64_REG_SP,0x2600000)
+    u.reg_write(UC_ARM64_REG_X19,0x5019);u.reg_write(UC_ARM64_REG_X20,0x5020)
+    u.emu_start(jobintro.AVATAR,jobintro.AVATAR+4,count=20000)
+    assert u.reg_read(UC_ARM64_REG_SP)==0x2600000 and u.reg_read(UC_ARM64_REG_X19)==0x5019 and u.reg_read(UC_ARM64_REG_X20)==0x5020
+    assert bytes(u.mem_read(LOOKS+0x20,8))==save,'the save look is never written'
+    [(ptr,look)]=got
+    return ptr,look
+ptr,look=avatar(['AID_イシュマール','デフォルト衣装'])
+assert ptr==LOOKS,'no mark: the save look'
+ptr,look=avatar([jobintro.MARK,'女','身体C','頭部B','肌色5','髪色2'])
+assert ptr!=LOOKS and look[:5]==bytes([2,2,1,4,1]) and look[5:]==bytes(3),look
+ptr,look=avatar(['身体E','男'],shared=[jobintro.MARK,'頭部D','肌色12','髪色8'])
+assert ptr!=LOOKS and look[:5]==bytes([1,4,3,11,7]),look
+print('avatar look: mark, row keys and save untouched passed')
