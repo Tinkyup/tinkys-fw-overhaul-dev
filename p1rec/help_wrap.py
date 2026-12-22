@@ -16,17 +16,31 @@ after 。，、；：）】 and the clauses are packed into lines by width; only
 inside a run of digits / ASCII, before closing punctuation or %, or after an opening bracket. Tags (0x0E / 0x0F) are kept as zero-width tokens.
 In place (texts that already fit are never touched, so a second run changes nothing); backups
 p1rec/bak_helpwrap/<lang>_Skill.msbt.zst (first run); diffs against the backup: only the planned labels differ, and with
-line breaks removed their text equals the backup's."""
+line breaks removed their text equals the backup's.
+
+Correction (2026-12-22): the limits above were wrong. The game's scale is font size / font metric per axis (width 22.05 /
+49 = 0.45, height 31.5 / 70 = 0.45; exefs main.mem 0x193eca0, the fit function every text box goes through), not 22 / 70.
+Boxes that show help text: Common_InfoTxt 368 wide = 817 units (X help window), its 434 override in Common_InfoTitle = 964
+units, Common_UnitInfoStatus T_Help 346 = 768 units. The function narrows all letters of the text by box / widest line, never
+below 0.745 (0x21b5a00; AutoFitLower overrides it). The game's own help keeps to 768 units in Chinese and 962 in English
+(so its English is already narrowed in the 817 box). Limits are now EN 961 and CN 768 (817 when 768 needs a 4th line);
+value tags count as the number they print and plural tags as their longest form.
+Arguments: [Mods/romfs folder] [--backup folder]; FW_FONTS / FW_VMSG select the font and vanilla Msg folders."""
 import sys, os, re, shutil, struct, zstandard
-sys.path[:0] = ['/home/claude', '/home/claude/p1rec/fontw']
+_R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if '__file__' in globals() else '/home/claude'
+sys.path[:0] = [_R, _R + '/p1rec/fontw']
 import msbtx
 from ffnt import Font
-M = '/home/claude/out143/04007EF01F8AE000/Mods/romfs/Msg/'; V = '/home/claude/gd/x/'
-FD = "/mnt/c/Switch/Fire Emblem Fortune's Weave/base/romfs/Font/"
-BK = '/home/claude/p1rec/bak_helpwrap/'; os.makedirs(BK, exist_ok=True)
+ARGS = sys.argv[1:] if __name__ == '__main__' else []
+BK = '/home/claude/p1rec/bak_helpwrap/'
+if '--backup' in ARGS: k = ARGS.index('--backup'); BK = os.path.join(ARGS[k + 1], ''); del ARGS[k:k + 2]
+M = os.path.join(ARGS[0] if ARGS else '/home/claude/out143/04007EF01F8AE000/Mods/romfs', 'Msg', ''); V = '/home/claude/gd/x/'
+FD = os.path.join(os.environ.get('FW_FONTS', "/mnt/c/Switch/Fire Emblem Fortune's Weave/base/romfs/Font"), '')
+os.makedirs(BK, exist_ok=True)
 EXT = Font(FD + '__System_Ext.bffnt.zst')
-CFG = {'USen': (Font(FD + '__System.bffnt.zst'), 1101, 55), 'CNzh': (Font(FD + '__System_CNzh.bffnt.zst'), 1104, 24)}
-VMSG = '/mnt/user-data/uploads/131072/romfs/Msg/'
+CFG = {'USen': (Font(FD + '__System.bffnt.zst'), 961, 55), 'CNzh': (Font(FD + '__System_CNzh.bffnt.zst'), 768, 24)}
+CN_WIDE = 817
+VMSG = os.path.join(os.environ.get('FW_VMSG', '/mnt/user-data/uploads/131072/romfs/Msg'), '')
 C = zstandard.ZstdCompressor(level=19)
 def tokens(b):   # -> list of (kind, bytes): 'c' character, 't' tag, 'n' newline; stops at the terminator
     out = []; i = 0
@@ -44,7 +58,19 @@ def lines_of(tk):
         else: ls[-1].append(t)
     return ls
 def plain(tk): return ''.join(x[1].decode() for x in tk if x[0] == 'c')
-def width(F, tk): return F.measure(plain(tk), EXT)[0]
+def shown(tk):   # plain text with each tag as the text it prints: a number (signed right after a stat name), the longest plural form
+    out = ''
+    for k, b in tk:
+        if k == 'c': out += b.decode(); continue
+        if k != 't' or b[0] != 0xE: continue
+        g, t, n = struct.unpack_from('<HHH', b, 1); d = b[7:7 + n]
+        if g == 1: out += '+00' if out[-1:].isalpha() else '00'
+        elif g in (4, 5):
+            i = 2; forms = []
+            while i + 2 <= n: L = struct.unpack_from('<H', d, i)[0]; forms.append(d[i + 2:i + 2 + L].decode()); i += 2 + L
+            out += max(forms, key=len, default='')
+    return out
+def width(F, tk): return F.measure(shown(tk), EXT)[0]
 def too_wide(F, lim, nch, ls): return any(width(F, l) > lim or len(plain(l)) > nch for l in ls) or len(ls) > 3
 def wrap_en(F, lim, nch, ls):
     flat = []
@@ -68,13 +94,13 @@ def wrap_en(F, lim, nch, ls):
     return out
 OPEN, CLOSE, PREF = '（【「', '，。、；：）】」％%！？·', '。，、；：）】'
 def fits(F, lim, nch, tk): return width(F, tk) <= lim and len(plain(tk)) <= nch
-def wrap_cn(F, lim, nch, ls):
+def wrap_cn(F, lim, nch, ls, dense=False):   # dense: fill every line instead of keeping clauses whole
     flat = [t for l in ls for t in l]; clauses = [[]]
     for k, t in enumerate(flat):   # a clause ends after PREF punctuation (closing punctuation that follows stays with it)
         clauses[-1].append(t)
         nxt = flat[k + 1][1].decode() if k + 1 < len(flat) and flat[k + 1][0] == 'c' else ''
         if t[0] == 'c' and t[1].decode() in PREF and nxt not in CLOSE: clauses.append([])
-    clauses = [c for c in clauses if c]
+    clauses = [flat] if dense else [c for c in clauses if c]
     out = [[]]
     for c in clauses:
         if fits(F, lim, nch, out[-1] + c): out[-1] += c; continue
@@ -92,40 +118,35 @@ def wrap_cn(F, lim, nch, ls):
             out[-1] += rest[:j]; rest = rest[j:]; out.append([])
     return [l for l in out if l]
 def enc(ls): return b'\n'.join(b''.join(t[1] for t in l) for l in ls) + b'\x00'
-REWORD = set(re.findall(r"^'(MSID_H_[^']+)':", open('/home/claude/p1rec/help_reword.py').read(), re.M))   # owner-approved new wording
+def tries(lang, F, lim, nch, ls):   # the first layout that fits, best first
+    if lang == 'USen': yield lim, wrap_en(F, lim, nch, ls); return
+    yield lim, wrap_cn(F, lim, nch, ls); yield lim, wrap_cn(F, lim, nch, ls, True)
+    yield CN_WIDE, wrap_cn(F, CN_WIDE, nch, ls); yield CN_WIDE, wrap_cn(F, CN_WIDE, nch, ls, True)
+def squash(b): return b''.join(t[1] for t in tokens(b) if t[0] != 'n').replace(b' ', b'')
 report = {}
 for lang, (F, lim, nch) in CFG.items():
-    fn = M + lang + '/Skill.msbt.zst'
-    if not os.path.exists(BK + lang + '_Skill.msbt.zst'): shutil.copy(fn, BK + lang + '_Skill.msbt.zst')
-    S, _ = msbtx.load(fn); VS, _ = msbtx.load(VMSG + lang + '/Skill.msbt.zst')
-    PRE, _ = msbtx.load(fn)   # this run's input: the check below compares against it (the first-run backup predates later text edits)
-    vt = {l: VS.texts[i] for l, i in VS.labels.items()}
-    plan = {}; fail = []
-    for l, i in S.labels.items():
-        if 'H_' not in l or vt.get(l) == S.texts[i]: continue
-        tk = tokens(S.texts[i]); ls = lines_of(tk)
-        if not plain(tk) or not too_wide(F, lim, nch, ls): continue
-        new = (wrap_en if lang == 'USen' else wrap_cn)(F, lim, nch, ls)
-        if too_wide(F, lim, nch, new): fail.append((l, [plain(x) for x in new])); continue
-        plan[l] = enc(new)
-    for l, b in plan.items(): S.texts[S.labels[l]] = b
-    open(fn, 'wb').write(C.compress(S.encode()))
-    # checks against the backup
-    B = PRE; N, _ = msbtx.load(fn)
-    # labels added after the backup (e.g. MSID_FW_*Road, 2026-12) are allowed; texts are matched by label, not index
-    assert set(B.labels) <= set(N.labels), sorted(set(B.labels) - set(N.labels))[:5]
-    NT = {l: N.texts[j] for l, j in N.labels.items()}
-    for l, i in B.labels.items():
-        if lang == 'USen' and l in REWORD: continue
-        if l in plan or B.texts[i] != NT[l]:   # this run's or an earlier run's re-wrap
-            a = plain(tokens(B.texts[i])); c = plain(tokens(NT[l]))
-            j = ' ' if lang == 'USen' else ''
-            a2 = re.sub(r'-\n', '-', B.texts[i].split(b'\x00')[0].decode('utf8', 'replace')) if False else None
-            sq = lambda b: b''.join(t[1] for t in tokens(b) if t[0] != 'n')
-            if lang == 'CNzh': assert sq(B.texts[i]) == sq(NT[l]), l
-            else: assert re.sub(b' ', b'', sq(B.texts[i])) == re.sub(b' ', b'', sq(NT[l])), l
-            assert not too_wide(F, lim, nch, lines_of(tokens(NT[l]))), l
-        else: assert B.texts[i] == NT[l], l
-    report[lang] = (len(plan), fail)
-    print(lang, 'rewrapped', len(plan), 'cannot fit in 3 lines', len(fail))
-    for l, x in fail: print('   ', l, x)
+    for name in ('Skill', 'Item'):
+        fn = M + lang + '/' + name + '.msbt.zst'; bk = BK + lang + '_' + name + '.msbt.zst'
+        if not os.path.exists(bk): shutil.copy(fn, bk)
+        S, _ = msbtx.load(fn); old = list(S.texts); plan = {}; fail = []
+        for l, i in S.labels.items():
+            if not re.match(r'M[SI]ID_H_', l): continue
+            tk = tokens(old[i]); ls = lines_of(tk)
+            if not plain(tk) or not too_wide(F, lim, nch, ls): continue
+            if lang == 'CNzh' and not too_wide(F, CN_WIDE, nch, ls) and all(too_wide(F, lim, nch, x) for w, x in tries(lang, F, lim, nch, ls) if w == lim): continue   # already at the wide limit
+            for w, new in tries(lang, F, lim, nch, ls):
+                if not too_wide(F, w, nch, new): plan[l] = enc(new); break
+            else: fail.append((l, [shown(x) for x in new]))
+        for l, b in plan.items():
+            assert squash(old[S.labels[l]]) == squash(b), l; S.texts[S.labels[l]] = b
+        if plan:
+            data = C.compress(S.encode()); open(fn, 'wb').write(data)
+            N, _ = msbtx.load(fn); assert N.labels == S.labels and N.texts == S.texts
+            assert all(a == b for i, (a, b) in enumerate(zip(old, N.texts)) if i not in {S.labels[l] for l in plan})
+            if lang == 'USen' and os.path.exists(M + 'EUen'):   # UK text = US text
+                U, _ = msbtx.load(M + 'EUen/' + name + '.msbt.zst'); assert U.labels == S.labels and U.texts == old, 'EUen differs'
+                open(M + 'EUen/' + name + '.msbt.zst', 'wb').write(data)
+        report[lang, name] = (len(plan), fail)
+        print(lang, name, 'rewrapped', len(plan), 'need shorter wording', len(fail))
+if os.environ.get('FW_FAILS'):
+    import json; json.dump({' '.join(k): v[1] for k, v in report.items()}, open(os.environ['FW_FAILS'], 'w'), ensure_ascii=False, indent=0)
