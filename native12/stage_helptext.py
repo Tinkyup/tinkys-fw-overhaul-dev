@@ -15,6 +15,7 @@ def stage():
     for name in ('latest.txt','romfs.csv','manifest.csv'):shutil.copy2(work/name,new/('before-'+name))
     for d in sorted(prior.iterdir()):
         if d.is_dir() and not d.name.startswith('before-'):shutil.copytree(d,new/d.name)
+    if (prior/'before-jobintro').is_dir():shutil.copytree(prior/'before-jobintro',new/'before-jobintro') # test_jobintro.py reads it
     for script,extra in (('help_wrap.py',[]),('help_shorten.py',['--apply'])):
         subprocess.run([sys.executable,'-B',str(root/'p1rec'/script),str(new/'Mods/romfs'),'--backup',str(new/'before-helptext')]+extra,check=True)
     want={'romfs/Msg/%s/%s.msbt.zst'%(l,n) for l in ('USen','EUen','CNzh') for n in ('Skill','Item')}

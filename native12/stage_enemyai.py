@@ -34,6 +34,7 @@ def stage():
     for name in ('latest.txt','romfs.csv','manifest.csv'):shutil.copy2(work/name,new/('before-'+name))
     for d in sorted(prior.iterdir()):
         if d.is_dir() and not d.name.startswith('before-'):shutil.copytree(d,new/d.name)
+    if (prior/'before-jobintro').is_dir():shutil.copytree(prior/'before-jobintro',new/'before-jobintro') # test_jobintro.py reads it
     before=new/'before-enemyai'
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable,'-B',str(root/'p1rec/enemy_ai_pass4.py'),str(new/'Mods/romfs'),'--backup',str(before),
