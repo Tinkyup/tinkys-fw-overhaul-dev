@@ -49,6 +49,7 @@ This is a mod for **Fire Emblem: Fortune's Weave** (Switch, title `04007EF01F8AE
 - Player-facing changelogs never say "untested". CHANGES.md is the dev log and does mark untested items.
 - When the owner says a version is released, log it in CHANGES.md.
 - "Always set up obelisk for me if any code patch changes" (owner, 2026-12-20). After every install that changes an IPS file, make sure the game and launcher are closed, then run `python3 -B native12/setup_live.py` in WSL. It runs ObeliskChamber's Set up, keeps the compiler evidence and runs check_recruits.py and audit_live.py. Report the result.
+- "if it crashes check crash log", "ALWAYS" (owner, 2026-12-22). After any crash of the game, the launcher, Set up or a script, read its crash log before retrying or guessing a cause, and report what the log says.
 - Untrusted downloads go in their own directory, and Python runs on them with `-I`.
 
 ## Patch conventions (short; details in HANDOFF.md §4)
