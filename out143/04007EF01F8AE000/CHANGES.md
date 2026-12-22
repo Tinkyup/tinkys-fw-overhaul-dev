@@ -15947,3 +15947,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `p1rec/help_wrap.py`: limits EN 961, CN 768 (817 where 768 needs a 4th line), 3 lines; value tags and plural tags are now measured; Item.msbt too; base-game texts over the limit are included; takes a romfs folder and --backup. Only line breaks and spaces change (asserted). Source tree: 342 EN + 255 CN Skill, 4 EN + 5 CN Item (backup `p1rec/bak_helpwrap2/`). On a copy of the installed 1.2 text: 346 + 258 and 4 + 5; a second run changes nothing.
 - Still over 3 lines at that width: 118 EN + 59 CN Skill, 6 EN Item. `p1rec/help_shorten.py` holds shorter wording for the mod's own ones; NOT applied, waiting for the owner's approval.
 - English at limit 961 is still narrowed to 0.85 in the 368-wide window, the same as the base game's longest help. One size for all English needs a smaller font (asked the owner).
+
+### 2026-12-22 • Shorter wording for 112 EN + 59 CN ability helps (approved; 131072 source only; not staged for 1.2, not installed, untested in game)
+- Owner approved the before / after list (card, 23:01Z; Library: text-size/Shorter ability descriptions.md). Text only, no ability changed.
+- `p1rec/help_shorten.py --apply` on the source tree (backup `p1rec/bak_helpwrap2/<lang>_Skill.before_shorten.msbt.zst`). The list it wrote for the source is identical to the approved one. Diff against the backup: 112 USen and 59 CNzh labels, all the mod's own (`_FW`). A second run of both scripts changes nothing.
+- The Bow Adept/The Calamity help (EN, CN) and the Dancer/The Apsara help (CN) no longer say the bonus lasts until the map ends.
+- Left at 4 lines' worth of text: 6 EN ability helps and 6 EN item helps outside the approved list.
+- ORDER: help_wrap.py, then help_shorten.py --apply, after any script that rewrites these labels.
+- `native12/stage_helptext.py` runs both on the current 1.2 stage. Written, not run yet (the stages are on the owner's PC).

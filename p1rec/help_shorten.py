@@ -1,5 +1,5 @@
 """Shorter wording for the mod's help texts that still need a 4th line after help_wrap.py (2026-12-22).
-PROPOSAL until the owner approves it: without --apply it only writes the before / after list (FW_LIST=<file.md>).
+Approved by the owner 2026-12-22 (card, 23:01Z). Without --apply it only writes the before / after list (FW_LIST=<file.md>).
 Phrase rules, applied in order until the text fits (EN 961 units, CN 768 / 817, 3 lines); effects, numbers and trigger
 formulas are meant to stay as they are (read through by hand, not machine-checked).
 Arguments as help_wrap.py. Run after help_wrap.py."""
