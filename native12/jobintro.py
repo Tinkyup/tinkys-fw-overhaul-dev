@@ -36,6 +36,22 @@ LAST=0x2279954
 TABLE=0x21b0b88
 END=0xa25314
 CAP=7
+# One showing per run of the demo, each on a new random group and so a new map (owner,
+# 2026-12-22: "randomize all maps each scene with a class", reload inside the demo). The
+# demo's map is loaded once per ProcJobIntro (row 0's 戦場, read only at the scene's
+# start), so a new map needs a new run. ProcMainSeq (*0x2249640) runs the state number
+# in +0x98 when the demo's ProcJobIntro ends (0x664c20): 1 is the title (0xa241e0 writes
+# it at the demo's start), 0xf the demo (the title writes it at 0x9bbeb4). CapEnd writes
+# 0xf at a group's normal end while fewer than RUN showings have played since the title,
+# so the game's own sequence builds the next run with its own load and teardown. The
+# count is kept in LAST's upper 16 bits. The scene's row index starts at 1 (row 0 is the
+# map row), so SHOW=2 ends a group after one showing. While rows remain, the scene runs
+# its own early-end test every frame (0xa25320; it leaves through 0xa253b0, the same
+# child walk as the normal end at 0xa25358); that path never reaches CapEnd, so it goes
+# to the title as before and leaves the count as it is (the next demo continues it).
+SHOW=2
+RUN=7
+MAINSEQ=0x2249640
 ELIGIBLE=0x14ca7d0
 LOCK,UNLOCK=0x1a72740,0x1a72750
 TICK=0x1a72770  # import stub of nn::os::GetSystemTick (49 callers in main)
@@ -45,7 +61,11 @@ EXPECT={GROUP:'str x8, [x20, #0xc0]',PICK:'ldr w25, [x21, #0x950]',PICK-0x10:'ad
         0xb4cf24:'adrp x20, #0x21e6000',0xb4cf28:'add x20, x20, #0x898',
         0xb4cf34:'bl #0x1a72740',0xb4cf38:'adrp x8, #0x21b0000',
         0xb4cf40:'ldr x8, [x8, #0xc40]',0xb4cf44:'ldp w9, w10, [x8, #0x10]',
-        0xb4cf6c:'bl #0x1a72750',0x7f0094:'bl #0x7efba0',TICK+12:'br x17',0xa252b8:'add x1, x19, #0xb8',0xa252bc:'bl #0x14ca7d0'}
+        0xb4cf6c:'bl #0x1a72750',0x7f0094:'bl #0x7efba0',TICK+12:'br x17',0xa252b8:'add x1, x19, #0xb8',0xa252bc:'bl #0x14ca7d0',
+        0xa25320:'adrp x8, #0x226e000',0xa25324:'ldr x8, [x8, #0x400]',0xa2532c:'ldrb w9, [x8, #0x98]',
+        0xa2533c:'ldr w9, [x8, #0x9c]',0xa25344:'tst w9, #8',0xa2534c:'tst w10, w9',0xa25388:'ldrb w9, [x0, #0xcc]',
+        0xa241f4:'adrp x8, #0x2249000',0xa241f8:'ldr x8, [x8, #0x640]',0xa24204:'str w9, [x8, #0x98]',
+        0x664c30:'ldr w8, [x0, #0x98]',0x9bbeb4:'mov w9, #0xf'}
 SAVED=[(0,1),(2,3),(4,5),(6,7),(8,9),(10,11),(12,13),(14,15),(16,17),(21,22),(23,24),(25,30)]
 
 # Ishmal (the avatar) in the demo. The unit key build 0x7effe0 calls 0x7efba0 at
@@ -96,7 +116,16 @@ def code():
         'and w0,w0,#1','cbz w0,{Next}',*swap('x24','x25'),'add x25,x25,#1',
         ('L','Next'),'add x24,x24,#1','b {Scan}',
         ('L','Done'),*load,'ret',
-        ('L','Cap'),'lsr x9,x9,#3',f'cmp x9,#{CAP}',f'mov x10,#{CAP}','csel x9,x9,x10,lo',f'b @{END+4:#x}']
+        ('L','Cap'),'lsr x9,x9,#3',f'cmp x9,#{SHOW}',f'mov x10,#{SHOW}','csel x9,x9,x10,lo',
+        'cmp w8,w9','b.ge {CapEnd}',f'b @{END+4:#x}',
+        # The group ends after its showing(s): the next run of the demo starts at once
+        # (ProcMainSeq+0x98 = 0xf, the state the title sets to start the demo) until RUN
+        # showings have played, then the title returns (the 1 that 0xa241e0 wrote stays).
+        ('L','CapEnd'),'adrp x10,0x2279000','ldr w11,[x10,#0x954]','lsr w12,w11,#16','add w12,w12,#1',
+        'and w11,w11,#0xffff',f'cmp w12,#{RUN}','b.hs {CapTitle}',
+        'adrp x13,0x2249000','ldr x13,[x13,#0x640]','cbz x13,{CapTitle}','mov w14,#0xf','str w14,[x13,#0x98]',
+        'orr w11,w11,w12,lsl #16',
+        ('L','CapTitle'),'str w11,[x10,#0x954]',f'b @{END+4:#x}']
 
 def pick():
     xs=['ldp w9,w10,[x8,#0x10]','ldp w11,w12,[x8,#0x18]','eor w9,w9,w9,lsl #11',
@@ -113,7 +142,7 @@ def pick():
         'and w0,w0,#1','cbnz w0,{PickYes}','add x27,x27,#8','b {PickR}',
         ('L','PickYes'),'mov x9,#1','lsl x9,x9,x24','orr x23,x23,x9',
         ('L','PickNext'),'add x24,x24,#1','b {PickG}',
-        ('L','PickHave'),'cbz x23,{PickOld}','ldr w9,[x28,#0x954]','cbz w9,{PickAll}','sub w9,w9,#1',
+        ('L','PickHave'),'cbz x23,{PickOld}','ldr w9,[x28,#0x954]','and w9,w9,#0xffff','cbz w9,{PickAll}','sub w9,w9,#1',
         'mov x10,#1','lsl x10,x10,x9','bic x11,x23,x10','cbz x11,{PickAll}','mov x23,x11',
         ('L','PickAll'),'mov x24,#0','mov x9,x23',
         ('L','PickCount'),'cbz x9,{PickDraw}','sub x10,x9,#1','and x9,x9,x10','add x24,x24,#1','b {PickCount}',
@@ -127,7 +156,8 @@ def pick():
         'udiv w9,w27,w24','msub w9,w9,w24,w27','mov x10,#0',
         ('L','PickBit'),'lsr x11,x23,x10','and x11,x11,#1','cbz x11,{PickSkip}','cbz w9,{PickFound}','sub w9,w9,#1',
         ('L','PickSkip'),'add x10,x10,#1','b {PickBit}',
-        ('L','PickFound'),'str w10,[x28,#0x950]','add w11,w10,#1','str w11,[x28,#0x954]','mov x9,x10',
+        ('L','PickFound'),'str w10,[x28,#0x950]','add w11,w10,#1','ldr w12,[x28,#0x954]','and w12,w12,#0xffff0000',
+        'orr w11,w11,w12','str w11,[x28,#0x954]','mov x9,x10',
         'mov x21,x28','ldp x19,x20,[sp,#0x10]','ldp x23,x24,[sp,#0x30]','ldp x27,x28,[sp,#0x40]',
         'ldr x22,[sp,#0x28]','ldp x29,x30,[sp],#0x60','mov w25,w9','ret',
         ('L','PickOld'),'mov x21,x28','ldp x19,x20,[sp,#0x10]','ldp x23,x24,[sp,#0x30]','ldp x27,x28,[sp,#0x40]',

@@ -71,15 +71,39 @@ assert len(orders)==4,'tick changes the order'
 assert shuffle(fixed,conds,0x7ff,7)[0]==shuffle(fixed,conds,0x7ff,7)[0]
 # Short groups are not shuffled and draw nothing.
 order,calls,_=shuffle(state,[0,0],0); assert order==[0,1] and calls==[]
-# The cap: a group of n rows ends at index min(n, CAP).
-for n,index,ends in [(5,5,True),(5,4,False),(40,7,True),(40,6,False),(7,7,True)]:
+# The cap: a group of n rows ends at index min(n, SHOW). At the end, while fewer than RUN
+# showings have played, ProcMainSeq+0x98 becomes 0xf (next run of the demo) and the count in
+# LAST's upper half grows; at RUN +0x98 keeps the title's 1 and the count resets.
+MAIN=0x2360000; INPUT=0x2370000
+def cap(n,index,last,inp=None,cc=0):
     u,_=machine(state); group(u,[0]*n,0)
     u.mem_write(SCENE+0xc0,struct.pack('<Q',GROUP)); u.mem_write(SCENE+0xc8,struct.pack('<i',index))
+    u.mem_write(SCENE+0xcc,bytes([cc]))
+    u.mem_write(jobintro.MAINSEQ,struct.pack('<Q',MAIN)); u.mem_write(MAIN+0x98,struct.pack('<I',1))
+    u.mem_write(jobintro.LAST,struct.pack('<I',last))
+    if inp is None: u.mem_write(0x226e400,bytes(8))
+    else:
+        u.mem_write(0x226e400,struct.pack('<Q',INPUT)); u.mem_write(INPUT+0x98,bytes([inp[0]])); u.mem_write(INPUT+0x9c,struct.pack('<I',inp[1]))
     u.reg_write(UC_ARM64_REG_X0,SCENE); u.reg_write(UC_ARM64_REG_X30,STOP)
-    u.emu_start(0xa25300,0xa2531c,count=100)
+    u.emu_start(0xa25300,0xa2531c,count=200)
+    assert u.reg_read(UC_ARM64_REG_PC)==0xa2531c and u.reg_read(UC_ARM64_REG_X0)==SCENE
     nz=u.reg_read(UC_ARM64_REG_NZCV); n_,v_=(nz>>31)&1,(nz>>28)&1
-    assert (n_==v_)==ends,(n,index)
-    assert u.reg_read(UC_ARM64_REG_X9)==min(n,jobintro.CAP)
+    assert u.reg_read(UC_ARM64_REG_X9)==min(n,jobintro.SHOW) and u.reg_read(UC_ARM64_REG_X8)&0xffffffff==index
+    return n_==v_,struct.unpack('<I',u.mem_read(MAIN+0x98,4))[0],struct.unpack('<I',u.mem_read(jobintro.LAST,4))[0]
+assert jobintro.SHOW==2
+for n,index,ends in [(5,2,True),(5,1,False),(40,2,True),(40,1,False),(2,2,True)]:
+    e,m,l=cap(n,index,0x0003)
+    assert e==ends,(n,index)
+    assert (m,l)==((0xf,0x10003) if ends else (1,0x0003)),(n,index,hex(m),hex(l))
+for k in range(jobintro.RUN):  # showings since the title: 0xf until the RUN-th, then the title
+    e,m,l=cap(5,2,(k<<16)|5)
+    assert e and ((m,l)==((0xf,((k+1)<<16)|5) if k+1<jobintro.RUN else (1,5))),(k,hex(m),hex(l))
+# The input state no longer matters at the end (the game's own early-end test runs only while rows remain).
+for inp in [(1,0),(3,8),(2,2),None]:
+    e,m,l=cap(5,2,(2<<16)|4,inp)
+    assert e and (m,l)==(0xf,(3<<16)|4),(inp,hex(m),hex(l))
+# MAINSEQ null: no write, count reset
+print('demo chain: one showing per run (index 2), next run on a new group until',jobintro.RUN,'then the title')
 print('random title demo: shuffle, eligibility order, lock pairing, registers and cap passed')
 # Story gating on the built table: run the game's row check (0x14ca7d0) on every row of the
 # staged JobIntro.bin. For each progress mask, a group may show a new row only if a vanilla
@@ -236,7 +260,7 @@ def picks(groups_conds,mask,n,seed):
     st=(seed*2654435761&0xffffffff or 1,0x9abcdef0^seed,0x0fedcba9,0x87654321)
     u,calls=machine(st,0x1234+seed*7919)
     tablemem(u,groups_conds);u.mem_write(SCENE+0xb8,struct.pack('<H',mask))
-    u.mem_write(jobintro.INDEX,bytes(8));out=[]
+    u.mem_write(jobintro.INDEX,struct.pack('<II',0,3<<16));out=[]  # a demo-chain count in LAST's upper half
     for k in range(n):
         u.reg_write(UC_ARM64_REG_X20,SCENE);u.reg_write(UC_ARM64_REG_X21,0x2279000);u.reg_write(UC_ARM64_REG_SP,0x2600000)
         for r in (19,22,23,24,26,27,28):u.reg_write(UC_ARM64_REG_X0+r,0x7000+r)
@@ -245,7 +269,7 @@ def picks(groups_conds,mask,n,seed):
         assert u.reg_read(UC_ARM64_REG_X21)==0x2279000 and all(u.reg_read(UC_ARM64_REG_X0+r)==0x7000+r for r in (19,22,23,24,26,27,28))
         g=u.reg_read(UC_ARM64_REG_X25)&0xffffffff
         idx,last=struct.unpack('<II',u.mem_read(jobintro.INDEX,8))
-        out.append(g);assert idx==g
+        out.append(g);assert idx==g and last==(3<<16)|(g+1),(idx,hex(last))
         # the scene end stores index+1 (wrapping), as 0xa2747c does
         u.mem_write(jobintro.INDEX,struct.pack('<I',(g+1)%len(groups_conds)))
     return out
