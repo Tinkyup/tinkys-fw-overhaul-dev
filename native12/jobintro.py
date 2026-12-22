@@ -32,8 +32,20 @@ EXPECT={GROUP:'str x8, [x20, #0xc0]',END:'lsr x9, x9, #3',
         0xb4cf24:'adrp x20, #0x21e6000',0xb4cf28:'add x20, x20, #0x898',
         0xb4cf34:'bl #0x1a72740',0xb4cf38:'adrp x8, #0x21b0000',
         0xb4cf40:'ldr x8, [x8, #0xc40]',0xb4cf44:'ldp w9, w10, [x8, #0x10]',
-        0xb4cf6c:'bl #0x1a72750',TICK+12:'br x17',0xa252b8:'add x1, x19, #0xb8',0xa252bc:'bl #0x14ca7d0'}
+        0xb4cf6c:'bl #0x1a72750',0x7f0094:'bl #0x7efba0',TICK+12:'br x17',0xa252b8:'add x1, x19, #0xb8',0xa252bc:'bl #0x14ca7d0'}
 SAVED=[(0,1),(2,3),(4,5),(6,7),(8,9),(10,11),(12,13),(14,15),(16,17),(21,22),(23,24),(25,30)]
+
+# Ishmal (the avatar) in the demo. The unit key build 0x7effe0 calls 0x7efba0 at
+# AVATAR with the save's avatar look (+0x20 sex, +0x21 body, +0x22 head,
+# +0x23 skin, +0x24 hair), which adds 男/女, 身体A-E, 頭部A-D, 肌色1-12 and 髪色1-8.
+# Demo rows for Ishmal carry MARK and their own look keys. When MARK is in the key
+# set, the call gets a copy of the look built from those keys instead, so the
+# demo shows the row's look and the save is never written.
+AVATAR=0x7f0094
+AVATAR_KEYS=0x7efba0
+MARK='FW_デモ主人公'
+LOOK=[('身体',[f'身体{c}' for c in 'ABCDE'],0x51),('頭部',[f'頭部{c}' for c in 'ABCD'],0x52),
+      ('肌色',[f'肌色{i}' for i in range(1,13)],0x53),('髪色',[f'髪色{i}' for i in range(1,9)],0x54)]
 
 def check(text):
     import capstone
@@ -73,15 +85,39 @@ def code():
         ('L','Done'),*load,'ret',
         ('L','Cap'),'lsr x9,x9,#3',f'cmp x9,#{CAP}',f'mov x10,#{CAP}','csel x9,x9,x10,lo',f'b @{END+4:#x}']
 
+def avatar():
+    from outfits import fnv,mov
+    n=[0]
+    def find(text):
+        n[0]+=1;k=n[0]
+        return mov(1,fnv(text))+['bl {Find}']
+    code=[('L','Ism'),'stp x29,x30,[sp,#-0x80]!','mov x29,sp','stp x19,x20,[sp,#0x10]',
+          'mov x19,x0',*find(MARK),'cbz w0,{IsmSave}',
+          'ldr x9,[x19,#0x20]','str x9,[sp,#0x50]',*find('女'),'add w0,w0,#1','strb w0,[sp,#0x50]']
+    for name,keys,off in LOOK:
+        for i,t in enumerate(keys):
+            code+=[*find(t),f'cbz w0,{{No{name}{i}}}',f'mov w9,#{i}',f'strb w9,[sp,#{off}]',('L',f'No{name}{i}')]
+    code+=['add x0,sp,#0x30',f'bl @{AVATAR_KEYS:#x}','ldp x19,x20,[sp,#0x10]','ldp x29,x30,[sp],#0x80','ret',
+          ('L','IsmSave'),'mov x0,x19','ldp x19,x20,[sp,#0x10]','ldp x29,x30,[sp],#0x80',f'b @{AVATAR_KEYS:#x}',
+          # Find: w0=1 when hash x1 is in the unit key set (0x2259db0) or its shared keys (+0x48).
+          ('L','Find'),'adrp x9,0x2259000','add x9,x9,#0xdb0',
+          'ldp x10,x11,[x9,#0x30]','cmp x10,x11','b.eq {FindB}','ldr x10,[x9,#0x18]','and x11,x1,#0xfff',
+          'ldr x10,[x10,x11,lsl #3]',('L','FindA'),'cbz x10,{FindB}','ldr x11,[x10]','cmp x11,x1','b.eq {Found}',
+          'ldr x10,[x10,#8]','b {FindA}',
+          ('L','FindB'),'ldp x10,x11,[x9,#0x78]','cmp x10,x11','b.eq {Missing}','ldr x10,[x9,#0x60]','and x11,x1,#0xfff',
+          'ldr x10,[x10,x11,lsl #3]',('L','FindC'),'cbz x10,{Missing}','ldr x11,[x10]','cmp x11,x1','b.eq {Found}',
+          'ldr x10,[x10,#8]','b {FindC}',('L','Found'),'mov w0,#1','ret',('L','Missing'),'mov w0,#0','ret']
+    return code
+
 def build(composed,reserved,modules,extra,path):
     from growth_hooks import assemble
     gap=composed['gapasm']
     check(bytes(gap.mem))
     taken=set(reserved)|{a for words in modules.values() for a in words}
     gap.used=lambda:taken
-    labels,words=assemble(code(),gap)
+    labels,words=assemble(code()+avatar(),gap)
     main=modules[path]
-    hooks={GROUP:gap.b(GROUP,labels['Shuffle'],True),END:gap.b(END,labels['Cap'])}
+    hooks={GROUP:gap.b(GROUP,labels['Shuffle'],True),END:gap.b(END,labels['Cap']),AVATAR:gap.b(AVATAR,labels['Ism'],True)}
     for a,w in {**words,**hooks}.items():
         assert a not in taken and a not in main,hex(a)
         main[a]=w

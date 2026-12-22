@@ -15824,3 +15824,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Script: native12/jobintro_table.py. stage_jobintro.py fresh made stage jobintro-stde4788 from the installed jobintro-d29y8h1g. The IPS is unchanged (relocate.py gives the same words). test_jobintro.py passed with 920 rows. package.py passed. The update changes CHANGES.md and JobIntro.bin only, so no Set up is needed.
 - Not yet done: the owner asked for Ishmal's outfit to be random each showing as well. Since row keys have no effect, that needs a code change and is not part of this entry.
 - Installed live: backup in stage jobintro-stde4788, before-update-20rf3kur. The executable is unchanged (2702182a), and the compiler check is current. check_recruits.py and audit_live.py passed. deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (e247d5f3).
+
+### 2026-12-22 • Native 1.2 WIP • Ishmal's look in the title demo follows the row
+
+- Owner request: Ishmal's outfit random every time in the title demo. Row keys alone had no effect (2026-12-22 entry above): the game builds the avatar's look from the save.
+- Code (native12/jobintro.py, called from relocate.py). New hook at 0x7f0094 (`bl #0x7efba0`, the avatar's key builder; not a main.sites site, nearest 0x7c7f40). When the unit's key set holds FW_デモ主人公 (main table +0x18/+0x30 or shared table +0x60/+0x78 at 0x2259db0), it passes 0x7efba0 a stack copy of the look built from the row's keys: sex (+0x20, 女 or not), 身体 A–E, 頭部 A–D, 肌色 1–12, 髪色 1–8. Without the mark it makes the original call. The save is never written.
+- Checks: test_jobintro.py runs the hook from the built IPS in unicorn: no mark passes the save look; the mark in the main set and keys in the shared set each give the expected look; registers and the save stay unchanged. Passed.
+- In game (throwaway copy title-check-cqfqmhc6, seen in my captures and by the coordinator): sex, skin, hair and hood follow the rows (剣客 dark skin, blond, hood, male; 飛駝兵 female build; 兵士 red hair, no hood; ローグ hood, male). Not clearly seen: a マント無し (no cape) row.
+- Backup: the live stage jobintro-stde4788 is kept; new stage jobintro-58o3t1ld.
