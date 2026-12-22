@@ -47,6 +47,7 @@ from tables12 import *
 from dump import cell
 import ast,random
 import jobintro
+import jobintro_maps
 SEED=20261221
 # Playable classes no vanilla demo row shows. Each gets a weapon its Job can use
 # whose animation set exists (romfs Animation/AB: 374xA W1, 398xA W6, 394xC W2,
@@ -322,6 +323,10 @@ for _t in filter(None,_os.environ.get('JI_BOWSPOT','').split(';')):
 def build(raw,gd,only=None,plan=None):
     """only: a test table where every group shows just these units, ungated.
     plan: a test table, {group: [(pid, jid, iid, flags)]}, rows exactly as given, ungated."""
+    # Every battle map (owner, 2026-12-22): one new group per map no vanilla group shows,
+    # standing on the cell jobintro_maps.py picks from its terrain grid (all kinds, bows too).
+    raw,newmaps,_,_=jobintro_maps.add(raw,gd)
+    BOWSPOT.update(newmaps)
     f=IsFile(raw)
     typ,gs=groups(f)
     fields={name:off for name,_,_,off in typ['fields']}
