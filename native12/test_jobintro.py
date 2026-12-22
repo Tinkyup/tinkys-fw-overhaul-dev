@@ -281,7 +281,8 @@ print('join keys: units',J_,'rows carrying one',nj)
 # Where each row stands (2026-12-22, the bow on SC12_09): the demo puts the unit at the row's
 # 中心X/中心Z (row +0x80/+0x81, read at 0xa2579c). Every row stands on the centre its kind
 # (bow, magic, melee) has in the group's vanilla rows (the most used one), or the first vanilla
-# row's centre when the kind has none; a bow only in a group whose vanilla rows show a bow.
+# row's centre when the kind has none; bows on maps whose vanilla rows show none use
+# jobintro_table.BOWSPOT (checked in game), and every group can show bows.
 I_=jobintro_table.SK(stage/'Mods/romfs/GameData/Item.bin')
 def kind_(iid):
     t=I_.get(iid,4);return 'bow' if t==3 else 'magic' if t in (5,6) or iid in jobintro_table.FISTS else 'melee'
@@ -290,7 +291,9 @@ for g,((_,rows),(_,vrows)) in enumerate(zip(new,van)):
     sp={}
     for _,r in vrows[1:]:sp.setdefault(kind_(r[2]),[]).append((r[9],r[10]))
     sp={k:max(sorted(set(v)),key=v.count) for k,v in sp.items()};first=(vrows[1][1][9],vrows[1][1][10])
+    if 'bow' not in sp:sp['bow']=jobintro_table.BOWSPOT[vrows[0][1][8]]
     for _,r in rows[1:]:
         k=kind_(r[2]);assert k!='bow' or 'bow' in sp,(g,r);assert (r[9],r[10])==sp.get(k,first),(g,r,sp)
     nb.append((g,vrows[0][1][8],sum(kind_(r[2])=='bow' for _,r in rows[1:]),sp))
-print('row centres: bows only where vanilla shows one; centres by kind:',nb)
+assert all(n>0 for _,_,n,_ in nb),nb
+print('row centres: bows in every group; centres by kind:',nb)

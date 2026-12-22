@@ -38,9 +38,10 @@ Position. The demo stands the unit at the row's own 中心X/中心Z (row +0x80/+
 0xa2579c; the player at the cell centre -2.5, the training enemy at +2.5). Vanilla rows of one
 group use different centres for different weapons (SC12_09: melee (11,15), magic (11,16);
 SC12_10: bows (10,11)). A row takes the centre its kind (bow, magic, melee) has in its
-group's vanilla rows, or the first row's centre for a kind with none; bows go only to groups
-whose vanilla rows show a bow (in game, 2026-12-22: Bow Adept rows at SC12_09 (11,15) showed
-only the gangway planks, the unit was not in view).
+group's vanilla rows, or the first row's centre for a kind with none. Bows on SC12_09 at the
+first row's centre (11,15) were not in view (in game, 2026-12-22: only the gangway planks), so a
+map whose vanilla rows show no bow gives bows the centre in BOWSPOT, checked in game; bows
+appear on every map.
 """
 from tables12 import *
 from dump import cell
@@ -291,6 +292,13 @@ def arms(gd):
     pick.magical=magical;pick.allow=allow;pick.own=own
     return pick,pool,items,types,ok,base
 
+# Bow centres for the maps whose vanilla rows never show a bow (see Position): the centre the
+# group's other vanilla rows use, checked in game 2026-12-22 (Bow Adept rows in view drawing and
+# shooting on all three). JI_BOWSPOT ("SC12_09:11,16;...") overrides them for a test build.
+BOWSPOT={'SC12_06':(5,5),'SC12_09':(11,16),'SC14_06':(8,17)}
+import os as _os
+for _t in filter(None,_os.environ.get('JI_BOWSPOT','').split(';')):
+    _m,_c=_t.split(':');BOWSPOT[_m]=tuple(int(v) for v in _c.split(','))
 def build(raw,gd,only=None,plan=None):
     """only: a test table where every group shows just these units, ungated.
     plan: a test table, {group: [(pid, jid, iid, flags)]}, rows exactly as given, ungated."""
@@ -368,8 +376,8 @@ def build(raw,gd,only=None,plan=None):
             mount=[rid]+([coat] if coat else [])
         # A random weapon the class can use, at its rank's tier, with animations for it.
         own_item=iid;iid=pick(jid,'男' if sex==1 else '女',rng,own_item)
-        # A bow only where the group's vanilla rows show one (see SPOT); otherwise another of
-        # the class's weapons, or no row for the class in this group.
+        # A bow only where the group has a bow centre (vanilla or BOWSPOT; every group has one
+        # now); otherwise another of the class's weapons, or no row for the class in this group.
         for _ in range(30):
             if state['bows'] or kind(iid)!='bow':break
             iid=pick(jid,'男' if sex==1 else '女',rng,own_item)
@@ -391,6 +399,7 @@ def build(raw,gd,only=None,plan=None):
         # its camera shows no unit (SC12_09 (11,15): the gangway planks, tested 2026-12-22).
         first=(rows[1][1][9],rows[1][1][10])
         spot={k:max(sorted(set(v)),key=v.count) for k,v in spot.items()}
+        if 'bow' not in spot and rows[0][1][8] in BOWSPOT:spot['bow']=BOWSPOT[rows[0][1][8]]
         spots.append((spot,first));state['bows']='bow' in spot
         new=[]
         # Class first, evenly: PER_CLASS rows per class, each with a random unit that may take it.
