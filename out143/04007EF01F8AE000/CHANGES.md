@@ -15782,3 +15782,31 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The open back in 51 poses (every fifth of the 220), seen from behind and 30° to each side: in the forward-leaning idle poses (IdleD), from her left, a sliver of background now shows between the collar and her back, where the plate used to fill it. Up to 882 pixels at 1,200 per metre, about 6 cm². Nothing opens in the bodice itself.
 - check_waist.py, check_silhouette.py, check_back.py, check_summer.py, check_braid_tips.py, prepare.py, battle_fit12.py --kalla --atlas and test_battle.py passed. The stage passed on the first try with background CPU load.
 - Backup: deliver195/native12/kalla-open/before (scene, export, packed model, manifest and previous zip) and stage battle12-preview-yb2x95lv. New stage battle12-preview-hf4fmkir. No IPS change, so no Set up. Untested in game: the open back in idle and the bow attacks, and her hair over it.
+
+### 2026-12-21 • Native 1.2 WIP • Random title demo battles
+
+- Owner request: random units and classes in the title demo battles, always in each unit's own outfits, randomly before or after the timeskip. Decisions relayed by the coordinator: draw at random each time a group plays (code), any playable unit in a class it may use with a matching weapon, keep each group's story gating, and include the mod's added units.
+- Game code (1.2, traced in disassembly): the title scene (ProcJobIntroScene, made at 0xa24280) takes the next JobIntro group in turn (index at 0x2279950) and plays its cast rows in table order. It skips a row when the save's progress mask (built at 0x14ca460, kept at scene+0xb8) lacks a bit of the row's 条件 (check at 0x14ca7d0). The table has three readers: the loader 0x6b4240, the group choice 0xa2442c and the scene's end 0xa27450. Nothing in it was random.
+- Code (native12/jobintro.py, called from relocate.py, 113 words). The store of the chosen group at 0xa24558 now calls a routine that:
+  - keeps row 0 (map and camera) first;
+  - shuffles the other rows in memory, drawing from the game's own xorshift under its lock, as RandomGetInt 0xb4cf10 does, mixed with an LCG seeded from nn::os::GetSystemTick (import stub 0x1a72770);
+  - moves the rows the save may show to the front.
+  The test that ends a group (0xa25314) now stops after at most 7 rows, a vanilla group's length.
+  The first in-game build used only the game's xorshift, and two boots showed the same order: the game's RNG starts from the same state at every boot. The tick seed fixed that.
+  Neither hook site is an ObeliskChamber inline, midhook or entryhook site (checked against the 186 in main.sites).
+- Table (native12/jobintro_table.py, a stage step in stage.py; stage_jobintro.py staged it on top of battle12-preview-hf4fmkir):
+  - Each group keeps row 0 and gets a pool of rows.
+  - Groups with the same row-0 gate share one source: the units and classes of their vanilla cast rows. A new row's 条件 is the union of the unit's and the class's vanilla bits, so it needs everything both vanilla rows needed.
+  - Playable units that no vanilla demo row shows go only into the latest gate's groups (6–10), with bit 8 (first reached Part 3 section 2) added.
+  - A unit gets only classes in its Person class list (field 8), and female-only classes (Job 性別 2) only female units. Each class keeps a weapon and a mount flag from a vanilla row.
+  - Every row has デフォルト衣装. FWT3 is added at random where the unit has Part 3 rows, and FWALT where its body changes with FWALT (11 units).
+  - Pools: groups 0–2 38 rows each, 3–5 52 each, 6–10 126 each. Fixed seed 20261221, so the table is the same at every build.
+- Mod-added units in the pool (groups 6–10): Fotona, Isheth, Marna, Soleil, Castor, Long, Cirnesh, Cheyen, Shinra, Hyoushi, Ganshin, Gillquils, Dayan, Lechner, Orpheus, Lyra. Left out: Lindo and Ishmal, who have no body row for デフォルト衣装 in the AssetTable, so the demo would show their class outfit.
+- Flag test in game (throwaway copies combat-check-9d7pdpa0 and combat-check-6wu4_ipk, one class per flag set): デフォルト衣装 gave the unit's own outfit and FWT3 its Part 3 look, with or without デフォルト衣装. FWALT without デフォルト衣装 gave the class outfit. Leda has no FWALT body, so FWALT changed nothing for her.
+- Checks: test_jobintro.py runs the hooks from the built IPS in unicorn. It checks the shuffle, the eligible-first order, the lock pairing, the saved registers, the tick seed (other ticks give other orders), the 7-row cap and the story gating above. The full native12 suite passed. test_clearance.py failed once under parallel load and passed when rerun alone. package.py passed. The dry run changes CHANGES.md, the IPS and JobIntro.bin.
+- In game (throwaway profiles title-check-*, built by preview_jobintro.py with their own Set up; the live profile was not touched):
+  - First build: casts shuffled, own outfits, no faults seen, but boot 2 repeated boot 1.
+  - Clock-seeded build (title-check-rl6y8ijw, the owner's save): three boots started differently (one ended a visit on 兵士; then 猟兵, 猟兵; then シャーマン, プリースト), and none repeated the first build's start. Units showed their own outfits; nothing wrong was seen.
+  - Not checked in game: that every row comes up, Part 3 and FWALT looks unit by unit, and gating on an early save. An empty save folder (title-check-0eged5gb) goes straight to the opening and a new game, so the title is never shown. Gating is checked offline instead: test_jobintro.py runs the game's row check 0x14ca7d0 on all 900 rows of the built table for 21 progress masks. Each row it lets through has a unit and a class that a vanilla row of its gate set allows under the same mask (mod-added units: a vanilla row with bit 8). With no progress bits, only groups 0–2 have rows to show.
+- Backup: deliver195/native12/jobintro/base (ledgers and the previous IPS) and stage battle12-preview-hf4fmkir. New stage jobintro-d29y8h1g; its before-jobintro holds the old table.
+- Installed to the live 1.2 profile (backup: stage jobintro-d29y8h1g, before-update-cbeklq_t). setup_live.py ran Set up in 255 s: 35 modules, 32,919 records, 186 reserved sites avoided, and the compiler check is current. check_recruits.py and audit_live.py passed. deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (d4d2f791).

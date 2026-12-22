@@ -31,6 +31,7 @@ python3 -B native12/test_wardrobe.py
 python3 -B native12/check_pointers.py
 python3 -B native12/test_pointers.py
 python3 -B native12/test_gods_exp.py
+python3 -B native12/test_jobintro.py
 # Preserve manifest.csv from the installed build before running package.py.
 python3 -B native12/package.py
 ```

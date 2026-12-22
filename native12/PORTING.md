@@ -505,3 +505,9 @@ The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-
 Stage battle12-preview-hf4fmkir follows battle12-preview-yb2x95lv. Rebuild with [kalla_openback.py](../blendwork/battle12/README.md#kallas-open-back). Part 4 loses the jade plate and the four back laces. check_back.py and check_summer.py read kalla_openback.json.
 
 The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-game check pending. Roll back with deliver195/native12/kalla-open/before.
+
+### 2026-12-21 • Random title demo battles
+
+Stage jobintro-d29y8h1g follows battle12-preview-hf4fmkir. It was made by stage_jobintro.py, and stage.py now runs jobintro_table.expand after shield_finish. relocate.py calls jobintro.build after battle.particles, adding 113 words: a call at 0xa24558 and a branch at 0xa25314. Neither site is in ObeliskChamber's main.sites. Run test_jobintro.py with the other native tests. preview_jobintro.py [fresh] builds a disposable profile with its own Set up, for checking the title in game without touching the live profile.
+
+The update changes CHANGES.md, the IPS and JobIntro.bin, so run setup_live.py after installing. Roll back with deliver195/native12/jobintro/base (the previous IPS and ledgers) and the stage's before-jobintro folder.
