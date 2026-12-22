@@ -140,6 +140,15 @@ FISTS=('IID_サラマンダー','IID_ツェルベロス')
 TOMES=('IID_ファイアー','IID_サンダー','IID_ボルガノン','IID_シェイバー','IID_アイスブレード','IID_トロン',
        'IID_アロー','IID_ドーラ△','IID_硝子の車輪','IID_リザイア','IID_エンジェル','IID_オーラ')
 
+WIDE=True
+# Enemy-only weapons (checked 2026-12-22 against Person 初期アイテム/固有アイテム, every Dispos and
+# HubDispos placement in the vanilla and mod GameData, and Item 錬成先/変換先): the 闇 copies are
+# held only by 軍 1 (enemy) units on the SC00_* maps; 妖槍ヴェンデッタ only by an enemy on
+# SC30_03; 大熊の右鉤爪 is held, placed or forged nowhere.
+ENEMY={'IID_闇剣エンジュラ','IID_闇剣フラガラッハ','IID_羅刹女の闇徹扇','IID_マーズの闇剣',
+       'IID_マハマドゥの闇槍','IID_闇槍ヴェンデッタ','IID_赤き闇斧','IID_ダグザの闇棍棒','IID_スイランの闇輪虎',
+       'IID_ヘダグの闇弓','IID_闇甲ドンデボック','IID_闇甲ガゼリア','IID_大熊の闇鉤爪',
+       'IID_妖槍ヴェンデッタ','IID_大熊の右鉤爪'}
 # Job ランク -> weapon 価値 tier (1 bronze/wood, 2 iron, 4 silver), as vanilla demo rows give them.
 TIER={0:1,1:1,2:1,3:2,4:4,5:4}
 
@@ -206,6 +215,7 @@ def arms(gd):
     a=IsFile((gd/'AssetTable.bin').read_bytes())
     _,tb=sheet(a,0);names=[q[0] for q in tb['fields']];an=names.index('アニメ')
     items={}
+    akeys={k for _,r in values(a,0) if r[0]!='None' for alt in ast.literal_eval(r[0]) for k in alt}
     SPELLS=spells(gd)[0]
     for k in I.rows:
         t=I.get(k,4)
@@ -214,8 +224,18 @@ def arms(gd):
         if t in (5,6):
             if k in SPELLS:items.setdefault(t,[]).append((k,None))
             continue
-        if t not in WFOLDER or I.get(k,5)!=1 or not I.get(k,7) or I.get(k,9) not in (1,2,3,4):continue
+        if t not in WFOLDER or I.get(k,5)!=1:continue
         if '＋' in k or '_' in k[4:] or not 1<=I.get(k,17)<=I.get(k,18)<=3:continue
+        # Every weapon a class can equip (owner, 2026-12-22: "randomize all equippable weapons to
+        # include unique ones so anything could show up"): no shop, tier or uniqueness filter.
+        # Left out: forged ＋ copies (all 346 share their base weapon's asset flag, so the same
+        # model), map copies (_ in the name), weapons needing a skill (必要スキル, field 57: the
+        # Answerer line and Grancida need SID_血印持ち), weapons with no AssetTable row, and the
+        # enemy-only weapons in ENEMY.
+        if I.get(k,57) or k in ENEMY or not I.get(k,78) or I.get(k,78) not in akeys:continue
+        if WIDE:
+            items.setdefault(t,[]).append((k,None));continue
+        if not I.get(k,7) or I.get(k,9) not in (1,2,3,4):continue
         # No thrown axes: AssetTable gives hand axes (key 短斧) the sets AB_W05.., which have no
         # folder in the game's or the mod's romfs. The 短斧 key is not in Item.bin; it is taken
         # here to mean the axes that reach 2 (inferred from the name 短斧, not from the code).
