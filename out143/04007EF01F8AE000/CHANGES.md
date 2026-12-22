@@ -15810,3 +15810,17 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - Not checked in game: that every row comes up, Part 3 and FWALT looks unit by unit, and gating on an early save. An empty save folder (title-check-0eged5gb) goes straight to the opening and a new game, so the title is never shown. Gating is checked offline instead: test_jobintro.py runs the game's row check 0x14ca7d0 on all 900 rows of the built table for 21 progress masks. Each row it lets through has a unit and a class that a vanilla row of its gate set allows under the same mask (mod-added units: a vanilla row with bit 8). With no progress bits, only groups 0–2 have rows to show.
 - Backup: deliver195/native12/jobintro/base (ledgers and the previous IPS) and stage battle12-preview-hf4fmkir. New stage jobintro-d29y8h1g; its before-jobintro holds the old table.
 - Installed to the live 1.2 profile (backup: stage jobintro-d29y8h1g, before-update-cbeklq_t). setup_live.py ran Set up in 255 s: 35 modules, 32,919 records, 186 reserved sites avoided, and the compiler check is current. check_recruits.py and audit_live.py passed. deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (d4d2f791).
+
+### 2026-12-22 • Native 1.2 WIP • Lindo and Ishmal in the random title demo
+
+- The owner asked whether Lindo and Ishmal have own outfits. They do; jobintro_table.py had left them out.
+  - Lindo: the table built each unit's AID as 'AID_'+PID, but the real AID is Person field 137, and Lindo's (PID_FW_リンド) is AID_リンド. The table now reads field 137 for every unit. No other unit's AID differed, so no other rows changed.
+  - Ishmal is the avatar (Person 性別 3). Its AssetTable bodies are keyed by sex, 身体 and 頭部 as well as デフォルト衣装.
+- Forced test in a throwaway copy (title-check-rl6y8ijw, the owner's save, only Lindo and Ishmal rows):
+  - Lindo wore the same green-haired, red-robed look in every class.
+  - Every Ishmal row showed the save's own avatar, white hooded robe and male build. That included rows with 女 and other 身体/頭部 keys added. So the demo takes the avatar's looks from the save, and row keys don't change them. Which look was which was identified from the AssetTable: only Ishmal has hood rows (AID_イシュマールフード), and group 1's ローグ rows were all Lindo.
+  - Ishmal rows therefore carry no sex, body or head keys, and get no female-only class.
+- Both join the late groups (6–10) with the other units the vanilla demo never showed, so they need bit 8. Late groups now hold 130 rows each, up from 126.
+- Script: native12/jobintro_table.py. stage_jobintro.py fresh made stage jobintro-stde4788 from the installed jobintro-d29y8h1g. The IPS is unchanged (relocate.py gives the same words). test_jobintro.py passed with 920 rows. package.py passed. The update changes CHANGES.md and JobIntro.bin only, so no Set up is needed.
+- Not yet done: the owner asked for Ishmal's outfit to be random each showing as well. Since row keys have no effect, that needs a code change and is not part of this entry.
+- Installed live: backup in stage jobintro-stde4788, before-update-20rf3kur. The executable is unchanged (2702182a), and the compiler check is current. check_recruits.py and audit_live.py passed. deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (e247d5f3).

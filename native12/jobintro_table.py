@@ -25,7 +25,11 @@ the AssetTable instead of the class outfit. Where the unit has a Part 3 look
 where its body differs with FWALT (the special outfit) FWALT is added at random.
 In game (2026-12-21 flag test) デフォルト衣装 gave the unit's own look and FWT3 its
 Part 3 look; FWALT without デフォルト衣装 gave the class look.
-Units without a personal body row for デフォルト衣装 are left out.
+Units without a personal body row for デフォルト衣装 are left out. A unit's AID is its
+Person field 137 (Lindo's is AID_リンド). The avatar (Person 性別 3, Ishmal) has
+AssetTable rows keyed by sex, body and head, but in game (2026-12-22) the demo used
+the save's own avatar for all of them: rows given 女 keys still showed the save's
+male, hooded Ishmal. So Ishmal rows carry no such keys and get no female-only class.
 """
 from tables12 import *
 from dump import cell
@@ -63,7 +67,8 @@ def looks(gd):
         return any(aid in alt and tag in alt for alts,_ in rows for alt in alts)
     return personal,tagged
 
-def build(raw,gd):
+def build(raw,gd,only=None):
+    """only: a test table where every group shows just these units, ungated."""
     f=IsFile(raw)
     typ,gs=groups(f)
     fields={name:off for name,_,_,off in typ['fields']}
@@ -73,12 +78,14 @@ def build(raw,gd):
     variants={}
     left=[]
     for pid in roster:
-        aid='AID_'+pid[4:]
-        if not personal(aid,{aid,'デフォルト衣装'}):
+        aid=P.get(pid,137) or 'AID_'+pid[4:]
+        # Person 性別 3 is the player's avatar: its looks are keyed by sex, body and head.
+        avatar=P.get(pid,32)==3
+        own={aid,'デフォルト衣装'}|({'男','身体A','頭部A'} if avatar else set())
+        if not personal(aid,own):
             left.append(pid);continue
-        own={aid,'デフォルト衣装'}
         alt=any(personal(aid,own|{'FWALT'}|t)!=personal(aid,own|t) for t in (set(),{'FWT3'}))
-        variants[pid]=(tagged(aid,'FWT3'),alt)
+        variants[pid]=(tagged(aid,'FWT3'),alt,avatar)
     gate=lambda rows:tuple(rows[0][1][3:6])
     sets={}
     for h,rows in gs:
@@ -90,6 +97,8 @@ def build(raw,gd):
     latest=max(sets,key=lambda k:max(c for *_,c in sets[k][1]))
     extra=[p for p in roster if p not in shown and p in variants]
     for p in extra:sets[latest][0][p]={EXTRA}
+    if only:
+        for k in sets:sets[k]=({p:{0} for p in only},{(j,i,m,0) for j,i,m,c in sets[k][1]})
     rng=random.Random(SEED)
     serial=max(struct.unpack_from('<H',f.data,a+0x16)[0] for h,rows in gs for a in [h]+[a for a,_ in rows])
     report=[];skipped={}
@@ -99,15 +108,16 @@ def build(raw,gd):
         new=[]
         for pid in sorted(units):
             if pid not in variants:continue
-            sex=P.get(pid,32)
             allowed=set(P.get(pid,8) or ())
-            legal=[c for c in classes if c[0] in allowed and (J.get(c[0],4)!=2 or sex==2)]
-            if not legal:skipped.setdefault(pid,set()).add(n);continue
+            late,alt,avatar=variants[pid]
             for cu in sorted(units[pid]):
-                for _ in range(PER_UNIT):
+                for _ in range(PER_UNIT*(4 if only else 1)):
+                    keys=[]
+                    sex=P.get(pid,32)  # 3 for the avatar: the save decides, so no female-only class
+                    legal=[c for c in classes if c[0] in allowed and (J.get(c[0],4)!=2 or sex==2)]
+                    if not legal:skipped.setdefault(pid,set()).add(n);continue
                     jid,iid,mount,cc=rng.choice(legal)
-                    late,alt=variants[pid]
-                    flags=list(mount)+['デフォルト衣装']+(['FWALT'] if alt and rng.random()<.5 else [])+(['FWT3'] if late and rng.random()<.5 else [])
+                    flags=list(mount)+['デフォルト衣装']+keys+(['FWALT'] if alt and rng.random()<.5 else [])+(['FWT3'] if late and rng.random()<.5 else [])
                     new.append((pid,jid,iid,flags,cu|cc))
         rng.shuffle(new)
         rs=typ['rs']
@@ -141,8 +151,10 @@ def build(raw,gd):
         assert rows2[0][1]==rows[0][1] and len(rows2)==1+count
         for _,r in rows2[1:]:
             assert r[0] in variants and 'デフォルト衣装' in r[6] and r[8] is None
+            assert only or r[0] in sets[gate(rows)][0]
             assert 'FWALT' not in r[6] or variants[r[0]][1]
             assert J.get(r[1],4)!=2 or P.get(r[0],32)==2
+            assert not {'男','女'}&set(r[6])
             assert r[1] in P.get(r[0],8)
     return out,{'groups':report,'extra':extra,'left':left,'latest':latest,'variants':variants,'skipped':skipped}
 
@@ -166,6 +178,7 @@ def expand(dest,ledger):
 if __name__=='__main__':
     stage=work/(work/'latest.txt').read_text().strip()
     gd=stage/'Mods/romfs/GameData'
-    out,info=build((gd/'JobIntro.bin').read_bytes(),gd)
+    src=stage/'before-jobintro/romfs/GameData/JobIntro.bin'
+    out,info=build((src if src.exists() else gd/'JobIntro.bin').read_bytes(),gd)
     print('groups',info['groups']);print('latest gate',info['latest'],'extra units',len(info['extra']),info['extra'])
     print('left out (no personal body for デフォルト衣装)',info['left']);print('no legal class in some groups',info['skipped']);print('bytes',len(out))

@@ -6,14 +6,25 @@ new stage's Candidates hold the code. The previous stage is left untouched."""
 from common import *
 import csv,shutil,tempfile
 import jobintro_table
-def stage():
+def stage(fresh=False):
+    """fresh: once the stage is installed, rebuild the table in a new stage (the installed one stays as the backup)."""
     oc=game/'ObeliskChamber-0.2.0'
     latest=work/'latest.txt'
     old=work/latest.read_text().strip()
     assert old.resolve().parent==work.resolve()
     with (work/'romfs.csv').open(encoding='utf-8-sig') as f:rows=list(csv.reader(f))
-    if 'random title demo' in ' '.join(r[2] for r in rows[1:]):
-        # Rebuild the table in place from the stage's own backup.
+    staged='random title demo' in ' '.join(r[2] for r in rows[1:])
+    if staged and fresh:
+        new=Path(tempfile.mkdtemp(prefix='jobintro-',dir=work))
+        print('Stage',new,flush=True)
+        for name in ('latest.txt','romfs.csv','manifest.csv'):shutil.copy2(work/name,new/('before-'+name))
+        shutil.copytree(oc/'save',new/'before-save')
+        for name in ('Candidates','Mods','Divine Glow Follows Colors','Outfit Unlock','before-jobintro'):shutil.copytree(old/name,new/name)
+        latest.write_text(new.name+'\n')
+        print('Saved previous stage',old.name,flush=True)
+        old=new
+    if staged:
+        # Rebuild the table from the stage's own backup.
         rel='romfs/GameData/JobIntro.bin'
         raw=(old/'before-jobintro'/rel).read_bytes()
         [i]=[i for i,r in enumerate(rows) if r[:2]==['Mods',rel]]
@@ -37,4 +48,4 @@ def stage():
     latest.write_text(new.name+'\n')
     print('Saved previous stage',old.name,flush=True)
     return info
-if __name__=='__main__':stage()
+if __name__=='__main__':stage('fresh' in sys.argv[1:])
