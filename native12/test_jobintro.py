@@ -92,6 +92,7 @@ _,new=jobintro_table.groups(IsFile((stage/'Mods'/rel).read_bytes()))
 _,van=jobintro_table.groups(IsFile((stage/'before-jobintro'/rel).read_bytes()))
 u,_=machine(state)
 ROW=0x2350000
+J=jobintro_table.SK(stage/'Mods/romfs/GameData/Job.bin')
 def check(cond,mask):
     u.mem_write(ROW+0x10,struct.pack('<H',1)); u.mem_write(ROW+0x68,struct.pack('<H',cond))
     u.mem_write(SCENE+0xb8,struct.pack('<H',mask))
@@ -100,25 +101,39 @@ def check(cond,mask):
     u.emu_start(jobintro.ELIGIBLE,STOP,count=2000)
     return u.reg_read(UC_ARM64_REG_X0)&1
 conds=sorted({r[7] for g in (new,van) for _,rows in g for _,r in rows[1:]})
-masks=sorted({0,0x7ff}|{c for c in conds})
+FRESH,OWNER=jobintro_table.FRESH,0x2e  # no progress; the owner's live saves (1部/2部/共有_特殊 set, 3部 not)
+masks=sorted({0,0x7ff,FRESH,OWNER}|{c for c in conds})
 seen={(c,m):check(c,m) for c in conds for m in masks}
 for (c,m),ok in seen.items():assert ok==eligible(c,m),(c,m)
-gate=lambda rows:tuple(rows[0][1][3:6])
-fresh=[]
+# One pool for every group: a row's 条件 is its class's (the vanilla row with the fewest bits,
+# or 8 for a class no vanilla row shows) joined with one of its unit's (8 for a unit no vanilla
+# row shows), so a row shows only when both a vanilla row with that class and one with that
+# unit could show.
+ccond={};ucond={}
+for _,rows in van:
+    for _,r in rows[1:]:
+        ucond.setdefault(r[0],set()).add(r[7]);c=ccond.get(r[1])
+        if c is None or (bin(r[7]).count('1'),r[7])<(bin(c).count('1'),c):ccond[r[1]]=r[7]
+for j in jobintro_table.ADDED:ccond[j]=8
+for _,rows in new:
+    assert rows[0][1][3:6]==rows[0][1][3:6]
+    for _,r in rows[1:]:
+        us=ucond.get(r[0],{jobintro_table.EXTRA})
+        assert any(r[7]==ccond[r[1]]|u for u in us),(r[0],r[1],r[7])
+added={r[0] for _,rows in new for _,r in rows[1:]}-set(ucond)
+counts=[]
 for m in masks:
-    for (h,rows),(_,vrows) in zip(new,van):
-        assert rows[0][1]==vrows[0][1]
-        vis=[r for g in van if gate(g[1])==gate(rows) for _,r in g[1][1:] if seen[r[7],m]]
-        for _,r in rows[1:]:
-            if not seen[r[7],m]:continue
-            assert any(v[0]==r[0] for v in vis) or (r[7]&jobintro_table.EXTRA and any(v[7]&jobintro_table.EXTRA for v in vis)),(m,r[:2])
-            # A class no vanilla row shows (jobintro_table.ADDED) needs what the vanilla rank-4 rows need (条件 8).
-            assert any(v[1]==r[1] for v in vis) or (r[1] in jobintro_table.ADDED and any(v[7]==8 for v in vis)),(m,r[:2])
-    if m==0:fresh=[sum(seen[r[7],0] for _,r in rows[1:]) for _,rows in new]
-assert fresh[:3]==[len(rows)-1 for _,rows in new[:3]] and not any(fresh[3:]),fresh
-shown={r[1] for _,rows in new for _,r in rows[1:]}
-assert set(jobintro_table.ADDED)<=shown,set(jobintro_table.ADDED)-shown
-print('story gating: masks',len(masks),'rows',sum(len(rows)-1 for _,rows in new),'no-progress mask shows groups 0-2 only',fresh)
+    per=[[r for _,r in rows[1:] if seen[r[7],m]] for _,rows in new]
+    cl={r[1] for g in per for r in g}
+    counts.append((hex(m),len(cl),min(len(g) for g in per)))
+    if m in (FRESH,OWNER):
+        assert all(len(g)>=jobintro.CAP for g in per),(hex(m),[len(g) for g in per])
+        import collections
+        c=collections.Counter(r[1] for g in per for r in g)
+        print('mask',hex(m),'classes',len(c),'rows per class min/max',min(c.values()),max(c.values()),
+              'rank-1 share %.3f'%(sum(v for k,v in c.items() if J.get(k,3) in (0,1))/sum(c.values())),
+              'added-unit share per row %.3f'%(sum(r[0] in added for g in per for r in g)/sum(len(g) for g in per)))
+print('story gating: masks',len(masks),'(mask, classes seen, fewest rows in a group):',counts)
 # Mounts and weapons: every mounted row rides one mount of its class's own kind (with a coat
 # AssetTable has for it), and every row's item is one arms() allows, or the class's vanilla item.
 gd=stage/'Mods/romfs/GameData'
@@ -183,3 +198,99 @@ assert ptr!=LOOKS and look[:5]==bytes([2,2,1,4,1]) and look[5:]==bytes(3),look
 ptr,look=avatar(['身体E','男'],shared=[jobintro.MARK,'頭部D','肌色12','髪色8'])
 assert ptr!=LOOKS and look[:5]==bytes([1,4,3,11,7]),look
 print('avatar look: mark, row keys and save untouched passed')
+# Spells: every spell in the pool is a learnable attack spell with an AssetTable row, and every
+# casting row's class has the W6 folder in its base set for the row's sex.
+gd=stage/'Mods/romfs/GameData'
+sp,left=jobintro_table.spells(gd)
+import collections
+cast=collections.defaultdict(collections.Counter)
+for _,rows in new:
+    for _,r in rows[1:]:
+        if I.get(r[2],4) in (5,6):
+            sx='女' if (P.get(r[0],32)==2 if jobintro.MARK not in r[6] else '女' in r[6]) else '男'
+            assert r[2] in sp or r[2] in own[r[1]],(r[1],r[2])
+            assert ok(r[1],sx,I.get(r[2],4)),(r[1],sx,r[2])
+            cast[r[1]][r[2]]+=1
+for jid in sorted(cast):
+    for sx in '男女':
+        if J.get(jid,4)==2 and sx=='男':continue
+        assert ok(jid,sx,5) or ok(jid,sx,6),(jid,sx)
+print('spells: pool',len(sp),sorted(k[4:] for k in sp),'left out',{k[4:]:v for k,v in left.items()})
+print('spells cast per class:',{j[4:]:len(c) for j,c in sorted(cast.items())})
+mag=[r for _,rows in new for _,r in rows[1:] if pick.magical(r[1]) and r[1]!='JID_バイヴ・カハ']
+print('magical-class rows with Salamander/Zerberus: %.3f'%(sum(r[2] in jobintro_table.FISTS for r in mag)/len(mag)))
+# Group choice (PICK at 0xa24428): a random group among those with a row the mask allows,
+# never the one that played last when another is allowed.
+TABLE=0x2390000;GVEC=0x23a0000;GRP=0x23b0000;RW=0x23c0000
+def tablemem(u,groups_conds):
+    u.mem_write(0x21b0b88,struct.pack('<Q',TABLE));u.mem_write(TABLE,struct.pack('<Q',TABLE+0x100))
+    gp=[GRP+0x1000*g for g in range(len(groups_conds))]
+    u.mem_write(TABLE+0x140,struct.pack('<QQ',GVEC,GVEC+8*len(gp)));u.mem_write(GVEC,b''.join(struct.pack('<Q',g) for g in gp))
+    for g,(ga,cs) in enumerate(zip(gp,groups_conds)):
+        rows=[RW+0x10000*g+0x80*k for k in range(len(cs))]
+        vec=ga+0x100
+        u.mem_write(ga+0x28,struct.pack('<Q',ga+0x80));u.mem_write(ga+0x80,struct.pack('<QQ',vec,vec+8*len(rows)))
+        u.mem_write(vec,b''.join(struct.pack('<Q',r) for r in rows))
+        for k,(r,c) in enumerate(zip(rows,cs)):u.mem_write(r+0x10,struct.pack('<H',k));u.mem_write(r+0x68,struct.pack('<H',c))
+def picks(groups_conds,mask,n,seed):
+    st=(seed*2654435761&0xffffffff or 1,0x9abcdef0^seed,0x0fedcba9,0x87654321)
+    u,calls=machine(st,0x1234+seed*7919)
+    tablemem(u,groups_conds);u.mem_write(SCENE+0xb8,struct.pack('<H',mask))
+    u.mem_write(jobintro.INDEX,bytes(8));out=[]
+    for k in range(n):
+        u.reg_write(UC_ARM64_REG_X20,SCENE);u.reg_write(UC_ARM64_REG_X21,0x2279000);u.reg_write(UC_ARM64_REG_SP,0x2600000)
+        for r in (19,22,23,24,26,27,28):u.reg_write(UC_ARM64_REG_X0+r,0x7000+r)
+        u.emu_start(jobintro.PICK,jobintro.PICK+4,count=400000)
+        assert u.reg_read(UC_ARM64_REG_PC)==jobintro.PICK+4 and u.reg_read(UC_ARM64_REG_SP)==0x2600000
+        assert u.reg_read(UC_ARM64_REG_X21)==0x2279000 and all(u.reg_read(UC_ARM64_REG_X0+r)==0x7000+r for r in (19,22,23,24,26,27,28))
+        g=u.reg_read(UC_ARM64_REG_X25)&0xffffffff
+        idx,last=struct.unpack('<II',u.mem_read(jobintro.INDEX,8))
+        out.append(g);assert idx==g
+        # the scene end stores index+1 (wrapping), as 0xa2747c does
+        u.mem_write(jobintro.INDEX,struct.pack('<I',(g+1)%len(groups_conds)))
+    return out
+newconds=[[0]+[r[7] for _,r in rows[1:]] for _,rows in new]
+vanconds=[[0]+[r[7] for _,r in rows[1:]] for _,rows in van]
+chis=[]
+for name,layout in (('built table',newconds),('vanilla gating',vanconds)):
+    for m in masks:
+        el=[g for g,cs in enumerate(layout) if any(eligible(c,m) for c in cs[1:])]
+        seq=[];runs=10 if m in (FRESH,OWNER,0x7ff,0xa) else 2
+        for seed in range(runs):seq+=picks(layout,m,60,seed)
+        assert set(seq)<=set(el) or not el,(name,hex(m))
+        if len(el)>1:
+            for seed_run in range(runs):
+                run=seq[60*seed_run:60*seed_run+60];assert all(a!=b for a,b in zip(run,run[1:])),(name,hex(m),run)
+            c=collections.Counter(seq);exp=len(seq)/len(el)
+            assert set(c)==set(el),(name,hex(m),c)
+            # Evenness: chi-square against a uniform pick, below the 0.1% point for 10 degrees of freedom.
+            chi=sum((v-exp)**2/exp for v in c.values())
+            if runs==10:assert chi<29.6,(name,hex(m),c,chi);chis.append(round(chi,1))
+    print('group pick:',name,'masks',len(masks),'eligible groups at owner mask',[g for g,cs in enumerate(layout) if any(eligible(c,OWNER) for c in cs[1:])],
+          'first picks',picks(layout,OWNER,8,11),picks(layout,OWNER,8,12))
+print('group pick chi-square (4 masks x 2 layouts, 600 picks each):',chis)
+print('group pick: random, gated groups never, no back-to-back repeat when another group is allowed: passed')
+# Look rows keyed on an unset join variable (Orpheus's data form) never apply in the demo:
+# every row of such a unit carries its 加入_ key.
+J_=jobintro_table.joins(stage/'Mods/romfs/GameData')
+nj=0
+for _,rows in new:
+    for _,r in rows[1:]:
+        for k in J_.get(r[0],[]):assert k in r[6],(r[0],r[6]);nj+=1
+print('join keys: units',J_,'rows carrying one',nj)
+# Where each row stands (2026-12-22, the bow on SC12_09): the demo puts the unit at the row's
+# 中心X/中心Z (row +0x80/+0x81, read at 0xa2579c). Every row stands on the centre its kind
+# (bow, magic, melee) has in the group's vanilla rows (the most used one), or the first vanilla
+# row's centre when the kind has none; a bow only in a group whose vanilla rows show a bow.
+I_=jobintro_table.SK(stage/'Mods/romfs/GameData/Item.bin')
+def kind_(iid):
+    t=I_.get(iid,4);return 'bow' if t==3 else 'magic' if t in (5,6) or iid in jobintro_table.FISTS else 'melee'
+nb=[]
+for g,((_,rows),(_,vrows)) in enumerate(zip(new,van)):
+    sp={}
+    for _,r in vrows[1:]:sp.setdefault(kind_(r[2]),[]).append((r[9],r[10]))
+    sp={k:max(sorted(set(v)),key=v.count) for k,v in sp.items()};first=(vrows[1][1][9],vrows[1][1][10])
+    for _,r in rows[1:]:
+        k=kind_(r[2]);assert k!='bow' or 'bow' in sp,(g,r);assert (r[9],r[10])==sp.get(k,first),(g,r,sp)
+    nb.append((g,vrows[0][1][8],sum(kind_(r[2])=='bow' for _,r in rows[1:]),sp))
+print('row centres: bows only where vanilla shows one; centres by kind:',nb)

@@ -33,6 +33,14 @@ male, hooded Ishmal. jobintro.py now makes the demo take the avatar's look from 
 row: each Ishmal row carries jobintro.MARK, a random sex, 身体, 頭部, 肌色 and 髪色,
 hood on or off (AID_イシュマールフード / AID_フード無し) and sometimes マント無し.
 The avatar never gets a female-only class (see build).
+
+Position. The demo stands the unit at the row's own 中心X/中心Z (row +0x80/+0x81, read at
+0xa2579c; the player at the cell centre -2.5, the training enemy at +2.5). Vanilla rows of one
+group use different centres for different weapons (SC12_09: melee (11,15), magic (11,16);
+SC12_10: bows (10,11)). A row takes the centre its kind (bow, magic, melee) has in its
+group's vanilla rows, or the first row's centre for a kind with none; bows go only to groups
+whose vanilla rows show a bow (in game, 2026-12-22: Bow Adept rows at SC12_09 (11,15) showed
+only the gangway planks, the unit was not in view).
 """
 from tables12 import *
 from dump import cell
@@ -44,7 +52,9 @@ SEED=20261221
 # 999FE W2), joins the latest gate like the other rank-4 classes, and needs 条件 8.
 # バイヴ・カハ casts black magic (Job 黒魔 3; トロン is 種類 5, black magic; 999FE has W6).
 ADDED={'JID_トリックスター':'IID_銀の剣','JID_覚者':'IID_トロン','JID_セーレ':'IID_銀の槍','JID_バイヴ・カハ':'IID_トロン'}
-PER_UNIT=2
+PER_CLASS=2
+# The progress mask of a save with no progress (0x14ca460: bit 0 = Part 1 not cleared, 0x20).
+FRESH=0x21
 EXTRA=8
 CAP=7
 
@@ -122,11 +132,59 @@ MOVEKEY={3:'重装移動',5:'騎馬移動',6:'重騎移動',7:'跳躍移動',9:'
 # leave them out; the owner wants them (2026-12-22). They carry their own critical, W16MA/FA_W5
 # SpecialMC, with 995MA/FA_W5 AttackM1/AttackMC, so a class's own-critical rule does not limit them.
 FISTS=('IID_サラマンダー','IID_ツェルベロス')
+# Attack spells (owner, 2026-12-22: "randomize the magic used too"). A spell is a Skill whose
+# 強制装備 (field 124) is a 黒魔/白魔 item with 用途 1 (attack). It is in the pool when a playable
+# unit's learn set (Person 技能習得, field 12 -> Growth.bin sheet 技能習得) teaches that skill and
+# the item's asset flag (field 78) has an AssetTable row. See spells().
 TOMES=('IID_ファイアー','IID_サンダー','IID_ボルガノン','IID_シェイバー','IID_アイスブレード','IID_トロン',
        'IID_アロー','IID_ドーラ△','IID_硝子の車輪','IID_リザイア','IID_エンジェル','IID_オーラ')
 
 # Job ランク -> weapon 価値 tier (1 bronze/wood, 2 iron, 4 silver), as vanilla demo rows give them.
 TIER={0:1,1:1,2:1,3:2,4:4,5:4}
+
+def joins(gd):
+    """{PID: [加入_ keys]}: AssetTable rows that change a unit's look while its join variable is
+    unset (Orpheus's data form: [AID_オルフェウス, !加入_オルフェウス] sets the Vision material and
+    white colours). The title demo has no such variable, so its rows carry the key (tested in game,
+    2026-12-22: the flag 加入_オルフェウス on his row gives his normal look)."""
+    a=IsFile((gd/'AssetTable.bin').read_bytes());out={}
+    for _,r in values(a,0):
+        if r[0]=='None':continue
+        for alt in ast.literal_eval(r[0]):
+            for k in alt:
+                if k.startswith('!加入_'):
+                    for aid in alt:
+                        if aid.startswith('AID_'):out.setdefault('PID_'+aid[4:],set()).add(k[1:])
+    return {p:sorted(v) for p,v in out.items()}
+
+def learnsets(gd):
+    """Growth.bin sheet 技能習得: {LID: [(レベル, 技能タイプ, 技能レベル, スキル)]}."""
+    from dump import cell
+    f=IsFile((gd/'Growth.bin').read_bytes());S=Schema(f)
+    g,=[g for g in S.inst if g.get('name')=='技能習得'];typ=S.types[g['type']]
+    out={}
+    for n in range(g['count']):
+        h=g['rows']+48*n;cnt,=struct.unpack_from('<H',f.data,h+18);st=f.target(h+32)[1]
+        name=f.target(h+8)[1]
+        out[name]=[tuple(cell(f,st+typ['rs']*j,x) for x in typ['fields'])[:4] for j in range(cnt)]
+    return out
+
+def spells(gd):
+    """(pool, left): pool {IID: 種類} of attack spells playable units learn; left {IID: reason}."""
+    P=SK(gd/'Person.bin');I=SK(gd/'Item.bin');S=SK(gd/'Skill.bin')
+    skill={k:S.get(k,124) for k in S.rows if S.get(k,124) and I.get(S.get(k,124),4) in (5,6) and I.get(S.get(k,124),5)==1}
+    L=learnsets(gd)
+    taught={skill[r[3]] for p in P.rows if P.get(p,3)&1 for lid in (P.get(p,12) or []) for r in L.get(lid,[]) if r[3] in skill}
+    a=IsFile((gd/'AssetTable.bin').read_bytes())
+    keys={k for _,r in values(a,0) if r[0]!='None' for alt in ast.literal_eval(r[0]) for k in alt}
+    pool={};left={}
+    for iid in sorted(set(skill.values())):
+        aid=I.get(iid,78)
+        if iid not in taught:left[iid]='no playable unit learns it (enemy or map copy)'
+        elif not aid or aid not in keys:left[iid]='no AssetTable row for its asset flag'
+        elif I.get(iid,17)>2:left[iid]='siege spell (range %d-%d): cannot hit at 1-2'%(I.get(iid,17),I.get(iid,18))
+        else:pool[iid]=I.get(iid,4)
+    return pool,left
 
 def arms(gd):
     """Random weapons. Returns pick(aid, sex, jid, tier, rng) -> IID or None, and helpers.
@@ -147,12 +205,13 @@ def arms(gd):
     a=IsFile((gd/'AssetTable.bin').read_bytes())
     _,tb=sheet(a,0);names=[q[0] for q in tb['fields']];an=names.index('アニメ')
     items={}
+    SPELLS=spells(gd)[0]
     for k in I.rows:
         t=I.get(k,4)
         if k in FISTS:
             items.setdefault(t,[]).append((k,None));continue
         if t in (5,6):
-            if k in TOMES:items.setdefault(t,[]).append((k,None))
+            if k in SPELLS:items.setdefault(t,[]).append((k,None))
             continue
         if t not in WFOLDER or I.get(k,5)!=1 or not I.get(k,7) or I.get(k,9) not in (1,2,3,4):continue
         if '＋' in k or '_' in k[4:] or not 1<=I.get(k,17)<=I.get(k,18)<=3:continue
@@ -224,7 +283,11 @@ def arms(gd):
         ts=allow(jid,I.get(own_item,4))
         c=[k for k in pool(jid,sex,TIER.get(J.get(jid,3),4)) if I.get(k,4) in ts or (k in FISTS and jid not in ('JID_バイヴ・カハ','JID_ジ・エターナル'))]
         if I.get(own_item,4) in ts or not c:c.append(own_item)
-        return rng.choice(sorted(set(c)))
+        c=sorted(set(c))
+        # A magical class casts a tome about four rows in five; Salamander/Zerberus take the rest.
+        tomes=[k for k in c if I.get(k,4) in (5,6)];fists=[k for k in c if k in FISTS]
+        if magical(jid) and tomes and fists:return rng.choice(fists) if rng.random()<.2 else rng.choice(tomes)
+        return rng.choice(c)
     pick.magical=magical;pick.allow=allow;pick.own=own
     return pick,pool,items,types,ok,base
 
@@ -234,7 +297,7 @@ def build(raw,gd,only=None,plan=None):
     f=IsFile(raw)
     typ,gs=groups(f)
     fields={name:off for name,_,_,off in typ['fields']}
-    P=SK(gd/'Person.bin'); J=SK(gd/'Job.bin')
+    P=SK(gd/'Person.bin'); J=SK(gd/'Job.bin'); I=SK(gd/'Item.bin')
     roster=[k for k in P.rows if P.get(k,3)&1]
     personal,tagged=looks(gd)
     ride=mounts(gd)
@@ -251,57 +314,96 @@ def build(raw,gd,only=None,plan=None):
         alt=any(personal(aid,own|{'FWALT'}|t)!=personal(aid,own|t) for t in (set(),{'FWT3'}))
         variants[pid]=(tagged(aid,'FWT3'),alt,avatar)
     gate=lambda rows:tuple(rows[0][1][3:6])
-    sets={}
+    # One pool for every group (owner, 2026-12-22: "I want all the groups to be fully
+    # randomized"): every class and every unit, whatever group showed them in the game.
+    # A class keeps the vanilla row with the fewest 条件 bits (its weapon and mount);
+    # a unit keeps every 条件 it had; units no vanilla row shows need EXTRA.
+    classes={};units={}
     for h,rows in gs:
-        units,classes=sets.setdefault(gate(rows),({},set()))
         for _,r in rows[1:]:
             units.setdefault(r[0],set()).add(r[7])
-            classes.add((r[1],r[2],tuple(r[6]),r[7]))
-    shown={p for units,_ in sets.values() for p in units}
-    latest=max(sets,key=lambda k:max(c for *_,c in sets[k][1]))
-    extra=[p for p in roster if p not in shown and p in variants]
-    known={c[0] for _,cl in sets.values() for c in cl}
+            c=classes.get(r[1])
+            if c is None or (bin(r[7]).count('1'),r[7])<(bin(c[3]).count('1'),c[3]):classes[r[1]]=(r[1],r[2],tuple(r[6]),r[7])
+    extra=[p for p in roster if p not in units and p in variants]
     for jid,iid in ADDED.items():
-        assert jid not in known and J.get(jid,10) in (1,2)
-        sets[latest][1].add((jid,iid,(),8))
-    for p in extra:sets[latest][0][p]={EXTRA}
+        assert jid not in classes and J.get(jid,10) in (1,2)
+        classes[jid]=(jid,iid,(),8)
+    for p in extra:units[p]={EXTRA}
+    latest=None
     if only:
-        for k in sets:sets[k]=({p:{0} for p in only},{(j,i,m,0) for j,i,m,c in sets[k][1]})
+        units={p:{0} for p in only};classes={j:(j,i,m,0) for j,i,m,c in classes.values()}
     rng=random.Random(SEED)
     serial=max(struct.unpack_from('<H',f.data,a+0x16)[0] for h,rows in gs for a in [h]+[a for a,_ in rows])
     report=[];skipped={}
-    for n,(h,rows) in enumerate(gs):
-        units,classes=sets[gate(rows)]
-        classes=sorted(classes)
-        new=[]
+    def legal(pid,jid,sex,avatar):
+        return pid in variants and jid in set(P.get(pid,8) or ()) and (J.get(jid,4)!=2 or (sex==2 and not avatar))
+    def row(jid,iid,mount,cc,fresh=False):
+        """A row for class jid: a random unit that may take it (fresh: only units and 条件 a
+        save with no progress may see)."""
+        cands=[]
         for pid in sorted(units):
             if pid not in variants:continue
-            allowed=set(P.get(pid,8) or ())
             late,alt,avatar=variants[pid]
-            for cu in sorted(units[pid]):
-                for _ in range(PER_UNIT*(4 if only else 1)):
-                    keys=[]
-                    sex=P.get(pid,32)
-                    if avatar:
-                        # jobintro.py makes the avatar take its look from these keys (MARK).
-                        sx=rng.choice('男女')
-                        keys=[jobintro.MARK,sx]+[rng.choice(k) for _,k,_ in jobintro.LOOK]
-                        keys+=[rng.choice(('AID_イシュマールフード','AID_フード無し'))]+(['マント無し'] if rng.random()<.3 else [])
-                        sex=1 if sx=='男' else 2
-                    # Female-only classes have only female rider animations (no AB_999ME), and the game
-                    # takes the avatar's rider sex from the save: Ishmal on a pegasus stood beside it
-                    # in game (2026-12-22). So the avatar never gets one, whatever its row sex.
-                    legal=[c for c in classes if c[0] in allowed and (J.get(c[0],4)!=2 or (sex==2 and not avatar))]
-                    if not legal:skipped.setdefault(pid,set()).add(n);continue
-                    jid,iid,mount,cc=rng.choice(legal)
-                    if jid in ride:
-                        # A random mount of the class's own kind replaces the vanilla row's RID flag.
-                        rid=rng.choice(sorted(ride[jid]));coat=rng.choice(ride[jid][rid])
-                        mount=[rid]+([coat] if coat else [])
-                    # A random weapon the class can use, at its rank's tier, with animations for it.
-                    iid=pick(jid,'男' if sex==1 else '女',rng,iid)
-                    flags=list(mount)+['デフォルト衣装']+keys+(['FWALT'] if alt and rng.random()<.5 else [])+(['FWT3'] if late and rng.random()<.5 else [])
-                    new.append((pid,jid,iid,flags,cu|cc))
+            conds=sorted(c for c in units[pid] if not fresh or not c&~FRESH)
+            if not conds:continue
+            sex=P.get(pid,32)
+            if avatar:
+                if J.get(jid,4)==2:continue
+            elif not legal(pid,jid,sex,False):continue
+            if avatar and jid not in set(P.get(pid,8) or ()):continue
+            cands.append((pid,conds))
+        if not cands:return None
+        pid,conds=rng.choice(cands);cu=rng.choice(conds)
+        late,alt,avatar=variants[pid];sex=P.get(pid,32);keys=[]
+        if avatar:
+            # jobintro.py makes the avatar take its look from these keys (MARK).
+            sx=rng.choice('男女')
+            keys=[jobintro.MARK,sx]+[rng.choice(k) for _,k,_ in jobintro.LOOK]
+            keys+=[rng.choice(('AID_イシュマールフード','AID_フード無し'))]+(['マント無し'] if rng.random()<.3 else [])
+            sex=1 if sx=='男' else 2
+        mount=list(mount)
+        if jid in ride:
+            # A random mount of the class's own kind replaces the vanilla row's RID flag.
+            rid=rng.choice(sorted(ride[jid]));coat=rng.choice(ride[jid][rid])
+            mount=[rid]+([coat] if coat else [])
+        # A random weapon the class can use, at its rank's tier, with animations for it.
+        own_item=iid;iid=pick(jid,'男' if sex==1 else '女',rng,own_item)
+        # A bow only where the group's vanilla rows show one (see SPOT); otherwise another of
+        # the class's weapons, or no row for the class in this group.
+        for _ in range(30):
+            if state['bows'] or kind(iid)!='bow':break
+            iid=pick(jid,'男' if sex==1 else '女',rng,own_item)
+        else:return None
+        flags=mount+['デフォルト衣装']+keys+JOIN.get(pid,[])+(['FWALT'] if alt and rng.random()<.5 else [])+(['FWT3'] if late and rng.random()<.5 else [])
+        return (pid,jid,iid,flags,cu|cc)
+    order=sorted(classes);JOIN=joins(gd)
+    def kind(iid):
+        t=I.get(iid,4)
+        return 'bow' if t==3 else 'magic' if t in (5,6) or iid in FISTS else 'melee'
+    state={'bows':True};spots=[]
+    for n,(h,rows) in enumerate(gs):
+        spot={}
+        for _,r in rows[1:]:spot.setdefault(kind(r[2]),[]).append((r[9],r[10]))
+        # SPOT: a row stands on the centre its kind (bow, magic, melee) has in the group's
+        # vanilla rows, the most used one; a kind with none takes the first row's centre.
+        # Bows need their own: the demo puts the unit at the row's 中心X/中心Z (+0x80/+0x81,
+        # read at 0xa2579c), and a bow on a centre vanilla never gives a bow can stand where
+        # its camera shows no unit (SC12_09 (11,15): the gangway planks, tested 2026-12-22).
+        first=(rows[1][1][9],rows[1][1][10])
+        spot={k:max(sorted(set(v)),key=v.count) for k,v in spot.items()}
+        spots.append((spot,first));state['bows']='bow' in spot
+        new=[]
+        # Class first, evenly: PER_CLASS rows per class, each with a random unit that may take it.
+        for jid in order:
+            for _ in range(PER_CLASS*(2 if only else 1)):
+                r=row(*classes[jid])
+                if r is None:skipped.setdefault(jid,set()).add(n);continue
+                new.append(r)
+        # A save with no progress must still see at least CAP rows in every group.
+        while sum(not r[4]&~FRESH for r in new)<CAP and not only:
+            c=[classes[j] for j in order if not classes[j][3]&~FRESH]
+            r=row(*rng.choice(c),fresh=True)
+            if r is not None:new.append(r)
         rng.shuffle(new)
         if plan is not None:new=[(p,j,i,list(fl),0) for p,j,i,fl in plan.get(n,[])]
         rs=typ['rs']
@@ -324,6 +426,8 @@ def build(raw,gd,only=None,plan=None):
                 for q,t in enumerate(flags):f.set_ptr(arr+8*q,('s',t))
                 f.set_ptr(k+8,('d',arr));struct.pack_into('<H',f.data,k,len(flags))
             struct.pack_into('<H',f.data,a+fields['条件'],cond)
+            spot,first=spots[n];x,z=spot.get(kind(iid),first)
+            f.data[a+fields['中心X']]=x;f.data[a+fields['中心Z']]=z
             f.set_ptr(a+fields['戦場'],None)
         f.set_ptr(h+32,('d',at));struct.pack_into('<H',f.data,h+18,1+len(new))
         report.append((n,gate(rows),len(new)))
@@ -333,16 +437,17 @@ def build(raw,gd,only=None,plan=None):
     assert len(back)==len(gs)
     for (h,rows),(h2,rows2),(n,g,count) in zip(gs,back,report):
         assert rows2[0][1]==rows[0][1] and len(rows2)==1+count
+        spot,first=spots[n]
         for _,r in rows2[1:]:
             assert r[8] is None
+            assert (r[9],r[10])==spot.get(kind(r[2]),first) and (kind(r[2])!='bow' or 'bow' in spot),(n,r)
             if plan is not None:continue
             assert r[0] in variants and 'デフォルト衣装' in r[6]
-            assert only or r[0] in sets[gate(rows)][0]
             assert 'FWALT' not in r[6] or variants[r[0]][1]
             assert J.get(r[1],4)!=2 or P.get(r[0],32)==2
             assert (P.get(r[0],32)==3)==(jobintro.MARK in r[6])
             assert r[1] in P.get(r[0],8)
-    return out,{'groups':report,'extra':extra,'left':left,'latest':latest,'variants':variants,'skipped':skipped}
+    return out,{'spots':spots,'groups':report,'extra':extra,'left':left,'latest':latest,'variants':variants,'skipped':skipped,'classes':classes,'units':units}
 
 def expand(dest,ledger):
     """Stage step: replace the staged JobIntro.bin and its ledger row."""

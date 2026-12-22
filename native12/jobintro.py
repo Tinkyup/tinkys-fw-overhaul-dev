@@ -22,12 +22,25 @@ The rows themselves (unit, class, weapon, outfit flags, 条件) come from the
 JobIntro table that jobintro_table.py builds.
 """
 GROUP=0xa24558
+# PICK (0xa24428, `ldr w25,[x21,#0x950]`): the scene's group choice starts from the
+# group index at INDEX (.bss, so 0 at every boot; the scene end 0xa2747c stores
+# index+1) and takes the first group with a cast row the save may show. The hook
+# loads a random such group instead (the same tick-mixed draw as Shuffle), never the
+# group that played last when another is eligible, and stores it at INDEX, which the
+# choice reads back at 0xa2453c. LAST (the padding word after INDEX: nothing in the
+# code reads or writes 0x2279954; 0x2279948 is a static-init guard, 0x2279958 the
+# next object) keeps the last pick + 1, 0 before the first pick of a boot.
+PICK=0xa24428
+INDEX=0x2279950
+LAST=0x2279954
+TABLE=0x21b0b88
 END=0xa25314
 CAP=7
 ELIGIBLE=0x14ca7d0
 LOCK,UNLOCK=0x1a72740,0x1a72750
 TICK=0x1a72770  # import stub of nn::os::GetSystemTick (49 callers in main)
-EXPECT={GROUP:'str x8, [x20, #0xc0]',END:'lsr x9, x9, #3',
+EXPECT={GROUP:'str x8, [x20, #0xc0]',PICK:'ldr w25, [x21, #0x950]',PICK-0x10:'adrp x21, #0x2279000',
+        PICK+4:'ldr x24, [x24, #0xb88]',0xa2453c:'ldrsw x9, [x21, #0x950]',0xa2747c:'str w8, [x9, #0x950]',END:'lsr x9, x9, #3',
         END+4:'cmp w8, w9',GROUP+4:'ldr x8, [x19, #0x9c8]',
         0xb4cf24:'adrp x20, #0x21e6000',0xb4cf28:'add x20, x20, #0x898',
         0xb4cf34:'bl #0x1a72740',0xb4cf38:'adrp x8, #0x21b0000',
@@ -85,6 +98,41 @@ def code():
         ('L','Done'),*load,'ret',
         ('L','Cap'),'lsr x9,x9,#3',f'cmp x9,#{CAP}',f'mov x10,#{CAP}','csel x9,x9,x10,lo',f'b @{END+4:#x}']
 
+def pick():
+    xs=['ldp w9,w10,[x8,#0x10]','ldp w11,w12,[x8,#0x18]','eor w9,w9,w9,lsl #11',
+        'stp w10,w11,[x8,#0x10]','lsr w10,w9,#8','eor w9,w9,w12','eor w10,w10,w12,lsr #19',
+        'eor w9,w10,w9','stp w12,w9,[x8,#0x18]','and w9,w9,#0x7fffffff']
+    return [('L','Pick'),'stp x29,x30,[sp,#-0x60]!','mov x29,sp','stp x19,x20,[sp,#0x10]','stp x21,x22,[sp,#0x20]',
+        'stp x23,x24,[sp,#0x30]','stp x27,x28,[sp,#0x40]','mov x19,x20','mov x28,x21',
+        'adrp x8,0x21b0000','ldr x8,[x8,#0xb88]','ldr x8,[x8]','cbz x8,{PickOld}',
+        'ldp x21,x22,[x8,#0x40]','sub x22,x22,x21','lsr x22,x22,#3','cbz x22,{PickOld}','cmp x22,#64','b.hi {PickOld}',
+        'mov x23,#0','mov x24,#0',
+        ('L','PickG'),'cmp x24,x22','b.hs {PickHave}','ldr x9,[x21,x24,lsl #3]','cbz x9,{PickNext}',
+        'ldr x9,[x9,#0x28]','ldp x27,x20,[x9]',
+        ('L','PickR'),'cmp x27,x20','b.hs {PickNext}','ldr x0,[x27]','add x1,x19,#0xb8',f'bl @{ELIGIBLE:#x}',
+        'and w0,w0,#1','cbnz w0,{PickYes}','add x27,x27,#8','b {PickR}',
+        ('L','PickYes'),'mov x9,#1','lsl x9,x9,x24','orr x23,x23,x9',
+        ('L','PickNext'),'add x24,x24,#1','b {PickG}',
+        ('L','PickHave'),'cbz x23,{PickOld}','ldr w9,[x28,#0x954]','cbz w9,{PickAll}','sub w9,w9,#1',
+        'mov x10,#1','lsl x10,x10,x9','bic x11,x23,x10','cbz x11,{PickAll}','mov x23,x11',
+        ('L','PickAll'),'mov x24,#0','mov x9,x23',
+        ('L','PickCount'),'cbz x9,{PickDraw}','sub x10,x9,#1','and x9,x9,x10','add x24,x24,#1','b {PickCount}',
+        ('L','PickDraw'),
+        f'bl @{TICK:#x}','mov x27,x0','adrp x0,0x21e6000','add x0,x0,#0x898',f'bl @{LOCK:#x}',
+        'adrp x8,0x21b0000','ldr x8,[x8,#0xc40]',*xs,
+        'movz x14,#0x7f2d','movk x14,#0x4c95,lsl #16','movk x14,#0xf42d,lsl #32','movk x14,#0x5851,lsl #48',
+        'movz x15,#0x814f','movk x15,#0xf767,lsl #16','movk x15,#0x7b7e,lsl #32','movk x15,#0x1405,lsl #48',
+        'madd x27,x27,x14,x15','eor x27,x9,x27,lsr #33',
+        'adrp x0,0x21e6000','add x0,x0,#0x898',f'bl @{UNLOCK:#x}',
+        'udiv w9,w27,w24','msub w9,w9,w24,w27','mov x10,#0',
+        ('L','PickBit'),'lsr x11,x23,x10','and x11,x11,#1','cbz x11,{PickSkip}','cbz w9,{PickFound}','sub w9,w9,#1',
+        ('L','PickSkip'),'add x10,x10,#1','b {PickBit}',
+        ('L','PickFound'),'str w10,[x28,#0x950]','add w11,w10,#1','str w11,[x28,#0x954]','mov x9,x10',
+        'mov x21,x28','ldp x19,x20,[sp,#0x10]','ldp x23,x24,[sp,#0x30]','ldp x27,x28,[sp,#0x40]',
+        'ldr x22,[sp,#0x28]','ldp x29,x30,[sp],#0x60','mov w25,w9','ret',
+        ('L','PickOld'),'mov x21,x28','ldp x19,x20,[sp,#0x10]','ldp x23,x24,[sp,#0x30]','ldp x27,x28,[sp,#0x40]',
+        'ldr x22,[sp,#0x28]','ldp x29,x30,[sp],#0x60','ldr w25,[x21,#0x950]','ret']
+
 def avatar():
     from outfits import fnv,mov
     n=[0]
@@ -116,8 +164,14 @@ def build(composed,reserved,modules,extra,path):
     taken=set(reserved)|{a for words in modules.values() for a in words}
     gap.used=lambda:taken
     labels,words=assemble(code()+avatar(),gap)
+    # The group pick is assembled on its own: the three do not fit one branch window.
+    taken2=taken|{a+4*k for a in words for k in range(1)}
+    gap.used=lambda:taken2
+    labels2,words2=assemble(pick(),gap)
+    assert not set(words2)&set(words)
+    labels.update(labels2);words.update(words2)
     main=modules[path]
-    hooks={GROUP:gap.b(GROUP,labels['Shuffle'],True),END:gap.b(END,labels['Cap']),AVATAR:gap.b(AVATAR,labels['Ism'],True)}
+    hooks={GROUP:gap.b(GROUP,labels['Shuffle'],True),END:gap.b(END,labels['Cap']),AVATAR:gap.b(AVATAR,labels['Ism'],True),PICK:gap.b(PICK,labels['Pick'],True)}
     for a,w in {**words,**hooks}.items():
         assert a not in taken and a not in main,hex(a)
         main[a]=w
