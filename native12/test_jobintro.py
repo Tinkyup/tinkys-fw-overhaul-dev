@@ -13,7 +13,7 @@ for k in range(5,len(blob)-4,10):
 assert jobintro.GROUP in patch and jobintro.END in patch
 STOP=0x2700000; SCENE=0x2300000; GROUP=0x2310000; VEC=0x2320000; ROWS=0x2330000; STATE=0x2340000
 def machine(state,tick=0x123456789abc):
-    u=Uc(UC_ARCH_ARM64,UC_MODE_ARM); u.mem_map(0,0x2800000); u.mem_write(0,seg)
+    u=Uc(UC_ARCH_ARM64,UC_MODE_ARM); u.mem_map(0,0x2800000); u.mem_write(0,seg); u.mem_map(0x3000000,0x800000)
     for p,w in patch.items(): u.mem_write(p,w)
     u.mem_write(0x21b0c40,struct.pack('<Q',STATE)); u.mem_write(STATE+0x10,struct.pack('<4I',*state))
     calls=[]
@@ -245,7 +245,7 @@ mag=[r for _,rows in new for _,r in rows[1:] if pick.magical(r[1]) and r[1]!='JI
 print('magical-class rows with Salamander/Zerberus: %.3f'%(sum(r[2] in jobintro_table.FISTS for r in mag)/len(mag)))
 # Group choice (PICK at 0xa24428): a random group among those with a row the mask allows,
 # never the one that played last when another is allowed.
-TABLE=0x2390000;GVEC=0x23a0000;GRP=0x23b0000;RW=0x23c0000
+TABLE=0x2390000;GVEC=0x23a0000;GRP=0x3000000;RW=0x3100000  # up to 64 groups (PICK's limit)
 def tablemem(u,groups_conds):
     u.mem_write(0x21b0b88,struct.pack('<Q',TABLE));u.mem_write(TABLE,struct.pack('<Q',TABLE+0x100))
     gp=[GRP+0x1000*g for g in range(len(groups_conds))]
@@ -286,10 +286,13 @@ for name,layout in (('built table',newconds),('vanilla gating',vanconds)):
             for seed_run in range(runs):
                 run=seq[60*seed_run:60*seed_run+60];assert all(a!=b for a,b in zip(run,run[1:])),(name,hex(m),run)
             c=collections.Counter(seq);exp=len(seq)/len(el)
-            assert set(c)==set(el),(name,hex(m),c)
-            # Evenness: chi-square against a uniform pick, below the 0.1% point for 10 degrees of freedom.
-            chi=sum((v-exp)**2/exp for v in c.values())
-            if runs==10:assert chi<29.6,(name,hex(m),c,chi);chis.append(round(chi,1))
+            # Every allowed group shows up in 600 picks (with 49 groups 120 picks may miss some).
+            if runs==10:assert set(c)==set(el),(name,hex(m),c)
+            # Evenness: chi-square against a uniform pick, below its 0.1% point (Wilson-Hilferty;
+            # 29.8 for 10 degrees of freedom, as before the map groups).
+            chi=sum((v-exp)**2/exp for v in c.values());k=len(el)-1
+            crit=k*(1-2/(9*k)+3.09*(2/(9*k))**.5)**3
+            if runs==10:assert chi<crit,(name,hex(m),c,chi,crit);chis.append(round(chi,1))
     print('group pick:',name,'masks',len(masks),'eligible groups at owner mask',[g for g,cs in enumerate(layout) if any(eligible(c,OWNER) for c in cs[1:])],
           'first picks',picks(layout,OWNER,8,11),picks(layout,OWNER,8,12))
 print('group pick chi-square (4 masks x 2 layouts, 600 picks each):',chis)
@@ -310,6 +313,30 @@ print('join keys: units',J_,'rows carrying one',nj)
 I_=jobintro_table.SK(stage/'Mods/romfs/GameData/Item.bin')
 def kind_(iid):
     t=I_.get(iid,4);return 'bow' if t==3 else 'magic' if t in (5,6) or iid in jobintro_table.FISTS else 'melee'
+# Map groups (2026-12-22, every battle map): after the vanilla groups, one group per map
+# jobintro_maps.maps picks, in that order; every row of such a group stands on the map's cell.
+import jobintro_maps
+mg=new[len(van):]
+used={vr[0][1][8] for _,vr in van}
+picked,nospot=jobintro_maps.maps(stage/'Mods/romfs/GameData',used)
+assert [rows[0][1][8] for _,rows in mg]==[q[0] for q in picked],([rows[0][1][8] for _,rows in mg],picked)
+assert len(new)<=64
+for (_,rows),q in zip(mg,picked):
+    assert rows[0][1][:8]==van[0][1][0][1][:8] and rows[0][1][9:]==[0,0]
+    assert len(rows)>1 and all((r[9],r[10])==q[3] for _,r in rows[1:]),(q,rows[1][1])
+# The crash of 2026-12-22 (0x142f700 splitting an empty name, from 0xa27a40): a test copy with
+# only Tr034E_1, Tr044E_1 and SC11_13 crashed in 35 s. Every map group's BattleField row must
+# name what the vanilla demo maps name.
+from tables12 import sheet,values
+_bf=IsFile((stage/'Mods/romfs/GameData/BattleField.bin').read_bytes());_,_t=sheet(_bf,0);_N=[q[0] for q in _t['fields']]
+_R={}
+for _,r in values(_bf,0):_R.setdefault(r[_N.index('配置名')],r)
+for _,rows in mg:
+    r=_R[rows[0][1][8]]
+    for k in ('派生フィールド','sound_Dispos_ID','進撃BGM','戦闘BGM','スクリプト名','タイトル名'):assert r[_N.index(k)] not in ('None',''),(rows[0][1][8],k)
+assert not {'Tr034E_1','Tr044E_1','SC11_13'}&{rows[0][1][8] for _,rows in mg}
+print('map groups:',len(mg),'new maps,',len(new),'groups; no cell found:',nospot)
+print('map cells:',[(q[0],q[3],'tier',q[5]) for q in picked])
 nb=[]
 for g,((_,rows),(_,vrows)) in enumerate(zip(new,van)):
     sp={}
