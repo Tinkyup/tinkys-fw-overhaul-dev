@@ -140,7 +140,7 @@ for _,rows in new:
         sx='女' if (P.get(r[0],32)==2 if jobintro.MARK not in r[6] else '女' in r[6]) else '男'
         allowed=set(pool(r[1],sx,jobintro_table.TIER.get(J.get(r[1],3),4)))|own[r[1]]
         assert r[2] in allowed,(r[0],r[1],r[2])
-        assert any(I.get(r[2],4) in pick.allow(r[1],I.get(v,4)) for v in own[r[1]]) or (r[2] in own[r[1]] and not pool(r[1],sx,jobintro_table.TIER.get(J.get(r[1],3),4))),(r[1],r[2])
+        assert r[2] in jobintro_table.FISTS or any(I.get(r[2],4) in pick.allow(r[1],I.get(v,4)) for v in own[r[1]]) or (r[2] in own[r[1]] and not pool(r[1],sx,jobintro_table.TIER.get(J.get(r[1],3),4))),(r[1],r[2])
         if r[1]=='JID_バイヴ・カハ':assert I.get(r[2],4)==jobintro_table.BLACK,r[2]
         if r[1]=='JID_ジ・エターナル':assert I.get(r[2],4)==2,r[2]
         tally.setdefault(r[1],set()).add(I.get(r[2],4))

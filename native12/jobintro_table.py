@@ -118,6 +118,10 @@ BLACK=5
 MOVEKEY={3:'重装移動',5:'騎馬移動',6:'重騎移動',7:'跳躍移動',9:'戦車移動',11:'森騎移動'}
 # Tomes: the ones vanilla title-demo rows give a class (all tomes have 値段 0 and 価値 0, so
 # shop price and tier cannot tell player spells from enemy or unique ones).
+# Magic gauntlets (格闘, 魔法攻撃効果, range 1-2): 価値 5 with no price, so the weapon rule would
+# leave them out; the owner wants them (2026-12-22). They carry their own critical, W16MA/FA_W5
+# SpecialMC, with 995MA/FA_W5 AttackM1/AttackMC, so a class's own-critical rule does not limit them.
+FISTS=('IID_サラマンダー','IID_ツェルベロス')
 TOMES=('IID_ファイアー','IID_サンダー','IID_ボルガノン','IID_シェイバー','IID_アイスブレード','IID_トロン',
        'IID_アロー','IID_ドーラ△','IID_硝子の車輪','IID_リザイア','IID_エンジェル','IID_オーラ')
 
@@ -145,6 +149,8 @@ def arms(gd):
     items={}
     for k in I.rows:
         t=I.get(k,4)
+        if k in FISTS:
+            items.setdefault(t,[]).append((k,None));continue
         if t in (5,6):
             if k in TOMES:items.setdefault(t,[]).append((k,None))
             continue
@@ -153,9 +159,6 @@ def arms(gd):
         # No thrown axes: AssetTable gives hand axes (key 短斧) the sets AB_W05.., which have no
         # folder in the game's or the mod's romfs. The 短斧 key is not in Item.bin; it is taken
         # here to mean the axes that reach 2 (inferred from the name 短斧, not from the code).
-        # Melee weapons that reach 2 are thrown at range: those play the generic AttackS clips
-        # (999MA/W3 AttackS1, AttackSC), not a class's own critical AttackC.
-        if t in (0,1,2,4) and I.get(k,18)>=2:continue
         items.setdefault(t,[]).append((k,I.get(k,9)))
     import os
     # Classes with their own critical clip: the class's own animation sets (its JID row's AB_<set>_W#,
@@ -219,7 +222,7 @@ def arms(gd):
         # The class's vanilla item stays one of the choices (the ザ・ classes' own weapons) when
         # its 種類 is allowed, or when nothing else is (戦象兵's 踏みならし).
         ts=allow(jid,I.get(own_item,4))
-        c=[k for k in pool(jid,sex,TIER.get(J.get(jid,3),4)) if I.get(k,4) in ts]
+        c=[k for k in pool(jid,sex,TIER.get(J.get(jid,3),4)) if I.get(k,4) in ts or (k in FISTS and jid not in ('JID_バイヴ・カハ','JID_ジ・エターナル'))]
         if I.get(own_item,4) in ts or not c:c.append(own_item)
         return rng.choice(sorted(set(c)))
     pick.magical=magical;pick.allow=allow;pick.own=own
