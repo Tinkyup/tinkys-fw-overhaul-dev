@@ -16269,3 +16269,17 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Kept: the guests at a fixed level, the civilians of SCXX_07 (never had the +10), Orhel (relative in the base game).
 - Backup p1rec/bak_paralogue10 (Person.bin, rows.json); idempotent; diffed: 85 bytes change, no other field. The live 1.2 Person.bin gives the same 85 rows.
 - Emulator, map-row level code on the new table: 28,370 cases, 0 mismatches. Not tested in game.
+
+## Old skirmish groups fight at the army's current level (2026-12-23; owner picked "Fix both" on the enemy level audit)
+- A group's units keep the level they were made with. native12/skirmish_relevel.py (1.2 code, added by relocate.py) raises them when the battle starts to the level a new group would get: the larger of the stored and the current top-10 average, + 1, at most 255. It never lowers a level and does not write the group or the stored average.
+- Full map battle: 0x73eb40 and 0x744d18 (before the Hard bonus, on the map copy): level, growths of the missing levels with the game's own 0x6d8f60, current HP + the maximum HP gained.
+- Dungeon-style encounter: 0x88b4a4 and 0x88b5a8, the two level reads that fill the encounter's request. The encounter builds its units from that level.
+- World map plate: the stub at 0x1036544 now starts from the same level (stored average + 1 when higher), then adds the Hard bonus as before.
+- Original Difficulty on: all of it leaves the game's path alone. Roster persons are left alone. menu::CorpsSelectDialog still shows the leader's stored level (not changed).
+- Stage: native12/stage_enemylevels.py, then relocate.py. Test: native12/test_skirmish_relevel.py, 848 cases on the assembled code (levels, stats, HP, registers, plate, Original Difficulty). Not tested in game.
+
+## Finding: why most Part 3 enemies on the world map are dungeon-style encounters (2026-12-23; owner's question; nothing changed)
+- Base game rule, not patched: 0x88ae00 / 0x88af80 (1.2) pick the short encounter unless the part is 1, the force has 強制BMAP, the troop has +0x220 bit 8, or the byte at [[troop+0x58]+0x30] is set (those two flags not identified).
+- Data, same as the base game: all 25 forces in the spots' 敵勢力_3部 lists are Underworld forces with a メンバー_ショートバトル list; none in the Part 1 lists has one. 強制BMAP = 1 on 17 special Underworld forces only.
+- Saves 000 / 006 / 008: 53 of 60, 59 of 67 and 64 of 73 forces (gates left out) have that list.
+- The mod's part: more forces (敵出現数_3部 1-4 to 4-6 in most regions and chapters; More Skirmishes 50 to 80). It does not change the kind of battle.
