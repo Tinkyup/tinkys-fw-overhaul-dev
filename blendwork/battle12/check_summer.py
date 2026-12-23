@@ -55,7 +55,15 @@ def check_mesh(before, after, plan):
             # kalla_openback.py removed the jade plate and the four back laces.
             gone = json.loads((Path(__file__).resolve().parent/'kalla_openback.json').read_text())
             old = old[~np.isin(src['src'][old], gone['src']).all(1)]
-            assert len(src['f'])-len(old) == gone['faces'] and len(old) == len(f)
+            # kalla_fans.py dropped the two stems and put the leaves and scrolls back to CD_007.
+            fans = json.loads((Path(__file__).resolve().parent/'kalla_fans.json').read_text())
+            stem = np.isin(src['src'][old], fans['stem']).all(1)
+            assert stem.sum() == fans['faces'] and len(src['f'])-len(old) == gone['faces']
+            old = old[~stem]; assert len(old) == len(f)
+            back = np.isin(v[new], fans['src'])
+            assert np.array_equal(back.all(1), back.any(1))
+            np.testing.assert_allclose(out['uv'][new], src['uv'][old], atol=1e-6, rtol=0)
+            old, new = old[~back.all(1)], new[~back.all(1)]
         if j == 0:
             new = f[:len(old)]
             neck, leg, shoulder, side = np.split(f[len(old):], [52, 618, 666])
@@ -138,9 +146,12 @@ def check_color(before, after):
     train = (y >= 1590) & (y < 2048) & (x < 1290)
     assert np.array_equal(old[train & ~design], new[train & ~design])
 
+    # The owner asked for the magenta CD_007 heart mark on the shoulder leaves (kalla_fans.py).
+    leaves = (y >= 2048+400) & (y < 2048+1030) & (x < 910)
+
     def magenta(rgb):
         r, g, b = rgb.transpose(2, 0, 1)
-        return (r > g + 40) & (b > g + 16) & (g < .59 * r) & ~train
+        return (r > g + 40) & (b > g + 16) & (g < .59 * r) & ~train & ~leaves
 
     r, g, b = old.transpose(2, 0, 1)
     tips = train & (y > 1970) & (r > 250) & (b > g + 25)

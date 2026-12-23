@@ -431,7 +431,7 @@ battle_fit12.py hold the new counts.
 
 ### Kalla’s open back
 
-The last pass so far. The owner chose option a (“nothing”) of the back
+The owner chose option a (“nothing”) of the back
 options in `kalla_backopt_preview.py`. `kalla_openback.py` removes the jade
 plate (283 faces) and the four back laces (232 faces) from the original
 CD_007 dress mesh. They are separate pieces, and the collar centre with the
@@ -451,6 +451,32 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kall
 Then export, copy the export into the build folder and run
 `battle_fit12.py --kalla --atlas` and the Kalla checks. `OPENED` in
 prepare.py and the triangle total in battle_fit12.py hold the new counts.
+
+### Kalla’s original shoulder leaves
+
+The last pass so far. `kalla_fans.py` puts the 1,554 leaf vertices and the 1,636
+collar scroll vertices back to their CD_007 positions, with the CD_007 weights. The
+battle rig has the same upper-body bones, but not the leaf cloth chains, so those
+weights go to the twist joint (or Spine2 at the back). The two stems of
+`kalla_seat.py` are removed. The outer side of all 11 leaves gets the magenta and
+pale pink mark of the CD_007 heart leaves, painted into Kalla_Base.
+`kalla_fans.json` lists the source vertices for check_summer.py. The scene before
+this pass is in `deliver195/native12/kalla-fans/before`.
+
+```sh
+S=blendwork/battle12
+C=deliver195/native12/kalla-fans
+N=deliver195/native12
+export PYTHONPATH="$PWD/native12:$PWD/$S"
+python3 -B "$S/kalla_fans.py" data "$C/before/CD_x07" "$N/battle12/credna-review/kmotion2.npz" "$N/petalseat/tie.npz" "$N/backfit/back.npz" "$C/fans.npz"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_fans.py" -- apply "$C/before/Kalla.blend" "$C/fans.npz" "$C/Kalla.blend"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_fans.py" -- check "$C/before/Kalla.blend" "$C/Kalla.blend" "$C/fans.npz"
+```
+
+Then export, copy the export into the build folder and run
+`battle_fit12.py --kalla --atlas` and the Kalla checks. `FANNED` in prepare.py and
+the triangle total in battle_fit12.py hold the new counts. check_back.py and
+check_silhouette.py now compare the scrolls and leaves with CD_007.
 
 ## Game integration
 

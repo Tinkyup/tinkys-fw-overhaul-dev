@@ -53,16 +53,22 @@ def verify(root, motion, source, bands):
             arm=np.load(bands)
             # The retired six tubes provide vertex-color references only.
             pool=np.concatenate([arm['ids'+str(k)] for k in (1408,1245,1075,2513,2659,3113)])
-            assert set(src)&set(pool)==set(pool[:132])
+            # kalla_fans.py put the CD_007 leaves back and dropped the two stems.
+            fanned=not set(src)&set(pool)
+            assert fanned or set(src)&set(pool)==set(pool[:132])
             vines=[]
-            for first in (0,66):
+            for first in () if fanned else (0,66):
                 mask=np.isin(src,pool[first:first+66])
                 take=mask[f].any(1)
                 assert mask[f[take]].all() and take.sum()==128
                 vines.append(f[take])
                 f=f[~take]
-            for end,seat in [(10697,19860),(10724,19770)]:
+            for end,seat in () if fanned else [(10697,19860),(10724,19770)]:
                 assert np.allclose(v[:,idx[end]],v[:,idx[seat]],rtol=0,atol=1.e-6)
+            if fanned:
+                from battle_fit12 import archive,B
+                one=z['leaf']
+                assert np.allclose(p[seq[one]],B.bfres_shapes(archive('007'))[1][1][z['src'][one]],rtol=0,atol=1e-6)
             rear=np.load(Path(bands).parent.parent/'backfit/back.npz')
             trim=np.isin(src,rear['src'])
             f=f[~trim[f[:,0]]]
@@ -85,7 +91,7 @@ def verify(root, motion, source, bands):
     outside=np.vstack([t for i,t in enumerate(faces) if i not in (4,5)]+[other])
     for n,k in enumerate(keys):
         q=fan[n]
-        assert tree(q,leaf).overlap(tree(q,clasp)),(k,'loose fan')
+        assert fanned or tree(q,leaf).overlap(tree(q,clasp)),(k,'loose fan')
         pos=np.vstack([p[n] for p in points])
         body=tree(pos,rest)
         fronds=tree(q,leaf)
@@ -98,7 +104,11 @@ def verify(root, motion, source, bands):
             assert stem.overlap(tree(spiral[n],wraps)) and stem.overlap(fronds),(k,'loose stem')
             assert not stem.overlap(outer),(k,'stem contacts outfit')
             assert not stem.overlap(tree(q,ff[~z['leaf'][ff[:,0]]])),(k,'stem contacts necklace')
-        assert not tree(q,ff).overlap(body),(k,'contact with outfit')
+        # The CD_007 leaves touch skin and train as on the original. kalla_fans.py motion measures that.
+        assert fanned or not tree(q,ff).overlap(body),(k,'contact with outfit')
+    if fanned:
+        print('Leaves match CD_007 at rest, garland clear of the arms across',len(keys),'samples')
+        return
     print('Both arm vines connected to original coils and leaves, back mounts secure, necklace clear across',len(keys),'samples')
 
 
