@@ -47,7 +47,7 @@ def stage():
     assert not clash,clash
     changed=[]
     for r in table[1:]:
-        if r[0]!='Mods':continue
+        if r[0]!='Mods' or r[-1]=='-':continue # '-': the 1.2 file is used, nothing staged
         a,b=(d/'Mods'/r[1] for d in (prior,new))
         if not r[1].startswith('romfs/GameData/'):continue
         a,b=a.read_bytes(),b.read_bytes()
