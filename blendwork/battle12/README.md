@@ -458,8 +458,9 @@ prepare.py and the triangle total in battle_fit12.py hold the new counts.
 collar scroll vertices back to their CD_007 positions, with the CD_007 weights. The
 battle rig has the same upper-body bones, but not the leaf cloth chains, so those
 weights go to the twist joint (or Spine2 at the back). The two stems of
-`kalla_seat.py` are removed. The outer side of all 11 leaves gets the magenta and
-pale pink mark of the CD_007 heart leaves, painted into Kalla_Base.
+`kalla_seat.py` are removed. The outer side of all 11 leaves is painted in
+the colours of the train, sampled from Kalla_BC, with the train's light pink on
+the tips. The veins stay. Only Kalla_Base changes.
 `kalla_fans.json` lists the source vertices for check_summer.py. The scene before
 this pass is in `deliver195/native12/kalla-fans/before`.
 

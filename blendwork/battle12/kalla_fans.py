@@ -1,4 +1,4 @@
-"""Put Kalla's shoulder leaves and collar scrolls back to their CD_007 form and paint the heart mark on the leaves.
+"""Put Kalla's shoulder leaves and collar scrolls back to their CD_007 form and paint the leaves like the train.
 
 data   EXPORT/CD_x07 kmotion2.npz petalseat/tie.npz backfit/back.npz fans.npz   (python)
 apply  before.blend fans.npz after.blend                                        (Blender)
@@ -20,9 +20,12 @@ MARK = 'fw_original_fans'
 PLAN = Path(__file__).resolve().parent/'kalla_fans.json'    # source ids, read by check_summer.py
 TAGS = (1408, 1245, 1075, 2513, 2659, 3113)     # order used by kalla_seat.py for the stems' source ids
 STEM = 132
-# Leaf tips on the outer side of the fan, in 2048 texels. The mark points at the tip like on the CD_007 hearts.
+# Leaf tips on the outer side of the fan, in 2048 texels.
 TIPS = [(452, 421), (245, 481), (661, 481), (13, 626), (894, 626), (67, 866), (839, 866), (186, 1013), (720, 1013), (450, 977), (454, 977)]
-CENTER, WIDTH = 69, 64         # texels from tip to the middle of the mark, and width of the mark
+LENGTH = [255, 250, 250, 290, 290, 195, 195, 200, 200, 200, 200]     # texels from each tip to the collar
+# Shares of the length: where the pink ends and how soft its edge is.
+# POINT makes the pink reach further along the middle of the leaf. MARGIN texels past the edge keep the old colour from bleeding in.
+TIP, SOFT, POINT, MARGIN = .34, .12, .35, 6
 
 
 def joint(name):
@@ -32,59 +35,64 @@ def joint(name):
     return 'Jnt_C_Spine2' if '__C' in name else name
 
 
-def heart(raw):
-    """The painted mark of the CD_007 heart leaf: RGB, coverage, both cropped to the mark."""
-    from battle_fit12 import B, bntx
-    from scipy.ndimage import gaussian_filter, label, binary_closing
-    t = next(t for t in bntx(raw)['texs'] if t.name.endswith(b'_BC'))
-    im = B.astc_decode(B.level_blocks(t, 0), t.fmt == 0x3406)[:, :, :3].astype('f4')
-    part = im[0:210, 1050:1235]
-    ink = part[:, :, 0]-part[:, :, 1] > 22
-    ink = binary_closing(ink, iterations=2)
-    lab, n = label(ink)
-    ink = lab == np.bincount(lab.ravel())[1:].argmax()+1
-    y, x = np.nonzero(ink)
-    sl = np.s_[y.min()-3:y.max()+4, x.min()-3:x.max()+4]
-    return part[sl], np.clip(gaussian_filter(ink.astype('f4'), .8), 0, 1)[sl]
+def fade(root):
+    """Colours of the train cloth from the waist to the hem, and the pink of its tips."""
+    from PIL import Image
+    im = np.asarray(Image.open(root/'Kalla_BC.png').convert('RGB'))[:, 360:1240].astype('f4')
+    def median(rows, pink=False):
+        q = im[rows].reshape(-1, 3); r, g, b = q.T
+        own = (r > 225) & (b > 225) & (g < 230) if pink else (b > r+15) & (g > r) & (abs(q-[25, 64, 70]).max(1) > 6)
+        return np.median(q[own], axis=0)
+    # Hem first: teal above the tips, aqua, the pale middle, the dark waist.
+    return np.array([median(np.s_[y:y+16]) for y in (1916, 1868, 1804, 1724, 1660, 1628)]), median(np.s_[1964:1996], True)
 
 
-def paint(raw, uv, faces):
-    """Texels of Kalla_Base with the mark. Only texels inside the outer leaf faces are touched."""
+def paint(root, uv, faces):
+    """Texels of Kalla_Base in the train's colours. Only the outer leaf faces and a margin of empty texels are touched."""
     from PIL import Image, ImageDraw
-    from scipy.ndimage import map_coordinates
+    from scipy.ndimage import binary_dilation, gaussian_filter1d
+    from kalla_silhouette import shells
     front = uv[faces].mean(1)
     cv = Image.new('L', (2048, 2048)); d = ImageDraw.Draw(cv)
     # The outer side is the lower of the two islands. They share no vertex.
-    from kalla_silhouette import shells
     g = shells(np.c_[uv, np.zeros(len(uv))], faces)[faces[:, 0]]
     outer = max(np.unique(g), key=lambda k: front[g == k, 1].mean())
-    for tri in uv[faces[g == outer]]*2048: d.polygon([tuple(q) for q in tri], fill=1)
-    mask = np.asarray(cv) > 0
+    for tri in uv[faces[g == outer]]*2048: d.polygon([tuple(q) for q in tri], fill=1, outline=1)
+    leaf = np.asarray(cv) > 0; mask = binary_dilation(leaf, iterations=MARGIN)
     Y, X = np.nonzero(mask); P = np.c_[X, Y]+.5
     rim = uv[np.unique(faces[g == outer])]*2048
-    rgb, cover = heart(raw); h, w = cover.shape
-    out = np.zeros((2048, 2048, 3), 'f4'); alpha = np.zeros((2048, 2048), 'f4'); info = []
-    for k, tip in enumerate(TIPS):
+    base = np.asarray(Image.open(root/'Kalla_Base.png').convert('RGB')).astype('f4').mean(2)[Y, X]; inside = leaf[Y, X]
+    # Every leaf runs from its tip towards the collar. A texel belongs to the leaf whose axis is nearest.
+    best = np.full(len(P), np.inf); along = np.zeros(len(P)); side = np.zeros(len(P)); which = np.zeros(len(P), int)
+    for k, (tip, length) in enumerate(zip(TIPS, LENGTH)):
         q = rim[np.linalg.norm(rim-tip, axis=1).argmin()]
         assert np.linalg.norm(q-tip) < 14, (k, tip, q)
         own = np.ones(len(P), bool)
         if k == 9: own = P[:, 0] < 452
         if k == 10: own = P[:, 0] > 452
         r = np.linalg.norm(P-q, axis=1)
-        def across(a, b):
-            ring = P[own & (r > a) & (r < b)]
-            u = ring[0]*0+ring.mean(0); return u
-        axis = across(CENTER-30, CENTER+30)-q; axis /= np.linalg.norm(axis)
-        c = q+axis*CENTER; side = np.array([axis[1], -axis[0]])
-        s = (P-c)@axis; t = (P-c)@side; scale = w/WIDTH
-        # The mark's point is at its bottom row, so rows run from the leaf's base to its tip.
-        m = own & (abs(s) < h/scale/2+2) & (abs(t) < WIDTH/2+2)
-        at = [h/2-s[m]*scale-.5, w/2+t[m]*scale-.5]
-        a = map_coordinates(cover, at, order=1); col = np.stack([map_coordinates(rgb[:, :, j], at, order=1, mode='nearest') for j in range(3)], 1)
-        y, x = Y[m], X[m]; alpha[y, x] = a; out[y, x] = col
-        info.append((h/scale, axis.round(2).tolist()))
-    y, x = np.nonzero(alpha > .004)
-    return y, x, out[y, x], alpha[y, x], info
+        axis = P[own & (r > 39) & (r < 99)].mean(0)-q; axis /= np.linalg.norm(axis)
+        s = (P-q)@axis; t = abs((P-q)@[axis[1], -axis[0]])
+        gap = np.hypot(t, np.maximum(0, s-length)); gap[~own] = np.inf
+        near = gap < best; best[near] = gap[near]; along[near] = s[near]/length; side[near] = t[near]/length; which[near] = k
+    # Keep the painted veins and rims as light and shadow. The old colour bands ran across the leaf, so
+    # each texel is compared with the others at the same distance from the tip.
+    relief = np.ones(len(P)); step = np.linspace(0, 1.3, 66)
+    for k in range(len(TIPS)):
+        at = which == k; b = np.digitize(along[at & inside], step)
+        level = np.array([np.median(base[at & inside][b == j]) if (b == j).sum() > 8 else np.nan for j in range(1, 66)])
+        ok = np.isfinite(level); mid = (step[1:]+step[:-1])/2
+        level = gaussian_filter1d(np.interp(mid, mid[ok], level[ok]), .8)
+        relief[at] = base[at]/np.interp(along[at], mid, level)
+    relief[~inside] = 1; relief = np.clip(relief, .78, 1.12)[:, None]
+    cloth, pink = fade(root)
+    rgb = np.stack([np.interp(along, np.linspace(TIP, .92, len(cloth)), cloth[:, j]) for j in range(3)], 1)
+    def smooth(x): x = np.clip(x, 0, 1); return x*x*(3-2*x)
+    edge = smooth((TIP+SOFT/2-along-POINT*side)/SOFT)[:, None]
+    rgb = (rgb*(1-edge)+pink*edge)*relief
+    alpha = 1-smooth((along-.78)/.3)
+    keep = alpha > .004
+    return Y[keep], X[keep], np.clip(rgb, 0, 255)[keep], alpha[keep], pink
 
 
 def data(root, motion, tie, back, output):
@@ -103,11 +111,11 @@ def data(root, motion, tie, back, output):
     for n in np.unique(names[w > 0]): wt[:, bones.index(joint(str(n)))] += np.where(names == n, w, 0).sum(1)
     assert (wt > 0).sum(1).max() <= 4
     wt /= wt.sum(1)[:, None]
-    y, x, rgb, alpha, info = paint(raw, uv[fan], tie['faces'])
+    y, x, rgb, alpha, pink = paint(root, uv[fan], tie['faces'])
     idx = {s: i for i, s in enumerate(a['src'])}
     d = np.linalg.norm(a['p'][[idx[s] for s in src]]-p[src], axis=1)*1000
     print('Moved back, mm: leaves mean %.1f max %.1f, scrolls mean %.1f max %.1f' % (d[:1554].mean(), d[:1554].max(), d[1554:].mean(), d[1554:].max()))
-    print('Marks', len(info), 'length', round(info[0][0]), 'texels', len(y))
+    print('Tip colour', pink.round().astype(int).tolist(), 'texels', len(y))
     PLAN.write_text(json.dumps({'faces': 256, 'src': sorted(src.tolist()), 'stem': sorted(stem.tolist())}))
     np.savez(output, src=src, fan=fan, p=p[src], w=wt, bones=bones, stem=stem, y=y, x=x, rgb=rgb, alpha=alpha)
 
@@ -168,7 +176,7 @@ def apply(start, plan, output):
 
 
 def check(before, after, plan):
-    """The two pieces match CD_007, the stems left, the marks are on, and nothing else changed."""
+    """The two pieces match CD_007, the stems left, the leaves carry the new colours, and nothing else changed."""
     import bpy
     from battle_fit12 import archive, B
     from prepare import load, verify
@@ -198,7 +206,7 @@ def check(before, after, plan):
         if name != 'Kalla_Base.png': assert diff.max() == 0, name; continue
         hit = diff.max(2) > .5; allow = np.zeros_like(hit); allow[z['y'], z['x']] = True
         assert hit.any() and not (hit & ~allow).any()
-        print('Marked texels', int(hit.sum()))
+        print('Repainted texels', int(hit.sum()))
     print('Same as CD_007 on', len(moved), 'vertices, largest difference %.7f mm' % (far*1000), '- all else unchanged', flush=True)
     verify('Kalla', after.resolve())
 

@@ -150,12 +150,9 @@ def check_color(before, after):
     train = (y >= 1590) & (y < 2048) & (x < 1290)
     assert np.array_equal(old[train & ~design], new[train & ~design])
 
-    # The owner asked for the magenta CD_007 heart mark on the shoulder leaves (kalla_fans.py).
-    leaves = (y >= 2048+400) & (y < 2048+1030) & (x < 910)
-
     def magenta(rgb):
         r, g, b = rgb.transpose(2, 0, 1)
-        return (r > g + 40) & (b > g + 16) & (g < .59 * r) & ~train & ~leaves
+        return (r > g + 40) & (b > g + 16) & (g < .59 * r) & ~train
 
     r, g, b = old.transpose(2, 0, 1)
     tips = train & (y > 1970) & (r > 250) & (b > g + 25)

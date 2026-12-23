@@ -16007,15 +16007,15 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - No random crashes. The first stage_enemyai.py run stopped with FileNotFoundError on AssetTable_P0.bin, a script bug: romfs.csv rows with Staged '-' (the 1.2 file is used) have no staged file. latest.txt and romfs.csv had not changed. Fixed by skipping those rows; the one-line fix in `native12/stage_enemyai.py` is not in this commit.
   - Untested in game. This block is not in the installed CHANGES.md.
 
-### 2026-12-23 • Native 1.2 WIP • Kalla’s original shoulder leaves with pink hearts
+### 2026-12-23 • Native 1.2 WIP • Kalla’s original shoulder leaves in the train’s colours
 
-- Owner request: the shoulder piece on the special outfit must have exactly the form and size of the original outfit, and its leaves get the pink heart of the original’s heart leaves. The earlier passes (kalla_arms.py, kalla_seat.py, kalla_back.py) had pulled the leaves in by 43 mm on average (91 at most), to 80 percent of their area, and moved the collar scrolls by 34 mm (68 at most).
+- Owner request: the shoulder piece on the special outfit must have exactly the form and size of the original outfit, and its leaves fade into teal with a light pink tip like the train. This replaces the pink heart marks asked for first, which were built but never installed. The earlier passes (kalla_arms.py, kalla_seat.py, kalla_back.py) had pulled the leaves in by 43 mm on average (91 at most), to 80 percent of their area, and moved the collar scrolls by 34 mm (68 at most).
 - CD_x07 only. All 1,554 leaf vertices and 1,636 collar scroll vertices are back on their CD_007 positions (difference 0) with their CD_007 weights. The leaf cloth chains are not on the battle rig, so the leaves follow the upper arm and do not sway on their own. The two stems that tied the moved leaves to the arm vines are removed (132 vertices, 256 triangles), as CD_007 has none. 44,883 triangles in all. The purple cords stay off, as decided on 2026-12-20 and 2026-12-21.
-- The magenta and pale pink mark of the CD_007 heart leaf is copied to the outer side of all 11 leaves, in Kalla_Base. The leaves stay teal. About 27,000 texels change, no other texture.
+- The outer side of all 11 leaves takes the colours of the train, sampled from Kalla_BC: dark at the collar, pale aqua, deeper teal, then the light pink of the train tips (255, 212, 254) on the last third. The leaf veins stay. The underside keeps its dark teal. 217,239 texels of Kalla_Base change, no other texture.
 - Script: blendwork/battle12/kalla_fans.py (data, apply, check), after kalla_openback.py. Its check step confirmed that nothing else in the scene changed. Renders: blendwork/battle12/review-2026-12-23.
 - In 74 of the 220 sampled poses, the leaves sink at most 6 mm into her skin (0.7 in the idle loop). The tip of the right collar scroll sinks up to 19 mm into the shoulder in the idle loop and 27 in the bow attacks. With the original’s own weights the scroll figures are the same, so they were not changed. In all 220 poses the leaves touch the dress in 3, all in AttackSC. They touched nothing before, because they had been fitted for that.
-- check_back.py and check_silhouette.py now compare the scrolls and leaves with CD_007 instead of the refitted joints. check_summer.py leaves the restored pieces and the marks out. check_waist.py and check_braid_tips.py pass unchanged.
-- Backup: deliver195/native12/kalla-fans/before. No IPS change, so no Set up. Not installed yet. Untested in game: the leaves in idle and the bow attacks, her hair over them, and the marks under battle light.
+- check_back.py and check_silhouette.py now compare the scrolls and leaves with CD_007 instead of the refitted joints. check_summer.py leaves the restored pieces out. check_waist.py and check_braid_tips.py pass unchanged.
+- Backup: deliver195/native12/kalla-fans/before. No IPS change, so no Set up. Not installed yet. Untested in game: the leaves in idle and the bow attacks, her hair over them, and the new colours under battle light.
 
 ### 2026-12-23 • Native 1.2 WIP • Kalla’s arm vines grow into the shoulder leaves
 
