@@ -1,0 +1,68 @@
+### 2026-12-23 • Native 1.2 WIP • Title demo: units no longer stand under the ground
+- Owner: "in demo some maps the unit shows up from underneath the ground why?"
+- Cause (game code 1.2 and the map collision): the demo stands the player and the training enemy on the corner heights of the map's height grid (a raycast down from y=200 against collision mask 0xb0000; a miss stores −100). A standing cell on or next to a ledge therefore puts a unit at the wrong level. Seen in game (test copy, one map forced per run): on SC12_09 (vanilla cell (11,15)), a unit stood below the step of the wooden deck; on SC11_10 (mod-added map, cell (10,10), corner heights 3.42 and −7.5), the units stood in a white void.
+- `native12/demo_ground.py` (new) loads a map's collision from the game dump (base, derived and map-name parts). flat() rejects a cell whose height-grid samples jump by more than 0.30 m within 2 m of either unit's corner. If a corner has no grid hit offline (pieces placed by .mapl carry their own collision), the result is "unknown". `native12/demo_heights.py` prints the corner heights.
+- The old table fails that check on exactly four cells: SC11_09 (12,17), step 2.89 m; SC12_09 (11,15), 0.81 m; SC14_06 (8,17), 2.39 m; SC11_10 (10,10), 10.92 m.
+- Fix (`native12/jobintro_maps.py`):
+  - STANDFIX moves SC11_09 (12,17)→(9,15), SC12_09 (11,15)→(11,16) and SC14_06 (8,17)→(10,17). It also covers their bow centres (`jobintro_table.py` applies it where it uses a BOWSPOT).
+  - DROP leaves SC11_10 out of the pool: at the flat cell (10,11) next to the old one, the units still stood in a white void with no map drawn around them. The cause of that is not known.
+- `native12/test_jobintro.py`:
+  - Every row's cell must pass demo_ground.flat. Unknown cells are listed: EU_アルシネウス大橋_1 and SC12_06 (no BattleField row), SC12_10 (10,8) and (10,11), SC30_07 (14,19).
+  - No row may use a map in DROP.
+  - JI_STAGE and JI_JOBINTRO choose the stage and table under test.
+  - Result: passed (39 cells checked flat). The old table fails it.
+- Checked in game (test copy title-check-c9fqw1rr, the demo left to start from the title, frames every 2 s): SC12_09, SC14_06 and SC11_09 show every unit standing on the visible ground (deck, sand, grass). Frames are in native12/review-2026-12-23-demo/.
+- `native12/stage_demo_standfix.py` staged jobintro-uti17_83 on battle12-preview-85_k2f3i. It changes only JobIntro.bin (45 groups) and stops unless a build with STANDFIX and DROP cleared gives the live table byte for byte. No IPS change. Backups: deliver195/native12/jobintro/*.before_standfix.py, and the stage's before-jobintro.
+- Earlier in-game runs that ended on the main menu got there through key or controller input reaching the test window (the slot cursor moves in the frames). With no input, the demo starts from the title.
+
+### 2026-12-23 • Native 1.2 WIP • Title demo: units no longer rise out of the ground (code), two camera spots moved
+- Owner: "in demo some maps the unit shows up from underneath the ground why' ?" (video at 1:18: by its look SC12_00, compared by eye only).
+- Cause, read from live memory of a test copy (title-check-c9fqw1rr, a 1 ms poll of the ground-grid singleton S = [[0x21b0bf0]] beside the captured frames):
+  - The demo reads each unit's height once, from the corner grid at [S+0xf018] (0xa2579c player, 0xa25c14 enemy).
+  - The game fills that grid only on the cells the map's collision pieces register (0x7daa20), about 2.5 s before the fade-in. That is not a race: the fill is done long before the read.
+  - Other cells keep the grid's zeros. Filled areas measured: SC12_00 x 6–19, z 0–14; SC12_01 x 10–27, z 16–30; DB_07 x 13–24, z 11–22; SC00_00 x 13–31, z 2–14.
+  - Stand cells outside the filled area put the units at y = 0, and the per-frame ground follow lifts them in about 1 s. Seen live: SC12_00 (29,9) units at 0.0–0.6 m rising to 2.93 m; SC12_01 (25,12) at −0.4 m rising to about 2.0 m.
+  - The filled cells equal the offline raycast of the map collision (demo_ground.tops, mask 0xb0000) at every cell compared.
+  - Vanilla demo cells are all inside the filled areas. The cells of the added maps come from the terrain grid, which reaches past them.
+- Code: `native12/jobintro.py` GROUND (called from relocate.py; backup `deliver195/native12/jobintro/jobintro.before_ground.py`).
+  - Two hooks: 0xa257b8 (player) and 0xa25c34 (enemy), each `ldr x10,[x10,#0xbf0]`.
+  - Each makes the same load, then fills that one cell with the game's own fill 0x7c88b0(S, cx, cz), when all of these hold:
+    - the cell's record is all zero;
+    - the cell is on the grid (cx, cz < 32);
+    - no grid jobs are pending ([S+0xf0b8] < 1).
+  - This is the game's own rule before an immediate fill (0x7daab8 → 0x7dab24). The fill makes the same raycasts as for any other cell; no hit stores −100, which is left as is.
+  - All caller-saved registers (x0–x18, x30, q0–q31) are kept. There is no wait, so the title cannot hang.
+  - Main IPS 31,552 → 31,663 words (+111, none removed or changed). No record on any of the 180 ObeliskChamber inline sites.
+- Data: `native12/jobintro_maps.py` STANDFIX adds two camera spots.
+  - SC00_06 (14,19) → (3,12): the camera started inside the magenta rock.
+  - SCXX_00 (26,13) → (13,16): a cart wall stood in front of the camera.
+  - Both new cells have open ground one cell all round and a flat grid (demo_ground.flat). SC11_10 stays out of the pool, and the three ledge moves stay.
+  - SC12_00 was never moved (its cell (29,9) is the one spot() picks), so there is nothing to restore.
+- Stage: `native12/stage_demo_ground.py` (new) made demoground-g384vxbi from jobintro-uti17_83. relocate.py then wrote its Candidates, and `stage_demo_ground.py table` rebuilt JobIntro.bin.
+  - The table step checks that the table without the two new spots is byte for byte the previous one (backup before-camfix-JobIntro.bin in the stage). It changes only JobIntro.bin and its romfs.csv row.
+  - JobIntro.bin sha256 9c954d2b7a127a0a94c7758c35dbda9fe2355d4749979baa58f851a291d535da.
+- Checks:
+  - `native12/test_jobintro.py` (backup test_jobintro.before_ground.py) runs the game's player and enemy reads with the patch in unicorn. It checks:
+    - an empty cell is filled with (S, cx, cz) before the read, and the read gives the filled height;
+    - filled, −0, missed (−100), jobs-pending, off-grid and no-singleton cases make no call;
+    - every register is kept.
+  - Passed, and the rest of test_jobintro passed.
+  - verify.py stops at its romfs-ledger-versus-v2.0.5-zip check, on four files the earlier outfit stages added (CD_004.bfres, HR_x07.bfres/.matb, MagicWP.ptcl). That stop does not come from this change, which adds no romfs file.
+- In game (test copy rebuilt with the staged IPS by its own Set up, 270 s, no error; frames at about 15/s, brightened):
+  - Units stand on the ground from the first frame of the fade-in, with live heights at the grid's:
+    - SC12_00 (29,9): 6 fade-ins; the units start at 2.87–2.97 m (grid 2.91) instead of 0.
+    - SC12_01 (25,12): 5 fade-ins.
+    - DB_07 (26,11): 5 fade-ins; its cell is filled with 5.659 m, the offline value.
+    - SC00_10 (30,3): 6 fade-ins.
+    - SC13_09 (18,27): 5 fade-ins.
+    - SC12_00 (10,27): 6 fade-ins.
+  - SC00_06 (3,12) and SCXX_00 (13,16): 3 showings each, the unit in clear view.
+  - One boot of the test copy crashed 4 s in, before any frame was shown. The crash log puts it in the NVIDIA OpenGL driver on the pipeline thread (nvoglv64.dll+0x1505809, reading 0x28, no guest code on that thread). The retry ran clean. Not caused by this change as far as the log shows.
+  - Full pass with the staged code: 23 runs of two maps each, about 85 s per run, covering all 46 groups (SC12_10 also with a bow row). Five fade-ins per run, no crash. In every fade-in the units stand on the ground from the first frame. SC00_06 and SCXX_00 are on their new cells.
+    - SC30_07 (14,19): Rehinel stands among broken planks. The earlier pass shows the same; it was not changed here.
+  - Soak with the staged table: 20.5 min (10:04–10:24Z), no exit, the window responding at every 15 s sample, frames still changing at the end.
+    - Process memory (working set / private) is 10.5 / 13.5 GB at 2 min, 15.1 / 16.0 GB at 10 min and 16.2 / 16.4 GB at 20 min. From about 12 min on it stays at 16.3–16.6 GB private. The released table's 25-minute run ended at 16.2 / 16.7 GB (entry of 2026-12-22).
+  - Strips: `native12/review-2026-12-23-demo/ground-fix/`. The before strips are demo-rising-maps.jpg in the folder above.
+  - The test copy keeps the staged IPS and table.
+- Restaged 2026-12-23 on the installed credna-snug-aaew_pp6 as jobintro-zi59qtxe (STANDFIX table, 8cf9cd12…) and demoground-d7khqn6o: every Candidates IPS is byte-identical to demoground-g384vxbi, JobIntro.bin is 9c954d2b…, and the Mods files differ from it only in CD_x06 (the snug shells). test_jobintro.py passed on it.
+
