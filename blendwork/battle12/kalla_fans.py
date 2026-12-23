@@ -1,4 +1,4 @@
-"""Put Kalla's shoulder leaves and collar scrolls back to their CD_007 form and paint the leaves like the train.
+"""Put Kalla's shoulder leaves and collar scrolls back to their CD_007 form and paint the leaves in the pink of the train tips with teal stems.
 
 data   EXPORT/CD_x07 kmotion2.npz petalseat/tie.npz backfit/back.npz fans.npz   (python)
 apply  before.blend fans.npz after.blend                                        (Blender)
@@ -20,12 +20,14 @@ MARK = 'fw_original_fans'
 PLAN = Path(__file__).resolve().parent/'kalla_fans.json'    # source ids, read by check_summer.py
 TAGS = (1408, 1245, 1075, 2513, 2659, 3113)     # order used by kalla_seat.py for the stems' source ids
 STEM = 132
-# Leaf tips on the outer side of the fan, in 2048 texels.
-TIPS = [(452, 421), (245, 481), (661, 481), (13, 626), (894, 626), (67, 866), (839, 866), (186, 1013), (720, 1013), (450, 977), (454, 977)]
-LENGTH = [255, 250, 250, 290, 290, 195, 195, 200, 200, 200, 200]     # texels from each tip to the collar
-# Shares of the length: where the pink ends and how soft its edge is.
-# POINT makes the pink reach further along the middle of the leaf. MARGIN texels past the edge keep the old colour from bleeding in.
-TIP, SOFT, POINT, MARGIN = .34, .12, .35, 6
+# Leaf tips in 2048 texels and the length of each leaf up to the collar, on the outer side and the underside of the fan.
+OUTER = {(452, 421): 255, (245, 481): 250, (661, 481): 250, (13, 626): 290, (894, 626): 290, (67, 866): 195, (839, 866): 195,
+         (186, 1013): 200, (720, 1013): 200, (450, 977): 200, (454, 977): 200}
+UNDER = {(430, 4): 250, (288, 30): 240, (572, 30): 240, (108, 46): 290, (752, 46): 290, (50, 242): 210, (810, 243): 210,
+         (26, 370): 200, (834, 370): 200, (87, 531): 220, (773, 531): 220}
+# Shares of the length: where teal and pink meet halfway and how long the fade between them is.
+# STEM_POINT lets the teal run further along the middle of the leaf. MARGIN texels past the edge keep the old colour from bleeding in.
+MEET, SOFT, STEM_POINT, MARGIN = .70, .42, .5, 6
 
 
 def joint(name):
@@ -43,56 +45,49 @@ def fade(root):
         q = im[rows].reshape(-1, 3); r, g, b = q.T
         own = (r > 225) & (b > 225) & (g < 230) if pink else (b > r+15) & (g > r) & (abs(q-[25, 64, 70]).max(1) > 6)
         return np.median(q[own], axis=0)
-    # Hem first: teal above the tips, aqua, the pale middle, the dark waist.
-    return np.array([median(np.s_[y:y+16]) for y in (1916, 1868, 1804, 1724, 1660, 1628)]), median(np.s_[1964:1996], True)
+    # The pale middle, the teal above the tips and the dark waist.
+    return np.array([median(np.s_[y:y+16]) for y in (1724, 1916, 1628)]), median(np.s_[1964:1996], True)
 
 
-def paint(root, uv, faces):
-    """Texels of Kalla_Base in the train's colours. Only the outer leaf faces and a margin of empty texels are touched."""
+def paint(root, uv, faces, under):
+    """Texels of Kalla_Base in the train's colours. Only the leaf faces of one side and a margin of empty texels are touched."""
     from PIL import Image, ImageDraw
-    from scipy.ndimage import binary_dilation, gaussian_filter1d
+    from scipy.ndimage import binary_dilation, grey_closing
     from kalla_silhouette import shells
     front = uv[faces].mean(1)
     cv = Image.new('L', (2048, 2048)); d = ImageDraw.Draw(cv)
-    # The outer side is the lower of the two islands. They share no vertex.
+    # The outer side is the lower of the two islands, the underside the upper one. They share no vertex.
     g = shells(np.c_[uv, np.zeros(len(uv))], faces)[faces[:, 0]]
-    outer = max(np.unique(g), key=lambda k: front[g == k, 1].mean())
-    for tri in uv[faces[g == outer]]*2048: d.polygon([tuple(q) for q in tri], fill=1, outline=1)
+    island = (min if under else max)(np.unique(g), key=lambda k: front[g == k, 1].mean())
+    for tri in uv[faces[g == island]]*2048: d.polygon([tuple(q) for q in tri], fill=1, outline=1)
     leaf = np.asarray(cv) > 0; mask = binary_dilation(leaf, iterations=MARGIN)
     Y, X = np.nonzero(mask); P = np.c_[X, Y]+.5
-    rim = uv[np.unique(faces[g == outer])]*2048
-    base = np.asarray(Image.open(root/'Kalla_Base.png').convert('RGB')).astype('f4').mean(2)[Y, X]; inside = leaf[Y, X]
+    rim = uv[np.unique(faces[g == island])]*2048
+    base = np.asarray(Image.open(root/'Kalla_Base.png').convert('RGB')).astype('f4').mean(2); inside = leaf[Y, X]
     # Every leaf runs from its tip towards the collar. A texel belongs to the leaf whose axis is nearest.
-    best = np.full(len(P), np.inf); along = np.zeros(len(P)); side = np.zeros(len(P)); which = np.zeros(len(P), int)
-    for k, (tip, length) in enumerate(zip(TIPS, LENGTH)):
+    best = np.full(len(P), np.inf); along = np.zeros(len(P)); side = np.zeros(len(P))
+    for tip, length in (UNDER if under else OUTER).items():
         q = rim[np.linalg.norm(rim-tip, axis=1).argmin()]
-        assert np.linalg.norm(q-tip) < 14, (k, tip, q)
+        assert np.linalg.norm(q-tip) < 14, (tip, q)
         own = np.ones(len(P), bool)
-        if k == 9: own = P[:, 0] < 452
-        if k == 10: own = P[:, 0] > 452
+        if tip == (450, 977): own = P[:, 0] < 452
+        if tip == (454, 977): own = P[:, 0] > 452
         r = np.linalg.norm(P-q, axis=1)
         axis = P[own & (r > 39) & (r < 99)].mean(0)-q; axis /= np.linalg.norm(axis)
         s = (P-q)@axis; t = abs((P-q)@[axis[1], -axis[0]])
         gap = np.hypot(t, np.maximum(0, s-length)); gap[~own] = np.inf
-        near = gap < best; best[near] = gap[near]; along[near] = s[near]/length; side[near] = t[near]/length; which[near] = k
-    # Keep the painted veins and rims as light and shadow. The old colour bands ran across the leaf, so
-    # each texel is compared with the others at the same distance from the tip.
-    relief = np.ones(len(P)); step = np.linspace(0, 1.3, 66)
-    for k in range(len(TIPS)):
-        at = which == k; b = np.digitize(along[at & inside], step)
-        level = np.array([np.median(base[at & inside][b == j]) if (b == j).sum() > 8 else np.nan for j in range(1, 66)])
-        ok = np.isfinite(level); mid = (step[1:]+step[:-1])/2
-        level = gaussian_filter1d(np.interp(mid, mid[ok], level[ok]), .8)
-        relief[at] = base[at]/np.interp(along[at], mid, level)
-    relief[~inside] = 1; relief = np.clip(relief, .78, 1.12)[:, None]
+        near = gap < best; best[near] = gap[near]; along[near] = s[near]/length; side[near] = t[near]/length
+    # Keep the painted veins as shadow. They are narrow dark lines, so a grey closing finds them and skips the old colour bands.
+    relief = (base/grey_closing(base, (15, 15)))[Y, X]
+    relief[~inside] = 1; relief = np.clip(relief, .78, 1)[:, None]
     cloth, pink = fade(root)
-    rgb = np.stack([np.interp(along, np.linspace(TIP, .92, len(cloth)), cloth[:, j]) for j in range(3)], 1)
+    rgb = np.stack([np.interp(along, (MEET, .9, 1.05), cloth[:, j]) for j in range(3)], 1)
     def smooth(x): x = np.clip(x, 0, 1); return x*x*(3-2*x)
-    edge = smooth((TIP+SOFT/2-along-POINT*side)/SOFT)[:, None]
+    edge = smooth((MEET+SOFT/2-along-STEM_POINT*np.maximum(0, .12-side))/SOFT)[:, None]
     rgb = (rgb*(1-edge)+pink*edge)*relief
-    alpha = 1-smooth((along-.78)/.3)
+    alpha = 1-smooth((along-.9)/.25)
     keep = alpha > .004
-    return Y[keep], X[keep], np.clip(rgb, 0, 255)[keep], alpha[keep], pink
+    return Y[keep], X[keep], np.clip(rgb, 0, 255)[keep], alpha[keep], pink, inside[keep]
 
 
 def data(root, motion, tie, back, output):
@@ -111,7 +106,12 @@ def data(root, motion, tie, back, output):
     for n in np.unique(names[w > 0]): wt[:, bones.index(joint(str(n)))] += np.where(names == n, w, 0).sum(1)
     assert (wt > 0).sum(1).max() <= 4
     wt /= wt.sum(1)[:, None]
-    y, x, rgb, alpha, pink = paint(root, uv[fan], tie['faces'])
+    sides = [paint(root, uv[fan], tie['faces'], under) for under in (False, True)]; pink = sides[0][4]
+    y, x, rgb, alpha, _, inside = (np.concatenate(q) if np.ndim(q[0]) and len(q[0]) > 3 else q for q in zip(*sides))
+    # Where the margins of the two sides meet, a leaf's own texels come first.
+    order = np.argsort(~inside, kind='stable'); _, first = np.unique((y*2048+x)[order], return_index=True); own = order[first]
+    assert inside.sum() == inside[own].sum()
+    y, x, rgb, alpha = y[own], x[own], rgb[own], alpha[own]
     idx = {s: i for i, s in enumerate(a['src'])}
     d = np.linalg.norm(a['p'][[idx[s] for s in src]]-p[src], axis=1)*1000
     print('Moved back, mm: leaves mean %.1f max %.1f, scrolls mean %.1f max %.1f' % (d[:1554].mean(), d[:1554].max(), d[1554:].mean(), d[1554:].max()))
