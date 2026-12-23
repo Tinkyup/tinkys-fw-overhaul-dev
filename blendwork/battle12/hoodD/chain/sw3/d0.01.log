@@ -1,0 +1,35 @@
+00:00.156  blend            | Read blend: "/mnt/c/Fortune's Weave/TinkyFW/deliver195/native12/credna-hood/blender/p8.blend"
+lower 0.0000 m: shell vertices over or under the hood 0 of 256
+LOWER the set by 0.0100 m (least clear drop + 0.005 m margin)
+vertices with a surface straight behind: 867 of 927
+fit False Positive directional derivative for linesearch coef [ 0.0227 -0.0679 -0.9372  0.016  -0.7201  0.    ]
+field scale 0.30; nearest-surface clearance min 0.0003 m
+gap straight behind after the bend: median 0.0359 min 0.0030 max 0.1490 m (before: median 0.0422)
+piece 83 push 0.0071, gap behind 0.0308, nearest 0.0210
+piece 57 push 0.0070, gap behind 0.028, nearest 0.0210
+piece 117 push 0.0005, gap behind 0.052, nearest 0.0189
+piece 118 push 0.0005, gap behind 0.052, nearest 0.0310
+piece 111 push 0.0003, gap behind 0.0492, nearest 0.0032
+piece 112 push 0.0003, gap behind 0.0474, nearest 0.0031
+piece 98 push 0.0040, gap behind 0.0608, nearest 0.0173
+piece 99 push 0.0040, gap behind 0.0608, nearest 0.0173
+piece 45 push 0.0054, gap behind 0.1227, nearest 0.0214
+piece 46 push 0.0051, gap behind 0.1151, nearest 0.0215
+piece 94 push 0.0055, gap behind 0.1227, nearest 0.0247
+piece 95 push 0.0055, gap behind 0.1228, nearest 0.0247
+piece 104 push 0.0065, gap behind 0.1133, nearest 0.0381
+piece 106 push 0.0065, gap behind 0.1133, nearest 0.0381
+piece 21 push 0.0040, gap behind 0.1475, nearest 0.0011
+piece 24 push 0.0040, gap behind 0.1481, nearest 0.0026
+link pairs 113; largest link-gap change against the original 0.00053 m
+largest in-piece shape change 0.00127 m
+mirrored piece pairs: largest left/right difference 0.00279 m
+tassel 104 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 106 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 58 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+tassel 59 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+Info: Saved as "d0.01.blend"
+saved p10.blend
+Blender 5.0.1
+
+Blender quit

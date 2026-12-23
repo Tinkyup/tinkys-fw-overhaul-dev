@@ -1,0 +1,35 @@
+00:00.225  blend            | Read blend: "/mnt/c/Fortune's Weave/TinkyFW/deliver195/native12/credna-hood/blender/p8.blend"
+lower 0.0000 m: shell vertices over or under the hood 0 of 256
+LOWER the set by 0.0400 m (least clear drop + 0.005 m margin)
+vertices with a surface straight behind: 807 of 927
+fit True Optimization terminated successfully coef [ 0.0248 -0.101  -1.3132 -0.0787 -1.3063  0.0518]
+field scale 0.30; nearest-surface clearance min 0.0009 m
+gap straight behind after the bend: median 0.0479 min 0.0025 max 0.1624 m (before: median 0.0532)
+piece 83 push 0.0079, gap behind 0.0411, nearest 0.0299
+piece 57 push 0.0078, gap behind 0.0372, nearest 0.0299
+piece 117 push 0.0007, gap behind 0.06, nearest 0.0332
+piece 118 push 0.0007, gap behind 0.0598, nearest 0.0372
+piece 111 push 0.0005, gap behind 0.0568, nearest 0.0033
+piece 112 push 0.0005, gap behind 0.0567, nearest 0.0032
+piece 98 push 0.0048, gap behind 0.1137, nearest 0.0324
+piece 99 push 0.0048, gap behind 0.1136, nearest 0.0324
+piece 45 push 0.0062, gap behind 0.1221, nearest 0.0371
+piece 46 push 0.0059, gap behind 0.0875, nearest 0.0372
+piece 94 push 0.0063, gap behind 0.1284, nearest 0.0407
+piece 95 push 0.0063, gap behind 0.1284, nearest 0.0407
+piece 104 push 0.0062, gap behind 0.1245, nearest 0.0208
+piece 106 push 0.0062, gap behind 0.1245, nearest 0.0216
+piece 21 push 0.0006, gap behind 0.0044, nearest 0.0024
+piece 24 push 0.0006, gap behind 0.0043, nearest 0.0023
+link pairs 113; largest link-gap change against the original 0.00063 m
+largest in-piece shape change 0.00179 m
+mirrored piece pairs: largest left/right difference 0.00278 m
+tassel 104 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 106 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 58 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+tassel 59 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+Info: Saved as "d0.04.blend"
+saved p10.blend
+Blender 5.0.1
+
+Blender quit

@@ -1,0 +1,47 @@
+00:00.243  blend            | Read blend: "/mnt/c/Fortune's Weave/TinkyFW/deliver195/native12/credna-hood/blender/p8.blend"
+lower 0.0000 m: shell vertices over or under the hood 0 of 256
+LOWER the set by 0.0800 m (least clear drop + 0.005 m margin)
+vertices with a surface straight behind: 713 of 927
+fit True Optimization terminated successfully coef [ 0.0654  0.1567 -1.1465 -1.1097 -5.1152 19.548 ]
+field scale 0.55; nearest-surface clearance min 0.0025 m
+gap straight behind after the bend: median 0.0362 min 0.0026 max 0.1322 m (before: median 0.0617)
+piece 83 push 0.0233, gap behind 0.0325, nearest 0.0220
+piece 57 push 0.0226, gap behind 0.0289, nearest 0.0170
+piece 117 push 0.0268, gap behind 0.0801, nearest 0.0231
+piece 118 push 0.0268, gap behind 0.0799, nearest 0.0230
+piece 111 push 0.0269, gap behind 0.0503, nearest 0.0177
+piece 112 push 0.0269, gap behind 0.0502, nearest 0.0175
+piece 98 push 0.0273, gap behind 0.1134, nearest 0.0521
+piece 99 push 0.0273, gap behind 0.1133, nearest 0.0521
+piece 45 push 0.0265, gap behind none, nearest 0.0568
+piece 46 push 0.0267, gap behind none, nearest 0.0568
+piece 94 push 0.0265, gap behind none, nearest 0.0589
+piece 95 push 0.0265, gap behind none, nearest 0.0589
+piece 104 push 0.0176, gap behind 0.0164, nearest 0.0055
+piece 106 push 0.0176, gap behind 0.0162, nearest 0.0066
+piece 21 push -0.0083, gap behind 0.0066, nearest 0.0026
+piece 24 push -0.0083, gap behind 0.0065, nearest 0.0031
+link pairs 113; largest link-gap change against the original 0.00138 m
+  piece 47 (6 verts, extent 0.046) bends 0.0023 m
+  piece 50 (6 verts, extent 0.046) bends 0.0023 m
+  piece 58 (16 verts, extent 0.148) bends 0.0026 m
+  piece 59 (16 verts, extent 0.148) bends 0.0026 m
+  piece 61 (6 verts, extent 0.099) bends 0.0021 m
+  piece 62 (6 verts, extent 0.099) bends 0.0020 m
+  piece 63 (6 verts, extent 0.099) bends 0.0021 m
+  piece 64 (6 verts, extent 0.099) bends 0.0020 m
+  piece 104 (10 verts, extent 0.171) bends 0.0033 m
+  piece 105 (10 verts, extent 0.171) bends 0.0033 m
+  piece 106 (10 verts, extent 0.171) bends 0.0034 m
+  piece 107 (10 verts, extent 0.171) bends 0.0034 m
+largest in-piece shape change 0.00338 m
+mirrored piece pairs: largest left/right difference 0.00294 m
+tassel 104 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 106 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 58 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+tassel 59 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+Info: Saved as "d0.08.blend"
+saved p10.blend
+Blender 5.0.1
+
+Blender quit
