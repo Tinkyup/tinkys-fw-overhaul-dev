@@ -16263,3 +16263,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Gap 2, old skirmish groups: a group's units get their level when the group is made (0x136e080) and the deployment (0x73e3a0 -> copy 0x6c56e0 -> 0x6d8480) never re-levels them. 35 units are still Lv 107 in all three saves (average up to 130), 30 more Lv 127 in slots 000 and 006. Same mechanism as the base game. The turn 1 stat match does not depend on their level.
 - Gap 3, story maps: the map-row builder 0x6d7aa0 uses the stored average and has no refresh hook, and neither does 0x73e3a0. The average is refreshed by the world map level plate, skirmish creation, the other unit builders and chapter changes. A stale value before a story battle was not seen in any save.
 - Not verified: no battle was played for this; no save holds a story, paralogue or dungeon battle.
+
+## Paralogue enemies: leftover +10 levels removed (2026-12-23; owner picked "Fix both" on the enemy level audit)
+- p1rec/paralogue_offset_base.py [romfs folder] [--backup folder]: 85 Person rows PID_SCXX_00-08, 相対成長 - 10 each = the base game's fixed level minus the map's recommended level (BattleField 絶対). Soldiers +0, Queen Hydra +16, the Underworld giant of SCXX_08 +17. The audit's 82 are the rows placed on the mod's own maps for armies 1 and 2; the other 3 come from the base game's maps.
+- Kept: the guests at a fixed level, the civilians of SCXX_07 (never had the +10), Orhel (relative in the base game).
+- Backup p1rec/bak_paralogue10 (Person.bin, rows.json); idempotent; diffed: 85 bytes change, no other field. The live 1.2 Person.bin gives the same 85 rows.
+- Emulator, map-row level code on the new table: 28,370 cases, 0 mismatches. Not tested in game.
