@@ -16283,3 +16283,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Data, same as the base game: all 25 forces in the spots' 敵勢力_3部 lists are Underworld forces with a メンバー_ショートバトル list; none in the Part 1 lists has one. 強制BMAP = 1 on 17 special Underworld forces only.
 - Saves 000 / 006 / 008: 53 of 60, 59 of 67 and 64 of 73 forces (gates left out) have that list.
 - The mod's part: more forces (敵出現数_3部 1-4 to 4-6 in most regions and chapters; More Skirmishes 50 to 80). It does not change the kind of battle.
+
+## Installed: both enemy level fixes (2026-12-23)
+- Stage enemylevels-yfgw3cws on credna-chainsym-5qkb5r_3; manifest f1e39e8d…; changed CHANGES.md, README.md, Person.bin and the Mods IPS (122 words added, 0xd0b334 changed, none removed). Backup enemylevels-yfgw3cws/before-update-fd8bh3r6.
+- setup_live.py --allow-launcher (game closed): Set up exit 0 in 138 s, executable 94963df6… to 3d749a6e…; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,759 records, 224 reserved sites avoided. All 14 tests passed on the stage. Not tested in game.
+- The installed CHANGES.md is the previous live file plus the new sections; this entry and the ObeliskChamber 0.5.1 entry are not in it.
