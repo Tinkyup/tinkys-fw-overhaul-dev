@@ -1,0 +1,44 @@
+{
+ "right": {
+  "slide_down_m": 0.014,
+  "slide_out_m": 0.0,
+  "bend_m": 0.001334433887969942,
+  "tilt_deg": 20.588743009196158,
+  "hood_behind_or_over": 16,
+  "back_face_gap": [
+   0.0020000082440674305,
+   0.005081907147541642,
+   0.008850186131894588
+  ],
+  "all_min_gap": 0.0020000082440674305,
+  "pin_shortened": 0.042401344001132386,
+  "move_m": 0.04438228325439165,
+  "surface": "CD_414a_Dress",
+  "weights": {
+   "Jnt_C_Spine2": 0.4265932571981882,
+   "Jnt_L_Arm1Twist": 0.30195158054540916,
+   "Jnt_L_Clavicle": 0.24168170795214808,
+   "Jnt_L_ShoulderArmor": 0.029773454304254567
+  }
+ },
+ "left": {
+  "mirror_of": "right",
+  "weights": {
+   "Jnt_C_Spine2": 0.4265932571981882,
+   "Jnt_R_Arm1Twist": 0.30195158054540916,
+   "Jnt_R_Clavicle": 0.24168170795214808,
+   "Jnt_R_ShoulderArmor": 0.029773454304254567
+  }
+ },
+ "motion_share_cut": {
+  "98": 2.63,
+  "114": 3.56
+ },
+ "blend": 0.08,
+ "tblend": 0.12,
+ "bendmax": 0.006,
+ "rest_link_gap_change": 0.0035648172091240836,
+ "closest_any": 0.00011154316598549485,
+ "closest_tassels": 0.0021999927703291178,
+ "moved_string_vertices": 333
+}
