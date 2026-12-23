@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/c/Fortune's Weave/TinkyFW/native12/audit_live.py", line 14, in <module>
+    assert {str(p.relative_to(mods)) for p in mods.rglob('*') if p.is_file()}==manifest.keys()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

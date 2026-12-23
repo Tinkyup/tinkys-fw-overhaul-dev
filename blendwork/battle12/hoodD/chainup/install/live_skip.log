@@ -1,0 +1,4 @@
+files outside the manifest, skipped: ['.trinity-bundled', 'TrinityCore/.nxp-settings.ini', 'TrinityCore/LICENSE', 'TrinityCore/README.md', 'TrinityCore/exefs/Trinity.dll', 'TrinityCore/plugin.json']
+1769 files, 1731 unique RomFS paths, 35 IPS modules, 33637 records, 134545 bytes matched, 224 reserved sites avoided, both menu callbacks compiled
+Applied modules verified. Executable SHA256 94963df61221b0ef4c8c45beba9176191b3d8c24b91d82bb4fadefb351976024
+Local audit history /mnt/c/Fortune's Weave/TinkyFW/deliver195/native12/history/20261223T205351085148Z-BDE67CF4.zip
