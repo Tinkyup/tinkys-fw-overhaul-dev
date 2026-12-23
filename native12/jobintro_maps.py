@@ -43,9 +43,15 @@ def grid(gd,tr):
 # within 2 m of either corner; demo_ground.main lists these replacements and test_jobintro.py checks them.
 # In game 2026-12-23 (test copy, one map per run): SC11_10 (10,10) units in a white void, SC12_09 (11,15)
 # a unit below the deck step. map: {old cell: new cell}; new maps take the cell spot() picks, then this.
+# Camera spots (test copy 2026-12-23, fade-in pass): at SC00_06 (14,19) the camera started inside the magenta
+# rock, at SCXX_00 (26,13) a cart wall stood in front of it. The new cells have open ground one cell all round
+# (jobintro_maps grid) and a flat grid (demo_ground.flat); in game 2026-12-23, 3 showings each, the unit is in clear view.
 STANDFIX={'SC11_09':{(12,17):(9,15)},
           'SC12_09':{(11,15):(11,16)},
-          'SC14_06':{(8,17):(10,17)}}
+          'SC14_06':{(8,17):(10,17)},
+          'SC00_06':{(14,19):(3,12)},
+          'SCXX_00':{(26,13):(13,16)}}
+CAMFIX=('SC00_06','SCXX_00')
 # Maps left out of the pool: in game the demo shows no ground there. SC11_10 (test copy 2026-12-23): units in a
 # white void at both (10,10) (corner heights 3.42 / -7.5) and the flat (10,11) next to it; the visible map is not
 # drawn around them, the cause of that is not known.

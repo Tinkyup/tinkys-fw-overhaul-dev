@@ -403,3 +403,51 @@ for _,rows in new:
                 elif _nm[j] in ('右手','左手') and not rr[j].startswith('W'):bad.append((iid,_nm[j],rr[j]))
 assert not bad,bad
 print('weapon models: %d items, %d AssetTable rows on their asset flags, no body/head/mount model, hands from W*'%(len(seen),nrow))
+# Ground (2026-12-23): the stand cell's height is read after the cell is filled when the game left it empty.
+# Run the game's placement reads (player 0xa2579c..0xa257f4, enemy 0xa25c14..0xa25c70) with the patch: the fill
+# 0x7c88b0 is stubbed to write a known record; it must be called with (S, cx, cz) only for an all-zero record of a
+# grid cell while no grid jobs are pending, and every register but the ones the game's own code sets must survive.
+assert all(a in patch for a in jobintro.GROUND)
+SG=0x3100000; ROWG=0x3200000
+def ground(start,end,cx,cz,rec,cnt=0,null=False):
+    u,_=machine(state); u.reg_write(UC_ARM64_REG_CPACR_EL1,0x300000)  # FP/SIMD on
+    slot=0x3300000; u.mem_write(0x21b0bf0,struct.pack('<Q',slot)); u.mem_write(slot,struct.pack('<Q',0 if null else SG))
+    G=SG+0xa008; u.mem_write(SG+0xf018,struct.pack('<Q',G)); u.mem_write(SG+0xf0b8,struct.pack('<i',cnt))
+    i=cx+32*cz; i=i if i<0x400 else 0
+    u.mem_write(G+i*0x14,struct.pack('<5f',*rec) if rec else bytes(0x14))
+    u.mem_write(ROWG+0x80,bytes([cx,cz]))
+    fills=[]
+    def hook(u,pc,size,_):
+        if pc==jobintro.FILL:
+            a=(u.reg_read(UC_ARM64_REG_X0),u.reg_read(UC_ARM64_REG_X1)&0xffffffff,u.reg_read(UC_ARM64_REG_X2)&0xffffffff)
+            fills.append(a); x,z=a[1],a[2]
+            u.mem_write(G+(x+32*z)*0x14,struct.pack('<5f',2.91,2.95,2.97,3.0,3.1))
+            for r in range(0,19):u.reg_write(UC_ARM64_REG_X0+r,0xbad00000+r)
+            for r in range(0,8):u.reg_write(UC_ARM64_REG_Q0+r,0xbad0+r)
+            for r in range(16,32):u.reg_write(UC_ARM64_REG_Q0+r,0xbad0+r)
+            u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
+    u.hook_add(UC_HOOK_CODE,hook)
+    keep={r:0x7000+r for r in list(range(0,8))+list(range(12,19))+list(range(20,29))}
+    for r,v in keep.items():u.reg_write(UC_ARM64_REG_X0+r,v)
+    u.reg_write(UC_ARM64_REG_X19,ROWG); u.reg_write(UC_ARM64_REG_SP,0x2600000)
+    qs={r:(0x1111222233334444<<64|r) for r in list(range(4,8))+list(range(8,32))}
+    for r,v in qs.items():u.reg_write(UC_ARM64_REG_Q0+r,v)
+    u.reg_write(UC_ARM64_REG_Q1,0x40200000); u.reg_write(UC_ARM64_REG_Q2,0x40a00000)  # s1 2.5, s2 5.0 as the game sets them
+    u.emu_start(start,end,count=5000)
+    assert u.reg_read(UC_ARM64_REG_PC)==end and u.reg_read(UC_ARM64_REG_SP)==0x2600000
+    assert all(u.reg_read(UC_ARM64_REG_X0+r)==v for r,v in keep.items()),'registers'
+    assert all(u.reg_read(UC_ARM64_REG_Q0+r)==v for r,v in qs.items()),'vector registers'
+    assert u.reg_read(UC_ARM64_REG_X19)==ROWG
+    s3=struct.unpack('<f',struct.pack('<I',u.reg_read(UC_ARM64_REG_Q3)&0xffffffff))[0]
+    return fills,s3
+PL=(0xa2579c,0xa257f4); EN=(0xa25c14,0xa25c70)  # both paths (singleton or not) meet here
+for (st,en),k in ((PL,0),(EN,2)):
+    f,y=ground(st,en,29,9,None); assert f==[(SG,29,9)] and abs(y-[2.91,2.95,2.97][k])<1e-6,(f,y)
+    f,y=ground(st,en,14,5,[-0.0]*5); assert f==[] and y==0,(f,y)            # filled (-0 is a height)
+    f,y=ground(st,en,14,5,[1.5,1.6,1.7,1.8,1.9]); assert f==[] and abs(y-[1.5,1.6,1.7][k])<1e-6
+    f,y=ground(st,en,29,9,[-100.0]*5); assert f==[] and y==-100             # no hit stays as the game left it
+    f,y=ground(st,en,29,9,None,cnt=1); assert f==[] and y==0                # grid jobs pending: no fill
+    f,y=ground(st,en,40,3,None); assert f==[] and y==0                      # off the grid: no fill
+    f,y=ground(st,en,29,9,None,null=True); assert f==[] and y==0            # no singleton: the game's 0
+print('demo ground: empty stand cell filled with (S,cx,cz) before the read, player and enemy; filled, missed, pending,'
+      ' off-grid and null cases untouched; registers kept')

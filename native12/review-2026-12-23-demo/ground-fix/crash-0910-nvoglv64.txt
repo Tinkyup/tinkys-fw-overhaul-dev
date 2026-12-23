@@ -1,0 +1,104 @@
+HOST EXCEPTION 0xC0000005 at host address 0x7ff8dea65809 on thread unregistered (tid 20500)
+  in nvoglv64.dll+0x1505809
+  build: ObeliskChamber 0.5.0 (v0.5.0)
+  reading address 0x28
+  host page: base=0x0 size=0x10000 allocation=0x0 state=0x10000 protect=0x1 allocation_protect=0x0 type=0x0
+  heap metadata: outside primary heap
+  guest VM: free
+  write-watch owner=none
+last guest function entered: (unknown: fault address is not inside lifted code)
+guest registers: (no guest context on this thread)
+guest frame chain (x29): (none)
+host call stack (innermost first):
+  nvoglv64.dll+0x1505809
+  nvoglv64.dll+0x113f3b
+  nvoglv64.dll+0x6c9fa
+  nvoglv64.dll+0xf8deaf
+  nvoglv64.dll+0xf8c649
+  nvoglv64.dll+0xf944d1
+  nvoglv64.dll+0xf93b11
+  nvoglv64.dll+0xf92167
+  nvoglv64.dll+0xf98c45
+  nvoglv64.dll+0xf7801a
+  nvoglv64.dll+0xe373af
+  fefw_rt.dll+0xb10b8
+  fefw_rt.dll+0xb0b55
+  fefw_rt.dll+0x303b03
+  fefw_rt.dll+0x3edfc0
+  fefw_rt.dll+0x3044dc
+  fefw_rt.dll+0x16112d
+  fefw_rt.dll+0x30271c
+  fefw_rt.dll+0x4af413
+  KERNEL32.DLL+0x2dda7
+  ntdll.dll+0xc9c6c
+guest call stack (innermost first): f_710196ffe0
+threads:
+  main tid=12572 guest_tid=80 lr=0x710183de7c
+  guest-81 tid=21308 guest_tid=81 lr=0x750016ddd8
+  guest-82 tid=6096 guest_tid=82 lr=0x750016f58c
+  guest-83 tid=736 guest_tid=83 lr=0x750016f58c
+  guest-84 tid=2132 guest_tid=84 lr=0x750016f58c
+  guest-85 tid=29944 guest_tid=85 lr=0x750016f58c
+  guest-86 tid=37064 guest_tid=86 lr=0x750016efb8
+  guest-87 tid=35088 guest_tid=87 lr=0x750016f58c
+  guest-88 tid=29888 guest_tid=88 lr=0x750016f58c
+  guest-89 tid=22624 guest_tid=89 lr=0x750016f58c
+  guest-93 tid=29292 guest_tid=93 lr=0x750016f608
+  guest-91 tid=35008 guest_tid=91 lr=0x750016f58c
+  guest-92 tid=28696 guest_tid=92 lr=0x750016f58c
+  guest-90 tid=30364 guest_tid=90 lr=0x750016f58c
+  nvn-rec tid=32308 guest_tid=0 lr=-
+  nvn-render tid=37204 guest_tid=0 lr=-
+  guest-94 tid=21440 guest_tid=94 lr=0x7500161780
+  guest-95 tid=20360 guest_tid=95 lr=0x7500161780
+  guest-96 tid=20576 guest_tid=96 lr=0x7500161780
+  guest-97 tid=35600 guest_tid=97 lr=0x7500161780
+  guest-98 tid=27304 guest_tid=98 lr=0x7500161780
+  guest-99 tid=13428 guest_tid=99 lr=0x750016f608
+  guest-100 tid=28616 guest_tid=100 lr=0x7500163acc
+  guest-101 tid=33336 guest_tid=101 lr=0x750016f58c
+  guest-102 tid=14540 guest_tid=102 lr=0x750016f114
+  guest-103 tid=26840 guest_tid=103 lr=0x750016f608
+  guest-104 tid=4152 guest_tid=104 lr=0x750016181c
+  guest-105 tid=15816 guest_tid=105 lr=0x750016f608
+  guest-106 tid=37764 guest_tid=106 lr=0x750016f608
+  guest-107 tid=38244 guest_tid=107 lr=0x71000e8598
+  guest-108 tid=30908 guest_tid=108 lr=0x710062df58
+  guest-109 tid=34508 guest_tid=109 lr=0x7500161780
+  guest-110 tid=30784 guest_tid=110 lr=0x7500161780
+  guest-111 tid=36544 guest_tid=111 lr=0x750016f58c
+  guest-112 tid=12624 guest_tid=112 lr=0x7500161780
+last files opened (oldest first):
+  [12572] rom /Font/Info_CNzh.bfcpx
+  [12572] rom /Font/__Info.bffnt.zst
+  [12572] rom /Font/__Info_Ext.bffnt.zst
+  [12572] rom /Font/__Number.bffnt.zst
+  [12572] rom /Font/__FEFont.bffnt.zst
+  [12572] rom /Font/__FEFont_Ext.bffnt.zst
+  [12572] rom /Font/__FEFont_Large.bffnt.zst
+  [12572] rom /Font/__FEFont_Large_Ext.bffnt.zst
+  [12572] rom /Font/__System_TWzh.bffnt.zst
+  [12572] rom /Font/__nintendo_ext_003.bffnt.zst
+  [12572] rom /Font/__nintendo_ext_003_Large.bffnt.zst
+  [35088] rom /Sound/Sound.fsid.bin
+  [35088] rom /Sound/V_EN.bin  [mod: Mods]
+  [35088] rom /Sound/SE_Boot.fsid.bin
+  [35088] rom /Sound/SE_Common.bfsar
+  [35088] rom /Sound/SE_ENV_City_Rain.bfsar
+  [35088] rom /Sound/SE_ENV_City_Rain.fsid.bin
+  [35088] rom /Sound/SE_ENV_Common.bfsar
+  [35088] rom /Sound/SE_ENV_Common.fsid.bin
+  [35088] rom /Sound/SE_ENV_Forest.bfsar
+  [35088] rom /Sound/SE_Common.fsid.bin
+  [35088] rom /Sound/SE_ENV_Base.bfsar
+  [35088] rom /Sound/stream/V_JP/V/JP/SV/Ywb0/Shop/V_JP_SV_Ywb0_Shop_Weapon_01.opus
+  [35088] rom /Sound/stream/V_Template_Mono.opus
+  [35088] rom /Sound/stream/V_Template_Stereo.opus
+  [35088] rom /Sound/vibration/GROUP_VIB_Common.bnvib.group.bin
+  [35088] rom /UI/.DS_Store
+  [35088] rom /UI/3DUI/3DUI_Cursor.bfres.zst
+  [35088] rom /UI/3DUI/3DUI_Cursor.matb.zst
+  [35088] rom /UI/3DUI/3DUI_Cursor_Collar.matb.zst
+  [35088] rom /UI/3DUI/3DUI_Cursor_Color.bfres.zst
+  [35088] rom /Sound/V_JP.bin  [mod: Mods]
+frame times: no frame was presented yet

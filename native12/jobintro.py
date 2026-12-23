@@ -20,8 +20,22 @@ plays about as many showings as before.
 
 The rows themselves (unit, class, weapon, outfit flags, 条件) come from the
 JobIntro table that jobintro_table.py builds.
+
+GROUND (0xa257b8 for the player, 0xa25c34 for the training enemy: `ldr x10,[x10,#0xbf0]`, the load of the
+ground-grid singleton's slot just before the demo reads the stand cell's height) calls Ground. The demo reads
+the height once from the singleton's corner grid ([S+0xf018], cell cx+32*cz, record of 5 floats: +0 player,
++8 enemy). The game fills that grid only where the map's collision pieces register cells (0x7daa20), so a
+stand cell outside them still holds the grid's zeros and the unit stands at y=0 until the per-frame ground
+follow lifts it (test copy 2026-12-23, live memory: SC12_00 (29,9), SC12_01 (25,12), DB_07 (26,11) outside the
+filled area, the units start at 0 and rise to about 2.9 m within a second; cells inside it stand right).
+Ground does the load as before and, when the cell's record is all zero, the cell is on the grid (cx, cz < 32)
+and no grid jobs are pending ([S+0xf0b8] < 1, the game's own test at 0x7daabc before it fills a cell at once,
+0x7dab24), fills that one cell with the game's fill 0x7c88b0(S, cx, cz): the same raycasts the game makes for
+its other cells (mask 0xb0000 from y=200; no hit stores -100). Every caller-saved register is kept.
 """
 GROUP=0xa24558
+GROUND=(0xa257b8,0xa25c34)
+FILL=0x7c88b0
 # PICK (0xa24428, `ldr w25,[x21,#0x950]`): the scene's group choice starts from the
 # group index at INDEX (.bss, so 0 at every boot; the scene end 0xa2747c stores
 # index+1) and takes the first group with a cast row the save may show. The hook
@@ -65,7 +79,13 @@ EXPECT={GROUP:'str x8, [x20, #0xc0]',PICK:'ldr w25, [x21, #0x950]',PICK-0x10:'ad
         0xa25320:'adrp x8, #0x226e000',0xa25324:'ldr x8, [x8, #0x400]',0xa2532c:'ldrb w9, [x8, #0x98]',
         0xa2533c:'ldr w9, [x8, #0x9c]',0xa25344:'tst w9, #8',0xa2534c:'tst w10, w9',0xa25388:'ldrb w9, [x0, #0xcc]',
         0xa241f4:'adrp x8, #0x2249000',0xa241f8:'ldr x8, [x8, #0x640]',0xa24204:'str w9, [x8, #0x98]',
-        0x664c30:'ldr w8, [x0, #0x98]',0x9bbeb4:'mov w9, #0xf'}
+        0x664c30:'ldr w8, [x0, #0x98]',0x9bbeb4:'mov w9, #0xf',
+        0xa2579c:'ldrb w9, [x19, #0x80]',0xa257a0:'ldrb w8, [x19, #0x81]',0xa257b4:'adrp x10, #0x21b0000',
+        0xa257b8:'ldr x10, [x10, #0xbf0]',0xa257c0:'ldr x10, [x10]',0xa257d4:'ldr x10, [x10, x11]',0xa257e8:'ldr s3, [x10, x9]',
+        0xa25c14:'ldrb w9, [x19, #0x80]',0xa25c18:'ldrb w8, [x19, #0x81]',0xa25c30:'adrp x10, #0x21b0000',
+        0xa25c34:'ldr x10, [x10, #0xbf0]',0xa25c3c:'ldr x10, [x10]',0xa25c50:'ldr x10, [x10, x11]',0xa25c64:'ldr s3, [x9, #8]',
+        0x7c88b4:'sub sp, sp, #0xe0',0x7c890c:'add w8, w1, w2, lsl #5',0x7daab8:'ldr w9, [x8, #0xb8]',0x7daabc:'cmp w9, #1',
+        0x7dab1c:'mov w1, w20',0x7dab24:'bl #0x7c88b0'}
 SAVED=[(0,1),(2,3),(4,5),(6,7),(8,9),(10,11),(12,13),(14,15),(16,17),(21,22),(23,24),(25,30)]
 
 # Ishmal (the avatar) in the demo. The unit key build 0x7effe0 calls 0x7efba0 at
@@ -187,6 +207,22 @@ def avatar():
           'ldr x10,[x10,#8]','b {FindC}',('L','Found'),'mov w0,#1','ret',('L','Missing'),'mov w0,#0','ret']
     return code
 
+def ground():
+    xs=[f'x{i}' for i in range(19)]+['x30']
+    qs=[f'q{i}' for i in range(32)]
+    save=['sub sp,sp,#0x2a0']+[f'stp {xs[2*k]},{xs[2*k+1]},[sp,#{16*k}]' for k in range(10)]+\
+         [f'stp {qs[2*k]},{qs[2*k+1]},[sp,#{0xa0+32*k}]' for k in range(16)]
+    load=[f'ldp {qs[2*k]},{qs[2*k+1]},[sp,#{0xa0+32*k}]' for k in range(16)]+\
+         [f'ldp {xs[2*k]},{xs[2*k+1]},[sp,#{16*k}]' for k in range(10)]+['add sp,sp,#0x2a0']
+    return [('L','Ground'),'ldr x10,[x10,#0xbf0]','stp x11,x12,[sp,#-0x20]!','stp x13,x14,[sp,#0x10]',
+        'ldr x11,[x10]','cbz x11,{GroundRet}','cmp w9,#32','b.hs {GroundRet}','cmp w8,#32','b.hs {GroundRet}',
+        'mov w12,#0xf000','add x12,x11,x12','ldr w13,[x12,#0xb8]','cmp w13,#1','b.ge {GroundRet}',
+        'ldr x12,[x12,#0x18]','cbz x12,{GroundRet}',
+        'add w13,w9,w8,lsl #5','mov w14,#0x14','umaddl x12,w13,w14,x12',
+        'ldp x13,x14,[x12]','orr x13,x13,x14','ldr w14,[x12,#0x10]','orr x13,x13,x14','cbnz x13,{GroundRet}',
+        *save,'mov x0,x11','mov w1,w9','mov w2,w8',f'bl @{FILL:#x}',*load,
+        ('L','GroundRet'),'ldp x13,x14,[sp,#0x10]','ldp x11,x12,[sp],#0x20','ret']
+
 def build(composed,reserved,modules,extra,path):
     from growth_hooks import assemble
     gap=composed['gapasm']
@@ -200,8 +236,13 @@ def build(composed,reserved,modules,extra,path):
     labels2,words2=assemble(pick(),gap)
     assert not set(words2)&set(words)
     labels.update(labels2);words.update(words2)
+    taken3=taken2|set(words2)
+    gap.used=lambda:taken3
+    labels3,words3=assemble(ground(),gap)
+    assert not set(words3)&set(words)
+    labels.update(labels3);words.update(words3)
     main=modules[path]
-    hooks={GROUP:gap.b(GROUP,labels['Shuffle'],True),END:gap.b(END,labels['Cap']),AVATAR:gap.b(AVATAR,labels['Ism'],True),PICK:gap.b(PICK,labels['Pick'],True)}
+    hooks={GROUP:gap.b(GROUP,labels['Shuffle'],True),END:gap.b(END,labels['Cap']),AVATAR:gap.b(AVATAR,labels['Ism'],True),PICK:gap.b(PICK,labels['Pick'],True),**{a:gap.b(a,labels['Ground'],True) for a in GROUND}}
     for a,w in {**words,**hooks}.items():
         assert a not in taken and a not in main,hex(a)
         main[a]=w
