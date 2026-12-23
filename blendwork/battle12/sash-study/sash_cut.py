@@ -23,6 +23,14 @@ def comps(t,n):
     return lab[t[:,0]]
 REF=[np.array([[-0.117,1.088,0.046],[0.169,1.496,0.138]]),np.array([[-0.117,1.088,0.05],[0.169,1.496,0.142]]),np.array([[-0.071,1.088,0.062],[0.169,1.441,0.133]])]
 shapes=A.bfres_shapes(d); base=A.pool(d); total=0; sashpts=None
+from scipy.spatial import cKDTree
+# LOD0 sash vertices (the three strips), used to find the sash's own small trim pieces lying in the same band
+_nm,_p,_u,_t,_a=next(x for x in shapes if '_Dress__' in x[0]); _t=_t[(_t[:,0]!=_t[:,1])&(_t[:,1]!=_t[:,2])]
+_l=comps(_t,len(_p)); _keep=[]
+for c in np.unique(_l):
+    vs=np.unique(_t[_l==c]); bb=np.array([_p[vs].min(0),_p[vs].max(0)])
+    if any(np.abs(bb-r).max()<0.01 for r in REF): _keep.append(vs)
+BAND=cKDTree(_p[np.concatenate(_keep)]); BOX=np.array([[-0.122,1.083,0.04],[0.174,1.501,0.147]])
 for i,(nm,p,tex,t,a) in enumerate(shapes):
     if not ('_Dress' in nm or nm.startswith('Shadow')): continue
     X=A.coords(A.vert(d,i)).astype(float) if not nm.startswith("Shadow") else p.astype(float)
@@ -39,8 +47,11 @@ for i,(nm,p,tex,t,a) in enumerate(shapes):
         tl=comps(idx,len(X)); cut=np.zeros(len(idx),bool); found=[]
         for c in np.unique(tl):
             vs=np.unique(idx[tl==c]); bb=np.array([X[vs].min(0),X[vs].max(0)])
+            hitref=False
             for r in REF:
-                if np.abs(bb-r).max()<0.01: cut|=tl==c; found.append((len(vs),int((tl==c).sum()))); break
+                if np.abs(bb-r).max()<0.01: cut|=tl==c; found.append((len(vs),int((tl==c).sum()))); hitref=True; break
+            if not hitref and len(vs)<=40 and (bb[0]>=BOX[0]).all() and (bb[1]<=BOX[1]).all() and BAND.query(X[vs])[0].max()<0.012:
+                cut|=tl==c; found.append(('trim',len(vs),int((tl==c).sum()),np.round(bb,3).tolist()))
         if l==0 and '_Dress__' in nm: sashpts=X[np.unique(idx[cut])]
         print('shape %d %s LOD %d: %d triangles; sash pieces (verts, tris) %s'%(i,nm,l,len(idx),found))
         if '--write' in sys.argv and cut.any():

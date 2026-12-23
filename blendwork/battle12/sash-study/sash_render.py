@@ -8,6 +8,10 @@ from common import *
 from audit_accents import textures,texture
 import bpy, numpy as np, bfresw as B, zstandard
 from mathutils import Vector
+import os
+GAME=os.environ.get('SKIN')=='game'
+# game: Mat_Body BaseColorMultiplier0 and ChangeColorG0 from CD_x04.matb (linear), used as plain multipliers
+SKIN=(0.1441,0.0931,0.0742,1) if GAME else (.75,.52,.40,1); TAT=(0.2817,0.1966,0.1617,1) if GAME else (.08,.03,.02,1)
 S=Path(__file__).parent; out=Path(sys.argv[sys.argv.index('--')+1])
 def load(k,f,offset):
     d=zstandard.ZstdDecompressor().decompress(f.read_bytes(),max_output_size=1<<30)
@@ -30,10 +34,10 @@ def load(k,f,offset):
         else:
             b_=tr.nodes.new('ShaderNodeTexImage'); b_.image=skinbc; c_=tr.nodes.new('ShaderNodeTexImage'); c_.image=skincm
             tint=tr.nodes.new('ShaderNodeMix'); tint.data_type='RGBA'; tint.blend_type='MULTIPLY'; tint.inputs[0].default_value=1
-            tr.links.new(b_.outputs[0],tint.inputs[6]); tint.inputs[7].default_value=(.75,.52,.40,1)
+            tr.links.new(b_.outputs[0],tint.inputs[6]); tint.inputs[7].default_value=SKIN
             sep=tr.nodes.new('ShaderNodeSeparateColor'); tr.links.new(c_.outputs[0],sep.inputs[0])
             mix=tr.nodes.new('ShaderNodeMix'); mix.data_type='RGBA'; tr.links.new(sep.outputs[1],mix.inputs[0])
-            tr.links.new(tint.outputs[2],mix.inputs[6]); mix.inputs[7].default_value=(.08,.03,.02,1)
+            tr.links.new(tint.outputs[2],mix.inputs[6]); mix.inputs[7].default_value=TAT
             tr.links.new(mix.outputs[2],n.inputs[0])
         # drop degenerate triangles (the removed sash)
         fc=fc[(fc[:,0]!=fc[:,1])&(fc[:,1]!=fc[:,2])&(fc[:,0]!=fc[:,2])]
