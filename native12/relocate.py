@@ -295,6 +295,8 @@ def main():
     textsize.add(composed,reserved,modules,extra,mainpath)
     import skirmish_relevel
     skirmish_relevel.add(composed,reserved,modules,result,extra,mainpath)
+    import part3_mix
+    part3_mix.add(composed,reserved,modules,extra,mainpath)
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'

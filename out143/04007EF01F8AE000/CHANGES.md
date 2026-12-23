@@ -16288,3 +16288,13 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Stage enemylevels-yfgw3cws on credna-chainsym-5qkb5r_3; manifest f1e39e8d…; changed CHANGES.md, README.md, Person.bin and the Mods IPS (122 words added, 0xd0b334 changed, none removed). Backup enemylevels-yfgw3cws/before-update-fd8bh3r6.
 - setup_live.py --allow-launcher (game closed): Set up exit 0 in 138 s, executable 94963df6… to 3d749a6e…; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,759 records, 224 reserved sites avoided. All 14 tests passed on the stage. Not tested in game.
 - The installed CHANGES.md is the previous live file plus the new sections; this entry and the ObeliskChamber 0.5.1 entry are not in it.
+
+## Part 3 world map: half full map battles, half encounters, more enemy types (2026-12-23; owner: "I would like half full map battles half dungeon encounters. Also make enemy type more varied")
+- p1rec/part3_mix_data.py (Gmap.bin; backup p1rec/bak_part3mix): each of the 170 spots with Part 3 enemies now lists three encounter forces and three full map forces instead of one or two encounter forces. The game draws one with equal chance (0x15795e0, 0x1357320, 0xaf89a0), so a new group is a full map battle half the time.
+- Full map forces: 26 new 勢力 rows 冥界合戦_* at the end of the table, ten members each, 強制BMAP 1, 撃破救世 10 like the other Underworld groups. Only units the game already has; no new persons, items or text. New kinds on the Part 3 map: cavalry, flying ostrich riders, dragoon-type flyers, chariots, soldiers, priests, poison swordsmen, hand axe throwers, sword masters (剣士), golems, dragon zombies, skeleton cavalry and skeleton ostrich riders. 26 kinds before, 42 now.
+- Encounter forces: the same 25 as before, spread over more spots. Giant, sandworm, bear and roc encounters stay in the regions that had them.
+- Large units: one per full map force, and only in regions where the base game has that kind in a full map battle. No sea beasts on ship decks.
+- Original Difficulty on: only the base game's forces are drawn. Padding byte +0x52 of the スポット row holds their number; native12/part3_mix.py (0xaf89c8) limits the count to it.
+- When an encounter group and a full map group join one battle, it is a full map battle (0x88ae00), so joined battles are more often full map. Groups already on the map keep their force.
+- pack_switch_gmap_data.py rebuilds Gmap.bin from an older backup and expects 221 勢力 rows: run part3_mix_data.py again after it.
+- Test: native12/test_part3_mix.py, 3,324 cases on the assembled code: the list of every spot with the switch off and on, and the battle type of every entry (510 encounters, 510 full map). Not tested in game.
