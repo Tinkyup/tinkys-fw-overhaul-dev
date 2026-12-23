@@ -120,9 +120,10 @@ def expected(out,k,raw):
     if k in ('x04','x06') and (out/path('004','bfres')).exists():
         raw=fit(raw,k)
     if k=='x04':
-        # Mars's special outfit without the torso sash (2026-12-23, mars_sash.py): the last build step.
-        import mars_sash
-        raw=mars_sash.cut(raw)[0]
+        # Mars's special outfit without the torso sash, then the lit belt plates (2026-12-23, mars_sash.py and
+        # mars_plates.py): the last build steps.
+        import mars_sash,mars_plates
+        raw=mars_plates.light(mars_sash.cut(raw)[0])[0]
     return raw
 
 
