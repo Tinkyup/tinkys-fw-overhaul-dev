@@ -1,53 +1,51 @@
-"""Mars's special outfit CD_x04: the two diamonds and the down arrow on each of the five belt plates glow like the
-sun medallion (owner, 2026-12-23: "add glowing like the medal on the chest for the diamonds and the down arrow
-shape on each plate").
+"""Mars's special outfit CD_x04: the stripes that draw the two diamonds and the down arrow on each of the five belt
+plates glow like the sun medallion (owner, 2026-12-23: "add glowing like the medal on the chest for the diamonds and
+the down arrow shape on each plate", then "no i wanted on the stripes not this" about the raised shapes between them).
 
 The dress material (Dress_ColorMaskEM) already carries EmissionColor and EmissionIntensity 5.5; the medallion glows
-because its rays are 161 to 188 in CD_x04_EM. light() paints the same level into CD_x04_EM on the plates' own
-inlays, and the medallion ray's gold into CD_x04_BC on the same texels, so the red-orange emission reads as the same
-orange instead of red on dark leather. The outlines come from the plates' painted inlays in CD_x04_BC. Only the ASTC
-blocks that hold a changed texel are re-encoded, in every mip; no size, offset or material changes.
-
-Each inlay has a real hole punched through its middle (8 of the diamond's 13 texels), which would leave only a thin
-lit ring. fill() closes the hole of the two diamonds and of the arrow in every detail level that has it, with the
-rim's own vertices, in index slots that mars_sash.cut() left degenerate. The hole under the arrow stays open.
+because its rays are 161 to 188 in CD_x04_EM. light() paints the same level into CD_x04_EM on the flat bands between
+the plates' raised shapes, and the medallion ray's gold into CD_x04_BC on the same texels, so the red-orange emission
+reads as the same orange instead of red on dark leather. The outlines come from the shapes painted in CD_x04_BC; the
+raised shapes, their dark outlines and the punched holes stay as they were. Only the ASTC blocks that hold a changed
+texel are re-encoded, in every mip; no size, offset, mesh or material changes.
 
 light() is idempotent: a model that is already lit comes back unchanged."""
-import collections
 import numpy as np
-import armour as A
 import bfresw as B
-import mars_sash
 from PIL import Image,ImageDraw
 
 LIT=185              # CD_x04_EM level; the medallion's rays are 161..188 and its centre 195
 GOLD=(251,212,128)   # CD_x04_BC, mean of the medallion's rays (254,226,146) and (248,197,110)
-GROW=.6              # texels, so that the lit shape reaches the middle of the engraved outline
-# One row per plate, texels of the 4096 sheet: two diamonds (centre x, y, half width, half height) and the arrow
-# (left, centre, right x; top y at sides and centre; bottom y at sides and centre).
+EDGE=1.              # texels kept dark next to the raised shapes: their engraved outline
+# One row per plate, texels of the 4096 sheet. x: left, centre, right. Then four V lines as (y at the sides, y at the
+# centre): bottom of the up arrow, top and bottom of the down arrow, top of the lower panel. Then the side triangles
+# (apex x, top y, bottom y) left and right, and the two small diamonds (centre x, y, half width, half height).
 PLATES=[
- ((1602.5,2617.0,6.0,7.0),(1602.5,2649.5,7.0,6.5),(1575,1602.0,1630,2651.4,2677.2,2676.0,2696.2)),
- ((1693.0,2614.5,6.0,6.0),(1693.0,2644.0,6.0,6.0),(1670,1693.0,1716,2648.2,2668.9,2670.2,2689.4)),
- ((1786.2,2617.5,6.5,6.5),(1786.2,2648.5,6.5,6.5),(1762,1786.2,1810,2653.6,2672.2,2676.9,2695.6)),
- ((1882.0,2613.5,6.0,6.0),(1882.0,2644.0,6.0,6.0),(1860,1882.5,1905,2647.6,2668.0,2670.4,2688.2)),
- ((1973.2,2617.5,6.5,6.5),(1973.2,2650.5,6.5,6.5),(1946,1973.8,2001,2652.2,2677.6,2676.8,2696.8))]
+ ((1575,1602.0,1630),((2610.5,2584.7),(2651.4,2677.2),(2676.0,2696.2),(2693.4,2709.9)),((1590,2620,2643),(1616,2621,2641)),((1602.5,2617.0,6.0,7.0),(1602.5,2649.5,7.0,6.5))),
+ ((1670,1693.0,1716),((2609.8,2589.3),(2648.2,2668.9),(2670.2,2689.4),(2686.6,2700.7)),((1682,2618,2641),(1704,2620,2640)),((1693.0,2614.5,6.0,6.0),(1693.0,2644.0,6.0,6.0))),
+ ((1762,1786.2,1810),((2611.5,2591.7),(2653.6,2672.2),(2676.9,2695.6),(2691.5,2708.6)),((1775,2624,2642),(1798,2624,2642)),((1786.2,2617.5,6.5,6.5),(1786.2,2648.5,6.5,6.5))),
+ ((1860,1882.3,1905),((2608.7,2587.7),(2647.6,2668.0),(2670.4,2688.2),(2685.7,2700.0)),((1870,2619,2639),(1894,2618,2641)),((1882.0,2613.5,6.0,6.0),(1882.0,2644.0,6.0,6.0))),
+ ((1946,1973.7,2001),((2609.9,2585.5),(2652.2,2677.6),(2676.8,2696.8),(2695.2,2710.7)),((1960,2621,2643),(1986,2621,2644)),((1973.2,2617.5,6.5,6.5),(1973.2,2650.5,6.5,6.5)))]
 BOX=(1536,2560,2048,2720)
 SS=8
 
 def polygons():
-    out=[]
-    for a,b,(l,c,r,ts,tc,bs,bc) in PLATES:
-        for x,y,w,h in (a,b):
-            w+=GROW*1.4;h+=GROW*1.4
-            out.append([(x-w,y),(x,y-h),(x+w,y),(x,y+h)])
-        out.append([(l-GROW,ts-GROW),(c,tc-GROW),(r+GROW,ts-GROW),(r+GROW,bs+GROW),(c,bc+GROW),(l-GROW,bs+GROW)])
+    """[(polygon, lit)] in drawing order: the bands, then the raised shapes inside them."""
+    out=[];e=EDGE*1.4                                   # the V lines run at about 45 degrees
+    for (l,c,r),(up,top,bot,low),tri,small in PLATES:
+        for a,b in ((up,top),(bot,low)):
+            out.append(([(l,a[0]+e),(c,a[1]+e),(r,a[0]+e),(r,b[0]-e),(c,b[1]-e),(l,b[0]-e)],True))
+        for side,(x,y0,y1) in zip((l-1,r+1),tri):
+            d=e if side<x else -e
+            out.append(([(side,y0-e),(x+d,(y0+y1)/2),(side,y1+e)],False))
+        for x,y,w,h in small:out.append(([(x-w-e,y),(x,y-h-e),(x+w+e,y),(x,y+h+e)],False))
     return out
 
 def mask(shape):
-    """Coverage 0..1 of the inlays on the full sheet, antialiased."""
+    """Coverage 0..1 of the bands on the full sheet, antialiased."""
     x0,y0,x1,y1=BOX
     im=Image.new('L',((x1-x0)*SS,(y1-y0)*SS));draw=ImageDraw.Draw(im)
-    for p in polygons():draw.polygon([((x-x0)*SS,(y-y0)*SS) for x,y in p],255)
+    for p,on in polygons():draw.polygon([((x-x0)*SS,(y-y0)*SS) for x,y in p],255 if on else 0)
     a=np.asarray(im,np.float32).reshape(y1-y0,SS,x1-x0,SS).mean((1,3))/255
     out=np.zeros(shape,np.float32);out[y0:y1,x0:x1]=a
     return out
@@ -80,81 +78,31 @@ def _paint(t,colour,m):
         data=B.put_level_blocks(data,t,lv,blocks);count.append(len(ys))
     return data,count
 
-def holes(d):
-    """[(index offset, base vertex, index array, rim loops)] per detail level of the dress: the open rims on the
-    plates' front faces that lie inside a lit inlay, each as an ordered vertex loop."""
-    m=mask((4096,4096));out=[]
-    for i,nm,l,off,n,o,_ in mars_sash.levels(d):
-        if '_Dress__' not in nm:continue
-        uv=A.uv(A.vert(d,i)).astype(float)*4096
-        idx=np.frombuffer(d,'<u2',n,off).astype(int).reshape(-1,3);t=idx[mars_sash._live(idx)]+o
-        q=uv[t];x0,y0,x1,y1=BOX
-        t=t[((q[:,:,0]>x0)&(q[:,:,0]<x1)&(q[:,:,1]>y0)&(q[:,:,1]<y1+40)).any(1)]
-        edges=[(int(f[a]),int(f[(a+1)%3])) for f in t for a in range(3)]
-        seen=collections.Counter(tuple(sorted(e)) for e in edges)
-        nxt=dict(e for e in edges if seen[tuple(sorted(e))]==1);rims=[]
-        while nxt:
-            s=next(iter(nxt));loop=[s];c=nxt.pop(s)
-            while c!=s and c in nxt:loop.append(c);c=nxt.pop(c)
-            x,y=np.rint(uv[loop].mean(0)).astype(int)
-            if c==s and 3<=len(loop)<=6 and np.ptp(uv[loop],axis=0).max()<14 and m[y,x]>.9:rims.append(loop)
-        out.append((off,o,idx,rims))
-    return out
-
-def fill(raw):
-    """(new bytes, rims closed per detail level)."""
-    d=bytearray(raw);count=[]
-    for off,o,idx,rims in holes(raw):
-        free=list(np.flatnonzero(~mars_sash._live(idx)));new=idx.copy();done=0
-        for loop in rims:
-            v=[q-o for q in loop[::-1]]                 # against the rim's own direction: same facing as the plate
-            tris=[(v[0],v[j],v[j+1]) for j in range(1,len(v)-1)]
-            if len(tris)>len(free):break
-            for tri in tris:new[free.pop(0)]=tri
-            done+=1
-        d[off:off+6*len(new)]=new.ravel().astype('<u2').tobytes();count.append((done,len(rims)))
-    return bytes(d),count
-
 def _textures(raw):
     _,o,n=B.bfres_bntx(raw);bx=B.bntx_parse(raw[o:o+n])
     return bx,{t.name.decode():t for t in bx['texs']},raw[o:o+n]
 
 def lit(raw):
-    """Lowest CD_x04_EM level over the fully covered inlay texels."""
+    """Lowest CD_x04_EM level over the fully covered band texels."""
     t=_textures(raw)[1]['CD_x04_EM']
     return int(B.astc_decode(B.level_blocks(t,0),False)[:,:,0][mask((t.h,t.w))>.99].min())
 
 def light(raw):
-    """(new bytes, {texture: blocks re-encoded per mip, 'holes': (closed, found) per detail level})."""
+    """(new bytes, {texture: blocks re-encoded per mip})."""
     bx,T,blob=_textures(raw)
     if lit(raw)>120:return raw,{}
     assert B.bntx_build(bx)==blob
     m=mask((4096,4096));done={}
     for name,colour in (('CD_x04_EM',(LIT,)*3),('CD_x04_BC',GOLD)):
         T[name].data,done[name]=_paint(T[name],colour,m)
-    raw,done['holes']=fill(raw)
     return B.bfres_replace_bntx(raw,B.bntx_build(bx)),done
 
 def check(before,after):
-    """Asserts: same size; outside the texture file only index slots that were degenerate changed, and the new
-    triangles lie on the lit inlays and face the plates' way; only EM and BC differ, in blocks at the inlays (level
-    0); every inlay is lit. Returns the number of lit texels."""
+    """Asserts: same size; nothing outside the texture file changed (meshes included); only EM and BC differ, in
+    blocks at the bands (level 0); every band is lit and nothing beside them. Returns the number of lit texels."""
     assert len(before)==len(after)
     _,o,n=B.bfres_bntx(before);assert B.bfres_bntx(after)[1:]==(o,n)
-    patched=bytearray(before);m=mask((4096,4096))
-    for i,nm,l,off,cnt,base,_ in mars_sash.levels(before):
-        if '_Dress__' not in nm:continue
-        x,y=(np.frombuffer(q,'<u2',cnt,off).astype(int).reshape(-1,3) for q in (before,after))
-        ch=(x!=y).any(1);assert not (ch&mars_sash._live(x)).any()
-        vb=A.vert(before,i);t=y[ch]+base;p=A.coords(vb)[t].astype(float)
-        c=(A.uv(vb)[t].astype(float).mean(1)*4096).astype(int)
-        assert (m[c[:,1],c[:,0]]>.9).all()
-        raw=vb[:,28:32].copy().view('<u4').ravel()[t]
-        nrm=(((raw[...,None]>>np.array([0,10,20]))+512)%1024-512)/511.
-        face=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0])
-        assert ((nrm*face[:,None]).sum(2)>0).all()
-        patched[off:off+2*cnt]=after[off:off+2*cnt]
-    assert patched[:o]==after[:o] and before[o+n:]==after[o+n:]
+    assert before[:o]==after[:o] and before[o+n:]==after[o+n:];m=mask((4096,4096))
     a,b=_textures(before)[1],_textures(after)[1]
     near=(m>0).reshape(512,8,512,8).any((1,3))
     for k in a:
