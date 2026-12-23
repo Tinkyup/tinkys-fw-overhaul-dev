@@ -11,7 +11,14 @@ paths=set()
 writes={}
 modules=set()
 records=0
-assert {str(p.relative_to(mods)) for p in mods.rglob('*') if p.is_file()}==manifest.keys()
+# ObeliskChamber 0.5.1 (2026-12-23 update) bundles the Trinity Core plugin into the mods folder. These exact paths are
+# Obelisk's own, not the pack's: they are listed separately and must be the only files outside the manifest.
+OBELISK_OWN={'.trinity-bundled','TrinityCore/.nxp-settings.ini','TrinityCore/LICENSE','TrinityCore/README.md',
+             'TrinityCore/exefs/Trinity.dll','TrinityCore/plugin.json'}
+_found={str(p.relative_to(mods)) for p in mods.rglob('*') if p.is_file()}
+assert _found-OBELISK_OWN==manifest.keys(),(sorted(_found-OBELISK_OWN-manifest.keys())[:20],sorted(manifest.keys()-_found)[:20])
+assert not OBELISK_OWN&manifest.keys()
+print("Obelisk's own files in the mods folder (not the pack's):",sorted(_found&OBELISK_OWN))
 for name,h in manifest.items():
     b=(mods/name).read_bytes()
     assert sha(b)==h,name

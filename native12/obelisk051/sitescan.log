@@ -1,0 +1,25 @@
+IPS files 35 records 33637
+tools main.sites : 224 sites; 224 unique; hit 0 []
+  writes within 64 bytes of a site: 9
+    ('inline', '0x112f93c', 'Mods', '0x112f8fc', '0x112f900')
+    ('inline', '0x1348994', 'Mods', '0x1348954', '0x1348958')
+    ('inline', '0x1348994', 'Mods', '0x1348958', '0x134895c')
+    ('inline', '0x1348994', 'Mods', '0x134895c', '0x1348960')
+    ('inline', '0x16847cc', 'Mods', '0x168478c', '0x1684790')
+    ('inline', '0x16847cc', 'Mods', '0x1684790', '0x1684794')
+    ('inline', '0x16847cc', 'Mods', '0x1684794', '0x1684798')
+    ('inline', '0x16847cc', 'Mods', '0x1684798', '0x168479c')
+    ('inline', '0x16847cc', 'Mods', '0x168479c', '0x16847a0')
+built ObeliskChamber.sites : 224 sites; 224 unique; hit 0 []
+  writes within 64 bytes of a site: 9
+    ('inline', '0x112f93c', 'Mods', '0x112f8fc', '0x112f900')
+    ('inline', '0x1348994', 'Mods', '0x1348954', '0x1348958')
+    ('inline', '0x1348994', 'Mods', '0x1348958', '0x134895c')
+    ('inline', '0x1348994', 'Mods', '0x134895c', '0x1348960')
+    ('inline', '0x16847cc', 'Mods', '0x168478c', '0x1684790')
+    ('inline', '0x16847cc', 'Mods', '0x1684790', '0x1684794')
+    ('inline', '0x16847cc', 'Mods', '0x1684794', '0x1684798')
+    ('inline', '0x16847cc', 'Mods', '0x1684798', '0x168479c')
+    ('inline', '0x16847cc', 'Mods', '0x168479c', '0x16847a0')
+demo ground hook 0xa257b8 nearest site distance 298772
+demo ground hook 0xa25c34 nearest site distance 297624

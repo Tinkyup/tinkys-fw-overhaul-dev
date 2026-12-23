@@ -1,0 +1,24 @@
+Compiler check 0 {"current": true, "reason": "ObeliskChamber.exe matches this release"}
+4663 native sites including 8 Undying Stock masks
+132 additional expanded masks, Gentler Burst verified
+Skill 4026 highest registry ID 4310
+Skill_P2 10 highest registry ID 3440
+PID_アンナ (45, 45, 45, 50, 50, 60, 40, 45, 45) main
+PID_アウロラ (45, 75, 45, 35, 35, 65, 70, 45, 75) P2
+PID_ジュラ (55, 35, 65, 45, 45, 50, 45, 75, 75) P2
+PID_スミルノス (45, 30, 75, 45, 45, 55, 45, 75, 75) P2
+36 Part 1 scout rows match the archived mod. Part 3 scripted joins require separate review.
+Traceback (most recent call last):
+  File "/mnt/c/Fortune's Weave/TinkyFW/native12/audit_live.py", line 14, in <module>
+    assert {str(p.relative_to(mods)) for p in mods.rglob('*') if p.is_file()}==manifest.keys()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Set up is already current
+Traceback (most recent call last):
+  File "/mnt/c/Fortune's Weave/TinkyFW/native12/setup_live.py", line 79, in <module>
+    subprocess.run([sys.executable,'-B',str(root/'native12'/(name+'.py'))],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', "/mnt/c/Fortune's Weave/TinkyFW/native12/audit_live.py"]' returned non-zero exit status 1.
