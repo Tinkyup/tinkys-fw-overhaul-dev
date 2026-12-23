@@ -1,0 +1,41 @@
+00:00.147  blend            | Read blend: "/mnt/c/Fortune's Weave/TinkyFW/deliver195/native12/credna-hood/blender/p8.blend"
+lower 0.0000 m: shell vertices over or under the hood 0 of 256
+LOWER the set by 0.0000 m (least clear drop + 0.005 m margin)
+vertices with a surface straight behind: 857 of 927
+fit True Optimization terminated successfully coef [ 0.0216 -0.0613 -0.7136 -0.1083  0.2006  0.0034]
+field scale 1.00; nearest-surface clearance min 0.0028 m
+gap straight behind after the bend: median 0.0209 min 0.0030 max 0.1499 m (before: median 0.0381)
+piece 83 push 0.0218, gap behind 0.0122, nearest 0.0049
+piece 57 push 0.0217, gap behind 0.0089, nearest 0.0049
+piece 117 push 0.0011, gap behind 0.0497, nearest 0.0144
+piece 118 push 0.0011, gap behind 0.0496, nearest 0.0274
+piece 111 push 0.0007, gap behind 0.0419, nearest 0.0044
+piece 112 push 0.0007, gap behind 0.0417, nearest 0.0043
+piece 98 push 0.0102, gap behind 0.02, nearest 0.0108
+piece 99 push 0.0102, gap behind 0.02, nearest 0.0108
+piece 45 push 0.0137, gap behind 0.072, nearest 0.0168
+piece 46 push 0.0130, gap behind 0.0631, nearest 0.0167
+piece 94 push 0.0139, gap behind 0.0716, nearest 0.0183
+piece 95 push 0.0139, gap behind 0.0717, nearest 0.0183
+piece 104 push 0.0164, gap behind 0.0844, nearest 0.0248
+piece 106 push 0.0164, gap behind 0.0845, nearest 0.0248
+piece 21 push 0.0117, gap behind 0.1498, nearest 0.0106
+piece 24 push 0.0117, gap behind 0.1499, nearest 0.0122
+link pairs 113; largest link-gap change against the original 0.00145 m
+  piece 58 (16 verts, extent 0.148) bends 0.0027 m
+  piece 59 (16 verts, extent 0.148) bends 0.0027 m
+  piece 104 (10 verts, extent 0.171) bends 0.0032 m
+  piece 105 (10 verts, extent 0.171) bends 0.0032 m
+  piece 106 (10 verts, extent 0.171) bends 0.0032 m
+  piece 107 (10 verts, extent 0.171) bends 0.0032 m
+largest in-piece shape change 0.00319 m
+mirrored piece pairs: largest left/right difference 0.00273 m
+tassel 104 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 106 length (z extent): original 0.1574, installed x06 0.1287, new 0.1715
+tassel 58 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+tassel 59 length (z extent): original 0.1407, installed x06 0.1151, new 0.1478
+Info: Saved as "d0.blend"
+saved p10.blend
+Blender 5.0.1
+
+Blender quit
