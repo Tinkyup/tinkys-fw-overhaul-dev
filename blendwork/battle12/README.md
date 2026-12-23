@@ -469,9 +469,12 @@ C=deliver195/native12/kalla-fans
 N=deliver195/native12
 export PYTHONPATH="$PWD/native12:$PWD/$S"
 python3 -B "$S/kalla_fans.py" data "$C/before/CD_x07" "$N/battle12/credna-review/kmotion2.npz" "$N/petalseat/tie.npz" "$N/backfit/back.npz" "$C/fans.npz"
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_fans.py" -- apply "$C/before/Kalla.blend" "$C/fans.npz" "$C/Kalla.blend"
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_fans.py" -- check "$C/before/Kalla.blend" "$C/Kalla.blend" "$C/fans.npz"
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_fans.py" -- apply "$C/before/Kalla.blend" "$C/fans.npz" "$C/Kalla.blend"
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_fans.py" -- check "$C/before/Kalla.blend" "$C/Kalla.blend" "$C/fans.npz"
 ```
+
+The flag `--python-use-system-env` lets Blender use PYTHONPATH. check_back.py and
+check_silhouette.py need it too, because they now read CD_007.
 
 Then export, copy the export into the build folder and run
 `battle_fit12.py --kalla --atlas` and the Kalla checks. `FANNED` in prepare.py and
