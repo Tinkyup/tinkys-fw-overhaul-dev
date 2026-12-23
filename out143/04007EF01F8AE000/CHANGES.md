@@ -16025,3 +16025,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - In 220 poses both ends stay in the leaves in every pose. The new pieces sink up to 2.6 mm into the skin at rest and 4.6 in the poses, over the old tip, which itself lies up to 2 mm in the skin at rest. They touch the dress in 2 poses (AttackS1) and the leaf garlands in 2 (AttackSC_144 and 198).
 - check_silhouette.py and check_summer.py leave the new pieces out. check_waist.py, check_back.py, check_braid_tips.py and prepare.py passed. check_summer.py passed on the mesh; its texture comparison needs the PC’s texture encoder.
 - Backup: Kalla.blend at commit afcda92a, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Not installed yet. Untested in game.
+
+### 2026-12-23 • Native 1.2 WIP • Kalla’s back heart matches her waist heart
+
+- Owner request: the gold heart on the back collar must match the colour of the front heart below her waist. It goes in together with the two entries above.
+- CD_x07 only. Both hearts are the same CD_007 piece. The 38 vertices of the back heart now use the waist heart’s patch of Kalla_Base, so it shows the same pink and white inlay in gold, with the same normal and material maps. Only those UVs change. No position, weight or texel does.
+- Script: blendwork/battle12/kalla_backheart.py (apply, check), after kalla_vinetops.py. Its check step confirmed that nothing else changed. check_summer.py expects the moved UVs, and its mesh part passed. The other checks and the build have not run on this version yet.
+- Backup: Kalla.blend at commit 39950707, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Not installed yet. Untested in game.

@@ -483,7 +483,7 @@ check_silhouette.py now compare the scrolls and leaves with CD_007.
 
 ### Kalla’s arm vines grown into the leaves
 
-The last pass so far. `kalla_vinetops.py` adds one tube per arm (416 vertices, 824
+`kalla_vinetops.py` adds one tube per arm (416 vertices, 824
 triangles in all). Each starts inside the CD_007 vine where it thins out, covers the
 old tip at full thickness, winds on for 89 mm and ends in the underside of the lowest
 shoulder leaf with that leaf’s weights. The CD_007 vines and leaves keep every vertex.
@@ -499,6 +499,17 @@ blender -b --python-use-system-env --factory-startup --disable-autoexec --python
 
 `S`, `C` and `N` are as in the pass before. `motion` needs that pass’s fans.npz beside
 tops.npz. `GROWN` in prepare.py and the total in battle_fit12.py hold the new counts.
+
+### Kalla’s back heart
+
+The last pass so far. `kalla_backheart.py` moves the UVs of the heart on the back collar to
+the waist heart’s patch, so both show the same pink inlay. The scene before this pass is
+Kalla.blend at commit 39950707.
+
+```sh
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_backheart.py" -- apply before.blend after.blend
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_backheart.py" -- check before.blend after.blend
+```
 
 ## Game integration
 

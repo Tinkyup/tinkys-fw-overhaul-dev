@@ -5,6 +5,7 @@ import sys
 
 import numpy as np
 
+from kalla_backheart import HEART, moved
 from kalla_silhouette import shells
 from kalla_waist import HEM, dress_parts
 
@@ -51,6 +52,10 @@ def check_mesh(before, after, plan):
         out = dict(np.load(after / f'{6 if j == 7 else j}.0.npz'))
         p, f, v = out['p'], out['f'], out['src']
         old, new = src['f'], f
+        if j == 4:
+            # kalla_backheart.py moved the back heart to the waist heart's patch.
+            heart = np.isin(src['src'], HEART)
+            src['uv'][heart] = moved(src['uv'][heart])
         if j == 4 and len(f) != len(old):
             # kalla_openback.py removed the jade plate and the four back laces.
             gone = json.loads((Path(__file__).resolve().parent/'kalla_openback.json').read_text())
