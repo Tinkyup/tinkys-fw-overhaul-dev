@@ -4,6 +4,11 @@ Uses the launcher's own command with the dumps named in ObeliskChamber.ini.
 Run it after update.py --install changes any IPS file, with the game and the
 launcher closed. The build deletes its generated source at the end, so the
 evidence audit_live.py needs is copied into deliver195/native12/proof first.
+
+--allow-launcher: the owner allowed installs and Set up with the ObeliskChamber
+launcher open ("YOU DONT NEED TO CLOSE THE LAUNCHER TO INSTALL", 2026-12-23).
+With it, only ObeliskChamber-launcher.exe is ignored; any other ObeliskChamber
+or fefw process (the game itself) still stops Set up. Default: both must be closed.
 """
 from common import *
 import configparser,json,re,shutil,subprocess,time
@@ -15,16 +20,19 @@ dest=work/(work/'latest.txt').read_text().strip()
 
 def win(p):
     return subprocess.run(['wslpath','-w',str(p)],capture_output=True,text=True,check=True).stdout.strip()
+LAUNCHER='obeliskchamber-launcher.exe'
+allow_launcher='--allow-launcher' in sys.argv[1:]
 def running():
     r=subprocess.run(['tasklist.exe','/fo','csv','/nh'],capture_output=True,check=True).stdout.decode(errors='replace').lower()
-    return [n for n in re.findall(r'(?m)^"([^"]+)"',r) if 'obelisk' in n or 'fefw' in n]
+    found=[n for n in re.findall(r'(?m)^"([^"]+)"',r) if 'obelisk' in n or 'fefw' in n]
+    return [n for n in found if not (allow_launcher and n==LAUNCHER)]
 def current():
     r=subprocess.run([str(python),'-I',win(script),'--check','--game',win(oc)],capture_output=True,text=True)
     print('Compiler check',r.returncode,r.stdout.strip(),flush=True)
     return json.loads(r.stdout)['current']
 
 def setup():
-    assert not running(),('close the game and launcher',running())
+    assert not running(),('close the game' if allow_launcher else 'close the game and launcher',running())
     cfg=configparser.ConfigParser()
     cfg.read(oc/'ObeliskChamber.ini',encoding='utf-8-sig')
     assert cfg['fs']['romfs_patch'].replace('C:/','/mnt/c/')==str(native/'romfs')
