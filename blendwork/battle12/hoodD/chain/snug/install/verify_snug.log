@@ -1,0 +1,13 @@
+moved vertices 927 all on the chain: True chain vertices 927
+chain vertices found in the built LOD0 dress: max distance 0.000000 m
+hood (non-chain) vertices at their hood D place: max distance 0.000000 m ; largest difference from installed hood D (p7) 1.19e-07 m
+link pairs 113 (touching in the original); largest gap change against the original 0.00149 m
+tassel 104 length: original 0.1574 m, built 0.1585 m
+tassel 106 length: original 0.1574 m, built 0.1586 m
+tassel 58 length: original 0.1407 m, built 0.1347 m
+tassel 59 length: original 0.1407 m, built 0.1348 m
+shell 117 moved against the installed bent chain: mean 0.0435 m, max 0.0590 m
+shell 118 moved against the installed bent chain: mean 0.0434 m, max 0.0589 m
+shell 111 moved against the installed bent chain: mean 0.0488 m, max 0.0902 m
+shell 112 moved against the installed bent chain: mean 0.0487 m, max 0.0902 m
+Credna.blend robe equals the rejoined p16: max 1.19e-07 m

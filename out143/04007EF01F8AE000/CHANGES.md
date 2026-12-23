@@ -16138,3 +16138,28 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - Strips: `native12/review-2026-12-23-demo/ground-fix/`. The before strips are demo-rising-maps.jpg in the folder above.
   - The test copy keeps the staged IPS and table.
 - Not installed. Install needs the game and launcher closed, then package.py, update.py and setup_live.py (the main IPS changes).
+
+### 2026-12-23 • Native 1.2 WIP • Credna’s chain shells sit snug on the pauldrons
+- Owner: "They don't fit snug on the cauldron" (07:26Z, about the shells of the back chain on her pauldrons). Card "Install the snug shells" (11:43Z).
+- CD_x06 robe only. The study’s p16.blend (`blendwork/battle12/hoodD/chain/snug/chain5.py`) is installed as it is:
+  - Each upper shell is seated on the pauldron cloth under it, 2.0 to 8.9 mm off it, and slid under the hood edge.
+  - Each shell takes the cloth’s weights at its centre. Its small lower shell and tassels move with it.
+  - The links blend from the shell weights to Jnt_C_Spine2.
+  - The heart, the beads and every other robe vertex keep the bent chain of the entry above.
+- `blendwork/battle12/hoodD/chain/apply_snug.py` sets it on Credna.blend. It stops unless the robe there is the installed bent chain and p16 differs from it only on the chain.
+  - It rejoins the points the installed robe shares: UV splits, and 40 points where a shell meets its lower shell or a link.
+  - p16 had pulled those apart by up to 2.29 mm; they are now joined at their mean.
+  - It drops zero weights and is idempotent.
+- Then come export_game.py --credna and battle_fit12 atlas/pack/check for x06 (`deliver195/native12/credna-chain/export.sh`). `native12/stage_credna_snug.py` stages the result: only CD_x06.bfres.zst changes, with the same material and the same Body/Add/Keep shapes.
+- Backups: deliver195/native12/credna-snug/before/ (Credna.blend, the CD_x06 export folder and archives, prepare.py, battle_fit12.py).
+- Checks (`deliver195/native12/credna-snug/verify_snug.py`, `chaingap5.py`):
+  - The built LOD0 dress carries every chain vertex exactly, and the hood vertices are unchanged (at most 1.2e-7 m).
+  - At rest, the largest gap change against the original CD_006 set over its 113 touching link pairs is 1.49 mm (0.33 mm for the bent chain).
+  - The upper shells moved 43 mm on average against the bent chain; the lower shells moved up to 90 mm.
+  - Motion check over the 55 battle clips, on the joined set (p16j.blend): the largest opening of a touching link pair is 0.76 mm (1.59 mm in p16 before the join). No clip opens a link by more than 2 mm.
+  - test_battle.py passed (x06: 29,432 triangles, 5 levels, 18 pose samples, emission, Hr_02 cloth effect kept).
+- Known trade-off: in motion the shell edges touch the pauldron cloth and can dip slightly into it. In the study’s AttackC sample, the pauldron vertices inside a shell went from 2.3 a frame on average to 21.
+- Stage credna-snug-aaew_pp6 over battle12-preview-85_k2f3i: only CD_x06.bfres.zst and CHANGES.md change (decoded sha256 b3d1dbb6…).
+- Not seen in game.
+- Installed live 2026-12-23 11:57 UTC as stage credna-snug-aaew_pp6. The game was not running; the ObeliskChamber launcher was left open on the owner's instruction ("You can install it with the launcher open"). Backup credna-snug-aaew_pp6/before-update-t3k6jlb3. Manifest sha256 a1209f505054f27d417a7daaea066f05fb8fd315d6303699fe82661c0253b8c2 (before: 407f766e…). Changed: CD_x06.bfres.zst (5b1b81b3…), CHANGES.md; all 1,769 live files verified. No IPS change. check_recruits.py (36 Part 1 scout rows match) and audit_live.py passed (executable 0f6e4687, unchanged). deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (71dc0a2d…). The installed CHANGES.md is the live one plus this entry without this line; the title-demo entries above are not installed.
+  - For this install the work ledgers were put back to the live code: the demo stage's latest.txt, manifest.csv, romfs.csv, extra-words.csv, relocations.csv and coverage.csv are in deliver195/native12/credna-snug/set-aside-demo/. relocate.py ran with jobintro.before_ground.py, and every Candidates IPS came out byte-identical to battle12-preview-85_k2f3i (`snug/install/rel.sh`).
