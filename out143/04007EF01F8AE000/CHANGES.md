@@ -16298,3 +16298,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - When an encounter group and a full map group join one battle, it is a full map battle (0x88ae00), so joined battles are more often full map. Groups already on the map keep their force.
 - pack_switch_gmap_data.py rebuilds Gmap.bin from an older backup and expects 221 勢力 rows: run part3_mix_data.py again after it.
 - Test: native12/test_part3_mix.py, 3,324 cases on the assembled code: the list of every spot with the switch off and on, and the battle type of every entry (510 encounters, 510 full map). Not tested in game.
+
+## Installed: Part 3 half and half mix (2026-12-23)
+- Stage part3mix-udqw25_s on enemylevels-yfgw3cws; manifest 3720aff3…; changed CHANGES.md, README.md, Gmap.bin (5947b355…) and the Mods IPS (15 words added, none changed or removed). Backup part3mix-udqw25_s/before-update-kzg2seda.
+- setup_live.py (game and launcher closed): Set up exit 0 in 130 s, executable 3d749a6e… to 65868b54…; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records, 224 reserved sites avoided. test_part3_mix.py and the 14 other tests passed on the stage. Not tested in game.
+- This entry is not in the installed CHANGES.md.
