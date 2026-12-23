@@ -1,0 +1,14 @@
+00:00.223  blend            | Read blend: "/mnt/c/Fortune's Weave/TinkyFW/blendwork/battle12/Credna.blend"
+Credna CD_x06: 25559 vertices, 29432 triangles, 160 bones, W3_020 linked
+CD_x06 exported
+Blender 5.0.1
+
+Blender quit
+x06 b'CD_x06_BC' (1, 1) 2799104
+x06 b'CD_x06_EM' (1, 1) 2799104
+x06 b'CD_x06_MU' (1, 1) 2799104
+x06 b'CD_x06_NM' (1, 1) 2799104
+CD_x06.bfres.zst 7087426 2d236dacbb7e3d8b8e038701d5ba6848b3fbb009b9e4352e2932a5cfbd9649ff
+CD_x06.matb.zst 517 e89e81f10bd61d4106933369e8d3dbfe26ab514ef1e18bcf0d3b6cf94a020d9b
+x06 retained class emission coverage 99.39 percent, p90 191.0
+x06 29432 triangles, 5 levels, 18 pose samples, effects ['Jnt_C_Spine1', 'Jnt_R_ClothCD1__Hr_02']

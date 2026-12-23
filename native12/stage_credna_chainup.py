@@ -5,7 +5,7 @@ x06 (credna-chain/export.sh). Only Mods/romfs/Character/CD/x06/CD_x06.bfres.zst 
 copied byte for byte. Unlike stage_credna_plate.py this does NOT write latest.txt, romfs.csv or manifest.csv: the new
 romfs ledger is left in the stage as preview-romfs.csv. Stops unless latest.txt names the expected stage, the staged
 CD_x06 is the backed-up pack (credna-up/before/CD_x06.bfres.zst.fit) with clearance.py, and only the dress shape (which
-holds the robe and its chain) changes. argv: expected live stage name."""
+holds the robe and its chain) changes. argv: expected live stage name, optional stage name prefix (default credna-chainup)."""
 import csv,json,shutil,sys,tempfile
 from pathlib import Path
 import numpy as np,zstandard
@@ -36,7 +36,7 @@ def main(live):
     hit=[r for r in rows[1:] if '/'.join(r[:2])==REL]
     assert len(hit)==1 and hit[0][-1]==sha(prev)
     hit[0][-1]=sha(new)
-    stage=Path(tempfile.mkdtemp(prefix='credna-chainup-',dir=work))
+    stage=Path(tempfile.mkdtemp(prefix=(sys.argv[2] if len(sys.argv)>2 else 'credna-chainup')+'-',dir=work))
     print('Stage',stage,flush=True)
     for name in ('latest.txt','romfs.csv','manifest.csv'):shutil.copy2(work/name,stage/('before-'+name))
     shutil.copytree(oc/'save',stage/'before-save')

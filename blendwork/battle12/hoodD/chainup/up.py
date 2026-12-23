@@ -228,6 +228,17 @@ for k in (117,118):
     cov=np.isfinite(gf)
     print('UP disc %d: cloth behind min %.1f mm; hood over %d of %d points, hood gap min %.1f mm; room (cloth+hood gap) min %.1f mm'%(k,np.nanmin(gb)*1000,cov.sum(),len(Dk),(np.nanmin(gf)*1000 if cov.any() else -1),(np.nanmin((gb+gf)[cov])*1000 if cov.any() else -1)))
 print('UP upper shell vertices with hood cloth straight behind them: before %d, after %d of %d'%(under_hood(P0[np.isin(lab,(117,118))]),under_hood(S[np.isin(lab,(117,118))]),np.isin(lab,(117,118)).sum()))
+# mirror (MIRROR=1): the left half of the chain (x<0) takes the mirrored motion of the right half: each left point moves by
+# the mirror of its nearest right partner's displacement (partners from the rest positions mirrored; the game's own chain
+# is mirror-exact except inside the tassels 104-107, up to 10.8 mm). The centre line (|x|<0.1 mm) keeps x.
+if os.environ.get('MIRROR')=='1':
+    Rm=P0[:,0]>1e-4; Lm=P0[:,0]<-1e-4; ri=np.flatnonzero(Rm)
+    dd,jj=cKDTree(P0[Rm]*[-1,1,1]).query(P0[Lm]); pr=ri[jj]
+    S[Lm]=P0[Lm]+(S[pr]-P0[pr])*[-1,1,1]
+    Cm=~Rm&~Lm; S[Cm,0]=P0[Cm,0]
+    print('UP mirror: %d left points take the right side motion (partner gap median %.2f, max %.1f mm)'%(Lm.sum(),1000*np.median(dd),1000*dd.max()))
+    for a_,b_ in ((117,118),(45,48),(104,106),(105,107),(58,59),(47,50)):
+        A_=S[lab==a_]; B_=S[lab==b_]; print('UP mirror check pieces %d/%d: centre heights %.4f/%.4f, lowest %.4f/%.4f, centre depth %.4f/%.4f m'%(a_,b_,A_[:,2].mean(),B_[:,2].mean(),A_[:,2].min(),B_[:,2].min(),A_[:,1].mean(),B_[:,1].mean()))
 # rest crossings of the chain with the surfaces (BVH overlap), per piece
 gx=np.full(len(T),-1); gx[np.flatnonzero(T)]=np.arange(T.sum()); CTr=[tuple(gx[v] for v in x) for x in M0[RN][1] if T[x[0]]]
 def rcross(P_,B_):

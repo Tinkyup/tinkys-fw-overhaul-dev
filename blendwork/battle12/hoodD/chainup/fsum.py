@@ -1,5 +1,6 @@
 import json,collections
-for n in ('p32','L05','M25'):
+import sys
+for n in sys.argv[1:]:
     R=[json.loads(l[5:]) for l in open('full/%s.log'%n) if l.startswith('MEAS ')]; mo=[r for r in R if r['clip']!='REST']
     print('==',n,'clips',len(mo),'frames',sum(r['frames'] for r in mo))
     for grp,rs in (('REST',[r for r in R if r['clip']=='REST']),('idle',[r for r in mo if 'Idle' in r['clip']]),('other',[r for r in mo if 'Idle' not in r['clip']])):
