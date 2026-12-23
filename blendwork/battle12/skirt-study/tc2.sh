@@ -1,0 +1,2 @@
+cd /home/claude/native12; S=/home/claude/blendwork/battle12/skirt-study
+for x in free08:$S/free08.bfres.zst staged:/home/claude/deliver195/native12/credna-plate-wjjktvax/Mods/romfs/Character/CD/x06/CD_x06.bfres.zst live:/home/claude/deliver195/native12/demoground-d7khqn6o/Mods/romfs/Character/CD/x06/CD_x06.bfres.zst; do echo ${x%%:*}; taskset -c 2,3 python3 -B $S/tc.py ${x%%:*}2 ${x#*:} 2>&1 | grep -E "^x06|Error|Assert" | cut -c1-90; done

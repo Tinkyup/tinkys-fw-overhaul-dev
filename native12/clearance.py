@@ -75,8 +75,18 @@ def fit(raw, k):
             # the train off the hips in wide stances and exposes the side
             # plates and plum layer.
             mix = follow*smooth((knee-y)/fade)*rear*keep
+            if k=='x06':
+                # Credna's rear centre panel (|x| < .08) stays off the shins
+                # and the crossing starts at its edges. Split between both
+                # legs it sheared the panel pattern in wide stances (owner
+                # 2026-12-23: "stretched and messy").
+                mix = mix*smooth((np.abs(x)-.08)/.06)
             ids = np.flatnonzero(mix>0)
-            left = smooth((x[ids]+.14)/.28)
+            if k=='x06':
+                xx = np.sign(x[ids])*np.clip(np.abs(x[ids])-.08,0,None)*(.14/.06)
+                left = smooth((xx+.14)/.28)
+            else:
+                left = smooth((x[ids]+.14)/.28)
             w = field('_w0',count*4).view('<f4')
             ix = field('_i0',count)
             leg = [slots.index('Jnt_'+side+'_Leg2') for side in 'RL']
