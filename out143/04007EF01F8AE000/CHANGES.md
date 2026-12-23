@@ -16168,3 +16168,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 ### 2026-12-23 • Native 1.2 WIP • Set up may run with the launcher open
 - Owner: "YOU DONT NEED TO CLOSE THE LAUNCHER TO INSTALL" (12:01Z). This replaces the launcher part of the 2026-12-20 install rule.
 - `native12/setup_live.py --allow-launcher` ignores only ObeliskChamber-launcher.exe in its process check. Any other ObeliskChamber or fefw process (the game) still stops Set up. Without the option it behaves as before. HANDOFF.md §1 and §-update notes and CLAUDE.md say so.
+
+### 2026-12-23 • Native 1.2 WIP • Title demo ground fix installed (launcher open)
+- Owner: "YOU DONT NEED TO CLOSE THE LAUNCHER TO INSTALL" (12:01Z). Installed at 12:10Z with the ObeliskChamber launcher open at the owner's instruction; the game was not running. Stage demoground-d7khqn6o (on jobintro-zi59qtxe, on the installed credna-snug-aaew_pp6). Backup demoground-d7khqn6o/before-update-lw1y5gt4; previous manifest a1209f50… (credna-snug-aaew_pp6).
+- Changed: the main IPS, JobIntro.bin (9c954d2b…) and CHANGES.md. All 1,769 live files match the manifest, sha256 d97c4dd8e9298adf0b30b142e5ec6fa63aa1f03b5011743e17f23d6a138bfa29. deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (882f0a6c…).
+- `setup_live.py --allow-launcher`: Set up exit 0 in 270 s, no error, no mod left out (log demoground-d7khqn6o/setup-live.log). Executable 0f6e4687… → 2e0db9aa6b088b19ddc2d60d13a65ce4df3f0550b519db49f0eb4c6cb21c400d. Compiler check current afterwards. The open launcher did not lock any file.
+- check_recruits.py passed (36 Part 1 scout rows match). audit_live.py passed: 35 IPS modules, 33,637 records, 134,545 bytes matched, 186 reserved sites avoided, both menu callbacks compiled. Audit history/20261223T121504862602Z-BDE67CF4.zip.
+- This entry is not in the installed CHANGES.md. Not yet seen in the live game; the in-game checks above were on the test copy.
