@@ -36,6 +36,23 @@ def grid(gd,tr):
         return t['unders'][z*32+x],t['uppers'][z*32+x]
     return W,H,at
 
+# Stand cells moved off a step (owner, 2026-12-23: "in demo some maps the unit shows up from underneath
+# the ground"). The demo stands both units at the corner heights of the map's height grid (raycast of the
+# map collision, mask 0xb0000; see demo_heights.py), so a corner on or next to a ledge puts a unit at the
+# wrong level. demo_ground.flat (offline, needs the game dump) rejects a cell with a grid step over 0.30 m
+# within 2 m of either corner; demo_ground.main lists these replacements and test_jobintro.py checks them.
+# In game 2026-12-23 (test copy, one map per run): SC11_10 (10,10) units in a white void, SC12_09 (11,15)
+# a unit below the deck step. map: {old cell: new cell}; new maps take the cell spot() picks, then this.
+STANDFIX={'SC11_09':{(12,17):(9,15)},
+          'SC12_09':{(11,15):(11,16)},
+          'SC14_06':{(8,17):(10,17)}}
+# Maps left out of the pool: in game the demo shows no ground there. SC11_10 (test copy 2026-12-23): units in a
+# white void at both (10,10) (corner heights 3.42 / -7.5) and the flat (10,11) next to it; the visible map is not
+# drawn around them, the cause of that is not known.
+DROP={'SC11_10'}
+def fixed(p,cell):
+    return STANDFIX.get(p,{}).get(tuple(cell),tuple(cell))
+
 # Tiers, strictest first: (neighbour ring that must be open, radius free of tall terrain).
 TIERS=((1,2),(1,1),(0,1),(0,0))
 
@@ -79,7 +96,9 @@ def maps(gd,used):
         if not v or any(p in used for p,_ in v):continue
         # Prefer the story map (SC..) of the model, then any other row.
         p,tr=sorted(v,key=lambda q:(not q[0].startswith('SC'),q[0]))[0]
+        if p in DROP:continue
         s=spot(gd,tr)
+        if s:s=(fixed(p,s[0]),)+tuple(s[1:])
         (out if s else none).append((p,tr,model)+(tuple(s) if s else ()))
     return out,none
 

@@ -6,7 +6,10 @@ from unicorn import *
 from unicorn.arm64_const import *
 seg=(root/'deliver195/patch12/seg10').read_bytes()
 jobintro.check(seg)
-blob=(work/(work/'latest.txt').read_text().strip()/'Candidates/Mods.ips.disabled').read_bytes()
+import os
+# JI_STAGE: a stage other than latest.txt's (a test build while the latest stage is another one's).
+_stagename=os.environ.get('JI_STAGE') or (work/'latest.txt').read_text().strip()
+blob=(work/_stagename/'Candidates/Mods.ips.disabled').read_bytes()
 patch={}
 for k in range(5,len(blob)-4,10):
     p,n=struct.unpack_from('>IH',blob,k); assert n==4; patch[p-256]=blob[k+6:k+10]
@@ -110,9 +113,12 @@ print('random title demo: shuffle, eligibility order, lock pairing, registers an
 # row of its gate set with the same unit, and one with the same class, could show then too.
 import jobintro_table
 from tables12 import IsFile
-stage=work/(work/'latest.txt').read_text().strip()
+stage=work/_stagename
 rel='romfs/GameData/JobIntro.bin'
-_,new=jobintro_table.groups(IsFile((stage/'Mods'/rel).read_bytes()))
+# JI_JOBINTRO: check a table built outside a stage (a test copy) against the latest stage.
+import os
+_ji=Path(os.environ['JI_JOBINTRO']) if os.environ.get('JI_JOBINTRO') else stage/'Mods'/rel
+_,new=jobintro_table.groups(IsFile(_ji.read_bytes()))
 _,van=jobintro_table.groups(IsFile((stage/'before-jobintro'/rel).read_bytes()))
 u,_=machine(state)
 ROW=0x2350000
@@ -341,13 +347,35 @@ nb=[]
 for g,((_,rows),(_,vrows)) in enumerate(zip(new,van)):
     sp={}
     for _,r in vrows[1:]:sp.setdefault(kind_(r[2]),[]).append((r[9],r[10]))
-    sp={k:max(sorted(set(v)),key=v.count) for k,v in sp.items()};first=(vrows[1][1][9],vrows[1][1][10])
-    if 'bow' not in sp:sp['bow']=jobintro_table.BOWSPOT[vrows[0][1][8]]
+    mp=vrows[0][1][8];fx=jobintro_maps.fixed
+    sp={k:fx(mp,max(sorted(set(v)),key=v.count)) for k,v in sp.items()};first=fx(mp,(vrows[1][1][9],vrows[1][1][10]))
+    if 'bow' not in sp:sp['bow']=fx(mp,jobintro_table.BOWSPOT[vrows[0][1][8]])
     for _,r in rows[1:]:
         k=kind_(r[2]);assert k!='bow' or 'bow' in sp,(g,r);assert (r[9],r[10])==sp.get(k,first),(g,r,sp)
     nb.append((g,vrows[0][1][8],sum(kind_(r[2])=='bow' for _,r in rows[1:]),sp))
 assert all(n>0 for _,_,n,_ in nb),nb
 print('row centres: bows in every group; centres by kind:',nb)
+# Units under the ground (owner, 2026-12-23): no row may stand where the map's height grid has a
+# step over 0.30 m within 2 m of either unit's corner (demo_ground.flat, offline map collision from
+# the game dump; skipped without it). Unknown cells (no offline grid hit: the map's .mapl pieces carry
+# their own collision) are listed; in the in-game scan of 2026-12-23 their units looked grounded at
+# overview size (not checked close up). Maps in jobintro_maps.DROP (no ground drawn in the demo) never show.
+import demo_ground,jobintro_maps
+assert not {rows[0][1][8] for _,rows in new}&jobintro_maps.DROP,'a dropped map is in the table'
+if demo_ground.MAPROOT.is_dir():
+    _bfr={r[_N.index('配置名')]:r for _,r in values(_bf,0)}
+    bad=[];unk=set();nc=0
+    for _,rows in new:
+        mp=rows[0][1][8];r=_bfr.get(mp)
+        if r is None:unk.add((mp,'no BattleField row'));continue
+        G=demo_ground.ground(r[_N.index('フィールド名')],r[_N.index('派生フィールド')],mp)
+        for c in sorted({(rr[1][9],rr[1][10]) for rr in rows[1:]}):
+            ok,why=demo_ground.flat(G,*c);nc+=1
+            if ok is False:bad.append((mp,c,why))
+            elif ok is None:unk.add((mp,c))
+    assert not bad,bad
+    print('stand cells: %d checked flat, unknown offline: %s'%(nc-len(unk),sorted(unk)))
+else:print('stand cells: game dump missing, flat check skipped')
 # Weapon models (2026-12-22, the horse-shaped bow): every item a row carries resolves through its
 # asset flag (Item field 78) to AssetTable rows; no row whose key sets hold that flag may set a
 # body, head, hair or mount model (a key collision would put such a model in the hand), and the

@@ -317,6 +317,7 @@ def arms(gd):
 # group's other vanilla rows use, checked in game 2026-12-22 (Bow Adept rows in view drawing and
 # shooting on all three). JI_BOWSPOT ("SC12_09:11,16;...") overrides them for a test build.
 BOWSPOT={'SC12_06':(5,5),'SC12_09':(11,16),'SC14_06':(8,17)}
+# Vanilla centres on a step are moved too: build() applies jobintro_maps.STANDFIX (2026-12-23) when it uses one.
 import os as _os
 for _t in filter(None,_os.environ.get('JI_BOWSPOT','').split(';')):
     _m,_c=_t.split(':');BOWSPOT[_m]=tuple(int(v) for v in _c.split(','))
@@ -422,9 +423,10 @@ def build(raw,gd,only=None,plan=None):
         # Bows need their own: the demo puts the unit at the row's 中心X/中心Z (+0x80/+0x81,
         # read at 0xa2579c), and a bow on a centre vanilla never gives a bow can stand where
         # its camera shows no unit (SC12_09 (11,15): the gangway planks, tested 2026-12-22).
-        first=(rows[1][1][9],rows[1][1][10])
-        spot={k:max(sorted(set(v)),key=v.count) for k,v in spot.items()}
-        if 'bow' not in spot and rows[0][1][8] in BOWSPOT:spot['bow']=BOWSPOT[rows[0][1][8]]
+        mp=rows[0][1][8]
+        first=jobintro_maps.fixed(mp,(rows[1][1][9],rows[1][1][10]))
+        spot={k:jobintro_maps.fixed(mp,max(sorted(set(v)),key=v.count)) for k,v in spot.items()}
+        if 'bow' not in spot and rows[0][1][8] in BOWSPOT:spot['bow']=jobintro_maps.fixed(mp,BOWSPOT[rows[0][1][8]])
         spots.append((spot,first));state['bows']='bow' in spot
         new=[]
         # Class first, evenly: PER_CLASS rows per class, each with a random unit that may take it.
