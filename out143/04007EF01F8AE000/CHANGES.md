@@ -16312,3 +16312,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Growth list loading read in the older build's code (0x129de44, 0x129e7b0, 0x12a0740): the row count comes from the file, lists are reached by pointer, ids must be unique. 0x12a0740 is also in the 1.2 code (0x12a9560); the loader was not looked up there.
 - Scripts that rebuild Person.bin, Growth.bin or Gmap.bin from an older backup drop these rows: run both scripts again after them.
 - Stage: native12/stage_part3groups.py. No code change. Test: native12/test_part3_mix.py, 4,004 cases, 680 encounter and 680 full map entries. Class and weapons of every member of the five forces above read from the tables at Lv 47, 60, 107 and 130. Not tested in game.
+
+## Installed: Part 3 fist fighter, Awakened and more flyer groups (2026-12-23)
+- Stage part3groups-4knlr_hx on part3mix-udqw25_s; manifest 6f1e6b7f…; changed CHANGES.md, Gmap.bin (9ea0893f…), Growth.bin (525ef534…) and Person.bin (a6b1f1eb…). All 35 IPS files are byte-identical to the previous stage's, so no Set up. Backup part3groups-4knlr_hx/before-update-tkkvdllq.
+- The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d495ed3b…); the part3mix install had not replaced it. Not tested in game.
+- This entry is not in the installed CHANGES.md.
