@@ -51,7 +51,7 @@ def check_mesh(before, after, plan):
         out = dict(np.load(after / f'{6 if j == 7 else j}.0.npz'))
         p, f, v = out['p'], out['f'], out['src']
         old, new = src['f'], f
-        if j == 4 and len(f) < len(old):
+        if j == 4 and len(f) != len(old):
             # kalla_openback.py removed the jade plate and the four back laces.
             gone = json.loads((Path(__file__).resolve().parent/'kalla_openback.json').read_text())
             old = old[~np.isin(src['src'][old], gone['src']).all(1)]
@@ -59,7 +59,11 @@ def check_mesh(before, after, plan):
             fans = json.loads((Path(__file__).resolve().parent/'kalla_fans.json').read_text())
             stem = np.isin(src['src'][old], fans['stem']).all(1)
             assert stem.sum() == fans['faces'] and len(src['f'])-len(old) == gone['faces']
-            old = old[~stem]; assert len(old) == len(f)
+            old = old[~stem]
+            # kalla_vinetops.py appended the two vine ends.
+            tops = json.loads((Path(__file__).resolve().parent/'kalla_vinetops.json').read_text())
+            new = f[:len(old)]
+            assert len(f)-len(old) == tops['faces'] and np.isin(v[f[len(old):]], tops['src']).all()
             back = np.isin(v[new], fans['src'])
             assert np.array_equal(back.all(1), back.any(1))
             np.testing.assert_allclose(out['uv'][new], src['uv'][old], atol=1e-6, rtol=0)

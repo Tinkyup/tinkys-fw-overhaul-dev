@@ -454,7 +454,7 @@ prepare.py and the triangle total in battle_fit12.py hold the new counts.
 
 ### Kalla’s original shoulder leaves
 
-The last pass so far. `kalla_fans.py` puts the 1,554 leaf vertices and the 1,636
+`kalla_fans.py` puts the 1,554 leaf vertices and the 1,636
 collar scroll vertices back to their CD_007 positions, with the CD_007 weights. The
 battle rig has the same upper-body bones, but not the leaf cloth chains, so those
 weights go to the twist joint (or Spine2 at the back). The two stems of
@@ -480,6 +480,25 @@ Then export, copy the export into the build folder and run
 `battle_fit12.py --kalla --atlas` and the Kalla checks. `FANNED` in prepare.py and
 the triangle total in battle_fit12.py hold the new counts. check_back.py and
 check_silhouette.py now compare the scrolls and leaves with CD_007.
+
+### Kalla’s arm vines grown into the leaves
+
+The last pass so far. `kalla_vinetops.py` adds one tube per arm (416 vertices, 824
+triangles in all). Each starts inside the CD_007 vine where it thins out, covers the
+old tip at full thickness, winds on for 89 mm and ends in the underside of the lowest
+shoulder leaf with that leaf’s weights. The CD_007 vines and leaves keep every vertex.
+The scene before this pass is Kalla.blend at commit afcda92a.
+
+```sh
+E=<export of the previous scene>/CD_x07
+python3 -B "$S/kalla_vinetops.py" data "$E" "$N/battle12/credna-review/kmotion2.npz" "$N/petalseat/tie.npz" "$C/tops.npz"
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_vinetops.py" -- apply before.blend "$C/tops.npz" after.blend
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_vinetops.py" -- check before.blend after.blend "$C/tops.npz"
+blender -b --python-use-system-env --factory-startup --disable-autoexec --python-exit-code 1 -P "$S/kalla_vinetops.py" -- motion <new export>/CD_x07 "$N/battle12/credna-review/kmotion2.npz" "$C/tops.npz"
+```
+
+`S`, `C` and `N` are as in the pass before. `motion` needs that pass’s fans.npz beside
+tops.npz. `GROWN` in prepare.py and the total in battle_fit12.py hold the new counts.
 
 ## Game integration
 

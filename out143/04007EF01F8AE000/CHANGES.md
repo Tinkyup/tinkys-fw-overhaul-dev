@@ -16016,3 +16016,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - In 74 of the 220 sampled poses, the leaves sink at most 6 mm into her skin (0.7 in the idle loop). The tip of the right collar scroll sinks up to 19 mm into the shoulder in the idle loop and 27 in the bow attacks. With the original’s own weights the scroll figures are the same, so they were not changed. In all 220 poses the leaves touch the dress in 3, all in AttackSC. They touched nothing before, because they had been fitted for that.
 - check_back.py and check_silhouette.py now compare the scrolls and leaves with CD_007 instead of the refitted joints. check_summer.py leaves the restored pieces and the marks out. check_waist.py and check_braid_tips.py pass unchanged.
 - Backup: deliver195/native12/kalla-fans/before. No IPS change, so no Set up. Not installed yet. Untested in game: the leaves in idle and the bow attacks, her hair over them, and the marks under battle light.
+
+### 2026-12-23 • Native 1.2 WIP • Kalla’s arm vines grow into the shoulder leaves
+
+- Owner request: the vines around each arm should grow longer and attach to the shoulder piece naturally to support it, with the same shape, size and form. It goes in together with the entry above.
+- CD_x07 only. One new piece per arm, 416 vertices and 824 triangles in all (45,707 in the outfit). It starts inside the CD_007 vine where that thins out, covers the old tip at the vine’s full thickness, winds on up the back of the arm for 89 mm and ends in the underside of the lowest leaf. The leaves, scrolls and CD_007 vines keep every vertex. No texture change.
+- Script: blendwork/battle12/kalla_vinetops.py (data, apply, check, motion), after kalla_fans.py. Its check step confirmed that only the new pieces were added.
+- In 220 poses both ends stay in the leaves in every pose. The new pieces sink up to 2.6 mm into the skin at rest and 4.6 in the poses, over the old tip, which itself lies up to 2 mm in the skin at rest. They touch the dress in 2 poses (AttackS1) and the leaf garlands in 2 (AttackSC_144 and 198).
+- check_silhouette.py and check_summer.py leave the new pieces out. check_waist.py, check_back.py, check_braid_tips.py and prepare.py passed. check_summer.py passed on the mesh; its texture comparison needs the PC’s texture encoder.
+- Backup: Kalla.blend at commit afcda92a, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Not installed yet. Untested in game.

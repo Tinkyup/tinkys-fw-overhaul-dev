@@ -27,6 +27,8 @@ TRIMMED = (29792, 45654)
 OPENED = (29391, 45139)
 # The same once kalla_fans.py has restored the CD_007 leaves and dropped the two stems.
 FANNED = (29259, 44883)
+# The same once kalla_vinetops.py has grown the arm vines into the leaves.
+GROWN = (29675, 45707)
 WEAPON = "Equipment • fitted preview"
 COLORS = {
     "Kalla": (.0724, .4107, .179),
@@ -212,6 +214,8 @@ def verify(name, path):
         vertices, triangles = OPENED
     if any(o.get("fw_original_fans") for o in meshes):
         vertices, triangles = FANNED
+    if any(o.get("fw_vine_tops") for o in meshes):
+        vertices, triangles = GROWN
     assert {o["source_asset"] for o in meshes} == {base, template}
     assert sum(len(o.data.vertices) for o in meshes) == vertices
     assert sum(len(o.data.polygons) for o in meshes) == triangles

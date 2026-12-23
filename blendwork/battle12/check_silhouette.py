@@ -54,7 +54,11 @@ def verify(root, motion, source, bands):
             # The retired six tubes provide vertex-color references only.
             pool=np.concatenate([arm['ids'+str(k)] for k in (1408,1245,1075,2513,2659,3113)])
             # kalla_fans.py put the CD_007 leaves back and dropped the two stems.
-            fanned=not set(src)&set(pool)
+            # kalla_vinetops.py reuses their ids for the new vine ends, which its own motion check covers.
+            tops=json.loads((Path(__file__).resolve().parent/'kalla_vinetops.json').read_text())['src']
+            grown=np.isin(src,tops)
+            fanned=not set(src)&set(pool) or grown.sum()==len(tops)
+            if fanned:f=f[~grown[f[:,0]]]
             assert fanned or set(src)&set(pool)==set(pool[:132])
             vines=[]
             for first in () if fanned else (0,66):
