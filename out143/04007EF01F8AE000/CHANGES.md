@@ -16033,7 +16033,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Script: blendwork/battle12/kalla_fans.py (data, apply, check), after kalla_openback.py. Its check step confirmed that nothing else in the scene changed. Renders: blendwork/battle12/review-2026-12-23.
 - In 74 of the 220 sampled poses, the leaves sink at most 6 mm into her skin (0.7 in the idle loop). The tip of the right collar scroll sinks up to 19 mm into the shoulder in the idle loop and 27 in the bow attacks. With the original’s own weights the scroll figures are the same, so they were not changed. In all 220 poses the leaves touch the dress in 3, all in AttackSC. They touched nothing before, because they had been fitted for that.
 - check_back.py and check_silhouette.py now compare the scrolls and leaves with CD_007 instead of the refitted joints. check_summer.py leaves the restored pieces out. check_waist.py and check_braid_tips.py pass unchanged.
-- Backup: deliver195/native12/kalla-fans/before. No IPS change, so no Set up. Not installed yet. Untested in game: the leaves in idle and the bow attacks, her hair over them, and the new colours under battle light.
+- Backup: deliver195/native12/kalla-fans/before. No IPS change, so no Set up. Installed 2026-12-23 (details in the back heart entry). Untested in game: the leaves in idle and the bow attacks, her hair over them, and the new colours under battle light.
 
 ### 2026-12-23 • Native 1.2 WIP • Kalla’s arm vines grow into the shoulder leaves
 
@@ -16041,12 +16041,13 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - CD_x07 only. One new piece per arm, 416 vertices and 824 triangles in all (45,707 in the outfit). It starts inside the CD_007 vine where that thins out, covers the old tip at the vine’s full thickness, winds on up the back of the arm for 89 mm and ends in the underside of the lowest leaf. The leaves, scrolls and CD_007 vines keep every vertex. No texture change.
 - Script: blendwork/battle12/kalla_vinetops.py (data, apply, check, motion), after kalla_fans.py. Its check step confirmed that only the new pieces were added.
 - In 220 poses both ends stay in the leaves in every pose. The new pieces sink up to 2.6 mm into the skin at rest and 4.6 in the poses, over the old tip, which itself lies up to 2 mm in the skin at rest. They touch the dress in 2 poses (AttackS1) and the leaf garlands in 2 (AttackSC_144 and 198).
-- check_silhouette.py and check_summer.py leave the new pieces out. check_waist.py, check_back.py, check_braid_tips.py and prepare.py passed. check_summer.py passed on the mesh; its texture comparison needs the PC’s texture encoder.
-- Backup: Kalla.blend at commit afcda92a, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Not installed yet. Untested in game.
+- check_silhouette.py and check_summer.py leave the new pieces out. check_waist.py, check_back.py, check_braid_tips.py and prepare.py passed. check_summer.py passed on the mesh; its texture comparison passed on the PC.
+- Backup: Kalla.blend at commit afcda92a, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Installed 2026-12-23 (details in the back heart entry). Untested in game.
 
 ### 2026-12-23 • Native 1.2 WIP • Kalla’s back heart matches her waist heart
 
 - Owner request: the gold heart on the back collar must match the colour of the front heart below her waist. It goes in together with the two entries above.
 - CD_x07 only. Both hearts are the same CD_007 piece. The 38 vertices of the back heart now use the waist heart’s patch of Kalla_Base, so it shows the same pink and white inlay in gold, with the same normal and material maps. Only those UVs change. No position, weight or texel does.
-- Script: blendwork/battle12/kalla_backheart.py (apply, check), after kalla_vinetops.py. Its check step confirmed that nothing else changed. check_summer.py expects the moved UVs, and its mesh part passed. The other checks and the build have not run on this version yet.
-- Backup: Kalla.blend at commit 39950707, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Not installed yet. Untested in game.
+- Script: blendwork/battle12/kalla_backheart.py (apply, check), after kalla_vinetops.py. Its check step confirmed that nothing else changed. check_summer.py expects the moved UVs, and its mesh part passed.
+- Backup: Kalla.blend at commit 39950707, deliver195/native12/kalla-fans/before for the installed build. No IPS change, so no Set up. Untested in game.
+- Installed 2026-12-23, all three Kalla entries together: stage battle12-preview-85_k2f3i on credna-chain-h6jvi1fy, from commit 52c919e6. manifest.csv sha256 407f766e…, CD_x07.bfres.zst c92e38ff…. Only CHANGES.md and CD_x07 changed. On the PC every Kalla check, check_summer.py in full and test_battle.py passed before the install; audit_live.py and check_recruits.py passed after it, and all 1,769 live files match the manifest. The replaced files are in the stage’s before-update-sbkelk9g folder and in kalla-fans/before-credna. deliver195/Tinkys FW Overhaul 1.2 WIP.zip replaced (9dcc35d6…). This line is not in the installed CHANGES.md.
