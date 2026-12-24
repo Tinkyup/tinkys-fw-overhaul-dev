@@ -143,11 +143,22 @@ def mesh(skin,sd,v,a,F):
             if rest:new+=off;new.append((nb+z,rest))
             else:new.append((c,P))
         out=new
-    pts={};faces=[]
+    # where a corner of one piece lies on the edge of its neighbour the neighbour gets it too: else the seam opens when the leg bends
+    at_={(round(x[0],5),round(x[1],3)):x for _,P in out for x in P};K=np.array(list(at_));A=list(at_.values());E=np.array([[(P[k][0],P[k][1]*.006),(P[(k+1)%len(P)][0],P[(k+1)%len(P)][1]*.006)] for _,P in out for k in range(len(P))]);K=K*[1,.006];n_=0;full=[]
+    for c,P in out:
+        Q=[]
+        for x in P:
+            p,q=E[n_];n_+=1;d=q-p;l=np.hypot(*d);Q.append(x)
+            if l>1e-6:t=(K-p)@d/l;h=np.flatnonzero((np.abs((K[:,0]-p[0])*d[1]-(K[:,1]-p[1])*d[0])/l<2e-5)&(t>1e-4)&(t<l-1e-4));Q+=[A[i] for i in h[np.argsort(t[h])]]
+        full.append((c,Q))
+    out=full;pts={};faces=[]
     for c,P in out:
         k=[pts.setdefault((round(x[0],5),round(x[1],3),int(c)),(len(pts),x)) for x in P];k=[x[0] for x in k]
-        for i in range(1,len(k)-1):
-            t=(k[0],k[i],k[i+1])
+        xy={i:(x[0],x[1]*.006) for i,x in zip(k,P)};k=[i for n,i in enumerate(k) if i!=k[n-1]]
+        while len(k)>2:   # the smallest real corner goes first
+            B=[abs((xy[k[n]][0]-xy[k[n-1]][0])*(xy[k[(n+1)%len(k)]][1]-xy[k[n-1]][1])-(xy[k[n]][1]-xy[k[n-1]][1])*(xy[k[(n+1)%len(k)]][0]-xy[k[n-1]][0])) for n in range(len(k))];r=[n for n in range(len(k)) if B[n]>1e-7]
+            if not r:break
+            n=min(r,key=lambda n:B[n]);t=(k[n-1],k[n],k[(n+1)%len(k)]);k.pop(n)
             if len(set(t))==3:faces.append(t)
     m=max(len(x[2]) for _,x in pts.values());m=max(m,2);I=np.zeros((len(pts),m),int);W=np.zeros((len(pts),m));c=np.zeros(len(pts),int);pv=np.zeros((len(pts),2))
     for (_,_,c_),(n,x) in pts.items():

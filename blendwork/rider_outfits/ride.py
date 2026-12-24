@@ -344,17 +344,22 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
     up_=(y1>crotch[0]-.06)&~In;r_=np.hypot(W[:,0],W[:,2]);an=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]))
     made=[]
     for l in range(max(len(x) for x in don.values())):
-        best=None
+        best=None;cand=[]
         for m,lf in don.items():
             if l>=len(lf):continue
             _,nv,L=e.S[m];f=lf[l];nz=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2]);f=f[nz];k=e.kept(m,l)[nz];use=np.zeros(nv,bool);use[f[k]]=True;end=L[l+1][2] if l+1<len(L) else nv;free=np.arange(L[l][2],end);free=free[~use[free]];room=len(lf[l])-int(k.sum())
-            if best is None or min(room,2*len(free))>best[0]:best=(min(room,2*len(free)),m,free,room)
-        _,n,free,room=best;q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0])
+            cand.append((min(room,2*len(free)),m,free,room))
+        cand.sort(key=lambda x:-x[0]);_,n,free,room=cand[0];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0])
         if sk:   # with the skirt's own pattern (skin.py)
             sk.hip=((crotch[0]-y0)/(top-y0),(min(crotch[1],top)-y0)/(top-y0)) if (cutat or 1)>.90 else (2,3)
             form=lambda Y,U:shape((Y-y0)/(top-y0),U,flare,pleat)
-            for nu,ny in((48,36),(40,32),(36,28),(32,24),(28,20),(24,16),(20,13),(16,11),(12,8),(8,6),(8,5),(4,4)):   # a row of points at the front, the outside and the back of the leg
-                if 2*(nu+1)*(ny+1)*1.05>len(free) or 4*nu*ny>room:continue
+            area=[np.ptp([c[0] for c in x[1]])*np.ptp([c[1] for c in x[1]]) for x in sk.paint];every=sk.paint;grids=((48,36),(40,32),(36,28),(32,24),(28,20),(24,16),(20,13),(16,11),(12,8),(8,6),(8,5),(4,4));fine_=(6,7,7,8,9)[min(l,4)]
+            # as fine as it fits; where there is little room the smallest panels go first, then the evenness. The two legs may be in two shapes
+            tries=[(g,0) for g in grids[:fine_+1]]+[(g,a) for a in((.8,3,8,30) if every else ()) for g in grids[max(fine_-2,0):fine_+2]]+[(g,a) for g in grids[fine_+1:] for a in((0,.8,3,8,30,170) if every else (0,))]
+            for (nu,ny),amin in tries:   # a row of points at the front, the outside and the back of the leg
+                sk.paint=[x for x,a in zip(every,area) if a>=amin]
+                if amin and len(sk.paint)==sum(a>=amin*.27 for a in area) and amin!=.8:continue
+                if 2*(nu+1)*(ny+1)*1.02>sum(len(x[2]) for x in cand[:2]) or 4*nu*ny>sum(x[3] for x in cand[:2]):continue
                 ys=np.linspace(y0,top,ny+1);cr=int(np.argmin(np.abs(ys-(crotch[0]-.004))));ys[cr]=crotch[0]-.004;Y,U=np.meshgrid(ys,np.arange(nu+1)/nu,indexing='ij');n1=nu+1;tt=smooth(Y,crotch[1],crotch[0])
                 d=bil(G,(Y.ravel()-y0)/(top-y0)*20-.5,U.ravel()*12-.5).reshape(Y.shape)*np.interp(Y,[y0,y0+.05],[.9,1])+gap*np.interp(Y,[y0,y0+.05],[.4,1]);gt=gap+(.045 if utop<=0 else .012 if fit<50 else 0)*smooth(ys,.82,.93)
                 rr=np.interp(Y,*e.radius)-d+form(Y,U);a=2*np.pi*U;cx,cz=[np.interp(Y,X_[:,1],X_[:,i]) for i in(0,2)];c=-np.cos(a);fl=np.interp(Y,*flat);N=np.stack([np.maximum(cx+rr*np.where(c<0,c*fl,c),.002),Y+(np.interp(U*180,*dip)*np.clip(1-(Y-y0)/.3,0,1) if dip else 0),cz+rr*np.sin(a)],-1);Z=np.zeros_like(N);ang=U*180
@@ -383,16 +388,21 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
                     nn[mid,0]=0   # the two halves meet in the middle, in front and behind, above the crotch
                     nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-12);(I_,t_),c_,uv_,F_=skin_mesh(sk,sd,(yy-y0)/(top-y0),uu*180,T_[k]);mix=lambda M:(M[I_]*t_[...,None]).sum(1)
                     sides.append((mix(Pn),mix(nn),uv_,F_,I_,t_));tot+=len(I_)
-                if tot<=len(free) and sum(len(x[3]) for x in sides)<=room:break
-            else:print(n,'level',l,'no room for the trousers below:',len(free),'vertices',room,'faces');continue
-            o=0;F=[];ot=[]
+                fits=lambda x,c:len(x[0])<=len(c[2]) and len(x[3])<=c[3]
+                if tot<=len(free) and sum(len(x[3]) for x in sides)<=room:into=[cand[0],cand[0]];break
+                if len(cand)>1 and fits(sides[0],cand[0]) and fits(sides[1],cand[1]):into=[cand[0],cand[1]];break
+                if len(cand)>1 and fits(sides[1],cand[0]) and fits(sides[0],cand[1]):into=[cand[1],cand[0]];break
+            else:sk.paint=every;print(n,'level',l,'no room for the trousers below:',len(free),'vertices',room,'faces');continue
+            sk.paint=every;o=0;F=[];ot=[]
             for s_,(p_,nn,uv_,F_,I_,t_) in enumerate(sides):
-                w=free[o:o+len(p_)];o+=len(p_);ot.append(w);ctr=p_-np.stack([np.sign(p_[:,0])*np.interp(p_[:,1],X_[:,1],X_[:,0]),p_[:,1],np.interp(p_[:,1],X_[:,1],X_[:,2])],1);m=p_[:,1]<crotch[0]-.05;sg=np.sign(np.median((nn*ctr).sum(1)[m])) or 1;q['P'][w]=p_;q['uv'][w]=np.clip(uv_,0,1);q['newn'].update(zip(w.tolist(),nn*sg));F.append(w[F_] if sg>0 else w[F_][:,::-1])
+                if s_ and into[1] is not into[0]:o=0
+                _,n,free,room=into[s_];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0]);w=free[o:o+len(p_)];o+=len(p_);ot.append((n,q,own,w));ctr=p_-np.stack([np.sign(p_[:,0])*np.interp(p_[:,1],X_[:,1],X_[:,0]),p_[:,1],np.interp(p_[:,1],X_[:,1],X_[:,2])],1);m=p_[:,1]<crotch[0]-.05;sg=np.sign(np.median((nn*ctr).sum(1)[m])) or 1;q['P'][w]=p_;q['uv'][w]=np.clip(uv_,0,1);q['newn'].update(zip(w.tolist(),nn*sg));F.append(w[F_] if sg>0 else w[F_][:,::-1])
                 yy=p_[:,1];hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if lo<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
                 if 'Jnt_%s_Leg2'%E1 in e.pal:ww['Jnt_%s_Leg2'%E1]=(1-hi)*dn
                 o_=next(j for j in('Jnt_%s_Leg1Twist'%'RL'[s_],'Jnt_%s_Hip'%'RL'[s_],'Jnt_%s_Leg1'%'RL'[s_]) if j in e.pal);h_=.5*(mid[I_]|(t_<1e-6)).all(1)*ww[nm];ww[nm]=ww[nm]-h_;ww[o_]=h_   # and hang on both legs alike there
                 e.weigh(n,w,ww)
-            F=np.concatenate(F);w=np.concatenate(ot);q['add'][l]=[tuple(x) for x in F]+q['add'].get(l,[]);q.setdefault('newsrc',{}).update({int(x):int(own) for x in w});q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w);q['drop'][w]=9;q['done'][w]=True;made.append((n[7:].split('__')[0],nu,ny,len(w)));continue
+            for (n,q,own,w),f_ in zip(ot,F):q['add'][l]=[tuple(x) for x in f_]+q['add'].get(l,[]);q.setdefault('newsrc',{}).update({int(x):int(own) for x in w});q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w);q['drop'][w]=9;q['done'][w]=True
+            made.append((ot[0][0][7:].split('__')[0]+('' if ot[0][0]==ot[1][0] else '+'+ot[1][0][7:].split('__')[0]),nu,ny,amin,tot));continue
         for nu,ny in((24,20),(20,16),(16,12),(12,9),(10,7),(8,6),(8,5),(6,5),(6,4),(5,4)):
             V=2*(nu*(ny+1)+0);
             if V<=len(free) and 4*nu*ny+4*ny+4<=room:break
