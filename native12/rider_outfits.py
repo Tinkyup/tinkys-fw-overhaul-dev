@@ -1,0 +1,42 @@
+"""Rider versions of outfits, native 1.2 (owner, 2026-12-24: "Most units with skirts and trains or puffy pants need special rider outfit
+adjusted so they don't clip into mount"). Each one is approved by the owner from a picture before it goes in here.
+
+A rider version is a copy of the outfit (blendwork/rider_outfits: recipe CD_xxxy.py, pack.py -> models/) with its own AssetTable row
+[AID, 'デフォルト衣装', JID of a mounted horse class, 'FWT3'] -> 体モデル, like CD_045q. FWT3 = the Part 3 look. On foot, dismounted and on other
+mounts the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
+from tables12 import *
+import re
+
+HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
+# copy: (outfit, unit, extra tokens, classes)
+RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE)}
+TABLE='romfs/GameData/AssetTable.bin'
+MODELS=root/'blendwork/rider_outfits/models'
+def conds(new):
+    src,aid,extra,jids=RIDERS[new]
+    return [[aid,'デフォルト衣装',j,*extra] for j in jids]
+def files():
+    """{path below Mods: bytes}"""
+    return {f'romfs/Character/CD/{n[3:]}/{n}.{e}.zst':(MODELS/f'{n}.{e}.zst').read_bytes() for n in RIDERS for e in ('bfres','matb')}
+def route(raw):
+    """AssetTable with one row per rider version; a table that has them all is returned as it is"""
+    for new in RIDERS:
+        src=IsFile(raw);i,t=sheet(src,0);os_=offsets(src,0);fs=t['fields']
+        assert fs[1][:2]==('体モデル','string')
+        bodies=[cell(src,o,fs[1]) for o in os_]
+        if new in bodies:
+            assert bodies.count(new)==1 and cell(src,os_[bodies.index(new)],fs[0])==conds(new)
+            continue
+        copies=[r for r,b in enumerate(bodies) if b and re.fullmatch(r'CD_\d{3}[qr]',b)]
+        # the template row only sets the body
+        tm=next(r for r in copies if all(cell(src,os_[r],f) in (0,None,[],'',0.0) for f in fs[2:]) and not key(src,os_[r]))
+        f=IsFile(raw);at=copies[-1]+1
+        rows=Merger(f,src).insert_rows(i['name'],None,[os_[tm]],t['rs'],at_index=at)
+        obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows=dict(enumerate(rows));obj.log=[]
+        obj.nested(0,0,conds(new));obj.sptr(0,1,new)
+        out=f.encode();test=IsFile(out);was,now=values(src,0),values(test,0)
+        assert now[:at]+now[at+1:]==was
+        o=offsets(test,0)[at];assert cell(test,o,fs[0])==conds(new) and cell(test,o,fs[1])==new
+        for j in range(1,5):assert values(test,j)==values(src,j)
+        raw=out
+    return raw
