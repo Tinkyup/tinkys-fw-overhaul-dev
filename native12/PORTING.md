@@ -529,3 +529,7 @@ Missed check: the message merge compared texts only, so 2,091 lines per language
 - In keyed tables a row of a _P0/_P1/_P2 file replaces the main table's row with the same key (0x68AC1C, 0x68AD54). An edit to the main row then does nothing. audit_port.py lists these as "hidden by overlay". Charger's `SID_[e]突撃体勢[効果]` (overhaul +15, game P0 +10, already so on 131072) is fixed by charger.py after the owner's approval. Left: the expression of four FacilityScene reactions (the game's own 1.2 rows are used).
 - Checked and meant that way: the seven spell and seven support rows (native P2 supplies them), the 223 preview rows, the retired preview aliases and layouts, Anna's condition in Hub_000 (the mod's weekday sellers stand at the Summit after joining), and the native Anna join check.
 - The loader was read in the 131072 code, not traced again in 1.2.
+
+## 2026-12-24: level 99 test of the level-up quotes
+
+levelup_quote.py finds the one `cmp wN,#0x62` + `b.hi` after the 0x177ace8 cap site in the level-up screen and sends it through CAP. It stops if there isn't exactly one. A level test that compares with 98 (`#0x62`) is easy to miss: search for both `#0x62` and `#0x63` when looking for level cap sites. Not tested in game.
