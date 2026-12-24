@@ -59,7 +59,9 @@ def main():
             import bfresw as B
             def rest(x):
                 _,o,n=B.bfres_bntx(x);return sha(x[:o]+x[o+n:])
-            models.append((folder,rel,three(a,b,c,d),'geometry same as 1.2' if rest(b)==rest(d) else 'geometry differs from 1.2'))
+            try:geo='geometry same as 1.2' if rest(b)==rest(d) else 'geometry differs from 1.2'
+            except AssertionError:geo='textures not separable, whole file '+('same as 1.2' if b==d else 'differs from 1.2')
+            models.append((folder,rel,three(a,b,c,d),geo))
     save('members.csv','Folder Path Member State',layouts);tally(layouts,3)
     save('scripts.csv','Folder Path State',scripts);tally(scripts,1,2)
     save('models.csv','Folder Path State Geometry',models);tally(models,2,3)
