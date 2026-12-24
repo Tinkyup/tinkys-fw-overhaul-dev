@@ -91,6 +91,23 @@ class Edit:
         q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
     def hide(s,n,v):
         q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
+    def tuck(s,n,v,over,gap=.012,low=.45,reach=.09):
+        """cloth v stays under the cloth over where that lies on it: at least gap inside it, and with the weights it has there, so that no pose
+        brings v through. Looks along rays from the leg's axis; only above the height low and where v is at most reach outside over"""
+        q=s.sh[n];P=q['P'];L1,L2=[s.X['Jnt_L_'+e] for e in('Leg1','Leg2')]
+        def polar(p,sd):
+            cx,cz=[np.interp(p[:,1],[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)];x=p[:,0]*sd-cx;z=p[:,2]-cz;return np.hypot(x,z),np.degrees(np.arctan2(x,z))%360
+        f=q['F'][np.isin(q['F'],over).all(1)&s.keep(q,q['F'])];u=np.stack(np.meshgrid(*[np.arange(13)/12]*2),-1).reshape(-1,2);u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
+        S_=np.einsum('ij,fjk->fik',u,P[f]).reshape(-1,3);near=f[:,None,:].repeat(len(u),1).reshape(-1,3)[np.arange(len(S_)),np.tile(u.argmax(1),len(f))];n_=0
+        for sd in(1,-1):
+            k=S_[:,0]*sd>-.01;R,A=polar(S_[k],sd);j=near[k];iy=(S_[k,1]*100).round().astype(int);ia=(A/5).astype(int)%72;G=np.full((160,72),9.);G[:]=9;J=np.zeros((160,72),int)
+            o=np.argsort(-R);G[iy[o],ia[o]]=R[o];J[iy[o],ia[o]]=j[o]
+            w=v[(P[v,0]*sd>=0)&(P[v,1]>low)];r,a=polar(P[w],sd);wy=(P[w,1]*100).round().astype(int);wa=(a/5).astype(int)%72
+            C=np.stack([G[wy+dy,(wa+da)%72] for dy in(-1,0,1) for da in(-1,0,1)],1);b=C.argmin(1);m=C.min(1)-gap;h=(G[wy,wa]<9)&(r>m-.004)&(r<m+reach)
+            w,r,m,b,wy,wa=[x[h] for x in(w,r,m,b,wy,wa)];jj=J[wy+b//3-1,(wa+b%3-1)%72];m=np.minimum(np.maximum(m,.03),r)
+            cx,cz=[np.interp(P[w,1],[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)];g=m/np.maximum(r,1e-6);P[w,0]=sd*(cx+(P[w,0]*sd-cx)*g);P[w,2]=cz+(P[w,2]-cz)*g
+            q['W'][w]=q['W'][jj];q['I'][w]=q['I'][jj];q['done'][w]=True;n_+=len(w)
+        return n_
     def shadow(s,n):
         """the shadow mesh goes with the nearest vertex of shape n"""
         from scipy.spatial import cKDTree
