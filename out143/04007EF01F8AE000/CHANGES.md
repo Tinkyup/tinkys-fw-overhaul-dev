@@ -16479,3 +16479,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Hidden in the horse or armour, five classes: 14.8% before, 2.9% after (offline cloth model).
 - native12/rider_outfits.py: row [AID_スミルノス, own outfit, horse class mounted or dismounted, !FWALT, not hub / dungeon / scene / theatre] -> CD_z05. The alternate look CD_005x has no rider version yet and stays as it is. The outfit button is not touched: its steps come from fixed lists in the code.
 - No cape, so mount_capes_table.py does not name it. Test: native12/test_rider_outfits.py, 480 cases on both tables. Goes in together with the three sections above. Not tested in game.
+
+## Installed: Smyrnos's rider outfit and the Bonaventure fixes (2026-12-24)
+- Stage riders-qdo75bd9 (commit 554c6187) on riders-5pkv90ba, manifest sha256 f2d39fcd50aa5d6531eec8d0084c251cb98e957026006d54d9be537be1c46b4b. Covers the five sections above, from "Rider outfits only while mounted" to "Rider outfits: Smyrnos". Live files changed: AssetTable.bin, CD_042q.bfres.zst, README.md and CHANGES.md; new: CD_z05.bfres.zst and .matb.zst. No IPS change, so no Set up. Backup: before-update-9_ru_86b in the stage folder.
+- test_battle.py failed first: changing Bonaventure's existing row left 1,056 bytes of its old data in AssetTable.bin (same values, other bytes). The table was rebuilt with route() from stage capes-v9o2jgjs, the one before the first rider outfit, and then matched. stage_rider_outfits.py now does this itself when given that stage as its second argument.
+- All 20 README tests, check_recruits.py and audit_live.py passed (1,775 files, 35 modules, 34,720 records). WIP zip sha256 4acb8bdea2c26ad41d4253f10cab6c0b0b7ae7b222ab0aaf060785be3e124b1e; it also replaced the Dec 23 one in deliver195 (kept in riders2-pc-before). Not tested in game.
+- The installed CHANGES.md was written before the install, so its sections still say "Not installed yet".

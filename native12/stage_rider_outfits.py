@@ -1,16 +1,22 @@
 """Stage the rider outfits (rider_outfits.py) on a copy of the latest stage, the way stage_encelite.py does it (new folder
 riders-*): AssetTable.bin gets their rows, Character/CD their models; every other RomFS file stays as it is. Run relocate.py
 afterwards (mount_capes_table.py also names the copies, so the Mods IPS changes), then the tests (test_rider_outfits.py),
-package.py, update.py, setup_live.py. argv: expected latest stage name."""
+package.py, update.py, setup_live.py. argv: expected latest stage name [stage before the first rider outfit, capes-v9o2jgjs].
+With the second one the table is built from that stage's AssetTable: changing a row that is already there leaves its old data in the file,
+and test_battle.py compares the bytes. It must hold the same values as the latest stage's table with the same rows."""
 import shutil
 from stage_encelite import stage
 from rider_outfits import *
-def main(expect):
+def same(a,b):
+    a,b=IsFile(a),IsFile(b);return all(values(a,j)==values(b,j) for j in range(5))
+def main(expect,clean=None):
     prior=work/expect
     with (work/'romfs.csv').open(encoding='utf-8-sig') as f:rows=list(csv.reader(f))
     hit,=[r for r in rows[1:] if r[:2]==['Mods',TABLE]]
     old=(prior/'Mods'/TABLE).read_bytes();assert hit[-1]==sha(decode(old))
     table=route(old)
+    if clean:
+        fresh=route((work/clean/'Mods'/TABLE).read_bytes());assert same(fresh,table),'the table changed since '+clean;table=fresh
     stage(expect,'riders-')
     new=work/(work/'latest.txt').read_text().strip()
     put={TABLE:table,**files()}
@@ -30,4 +36,4 @@ def main(expect):
     with (new/'preview-romfs.csv').open('w',encoding='utf-8-sig',newline='') as f:csv.writer(f).writerows(rows)
     shutil.copy2(new/'preview-romfs.csv',work/'romfs.csv')
     print('Changed',sorted(differ),flush=True)
-if __name__=='__main__':main(sys.argv[1])
+if __name__=='__main__':main(*sys.argv[1:])
