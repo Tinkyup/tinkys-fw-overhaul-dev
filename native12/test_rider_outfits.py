@@ -22,7 +22,8 @@ for new,(src,aid,extra,jids) in RIDERS.items():
         for sex in ('男','女'):
             assert body({aid,'デフォルト衣装',j,sex,*extra})==new,(new,j);n+=1
             assert body({aid,j,sex,*extra})!=new and body({'AID_ダヤン','デフォルト衣装',j,sex,*extra})!=new
-            if extra:assert body({aid,'デフォルト衣装',j,sex})!=new
+            for x in extra:   # the unit's other looks keep their own outfit
+                other=({aid,'デフォルト衣装',j,sex}|{y for y in extra if y[0]!='!'})^{x.lstrip('!')};assert body(other)!=new,(new,x)
         for place in ('拠点','ダンジョン','デモ','劇場'):
             for sex in ('男','女'):
                 w=body({aid,'デフォルト衣装',j,sex,place,*extra});assert w!=new and (w is None or w[:6]==src[:6] or place=='ダンジョン'),(j,place,w);n+=1

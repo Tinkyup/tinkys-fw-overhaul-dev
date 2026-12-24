@@ -2,14 +2,15 @@
 adjusted so they don't clip into mount"). Each one is approved by the owner from a picture before it goes in here.
 
 A rider version is a copy of the outfit (blendwork/rider_outfits: recipe CD_xxxy.py, pack.py -> models/) with its own AssetTable row
-[AID, 'デフォルト衣装', JID of a horse class, mounted or dismounted, 'FWT3', FOOT] -> 体モデル, like CD_045q. FWT3 = the Part 3 look. A unit that dismounts in battle
+[AID, 'デフォルト衣装', JID of a horse class, mounted or dismounted, 'FWT3', FOOT] -> 体モデル, like CD_045q. FWT3 = the Part 3 look, !FWALT = not the alternate look. A unit that dismounts in battle
 keeps the rider version, as the class outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
 from tables12 import *
 import re
 
 HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
 # copy: (outfit, unit, extra tokens, classes)
-RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE)}
+RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE),
+        'CD_z05':('CD_005','AID_スミルノス',['!FWALT'],HORSE)}   # z = copy of an outfit without a letter, like CD_z18
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 TABLE='romfs/GameData/AssetTable.bin'
@@ -36,7 +37,7 @@ def route(raw):
             assert cell(test,offsets(test,0)[at],fs[0])==conds(new)
             for j in range(1,5):assert values(test,j)==values(src,j)
             continue
-        copies=[r for r,b in enumerate(bodies) if b and re.fullmatch(r'CD_\d{3}[qr]',b)]
+        copies=[r for r,b in enumerate(bodies) if b and re.fullmatch(r'CD_(\d{3}[qr]|z\d\d)',b)]
         # the template row only sets the body
         tm=next(r for r in copies if all(cell(src,os_[r],f) in (0,None,[],'',0.0) for f in fs[2:]) and not key(src,os_[r]))
         f=IsFile(raw);at=copies[-1]+1
