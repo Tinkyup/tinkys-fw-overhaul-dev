@@ -16414,3 +16414,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Cause: the level-up screen (131072 0x177ac40) plays the single "great" line when the level is 99 or more (0x177af4c, cmp w20,#0x62), or when a stat sits at its cap. With the No Level Cap boon every unit past 98, the game's own units too, said that one line at every level. The 175 level cap sites of level_cap_code.py missed this one
 - Fix: native12/levelup_quote.py makes the test ask for the level cap (255 with the boon ON, else 99). Above 99 the game's normal choice applies again: one of three lines at random, or the poor line when at most two stats rose. A unit with a stat at its cap still says the great line, as in the game
 - Only the 1.2 build. Test: native12/test_levelup_quote.py. Stage: native12/stage_quotes.py. Code change, needs Set up. Not installed yet, not tested in game.
+
+## Installed: encounter upgrades, match after a rewind, level-up quotes (2026-12-24)
+- Stage rewind-3tuewpbl (commit b5daab75, on encelite-wqmvmtp8, which was never installed itself), manifest sha256 9b2c6316e14e84392993f7b12504386b9dbab212c73b939f0d5e5763cbbcddd4. Live files changed: the Mods IPS (376 words added, 0 changed or removed), README.md and CHANGES.md. Backup: before-update-4q5ruiq2 in the stage folder.
+- All 18 README tests, Set up, check_recruits.py and audit_live.py passed (35 modules, 34,353 records, 1,771 files). WIP zip sha256 94e3312e7030ff01d49a97c9f46a92aee76e1a6c24a109604c28ba212c1ef083. Not tested in game.
