@@ -1,0 +1,750 @@
+[
+ {
+  "file": "DB_01.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_01_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_01_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_02.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_02_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_02_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_03.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_03_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_03_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_04.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_04_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_04_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_05.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_05_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_05_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_07.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_07_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ弓兵隊"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_07_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_08.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_08_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_08_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "DB_09.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_09_ツワモノ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_DB_09_ツワモノ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC00_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Dragon",
+    "idx": 0,
+    "pid": "PID_SC00_06_ダグザ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_07.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_07_ブレザ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_07_ディートリヒ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_07_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_07_ブレザ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 26,
+    "pid": "PID_SC00_07_ディートリヒ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_07_ディートリヒ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E01_02",
+    "idx": 0,
+    "pid": "PID_SC00_07_ディートリヒ替",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E01_02",
+    "idx": 0,
+    "pid": "PID_SC00_07_ディートリヒ替",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC00_08.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_08_ベルトラン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_09.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_09_タリムーン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_突撃攪乱兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_09_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 13,
+    "pid": "PID_SC00_09_バーン・バーン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 13,
+    "pid": "PID_SC00_09_バーン・バーン",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 24,
+    "pid": "PID_SC00_09_ギルキルス",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 24,
+    "pid": "PID_SC00_09_ギルキルス",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 39,
+    "pid": "PID_SC00_09_タリムーン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_突撃攪乱兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 40,
+    "pid": "PID_SC00_09_ウーシュラ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 40,
+    "pid": "PID_SC00_09_ウーシュラ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_09_タリムーン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_突撃攪乱兵団"
+   },
+   {
+    "group": "E02",
+    "idx": 0,
+    "pid": "PID_SC00_09_ウーシュラ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E02",
+    "idx": 0,
+    "pid": "PID_SC00_09_ウーシュラ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "E02_02",
+    "idx": 0,
+    "pid": "PID_SC00_09_ウーシュラ替",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E02_02",
+    "idx": 0,
+    "pid": "PID_SC00_09_ウーシュラ替",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC00_10.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_10_セオドラ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_10_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 28,
+    "pid": "PID_SC00_10_セオドラ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_10_セオドラ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_11.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 7,
+    "pid": "PID_SC00_11_ハリソン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_11_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_11_ヒョウシ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_11_ヒョウシ",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 7,
+    "pid": "PID_SC00_11_ハリソン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_12.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_12_コーエン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 28,
+    "pid": "PID_SC00_12_マリア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 39,
+    "pid": "PID_SC00_12_レヒネル",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_12_レダ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_12_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC00_12_コーエン",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 28,
+    "pid": "PID_SC00_12_マリア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 39,
+    "pid": "PID_SC00_12_レヒネル",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 65,
+    "pid": "PID_SC00_12_レダ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_12_レダ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "E01_02",
+    "idx": 0,
+    "pid": "PID_SC00_12_レダ替",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "E01_02",
+    "idx": 0,
+    "pid": "PID_SC00_12_レダ替",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   }
+  ]
+ },
+ {
+  "file": "SC00_13.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_13_アナトリア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_炎魔法兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_13_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 31,
+    "pid": "PID_SC00_13_アナトリア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_炎魔法兵団"
+   },
+   {
+    "group": "E01",
+    "idx": 0,
+    "pid": "PID_SC00_13_アナトリア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_炎魔法兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC00_14.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy_E01",
+    "idx": 0,
+    "pid": "PID_SC00_14_ライラー人",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_雷魔法兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC11_13_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_13_ボス",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_13_ボス",
+    "field": "攻撃",
+    "old": "AI_AT_ArtsAttack",
+    "new": "AI_AT_GambitAttackToArtsAttackEach"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC11_13_ボス",
+    "field": "攻撃引数",
+    "old": "2",
+    "new": "1"
+   }
+  ]
+ },
+ {
+  "file": "SC11_14.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC11_14_カストール",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC11_14_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 3,
+    "pid": "PID_SC11_14_カストール",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_ダグザ突撃兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC12_03.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "増援1",
+    "idx": 0,
+    "pid": "PID_SC12_03_アナトリア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_炎魔法兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC14_03.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_03_オリンピア",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_炎魔法兵団"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_03_オリンピア",
+    "field": "攻撃",
+    "old": "AI_AT_Attack",
+    "new": "AI_AT_GambitAttack"
+   },
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC14_03_オリンピア",
+    "field": "攻撃引数",
+    "old": null,
+    "new": "1"
+   }
+  ]
+ },
+ {
+  "file": "SC30_06.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC30_06_ダグザ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ },
+ {
+  "file": "SC30_06_Display.bin",
+  "new_file": false,
+  "changes": [
+   {
+    "group": "Enemy",
+    "idx": 0,
+    "pid": "PID_SC30_06_ダグザ",
+    "field": "軍団兵",
+    "old": null,
+    "new": "LID_乱闘兵団"
+   }
+  ]
+ }
+]

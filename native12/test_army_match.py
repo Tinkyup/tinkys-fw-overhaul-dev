@@ -1,9 +1,10 @@
 """Run the turn 1 stat match (p1rec/army_match_code.py) from the built Mods IPS on made-up units: monsters and other enemies
 at 90% of the deployed army's average, named enemies and guests at 100% (owner, 2026-12-23: "Up the percentage to 90%"),
-and Eshmel in that average like every deployed roster unit.
+and Eshmel in that average like every deployed roster unit. Then charm_match.py: Charm of enemies with a battalion by the
+same rule, on the map and in a command battle, and nobody else's Charm changed.
 
 Real code: the phase start hook, the army average, the match of each unit; persons are the stage's own Person.bin rows. Mocked:
-the Elite Enemies gate, the stat getter, the growth rates."""
+the Elite Enemies gate, the stat getter, the growth rates, the unit lookup of a command battle."""
 from common import *
 import numpy as np
 sys.path[:0]=[str(root/'p1rec'),str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packages')]
@@ -30,7 +31,7 @@ put=lambda i,v:u.reg_write(UC_ARM64_REG_X29 if i==29 else UC_ARM64_REG_X0+i,v)
 Q=lambda a,v:u.mem_write(a,struct.pack('<Q',v))
 P=Table((stage/'Mods/romfs/GameData/Person.bin').read_bytes());row=P.rows('個人')
 TURN,POOL,MAP,CLASS,UNITS,PERSONS=0x3000000,0x3001000,0x3010000,0x30b0000,0x3100000,0x3200000;SP=0x33f0000
-GROWTH=[0,40,30,40,40,30,40,30,0];stats={}
+GROWTH=[0,40,30,40,40,30,40,30,40];stats={}
 def back(v):put(0,v&0xffffffff);u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
 def hook(u,pc,size,_):
     if pc==label['E']:back(1)
@@ -49,10 +50,11 @@ def battle(army,foes,guests=(),turn=1):
     u.mem_write(CLASS+0x31,b'\0');u.mem_write(CLASS+0x131,b'\3');stats.clear();n=0;out=[]
     for head,units in ((0x87be0,list(army)+list(guests)),(0x87bf8,foes),(0x87c10,())):
         chain=[]
-        for pid,monster,own,gear in units:
+        for pid,monster,own,gear,*lead in units:
             a,p=UNITS+0x800*n,PERSONS+0x400*n;n+=1
             u.mem_write(a,bytes(0x800));u.mem_write(p,bytes(P.K.data[row[pid]:row[pid]+0x300]))
             Q(a+0x188,p);Q(a+0x190,CLASS if monster else CLASS+0x100);u.mem_write(a+0x1ec,struct.pack('<h',own[0]+gear[0]))
+            u.mem_write(a+0x798,bytes([lead[0] if lead else 0]));u.mem_write(a+0x270,bytes([lead[1] if lead else 0]))
             stats[a]=(own,gear);chain.append(a)
         Q(MAP+head,chain[0] if chain else 0)
         for a,b in zip(chain,chain[1:]+[0]):Q(a+0x1b0,b)
@@ -62,7 +64,11 @@ def battle(army,foes,guests=(),turn=1):
     assert u.reg_read(UC_ARM64_REG_PC)==SITE+4 and u.reg_read(UC_ARM64_REG_SP)==SP and [reg(i) for i in range(19,30)]==keep
     return out
 def unit(pid,sum7,monster=0,hp=100,gear=0):
-    own=[hp]+[sum7//7+(k<sum7%7) for k in range(7)];return pid,monster,own,[0,gear]+[0]*6
+    own=[hp]+[sum7//7+(k<sum7%7) for k in range(7)]+[50];return pid,monster,own,[0,gear]+[0]*7
+def charm(a):return stats[a][0][8]+stats[a][1][8]+struct.unpack('<h',u.mem_read(a+0x1e4,2))[0]
+def leader(x,cha,gear=0,legion=1,boon=0):
+    """the same unit with a Charm, a battalion and the Hard flag that adds the boon's levels"""
+    pid,monster,own,g=x;return pid,monster,own[:8]+[cha],g[:8]+[gear],legion,boon
 cases=0
 def near(a,want):
     global cases;cases+=1;assert abs(total(a)-want)<=4,(total(a),want)
@@ -74,10 +80,48 @@ army=[unit(p,s-5,gear=5) for p,s in (('PID_レダ',677),('PID_カイ',691),('PID
      ('PID_ベルトラン',567),('PID_オルヘル',689),('PID_ディートリヒ',624),('PID_タリムーン',686))]
 eshmel=unit('PID_イシュマール',733)
 for team in (army,[eshmel]+army,army+[eshmel],[eshmel],army[:3]):
-    A=sum(sum(x[2][1:])+sum(x[3][1:]) for x in team)//len(team)
+    A=sum(sum(x[2][1:8])+sum(x[3][1:8]) for x in team)//len(team)
     mine,foes,_=battle(team,[unit(VULTURE,335,1),unit(SOLDIER,500),unit(SOLDIER,900),unit(named,500),unit(VULTURE,1000,1)])
     for a,want in zip(foes,(A*90//100,A*90//100,A*90//100,A,1000)):near(a,want)
-    for a,x in zip(mine,team):assert total(a)==sum(x[2][1:])+sum(x[3][1:]);cases+=1
-both=[sum(sum(x[2][1:])+sum(x[3][1:]) for x in t)//len(t) for t in (army,[eshmel]+army)]
+    for a,x in zip(mine,team):assert total(a)==sum(x[2][1:8])+sum(x[3][1:8]);cases+=1
+both=[sum(sum(x[2][1:8])+sum(x[3][1:8]) for x in t)//len(t) for t in (army,[eshmel]+army)]
 chain=battle(army,[unit(VULTURE,335,1)],turn=2);assert total(chain[1][0])==335;cases+=1
+
+# Charm: the save's ten, average 106 shown (two of them with a Charm bonus from gear)
+CHA=(146,137,77,97,123,96,97,105,108,82);full=[leader(x,c-3*(k<2),3*(k<2),1) for k,(x,c) in enumerate(zip([eshmel]+army,CHA))]
+avg=sum(CHA)//10;OFFSET=next(k for k,o in row.items() if k and not P.K.data[o+0x31]&1 and not P.get('個人',o,'固定成長') and (P.get('個人',o,'相対成長') or 0)>=5 and not struct.unpack_from('<H',P.K.data,o+0x22e)[0])
+extra=P.get('個人',row[OFFSET],'相対成長');W=avg*90//100;trunc=lambda v:int(v*40/100)
+foes=[(leader(unit(SOLDIER,500),30),W),(leader(unit(SOLDIER,500),200),W),(leader(unit(SOLDIER,500),30,6),W),(leader(unit(SOLDIER,500),30,0,0),30),
+      (leader(unit(named,500),30),avg),(leader(unit(named,500),30,0,0),30),(leader(unit(VULTURE,335,1),30),W),(leader(unit(VULTURE,335,1),140),140),
+      (leader(unit(OFFSET,500),30),W+trunc(extra)),(leader(unit(SOLDIER,500),30,0,1,1),W+trunc(5))]   # 5 = the boon's levels with no save loaded
+guest=[leader(unit(SOLDIER,500),30)]
+def cha(a,want):
+    global cases;cases+=1;assert charm(a)==want,(charm(a),want)
+mine,them,_=battle(full,[f for f,_ in foes],guest)
+for a,(f,want) in zip(them,foes):cha(a,want)
+for a,(f,_) in zip(them[:2],foes):near(a,sum(sum(x[2][1:8])+sum(x[3][1:8]) for x in full)//10*90//100)
+for a,c in zip(mine,CHA+(30,)):cha(a,c)
+again=[bytes(u.mem_read(a+0x1e4,2)) for a in them];u.reg_write(UC_ARM64_REG_SP,SP);u.emu_start(SITE,SITE+4,count=2000000)
+assert again==[bytes(u.mem_read(a+0x1e4,2)) for a in them];cases+=1
+# a command battle: party requests, another request type, a request without a unit; the enemy is finished at S3
+S3,=[p for p,w in patch.items() if goes(p,int.from_bytes(w,'little'))==label['S3']]
+REQ,LIST=0x3300000,0x3301000;lookup={}
+def find(u,pc,size,_):back(0) if (q:=struct.unpack('<Q',u.mem_read(reg(0),8))[0]) not in lookup else (put(0,lookup[q]),u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR)))
+u.hook_add(UC_HOOK_CODE,find,begin=0x6ec940,end=0x6ec940)
+for team in (full,full[:3]):
+    for f,want in foes[:6]+[(guest[0],None)]:
+        party,(foe,),_=battle(team,[f],turn=2);Q(0x224a358,0);n=len(party);A=sum(c for c,_ in zip(CHA,team))//n
+        u.mem_write(LIST,bytes(0x58*(n+2)));lookup.clear()
+        for k,a in enumerate(party+[foe,party[0]]):
+            person=struct.unpack('<Q',u.mem_read(a+0x188,8))[0];Q(LIST+0x58*k,person);u.mem_write(LIST+0x58*k+0x4c,bytes([k!=n+1]))
+            u.mem_write(LIST+0x58*k+0x40,struct.pack('<I',int(k==n)));lookup[person]=a
+        u.mem_write(0x2296c28,b'\1');Q(0x2296b98,LIST);Q(0x2296ba0,LIST+0x58*(n+2))
+        u.mem_write(REQ+0x40,struct.pack('<I',1 if want is not None else 0))
+        for i in range(30):put(i,0x5555*(i+1))
+        put(20,foe);put(23,REQ);keep=[reg(i) for i in range(19,30)];u.reg_write(UC_ARM64_REG_SP,SP);u.emu_start(S3,S3+4,count=2000000)
+        assert u.reg_read(UC_ARM64_REG_PC)==S3+4 and u.reg_read(UC_ARM64_REG_SP)==SP and [reg(i) for i in range(19,30)]==keep
+        cha(foe,30 if want is None or not f[4] else A if f[0]==named else A*90//100)
+        T=sum(sum(x[2][1:8])+sum(x[3][1:8]) for x in team)//n
+        if want is not None:near(foe,T if f[0]==named else T*90//100)
 print('Army match:',cases,'cases passed. Autosave 008 average without / with Eshmel',both,', monsters',[v*90//100 for v in both],'( at 80%',[v*80//100 for v in both],')')
+print('Charm: average',avg,', enemy with a battalion',W,', named',avg)

@@ -297,6 +297,8 @@ def main():
     skirmish_relevel.add(composed,reserved,modules,result,extra,mainpath)
     import part3_mix
     part3_mix.add(composed,reserved,modules,extra,mainpath)
+    import charm_match
+    charm_match.add(composed,reserved,modules,result,extra,mainpath,json.loads((root/'p1rec/bak_armymatch/labels.json').read_text()))
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'

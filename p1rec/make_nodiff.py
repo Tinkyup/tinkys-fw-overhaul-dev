@@ -121,7 +121,7 @@ G.save(GD + 'Gmap.bin'); log.append(('Gmap', 'member lists restored', n))
 # Undone newest first; every logged cell goes back to its earlier value (person and current value checked first).
 import json as _json
 _n = 0
-for _log in [_p for _p in ('/home/claude/p1rec/ai_changes4.json',) if os.path.exists(_p)] + ['/home/claude/p1rec/ai_changes3.json', '/home/claude/p1rec/ai_changes2.json', '/home/claude/p1rec/ai_changes.json']:
+for _log in [_p for _p in ('/home/claude/p1rec/ai_changes5.json','/home/claude/p1rec/ai_changes4.json') if os.path.exists(_p)] + ['/home/claude/p1rec/ai_changes3.json', '/home/claude/p1rec/ai_changes2.json', '/home/claude/p1rec/ai_changes.json']:
   for _f in _json.load(open(_log)):
     _p = GD + 'Dispos/' + _f['file']
     if _f['new_file']:

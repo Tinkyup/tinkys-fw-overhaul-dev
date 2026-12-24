@@ -287,6 +287,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Potions:** Generals, Commanders and bosses carry one healing item and drink it at 74% HP or less. It isn't dropped.
 - **Smarter AI:**
   - 119 enemies use the combat art of their weapon, their battalion's gambit or their healing staff.
+  - Every general and commander who fights on foot (the enemies marked with a medal) leads a battalion.
   - Most enemies that wait for you to come in reach also move out from turn 4. Bosses and guards stay.
   - Thief and pegasus-type enemies go for your weakest unit.
 - **Skirmishes** have 10 enemies (base: 4 to 6).
@@ -312,7 +313,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 - The Flame Lords have their Blaze relics from the start, except Dietrich, who gets his from the story.
 
 **Elite Enemies:**
-- **Stats match your team.** At the start of turn 1, every enemy's Str-to-Res total is matched to the average of the units you deployed, gear included, and HP scales with it: 100% of it for named enemies, generals and bosses, 90% for every other enemy, monsters included. Monsters are only ever raised, and the Underworld Pillar is left alone. Map level offsets and the Enemy Level Bonus count on top. Reinforcements, skirmishes, dungeons and command battles are matched too.
+- **Stats match your team.** At the start of turn 1, every enemy's Str-to-Res total is matched to the average of the units you deployed, gear included, and HP scales with it: 100% of it for named enemies, generals and bosses, 90% for every other enemy, monsters included. Monsters are only ever raised, and the Underworld Pillar is left alone. Map level offsets and the Enemy Level Bonus count on top. Reinforcements, skirmishes, dungeons and command battles are matched too. An enemy that leads a battalion also has its Charm matched to your team's average Charm by the same percentages.
 - **Guests match too:** a guest below that average is raised to it, never lowered.
 - **Classes:** at least intermediate from Lv 20, advanced from Lv 35, master from Lv 45. Named characters with their own level list keep their class.
 - **Weapons:** bronze from Lv 5, iron 15, Da Mina 30, silver 40, then silver +1 / +2 / +3 at 50 / 55 / 60. Unique weapons and drops stay.
