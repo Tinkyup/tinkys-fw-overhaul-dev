@@ -9,7 +9,7 @@ def build(out,o=None):
         r=[k for k in range(40) if np.allclose(box(k)[0],lo,atol=.012) and np.allclose(box(k)[1],hi,atol=.012)];assert len(r)==1,r;return np.flatnonzero(pc==r[0])
     under=find_((-.28,.09,-.26),(.28,1.08,.16));over=find_((-.37,.06,-.37),(.37,1.13,.12));tail=find_((-.11,.08,-.40),(.10,.94,-.18))
     e.trousers(n,under,([.09,.97],[.19,.97]),([.19,.23,.30,.50,.70,.86],[.076,.092,.118,.108,.105,.112]),span=(-14,374),split=.93)
-    e.trousers(n,over,([.06,.97],[.43,.97]),([.43,.60,.80,.90],[.150,.142,.132,.118]),span=(60,300),shin=False,hang=.24,out=.03)
+    e.trousers(n,over,([.06,.97],[.62,.97]),([.62,.80,.90],[.130,.128,.118]),span=(60,300),shin=False,hang=.20,out=.015)   # ends well above the knee: lower, a bent knee lifts it into the air (owner, 2026-12-24)
     ap=np.flatnonzero(e.on(n,'Ap_|Apron0|Bd_')>.4);ap=ap[P0[ap,1]<1.0];ap=np.setdiff1d(ap,np.flatnonzero(P0[:,1]>1.04))
     e.swing(n,ap,(0,1.0,.15),(.62,.42,.62),38)
     # the black sash behind goes, with the three tassels on it (on foot a stub of it stands out); its clasp stays on the over-skirt
