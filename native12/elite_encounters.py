@@ -126,13 +126,32 @@ def code(r):
         ('L','Skills'),f"bl @{r['skills']:#x}",'strb w28,[x24,#0x1f2]',*[x for f in REFRESH for x in ('mov x0,x24',f'bl @{f:#x}')],
         *maxhp,'ldrsh w8,[x24,#0x1ec]','cmp w8,#0','b.le {Out}','sub w9,w0,w25','cmp w9,#0','b.le {Out}','add w8,w8,w9','strh w8,[x24,#0x1ec]',
         ('L','Out'),'ldp x27,x28,[sp,#0xa0]','ldp x25,x26,[sp,#0x90]','ldp x23,x24,[sp,#0x80]','ldp x21,x22,[sp,#0x70]','ldp x19,x20,[sp,#0x60]','ldp x29,x30,[sp],#0x1a0','ret']
+def place(items,gap,taken):
+    """growth_hooks.assemble only looks above 0x1100000, where too little is left. This takes the padding of 4 to 7 words between
+    two functions (a return or jump before it, an entry after it) in the 0xf0000 bytes with the most room, anywhere in the code."""
+    import bisect
+    import numpy as np
+    from fwsw import make_gaps2
+    words=np.frombuffer(bytes(gap.mem)[:0x1a40000],'<u4');edge=np.flatnonzero(np.diff((words==0).astype(int),prepend=0,append=0)).reshape(-1,2)
+    free={}
+    for a,e in edge:
+        a,e=int(a),int(e);last=int(words[a-1])
+        if not 4<=e-a<=7 or e%4 or e>=len(words) or words[e]!=0xd503237f:continue
+        if not (last in (0xd65f03c0,0xd65f0fff) or last&0xfc000000==0x14000000 or last&0xfffffc1f==0xd61f0000):continue
+        if not any(4*k in taken for k in range(a,e)):free[4*a]=e-a
+    at=sorted(free);room=[0]
+    for a in at:room.append(room[-1]+free[a]-1)
+    size,start=max((room[bisect.bisect_left(at,a+0xf0000)]-room[k],-k) for k,a in enumerate(at));need=sum(isinstance(x,str) for x in items)
+    print('Elite encounters:',need,'words, room for',size,'from',hex(at[-start]))
+    assert size>need+20
+    G=make_gaps2(gap)(0,0);G.G=at[-start:];G.cap=free
+    return G.assemble(items)
 def add(composed,reserved,modules,extra,path):
-    from growth_hooks import assemble
     gap=composed['gapasm'];main=modules[path]
     check(bytes(gap.mem))
     taken=set(reserved)|{a for words in modules.values() for a in words}
     gap.used=lambda:taken
-    labels,words=assemble(code(routines(main)),gap)
+    labels,words=place(code(routines(main)),gap,taken)
     assert not {BATTLE,DEPLOY}&taken and not set(words)&taken
     words[BATTLE]=gap.b(BATTLE,labels['Battle']);words[DEPLOY]=gap.b(DEPLOY,labels['Deploy'])
     for a,w in words.items():
