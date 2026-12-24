@@ -1,23 +1,41 @@
-"""Pack copy of an approved rider outfit: python3 pack.py CD_042y CD_042q [matb donor, default the source].
-Runs the recipe CD_xxxy.py, renames every string of the model (mount_variant.rename), recomputes the texture keys of the .matb
-and writes models/CD_xxxq.bfres.zst / .matb.zst, which native12/rider_outfits.py puts into the 1.2 stage. The donor may be another renamed copy of
-the same outfit (CD_042r, in this repository): its .matb only differs in name and keys."""
-import importlib,os,struct,sys,zlib
-from rideredit import *
-sys.path.insert(0,REPO+'capework')
+"""Pack the rider outfits: python3 pack.py [CD_042y ...] (default: all of native12/rider_outfits.py).
+Runs the recipe of each outfit (its own CD_xxxy.py, else recipes.py), renames every string of the model (mount_variant.rename) and writes
+deltas/<copy>.bfres.delta = sha256 of the source, sha256 of the copy, the copy as zstd with the source as its dictionary (0.3 MB, not 3.5).
+native12/rider_outfits.py files() makes the models from the game's own files with them, and the .matb with matb() below."""
+import hashlib,importlib,os,re,struct,sys,zlib
+import zstandard
+HERE=os.path.dirname(os.path.abspath(__file__));REPO=os.path.dirname(os.path.dirname(HERE))+'/'
+sys.path[:0]=[HERE,REPO+'capework']
 import mount_variant as mv
-HERE=os.path.dirname(os.path.abspath(__file__))
-raw=lambda p:zstandard.ZstdDecompressor().decompress(open(p,'rb').read(),max_output_size=1<<30)
-def matb(p,old,new):
-    m=raw(p);a,b=old.encode(),new.encode();i=m.index(struct.pack('<I',zlib.crc32(a)));assert i>=4
+RAW=zstandard.DICT_TYPE_RAWCONTENT
+def matb(m,old,new):
+    """the source's .matb with the copy's name and recomputed texture keys"""
+    a,b=old.encode(),new.encode();i=m.index(struct.pack('<I',zlib.crc32(a)));assert i>=4
     mv.LO[old]=struct.unpack_from('<I',m,i-4)[0];mv.SRCNAME[new]=old;x,y=mv.texkey(old),mv.texkey(new)
     n=m.count(x[:4]);k=m.count(x);assert n>=k>=1
     o=m.replace(x[:4],y[:4]).replace(x[4:],y[4:]).replace(a+b'_',b+b'_');assert len(o)==len(m) and o.count(y[:4])==n and o.count(y)==k and a not in o
     return o
-def main(src,new,donor=None):
-    donor=donor or src;tmp='/tmp/%s.rider.zst'%src;importlib.import_module(src).build(tmp);d=bytearray(raw(tmp));os.remove(tmp);n=len(d)
-    mv.rename(d,src.encode(),new.encode());assert len(d)==n and src.encode() not in d
-    out={'bfres':bytes(d),'matb':matb(mpath(donor).replace('.bfres','.matb') if os.path.exists(mpath(donor).replace('.bfres','.matb')) else REPO+'out143/04007EF01F8AE000/Mods/romfs/Character/CD/%s/%s.matb.zst'%(donor[3:],donor),donor,new)}
-    os.makedirs(HERE+'/models',exist_ok=True)
-    for e,b in out.items():open('%s/models/%s.%s.zst'%(HERE,new,e),'wb').write(zstandard.ZstdCompressor(level=19).compress(b));print(new,e,len(b))
-if __name__=='__main__':main(*sys.argv[1:])
+def pack(src,b):
+    d=zstandard.ZstdCompressionDict(src,dict_type=RAW);p=zstandard.ZstdCompressionParameters.from_level(12,window_log=27,enable_ldm=True)
+    return hashlib.sha256(src).digest()+hashlib.sha256(b).digest()+zstandard.ZstdCompressor(dict_data=d,compression_params=p).compress(b)
+def unpack(src,d):
+    assert hashlib.sha256(src).digest()==d[:32],'not the file this rider version was made from'
+    b=zstandard.ZstdDecompressor(dict_data=zstandard.ZstdCompressionDict(src,dict_type=RAW),max_window_size=1<<27).decompress(d[64:],max_output_size=1<<28)
+    assert hashlib.sha256(b).digest()==d[32:64];return b
+def one(a):
+    src,new=a
+    from rideredit import mpath
+    raw=lambda p:zstandard.ZstdDecompressor().decompress(open(p,'rb').read(),max_output_size=1<<30)
+    tmp='/tmp/%s.rider.zst'%src
+    if os.path.exists(f'{HERE}/{src}.py'):importlib.import_module(src).build(tmp)
+    else:
+        import recipes;recipes.build(src,tmp)
+    d=bytearray(raw(tmp));os.remove(tmp);n=len(d);mv.rename(d,src.encode(),new.encode());assert len(d)==n and src.encode() not in d
+    s=raw(mpath(src));p=pack(s,bytes(d));assert unpack(s,p)==d
+    open(f'{HERE}/deltas/{new}.bfres.delta','wb').write(p);return new,len(p)
+if __name__=='__main__':
+    from multiprocessing import Pool
+    t=open(REPO+'native12/rider_outfits.py').read();ns={};exec(re.search(r'NAMES=.*?\nRIDERS=[^\n]*',t,re.S).group(0),ns)
+    todo=[(s,n) for n,(s,_) in ns['RIDERS'].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
+    with Pool(min(4,os.cpu_count())) as p:r=p.map(one,todo,1)
+    print(len(r),'packed,',sum(x[1] for x in r)//1000,'KB')

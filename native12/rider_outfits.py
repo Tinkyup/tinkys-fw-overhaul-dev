@@ -1,59 +1,125 @@
 """Rider versions of outfits, native 1.2 (owner, 2026-12-24: "Most units with skirts and trains or puffy pants need special rider outfit
-adjusted so they don't clip into mount"). Each one is approved by the owner from a picture before it goes in here.
+adjusted so they don't clip into mount"; "why do these not apply to ALL mounted classes? like flying").
 
-A rider version is a copy of the outfit (blendwork/rider_outfits: recipe CD_xxxy.py, pack.py -> models/) with its own AssetTable row
-[AID, 'デフォルト衣装', JID of a horse class, mounted or dismounted, 'FWT3', FOOT] -> 体モデル, like CD_045q. FWT3 = the Part 3 look, !FWALT = not the alternate look. A unit that dismounts in battle
-keeps the rider version, as the class outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
+A rider version is a copy of the outfit (blendwork/rider_outfits: recipes.py or CD_xxxy.py, pack.py -> deltas/, from which files() makes the models) with its own AssetTable rows
+[AID, 'デフォルト衣装', JID of a mounted class, mounted or dismounted, look, FOOT] -> 体モデル, like CD_045q. A unit that dismounts in battle keeps the rider version, as the class
+outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. The rows
+go behind the last row of an outfit copy, because a later matching row wins.
+
+Which units: vanilla Costume.bin bars their own outfit from the mounted classes. The conditions are not written by hand: rows() reads the game's own rows of the outfit
+and takes over the look (FWT3 = Part 3, FWALT = the alternate look) and the parts the game hides (CD_100(-A) in map battles, CD_119(-A) with a sword)."""
 from tables12 import *
 import re
+sys.path.insert(0,str(root/'blendwork/rider_outfits'))
 
 HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
-# copy: (outfit, unit, extra tokens, classes)
-RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE),
-        'CD_z05':('CD_005','AID_スミルノス',['!FWALT'],HORSE),   # z = copy of an outfit without a letter, like CD_z18
-        'CD_z31':('CD_031','AID_ダンテ',['!FWT3'],HORSE),
-        'CD_z00':('CD_100','AID_クレオブロス',[],HORSE)}
-# copy: the parts its outfit hides in map battles; the game's own row there is [AID, 'デフォルト衣装', BMAP / 施設戦闘] -> CD_100(-A)
-MAP={'CD_z00':'(-A)'}
+OTHER=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス 天翼兵 バイヴ・カハ 聖天翼兵 ドラグーン ドラゴンマスター 戦象兵'.split()]   # ostrich, pegasus, wyvern, elephant; nobody sits on the chariot (戦車兵)
+MOUNTED=HORSE+OTHER
+NAMES={'CD_042y':'CD_042q','CD_005':'CD_z05','CD_031':'CD_z31','CD_100':'CD_z00'}   # the first four, installed before the others
+def copy(src):
+    """CD_023y -> CD_023s, CD_024 -> CD_w24, CD_107 -> CD_v07, CD_x04 -> CD_u04: as long as the source, and a name that the cape fix (mount_capes.py) can tell apart"""
+    if src in NAMES:return NAMES[src]
+    n=src[3:]
+    return 'CD_'+(n[:3]+'s' if len(n)==4 else {'0':'w','1':'v','x':'u'}[n[0]]+n[1:])
+UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'005 005x','クレオブロス':'100','コウカ':'107','アスワン':'113','タリムーン':'020 020y','ティアラ':'025 025y','ジュラ':'002',
+    'アナトリア':'024 024y','トロイア':'145','マジーデ':'095','アウロラ':'010 010x','ソフィア':'091 091y','ミュソン':'101','クレール':'006 x06','ミカエラ':'049','オリンピア':'050 050y',
+    'ファビオ':'032','ゲイツ':'030','シロッコ':'047 047y','ザーコネ':'094','ヨーカイ':'087','グラディウス':'119','マーズ':'004 x04','バッカニア':'046','サラン':'052 052y','ヌッツォ':'136',
+    'シモン':'035 035y','ナジャ':'051 051y','カーラ':'007 x07','ディートリヒ':'019y','エスメラルダ':'033y','レダ':'023y','ムウ':'048y','ダイトウ':'053y','ノクチュラ':'090y',
+    'マクシム':'028','フィアナ':'037','ヌディーヌ':'093'}
+RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
+assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
+LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣'}
+COPY=re.compile(r'CD_(\d{3}[qrs]|[zwvu]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
-MODELS=root/'blendwork/rider_outfits/models'
-def conds(new):
-    src,aid,extra,jids=RIDERS[new]
-    return [[aid,'デフォルト衣装',j+d,*extra,*FOOT] for j in jids for d in ('','下馬')]
-def rows():
-    """[(body, conditions)] in the order they stand in the table"""
-    return [e for new in RIDERS for e in [(new,conds(new))]+([(new+MAP[new],[c+[x] for c in conds(new) for x in ('BMAP','施設戦闘')])] if new in MAP else [])]
-def files():
-    """{path below Mods: bytes}"""
-    return {f'romfs/Character/CD/{n[3:]}/{n}.{e}.zst':(MODELS/f'{n}.{e}.zst').read_bytes() for n in RIDERS for e in ('bfres','matb')}
+DELTAS=root/'blendwork/rider_outfits/deltas'
+def matches(c,tokens):
+    return any(a and all((t[1:] not in tokens) if t[0]=='!' else t in tokens for t in a) for a in c)
+def body(T,tokens):
+    """体モデル that a unit with these keys gets from [(conditions, body)]: the last matching row"""
+    b=None
+    for c,m in T:
+        if m and matches(c,tokens):b=m
+    return b
+plain=lambda m:m and re.sub(r' ?\(.*','',m)
+def rules(raw):
+    f=IsFile(raw);fs=sheet(f,0)[1]['fields'];assert fs[1][:2]==('体モデル','string')
+    return [(cell(f,o,fs[0]),cell(f,o,fs[1])) for o in offsets(f,0)]
+def jobs():
+    """the mounted classes with their dismounted keys, as far as Job.bin has them"""
+    d=decode((root/'gd/x/GameData/Job.bin').read_bytes());has=lambda j:j.encode()+b'\0' in d
+    assert all(has(j) for j in MOUNTED);return [j+x for j in MOUNTED for x in ('','下馬') if has(j+x)]
+def rows(T):
+    """[(body, conditions)] in the order they stand in the table; T = rules() of a table, whose rows before the first copy are the game's (and the looks of this mod)"""
+    first=next(i for i,(c,m) in enumerate(T) if m and COPY.fullmatch(m) and any('デフォルト衣装' in a for a in c));game=T[:first];J=jobs();out=[]
+    for new,(src,aid) in RIDERS.items():
+        mine={}
+        own=[a for c,m in game if plain(m)==src for a in c if aid in a]
+        assert own,(src,aid)
+        # the looks in which this outfit is worn: every other look of the unit is kept out
+        def worn(look):return plain(body(game,{aid,'デフォルト衣装',MOUNTED[0],*look}))==src
+        looks=[l for l in ((),('FWT3',),('FWALT',),('FWT3','FWALT')) if worn(l)];assert looks,src
+        need=[('' if all(t in l for l in looks) else '!')+t for t in ('FWT3','FWALT') if all(t in l for l in looks) or not any(t in l for l in looks)]
+        for c,m in game:
+            if plain(m)!=src:continue
+            for a in c:
+                rest=[t for t in a if t not in (aid,'デフォルト衣装','!デモ','!劇場')];jid=[t for t in rest if t.startswith('JID_')];rest=[t for t in rest if t not in jid]
+                if aid not in a or not set(rest)<=LOOK|HIDE or len(jid)>1 or not ('デフォルト衣装' in a or 'FWALT' in a):continue
+                if any(('!'+t in need) or (t[0]=='!' and t[1:] in need) for t in rest):continue
+                base=[aid]+(['デフォルト衣装'] if 'デフォルト衣装' in a else [])
+                for j in J if not jid else [j for j in J if j in jid]:
+                    w=base+[j]+need+[t for t in rest if t not in need]+FOOT
+                    to=mine.setdefault(new+m[len(src):],[])
+                    if w not in to:to.append(w)
+        assert mine,src
+        out+=mine.items()
+    return out
+def source(src,e):
+    """the files an outfit can come from: the mod's own first, then the game's"""
+    rel=f'romfs/Character/CD/{src[3:]}/{src}.{e}.zst';stage=work/'latest.txt'
+    dirs=([work/stage.read_text().strip()/'Mods'] if stage.is_file() else [])+[root/f'out143/{title}/Mods',native,ancestor(rel).parents[4]]
+    return [d/rel for d in dirs if (d/rel).is_file()]
+def files(models=None):
+    """{path below Mods: bytes}, made from the outfits in the game's and the mod's files; models: where else to look (tests without the game's files)"""
+    import pack
+    out={}
+    for new,(src,_) in RIDERS.items():
+        delta=(DELTAS/f'{new}.bfres.delta').read_bytes()
+        for e in ('bfres','matb'):
+            found=source(src,e)+([p for p in [Path(models)/src[3:]/f'{src}.{e}.zst'] if p.is_file()] if models else [])
+            if e=='bfres':found=[p for p in found if hashlib.sha256(decode(p.read_bytes())).digest()==delta[:32]]
+            if not found and models:print('no',src,e,'here');continue
+            assert found,f'{src}.{e}: the file its rider version was made from is not there'
+            a=decode(found[0].read_bytes())
+            out[f'romfs/Character/CD/{new[3:]}/{new}.{e}.zst']=zstandard.ZstdCompressor(level=9).compress(pack.unpack(a,delta) if e=='bfres' else pack.matb(a,src,new))
+    return out
 def route(raw):
-    """AssetTable with one row per rider version; a table that has them all is returned as it is"""
-    for new,want in rows():
-        src=IsFile(raw);i,t=sheet(src,0);os_=offsets(src,0);fs=t['fields']
-        assert fs[1][:2]==('体モデル','string')
-        bodies=[cell(src,o,fs[1]) for o in os_]
-        if new in bodies:
-            at=bodies.index(new);assert bodies.count(new)==1
-            if cell(src,os_[at],fs[0])==want:continue
-            # an earlier version of this row: only its conditions change
-            f=IsFile(raw);obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows={0:os_[at]};obj.log=[];obj.nested(0,0,want)
-            raw=f.encode();test=IsFile(raw);was,now=values(src,0),values(test,0)
-            assert [r for r,(a,b) in enumerate(zip(was,now,strict=True)) if a!=b]==[at] and was[at][1][1:]==now[at][1][1:]
-            assert cell(test,offsets(test,0)[at],fs[0])==want
-            for j in range(1,5):assert values(test,j)==values(src,j)
-            continue
-        copies=[r for r,b in enumerate(bodies) if b and re.fullmatch(r'CD_(\d{3}[qr]|z\d\d)',b)]
-        # the template row only sets the body
-        tm=next(r for r in copies if all(cell(src,os_[r],f) in (0,None,[],'',0.0) for f in fs[2:]) and not key(src,os_[r]))
-        f=IsFile(raw);at=copies[-1]+1 if new in RIDERS else bodies.index(new.split('(')[0])+1   # a map row stands right behind its outfit's row
-        put=Merger(f,src).insert_rows(i['name'],None,[os_[tm]],t['rs'],at_index=at)
-        obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows=dict(enumerate(put));obj.log=[]
-        obj.nested(0,0,want);obj.sptr(0,1,new)
+    """AssetTable with the rows of every rider version; a table that has them all is returned as it is"""
+    T=rules(raw);want=rows(T);bodies=[m for c,m in T]
+    # rows that are there: only their conditions change
+    for b,c in want:
+        if b not in bodies:continue
+        at=bodies.index(b);assert bodies.count(b)==1
+        if T[at][0]==c:continue
+        src=IsFile(raw);fs=sheet(src,0)[1]['fields'];f=IsFile(raw);obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows={0:offsets(src,0)[at]};obj.log=[];obj.nested(0,0,c)
         out=f.encode();test=IsFile(out);was,now=values(src,0),values(test,0)
-        assert now[:at]+now[at+1:]==was
-        o=offsets(test,0)[at];assert cell(test,o,fs[0])==want and cell(test,o,fs[1])==new
+        assert [r for r,(a,b_) in enumerate(zip(was,now,strict=True)) if a!=b_]==[at] and was[at][1][1:]==now[at][1][1:]
+        assert cell(test,offsets(test,0)[at],fs[0])==c
         for j in range(1,5):assert values(test,j)==values(src,j)
         raw=out
-    return raw
+    # the others go together behind the last copy, in their order
+    new=[(b,c) for b,c in want if b not in bodies]
+    if not new:return raw
+    src=IsFile(raw);i,t=sheet(src,0);os_=offsets(src,0);fs=t['fields']
+    copies=[r for r,b in enumerate(bodies) if b and COPY.fullmatch(b) and any('デフォルト衣装' in a or 'FWALT' in a for a in T[r][0])]
+    # the template row only sets the body
+    tm=next(r for r in copies if all(cell(src,os_[r],f) in (0,None,[],'',0.0) for f in fs[2:]) and not key(src,os_[r]))
+    f=IsFile(raw);at=copies[-1]+1;put=Merger(f,src).insert_rows(i['name'],None,[os_[tm]]*len(new),t['rs'],at_index=at)
+    obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows=dict(enumerate(put));obj.log=[]
+    for k,(b,c) in enumerate(new):obj.nested(k,0,c);obj.sptr(k,1,b)
+    out=f.encode();test=IsFile(out);was,now=values(src,0),values(test,0)
+    assert now[:at]+now[at+len(new):]==was
+    for o,(b,c) in zip(offsets(test,0)[at:],new):assert cell(test,o,fs[0])==c and cell(test,o,fs[1])==b
+    for j in range(1,5):assert values(test,j)==values(src,j)
+    return out
