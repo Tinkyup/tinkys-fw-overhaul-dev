@@ -16341,3 +16341,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Stage shipslots-o_cr564f on speakers-olttjnwy; manifest 722e03df…; changed CHANGES.md, Gmap.bin (7bcf1f88…), Dispos/Tr022E_2.bin (a5330ebf…) and Dispos/Tr022E_4.bin (e6f584ee…). All 35 IPS files are byte-identical to the previous stage's, so no Set up. Backup shipslots-o_cr564f/before-update-b2tp19ov.
 - The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d06d836e…). Not tested in game.
 - This entry is not in the installed CHANGES.md.
+
+## 1.2 build: other things the port had lost (2026-12-23; owner: "scour ALL OTHER missed porting data")
+- Compared the 131072 game, the 1.2 game, the 131072 mod archive and the installed stage: every file, table value, message (text and attributes), layout member, script and code patch (native12/audit_all.py, native12/audit_port.py; results in native12/port-audit-2026-12-23)
+- Flying Breidablik users (women) lost the pegasus gun animation: the port left AssetTable_P0.bin out and put the flying row in the main table, but the game's own P0 row for women loads later and wins. AssetTable_P0.bin is shipped again: the 1.2 table with the mod's two edits (not flying added to the game's row, new flying row AB_995FE_W5). Read in the 131072 code; not traced again in 1.2
+- Twelve chat lines per language that the mod removes were back as blank pages: LG_3_M03 (_003), M04 (_003, _004), M05 (_003, _004), M06 (_003), for Cle and Mys. Removed again
+- Ten skill names in Skill.msbt had the help text's text style (33 instead of 25). Roster, ScoutInfo and Skill lines also get one small attribute (byte 69, meaning unknown) back
+- The merge scripts (native12/resources.py, tables12.py) keep all of this in the next port. The live stage is repaired by native12/stage_portfix.py
+- Found, not changed: Charger gives Prt+10 in battle while the help text says +15. The game's Skill_P0.bin row replaces the mod's row, on 131072 too. Four hub reactions (Anna, Aurora, Jurah, Smyrnos) use the game's own expression, not the mod's
+- No code change. Not tested in game.

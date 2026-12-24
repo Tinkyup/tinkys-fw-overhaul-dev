@@ -70,6 +70,7 @@ def attributes(old,new,mod,out,styles):
     for k in sorted(mod.labels):
         if k not in out.labels or text(out,k)!=text(mod,k):continue
         if k in new.labels and k in old.labels and fields(mod,k)==fields(old,k):continue
+        if k in new.labels and k not in old.labels and text(new,k)==text(out,k):continue
         want=fields(mod,k)
         if k in new.labels and k in old.labels:
             v,n=fields(old,k),fields(new,k)
@@ -79,6 +80,8 @@ def attributes(old,new,mod,out,styles):
             style=mod.tsy[mod.labels[k]]
             if k in new.labels and k in old.labels and style==old.tsy[old.labels[k]]:style=new.tsy[new.labels[k]]
             else:style=styles.get(style,out.tsy[out.labels[k]])
+            # Help text: the game never uses the skill name style (25) here, three overhaul labels did by mistake.
+            if k.startswith('MSID_H_') and style==25:style=out.tsy[out.labels[k]]
         have=fields(out,k)
         if have==want and (style is None or out.tsy[out.labels[k]]==style):continue
         r=out.atr_recs[out.labels[k]]

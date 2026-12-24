@@ -519,3 +519,13 @@ The update changes CHANGES.md, the IPS and JobIntro.bin, so run setup_live.py af
 ## 2026-12-23: speakers of added dialogue lines
 
 Missed check: the message merge compared texts only, so 2,091 lines per language had another unit's name, portrait and voice, or none (owner screenshot: Kalla's level-up quote as Loretta). `attributes()` in resources.py now carries speaker, expression, motion, voice and text style; `stage_speakers.py` repairs an existing stage. On the next port, compare the decoded attributes of every overhaul line with the source archive, not just the texts. Not tested in game.
+
+## 2026-12-23: audit of everything else the port could have missed
+
+`audit_all.py` (files, layout members, messages, scripts, code) and `audit_port.py` (every table value) compared the 131072 game, the 1.2 game, the overhaul archive and the installed stage. Results: [port-audit-2026-12-23](port-audit-2026-12-23/summary.txt).
+
+- Lost and fixed in resources.py, tables12.py and `stage_portfix.py`: twelve chat lines per language that the overhaul removes came back as blank pages (Lyrah's Part 3 chats, LG_3_M03 to M06). The flying Breidablik rows of AssetTable_P0.bin. The text style of ten skill names, and one small message attribute in Roster, ScoutInfo and Skill.
+- AssetTable_P0.bin rows load after the main table's (131072 loader 0x68A3E0) and a later matching row wins (0x7ECE40, 0x7F1AC0). A row that must beat a P0 row can't live in the main table. Ship P0 for this one case.
+- In keyed tables a row of a _P0/_P1/_P2 file replaces the main table's row with the same key (0x68AC1C, 0x68AD54). An edit to the main row then does nothing. audit_port.py lists these as "hidden by overlay". Two sets are left: `SID_[e]突撃体勢[効果]` (overhaul +15, game P0 +10, already so on 131072) and the expression of four FacilityScene reactions (the game's own 1.2 rows are used).
+- Checked and meant that way: the seven spell and seven support rows (native P2 supplies them), the 223 preview rows, the retired preview aliases and layouts, Anna's condition in Hub_000 (the mod's weekday sellers stand at the Summit after joining), and the native Anna join check.
+- The loader was read in the 131072 code, not traced again in 1.2.
