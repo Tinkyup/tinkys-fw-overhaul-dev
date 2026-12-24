@@ -16389,3 +16389,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Fix (native 1.2 only): native12/charm_match.py passes 0x11 (lists 0 and 4) instead. The word in CV that loads the mask's address (0xf84054) branches to it, and the new Charm match uses the same mask. Levels, the 90% / 100% rule, guests and Original Difficulty as on maps.
 - Found, not changed: the class, weapon and skill upgrades of Elite Enemies (elite_code.py) are done where a unit is made from a map row (Dispos). World map groups and encounter enemies are made another way and do not get them.
 - Stage: native12/stage_encmatch.py. Test: native12/test_army_match.py, now 161 cases, runs the game's own lookup with the party waiting, half placed and placed; the previous code fails it as soon as the party is placed. Set up needed. Not tested in game.
+
+## Installed: party lookup of command battles (2026-12-24)
+- Stage encmatch-t92uzx5r (commit 963cd490), manifest sha256 5519500931e52322898abccf8a26a1d36c7b0dc6f67611b32d6d418542831c8f. Live files changed: the Mods IPS and CHANGES.md. Backup: before-update-oova36x5 in the stage folder.
+- All README tests, Set up, check_recruits.py and audit_live.py passed. WIP zip sha256 546979e88f5db49c6bcff34d8b6e11e60275ec7b4018b2343d0433831ba93c19. Not tested in game.
