@@ -4,7 +4,8 @@ and Eshmel in that average like every deployed roster unit. Then charm_match.py:
 same rule, on the map and in a command battle, and nobody else's Charm changed.
 
 Real code: the phase start hook, the army average, the match of each unit; persons are the stage's own Person.bin rows. Mocked:
-the Elite Enemies gate, the stat getter, the growth rates, the unit lookup of a command battle."""
+the Elite Enemies gate, the stat getter, the growth rates. A command battle's party is looked up
+by the game's own code, waiting in the squad (army list 4), placed in the battle (list 0) or half and half."""
 from common import *
 import json,numpy as np
 sys.path[:0]=[str(root/'p1rec'),str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packages')]
@@ -105,16 +106,21 @@ again=[bytes(u.mem_read(a+0x1e4,2)) for a in them];u.reg_write(UC_ARM64_REG_SP,S
 assert again==[bytes(u.mem_read(a+0x1e4,2)) for a in them];cases+=1
 # a command battle: party requests, another request type, a request without a unit; the enemy is finished at S3
 S3,=[p for p,w in patch.items() if goes(p,int.from_bytes(w,'little'))==label['S3']]
-REQ,LIST=0x3300000,0x3301000;lookup={}
-def find(u,pc,size,_):back(0) if (q:=struct.unpack('<Q',u.mem_read(reg(0),8))[0]) not in lookup else (put(0,lookup[q]),u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR)))
-u.hook_add(UC_HOOK_CODE,find,begin=0x6ec940,end=0x6ec940)
-for team in (full,full[:3]):
+REQ,LIST,MASK=0x3300000,0x3301000,0x3302000;Q(0x21b34f0,MASK);u.mem_write(MASK,struct.pack('<I',0x10))   # the game's mask
+def place(party,front):
+    """the first `front` units of the party in list 0, the rest still in list 4"""
+    Q(0x224a358,POOL)
+    for k in range(10):Q(MAP+0x87be0+0x18*k,0);u.mem_write(MAP+0x87bf0+0x18*k,bytes([k]))
+    for k,chain in ((0,party[:front]),(4,party[front:])):
+        Q(MAP+0x87be0+0x18*k,chain[0] if chain else 0)
+        for a,b in zip(chain,chain[1:]+[0]):Q(a+0x1b0,b);Q(a+0x1b8,MAP+0x87be0+0x18*k)
+for team,front in [(t,k) for t in (full,full[:3]) for k in (0,2,len(t))]:
     for f,want in foes[:6]+[(guest[0],None)]:
-        party,(foe,),_=battle(team,[f],turn=2);Q(0x224a358,0);n=len(party);A=sum(c for c,_ in zip(CHA,team))//n
-        u.mem_write(LIST,bytes(0x58*(n+2)));lookup.clear()
+        party,(foe,),_=battle(team,[f],turn=2);place(party,front);n=len(party);A=sum(c for c,_ in zip(CHA,team))//n
+        u.mem_write(LIST,bytes(0x58*(n+2)))
         for k,a in enumerate(party+[foe,party[0]]):
             person=struct.unpack('<Q',u.mem_read(a+0x188,8))[0];Q(LIST+0x58*k,person);u.mem_write(LIST+0x58*k+0x4c,bytes([k!=n+1]))
-            u.mem_write(LIST+0x58*k+0x40,struct.pack('<I',int(k==n)));lookup[person]=a
+            u.mem_write(LIST+0x58*k+0x40,struct.pack('<I',int(k==n)))
         u.mem_write(0x2296c28,b'\1');Q(0x2296b98,LIST);Q(0x2296ba0,LIST+0x58*(n+2))
         u.mem_write(REQ+0x40,struct.pack('<I',1 if want is not None else 0))
         for i in range(30):put(i,0x5555*(i+1))
