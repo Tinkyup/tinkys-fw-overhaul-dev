@@ -95,6 +95,22 @@ def attributes(old,new,mod,out,styles):
         changed.append(k)
     return changed
 
+def removed(old,new,mod):
+    """Lines the overhaul took out of the game's file and 1.2 did not touch (rebuilt chats leave no blank page behind)."""
+    text=lambda o,k:o.texts[o.labels[k]]
+    return [k for k in sorted(old.labels) if k not in mod.labels and k in new.labels and text(old,k)==text(new,k)]
+
+def drop(msg,k):
+    j=msg.labels.pop(k)
+    msg.bucket_order.remove(k)
+    assert j not in msg.labels.values()
+    del msg.texts[j]
+    if msg.atr:del msg.atr_recs[j]
+    if msg.tsy is not None:del msg.tsy[j]
+    if msg.aocm is not None:del msg.aocm[j]
+    for q,v in msg.labels.items():
+        if v>j:msg.labels[q]=v-1
+
 def messages(rel,a,b,m):
     old,new,mod=map(msbtx.Msbt,(a,b,m))
     if new.atr:
@@ -127,6 +143,10 @@ def messages(rel,a,b,m):
         decisions.append((rel,k,reason))
     moved=attributes(old,msbtx.Msbt(b),mod,new,style_map(old,msbtx.Msbt(b)))
     decisions.extend((rel,k,'overhaul speaker and style') for k in moved)
+    for k in removed(old,msbtx.Msbt(b),mod):
+        drop(new,k)
+        expected.pop(k)
+        decisions.append((rel,k,'overhaul removal'))
     if expected==y and not moved:return b
     out=new.encode()
     assert texts(msbtx.Msbt(out))==expected
