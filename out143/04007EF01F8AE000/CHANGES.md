@@ -16504,3 +16504,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - CD_100.matb ends in a 56-byte blend record that matb_parse does not read; pack.py copies it unchanged and the test leaves it out.
 - No cape, so mount_capes_table.py does not name it and no code changes. Test: native12/test_rider_outfits.py, 960 cases on a table without the rows and on one with the first Bonaventure row. Backup: the stage before it (stage_rider_outfits.py). Not tested in game.
 - Orchel's design (recipe blendwork/rider_outfits/CD_021.py) was dropped before approval: Orchel is barred from all mounted classes (Job.bin CC禁止キャラ). Theodora's (CD_022y.py) was skipped by the owner. Neither is in the pack.
+
+## Installed: Cleobulus's rider outfit (2026-12-24)
+- Stage riders-c7633c3e (commit 0885dc9e) on riders-6kf5dm5c, manifest sha256 62aae4e788246c037bb75ff9d0277a92b18f3d43c73bb5d34954e7dfb4e3cda8. Live files changed: AssetTable.bin, README.md and CHANGES.md; new: CD_z00.bfres.zst and .matb.zst. No IPS change, so no Set up. Backups: before-update-uf2d3xox in the stage folder; the old project files, manifest and WIP zip in deliver195/native12/riders4-pc-before.
+- All 20 README tests, check_recruits.py and audit_live.py passed (1,779 files, 35 modules, 34,720 records). WIP zip sha256 694134f1a74948d16f82303cdc244457638b37f070d54351c3c2ef6e72b71420. Not tested in game.
