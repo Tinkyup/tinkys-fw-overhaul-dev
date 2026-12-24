@@ -16350,3 +16350,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The merge scripts (native12/resources.py, tables12.py) keep all of this in the next port. The live stage is repaired by native12/stage_portfix.py
 - Found, not changed: Charger gives Prt+10 in battle while the help text says +15. The game's Skill_P0.bin row replaces the mod's row, on 131072 too. Four hub reactions (Anna, Aurora, Jurah, Smyrnos) use the game's own expression, not the mod's
 - No code change. Not tested in game.
+
+## Charger gives Prt+15 in battle (2026-12-23; owner picked "Yes, make it +15 in battle")
+- The mastery buff list set +15 in Skill.bin, but the game's own Skill_P0.bin has a row with the same key and replaces it, on 131072 too. Units got +10 while the help text said +15
+- native12/charger.py: Skill_P0.bin is now shipped, the game's file with only that row's two +10 values changed to +15 (SID_[e]突撃体勢[効果]). Everyone with Charger gets it, enemies included. stage.py runs it in a new port; the live stage gets it from native12/stage_charger.py
+- No code change. Not tested in game.

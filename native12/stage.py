@@ -70,6 +70,8 @@ def run():
         assert not (dest/'Mods'/rel).exists()
         changes.extend(overlay(name,dest/'Mods/romfs/GameData'))
         ledger.append(('Mods',rel,'compose native P2','-',sha((native/rel).read_bytes()),'-',sha((dest/'Mods'/rel).read_bytes())))
+    import charger
+    charger.expand(dest,ledger)
     from timeskip import expand
     expand(dest,ledger)
     import braids
