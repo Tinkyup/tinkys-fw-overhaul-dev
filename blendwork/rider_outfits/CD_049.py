@@ -24,8 +24,8 @@ def build(out):
     from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
     xy=np.c_[np.degrees(np.arctan2(P0[skirt,0],P0[skirt,2]-zc)),P0[skirt,1]*200];w=(np.abs(xy[:,0])<62)&(xy[:,1]>72);to=np.c_[xy[w,0],72+(xy[w,1]-72)*.12];uv=LinearNDInterpolator(xy,q['uv'][skirt])(to);bad=np.isnan(uv).any(1);uv[bad]=NearestNDInterpolator(xy,q['uv'][skirt])(to[bad]);e.paint(n,skirt[w],uv)
     tails=np.concatenate([shawl,shlin]);low=tails[P0[tails,1]<.97]
-    x,y=P0[low,:2].T;y1=.97-(.97-y)*(.97-.60)/(.97-.527);sd=np.where(x>=0,1,-1);L1,L2=[e.X['Jnt_L_'+k] for k in('Leg1','Leg2')];cx,cz=[np.interp(y1,[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)]
-    r=np.interp(y1,[.60,.80,.90],[.140,.132,.126])-.007*np.isin(low,shlin);w=(180-deg(P0[low]))/118*(cx+r*np.radians(130));u=np.maximum(w-cx,0)/r;t=smooth(y1,.96,.84)   # from the middle of the back straight to behind the leg, then round it
+    x,y=P0[low,:2].T;y1=.97-(.97-y)*(.97-.70)/(.97-.527);sd=np.where(x>=0,1,-1);L1,L2=[e.X['Jnt_L_'+k] for k in('Leg1','Leg2')];cx,cz=[np.interp(y1,[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)]
+    r=np.interp(y1,[.70,.80,.90],[.136,.132,.126])-.007*np.isin(low,shlin);w=(180-deg(P0[low]))/118*(cx+r*np.radians(130));u=np.maximum(w-cx,0)/r;t=smooth(y1,.96,.84)   # from the middle of the back straight to behind the leg, then round it
     P[low]=P0[low]*(1-t[:,None])+np.stack([sd*(np.minimum(w,cx)+r*np.sin(u)),y1,cz-r*np.cos(u)],1)*t[:,None];P[low,1]=y1
     up=smooth(y1,.80,.95);g=smooth(P[low,0],-.09,.09);e.weigh(n,low,{'Jnt_C_Hip':up,'Jnt_L_Leg1Twist':(1-up)*g,'Jnt_R_Leg1Twist':(1-up)*(1-g)})
     # the apron lies on the thighs, its edges bent round them
