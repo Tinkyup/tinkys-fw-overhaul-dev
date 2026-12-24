@@ -245,9 +245,10 @@ def bfres_shapes(d):
         pos = np.frombuffer(np.ascontiguousarray(r[:, :3*dtype.itemsize]).tobytes(), dtype=dtype).reshape(nv, 3).astype(float)
         uv = None
         if '_u0' in attrs:
-            f, r = attrs['_u0']; assert f in (0x0512, 0x0112, 0x0212), hex(f)   # half x2 / unorm16 x2 / snorm16 x2
+            f, r = attrs['_u0']; assert f in (0x0512, 0x0112, 0x0212, 0x0517), hex(f)   # half x2 / unorm16 x2 / snorm16 x2 / float x2 (CD_355b)
             rb = np.ascontiguousarray(r[:, :4]).tobytes()
-            if f == 0x0512: uv = half(rb).reshape(nv, 2)
+            if f == 0x0517: uv = np.frombuffer(np.ascontiguousarray(r[:, :8]).tobytes(), dtype='<f4').astype(float).reshape(nv, 2)
+            elif f == 0x0512: uv = half(rb).reshape(nv, 2)
             elif f == 0x0112: uv = (np.frombuffer(rb, dtype='<u2').astype(float) / 65535.0).reshape(nv, 2)
             else: uv = np.maximum(np.frombuffer(rb, dtype='<i2').astype(float) / 32767.0, -1.0).reshape(nv, 2)
         # mesh 0 = LOD 0

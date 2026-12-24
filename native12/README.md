@@ -37,6 +37,7 @@ python3 -B native12/test_part3_mix.py
 python3 -B native12/test_army_match.py
 python3 -B native12/test_elite_encounters.py
 python3 -B native12/test_levelup_quote.py
+python3 -B native12/test_mount_capes.py
 # Preserve manifest.csv from the installed build before running package.py.
 python3 -B native12/package.py
 ```

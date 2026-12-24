@@ -305,6 +305,8 @@ def main():
     rewind_match.add(composed,reserved,modules,result,extra,mainpath,json.loads((root/'p1rec/bak_armymatch/labels.json').read_text()))
     import levelup_quote
     levelup_quote.add(composed,reserved,modules,result,extra,mainpath)
+    import mount_capes
+    mount_capes.add(composed,reserved,modules,extra,mainpath)
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'
