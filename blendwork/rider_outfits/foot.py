@@ -1,10 +1,10 @@
 """An outfit on foot, as after dismounting in battle: python3 foot.py CD_042y OUT.jpg [candidate.bfres.zst]
-Standing, running and attacking in the common on-foot sword clips (AB_999MA_W1 IdleLoop, RunLoop, Attack1; men's set), with its cloth, no mount."""
+Standing, running and attacking in the common on-foot sword clips (AB_999MA_W1 or, for women, AB_999FA_W1: IdleLoop, RunLoop, Attack1), with its cloth, no mount."""
 import sys
 from tview import *
 VIEWS=((35,8),(90,3),(180,8))
 def foot(b,cn,fs,settle=150):
-    rc,_=clip('AB_999MA_W1',cn);n=len(rc.fr);c=Cloth(b);cape_groups(b,c);ks=np.arange(n);W=b.pose(rc,ks);A,E,R,T=cols(b,W);e=(np.zeros((0,3)),np.zeros((0,3)),np.zeros(0),np.zeros(0,int));o=[];want={int(f*(n-1)) for f in fs}
+    sex=next(v[0] for k,v in plan().items() if k[0]==b.m);rc,_=clip('AB_999%sA_W1'%('F' if sex=='女' else 'M'),cn);n=len(rc.fr);c=Cloth(b);cape_groups(b,c);ks=np.arange(n);W=b.pose(rc,ks);A,E,R,T=cols(b,W);e=(np.zeros((0,3)),np.zeros((0,3)),np.zeros(0),np.zeros(0,int));o=[];want={int(f*(n-1)) for f in fs}
     for k in [0]*settle+list(range(n)):
         c.run(W[k],(A[k],E[k],R,T),e)
         if settle>0:settle-=1;continue
