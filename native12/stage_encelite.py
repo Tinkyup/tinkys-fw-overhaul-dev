@@ -6,11 +6,11 @@ stage and points latest.txt at it. No RomFS file changes. Run relocate.py afterw
 elite_encounters.py words. Then the tests, package.py, update.py, setup_live.py. argv: expected latest stage name."""
 from common import *
 import shutil,tempfile
-def stage(expect):
+def stage(expect,prefix='encelite-'):
     latest=work/'latest.txt'
     prior=work/latest.read_text().strip()
     assert prior.resolve().parent==work.resolve() and prior.name==expect,(prior.name,expect)
-    new=Path(tempfile.mkdtemp(prefix='encelite-',dir=work))
+    new=Path(tempfile.mkdtemp(prefix=prefix,dir=work))
     print('Stage',new,flush=True)
     for name in ('latest.txt','romfs.csv','manifest.csv','relocations.csv','extra-words.csv','coverage.csv'):shutil.copy2(work/name,new/('before-'+name))
     for d in sorted(prior.iterdir()):

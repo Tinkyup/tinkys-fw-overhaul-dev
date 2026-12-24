@@ -5,7 +5,8 @@ same rule, on the map and in a command battle, and nobody else's Charm changed.
 
 Real code: the phase start hook, the army average, the match of each unit; persons are the stage's own Person.bin rows. Mocked:
 the Elite Enemies gate, the stat getter, the growth rates. A command battle's party is looked up
-by the game's own code, waiting in the squad (army list 4), placed in the battle (list 0) or half and half."""
+by the game's own code, waiting in the squad (army list 4), placed in the battle (list 0) or half and half.
+Last, rewind_match.py: a history entry of turn 1's Player Phase brings back unmatched enemies and they are matched again."""
 from common import *
 import json,numpy as np
 sys.path[:0]=[str(root/'p1rec'),str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packages')]
@@ -35,14 +36,17 @@ TURN,POOL,MAP,CLASS,UNITS,PERSONS=0x3000000,0x3001000,0x3010000,0x30b0000,0x3100
 GROWTH=[0,40,30,40,40,30,40,30,40];stats={}
 def back(v):put(0,v&0xffffffff);u.reg_write(UC_ARM64_REG_PC,u.reg_read(UC_ARM64_REG_LR))
 def hook(u,pc,size,_):
-    if pc==label['E']:back(1)
+    if pc==label['E']:back(switch)
+    elif pc==REFRESH:back(0x1234)
     elif pc==0x6d77a0:back(GROWTH[u.mem_read(reg(1),1)[0]])
     else:
         i=u.mem_read(reg(1),1)[0];own,gear=stats[reg(0)];d=struct.unpack('<h',u.mem_read(reg(0)+0x1d4+2*i,2))[0]
         flag=reg(2)&1
         for k in range(1,18):put(k,0xdead0000+k)
         back(own[i]+d+(gear[i] if flag else 0))
-for p in (label['E'],0x6d77a0,0x6dec90):u.hook_add(UC_HOOK_CODE,hook,begin=p,end=p)
+from rewind_match import RESTORED,REFRESH
+switch=1
+for p in (label['E'],0x6d77a0,0x6dec90,REFRESH):u.hook_add(UC_HOOK_CODE,hook,begin=p,end=p)
 def total(a):
     own,gear=stats[a];d=struct.unpack('<8h',u.mem_read(a+0x1d4,16));return sum(own[1:8])+sum(gear[1:8])+sum(d[1:])
 def battle(army,foes,guests=(),turn=1):
@@ -129,5 +133,30 @@ for team,front in [(t,k) for t in (full,full[:3]) for k in (0,2,len(t))]:
         cha(foe,30 if want is None or not f[4] else A if f[0]==named else A*90//100)
         T=sum(sum(x[2][1:8])+sum(x[3][1:8]) for x in team)//n
         if want is not None:near(foe,T if f[0]==named else T*90//100)
+# a rewind: the units, turn and phase of the entry are back, the match has not run on them
+def rewind(turn,phase,team,foes,guests=()):
+    out=battle(team,foes,guests,turn=9)   # turn 9: S1 leaves them as they are
+    u.mem_write(TURN+0x18,bytes([phase]));u.mem_write(TURN+0x1a,struct.pack('<H',turn));restore();return out
+split=lambda o:(o[0][:10],o[1],o[0][10:])
+def restore():
+    for i in range(30):put(i,0x5555*(i+1))
+    keep=[reg(i) for i in range(19,30)];u.reg_write(UC_ARM64_REG_SP,SP);u.emu_start(RESTORED,RESTORED+4,count=2000000)
+    assert u.reg_read(UC_ARM64_REG_PC)==RESTORED+4 and u.reg_read(UC_ARM64_REG_SP)==SP and [reg(i) for i in range(19,30)]==keep and reg(0)==0x1234
+BANDIT='PID_EN_刃鳴り_斧盗賊';A=sum(sum(x[2][1:8])+sum(x[3][1:8]) for x in full)//10;own=P.get('個人',row[BANDIT],'相対成長') or 0
+lost=[leader(unit(BANDIT,400,hp=190),30),unit(SOLDIER,900),unit(named,500),unit(VULTURE,335,1),unit(VULTURE,1000,1)];ally=[unit(SOLDIER,500)]
+for turn,phase,on in ((1,0,1),(1,1,1),(2,0,1),(1,0,0)):
+    switch=on;hit=turn==1 and phase==0 and on
+    mine,them,friend=split(rewind(turn,phase,full,lost,ally))
+    for a,was,want in zip(them,(400,900,500,335,1000),(A*90//100+sum(GROWTH[1:8])*own//100,A*90//100,A,A*90//100,1000)):
+        if hit:near(a,want)
+        else:assert total(a)==was;cases+=1
+    cha(them[0],W+trunc(own) if hit else 30)
+    if hit:near(friend[0],A)
+    else:assert total(friend[0])==500;cases+=1
+    for a,x in zip(mine,full):assert total(a)==sum(x[2][1:8])+sum(x[3][1:8]);cases+=1
+    if hit:   # restored again: nothing changes
+        state=[bytes(u.mem_read(a+0x1d4,18)) for a in them];restore();seen=total(them[0]);assert state==[bytes(u.mem_read(a+0x1d4,18)) for a in them];cases+=1
+switch=1
 print('Army match:',cases,'cases passed. Autosave 008 average without / with Eshmel',both,', monsters',[v*90//100 for v in both],'( at 80%',[v*80//100 for v in both],')')
+print('Rewind to turn 1: bandit captain 400 to',seen,', own level offset',own)
 print('Charm: average',avg,', enemy with a battalion',W,', named',avg)

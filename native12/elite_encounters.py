@@ -142,7 +142,7 @@ def place(items,gap,taken):
     at=sorted(free);room=[0]
     for a in at:room.append(room[-1]+free[a]-1)
     size,start=max((room[bisect.bisect_left(at,a+0xf0000)]-room[k],-k) for k,a in enumerate(at));need=sum(isinstance(x,str) for x in items)
-    print('Elite encounters:',need,'words, room for',size,'from',hex(at[-start]))
+    print('Placed:',need,'words, room for',size,'from',hex(at[-start]))
     assert size>need+20
     G=make_gaps2(gap)(0,0);G.G=at[-start:];G.cap=free
     return G.assemble(items)
