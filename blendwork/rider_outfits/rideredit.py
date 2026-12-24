@@ -56,25 +56,25 @@ class Edit:
         q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
         q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
-    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None,seam=False,lift=0.):
+    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None,seam=False,lift=0.,lining=.007):
         """skirt vertices v -> two legs. ymap (heights old, heights new); radius (heights new, radii); span: angles round the leg, 0 = inside front, 180 = outside back... ;
         flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg;
         sheet (degrees from the front, heights, lining?): per vertex, the cloth laid out flat, for a skirt with pleats, used in place of its shape;
         slit (side, heights old, its two edges in degrees from the front at those heights, where they meet[, overlap in degrees, 2]): sewn up; with overlap 0 the two edges are flush and their rims flat;
         flat may be (heights new, values); seam: the inside seam runs exactly along the edge between the two sides, at every height;
-        lift: added to the radius (per vertex, for ornaments on the cloth); slit side 0 = both sides"""
-        q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
+        zc: z of the skirt's axis, or (heights old, values); lining: how far the inside layer lies in; lift: added to the radius (per vertex, for ornaments on the cloth); slit side 0 = both sides"""
+        q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else np.interp(y,*zc) if isinstance(zc,tuple) else zc;zc=np.broadcast_to(zc,y.shape);side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
         if sheet:ang,y=np.array(sheet[0],float),np.array(sheet[1],float)
         y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius)+lift;nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
         inner=(nn[:,0]*x+nn[:,2]*(z-zc))<0
         if sheet:inner=np.asarray(sheet[2])
         if slit and len(slit)>5:inner&=(nn[:,0]*x+nn[:,2]*(z-zc))<-.3*np.linalg.norm(nn,axis=1)*np.hypot(x,z-zc)
-        r=r-.007*inner   # the lining stays inside
+        r=r-lining*inner   # the lining stays inside
         if slit:
             sd,h,lo,hi,mid=slit[:5];ov=slit[5] if len(slit)>5 else 2;k=(side==sd)|(sd==0);lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+ov),mid-ov+np.maximum(ang-hi,0)/(180-hi)*(180+ov-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
             if not ov:   # the rim itself
                 x_=np.degrees(np.arctan2(np.abs(x),z-zc));rim=k&(y<h[-1]-.01)&(np.minimum(np.abs(x_-lo),np.abs(x_-hi))<2.5);ang=np.where(rim,mid,ang);q['rim']=np.zeros(len(P),bool);q['rim'][v[rim]]=True
-                m=np.radians(mid);rr=np.interp(y[rim],*[np.sort(y[rim]),np.hypot(x,z-zc)[rim][np.argsort(y[rim])]]);p[rim,0]=side[rim]*rr*np.sin(m);p[rim,2]=zc+rr*np.cos(m)
+                m=np.radians(mid);rr=np.interp(y[rim],*[np.sort(y[rim]),np.hypot(x,z-zc)[rim][np.argsort(y[rim])]]);p[rim,0]=side[rim]*rr*np.sin(m);p[rim,2]=zc[rim]+rr*np.cos(m)
         a=np.empty(len(v))
         for sd in(1,-1):
             k=side==sd;lo,hi=[np.percentile(ang[k&(y<np.median(y))],e) for e in(1,99)];a[k]=np.interp(ang[k],[lo,hi],span)
@@ -104,6 +104,10 @@ class Edit:
         """an ornament v moves as one with the nearest vertex of the cloth src it sits on"""
         q=s.sh[n];d=((q['P0'][v][:,None]-q['P0'][src][None])**2).sum(2);i,j=np.unravel_index(d.argmin(),d.shape);j=src[j]
         q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
+    def cling(s,n,v,src):
+        """cloth v goes with the cloth src under it, vertex by vertex"""
+        from scipy.spatial import cKDTree
+        q=s.sh[n];j=src[cKDTree(q['P0'][src]).query(q['P0'][v])[1]];q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
     def hide(s,n,v):
         q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
     def tuck(s,n,v,over,gap=.012,low=.45,reach=.09,cover=None):
@@ -144,10 +148,11 @@ class Edit:
                 r=old*cs[:,None]+np.cross(ax,old)*sn[:,None]+ax*((ax*old).sum(1)*(1-cs))[:,None];new[v]=r[v];new/=np.maximum(np.linalg.norm(new,axis=1,keepdims=True),1e-9)
                 pk=pack(new,w)
                 for i in v:struct.pack_into('<I',d,A[a][1]+A[a][2]*int(i),int(pk[i]))
-            fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2}[fw]
-            W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
-            for i in v:
-                i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+            if '_w0' in A:   # a shape on one bone keeps its vertices; only its faces can go
+                fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2}[fw]
+                W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
+                for i in v:
+                    i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
             for off,cnt,first in L:
                 f=np.frombuffer(bytes(d[off:off+2*cnt]),'<u2').reshape(-1,3).copy();x=~s.keep(q,f.astype(int)+first);f[x]=f[x][:,:1];d[off:off+2*cnt]=f.tobytes();n_+=int(x.sum())
         os.makedirs(os.path.dirname(out),exist_ok=True);open(out,'wb').write(zstandard.ZstdCompressor(level=12).compress(bytes(d)));return n_

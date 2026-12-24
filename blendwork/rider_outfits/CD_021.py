@@ -1,5 +1,5 @@
 """Orchel (CD_021), rider version. The long turquoise skirt becomes wide riding trousers with a level hem, its two side vents sewn up; of the
-over-skirt the side panels lie on the thighs, the front panel is shorter and lies on the saddle, the back panel ends at the seat."""
+Not in the pack: Orchel and Goliath are barred from every mounted class (Job.bin, CC禁止キャラ). over-skirt the side panels lie on the thighs, the front panel is shorter and lies on the saddle, the back panel ends at the seat."""
 import sys
 from rideredit import *
 def build(out):
