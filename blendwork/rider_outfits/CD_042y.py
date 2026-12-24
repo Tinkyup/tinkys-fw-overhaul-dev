@@ -20,9 +20,6 @@ def build(out,o=None):
     # the legs under the trousers would show through at the calf
     for k in e.sh:
         if 'Body' in k.split('__')[0]:e.hide(k,np.flatnonzero((e.on(k,r'Leg[12]|_[LR]_Hip')>.5)&(e.sh[k]['P0'][:,1]>.25)&(e.sh[k]['P0'][:,1]<.9)))
-    # shadow: each vertex goes with the nearest vertex of the visible mesh
-    from scipy.spatial import cKDTree
-    sn=next(k for k in e.sh if 'hadow' in k);sq=e.sh[sn];dd,i=cKDTree(P0).query(sq['P0']);v=np.flatnonzero(q['done'][i]&(dd<.05))
-    sq['P'][v]=sq['P0'][v]+(q['P'][i]-P0[i])[v];sq['W'][v]=q['W'][i][v];sq['I'][v]=q['I'][i][v];sq['drop'][v]=q['drop'][i][v];sq['done'][v]=True
+    e.shadow(n)
     print('faces collapsed',e.save(out));return e
 if __name__=='__main__':build(sys.argv[1])

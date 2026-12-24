@@ -56,12 +56,15 @@ class Edit:
         q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
         q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
-    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45):
+    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None):
         """skirt vertices v -> two legs. ymap (heights old, heights new); radius (heights new, radii); span: angles round the leg, 0 = inside front, 180 = outside back... ;
-        flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg"""
+        flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg;
+        slit (side, heights old, its two edges in degrees from the front at those heights, where they meet): sewn up"""
         q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
         y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius);nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
         r=r-.007*((nn[:,0]*x+nn[:,2]*(z-zc))<0)   # the lining stays inside
+        if slit:
+            sd,h,lo,hi,mid=slit;k=side==sd;lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+2),mid-2+np.maximum(ang-hi,0)/(180-hi)*(182-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
         a=np.empty(len(v))
         for sd in(1,-1):
             k=side==sd;lo,hi=[np.percentile(ang[k&(y<np.median(y))],e) for e in(1,99)];a[k]=np.interp(ang[k],[lo,hi],span)
@@ -87,6 +90,11 @@ class Edit:
         q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
     def hide(s,n,v):
         q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
+    def shadow(s,n):
+        """the shadow mesh goes with the nearest vertex of shape n"""
+        from scipy.spatial import cKDTree
+        q=s.sh[n];sn=next(k for k in s.sh if 'hadow' in k and 'Parts' not in k);sq=s.sh[sn];dd,i=cKDTree(q['P0']).query(sq['P0']);v=np.flatnonzero(q['done'][i]&(dd<.05))
+        sq['P'][v]=sq['P0'][v]+(q['P'][i]-q['P0'][i])[v];sq['W'][v]=q['W'][i][v];sq['I'][v]=q['I'][i][v];sq['drop'][v]=q['drop'][i][v];sq['done'][v]=True
     def save(s,out):
         d=bytearray(s.d);n_=0
         for n,q in s.sh.items():
