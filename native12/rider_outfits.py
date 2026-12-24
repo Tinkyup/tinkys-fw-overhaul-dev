@@ -10,7 +10,8 @@ import re
 HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
 # copy: (outfit, unit, extra tokens, classes)
 RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE),
-        'CD_z05':('CD_005','AID_スミルノス',['!FWALT'],HORSE)}   # z = copy of an outfit without a letter, like CD_z18
+        'CD_z05':('CD_005','AID_スミルノス',['!FWALT'],HORSE),   # z = copy of an outfit without a letter, like CD_z18
+        'CD_z31':('CD_031','AID_ダンテ',['!FWT3'],HORSE)}
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 TABLE='romfs/GameData/AssetTable.bin'
