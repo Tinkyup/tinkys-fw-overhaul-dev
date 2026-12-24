@@ -85,7 +85,7 @@ def comps(R,n,pp):
     """the chains the edges R form: [their vertices]; pp: places of the vertices"""
     if not len(R):return []
     c=connected_components(sp.coo_matrix((np.ones(len(R)),(pp[R[:,0]],pp[R[:,1]])),shape=(n,n)))[1][pp];v=np.unique(R);return [v[c[v]==i] for i in np.unique(c[v])]
-def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None,gusset=0.,bands=(),thin=True):
+def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None,gusset=0.,bands=(),thin=True,utop=-.035):
     """hem: new height of the lowest cloth (or ymap: heights old -> new); cut: cloth below this height (old) is taken off with a straight edge; wide: added to the radius;
     gap: distance between layers, depth, thick: how much of the folds stays; ease: rounds of evening out the folds; close: slits wider than this (degrees) are closed;
     sew: the seams and slits get faces of their own; hide: legs under the cloth are taken out"""
@@ -251,7 +251,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
         ok=np.flatnonzero((kk==0)&~In);tr=cKDTree(np.c_[P[ok],side[ok]*.3]);oz=np.argsort(y);zs=(y[oz],zc[oz])
         for n,g in O_n:
             q=e.sh[n];c=q['P0'][g].mean(0);sd=1 if c[0]>=0 else -1;j=ok[tr.query(np.r_[c,sd*.3])[1]]
-            if abs(c[0])<.02 and t[j]>.5:e.hide(n,g);continue
+            if (abs(c[0])<.02 and t[j]>.5) or any(len(pl)<3 and pl[1] in(0,sd) and y1[j]+c[1]-y[j]<pl[0] and t[j]>.3 for pl in((plain if isinstance(plain[0],tuple) else (plain,)) if plain else ())):e.hide(n,g);continue   # nothing hangs from the plain trousers
             z0=np.interp(c[1],*zs);rc=np.hypot(c[0],c[2]-z0);ag=np.degrees(np.arctan2(abs(c[0]),c[2]-z0));q1=lambda G,b_,c_:float(bil(G,np.array([b_]),np.array([c_]))[0]);yy=float(max(y1[j]+c[1]-y[j],hem+.02));t_=float(smooth(np.array([yy]),crotch[1],crotch[0])[0])
             uu=q1(U_[sd],(yl[j]+c[1]-y[j]-y0)/.02-.5,ag/4) if sd in U_ else .5;out_=np.clip(rc-q1(RG[sd],(c[1]-y0)/(top-y0)*NY-.5,ag/10-.5),0,.015) if sd in RG else 0;R_=np.interp(yy,*e.radius)+.004+out_;a_=2*np.pi*uu;cx,cz=[np.interp(yy,X_[:,1],X_[:,i]) for i in(0,2)];cc=-np.cos(a_);cc*=np.interp(yy,*flat) if cc<0 else 1
             G_=np.array([sd*(cx+R_*cc),yy,cz+R_*np.sin(a_)]);out0=np.degrees(np.arctan2(c[2]-z0,c[0]));out1=np.degrees(np.arctan2(np.sin(a_),sd*cc));r_=np.radians(((out1-out0+180)%360-180)*t_);sc=1-(1-ornscale)*t_;p=(q['P0'][g]-c)*sc;C_=(c+[0,yy-c[1],0])*(1-t_)+G_*t_
@@ -284,7 +284,11 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
             v=np.flatnonzero(on);p=q['P0'][v];h_=np.zeros(len(v),bool)
             for i,sd in enumerate((1,-1)):m=(p[:,0]>=0)==(sd==1);a_,b_=cell(p[m],sd);h_[m]=low[i,a_,b_]
             e.cover(k,v[h_] if 'Gradation' not in k else v)   # the shading on the legs goes with them
-    if lay:underlay(e,ids,FL,side,u,y1,D,In,kk,t,rad,W,P,X_,flat,crotch,hem,knee,tint,lay,lo,np.concatenate(gn[0]) if thin else None)
+    if lay:   # a skirt that is closed inside has a point between the legs, held by both of them: it would stay as a spike
+        for n in {m for m,v in ids}:
+            q=e.sh[n];z=(np.abs(q['P0'][:,0])<.02)&(q['P0'][:,1]<crotch[0]-.08)&(e.on(n,LEG)>.5)
+            for l,f in enumerate(lods(e,n)):e.lose(n,l,z[f].any(1))
+    if lay:underlay(e,ids,FL,side,u,y1,D,In,kk,t,rad,W,P,X_,flat,crotch,hem,knee,tint,lay,lo,np.concatenate(gn[0]) if thin else None,utop)
     e.uy=dict(u0=u0_,u=u,y=y1,D=D,F=FL[0],side=side,back=back(FL[0]),kk=kk,In=In,rim=rim[w_],sh=sh,ch=[(len(v),round(float(yw[v].min()),2),round(float(yw[v].max()),2),round(float(uw[v].mean()),2),int(g),int(z_)) for v,g,z_,_ in ch0])
     e.zips=[(l,len(a),len(b),round(float(lo_),2),round(float(hi_),2),round(float(np.median(uw[a])),2),int(np.sign(sw[a[0]]))) for l,a,b,lo_,hi_ in zips if l==0]
     return lo
@@ -294,7 +298,7 @@ def texel(e,cache={}):
     if k not in cache:
         d,t=T.textures(p);n=[x for x in t if x.endswith('_BC') and 'Acc' not in x and 'Body' not in x];cache[k]=T.rgb(t[n[0]])[::2,::2,:3].astype(float)
     return cache[k]
-def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,gap,lo,left):
+def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,gap,lo,left,utop=-.035):
     """plain trousers right under the cloth, both legs and the seat in one closed surface, so that no slit, seam or crotch can show what is below. They are made of
     vertices and faces that went, in every detail level, and have the colour of the cloth (tint: a place, x y z in the source, whose colour they take, or a colour 0..255)"""
     # a plain spot of the cloth: the colour most of the outside has, where it is even
@@ -309,7 +313,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
     else:h_=(c[:,4]//24).astype(int)@[1,16,256];w_=np.bincount(h_,wt[out]*(dev<30)+1e-9*wt[out]);k=h_==w_.argmax();mid=np.median(c[k,4],0);src=out[np.where(k,dev+np.abs(c[:,4]-mid).max(1),999).argmin()]
     suv=uv[src];mat=ids[0][0].split('__')[-1];don={m:lods(e,m) for m in e.sh if m.endswith('__'+mat) and 'hadow' not in m and '_i0' in e.S[m][0] and e.S[m][0]['_i0'][0]!=0x302 and e.S[m][0].get('_w0',(0,))[0] in(0x519,0x518,0x517)}
     # how deep the cloth lies at each height and angle
-    sel_=dict(ids);y0=max(lo,hem)+.004;top=crotch[1]-.035;ok=(t>.3)&~In|(t>.3)&(KK==0);
+    sel_=dict(ids);y0=max(lo,hem)+.004;top=crotch[1]+utop;ok=(t>.3)&~In|(t>.3)&(KK==0);
     fk=FL[0];fk=fk[ok[fk].all(1)&(np.abs(side[fk].sum(1))==3)];b_=np.stack(np.meshgrid(*[np.arange(7)/6]*2),-1).reshape(-1,2);b_=b_[b_.sum(1)<=1];b_=np.c_[b_,1-b_.sum(1)];S_=np.einsum('ij,fjk->fik',b_,W[fk]).reshape(-1,3)   # the middle of a wide face lies deeper than its corners
     cx,cz=[np.interp(S_[:,1],X_[:,1],X_[:,i]) for i in(0,2)];dx=np.abs(S_[:,0])-cx;dx=np.where(dx<0,dx/np.interp(S_[:,1],*flat),dx);dz=S_[:,2]-cz;us_=(np.arctan2(dz,-dx)/(2*np.pi))%1;Ds=np.interp(S_[:,1],*e.radius)-np.hypot(dx,dz);m=(S_[:,1]>=y0-.01)&(S_[:,1]<crotch[0])&(Ds<.05)
     G=bins(np.r_[y1[ok],S_[m,1]],np.r_[u[ok],us_[m]],np.r_[D[ok],Ds[m]],20,12,(y0,top),(0,1.0001));G=np.where(np.isnan(G),0,G);G=maximum_filter(G,3,mode='nearest');G=gaussian_filter1d(gaussian_filter1d(G,.8,axis=0,mode='nearest'),.8,axis=1,mode='nearest')
