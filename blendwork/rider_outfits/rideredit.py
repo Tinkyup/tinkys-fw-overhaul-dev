@@ -82,8 +82,8 @@ class Edit:
             S1=np.zeros(len(P));S1[v]=side;f=q['F'][np.isin(q['F'],v).all(1)];f=f[np.abs(S1[f].sum(1))<3];bd=np.isin(v,f)
             for sd in(1,-1):
                 k=side==sd;E_=[]
-                for g in(bd&k&(ang<90),bd&k&(ang>90)):o=np.argsort(y[g]);E_.append(np.interp(y[k],y[g][o],ang[g][o]))
-                u=np.clip((ang[k]-E_[0])/(E_[1]-E_[0]),0,1);u=np.where(bd[k],(ang[k]>90)*1.,u);a[k]=span[0]+u*(span[1]-span[0])
+                for g,pc_ in((bd&k&(ang<90),1),(bd&k&(ang>90),99)):o=np.argsort(y[g]);E_.append(np.interp(y[k],y[g][o],ang[g][o]) if g.any() else np.percentile(ang[k&(y<np.median(y))],pc_))   # a cloth open on one side has a seam on the other only
+                u=np.clip((ang[k]-E_[0])/(E_[1]-E_[0]),0,1);u=np.where(bd[k]&((ang[k]>90)|(bd&k&(ang<90)).any()),(ang[k]>90)*1.,u);a[k]=span[0]+u*(span[1]-span[0])
         # 0 = towards the front inner seam, 90 = front, 180 = outside, 270 = back, 360 = inner seam again
         th=np.radians(a);L1,L2,L3=[s.X['Jnt_L_'+e] for e in('Leg1','Leg2','Foot')];cx=np.interp(y1,[L3[1],L2[1],L1[1]],[L3[0],L2[0],L1[0]]);cz=np.interp(y1,[L3[1],L2[1],L1[1]],[L3[2],L2[2],L1[2]])
         c=-np.cos(th);flat=np.interp(y1,*flat) if isinstance(flat,tuple) else flat;nx=cx+r*np.where(c<0,c*flat,c);nz=cz+r*np.sin(th);
@@ -108,6 +108,9 @@ class Edit:
         """cloth v goes with the cloth src under it, vertex by vertex"""
         from scipy.spatial import cKDTree
         q=s.sh[n];j=src[cKDTree(q['P0'][src]).query(q['P0'][v])[1]];q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
+    def paint(s,n,v,uv):
+        """vertices v take another place on the texture"""
+        q=s.sh[n];q['uv']=q['uv'].copy();q['uv'][v]=uv;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),v)
     def hide(s,n,v):
         q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
     def tuck(s,n,v,over,gap=.012,low=.45,reach=.09,cover=None):
@@ -153,6 +156,9 @@ class Edit:
                 W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
                 for i in v:
                     i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+            if 'uvs' in q:
+                f,o,st=A['_u0'];g=dict([(0x512,lambda x:x.astype('<f2')),(0x112,lambda x:np.round(x*65535).astype('<u2')),(0x212,lambda x:np.round(x*32767).astype('<i2')),(0x517,lambda x:x.astype('<f4'))])[f]
+                for i in q['uvs']:b_=g(q['uv'][i]).tobytes();d[o+st*int(i):o+st*int(i)+len(b_)]=b_
             for off,cnt,first in L:
                 f=np.frombuffer(bytes(d[off:off+2*cnt]),'<u2').reshape(-1,3).copy();x=~s.keep(q,f.astype(int)+first);f[x]=f[x][:,:1];d[off:off+2*cnt]=f.tobytes();n_+=int(x.sum())
         os.makedirs(os.path.dirname(out),exist_ok=True);open(out,'wb').write(zstandard.ZstdCompressor(level=12).compress(bytes(d)));return n_
