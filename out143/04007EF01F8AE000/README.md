@@ -329,6 +329,8 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
   | Cavalry and fliers | Spd +3 | Crit Defense | Narrow Defense |
   | Monsters | Max HP +10 | Defense Fend | none |
 
+  Dungeon encounters and enemy groups on the world map get the same classes, weapons and skills.
+
 - **Rival copies:** enemy versions of your characters use that character's best record from your clear data.
 - **Bosses** have one more HP stock and drop their main weapon unless it is unique.
 - **Karma shards:** ×20 after each story chapter (20 becomes 400), and 400 for a paralogue (base: none).
