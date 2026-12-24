@@ -38,16 +38,28 @@ def vnormals(P,F):
     return o
 class Edit:
     def __init__(s,m,path=None):
-        s.b=Body(m,path);s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
+        s.m=m;s.path=path;s.b=Body(m,path);s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
         for i,x in enumerate(b.sl[:b.ns]):s.pal.setdefault(b.name[x],i)
-        s.sh={}
+        s.names={i:x for x,i in s.pal.items()};s.sh={}
         for n,P,uv,F,at in B.bfres_shapes(bytes(s.d)):
             I,W=skinw(at,len(P));s.sh[n]=dict(P=P.copy(),P0=P.copy(),F=F,uv=uv,I=I.copy(),W=W.copy(),drop=np.zeros(len(P),int),done=np.zeros(len(P),bool),bone=np.array(b.name)[b.sl])
     def pieces(s,n):
         import scipy.sparse as sp
         from scipy.sparse.csgraph import connected_components
         q=s.sh[n];_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);ix=ix.ravel();f=ix[q['F']];k=ix.max()+1
-        l=connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(k,k)))[1];l=l[ix];c=np.bincount(l[q['F'][:,0]],minlength=l.max()+1);r=np.empty(len(c),int);r[np.argsort(-c,kind='stable')]=np.arange(len(c));return r[l]
+        l=connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(k,k)))[1];l=l[ix];c=np.bincount(l[q['F'][:,0]],minlength=l.max()+1);r=np.empty(len(c),int);r[np.argsort(-c,kind='stable')]=np.arange(len(c));r=r[l];L=s.S[n][2]
+        if len(L)>1:   # the coarser levels: the piece their nearest vertex of the full mesh belongs to
+            from scipy.spatial import cKDTree
+            a=L[1][2];f0=np.unique(q['F']);f0=f0[f0<a];r[a:]=r[f0][cKDTree(q['P0'][f0]).query(q['P0'][a:])[1]]
+        return r
+    def lodpieces(s,n):
+        """connected pieces of every detail level, each level's its own numbers"""
+        import scipy.sparse as sp
+        from scipy.sparse.csgraph import connected_components
+        P=s.sh[n]['P0'];L=s.S[n][2];lv=np.zeros(len(P));f=[]
+        for off,cnt,first in L:f.append(np.frombuffer(bytes(s.d[off:off+2*cnt]),'<u2').reshape(-1,3).astype(int)+first);lv[first:]=first
+        f=np.concatenate(f);ix=np.unique(np.c_[P.round(5),lv],axis=0,return_inverse=True)[1].ravel();f=ix[f];k=ix.max()+1
+        return connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(k,k)))[1][ix]
     def on(s,n,pat):
         """share of each vertex on the bones that match"""
         q=s.sh[n];return (q['W']*np.array([bool(re.search(pat,x)) for x in q['bone']])[q['I']]).sum(1)
@@ -113,6 +125,9 @@ class Edit:
         q=s.sh[n];q['uv']=q['uv'].copy();q['uv'][v]=uv;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),v)
     def hide(s,n,v):
         q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
+    def cover(s,n,v):
+        """the faces whose corners are all in v go; the ones at the edge stay whole"""
+        q=s.sh[n];C=np.zeros(len(q['P0']),bool);C[v]=True;f=np.concatenate([np.frombuffer(bytes(s.d[o:o+2*c]),'<u2').reshape(-1,3).astype(int)+a for o,c,a in s.S[n][2]]);g=C[f].all(1);w=np.setdiff1d(f[g],f[~g]);q['drop'][w]=9;q['done'][w]=True
     def tuck(s,n,v,over,gap=.012,low=.45,reach=.09,cover=None):
         """cloth v stays under the cloth over where that lies on it: at least gap inside it, and with the weights it has there, so that no pose
         brings v through. Looks along rays from the leg's axis; only above the height low and where v is at most reach outside over;
@@ -142,25 +157,48 @@ class Edit:
             v=np.flatnonzero(q['done'])
             if not len(v):continue
             A,nv,L=s.S[n];assert A['_p0'][0]==0x518;P=q['P'];F=q['F'];buf=np.frombuffer(d,np.uint8)
-            _,ix=np.unique(np.c_[q['P0'].round(5),P.round(5)],axis=0,return_inverse=True);ix=ix.ravel();D=q['drop'];g=s.keep(q,F)
+            _,ix=np.unique(np.c_[q['P0'].round(5),P.round(5)],axis=0,return_inverse=True);ix=ix.ravel();FA=[s.faces(n,l) for l in range(len(L))];g=np.concatenate([s.kept(n,l) for l in range(len(L))]);F=np.concatenate(FA)
             f_=F if 'rim' not in q else F[~q['rim'][F].all(1)];N0,N1=vnormals(q['P0'],f_),vnormals(P,F[g])
             for N in(N0,N1):S_=np.zeros((ix.max()+1,3));np.add.at(S_,ix,N);N[:]=S_[ix];N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
+            if q.get('xf'):   # where a lining went, the edge of the cloth no longer turns inside: start from the cloth's own normal there
+                o0=unpack(np.ascontiguousarray(raw(d,A['_n0'],nv,4)))[0];o0=o0/np.maximum(np.linalg.norm(o0,axis=1,keepdims=True),1e-9);e_=((N0*o0).sum(1)<.9)&(np.linalg.norm(N1,axis=1)>.5);N0[e_]=o0[e_]
             for a in('_n0','_t0'):
                 x=raw(d,A[a],nv,4);old,w=unpack(np.ascontiguousarray(x));new=old.copy()
                 ax=np.cross(N0,N1);sn=np.linalg.norm(ax,axis=1);cs=(N0*N1).sum(1);ax/=np.maximum(sn,1e-9)[:,None]
+                new_=q.get('newn',{})
                 r=old*cs[:,None]+np.cross(ax,old)*sn[:,None]+ax*((ax*old).sum(1)*(1-cs))[:,None];new[v]=r[v];new/=np.maximum(np.linalg.norm(new,axis=1,keepdims=True),1e-9)
+                for i,g_ in new_.items():   # vertices put to new use: their own normal, any tangent across it
+                    if a=='_n0':new[i]=g_
+                    else:x_=np.cross(g_,[0,1,.01]);new[i]=x_/max(np.linalg.norm(x_),1e-9)
                 pk=pack(new,w)
                 for i in v:struct.pack_into('<I',d,A[a][1]+A[a][2]*int(i),int(pk[i]))
-            if '_w0' in A:   # a shape on one bone keeps its vertices; only its faces can go
+            if A.get('_w0',(0,))[0] in(0x519,0x518,0x517):   # a shape on one bone keeps its vertices; only its faces can go
                 fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2}[fw]
                 W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
                 for i in v:
                     i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+            for a,(f,o,st) in A.items():   # and everything else as at the vertex whose colour they take
+                if a[:2] in('_c','_u') and a!='_u0':
+                    z_={0x515:4,0x10b:4,0x512:4,0x112:4,0x212:4,0x517:8,0x20b:4}[f]
+                    for i,j in q.get('newsrc',{}).items():d[o+st*i:o+st*i+z_]=d[o+st*j:o+st*j+z_]
             if 'uvs' in q:
                 f,o,st=A['_u0'];g=dict([(0x512,lambda x:x.astype('<f2')),(0x112,lambda x:np.round(x*65535).astype('<u2')),(0x212,lambda x:np.round(x*32767).astype('<i2')),(0x517,lambda x:x.astype('<f4'))])[f]
                 for i in q['uvs']:b_=g(q['uv'][i]).tobytes();d[o+st*int(i):o+st*int(i)+len(b_)]=b_
-            for off,cnt,first in L:
-                f=np.frombuffer(bytes(d[off:off+2*cnt]),'<u2').reshape(-1,3).copy();x=~s.keep(q,f.astype(int)+first);f[x]=f[x][:,:1];d[off:off+2*cnt]=f.tobytes();n_+=int(x.sum())
+            for l_,(off,cnt,first) in enumerate(L):
+                f=np.frombuffer(bytes(d[off:off+2*cnt]),'<u2').reshape(-1,3).copy();x=~s.kept(n,l_);f[x]=f[x][:,:1];add=q.get('add',{}).get(l_,[]);free=np.flatnonzero(x)
+                add=np.array(add).reshape(-1,3)   # seam faces take the places of the faces that went
+                if len(add):
+                    k_=min(len(add),len(free));f[free[:k_]]=add[:k_]-first
+                    if k_<len(add):print(n,'level',l_,'no room for',len(add)-k_,'seam faces')
+                d[off:off+2*cnt]=f.tobytes();n_+=int(x.sum())
         os.makedirs(os.path.dirname(out),exist_ok=True);open(out,'wb').write(zstandard.ZstdCompressor(level=12).compress(bytes(d)));return n_
+    def faces(s,n,l):
+        off,cnt,first=s.S[n][2][l];return np.frombuffer(bytes(s.d[off:off+2*cnt]),'<u2').reshape(-1,3).astype(int)+first
+    def kept(s,n,l):
+        """which faces of a detail level stay"""
+        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);return k if x is None else k&~x
+    def lose(s,n,l,x):
+        """faces x (a mask) of a detail level go"""
+        q=s.sh[n].setdefault('xf',{});q[l]=q[l]|x if l in q else x.copy();s.sh[n]['done'][np.unique(s.faces(n,l)[x])]=True
     def keep(s,q,f):
         D=q['drop'][f];return ~((D==1).any(1)&(D==-1).any(1))&~(D==9).any(1)

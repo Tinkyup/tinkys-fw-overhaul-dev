@@ -45,6 +45,9 @@ def ras(Q,F,UV,tid,tex,col,H,Wd,sc,oy,zb,img,N):
                         u=a*UV[i,0]+b*UV[j,0]+c*UV[k,0];v=a*UV[i,1]+b*UV[j,1]+c*UV[k,1];q=tex[int((v%1.)*th)%th,int((u%1.)*tw)%tw];p0,p1,p2=float(q[0]),float(q[1]),float(q[2])
                     g=1.25
                     img[y,x,0]=min(255.,p0*sh*g);img[y,x,1]=min(255.,p1*sh*g);img[y,x,2]=min(255.,p2*sh*g)
+# the other mounts: {armour: ((clip set for men, women), mount, weapon)}
+OTHER={'CD_277':(('AB_999MG','AB_999FG'),'BD_270a','W1'),'CD_281':(('AB_999MG','AB_999FG'),'BD_271a','W1'),'CD_287':(('AB_999MG','AB_999FG'),'BD_272b','W1'),'CD_280':((None,'AB_999FE'),'BD_273a','W1'),'CD_296':((None,'AB_999FE'),'BD_273b','W1'),
+    'CD_294':((None,'AB_404FE'),'BD_274a','W1'),'CD_286':(('AB_999MF','AB_999FF'),'BD_275a','W1'),'CD_295':(('AB_999MF','AB_999FF'),'BD_275c','W1'),'CD_284':(('AB_999MI','AB_999FI'),None,'W0')}
 def normals(V,F):
     n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);o=np.zeros_like(V)
     for k in range(3):np.add.at(o,F[:,k],n)
@@ -57,10 +60,10 @@ def picture(V,b,mount,ctr,yaw,pit,H=560,Wd=520,sc=300,oy=.5):
     return np.asarray(Image.fromarray(im.astype(np.uint8)).resize((Wd,H),Image.BOX))
 def mounted(b,m,P,arm,cn,frames,settle=150):
     """[(vertices, (mount vertices, faces), centre)] at the frames (share of the clip), cloth settled and run through the clip"""
-    sex,a,w,horse,u=P[m,arm];s=aset(a+'_'+w,cn);rc,mc_=clip(s,cn);n=min(len(rc.fr),len(mc_.fr));ks=np.arange(n);tu=TUNE_FOR(m);c=Cloth(b);gs=cape_groups(b,c)
+    sex,a,w,horse,u=P[m,arm] if (m,arm) in P else (lambda k:(k[0],OTHER[arm][0][k[0]!='男'],OTHER[arm][2],OTHER[arm][1],[]))(next(v for (q,_),v in P.items() if q==m));s=aset(a+'_'+w,cn);rc,mc_=clip(s,cn);n=min(len(rc.fr),len(mc_.fr));ks=np.arange(n);tu=TUNE_FOR(m);c=Cloth(b);gs=cape_groups(b,c)
     if tu:tu(c,gs)
-    h=body(horse);ar=body(arm);W=b.pose(rc,ks);Wh=h.pose(mc_,ks);Wa=ar.pose(mc_,ks);ca=Cloth(ar,mount=False);e=(np.zeros((0,3)),np.zeros((0,3)),np.zeros(0),np.zeros(0,int))
-    A,E,R,T=cols(b,W);x,y,r,t=cols(h,Wh,MCOL[arm] if tu else None);p,q,rr,tt=cols(ar,Wa);o=[];want={int(f*(n-1)) for f in frames}
+    h=body(horse or arm);ar=body(arm);W=b.pose(rc,ks);Wh=h.pose(mc_,ks);Wa=ar.pose(mc_,ks);ca=Cloth(ar,mount=False);e=(np.zeros((0,3)),np.zeros((0,3)),np.zeros(0),np.zeros(0,int))
+    A,E,R,T=cols(b,W);x,y,r,t=cols(h,Wh,MCOL.get(arm) if tu else None);p,q,rr,tt=cols(ar,Wa);o=[];want={int(f*(n-1)) for f in frames}
     for k in [0]*settle+list(range(n)):
         c.run(W[k],(A[k],E[k],R,T),(x[k],y[k],r,t));ca.run(Wa[k],(p[k],q[k],rr,tt),e)
         if settle>0:settle-=1;continue

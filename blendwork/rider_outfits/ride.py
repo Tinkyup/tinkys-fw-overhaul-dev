@@ -1,0 +1,364 @@
+"""One recipe for every rider version: the whole lower cloth of an outfit (skirt, over-skirt, apron, what is sewn on it) is wrapped round both legs in
+one go. Every vertex keeps its place in the stack of layers, its place round the leg and its place along the cloth. Layers that lie on each other
+get the same bone weights, cloth that lies wholly under other cloth goes, and every slit and the inside seams are sewn shut with faces of their own
+(owner, 2026-12-24: "smyrnos pants has a crack").
+
+pick(e) finds the lower cloth of a rideredit.Edit, ride(e, sel, ...) shapes it. Long skirts become wide riding trousers, short ones riding culottes."""
+from rideredit import *
+from numba import njit
+from scipy.ndimage import gaussian_filter1d,maximum_filter
+import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
+SK=r'Skirt|Apron|ClothCD\d?_?_(Sk|Ap|Af|Ta)|_C_Hip|Leg1Twist|_[LR]_Hip'
+LEG=r'Leg[12]|Knee|Foot|Toe|_[CLR]_Hip'
+def pick(e,pat=SK,more='',top=.97,own=.5,parts=None,skip=None,low=0.,on=None):
+    """{shape: vertices} of the lower cloth: weights on the bones that match pat (or more), below the height top. Pieces that hang on the legs themselves
+    (boots, trousers) stay out. parts {shape: pieces to take whole}, skip {shape: pieces left out}; the shapes by a part of their name"""
+    o={}
+    for n,q in e.sh.items():
+        if re.search('hadow|Body|Gradation|Mant',n):continue
+        P=q['P0'];pc=e.pieces(n);m=(e.on(n,pat+('|'+more if more else ''))>.5)&(P[:,1]<top)&(P[:,1]>low);K=np.bincount(pc);leg=np.bincount(pc,e.on(n,r'Leg|Knee|Foot|Toe')>.5);m&=~np.isin(pc,np.flatnonzero(leg>own*K))
+        for s,ks in (parts or {}).items():
+            if s in n:m|=np.isin(pc,ks)&(P[:,1]<top)
+        for s,ks in (skip or {}).items():
+            if s in n:m&=False if ks is None else ~np.isin(pc,ks)
+        if m.any():o[n]=np.flatnonzero(m)
+    if on:   # flowers and the like that lie on the cloth, whatever bone they hang on: (shape, highest place)
+        from scipy.spatial import cKDTree
+        C=np.concatenate([e.sh[n]['P0'][v] for n,v in o.items()]);tr=cKDTree(C)
+        for n in e.sh:
+            if on[0] in n and 'hadow' not in n:
+                q=e.sh[n];pc=e.pieces(n);P=q['P0'];d=tr.query(P)[0];K=np.bincount(pc);w=np.flatnonzero((np.bincount(pc,d>.035)<.2*K)&(K>0));e_=[k for k in w if np.ptp(P[pc==k],axis=0).max()<.2 and P[pc==k,1].max()<on[1]]
+                m=np.isin(pc,e_);o[n]=np.union1d(o.get(n,np.zeros(0,int)),np.flatnonzero(m)).astype(int)
+    return o
+def trim(e,n,k,h,pat=None):
+    """the pieces k (None: all) of the shapes with n in their name end at the height h, with a straight edge; pat: only what hangs on these bones"""
+    for m in e.sh:
+        if n in m and 'hadow' not in m:
+            q=e.sh[m];v=q['P0'][:,1]<h
+            if k is not None:v&=np.isin(e.pieces(m),k)
+            if pat:v&=e.on(m,pat)>.3
+            f=np.concatenate(lods(e,m));g=v[f].all(1);q['drop'][np.setdiff1d(f[g],f[~g])]=9;q.setdefault('Pc',q['P0'].copy())[v,1]=h;q['P'][v,1]=h;q['done'][v]=True
+def lods(e,n):
+    """[faces of each detail level]: they have vertices of their own"""
+    return [np.frombuffer(bytes(e.d[o:o+2*c]),'<u2').reshape(-1,3).astype(np.int64)+f for o,c,f in e.S[n][2]]
+@njit(cache=True)
+def layers_(Y,A,D,F,G,C,sy,sa,y0,step,tol):
+    ny,nx,K=G.shape
+    for t in range(len(F)):
+        a,b,c=F[t];l=max(abs(Y[a]-Y[b]),abs(Y[a]-Y[c]),abs(Y[b]-Y[c]),abs(A[a]-A[b])*.004,abs(A[a]-A[c])*.004,abs(A[b]-A[c])*.004);n=min(60,int(l/step)+1)
+        for i in range(n+1):
+            for j in range(n+1-i):
+                u=i/n;v=j/n;w=1-u-v;yy=int((Y[a]*u+Y[b]*v+Y[c]*w-y0)/sy);aa=int((A[a]*u+A[b]*v+A[c]*w)/sa)
+                if yy<0 or yy>=ny or aa<0 or aa>=nx:continue
+                d=D[a]*u+D[b]*v+D[c]*w;m=C[yy,aa];k=0
+                while k<m and abs(G[yy,aa,k]-d)>tol:k+=1
+                if k==m and m<K:G[yy,aa,m]=d;C[yy,aa]=m+1
+@njit(cache=True)
+def over_(G,C,dv,yi,ai,tol):
+    """cloth surfaces further out than each vertex: the most in its cell and the cells round it, the least there and a little further down"""
+    ny,nx,K=G.shape;o=np.zeros(len(dv));lo=np.zeros(len(dv))
+    for q in range(len(dv)):
+        best=0;least=99
+        for dy in(-3,-2,-1,0,1):
+            for da in(-1,0,1):
+                y=yi[q]+dy;a=ai[q]+da
+                if y<0 or y>=ny or a<0 or a>=nx:continue
+                n=0
+                for k in range(C[y,a]):
+                    if G[y,a,k]<dv[q]-2.*tol:n+=1
+                if n>best and dy>-2:best=n
+                if n<least:least=n
+        o[q]=best;lo[q]=least
+    return o,lo
+def bins(y,x,v,ny,nx,Y,X):
+    G=np.full((ny,nx),np.nan);i=np.clip(((y-Y[0])/(Y[1]-Y[0])*ny).astype(int),0,ny-1);j=np.clip(((x-X[0])/(X[1]-X[0])*nx).astype(int),0,nx-1);o=np.argsort(v);G[i[o],j[o]]=v[o];return G
+def fillnan(G,axis):
+    G=np.moveaxis(G.copy(),axis,-1);n=np.arange(G.shape[-1])
+    for i in np.ndindex(G.shape[:-1]):
+        r=G[i];k=~np.isnan(r)
+        if k.any():r[~k]=np.interp(n[~k],n[k],r[k])
+    return np.moveaxis(G,-1,axis)
+def bil(G,fy,fx):
+    i=np.clip(fy.astype(int),0,G.shape[0]-2);j=np.clip(fx.astype(int),0,G.shape[1]-2);s,t=np.clip(fy-i,0,1),np.clip(fx-j,0,1);return G[i,j]*(1-s)*(1-t)+G[i+1,j]*s*(1-t)+G[i,j+1]*(1-s)*t+G[i+1,j+1]*s*t
+def comps(R,n,pp):
+    """the chains the edges R form: [their vertices]; pp: places of the vertices"""
+    if not len(R):return []
+    c=connected_components(sp.coo_matrix((np.ones(len(R)),(pp[R[:,0]],pp[R[:,1]])),shape=(n,n)))[1][pp];v=np.unique(R);return [v[c[v]==i] for i in np.unique(c[v])]
+def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None):
+    """hem: new height of the lowest cloth (or ymap: heights old -> new); cut: cloth below this height (old) is taken off with a straight edge; wide: added to the radius;
+    gap: distance between layers, depth, thick: how much of the folds stays; ease: rounds of evening out the folds; close: slits wider than this (degrees) are closed;
+    sew: the seams and slits get faces of their own; hide: legs under the cloth are taken out"""
+    X_=np.stack([e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')]);sel=dict(sel);O_n=[]
+    for n,k,h in cuts:trim(e,n,k,h)
+    if orn:   # beads, flowers, coins: small pieces keep their shape and go with the cloth under them
+        for n in list(sel):
+            c=e.lodpieces(n);v=sel[n];P_=e.sh[n]['P0'];o=np.argsort(c[v]);v=v[o];b=np.flatnonzero(np.r_[True,np.diff(c[v])>0,True])
+            G=[v[i:j] for i,j in zip(b[:-1],b[1:])];sm=[g for g in G if np.ptp(P_[g],axis=0).max()<orn and np.ptp(P_[g],axis=0).max()>.004]
+            if sm and (len(sm)<len(G) or len(sel)>1):O_n+=[(n,g) for g in sm];sel[n]=np.setdiff1d(v,np.concatenate(sm))
+    ids=[(n,v) for n,v in sel.items() if len(v)];P=np.concatenate([e.sh[n].get('Pc',e.sh[n]['P0'])[v] for n,v in ids]);sh=np.concatenate([np.full(len(v),i) for i,(n,v) in enumerate(ids)]);Pv=np.concatenate([v for n,v in ids]);cutv=np.zeros(len(P),bool)
+    NL=5;FL=[];s0=0   # faces per detail level, in the numbers of the joined list
+    for n,v in ids:
+        ix=np.full(len(e.sh[n]['P0']),-1);ix[v]=np.arange(len(v))+s0;s0+=len(v);FL.append([(lambda g:g[(g>=0).all(1)&(g[:,0]!=g[:,1])&(g[:,1]!=g[:,2])&(g[:,0]!=g[:,2])])(ix[f]) for f in lods(e,n)])
+    FL=[np.concatenate([f[l] for f in FL if l<len(f)] or [np.zeros((0,3),int)]) for l in range(NL)];FA=np.concatenate(FL)
+    if cut:cutv=P[:,1]<cut;P[cutv,1]=cut
+    x,y,z=P.T;y0=np.percentile(y,.3);hem=y0 if hem is None else hem;ymap=ymap or ([y0,top],[hem,top]);side=np.where(x>=0,1,-1);h=np.arange(y0,top+.05,.05)
+    if zc is None:   # the axis of the skirt: middle between its front and its back
+        c=[]
+        for a in h:
+            k=np.abs(y-a)<.05;c.append((np.percentile(z[k],2)+np.percentile(z[k],98))/2 if k.sum()>8 else np.nan)
+        zc=np.interp(y,h,gaussian_filter1d(fillnan(np.array([c]),1)[0],1.5,mode='nearest'))
+    else:zc=np.interp(y,*zc) if isinstance(zc,tuple) else np.full(len(y),zc)
+    r=np.hypot(x,z-zc);ang=np.degrees(np.arctan2(np.abs(x),z-zc));yl=y.copy()
+    if level:   # the hem runs at one height all round
+        for sd in(1,-1):
+            k=side==sd;b=(ang/6).astype(int).clip(0,29);L_=np.full(30,np.nan)
+            for i in range(30):
+                m=k&(np.abs(b-i)<=1)
+                if m.any() and y[m].min()<y0+.2*(top-y0)+.05:L_[i]=max(y[m].min(),y0)
+            if np.isnan(L_).all():continue
+            L_=gaussian_filter1d(fillnan(L_[None],1)[0],1,mode='nearest');l_=np.interp(ang[k]/6-.5,np.arange(30),L_);h_=np.maximum(l_+.02,y0+.45*(top-y0));yl[k]=np.where(y[k]<h_,y0+(y[k]-l_)*(h_-y0)/(h_-l_),y[k])
+    y1=np.where(yl>ymap[0][-1],yl,np.interp(yl,*ymap));cross=(side[FA]==1).any(1)&(side[FA]==-1).any(1)
+    t0=smooth(y1,crotch[1],crotch[0]);O_,U_={},{};RG={};d=np.zeros(len(P));u=np.zeros(len(P));kk=np.zeros(len(P));kl=np.zeros(len(P));NY=max(4,int((top-y0)/.04));ny=int((top-y0)/.02)+2;yi=((y-y0)/.02).astype(int).clip(0,ny-1);ai=(ang/4).astype(int).clip(0,45)
+    bd=np.zeros(len(P),bool);bd[FA[cross]]=True
+    for sd in(1,-1):
+        k=np.flatnonzero(side==sd)
+        if not len(k):continue
+        G=bins(y[k],ang[k],r[k],NY,18,(y0,top),(0,180.01));G=fillnan(fillnan(G,1),0);G=maximum_filter(G,(1,3),mode='nearest');G=gaussian_filter1d(gaussian_filter1d(G,1,axis=0,mode='nearest'),1,axis=1,mode='nearest')
+        RG[sd]=G;d[k]=np.clip(bil(G,(y[k]-y0)/(top-y0)*NY-.5,ang[k]/10-.5)-r[k],-.012,None);O=np.zeros((ny,46),bool)
+        for l,F in enumerate(FL):
+            f=F[(side[F]==sd).any(1)]
+            if not len(f):continue
+            G=np.zeros((ny,46,24),'f4');C=np.zeros((ny,46),np.int64);a_=np.where(side==sd,ang,-ang);a_=np.where(a_<-90,360+a_,a_);layers_(y,a_,d,f,G,C,.02,4.,y0,.008,.0015)
+            q=np.intersect1d(k,f);kk[q],kl[q]=over_(G,C,d[q],yi[q],ai[q],.0015)
+            if l==0:   # where there is cloth, in heights that run level with the hem
+                fo=f[~((side[f]==1).any(1)&(side[f]==-1).any(1)&(t0[f]>split).any(1))];G=np.zeros((ny,46,24),'f4');C=np.zeros((ny,46),np.int64);layers_(yl,a_,d,fo,G,C,.02,4.,y0,.008,.0015);O=C>0
+                for i in range(min(ny,8),0,-1):O[i-1]|=O[i]&(O[:i].sum(0)==0)
+        # how much cloth there is up to each angle: slits count for nothing, so their edges meet
+        W=np.zeros((ny,46))
+        for i,o in enumerate(O):
+            c=o.copy();j=0
+            while j<46:   # narrow gaps are only folds or tears
+                if o[j]:j+=1;continue
+                m=j
+                while m<46 and not o[m]:m+=1
+                if (m-j)*4<=close and j>0 and m<46:c[j:m]=True
+                j=m
+            W[i]=c if c.sum()>5 else np.nan
+        W=np.maximum(gaussian_filter1d(fillnan(W,0),1.2,axis=0,mode='nearest'),.02);W[:,45]=1e-6;U=np.concatenate([np.zeros((ny,1)),np.cumsum(W,1)],1);U/=U[:,-1:];O_[sd]=O;U_[sd]=U;u[k]=bil(U,(yl[k]-y0)/.02-.5,ang[k]/4)
+    e.dbg=(O_,U_);u=u.clip(0,1);D=None
+    nn=np.concatenate([(lambda N:N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-12))(sum(vnormals(e.sh[n]['P0'],f) for f in lods(e,n)))[v] for n,v in ids]);In=(nn[:,0]*x+nn[:,2]*(z-zc))/np.maximum(r,1e-6)<-.25   # the inside of a cloth lies a little deeper
+    from scipy.spatial import cKDTree
+    fr=np.flatnonzero(~In)   # a lining right behind its cloth
+    if len(fr) and In.any():dd,j=cKDTree(P[fr]).query(P[In],k=6);j=fr[j];kk[In]=np.maximum(kk[In],((dd<.012)&((nn[j]*nn[In][:,None]).sum(2)<-.4)).any(1))
+    D=np.minimum(kk,layers)*gap+np.clip(d*depth,-.004,thick)+In*(0 if lay else lining)*(kk==0)
+    t=smooth(y1,crotch[1],crotch[0]);gone=np.zeros(len(P),bool)
+    # folds that double back are eased out: place round the leg and depth, evened over the mesh
+    w_=np.unique(np.c_[P.round(5),sh,side,In],axis=0,return_inverse=True)[1].ravel();m_=w_.max()+1;cnt=np.bincount(w_);f=w_[FA[~cross]];pair=lambda f:np.concatenate([f[:,:2],f[:,1:],f[:,::2]]);g=pair(f);M=sp.csr_matrix((np.ones(2*len(g)),(np.r_[g[:,0],g[:,1]],np.r_[g[:,1],g[:,0]])),shape=(m_,m_));Pw=np.zeros((m_,3));Pw[w_]=P;M.sum_duplicates();c_=M.tocoo();M=sp.csr_matrix((1/np.maximum(np.linalg.norm(Pw[c_.row]-Pw[c_.col],axis=1),.002 if fine else 9),(c_.row,c_.col)),shape=(m_,m_));dg=np.asarray(M.sum(1)).ravel()
+    E_=[];Rim=[]
+    def back(F):   # faces of a lining or of the narrow strip that joins it to the cloth: the cloth ends where they begin
+        n3=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o3=np.stack([P[F,0].mean(1),P[F,2].mean(1)-zc[F].mean(1)],1);q_=(n3[:,0]*o3[:,0]+n3[:,2]*o3[:,1])/np.maximum(np.linalg.norm(n3,axis=1)*np.linalg.norm(o3,axis=1),1e-12);I_=(In&(kk>0))[F].sum(1);return (I_==3)|(I_>0)&(q_<strip) if lay else np.zeros(len(F),bool)
+    p_=np.unique(np.c_[P.round(5),sh,side],axis=0,return_inverse=True)[1].ravel();pp=np.zeros(m_,int);pp[w_]=p_   # the place, whichever way the cloth faces there
+    for F in FL:
+        c_=(side[F]==1).any(1)&(side[F]==-1).any(1)|back(F);g=np.sort(pair(w_[F[~c_]]),1);h_=np.sort(pp[g],1);g=g[h_[:,0]!=h_[:,1]];h_=h_[h_[:,0]!=h_[:,1]];_,i_,c=np.unique(h_@np.array([m_,1]),return_inverse=True,return_counts=True) if len(g) else (0,np.zeros(0,int),np.zeros(0));Rim.append(np.unique(g[c[i_.ravel()]==1],axis=0))
+    b_=np.concatenate(Rim);lw_=1/np.maximum(np.linalg.norm(Pw[b_[:,0]]-Pw[b_[:,1]],axis=1),.002);Bm=sp.csr_matrix((np.r_[lw_,lw_],(np.r_[b_[:,0],b_[:,1]],np.r_[b_[:,1],b_[:,0]])),shape=(m_,m_));bn=np.asarray(Bm.sum(1)).ravel();rim=bn>0;fix=np.bincount(w_,bd)>0
+    if snap:y1=np.where(rim[w_]&(y1<hem+snap),hem,y1);y1=np.maximum(y1,hem)
+    def even(v,hold):
+        V=np.bincount(w_,v)/cnt
+        for _ in range(ease):
+            Y=np.where(rim,(Bm@V)/np.maximum(bn,1e-9),(M@V)/np.maximum(dg,1e-9));V=np.where((dg>0)&~hold,V*.4+Y*.6,V)
+        return V[w_]
+    u=even(u,fix).clip(0,1);D=even(D,np.zeros(m_,bool))
+    for n,k,h in lift:   # (shape, pieces, how much further out they lie)
+        for i,(m,v) in enumerate(ids):
+            if n in m:w=np.isin(e.pieces(m)[v],k);D[np.flatnonzero(sh==i)[w]]-=h
+    # sewing: the edges on both sides of a slit or of the inside seam are brought together, height by height
+    radius=radius or ([.17,.30,.50,.70,.86],[.130,.128,.124,.117,.112]);rad=np.interp(y1,*radius)+wide;e.radius=(radius[0],np.array(radius[1])+wide);zips=[];uw=np.bincount(w_,u)/cnt;Dw=np.bincount(w_,D)/cnt;yw=np.bincount(w_,y1)/cnt;sw=np.bincount(w_,side)/cnt;tw=np.bincount(w_,t)/cnt;rw=np.bincount(w_,rad)/cnt;hw=np.bincount(w_,sh)/cnt;ko=np.bincount(w_,kk)/cnt;aw=np.bincount(w_,ang)/cnt;ywo=np.bincount(w_,yl)/cnt;cl=[(lambda f:connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(m_,m_)))[1])(w_[F[~((side[F]==1).any(1)&(side[F]==-1).any(1))]]) for F in FL];rep=np.zeros(m_,int);rep[w_]=np.arange(len(P));nu,nD=uw.copy(),Dw.copy()
+    u0_=u.copy();ch0=[]
+    if sew:
+        for l,R in enumerate(Rim):
+            if not len(R):continue
+            a,b=R.T;up=(np.abs(yw[a]-yw[b])>.6*np.minimum(np.abs(uw[a]-uw[b]),1)*2*np.pi*rw[a])&(tw[a]>.35)&(tw[b]>.35);R=R[up]
+            if not len(R):continue
+            f=w_[FL[l][~back(FL[l])]];f=f[~((sw[f]>0).any(1)&(sw[f]<0).any(1))];g=pair(f);k_=np.sort(g,1)@[m_,1];o_=np.argsort(k_);third=np.r_[f[:,2],f[:,0],f[:,1]][o_];z_=third[np.searchsorted(k_[o_],np.sort(R,1)@[m_,1]).clip(0,len(k_)-1)];a,b=R.T;dy=yw[b]-yw[a];es=uw[z_]-uw[a]-(uw[b]-uw[a])*np.divide(yw[z_]-yw[a],dy,out=np.full(len(a),.5),where=np.abs(dy)>1e-6);ch=[];es=np.sign(es)*np.minimum(np.abs(es),.05)
+            for _ in range(3):   # one stray face does not turn an edge round
+                nv=np.bincount(R.ravel(),es.repeat(2),m_)/np.maximum(np.bincount(R.ravel(),minlength=m_),1);es=.4*es+.6*nv[R].mean(1)
+            es=np.where(es>=0,1,-1);ch=[]   # on which side of each edge its cloth lies
+            for i,sg_ in [(i,sg_) for sg_ in(1,-1) for i in comps(R[es==sg_],m_,pp)]:
+                v=i[np.argsort(yw[i])]
+                oc=np.flatnonzero(cl[l]==cl[l][v[0]])
+                if np.median([np.ptp(uw[oc[np.abs(yw[oc]-h_)<.03]]) for h_ in yw[v] if (np.abs(yw[oc]-h_)<.03).any()] or [0])<narrow:continue   # a narrow strip has nothing to close
+                if yw[v[-1]]-yw[v[0]]<seamlen and not (min(uw[v].mean(),1-uw[v].mean())<.04 and yw[v[-1]]-yw[v[0]]>.05):continue
+                b=(yw[v]*250).round();o=np.lexsort((sg_*uw[v],b));bb=b[o];hd=np.r_[0,np.flatnonzero(np.diff(bb))+1];e0=(sg_*uw[v])[o][hd][np.cumsum(np.r_[0,np.diff(bb)>0])];v=v[o][(sg_*uw[v])[o]-e0<.012];v=v[np.argsort(yw[v])]   # at each height only the very edge
+                ch.append((v,sg_,sw[v[0]],hw[v[0]]))
+            if l==0:ch0=ch
+            for i,A in enumerate(ch):   # cloth of A lies at larger places (it begins here), that of B ends here
+                if A[1]<0:continue
+                best=None
+                for j,Bc in enumerate(ch):
+                    if Bc[1]>0 or Bc[2]*A[2]<0:continue
+                    lo,hi=max(yw[A[0][0]],yw[Bc[0][0]]),min(yw[A[0][-1]],yw[Bc[0][-1]])
+                    if hi-lo<.04:continue
+                    s=np.linspace(lo,hi,12);ga=(np.interp(s,yw[A[0]],uw[A[0]])-np.interp(s,yw[Bc[0]],uw[Bc[0]])+.5)%1-.5;gd=np.abs(np.interp(s,yw[A[0]],Dw[A[0]])-np.interp(s,yw[Bc[0]],Dw[Bc[0]])).mean();q=np.abs(ga).mean()+gd*4+(A[3]!=Bc[3])*.02
+                    om=O_[int(A[2])] if int(A[2]) in O_ else None;s0_=np.interp(s,yw[A[0]],ywo[A[0]]);aa,ab=np.interp(s,yw[A[0]],aw[A[0]]),np.interp(s,yw[Bc[0]],aw[Bc[0]]);open_=0. if om is None else np.mean([1. if a_-b_<16 else 1-om[int(np.clip((y_-y0)/.02,0,om.shape[0]-1)),int(b_/4)+2:max(int(a_/4)-1,int(b_/4)+3)].mean() for a_,b_,y_ in zip(aa,ab,s0_)])
+                    if not slits and not (np.median(uw[A[0]])<.2 and np.median(uw[Bc[0]])>.8):continue
+                    if hi-lo<.2 and np.abs(ga).mean()>.03:continue   # a short stray edge
+                    if om is not None and (np.median(uw[A[0]])<.2)&(np.median(uw[Bc[0]])>.8):   # an over-skirt open in front of other cloth stays open
+                        rw_=np.clip((s0_-y0)/.02,0,om.shape[0]-1).astype(int);cv=[om[k_,:int(a_/4)-1].mean() for k_,a_ in zip(rw_,aa) if a_>14]+[om[k_,int(b_/4)+2:45].mean() for k_,b_ in zip(rw_,ab) if b_<166]
+                        if len(cv)>3 and np.mean(cv)>.4:continue
+                    if (np.abs(ga).mean()<.09 or (open_>.7 and np.median(aa-ab)>8 and np.abs(ga).mean()<.35)) and q<(.14 if open_<.7 else .4) and (best is None or q/(hi-lo)**.5<best[0]):best=(q/(hi-lo)**.5,j,lo,hi)
+                if best is None:continue
+                _,j,lo,hi=best;Bv=ch[j][0];zips.append((l,A[0],Bv,lo,hi));inner=(np.median(uw[A[0]])<.15)&(np.median(uw[Bv])>.85)
+                aA,aB=[np.interp(yw,yw[V],gaussian_filter1d(aw[V],1.5,mode='nearest')) for V in(A[0],Bv)];near=np.isin(cl[l],np.unique(cl[l][np.r_[A[0],Bv]]))&(sw*A[2]>0)&(yw>lo-.03)&(yw<hi+.06)&(yw<=max(yw[A[0][-1]],yw[Bv[-1]])+.06)
+                for V,O_,e_ in((A[0],Bv,0.),(Bv,A[0],1.)):
+                    s=V[(yw[V]>=lo-.03)&(yw[V]<=hi+.03)];oth=np.interp(yw[s],yw[O_],uw[O_]);nu[s]=e_ if inner else (uw[s]+oth)/2;nD[s]=(Dw[s]+np.interp(yw[s],yw[O_],Dw[O_]))/2
+                    if not inner and V is A[0]:nu[s]-=.012;nD[s]+=.004   # one edge lies under the other
+                    # the cloth next to the edge goes along, less and less
+                    o_=np.argsort(yw[s]);s=s[o_];g=near&(((aw>=(aA+aB)/2) if not inner else (uw<.5))==(V is A[0]));g[s]=False;g=np.flatnonzero(g);dist=np.abs(uw[g]-np.interp(yw[g],yw[s],uw[s]));far=max(.22,2.2*np.abs(nu[s]-uw[s]).max(initial=0));fa=np.clip(1-dist/far,0,1)*np.clip((hi+.06-yw[g])/.06,0,1)
+                    nu[g]+=fa*np.interp(yw[g],yw[s],nu[s]-uw[s]);nD[g]+=np.clip(1-dist/.08,0,1)*np.interp(yw[g],yw[s],nD[s]-Dw[s])
+        nu=nu.clip(0,1)
+        u=np.where(np.abs(nu[w_]-uw[w_])>0,nu[w_],u);D=np.where(np.abs(nD[w_]-Dw[w_])>0,nD[w_],D)
+    a=2*np.pi*u;R=rad-D;cx,cz=[np.interp(y1,X_[:,1],X_[:,i]) for i in(0,2)];c=-np.cos(a);fl=np.interp(y1,*flat);nx=cx+R*np.where(c<0,c*fl,c);nz=cz+R*np.sin(a)
+    W=P*(1-t[:,None])+np.stack([side*np.maximum(nx,.002),y1,nz],1)*t[:,None];W[:,1]=y1
+    up=smooth(y1,.80,.95);dn=smooth(y1,X_[1,1]+knee,X_[1,1]-knee) if y1.min()<X_[1,1]-.05 else np.zeros(len(y1));s0=0
+    for n,v in ids:
+        g=slice(s0,s0+len(v));q=e.sh[n];q['P'][v]=W[g];k=side[g];w={'Jnt_C_Hip':up[g]}
+        for sd,E1 in((1,'L'),(-1,'R')):
+            nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);w[nm]=(k==sd)*(1-up[g])*(1-dn[g])
+            if 'Jnt_%s_Leg2'%E1 in e.pal:w['Jnt_%s_Leg2'%E1]=(k==sd)*(1-up[g])*dn[g]
+        m=y1[g]<crotch[1];e.weigh(n,v[m],{a_:b_[m] for a_,b_ in w.items()});q['drop'][v]=np.where(q['drop'][v]==9,9,np.where(t[g]>split,k,0));q['done'][v]=True
+        for l,f in enumerate(lods(e,n)):
+            c_=np.full(len(q['P0']),-1);c_[v]=np.arange(len(v))+s0;f=c_[f];ok=(f>=0).all(1);f=np.where(ok[:,None],f,0);x=np.zeros(len(f),bool)
+            if cut:x|=cutv[f].all(1)   # below the cut
+            if plain:x|=((y1<plain[0])&((side==plain[1])|(plain[1]==0)))[f].all(1)&(True if len(plain)<3 else np.isin(e.pieces(n)[lods(e,n)[l]],plain[2]).all(1))   # only the plain trousers below are left there
+            if under:x|=((kl>0)&(t>.3))[f].all(1)   # wholly under other cloth
+            if lay:   # the lining, and the narrow strips between it and the cloth
+                b_=(In&(kk>0)&(t>lin))[f].sum(1);w3=W[f];n3=np.cross(w3[:,1]-w3[:,0],w3[:,2]-w3[:,0]);n3/=np.linalg.norm(n3,axis=1,keepdims=True)+1e-12;o3=w3.mean(1);o3=np.stack([o3[:,0]-np.sign(o3[:,0])*np.interp(o3[:,1],X_[:,1],X_[:,0]),0*o3[:,0],o3[:,2]-np.interp(o3[:,1],X_[:,1],X_[:,2])],1);o3/=np.linalg.norm(o3,axis=1,keepdims=True)+1e-9
+                x|=(b_==3)|((b_>0)&((n3*o3).sum(1)<strip+.05))
+            e.lose(n,l,x&ok)
+        s0+=len(v)
+    lo=y1.min()
+    if O_n:
+        ok=np.flatnonzero((kk==0)&~In);tr=cKDTree(np.c_[P[ok],side[ok]*.3]);oz=np.argsort(y);zs=(y[oz],zc[oz])
+        for n,g in O_n:
+            q=e.sh[n];c=q['P0'][g].mean(0);sd=1 if c[0]>=0 else -1;j=ok[tr.query(np.r_[c,sd*.3])[1]]
+            if abs(c[0])<.02 and t[j]>.5:e.hide(n,g);continue
+            z0=np.interp(c[1],*zs);rc=np.hypot(c[0],c[2]-z0);ag=np.degrees(np.arctan2(abs(c[0]),c[2]-z0));q1=lambda G,b_,c_:float(bil(G,np.array([b_]),np.array([c_]))[0]);yy=float(max(y1[j]+c[1]-y[j],hem+.02));t_=float(smooth(np.array([yy]),crotch[1],crotch[0])[0])
+            uu=q1(U_[sd],(yl[j]+c[1]-y[j]-y0)/.02-.5,ag/4) if sd in U_ else .5;out_=np.clip(rc-q1(RG[sd],(c[1]-y0)/(top-y0)*NY-.5,ag/10-.5),0,.015) if sd in RG else 0;R_=np.interp(yy,*e.radius)+.004+out_;a_=2*np.pi*uu;cx,cz=[np.interp(yy,X_[:,1],X_[:,i]) for i in(0,2)];cc=-np.cos(a_);cc*=np.interp(yy,*flat) if cc<0 else 1
+            G_=np.array([sd*(cx+R_*cc),yy,cz+R_*np.sin(a_)]);out0=np.degrees(np.arctan2(c[2]-z0,c[0]));out1=np.degrees(np.arctan2(np.sin(a_),sd*cc));r_=np.radians(((out1-out0+180)%360-180)*t_);sc=1-(1-ornscale)*t_;p=(q['P0'][g]-c)*sc;C_=(c+[0,yy-c[1],0])*(1-t_)+G_*t_
+            q['P'][g]=C_+np.stack([p[:,0]*np.cos(r_)-p[:,2]*np.sin(r_),p[:,1],p[:,0]*np.sin(r_)+p[:,2]*np.cos(r_)],1);hi=float(smooth(np.array([yy]),.80,.95)[0]);lw=float(smooth(np.array([yy]),X_[1,1]+knee,X_[1,1]-knee)[0]) if lo<X_[1,1]-.05 else 0;E1='L' if sd>0 else 'R';nm=next(j_ for j_ in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j_ in e.pal);one=np.ones(len(g))
+            w={'Jnt_C_Hip':one*hi,nm:one*(1-hi)*(1-lw)}
+            if 'Jnt_%s_Leg2'%E1 in e.pal:w['Jnt_%s_Leg2'%E1]=one*(1-hi)*lw
+            if yy<crotch[1]:e.weigh(n,g,w)
+            else:q['P'][g]=q['P0'][g]
+    if hide:
+        """legs under the cloth go, where the cloth covers them all round and a hand's breadth further down"""
+        def cell(p,sd):
+            cx,cz=[np.interp(p[:,1],X_[:,1],X_[:,i]) for i in(0,2)];return np.clip((p[:,1]*40).astype(int),0,59),((np.degrees(np.arctan2(p[:,2]-cz,p[:,0]*sd-cx))+180)/20).astype(int)%18
+        O=np.zeros((2,60,18),bool);F=FL[0];fs=F[~((side[F]==1).any(1)&(side[F]==-1).any(1)&(t[F]>split).any(1))];c_=np.stack(np.meshgrid(*[np.arange(9)/8]*2),-1).reshape(-1,2);c_=c_[c_.sum(1)<=1];c_=np.c_[c_,1-c_.sum(1)];S_=np.einsum('ij,fjk->fik',c_,W[fs]).reshape(-1,3)
+        for i,sd in enumerate((1,-1)):p=S_[S_[:,0]*sd>-.01];a_,b_=cell(p,sd);O[i,a_,b_]=True
+        O|=np.roll(O,1,2)&np.roll(O,-1,2);O[:,33:]=True
+        if lay:O[:,max(0,int(np.ceil((max(lo,hem)+.01)*40))):]=True
+        low=O.copy()
+        for k in(() if lay else (1,2)):low[:,k:]&=O[:,:-k]
+        for k in e.sh:
+            if 'hadow' in k:continue
+            q=e.sh[k];on=(e.on(k,LEG)>.5)&(q['P0'][:,1]>lo+(.02 if lay else .05))&(q['P0'][:,1]<.94)&~q['done']
+            if not('Body' in k or 'Gradation' in k):
+                if keepleg:continue
+                on&=e.on(k,r'Leg[12]|Knee')>.5
+                if lay:   # what lay well inside the skirt
+                    pk=q['P0'];zk=pk[:,2]-np.interp(pk[:,1],np.sort(y),zc[np.argsort(y)]);rk=np.hypot(pk[:,0],zk);gk=np.degrees(np.arctan2(np.abs(pk[:,0]),zk));o_=np.zeros(len(pk),bool)
+                    for sd in RG:m=(pk[:,0]>=0)==(sd==1);o_[m]=bil(RG[sd],(pk[m,1]-y0)/(top-y0)*NY-.5,gk[m]/10-.5)-rk[m]>.012
+                    on|=o_&(pk[:,1]>lo+.02)&(pk[:,1]<.97)&~q['done']&(np.abs(pk[:,0])<.35)&(e.on(k,'Arm|Hand|Finger|Wrist|Elbow')<.2)
+            if lay and 'Body' in k:on|=(q['P0'][:,1]>lo+.02)&(q['P0'][:,1]<.93)&(np.abs(q['P0'][:,0])<.3)&(e.on(k,'Arm|Hand|Finger|Wrist|Elbow')<.2)
+            v=np.flatnonzero(on);p=q['P0'][v];h_=np.zeros(len(v),bool)
+            for i,sd in enumerate((1,-1)):m=(p[:,0]>=0)==(sd==1);a_,b_=cell(p[m],sd);h_[m]=low[i,a_,b_]
+            e.cover(k,v[h_])
+    if lay:underlay(e,ids,FL,side,u,y1,D,In,kk,t,rad,W,P,X_,flat,crotch,hem,knee,tint,lay)
+    e.uy=dict(u0=u0_,u=u,y=y1,D=D,F=FL[0],side=side,back=back(FL[0]),kk=kk,In=In,rim=rim[w_],sh=sh,ch=[(len(v),round(float(yw[v].min()),2),round(float(yw[v].max()),2),round(float(uw[v].mean()),2),int(g),int(z_)) for v,g,z_,_ in ch0])
+    e.zips=[(l,len(a),len(b),round(float(lo_),2),round(float(hi_),2),round(float(np.median(uw[a])),2),int(np.sign(sw[a[0]]))) for l,a,b,lo_,hi_ in zips if l==0]
+    return lo
+def texel(e,cache={}):
+    k=e.b.name and id(e)
+    if k not in cache:
+        import bntxtex as T;from capesim import mpath
+        p=getattr(e,'path',None) or mpath(e.m);d,t=T.textures(p);n=[x for x in t if x.endswith('_BC') and 'Acc' not in x and 'Body' not in x];cache[k]=T.rgb(t[n[0]])[::2,::2,:3].astype(float)
+    return cache[k]
+def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,gap):
+    """plain trousers right under the cloth, both legs and the seat in one closed surface, so that no slit, seam or crotch can show what is below. They are made of
+    vertices and faces that went, in every detail level, and have the colour of the cloth (tint: a place, x y z in the source, whose colour they take)"""
+    # a plain spot of the cloth: the colour most of the outside has, where it is even
+    T=texel(e);H_,W_=T.shape[:2];sh=np.concatenate([np.full(len(v),i) for i,(m,v) in enumerate(ids)]);vv=np.concatenate([v for m,v in ids]);uv=np.concatenate([e.sh[m]['uv'][v] for m,v in ids])
+    f=FL[0];ar=np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1);wt=np.bincount(f.ravel(),ar.repeat(3),len(P))*(~In&(y1<crotch[0]));out=np.flatnonzero(wt>0)
+    def at(uv,k=5):
+        i=((uv[:,1]%1)*H_).astype(int);j=((uv[:,0]%1)*W_).astype(int);return np.stack([T[(i+a)%H_,(j+b)%W_] for a in(-k,0,k) for b in(-k,0,k)],1)
+    c=at(uv[out]);dev=np.abs(c-c[:,4:5]).max((1,2))
+    if tint is not None:src=out[((P[out]-tint)**2).sum(1).argmin()]
+    else:h_=(c[:,4]//24).astype(int)@[1,16,256];w_=np.bincount(h_,wt[out]*(dev<30)+1e-9*wt[out]);k=h_==w_.argmax();mid=np.median(c[k,4],0);src=out[np.where(k,dev+np.abs(c[:,4]-mid).max(1),999).argmin()]
+    suv=uv[src];mat=ids[0][0].split('__')[-1];don={m:lods(e,m) for m in e.sh if m.endswith('__'+mat) and 'hadow' not in m and '_i0' in e.S[m][0] and e.S[m][0]['_i0'][0]!=0x302 and e.S[m][0].get('_w0',(0,))[0] in(0x519,0x518,0x517)}
+    # how deep the cloth lies at each height and angle
+    sel_=dict(ids);y0=max(y1.min(),hem)+.004;top=crotch[1]-.035;ok=(t>.3)&~In|(t>.3)&(KK==0);
+    fk=FL[0];fk=fk[ok[fk].all(1)&(np.abs(side[fk].sum(1))==3)];b_=np.stack(np.meshgrid(*[np.arange(7)/6]*2),-1).reshape(-1,2);b_=b_[b_.sum(1)<=1];b_=np.c_[b_,1-b_.sum(1)];S_=np.einsum('ij,fjk->fik',b_,W[fk]).reshape(-1,3)   # the middle of a wide face lies deeper than its corners
+    cx,cz=[np.interp(S_[:,1],X_[:,1],X_[:,i]) for i in(0,2)];dx=np.abs(S_[:,0])-cx;dx=np.where(dx<0,dx/np.interp(S_[:,1],*flat),dx);dz=S_[:,2]-cz;us_=(np.arctan2(dz,-dx)/(2*np.pi))%1;Ds=np.interp(S_[:,1],*e.radius)-np.hypot(dx,dz);m=(S_[:,1]>=y0-.01)&(S_[:,1]<crotch[0])&(Ds<.05)
+    G=bins(np.r_[y1[ok],S_[m,1]],np.r_[u[ok],us_[m]],np.r_[D[ok],Ds[m]],20,12,(y0,top),(0,1.0001));G=np.where(np.isnan(G),0,G);G=maximum_filter(G,3,mode='nearest');G=gaussian_filter1d(gaussian_filter1d(G,.8,axis=0,mode='nearest'),.8,axis=1,mode='nearest')
+    up_=(y1>crotch[0]-.06)&~In;r_=np.hypot(W[:,0],W[:,2]);an=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]))
+    made=[]
+    for l in range(max(len(x) for x in don.values())):
+        best=None
+        for m,lf in don.items():
+            if l>=len(lf):continue
+            _,nv,L=e.S[m];f=lf[l];nz=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2]);f=f[nz];k=e.kept(m,l)[nz];use=np.zeros(nv,bool);use[f[k]]=True;end=L[l+1][2] if l+1<len(L) else nv;free=np.arange(L[l][2],end);free=free[~use[free]];room=len(lf[l])-int(k.sum())
+            if best is None or min(room,2*len(free))>best[0]:best=(min(room,2*len(free)),m,free,room)
+        _,n,free,room=best;q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0])
+        for nu,ny in((24,20),(20,16),(16,12),(12,9),(10,7),(8,6),(8,5),(6,5),(6,4),(5,4)):
+            V=2*(nu*(ny+1)+0);
+            if V<=len(free) and 4*nu*ny+4*ny+4<=room:break
+        else:print(n,'level',l,'no room for the trousers below:',len(free),'vertices',room,'faces');continue
+        ys=np.linspace(y0,top,ny+1)
+        cr=int(np.argmin(np.abs(ys-(crotch[0]-.004))));ys[cr]=crotch[0]-.004;us=np.arange(nu)/nu   # the column at 0 is the inside seam; above the crotch it opens into the front and the back
+        Y,U=np.meshgrid(ys,us,indexing='ij');tt=smooth(Y,crotch[1],crotch[0]);d=bil(G,(Y.ravel()-y0)/(top-y0)*20-.5,U.ravel()*12-.5).reshape(Y.shape)*np.interp(Y,[y0,y0+.05],[.9,1])+gap*np.interp(Y,[y0,y0+.05],[.4,1]);gt=gap+.045*smooth(ys,.82,.93)
+        rr=np.interp(Y,*e.radius)-d;a=2*np.pi*U;cx,cz=[np.interp(Y,X_[:,1],X_[:,i]) for i in(0,2)];c=-np.cos(a);fl=np.interp(Y,*flat);nx=np.maximum(cx+rr*np.where(c<0,c*fl,c),.002);nz=cz+rr*np.sin(a);N=np.stack([nx,Y,nz],-1)
+        # the seat: the skirt's own round form above the crotch, a little inside
+        Z=np.zeros_like(N);ang=U*180
+        for i in range(ny+1):
+            m=up_&(np.abs(y1-ys[i])<.03)
+            if tt[i,0]>=1 or m.sum()<10:Z[i]=N[i];continue
+            zc=(np.percentile(W[m,2],2)+np.percentile(W[m,2],98))/2;am=np.degrees(np.arctan2(np.abs(W[m,0]),W[m,2]-zc));rm=np.hypot(W[m,0],W[m,2]-zc);b=np.array([np.percentile(rm[np.abs(am-x)<15],8) if (np.abs(am-x)<15).any() else np.nan for x in np.arange(0,181,15)]);b=fillnan(b[None],1)[0]
+            r1=np.interp(ang[i],np.arange(0,181,15),b)-gt[i];Z[i]=np.stack([r1*np.sin(np.radians(ang[i])),np.full(nu,ys[i]),zc+r1*np.cos(np.radians(ang[i]))],-1)
+        # u runs 0..1 but the last column stops short of the back middle; above the crotch the back is closed with faces of its own
+        N=Z*(1-tt[...,None])+N*tt[...,None] if (tt<1).any() else N
+        ids_=free[:V].reshape(2,ny+1,nu);F=[]
+        for s_,sd in enumerate((1,-1)):
+            Pn=N.copy();Pn[...,0]*=sd;I=ids_[s_];w=I.ravel();q['P'][w]=Pn.reshape(-1,3);q['uv'][w]=suv
+            yy=Y.ravel();hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if y1.min()<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
+            if 'Jnt_%s_Leg2'%E1 in e.pal:ww['Jnt_%s_Leg2'%E1]=(1-hi)*dn
+            e.weigh(n,w,ww);T_=[]
+            for i in range(ny):
+                for j in range(nu):
+                    k_=(j+1)%nu
+                    if k_==0 and i>=cr:continue
+                    T_+=[(I[i,j],I[i+1,j],I[i+1,k_]),(I[i,j],I[i+1,k_],I[i,k_])]
+            F+=[x if sd==1 else x[::-1] for x in T_]
+        a_,b_=ids_
+        for i in range(cr,ny):F+=[(b_[i,0],b_[i+1,0],a_[i+1,0]),(b_[i,0],a_[i+1,0],a_[i,0]),(a_[i,-1],a_[i+1,-1],b_[i+1,-1]),(a_[i,-1],b_[i+1,-1],b_[i,-1])]
+        F+=[(a_[cr,0],a_[cr,-1],b_[cr,-1]),(a_[cr,0],b_[cr,-1],b_[cr,0])]
+        F=np.array(F);nn=vnormals(q['P'],F);w=ids_.ravel();nn=nn[w]/np.maximum(np.linalg.norm(nn[w],axis=1,keepdims=True),1e-12)
+        ctr=q['P'][w]-np.stack([np.sign(q['P'][w,0])*np.interp(q['P'][w,1],X_[:,1],X_[:,0]),q['P'][w,1],np.interp(q['P'][w,1],X_[:,1],X_[:,2])],1);sg=np.sign(np.median((nn*ctr).sum(1)))
+        if sg<0:F=F[:,::-1];nn=-nn
+        q['add'][l]=[tuple(x) for x in F]+q['add'].get(l,[]);q['newn'].update(zip(w.tolist(),nn));q.setdefault('newsrc',{}).update({int(x):int(own) for x in w});q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w);q['drop'][w]=9;q['done'][w]=True;made.append((n[7:].split('__')[0],nu,ny))
+    e.lay=(made,P[src].round(2).tolist(),at(suv[None])[0,4].round().tolist())
+def shorten(e,n,v,end,bone='Jnt_C_Hip',lie=0.):
+    """a hanging strip v ends at the height end with a straight edge. lie: degrees it is turned forward (it lies on the lap)"""
+    q=e.sh[n];P=q['P0'][v];c=P[:,1]<end;C=np.zeros(len(q['P0']),bool);C[v]=c;q['P'][v]=P;q['P'][v[c],1]=end;q['done'][v]=True;f=np.concatenate(lods(e,n));g=C[f].all(1);q['drop'][np.setdiff1d(f[g],f[~g])]=9
+    if lie:
+        t=P[:,1].max();d=t-q['P'][v,1];a=np.radians(lie)*smooth(d,0,.05);q['P'][v,2]+=d*np.sin(a);q['P'][v,1]=t-d*np.cos(a)
+    e.weigh(n,v,{bone:np.ones(len(v))})
+def shrink(e,n,v,pivot,scale,turn=0.):
+    """v is made smaller towards the pivot and turned forward by turn degrees"""
+    q=e.sh[n];p=(q['P0'][v]-pivot)*scale;a=np.radians(turn);q['P'][v]=np.array(pivot)+np.stack([p[:,0],p[:,1]*np.cos(a)+p[:,2]*np.sin(a),p[:,2]*np.cos(a)-p[:,1]*np.sin(a)],1);q['done'][v]=True
+def rigid(e,n,v,bone='Jnt_C_Hip'):
+    """v keeps its shape and hangs on one bone"""
+    e.weigh(n,v,{bone:np.ones(len(v))})
+def finish(e,out):
+    n=max((k for k in e.sh if 'hadow' not in k and 'Body' not in k and 'Mant' not in k),key=lambda k:e.sh[k]['done'].sum());e.shadow(n);r=e.save(out);print('faces collapsed',r);return e
