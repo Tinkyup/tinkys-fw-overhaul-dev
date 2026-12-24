@@ -16513,3 +16513,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Cause: the green over-skirt hung 9 cm below the knee joint but moves with the thigh, so a bent knee lifted its end in front of the belt.
 - CD_042q (recipe CD_042y.py): the over-skirt ends 10 cm above the knee joint (y .62, was .43) and lies closer to the leg. Hidden in the horse or armour: 4.4% (offline cloth model). The table rows do not change.
 - Test: native12/test_rider_outfits.py, 960 cases on both tables. Backup: the stage before it (stage_rider_outfits.py). The new model is not tested in game.
+
+## Installed: Bonaventure's shorter panels (2026-12-24)
+- Stage riders-fgry4d9e (commit a1308387) on riders-c7633c3e, manifest sha256 f217600225c42e219522df790a3f1bb5284e51dc44d5053b21e2be1914fd5985. Live files changed: CD_042q.bfres.zst and CHANGES.md. No IPS change, so no Set up. Backups: before-update-xy108f7s in the stage folder; the old project files, manifest and WIP zip in deliver195/native12/riders5-pc-before.
+- All 20 README tests, check_recruits.py and audit_live.py passed (1,779 files, 35 modules, 34,720 records). WIP zip sha256 c260211889db29053e3d17d7023b88368f193774868b7ac9ce7cba921df096db. Not tested in game.
