@@ -121,6 +121,10 @@ def operands(data,alloc,x,y):
     # Displaced load replayed in the aura hook. Its page comes from the game.
     assert data[0x31822c]==0x91259294 and y[0x10af984//4]==0x91289e94
     result[0x31822c]=0x91289e94 # add x20,x20,#0xa27
+    # Army match, monsters: 80% to 90% of the deployed army's average (owner, 2026-12-23). The
+    # source ZIP may hold the older word.
+    assert data[0xf3f774] in (0x52800a09,0x52800b49)
+    result[0xf3f774]=0x52800b49 # mov w9,#90
     # The selected row field of the menu moved from +0x150 to +0x170.
     assert data[0x1966db8]==0xf940a908 and y[0x199368c//4]==0xf940b908
     result[0x1966db8]=0xf940b908 # ldr x8,[x8,#0x170]

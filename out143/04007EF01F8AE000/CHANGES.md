@@ -16333,3 +16333,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Stage shipslots-o_cr564f on speakers-olttjnwy; manifest 722e03df…; changed CHANGES.md, Gmap.bin (7bcf1f88…), Dispos/Tr022E_2.bin (a5330ebf…) and Dispos/Tr022E_4.bin (e6f584ee…). All 35 IPS files are byte-identical to the previous stage's, so no Set up. Backup shipslots-o_cr564f/before-update-b2tp19ov.
 - The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d06d836e…). Not tested in game.
 - This entry is not in the installed CHANGES.md.
+
+## Monsters matched to 90% of the deployed army, Eshmel checked (2026-12-23; owner: "Up the percentage to 90%", "Ishmel is being skipped when calculating stats")
+- p1rec/army_match_code.py, 0xf3f774: mov w9,#80 to mov w9,#90, so monsters get 90% like the other enemies. Named enemies, generals, bosses and guests keep 100%. Offsets, the Enemy Level Bonus and "monsters are only ever raised" are unchanged. Summons keep their own 80% / 100% of the summoner (summon_match_code.py).
+- The same word is changed in the 1.1 Mods IPS here. Native 1.2: native12/adapt.py sets it (0xf3e554), because relocate.py reads the older words from the source ZIP. README line updated.
+- Eshmel is not skipped by the game. The average (0xf694cc in 1.2) takes every unit of the player's army on the map with the roster flag, and PID_イシュマール has it. The mistake was in the hand calculation of the ship map entry above, which used nine units: Eshmel is stored with another state (0x0) than the rest of the squad (0x18) in all three saves. With Eshmel's 733 the ten average 672, and 80% is 537, the number the owner saw. Without Eshmel it would be 532. At 90% the same army gives 604.
+- That Eshmel was on that map is concluded from the 537, not read from the battle itself.
+- Stage: native12/stage_match90.py. Test: native12/test_army_match.py (new), 59 cases on the assembled code. Set up needed. Not tested in game.
