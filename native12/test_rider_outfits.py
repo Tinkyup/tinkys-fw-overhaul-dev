@@ -18,7 +18,7 @@ def body(tokens):
     return b
 n=0
 for new,(src,aid,extra,jids) in RIDERS.items():
-    for j in jids:
+    for j in [j+d for j in jids for d in ('','下馬')]:
         for sex in ('男','女'):
             assert body({aid,'デフォルト衣装',j,sex,*extra})==new,(new,j);n+=1
             assert body({aid,j,sex,*extra})!=new and body({'AID_ダヤン','デフォルト衣装',j,sex,*extra})!=new
@@ -26,7 +26,6 @@ for new,(src,aid,extra,jids) in RIDERS.items():
         for place in ('拠点','ダンジョン','デモ','劇場'):
             for sex in ('男','女'):
                 w=body({aid,'デフォルト衣装',j,sex,place,*extra});assert w!=new and (w is None or w[:6]==src[:6] or place=='ダンジョン'),(j,place,w);n+=1
-        foot=body({aid,'デフォルト衣装',j+'下馬',*extra});assert foot!=new and foot[:6]==src[:6],foot
     for j in ('JID_無職','JID_ソードマスター','JID_飛駝兵','JID_ペガサスナイト'):assert body({aid,'デフォルト衣装',j,*extra})[:6]==src[:6] and body({aid,'デフォルト衣装',j,*extra})!=new
     assert (src in BODIES)==(new in BODIES) and BODIES.get(src)==BODIES.get(new),'the cape fix must know the copy'
     d,m=[decode(got[f'romfs/Character/CD/{new[3:]}/{new}.{e}.zst']) for e in ('bfres','matb')]

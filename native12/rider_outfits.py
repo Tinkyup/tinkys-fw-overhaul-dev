@@ -2,21 +2,21 @@
 adjusted so they don't clip into mount"). Each one is approved by the owner from a picture before it goes in here.
 
 A rider version is a copy of the outfit (blendwork/rider_outfits: recipe CD_xxxy.py, pack.py -> models/) with its own AssetTable row
-[AID, 'デフォルト衣装', JID of a mounted horse class, 'FWT3', FOOT] -> 体モデル, like CD_045q. FWT3 = the Part 3 look. On foot (hub and dungeons
-too, where the unit keeps its class key), dismounted, in scenes and on other mounts the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
+[AID, 'デフォルト衣装', JID of a horse class, mounted or dismounted, 'FWT3', FOOT] -> 体モデル, like CD_045q. FWT3 = the Part 3 look. A unit that dismounts in battle
+keeps the rider version, as the class outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
 from tables12 import *
 import re
 
 HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
 # copy: (outfit, unit, extra tokens, classes)
 RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE)}
-# no rider version where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
+# no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 TABLE='romfs/GameData/AssetTable.bin'
 MODELS=root/'blendwork/rider_outfits/models'
 def conds(new):
     src,aid,extra,jids=RIDERS[new]
-    return [[aid,'デフォルト衣装',j,*extra,*FOOT] for j in jids]
+    return [[aid,'デフォルト衣装',j+d,*extra,*FOOT] for j in jids for d in ('','下馬')]
 def files():
     """{path below Mods: bytes}"""
     return {f'romfs/Character/CD/{n[3:]}/{n}.{e}.zst':(MODELS/f'{n}.{e}.zst').read_bytes() for n in RIDERS for e in ('bfres','matb')}

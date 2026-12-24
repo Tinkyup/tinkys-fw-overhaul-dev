@@ -1,5 +1,5 @@
 """Bonaventure (CD_042y), rider version. The black under-skirt becomes wide riding trousers gathered above the sandals, the green
-over-skirt two coat-tails that end above the knee, the front panel and the black sash behind are smaller and lie on the saddle."""
+over-skirt two coat-tails that end above the knee, the front panel is smaller and lies on the saddle; the black sash behind is gone."""
 import sys
 from rideredit import *
 def build(out,o=None):
@@ -12,7 +12,7 @@ def build(out,o=None):
     e.trousers(n,over,([.06,.97],[.43,.97]),([.43,.60,.80,.90],[.150,.142,.132,.118]),span=(60,300),shin=False,hang=.24,out=.03)
     ap=np.flatnonzero(e.on(n,'Ap_|Apron0|Bd_')>.4);ap=ap[P0[ap,1]<1.0];ap=np.setdiff1d(ap,np.flatnonzero(P0[:,1]>1.04))
     e.swing(n,ap,(0,1.0,.15),(.62,.42,.62),38)
-    e.swing(n,tail,(0,.93,-.19),(.7,.25,.5),-45)
+    e.hide(n,tail)   # on foot a stub of it stands out behind
     # clasps and tassels at the hips and behind go with the cloth they sit on
     for c in('L','R'):
         x=np.flatnonzero(((e.on(n,'__S%s_'%c.lower())>.5)|(np.isin(pc,[k for k in range(60,400) if (pc==k).sum()>40 and abs(box(k)[0][1]-.93)<.012 and abs(box(k)[1][1]-.99)<.012]))&(abs(P0[:,0])>.15))&((P0[:,0]>0)==(c=='L')))
