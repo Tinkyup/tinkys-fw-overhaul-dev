@@ -89,7 +89,7 @@ def comps(R,n,pp):
 def shape(v,u,flare,pleat):
     """how much wider the leg is at the height v (0 hem..1 top): towards the hem, all but on its inside, and in folds"""
     w=np.sin(np.pi*u)**2;return (np.interp(v,*flare)*(.15+.85*w) if flare else 0)+(pleat[1]*np.clip(1-v/pleat[2],0,1)**.8*np.cos(2*np.pi*pleat[0]*u)*np.minimum(1,w*4) if pleat else 0)
-def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None,gusset=0.,bands=(),thin=True,utop=-.035,fit=30,sk=None,flare=None,pleat=None,dip=None,put=(),taper=.13):
+def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None,gusset=0.,bands=(),thin=True,utop=-.035,fit=30,sk=None,flare=None,pleat=None,dip=None,put=(),taper=.13,pieces_=True):
     """hem: new height of the lowest cloth (or ymap: heights old -> new); cut: cloth below this height (old) is taken off with a straight edge; wide: added to the radius;
     gap: distance between layers, depth, thick: how much of the folds stays; ease: rounds of evening out the folds; close: slits wider than this (degrees) are closed;
     flare: (places 0 hem..1 top, how much wider), pleat: (folds round the leg, depth, how far up 0..1), put: ((shape, piece, side 1 or -1, height, place round the leg 0..1: .25 front, .5 outside)) for ornaments;
@@ -225,12 +225,20 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
                     nu[g]+=fa*np.interp(yw[g],yw[s],nu[s]-uw[s]);nD[g]+=np.clip(1-dist/.08,0,1)*np.interp(yw[g],yw[s],nD[s]-Dw[s])
         nu=nu.clip(0,1)
         u=np.where(np.abs(nu[w_]-uw[w_])>0,nu[w_],u);D=np.where(np.abs(nD[w_]-Dw[w_])>0,nD[w_],D)
-    lo=y1.min();gone=np.zeros(len(y1),bool)
+    lo=y1.min();gone=np.zeros(len(y1),bool);hold=np.zeros(len(y1),bool)
+    if plain and sk and pieces_ and not isinstance(plain[0],tuple):   # belts, pouches, knots and tails: they stay whole or go whole, none of them is cut through
+        for i,(n,v) in enumerate(ids):
+            j=np.flatnonzero(sh==i);pc=e.pieces(n)[v];Q=e.sh[n]['P0'][v]
+            for k in np.unique(pc):
+                w=pc==k;x=np.ptp(Q[w],axis=0);b=y1[j[w]]<plain[0]
+                if not b.any() or b.all() or not (max(x[0],x[2])<.2 or x[1]<.17):continue
+                if b.mean()>.35:gone[j[w]]=True;y1[j[w]]=np.maximum(y1[j[w]],plain[0])
+                else:hold[j[w]]=True
     if plain:   # below plain[0] (on the side plain[1], 0: both; of the pieces plain[2], or where plain[2](e,shape) is true) only the plain trousers are left; the cloth ends there with a straight edge
         for pl in (plain if isinstance(plain[0],tuple) else (plain,)):
             m=(y1<pl[0])&((t>.3)|(y1<crotch[0]-.05)|(pl[0]>.92))&((side==pl[1])|(pl[1]==0))
             if len(pl)>2:m&=np.concatenate([pl[2](e,n)[v] if callable(pl[2]) else np.isin(e.pieces(n)[v],pl[2]) for n,v in ids])
-            y1=np.where(m,pl[0],y1);gone|=m
+            m&=~hold;y1=np.where(m,pl[0],y1);gone|=m
     if gusset:   # the inside of the legs is a strip of the plain trousers, which ends in a point at the crotch; the cloth ends beside it with a straight edge
         g_=gusset*smooth(y1,crotch[0]+.02,crotch[0]-.12);m=(t>.6)&(g_>.004)&((u<g_)|(u>1-g_));u=np.where(m,np.where(u<.5,g_,1-g_),u);gone|=m
     for sd,ua_,ub_,h_ in bands:   # the same for a strip somewhere else round the leg, up to the height h_ (an old slit)
@@ -314,6 +322,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
     # a plain spot of the cloth: the colour most of the outside has, where it is even
     T=texel(e);H_,W_=T.shape[:2];sh=np.concatenate([np.full(len(v),i) for i,(m,v) in enumerate(ids)]);vv=np.concatenate([v for m,v in ids]);uv=np.concatenate([e.sh[m]['uv'][v] for m,v in ids])
     f=FL[0];ar=np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1);wt=np.bincount(f.ravel(),ar.repeat(3),len(P))*(~In&((y1 if (y1<.96).any() else P[:,1])<.96));out=np.flatnonzero(wt>0)
+    if len(out)<50:wt=np.bincount(f.ravel(),ar.repeat(3),len(P));out=np.flatnonzero(wt>0)
     def at(uv,k=5):
         i=((uv[:,1]%1)*H_).astype(int);j=((uv[:,0]%1)*W_).astype(int);return np.stack([T[(i+a)%H_,(j+b)%W_] for a in(-k,0,k) for b in(-k,0,k)],1)
     c=at(uv[out]);dev=np.abs(c-c[:,4:5]).max((1,2))
@@ -372,16 +381,16 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
                         b3=np.stack(np.meshgrid(*[np.arange(6)/5]*2),-1).reshape(-1,2);b3=b3[b3.sum(1)<=1];b3=np.c_[b3,1-b3.sum(1)];y3=yy[T_]@b3.T;u3=uu[T_]@b3.T;k=~((y3.min(1)>y0+.05)&(y3.max(1)<crotch[0]-.02)&cov[s_][np.clip((y3*100).astype(int),0,139),np.clip((u3*72).astype(int),0,71)].all(1))
                     Pn=N.reshape(-1,3).copy();Pn[:,0]*=sd;wl=np.arange(len(Pn));wl[idx[:cr+1,-1]]=idx[:cr+1,0];nn=vnormals(Pn,wl[T_])[wl]
                     nn[mid,0]=0   # the two halves meet in the middle, in front and behind, above the crotch
-                    nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-12);(I_,J_,t_),c_,uv_,F_=skin_mesh(sk,sd,(yy-y0)/(top-y0),uu*180,T_[k]);mix=lambda M:M[I_]*(1-t_[:,None])+M[J_]*t_[:,None]
-                    sides.append((mix(Pn),mix(nn),uv_,F_,I_,J_,t_,c_));tot+=len(I_)
+                    nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-12);(I_,t_),c_,uv_,F_=skin_mesh(sk,sd,(yy-y0)/(top-y0),uu*180,T_[k]);mix=lambda M:(M[I_]*t_[...,None]).sum(1)
+                    sides.append((mix(Pn),mix(nn),uv_,F_,I_,t_));tot+=len(I_)
                 if tot<=len(free) and sum(len(x[3]) for x in sides)<=room:break
             else:print(n,'level',l,'no room for the trousers below:',len(free),'vertices',room,'faces');continue
             o=0;F=[];ot=[]
-            for s_,(p_,nn,uv_,F_,I_,J_,t_,c_) in enumerate(sides):
+            for s_,(p_,nn,uv_,F_,I_,t_) in enumerate(sides):
                 w=free[o:o+len(p_)];o+=len(p_);ot.append(w);ctr=p_-np.stack([np.sign(p_[:,0])*np.interp(p_[:,1],X_[:,1],X_[:,0]),p_[:,1],np.interp(p_[:,1],X_[:,1],X_[:,2])],1);m=p_[:,1]<crotch[0]-.05;sg=np.sign(np.median((nn*ctr).sum(1)[m])) or 1;q['P'][w]=p_;q['uv'][w]=np.clip(uv_,0,1);q['newn'].update(zip(w.tolist(),nn*sg));F.append(w[F_] if sg>0 else w[F_][:,::-1])
                 yy=p_[:,1];hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if lo<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
                 if 'Jnt_%s_Leg2'%E1 in e.pal:ww['Jnt_%s_Leg2'%E1]=(1-hi)*dn
-                o_=next(j for j in('Jnt_%s_Leg1Twist'%'RL'[s_],'Jnt_%s_Hip'%'RL'[s_],'Jnt_%s_Leg1'%'RL'[s_]) if j in e.pal);h_=.5*(mid[I_]&mid[J_])*ww[nm];ww[nm]=ww[nm]-h_;ww[o_]=h_   # and hang on both legs alike there
+                o_=next(j for j in('Jnt_%s_Leg1Twist'%'RL'[s_],'Jnt_%s_Hip'%'RL'[s_],'Jnt_%s_Leg1'%'RL'[s_]) if j in e.pal);h_=.5*(mid[I_]|(t_<1e-6)).all(1)*ww[nm];ww[nm]=ww[nm]-h_;ww[o_]=h_   # and hang on both legs alike there
                 e.weigh(n,w,ww)
             F=np.concatenate(F);w=np.concatenate(ot);q['add'][l]=[tuple(x) for x in F]+q['add'].get(l,[]);q.setdefault('newsrc',{}).update({int(x):int(own) for x in w});q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w);q['drop'][w]=9;q['done'][w]=True;made.append((n[7:].split('__')[0],nu,ny,len(w)));continue
         for nu,ny in((24,20),(20,16),(16,12),(12,9),(10,7),(8,6),(8,5),(6,5),(6,4),(5,4)):

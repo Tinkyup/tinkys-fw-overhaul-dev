@@ -2,7 +2,7 @@
 
 skin(e, sel) looks at the skirt from outside, all round and from hem to hip, and notes for every place which part of the texture is seen there. The plain trousers
 that ride.underlay makes then take their texture places from it: front of the skirt = front of the legs, hem = hem. Each part of the texture that hangs together (a
-chart) has its own smooth map; where one part ends and another begins the faces are cut along the edge, so that borders and layers stay sharp."""
+chart) has its own smooth map; where one part ends and another begins, or a panel (paint) lies, the faces are cut along the edge, so that borders and layers stay sharp."""
 import numpy as np
 from scipy.ndimage import binary_erosion,label,gaussian_filter,gaussian_filter1d,maximum_filter,distance_transform_edt
 from scipy.sparse.csgraph import connected_components
@@ -81,48 +81,81 @@ class Skin:
         if s.vmap:v=np.interp(v,*s.vmap)
         if s.amap:h=np.clip((v0-s.hip[0])/(s.hip[1]-s.hip[0]),0,1);a=np.interp(a,*s.amap)*(1-h)+a*h   # above the crotch the seat goes round the body like the skirt
         return np.clip(v*NV-.5,0,NV-1.001),np.clip(a/180*NA-.5,0,NA-1.001)
-    def panels(s,sd,v,a,sc,G):
+    def panels(s,sd):
         """panels with straight edges, cut out of the outfit's own texture: (leg 1, -1 or 0 both, corners of a convex shape [(angle 0..180: 45 front, 90 outside, 135 back; height 0..1)],
-        its picture: the rectangle x0 y0 x1 y1 of the texture, or the texture places of its top left, top right and bottom left corner). Later ones lie on top. On the right leg the picture is mirrored"""
-        v,a=np.asarray(v,float),np.asarray(a,float);s.dist=np.full((len(sc)+len(s.paint),len(v)),-9.);nb=len(sc)
-        for i_,(sd_,C,T) in enumerate(s.paint):
-            if sd_ not in(0,sd):sc=np.r_[sc,np.full((1,len(v)),-9.)];G=np.r_[G,np.zeros((1,len(v),2))];continue
-            P=np.array(C,float);X=P*[.0045,.75];q=np.stack([a*.0045,v*.75],1);w=np.sign(sum(X[i][0]*X[(i+1)%len(X)][1]-X[(i+1)%len(X)][0]*X[i][1] for i in range(len(X))));d=np.full(len(v),9.)
-            for i in range(len(X)):
-                e=X[(i+1)%len(X)]-X[i];n=np.array([-e[1],e[0]])*w/np.hypot(*e);d_=(q-X[i])@n
-                if not(np.ptp(P[[i,(i+1)%len(P)],1])==0 and P[i,1] in(0,1)) and not(np.ptp(P[[i,(i+1)%len(P)],0])==0 and P[i,0] in(0,180)):d=np.minimum(d,d_)
-            lo,hi=P.min(0),P.max(0);x=((a-lo[0])/(hi[0]-lo[0])).clip(0,1);y=((hi[1]-v)/(hi[1]-lo[1])).clip(0,1);T=((T[0],T[1]),(T[2],T[1]),(T[0],T[3])) if np.ndim(T[0])==0 else T;T=np.array(T,float)
-            s.dist[nb+i_]=d;sc=np.r_[sc,np.where(d>0,sc.max(0)+1,-9.)[None]];G=np.r_[G,(T[0]+x[:,None]*(T[1]-T[0])+y[:,None]*(T[2]-T[0]))[None]]
-        return sc,G
+        its picture: the rectangle x0 y0 x1 y1 of the texture, or the texture places of its top left, top right and bottom left corner). Later ones lie on top. On the right leg the picture is mirrored
+        -> [(corners (height, angle), counterclockwise, function that gives the texture places)]"""
+        r=[]
+        for sd_,C,T in s.paint:
+            if sd_ not in(0,sd):continue
+            P=np.array(C,float);lo,hi=P.min(0),P.max(0);P=P.clip([0,0],[180,1]);T=((T[0],T[1]),(T[2],T[1]),(T[0],T[3])) if np.ndim(T[0])==0 else T;T=np.array(T,float);Q=P[:,::-1]*[.75,.0045]
+            if sum(Q[k][0]*Q[(k+1)%len(Q)][1]-Q[(k+1)%len(Q)][0]*Q[k][1] for k in range(len(Q)))<0:P=P[::-1]
+            r.append((P[:,::-1],lambda v,a,T=T,lo=lo,hi=hi:T[0]+((a-lo[0])/(hi[0]-lo[0]))[:,None]*(T[1]-T[0])+((hi[1]-v)/(hi[1]-lo[1]))[:,None]*(T[2]-T[0])))
+        return r
     def at(s,sd,v,a):
         """(scores of the charts, their texture places) there"""
-        v_,a_=v,a;sc,G,_,_=s.F[sd];y,x=s.place(np.asarray(v,float),np.asarray(a,float));i,j=y.astype(int),x.astype(int);p,q=(y-i)[None],(x-j)[None]
+        sc,G,_,_=s.F[sd];y,x=s.place(np.asarray(v,float),np.asarray(a,float));i,j=y.astype(int),x.astype(int);p,q=(y-i)[None],(x-j)[None]
         f=lambda M,p,q:M[:,i,j]*(1-p)*(1-q)+M[:,i+1,j]*p*(1-q)+M[:,i,j+1]*(1-p)*q+M[:,i+1,j+1]*p*q
-        return s.panels(sd,v_,a_,f(sc,p,q),f(G,p[...,None],q[...,None]))
+        return f(sc,p,q),f(G,p[...,None],q[...,None])
+def split(poly,p,q):
+    """a convex polygon [(height, angle, {point: share})] on both sides of the line p -> q: (left, right)"""
+    d=[(q[0]-p[0])*(x[1]-p[1])-(q[1]-p[1])*(x[0]-p[0]) for x in poly];e=1e-7;L,R=[],[]
+    for k,x in enumerate(poly):
+        y=poly[(k+1)%len(poly)];a,b=d[k],d[(k+1)%len(poly)]
+        if a>=-e:L.append(x)
+        if a<=e:R.append(x)
+        if (a>e and b<-e) or (a<-e and b>e):
+            t=a/(a-b);w={i:c*(1-t) for i,c in x[2].items()}
+            for i,c in y[2].items():w[i]=w.get(i,0)+c*t
+            z=(x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,w);L.append(z);R.append(z)
+    ok=lambda P:len(P)>2 and max(d_ for d_ in map(abs,[d[k] for k in range(len(poly))]))>0
+    ar=lambda P:abs(sum(P[k][0]*P[(k+1)%len(P)][1]-P[(k+1)%len(P)][0]*P[k][1] for k in range(len(P))))>1e-6 if len(P)>2 else False
+    return (L if ar(L) else None),(R if ar(R) else None)
 def mesh(skin,sd,v,a,F):
-    """grid points (v, a) of one leg and its faces F -> (points as [(i, j, share of j)], their chart, their uv, faces): faces are cut where another chart begins"""
-    sc,G=skin.at(sd,v,a);lab=sc.argmax(0);nb=len(skin.F[sd][3]);pts={};out=[]
-    def pt(i,j,t,c):
-        if j<i:i,j,t=j,i,1-t
-        k=(i,j,round(float(t),4),c) if 0<t<1 else ((i if t<=0 else j),0,-1.,c);return pts.setdefault(k,len(pts))
-    def cutat(i,j,c,d):
-        k=max(c,d)
-        if k>=nb:x,y=skin.dist[k,i],skin.dist[k,j]   # the edge of a panel, exactly
-        else:x,y=sc[c,i]-sc[d,i],sc[c,j]-sc[d,j]
-        return float(np.clip(x/(x-y),.02,.98)) if x-y!=0 else .5
-    for f in F:
-        c=lab[f];u=np.unique(c)
-        if len(u)==1:out.append([pt(i,i,0.,c[0]) for i in f]);continue
-        if len(u)==2:
-            o=next(k for k in range(3) if (c==c[k]).sum()==1);i,j,k=f[o],f[(o+1)%3],f[(o+2)%3];p,q=c[o],c[(o+1)%3];s,t=cutat(i,j,p,q),cutat(i,k,p,q)
-            out.append([pt(i,i,0,p),pt(i,j,s,p),pt(i,k,t,p)]);out.append([pt(i,j,s,q),pt(j,j,0,q),pt(k,k,0,q)]);out.append([pt(i,j,s,q),pt(k,k,0,q),pt(i,k,t,q)]);continue
-        # three parts meet: the weakest of them gives way
-        w=min(u,key=lambda q:sc[q,f].sum());k0=next(k for k in range(3) if c[k]==w);r=[q for q in u if q!=w];c=c.copy();c[k0]=r[int(np.argmax([sc[q,f[k0]] for q in r]))]
-        o=next(k for k in range(3) if (c==c[k]).sum()==1);i,j,k=f[o],f[(o+1)%3],f[(o+2)%3];p,q=c[o],c[(o+1)%3];s,t=cutat(i,j,p,q),cutat(i,k,p,q)
-        out.append([pt(i,i,0,p),pt(i,j,s,p),pt(i,k,t,p)]);out.append([pt(i,j,s,q),pt(j,j,0,q),pt(k,k,0,q)]);out.append([pt(i,j,s,q),pt(k,k,0,q),pt(i,k,t,q)])
-    P=[None]*len(pts)
-    for k,x in pts.items():P[x]=k
-    I=np.array([p[0] for p in P]);J=np.array([p[1] if p[2]>=0 else p[0] for p in P]);t=np.array([max(p[2],0.) for p in P]);c=np.array([p[3] for p in P]);uv=G[c,I]*(1-t[:,None])+G[c,J]*t[:,None]
+    """grid points (v, a) of one leg and its faces F -> ((points as grid points (n, m) and their shares (n, m)), their chart, their uv, faces): faces are cut where another chart or a panel begins"""
+    v,a=np.asarray(v,float),np.asarray(a,float);pan=skin.panels(sd);nb=len(skin.F[sd][3]);out=[]
+    whole=max([k for k,(C,_) in enumerate(pan) if len(C)==4 and C[:,0].min()<=0 and C[:,0].max()>=1 and C[:,1].min()<=0 and C[:,1].max()>=180],default=-1)
+    g=lambda i:(v[i],a[i],{int(i):1.})
+    if whole>=0:out=[(nb+whole,[g(i) for i in f]) for f in F]   # nothing below it is seen
+    else:
+        sc,G=skin.at(sd,v,a);lab=sc.argmax(0)
+        def mid(i,j,c,d):
+            x,y=sc[c,i]-sc[d,i],sc[c,j]-sc[d,j];t=float(np.clip(x/(x-y),.02,.98)) if x-y!=0 else .5;return v[i]+(v[j]-v[i])*t,a[i]+(a[j]-a[i])*t,{int(i):1-t,int(j):t}
+        for f in F:
+            c=lab[f];u=np.unique(c)
+            if len(u)==1:out.append((c[0],[g(i) for i in f]));continue
+            if len(u)==3:   # three parts meet: the weakest of them gives way
+                w=min(u,key=lambda q:sc[q,f].sum());k0=next(k for k in range(3) if c[k]==w);r=[q for q in u if q!=w];c=c.copy();c[k0]=r[int(np.argmax([sc[q,f[k0]] for q in r]))]
+            o=next(k for k in range(3) if (c==c[k]).sum()==1);i,j,k=f[o],f[(o+1)%3],f[(o+2)%3];p,q=c[o],c[(o+1)%3];x,y=mid(*sorted((i,j)),p,q) if i<j else mid(j,i,p,q),mid(i,k,p,q) if i<k else mid(k,i,p,q)
+            out.append((p,[g(i),x,y]));out.append((q,[x,g(j),g(k),y]))
+    for z,(C,_) in enumerate(pan):
+        if z<=whole:continue
+        new=[];lo,hi=C.min(0),C.max(0)
+        for c,P in out:
+            q=[x[:2] for x in P];m0,m1=min(x[0] for x in q),max(x[0] for x in q);n0,n1=min(x[1] for x in q),max(x[1] for x in q)
+            if m1<=lo[0]+1e-6 or m0>=hi[0]-1e-6 or n1<=lo[1]+1e-6 or n0>=hi[1]-1e-6:new.append((c,P));continue
+            rest=P;off=[]
+            for k in range(len(C)):
+                L,R=split(rest,C[k],C[(k+1)%len(C)])
+                if R:off.append((c,R))
+                rest=L
+                if not L:break
+            if rest:new+=off;new.append((nb+z,rest))
+            else:new.append((c,P))
+        out=new
+    pts={};faces=[]
+    for c,P in out:
+        k=[pts.setdefault((round(x[0],5),round(x[1],3),int(c)),(len(pts),x)) for x in P];k=[x[0] for x in k]
+        for i in range(1,len(k)-1):
+            t=(k[0],k[i],k[i+1])
+            if len(set(t))==3:faces.append(t)
+    m=max(len(x[2]) for _,x in pts.values());m=max(m,2);I=np.zeros((len(pts),m),int);W=np.zeros((len(pts),m));c=np.zeros(len(pts),int);pv=np.zeros((len(pts),2))
+    for (_,_,c_),(n,x) in pts.items():
+        c[n]=c_;pv[n]=x[:2]
+        for k,(i,w) in enumerate(x[2].items()):I[n,k]=i;W[n,k]=w
+        I[n,len(x[2]):]=I[n,0]
+    uv=np.zeros((len(pts),2))
     for q in np.unique(c):
-        if q<len(skin.F[sd][3]):uv[c==q]=skin.inside(skin.F[sd][3][q],uv[c==q])
-    return (I,J,t),c,uv,np.array(out)
+        k=c==q
+        uv[k]=skin.inside(skin.F[sd][3][q],(G[q][I[k]]*W[k][...,None]).sum(1)) if q<nb else pan[q-nb][1](pv[k,0],pv[k,1])
+    return (I,W),c,uv,np.array(faces)
