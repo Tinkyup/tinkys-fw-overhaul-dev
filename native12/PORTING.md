@@ -511,3 +511,7 @@ The update changes CHANGES.md and CD_x07 only. No IPS changes, so no Set up. In-
 Stage jobintro-d29y8h1g follows battle12-preview-hf4fmkir. It was made by stage_jobintro.py, and stage.py now runs jobintro_table.expand after shield_finish. relocate.py calls jobintro.build after battle.particles, adding 113 words: a call at 0xa24558 and a branch at 0xa25314. Neither site is in ObeliskChamber's main.sites. Run test_jobintro.py with the other native tests. preview_jobintro.py [fresh] builds a disposable profile with its own Set up, for checking the title in game without touching the live profile.
 
 The update changes CHANGES.md, the IPS and JobIntro.bin, so run setup_live.py after installing. Roll back with deliver195/native12/jobintro/base (the previous IPS and ledgers) and the stage's before-jobintro folder.
+
+## 2026-12-23: speakers of added dialogue lines
+
+Missed check: the message merge compared texts only, so 2,091 lines per language had another unit's name, portrait and voice, or none (owner screenshot: Kalla's level-up quote as Loretta). `attributes()` in resources.py now carries speaker, expression, motion, voice and text style; `stage_speakers.py` repairs an existing stage. On the next port, compare the decoded attributes of every overhaul line with the source archive, not just the texts. Not tested in game.

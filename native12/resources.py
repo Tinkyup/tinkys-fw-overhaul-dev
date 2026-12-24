@@ -31,6 +31,70 @@ def texture_merge(rel,a,b,m):
     print('Verified',len(native_ts),'native + mod textures')
     return result
 
+def style_map(old,new):
+    """Text style numbers moved between the two game versions: old number -> new, read from the lines both have."""
+    seen=collections.defaultdict(collections.Counter)
+    if old.tsy is not None and new.tsy is not None:
+        for k,j in old.labels.items():
+            if k in new.labels and old.texts[j]==new.texts[new.labels[k]]:seen[old.tsy[j]][new.tsy[new.labels[k]]]+=1
+    return {k:c.most_common(1)[0][0] for k,c in seen.items()}
+
+def fields(msg,k):
+    """Attributes of one line, {byte offset: string or byte}; string fields are the ones msbtx found (atr_pos)."""
+    r=msg.atr_recs[msg.labels[k]]
+    base=8+len(msg.atr_recs)*msg.atr_es if not hasattr(msg,'_ob') else msg._ob
+    out={}
+    p=0
+    while p<msg.atr_es:
+        if p in msg.atr_pos:
+            q=struct.unpack_from('<I',r,p)[0]-base
+            out[p]=msg.atr_tail[q:msg.atr_tail.index(b'\0',q)]
+            p+=4
+        else:
+            out[p]=r[p]
+            p+=1
+    return out
+
+def attributes(old,new,mod,out,styles):
+    """Give the overhaul's lines in `out` their own speaker, portrait, motion, voice and style again.
+
+    messages() only carried the text over: an added line got the attributes of another line (the first label of the file
+    when no equal one was found), an overhaul line on a label the game left blank kept the blank's. A line whose text is
+    the game's own 1.2 text is left alone. Per field: the overhaul's value when it differs from 131072, else 1.2's.
+    Returns the changed labels."""
+    if not out.atr:return []
+    assert old.atr_pos==new.atr_pos==mod.atr_pos==out.atr_pos and old.atr_es==new.atr_es==mod.atr_es==out.atr_es
+    text=lambda o,k:o.texts[o.labels[k]] if k in o.labels else None
+    pool={}
+    changed=[]
+    for k in sorted(mod.labels):
+        if k not in out.labels or text(out,k)!=text(mod,k):continue
+        if k in new.labels and k in old.labels and fields(mod,k)==fields(old,k):continue
+        want=fields(mod,k)
+        if k in new.labels and k in old.labels:
+            v,n=fields(old,k),fields(new,k)
+            want={p:n[p] if x==v[p] else x for p,x in want.items()}
+        style=None
+        if out.tsy is not None:
+            style=mod.tsy[mod.labels[k]]
+            if k in new.labels and k in old.labels and style==old.tsy[old.labels[k]]:style=new.tsy[new.labels[k]]
+            else:style=styles.get(style,out.tsy[out.labels[k]])
+        have=fields(out,k)
+        if have==want and (style is None or out.tsy[out.labels[k]]==style):continue
+        r=out.atr_recs[out.labels[k]]
+        for p,x in want.items():
+            if have[p]==x:continue
+            if p in out.atr_pos:
+                if x not in pool:
+                    pool[x]=len(out.atr_tail)
+                    out.atr_tail+=x+b'\0'
+                struct.pack_into('<I',r,p,pool[x]+out._ob)
+            else:r[p]=x
+        if style is not None:out.tsy[out.labels[k]]=style
+        assert fields(out,k)==want
+        changed.append(k)
+    return changed
+
 def messages(rel,a,b,m):
     old,new,mod=map(msbtx.Msbt,(a,b,m))
     if new.atr:
@@ -61,7 +125,9 @@ def messages(rel,a,b,m):
                 expected[k]=z[k]
                 reason='overhaul addition'
         decisions.append((rel,k,reason))
-    if expected==y:return b
+    moved=attributes(old,msbtx.Msbt(b),mod,new,style_map(old,msbtx.Msbt(b)))
+    decisions.extend((rel,k,'overhaul speaker and style') for k in moved)
+    if expected==y and not moved:return b
     out=new.encode()
     assert texts(msbtx.Msbt(out))==expected
     return out
