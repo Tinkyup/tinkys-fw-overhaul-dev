@@ -56,25 +56,36 @@ class Edit:
         q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
         q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
-    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None):
+    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None,seam=False):
         """skirt vertices v -> two legs. ymap (heights old, heights new); radius (heights new, radii); span: angles round the leg, 0 = inside front, 180 = outside back... ;
         flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg;
         sheet (degrees from the front, heights, lining?): per vertex, the cloth laid out flat, for a skirt with pleats, used in place of its shape;
-        slit (side, heights old, its two edges in degrees from the front at those heights, where they meet): sewn up"""
+        slit (side, heights old, its two edges in degrees from the front at those heights, where they meet[, overlap in degrees, 2]): sewn up; with overlap 0 the two edges are flush and their rims flat;
+        flat may be (heights new, values); seam: the inside seam runs exactly along the edge between the two sides, at every height"""
         q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
         if sheet:ang,y=np.array(sheet[0],float),np.array(sheet[1],float)
         y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius);nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
         inner=(nn[:,0]*x+nn[:,2]*(z-zc))<0
         if sheet:inner=np.asarray(sheet[2])
+        if slit and len(slit)>5:inner&=(nn[:,0]*x+nn[:,2]*(z-zc))<-.3*np.linalg.norm(nn,axis=1)*np.hypot(x,z-zc)
         r=r-.007*inner   # the lining stays inside
         if slit:
-            sd,h,lo,hi,mid=slit;k=side==sd;lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+2),mid-2+np.maximum(ang-hi,0)/(180-hi)*(182-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
+            sd,h,lo,hi,mid=slit[:5];ov=slit[5] if len(slit)>5 else 2;k=side==sd;lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+ov),mid-ov+np.maximum(ang-hi,0)/(180-hi)*(180+ov-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
+            if not ov:   # the rim itself
+                x_=np.degrees(np.arctan2(np.abs(x),z-zc));rim=k&(y<h[-1]-.01)&(np.minimum(np.abs(x_-lo),np.abs(x_-hi))<2.5);ang=np.where(rim,mid,ang);q['rim']=np.zeros(len(P),bool);q['rim'][v[rim]]=True
+                m=np.radians(mid);rr=np.interp(y[rim],*[np.sort(y[rim]),np.hypot(x,z-zc)[rim][np.argsort(y[rim])]]);p[rim,0]=sd*rr*np.sin(m);p[rim,2]=zc+rr*np.cos(m)
         a=np.empty(len(v))
         for sd in(1,-1):
             k=side==sd;lo,hi=[np.percentile(ang[k&(y<np.median(y))],e) for e in(1,99)];a[k]=np.interp(ang[k],[lo,hi],span)
+        if seam:   # the vertices next to the other side are the seam; the rest is spread between them height by height
+            S1=np.zeros(len(P));S1[v]=side;f=q['F'][np.isin(q['F'],v).all(1)];f=f[np.abs(S1[f].sum(1))<3];bd=np.isin(v,f)
+            for sd in(1,-1):
+                k=side==sd;E_=[]
+                for g in(bd&k&(ang<90),bd&k&(ang>90)):o=np.argsort(y[g]);E_.append(np.interp(y[k],y[g][o],ang[g][o]))
+                u=np.clip((ang[k]-E_[0])/(E_[1]-E_[0]),0,1);u=np.where(bd[k],(ang[k]>90)*1.,u);a[k]=span[0]+u*(span[1]-span[0])
         # 0 = towards the front inner seam, 90 = front, 180 = outside, 270 = back, 360 = inner seam again
         th=np.radians(a);L1,L2,L3=[s.X['Jnt_L_'+e] for e in('Leg1','Leg2','Foot')];cx=np.interp(y1,[L3[1],L2[1],L1[1]],[L3[0],L2[0],L1[0]]);cz=np.interp(y1,[L3[1],L2[1],L1[1]],[L3[2],L2[2],L1[2]])
-        c=-np.cos(th);nx=cx+r*np.where(c<0,c*flat,c);nz=cz+r*np.sin(th);
+        c=-np.cos(th);flat=np.interp(y1,*flat) if isinstance(flat,tuple) else flat;nx=cx+r*np.where(c<0,c*flat,c);nz=cz+r*np.sin(th);
         if hang:   # past the outside the cloth falls straight down beside the thigh (backwards in the standing pose)
             h=np.clip((a-180)/(span[1]-180),0,1)*hang*smooth(y1,crotch[1],crotch[0]-.12);k=a>180;nx=np.where(k,cx+r+out*h/hang,nx);nz=np.where(k,cz-h,nz)
         N=np.stack([side*nx,y1,nz],1);P[v]=p*(1-t[:,None])+N*t[:,None];P[v,1]=y1
@@ -123,7 +134,7 @@ class Edit:
             if not len(v):continue
             A,nv,L=s.S[n];assert A['_p0'][0]==0x518;P=q['P'];F=q['F'];buf=np.frombuffer(d,np.uint8)
             _,ix=np.unique(np.c_[q['P0'].round(5),P.round(5)],axis=0,return_inverse=True);ix=ix.ravel();D=q['drop'];g=s.keep(q,F)
-            N0,N1=vnormals(q['P0'],F),vnormals(P,F[g])
+            f_=F if 'rim' not in q else F[~q['rim'][F].all(1)];N0,N1=vnormals(q['P0'],f_),vnormals(P,F[g])
             for N in(N0,N1):S_=np.zeros((ix.max()+1,3));np.add.at(S_,ix,N);N[:]=S_[ix];N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
             for a in('_n0','_t0'):
                 x=raw(d,A[a],nv,4);old,w=unpack(np.ascontiguousarray(x));new=old.copy()
