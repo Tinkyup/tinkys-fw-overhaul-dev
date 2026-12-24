@@ -16325,3 +16325,19 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Staged by native12/stage_speakers.py: 15 files each in USen, EUen, CNzh, 2,265 lines per language (the 2,091 plus lines that had only the expression, motion, voice or style wrong). Checked: no text, label or other line changes, no wrong speaker left, a fresh merge gives the same lines, a second run changes nothing.
 - Not changed, found on the way: 11 names in Skill.msbt (MSID_FWMOD_*) carry text style 33 instead of 25 since the port.
 - No code change. Not tested in game.
+
+## Ship maps with flying enemies: 12 enemy slots, and no foot soldiers on open water (2026-12-23; owner: "why this pod only has 6 enemies?", autosave 008)
+- Cause: the group at パンジャ湾 (Panja Bay, EC_船上_2) holds ten, but Dispos/Tr022E_2.bin had six enemy slots per side. deploy/skirmish12.py (2026-11-26) raised the other 42 encounter maps to 12 and left Tr022E_2 and Tr022E_4 out. Eight Part 3 spots use the two maps: パンジャ湾, 迷子の大渦, 大鮫の巣, 星珊瑚の海, 中スポット062, パンジャ海流, ニーザの門, パンドラの魚巣. Part 1 groups there were cut to six as well.
+- p1rec/ship_slots_data.py (Dispos/Tr022E_2.bin, Tr022E_4.bin; backup p1rec/bak_shipslots): Enemy1 and Enemy2 6 to 12. Each new slot is on an open sea tile a flyer can enter, beside one of the side's own six, and no closer to the player slots than the nearest own one. Every other field is copied from the nearest 1x1 row. Diffed: no existing row changes.
+- Mistake in the two Part 3 changes above: the enemies of these two maps start over open sea (TID_海), which is closed to every movement type except flyers and sea beasts. 冥界合戦_海賊団 (on foot) and the ostrich riders of 冥界合戦_海上飛行団 could be placed there. The same goes for an encounter group on foot that joins a full map battle (0x88ae00 makes a mixed battle a full map battle). Whether the game would move such a unit to another tile was not established.
+- p1rec/part3_mix_data.py (Gmap.bin, third version, rebuilt from p1rec/bak_part3mix): the eight spots get flyers and sea beasts only. New full map force 冥界合戦_海魔鳥団 (dragoons, a Falcon Knight and sand vultures) replaces 冥界合戦_海賊団 there. Two new encounter forces, 冥界海鳥獣団 (sea beasts and sand vultures) and 冥界海巨鳥団 (a roc and sand vultures), replace the ones on foot. 冥界合戦_海上飛行団 is dragoons and Falcon Knights only, everywhere. Existing force names are kept; all other spots list the same forces as before.
+- Left alone: the base game's own 冥界ルフ団 (rocs and wolves) stays at the four of these spots that had it, because Original Difficulty uses it. Its wolves could still start on water if it joins a full map battle there.
+- Checked: every Part 3 force on every field it can be drawn at (36 fields), each member's movement type and size against the terrain under every slot. Full map forces: all fit, 12 slots everywhere. The only land unit on water is the wolf above.
+- The 537 stat total in that battle is right: 80% of the deployed army's average (nine units, about 666 to 675 Str to Res with items and always-on skills, calculated from the save) is 533 to 540.
+- A battle already in progress keeps its six enemies. A sea group made before this change keeps its members.
+- Stage: native12/stage_shipslots.py. No code change. Test: native12/test_part3_mix.py, 4,004 cases, 680 encounter and 680 full map entries. Not tested in game.
+
+## Installed: ship map fix (2026-12-23)
+- Stage shipslots-o_cr564f on speakers-olttjnwy; manifest 722e03df…; changed CHANGES.md, Gmap.bin (7bcf1f88…), Dispos/Tr022E_2.bin (a5330ebf…) and Dispos/Tr022E_4.bin (e6f584ee…). All 35 IPS files are byte-identical to the previous stage's, so no Set up. Backup shipslots-o_cr564f/before-update-b2tp19ov.
+- The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d06d836e…). Not tested in game.
+- This entry is not in the installed CHANGES.md.
