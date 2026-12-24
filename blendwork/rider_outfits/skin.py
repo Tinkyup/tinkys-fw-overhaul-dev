@@ -9,11 +9,11 @@ from scipy.sparse.csgraph import connected_components
 import scipy.sparse as sp
 NA,NV=60,96
 class Skin:
-    def __init__(s,e,sel,top=.94,skip=(),only=None,small=.13,vmap=None,amap=None,blur=1.8,close=True,mirror=0,least=.004,fold=True):
-        """skip: [(shape, pieces)] that are not on the trousers, only: the same, nothing else is; fold: the middle of the front, with its panel, runs down the front of each leg, and the middle of the back down its back; least: share of the whole a part must have; mirror: both legs like this side (1 = the unit's left); blur: (up and down, round the leg) how far the edges between layers are evened out; small: pieces smaller than this are ornaments and stay out;
+    def __init__(s,e,sel,top=.94,skip=(),only=None,small=.13,vmap=None,amap=None,blur=1.8,close=True,mirror=0,least=.004,fold=True,paint=()):
+        """skip: [(shape, pieces)] that are not on the trousers, only: the same, nothing else is; fold: the middle of the front, with its panel, runs down the front of each leg, and the middle of the back down its back; paint: panels laid on top, see panels(); least: share of the whole a part must have; mirror: both legs like this side (1 = the unit's left); blur: (up and down, round the leg) how far the edges between layers are evened out; small: pieces smaller than this are ornaments and stay out;
         vmap: (places along the trousers 0 hem..1 top, places along the skirt); amap: (angles on the trousers, angles on the skirt), 0 front..180 back"""
         if amap is None and fold:amap=([0,45,135,180],[45,0,180,135])   # on the trousers 45 is the front of the leg, 90 its outside and 135 its back
-        s.vmap,s.amap,s.close=vmap,amap,close;s.hip=(2,3);mats={}
+        s.vmap,s.amap,s.close=vmap,amap,close;s.hip=(2,3);s.paint=list(paint);mats={}
         for n,v in sel.items():mats[n.split('__')[-1]]=mats.get(n.split('__')[-1],0)+np.ptp(e.sh[n]['P0'][v],axis=0).prod()*len(v)
         s.mat=max(mats,key=mats.get);Q=[];N_=[];off=0
         for n,v in sel.items():
@@ -81,19 +81,35 @@ class Skin:
         if s.vmap:v=np.interp(v,*s.vmap)
         if s.amap:h=np.clip((v0-s.hip[0])/(s.hip[1]-s.hip[0]),0,1);a=np.interp(a,*s.amap)*(1-h)+a*h   # above the crotch the seat goes round the body like the skirt
         return np.clip(v*NV-.5,0,NV-1.001),np.clip(a/180*NA-.5,0,NA-1.001)
+    def panels(s,sd,v,a,sc,G):
+        """panels with straight edges, cut out of the outfit's own texture: (leg 1, -1 or 0 both, corners of a convex shape [(angle 0..180: 45 front, 90 outside, 135 back; height 0..1)],
+        its picture: the rectangle x0 y0 x1 y1 of the texture, or the texture places of its top left, top right and bottom left corner). Later ones lie on top. On the right leg the picture is mirrored"""
+        v,a=np.asarray(v,float),np.asarray(a,float);s.dist=np.full((len(sc)+len(s.paint),len(v)),-9.);nb=len(sc)
+        for i_,(sd_,C,T) in enumerate(s.paint):
+            if sd_ not in(0,sd):sc=np.r_[sc,np.full((1,len(v)),-9.)];G=np.r_[G,np.zeros((1,len(v),2))];continue
+            P=np.array(C,float);X=P*[.0045,.75];q=np.stack([a*.0045,v*.75],1);w=np.sign(sum(X[i][0]*X[(i+1)%len(X)][1]-X[(i+1)%len(X)][0]*X[i][1] for i in range(len(X))));d=np.full(len(v),9.)
+            for i in range(len(X)):
+                e=X[(i+1)%len(X)]-X[i];n=np.array([-e[1],e[0]])*w/np.hypot(*e);d_=(q-X[i])@n
+                if not(np.ptp(P[[i,(i+1)%len(P)],1])==0 and P[i,1] in(0,1)) and not(np.ptp(P[[i,(i+1)%len(P)],0])==0 and P[i,0] in(0,180)):d=np.minimum(d,d_)
+            lo,hi=P.min(0),P.max(0);x=((a-lo[0])/(hi[0]-lo[0])).clip(0,1);y=((hi[1]-v)/(hi[1]-lo[1])).clip(0,1);T=((T[0],T[1]),(T[2],T[1]),(T[0],T[3])) if np.ndim(T[0])==0 else T;T=np.array(T,float)
+            s.dist[nb+i_]=d;sc=np.r_[sc,np.where(d>0,sc.max(0)+1,-9.)[None]];G=np.r_[G,(T[0]+x[:,None]*(T[1]-T[0])+y[:,None]*(T[2]-T[0]))[None]]
+        return sc,G
     def at(s,sd,v,a):
         """(scores of the charts, their texture places) there"""
-        sc,G,_,_=s.F[sd];y,x=s.place(np.asarray(v,float),np.asarray(a,float));i,j=y.astype(int),x.astype(int);p,q=(y-i)[None],(x-j)[None]
+        v_,a_=v,a;sc,G,_,_=s.F[sd];y,x=s.place(np.asarray(v,float),np.asarray(a,float));i,j=y.astype(int),x.astype(int);p,q=(y-i)[None],(x-j)[None]
         f=lambda M,p,q:M[:,i,j]*(1-p)*(1-q)+M[:,i+1,j]*p*(1-q)+M[:,i,j+1]*(1-p)*q+M[:,i+1,j+1]*p*q
-        return f(sc,p,q),f(G,p[...,None],q[...,None])
+        return s.panels(sd,v_,a_,f(sc,p,q),f(G,p[...,None],q[...,None]))
 def mesh(skin,sd,v,a,F):
     """grid points (v, a) of one leg and its faces F -> (points as [(i, j, share of j)], their chart, their uv, faces): faces are cut where another chart begins"""
-    sc,G=skin.at(sd,v,a);lab=sc.argmax(0);pts={};out=[]
+    sc,G=skin.at(sd,v,a);lab=sc.argmax(0);nb=len(skin.F[sd][3]);pts={};out=[]
     def pt(i,j,t,c):
         if j<i:i,j,t=j,i,1-t
         k=(i,j,round(float(t),4),c) if 0<t<1 else ((i if t<=0 else j),0,-1.,c);return pts.setdefault(k,len(pts))
     def cutat(i,j,c,d):
-        x,y=sc[c,i]-sc[d,i],sc[c,j]-sc[d,j];return float(np.clip(x/(x-y),.02,.98)) if x-y!=0 else .5
+        k=max(c,d)
+        if k>=nb:x,y=skin.dist[k,i],skin.dist[k,j]   # the edge of a panel, exactly
+        else:x,y=sc[c,i]-sc[d,i],sc[c,j]-sc[d,j]
+        return float(np.clip(x/(x-y),.02,.98)) if x-y!=0 else .5
     for f in F:
         c=lab[f];u=np.unique(c)
         if len(u)==1:out.append([pt(i,i,0.,c[0]) for i in f]);continue
@@ -107,5 +123,6 @@ def mesh(skin,sd,v,a,F):
     P=[None]*len(pts)
     for k,x in pts.items():P[x]=k
     I=np.array([p[0] for p in P]);J=np.array([p[1] if p[2]>=0 else p[0] for p in P]);t=np.array([max(p[2],0.) for p in P]);c=np.array([p[3] for p in P]);uv=G[c,I]*(1-t[:,None])+G[c,J]*t[:,None]
-    for q in np.unique(c):uv[c==q]=skin.inside(skin.F[sd][3][q],uv[c==q])
+    for q in np.unique(c):
+        if q<len(skin.F[sd][3]):uv[c==q]=skin.inside(skin.F[sd][3][q],uv[c==q])
     return (I,J,t),c,uv,np.array(out)
