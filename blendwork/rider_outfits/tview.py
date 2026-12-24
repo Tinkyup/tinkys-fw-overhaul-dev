@@ -19,6 +19,14 @@ def rider(m,path=None):
         if 'hadow' in n:continue
         U.append(uv if uv is not None else np.zeros((len(p),2)));S.append((n,len(f)))
     b.UV=np.concatenate(U);b.parts=S;T=texture(b)
+    from rideredit import slots,raw,unpack   # shaded with the model's own normals, as the game does it
+    S_=slots(bytes(b.d));N0=np.concatenate([unpack(np.ascontiguousarray(raw(b.d,S_[n][0]['_n0'],S_[n][1],4)))[0] for n,_ in S]);sk=b.skin;b.rec={}
+    def skin(W):
+        V=sk(W);v=b.V;b.V=v+N0*1e-3
+        try:b.rec[id(V)]=(V,(sk(W)-V)*1e3)
+        finally:b.V=v
+        return V
+    if len(N0)==len(b.V):b.skin=skin
     b.tid=np.concatenate([np.full(k,-1 if ('Body' in n or not T) else 0) for n,k in S]);b.tex=T.get(m+'_BC') if m+'_BC' in T else next((v for k,v in T.items() if 'Acc' not in k),np.zeros((1,1,3),np.uint8))
     return b
 @njit(cache=True)
@@ -54,7 +62,7 @@ def normals(V,F):
     _,i=np.unique(V.round(4),axis=0,return_inverse=True);i=i.ravel();s=np.zeros((i.max()+1,3));np.add.at(s,i,o);o=s[i];return o/np.maximum(np.linalg.norm(o,axis=1,keepdims=True),1e-12)
 def picture(V,b,mount,ctr,yaw,pit,H=560,Wd=520,sc=300,oy=.5):
     R=rot(yaw,pit).T;S=2;zb=np.full((H*S,Wd*S),-1e9);im=np.zeros((H*S,Wd*S,3));im[:]=(58,62,70)
-    ras(np.ascontiguousarray((V-ctr)@R),b.F,b.UV,b.tid,b.tex,SKIN,H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray(normals(V,b.F)@R))
+    ras(np.ascontiguousarray((V-ctr)@R),b.F,b.UV,b.tid,b.tex,SKIN,H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray((b.rec[id(V)][1] if id(V) in getattr(b,'rec',{}) else normals(V,b.F))@R))
     if mount is not None:
         Vm,Fm=mount;ras(np.ascontiguousarray((Vm-ctr)@R),Fm,np.zeros((len(Vm),2)),np.full(len(Fm),-1),b.tex,np.array([150,122,84.]),H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray(normals(Vm,Fm)@R))
     return np.asarray(Image.fromarray(im.astype(np.uint8)).resize((Wd,H),Image.BOX))
