@@ -88,6 +88,25 @@ def asset(a,b,m):
     assert x[1528]==z[1528] and x[1529]==z[1529]
     Merger(m,b).insert_rows(i['name'],None,[src[1529]],t['rs'],at_index=1529)
     assert values(m,0)[1529]==y[1529]
+def flying_gun(b,m):
+    """The game's P0 table with the overhaul's two Breidablik edits.
+
+    The loader (131072 0x68A3E0) adds P0's keyless rows after the main table's, and a later matching row wins field by field
+    (0x7ECE40, 0x7F1AC0). The game's [AID_ブレイザブリク, 女] row therefore has to exclude flyers here: a flying row in the
+    main table alone is overridden by it."""
+    i,t=sheet(b,0)
+    assert t['fields']==sheet(m,0)[1]['fields']
+    was,want=values(b,0),values(m,0)
+    assert len(was)==13 and len(want)==14
+    r,=[r for r in range(13) if was[r]!=want[r]]
+    assert was[r][1][1:]==want[r][1][1:] and '!飛行移動' in want[r][1][0]
+    Merger(b,m).insert_rows(i['name'],None,[offsets(m,0)[13]],t['rs'])
+    obj=SK.__new__(SK)
+    obj.K=b;obj.F=t['fields'];obj.rows={0:offsets(b,0)[r]};obj.log=[]
+    obj.nested(0,0,cell(m,offsets(m,0)[r],t['fields'][0]))
+    out=IsFile(b.encode())
+    assert values(out,0)==want
+    return out
 def costume(b):
     keep=[r for r,v in enumerate(values(b,0)) if v[1][0]=='PID_ゴライアス']
     assert len(keep)==2
@@ -190,8 +209,8 @@ def spells(m):
         assert collections.Counter(after+supplied[1:])==collections.Counter(before)
 def table(rel,a,b,m):
     name=Path(rel).stem
-    if name=='AssetTable_P0':return None,'native P0, test main flying animation priority'
     a,b,m=map(IsFile,(a,b,m))
+    if name=='AssetTable_P0':return flying_gun(b,m).encode(),'native P0 with the flying Breidablik rows'
     state='rebased'
     if name=='Skill':
         assert values(a,2)==values(m,2)

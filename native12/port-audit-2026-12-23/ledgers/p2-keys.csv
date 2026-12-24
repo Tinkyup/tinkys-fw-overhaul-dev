@@ -1,0 +1,12 @@
+﻿Table,Key,MainID,NativeP2ID
+Skill,SID_[e]女神の結界[効果],4304,807
+Skill,SID_女神の結界,4303,806
+Skill,SID_神秘の加護,3439,3440
+Skill,SID_神秘の加護（加入）,4302,802
+Skill,SID_魔術の神智,4305,808
+Person,PID_DN_アウロラ,3964,3965
+Person,PID_SC11_11_アウロラ,399,400
+Person,PID_SC11_13_アウロラ,435,436
+Person,PID_アウロラ,72,73
+Person,PID_ジュラ,65,66
+Person,PID_スミルノス,68,69

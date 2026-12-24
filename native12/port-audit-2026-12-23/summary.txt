@@ -1,0 +1,431 @@
+overhaul 1758 stage 1731 speakers-olttjnwy
+== files.csv 1851
+   28 Animation ok, overhaul
+   51 Character BOTH changed, stage has overhaul
+   89 Character added after the overhaul archive
+   101 Character both made the same change
+   88 Character later edit
+   321 Character ok, overhaul
+   1 Effect added after the overhaul archive
+   4 Effect both made the same change
+   10 Effect ok, overhaul
+   10 GameData BOTH changed, stage has a merge
+   1 GameData BOTH changed, stage has game
+   1 GameData BOTH changed, stage has overhaul
+   3 GameData added after the overhaul archive
+   123 GameData later edit
+   233 GameData ok, overhaul
+   5 GameData same everywhere
+   4 Layout BOTH changed, stage has a merge
+   2 Layout BOTH changed, stage has game
+   1 Layout ok, overhaul
+   105 Msg BOTH changed, stage has a merge
+   11 Msg BOTH changed, stage has game
+   70 Msg ok, overhaul
+   1 Script BOTH changed, stage has a merge
+   1 Script BOTH changed, stage has game
+   9 Script ok, overhaul
+   578 Sound ok, overhaul
+1.2 and overhaul both changed:
+   Mods romfs/Character/AC/107x/AC_107x.bfres.zst
+   Mods romfs/Character/AC/107x/AC_107x.matb.zst
+   Mods romfs/Character/AC/AnimalF00/AC_AnimalF00.bfres.zst
+   Mods romfs/Character/AC/AnimalF00/AC_AnimalF00.matb.zst
+   Mods romfs/Character/AC/AnimalF01/AC_AnimalF01.bfres.zst
+   Mods romfs/Character/AC/AnimalF01/AC_AnimalF01.matb.zst
+   Mods romfs/Character/AC/AnimalF02/AC_AnimalF02.bfres.zst
+   Mods romfs/Character/AC/AnimalF02/AC_AnimalF02.matb.zst
+   Mods romfs/Character/AC/AnimalF10/AC_AnimalF10.bfres.zst
+   Mods romfs/Character/AC/AnimalF10/AC_AnimalF10.matb.zst
+   Mods romfs/Character/AC/AnimalF11/AC_AnimalF11.bfres.zst
+   Mods romfs/Character/AC/AnimalF11/AC_AnimalF11.matb.zst
+   Mods romfs/Character/AC/AnimalF12/AC_AnimalF12.bfres.zst
+   Mods romfs/Character/AC/AnimalF12/AC_AnimalF12.matb.zst
+   Mods romfs/Character/AC/AnimalF13/AC_AnimalF13.bfres.zst
+   Mods romfs/Character/AC/AnimalF13/AC_AnimalF13.matb.zst
+   Mods romfs/Character/AC/AnimalF14/AC_AnimalF14.bfres.zst
+   Mods romfs/Character/AC/AnimalF14/AC_AnimalF14.matb.zst
+   Mods romfs/Character/AC/AnimalF15/AC_AnimalF15.bfres.zst
+   Mods romfs/Character/AC/AnimalF15/AC_AnimalF15.matb.zst
+   Mods romfs/Character/AC/AnimalF20/AC_AnimalF20.bfres.zst
+   Mods romfs/Character/AC/AnimalF20/AC_AnimalF20.matb.zst
+   Mods romfs/Character/AC/AnimalF21/AC_AnimalF21.bfres.zst
+   Mods romfs/Character/AC/AnimalF21/AC_AnimalF21.matb.zst
+   Mods romfs/Character/AC/AnimalF23/AC_AnimalF23.bfres.zst
+   Mods romfs/Character/AC/AnimalF23/AC_AnimalF23.matb.zst
+   Mods romfs/Character/AC/AnimalF24/AC_AnimalF24.bfres.zst
+   Mods romfs/Character/AC/AnimalF24/AC_AnimalF24.matb.zst
+   Mods romfs/Character/AC/AnimalF25/AC_AnimalF25.bfres.zst
+   Mods romfs/Character/AC/AnimalF25/AC_AnimalF25.matb.zst
+   Mods romfs/Character/AC/AnimalF30/AC_AnimalF30.bfres.zst
+   Mods romfs/Character/AC/AnimalF30/AC_AnimalF30.matb.zst
+   Mods romfs/Character/AC/AnimalF31/AC_AnimalF31.bfres.zst
+   Mods romfs/Character/AC/AnimalF31/AC_AnimalF31.matb.zst
+   Mods romfs/Character/AC/AnimalF33/AC_AnimalF33.bfres.zst
+   Mods romfs/Character/AC/AnimalF33/AC_AnimalF33.matb.zst
+   Mods romfs/Character/AC/AnimalF34/AC_AnimalF34.bfres.zst
+   Mods romfs/Character/AC/AnimalF34/AC_AnimalF34.matb.zst
+   Mods romfs/Character/AC/AnimalM00/AC_AnimalM00.bfres.zst
+   Mods romfs/Character/AC/AnimalM00/AC_AnimalM00.matb.zst
+   Mods romfs/Character/AC/AnimalM01/AC_AnimalM01.bfres.zst
+   Mods romfs/Character/AC/AnimalM01/AC_AnimalM01.matb.zst
+   Mods romfs/Character/AC/AnimalM02/AC_AnimalM02.bfres.zst
+   Mods romfs/Character/AC/AnimalM02/AC_AnimalM02.matb.zst
+   Mods romfs/Character/AC/AnimalM10/AC_AnimalM10.bfres.zst
+   Mods romfs/Character/AC/AnimalM10/AC_AnimalM10.matb.zst
+   Mods romfs/Character/AC/AnimalM12/AC_AnimalM12.bfres.zst
+   Mods romfs/Character/AC/AnimalM12/AC_AnimalM12.matb.zst
+   Mods romfs/Character/AC/AnimalM13/AC_AnimalM13.bfres.zst
+   Mods romfs/Character/AC/AnimalM13/AC_AnimalM13.matb.zst
+   Mods romfs/Character/AC/AnimalM20/AC_AnimalM20.bfres.zst
+   Mods romfs/Character/AC/AnimalM20/AC_AnimalM20.matb.zst
+   Mods romfs/Character/AC/AnimalM21/AC_AnimalM21.bfres.zst
+   Mods romfs/Character/AC/AnimalM21/AC_AnimalM21.matb.zst
+   Mods romfs/Character/AC/AnimalM22/AC_AnimalM22.bfres.zst
+   Mods romfs/Character/AC/AnimalM22/AC_AnimalM22.matb.zst
+   Mods romfs/Character/AC/AnimalM23/AC_AnimalM23.bfres.zst
+   Mods romfs/Character/AC/AnimalM23/AC_AnimalM23.matb.zst
+   Mods romfs/Character/AC/AnimalM30/AC_AnimalM30.bfres.zst
+   Mods romfs/Character/AC/AnimalM30/AC_AnimalM30.matb.zst
+   Mods romfs/Character/AC/AnimalM31/AC_AnimalM31.bfres.zst
+   Mods romfs/Character/AC/AnimalM31/AC_AnimalM31.matb.zst
+   Mods romfs/Character/AC/AnimalM32/AC_AnimalM32.bfres.zst
+   Mods romfs/Character/AC/AnimalM32/AC_AnimalM32.matb.zst
+   Mods romfs/Character/AC/AnimalM33/AC_AnimalM33.bfres.zst
+   Mods romfs/Character/AC/AnimalM33/AC_AnimalM33.matb.zst
+   Mods romfs/Character/CD/002x/CD_002x.bfres.zst
+   Mods romfs/Character/CD/002x/CD_002x.matb.zst
+   Mods romfs/Character/CD/005x/CD_005x.bfres.zst
+   Mods romfs/Character/CD/005x/CD_005x.matb.zst
+   Mods romfs/Character/CD/010x/CD_010x.bfres.zst
+   Mods romfs/Character/CD/010x/CD_010x.matb.zst
+   Mods romfs/Character/CD/091y/CD_091y.bfres.zst
+   Mods romfs/Character/CD/163/CD_163.bfres.zst
+   Mods romfs/Character/CD/163/CD_163.matb.zst
+   Mods romfs/Character/CD/190a/CD_190a.bfres.zst
+   Mods romfs/Character/CD/190a/CD_190a.matb.zst
+   Mods romfs/Character/CD/190b/CD_190b.bfres.zst
+   Mods romfs/Character/CD/190b/CD_190b.matb.zst
+   Mods romfs/Character/CD/190c/CD_190c.bfres.zst
+   Mods romfs/Character/CD/190c/CD_190c.matb.zst
+   Mods romfs/Character/CD/190d/CD_190d.bfres.zst
+   Mods romfs/Character/CD/190d/CD_190d.matb.zst
+   Mods romfs/Character/CD/190g/CD_190g.bfres.zst
+   Mods romfs/Character/CD/190g/CD_190g.matb.zst
+   Mods romfs/Character/CD/191a/CD_191a.bfres.zst
+   Mods romfs/Character/CD/191a/CD_191a.matb.zst
+   Mods romfs/Character/CD/191b/CD_191b.bfres.zst
+   Mods romfs/Character/CD/191b/CD_191b.matb.zst
+   Mods romfs/Character/CD/191g/CD_191g.bfres.zst
+   Mods romfs/Character/CD/191g/CD_191g.matb.zst
+   Mods romfs/Character/CD/191x/CD_191x.bfres.zst
+   Mods romfs/Character/CD/191x/CD_191x.matb.zst
+   Mods romfs/Character/CD/192a/CD_192a.bfres.zst
+   Mods romfs/Character/CD/192a/CD_192a.matb.zst
+   Mods romfs/Character/CD/192b/CD_192b.bfres.zst
+   Mods romfs/Character/CD/192b/CD_192b.matb.zst
+   Mods romfs/Character/CD/192c/CD_192c.bfres.zst
+   Mods romfs/Character/CD/192c/CD_192c.matb.zst
+   Mods romfs/Character/CD/192d/CD_192d.bfres.zst
+   Mods romfs/Character/CD/192d/CD_192d.matb.zst
+   Mods romfs/Character/CD/192g/CD_192g.bfres.zst
+   Mods romfs/Character/CD/192g/CD_192g.matb.zst
+   Mods romfs/Character/CD/193a/CD_193a.bfres.zst
+   Mods romfs/Character/CD/193a/CD_193a.matb.zst
+   Mods romfs/Character/CD/193b/CD_193b.bfres.zst
+   Mods romfs/Character/CD/193b/CD_193b.matb.zst
+   Mods romfs/Character/CD/193g/CD_193g.bfres.zst
+   Mods romfs/Character/CD/193g/CD_193g.matb.zst
+   Mods romfs/Character/CD/194a/CD_194a.bfres.zst
+   Mods romfs/Character/CD/194a/CD_194a.matb.zst
+   Mods romfs/Character/CD/194b/CD_194b.bfres.zst
+   Mods romfs/Character/CD/194b/CD_194b.matb.zst
+   Mods romfs/Character/CD/194c/CD_194c.bfres.zst
+   Mods romfs/Character/CD/194c/CD_194c.matb.zst
+   Mods romfs/Character/CD/194d/CD_194d.bfres.zst
+   Mods romfs/Character/CD/194d/CD_194d.matb.zst
+   Mods romfs/Character/CD/194g/CD_194g.bfres.zst
+   Mods romfs/Character/CD/194g/CD_194g.matb.zst
+   Mods romfs/Character/CD/195a/CD_195a.bfres.zst
+   Mods romfs/Character/CD/195a/CD_195a.matb.zst
+   Mods romfs/Character/CD/195b/CD_195b.bfres.zst
+   Mods romfs/Character/CD/195b/CD_195b.matb.zst
+   Mods romfs/Character/CD/195g/CD_195g.bfres.zst
+   Mods romfs/Character/CD/195g/CD_195g.matb.zst
+   Mods romfs/Character/CD/195x/CD_195x.bfres.zst
+   Mods romfs/Character/CD/195x/CD_195x.matb.zst
+   Mods romfs/Character/CD/196a/CD_196a.bfres.zst
+   Mods romfs/Character/CD/196a/CD_196a.matb.zst
+   Mods romfs/Character/CD/196b/CD_196b.bfres.zst
+   Mods romfs/Character/CD/196b/CD_196b.matb.zst
+   Mods romfs/Character/CD/196c/CD_196c.bfres.zst
+   Mods romfs/Character/CD/196c/CD_196c.matb.zst
+   Mods romfs/Character/CD/196d/CD_196d.bfres.zst
+   Mods romfs/Character/CD/196d/CD_196d.matb.zst
+   Mods romfs/Character/CD/196g/CD_196g.bfres.zst
+   Mods romfs/Character/CD/196g/CD_196g.matb.zst
+   Mods romfs/Character/CD/197a/CD_197a.bfres.zst
+   Mods romfs/Character/CD/197a/CD_197a.matb.zst
+   Mods romfs/Character/CD/197b/CD_197b.bfres.zst
+   Mods romfs/Character/CD/197b/CD_197b.matb.zst
+   Mods romfs/Character/CD/197g/CD_197g.bfres.zst
+   Mods romfs/Character/CD/197g/CD_197g.matb.zst
+   Mods romfs/Character/CD/363a/CD_363a.bfres.zst
+   Mods romfs/Character/CD/363b/CD_363b.bfres.zst
+   Mods romfs/Character/CD/363x/CD_363x.bfres.zst
+   Mods romfs/Character/HR/009/HR_009.bfres.zst
+   Mods romfs/Character/HR/019k/HR_019k.bfres.zst
+   Mods romfs/Character/HR/029k/HR_029k.bfres.zst
+   Mods romfs/Character/HR/029k/HR_029k.matb.zst
+   Mods romfs/Character/HR/031j/HR_031j.bfres.zst
+   Mods romfs/Character/HR/052j/HR_052j.bfres.zst
+   Mods romfs/Effect/Data/data_effect.elf.zst
+   Mods romfs/Effect/Particle/SectionGodParticleAquamarine.ptcl.zst
+   Mods romfs/Effect/Particle/SectionGodParticleLimeGreen.ptcl.zst
+   Mods romfs/Effect/Particle/SectionGodParticleSkyBlue.ptcl.zst
+   Mods romfs/Layout/Battle.arc.zst
+   Mods romfs/Layout/Common.arc.zst
+   Mods romfs/Layout/CommonMenu.arc.zst
+   Mods romfs/Layout/Gmap.arc.zst
+   Mods romfs/Layout/Hub.arc.zst
+   Mods romfs/Layout/Textures/Icon_System.arc.zst
+   Mods romfs/Script/hub/Hub_000.bin.zst
+   Mods romfs/Script/hub/Hub_000_Part3.bin.zst
+== members.csv 77
+   1 BOTH changed, stage has a merge
+   38 LOST overhaul edit
+   38 both made the same change
+== scripts.csv 2
+   1 romfs/Script/hub/Hub_000.bin.zst BOTH changed, stage has game
+   1 romfs/Script/hub/Hub_000_Part3.bin.zst BOTH changed, stage has a merge
+== models.csv 80
+   8 BOTH changed, stage has overhaul geometry differs from 1.2
+   26 BOTH changed, stage has overhaul geometry same as 1.2
+   22 both made the same change geometry same as 1.2
+   24 both made the same change textures not separable, whole file same as 1.2
+== messages.csv 580
+   18 Arena_Train.msbt.zst text BOTH changed, stage has game
+   9 Classchange.msbt.zst text BOTH changed, stage has game
+   12 Die.msbt.zst text BOTH changed, stage has game
+   3 Ending.msbt.zst text BOTH changed, stage has game
+   60 GiftReaction.msbt.zst text BOTH changed, stage has game
+   36 Gmap_Explore.msbt.zst text BOTH changed, stage has game
+   27 Gmap_Explore.msbt.zst text BOTH changed, stage has overhaul
+   36 Gmap_Wait.msbt.zst text BOTH changed, stage has game
+   1 Item.msbt.zst text BOTH changed, stage has overhaul
+   6 LG_3_M03.msbt.zst text LOST overhaul edit
+   12 LG_3_M04.msbt.zst text LOST overhaul edit
+   12 LG_3_M05.msbt.zst text LOST overhaul edit
+   6 LG_3_M06.msbt.zst text LOST overhaul edit
+   45 Levelup.msbt.zst text BOTH changed, stage has game
+   24 Roster.msbt.zst text BOTH changed, stage has game
+   6 ScoutInfo.msbt.zst text BOTH changed, stage has game
+   9 ScoutInfo.msbt.zst text BOTH changed, stage has overhaul
+   6 Serve.msbt.zst text BOTH changed, stage has game
+   105 Skill.msbt.zst style LOST overhaul edit
+   3 Skill.msbt.zst text BOTH changed, stage has a merge
+   21 Skill.msbt.zst text BOTH changed, stage has overhaul
+   3 System.msbt.zst text BOTH changed, stage has a merge
+   120 System.msbt.zst text LOST overhaul edit
+== relocations
+   4 7 Blessings candidate
+   1 7 Blessings native blessing list
+   14 9 Squads Part 3 candidate
+   1 Authority Manuals candidate
+   2 Bath Success 50 candidate
+   56 Battalion Contracts candidate
+   2 Better Exploration Finds candidate
+   1 Better Gifts candidate
+   3 Better Training Odds candidate
+   11 Bladering Power Boost candidate
+   1 Blaze Never Banned candidate
+   77 Boons Double Bonus candidate
+   6 Boons Not Gated candidate
+   43 Build Str per 4 candidate
+   167 Cavalier Horse Glow Follows Colors candidate
+   6 Cheaper Merges candidate
+   37 Crates Roll When Opened candidate
+   506 Divine Glow Follows Colors candidate
+   2 Drill Level Formula candidate
+   13 Drills In Every Part candidate
+   101 Echo Bundles candidate
+   208 Enemy Copies Not Deployable candidate
+   79 Enemy Levels Whole Army candidate
+   5 Faster Renown candidate
+   19 Gentler Burst for Normal Units candidate
+   20 Gentler Burst for Normal Units non-runtime copy
+   24150 Mods candidate
+   1135 Mods inherit native selector
+   53 Mods native blessing cost
+   49 Mods native mask scan
+   747 Mods native outfit hooks
+   31 Mods native shared growth loop
+   218 Mods shared growth
+   4598 Mods skill pass
+   1 More Idle Events candidate
+   1 More Skirmishes candidate
+   81 Mount Deeds candidate
+   18 Mounts Battalions Any Route candidate
+   63 Part 3 Trio From Clear Data candidate
+   338 Prologue Original Levels candidate
+   3 Recruit Without Story Switch candidate
+   8 Screen Space Reflections candidate
+   5 Supports x2 candidate
+   9 World Map Move 5 candidate
+== tables Mods
+GameData/AssetTable.bin	both changed, stage has other	2
+GameData/AssetTable.bin	later edit	34
+GameData/AssetTable.bin	lost overhaul edit	1
+GameData/AssetTable.bin	missing overhaul row	223
+GameData/AssetTable_P0.bin	lost overhaul edit	1
+GameData/AssetTable_P0.bin	missing overhaul row	1
+GameData/Dispos/DB_01.bin	later edit	1
+GameData/Dispos/DB_02.bin	later edit	1
+GameData/Dispos/DB_03.bin	later edit	1
+GameData/Dispos/DB_04.bin	later edit	1
+GameData/Dispos/DB_05.bin	later edit	1
+GameData/Dispos/DB_06.bin	later edit	1
+GameData/Dispos/DB_07.bin	later edit	1
+GameData/Dispos/DB_08.bin	later edit	1
+GameData/Dispos/DB_09.bin	later edit	1
+GameData/Dispos/KL_01.bin	later edit	16
+GameData/Dispos/SC00_04.bin	later edit	54
+GameData/Dispos/SC00_05.bin	later edit	18
+GameData/Dispos/SC00_06.bin	later edit	56
+GameData/Dispos/SC00_07.bin	later edit	60
+GameData/Dispos/SC00_08.bin	later edit	149
+GameData/Dispos/SC00_08.bin	lost overhaul edit	1
+GameData/Dispos/SC00_09.bin	later edit	106
+GameData/Dispos/SC00_10.bin	later edit	68
+GameData/Dispos/SC00_11.bin	later edit	46
+GameData/Dispos/SC00_12.bin	later edit	135
+GameData/Dispos/SC00_13.bin	later edit	58
+GameData/Dispos/SC00_14.bin	later edit	129
+GameData/Dispos/SC00_15.bin	later edit	326
+GameData/Dispos/SC00_15.bin	lost overhaul edit	1
+GameData/Dispos/SC11_01.bin	later edit	5
+GameData/Dispos/SC11_03.bin	later edit	35
+GameData/Dispos/SC11_04.bin	later edit	54
+GameData/Dispos/SC11_05.bin	later edit	43
+GameData/Dispos/SC11_06.bin	later edit	71
+GameData/Dispos/SC11_07.bin	later edit	59
+GameData/Dispos/SC11_09.bin	later edit	54
+GameData/Dispos/SC11_10.bin	later edit	58
+GameData/Dispos/SC11_11.bin	later edit	4
+GameData/Dispos/SC11_12.bin	later edit	47
+GameData/Dispos/SC11_13.bin	later edit	151
+GameData/Dispos/SC11_13.bin	lost overhaul edit	2
+GameData/Dispos/SC11_14.bin	later edit	74
+GameData/Dispos/SC12_00.bin	later edit	4
+GameData/Dispos/SC12_03.bin	later edit	14
+GameData/Dispos/SC12_08.bin	later edit	41
+GameData/Dispos/SC12_09.bin	later edit	51
+GameData/Dispos/SC12_10.bin	later edit	55
+GameData/Dispos/SC12_14.bin	later edit	40
+GameData/Dispos/SC12_15.bin	later edit	43
+GameData/Dispos/SC12_16.bin	later edit	83
+GameData/Dispos/SC12_17.bin	later edit	41
+GameData/Dispos/SC13_00.bin	later edit	4
+GameData/Dispos/SC13_01.bin	later edit	4
+GameData/Dispos/SC13_02.bin	later edit	60
+GameData/Dispos/SC13_04.bin	later edit	78
+GameData/Dispos/SC13_04.bin	lost overhaul edit	1
+GameData/Dispos/SC13_06.bin	later edit	2
+GameData/Dispos/SC13_07.bin	later edit	14
+GameData/Dispos/SC13_09.bin	later edit	61
+GameData/Dispos/SC13_11.bin	later edit	22
+GameData/Dispos/SC13_12.bin	later edit	49
+GameData/Dispos/SC13_13.bin	later edit	215
+GameData/Dispos/SC13_13.bin	lost overhaul edit	1
+GameData/Dispos/SC14_00.bin	later edit	4
+GameData/Dispos/SC14_01.bin	later edit	4
+GameData/Dispos/SC14_03.bin	later edit	5
+GameData/Dispos/SC14_05.bin	later edit	43
+GameData/Dispos/SC14_06.bin	later edit	58
+GameData/Dispos/SC14_09.bin	later edit	46
+GameData/Dispos/SC14_12.bin	later edit	37
+GameData/Dispos/SC14_13.bin	later edit	87
+GameData/Dispos/SC14_14.bin	later edit	37
+GameData/Dispos/SC14_15.bin	later edit	62
+GameData/Dispos/SC30_00.bin	later edit	104
+GameData/Dispos/SC30_01.bin	later edit	85
+GameData/Dispos/SC30_03.bin	later edit	101
+GameData/Dispos/SC30_05.bin	later edit	123
+GameData/Dispos/SC30_06.bin	later edit	123
+GameData/Dispos/SC30_07.bin	later edit	112
+GameData/Dispos/SC30_07.bin	lost overhaul edit	1
+GameData/Dispos/SC30_08.bin	later edit	141
+GameData/Dispos/SCXX_00.bin	later edit	16
+GameData/Dispos/SCXX_01.bin	later edit	26
+GameData/Dispos/SCXX_02.bin	later edit	53
+GameData/Dispos/SCXX_04.bin	later edit	4
+GameData/Dispos/SCXX_06.bin	later edit	120
+GameData/Dispos/SCXX_08.bin	later edit	42
+GameData/Dispos/Tr001E_1.bin	later edit	48
+GameData/Dispos/Tr001E_2.bin	later edit	48
+GameData/Dispos/Tr001E_3.bin	later edit	48
+GameData/Dispos/Tr002E_1.bin	later edit	188
+GameData/Dispos/Tr011E_1.bin	later edit	48
+GameData/Dispos/Tr011E_2.bin	later edit	48
+GameData/Dispos/Tr011E_3.bin	later edit	48
+GameData/Dispos/Tr012E_1.bin	later edit	48
+GameData/Dispos/Tr012E_2.bin	later edit	48
+GameData/Dispos/Tr012E_3.bin	later edit	48
+GameData/Dispos/Tr018E_1.bin	later edit	48
+GameData/Dispos/Tr018E_2.bin	later edit	48
+GameData/Dispos/Tr018E_3.bin	later edit	48
+GameData/Dispos/Tr018E_4.bin	later edit	48
+GameData/Dispos/Tr022E_1.bin	later edit	48
+GameData/Dispos/Tr022E_2.bin	later edit	24
+GameData/Dispos/Tr022E_3.bin	later edit	48
+GameData/Dispos/Tr022E_4.bin	later edit	24
+GameData/Dispos/Tr026E_1.bin	later edit	48
+GameData/Dispos/Tr026E_2.bin	later edit	48
+GameData/Dispos/Tr026E_3.bin	later edit	48
+GameData/Dispos/Tr030E_1.bin	later edit	48
+GameData/Dispos/Tr030E_2.bin	later edit	48
+GameData/Dispos/Tr030E_3.bin	later edit	48
+GameData/Dispos/Tr031E_1.bin	later edit	48
+GameData/Dispos/Tr031E_2.bin	later edit	48
+GameData/Dispos/Tr031E_3.bin	later edit	48
+GameData/Dispos/Tr031E_4.bin	later edit	48
+GameData/Dispos/Tr031E_5.bin	later edit	48
+GameData/Dispos/Tr033E_1.bin	later edit	48
+GameData/Dispos/Tr033E_2.bin	later edit	48
+GameData/Dispos/Tr033E_3.bin	later edit	48
+GameData/Dispos/Tr034E_1.bin	later edit	48
+GameData/Dispos/Tr034E_2.bin	later edit	48
+GameData/Dispos/Tr034E_3.bin	later edit	48
+GameData/Dispos/Tr044E_1.bin	later edit	48
+GameData/Dispos/Tr044E_2.bin	later edit	48
+GameData/Dispos/Tr044E_3.bin	later edit	48
+GameData/Dispos/Tr058E_1.bin	later edit	48
+GameData/Dispos/Tr058E_2.bin	later edit	48
+GameData/Dispos/Tr058E_3.bin	later edit	48
+GameData/Dispos/Tr060E_1.bin	later edit	48
+GameData/Dispos/Tr065E_1.bin	later edit	48
+GameData/Dispos/Tr073E_1.bin	later edit	48
+GameData/FacilityScene_P2.bin	hidden by overlay of the game	4
+GameData/Gmap.bin	later edit	170
+GameData/Growth.bin	later edit	14
+GameData/Growth.bin	missing overhaul row	7
+GameData/HubDispos/Hub_000.bin	both changed, stage has overhaul	2
+GameData/Item.bin	both changed, stage has overhaul	4
+GameData/Item.bin	later edit	226
+GameData/JobIntro.bin	later edit	262
+GameData/Person.bin	both changed, stage has other	1
+GameData/Person.bin	later edit	644
+GameData/Person.bin	lost overhaul edit	59
+GameData/Person_P2.bin	hidden by overlay of the stage	3
+GameData/Person_P2.bin	later edit	96
+GameData/Reliance.bin	missing overhaul row	7
+GameData/Skill.bin	later edit	711
+GameData/Skill.bin	lost overhaul edit	1
+GameData/Skill_P0.bin	hidden by overlay of the game	2
+GameData/Skill_P2.bin	hidden by overlay of the stage	6
+GameData/Skill_P2.bin	later edit	34
+== tables Outfit Unlock
+GameData/Costume.bin	later edit	2
+GameData/Costume.bin	missing game row	3
+GameData/Costume.bin	row the overhaul removed is back	2
+GameData/Costume_P2.bin	later edit	10

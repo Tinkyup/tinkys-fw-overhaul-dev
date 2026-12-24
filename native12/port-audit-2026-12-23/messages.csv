@@ -1,0 +1,882 @@
+﻿Path,Label,Part,State,Old,New,Overhaul,Stage
+romfs/Msg/CNzh/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m01_01,text,"BOTH changed, stage has game",-,得让人见识一下我的厉害！,咳。别打脸，亲爱的。,得让人见识一下我的厉害！
+romfs/Msg/CNzh/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m02_01,text,"BOTH changed, stage has game",-,那就全力以赴吧！,公平交易。开始吧？,那就全力以赴吧！
+romfs/Msg/CNzh/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m03_01,text,"BOTH changed, stage has game",-,我可是很强的哦。,第一课免费，亲爱的。,我可是很强的哦。
+romfs/Msg/CNzh/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m04_01,text,"BOTH changed, stage has game",-,怎么样？不觉得变熟练了吗？,哦呵呵。赚了一笔。,怎么样？不觉得变熟练了吗？
+romfs/Msg/CNzh/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m05_01,text,"BOTH changed, stage has game",-,呵呵，看来有成果了。,哦呵呵！人人都赢。主要是我。,呵呵，看来有成果了。
+romfs/Msg/CNzh/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m06_01,text,"BOTH changed, stage has game",-,今天好像状态有点欠佳？,咳。概不退款。,今天好像状态有点欠佳？
+romfs/Msg/CNzh/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_00,text,"BOTH changed, stage has game",,心情焕然一新，得好好努力了。,咳咳！新的角色，新的造型！,心情焕然一新，得好好努力了。
+romfs/Msg/CNzh/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_01,text,"BOTH changed, stage has game",,呵呵，这个看起来怎么样？,哦呵呵呵！容我自夸一句，真是太棒了！,呵呵，这个看起来怎么样？
+romfs/Msg/CNzh/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_02,text,"BOTH changed, stage has game",,这个装饰还挺精致的……,索雷尔大人应该会认可的。大概吧。,这个装饰还挺精致的……
+romfs/Msg/CNzh/Die.msbt.zst,MID_DIE_Jun0_01,text,"BOTH changed, stage has game",,"……这就是，
+对我的……惩罚吗……",我的孩子们……原谅我……,"……这就是，
+对我的……惩罚吗……"
+romfs/Msg/CNzh/Die.msbt.zst,MID_DIE_Smi0_01,text,"BOTH changed, stage has game",,"我明明……
+还没找到一直追求的……东西……",原来这就是终结……真……有意思……,"我明明……
+还没找到一直追求的……东西……"
+romfs/Msg/CNzh/Die.msbt.zst,MID_RETREAT_Jun0_01,text,"BOTH changed, stage has game",,……今天就先撤退吧。,对不起。我必须退下。,……今天就先撤退吧。
+romfs/Msg/CNzh/Die.msbt.zst,MID_RETREAT_Smi0_01,text,"BOTH changed, stage has game",,"……这个仇……
+我一定会报的……",意料之外的结果。我必须撤退。,"……这个仇……
+我一定会报的……"
+romfs/Msg/CNzh/Ending.msbt.zst,MID_END_Solo_Living_Ann_001,text,"BOTH changed, stage has game",,"对经商产生了浓厚兴趣的安娜
+决定以此为契机离开神殿，
+并开始以旅行商人的身份辗转于鞑古扎之地。
+可不知从何时起，她却失去了踪迹，
+世间开始流传关于她死亡的传言。","安娜回到索雷尔神殿后，
+经手的第一场大剑斗祭便盛况空前。
+还没到正午，纪念品就已销售一空。
+那天各摊位赚了多少钱，
+神殿的账簿上记得一清二楚。
+唯独安娜分得多少","对经商产生了浓厚兴趣的安娜
+决定以此为契机离开神殿，
+并开始以旅行商人的身份辗转于鞑古扎之地。
+可不知从何时起，她却失去了踪迹，
+世间开始流传关于她死亡的传言。"
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Ann_m01_001,text,"BOTH changed, stage has game",,"这难道是生日礼物？
+我又老了一岁呢。",生日礼物？哦呵呵，亲爱的，你太客气了。,"这难道是生日礼物？
+我又老了一岁呢。"
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Ann_m01_002,text,"BOTH changed, stage has game",,"这难道是生日礼物？
+我又老了一岁呢。",生日礼物？哦呵呵，亲爱的，你太客气了。,"这难道是生日礼物？
+我又老了一岁呢。"
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Aur_m01_001,text,"BOTH changed, stage has game",,"这是给我的生日礼物吗？
+好开心！我会好好珍惜的！",我的生日！啊，你还记得！谢谢！,"这是给我的生日礼物吗？
+好开心！我会好好珍惜的！"
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Jun_m01_001,text,"BOTH changed, stage has game",,"你要为我庆祝生日吗？
+真是太感谢了，我很高兴。","给我的生日礼物？你真体贴。
+我都忘了自己还有生日。","你要为我庆祝生日吗？
+真是太感谢了，我很高兴。"
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Smi_m01_001,text,"BOTH changed, stage has game",,"难道今天是我的生日？
+这是礼物吗？那我就心怀感激地收下吧。",我的生日？几百年前我就数不清了。谢谢。,"难道今天是我的生日？
+这是礼物吗？那我就心怀感激地收下吧。"
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Ann_m01_001,text,"BOTH changed, stage has game",,唔……能换成别的吗？,咳。这个我转卖不掉。,唔……能换成别的吗？
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Ann_m01_002,text,"BOTH changed, stage has game",,唔……请问能不能换成别的……？,咳。这个我转卖不掉。,唔……请问能不能换成别的……？
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Aur_m01_001,text,"BOTH changed, stage has game",,我更想要别的东西……,哦……谢谢。我会收好的。,我更想要别的东西……
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Jun_m01_001,text,"BOTH changed, stage has game",,那么我就收下吧……,哦。谢谢。心意最重要。,那么我就收下吧……
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Smi_m01_001,text,"BOTH changed, stage has game",,……我姑且先收下吧。,奇怪。我想不出它有什么用。,……我姑且先收下吧。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Ann_m01_001,text,"BOTH changed, stage has game",,我好开心！感激不尽！,哦呵呵！这才叫好货！,我好开心！感激不尽！
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Ann_m01_002,text,"BOTH changed, stage has game",,我很开心！非常感谢您！,哦呵呵！这才叫好货！,我很开心！非常感谢您！
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Aur_m01_001,text,"BOTH changed, stage has game",,好高兴！我太感动了。,啊，我好喜欢！太谢谢你了！,好高兴！我太感动了。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Jun_m01_001,text,"BOTH changed, stage has game",,非常感谢，我太高兴了。,啊，真好！你很懂我。,非常感谢，我太高兴了。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Smi_m01_001,text,"BOTH changed, stage has game",,真是太棒了！谢谢你。,太有意思了！你在哪找到的？,真是太棒了！谢谢你。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Ann_m01_001,text,"BOTH changed, stage has game",,我就心怀感激地收下了。,礼物？多谢了，亲爱的。,我就心怀感激地收下了。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Ann_m01_002,text,"BOTH changed, stage has game",,我就心怀感激地收下吧。,礼物？多谢了，亲爱的。,我就心怀感激地收下吧。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Aur_m01_001,text,"BOTH changed, stage has game",,谢谢，我收下了。,给我的？谢谢！,谢谢，我收下了。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Jun_m01_001,text,"BOTH changed, stage has game",,谢谢，感激不尽。,给我的？谢谢你，孩子。,谢谢，感激不尽。
+romfs/Msg/CNzh/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Smi_m01_001,text,"BOTH changed, stage has game",,嗯，谢谢。,礼物？你有心了。,嗯，谢谢。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Ann_001,text,"BOTH changed, stage has game",,总好过一无所获吧？,一无所获。血本无归。,总好过一无所获吧？
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Aur_001,text,"BOTH changed, stage has game",,……必须更加努力。,哎呀。这次什么都没有。,……必须更加努力。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Car_001,text,"BOTH changed, stage has overhaul",-,,一无所获。踪迹断了。,一无所获。踪迹断了。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Cla_001,text,"BOTH changed, stage has overhaul",-,,什么都没有。抱歉。,什么都没有。抱歉。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Jun_001,text,"BOTH changed, stage has game",-,虽然不多，但还请收下。,恐怕一无所获。,虽然不多，但还请收下。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Mar_001,text,"BOTH changed, stage has overhaul",-,,一无所获。,一无所获。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Smi_001,text,"BOTH changed, stage has game",-,和付出的劳力不相符呢……,空结果。也是数据。,和付出的劳力不相符呢……
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Ann_001,text,"BOTH changed, stage has game",,这种事情就交给安娜我吧！,哦呵呵。这能卖个好价。,这种事情就交给安娜我吧！
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Aur_001,text,"BOTH changed, stage has game",,呵呵呵……结果还不错吧？,看我找到了什么！,呵呵呵……结果还不错吧？
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Car_001,text,"BOTH changed, stage has overhaul",-,,还算不错的收获。,还算不错的收获。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Cla_001,text,"BOTH changed, stage has overhaul",-,,我找到了些好矿石。,我找到了些好矿石。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Jun_001,text,"BOTH changed, stage has game",-,感谢这份恩惠……,我找到了一点东西。,感谢这份恩惠……
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Mar_001,text,"BOTH changed, stage has overhaul",-,,找到东西了。,找到东西了。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Smi_001,text,"BOTH changed, stage has game",-,嗯，差不多就这样吧。,有趣的样本。,嗯，差不多就这样吧。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Ann_001,text,"BOTH changed, stage has game",,我对好东西可是很敏锐的！,哦呵呵！我们发财了，亲爱的！,我对好东西可是很敏锐的！
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Aur_001,text,"BOTH changed, stage has game",,我也是很能干的对不对？,啊，好漂亮！快看！,我也是很能干的对不对？
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Car_001,text,"BOTH changed, stage has overhaul",-,,配得上这场狩猎的战利品。,配得上这场狩猎的战利品。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Cla_001,text,"BOTH changed, stage has overhaul",-,,这是难得的发现。真的。,这是难得的发现。真的。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Jun_001,text,"BOTH changed, stage has game",-,啊……能感受到鞑古扎之地的祝福。,真是丰收！太好了。,啊……能感受到鞑古扎之地的祝福。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Mar_001,text,"BOTH changed, stage has overhaul",-,,像样的战利品。,像样的战利品。
+romfs/Msg/CNzh/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Smi_001,text,"BOTH changed, stage has game",-,虽然出乎意料，但真是令人高兴的成果。,非同寻常！我必须研究它。,虽然出乎意料，但真是令人高兴的成果。
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m01_001,text,"BOTH changed, stage has game",,"精心烹制的料理是不错，
+但只用火烤的肉也非常美味呢！",哦呵呵。免费的饭最香。,"精心烹制的料理是不错，
+但只用火烤的肉也非常美味呢！"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m02_001,text,"BOTH changed, stage has game",,"低价进货，再高价卖给想要的人！
+这就是经商的基本，但做起来意外地困难呢。",这场面我都能卖门票了。,"低价进货，再高价卖给想要的人！
+这就是经商的基本，但做起来意外地困难呢。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m03_001,text,"BOTH changed, stage has game",,"等世界恢复和平后，
+我想去环游各地。",哦呵呵。回忆是无价的，亲爱的。,"等世界恢复和平后，
+我想去环游各地。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m01_001,text,"BOTH changed, stage has game",,我觉得自己的生火技术变娴熟了。,我喜欢这样的夜晚。大家在一起。,我觉得自己的生火技术变娴熟了。
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m02_001,text,"BOTH changed, stage has game",,"我突然想起了自己怀着凯伊，
+四处躲避神殿追捕的那段日子。",卡司托尔总把鱼烤焦。我很怀念。,"我突然想起了自己怀着凯伊，
+四处躲避神殿追捕的那段日子。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m03_001,text,"BOTH changed, stage has game",,"哎呀！
+原来这是可以吃的吗？",今晚的星星好亮。许个愿吧！,"哎呀！
+原来这是可以吃的吗？"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m01_001,text,"BOTH changed, stage has game",,"……早知如此，
+我平时应该再多锻炼一下身体的。",共享的篝火，本身就是一场小小的丰收。,"……早知如此，
+我平时应该再多锻炼一下身体的。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m02_001,text,"BOTH changed, stage has game",,"即使世界变成了这副模样，
+也仍然能看到活着的动物啊。",大家吃吧。还有很多。,"即使世界变成了这副模样，
+也仍然能看到活着的动物啊。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m03_001,text,"BOTH changed, stage has game",,"若能破坏冥界之门，打开天空，
+大地就能恢复生机了吧。",愿这样的夜晚还有很多。,"若能破坏冥界之门，打开天空，
+大地就能恢复生机了吧。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m01_001,text,"BOTH changed, stage has game",,"坦白说，
+我觉得人生其实挺无趣的。",燃烧。简单，却依然奇妙。,"坦白说，
+我觉得人生其实挺无趣的。"
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m02_001,text,"BOTH changed, stage has game",,没有什么东西能比“好奇心”有趣。,关于这锅炖菜，我有个理论。,没有什么东西能比“好奇心”有趣。
+romfs/Msg/CNzh/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m03_001,text,"BOTH changed, stage has game",,"哦？
+刚才那边是不是有只猫？",我要记下今晚。留给后世。,"哦？
+刚才那边是不是有只猫？"
+romfs/Msg/CNzh/Item.msbt.zst,MIID_H_StormJewel,text,"BOTH changed, stage has overhaul","使用战技攻击时，
+有     %几率发动。
+本次战斗中，回避    。","使用战技攻击时，
+有     %几率发动。
+回避    。","使用战技攻击时，
+有速度%几率发动。
+本次战斗中，回避    。","使用战技攻击时，
+有速度%几率发动。
+本次战斗中，回避    。"
+romfs/Msg/CNzh/LG_3_M03.msbt.zst,MID_LGV_3_M03_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M03.msbt.zst,MID_LGV_3_M03_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M04.msbt.zst,MID_LGV_3_M04_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M04.msbt.zst,MID_LGV_3_M04_Cle_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M04.msbt.zst,MID_LGV_3_M04_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M04.msbt.zst,MID_LGV_3_M04_Mys_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M05.msbt.zst,MID_LGV_3_M05_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M05.msbt.zst,MID_LGV_3_M05_Cle_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M05.msbt.zst,MID_LGV_3_M05_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M05.msbt.zst,MID_LGV_3_M05_Mys_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M06.msbt.zst,MID_LGV_3_M06_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/LG_3_M06.msbt.zst,MID_LGV_3_M06_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Ann0_00,text,"BOTH changed, stage has game",,状态还挺不错呢。,哇，这次可真是赚到了！,状态还挺不错呢。
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Ann0_01,text,"BOTH changed, stage has game",,怎么样？这成长的势头！,这种成长，花多少钱都买不到哦！,怎么样？这成长的势头！
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Ann0_02,text,"BOTH changed, stage has game",,安娜我可还远远不止这种水平哦？,今天索雷尔大人一定在眷顾我吧。,安娜我可还远远不止这种水平哦？
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Max_Ann0_00,text,"BOTH changed, stage has game",,没有提升空间了，有些寂寞啊。,大丰收！全部都涨了！哦呵呵呵！,没有提升空间了，有些寂寞啊。
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Max_Aur0_00,text,"BOTH changed, stage has game",,真想让父亲大人看看我的这份力量。,呵呵呵！真想让卡司托尔也看看。,真想让父亲大人看看我的这份力量。
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Min_Ann0_00,text,"BOTH changed, stage has game",,今天好像状态有点欠佳？,喂喂，这次可得给我退款啊！,今天好像状态有点欠佳？
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_LevelUp_Min_Aur0_00,text,"BOTH changed, stage has game",,怎么会这样……,哎呀……和我想的不太一样呢。,怎么会这样……
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_00,text,"BOTH changed, stage has game",,我好像抓住了诀窍！,咳咳！新技能正式上架喽！,我好像抓住了诀窍！
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_01,text,"BOTH changed, stage has game",,呵呵，看来有成果了。,勤学苦练，希望也能换成真金白银。,呵呵，看来有成果了。
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_02,text,"BOTH changed, stage has game",,怎么样？不觉得变熟练了吗？,嘿嘿，以后这个可要另外收费哦。,怎么样？不觉得变熟练了吗？
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_00,text,"BOTH changed, stage has game",,锻炼有成果了。,就跟书里写的一样呢！,锻炼有成果了。
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_01,text,"BOTH changed, stage has game",,有变得熟练吗？,外面的世界，要学的东西真多。,有变得熟练吗？
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_02,text,"BOTH changed, stage has game",,我理解了。,我好像终于掌握诀窍了。,我理解了。
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Max_Ann0_00,text,"BOTH changed, stage has game",,呵呵呵，太完美了！,库存全满！完美的东西已经没法再涨价啦！,呵呵呵，太完美了！
+romfs/Msg/CNzh/Levelup.msbt.zst,MID_Skill_LevelUp_Max_Aur0_00,text,"BOTH changed, stage has game",,我相当努力了。,完全掌握了！凯伊也会为我骄傲吧。,我相当努力了。
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Dislike_Jun_001,text,"BOTH changed, stage has game",,热闹、争执,沉重的责任、大惊小怪的侍从。,热闹、争执
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Dislike_Smi_001,text,"BOTH changed, stage has game",,"可以预测的事物
+无聊",冗长的谒见、别有用心的人。,"可以预测的事物
+无聊"
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Hobby_Jun_001,text,"BOTH changed, stage has game",,无,下棋、照料花草。,无
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Hobby_Smi_001,text,"BOTH changed, stage has game",,"研究魔道
+做实验",魔法研究、收集猫咪雕像。,"研究魔道
+做实验"
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Like_Jun_001,text,"BOTH changed, stage has game",,丈夫、孩子们、寂静,安静的交谈、精美的艺术。,丈夫、孩子们、寂静
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Like_Smi_001,text,"BOTH changed, stage has game",,"难以预测的事物
+有趣的事物",猫、新的魔法理论。,"难以预测的事物
+有趣的事物"
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Position_Ann_003,text,"BOTH changed, stage has game",,对做生意产生兴趣的神官,索雷尔神殿的副祭,对做生意产生兴趣的神官
+romfs/Msg/CNzh/Roster.msbt.zst,MID_Roster_Position_Smi_001,text,"BOTH changed, stage has game",,魔道之神,术法学者,魔道之神
+romfs/Msg/CNzh/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Car,text,"BOTH changed, stage has overhaul",-,,"热爱艺术与棋局的大地女神。
+出色的弓手，她的歌声能鼓舞同伴。","热爱艺术与棋局的大地女神。
+出色的弓手，她的歌声能鼓舞同伴。"
+romfs/Msg/CNzh/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Cla,text,"BOTH changed, stage has overhaul",-,,"拥有预知之力的蒙面锻造师。
+她的大锤连坚固的铠甲也能击碎。","拥有预知之力的蒙面锻造师。
+她的大锤连坚固的铠甲也能击碎。"
+romfs/Msg/CNzh/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Jun,text,"BOTH changed, stage has game",-,"鞑古扎大帝之妻，乃润泽大地的丰饶女神。
+心怀慈悲，赋予我方守护之力。","寒冰与新生之女神。她的冰盾守护同伴，
+她的魔法使同伴恢复。","鞑古扎大帝之妻，乃润泽大地的丰饶女神。
+心怀慈悲，赋予我方守护之力。"
+romfs/Msg/CNzh/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Mar,text,"BOTH changed, stage has overhaul",-,,"战争之神马兹，对战斗燃烧着
+炽热激情的凶猛剑之神。","战争之神马兹，对战斗燃烧着
+炽热激情的凶猛剑之神。"
+romfs/Msg/CNzh/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Smi,text,"BOTH changed, stage has game",-,"鞑古扎大帝之子，乃司掌魔道的神明。
+喜欢研究魔道，并将成果运用到战场上。","热爱魔法研究的智慧与雷霆之神。
+他的机关人偶与闪电能压制敌人。","鞑古扎大帝之子，乃司掌魔道的神明。
+喜欢研究魔道，并将成果运用到战场上。"
+romfs/Msg/CNzh/Serve.msbt.zst,MID_SV_Serve_Ann_m04_01,text,"BOTH changed, stage has game",-,力量是被磨练出来的。,干得好，亲爱的。我愿意雇你。,力量是被磨练出来的。
+romfs/Msg/CNzh/Serve.msbt.zst,MID_SV_Serve_Ann_m05_01,text,"BOTH changed, stage has game",-,真是难以置信！,咳。这事就别提了。,真是难以置信！
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FWMOD_005,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FWMOD_006,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FW_P_Star,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has a merge",-,"使用魔法战斗时有     %几率发动。
+魔法的使用次数不会减少。
+史米尔诺斯的加护消耗减半。","使用魔法战斗时有（魔力÷2）%几率发动。
+魔法的使用次数不会减少。
+史米尔诺斯的加护消耗减半。","使用魔法战斗时有（魔力÷2）%几率
+发动。魔法的使用次数不会减少。
+史米尔诺斯的加护消耗减半。"
+romfs/Msg/CNzh/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"邻接的我方
+防御力     ，必避    。
+茱拉的加护消耗减半。","周围2格以内的我方
+防守、魔防×1.25，必避+20。
+茱拉的加护消耗减半。","周围2格以内的我方
+防守、魔防×1.25，必避+20。
+茱拉的加护消耗减半。"
+romfs/Msg/CNzh/System.msbt.zst,MID_EquipPreview_Costume_Default,text,"BOTH changed, stage has a merge",,默认设置,默认设置,过去（战争篇）
+romfs/Msg/CNzh/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,装饰品,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,更改外观,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,是否更改为以下内容？,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,容貌,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,普通服装,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,应用兵种服装,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,过去,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,现在,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,特殊服装,-
+romfs/Msg/CNzh/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,默认设置,-
+romfs/Msg/EUde/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUde/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"Wird Magie verwendet, reduzieren sich die
+Magiekosten im Kampf auf 0. Chance in ","Wird Magie verwendet, reduzieren sich die
+Magiekosten im Kampf auf 0. Chance in ","Wird Magie verwendet, reduzieren sich die
+Magiekosten im Kampf auf 0. Chance in "
+romfs/Msg/EUde/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Verleiht benachbarten Verbündeten
+Schild       und KA     . Halbiert die
+Ko","Für Verbündete im Umkreis von 2 Feldern
+Verteidigung und Resistenz ×1,25, KA +20","Für Verbündete im Umkreis von 2 Feldern
+Verteidigung und Resistenz ×1,25, KA +20"
+romfs/Msg/EUde/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Accessoires,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Aussehen ändern,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,Diese Änderungen übernehmen?,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Aussehen,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Standard,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,Klassen-Outfit verw.,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Vergangenheit,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Gegenwart,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Extra,-
+romfs/Msg/EUde/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Standardeinstellungen,-
+romfs/Msg/EUen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m01_01,text,"BOTH changed, stage has game",-,I never neglect my training.,"Ahem. Not the face, dear.",I never neglect my training.
+romfs/Msg/EUen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m02_01,text,"BOTH changed, stage has game",-,Time to go all out!,A fair deal. Shall we?,Time to go all out!
+romfs/Msg/EUen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m03_01,text,"BOTH changed, stage has game",-,I'm stronger than I look.,"First lesson's free, dear.",I'm stronger than I look.
+romfs/Msg/EUen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m04_01,text,"BOTH changed, stage has game",-,"I'm getting pretty good at this, aren't I?",Ohoho. A tidy profit.,"I'm getting pretty good at this, aren't I?"
+romfs/Msg/EUen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m05_01,text,"BOTH changed, stage has game",-,Hehe! Is there anything I can't do?,Ohoho! Everybody wins. Mostly me.,Hehe! Is there anything I can't do?
+romfs/Msg/EUen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m06_01,text,"BOTH changed, stage has game",-,I must be off my game today.,Ahem. No refunds.,I must be off my game today.
+romfs/Msg/EUen/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_00,text,"BOTH changed, stage has game",,A change can do you good sometimes!,Ahem! A new look for a new role!,A change can do you good sometimes!
+romfs/Msg/EUen/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_01,text,"BOTH changed, stage has game",,Hehehe. How do I look?,"Ohohoho! Simply splendid, if I do say so!",Hehehe. How do I look?
+romfs/Msg/EUen/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_02,text,"BOTH changed, stage has game",,"Wow, this getup is pretty ornate.",Lord Solel would approve. Probably.,"Wow, this getup is pretty ornate."
+romfs/Msg/EUen/Die.msbt.zst,MID_DIE_Jun0_01,text,"BOTH changed, stage has game",,So...this is my punishment...,My children... Forgive me...,So...this is my punishment...
+romfs/Msg/EUen/Die.msbt.zst,MID_DIE_Smi0_01,text,"BOTH changed, stage has game",,But I never found...what I was looking for...,So this is the end... How...fascinating...,But I never found...what I was looking for...
+romfs/Msg/EUen/Die.msbt.zst,MID_RETREAT_Jun0_01,text,"BOTH changed, stage has game",,I will withdraw for now to make a fresh start later.,I am sorry. I must withdraw.,I will withdraw for now to make a fresh start later.
+romfs/Msg/EUen/Die.msbt.zst,MID_RETREAT_Smi0_01,text,"BOTH changed, stage has game",,I will...make you pay for this...someday...,An unexpected result. I must withdraw.,I will...make you pay for this...someday...
+romfs/Msg/EUen/Ending.msbt.zst,MID_END_Solo_Living_Ann_001,text,"BOTH changed, stage has game",,"Thoroughly converted to the cause of
+commerce, Anna took the opportunity to
+leav","The first Heroic Games Anna managed upon
+her return to Solel's temple drew a rec","Thoroughly converted to the cause of
+commerce, Anna took the opportunity to
+leav"
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Ann_m01_001,text,"BOTH changed, stage has game",,"Is this in honor of the momentous occasion of my
+birth? Another year older for A","A birthday gift? Ohoho, dear, you shouldn't have.","Is this in honor of the momentous occasion of my
+birth? Another year older for A"
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Ann_m01_002,text,"BOTH changed, stage has game",,"Is this in honor of the momentous occasion of my
+birth? Another year older for A","A birthday gift? Ohoho, dear, you shouldn't have.","Is this in honor of the momentous occasion of my
+birth? Another year older for A"
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Aur_m01_001,text,"BOTH changed, stage has game",,"A gift? For my birthday? Oh my! This makes me so
+happy. I promise to cherish it!","My birthday! Oh, you remembered! Thank you!","A gift? For my birthday? Oh my! This makes me so
+happy. I promise to cherish it!"
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Jun_m01_001,text,"BOTH changed, stage has game",,"You thought to celebrate my birthday? That is most
+gratifying. Thank you.","For my birthday? How kind. I had quite forgotten I
+had one.","You thought to celebrate my birthday? That is most
+gratifying. Thank you."
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Smi_m01_001,text,"BOTH changed, stage has game",,"Was it my birthday today? Oh! Very well, I will
+accept this with gratitude.","My birthday? I had lost count centuries ago. Thank
+you.","Was it my birthday today? Oh! Very well, I will
+accept this with gratitude."
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Ann_m01_001,text,"BOTH changed, stage has game",,Uh...can I exchange it for something else?,Ahem. I couldn't resell this.,Uh...can I exchange it for something else?
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Ann_m01_002,text,"BOTH changed, stage has game",,Uh...would you mind if I exchanged this?,Ahem. I couldn't resell this.,Uh...would you mind if I exchanged this?
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Aur_m01_001,text,"BOTH changed, stage has game",,I suppose I expected...something different.,Oh... Thank you. I'll keep it safe.,I suppose I expected...something different.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Jun_m01_001,text,"BOTH changed, stage has game",,I suppose it would be rude to refuse it...,Oh. Thank you. It is the thought that counts.,I suppose it would be rude to refuse it...
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Smi_m01_001,text,"BOTH changed, stage has game",,"I will accept this, I suppose.",Curious. I cannot think what it is for.,"I will accept this, I suppose."
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Ann_m01_001,text,"BOTH changed, stage has game",,I love it! I owe you big time for this one.,Ohoho! Now this is quality!,I love it! I owe you big time for this one.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Ann_m01_002,text,"BOTH changed, stage has game",,"I love it! Thank you so, so much!",Ohoho! Now this is quality!,"I love it! Thank you so, so much!"
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Aur_m01_001,text,"BOTH changed, stage has game",,How delightful! What a wonderful gift!,"Oh, I love it! Thank you so much!",How delightful! What a wonderful gift!
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Jun_m01_001,text,"BOTH changed, stage has game",,This is deeply touching. I am incredibly pleased.,"Oh, how lovely! You know me well.",This is deeply touching. I am incredibly pleased.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Smi_m01_001,text,"BOTH changed, stage has game",,How delightful! I'm so grateful.,Fascinating! Where did you find this?,How delightful! I'm so grateful.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Ann_m01_001,text,"BOTH changed, stage has game",,I'll take it with pleasure!,"A gift? Much obliged, dear.",I'll take it with pleasure!
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Ann_m01_002,text,"BOTH changed, stage has game",,It's my pleasure to accept.,"A gift? Much obliged, dear.",It's my pleasure to accept.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Aur_m01_001,text,"BOTH changed, stage has game",,Thank you. Such a nice little gift.,For me? Thank you!,Thank you. Such a nice little gift.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Jun_m01_001,text,"BOTH changed, stage has game",,Thank you. I do appreciate this.,"For me? Thank you, dear one.",Thank you. I do appreciate this.
+romfs/Msg/EUen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Smi_m01_001,text,"BOTH changed, stage has game",,"Ah, thank you.",A gift? How thoughtful.,"Ah, thank you."
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Ann_001,text,"BOTH changed, stage has game",,"Well, better than nothing, am I right?",Nothing. A total loss.,"Well, better than nothing, am I right?"
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Aur_001,text,"BOTH changed, stage has game",,I should try harder.,Oh dear. Nothing this time.,I should try harder.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Car_001,text,"BOTH changed, stage has overhaul",-,,Nothing. The trail went cold.,Nothing. The trail went cold.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Cla_001,text,"BOTH changed, stage has overhaul",-,,Nothing. Sorry.,Nothing. Sorry.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Jun_001,text,"BOTH changed, stage has game",-,"It is a small gesture, but please accept this.","Nothing, I'm afraid.","It is a small gesture, but please accept this."
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Mar_001,text,"BOTH changed, stage has overhaul",-,,Nothing.,Nothing.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Smi_001,text,"BOTH changed, stage has game",-,Hardly proportionate to the effort I put in...,A null result. Still data.,Hardly proportionate to the effort I put in...
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Ann_001,text,"BOTH changed, stage has game",,Just leave it to Anna!,Ohoho. This'll fetch a price.,Just leave it to Anna!
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Aur_001,text,"BOTH changed, stage has game",,"Hehe. I did quite well, didn't I?",Look what I found!,"Hehe. I did quite well, didn't I?"
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Car_001,text,"BOTH changed, stage has overhaul",-,,A fair catch.,A fair catch.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Cla_001,text,"BOTH changed, stage has overhaul",-,,I found some good ore.,I found some good ore.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Jun_001,text,"BOTH changed, stage has game",-,I give thanks for this bounty.,I found a little something.,I give thanks for this bounty.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Mar_001,text,"BOTH changed, stage has overhaul",-,,Found something.,Found something.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Smi_001,text,"BOTH changed, stage has game",-,I suppose that'll do.,An interesting sample.,I suppose that'll do.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Ann_001,text,"BOTH changed, stage has game",,I've got a trained nose for good things!,"Ohoho! We're rich, dear!",I've got a trained nose for good things!
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Aur_001,text,"BOTH changed, stage has game",,"Quite impressive, don't you think?","Oh, it's beautiful! Look!","Quite impressive, don't you think?"
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Car_001,text,"BOTH changed, stage has overhaul",-,,A prize worthy of the hunt.,A prize worthy of the hunt.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Cla_001,text,"BOTH changed, stage has overhaul",-,,This is a fine find. Truly.,This is a fine find. Truly.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Jun_001,text,"BOTH changed, stage has game",-,Ah! The land of Dagda blesses us today.,What a bounty! How wonderful.,Ah! The land of Dagda blesses us today.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Mar_001,text,"BOTH changed, stage has overhaul",-,,A worthy spoil.,A worthy spoil.
+romfs/Msg/EUen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Smi_001,text,"BOTH changed, stage has game",-,"Unanticipated, but most welcome.",Extraordinary! I must study this.,"Unanticipated, but most welcome."
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m01_001,text,"BOTH changed, stage has game",,"Fancy meals are nice, but there's something to be
+said for plain ol' meat grille",Ohoho. Free food tastes best.,"Fancy meals are nice, but there's something to be
+said for plain ol' meat grille"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m02_001,text,"BOTH changed, stage has game",,"Buying low and selling high to the right clientele is
+basic business. It might s",I could sell tickets to this.,"Buying low and selling high to the right clientele is
+basic business. It might s"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m03_001,text,"BOTH changed, stage has game",,"Once things settle down, I'm thinking I'll do some
+traveling. See some sights.","Ohoho. Memories are priceless, dear.","Once things settle down, I'm thinking I'll do some
+traveling. See some sights."
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m01_001,text,"BOTH changed, stage has game",,"I must say that I think I've become rather good at
+starting fires!",I love nights like this. Everyone together.,"I must say that I think I've become rather good at
+starting fires!"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m02_001,text,"BOTH changed, stage has game",,"This brings back memories of when I was pregnant
+with Cai and we were on the run",Castor always burned the fish. I miss that.,"This brings back memories of when I was pregnant
+with Cai and we were on the run"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m03_001,text,"BOTH changed, stage has game",,Oh my! I never knew you could eat these!,The stars are so bright tonight. Make a wish!,Oh my! I never knew you could eat these!
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m01_001,text,"BOTH changed, stage has game",,"I'm coming to regret not doing more to keep myself
+in shape.",A shared fire is a small harvest of its own.,"I'm coming to regret not doing more to keep myself
+in shape."
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m02_001,text,"BOTH changed, stage has game",,"Despite the dire state of the world, there are still
+signs of life in the animal","Eat, everyone. There is plenty.","Despite the dire state of the world, there are still
+signs of life in the animal"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m03_001,text,"BOTH changed, stage has game",,"If we can destroy the underworld gates and restore
+the skies, the land shall bec",May there be many more nights like this.,"If we can destroy the underworld gates and restore
+the skies, the land shall bec"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m01_001,text,"BOTH changed, stage has game",,"Life is dull as dust to me—at least, the way many live
+their lives. That's a fra","Combustion. Simple, and still a wonder.","Life is dull as dust to me—at least, the way many live
+their lives. That's a fra"
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m02_001,text,"BOTH changed, stage has game",,Nothing is more exciting than curiosity.,I have a theory about this stew.,Nothing is more exciting than curiosity.
+romfs/Msg/EUen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m03_001,text,"BOTH changed, stage has game",,Oh? Was that a cat over there just now?,I shall record this evening. For posterity.,Oh? Was that a cat over there just now?
+romfs/Msg/EUen/LG_3_M03.msbt.zst,MID_LGV_3_M03_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M03.msbt.zst,MID_LGV_3_M03_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Cle_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Mys_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Cle_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Mys_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M06.msbt.zst,MID_LGV_3_M06_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/LG_3_M06.msbt.zst,MID_LGV_3_M06_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Ann0_00,text,"BOTH changed, stage has game",,"Say, this is going pretty well.","Ooh, now that's what I call a good deal!","Say, this is going pretty well."
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Ann0_01,text,"BOTH changed, stage has game",,How would you say I'm doing?,Growth like this? Money can't buy it!,How would you say I'm doing?
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Ann0_02,text,"BOTH changed, stage has game",,There's more Anna where this came from!,Lord Solel must be smiling on me today.,There's more Anna where this came from!
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Max_Ann0_00,text,"BOTH changed, stage has game",,"No more, huh? Oh well!",Jackpot! Everything's going up! Ohohoho!,"No more, huh? Oh well!"
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Max_Aur0_00,text,"BOTH changed, stage has game",,I want to show my strength to Father!,Heehee! I'd love to show this to Castor.,I want to show my strength to Father!
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Min_Ann0_00,text,"BOTH changed, stage has game",,I must be off my game today.,Hey! I want a refund on this one!,I must be off my game today.
+romfs/Msg/EUen/Levelup.msbt.zst,MID_LevelUp_Min_Aur0_00,text,"BOTH changed, stage has game",,How did this even happen?,Oh dear... That's not what I'd hoped.,How did this even happen?
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_00,text,"BOTH changed, stage has game",,Feels like I'm onto something here!,"Ahem! New skill, now available!",Feels like I'm onto something here!
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_01,text,"BOTH changed, stage has game",,Hehe. Is there anything I can't do?,"Practice pays off. Literally, I hope.",Hehe. Is there anything I can't do?
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_02,text,"BOTH changed, stage has game",,"I'm getting pretty good at this, aren't I?","Heehee, I'll be charging extra for this.","I'm getting pretty good at this, aren't I?"
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_00,text,"BOTH changed, stage has game",,It was worth the effort.,Just like in the books I've read!,It was worth the effort.
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_01,text,"BOTH changed, stage has game",,Did I get better?,There's so much to learn out in the world.,Did I get better?
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_02,text,"BOTH changed, stage has game",,I understand now.,I think I'm finally getting the hang of it.,I understand now.
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Max_Ann0_00,text,"BOTH changed, stage has game",,Hehe! Can a person be even more perfect?,Fully stocked! You can't mark up perfection!,Hehe! Can a person be even more perfect?
+romfs/Msg/EUen/Levelup.msbt.zst,MID_Skill_LevelUp_Max_Aur0_00,text,"BOTH changed, stage has game",,I gave it my all.,I've mastered it! Cai would be proud of me.,I gave it my all.
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Dislike_Jun_001,text,"BOTH changed, stage has game",,"Hustle and bustle, conflict.","Heavy responsibility, fussing
+attendants.","Hustle and bustle, conflict."
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Dislike_Smi_001,text,"BOTH changed, stage has game",,"Routine, boredom.","Tedious audiences, hidden
+motives.","Routine, boredom."
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Hobby_Jun_001,text,"BOTH changed, stage has game",,None.,"Chess, tending flowers.",None.
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Hobby_Smi_001,text,"BOTH changed, stage has game",,"Researching magic, performing
+experiments.","Magic research, collecting cat
+statues.","Researching magic, performing
+experiments."
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Like_Jun_001,text,"BOTH changed, stage has game",,"Her husband and children, times
+of quiet.","Quiet conversation, fine art.","Her husband and children, times
+of quiet."
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Like_Smi_001,text,"BOTH changed, stage has game",,"Unexpected developments,
+intriguing happenings.","Cats, new magical theories.","Unexpected developments,
+intriguing happenings."
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Position_Ann_003,text,"BOTH changed, stage has game",,     Priest and Merchant,,     Priest and Merchant
+romfs/Msg/EUen/Roster.msbt.zst,MID_Roster_Position_Jun_001,text,"BOTH changed, stage has game",,     Giver of Fertility,     Goddess of Abundance,     Giver of Fertility
+romfs/Msg/EUen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Car,text,"BOTH changed, stage has overhaul",-,,"A goddess of the earth with a love of art and games.
+A gifted archer whose chant","A goddess of the earth with a love of art and games.
+A gifted archer whose chant"
+romfs/Msg/EUen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Cla,text,"BOTH changed, stage has overhaul",-,,"A masked smith with a gift for foresight. Her great
+hammer shatters even sturdy ","A masked smith with a gift for foresight. Her great
+hammer shatters even sturdy "
+romfs/Msg/EUen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Jun,text,"BOTH changed, stage has game",-,"The wife of Dagda, and the Giver of Fertility. Her
+compassionate heart protects ","A goddess of ice and renewal. Her frozen shield
+protects allies, and her magic r","The wife of Dagda, and the Giver of Fertility. Her
+compassionate heart protects "
+romfs/Msg/EUen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Mar,text,"BOTH changed, stage has overhaul",-,,"Mars, Bringer of War, a fierce god of the blade
+who burns with a fiery passion f","Mars, Bringer of War, a fierce god of the blade
+who burns with a fiery passion f"
+romfs/Msg/EUen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Smi,text,"BOTH changed, stage has game",-,"Child of Dagda, and the Spell-Scholar. He puts the
+magical theory he researches ","A god of wisdom and thunder who loves magic research.
+His automata and lightning","Child of Dagda, and the Spell-Scholar. He puts the
+magical theory he researches "
+romfs/Msg/EUen/Serve.msbt.zst,MID_SV_Serve_Ann_m04_01,text,"BOTH changed, stage has game",-,More where that came from!,"Good work, dear. I'd hire you.",More where that came from!
+romfs/Msg/EUen/Serve.msbt.zst,MID_SV_Serve_Ann_m05_01,text,"BOTH changed, stage has game",-,I don't believe it...,Ahem. Let's not mention this.,I don't believe it...
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FWMOD_005,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FWMOD_006,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FW_P_Star,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUen/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has a merge",-,"When using magic, reduces magic cost to 0
+during combat (trigger % =      ). H","When using magic, reduces magic cost to 0
+during combat (trigger % = Mag ÷ 2). H","When using magic, reduces magic cost to 0
+during combat (trigger % = Mag ÷ 2).
+H"
+romfs/Msg/EUen/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Grants Shld     , Ddg     to adjacent allies.
+Halves cost of Jurah's blessi","Allies within 2 spaces gain
+Def and Res ×1.25, Ddg +20.
+Halves the sand cost of ","Allies within 2 spaces gain
+Def and Res ×1.25, Ddg +20.
+Halves the sand cost of "
+romfs/Msg/EUen/System.msbt.zst,MID_EquipPreview_Costume_Default,text,"BOTH changed, stage has a merge",,Default Settings,Default Settings,Past (War)
+romfs/Msg/EUen/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Accessories,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Change Look,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,Apply these changes?,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Look,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Basic,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,Use Class Outfit,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Past,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Present,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Extra,-
+romfs/Msg/EUen/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Default Settings,-
+romfs/Msg/EUes/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUes/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"En combate, puede anular el coste de usar
+magia. Probabilidad =       %. Reduc","En combate, puede anular el coste de usar
+magia. Probabilidad = Mag ÷ 2 %. Reduc","En combate, puede anular el coste de usar
+magia. Probabilidad = Mag ÷ 2 %. Reduc"
+romfs/Msg/EUes/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Otorga Def      , Res       y Evit     
+a los aliados adyacentes. Reduce ","Para aliados en un radio de 2 casillas
+Def y Res ×1,25, Evit +20.
+Reduce a la mi","Para aliados en un radio de 2 casillas
+Def y Res ×1,25, Evit +20.
+Reduce a la mi"
+romfs/Msg/EUes/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Tocado,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Cambiar atuendo,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,¿Quieres aplicar estos cambios?,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Aspecto,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Atuendo,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,De clase siempre,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Pasado,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Presente,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Especial,-
+romfs/Msg/EUes/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Automático,-
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"Réduit le coût d'utilisation de la magie à 0
+pour le combat. Activation =     ","Réduit le coût d'utilisation de la magie à 0
+pour le combat. Activation = Mag ÷ ","Réduit le coût d'utilisation de la magie à 0
+pour le combat. Activation = Mag ÷ "
+romfs/Msg/EUfr/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Confère Bcl       et Évit      aux alliés
+adjacents. Réduit de moitié le co","Pour les alliés dans un rayon de 2 cases
+Déf et Rés ×1,25, Évit +20.
+Réduit de m","Pour les alliés dans un rayon de 2 cases
+Déf et Rés ×1,25, Évit +20.
+Réduit de m"
+romfs/Msg/EUfr/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Accessoire,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Changer d'apparence,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,Appliquer ces modifications ?,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Apparence,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Tenue,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,Tenue de classe,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Passé,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Présent,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Costume,-
+romfs/Msg/EUfr/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Paramètres par défaut,-
+romfs/Msg/EUit/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/EUit/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"Quando usi la magia durante lo scontro, non
+la consumi. Probabilità:      %. D","Quando usi la magia durante lo scontro, non
+la consumi. Probabilità: Mag ÷ 2%. D","Quando usi la magia durante lo scontro, non
+la consumi. Probabilità: Mag ÷ 2%. D"
+romfs/Msg/EUit/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Conferisce Pot dif       ed Elud      agli
+alleati adiacenti. Dimezza il co","Per gli alleati entro 2 caselle
+Dif e Res ×1,25, Elud +20.
+Dimezza il consumo de","Per gli alleati entro 2 caselle
+Dif e Res ×1,25, Elud +20.
+Dimezza il consumo de"
+romfs/Msg/EUit/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Accessori,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Cambia aspetto,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,Vuoi applicare queste modifiche?,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Aspetto,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Abiti normali,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,Usa abito classe,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Passato,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Presente,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Abiti extra,-
+romfs/Msg/EUit/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Predefiniti,-
+romfs/Msg/JPja/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/JPja/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"魔法を使う戦闘時、     ％で発動
+魔法の回数が減らなくなる
+スミルノスの加護の消費が半減する","魔法を使う戦闘時、（魔力÷2）％で発動
+魔法の回数が減らなくなる
+スミルノスの加護の消費が半減する","魔法を使う戦闘時、（魔力÷2）％で発動
+魔法の回数が減らなくなる
+スミルノスの加護の消費が半減する"
+romfs/Msg/JPja/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"隣接する味方の
+防御力     　必避    
+ジュラの加護の消費が半減する","周囲2マス以内の味方の
+守備・魔防×1.25、必避+20
+ジュラの加護の消費が半減する","周囲2マス以内の味方の
+守備・魔防×1.25、必避+20
+ジュラの加護の消費が半減する"
+romfs/Msg/JPja/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,装飾品,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,見た目変更,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,以下に変更しますか？,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,容姿,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,通常の衣装,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,兵種衣装を反映,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,過去,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,現在,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,特別な衣装,-
+romfs/Msg/JPja/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,標準設定,-
+romfs/Msg/KRko/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/KRko/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"마법 공격 시      %로 발동.
+마법 횟수가 줄어들지 않는다.
+스미르노스의 가호 소비가 반감된다","마법 공격 시 (마력÷2)%로 발동.
+마법 횟수가 줄어들지 않는다.
+스미르노스의 가호 소비가 반감된다","마법 공격 시 (마력÷2)%로 발동.
+마법 횟수가 줄어들지 않는다.
+스미르노스의 가호 소비가 반감된다"
+romfs/Msg/KRko/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"인접한 아군의
+방어력      , 필살 회피     ,
+주라의 가호 소비가 반감된다","주위 2칸 이내 아군의
+수비·마방 ×1.25, 필살 회피 +20.
+주라의 가호 소비가 반감된다","주위 2칸 이내 아군의
+수비·마방 ×1.25, 필살 회피 +20.
+주라의 가호 소비가 반감된다"
+romfs/Msg/KRko/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,장식품,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,외형 변경,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,다음으로 변경하겠습니까?,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,용모,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,기본 의상,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,병과 의상 반영,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,과거,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,현재,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,특별한 의상,-
+romfs/Msg/KRko/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,표준 설정,-
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"用魔法戰鬥時，有     ％機率發動，
+魔法的使用次數不會減少。
+史米爾諾斯的加護消耗減半。","用魔法戰鬥時，有（魔力÷2）％機率發動，
+魔法的使用次數不會減少。
+史米爾諾斯的加護消耗減半。","用魔法戰鬥時，有（魔力÷2）％機率發動，
+魔法的使用次數不會減少。
+史米爾諾斯的加護消耗減半。"
+romfs/Msg/TWzh/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"鄰接的我方防禦力     、
+必避    。
+茱拉的加護消耗減半。","周圍2格以內的我方
+防守、魔防×1.25，必避+20。
+茱拉的加護消耗減半。","周圍2格以內的我方
+防守、魔防×1.25，必避+20。
+茱拉的加護消耗減半。"
+romfs/Msg/TWzh/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,裝飾品,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,更改外觀,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,是否要更改為以下外觀？,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,容貌,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,普通服裝,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,套用兵種服裝,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,過去,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,現在,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,特殊服裝,-
+romfs/Msg/TWzh/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,預設設定,-
+romfs/Msg/USen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m01_01,text,"BOTH changed, stage has game",-,I never neglect my training.,"Ahem. Not the face, dear.",I never neglect my training.
+romfs/Msg/USen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m02_01,text,"BOTH changed, stage has game",-,Time to go all out!,A fair deal. Shall we?,Time to go all out!
+romfs/Msg/USen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m03_01,text,"BOTH changed, stage has game",-,I'm stronger than I look.,"First lesson's free, dear.",I'm stronger than I look.
+romfs/Msg/USen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m04_01,text,"BOTH changed, stage has game",-,"I'm getting pretty good at this, aren't I?",Ohoho. A tidy profit.,"I'm getting pretty good at this, aren't I?"
+romfs/Msg/USen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m05_01,text,"BOTH changed, stage has game",-,Hehe! Is there anything I can't do?,Ohoho! Everybody wins. Mostly me.,Hehe! Is there anything I can't do?
+romfs/Msg/USen/Arena_Train.msbt.zst,MID_SV_ArenaTrain_Ann_m06_01,text,"BOTH changed, stage has game",-,I must be off my game today.,Ahem. No refunds.,I must be off my game today.
+romfs/Msg/USen/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_00,text,"BOTH changed, stage has game",,A change can do you good sometimes!,Ahem! A new look for a new role!,A change can do you good sometimes!
+romfs/Msg/USen/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_01,text,"BOTH changed, stage has game",,Hehehe. How do I look?,"Ohohoho! Simply splendid, if I do say so!",Hehehe. How do I look?
+romfs/Msg/USen/Classchange.msbt.zst,MID_SV_ClassChange_Ann0_02,text,"BOTH changed, stage has game",,"Wow, this getup is pretty ornate.",Lord Solel would approve. Probably.,"Wow, this getup is pretty ornate."
+romfs/Msg/USen/Die.msbt.zst,MID_DIE_Jun0_01,text,"BOTH changed, stage has game",,So...this is my punishment...,My children... Forgive me...,So...this is my punishment...
+romfs/Msg/USen/Die.msbt.zst,MID_DIE_Smi0_01,text,"BOTH changed, stage has game",,But I never found...what I was looking for...,So this is the end... How...fascinating...,But I never found...what I was looking for...
+romfs/Msg/USen/Die.msbt.zst,MID_RETREAT_Jun0_01,text,"BOTH changed, stage has game",,I will withdraw for now to make a fresh start later.,I am sorry. I must withdraw.,I will withdraw for now to make a fresh start later.
+romfs/Msg/USen/Die.msbt.zst,MID_RETREAT_Smi0_01,text,"BOTH changed, stage has game",,I will...make you pay for this...someday...,An unexpected result. I must withdraw.,I will...make you pay for this...someday...
+romfs/Msg/USen/Ending.msbt.zst,MID_END_Solo_Living_Ann_001,text,"BOTH changed, stage has game",,"Thoroughly converted to the cause of
+commerce, Anna took the opportunity to
+leav","The first Heroic Games Anna managed upon
+her return to Solel's temple drew a rec","Thoroughly converted to the cause of
+commerce, Anna took the opportunity to
+leav"
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Ann_m01_001,text,"BOTH changed, stage has game",,"Is this in honor of the momentous occasion of my
+birth? Another year older for A","A birthday gift? Ohoho, dear, you shouldn't have.","Is this in honor of the momentous occasion of my
+birth? Another year older for A"
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Ann_m01_002,text,"BOTH changed, stage has game",,"Is this in honor of the momentous occasion of my
+birth? Another year older for A","A birthday gift? Ohoho, dear, you shouldn't have.","Is this in honor of the momentous occasion of my
+birth? Another year older for A"
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Aur_m01_001,text,"BOTH changed, stage has game",,"A gift? For my birthday? Oh my! This makes me so
+happy. I promise to cherish it!","My birthday! Oh, you remembered! Thank you!","A gift? For my birthday? Oh my! This makes me so
+happy. I promise to cherish it!"
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Jun_m01_001,text,"BOTH changed, stage has game",,"You thought to celebrate my birthday? That is most
+gratifying. Thank you.","For my birthday? How kind. I had quite forgotten I
+had one.","You thought to celebrate my birthday? That is most
+gratifying. Thank you."
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_BIRTHDAY_Smi_m01_001,text,"BOTH changed, stage has game",,"Was it my birthday today? Oh! Very well, I will
+accept this with gratitude.","My birthday? I had lost count centuries ago. Thank
+you.","Was it my birthday today? Oh! Very well, I will
+accept this with gratitude."
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Ann_m01_001,text,"BOTH changed, stage has game",,Uh...can I exchange it for something else?,Ahem. I couldn't resell this.,Uh...can I exchange it for something else?
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Ann_m01_002,text,"BOTH changed, stage has game",,Uh...would you mind if I exchanged this?,Ahem. I couldn't resell this.,Uh...would you mind if I exchanged this?
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Aur_m01_001,text,"BOTH changed, stage has game",,I suppose I expected...something different.,Oh... Thank you. I'll keep it safe.,I suppose I expected...something different.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Jun_m01_001,text,"BOTH changed, stage has game",,I suppose it would be rude to refuse it...,Oh. Thank you. It is the thought that counts.,I suppose it would be rude to refuse it...
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_LESS_Smi_m01_001,text,"BOTH changed, stage has game",,"I will accept this, I suppose.",Curious. I cannot think what it is for.,"I will accept this, I suppose."
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Ann_m01_001,text,"BOTH changed, stage has game",,I love it! I owe you big time for this one.,Ohoho! Now this is quality!,I love it! I owe you big time for this one.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Ann_m01_002,text,"BOTH changed, stage has game",,"I love it! Thank you so, so much!",Ohoho! Now this is quality!,"I love it! Thank you so, so much!"
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Aur_m01_001,text,"BOTH changed, stage has game",,How delightful! What a wonderful gift!,"Oh, I love it! Thank you so much!",How delightful! What a wonderful gift!
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Jun_m01_001,text,"BOTH changed, stage has game",,This is deeply touching. I am incredibly pleased.,"Oh, how lovely! You know me well.",This is deeply touching. I am incredibly pleased.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_MORE_Smi_m01_001,text,"BOTH changed, stage has game",,How delightful! I'm so grateful.,Fascinating! Where did you find this?,How delightful! I'm so grateful.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Ann_m01_001,text,"BOTH changed, stage has game",,I'll take it with pleasure!,"A gift? Much obliged, dear.",I'll take it with pleasure!
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Ann_m01_002,text,"BOTH changed, stage has game",,It's my pleasure to accept.,"A gift? Much obliged, dear.",It's my pleasure to accept.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Aur_m01_001,text,"BOTH changed, stage has game",,Thank you. Such a nice little gift.,For me? Thank you!,Thank you. Such a nice little gift.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Jun_m01_001,text,"BOTH changed, stage has game",,Thank you. I do appreciate this.,"For me? Thank you, dear one.",Thank you. I do appreciate this.
+romfs/Msg/USen/GiftReaction.msbt.zst,MID_GiftReaction_Gratitude_NORMAL_Smi_m01_001,text,"BOTH changed, stage has game",,"Ah, thank you.",A gift? How thoughtful.,"Ah, thank you."
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Ann_001,text,"BOTH changed, stage has game",,"Well, better than nothing, am I right?",Nothing. A total loss.,"Well, better than nothing, am I right?"
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Aur_001,text,"BOTH changed, stage has game",,I should try harder.,Oh dear. Nothing this time.,I should try harder.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Car_001,text,"BOTH changed, stage has overhaul",-,,Nothing. The trail went cold.,Nothing. The trail went cold.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Cla_001,text,"BOTH changed, stage has overhaul",-,,Nothing. Sorry.,Nothing. Sorry.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Jun_001,text,"BOTH changed, stage has game",-,"It is a small gesture, but please accept this.","Nothing, I'm afraid.","It is a small gesture, but please accept this."
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Mar_001,text,"BOTH changed, stage has overhaul",-,,Nothing.,Nothing.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_BAD_Smi_001,text,"BOTH changed, stage has game",-,Hardly proportionate to the effort I put in...,A null result. Still data.,Hardly proportionate to the effort I put in...
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Ann_001,text,"BOTH changed, stage has game",,Just leave it to Anna!,Ohoho. This'll fetch a price.,Just leave it to Anna!
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Aur_001,text,"BOTH changed, stage has game",,"Hehe. I did quite well, didn't I?",Look what I found!,"Hehe. I did quite well, didn't I?"
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Car_001,text,"BOTH changed, stage has overhaul",-,,A fair catch.,A fair catch.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Cla_001,text,"BOTH changed, stage has overhaul",-,,I found some good ore.,I found some good ore.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Jun_001,text,"BOTH changed, stage has game",-,I give thanks for this bounty.,I found a little something.,I give thanks for this bounty.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Mar_001,text,"BOTH changed, stage has overhaul",-,,Found something.,Found something.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_GOOD_Smi_001,text,"BOTH changed, stage has game",-,I suppose that'll do.,An interesting sample.,I suppose that'll do.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Ann_001,text,"BOTH changed, stage has game",,I've got a trained nose for good things!,"Ohoho! We're rich, dear!",I've got a trained nose for good things!
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Aur_001,text,"BOTH changed, stage has game",,"Quite impressive, don't you think?","Oh, it's beautiful! Look!","Quite impressive, don't you think?"
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Car_001,text,"BOTH changed, stage has overhaul",-,,A prize worthy of the hunt.,A prize worthy of the hunt.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Cla_001,text,"BOTH changed, stage has overhaul",-,,This is a fine find. Truly.,This is a fine find. Truly.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Jun_001,text,"BOTH changed, stage has game",-,Ah! The land of Dagda blesses us today.,What a bounty! How wonderful.,Ah! The land of Dagda blesses us today.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Mar_001,text,"BOTH changed, stage has overhaul",-,,A worthy spoil.,A worthy spoil.
+romfs/Msg/USen/Gmap_Explore.msbt.zst,MID_Gmap_Explore_PERFECT_Smi_001,text,"BOTH changed, stage has game",-,"Unanticipated, but most welcome.",Extraordinary! I must study this.,"Unanticipated, but most welcome."
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m01_001,text,"BOTH changed, stage has game",,"Fancy meals are nice, but there's something to be
+said for plain ol' meat grille",Ohoho. Free food tastes best.,"Fancy meals are nice, but there's something to be
+said for plain ol' meat grille"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m02_001,text,"BOTH changed, stage has game",,"Buying low and selling high to the right clientele is
+basic business. It might s",I could sell tickets to this.,"Buying low and selling high to the right clientele is
+basic business. It might s"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Ann_m03_001,text,"BOTH changed, stage has game",,"Once things settle down, I'm thinking I'll do some
+traveling. See some sights.","Ohoho. Memories are priceless, dear.","Once things settle down, I'm thinking I'll do some
+traveling. See some sights."
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m01_001,text,"BOTH changed, stage has game",,"I must say that I think I've become rather good at
+starting fires!",I love nights like this. Everyone together.,"I must say that I think I've become rather good at
+starting fires!"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m02_001,text,"BOTH changed, stage has game",,"This brings back memories of when I was pregnant
+with Cai and we were on the run",Castor always burned the fish. I miss that.,"This brings back memories of when I was pregnant
+with Cai and we were on the run"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Aur_m03_001,text,"BOTH changed, stage has game",,Oh my! I never knew you could eat these!,The stars are so bright tonight. Make a wish!,Oh my! I never knew you could eat these!
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m01_001,text,"BOTH changed, stage has game",,"I'm coming to regret not doing more to keep myself
+in shape.",A shared fire is a small harvest of its own.,"I'm coming to regret not doing more to keep myself
+in shape."
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m02_001,text,"BOTH changed, stage has game",,"Despite the dire state of the world, there are still
+signs of life in the animal","Eat, everyone. There is plenty.","Despite the dire state of the world, there are still
+signs of life in the animal"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Jun_m03_001,text,"BOTH changed, stage has game",,"If we can destroy the underworld gates and restore
+the skies, the land shall bec",May there be many more nights like this.,"If we can destroy the underworld gates and restore
+the skies, the land shall bec"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m01_001,text,"BOTH changed, stage has game",,"Life is dull as dust to me—at least, the way many live
+their lives. That's a fra","Combustion. Simple, and still a wonder.","Life is dull as dust to me—at least, the way many live
+their lives. That's a fra"
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m02_001,text,"BOTH changed, stage has game",,Nothing is more exciting than curiosity.,I have a theory about this stew.,Nothing is more exciting than curiosity.
+romfs/Msg/USen/Gmap_Wait.msbt.zst,MID_Gmap_Banquet_Smi_m03_001,text,"BOTH changed, stage has game",,Oh? Was that a cat over there just now?,I shall record this evening. For posterity.,Oh? Was that a cat over there just now?
+romfs/Msg/USen/LG_3_M03.msbt.zst,MID_LGV_3_M03_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M03.msbt.zst,MID_LGV_3_M03_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Cle_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M04.msbt.zst,MID_LGV_3_M04_Mys_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Cle_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M05.msbt.zst,MID_LGV_3_M05_Mys_m01_004,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M06.msbt.zst,MID_LGV_3_M06_Cle_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/LG_3_M06.msbt.zst,MID_LGV_3_M06_Mys_m01_003,text,LOST overhaul edit,,,-,
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Ann0_00,text,"BOTH changed, stage has game",,"Say, this is going pretty well.","Ooh, now that's what I call a good deal!","Say, this is going pretty well."
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Ann0_01,text,"BOTH changed, stage has game",,How would you say I'm doing?,Growth like this? Money can't buy it!,How would you say I'm doing?
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Ann0_02,text,"BOTH changed, stage has game",,There's more Anna where this came from!,Lord Solel must be smiling on me today.,There's more Anna where this came from!
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Max_Ann0_00,text,"BOTH changed, stage has game",,"No more, huh? Oh well!",Jackpot! Everything's going up! Ohohoho!,"No more, huh? Oh well!"
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Max_Aur0_00,text,"BOTH changed, stage has game",,I want to show my strength to Father!,Heehee! I'd love to show this to Castor.,I want to show my strength to Father!
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Min_Ann0_00,text,"BOTH changed, stage has game",,I must be off my game today.,Hey! I want a refund on this one!,I must be off my game today.
+romfs/Msg/USen/Levelup.msbt.zst,MID_LevelUp_Min_Aur0_00,text,"BOTH changed, stage has game",,How did this even happen?,Oh dear... That's not what I'd hoped.,How did this even happen?
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_00,text,"BOTH changed, stage has game",,Feels like I'm onto something here!,"Ahem! New skill, now available!",Feels like I'm onto something here!
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_01,text,"BOTH changed, stage has game",,Hehe. Is there anything I can't do?,"Practice pays off. Literally, I hope.",Hehe. Is there anything I can't do?
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Ann0_02,text,"BOTH changed, stage has game",,"I'm getting pretty good at this, aren't I?","Heehee, I'll be charging extra for this.","I'm getting pretty good at this, aren't I?"
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_00,text,"BOTH changed, stage has game",,It was worth the effort.,Just like in the books I've read!,It was worth the effort.
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_01,text,"BOTH changed, stage has game",,Did I get better?,There's so much to learn out in the world.,Did I get better?
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Aur0_02,text,"BOTH changed, stage has game",,I understand now.,I think I'm finally getting the hang of it.,I understand now.
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Max_Ann0_00,text,"BOTH changed, stage has game",,Hehe! Can a person be even more perfect?,Fully stocked! You can't mark up perfection!,Hehe! Can a person be even more perfect?
+romfs/Msg/USen/Levelup.msbt.zst,MID_Skill_LevelUp_Max_Aur0_00,text,"BOTH changed, stage has game",,I gave it my all.,I've mastered it! Cai would be proud of me.,I gave it my all.
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Dislike_Jun_001,text,"BOTH changed, stage has game",,"Hustle and bustle, conflict.","Heavy responsibility, fussing
+attendants.","Hustle and bustle, conflict."
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Dislike_Smi_001,text,"BOTH changed, stage has game",,"Routine, boredom.","Tedious audiences, hidden
+motives.","Routine, boredom."
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Hobby_Jun_001,text,"BOTH changed, stage has game",,None.,"Chess, tending flowers.",None.
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Hobby_Smi_001,text,"BOTH changed, stage has game",,"Researching magic, performing
+experiments.","Magic research, collecting cat
+statues.","Researching magic, performing
+experiments."
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Like_Jun_001,text,"BOTH changed, stage has game",,"Her husband and children, times
+of quiet.","Quiet conversation, fine art.","Her husband and children, times
+of quiet."
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Like_Smi_001,text,"BOTH changed, stage has game",,"Unexpected developments,
+intriguing happenings.","Cats, new magical theories.","Unexpected developments,
+intriguing happenings."
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Position_Ann_003,text,"BOTH changed, stage has game",,     Priest and Merchant,,     Priest and Merchant
+romfs/Msg/USen/Roster.msbt.zst,MID_Roster_Position_Jun_001,text,"BOTH changed, stage has game",,     Giver of Fertility,     Goddess of Abundance,     Giver of Fertility
+romfs/Msg/USen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Car,text,"BOTH changed, stage has overhaul",-,,"A goddess of the earth with a love of art and games.
+A gifted archer whose chant","A goddess of the earth with a love of art and games.
+A gifted archer whose chant"
+romfs/Msg/USen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Cla,text,"BOTH changed, stage has overhaul",-,,"A masked smith with a gift for foresight. Her great
+hammer shatters even sturdy ","A masked smith with a gift for foresight. Her great
+hammer shatters even sturdy "
+romfs/Msg/USen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Jun,text,"BOTH changed, stage has game",-,"The wife of Dagda, and the Giver of Fertility. Her
+compassionate heart protects ","A goddess of ice and renewal. Her frozen shield
+protects allies, and her magic r","The wife of Dagda, and the Giver of Fertility. Her
+compassionate heart protects "
+romfs/Msg/USen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Mar,text,"BOTH changed, stage has overhaul",-,,"Mars, Bringer of War, a fierce god of the blade
+who burns with a fiery passion f","Mars, Bringer of War, a fierce god of the blade
+who burns with a fiery passion f"
+romfs/Msg/USen/ScoutInfo.msbt.zst,MID_ScoutInfo_Characteristic_Smi,text,"BOTH changed, stage has game",-,"Child of Dagda, and the Spell-Scholar. He puts the
+magical theory he researches ","A god of wisdom and thunder who loves magic research.
+His automata and lightning","Child of Dagda, and the Spell-Scholar. He puts the
+magical theory he researches "
+romfs/Msg/USen/Serve.msbt.zst,MID_SV_Serve_Ann_m04_01,text,"BOTH changed, stage has game",-,More where that came from!,"Good work, dear. I'd hire you.",More where that came from!
+romfs/Msg/USen/Serve.msbt.zst,MID_SV_Serve_Ann_m05_01,text,"BOTH changed, stage has game",-,I don't believe it...,Ahem. Let's not mention this.,I don't believe it...
+romfs/Msg/USen/Skill.msbt.zst,MSID_FWMOD_005,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FWMOD_006,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FW_P_Star,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/USen/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has a merge",-,"When using magic, reduces magic cost to 0
+during combat (trigger % =      ). H","When using magic, reduces magic cost to 0
+during combat (trigger % = Mag ÷ 2). H","When using magic, reduces magic cost to 0
+during combat (trigger % = Mag ÷ 2).
+H"
+romfs/Msg/USen/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Grants Shld     , Ddg     to adjacent allies.
+Halves cost of Jurah's blessi","Allies within 2 spaces gain
+Def and Res ×1.25, Ddg +20.
+Halves the sand cost of ","Allies within 2 spaces gain
+Def and Res ×1.25, Ddg +20.
+Halves the sand cost of "
+romfs/Msg/USen/System.msbt.zst,MID_EquipPreview_Costume_Default,text,"BOTH changed, stage has a merge",,Default Settings,Default Settings,Past (War)
+romfs/Msg/USen/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Accessories,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Change Look,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,Apply these changes?,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Look,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Basic,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,Use Class Outfit,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Past,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Present,-
+romfs/Msg/USen/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Extra,-
+romfs/Msg/USen/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Default Settings,-
+romfs/Msg/USes/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/USes/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"En combate, puede anular el costo de usar
+magia. Probabilidad =       %. Reduc","En combate, puede anular el costo de usar
+magia. Probabilidad = Mag ÷ 2 %. Reduc","En combate, puede anular el costo de usar
+magia. Probabilidad = Mag ÷ 2 %. Reduc"
+romfs/Msg/USes/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Otorga Def      , Res       y Evit     
+a los aliados adyacentes. Reduce ","Para aliados en un radio de 2 casillas
+Def y Res ×1,25, Evit +20.
+Reduce a la mi","Para aliados en un radio de 2 casillas
+Def y Res ×1,25, Evit +20.
+Reduce a la mi"
+romfs/Msg/USes/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Tocado,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Cambiar atuendo,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,¿Quieres aplicar estos cambios?,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Aspecto,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Atuendo,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,De clase siempre,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Pasado,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Presente,-
+romfs/Msg/USes/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Especial,-
+romfs/Msg/USes/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Automático,-
+romfs/Msg/USfr/Skill.msbt.zst,MSID_FW_Blessing,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_FW_DawnsJudgment,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_FW_ForgeBook,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_FW_GaleEye,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_FW_Warpath,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_GodWisdom_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_GoddessBarrier_FW12,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_H_FW_BarrierEffect,style,LOST overhaul edit,,,25,33
+romfs/Msg/USfr/Skill.msbt.zst,MSID_H_GodWisdom_Join,text,"BOTH changed, stage has overhaul",-,"Réduit le coût d'utilisation de la magie à 0
+pour le combat. Activation =     ","Réduit le coût d'utilisation de la magie à 0
+pour le combat. Activation = Mag ÷ ","Réduit le coût d'utilisation de la magie à 0
+pour le combat. Activation = Mag ÷ "
+romfs/Msg/USfr/Skill.msbt.zst,MSID_H_GoddessBarrier_Join,text,"BOTH changed, stage has overhaul",-,"Confère Bcl       et Évit      aux alliés
+adjacents. Réduit de moitié le co","Pour les alliés dans un rayon de 2 cases
+Déf et Rés ×1,25, Évit +20.
+Réduit de m","Pour les alliés dans un rayon de 2 cases
+Déf et Rés ×1,25, Évit +20.
+Réduit de m"
+romfs/Msg/USfr/System.msbt.zst,MID_FWH,text,LOST overhaul edit,-,-,Accessoire,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook0,text,LOST overhaul edit,-,-,Changer d'apparence,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook1,text,LOST overhaul edit,-,-,Appliquer ces modifications ?,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook2,text,LOST overhaul edit,-,-,Apparence,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook3,text,LOST overhaul edit,-,-,Tenue,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook4,text,LOST overhaul edit,-,-,Tenue de classe,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook5,text,LOST overhaul edit,-,-,Passé,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook6,text,LOST overhaul edit,-,-,Présent,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWLook7,text,LOST overhaul edit,-,-,Costume,-
+romfs/Msg/USfr/System.msbt.zst,MID_FWN,text,LOST overhaul edit,-,-,Paramètres par défaut,-

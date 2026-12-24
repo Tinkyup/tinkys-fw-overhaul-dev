@@ -1,0 +1,18 @@
+﻿Table,Sheet,Key,Field,Finding,OldGame,NewGame,Overhaul,Stage
+GameData/Costume.bin,衣装制限,None,,row the overhaul removed is back
+GameData/Costume.bin,衣装制限,None,禁止キャラ,later edit,[PID_ティアラ 0000000000000000],[PID_ティアラ 0000000000000000],-,[PID_ゴライアス 0000000000000000]
+GameData/Costume.bin,衣装制限,None,,row the overhaul removed is back
+GameData/Costume.bin,衣装制限,None,禁止キャラ,later edit,[PID_ティアラ 0000000000000000],[PID_ティアラ 0000000000000000],-,[PID_ゴライアス 0000000000000000]
+GameData/Costume.bin,衣装制限,None,,missing game row
+GameData/Costume.bin,衣装制限,None,,missing game row
+GameData/Costume.bin,衣装制限,None,,missing game row
+GameData/Costume_P2.bin,容姿切替,PID_セオドラ,除外フラグ,later edit,-,[0100080000000000 [3部]],-,[0300080000000000 [3部 FWT3 FWALT]]
+GameData/Costume_P2.bin,容姿切替,PID_セオドラ,追加フラグ,later edit,-,[00000800000000000000000000000000],-,[0100080000000000 [FWP12]]
+GameData/Costume_P2.bin,容姿切替,PID_カイ,除外フラグ,later edit,-,[0300080000000000 [3部 AID_カイ赤目 AID_カイ宝石無し]],-,[0500080000000000 [3部 AID_カイ赤目 AID_カイ宝石無し FWT3 FWALT]]
+GameData/Costume_P2.bin,容姿切替,PID_カイ,追加フラグ,later edit,-,[0100080000000000 [因果黄目]],-,[0200080000000000 [因果黄目 FWP12]]
+GameData/Costume_P2.bin,容姿切替,PID_ディートリヒ,除外フラグ,later edit,-,[0100080000000000 [3部]],-,[0300080000000000 [3部 FWT3 FWALT]]
+GameData/Costume_P2.bin,容姿切替,PID_ディートリヒ,追加フラグ,later edit,-,[00000800000000000000000000000000],-,[0100080000000000 [FWP12]]
+GameData/Costume_P2.bin,容姿切替,PID_レダ,除外フラグ,later edit,-,[0200080000000000 [3部 ロンスカデフォ]],-,[0400080000000000 [3部 ロンスカデフォ FWT3 FWALT]]
+GameData/Costume_P2.bin,容姿切替,PID_レダ,追加フラグ,later edit,-,[00000800000000000000000000000000],-,[0100080000000000 [FWP12]]
+GameData/Costume_P2.bin,容姿切替,PID_イシュマール,除外フラグ,later edit,-,[0100080000000000 [3部]],-,[0300080000000000 [3部 FWT3 FWALT]]
+GameData/Costume_P2.bin,容姿切替,PID_イシュマール,追加フラグ,later edit,-,[0200080000000000 [AID_イシュマールフード 因果フード]],-,[0300080000000000 [AID_イシュマールフード 因果フード FWP12]]

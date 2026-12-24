@@ -1,0 +1,78 @@
+﻿Folder,Path,Member,State
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_Dialog_PreviewInfo_Menu01.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_Dialog_PreviewInfo_Menu02.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_Dialog_PreviewInfo_Menu03.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_Dialog_PreviewInfo_Menu04.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Blood_00.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Blood_01.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Blood_02.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Blood_03.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_MenuItemChange_TxtTab_Default.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_MenuItemChange_TxtTab_DisableDefault.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_MenuItemChange_TxtTab_DisableSelect.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_MenuItemChange_TxtTab_Item.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_MenuItemChange_TxtTab_Select.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_MenuItemChange_TxtTab_Txt.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_Menu03.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_Menu04.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_Menu05.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_MenuItem_Decide.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_MenuItem_Default.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_MenuItem_DisableDecide.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_MenuItem_DisableDefault.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_MenuItem_DisableSelect.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_Menu_MenuItem_Select.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_StatusInfo_Page00.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_StatusInfo_Page01.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_SubMenu_DecideItem_Default.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_SubMenu_DecideItem_DisableDefault.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_SubMenu_DecideItem_DisableSelect.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,anim/Common_EquipPreview_SubMenu_DecideItem_Select.bflan,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_Dialog_Preview.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_Dialog_PreviewInfo.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_Dialog_PreviewInfoTxt.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_EquipPreview.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_EquipPreview_Menu.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_EquipPreview_MenuItemChange_TxtTab.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_EquipPreview_Menu_MenuItem.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_EquipPreview_StatusInfo.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_EquipPreview_SubMenu_DecideItem.bflyt,both made the same change
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/Common_SubMenu.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWCancel.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWConfirm.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWDecide.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWFocus.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWInventory.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWLook.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWMenu.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowA0.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowA1.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowA2.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowA3.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowA4.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR0.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR1.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR3.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR4.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR5.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR6.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR7.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR8.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWRowR9.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWStats.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabA0.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabA1.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabA2.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabA3.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabA4.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR0.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR1.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR3.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR4.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR5.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR6.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR7.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR8.bflyt,LOST overhaul edit
+Mods,romfs/Layout/CommonMenu.arc.zst,blyt/FWTabR9.bflyt,LOST overhaul edit
+Mods,romfs/Layout/Hub.arc.zst,blyt/Hub_Temple_JobSelect.bflyt,LOST overhaul edit
+Mods,romfs/Layout/Textures/Icon_System.arc.zst,timg/__Combined.bntx,"BOTH changed, stage has a merge"

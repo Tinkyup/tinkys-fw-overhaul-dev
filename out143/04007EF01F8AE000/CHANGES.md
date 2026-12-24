@@ -16318,6 +16318,14 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d495ed3b…); the part3mix install had not replaced it. Not tested in game.
 - This entry is not in the installed CHANGES.md.
 
+## 1.2 build: added dialogue lines showed another unit's name and portrait (2026-12-23; owner screenshot: Kalla's level-up quote spoken by Loretta)
+- Cause: the 1.2 port's text merge (native12/resources.py, messages()) carried only the text of the mod's lines. An added line got the attributes of an equal line, or of the first line in the file when there was none; in Levelup.msbt that first line is Loretta's (MID_LevelUp_Lor0_00, 期待). A mod line on a label the game left blank kept no speaker. The 131072 build is not affected (its Levelup.msbt has カーラ on all 18 Kalla lines).
+- Compared label by label, installed stage part3groups-4knlr_hx against the 131072 mod files: 2,091 lines per language had the wrong speaker, and lost their expression, motion and voice with it. Levelup 285, Scout 416, Serve 288, Gmap_Wait 195, Arena_Train 168, GiftReaction 108, Classchange 99, LG_1_M05 96, LG_3_M03 86, LG_3_M06 74, Gmap_Explore 69, LG_3_M02 66, LG_3_M04 61, LG_3_M05 58, Die 22 (Lind's and Lyrah's two each named the story person).
+- Fix: attributes() in native12/resources.py gives the mod's lines their own speaker, expression, motion, voice and text style back, field by field (the mod's value where it differs from 131072, else 1.2's). Text style numbers moved in 1.2 (61 -> 62 and so on) and are mapped. Lines where the game's own 1.2 text is used keep the game's attributes. Fresh merges use it too.
+- Staged by native12/stage_speakers.py: 15 files each in USen, EUen, CNzh, 2,265 lines per language (the 2,091 plus lines that had only the expression, motion, voice or style wrong). Checked: no text, label or other line changes, no wrong speaker left, a fresh merge gives the same lines, a second run changes nothing.
+- Not changed, found on the way: 11 names in Skill.msbt (MSID_FWMOD_*) carry text style 33 instead of 25 since the port.
+- No code change. Not tested in game.
+
 ## Ship maps with flying enemies: 12 enemy slots, and no foot soldiers on open water (2026-12-23; owner: "why this pod only has 6 enemies?", autosave 008)
 - Cause: the group at パンジャ湾 (Panja Bay, EC_船上_2) holds ten, but Dispos/Tr022E_2.bin had six enemy slots per side. deploy/skirmish12.py (2026-11-26) raised the other 42 encounter maps to 12 and left Tr022E_2 and Tr022E_4 out. Eight Part 3 spots use the two maps: パンジャ湾, 迷子の大渦, 大鮫の巣, 星珊瑚の海, 中スポット062, パンジャ海流, ニーザの門, パンドラの魚巣. Part 1 groups there were cut to six as well.
 - p1rec/ship_slots_data.py (Dispos/Tr022E_2.bin, Tr022E_4.bin; backup p1rec/bak_shipslots): Enemy1 and Enemy2 6 to 12. Each new slot is on an open sea tile a flyer can enter, beside one of the side's own six, and no closer to the player slots than the nearest own one. Every other field is copied from the nearest 1x1 row. Diffed: no existing row changes.
@@ -16332,6 +16340,28 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 ## Installed: ship map fix (2026-12-23)
 - Stage shipslots-o_cr564f on speakers-olttjnwy; manifest 722e03df…; changed CHANGES.md, Gmap.bin (7bcf1f88…), Dispos/Tr022E_2.bin (a5330ebf…) and Dispos/Tr022E_4.bin (e6f584ee…). All 35 IPS files are byte-identical to the previous stage's, so no Set up. Backup shipslots-o_cr564f/before-update-b2tp19ov.
 - The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d06d836e…). Not tested in game.
+- This entry is not in the installed CHANGES.md.
+
+## 1.2 build: other things the port had lost (2026-12-23; owner: "scour ALL OTHER missed porting data")
+- Compared the 131072 game, the 1.2 game, the 131072 mod archive and the installed stage: every file, table value, message (text and attributes), layout member, script and code patch (native12/audit_all.py, native12/audit_port.py; results in native12/port-audit-2026-12-23)
+- Flying Breidablik users (women) lost the pegasus gun animation: the port left AssetTable_P0.bin out and put the flying row in the main table, but the game's own P0 row for women loads later and wins. AssetTable_P0.bin is shipped again: the 1.2 table with the mod's two edits (not flying added to the game's row, new flying row AB_995FE_W5). Read in the 131072 code; not traced again in 1.2
+- Twelve chat lines per language that the mod removes were back as blank pages: LG_3_M03 (_003), M04 (_003, _004), M05 (_003, _004), M06 (_003), for Cle and Mys. Removed again
+- Ten skill names in Skill.msbt had the help text's text style (33 instead of 25). Roster, ScoutInfo and Skill lines also get one small attribute (byte 69, meaning unknown) back
+- The merge scripts (native12/resources.py, tables12.py) keep all of this in the next port. The live stage is repaired by native12/stage_portfix.py
+- Charger's +15 was overridden as well: see the next section. Found, not changed: four hub reactions (Anna, Aurora, Jurah, Smyrnos) use the game's own expression, not the mod's
+- No code change. Not tested in game.
+
+## Charger gives Prt+15 in battle (2026-12-23; owner picked "Yes, make it +15 in battle")
+- The mastery buff list set +15 in Skill.bin, but the game's own Skill_P0.bin has a row with the same key and replaces it, on 131072 too. Units got +10 while the help text said +15
+- native12/charger.py: Skill_P0.bin is now shipped, the game's file with only that row's two +10 values changed to +15 (SID_[e]突撃体勢[効果]). Everyone with Charger gets it, enemies included. stage.py runs it in a new port; the live stage gets it from native12/stage_charger.py
+- No code change. Not tested in game.
+
+## Installed: port audit fixes and Charger (2026-12-23)
+- Stage charger-mdi2i0zn on portfix-k7sflqcp on shipslots-o_cr564f; manifest cdaef42e…; 34 files changed: CHANGES.md, README.md, AssetTable_P0.bin and Skill_P0.bin (both new), LG_3_M03 to M06, Roster and ScoutInfo in USen, EUen and CNzh, Skill.msbt in all 12 languages. All 35 IPS files are byte-identical to the previous stage's, so no Set up
+- The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,771 files, 35 IPS modules, 33,774 records. WIP zip replaced (d6abfe93…). Not tested in game
+- Backup: deliver195/native12/charger-mdi2i0zn/before-update-d_4hje7m. A rollback also has to remove the two new _P0.bin files from the mods folder
+- Also checked: the AF_012D face rows were not lost (rows 2221 and 2230 moved to 2228 and 2237). CD_192a/b/c/d/g and CD_193a/b/g have the 1.2 vertices, indices, bones and material names; only textures and Mat_Dress differ, as intended
+- The speaker fix above was installed first, as stage speakers-olttjnwy (manifest 56c77a90…).
 - This entry is not in the installed CHANGES.md.
 
 ## Monsters matched to 90% of the deployed army, Eshmel checked (2026-12-23; owner: "Up the percentage to 90%", "Ishmel is being skipped when calculating stats")
