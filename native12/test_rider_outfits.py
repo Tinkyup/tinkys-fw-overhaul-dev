@@ -21,6 +21,7 @@ for new,(src,aid,extra,jids) in RIDERS.items():
     for j in [j+d for j in jids for d in ('','下馬')]:
         for sex in ('男','女'):
             assert body({aid,'デフォルト衣装',j,sex,*extra})==new,(new,j);n+=1
+            for x in ('BMAP','施設戦闘'):assert body({aid,'デフォルト衣装',j,sex,x,*extra})==new+MAP.get(new,''),(new,j,x)
             assert body({aid,j,sex,*extra})!=new and body({'AID_ダヤン','デフォルト衣装',j,sex,*extra})!=new
             for x in extra:   # the unit's other looks keep their own outfit
                 other=({aid,'デフォルト衣装',j,sex}|{y for y in extra if y[0]!='!'})^{x.lstrip('!')};assert body(other)!=new,(new,x)
@@ -35,7 +36,8 @@ for new,(src,aid,extra,jids) in RIDERS.items():
     for name,P,uv,F,at in B.bfres_shapes(d):
         names.append(name);assert np.isfinite(P).all() and abs(P).max()<3 and F.max()<len(P)
     assert names==[q.replace(src,new) for q in names] and any('hadow' in q for q in names)
-    mats=B.matb_parse(m)['mats'];_,o,l=B.bfres_bntx(d);tex={q.name for q in B.bntx_parse(d[o:o+l])['texs']}
+    mats=B.matb_parse(m[:-56] if m[-56:-51]==b'blend' else m)['mats'];   # some outfits end in a blend record of 56 bytes
+    _,o,l=B.bfres_bntx(d);tex={q.name for q in B.bntx_parse(d[o:o+l])['texs']}
     own=[e for q in mats for e in q['texs'] if new.encode() in B._cs(e[4:])]
     assert own and all(B._cs(e[4:]) in tex for e in own)
     print(new,'for',aid,':',len(names),'shapes,',len(own),'texture links')

@@ -382,7 +382,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 - **Class previews:** the 3D preview also shows master and divine classes in Parts 1 and 2.
 - **Unit colours:** weapon grips, the front of the Iron, Da Mina and Silver Shields, and the divine classes' armour follow the unit's colours. The main cloth and dark armour of the divine classes take the secondary colour, accents the primary or third colour, and the paint under the glowing lines the primary; gold and bronze parts keep theirs.
 - **Capes** are worn in every mounted class and rest on the mount.
-- **Rider outfits:** Bonaventure's Part 3 outfit has riding trousers and short coat-tails in the horse classes, and keeps them when he dismounts in battle. Smyrnos's normal outfit has wide riding trousers there, and the sash ends at the belt. Dante's Part 1 and 2 outfit has wide riding trousers there too, with shorter black panels. In the hub, dungeons and scenes all three look as before.
+- **Rider outfits:** Bonaventure's Part 3 outfit has riding trousers and short coat-tails in the horse classes, and keeps them when he dismounts in battle. Smyrnos's normal outfit has wide riding trousers there, and the sash ends at the belt. Dante's Part 1 and 2 outfit has wide riding trousers there too, with shorter black panels. Cleobulus's navy skirt becomes riding trousers, and the purple train two short coat-tails. In the hub, dungeons and scenes they all look as before.
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia, and Yanjin keeps the Diviner motions as The Avatar.
 
 ---

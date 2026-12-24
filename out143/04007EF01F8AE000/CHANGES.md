@@ -16496,3 +16496,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 ## Installed: Dante's rider outfit (2026-12-24)
 - Stage riders-6kf5dm5c (commit 400549eb) on riders-qdo75bd9, manifest sha256 41aece1759284830d870780401e1280f592d7889f1ed4903c89fe884af4c173e. Live files changed: AssetTable.bin, README.md and CHANGES.md; new: CD_z31.bfres.zst and .matb.zst. No IPS change, so no Set up. Backups: before-update-etz29u4w in the stage folder; the old project files, manifest and WIP zip in deliver195/native12/riders3-pc-before.
 - All 20 README tests, check_recruits.py and audit_live.py passed (1,777 files, 35 modules, 34,720 records). WIP zip sha256 0000c80831e4c29d99359ab3c5a7b8d4d14c05cb8b275b2b3b13a997d39eed61. Not tested in game.
+
+## Rider outfits: Cleobulus (2026-12-24; approved by the owner on the card for Cleobulus's navy and purple outfit: "Approve and install it")
+- CD_z00 = CD_100 with the long navy skirt as wide trousers, both side vents sewn up; the purple train is two coat-tails that end above the knee, and the purple sash in front is shorter and lies on the saddle. Recipe blendwork/rider_outfits/CD_100.py.
+- Hidden in the horse or armour: 14.4% before, 5.1% after (offline cloth model).
+- native12/rider_outfits.py: two rows. [AID_クレオブロス, own outfit, horse class mounted or dismounted, not hub / dungeon / scene / theatre] -> CD_z00, and behind it the same with BMAP or 施設戦闘 -> CD_z00(-A), because the game's own row there is CD_100(-A), which hides the PartsA shape. The outfit button is not touched.
+- CD_100.matb ends in a 56-byte blend record that matb_parse does not read; pack.py copies it unchanged and the test leaves it out.
+- No cape, so mount_capes_table.py does not name it and no code changes. Test: native12/test_rider_outfits.py, 960 cases on a table without the rows and on one with the first Bonaventure row. Backup: the stage before it (stage_rider_outfits.py). Not tested in game.
+- Orchel's design (recipe blendwork/rider_outfits/CD_021.py) was dropped before approval: Orchel is barred from all mounted classes (Job.bin CC禁止キャラ). Theodora's (CD_022y.py) was skipped by the owner. Neither is in the pack.
