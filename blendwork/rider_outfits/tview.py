@@ -19,7 +19,7 @@ def rider(m,path=None):
         if 'hadow' in n:continue
         U.append(uv if uv is not None else np.zeros((len(p),2)));S.append((n,len(f)))
     b.UV=np.concatenate(U);b.parts=S;T=texture(b)
-    b.tid=np.concatenate([np.full(k,-1 if ('Body' in n or not T) else 0) for n,k in S]);b.tex=next((v for k,v in T.items() if 'Acc' not in k),np.zeros((1,1,3),np.uint8))
+    b.tid=np.concatenate([np.full(k,-1 if ('Body' in n or not T) else 0) for n,k in S]);b.tex=T.get(m+'_BC') if m+'_BC' in T else next((v for k,v in T.items() if 'Acc' not in k),np.zeros((1,1,3),np.uint8))
     return b
 @njit(cache=True)
 def ras(Q,F,UV,tid,tex,col,H,Wd,sc,oy,zb,img,N):

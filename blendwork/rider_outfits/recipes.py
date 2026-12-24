@@ -50,6 +50,13 @@ def loose(n,h):
                 if m in s:s[m]=np.setdiff1d(s[m],v)
                 if m in s and not len(s[m]):del s[m]
     return f
+def few(n,lo,hi,x=0.,size=.25):
+    """a step: the small pieces whose middle lies between the heights lo and hi, further than x from the middle, go"""
+    def f(e,s):
+        for m in e.sh:
+            if n in m and 'hadow' not in m:
+                pc=e.pieces(m);P=e.sh[m]['P0'];k=[i for i in range(pc.max()+1) if (pc==i).any() and np.ptp(P[pc==i],axis=0).max()<size and lo<P[pc==i,1].mean()<hi and abs(P[pc==i,0].mean())>=x];drop(n,k)(e,s)
+    return f
 def drop(n,k):
     """a step before: pieces k go, and the cloth under them shows"""
     def f(e,s):
@@ -96,65 +103,70 @@ def smyrnos(e,s):
     """below the belt nothing of the blue sash is left (owner, 2026-12-24)"""
     n='CD_005_Dress__Mat_Dress';P0=e.sh[n]['P0'];pc=e.pieces(n);v=(pc==3)&(P0[:,1]<np.where(P0[:,2]<0,1.045,1.03))|(P0[:,1]<.30)&(np.abs(P0[:,0])<.13)&(pc!=2)&(e.on(n,'Ap_|Apron|Sk_|Skirt')>.3);e.hide(n,np.flatnonzero(v));s[n]=np.setdiff1d(s[n],np.flatnonzero(v))
 R={
-'CD_145':(None,dict(plain=(.86,0),tint=(100,190,200))),
-'CD_119':(None,dict(plain=(.90,0))),
-'CD_031':(None,dict(plain=(.95,0),utop=.015,tint=(140,120,85)),None,bare(.84,1.01)),
-'CD_024':(None,dict(plain=(.92,0),tint=(.15,.5,.1))),
-'CD_037':(None,dict(gusset=.1,tint=(.2,.7,0))),
-'CD_094':(None,dict(plain=(.84,0),tint=(45,42,62))),
-'CD_053y':(None,dict(plain=(.82,0),hem=.44,tint=(225,220,205))),
-'CD_091y':(None,dict(plain=(.86,0),tint=(160,165,110)),loose('Dress',.6)),
-'CD_091':(None,dict(plain=(.86,0),tint=(235,230,205))),
-'CD_050':(None,dict(gusset=.2,tint=(60,130,230)),dye('Dress',tone((210,210,220),50,.3,.97))),
-'CD_049':(None,dict(plain=(.88,0),tint=(127,60,80))),
-'CD_010x':(None,dict(gusset=.13),dye('Dress',tone((210,210,215),36,.45,.97,True,[0]))),
-'CD_095':(None,dict(hem=.44,narrow=.12,wide=.006,tint=(-.24,.75,0),plain=(.80,0)),limb('Dress','_[LR]_(Leg|Knee)',[0])),
-'CD_087':(None,dict(hem=.26,plain=(.80,0),tint=(-.2,.6,0)),drop('Dress',[5,6])),
-'CD_006':(dict(parts={'Dress':[1]}),dict(plain=(.90,0),tint=(75,55,75)),drop('Dress',[3,27,45,38,41,86,90])),
-'CD_020':(dict(more='_Ca'),dict(cuts=[('Base',None,.94),('Dress',[1,11],.92)])),
-'CD_020y':(None,dict(tint=(.2,.6,.05),plain=(.90,0)),steps(drop('Keep',[4,5,6,7]),loose('Keep',.93))),
-'CD_025y':(dict(more='__(Us|Rr|Lr|Me)_'),dict(plain=(.86,0),tint=(75,120,200),cuts=[('Dress',[1,13],.90)]),drop('Dress',[74,75,90,91])),
-'CD_024y':(None,dict(plain=(.93,0),utop=.02,tint=(0,.3,.1)),steps(drop('Dress',[1,2,10,11]),limb('Dress','Apron|_Ep|_Ap',[0]),drop('Keep',[0]),drop('Pants',[0]))),
-'CD_x06':(None,dict(plain=(.90,0),hem=.25,tint=(235,235,245),cuts=[('Keep',[0],.33),('Dress',[1],.92)])),
-'CD_050y':(None,dict(slits=False,plain=(.90,1,[0]),tint=(-.2,.5,.0),cuts=[('Dress',[5,6],.84)])),
-'CD_030':(dict(skip={'Dress':[7,9,19,23,34,35]}),None,steps(loose('Dress',.66),stiff('Dress',[7,9,34,35]),cut('Dress',[19,23],.86))),
-'CD_093':(dict(more='_S[lr]|_Te'),dict(gusset=.1,tint=(125,155,125)),None),
-'CD_048y':(dict(skip={'PartsB':None}),dict(gusset=.12),small('PartsB',None,(0,1.05,0),.8)),
-'CD_090y':(dict(skip={'PartsB':None}),dict(cuts=[('Dress',[1],.60)]),steps(drop('Dress',[2,11,*range(37,61)]),loose('Dress',.62)),small('PartsB',None,(0,1.05,0),.8)),
-'CD_047y':(None,dict(hem=.45,slits=False,plain=(.88,0))),
-'CD_052':(dict(parts={'Dress':[2]}),dict(hem=.20),off('Dress',[4],.27)),
-'CD_052y':(None,dict(gap=.012,slits=False,plain=(.89,0),tint=(235,232,222),cuts=[('Dress',[12],.92)]),dye('Dress',tone((33,58,60),18,k=[0]))),
-'CD_051y':(dict(parts={'Dress':[0]}),dict(hem=.29,wide=.02,plain=(.93,0),utop=.02,tint=(58,56,58),cuts=[('Keep',[0],.93)]),steps(drop('Keep',[1]),loose('Dress',.95))),
-'CD_007':(dict(parts={'Keep':range(9)},on=('Dress',.8),skip={'Dress':[5]}),dict(ease=40,slits=False,plain=(.97,0),utop=.03,fit=60,tint=(175,205,210)),steps(nobeads('Dress',.8),loose('Dress',.6),drop('Keep',range(1,10)),drop('Dress',[65,92,99,100,111])),steps(hide('Dress',[5,8,10]),bare(.84,1.))),
-'CD_x07':(dict(parts={'Dress':[0]},more='__S[lr]_'),dict(hem=.44,plain=(.88,0),tint=(85,195,195))),
-'CD_002':(dict(parts={'Dress':[0]}),dict(hem=.17,plain=(.90,0),tint=(.1,.8,.1),cuts=[('Keep',[1],.88)])),
-'CD_004':(dict(parts={'Dress':[1]}),dict(gusset=.06,ease=30,tint=(.15,.6,.1))),
-'CD_x04':(dict(parts={'Dress':[1]}),dict(gusset=.1,cuts=[('Dress',[2],.95)])),
-'CD_005x':(dict(parts={'Dress':[1,9,10,13]}),dict(plain=(.95,0),utop=.02,tint=(235,215,150))),
-'CD_023y':(dict(parts={'Keep':[0]}),dict(plain=(.93,0),utop=.02,tint=(30,25,45)),steps(drop('Mat_CDAcc',range(4,14)),drop('Dress__Mat_Dress',[*range(39,50),*range(138,175),*range(206,216),*range(223,284)]),loose('Dress',.90),dye('Dress__Mat_Dress',patch([0],.955,x=.16))),bare(.84,.98)),
-'CD_031y':(dict(more='__(Cl|St)_',parts={'Dress':[0,1]}),dict(plain=(.84,0)),drop('Dress',[36])),
-'CD_107':(dict(more='_A[abcd]_?|_A[abcd]$',skip={'Dress__':[13]}),dict(gusset=.06,cuts=[('Dress_Keep',[1],.86)]),steps(hide('Dress_',range(32,45)),drop('Dress_Keep',range(2,8)),drop('PartsA',[*range(9,25),*range(27,53)]),stiff('Dress__',[13]))),
-'CD_136':(dict(more='__Sc_'),dict(tint=(-.2,.7,0),wide=.008,hem=.44,plain=(.84,0)),steps(hide('Dress',[11,13,33,39,41,55,116]),drop('Dress',[103,125,126]))),
-'CD_035':(dict(skip={'Dress':[1]}),dict(tint=(-.2,.72,0),wide=.012,thick=.004),stiff('Dress',[1])),
-'CD_035y':(None,dict(wide=.012,hem=.44,plain=(.84,0),tint=(35,75,110)),drop('Dress',[*range(45,56),*range(60,77),81,84,87,88,89,90])),
-'CD_046':(None,dict(tint=(.1,.6,.1),wide=.012,thick=.004,slits=False,hem=.44,utop=-.01,plain=(.92,0),cuts=[('Dress',[21,24,25,27],.95)]),None,bare(.84,.99)),
-'CD_051':(None,dict(tint=(150,140,130),wide=.015,thick=.004,utop=-.02,plain=(.89,0),hem=.44),None,bare(.84,.98)),
-'CD_025':(None,dict(depth=.02,thick=.002,ease=30,gap=.003,layers=2,hem=.44,utop=-.01,plain=(.92,0)),steps(drop('Dress',[1,2]),loose('Dress',.93))),
-'CD_028':(dict(more='_Bk|_Bl'),dict(hem=.80,lay=0,hide=False,cuts=[('Dress',[0,9],.84)]),None,steps(limb('Dress','_Bl'),stiff('Dress',[9]))),
-'CD_101':(dict(parts={'Dress':[2,3,4,20,25,30]}),dict(slits=False,plain=(.90,0),tint=(42,40,40),cuts=[('Dress',[20,30],.90)])),
-'CD_100':(dict(parts={'Dress':[1,20]}),dict(gusset=.08,lift=[('Dress',[0,20],.009)])),
-'CD_042':(None,dict(tint=(-.15,.75,.15),wide=.012,thick=.004,hem=.44,plain=(.92,0),utop=.02,cuts=[('Dress',[17],.93)]),steps(drop('Dress',[37,38]),dye('Dress',inside([2],1.02)),dye('Dress',patch([4],9,.93))),bare(.84,.98)),
-'CD_047':(None,dict(thick=.004,wide=.012,utop=.03,plain=(.95,0),hem=.36,tint=(120,55,140)),drop('Dress',[5]),bare(.84,1.)),
-'CD_019y':(dict(more='_Ep'),dict(plain=(.86,0),tint=(40,38,46)),loose('Dress',.90)),
-'CD_005':(None,None,smyrnos),
-'CD_113':(None,dict(slits=False,gusset=.12,tint=(.25,.6,.1),cuts=[('Keep',[2],.90)]),steps(drop('Keep',[1]),cut('Dress',[1],.92,'_R[lr]'))),
-'CD_010':(None,dict(slits=False,orn=.2,gusset=.13,tint=(75,100,215),cuts=[('Dress',[0],.13)]),dye('Dress',tone((225,225,235),40,.1,.93,True))),
+'CD_145':(None,dict(flare=([0,.7],[0.035,0]),pleat=(6,.006,.5))),
+'CD_119':(None,dict(skin=dict(mirror=-1,blur=(10,.8),amap=([0,45,68,112,135,180],[45,0,80,112,180,135])),waist=(.89,-.02,30))),
+'CD_031':(None,dict(skin=dict(mirror=1,skip=[('Dress',[7,36])]),flare=([0,.7],[0.02,0]),waist=(.95,.0,30))),
+'CD_024':(None,dict(skin=dict(mirror=-1),flare=([0,.7],[0.045,0]),pleat=(7,.008,.7),waist=(.89,-.02,30))),
+'CD_037':(None,dict(skin=dict(mirror=1),flare=([0,.12,.16,.7],[.05,.045,.02,0]),pleat=(12,.006,.25),waist=(.89,-.02,30)),loose('Dress',.6)),
+'CD_094':(None,dict(skin=dict(mirror=1,skip=[('PartsA',[0,1,2,3,4,5,6]),('Dress',[35])],vmap=([0,1],[.06,1])),flare=([0,0.7],[0.015,0]))),
+'CD_053y':(None,dict(hem=.44,skin=dict(blur=(3,2)),waist=(.89,-.02,30))),
+'CD_091y':(None,dict(flare=([0,.7],[0.03,0]),skin=dict(vmap=([0,.2,.225,1],[0,.16,.262,1]))),loose('Dress',.6)),
+'CD_091':(None,dict(flare=([0,.7],[0.04,0]),pleat=(9,.006,.35),skin=dict(blur=(3,2)),waist=(.89,-.02,30))),
+'CD_050':(dict(parts={'Dress':[14]}),dict(skin=dict(blur=(3,2),least=.02,skip=[('Dress',[4,5,19])]),flare=([0,0.7],[0.04,0]),waist=(.96,.03,50,[1]),put=[('Dress',14,-1,.44,.25)]),dye('Dress',tone((210,210,220),50,.3,.97))),
+'CD_049':(None,dict(flare=([0,.7],[0.025,0]),skin=dict(amap=([0,45,135,180],[45,0,172,135])))),
+'CD_010x':(None,dict(skin=dict(mirror=-1,skip=[('Dress',[14])]),flare=([0,0.7],[0.045,0]),pleat=(6,.007,.6),waist=(.89,-.02,30)),dye('Dress',tone((210,210,215),36,.45,.97,True,[0]))),
+'CD_095':(None,dict(hem=.44,narrow=.12,wide=.006),limb('Dress','_[LR]_(Leg|Knee)',[0])),
+'CD_087':(None,dict(flare=([0,.08,.3,.7],[-.02,.03,.03,0]),hem=.26,skin=dict(blur=(4,2),least=.02,vmap=([0,1],[.08,1]))),drop('Dress',[5,6])),
+'CD_006':(dict(parts={'Dress':[1]}),dict(flare=([0,.7],[0.03,0])),drop('Dress',[3,27,45,38,41,86,90])),
+'CD_020':(dict(more='_Ca'),dict(cuts=[('Base',None,.94),('Dress',[1,11],.92)],skin=dict(mirror=-1,skip=[('Dress',[1,11]),('Base',[0,3])]),flare=([0,0.7],[0.04,0]),pleat=(6,.007,.6),waist=(.89,-.02,30))),
+'CD_020y':(None,dict(flare=([0,.7],[0.045,0]),pleat=(6,.006,.6),skin=dict(blur=(3,2),least=.01,skip=[('Keep',[1,2,3,5,6,7])],amap=([0,45,135,180],[60,24,180,135])),waist=(.89,-.02,30)),steps(drop('Keep',[4,5,6,7]),loose('Keep',.93))),
+'CD_025y':(dict(more='__(Us|Rr|Lr|Me)_'),dict(flare=([0,.7],[0.035,0]),pleat=(7,.006,.6),cuts=[('Dress',[1,13],.90)],skin=dict(blur=(3,1.8),skip=[('Dress',[13])]),waist=(.89,-.02,30)),drop('Dress',[74,75,90,91])),
+'CD_024y':(None,dict(flare=([0,.7],[0.03,0]),skin=dict(blur=(3,2),least=.015,vmap=([0,1],[.13,1]),amap=([0,45,90,135,180],[135,180,100,180,135])),waist=(.89,-.02,30)),steps(drop('Dress',[1,2,10,11]),limb('Dress','Apron|_Ep|_Ap',[0]),drop('Keep',[0]),drop('Pants',[0]))),
+'CD_x06':(None,dict(flare=([0,.7],[0.03,0]),hem=.25,cuts=[('Keep',[0],.33),('Dress',[1],.92)],skin=dict(skip=[('Dress',[3,4])],amap=([0,45,90,135,180],[135,180,90,180,135])))),
+'CD_050y':(None,dict(skin=dict(least=.03,amap=([0,30,60,90,135,180],[20,20,62,90,180,135])),flare=([0,.7],[0.04,0]),pleat=(6,.006,.6),slits=False,cuts=[('Dress',[5,6],.84)],waist=(.96,.03,50,[0]))),
+'CD_030':(dict(skip={'Dress':[7,9,19,23,34,35]}),dict(flare=([0,0.7],[0.02,0])),steps(loose('Dress',.66),stiff('Dress',[7,9,34,35]),cut('Dress',[19,23],.86))),
+'CD_093':(dict(more='_S[lr]|_Te'),dict(skin=dict(mirror=-1))),
+'CD_048y':(dict(skip={'PartsB':None}),dict(flare=([0,0.7],[0.03,0])),small('PartsB',None,(0,1.05,0),.8)),
+'CD_090y':(dict(skip={'PartsB':None}),dict(cuts=[('Dress',[1],.60)],waist=(.89,-.02,30)),steps(drop('Dress',[2,11,*range(37,61)]),loose('Dress',.62)),small('PartsB',None,(0,1.05,0),.8)),
+'CD_047y':(None,dict(hem=.45,slits=False,skin=dict(blur=(3,2),least=.01,mirror=-1,amap=([0,45,90,135,180],[130,175,120,175,130])),waist=(.89,-.02,30))),
+'CD_052':(dict(parts={'Dress':[2]}),dict(hem=.17,skin=dict(mirror=-1,skip=[('Dress',[6])]),flare=([0,.06,.12,.7],[-.015,.02,.02,0]),waist=(.90,-.02,30)),hide('Dress',[4])),
+'CD_052y':(None,dict(flare=([0,.7],[0.04,0]),pleat=(6,.006,.5),gap=.012,slits=False,cuts=[('Dress',[12],.92)],waist=(.89,0,30),skin=dict(blur=(3,2),least=.02)),dye('Dress',tone((33,58,60),18,k=[0]))),
+'CD_051y':(dict(parts={'Dress':[0]}),dict(flare=([0,.7],[0.02,0]),hem=.29,wide=.02,cuts=[('Keep',[0],.93)]),steps(drop('Keep',[1]),loose('Dress',.95))),
+'CD_007':(dict(parts={'Keep':range(9),'Dress':[66,93,101,102,104,106,108,109,113,114,115,116,117,137]},on=('Dress',.8),skip={'Dress':[5]}),dict(skin=dict(skip=[('Keep',[*range(1,10)]),('Dress',[8])]),flare=([0,.7],[0.05,0]),pleat=(6,.009,.7),ease=40,slits=False,waist=(.97,.03,60,[0]),lift=[('Keep',[1,2,3,4,6,8,9],.006)],put=[('Dress',109,-1,0.8,0.2),('Dress',108,-1,0.71,0.23),('Dress',106,-1,0.62,0.27),('Dress',113,-1,0.53,0.32),('Dress',104,-1,0.44,0.37),('Dress',102,-1,0.35,0.42),('Dress',101,-1,0.26,0.47),('Dress',66,-1,0.74,0.3),('Dress',93,-1,0.66,0.2),('Dress',115,-1,0.65,0.34),('Dress',117,-1,0.57,0.25),('Dress',114,-1,0.55,0.39),('Dress',116,-1,0.48,0.3),('Dress',68,-1,0.4,0.45),('Dress',137,-1,0.38,0.35),('Dress',67,-1,0.3,0.4)]),steps(drop('Dress',[65,92,99,100,111]),drop('Keep',[5,7])),steps(hide('Dress',[5,8,10]),bare(.84,1.))),
+'CD_x07':(dict(parts={'Dress':[0]},more='__S[lr]_'),dict(flare=([0,.7],[0.03,0]),dip=([0,45,90,135,180],[.02,-.02,.03,-.02,.02]),hem=.44,waist=(.88,0,30))),
+'CD_002':(dict(parts={'Dress':[0]}),dict(flare=([0,.7],[0.05,0]),pleat=(5,.009,.6),hem=.17,cuts=[('Keep',[1],.88)])),
+'CD_004':(dict(parts={'Dress':[1]}),dict(ease=30,skin=dict(mirror=1))),
+'CD_x04':(dict(parts={'Dress':[1]}),dict(cuts=[('Dress',[2],.95)],skin=dict(mirror=1))),
+'CD_005x':(dict(parts={'Dress':[1,9,10,13]}),dict(flare=([0,.7],[0.03,0]),skin=dict(blur=(3,2),least=.01))),
+'CD_023y':(dict(parts={'Keep':[0]}),dict(skin=dict(mirror=-1,skip=[('Keep',[4])]),flare=([0,.7],[0.025,0])),steps(drop('Mat_CDAcc',range(4,14)),drop('Dress__Mat_Dress',[*range(39,50),*range(138,175),*range(206,216),*range(223,284)]),loose('Dress',.90),dye('Dress__Mat_Dress',patch([0],.955,x=.16))),bare(.84,.98)),
+'CD_031y':(dict(more='__(Cl|St)_',parts={'Dress':[0,1]}),dict(flare=([0,.7],[0.045,0]),pleat=(5,.008,.6),skin=dict(mirror=-1,skip=[('Dress',[4])])),drop('Dress',[36])),
+'CD_107':(dict(more='_A[abcd]_?|_A[abcd]$',skip={'Dress__':[13]}),dict(cuts=[('Dress_Keep',[1],.86)],skin=dict(mirror=-1)),steps(hide('Dress_',range(32,45)),drop('Dress_Keep',range(2,8)),drop('PartsA',[*range(9,25),*range(27,53)]),stiff('Dress__',[13]))),
+'CD_136':(dict(more='__Sc_'),dict(skin=dict(mirror=-1,skip=[('Dress',[103,125,126,127])],amap=([0,45,135,180],[90,60,180,120])),wide=.008,hem=.44),steps(hide('Dress',[11,13,33,39,41,55,116]),drop('Dress',[103,125,126]))),
+'CD_035':(dict(skip={'Dress':[1]}),dict(wide=.012,thick=.004,skin=dict(mirror=-1,blur=(3,2),skip=[('Dress',[17,18,19])]),waist=(.89,-.02,30)),stiff('Dress',[1])),
+'CD_035y':(None,dict(wide=.012,hem=.44,skin=dict(skip=[('Dress',[*range(45,56)])])),drop('Dress',[*range(45,56),*range(60,77),81,84,87,88,89,90])),
+'CD_046':(None,dict(wide=.012,thick=.004,slits=False,hem=.44,cuts=[('Dress',[21,24,25,27],.95)],waist=(.89,-.02,30)),hide('Dress',[22,23,47,48])),
+'CD_051':(None,dict(skin=dict(mirror=1,skip=[('Dress',[24,34,35,36])]),wide=.015,thick=.004,hem=.44,waist=(.89,-.02,30))),
+'CD_025':(None,dict(depth=.02,thick=.002,ease=30,gap=.003,layers=2,hem=.44,waist=(.89,-.02,20),skin=dict(blur=(4,2),least=.03)),steps(drop('Dress',[1,2]),loose('Dress',.93))),
+'CD_028':(dict(more='_Bk|_Bl'),dict(hem=.80,lay=0,hide=False,cuts=[('Dress',[0,9],.84)],skin=None),None,steps(limb('Dress','_Bl'),stiff('Dress',[9]))),
+'CD_101':(dict(parts={'Dress':[2,3,4,20,25,30]}),dict(flare=([0,.7],[0.03,0]),slits=False,cuts=[('Dress',[20,30],.90)],skin=dict(blur=(4,2.5),least=.02,skip=[('Dress',[20,30])]),waist=(.90,-.02,30))),
+'CD_100':(dict(parts={'Dress':[1,20]}),dict(skin=dict(mirror=-1,skip=[('Dress',[20])]),flare=([0,0.7],[0.04,0]),waist=(.89,-.02,30))),
+'CD_042':(None,dict(wide=.012,thick=.004,hem=.44,cuts=[('Dress',[17],.93)],skin=dict(blur=(3,2.5)),waist=(.89,-.02,30)),steps(drop('Dress',[37,38]),dye('Dress',inside([2],1.02)),dye('Dress',patch([4],9,.93))),bare(.84,.98)),
+'CD_047':(None,dict(skin=dict(mirror=1,skip=[('Dress',[5,9])]),thick=.004,wide=.012,hem=.36,waist=(.89,-.02,30)),drop('Dress',[5]),bare(.84,1.)),
+'CD_019y':(dict(more='_Ep'),dict(flare=([0,.7],[0.02,0]),skin=dict(mirror=1)),loose('Dress',.96)),
+'CD_033y':(None,dict(skin=dict(mirror=-1),waist=(.88,-.03,30))),
+'CD_032':(None,dict(flare=([0,.7],[.015,0]),skin=dict(mirror=-1),waist=(.89,-.02,30))),
+'CD_005':(None,dict(skin=dict(mirror=1,skip=[('Dress',[3])],amap=([0,90,180],[80,180,80])),waist=(.96,.03,50)),smyrnos),
+'CD_113':(None,dict(slits=False,cuts=[('Keep',[2],.90)],skin=dict(blur=(4,2),least=.02),flare=([0,.12,.2,.7],[.045,.03,.045,0]),pleat=(8,.007,.5),waist=(.88,-.02,30)),steps(drop('Keep',[1]),cut('Dress',[1],.92,'_R[lr]'))),
+'CD_010':(None,dict(slits=False,orn=.2,skin=dict(mirror=-1,blur=(3,2),small=.35,only=[('Dress',[0])],amap=([0,45,90,135,180],[135,178,130,178,135])),waist=(.96,.03,50),flare=([0,0.7],[0.04,0]),pleat=(5,.007,.5),put=[('Dress',24,-1,0.6,0.27),('Dress',13,-1,0.63,0.36),('Dress',15,-1,0.655,0.45),('Dress',28,-1,0.66,0.54),('Dress',27,-1,0.65,0.63),('Dress',22,-1,0.62,0.72),('Dress',26,1,0.6,0.27),('Dress',14,1,0.63,0.36),('Dress',17,1,0.655,0.45),('Dress',30,1,0.66,0.54),('Dress',29,1,0.65,0.63),('Dress',23,1,0.62,0.72)])),
 }
 def build(m,out):
     p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m)
     s=pick(e,**(p or {}))
+    r=dict(r or {});k=r.pop('skin',{});wa=r.pop('waist',(.96,.03,50))
+    if k is not None:r.update(plain=(wa[0],0,*wa[3:]),utop=wa[1],fit=wa[2],gusset=0);a_=after;after=steps(*([a_] if a_ else []),bare(.84,wa[0]+.03))
+    if k is not None:k=dict(k);src=k.pop('src',None);e.skin=r['sk']=Skin(e,src(e,s) if src else s,**{'top':r.get('crotch',(.84,.97))[1]+r.get('utop',-.035),**k})
     if before:before(e,s)
-    r=dict(r or {});ys=min(np.percentile(e.sh[k]['P0'][v,1],.5) for k,v in s.items());r.setdefault('hem',max(ys,.17) if ys<.45 else max(ys,.62))
+    ys=min(np.percentile(e.sh[k]['P0'][v,1],.5) for k,v in s.items());r.setdefault('hem',max(ys,.17) if ys<.45 else max(ys,.62))
     if ys>=.45:r.setdefault('flat',([.55,.80],[.70,.76]))   # a short leg leaves room for the thigh in it
     ride(e,s,**r)
     if after:after(e,s)
