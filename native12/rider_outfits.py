@@ -2,19 +2,21 @@
 adjusted so they don't clip into mount"). Each one is approved by the owner from a picture before it goes in here.
 
 A rider version is a copy of the outfit (blendwork/rider_outfits: recipe CD_xxxy.py, pack.py -> models/) with its own AssetTable row
-[AID, 'デフォルト衣装', JID of a mounted horse class, 'FWT3'] -> 体モデル, like CD_045q. FWT3 = the Part 3 look. On foot, dismounted and on other
-mounts the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
+[AID, 'デフォルト衣装', JID of a mounted horse class, 'FWT3', FOOT] -> 体モデル, like CD_045q. FWT3 = the Part 3 look. On foot (hub and dungeons
+too, where the unit keeps its class key), dismounted, in scenes and on other mounts the unit keeps the normal outfit. The row goes behind the last row of an outfit copy, because a later matching row wins."""
 from tables12 import *
 import re
 
 HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
 # copy: (outfit, unit, extra tokens, classes)
 RIDERS={'CD_042q':('CD_042y','AID_ボナパルテ',['FWT3'],HORSE)}
+# no rider version where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
+FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 TABLE='romfs/GameData/AssetTable.bin'
 MODELS=root/'blendwork/rider_outfits/models'
 def conds(new):
     src,aid,extra,jids=RIDERS[new]
-    return [[aid,'デフォルト衣装',j,*extra] for j in jids]
+    return [[aid,'デフォルト衣装',j,*extra,*FOOT] for j in jids]
 def files():
     """{path below Mods: bytes}"""
     return {f'romfs/Character/CD/{n[3:]}/{n}.{e}.zst':(MODELS/f'{n}.{e}.zst').read_bytes() for n in RIDERS for e in ('bfres','matb')}
@@ -25,7 +27,14 @@ def route(raw):
         assert fs[1][:2]==('体モデル','string')
         bodies=[cell(src,o,fs[1]) for o in os_]
         if new in bodies:
-            assert bodies.count(new)==1 and cell(src,os_[bodies.index(new)],fs[0])==conds(new)
+            at=bodies.index(new);assert bodies.count(new)==1
+            if cell(src,os_[at],fs[0])==conds(new):continue
+            # an earlier version of this row: only its conditions change
+            f=IsFile(raw);obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows={0:os_[at]};obj.log=[];obj.nested(0,0,conds(new))
+            raw=f.encode();test=IsFile(raw);was,now=values(src,0),values(test,0)
+            assert [r for r,(a,b) in enumerate(zip(was,now,strict=True)) if a!=b]==[at] and was[at][1][1:]==now[at][1][1:]
+            assert cell(test,offsets(test,0)[at],fs[0])==conds(new)
+            for j in range(1,5):assert values(test,j)==values(src,j)
             continue
         copies=[r for r,b in enumerate(bodies) if b and re.fullmatch(r'CD_\d{3}[qr]',b)]
         # the template row only sets the body
