@@ -56,13 +56,16 @@ class Edit:
         q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
         q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
-    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None):
+    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None):
         """skirt vertices v -> two legs. ymap (heights old, heights new); radius (heights new, radii); span: angles round the leg, 0 = inside front, 180 = outside back... ;
         flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg;
+        sheet (degrees from the front, heights, lining?): per vertex, the cloth laid out flat, for a skirt with pleats, used in place of its shape;
         slit (side, heights old, its two edges in degrees from the front at those heights, where they meet): sewn up"""
         q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
+        if sheet:ang,y=np.array(sheet[0],float),np.array(sheet[1],float)
         y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius);nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
         inner=(nn[:,0]*x+nn[:,2]*(z-zc))<0
+        if sheet:inner=np.asarray(sheet[2])
         r=r-.007*inner   # the lining stays inside
         if slit:
             sd,h,lo,hi,mid=slit;k=side==sd;lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+2),mid-2+np.maximum(ang-hi,0)/(180-hi)*(182-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
@@ -77,7 +80,7 @@ class Edit:
         N=np.stack([side*nx,y1,nz],1);P[v]=p*(1-t[:,None])+N*t[:,None];P[v,1]=y1
         up=smooth(y1,.80,.95);dn=smooth(y1,L2[1]+knee,L2[1]-knee)*(1. if shin else 0.);w={'Jnt_C_Hip':up}
         for sd,e in((1,'L'),(-1,'R')):
-            k=side==sd;w['Jnt_%s_Hip'%e]=k*(1-up)*(1-dn);w['Jnt_%s_Leg2'%e]=k*(1-up)*dn
+            k=side==sd;w[next(j for j in('Jnt_%s_Hip'%e,'Jnt_%s_Leg1Twist'%e,'Jnt_%s_Leg1'%e) if j in s.pal)]=k*(1-up)*(1-dn);w['Jnt_%s_Leg2'%e]=k*(1-up)*dn
         top=y1>crotch[1]+.02   # the waistband keeps its own weights
         s.weigh(n,v[~top],{a_:np.asarray(b_)[~top] for a_,b_ in w.items()});q['drop'][v]=np.where(t>split,side,0)
         q['done'][v]=True;return t
