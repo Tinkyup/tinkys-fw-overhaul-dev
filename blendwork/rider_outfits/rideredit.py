@@ -1,0 +1,113 @@
+"""Rider versions of outfits: a long skirt becomes riding trousers and coat-tails that follow the legs. Same vertices, textures and bones;
+positions, normals, tangents and weights are rewritten in place, and the faces that would join the two legs are collapsed in every detail level.
+
+Edit(m): shapes with their bind-pose vertices. pieces(): connected pieces of the full-detail mesh, numbered by size.
+trousers(): wraps a skirt tube round both legs. swing(): scales a panel and turns it about its top, held by the hip.
+save(): the new .bfres.zst (model name unchanged; mount_variant.rename does that for the pack)."""
+import os,sys,re,struct
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../cape_horses'))
+from run import *
+import zstandard
+import bfresw as B
+Q=lambda d,o:struct.unpack_from('<Q',d,o)[0];U32=lambda d,o:struct.unpack_from('<I',d,o)[0];H16=lambda d,o:struct.unpack_from('<H',d,o)[0]
+smooth=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def slots(d):
+    """{shape: ({attribute: (format, offset, stride)}, vertices, [(offset, count, first) per detail level])}"""
+    base=Q(d,Q(d,0xb0)+8);md=Q(d,0x28);sa=Q(d,md+0x28);o_={}
+    for k in range(H16(d,md+0x6a)):
+        o=sa+0x60*k;name=B.sstr(d,Q(d,o+8)).decode();v=Q(d,o+0x10);aa=Q(d,v+8);sta=Q(d,v+0x38);siz=Q(d,v+0x30);na,nb=d[v+0x4c],d[v+0x4d];nv=U32(d,v+0x50);p=base+U32(d,v+0x48);st=[];A={}
+        for j in range(nb):st.append(p);p=(p+U32(d,siz+0x10*j)+7)&~7
+        for j in range(na):
+            a=aa+0x10*j;b=d[a+0xe];A[B.sstr(d,Q(d,a)).decode()]=(struct.unpack_from('>H',d,a+8)[0],st[b]+H16(d,a+0xc),U32(d,sta+0x10*b))
+        m=Q(d,o+0x18);L=[]
+        for j in range(5):
+            e=m+56*j
+            if U32(d,e+0x24)!=3 or U32(d,e+0x28)!=1:break
+            L.append((base+U32(d,e+0x20),U32(d,e+0x2c),U32(d,e+0x30)))
+        o_[name]=(A,nv,L)
+    return o_
+def raw(d,s,nv,n):
+    f,o,st=s;return np.lib.stride_tricks.as_strided(np.frombuffer(d,np.uint8,offset=o),(nv,n),(st,1))
+def unpack(x):
+    v=x.copy().view('<u4').ravel();o=np.stack([(v>>(10*k))&1023 for k in range(3)],1).astype(int);o=np.where(o>511,o-1024,o)/511.;return o,v>>30
+def pack(n,w):
+    q=np.round(np.clip(n,-1,1)*511).astype(int)&1023;return (q[:,0]|q[:,1]<<10|q[:,2]<<20|(w.astype(int)<<30)).astype('<u4')
+def vnormals(P,F):
+    n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=np.zeros_like(P)
+    for k in range(3):np.add.at(o,F[:,k],n)
+    return o
+class Edit:
+    def __init__(s,m,path=None):
+        s.b=Body(m,path);s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
+        for i,x in enumerate(b.sl[:b.ns]):s.pal.setdefault(b.name[x],i)
+        s.sh={}
+        for n,P,uv,F,at in B.bfres_shapes(bytes(s.d)):
+            I,W=skinw(at,len(P));s.sh[n]=dict(P=P.copy(),P0=P.copy(),F=F,uv=uv,I=I.copy(),W=W.copy(),drop=np.zeros(len(P),int),done=np.zeros(len(P),bool),bone=np.array(b.name)[b.sl])
+    def pieces(s,n):
+        import scipy.sparse as sp
+        from scipy.sparse.csgraph import connected_components
+        q=s.sh[n];_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);ix=ix.ravel();f=ix[q['F']];k=ix.max()+1
+        l=connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(k,k)))[1];l=l[ix];c=np.bincount(l[q['F'][:,0]],minlength=l.max()+1);r=np.empty(len(c),int);r[np.argsort(-c,kind='stable')]=np.arange(len(c));return r[l]
+    def on(s,n,pat):
+        """share of each vertex on the bones that match"""
+        q=s.sh[n];return (q['W']*np.array([bool(re.search(pat,x)) for x in q['bone']])[q['I']]).sum(1)
+    def weigh(s,n,v,w):
+        """w {bone: weight per vertex}; the four heaviest stay"""
+        q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
+        if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
+        q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
+    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45):
+        """skirt vertices v -> two legs. ymap (heights old, heights new); radius (heights new, radii); span: angles round the leg, 0 = inside front, 180 = outside back... ;
+        flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg"""
+        q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
+        y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius);nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
+        r=r-.007*((nn[:,0]*x+nn[:,2]*(z-zc))<0)   # the lining stays inside
+        a=np.empty(len(v))
+        for sd in(1,-1):
+            k=side==sd;lo,hi=[np.percentile(ang[k&(y<np.median(y))],e) for e in(1,99)];a[k]=np.interp(ang[k],[lo,hi],span)
+        # 0 = towards the front inner seam, 90 = front, 180 = outside, 270 = back, 360 = inner seam again
+        th=np.radians(a);L1,L2,L3=[s.X['Jnt_L_'+e] for e in('Leg1','Leg2','Foot')];cx=np.interp(y1,[L3[1],L2[1],L1[1]],[L3[0],L2[0],L1[0]]);cz=np.interp(y1,[L3[1],L2[1],L1[1]],[L3[2],L2[2],L1[2]])
+        c=-np.cos(th);nx=cx+r*np.where(c<0,c*flat,c);nz=cz+r*np.sin(th);
+        if hang:   # past the outside the cloth falls straight down beside the thigh (backwards in the standing pose)
+            h=np.clip((a-180)/(span[1]-180),0,1)*hang*smooth(y1,crotch[1],crotch[0]-.12);k=a>180;nx=np.where(k,cx+r+out*h/hang,nx);nz=np.where(k,cz-h,nz)
+        N=np.stack([side*nx,y1,nz],1);P[v]=p*(1-t[:,None])+N*t[:,None];P[v,1]=y1
+        up=smooth(y1,.80,.95);dn=smooth(y1,L2[1]+knee,L2[1]-knee)*(1. if shin else 0.);w={'Jnt_C_Hip':up}
+        for sd,e in((1,'L'),(-1,'R')):
+            k=side==sd;w['Jnt_%s_Hip'%e]=k*(1-up)*(1-dn);w['Jnt_%s_Leg2'%e]=k*(1-up)*dn
+        top=y1>crotch[1]+.02   # the waistband keeps its own weights
+        s.weigh(n,v[~top],{a_:np.asarray(b_)[~top] for a_,b_ in w.items()});q['drop'][v]=np.where(t>split,side,0)
+        q['done'][v]=True;return t
+    def swing(s,n,v,pivot,scale,turn,bone='Jnt_C_Hip',lift=0.,bend=0.):
+        """panel v: scaled about the pivot, then turned forward (+) or back (-) by turn degrees; bend: more turn towards the tip"""
+        q=s.sh[n];pv=np.array(pivot);d=(q['P0'][v]-pv)*np.array(scale);k=d[:,1]<0;l=np.where(k,-d[:,1],0);m=max(l.max(),1e-6);a=np.radians(turn+bend*l/m)*smooth(l,0,.04)
+        y,z=d[:,1].copy(),d[:,2].copy();d[:,1]=y*np.cos(a)+z*np.sin(a);d[:,2]=z*np.cos(a)-y*np.sin(a);q['P'][v]=pv+d+[0,lift,0];s.weigh(n,v,{bone:np.ones(len(v))})
+    def follow(s,n,v,src):
+        """an ornament v moves as one with the nearest vertex of the cloth src it sits on"""
+        q=s.sh[n];d=((q['P0'][v][:,None]-q['P0'][src][None])**2).sum(2);i,j=np.unravel_index(d.argmin(),d.shape);j=src[j]
+        q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
+    def hide(s,n,v):
+        q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
+    def save(s,out):
+        d=bytearray(s.d);n_=0
+        for n,q in s.sh.items():
+            v=np.flatnonzero(q['done'])
+            if not len(v):continue
+            A,nv,L=s.S[n];assert A['_p0'][0]==0x518;P=q['P'];F=q['F'];buf=np.frombuffer(d,np.uint8)
+            _,ix=np.unique(np.c_[q['P0'].round(5),P.round(5)],axis=0,return_inverse=True);ix=ix.ravel();D=q['drop'];g=s.keep(q,F)
+            N0,N1=vnormals(q['P0'],F),vnormals(P,F[g])
+            for N in(N0,N1):S_=np.zeros((ix.max()+1,3));np.add.at(S_,ix,N);N[:]=S_[ix];N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
+            for a in('_n0','_t0'):
+                x=raw(d,A[a],nv,4);old,w=unpack(np.ascontiguousarray(x));new=old.copy()
+                ax=np.cross(N0,N1);sn=np.linalg.norm(ax,axis=1);cs=(N0*N1).sum(1);ax/=np.maximum(sn,1e-9)[:,None]
+                r=old*cs[:,None]+np.cross(ax,old)*sn[:,None]+ax*((ax*old).sum(1)*(1-cs))[:,None];new[v]=r[v];new/=np.maximum(np.linalg.norm(new,axis=1,keepdims=True),1e-9)
+                pk=pack(new,w)
+                for i in v:struct.pack_into('<I',d,A[a][1]+A[a][2]*int(i),int(pk[i]))
+            fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2}[fw]
+            W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
+            for i in v:
+                i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+            for off,cnt,first in L:
+                f=np.frombuffer(bytes(d[off:off+2*cnt]),'<u2').reshape(-1,3).copy();x=~s.keep(q,f.astype(int)+first);f[x]=f[x][:,:1];d[off:off+2*cnt]=f.tobytes();n_+=int(x.sum())
+        os.makedirs(os.path.dirname(out),exist_ok=True);open(out,'wb').write(zstandard.ZstdCompressor(level=12).compress(bytes(d)));return n_
+    def keep(s,q,f):
+        D=q['drop'][f];return ~((D==1).any(1)&(D==-1).any(1))&~(D==9).any(1)

@@ -19,9 +19,10 @@ def zras(Q,F,H,Wd,sc,zb):
                 if z>zb[y,x]:zb[y,x]=z
 def rot(yaw,pitch):
     a,p=np.radians(yaw),np.radians(pitch);Ry=np.array([[np.cos(a),0,-np.sin(a)],[0,1,0],[np.sin(a),0,np.cos(a)]]);Rx=np.array([[1,0,0],[0,np.cos(p),-np.sin(p)],[0,np.sin(p),np.cos(p)]]);return Rx@Ry
+CAND=os.environ.get('CAND')   # a candidate model file to measure in place of the pack's
 @functools.lru_cache(6)
 def body(m):
-    b=Body(m);b.prep();return b
+    b=Body(m,CAND if CAND and os.path.basename(CAND).startswith(m+'.') else None);b.prep();return b
 KS=6;H,RES=160,56
 CACHE=os.environ.get('CAPE_CACHE','/tmp/w/geo/')
 @functools.lru_cache(40)
