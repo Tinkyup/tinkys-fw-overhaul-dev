@@ -16508,3 +16508,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 ## Installed: Cleobulus's rider outfit (2026-12-24)
 - Stage riders-c7633c3e (commit 0885dc9e) on riders-6kf5dm5c, manifest sha256 62aae4e788246c037bb75ff9d0277a92b18f3d43c73bb5d34954e7dfb4e3cda8. Live files changed: AssetTable.bin, README.md and CHANGES.md; new: CD_z00.bfres.zst and .matb.zst. No IPS change, so no Set up. Backups: before-update-uf2d3xox in the stage folder; the old project files, manifest and WIP zip in deliver195/native12/riders4-pc-before.
 - All 20 README tests, check_recruits.py and audit_live.py passed (1,779 files, 35 modules, 34,720 records). WIP zip sha256 694134f1a74948d16f82303cdc244457638b37f070d54351c3c2ef6e72b71420. Not tested in game.
+
+## Bonaventure's rider outfit: shorter panels (2026-12-24; owner, with a picture from the game: "bona skirt pokes up too much"; approved on the card "Install Bonaventure's shorter skirt panels that lie on the thighs?": "Approve and install it")
+- Cause: the green over-skirt hung 9 cm below the knee joint but moves with the thigh, so a bent knee lifted its end in front of the belt.
+- CD_042q (recipe CD_042y.py): the over-skirt ends 10 cm above the knee joint (y .62, was .43) and lies closer to the leg. Hidden in the horse or armour: 4.4% (offline cloth model). The table rows do not change.
+- Test: native12/test_rider_outfits.py, 960 cases on both tables. Backup: the stage before it (stage_rider_outfits.py). The new model is not tested in game.
