@@ -16328,3 +16328,8 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The 537 stat total in that battle is right: 80% of the deployed army's average (nine units, about 666 to 675 Str to Res with items and always-on skills, calculated from the save) is 533 to 540.
 - A battle already in progress keeps its six enemies. A sea group made before this change keeps its members.
 - Stage: native12/stage_shipslots.py. No code change. Test: native12/test_part3_mix.py, 4,004 cases, 680 encounter and 680 full map entries. Not tested in game.
+
+## Installed: ship map fix (2026-12-23)
+- Stage shipslots-o_cr564f on speakers-olttjnwy; manifest 722e03df…; changed CHANGES.md, Gmap.bin (7bcf1f88…), Dispos/Tr022E_2.bin (a5330ebf…) and Dispos/Tr022E_4.bin (e6f584ee…). All 35 IPS files are byte-identical to the previous stage's, so no Set up. Backup shipslots-o_cr564f/before-update-b2tp19ov.
+- The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,769 files, 35 IPS modules, 33,774 records. All live files match the manifest. WIP zip replaced (d06d836e…). Not tested in game.
+- This entry is not in the installed CHANGES.md.
