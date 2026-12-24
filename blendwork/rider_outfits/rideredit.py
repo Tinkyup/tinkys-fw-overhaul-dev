@@ -56,24 +56,25 @@ class Edit:
         q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
         q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
-    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None,seam=False):
+    def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None,seam=False,lift=0.):
         """skirt vertices v -> two legs. ymap (heights old, heights new); radius (heights new, radii); span: angles round the leg, 0 = inside front, 180 = outside back... ;
         flat: how far the inside may reach; hang: length that falls beside the thigh, out: how far its hem stands off; split: how far down the seat stays whole (0 waist..1 crotch); shin: weights go on to the lower leg;
         sheet (degrees from the front, heights, lining?): per vertex, the cloth laid out flat, for a skirt with pleats, used in place of its shape;
         slit (side, heights old, its two edges in degrees from the front at those heights, where they meet[, overlap in degrees, 2]): sewn up; with overlap 0 the two edges are flush and their rims flat;
-        flat may be (heights new, values); seam: the inside seam runs exactly along the edge between the two sides, at every height"""
+        flat may be (heights new, values); seam: the inside seam runs exactly along the edge between the two sides, at every height;
+        lift: added to the radius (per vertex, for ornaments on the cloth); slit side 0 = both sides"""
         q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
         if sheet:ang,y=np.array(sheet[0],float),np.array(sheet[1],float)
-        y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius);nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
+        y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius)+lift;nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
         inner=(nn[:,0]*x+nn[:,2]*(z-zc))<0
         if sheet:inner=np.asarray(sheet[2])
         if slit and len(slit)>5:inner&=(nn[:,0]*x+nn[:,2]*(z-zc))<-.3*np.linalg.norm(nn,axis=1)*np.hypot(x,z-zc)
         r=r-.007*inner   # the lining stays inside
         if slit:
-            sd,h,lo,hi,mid=slit[:5];ov=slit[5] if len(slit)>5 else 2;k=side==sd;lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+ov),mid-ov+np.maximum(ang-hi,0)/(180-hi)*(180+ov-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
+            sd,h,lo,hi,mid=slit[:5];ov=slit[5] if len(slit)>5 else 2;k=(side==sd)|(sd==0);lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+ov),mid-ov+np.maximum(ang-hi,0)/(180-hi)*(180+ov-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
             if not ov:   # the rim itself
                 x_=np.degrees(np.arctan2(np.abs(x),z-zc));rim=k&(y<h[-1]-.01)&(np.minimum(np.abs(x_-lo),np.abs(x_-hi))<2.5);ang=np.where(rim,mid,ang);q['rim']=np.zeros(len(P),bool);q['rim'][v[rim]]=True
-                m=np.radians(mid);rr=np.interp(y[rim],*[np.sort(y[rim]),np.hypot(x,z-zc)[rim][np.argsort(y[rim])]]);p[rim,0]=sd*rr*np.sin(m);p[rim,2]=zc+rr*np.cos(m)
+                m=np.radians(mid);rr=np.interp(y[rim],*[np.sort(y[rim]),np.hypot(x,z-zc)[rim][np.argsort(y[rim])]]);p[rim,0]=side[rim]*rr*np.sin(m);p[rim,2]=zc+rr*np.cos(m)
         a=np.empty(len(v))
         for sd in(1,-1):
             k=side==sd;lo,hi=[np.percentile(ang[k&(y<np.median(y))],e) for e in(1,99)];a[k]=np.interp(ang[k],[lo,hi],span)
@@ -105,14 +106,15 @@ class Edit:
         q['P'][v]=q['P0'][v]+q['P'][j]-q['P0'][j];q['W'][v]=q['W'][j];q['I'][v]=q['I'][j];q['done'][v]=True
     def hide(s,n,v):
         q=s.sh[n];q['drop'][v]=9;q['done'][v]=True
-    def tuck(s,n,v,over,gap=.012,low=.45,reach=.09):
+    def tuck(s,n,v,over,gap=.012,low=.45,reach=.09,cover=None):
         """cloth v stays under the cloth over where that lies on it: at least gap inside it, and with the weights it has there, so that no pose
-        brings v through. Looks along rays from the leg's axis; only above the height low and where v is at most reach outside over"""
-        q=s.sh[n];P=q['P'];L1,L2=[s.X['Jnt_L_'+e] for e in('Leg1','Leg2')]
+        brings v through. Looks along rays from the leg's axis; only above the height low and where v is at most reach outside over;
+        cover: the shape over belongs to, when it is another one"""
+        q=s.sh[n];P=q['P'];c_=s.sh[cover or n];Pc=c_['P'];L1,L2=[s.X['Jnt_L_'+e] for e in('Leg1','Leg2')]
         def polar(p,sd):
             cx,cz=[np.interp(p[:,1],[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)];x=p[:,0]*sd-cx;z=p[:,2]-cz;return np.hypot(x,z),np.degrees(np.arctan2(x,z))%360
-        f=q['F'][np.isin(q['F'],over).all(1)&s.keep(q,q['F'])];u=np.stack(np.meshgrid(*[np.arange(13)/12]*2),-1).reshape(-1,2);u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
-        S_=np.einsum('ij,fjk->fik',u,P[f]).reshape(-1,3);near=f[:,None,:].repeat(len(u),1).reshape(-1,3)[np.arange(len(S_)),np.tile(u.argmax(1),len(f))];n_=0
+        f=c_['F'][np.isin(c_['F'],over).all(1)&s.keep(c_,c_['F'])];u=np.stack(np.meshgrid(*[np.arange(13)/12]*2),-1).reshape(-1,2);u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
+        S_=np.einsum('ij,fjk->fik',u,Pc[f]).reshape(-1,3);near=f[:,None,:].repeat(len(u),1).reshape(-1,3)[np.arange(len(S_)),np.tile(u.argmax(1),len(f))];n_=0
         for sd in(1,-1):
             k=S_[:,0]*sd>-.01;R,A=polar(S_[k],sd);j=near[k];iy=(S_[k,1]*100).round().astype(int);ia=(A/5).astype(int)%72;G=np.full((160,72),9.);G[:]=9;J=np.zeros((160,72),int)
             o=np.argsort(-R);G[iy[o],ia[o]]=R[o];J[iy[o],ia[o]]=j[o]
@@ -120,7 +122,7 @@ class Edit:
             C=np.stack([G[wy+dy,(wa+da)%72] for dy in(-1,0,1) for da in(-1,0,1)],1);b=C.argmin(1);m=C.min(1)-gap;h=(G[wy,wa]<9)&(r>m-.004)&(r<m+reach)
             w,r,m,b,wy,wa=[x[h] for x in(w,r,m,b,wy,wa)];jj=J[wy+b//3-1,(wa+b%3-1)%72];m=np.minimum(np.maximum(m,.03),r)
             cx,cz=[np.interp(P[w,1],[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)];g=m/np.maximum(r,1e-6);P[w,0]=sd*(cx+(P[w,0]*sd-cx)*g);P[w,2]=cz+(P[w,2]-cz)*g
-            q['W'][w]=q['W'][jj];q['I'][w]=q['I'][jj];q['done'][w]=True;n_+=len(w)
+            q['W'][w]=c_['W'][jj];q['I'][w]=c_['I'][jj];q['done'][w]=True;n_+=len(w)
         return n_
     def shadow(s,n):
         """the shadow mesh goes with the nearest vertex of shape n"""
