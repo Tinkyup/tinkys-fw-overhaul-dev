@@ -74,7 +74,7 @@ def audit():
             if '/romfs/' in n or n.endswith('.ips'):continue
             assert rel in ('README.md','CHANGES.md') or rel.startswith('Licenses/')
             files[rel]=z.read(n)
-    files['README.md']=(root/'native12/README.md').read_bytes()+b'\n\n## Original 131072 documentation for reference\n\n'+files['README.md']
+    files['README.md']=(root/'native12/README.md').read_bytes()+b'\n\n## Original 131072 documentation for reference\n\n'+(root/'out143'/title/'README.md').read_bytes()
     files['CHANGES.md']=(root/'out143'/title/'CHANGES.md').read_bytes()
     assert len(files)==len(set(s.lower() for s in files))
     return files

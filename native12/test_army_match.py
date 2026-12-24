@@ -6,7 +6,7 @@ same rule, on the map and in a command battle, and nobody else's Charm changed.
 Real code: the phase start hook, the army average, the match of each unit; persons are the stage's own Person.bin rows. Mocked:
 the Elite Enemies gate, the stat getter, the growth rates, the unit lookup of a command battle."""
 from common import *
-import numpy as np
+import json,numpy as np
 sys.path[:0]=[str(root/'p1rec'),str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packages')]
 from unicorn import *
 from unicorn.arm64_const import *
