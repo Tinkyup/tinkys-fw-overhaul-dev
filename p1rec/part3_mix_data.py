@@ -8,15 +8,19 @@ unless its force has 強制BMAP (0x88ae00). The base game lists one Part 3 force
 FORCES: new 勢力 rows 冥界合戦_* at the end of the table, with 強制BMAP 1 and no メンバー_ショートバトル: Underworld units the game
 already has and the Awakened of part3_awakened_data.py (run that first), ten each like the pack's other groups, name MID_Clan_Hell. Copied from 冥界猟兵団, so 撃破救世 10 as well.
 SPOTS: every spot with a 敵勢力_3部 list gets four encounter forces (its own first, then others the base game already uses
-as Part 3 encounters) and four of the new ones, no flyers in caves (first version, V1: three and three). A duplicate entry (中スポット066) is dropped.
+as Part 3 encounters) and four of the new ones, no flyers in caves (first version: three and three). A duplicate entry (中スポット066) is dropped.
 Large units (giant, golem, dragon zombie, sandworm, bear, roc): one per new force, and only in regions where the base
 game already has that kind in a full map battle (敵勢力 or 刃鳴り勢力). Giant, sandworm, bear and roc encounters stay in
 regions that already have them. Ship decks get no sea beasts (the base game has none there in Part 1).
+FLYING DECKS (third version): on the ship maps EC_船上_2 and EC_船上_4 the enemies start over open sea (TID_海, closed to every
+移動タイプ but flyers and sea beasts), and the base game sends only flyers there. Those spots get flyers and sea beasts only:
+no 冥界合戦_海賊団, and for encounters, which can join a full map battle, the two new forces in JOIN. The base game's own
+冥界ルフ団 stays first where it was, wolves included. 冥界合戦_海上飛行団 has no ostrich riders (移動タイプ 7) any more.
 SWITCH: padding byte +0x52 of the スポット row = the base game's entry count (they stay first in the list);
 native12/part3_mix.py clamps to it while Original Difficulty is on.
 
 argv: [romfs folder] [--backup folder]. Always built from the backup: a table of this version is only checked, one
-of the first version is replaced."""
+of an earlier version is replaced."""
 import sys,struct,shutil,hashlib
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -28,7 +32,8 @@ from dump import key,cell
 COUNT=0x52   # スポット row padding
 BASE=0x21    # 勢力 row padding, pack_switch_gmap_data.py
 PRE='冥界合戦_'
-V1='5947b3554fb436c0cd8dfd78a2ab1df99dabcbfc9f3c0ed5ed2f2bd4b16fadea'   # sha256 of the first version's table, installed 2026-12-23
+EARLIER=('5947b3554fb436c0cd8dfd78a2ab1df99dabcbfc9f3c0ed5ed2f2bd4b16fadea',   # sha256 of the tables of the first and second
+         '9ea0893f18bc62fa5bbe9bf6631dff39e8a72480ba48c91b5cde34b5f4fb7241')   # version, installed 2026-12-23
 def H(kinds):   # human or skeleton: 'f' = female
     return ['PID_EN_'+('女' if k[0]=='f' else '')+('FW_' if '覚者' in k else '')+'冥界'+k.lstrip('f') for k in kinds.split()]
 def B(kinds):return ['PID_EN_第3部_冥界'+k for k in kinds.split()]
@@ -60,9 +65,15 @@ FORCES={ # name: (members, 船禁止, 増員1, 増員2)
  '海獣団':(B('海獣3 海獣2 海獣2 海獣1 海獣2 海獣1 海獣2 海獣2 海獣1 海獣1'),1,None,MUMMY),
  '海賊団':(H('斧盗賊3 f剣盗賊2 弓盗賊2 斧盗賊2 f弓盗賊1 剣盗賊1 f斧盗賊2 弓盗賊2 剣盗賊1 f斧盗賊1'),0,None,None),
  '海賊投擲団':(H('手斧盗賊3 f剣士2 手槍兵士2 f弓盗賊2 剣士1 f手斧盗賊1 手斧盗賊2 f手槍兵士2 弓盗賊1 剣士1'),0,None,None),
- '海上飛行団':(H('飛行兵3 f飛行兵3 飛行兵2 f槍飛駝兵2 剣飛駝兵1 f飛行兵1 飛行兵2 f飛行兵2 斧飛駝兵2 f剣飛駝兵1'),0,None,None),
+ '海上飛行団':(H('飛行兵3 f飛行兵3 飛行兵2 f飛行兵3 飛行兵1 f飛行兵3 飛行兵2 飛行兵2 飛行兵1 飛行兵1'),0,None,None),
  '海鳥団':(B('サンドヴィーグル3 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1'),1,None,MUMMY),
- '海巨鳥団':(B('巨鳥ルフ3 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1'),1,None,MUMMY)}
+ '海巨鳥団':(B('巨鳥ルフ3 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1'),1,None,MUMMY),
+ '海魔鳥団':(H('飛行兵3')+B('サンドヴィーグル2')+H('f飛行兵3')+B('サンドヴィーグル2')+H('飛行兵1')+B('サンドヴィーグル1')+H('飛行兵2')+B('サンドヴィーグル2')+H('飛行兵1')+B('サンドヴィーグル1'),1,None,MUMMY)}
+def G(kinds):return ['PID_GM_%s_標準_冥界'%k for k in kinds.split()]
+JOIN={ # encounter forces for the flying decks, name: (copied from, members, メンバー_ショートバトル)
+ '冥界海鳥獣団':('冥界海獣団',B('海獣3 サンドヴィーグル2 海獣2 サンドヴィーグル2 海獣1 サンドヴィーグル1 海獣2 サンドヴィーグル2 海獣1 サンドヴィーグル1'),G('海獣 サンドヴィーグル 海獣 サンドヴィーグル 海獣')),
+ '冥界海巨鳥団':('冥界ルフ団',B('巨鳥ルフ3 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル2 サンドヴィーグル2 サンドヴィーグル1 サンドヴィーグル1'),G('巨鳥ルフ サンドヴィーグル サンドヴィーグル サンドヴィーグル サンドヴィーグル'))}
+DECKS=('EC_船上_2','EC_船上_4')
 REGIONS={ # region: (new full map forces, encounter forces to add)
  'R_アマルテア':('盗賊団 飛駝団 格闘団 狼団 兵士団 飛行団 骸骨団 覚者団 剣僧団 昆虫団','兵 ワラジムシ 剣士 スケルトン歩兵 猟兵 オオカミ 投げ 弓兵 格闘兵 僧兵 斧兵'),
  'R_メリアス':('重装団 飛行団 猛獣団 格闘団 盗賊団 飛駝団 ゴーレム団 覚者団 骸骨騎馬団 剣僧団 骸骨団','重装 スケルトン歩兵 炎魔法 オオカミ 格闘兵 アトラスベア 斧兵 雷魔法 兵'),
@@ -121,8 +132,9 @@ def plan(V):
         region=V.get('スポット',o,'地域');field=V.get('スポット',o,'戦場名');n=turn[region]=turn.get(region,-1)+1
         if region in SEA:
             deck='船上' in field
-            full=['海賊団','海鳥団','海上飛行団']+(['海巨鳥団'] if deck and region=='R_リル海' else ['海賊投擲団'] if deck or '砦跡' in field else ['海獣団'])
+            full=['海賊団','海鳥団','海上飛行団']+(['海賊投擲団'] if deck or '砦跡' in field else ['海獣団'])
             more=SEA[region].split();step=1
+            if field in DECKS:full=['海魔鳥団','海鳥団','海上飛行団','海巨鳥団'];more='海獣 サンドヴィーグル 海鳥獣 海巨鳥'.split()
         else:
             a,b=REGIONS[region];pool=a.split();more=b.split();step=3
             if '洞窟' in field:pool=[f for f in pool if f not in FLY]
@@ -146,6 +158,9 @@ def build(raw,V):
         d[o+F['強制BMAP'][-1]]=1;d[o+F['船禁止'][-1]]=ship;d[o+BASE]=6
         T.strings(o+F['メンバー'][-1],members,16);T.strings(o+F['メンバー_ショートバトル'][-1],[],16)
         for f,v in (('増員1',a1),('増員2',a2)):T.K.set_ptr(o+F[f][-1],('s',v) if v else None)
+    for name,(src,members,short) in JOIN.items():
+        T.clone('勢力',src,name);o=T.rows('勢力')[name];assert len(members)==10 and len(short)==5
+        T.strings(o+F['メンバー'][-1],members,16);T.strings(o+F['メンバー_ショートバトル'][-1],short,16)
     sp=T.rows('スポット')
     for k,(own,add,full) in plan(V).items():
         o=sp[k];assert T.get('スポット',o,'敵勢力_3部')==V.get('スポット',V.rows_[k],'敵勢力_3部')
@@ -157,7 +172,7 @@ def verify(raw,old,V,romfs):
     person=Table((romfs/'GameData/Person.bin').read_bytes());pp=person.rows('個人')
     for s in O.i:
         a,b=O.i[s],N.i[s];names=[f for f in O.fields(s)]
-        ra=O.S.types[a['type']]['rs'];assert ra==N.S.types[b['type']]['rs'] and b['count']==a['count']+(len(FORCES) if s=='勢力' else 0),s
+        ra=O.S.types[a['type']]['rs'];assert ra==N.S.types[b['type']]['rs'] and b['count']==a['count']+(len(FORCES)+len(JOIN) if s=='勢力' else 0),s
         for r in range(a['count']):
             x,y=a['rows']+ra*r,b['rows']+ra*r
             cx,cy=O.S.row_canon(a,x),N.S.row_canon(b,y);k=key(O.K,x)
@@ -173,6 +188,10 @@ def verify(raw,old,V,romfs):
     for f,(members,ship,_,_) in FORCES.items():
         o=fo[PRE+f];assert N.get('勢力',o,'メンバー')==members and not N.get('勢力',o,'メンバー_ショートバトル') and N.get('勢力',o,'船禁止')==ship
         assert all(m in pp for m in members),(f,[m for m in members if m not in pp])
+    for f,(src,members,short) in JOIN.items():
+        a,b=O.rows('勢力')[src],fo[f];new={'メンバー':members,'メンバー_ショートバトル':short}
+        assert {n:N.get('勢力',b,n) for n in N.fields('勢力')}=={n:O.get('勢力',a,n) for n in O.fields('勢力')}|new and all(m in pp for m in members+short),f
+        assert N.K.data[b+BASE]==O.K.data[a+BASE]
     for k,(own,add,_) in P.items():
         for f in own+add:assert N.get('勢力',fo[f],'メンバー_ショートバトル') and N.get('勢力',fo[f],'種類')==1
     # large kinds only where the base game already fights them
@@ -203,8 +222,8 @@ def main(argv):
     old=backup.read_bytes() if done else raw
     now=build(old,V);P=verify(now,old,V,romfs)
     if done and now!=raw:
-        assert hashlib.sha256(raw).hexdigest()==V1,'not a table this script wrote'
-        path.write_bytes(now);print('First version replaced')
+        assert hashlib.sha256(raw).hexdigest() in EARLIER,'not a table this script wrote'
+        path.write_bytes(now);print('Earlier version replaced')
     elif done:
         print('Already applied, checked against',backup)
     else:
