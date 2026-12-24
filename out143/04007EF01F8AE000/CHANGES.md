@@ -16492,3 +16492,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Hidden in the horse or armour: 14.1% before, 5.2% after (offline cloth model).
 - native12/rider_outfits.py: row [AID_ダンテ, own outfit, horse class mounted or dismounted, !FWT3, not hub / dungeon / scene / theatre] -> CD_z31. The outfit button is not touched.
 - No cape, so mount_capes_table.py does not name it and no code changes. Test: native12/test_rider_outfits.py, 720 cases on a table without the rows and on one with the first Bonaventure row. Backup: the stage before it (stage_rider_outfits.py). Not tested in game.
+
+## Installed: Dante's rider outfit (2026-12-24)
+- Stage riders-6kf5dm5c (commit 400549eb) on riders-qdo75bd9, manifest sha256 41aece1759284830d870780401e1280f592d7889f1ed4903c89fe884af4c173e. Live files changed: AssetTable.bin, README.md and CHANGES.md; new: CD_z31.bfres.zst and .matb.zst. No IPS change, so no Set up. Backups: before-update-etz29u4w in the stage folder; the old project files, manifest and WIP zip in deliver195/native12/riders3-pc-before.
+- All 20 README tests, check_recruits.py and audit_live.py passed (1,777 files, 35 modules, 34,720 records). WIP zip sha256 0000c80831e4c29d99359ab3c5a7b8d4d14c05cb8b275b2b3b13a997d39eed61. Not tested in game.
