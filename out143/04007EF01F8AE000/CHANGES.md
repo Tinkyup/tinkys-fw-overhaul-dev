@@ -16348,10 +16348,18 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Twelve chat lines per language that the mod removes were back as blank pages: LG_3_M03 (_003), M04 (_003, _004), M05 (_003, _004), M06 (_003), for Cle and Mys. Removed again
 - Ten skill names in Skill.msbt had the help text's text style (33 instead of 25). Roster, ScoutInfo and Skill lines also get one small attribute (byte 69, meaning unknown) back
 - The merge scripts (native12/resources.py, tables12.py) keep all of this in the next port. The live stage is repaired by native12/stage_portfix.py
-- Found, not changed: Charger gives Prt+10 in battle while the help text says +15. The game's Skill_P0.bin row replaces the mod's row, on 131072 too. Four hub reactions (Anna, Aurora, Jurah, Smyrnos) use the game's own expression, not the mod's
+- Charger's +15 was overridden as well: see the next section. Found, not changed: four hub reactions (Anna, Aurora, Jurah, Smyrnos) use the game's own expression, not the mod's
 - No code change. Not tested in game.
 
 ## Charger gives Prt+15 in battle (2026-12-23; owner picked "Yes, make it +15 in battle")
 - The mastery buff list set +15 in Skill.bin, but the game's own Skill_P0.bin has a row with the same key and replaces it, on 131072 too. Units got +10 while the help text said +15
 - native12/charger.py: Skill_P0.bin is now shipped, the game's file with only that row's two +10 values changed to +15 (SID_[e]突撃体勢[効果]). Everyone with Charger gets it, enemies included. stage.py runs it in a new port; the live stage gets it from native12/stage_charger.py
 - No code change. Not tested in game.
+
+## Installed: port audit fixes and Charger (2026-12-23)
+- Stage charger-mdi2i0zn on portfix-k7sflqcp on shipslots-o_cr564f; manifest cdaef42e…; 34 files changed: CHANGES.md, README.md, AssetTable_P0.bin and Skill_P0.bin (both new), LG_3_M03 to M06, Roster and ScoutInfo in USen, EUen and CNzh, Skill.msbt in all 12 languages. All 35 IPS files are byte-identical to the previous stage's, so no Set up
+- The 15 tests in native12/README.md passed on the stage; check_recruits passed; audit_live 1,771 files, 35 IPS modules, 33,774 records. WIP zip replaced (d6abfe93…). Not tested in game
+- Backup: deliver195/native12/charger-mdi2i0zn/before-update-d_4hje7m. A rollback also has to remove the two new _P0.bin files from the mods folder
+- Also checked: the AF_012D face rows were not lost (rows 2221 and 2230 moved to 2228 and 2237). CD_192a/b/c/d/g and CD_193a/b/g have the 1.2 vertices, indices, bones and material names; only textures and Mat_Dress differ, as intended
+- The speaker fix above was installed first, as stage speakers-olttjnwy (manifest 56c77a90…).
+- This entry is not in the installed CHANGES.md.
