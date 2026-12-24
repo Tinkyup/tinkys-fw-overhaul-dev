@@ -62,7 +62,8 @@ class Edit:
         slit (side, heights old, its two edges in degrees from the front at those heights, where they meet): sewn up"""
         q=s.sh[n];P=q['P'];p=P[v].copy();x,y,z=p.T;zc=(z.min()+z.max())/2 if zc is None else zc;side=np.where(x>=0,1,-1);ang=np.degrees(np.arctan2(np.abs(x),(z-zc)))
         y1=np.where(y>ymap[0][-1],y-ymap[0][-1]+ymap[1][-1],np.interp(y,*ymap));t=smooth(y1,crotch[1],crotch[0]);r=np.interp(y1,*radius);nn=vnormals(q['P0'],q['F']);_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);nn=nn[v]
-        r=r-.007*((nn[:,0]*x+nn[:,2]*(z-zc))<0)   # the lining stays inside
+        inner=(nn[:,0]*x+nn[:,2]*(z-zc))<0
+        r=r-.007*inner   # the lining stays inside
         if slit:
             sd,h,lo,hi,mid=slit;k=side==sd;lo,hi=np.interp(y,h,lo),np.interp(y,h,hi);u=np.where(ang<(lo+hi)/2,np.minimum(ang/lo,1)*(mid+2),mid-2+np.maximum(ang-hi,0)/(180-hi)*(182-mid));ang=np.where(k&(y<h[-1]-.01),u,ang)
         a=np.empty(len(v))
