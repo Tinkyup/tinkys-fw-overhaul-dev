@@ -16377,3 +16377,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Mounted medal units and monsters / dragons still have none, and cannot: when a unit is made the game drops the row's battalion unless the class is 配備 1 (0x6d3d8c in 1.2). The base game has such rows too (Bonaparte, Lindo); they do nothing while the class is mounted.
 - Stage: native12/stage_charm.py. Test: native12/test_army_match.py, now 109 cases on the assembled code, with the Charm cases failing on the code without this change; every Dispos row compared with its backup. Set up needed. Not tested in game.
 - native12/package.py: the packed README.md now takes the pack part from out143 like CHANGES.md; it came from the older source ZIP, so README lines changed since then (this one, the 90%) did not reach the pack.
+
+## Installed: Charm match, battalions for medal units, monsters at 90% (2026-12-24)
+- Stage charm-ptrz5nrm on charger-mdi2i0zn; manifest 1824f395…; 33 files changed: 30 Dispos files, the Mods IPS (two words changed, 199 added), README.md, CHANGES.md. WIP zip c15a91a4….
+- The 16 tests in native12/README.md passed on the stage; Set up ran without errors; check_recruits passed; audit_live 1,771 files, 35 IPS modules, 33,973 records.
+- Backup: deliver195/native12/charm-ptrz5nrm/before-update-qf0zifw1.
+- The installed CHANGES.md is the PC's copy: it lacks 85 lines of this one and has 7 that are not here (a heading about the title demo among them). Not merged yet.
