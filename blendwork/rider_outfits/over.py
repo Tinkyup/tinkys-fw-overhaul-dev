@@ -55,12 +55,15 @@ def surface(e,sel,top=1.02,slope=.34):
     return o
 def look(G,y,u):
     i=np.clip(y*100,0,len(ROWS)-1.001);j=np.clip(u,0,1)*71.999;a=i.astype(int);b=j.astype(int);p=(i-a)[...,None];q=(j-b)[...,None];return G[a,b]*(1-p)*(1-q)+G[a+1,b]*p*(1-q)+G[a,b+1]*(1-p)*q+G[a+1,b+1]*p*q
-def girth(e,S,y0,y1,reach):
-    """{side: radius of what lies outermost between two heights, for 73 places round}: the trim ring lies on it and does not span the hollow of the lap like a string"""
+def girth(e,S,y0,y1,reach,past=()):
+    """{side: radius of what lies outermost between two heights, for 73 places round}: the trim ring lies on it and does not span the hollow of the lap like a string. past: (shape, pieces)
+    that hang free outside and do not count, a hip cage for one"""
     Q=[]
     for n,q in e.sh.items():
         if 'hadow' in n or 'Mant' in n:continue
-        f=np.concatenate([e.faces(n,0)[e.kept(n,0)],np.array(q.get('add',{}).get(0,[]),int).reshape(-1,3)]);y=q['P'][f][...,1];f=f[(y.min(1)<y1)&(y.max(1)>y0)];Q.append(np.einsum('ij,fjk->fik',BARY,q['P'][f]).reshape(-1,3))
+        f=np.concatenate([e.faces(n,0)[e.kept(n,0)],np.array(q.get('add',{}).get(0,[]),int).reshape(-1,3)]);y=q['P'][f][...,1];g=np.ones(len(f),bool)
+        for m,k in past:g&=~np.isin(e.pieces(n)[f[:,0]],k) if m in n else True
+        f=f[g&(y.min(1)<y1)&(y.max(1)>y0)];Q.append(np.einsum('ij,fjk->fik',BARY,q['P'][f]).reshape(-1,3))
     Q=np.concatenate(Q);Q=Q[(Q[:,1]>y0)&(Q[:,1]<y1)];o={}
     for sd,(G,_,T) in S.items():
         r=int(round(e.grid[2]*100));z0=T[r,0,1];an=np.arctan2(G[r,:,0],G[r,:,2]-z0);g=np.hypot(G[r,:,0],G[r,:,2]-z0);k=Q[:,0]*sd>-.004;a=np.arctan2(np.abs(Q[k,0]),Q[k,2]-z0);d=np.hypot(Q[k,0],Q[k,2]-z0);R=np.full(73,np.nan)
@@ -153,7 +156,7 @@ def over(e,sel,items,knee=.07):
     top=max(p[1] for it in items for p in blocks(it,1)[1]);S=e.outside=surface(e,sel,min(top,1.05));press(e,sel,S,items);mat=e.skin.mat;own=e.own;X=e.X;don=[m for m in e.sh if m.endswith('__'+mat) and 'hadow' not in m and '_i0' in e.S[m][0] and e.S[m][0]['_i0'][0]!=0x302 and e.S[m][0].get('_w0',(0,))[0] in(0x519,0x518,0x517)]
     for l in range(max(len(e.S[m][2]) for m in don)):
         for it,sd in expand(sorted(items,key=lambda x:'seam' in x)):
-            if 'seam' in it and 'girth' not in it:y1,y0=it['y'];h=(y0+y1)/2;it['girth']=[girth(e,S,a_,b_,it.get('reach',.022)) for a_,b_ in((h,y1),(y0,h))]
+            if 'seam' in it and 'girth' not in it:y1,y0=it['y'];h=(y0+y1)/2;it['girth']=[girth(e,S,a_,b_,it.get('reach',.022),it.get('past',())) for a_,b_ in((h,y1),(y0,h))]
             P,N,UV,F=make(e,S,it,sd,COARSE[min(l,4)]);best=None
             for n in don:
                 L=e.S[n][2];q=e.sh[n]
