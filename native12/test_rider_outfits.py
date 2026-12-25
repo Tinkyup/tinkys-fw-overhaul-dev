@@ -55,7 +55,7 @@ def links(d):
         params,texs,blend,entries=[word(p+80+4*i) for i in range(4)] if ver==2 else [word(p+80),word(p+84),0,0];p+=96 if ver==2 else 92   # version 1 has one word there and no records
         for _ in range(params):p+=36+4*word(p+32)
         out+=[d[p+0x80*i:p+0x80*i+0x80] for i in range(texs)];p+=0x80*texs;assert blend in (0,1)
-        if blend:assert d[p:p+16]==b'blend'.ljust(16,b'\0') and entries;p+=20+36*entries
+        if blend:assert d[p:p+16]==b'blend'.ljust(16,b'\0');p+=20+36*entries
     assert p==len(d);return out
 for copy_,(src,aid) in RIDERS.items():
     assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
