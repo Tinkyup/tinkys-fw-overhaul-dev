@@ -107,6 +107,11 @@ _k('x06',stay={'Dress':[1]},gone={'Keep':[0]})
 KEEP['CD_006'].pop('auto');KEEP['CD_006']['band']={'Dress':{0:(.08,0)}}
 _k('100',band={'Dress':{1:(.02,.84)}})
 _k('x07',own=True)
+_k('010',gone={'Dress':[87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228]})   # the long bead chains
+_k('052',flatuv={'Dress':{4:.46}})
+_k('004',ride={'flare':([0,.75],[.015,0]),'wide':0.})   # room for the scabbard
+_k('002',paint=_p('CD_002',0))
+_k('107',gone={'Dress':[8,9]})
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
@@ -255,6 +260,12 @@ def build(m,out,**o):
         for a in('P','W','I','uv'):q[a][h]=x[a][h]
         q['drop'][h]=0;q['done'][h]=False;q['done'][x['c']]=True;q['uvs']=np.union1d(np.setdiff1d(q.get('uvs',np.zeros(0,int)),h),x['c']).astype(int)
         if o.get('hem') and len(x['c']):border(e,n,x['c'],o['hem'])
+    for a_,x_ in o.get('flatuv',{}).items():   # the shade under the skirt is painted on the trousers: above this height they take their picture from there
+        for n in st:
+            if n in e.named(a_):
+                q=e.sh[n];pc=e.pieces(n);y=q['P0'][:,1]
+                for i_,y0 in x_.items():
+                    k=np.flatnonzero((pc[:len(y)]==i_));a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
     if o.get('fit',True) and not own:fit(e,s)
     print(m,getattr(e,'lay',None));return finish(e,out)
 def go(a):
