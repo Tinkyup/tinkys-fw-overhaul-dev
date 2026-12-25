@@ -12,6 +12,7 @@ over(e, sel, items) after ride(); an item is a dict:
  small   ornaments up to this size go where the piece swallows half of them (chains: larger)
  press   False: the cloth under it stays as it is
  flat    the picture keeps its form where the lower edge is pointed
+ seam    (above, below): a ring of trim along the line where the cloth ends, instead of y (which then only serves to count)
  wave    (folds, depth): folds that grow towards the lower edge"""
 from rideredit import *
 from scipy.ndimage import gaussian_filter1d,maximum_filter
@@ -101,7 +102,9 @@ def make(e,S,it,sd,k):
     def at(s,t,d=0.):
         a=np.interp(s,*zip(*top));b=np.interp(s,*zip(*bot));y=a+(b-a)*t;c=(u0+u1)/2;u=c+(u0+(u1-u0)*s-c)*(1-nr*(1-t));r=off[0]+(off[1]-off[0])*t-d
         if it.get('wave'):r=r+it['wave'][1]*t*(1+np.cos(2*np.pi*it['wave'][0]*s))/2
-        m=look(M,y,u);m=m/np.maximum(np.linalg.norm(m,axis=-1,keepdims=True),1e-9);p=look(G,y,u)+m*r[...,None];w=look(T,y,u);g=np.maximum((w[...,0]+.012*smooth(y,.80,.90)+.002-d)/np.maximum(np.hypot(p[...,0],p[...,2]-w[...,1]),1e-3),1);p[...,0]*=g;p[...,2]=w[...,1]+(p[...,2]-w[...,1])*g   # a piece that starts under the cloth stays outside of the trousers
+        m=look(M,y,u);m=m/np.maximum(np.linalg.norm(m,axis=-1,keepdims=True),1e-9);p=look(G,y,u)+m*r[...,None]
+        if 'seam' in it:c_=y*0+bot[0][1]+it['seam'][1];m=look(M,c_,u)*[1,0,1];p=look(G,c_,u)+m*r[...,None];p[...,1]=y;return p,m   # a ring is as wide above as below
+        w=look(T,y,u);g=np.maximum((w[...,0]+.012*smooth(y,.80,.90)+.002-d)/np.maximum(np.hypot(p[...,0],p[...,2]-w[...,1]),1e-3),1);p[...,0]*=g;p[...,2]=w[...,1]+(p[...,2]-w[...,1])*g   # a piece that starts under the cloth stays outside of the trousers
         p[...,0]=np.maximum(p[...,0],0) if u0<=.001 or u1>=.999 else p[...,0];return p,m
     for s,t,pic,fl in L:
         T_,S_=np.meshgrid(t,s,indexing='ij');p,m=at(S_,T_);e_=1e-3
@@ -131,6 +134,7 @@ def need(items):
     for k in COARSE:x=[make(None,{1:(ix,m,t),-1:(ix,m,t)},it,sd,k) for it,sd in expand(items)];o.append((sum(len(a[0]) for a in x)+4,sum(len(a[3]) for a in x)+4))
     return o
 def over(e,sel,items,knee=.07):
+    c_=e.grid[2];items=[dict(it,y=(c_+it['seam'][0],c_-it['seam'][1])) if 'seam' in it else it for it in items]
     top=max(p[1] for it in items for p in blocks(it,1)[1]);S=e.outside=surface(e,sel,min(top,1.05));press(e,sel,S,items);mat=e.skin.mat;own=e.own;X=e.X;don=[m for m in e.sh if m.endswith('__'+mat) and 'hadow' not in m and '_i0' in e.S[m][0] and e.S[m][0]['_i0'][0]!=0x302 and e.S[m][0].get('_w0',(0,))[0] in(0x519,0x518,0x517)]
     for l in range(max(len(e.S[m][2]) for m in don)):
         for it,sd in expand(items):

@@ -350,7 +350,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
             _,nv,L=e.S[m];f=lf[l];nz=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2]);f=f[nz];k=e.kept(m,l)[nz];use=np.zeros(nv,bool);use[f[k]]=True;end=L[l+1][2] if l+1<len(L) else nv;free=np.arange(L[l][2],end);free=free[~use[free]];room=len(lf[l])-int(k.sum())
             cand.append((min(room,2*len(free)),m,free,room))
         cand.sort(key=lambda x:-x[0]);
-        if getattr(e,'spare',None):sv,sf=e.spare[min(l,4)];c_=cand[0];cand[0]=(max(c_[0]-max(2*sv,sf),0),c_[1],c_[2][:max(len(c_[2])-sv,0)],c_[3]-sf);cand.sort(key=lambda x:-x[0])   # room for what is laid over them (over.py)
+        if getattr(e,'spare',None) and (l<3 or len(cand[0][2])-e.spare[min(l,4)][0]>=160):sv,sf=e.spare[min(l,4)];c_=cand[0];cand[0]=(max(c_[0]-max(2*sv,sf),0),c_[1],c_[2][:max(len(c_[2])-sv,0)],c_[3]-sf);cand.sort(key=lambda x:-x[0])   # room for what is laid over them (over.py); far away the trousers come first
         _,n,free,room=cand[0];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0])
         if sk:   # with the skirt's own pattern (skin.py)
             sk.hip=((crotch[0]-y0)/(top-y0),(min(crotch[1],top)-y0)/(top-y0)) if (cutat or 1)>.90 else (2,3)

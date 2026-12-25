@@ -257,8 +257,14 @@ def middle(n,k,x):
         for m in e.sh:
             if n in m and 'hadow' not in m:e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(np.abs(e.sh[m]['P0'][:,0])<x)&(e.sh[m]['P0'][:,1]<.95)))
     return f
-FIRST={'CD_050':steps(hide('Dress',[21]),middle('Dress',[4,5],.17)),'CD_047y':drop('Dress',[35,36]),'CD_x07':hide('Dress',[95,96,*range(97,103),*range(113,121)]),'CD_093':hide('Dress',[2,37,39,40,44,58]),
-'CD_002x':hide('CD_002x_',[28,30,*range(43,63)])}   # leftovers that hung on the cloth that went
+def below(n,k,h):
+    """a step: what of the pieces k lies below the height h goes"""
+    def f(e,s):
+        for m in e.sh:
+            if n in m and 'hadow' not in m:e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(e.sh[m]['P0'][:,1]<h)))
+    return f
+FIRST={'CD_050':steps(hide('Dress',[21]),middle('Dress',[4,5],.17)),'CD_047y':drop('Dress',[35,36]),'CD_030':steps(hide('Dress',[42]),off('Dress',[3],.80)),'CD_x07':hide('Dress',[5,19,95,96,*range(97,103),*range(113,121)]),'CD_093':hide('Dress',[2,37,39,40,44,58]),
+'CD_002x':steps(hide('CD_002x_',[28,30,*range(43,63),74,83,84,85]),below('CD_002x_',[0],.95))}   # leftovers that hung on the cloth that went
 def build(m,out):
     p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m)
     s=pick(e,**(p or {}))
