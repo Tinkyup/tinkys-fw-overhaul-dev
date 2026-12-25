@@ -8,7 +8,17 @@ import shutil
 from stage_encelite import stage
 from rider_outfits import *
 def same(a,b):
-    a,b=IsFile(a),IsFile(b);return all(values(a,j)==values(b,j) for j in range(5))
+    """the same rows; only whole rider outfits may stand in another order, since those installed earlier come first in one table and in the order of RIDERS in the other
+    (rows of two outfits never match at once; test_rider_outfits.py checks every unit, look and class on the staged table)"""
+    A,B=IsFile(a),IsFile(b)
+    if any(values(A,j)!=values(B,j) for j in range(1,5)):return False
+    def parts(f,raw):
+        game,mine=[],{}
+        for v,(_,m) in zip(values(f,0),rules(raw),strict=True):
+            if plain(m) in RIDERS:mine.setdefault(plain(m),[]).append(v)
+            else:game.append(v)
+        return game,mine
+    return parts(A,a)==parts(B,b)
 def main(expect,clean=None):
     prior=work/expect
     with (work/'romfs.csv').open(encoding='utf-8-sig') as f:rows=list(csv.reader(f))
