@@ -142,6 +142,9 @@ _l=list(LEGS['CD_050'] if 'CD_050' in LEGS else R['CD_050'][1]['skin']['paint'])
 _k('050',H=.88,paint=_l[:7]+_l[9:])   # the white panel ends in a point below the skirt
 _k('048y',band={'Dress':{0:(.005,.93)}});KEEP['CD_048y']['paint'][2]=(0,[(45,.06),(64,.15),(64,.70),(45,.80),(26,.70),(26,.15)],KEEP['CD_048y']['paint'][2][2])   # the red panel ends in a point below the sash
 _k('049',H=.96)
+for m_ in '032 090y 107 136'.split():_k(m_,own=True)   # whole legs of their own under the skirt (owner, 2026-12-25: "Did you change leg shape for some of them like Fabio?")
+_k('090y',hem=None,front=0.,H=.2)   # the skirt ends at the knee: every shorter hem looked cut, and the whole one does not go into the mount more than they did
+_k('020',least=.7)   # no thigh of its own; not thinner than the leg
 OLD=('CD_034','CD_034y','CD_049y')   # their tabards were short enough: recipes.py
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
@@ -307,7 +310,7 @@ def build(m,out,**o):
                     k=np.flatnonzero((pc[:len(y)]==i_))
                     if y0<0:j=k[y[k]>-y0];q['done'][j]=True;q['uv']=q['uv'].copy();q['uv'][j]=q['uv'][k[np.abs(y[k]+y0+.06).argmin()]];q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int);continue   # one color
                     a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
-    if o.get('fit',True) and not own:fit(e,s)
+    if o.get('fit',True) and not own:fit(e,s,least=o.get('least',.46))
     print(m,getattr(e,'lay',None));return finish(e,out)
 def go(a):
     if os.environ.get('TRY'):KEEP.setdefault(a[0],{}).update(eval(os.environ['TRY']))
