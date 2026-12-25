@@ -24,13 +24,21 @@ def copy(src):
 UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'005 005x','クレオブロス':'100','コウカ':'107','アスワン':'113','タリムーン':'020 020y','ティアラ':'025 025y','ジュラ':'002 002x',
     'アナトリア':'024 024y','トロイア':'145','マジーデ':'095','アウロラ':'010 010x','ソフィア':'091 091y','ミュソン':'101','クレール':'006 x06','ミカエラ':'049 049y','オリンピア':'050 050y',
     'ファビオ':'032','ゲイツ':'030','シロッコ':'047 047y','ザーコネ':'094','ヨーカイ':'087','グラディウス':'119','マーズ':'004 x04','バッカニア':'046 046y','サラン':'052 052y','ヌッツォ':'136',
-    'シモン':'035 035y','ナジャ':'051 051y','カーラ':'007 x07','ディートリヒ':'019y','エスメラルダ':'033y','レダ':'023y','ムウ':'048y','ダイトウ':'053y','ノクチュラ':'090y',
-    'マクシム':'028','フィアナ':'037','ヌディーヌ':'093',
-    'ウーシュラ':'034 034y','ディエゴ':'038 038y','ニネ':'041','ハルヴィン':'054','ペペ':'089'}
+    'シモン':'035 035y','ナジャ':'051 051y','カーラ':'007 x07','ディートリヒ':'019y','エスメラルダ':'033 033y','レダ':'023y','ムウ':'048y','ダイトウ':'053y','ノクチュラ':'090y',
+    'マクシム':'028 028y','フィアナ':'037','ヌディーヌ':'093',
+    'ウーシュラ':'034 034y','ディエゴ':'038 038y','ニネ':'041','ハルヴィン':'054 054y','ペペ':'089',
+    # not barred, but their cloth went into a mount (owner, 2026-12-25: "audit the non restricted units on riding and flying mounts")
+    'ソレル':'003','ベルトラン':'018 018y','ピーテル':'026y','トビヤス':'043','リリアン':'044 044y','グザラン':'086','イニオニ':'097y','FW_ライラー':'102 012','イシエト':'103','マーナ':'104','シンラ':'106 106x',
+    'ヒョウシ':'108','ガンシン':'109','タホウニア':'113w','ネイサン':'117','キロイカ':'120','ゼンゼル':'126','ノムヴェデ':'129','ブスファ':'131','ダヤン':'133','バーン・バーン':'135','ビジョウ':'141',
+    'ボルボア':'142','リンド':'164','ツルス':'309b',
+    # their capes only: shorter
+    'セオドラ':'022x','ギルキルス':'115','レヒネル':'143'}
 RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
 assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
+# Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows
+LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
 LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣'}
 COPY=re.compile(r'CD_(\d{3}[qrs]|[zwvu]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
@@ -62,11 +70,13 @@ def rows(T):
         def worn(look):return plain(body(game,{aid,'デフォルト衣装',MOUNTED[0],*look}))==src
         looks=[l for l in ((),('FWT3',),('FWALT',),('FWT3','FWALT')) if worn(l)];assert looks,src
         need=[('' if all(t in l for l in looks) else '!')+t for t in ('FWT3','FWALT') if all(t in l for l in looks) or not any(t in l for l in looks)]
+        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend([aid,'デフォルト衣装',j,*l,*NOT[src],*FOOT] for j in J)
         for c,m in game:
-            if plain(m)!=src:continue
+            if plain(m)!=src or src in LOOKS:continue
             for a in c:
-                rest=[t for t in a if t not in (aid,'デフォルト衣装','!デモ','!劇場')];jid=[t for t in rest if t.startswith('JID_')];rest=[t for t in rest if t not in jid]
-                if aid not in a or not set(rest)<=LOOK|HIDE or len(jid)>1 or not ('デフォルト衣装' in a or 'FWALT' in a):continue
+                every=not any(t=='デフォルト衣装' or t.startswith('JID_') or t in ('FWALT','デモ','劇場','拠点') for t in a)   # Rydah before Part 3: this outfit in every class, also with class outfits on
+                rest=[t for t in a if t not in (aid,'デフォルト衣装','!デモ','!劇場') and not (t.startswith('!JID_') and t[1:] not in J)];jid=[t for t in rest if t.startswith('JID_')];rest=[t for t in rest if t not in jid]
+                if aid not in a or not set(rest)<=LOOK|HIDE or len(jid)>1 or not ('デフォルト衣装' in a or 'FWALT' in a or every):continue
                 if any(('!'+t in need) or (t[0]=='!' and t[1:] in need) for t in rest):continue
                 base=[aid]+(['デフォルト衣装'] if 'デフォルト衣装' in a else [])
                 for j in J if not jid else [j for j in J if j in jid]:

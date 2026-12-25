@@ -3,7 +3,7 @@ argv (optional): an AssetTable.bin to run route() on instead of the stage's, and
 from rider_outfits import *
 import numpy as np
 import bfresw as B
-from mount_capes_table import BODIES
+from mount_capes_table import BODIES,FLYERS,PEGASI,SHORT
 if len(sys.argv)>1:before=Path(sys.argv[1]).read_bytes();data=route(before);got=files(*sys.argv[2:3])
 else:
     out=work/(work/'latest.txt').read_text().strip()/'Mods'
@@ -14,7 +14,7 @@ assert len(new)==len(rows(T)) and [m for m,_ in rows(T)]==list(dict.fromkeys(m f
 # a unit's rows only (the others never match)
 units={a for _,a in RIDERS.values()}
 J=jobs();n=0
-KEYS={*J,'デフォルト衣装','男','女','FWT3','FWALT','BMAP','施設戦闘','弓','剣','拠点','ダンジョン','デモ','劇場','JID_無職','JID_ソードマスター','JID_戦車兵','JID_ジ・エターナル'}
+KEYS={*J,'FWSW','AID_マルティラ','SID_[e]FW_mk_MariaLook','3部','デフォルト衣装','男','女','FWT3','FWALT','BMAP','施設戦闘','弓','剣','拠点','ダンジョン','デモ','劇場','JID_無職','JID_ソードマスター','JID_戦車兵','JID_ジ・エターナル'}
 def mine(T,aid):
     """the rows that can match the cases below: [(what must be there, what must not), ...], 体モデル, conditions"""
     out=[]
@@ -27,7 +27,7 @@ def body(T,k):
         for a,b in l:
             if a<=k and not b&k:return m
 for aid in sorted(units):
-    A,Z=mine(T,aid),mine(N,aid);game=[r for r in Z if not COPY.fullmatch(r[1]) or not any('デフォルト衣装' in a for a in r[2])];own={s:k for k,(s,a) in RIDERS.items() if a==aid}
+    Z_=[(c,m) for c,m in N if m and 'FWALT' not in str(c)];A,Z=mine(T,aid),mine(N,aid);game=[r for r in Z if not COPY.fullmatch(r[1]) or not any('デフォルト衣装' in a for a in r[2])];own={s:k for k,(s,a) in RIDERS.items() if a==aid}
     for look in ((),('FWT3',),('FWALT',),('FWT3','FWALT')):
         for sex in ('男','女'):
             for j in J:
@@ -37,14 +37,24 @@ for aid in sorted(units):
                     if src in own:assert now==own[src]+was[len(src):],(aid,j,look,x,was,now)   # with the same parts hidden
                     else:assert now==body(Z,k),(aid,j,look,x,was,now)
                 k={aid,j,sex,*look};w=body(A,k)   # in the class outfit: nothing changes, but the alternate look comes with every class
-                if 'FWALT' not in look:assert w==body(Z,k)
+                v=body(Z,k)
+                if plain(v) in own and any(aid in a and not any(t=='デフォルト衣装' or t.startswith('JID_') for t in a) for c,m in Z_ if m==v for a in c):assert w==own[plain(v)]+v[len(plain(v)):],(aid,j,look)   # worn in every class
+                elif 'FWALT' not in look:assert w==v
                 for place in ('拠点','ダンジョン','デモ','劇場'):
                     k={aid,'デフォルト衣装',j,sex,place,*look};assert body(A,k)==body(Z,k) and plain(body(A,k)) not in RIDERS,(aid,j,place);n+=1
             for j in ('JID_無職','JID_ソードマスター','JID_戦車兵','JID_ジ・エターナル'):
                 k={aid,'デフォルト衣装',j,sex,*look};assert body(A,k)==body(Z,k);n+=1
-for other in ('AID_ダヤン','AID_セオドラ','AID_オーケル'):
+for other in ('AID_カイ','AID_セオドラ','AID_オーケル'):
     A,Z=mine(T,other),mine(N,other)
     for j in J:assert body(A,{other,'デフォルト衣装',j,'FWT3'})==body(Z,{other,'デフォルト衣装',j,'FWT3'})
+# Marna with the switch and as a stand-in: the rider version only where the game gives her CD_104
+A,Z=mine(T,'AID_マーナ'),mine(N,'AID_マーナ')
+for sw in ((),('FWSW',)):
+    for p3 in ((),('FWT3',),('FWT3','3部')):
+        for who in ((),('AID_マルティラ',),('SID_[e]FW_mk_MariaLook',)):
+            for j in J:
+                k={'AID_マーナ','デフォルト衣装',j,'女',*sw,*p3,*who};a,b=body(A,k),body(Z,k);n+=1
+                assert a==('CD_v04' if plain(b)=='CD_104' and not who else b),(sw,p3,who,j,a,b)
 print(n,'unit and class cases passed')
 def links(d):
     """the texture links of a .matb: matb_parse in bfresw.py leaves out the blend records. A material's last two header words are their number (0 or 1) and
@@ -58,7 +68,8 @@ def links(d):
         if blend:assert d[p:p+16]==b'blend'.ljust(16,b'\0');p+=20+36*entries
     assert p==len(d);return out
 for copy_,(src,aid) in RIDERS.items():
-    assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
+    if copy_ in SHORT:assert BODIES[copy_]=='A' and copy_ not in FLYERS|PEGASI
+    else:assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
     d,m=[decode(got[r]) if (r:=f'romfs/Character/CD/{copy_[3:]}/{copy_}.{e}.zst') in got else None for e in ('bfres','matb')]
     assert src.encode() not in d
     names=[]

@@ -36,9 +36,24 @@ def vnormals(P,F):
     n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=np.zeros_like(P)
     for k in range(3):np.add.at(o,F[:,k],n)
     return o
+# Outfits with a robe to the ground have no matrix for the legs. The matrices of cloth joints that only the robe's hem uses go to the leg bones: {outfit: {leg bone: cloth joint}}
+MATRICES={'CD_102':{'Jnt_L_Leg1':'Jnt_C_ClothCD1__Sk_12','Jnt_R_Leg1':'Jnt_C_ClothCD1__Sk_22','Jnt_L_Leg2':'Jnt_C_ClothCD1__Sk_32','Jnt_R_Leg2':'Jnt_C_ClothCD1__Sk_42','Jnt_L_Foot':'Jnt_C_ClothCD1__Sk_52',
+                    'Jnt_R_Foot':'Jnt_C_ClothCD1__Sk_62','Jnt_L_Toe':'Jnt_C_ClothCD1__Sk_72','Jnt_R_Toe':'Jnt_C_ClothCD1__Ap_02'},
+          'CD_103':{'Jnt_L_Leg1':'Jnt_C_ClothCD2__Ib_22','Jnt_R_Leg1':'Jnt_C_ClothCD2__Ib_32'}}
+def matrices(m):
+    """the model with those matrices given to the leg bones: index list, inverse matrices, the bones' own number and the shapes' lists of bones"""
+    b=Body(m);d=b.d;a=d.find(b'FSKL');lst,inv,arr=Q(d,a+24),Q(d,a+32),Q(d,a+16)
+    for new,old in MATRICES[m].items():
+        i,j=b.ix[new],b.ix[old];k=list(b.sl[:b.ns]).index(j);assert i not in b.sl and H16(d,arr+0x60*i+0x2c)==65535 and H16(d,arr+0x60*j+0x2c)==k
+        struct.pack_into('<H',d,lst+2*k,i);struct.pack_into('<12f',d,inv+48*k,*np.linalg.inv(b.W0[i])[:3].ravel());struct.pack_into('<H',d,arr+0x60*i+0x2c,k);struct.pack_into('<H',d,arr+0x60*j+0x2c,65535)
+        md=Q(d,0x28);sa=Q(d,md+0x28)
+        for q in range(H16(d,md+0x6a)):
+            o=sa+0x60*q;p,n=Q(d,o+0x20),H16(d,o+0x58);l=list(struct.unpack_from('<%dH'%n,d,p));assert max(l)<len(b.name)
+            if j in l:l=sorted(i if x==j else x for x in l);struct.pack_into('<%dH'%n,d,p,*l)
+    out='/tmp/%s.matrices.zst'%m;open(out,'wb').write(zstandard.ZstdCompressor(level=1).compress(bytes(d)));assert Body(m,out).bad<1e-4;return out
 class Edit:
     def __init__(s,m,path=None):
-        s.m=m;s.path=path;s.b=Body(m,path);s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
+        s.m=m;s.path=path;s.b=Body(m,path or (matrices(m) if m in MATRICES else None));s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
         for i,x in enumerate(b.sl[:b.ns]):s.pal.setdefault(b.name[x],i)
         s.names={i:x for x,i in s.pal.items()};s.sh={}
         for n,P,uv,F,at in B.bfres_shapes(bytes(s.d)):
@@ -154,6 +169,31 @@ class Edit:
             cx,cz=[np.interp(P[w,1],[L2[1],L1[1]],[L2[i],L1[i]]) for i in(0,2)];g=m/np.maximum(r,1e-6);P[w,0]=sd*(cx+(P[w,0]*sd-cx)*g);P[w,2]=cz+(P[w,2]-cz)*g
             q['W'][w]=c_['W'][jj];q['I'][w]=c_['I'][jj];q['done'][w]=True;n_+=len(w)
         return n_
+    def boots(s,n,donor,shape,pieces,box):
+        """the boots of another outfit for the same body (pieces of its shape), in the places of vertices and faces of shape n that went; box: their picture, a part of this outfit's own"""
+        o=Edit(donor);dn=o.named(shape)[0];dq=o.sh[dn];q=s.sh[n];C=np.isin(o.pieces(dn),pieces);A=q.setdefault('add',{});nv=q.setdefault('newn',{});src=q.setdefault('newsrc',{});q['uv']=q['uv'].copy();LD=o.S[dn][2]
+        assert all(np.abs(o.X['Jnt_L_'+j]-s.X['Jnt_L_'+j]).max()<1e-3 for j in('Leg2','Foot','Toe'));NN=vnormals(dq['P0'],np.concatenate([o.faces(dn,l) for l in range(len(LD))]));NN/=np.maximum(np.linalg.norm(NN,axis=1,keepdims=True),1e-9)
+        P=dq['P0'];lo,hi=P[C].min(0),P[C].max(0);x0,y0,x1,y1=box;L=s.S[n][2];alln=np.zeros(s.S[n][1],bool)
+        for l in range(len(L)):alln[s.faces(n,l)[s.kept(n,l)]]=True;alln[np.array(A.get(l,[]),int).reshape(-1)]=True
+        alln[np.fromiter(nv,int,len(nv))]=True
+        for l in range(len(L)):
+            end=L[l+1][2] if l+1<len(L) else s.S[n][1];fr=np.arange(L[l][2],end);fr=fr[~alln[fr]];room=int((~s.kept(n,l)).sum())-len(A.get(l,[]))
+            for g in range(min(l,len(LD)-1),len(LD)):   # the finest level of the boots that there is room for
+                f=o.faces(dn,g);f=f[C[f].all(1)];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];u=np.unique(f)
+                if len(f) and len(u)<=len(fr) and len(f)<=room:break
+            else:print(s.m,'level',l,'no room for the boots',len(u),len(fr),len(f),room);continue
+            t=fr[:len(u)];m=np.full(len(P),-1);m[u]=t;q['P'][t]=P[u];z=np.zeros((len(u),4),int);names=dq['bone'][dq['I'][u]];w=dq['W'][u].copy()
+            for i in range(len(u)):
+                for j in range(4):
+                    if w[i,j]>0:
+                        if names[i,j] in s.pal:z[i,j]=s.pal[names[i,j]]
+                        else:k_=re.sub('Leg1Twist|Hip$','Leg1',names[i,j]);z[i,j]=s.pal[k_ if k_ in s.pal else 'Jnt_%s_Leg2'%names[i,j][4]]
+            q['I'][t]=z;q['W'][t]=w/w.sum(1,keepdims=True);r=(P[u]-lo)/(hi-lo);q['uv'][t]=np.c_[x0+(x1-x0)*r[:,2],y1-(y1-y0)*r[:,1]]
+            near=np.flatnonzero(alln);near=near[(near>=L[l][2])&(near<end)][0]
+            for a,b in zip(t,u):nv[int(a)]=NN[b];src[int(a)]=int(near)
+            q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),t).astype(int);q['drop'][t]=9;q['done'][t]=True
+            if 'hold' in q:q['hold'][t]=False
+            A[l]=[tuple(int(y) for y in x) for x in m[f]]+list(A.get(l,[]));alln[t]=True;print(s.m,'boots level',l,'from',g,len(u),'vertices')
     def shadow(s,n):
         """the shadow mesh goes with the nearest vertex of shape n"""
         from scipy.spatial import cKDTree
@@ -185,6 +225,8 @@ class Edit:
                 W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
                 for i in v:
                     i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+            elif q.get('rigid'):
+                for i in v:struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*int(i),*P[int(i)])
             for a,(f,o,st) in A.items():   # and everything else as at the vertex whose colour they take
                 if a[:2] in('_c','_u') and a!='_u0':
                     z_={0x515:4,0x10b:4,0x512:4,0x112:4,0x212:4,0x517:8,0x20b:4}[f]
