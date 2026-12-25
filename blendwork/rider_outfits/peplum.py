@@ -43,7 +43,7 @@ KEEP['CD_047']=dict(own=True,H=.74)
 KEEP['CD_019y']=dict(own=True)
 _p=lambda m,*i:[R[m][1]['skin']['paint'][j] for j in i]
 KEEP['CD_101']['paint']=_p('CD_101',0,1,4,5,6,7)
-KEEP['CD_113']['paint']=_p('CD_113',0,11,13,14,15)
+KEEP['CD_113']['paint']=_p('CD_113',0,13,14,15)
 KEEP['CD_024y']=dict(paint=_p('CD_024y',0,15,16,17,18,19,20))
 KEEP['CD_002']=dict(paint=[_p('CD_002',0)[0],(1,[(45,.16),(60,.23),(60,.62),(45,.70),(30,.62),(30,.23)],(.934,.4,.992,.67))])
 KEEP['CD_051']=dict(own=True,whole=.03,H=.76)
@@ -51,7 +51,29 @@ KEEP['CD_x04']['H']=.84
 KEEP['CD_031']=dict(own=True)
 KEEP['CD_033y']=dict(gone={'Dress':[20,21,96,97]})
 KEEP['CD_048y']=dict(gone={'Dress':[11,12,21,22,52,53,69,84]})
-KEEP['CD_113']['ride']=dict(shin=.44)   # the riding poses draw this one's shin out longer than its trousers
+for m_ in '005x 010x 024y 025 030 031y 033y 046 052 093 094 095 x06 002x'.split():KEEP['CD_'+m_]=dict(own=True)   # these have whole legwear, boots and guards of their own under the skirt
+KEEP['CD_025']['H']=.70
+KEEP['CD_031y']['gone']={'Dress':[36]}
+KEEP['CD_x07']={**KEEP.get('CD_x07',{}),'gone':{'Dress':[34,35,108,109,121,122]}}
+KEEP['CD_025y']['gone']={'Dress':[90,91]}
+KEEP['CD_048y']['gone']['Dress']+=[3,41,42,70,83]
+KEEP['CD_007']={**KEEP.get('CD_007',{}),'chain':False}
+KEEP['CD_037']=dict(gone={'Dress':[5,20]})
+KEEP['CD_049']=dict(H=.90,front=0.)
+KEEP['CD_050y'].update(H=.86,front=.05)
+KEEP['CD_101']['H']=.86
+KEEP['CD_052y']['gone']={'Dress':[1]}
+KEEP['CD_035y']['H']=.655
+KEEP['CD_050'].pop('hem');KEEP['CD_010'].pop('hem')
+KEEP['CD_087']['H']=.84
+KEEP['CD_101']['front']=.12
+KEEP['CD_042']['H']=.78
+KEEP['CD_047y']['H']=.70
+KEEP['CD_002']['H']=.76
+KEEP['CD_005']['H']=.77
+KEEP['CD_006']={**KEEP.get('CD_006',{}),'blot':{'Dress':(.004,.775,.056,.946,.84)}}
+KEEP['CD_024']['gone']['Dress'].append(11)
+KEEP['CD_007']['gone']={'Dress':[65,67,68,92,93,99,100,101,102,104,106,108,113,114,115,116,117,137]}
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
@@ -121,6 +143,9 @@ def build(m,out,**o):
         if n not in s and not any(n in e.named(a) for a in o.get('only',{})):continue
         q=e.sh[n];s.setdefault(n,np.zeros(0,int));pc=e.lodpieces(n);P=q['P0'];Y=height(P,o['front']);lo=np.full(pc.max()+1,9.);hi=-lo;np.minimum.at(lo,pc,Y);np.maximum.at(hi,pc,Y);big=e.pieces(n)
         mn=np.full((pc.max()+1,3),9.);mx=-mn;np.minimum.at(mn,pc,P);np.maximum.at(mx,pc,P);ext=(mx-mn).max(1);whole=(hi>H)&(lo>H-np.where(ext>.3,min(.08,o['whole']),o['whole']));w=whole[pc];on=np.isin(big,[x for a,b in o['only'].items() if n in e.named(a) for x in b]) if 'only' in o else None;pk=np.bincount(big,np.isin(np.arange(len(P)),s[n]),minlength=big.max()+1)>0;w|=~pk[big] if on is None else ~on;w|=np.isin(big,[x for a,b in o.get('stay',{}).items() if n in e.named(a) for x in b]);g=np.isin(big,[x for a,b in o.get('gone',{}).items() if n in e.named(a) for x in b]);w&=~g
+        for a_,bx in o.get('blot',{}).items():   # a dark lining: faces with their picture in this box go
+            if n in e.named(a_):
+                uv_=q['uv'].reshape(len(P),-1)[:,:2];in_=(uv_>=bx[:2]).all(1)&(uv_<=bx[2:4]).all(1)&(P[:,1]<bx[4]);e.hide(n,np.flatnonzero(in_));g|=in_;w&=~in_
         # beads and studs: those that hang together in a chain go or stay together; a stud on the cloth that goes, goes with it
         sm=np.flatnonzero((ext<(.07 if o.get('chain',True) else .13))&(ext>0)&(np.bincount(pc,pk[big] if on is None else on,minlength=pc.max()+1)>0));cl=chains(P,pc,sm) if o.get('chain',True) else np.arange(len(sm))
         for c in np.unique(cl):
@@ -139,7 +164,7 @@ def build(m,out,**o):
     else:
         ys=min(np.percentile(e.sh[k_]['P0'][v,1],.5) for k_,v in s.items());r.setdefault('hem',max(ys,.17) if ys<.45 else max(ys,.62))
         if ys>=.45:r.setdefault('flat',([.55,.80],[.70,.76]))
-        r.update(WIDE.get(m,{}));r.update(o.get('ride',{}));e.spare=[tuple(int(y) for y in x) for x in spare] if spare.any() else None;ride(e,s,**r)
+        r.update(WIDE.get(m,{}));r.setdefault('shin',.44);r.update(o.get('ride',{}));e.spare=[tuple(int(y) for y in x) for x in spare] if spare.any() else None;ride(e,s,**r)
     for n,x in st.items():
         q=e.sh[n];q['hold'][np.fromiter(q.get('newn',{}),int)]=False;h=np.flatnonzero(q['hold']);x['c']=np.intersect1d(x['c'],h)   # corners no face used went to the trousers
         for a in('P','W','I','uv'):q[a][h]=x[a][h]

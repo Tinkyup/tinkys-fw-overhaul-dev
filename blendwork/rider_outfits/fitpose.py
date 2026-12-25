@@ -77,22 +77,24 @@ def fit(e,sel={},gap=.005,least=.46,rounds=4,top=1.0,low=.46,slope=1.7):
     o=0
     for _,q,v in V:q['P'][v]=P[o:o+len(v)];o+=len(v)
     print(e.m,'trousers through the cloth, vertices per round',log,'most moved %.3f'%np.linalg.norm(P-P0,axis=1).max())
-    lo=max(.50,np.percentile(P0[:,1],1)+.08)
+    lo=max(.42,np.percentile(P0[:,1],1)+.06)
     prof={}
     for s_ in(1,-1):
         k=np.flatnonzero(sd==s_)
         if len(k)>=8:prof[s_]=(cKDTree(P0[k]),ctr[k],r0[k])
-    for n,q in e.sh.items():   # the leg or legwear inside them would show through now; what stood outside them (straps, daggers) stays
+    for n,q in e.sh.items():   # the leg or legwear inside them would show through now, and so would knee guards and boot tops that stand off a little; below the knee they stay, for the foot moves away from the hem
         if 'hadow' in n:continue
-        v=np.flatnonzero((e.on(n,r'Leg|Hip|Thigh|Knee')>.6)&(e.on(n,r'Leg')>.2)&(q['P0'][:,1]>lo)&(q['P0'][:,1]<.86))
-        pc=e.lodpieces(n);P=q['P0'];mn=np.full((pc.max()+1,3),9.);mx=-mn;np.minimum.at(mn,pc,P);np.maximum.at(mx,pc,P);big=(mx-mn).max(1)>.12
+        y_=q['P0'][:,1];v=np.flatnonzero((e.on(n,r'Leg|Hip|Thigh|Knee')>.6)&(e.on(n,r'Leg')>.2)&(y_>lo)&(y_<.86))
+        pc=e.lodpieces(n);P=q['P0'];mn=np.full((pc.max()+1,3),9.);mx=-mn;np.minimum.at(mn,pc,P);np.maximum.at(mx,pc,P);big=((mx-mn).max(1)>.12)|(mx[:,1]<.74)
         if n in sel:big&=np.bincount(pc,np.isin(np.arange(len(P)),sel[n]),minlength=pc.max()+1)==0   # the skirt itself may hang on the leg bones too; beads stay
         v=v[big[pc[v]]]
         if q.get('newn'):v=v[~np.isin(v,np.fromiter(q['newn'],int))]
+        if 'Body' in n or 'Gradation' in n:v=np.union1d(v,np.flatnonzero((P[:,1]>.60)&(P[:,1]<.89)&(np.abs(P[:,0])<.2)&(np.abs(P[:,2])<.2)&(e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb')<.1)));f_=np.zeros(len(P),bool);f_[v[(P[v,1]>.60)&(P[v,1]<.89)]]=True   # the seat of the trousers is there now
+        else:f_=np.zeros(len(P),bool)
         for s_,(t,c,r) in prof.items():
             w=v[q['P0'][v,0]*s_>=0]
             if not len(w):continue
-            d,i=t.query(q['P0'][w]);rad=np.hypot(*(q['P0'][w]-c[i])[:,[0,2]].T);w=w[rad<np.maximum(r[i],.05)+.004]
+            d,i=t.query(q['P0'][w]);rad=np.hypot(*(q['P0'][w]-c[i])[:,[0,2]].T);w=w[(rad<np.maximum(r[i],.05)+np.where(q['P0'][w,1]<.70,.03,.004))|f_[w]]
             if len(w):
                 if 'hold' in q:q['hold'][w]=False
                 e.hide(n,w)
