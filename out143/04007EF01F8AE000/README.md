@@ -382,7 +382,7 @@ The game counts as New Game+ while **Elite Enemies** and **Clear Data Carry-Over
 - **Class previews:** the 3D preview also shows master and divine classes in Parts 1 and 2.
 - **Unit colours:** weapon grips, the front of the Iron, Da Mina and Silver Shields, and the divine classes' armour follow the unit's colours. The main cloth and dark armour of the divine classes take the secondary colour, accents the primary or third colour, and the paint under the glowing lines the primary; gold and bronze parts keep theirs.
 - **Capes** are worn in every mounted class and rest on the mount.
-- **Rider outfits:** units whose normal outfit is locked in the mounted classes have a rider version of it, so skirts, trains and wide trousers don't go through the mount: riding trousers, with the skirt, coat-tails or sash cut shorter. It shows by itself in every mounted class, flying ones included, and stays on when the unit dismounts in battle. The Outfit button's options stay the same. In the hub, dungeons and scenes the outfits look as before.
+- **Rider outfits:** most units with a skirt, train, long coat or wide trousers have a rider version of their normal outfit, so it doesn't go through the mount. Belts, armor and ornaments at the hips stay; the cloth below is shorter, over riding trousers or the outfit's own legwear. A few have only a shorter cape. It shows by itself in every mounted class, flying ones included, and stays on when the unit dismounts in battle. The Outfit button's options stay the same. In the hub, dungeons and scenes the outfits look as before.
 - **Animations:** Ludia and Creek use the Bardinger lance stance as Orichaldia, and Yanjin keeps the Diviner motions as The Avatar.
 
 ---
