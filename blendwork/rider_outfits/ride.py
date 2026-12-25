@@ -89,13 +89,13 @@ def comps(R,n,pp):
 def shape(v,u,flare,pleat):
     """how much wider the leg is at the height v (0 hem..1 top): towards the hem, all but on its inside, and in folds"""
     w=np.sin(np.pi*u)**2;return (np.interp(v,*flare)*(.15+.85*w) if flare else 0)+(pleat[1]*np.clip(1-v/pleat[2],0,1)**.8*np.cos(2*np.pi*pleat[0]*u)*np.minimum(1,w*4) if pleat else 0)
-def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None,gusset=0.,bands=(),thin=True,utop=-.035,fit=30,sk=None,flare=None,pleat=None,dip=None,put=(),taper=.13,pieces_=True):
+def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.012,gap=.009,layers=3,crotch=(.84,.97),flat=([.55,.80],[.45,.74]),zc=None,split=.93,hide=True,keepleg=False,top=.97,knee=.07,lining=.006,under=True,lift=(),ease=12,lay=.009,tint=None,orn=.13,ornscale=.85,level=True,snap=.045,cuts=(),sew=True,close=12,seamlen=.12,slits=True,fine=True,narrow=.25,strip=.45,lin=0.,plain=None,gusset=0.,bands=(),thin=True,utop=-.035,fit=30,sk=None,flare=None,pleat=None,dip=None,put=(),taper=.13,pieces_=True,shin=0.):
     """hem: new height of the lowest cloth (or ymap: heights old -> new); cut: cloth below this height (old) is taken off with a straight edge; wide: added to the radius;
     gap: distance between layers, depth, thick: how much of the folds stays; ease: rounds of evening out the folds; close: slits wider than this (degrees) are closed;
     flare: (places 0 hem..1 top, how much wider), pleat: (folds round the leg, depth, how far up 0..1), put: ((shape, piece, side 1 or -1, height, place round the leg 0..1: .25 front, .5 outside)) for ornaments;
     taper: over this height above the cut the cloth draws in until it lies on the trousers, so that there is no step;
     dip: (angles 0..180, how much higher the hem is there);
-    sew: the seams and slits get faces of their own; hide: legs under the cloth are taken out"""
+    sew: the seams and slits get faces of their own; hide: legs under the cloth are taken out; shin: but none of the leg below this height"""
     X_=np.stack([e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')]);sel=dict(sel);O_n=[]
     for n,k,h in cuts:trim(e,n,k,h)
     if orn:   # beads, flowers, coins: small pieces keep their shape and go with the cloth under them
@@ -300,7 +300,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
             if lay and ('Body' in k or 'Gradation' in k):on|=(q['P0'][:,1]>lo+.02)&(q['P0'][:,1]<.93)&(np.abs(q['P0'][:,0])<.3)&(e.on(k,'Arm|Hand|Finger|Wrist|Elbow')<.2)
             v=np.flatnonzero(on);p=q['P0'][v];h_=np.zeros(len(v),bool)
             for i,sd in enumerate((1,-1)):m=(p[:,0]>=0)==(sd==1);a_,b_=cell(p[m],sd);h_[m]=low[i,a_,b_]
-            e.cover(k,v[h_] if 'Gradation' not in k else v)   # the shading on the legs goes with them
+            h_&=p[:,1]>shin;e.cover(k,v[h_] if 'Gradation' not in k else v)   # the shading on the legs goes with them
     if lay:   # a skirt that is closed inside has a point between the legs, held by both of them: it would stay as a spike
         for n in {m for m,v in ids}:
             q=e.sh[n];z=(np.abs(q['P0'][:,0])<.02)&(q['P0'][:,1]<crotch[0]-.08)&(e.on(n,LEG)>.5)
