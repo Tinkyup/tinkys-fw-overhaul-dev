@@ -12,7 +12,7 @@ over(e, sel, items) after ride(); an item is a dict:
  small   ornaments up to this size go where the piece swallows half of them (chains: larger)
  press   False: the cloth under it stays as it is
  flat    the picture keeps its form where the lower edge is pointed
- seam    (above, below): a ring of trim along the line where the cloth ends, instead of y (which then only serves to count)
+ seam    (above, below): a waistband along the line where the cloth ends, instead of y (which then only serves to count); it lies on what is under it; reach: what stands farther off than that is left out; lid: how far its edges go in
  wave    (folds, depth): folds that grow towards the lower edge"""
 from rideredit import *
 from scipy.ndimage import gaussian_filter1d,maximum_filter
@@ -55,6 +55,20 @@ def surface(e,sel,top=1.02,slope=.34):
     return o
 def look(G,y,u):
     i=np.clip(y*100,0,len(ROWS)-1.001);j=np.clip(u,0,1)*71.999;a=i.astype(int);b=j.astype(int);p=(i-a)[...,None];q=(j-b)[...,None];return G[a,b]*(1-p)*(1-q)+G[a+1,b]*p*(1-q)+G[a,b+1]*(1-p)*q+G[a+1,b+1]*p*q
+def girth(e,S,y0,y1,reach):
+    """{side: radius of what lies outermost between two heights, for 73 places round}: the trim ring lies on it and does not span the hollow of the lap like a string"""
+    Q=[]
+    for n,q in e.sh.items():
+        if 'hadow' in n or 'Mant' in n:continue
+        f=np.concatenate([e.faces(n,0)[e.kept(n,0)],np.array(q.get('add',{}).get(0,[]),int).reshape(-1,3)]);y=q['P'][f][...,1];f=f[(y.min(1)<y1)&(y.max(1)>y0)];Q.append(np.einsum('ij,fjk->fik',BARY,q['P'][f]).reshape(-1,3))
+    Q=np.concatenate(Q);Q=Q[(Q[:,1]>y0)&(Q[:,1]<y1)];o={}
+    for sd,(G,_,T) in S.items():
+        r=int(round(e.grid[2]*100));z0=T[r,0,1];an=np.arctan2(G[r,:,0],G[r,:,2]-z0);g=np.hypot(G[r,:,0],G[r,:,2]-z0);k=Q[:,0]*sd>-.004;a=np.arctan2(np.abs(Q[k,0]),Q[k,2]-z0);d=np.hypot(Q[k,0],Q[k,2]-z0);R=np.full(73,np.nan)
+        for j in range(73):
+            w=d[(np.abs(a-an[j])<.05)&(d<g[j]+reach)&(d>.03)]   # what stands farther off is a bag, a tail or a cape
+            if len(w):R[j]=np.percentile(w,97)
+        c=~np.isnan(R);R=np.interp(np.arange(73),np.arange(73)[c],R[c]);R=np.pad(R,8,mode='reflect');o[sd]=gaussian_filter1d(np.maximum(maximum_filter(R,3),gaussian_filter1d(R,2.)),1.5)[8:-8],an,z0
+    return o
 def press(e,sel,S,items):
     """the cloth above that is wider than a piece laid over it goes in under the piece"""
     for n,q in e.sh.items():
@@ -103,7 +117,8 @@ def make(e,S,it,sd,k):
         a=np.interp(s,*zip(*top));b=np.interp(s,*zip(*bot));y=a+(b-a)*t;c=(u0+u1)/2;u=c+(u0+(u1-u0)*s-c)*(1-nr*(1-t));r=off[0]+(off[1]-off[0])*t-d
         if it.get('wave'):r=r+it['wave'][1]*t*(1+np.cos(2*np.pi*it['wave'][0]*s))/2
         m=look(M,y,u);m=m/np.maximum(np.linalg.norm(m,axis=-1,keepdims=True),1e-9);p=look(G,y,u)+m*r[...,None]
-        if 'seam' in it:c_=y*0+bot[0][1]+it['seam'][1];m=look(M,c_,u)*[1,0,1];p=look(G,c_,u)+m*r[...,None];p[...,1]=y;return p,m   # a ring is as wide above as below
+        if 'seam' in it:   # a band that lies on what is under its upper and under its lower half
+            (R0,an,z0),(R1,_,_)=[g_[sd] for g_ in it['girth']];x=np.arange(73)/72;A=np.interp(u,x,an);R=np.interp(u,x,R0)*(1-t)+np.interp(u,x,R1)*t+r;m=np.stack([np.sin(A),0*A,np.cos(A)],-1);p=np.stack([np.maximum(R*np.sin(A),0),y,z0+R*np.cos(A)],-1);return p,m
         w=look(T,y,u);g=np.maximum((w[...,0]+.012*smooth(y,.80,.90)+.002-d)/np.maximum(np.hypot(p[...,0],p[...,2]-w[...,1]),1e-3),1);p[...,0]*=g;p[...,2]=w[...,1]+(p[...,2]-w[...,1])*g   # a piece that starts under the cloth stays outside of the trousers
         p[...,0]=np.maximum(p[...,0],0) if u0<=.001 or u1>=.999 else p[...,0];return p,m
     for s,t,pic,fl in L:
@@ -119,7 +134,7 @@ def make(e,S,it,sd,k):
         if k<4:   # the edges turn in, so that the piece has a thickness and nothing shows behind it
             for on,l,s_,t_ in((t[-1]>=1-1e-6,ix[-1],S_[-1],T_[-1]),(t[0]<=1e-6,ix[0],S_[0],T_[0]),(s[0]<=1e-6 and u0>.001,ix[:,0],S_[:,0],T_[:,0]),(s[-1]>=1-1e-6 and u1<.999,ix[:,-1],S_[:,-1],T_[:,-1])):
                 if not on:continue
-                q,m_=at(s_,t_,np.minimum(off[0]+(off[1]-off[0])*t_+.004,.02)+(it['wave'][1]*t_ if it.get('wave') else 0));
+                q,m_=at(s_,t_,np.minimum(off[0]+(off[1]-off[0])*t_+.004,.02)+(it['wave'][1]*t_ if it.get('wave') else 0)+(it.get('lid',.045)*(1-.45*t_) if 'seam' in it else 0));
                 e0=uv.reshape(-1,2)[l-ix[0,0]]
                 if k<2 and pic is not it['pic']:P.append(p.reshape(-1,3)[l-ix[0,0]]);N.append(n.reshape(-1,3)[l-ix[0,0]]);l=np.arange(len(l))+o;o+=len(l);UV.append(np.broadcast_to(lin,(len(l),2)));e0=UV[-1]   # a border has the cloth as its lining
                 elif k<4 and pic is it['pic']:e0=np.broadcast_to(lin,(len(l),2))
@@ -130,14 +145,15 @@ def expand(items):return [(it,sd) for it in items for sd in((1,-1) if not it.get
 COARSE=(1,1.4,2.2,4,6)
 def need(items):
     """(vertices, faces) for every detail level"""
-    o=[];ix=np.zeros((len(ROWS),73,3));ix[...,1]=ROWS[:,None];ix[...,0]=np.linspace(0,1,73);m=np.zeros_like(ix);m[...,2]=1;t=np.zeros((len(ROWS),73,2))
+    o=[];ix=np.zeros((len(ROWS),73,3));ix[...,1]=ROWS[:,None];ix[...,0]=np.linspace(0,1,73);m=np.zeros_like(ix);m[...,2]=1;t=np.zeros((len(ROWS),73,2));items=[dict(it,girth=[{i:(np.full(73,.1),np.linspace(0,np.pi,73),0.) for i in(1,-1)}]*2) if 'seam' in it else it for it in items]
     for k in COARSE:x=[make(None,{1:(ix,m,t),-1:(ix,m,t)},it,sd,k) for it,sd in expand(items)];o.append((sum(len(a[0]) for a in x)+4,sum(len(a[3]) for a in x)+4))
     return o
 def over(e,sel,items,knee=.07):
     c_=e.grid[2];items=[dict(it,y=(c_+it['seam'][0],c_-it['seam'][1])) if 'seam' in it else it for it in items]
     top=max(p[1] for it in items for p in blocks(it,1)[1]);S=e.outside=surface(e,sel,min(top,1.05));press(e,sel,S,items);mat=e.skin.mat;own=e.own;X=e.X;don=[m for m in e.sh if m.endswith('__'+mat) and 'hadow' not in m and '_i0' in e.S[m][0] and e.S[m][0]['_i0'][0]!=0x302 and e.S[m][0].get('_w0',(0,))[0] in(0x519,0x518,0x517)]
     for l in range(max(len(e.S[m][2]) for m in don)):
-        for it,sd in expand(items):
+        for it,sd in expand(sorted(items,key=lambda x:'seam' in x)):
+            if 'seam' in it and 'girth' not in it:y1,y0=it['y'];h=(y0+y1)/2;it['girth']=[girth(e,S,a_,b_,it.get('reach',.022)) for a_,b_ in((h,y1),(y0,h))]
             P,N,UV,F=make(e,S,it,sd,COARSE[min(l,4)]);best=None
             for n in don:
                 L=e.S[n][2];q=e.sh[n]
