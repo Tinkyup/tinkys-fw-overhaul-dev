@@ -123,6 +123,17 @@ _k('004',swing={'PartsA':([2,4,5],7.,1.0,22.)})
 KEEP['CD_101']['gone']['Dress']=[20,25,30];_k('101',band={'Dress':{2:(.01,.92),3:(.01,.92),4:(.01,.92)}})
 KEEP['CD_107'].pop('gone')
 _k('024',front=0.)
+_k('107',top={'Dress':{8:.34,9:.34}})
+KEEP['CD_101']['gone']['Dress'].append(4)
+_k('047y',H=.62,front=0.,band={'Dress':{1:(.12,0)}})
+_k('005x',H=.62,front=0.,band={'Dress':{9:(.06,0),10:(.06,0),13:(.06,0)}},hem=None)
+_k('048y',H=.86,hem=None)
+_k('049',H=.87,front=0.)
+_k('095',H=.71,front=0.)
+_k('010x',front=0.)
+_k('050',H=.86,front=0.)
+_k('024',H=.79)
+_k('007',top={'Gradation':{0:-.93}})
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
@@ -271,6 +282,9 @@ def build(m,out,**o):
         for a in('P','W','I','uv'):q[a][h]=x[a][h]
         q['drop'][h]=0;q['done'][h]=False;q['done'][x['c']]=True;q['uvs']=np.union1d(np.setdiff1d(q.get('uvs',np.zeros(0,int)),h),x['c']).astype(int)
         if o.get('hem') and len(x['c']):border(e,n,x['c'],o['hem'])
+    for a_,x_ in o.get('top',{}).items():   # boot tops that come through the trousers end at this height
+        for n in e.named(a_):
+            for i_,y0 in x_.items():e.hide(n,np.flatnonzero((e.pieces(n)[:len(e.sh[n]['P0'])]==i_)&(e.sh[n]['P0'][:,1]*np.sign(y0)>y0)))   # below 0: what is under -y0 goes
     for a_,(l_,g_,y0,z_) in o.get('swing',{}).items():   # the scabbard hangs further out, clear of the trouser leg
         for n in e.named(a_):
             q=e.sh[n];k=np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));g_=np.radians(g_)
@@ -287,6 +301,7 @@ def build(m,out,**o):
     if o.get('fit',True) and not own:fit(e,s)
     print(m,getattr(e,'lay',None));return finish(e,out)
 def go(a):
+    if os.environ.get('TRY'):KEEP.setdefault(a[0],{}).update(eval(os.environ['TRY']))
     if os.environ.get('AUTO'):KEEP.setdefault(a[0],{}).update(auto=float(os.environ['AUTO']),hem=None)
     try:build(*a)
     except Exception:
