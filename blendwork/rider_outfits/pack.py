@@ -1,5 +1,5 @@
 """Pack the rider outfits: python3 pack.py [CD_042y ...] (default: all of native12/rider_outfits.py).
-Runs the recipe of each outfit (its own CD_xxxy.py, else recipes.py), renames every string of the model (mount_variant.rename) and writes
+Runs the recipe of each outfit (peplum.py; recipes.py for peplum.OLD), renames every string of the model (mount_variant.rename) and writes
 deltas/<copy>.bfres.delta = sha256 of the source, sha256 of the copy, the copy as zstd with the source as its dictionary (0.3 MB, not 3.5).
 native12/rider_outfits.py files() makes the models from the game's own files with them, and the .matb with matb() below."""
 import hashlib,importlib,os,re,struct,sys,zlib
@@ -27,9 +27,8 @@ def one(a):
     from rideredit import mpath
     raw=lambda p:zstandard.ZstdDecompressor().decompress(open(p,'rb').read(),max_output_size=1<<30)
     tmp='/tmp/%s.rider.zst'%src
-    if os.path.exists(f'{HERE}/{src}.py'):importlib.import_module(src).build(tmp)
-    else:
-        import recipes;recipes.build(src,tmp)
+    import peplum,recipes
+    (recipes if src in peplum.OLD else peplum).build(src,tmp)
     d=bytearray(raw(tmp));os.remove(tmp);n=len(d);mv.rename(d,src.encode(),new.encode());assert len(d)==n and src.encode() not in d
     s=raw(mpath(src));p=pack(s,bytes(d));assert unpack(s,p)==d
     open(f'{HERE}/deltas/{new}.bfres.delta','wb').write(p);return new,len(p)

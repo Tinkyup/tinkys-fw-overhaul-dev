@@ -134,6 +134,15 @@ _k('010x',front=0.)
 _k('050',H=.86,front=0.)
 _k('024',H=.79)
 _k('007',top={'Gradation':{0:-.93}})
+_k('047y',H=.55)
+_k('048y',H=.79)
+_k('049',H=.92)
+_k('095',H=.62,band={'Dress':{i_:(.08,0) for i_ in(0,10,16,17,38)}})
+_l=list(LEGS['CD_050'] if 'CD_050' in LEGS else R['CD_050'][1]['skin']['paint']);_l[3]=(0,[(27,0),(63,0),(63,.72),(45,.82),(27,.72)],_l[3][2]);_l[4]=(0,[(43.5,.4),(46.5,.4),(46.5,.70),(43.5,.70)],_l[4][2])
+_k('050',H=.88,paint=_l[:7]+_l[9:])   # the white panel ends in a point below the skirt
+_k('048y',band={'Dress':{0:(.005,.93)}});KEEP['CD_048y']['paint'][2]=(0,[(45,.06),(64,.15),(64,.70),(45,.80),(26,.70),(26,.15)],KEEP['CD_048y']['paint'][2][2])   # the red panel ends in a point below the sash
+_k('049',H=.96)
+OLD=('CD_034','CD_034y','CD_049y')   # their tabards were short enough: recipes.py
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
