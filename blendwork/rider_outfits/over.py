@@ -50,7 +50,7 @@ def surface(e,sel,top=1.02,slope=.34):
             return M/np.maximum(np.linalg.norm(M,axis=2,keepdims=True),1e-9)
         i=int(np.ceil(cutat*100))+1;U_=np.arange(73)/72;x_=np.clip(np.hypot(G[i,:,0]-B[i,:,0],G[i,:,2]-B[i,:,2]),0,.055)*smooth(U_,.02,.16)*smooth(U_,1.,.9);M=normals();M[...,1]=0   # what hangs from wide hips does not fall in on the thighs at once
         G+=M*(x_[None]*np.where(ROWS<cutat+.005,smooth(ROWS,cutat-.30,cutat),0)[:,None])[...,None];M=normals()
-        o[sd]=(G,M)
+        o[sd]=(G,M,np.dstack([own,(B[...,2]*0+(B[:,:1,2]+B[:,-1:,2])/2)]))   # and the trousers alone: how far out they come and the middle they are measured from
     return o
 def look(G,y,u):
     i=np.clip(y*100,0,len(ROWS)-1.001);j=np.clip(u,0,1)*71.999;a=i.astype(int);b=j.astype(int);p=(i-a)[...,None];q=(j-b)[...,None];return G[a,b]*(1-p)*(1-q)+G[a+1,b]*p*(1-q)+G[a,b+1]*(1-p)*q+G[a+1,b+1]*p*q
@@ -63,7 +63,7 @@ def press(e,sel,S,items):
         if not len(v):continue
         for it,sd in expand(items):
             if it.get('press') is False:continue
-            G,_=S[sd];_,top,bot=blocks(it,1);c=np.arange(73)/72;m=(P[:,0]*sd>-.004)&(P[:,1]<max(p[1] for p in top)+.004)&(P[:,1]>e.grid[2]-.09);i=np.flatnonzero(m)
+            G=S[sd][0];_,top,bot=blocks(it,1);c=np.arange(73)/72;m=(P[:,0]*sd>-.004)&(P[:,1]<max(p[1] for p in top)+.004)&(P[:,1]>e.grid[2]-.09);i=np.flatnonzero(m)
             if not len(i):continue
             r=np.clip(np.round(P[i,1]*100).astype(int),0,len(ROWS)-1);z0=(G[r,0,2]+G[r,-1,2])/2;a=np.arctan2(np.abs(P[i,0]),P[i,2]-z0);d=np.hypot(P[i,0],P[i,2]-z0);A=np.arctan2(G[...,0]*0+np.abs(G[...,0]),G[...,2]-((G[:,:1,2]+G[:,-1:,2])/2));D_=np.hypot(G[...,0],G[...,2]-((G[:,:1,2]+G[:,-1:,2])/2))
             R=np.zeros(len(i));u=np.zeros(len(i));t_=i>=n0
@@ -97,11 +97,12 @@ def blocks(it,k):
     return L,top,bot
 def make(e,S,it,sd,k):
     """-> places, normals, texture places, faces"""
-    G,M=S[sd];L,top,bot=blocks(it,k);P=[];N=[];UV=[];F=[];o=0;off=it.get('off',(.008,.012));nr=it.get('narrow',0.);u0,u1=it['u'];side_=lambda s:1-np.abs(2*s-1)
+    G,M,T=S[sd];lin=corners(it['pic']);lin=lin[0]+.5*(lin[1]-lin[0])+.5*(lin[2]-lin[0]);L,top,bot=blocks(it,k);P=[];N=[];UV=[];F=[];o=0;off=it.get('off',(.008,.012));nr=it.get('narrow',0.);u0,u1=it['u'];side_=lambda s:1-np.abs(2*s-1)
     def at(s,t,d=0.):
         a=np.interp(s,*zip(*top));b=np.interp(s,*zip(*bot));y=a+(b-a)*t;c=(u0+u1)/2;u=c+(u0+(u1-u0)*s-c)*(1-nr*(1-t));r=off[0]+(off[1]-off[0])*t-d
         if it.get('wave'):r=r+it['wave'][1]*t*(1+np.cos(2*np.pi*it['wave'][0]*s))/2
-        m=look(M,y,u);m=m/np.maximum(np.linalg.norm(m,axis=-1,keepdims=True),1e-9);p=look(G,y,u)+m*r[...,None];p[...,0]=np.maximum(p[...,0],0) if u0<=.001 or u1>=.999 else p[...,0];return p,m
+        m=look(M,y,u);m=m/np.maximum(np.linalg.norm(m,axis=-1,keepdims=True),1e-9);p=look(G,y,u)+m*r[...,None];w=look(T,y,u);g=np.maximum((w[...,0]+.012*smooth(y,.80,.90)+.002-d)/np.maximum(np.hypot(p[...,0],p[...,2]-w[...,1]),1e-3),1);p[...,0]*=g;p[...,2]=w[...,1]+(p[...,2]-w[...,1])*g   # a piece that starts under the cloth stays outside of the trousers
+        p[...,0]=np.maximum(p[...,0],0) if u0<=.001 or u1>=.999 else p[...,0];return p,m
     for s,t,pic,fl in L:
         T_,S_=np.meshgrid(t,s,indexing='ij');p,m=at(S_,T_);e_=1e-3
         ps,pt=at(np.clip(S_+e_,0,1),T_)[0]-at(np.clip(S_-e_,0,1),T_)[0],at(S_,np.clip(T_+e_,0,1))[0]-at(S_,np.clip(T_-e_,0,1))[0];n=np.cross(ps,pt);n/=np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-12);n*=np.where((n*m).sum(-1,keepdims=True)<0,-1,1)
@@ -115,15 +116,19 @@ def make(e,S,it,sd,k):
         if k<4:   # the edges turn in, so that the piece has a thickness and nothing shows behind it
             for on,l,s_,t_ in((t[-1]>=1-1e-6,ix[-1],S_[-1],T_[-1]),(t[0]<=1e-6,ix[0],S_[0],T_[0]),(s[0]<=1e-6 and u0>.001,ix[:,0],S_[:,0],T_[:,0]),(s[-1]>=1-1e-6 and u1<.999,ix[:,-1],S_[:,-1],T_[:,-1])):
                 if not on:continue
-                q,m_=at(s_,t_,np.minimum(off[0]+(off[1]-off[0])*t_+.004,.02)+(it['wave'][1]*t_ if it.get('wave') else 0));j=np.arange(len(l))+o;o+=len(l);P.append(q);N.append(m_);r_=(l-ix[0,0]);UV.append(uv.reshape(-1,2)[r_]);quad(l,j)
+                q,m_=at(s_,t_,np.minimum(off[0]+(off[1]-off[0])*t_+.004,.02)+(it['wave'][1]*t_ if it.get('wave') else 0));
+                e0=uv.reshape(-1,2)[l-ix[0,0]]
+                if k<2 and pic is not it['pic']:P.append(p.reshape(-1,3)[l-ix[0,0]]);N.append(n.reshape(-1,3)[l-ix[0,0]]);l=np.arange(len(l))+o;o+=len(l);UV.append(np.broadcast_to(lin,(len(l),2)));e0=UV[-1]   # a border has the cloth as its lining
+                elif k<4 and pic is it['pic']:e0=np.broadcast_to(lin,(len(l),2))
+                j=np.arange(len(l))+o;o+=len(l);P.append(q);N.append(m_);UV.append(e0);quad(l,j)
     P,N,UV,F=np.concatenate(P),np.concatenate(N),np.concatenate(UV),np.array(F);P[:,0]*=sd;N[:,0]*=sd;fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);b=(fn*N[F].sum(1)).sum(1)<0
     F[b]=F[b][:,::-1];return P,N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9),UV,F
 def expand(items):return [(it,sd) for it in items for sd in((1,-1) if not it.get('leg') else (it['leg'],))]
 COARSE=(1,1.4,2.2,4,6)
 def need(items):
     """(vertices, faces) for every detail level"""
-    o=[];ix=np.zeros((len(ROWS),73,3));ix[...,1]=ROWS[:,None];ix[...,0]=np.linspace(0,1,73);m=np.zeros_like(ix);m[...,2]=1
-    for k in COARSE:x=[make(None,{1:(ix,m),-1:(ix,m)},it,sd,k) for it,sd in expand(items)];o.append((sum(len(a[0]) for a in x)+4,sum(len(a[3]) for a in x)+4))
+    o=[];ix=np.zeros((len(ROWS),73,3));ix[...,1]=ROWS[:,None];ix[...,0]=np.linspace(0,1,73);m=np.zeros_like(ix);m[...,2]=1;t=np.zeros((len(ROWS),73,2))
+    for k in COARSE:x=[make(None,{1:(ix,m,t),-1:(ix,m,t)},it,sd,k) for it,sd in expand(items)];o.append((sum(len(a[0]) for a in x)+4,sum(len(a[3]) for a in x)+4))
     return o
 def over(e,sel,items,knee=.07):
     top=max(p[1] for it in items for p in blocks(it,1)[1]);S=e.outside=surface(e,sel,min(top,1.05));press(e,sel,S,items);mat=e.skin.mat;own=e.own;X=e.X;don=[m for m in e.sh if m.endswith('__'+mat) and 'hadow' not in m and '_i0' in e.S[m][0] and e.S[m][0]['_i0'][0]!=0x302 and e.S[m][0].get('_w0',(0,))[0] in(0x519,0x518,0x517)]
