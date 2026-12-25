@@ -112,6 +112,17 @@ _k('052',flatuv={'Dress':{4:.46}})
 _k('004',ride={'flare':([0,.75],[.015,0]),'wide':0.})   # room for the scabbard
 _k('002',paint=_p('CD_002',0))
 _k('107',gone={'Dress':[8,9]})
+for m_ in '046 046y 095 037 051y 049 010x 005x 048y 047y'.split():[KEEP['CD_'+m_].pop(x_,0) for x_ in('band','auto')]   # moved up, the border tore at the slits in front: a clean edge, or a strip with the border's own picture
+_k('010x',hem=(.03,(.05,.95,.68,.985)))
+_k('048y',hem=(.035,(.14,.004,.9,.032)))
+_k('005x',hem=(.02,(.011,.51,.028,.526)))
+_k('050',front=-.05)
+_k('007',gone={'Dress':[5]},hem=(.012,(.0581,.4702,.0728,.4849)))
+_k('100',gone={'Gradation':[0,1]})   # a shade round the shins, seen now under the shorter hem
+_k('004',swing={'PartsA':([2,4,5],7.,1.0,22.)})
+KEEP['CD_101']['gone']['Dress']=[20,25,30];_k('101',band={'Dress':{2:(.01,.92),3:(.01,.92),4:(.01,.92)}})
+KEEP['CD_107'].pop('gone')
+_k('024',front=0.)
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
@@ -169,7 +180,7 @@ def clip(e,n,cut,H,Y):
         q['P'][a]=P[a]+(P[b]-P[a])*t;q['uv']=q['uv'].copy();q['uv'][a]=q['uv'][a]*(1-t)+q['uv'][b]*t;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),a).astype(int);hold[a]=True;v2.append(a)
         nb=len(q['bone']);M=np.zeros((len(a),nb));np.add.at(M,(np.arange(len(a))[:,None],q['I'][a]),q['W'][a]*(1-t));np.add.at(M,(np.arange(len(a))[:,None],q['I'][b]),q['W'][b]*t);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);q['W'][a]=W/W.sum(1,keepdims=True);q['I'][a]=np.where(W>0,o,0)
     return np.concatenate(v2) if v2 else np.zeros(0,int)
-def bandup(e,n,piece,H,b,Y,cut):
+def bandup(e,n,piece,H,b,Y,cut,ev=.7):
     """the lowest b of the cloth (its own border and hem) moves up to end at the height H, and only the cloth between goes. Returns the vertices kept. Position and weights come
     from the cloth that hung there before, at the same place round the hip."""
     from scipy.spatial import cKDTree
@@ -180,7 +191,7 @@ def bandup(e,n,piece,H,b,Y,cut):
         k=cut&(piece==i);v=np.flatnonzero(k);N=90;f=e.faces(n,0);f=f[k[f].all(1)];g_=np.array([(x_,y_,12-x_-y_) for x_ in range(13) for y_ in range(13-x_)])/12
         low_=f[Y[f].min(1)<np.percentile(Y[v],70)];sp=np.einsum('ij,fjk->fik',g_,P[low_]).reshape(-1,3);sy=np.einsum('ij,fj->fi',g_,Y[low_]).ravel();bn=((np.arctan2(sp[:,0],sp[:,2]-zc)+np.pi)/(2*np.pi)*N).astype(int)%N;lo=np.full(N,9.);np.minimum.at(lo,bn,sy);g=np.flatnonzero(lo<9)
         if not len(g):continue
-        x=np.r_[g-N,g,g+N];lo=np.interp(np.arange(-N,2*N),x,np.tile(lo[g],3));lo=gaussian_filter1d(lo,.7);at=(th+np.pi)/(2*np.pi)*N-.5+N;L=np.interp(at,np.arange(3*N),lo);sh=np.maximum(H-L,0)
+        x=np.r_[g-N,g,g+N];lo=np.interp(np.arange(-N,2*N),x,np.tile(lo[g],3));lo=gaussian_filter1d(lo,ev);at=(th+np.pi)/(2*np.pi)*N-.5+N;L=np.interp(at,np.arange(3*N),lo);sh=np.maximum(H-L,0)
         sh=np.where(sh<.02,0,sh);top=k&(Y>=H+b);bot=k&(Y<=L+b)&(sh>0);mid=k&~top&~bot&(sh>0);still=k&(sh==0);Yn=np.where(bot,Y+sh,np.where(mid,H+b,Y))
         # the cloth to lie on
         S=[];f=e.faces(n,0);f=f[k[f].all(1)];cr=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]);cn=P[f].mean(1);out=cr[:,0]*cn[:,0]+cr[:,2]*(cn[:,2]-zc)>0
@@ -242,7 +253,7 @@ def build(m,out,**o):
         for a_,x_ in bd.items():
             if n in e.named(a_):
                 for i_,(b_,h_) in x_.items():
-                    kk_=cut&(big==i_);kp,mv=bandup(e,n,pc,h_ or H,b_,Y,kk_);bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv)
+                    kk_=cut&(big==i_);kp,mv=bandup(e,n,pc,h_ or H,b_,Y,kk_,o.get('even',.7));bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv)
         z=np.setdiff1d(np.flatnonzero((cut|g|np.isin(pc,sm)&~w)&~q['hold']),s[n])
         if len(z):e.hide(n,z)   # what hangs on other bones goes as well
         st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut&~bk,H,Y);c=np.concatenate([c]+bands_).astype(int);st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
@@ -260,12 +271,19 @@ def build(m,out,**o):
         for a in('P','W','I','uv'):q[a][h]=x[a][h]
         q['drop'][h]=0;q['done'][h]=False;q['done'][x['c']]=True;q['uvs']=np.union1d(np.setdiff1d(q.get('uvs',np.zeros(0,int)),h),x['c']).astype(int)
         if o.get('hem') and len(x['c']):border(e,n,x['c'],o['hem'])
+    for a_,(l_,g_,y0,z_) in o.get('swing',{}).items():   # the scabbard hangs further out, clear of the trouser leg
+        for n in e.named(a_):
+            q=e.sh[n];k=np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));g_=np.radians(g_)
+            if len(k):q['done'][k]=True;x0=np.median(q['P0'][k[q['P0'][k,1]>y0-.05],0]);d=q['P'][k]-[x0,y0,0];q['P'][k]=np.c_[x0+d[:,0]*np.cos(g_)-d[:,1]*np.sin(g_),y0+d[:,0]*np.sin(g_)+d[:,1]*np.cos(g_),q['P'][k,2]]
+            if len(k) and z_:z_=np.radians(z_);z0=np.median(q['P0'][k[q['P0'][k,1]>y0-.05],2]);d=q['P'][k]-[0,y0,z0];q['P'][k]=np.c_[d[:,0],y0+d[:,1]*np.cos(z_)-d[:,2]*np.sin(z_),z0+d[:,1]*np.sin(z_)+d[:,2]*np.cos(z_)]
     for a_,x_ in o.get('flatuv',{}).items():   # the shade under the skirt is painted on the trousers: above this height they take their picture from there
-        for n in st:
+        for n in e.sh:
             if n in e.named(a_):
                 q=e.sh[n];pc=e.pieces(n);y=q['P0'][:,1]
                 for i_,y0 in x_.items():
-                    k=np.flatnonzero((pc[:len(y)]==i_));a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
+                    k=np.flatnonzero((pc[:len(y)]==i_))
+                    if y0<0:j=k[y[k]>-y0];q['done'][j]=True;q['uv']=q['uv'].copy();q['uv'][j]=q['uv'][k[np.abs(y[k]+y0+.06).argmin()]];q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int);continue   # one color
+                    a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
     if o.get('fit',True) and not own:fit(e,s)
     print(m,getattr(e,'lay',None));return finish(e,out)
 def go(a):
