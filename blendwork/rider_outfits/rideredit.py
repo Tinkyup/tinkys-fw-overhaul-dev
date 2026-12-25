@@ -204,7 +204,7 @@ class Edit:
         off,cnt,first=s.S[n][2][l];return np.frombuffer(bytes(s.d[off:off+2*cnt]),'<u2').reshape(-1,3).astype(int)+first
     def kept(s,n,l):
         """which faces of a detail level stay"""
-        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);return k if x is None else k&~x
+        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);k=k if x is None else k&~x;return k|q['hold'][s.faces(n,l)].all(1) if 'hold' in q else k   # hold: what stays in any case (peplum.py)
     def lose(s,n,l,x):
         """faces x (a mask) of a detail level go"""
         q=s.sh[n].setdefault('xf',{});q[l]=q[l]|x if l in q else x.copy();s.sh[n]['done'][np.unique(s.faces(n,l)[x])]=True
