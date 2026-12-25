@@ -20,9 +20,9 @@ def pick(e,pat=SK,more='',top=.97,own=.5,parts=None,skip=None,low=0.,on=None):
         if re.search('hadow|Body|Gradation|Mant',n):continue
         P=q['P0'];pc=e.pieces(n);m=(e.on(n,pat+('|'+more if more else ''))>.5)&(P[:,1]<top)&(P[:,1]>low);K=np.bincount(pc);leg=np.bincount(pc,e.on(n,r'Leg|Knee|Foot|Toe')>.5);m&=~np.isin(pc,np.flatnonzero(leg>own*K))
         for s,ks in (parts or {}).items():
-            if s in n:m|=np.isin(pc,ks)&(P[:,1]<top)
+            if n in e.named(s):m|=np.isin(pc,ks)&(P[:,1]<top)
         for s,ks in (skip or {}).items():
-            if s in n:m&=False if ks is None else ~np.isin(pc,ks)
+            if n in e.named(s):m&=False if ks is None else ~np.isin(pc,ks)
         if m.any():o[n]=np.flatnonzero(m)
     if on:   # flowers and the like that lie on the cloth, whatever bone they hang on: (shape, highest place)
         from scipy.spatial import cKDTree
@@ -35,7 +35,7 @@ def pick(e,pat=SK,more='',top=.97,own=.5,parts=None,skip=None,low=0.,on=None):
 def trim(e,n,k,h,pat=None):
     """the pieces k (None: all) of the shapes with n in their name end at the height h, with a straight edge; pat: only what hangs on these bones"""
     for m in e.sh:
-        if n in m and 'hadow' not in m:
+        if m in e.named(n):
             q=e.sh[m];v=q['P0'][:,1]<h
             if k is not None:v&=np.isin(e.pieces(m),k)
             if pat:v&=e.on(m,pat)>.3
@@ -178,7 +178,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
     u=even(u,fix).clip(0,1);D=even(D,np.zeros(m_,bool))
     for n,k,h in lift:   # (shape, pieces, how much further out they lie)
         for i,(m,v) in enumerate(ids):
-            if n in m:w=np.isin(e.pieces(m)[v],k);D[np.flatnonzero(sh==i)[w]]-=h
+            if m in e.named(n):w=np.isin(e.pieces(m)[v],k);D[np.flatnonzero(sh==i)[w]]-=h
     # sewing: the edges on both sides of a slit or of the inside seam are brought together, height by height
     radius=radius or ([.17,.30,.50,.70,.86],[.130,.128,.124,.117,.112]);rad=np.interp(y1,*radius)+wide;e.radius=(radius[0],np.array(radius[1])+wide);zips=[];uw=np.bincount(w_,u)/cnt;Dw=np.bincount(w_,D)/cnt;yw=np.bincount(w_,y1)/cnt;sw=np.bincount(w_,side)/cnt;tw=np.bincount(w_,t)/cnt;rw=np.bincount(w_,rad)/cnt;hw=np.bincount(w_,sh)/cnt;ko=np.bincount(w_,kk)/cnt;aw=np.bincount(w_,ang)/cnt;ywo=np.bincount(w_,yl)/cnt;cl=[(lambda f:connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(m_,m_)))[1])(w_[F[~((side[F]==1).any(1)&(side[F]==-1).any(1))]]) for F in FL];rep=np.zeros(m_,int);rep[w_]=np.arange(len(P));nu,nD=uw.copy(),Dw.copy()
     u0_=u.copy();ch0=[]
@@ -267,7 +267,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
         pcs={n:e.pieces(n) for n in {n for n,_ in O_n}}
         for n,g in O_n:
             q=e.sh[n];c=q['P0'][g].mean(0);sd=1 if c[0]>=0 else -1;j=ok[tr.query(np.r_[c,sd*.3])[1]]
-            at_=next((x for x in put if x[0] in n and pcs[n][g[0]]==x[1]),None)
+            at_=next((x for x in put if n in e.named(x[0]) and pcs[n][g[0]]==x[1]),None)
             if not at_ and (gone[j] or (abs(c[0])<.02 and t[j]>.5) or any(len(pl)<3 and pl[1] in(0,sd) and y1[j]+c[1]-y[j]<pl[0] and t[j]>.3 for pl in((plain if isinstance(plain[0],tuple) else (plain,)) if plain else ()))):e.hide(n,g);continue   # nothing hangs from the plain trousers
             z0=np.interp(c[1],*zs);rc=np.hypot(c[0],c[2]-z0);ag=np.degrees(np.arctan2(abs(c[0]),c[2]-z0));q1=lambda G,b_,c_:float(bil(G,np.array([b_]),np.array([c_]))[0]);yy=float(max(y1[j]+c[1]-y[j],hem+.02));t_=float(smooth(np.array([yy]),crotch[1],crotch[0])[0])
             uu=q1(U_[sd],(yl[j]+c[1]-y[j]-y0)/.02-.5,ag/4) if sd in U_ else .5;out_=np.clip(rc-q1(RG[sd],(c[1]-y0)/(top-y0)*NY-.5,ag/10-.5),0,.015) if sd in RG else 0;sd,yy,uu=at_[2:] if at_ else (sd,yy,uu);t_=1. if at_ else t_;R_=np.interp(yy,*e.radius)+.004+out_+(.012 if at_ else 0)+shape(vf(yy),uu,flare,pleat);a_=2*np.pi*uu;cx,cz=[np.interp(yy,X_[:,1],X_[:,i]) for i in(0,2)];cc=-np.cos(a_);cc*=np.interp(yy,*flat) if cc<0 else 1

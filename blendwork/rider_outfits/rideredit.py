@@ -43,6 +43,14 @@ class Edit:
         s.names={i:x for x,i in s.pal.items()};s.sh={}
         for n,P,uv,F,at in B.bfres_shapes(bytes(s.d)):
             I,W=skinw(at,len(P));s.sh[n]=dict(P=P.copy(),P0=P.copy(),F=F,uv=uv,I=I.copy(),W=W.copy(),drop=np.zeros(len(P),int),done=np.zeros(len(P),bool),bone=np.array(b.name)[b.sl])
+    def named(s,n):
+        """the shapes meant by the name n: those whose own name ends with it, else has it, else those with a material of that name. n in the full name is not enough:
+        CD_x04_PartsA__Mat_Dress has Dress in it, and the piece numbers of CD_x04_Dress then hit its scabbard"""
+        a=[m for m in s.sh if 'hadow' not in m]
+        for f in(lambda m:m.split('__')[0].endswith(n),lambda m:n in m.split('__')[0]+'__',lambda m:n in m):
+            r=[m for m in a if f(m)]
+            if r:return r
+        return []
     def pieces(s,n):
         import scipy.sparse as sp
         from scipy.sparse.csgraph import connected_components

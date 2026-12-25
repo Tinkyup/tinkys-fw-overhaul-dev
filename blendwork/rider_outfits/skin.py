@@ -20,8 +20,8 @@ class Skin:
             if n.split('__')[-1]!=s.mat:continue
             q=e.sh[n];P=q['P0'];pc=e.pieces(n);ok=np.zeros(len(P),bool);ok[v]=True
             for a,k in skip:
-                if a in n:ok&=~np.isin(pc,k)
-            if only is not None:ok&=np.any([np.isin(pc,k) if a in n else np.zeros(len(P),bool) for a,k in only],0)
+                if n in e.named(a):ok&=~np.isin(pc,k)
+            if only is not None:ok&=np.any([np.isin(pc,k) if n in e.named(a) else np.zeros(len(P),bool) for a,k in only],0)
             f=e.faces(n,0);f=f[ok[f].all(1)&(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])]
             if not len(f):continue
             ext=np.array([np.ptp(P[pc==i],axis=0).max() if (pc==i).any() else 0 for i in range(pc.max()+1)]);f=f[ext[pc[f[:,0]]]>small]

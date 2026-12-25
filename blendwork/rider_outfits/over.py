@@ -62,7 +62,7 @@ def girth(e,S,y0,y1,reach,past=()):
     for n,q in e.sh.items():
         if 'hadow' in n or 'Mant' in n:continue
         f=np.concatenate([e.faces(n,0)[e.kept(n,0)],np.array(q.get('add',{}).get(0,[]),int).reshape(-1,3)]);y=q['P'][f][...,1];g=np.ones(len(f),bool)
-        for m,k in past:g&=~np.isin(e.pieces(n)[f[:,0]],k) if m in n else True
+        for m,k in past:g&=~np.isin(e.pieces(n)[f[:,0]],k) if n in e.named(m) else True
         f=f[g&(y.min(1)<y1)&(y.max(1)>y0)];Q.append(np.einsum('ij,fjk->fik',BARY,q['P'][f]).reshape(-1,3))
     Q=np.concatenate(Q);Q=Q[(Q[:,1]>y0)&(Q[:,1]<y1)];o={}
     for sd,(G,_,T) in S.items():

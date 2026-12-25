@@ -8,32 +8,32 @@ def hide(n,k):
     """a step: pieces k of the shape with n in its name go"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:pc=e.pieces(m);e.hide(m,np.flatnonzero(np.isin(pc,k)))
+            if m in e.named(n):pc=e.pieces(m);e.hide(m,np.flatnonzero(np.isin(pc,k)))
     return f
 def stiff(n,k=None,bone='Jnt_C_Hip'):
     """a step: pieces k (None: all) of the shape keep their form and hang on one bone"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:rigid(e,m,np.flatnonzero(np.isin(e.pieces(m),k)) if k is not None else np.arange(len(e.sh[m]['P0'])),bone)
+            if m in e.named(n):rigid(e,m,np.flatnonzero(np.isin(e.pieces(m),k)) if k is not None else np.arange(len(e.sh[m]['P0'])),bone)
     return f
 def small(n,k,pivot,scale,turn=0.):
     """a step: pieces k made smaller, stiff on the hips"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:v=np.flatnonzero(np.isin(e.pieces(m),k)) if k is not None else np.arange(len(e.sh[m]['P0']));shrink(e,m,v,pivot,scale,turn);rigid(e,m,v)
+            if m in e.named(n):v=np.flatnonzero(np.isin(e.pieces(m),k)) if k is not None else np.arange(len(e.sh[m]['P0']));shrink(e,m,v,pivot,scale,turn);rigid(e,m,v)
     return f
 def stand(n,k,out,lo,hi):
     """a step after: the pieces k (a coat tail) stand off what is under them, by the factor 1+out at the height lo, by nothing at hi"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:q=e.sh[m];v=np.flatnonzero(np.isin(e.pieces(m),k)&(q['P'][:,1]<hi));g=1+out*np.clip((hi-q['P'][v,1])/(hi-lo),0,1);q['P'][v]=q['P'][v]*np.stack([g,g*0+1,g],1);q['done'][v]=True
+            if m in e.named(n):q=e.sh[m];v=np.flatnonzero(np.isin(e.pieces(m),k)&(q['P'][:,1]<hi));g=1+out*np.clip((hi-q['P'][v,1])/(hi-lo),0,1);q['P'][v]=q['P'][v]*np.stack([g,g*0+1,g],1);q['done'][v]=True
     return f
 def squash(n,k,h,by):
     """a step: what of the pieces k hangs below the height h is pressed together to the share by of its length, and keeps its pattern, its points and
     its slope that way; it hangs on the hips"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 q=e.sh[m];P=q['P0'];w=np.isin(e.pieces(m),k);v=np.flatnonzero(w&(P[:,1]<h))
                 if not len(v):continue
                 a=np.arctan2(P[:,0],P[:,2]);r=np.hypot(P[:,0],P[:,2]);c=w&(np.abs(P[:,1]-h)<.03)
@@ -52,7 +52,7 @@ def lap(n,k,h,by,flare=1.,lo=.82,hi=.97,mid=.05,under=None,gap=.014,drape=None,b
     where the cloth has to reach over the bent thigh"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 q=e.sh[m];P=q['P0'];pc=e.pieces(m)
                 if isinstance(k,str):w_=e.on(m,k);kk=[i for i in range(pc.max()+1) if (pc==i).any() and w_[pc==i].mean()>.25]
                 else:kk=k
@@ -86,13 +86,13 @@ def nudge(n,k,out=1.,dz=0.):
     """a step after: the pieces k (a belt, a buckle) come out over the cloth: wider round the body by the factor out, dz further to the front"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:q=e.sh[m];v=np.setdiff1d(np.flatnonzero(np.isin(e.pieces(m),k)),np.fromiter(q.get('newn',{}),int));q['P'][v]=q['P'][v]*[out,1,out]+[0,0,dz];q['done'][v]=True
+            if m in e.named(n):q=e.sh[m];v=np.setdiff1d(np.flatnonzero(np.isin(e.pieces(m),k)),np.fromiter(q.get('newn',{}),int));q['P'][v]=q['P'][v]*[out,1,out]+[0,0,dz];q['done'][v]=True
     return f
 def even(n,k,h,lo,hi):
     """a step after: the torn edge of the pieces k between the heights lo and hi becomes a straight one at the height h"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 q=e.sh[m];_,w=np.unique(q['P0'].round(4),axis=0,return_inverse=True);w=w.ravel();b=np.zeros(len(w),bool)
                 for l in range(len(e.S[m][2])):f_=w[e.faces(m,l)];g=e.kept(m,l);b|=np.isin(w,np.intersect1d(f_[g],f_[~g]))   # what lies at the edge of the faces that went
                 v=np.flatnonzero(b&np.isin(e.pieces(m),k)&(q['P'][:,1]>lo)&(q['P'][:,1]<hi));v=np.setdiff1d(v,np.fromiter(q.get('newn',{}),int));q['P'][v,1]=h;q['done'][v]=True
@@ -102,26 +102,26 @@ def off(n,k,lo):
     """a step: what of the pieces k lies above the height lo goes, with every face it touches"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(e.sh[m]['P0'][:,1]>lo)))
+            if m in e.named(n):e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(e.sh[m]['P0'][:,1]>lo)))
     return f
 def limb(n,pat,k=None):
     """a step: what of the pieces k hangs on the bones pat goes"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:e.hide(m,np.flatnonzero((e.on(m,pat)>.5)&(np.isin(e.pieces(m),k) if k is not None else True)))
+            if m in e.named(n):e.hide(m,np.flatnonzero((e.on(m,pat)>.5)&(np.isin(e.pieces(m),k) if k is not None else True)))
     return f
 def nobeads(n,h):
     """a step before: the small pieces on the cloth that lie wholly below the height h go"""
     def f(e,s):
         for m in s:
-            if n in m:
+            if m in e.named(n):
                 pc=e.pieces(m);P=e.sh[m]['P0'];k=[i for i in np.unique(pc[s[m]]) if np.ptp(P[pc==i],axis=0).max()<.2 and P[pc==i,1].max()<h];v=np.flatnonzero(np.isin(pc,k));e.hide(m,v);s[m]=np.setdiff1d(s[m],v)
     return f
 def loose(n,h):
     """a step: the small pieces below the height h that do not hang on the legs go"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 pc=e.pieces(m);P=e.sh[m]['P0'];c=np.maximum(np.bincount(pc),1);leg=np.bincount(pc,e.on(m,r'Leg|Knee|Foot|Toe')>.5)/c;big=np.array([np.ptp(P[pc==i],axis=0).max() if (pc==i).any() else 9 for i in range(len(c))]);top=np.array([P[pc==i,1].max() if (pc==i).any() else 9 for i in range(len(c))])
                 src=np.array([m in s and np.isin(np.flatnonzero(pc==i),s[m]).any() for i in range(len(c))]);v=np.flatnonzero(np.isin(pc,np.flatnonzero((big<.25)&(top<h)&((leg<.5)|src))));e.hide(m,v)
                 if m in s:s[m]=np.setdiff1d(s[m],v)
@@ -131,7 +131,7 @@ def few(n,lo,hi,x=0.,size=.25):
     """a step: the small pieces whose middle lies between the heights lo and hi, further than x from the middle, go"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 pc=e.pieces(m);P=e.sh[m]['P0'];k=[i for i in range(pc.max()+1) if (pc==i).any() and np.ptp(P[pc==i],axis=0).max()<size and lo<P[pc==i,1].mean()<hi and abs(P[pc==i,0].mean())>=x];drop(n,k)(e,s)
     return f
 def drop(n,k):
@@ -139,7 +139,7 @@ def drop(n,k):
     def f(e,s):
         hide(n,k)(e,s)
         for m in s:
-            if n in m:s[m]=s[m][~np.isin(e.pieces(m)[s[m]],k)]
+            if m in e.named(n):s[m]=s[m][~np.isin(e.pieces(m)[s[m]],k)]
         for m in [m for m in s if not len(s[m])]:del s[m]
     return f
 def tone(rgb,tol,lo=-9,hi=9,front=False,k=None):
@@ -154,7 +154,7 @@ def dye(n,m_):
     """a step before: the vertices of the shape n in the mask m_ (see tone) go"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 v=np.flatnonzero(m_(e,m));e.hide(m,v)
                 if m in s:s[m]=np.setdiff1d(s[m],v)
     return f
@@ -218,8 +218,8 @@ R={
 'CD_050y':(None,dict(skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.06, 0.66, 0.4, 0.985)), (1, [(8.0, 0.0), (38.0, 0.0), (38.0, 1.0), (8.0, 1.0)], (0.735, 0.31, 0.78, 0.41)), (1, [(42.0, 0.15), (55.0, 0.15), (55.0, 0.32), (42.0, 0.32)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (1, [(42.0, 0.32), (55.0, 0.32), (55.0, 0.49), (42.0, 0.49)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (1, [(42.0, 0.49), (55.0, 0.49), (55.0, 0.66), (42.0, 0.66)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (1, [(42.0, 0.66), (55.0, 0.66), (55.0, 0.83), (42.0, 0.83)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (1, [(42.0, 0.83), (55.0, 0.83), (55.0, 1.0), (42.0, 1.0)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (-1, [(80.0, 0.15), (93.0, 0.15), (93.0, 0.32), (80.0, 0.32)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (-1, [(80.0, 0.32), (93.0, 0.32), (93.0, 0.49), (80.0, 0.49)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (-1, [(80.0, 0.49), (93.0, 0.49), (93.0, 0.66), (80.0, 0.66)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (-1, [(80.0, 0.66), (93.0, 0.66), (93.0, 0.83), (80.0, 0.83)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94))), (-1, [(80.0, 0.83), (93.0, 0.83), (93.0, 1.0), (80.0, 1.0)], ((0.083, 0.94), (0.083, 0.973), (0.158, 0.94)))]),flare=([0,.7],[0.04,0]),pleat=(6,.006,.6),slits=False,waist=(.965,.035,50,[0]))),
 'CD_030':(dict(skip={'Dress':[7,9,19,23,34,35,*range(83,90)]}),dict(flare=([0,0.7],[0.02,0]),skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.09, 0.37, 0.27, 0.66)), (0, [(138.0, 0.46), (164.0, 0.56), (164.0, 1.0), (112.0, 1.0), (112.0, 0.56)], (0.835, 0.2, 0.965, 0.405)), (1, [(26.0, 0.44), (64.0, 0.44), (64.0, 1.0), (26.0, 1.0)], (0.41, 0.395, 0.503, 0.675)), (1, [(26.0, 0.37), (64.0, 0.37), (64.0, 0.44), (26.0, 0.44)], (0.352, 0.72, 0.392, 0.95))])),steps(loose('Dress',.66),stiff('Dress',[7,9,34,35]),hide('Dress',[19,23]))),
 'CD_093':(dict(more='_S[lr]|_Te'),dict(skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.04, 0.33, 0.255, 0.498)), (0, [(62, 1), (118, 1), (92, 0.26)], (0.08, 0.66, 0.2, 0.78)), (0, [(33.5, 0.62), (43.0, 0.7), (43.0, 1.0), (24.0, 1.0), (24.0, 0.7)], (0.51, 0.27, 0.565, 0.42)), (0, [(54.5, 0.54), (64.0, 0.62), (64.0, 1.0), (45.0, 1.0), (45.0, 0.62)], (0.58, 0.25, 0.65, 0.42)), (0, [(135.0, 0.72), (146.0, 0.79), (146.0, 1.0), (124.0, 1.0), (124.0, 0.79)], (0.51, 0.27, 0.565, 0.42))]))),
-'CD_048y':(dict(skip={'PartsB':None}),dict(flare=([0,0.7],[0.03,0]),skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.52, 0.47, 0.82, 0.6)), (0, [(0.0, 0.0), (180.0, 0.0), (180.0, 0.06), (0.0, 0.06)], (0.14, 0.004, 0.9, 0.032)), (0, [(66, 1), (180, 1), (180, 0.44), (120, 0.5), (66, 0.74)], (0.665, 0.2, 0.755, 0.275)), (0, [(66.6, 0.745), (120.6, 0.505), (119.4, 0.495), (65.4, 0.735)], (0.2466, 0.4419, 0.2612, 0.4565)), (0, [(120.2, 0.506), (180.2, 0.446), (179.8, 0.434), (119.8, 0.494)], (0.2466, 0.4419, 0.2612, 0.4565)), (0, [(45.0, 0.06), (64.0, 0.15), (64.0, 1.0), (26.0, 1.0), (26.0, 0.15)], (0.925, 0.09, 0.985, 0.355))])),small('PartsB',None,(0,1.05,0),.8)),
-'CD_090y':(dict(skip={'PartsB':None}),dict(cuts=[('Dress',[1],.60)],skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.57, 0.15, 0.655, 0.22)), (0, [(108, 1), (180, 1), (180, 0.24), (128, 0.24)], (0.27, 0.45, 0.44, 0.59)), (0, [(0.0, 0.0), (180.0, 0.0), (180.0, 0.24), (0.0, 0.24)], (0.01, 0.006, 0.375, 0.064)), (0, [(45.0, 0.0), (62.0, 0.08), (62.0, 1.0), (28.0, 1.0), (28.0, 0.08)], (0.922, 0.1, 0.982, 0.355))])),steps(drop('Dress',[2,11,*range(37,61)]),loose('Dress',.62)),small('PartsB',None,(0,1.05,0),.8)),
+'CD_048y':(dict(skip={'PartsB':None}),dict(flare=([0,0.7],[0.03,0]),skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.52, 0.47, 0.82, 0.6)), (0, [(0.0, 0.0), (180.0, 0.0), (180.0, 0.06), (0.0, 0.06)], (0.14, 0.004, 0.9, 0.032)), (0, [(66, 1), (180, 1), (180, 0.44), (120, 0.5), (66, 0.74)], (0.665, 0.2, 0.755, 0.275)), (0, [(66.6, 0.745), (120.6, 0.505), (119.4, 0.495), (65.4, 0.735)], (0.2466, 0.4419, 0.2612, 0.4565)), (0, [(120.2, 0.506), (180.2, 0.446), (179.8, 0.434), (119.8, 0.494)], (0.2466, 0.4419, 0.2612, 0.4565)), (0, [(45.0, 0.06), (64.0, 0.15), (64.0, 1.0), (26.0, 1.0), (26.0, 0.15)], (0.925, 0.09, 0.985, 0.355))]))),
+'CD_090y':(dict(skip={'PartsB':None}),dict(cuts=[('Dress',[1],.60)],skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.57, 0.15, 0.655, 0.22)), (0, [(108, 1), (180, 1), (180, 0.24), (128, 0.24)], (0.27, 0.45, 0.44, 0.59)), (0, [(0.0, 0.0), (180.0, 0.0), (180.0, 0.24), (0.0, 0.24)], (0.01, 0.006, 0.375, 0.064)), (0, [(45.0, 0.0), (62.0, 0.08), (62.0, 1.0), (28.0, 1.0), (28.0, 0.08)], (0.922, 0.1, 0.982, 0.355))])),steps(drop('Dress',[2,11,*range(37,61)]),loose('Dress',.62))),
 'CD_047y':(None,dict(hem=.45,slits=False,skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.5591, 0.3169, 0.564, 0.3218)), (0, [(9.0, 0.0), (10.6, 0.0), (10.6, 0.1), (9.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(27.0, 0.0), (28.6, 0.0), (28.6, 0.1), (27.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(45.0, 0.0), (46.6, 0.0), (46.6, 0.1), (45.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(63.0, 0.0), (64.6, 0.0), (64.6, 0.1), (63.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(81.0, 0.0), (82.6, 0.0), (82.6, 0.1), (81.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(99.0, 0.0), (100.6, 0.0), (100.6, 0.1), (99.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(117.0, 0.0), (118.6, 0.0), (118.6, 0.1), (117.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(135.0, 0.0), (136.6, 0.0), (136.6, 0.1), (135.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(153.0, 0.0), (154.6, 0.0), (154.6, 0.1), (153.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(171.0, 0.0), (172.6, 0.0), (172.6, 0.1), (171.0, 0.1)], (0.4448, 0.9683, 0.4595, 0.9829)), (0, [(0.0, 0.13), (36.0, 0.13), (36.0, 1.0), (0.0, 1.0)], ((0.187, 0.477), (0.222, 0.477), (0.199, 0.722))), (0, [(36.0, 0.13), (72.0, 0.13), (72.0, 1.0), (36.0, 1.0)], ((0.187, 0.477), (0.222, 0.477), (0.199, 0.722))), (0, [(72.0, 0.13), (108.0, 0.13), (108.0, 1.0), (72.0, 1.0)], ((0.187, 0.477), (0.222, 0.477), (0.199, 0.722))), (0, [(108.0, 0.13), (144.0, 0.13), (144.0, 1.0), (108.0, 1.0)], ((0.187, 0.477), (0.222, 0.477), (0.199, 0.722))), (0, [(144.0, 0.13), (180.0, 0.13), (180.0, 1.0), (144.0, 1.0)], ((0.187, 0.477), (0.222, 0.477), (0.199, 0.722))), (0, [(0.0, 0.115), (180.0, 0.115), (180.0, 0.135), (0.0, 0.135)], (0.8345, 0.6733, 0.8491, 0.688))]),dip=tongues(9,.03,seed=4),waist=(1.0,.055,50)),None,off('Dress__Mat_Dress',[5],.86)),
 'CD_052':(dict(parts={'Dress':[2]}),dict(hem=.17,skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.78, 0.57, 0.93, 0.665)), (0, [(0.0, 0.13), (90.0, 0.13), (90.0, 1.0), (0.0, 1.0)], (0.42, 0.66, 0.63, 0.955)), (0, [(90.0, 0.13), (180.0, 0.13), (180.0, 1.0), (90.0, 1.0)], ((0.63, 0.66), (0.42, 0.66), (0.63, 0.955))), (0, [(45.0, 0.74), (62.0, 0.88), (62.0, 1.0), (28.0, 1.0), (28.0, 0.88)], (0.325, 0.572, 0.475, 0.645)), (0, [(45.0, 0.7), (40.0, 0.722), (35.0, 0.712), (35.0, 0.688), (40.0, 0.678)], (0.9292, 0.5913, 0.9438, 0.606)), (0, [(45.0, 0.7), (50.0, 0.678), (55.0, 0.688), (55.0, 0.712), (50.0, 0.722)], (0.9292, 0.5913, 0.9438, 0.606)), (0, [(45.0, 0.7), (39.5, 0.712), (36.5, 0.7), (39.5, 0.688)], (0.1812, 0.7046, 0.1958, 0.7192)), (0, [(45.0, 0.7), (50.5, 0.688), (53.5, 0.7), (50.5, 0.712)], (0.1812, 0.7046, 0.1958, 0.7192)), (0, [(45.0, 0.52), (40.0, 0.542), (35.0, 0.532), (35.0, 0.508), (40.0, 0.498)], (0.9292, 0.5913, 0.9438, 0.606)), (0, [(45.0, 0.52), (50.0, 0.498), (55.0, 0.508), (55.0, 0.532), (50.0, 0.542)], (0.9292, 0.5913, 0.9438, 0.606)), (0, [(45.0, 0.52), (39.5, 0.532), (36.5, 0.52), (39.5, 0.508)], (0.1812, 0.7046, 0.1958, 0.7192)), (0, [(45.0, 0.52), (50.5, 0.508), (53.5, 0.52), (50.5, 0.532)], (0.1812, 0.7046, 0.1958, 0.7192))]),flare=([0,.06,.12,.7],[-.015,.02,.02,0]),waist=(.965,.012,50)),hide('Dress',[4]),steps(hide('Dress',[4]),hide('Dress',[49,55]))),
 'CD_052y':(None,dict(flare=([0,.7],[0.04,0]),pleat=(6,.006,.5),gap=.012,slits=False,cuts=[('Dress',[12],.92)],skin=dict(paint=[(0, [(0.0, 0.0), (180.0, 0.0), (180.0, 1.0), (0.0, 1.0)], (0.56, 0.73, 0.96, 0.982)), (0, [(68, 1), (180, 1), (180, 0.28), (68, 0.74)], (0.565, 0.11, 0.587, 0.24)), (0, [(68.6, 0.745), (180.6, 0.285), (179.4, 0.275), (67.4, 0.735)], (0.5229, 0.6362, 0.5317, 0.645)), (0, [(45.0, 0.3), (63.0, 0.38), (63.0, 1.0), (27.0, 1.0), (27.0, 0.38)], (0.943, 0.355, 0.99, 0.565))])),dye('Dress',tone((33,58,60),18,k=[0])),nudge('Dress',[1],.92)),
@@ -255,20 +255,20 @@ def middle(n,k,x):
     """a step: what of the pieces k lies within x of the middle goes"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(np.abs(e.sh[m]['P0'][:,0])<x)&(e.sh[m]['P0'][:,1]<.95)))
+            if m in e.named(n):e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(np.abs(e.sh[m]['P0'][:,0])<x)&(e.sh[m]['P0'][:,1]<.95)))
     return f
 def below(n,k,h):
     """a step: what of the pieces k lies below the height h goes"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(e.sh[m]['P0'][:,1]<h)))
+            if m in e.named(n):e.hide(m,np.flatnonzero(np.isin(e.pieces(m),k)&(e.sh[m]['P0'][:,1]<h)))
     return f
 def cage(n,k,loose=None):
     """a step: the hip cages k stay as they are in the normal outfit, on their own bones, which swing them forward over the thighs in the saddle;
     what hangs on the bones loose goes"""
     def f(e,s):
         for m in e.sh:
-            if n in m and 'hadow' not in m:
+            if m in e.named(n):
                 v=np.flatnonzero(np.isin(e.pieces(m),k))
                 if loose:e.hide(m,v[e.on(m,loose)[v]>.5])
                 if m in s:
