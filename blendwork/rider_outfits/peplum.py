@@ -74,6 +74,39 @@ KEEP['CD_005']['H']=.77
 KEEP['CD_006']={**KEEP.get('CD_006',{}),'blot':{'Dress':(.004,.775,.056,.946,.84)}}
 KEEP['CD_024']['gone']['Dress'].append(11)
 KEEP['CD_007']['gone']={'Dress':[65,67,68,92,93,99,100,101,102,104,106,108,113,114,115,116,117,137]}
+KEEP['CD_005x'].update(band={'Dress':{9:(.06,0),10:(.06,0),13:(.06,0)}})
+KEEP['CD_035y'].update(H=.665,band={'Dress':{8:(.12,0)}})
+KEEP['CD_046'].update(band={'Dress':{1:(.10,0),3:(.10,0),24:(.10,0),27:(.10,0)}})
+KEEP['CD_046y']=dict(own=True,band={'Acc':{7:(.10,0),9:(.10,0)}})
+KEEP['CD_047y'].update(H=.79,band={'Dress':{1:(.12,0)}})
+KEEP['CD_095'].update(band={'Dress':{0:(.08,0),10:(.08,0),16:(.08,0),17:(.08,0),38:(.08,0)}})
+KEEP['CD_033y'].update(band={'Dress':{0:(.14,0)}})
+KEEP['CD_042'].update(band={'Dress':{4:(.10,0)}})
+# the hem's own border kept on all the cloth that is cut
+def _k(m,**kw):
+    k=KEEP.setdefault('CD_'+m,{})
+    for a,b in kw.items():
+        if a=='gone':g=k.setdefault('gone',{});[g.__setitem__(s,sorted(set(g.get(s,[]))|set(v))) for s,v in b.items()]
+        else:k[a]=b
+for m_ in '010x 053y x06 048y x04 037 051y 049 006'.split():_k(m_,auto=.08,hem=None)
+_k('101',gone={'Dress':[2,3,4,20,25,30]})
+_k('113',gone={'Keep':[1]},paint=_p('CD_113',0,13))
+_k('050',gone={'Dress':[3,21]})
+_k('024y',gone={'Dress':[10,11],'Keep':[0]})
+_k('024',gone={'DressA':[0]})
+_k('025',gone={'Gradation':[0,1]},H=.62)
+KEEP['CD_041']=dict(own=True,only={})
+_k('093',stay={'Dress':[2]})
+_k('002x',front=0.)
+_k('007',paint=_p('CD_007',0))
+_k('020',paint=_p('CD_020',0,1))
+_k('025y',legs=False,paint=_p('CD_025y',0,1,2))
+_k('048y',paint=[(0,[(0,0),(180,0),(180,1),(0,1)],(.40,.457,.42,.477)),*_p('CD_048y',1,5)])
+_k('032',paint=[(0,[(0,0),(180,0),(180,1),(0,1)],(.49,.036,.51,.056)),*_p('CD_032',0)])
+_k('x06',stay={'Dress':[1]},gone={'Keep':[0]})
+KEEP['CD_006'].pop('auto');KEEP['CD_006']['band']={'Dress':{0:(.08,0)}}
+_k('100',band={'Dress':{1:(.02,.84)}})
+_k('x07',own=True)
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
@@ -131,6 +164,52 @@ def clip(e,n,cut,H,Y):
         q['P'][a]=P[a]+(P[b]-P[a])*t;q['uv']=q['uv'].copy();q['uv'][a]=q['uv'][a]*(1-t)+q['uv'][b]*t;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),a).astype(int);hold[a]=True;v2.append(a)
         nb=len(q['bone']);M=np.zeros((len(a),nb));np.add.at(M,(np.arange(len(a))[:,None],q['I'][a]),q['W'][a]*(1-t));np.add.at(M,(np.arange(len(a))[:,None],q['I'][b]),q['W'][b]*t);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);q['W'][a]=W/W.sum(1,keepdims=True);q['I'][a]=np.where(W>0,o,0)
     return np.concatenate(v2) if v2 else np.zeros(0,int)
+def bandup(e,n,piece,H,b,Y,cut):
+    """the lowest b of the cloth (its own border and hem) moves up to end at the height H, and only the cloth between goes. Returns the vertices kept. Position and weights come
+    from the cloth that hung there before, at the same place round the hip."""
+    from scipy.spatial import cKDTree
+    from scipy.ndimage import gaussian_filter1d
+    q=e.sh[n];P=q['P0'];nb=len(q['bone']);keep=np.zeros(len(P),bool);C=[]
+    zc=.0;th=np.arctan2(P[:,0],P[:,2]-zc)
+    for i in np.unique(piece[cut]):
+        k=cut&(piece==i);v=np.flatnonzero(k);N=90;f=e.faces(n,0);f=f[k[f].all(1)];g_=np.array([(x_,y_,12-x_-y_) for x_ in range(13) for y_ in range(13-x_)])/12
+        low_=f[Y[f].min(1)<np.percentile(Y[v],70)];sp=np.einsum('ij,fjk->fik',g_,P[low_]).reshape(-1,3);sy=np.einsum('ij,fj->fi',g_,Y[low_]).ravel();bn=((np.arctan2(sp[:,0],sp[:,2]-zc)+np.pi)/(2*np.pi)*N).astype(int)%N;lo=np.full(N,9.);np.minimum.at(lo,bn,sy);g=np.flatnonzero(lo<9)
+        if not len(g):continue
+        x=np.r_[g-N,g,g+N];lo=np.interp(np.arange(-N,2*N),x,np.tile(lo[g],3));lo=gaussian_filter1d(lo,.7);at=(th+np.pi)/(2*np.pi)*N-.5+N;L=np.interp(at,np.arange(3*N),lo);sh=np.maximum(H-L,0)
+        sh=np.where(sh<.02,0,sh);top=k&(Y>=H+b);bot=k&(Y<=L+b)&(sh>0);mid=k&~top&~bot&(sh>0);still=k&(sh==0);Yn=np.where(bot,Y+sh,np.where(mid,H+b,Y))
+        # the cloth to lie on
+        S=[];f=e.faces(n,0);f=f[k[f].all(1)];cr=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]);cn=P[f].mean(1);out=cr[:,0]*cn[:,0]+cr[:,2]*(cn[:,2]-zc)>0
+        bc=np.array([(x_,y_,5-x_-y_) for x_ in range(6) for y_ in range(6-x_)])/5
+        W=np.zeros((len(P),nb),np.float32);np.add.at(W,(np.repeat(v,4),q['I'][v].ravel()),q['W'][v].ravel())
+        sgn=np.zeros(len(P));np.add.at(sgn,f.ravel(),np.repeat(np.where(out,1.,-1.),3))
+        for l in range(1,len(e.S[n][2])):
+            fl=e.faces(n,l);fl=fl[k[fl].all(1)];cl=np.cross(P[fl[:,1]]-P[fl[:,0]],P[fl[:,2]]-P[fl[:,0]]);cm=P[fl].mean(1);np.add.at(sgn,fl.ravel(),np.repeat(np.where(cl[:,0]*cm[:,0]+cl[:,2]*(cm[:,2]-zc)>0,1.,-1.),3))
+        # corners of the faces across the two lines: their picture is taken where the line crosses the edge
+        uv0=q['uv'].copy();done=np.zeros(len(P),bool);use=np.zeros(len(P),bool)
+        for l in range(len(e.S[n][2])):
+            fl=e.faces(n,l);fl=fl[k[fl].all(1)];ed=np.concatenate([fl[:,[0,1]],fl[:,[1,2]],fl[:,[2,0]]]);ed=np.concatenate([ed,ed[:,::-1]])
+            for side,lev in((top,np.full(len(P),H+b)),(bot,L+b)):
+                a=ed[mid[ed[:,0]]&side[ed[:,1]]]
+                if not len(a):continue
+                use[a[:,0]]=True;d=np.abs(th[a[:,0]]-th[a[:,1]]);o=np.lexsort((d,a[:,0]));a=a[o];a=a[np.unique(a[:,0],return_index=True)[1]];a=a[~done[a[:,0]]];t=np.clip((lev[a[:,0]]-Y[a[:,0]])/np.where(np.abs(Y[a[:,1]]-Y[a[:,0]])<1e-6,1,Y[a[:,1]]-Y[a[:,0]]),0,1)[:,None]
+                q['uv'][a[:,0]]=uv0[a[:,0]]*(1-t)+uv0[a[:,1]]*t;done[a[:,0]]=True
+        mv=np.flatnonzero(bot|mid&use)
+        for s_ in(1,-1):
+            fs=f[(out==(s_>0))&(Y[f].max(1)>H-.03)&(Y[f].min(1)<H+b+.08)];w=mv[(sgn[mv]>=0)==(s_>0)]
+            if not len(fs):fs=f[(Y[f].max(1)>H-.03)&(Y[f].min(1)<H+b+.08)]
+            if not len(w) or not len(fs):continue
+            ip=np.repeat(fs,len(bc),0);bb=np.tile(bc,(len(fs),1));pp=(P[ip]*bb[:,:,None]).sum(1);yy=(Y[ip]*bb).sum(1);tt=np.arctan2(pp[:,0],pp[:,2]-zc)
+            X=lambda t_,y_:np.c_[np.sin(t_)*.2,np.cos(t_)*.2,y_];tr=cKDTree(X(tt,yy));d,j=tr.query(X(th[w],Yn[w]),k=min(12,len(pp)));g=np.exp(-((d-d[:,:1])/.008)**2);g/=g.sum(1,keepdims=True)
+            r=np.hypot(pp[:,0],pp[:,2]-zc);R=(r[j]*g).sum(1);dy=((pp[:,1]-yy)[j]*g).sum(1);q['P'][w]=np.c_[np.sin(th[w])*R,Yn[w]+dy,np.cos(th[w])*R+zc]
+            M=np.zeros((len(w),nb));
+            for c_ in range(j.shape[1]):
+                for z_ in range(3):M+=W[ip[j[:,c_],z_]]*(bb[j[:,c_],z_]*g[:,c_])[:,None]
+            o=np.argsort(-M,1)[:,:4];ww=np.take_along_axis(M,o,1);q['W'][w]=ww/ww.sum(1,keepdims=True);q['I'][w]=np.where(ww>0,o,0)
+        keep|=top|still;keep[mv]=True;C.append(mv)
+        # faces of the middle only
+        for l in range(len(e.S[n][2])):
+            fl=e.faces(n,l);z=mid[fl].all(1)|(mid[fl].any(1)&~(mid|top)[fl].all(1)&~(mid|bot)[fl].all(1))&k[fl].all(1);e.lose(n,l,z)
+    return keep,(np.concatenate(C) if C else np.zeros(0,int))
 def build(m,out,**o):
     p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m);o={**dict(H=.79,whole=.2,front=.05),**KEEP.get(m,{}),**o};H=o['H'];s=pick(e,**(o.get('pick',p) or {}))
     r=dict(r or {});k=r.pop('skin',{});r.pop('keep',0);r.pop('waist',0);[r.pop(x,0) for x in('cuts','put','plain')]
@@ -153,9 +232,15 @@ def build(m,out,**o):
             w[np.isin(pc,k_)&~g]=keep_
             if not keep_:w[np.isin(pc,k_[lo[k_]>H-.005])&~g]=True
         cut=~w&~g&(hi[pc]>H)&~np.isin(pc,sm);q['hold']=w|cut&(Y>=H);L4=np.arange(len(P))>=(e.S[n][2][4][2] if len(e.S[n][2])>4 else len(P));q['hold'][L4&~w&(Y<H+.07)]=False   # far away there is little room, and the trousers come first
+        bands_=[];bd=o.get('band',{});bk=np.zeros(len(P),bool)
+        if 'auto' in o:bd={**bd,n[len(m)+1:].split('__')[0].strip('_'):{int(i_):(o['auto'],0) for i_ in np.unique(big[cut]) if (cut&(big==i_)).sum()>150 and pk[i_] and Y[big==i_].min()<H-.06 and not any(i_ in x_ for a_,x_ in bd.items() if n in e.named(a_))}}
+        for a_,x_ in bd.items():
+            if n in e.named(a_):
+                for i_,(b_,h_) in x_.items():
+                    kk_=cut&(big==i_);kp,mv=bandup(e,n,pc,h_ or H,b_,Y,kk_);bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv)
         z=np.setdiff1d(np.flatnonzero((cut|g|np.isin(pc,sm)&~w)&~q['hold']),s[n])
         if len(z):e.hide(n,z)   # what hangs on other bones goes as well
-        st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut,H,Y);st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
+        st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut&~bk,H,Y);c=np.concatenate([c]+bands_).astype(int);st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
         if o.get('hem') and len(c):
             for l,x in border(e,n,c,o['hem'],True).items():spare[l]=np.maximum(spare[l],x)
         q['P']=q['P0'].copy();q['uv']=q['uv'].copy()
@@ -173,9 +258,10 @@ def build(m,out,**o):
     if o.get('fit',True) and not own:fit(e,s)
     print(m,getattr(e,'lay',None));return finish(e,out)
 def go(a):
+    if os.environ.get('AUTO'):KEEP.setdefault(a[0],{}).update(auto=float(os.environ['AUTO']),hem=None)
     try:build(*a)
     except Exception:
-        import traceback;print(a[0],traceback.format_exc())
+        import traceback;print(a[0],traceback.format_exc()[-400:])
 if __name__=='__main__':
     from multiprocessing import Pool
     with Pool(4) as p:p.map(go,[(m,'%s/%s.zst'%(sys.argv[1],m)) for m in sys.argv[2:]],1)
