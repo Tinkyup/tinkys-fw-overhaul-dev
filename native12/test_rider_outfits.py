@@ -46,6 +46,17 @@ for other in ('AID_ダヤン','AID_セオドラ','AID_オーケル'):
     A,Z=mine(T,other),mine(N,other)
     for j in J:assert body(A,{other,'デフォルト衣装',j,'FWT3'})==body(Z,{other,'デフォルト衣装',j,'FWT3'})
 print(n,'unit and class cases passed')
+def links(d):
+    """the texture links of a .matb: matb_parse in bfresw.py leaves out the blend records. A material's last two header words are their number (0 or 1) and
+    their entries; the record follows the textures: 'blend' in 16 bytes, a word, then a name in 32 bytes and a word for each entry"""
+    word=lambda p:int.from_bytes(d[p:p+4],'little')
+    ver,count,p,out=word(0)&0xffff,word(4),8,[]
+    for _ in range(count):
+        params,texs,blend,entries=[word(p+80+4*i) for i in range(4)] if ver==2 else [word(p+80),word(p+84),0,0];p+=96 if ver==2 else 92   # version 1 has one word there and no records
+        for _ in range(params):p+=36+4*word(p+32)
+        out+=[d[p+0x80*i:p+0x80*i+0x80] for i in range(texs)];p+=0x80*texs;assert blend in (0,1)
+        if blend:assert d[p:p+16]==b'blend'.ljust(16,b'\0') and entries;p+=20+36*entries
+    assert p==len(d);return out
 for copy_,(src,aid) in RIDERS.items():
     assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
     d,m=[decode(got[r]) if (r:=f'romfs/Character/CD/{copy_[3:]}/{copy_}.{e}.zst') in got else None for e in ('bfres','matb')]
@@ -56,9 +67,11 @@ for copy_,(src,aid) in RIDERS.items():
     assert names==[q.replace(src,copy_) for q in names] and any('hadow' in q for q in names)
     if m is None:continue
     assert src.encode() not in m and m.count(copy_.encode()+b'_')>=1
-    mats=B.matb_parse(m[:-56] if m[-56:-51]==b'blend' else m)['mats']   # some outfits end in a blend record of 56 bytes
+    import pack
+    orig=(source(src,'matb')+[p for p in [Path(q)/src[3:]/f'{src}.matb.zst' for q in sys.argv[2:3]] if p.is_file()])[0]
+    assert m==pack.matb(decode(orig.read_bytes()),src,copy_)
     _,o,l=B.bfres_bntx(d);tex={q.name for q in B.bntx_parse(d[o:o+l])['texs']}
-    link=[e for q in mats for e in q['texs'] if copy_.encode() in B._cs(e[4:])]
+    link=[e for e in links(m) if copy_.encode() in B._cs(e[4:])]
     assert link and all(B._cs(e[4:]) in tex for e in link)
     print(copy_,'for',src,aid,':',len(names),'shapes,',len(link),'texture links')
 print(len(RIDERS),'models passed')
