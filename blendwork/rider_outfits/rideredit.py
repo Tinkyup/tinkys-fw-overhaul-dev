@@ -220,12 +220,15 @@ class Edit:
                     else:x_=np.cross(g_,[0,1,.01]);new[i]=x_/max(np.linalg.norm(x_),1e-9)
                 pk=pack(new,w)
                 for i in v:struct.pack_into('<I',d,A[a][1]+A[a][2]*int(i),int(pk[i]))
-            if A.get('_w0',(0,))[0] in(0x519,0x518,0x517,0x112):   # a shape on one bone keeps its vertices; only its faces can go
-                fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2,0x112:2}[fw]
+            if A.get('_w0',(0,))[0] in(0x519,0x518,0x517,0x115,0x112,0x109):   # a shape on one bone keeps its vertices; only its faces can go
+                fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2,0x115:4,0x112:2,0x109:2}[fw]
                 W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
                 for i in v:
                     i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
                     if fw==0x112:a_=int(round(w[i][0]*65535));struct.pack_into('<2H',d,A['_w0'][1]+A['_w0'][2]*i,a_,65535-a_)   # two weights as whole numbers: these shapes were left out before 2026-12-25, without a word
+                    elif fw==0x115:
+                        a_=[int(round(x*65535)) for x in w[i]]+[0]*(4-k);a_[0]+=65535-sum(a_);struct.pack_into('<4H',d,A['_w0'][1]+A['_w0'][2]*i,*a_)
+                    elif fw==0x109:a_=int(round(w[i][0]*255));struct.pack_into('<2B',d,A['_w0'][1]+A['_w0'][2]*i,a_,255-a_)
                     else:struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i])
             elif q.get('rigid'):
                 for i in v:struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*int(i),*P[int(i)])

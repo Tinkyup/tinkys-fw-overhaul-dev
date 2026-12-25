@@ -218,6 +218,7 @@ _k('042y',gone={'Dress':[91,92,93,94,95,97,98,100,101,102,103,105,106,139,166,18
 _k('136',short={'Dress':[([0,1,3,5,7],2,-.16,.55)]});_k('043',short={'Dress':[([0,1,6],2,-.15,.6)]})   # the fur's back lies before the high rear edge of the Great Knight's saddle
 _k('012',H=.92,band={'Dress':{2:(.0,.92)}})   # on the Ornius the short cape hung round the seat's back like a loop
 _k('133',only={'Dress':[2]},also={'Dress':[2]},force={'Dress':[2]},H=.74,band={'Dress':{2:(.22,.74)}})
+from touch import touch
 OLD=('CD_034','CD_034y','CD_049y')   # their tabards were short enough: recipes.py
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
@@ -395,6 +396,7 @@ def build(m,out,**o):
     for a_,(l_,to_) in o.get('bind',{}).items():   # a sword or an ornament that the cloth simulation threw through the saddle's back hangs still on this bone
         for n in e.named(a_):
             q=e.sh[n];k=np.arange(len(q['P'])) if l_ is None else np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));q['W'][k]=[1,0,0,0];q['I'][k]=e.pal[to_];q['done'][k]=True
+    touch(e,m)
     for a_,x_ in o.get('flatuv',{}).items():   # the shade under the skirt is painted on the trousers: above this height they take their picture from there
         for n in e.sh:
             if n in e.named(a_):
@@ -410,8 +412,8 @@ def go(a):
     if os.environ.get('TRY'):KEEP.setdefault(a[0],{}).update(eval(os.environ['TRY']))
     if os.environ.get('AUTO'):KEEP.setdefault(a[0],{}).update(auto=float(os.environ['AUTO']),hem=None)
     try:build(*a)
-    except Exception:
-        import traceback;print(a[0],traceback.format_exc()[-400:])
+    except(Exception,SystemExit):   # a SystemExit would end the worker, and the pool would wait for ever
+        import traceback;print("Traceback",a[0],traceback.format_exc()[-400:])
 if __name__=='__main__':
     from multiprocessing import Pool
     with Pool(4) as p:p.map(go,[(m,'%s/%s.zst'%(sys.argv[1],m)) for m in sys.argv[2:]],1)

@@ -3,7 +3,7 @@ argv (optional): an AssetTable.bin to run route() on instead of the stage's, and
 from rider_outfits import *
 import numpy as np
 import bfresw as B
-from mount_capes_table import BODIES,FLYERS,PEGASI,SHORT
+from mount_capes_table import BODIES,CLASSES,FLYERS,OWN,PEGASI,SHORT
 if len(sys.argv)>1:before=Path(sys.argv[1]).read_bytes();data=route(before);got=files(*sys.argv[2:3])
 else:
     out=work/(work/'latest.txt').read_text().strip()/'Mods'
@@ -69,6 +69,7 @@ def links(d):
     assert p==len(d);return out
 for copy_,(src,aid) in RIDERS.items():
     if copy_ in SHORT:assert BODIES[copy_]=='A' and copy_ not in FLYERS|PEGASI
+    elif copy_ in OWN:assert BODIES[copy_] in CLASSES and BODIES.get(src)!=BODIES[copy_]
     else:assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
     d,m=[decode(got[r]) if (r:=f'romfs/Character/CD/{copy_[3:]}/{copy_}.{e}.zst') in got else None for e in ('bfres','matb')]
     assert src.encode() not in d
