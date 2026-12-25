@@ -349,7 +349,9 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
             if l>=len(lf):continue
             _,nv,L=e.S[m];f=lf[l];nz=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2]);f=f[nz];k=e.kept(m,l)[nz];use=np.zeros(nv,bool);use[f[k]]=True;end=L[l+1][2] if l+1<len(L) else nv;free=np.arange(L[l][2],end);free=free[~use[free]];room=len(lf[l])-int(k.sum())
             cand.append((min(room,2*len(free)),m,free,room))
-        cand.sort(key=lambda x:-x[0]);_,n,free,room=cand[0];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0])
+        cand.sort(key=lambda x:-x[0]);
+        if getattr(e,'spare',None):sv,sf=e.spare[min(l,4)];c_=cand[0];cand[0]=(max(c_[0]-max(2*sv,sf),0),c_[1],c_[2][:max(len(c_[2])-sv,0)],c_[3]-sf);cand.sort(key=lambda x:-x[0])   # room for what is laid over them (over.py)
+        _,n,free,room=cand[0];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0])
         if sk:   # with the skirt's own pattern (skin.py)
             sk.hip=((crotch[0]-y0)/(top-y0),(min(crotch[1],top)-y0)/(top-y0)) if (cutat or 1)>.90 else (2,3)
             form=lambda Y,U:shape((Y-y0)/(top-y0),U,flare,pleat)
@@ -375,6 +377,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
                 if cutat:   # the outline the cloth has to meet; above it the trousers go in under the cloth
                     if l==0:i=int(np.argmin(np.abs(ys-cutat)));e.seat=N[i].copy()
                     zm=(N[:,0,2]+N[:,-1,2])/2;rl=np.hypot(N[...,0],N[...,2]-zm[:,None]);k_=1-.016*smooth(ys,cutat-.004,cutat+.02)[:,None]/np.maximum(rl,.05);N[...,0]*=k_;N[...,2]=zm[:,None]+(N[...,2]-zm[:,None])*k_
+                grid_=(ys,N.copy(),cutat or top)
                 mid=np.zeros((ny+1,n1),bool);mid[cr:,0]=mid[cr:,-1]=True;mid=mid.ravel();T_=[]
                 for i in range(ny):
                     for j in range(nu):T_+=[(idx[i,j],idx[i+1,j],idx[i+1,j+1]),(idx[i,j],idx[i+1,j+1],idx[i,j+1])]
@@ -393,6 +396,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
                 if len(cand)>1 and fits(sides[0],cand[0]) and fits(sides[1],cand[1]):into=[cand[0],cand[1]];break
                 if len(cand)>1 and fits(sides[1],cand[0]) and fits(sides[0],cand[1]):into=[cand[1],cand[0]];break
             else:sk.paint=every;print(n,'level',l,'no room for the trousers below:',len(free),'vertices',room,'faces');continue
+            if l==0:e.grid=grid_;e.own={m:int(v[0]) for m,v in sel_.items() if len(v)}
             sk.paint=every;o=0;F=[];ot=[]
             for s_,(p_,nn,uv_,F_,I_,t_) in enumerate(sides):
                 if s_ and into[1] is not into[0]:o=0
