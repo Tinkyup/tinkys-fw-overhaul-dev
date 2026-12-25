@@ -220,13 +220,16 @@ class Edit:
                     else:x_=np.cross(g_,[0,1,.01]);new[i]=x_/max(np.linalg.norm(x_),1e-9)
                 pk=pack(new,w)
                 for i in v:struct.pack_into('<I',d,A[a][1]+A[a][2]*int(i),int(pk[i]))
-            if A.get('_w0',(0,))[0] in(0x519,0x518,0x517):   # a shape on one bone keeps its vertices; only its faces can go
-                fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2}[fw]
+            if A.get('_w0',(0,))[0] in(0x519,0x518,0x517,0x112):   # a shape on one bone keeps its vertices; only its faces can go
+                fi,fw=A['_i0'][0],A['_w0'][0];ni={0x30b:4,0x309:2}[fi];nw={0x519:4,0x518:3,0x517:2,0x112:2}[fw]
                 W,I=q['W'],q['I'];k=min(ni,nw);o=np.argsort(-W,1)[:,:k];w=np.take_along_axis(W,o,1);w=w/w.sum(1,keepdims=True);I=np.take_along_axis(I,o,1);I=np.where(w>0,I,0)
                 for i in v:
-                    i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+                    i=int(i);struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*i,*P[i]);struct.pack_into('<%dB'%k,d,A['_i0'][1]+A['_i0'][2]*i,*[int(x) for x in I[i]])
+                    if fw==0x112:a_=int(round(w[i][0]*65535));struct.pack_into('<2H',d,A['_w0'][1]+A['_w0'][2]*i,a_,65535-a_)   # two weights as whole numbers: these shapes were left out before 2026-12-25, without a word
+                    else:struct.pack_into('<%df'%k,d,A['_w0'][1]+A['_w0'][2]*i,*w[i])
             elif q.get('rigid'):
                 for i in v:struct.pack_into('<3f',d,A['_p0'][1]+A['_p0'][2]*int(i),*P[int(i)])
+            elif '_w0' in A:raise SystemExit('%s: weights in a format that is not written: %x'%(n,A['_w0'][0]))
             for a,(f,o,st) in A.items():   # and everything else as at the vertex whose colour they take
                 if a[:2] in('_c','_u') and a!='_u0':
                     z_={0x515:4,0x10b:4,0x512:4,0x112:4,0x212:4,0x517:8,0x20b:4}[f]

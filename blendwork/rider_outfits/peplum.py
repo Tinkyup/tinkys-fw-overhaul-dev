@@ -207,6 +207,17 @@ _k('106',move={'Dress':([12,14,15],(0,.18,-.07))});_k('049y',move={'PartsA':(Non
 _k('120',band={'Mant':{0:(.0,.80)}});_k('004',H=.84,auto=.08,hem=None);_k('106x',front=.10);_k('049y',move={'PartsA':(None,(0,.19,-.12))})
 _k('095',band={**KEEP['CD_095']['band'],'PartsA':{0:(.0,.86),1:(.0,.88),4:(.0,.88),5:(.0,.88)}})
 _k('106',swing={'Dress':([8,12,14,15,19,74],0.,1.,50.)},move={'Dress':([8,12,14,15,19,74],(0,.12,-.07))})   # scabbard and sword together
+# what still touched (owner, 2026-12-25: "Fix what still touches?"): swords, ornaments and loose ends
+_k('047',swing={},move={'PartsA':(None,(.10,.21,.12))});_k('047y',swing={},move={'PartsA':(None,(.10,.21,.12))})   # the dagger at the left hip
+_k('106',swing={},move={'Dress':([8,12,14,15,19,74],(.12,.19,.11))},bind={'Dress':([8,12,14,15,19,74],'Jnt_C_Hip')})
+_k('119',move={'PartsA':(None,(.08,.17,.09))},bind={'PartsA':(None,'Jnt_C_Hip')})
+_k('136',move={'Dress':([11,33,39,55,116],(.235,.17,.15))},bind={'Dress':([11,33,39,55,116],'Jnt_C_Hip')})
+_k('012',short={'Dress':[([1],1,.98,.5),([12],1,.88,.5)]});_k('041',short={'Dress':[([4,5],1,.92,.55)]});_k('049',short={'Dress':[([27,28],1,.94,.45)]})
+_k('095',short={'Dress':[([10,38],1,.95,.3),([16,55],1,.95,.6)]});_k('028',short={'Dress':[([9],2,-.175,0)]});_k('031y',short={'Dress':[([11],1,.88,.6)]})
+_k('042y',gone={'Dress':[91,92,93,94,95,97,98,100,101,102,103,105,106,139,166,181]});_k('043',gone={'Dress':[62,64,65,66,67,68,81,82,83]},move={'Dress':([63],(0,.03,.012))});_k('108',bind={'Far':([0],'Jnt_C_Hip')},short={'Far':[([0],1,.98,.62)]},move={'Far':([0],(0,.05,.09))})
+_k('136',short={'Dress':[([0,1,3,5,7],2,-.16,.55)]});_k('043',short={'Dress':[([0,1,6],2,-.15,.6)]})   # the fur's back lies before the high rear edge of the Great Knight's saddle
+_k('012',H=.92,band={'Dress':{2:(.0,.92)}})   # on the Ornius the short cape hung round the seat's back like a loop
+_k('133',only={'Dress':[2]},also={'Dress':[2]},force={'Dress':[2]},H=.74,band={'Dress':{2:(.22,.74)}})
 OLD=('CD_034','CD_034y','CD_049y')   # their tabards were short enough: recipes.py
 from fitpose import fit
 def chains(P,pc,sm,gap=.012):
@@ -372,6 +383,18 @@ def build(m,out,**o):
             q=e.sh[n];k=np.arange(len(q['P'])) if l_ is None else np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));one='_w0' not in e.S[n][0];b_=e.b;d__=np.array(d_,float)
             if one:d__=b_.W0[b_.ix[str(q['bone'][q['I'][0,0]])]][:3,:3].T@d__;q['rigid']=True   # a shape on one bone: its own axes
             q['P'][k]=q['P'][k]+d__;q['done'][k]=True
+    for a_,l_ in o.get('short',{}).items():   # tails and ribbons that ended in a saddle: beyond the plane (axis, where) a piece keeps the share f of its length, and hangs on the bones of its new place
+        from scipy.spatial import cKDTree
+        for pc_,ax_,c_,f_ in l_:
+            for n in e.named(a_):
+                q=e.sh[n];pp=e.pieces(n)[:len(q['P'])];x0=q['P'].copy()
+                for i_ in pc_:
+                    k=np.flatnonzero(pp==i_);b_=k[x0[k,ax_]<c_]
+                    if not len(b_):continue
+                    r_=x0[k[np.argsort(np.abs(x0[k,ax_]-c_))[:12]]].mean(0);r_[ax_]=c_;d_=(x0[b_]-r_)*[f_==0,1,1];q['P'][b_]=x0[b_]+d_*(f_-1);j_=k[cKDTree(x0[k]).query(q['P'][b_])[1]];q['W'][b_],q['I'][b_]=q['W'][j_].copy(),q['I'][j_].copy();q['done'][b_]=True
+    for a_,(l_,to_) in o.get('bind',{}).items():   # a sword or an ornament that the cloth simulation threw through the saddle's back hangs still on this bone
+        for n in e.named(a_):
+            q=e.sh[n];k=np.arange(len(q['P'])) if l_ is None else np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));q['W'][k]=[1,0,0,0];q['I'][k]=e.pal[to_];q['done'][k]=True
     for a_,x_ in o.get('flatuv',{}).items():   # the shade under the skirt is painted on the trousers: above this height they take their picture from there
         for n in e.sh:
             if n in e.named(a_):

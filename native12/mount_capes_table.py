@@ -10,10 +10,10 @@ CLASSES={           # sideways limit in degrees (0 = none), least joint radius i
 }
 # the names with s, w, v and u are rider versions (rider_outfits.py)
 BODIES={'CD_'+b:c for c,l in {
- 'A':'018v 018y 022y 023y 028y 035y 036r 036y 038y 040 043 050y 053y 095 109 114 115 124 138 143 144 348a 359b 369b  050s 035s 023s 053s 038s 018s 028s w43 v09 w04 u04 w12 w24 022s v15 v43 v45 w95 v20',
+ 'A':'018v 018y 022y 023y 028y 035y 036r 036y 038y 040 043 050y 053y 095 109 114 115 124 138 143 144 348a 359b 369b  050s 035s 023s 053s 038s 018s 028s w43 v09 w04 u04 w12 w24 022s v15 v43 v45 w95 v20 019y 019s 133 v33',
  'B':'002 017y 019 023 034y 037y 042 042q 042r 042y 045y 046y 052 053 090 099y 107 120 163 354a 355b 394a 395b 427b w42 v07 w02 w52 034s 046s',
  'D':'022x','E':'004 x04',
- 'F':'002x 002s 003 012 024 025y 025s 097 108 126 133 139 396a w03 v08 v26 v33'}.items() for b in l.split()}
+ 'F':'002x 002s 003 012 024 025y 025s 097 108 126 139 396a w03 v08 v26'}.items() for b in l.split()}
 _H,_M,_L=.05859375,.046875,.029296875   # how far the armour's back lies above the plain horse decides the raise of the hip colliders
 RAISE={'CD_290':_H,'CD_291':_H,'CD_276':_M,'CD_283':_M,'CD_288':_M,'CD_293':_M,'CD_292':_M,'CD_285':_M,'CD_289':_M,'CD_282':_M,'CD_298':_L,'CD_279':_L}
 # Ornius and wyvern (class F there), the pegasus family, whose back is narrow between the wings (F with the radius of C), and the elephant, whose
