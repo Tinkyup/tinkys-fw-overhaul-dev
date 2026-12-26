@@ -267,3 +267,9 @@ S_=dict(relax=6,top=[(0,.92),(60,.84),(110,.84),(140,.95),(180,.95)],keep=('slid
 for m_ in '005 006 020 026y 037 106x 107 108 x06'.split():short(m_,**S_)
 short('119',((0,.74),(30,.56),(55,.34),(100,.38),(140,.70),(160,.83),(180,.83)),**S_)   # it has no knees: the hem covers them
 for m_ in '005'.split():W['CD_'+m_]['asis']['front']=True
+W['CD_119'].setdefault('gone',{}).setdefault('Dress',[]);W['CD_119']['gone']['Dress']=[*W['CD_119']['gone']['Dress'],2]   # its lining came through the skirt
+W['CD_107']['asis']['relax']=0;W['CD_010x']['still']['Dress']=[*W['CD_010x']['still']['Dress'],14,80]   # the long tassel keeps its medallion
+H_=lambda a,b,c,d,e=.78,f=.83,g=.83:[(0,a),(35,b),(60,c),(100,d),(140,e),(160,f),(180,g)]
+for m_,h_ in(('x06',H_(.80,.70,.54,.54)),('049',H_(.72,.55,.46,.52)),('104',H_(.74,.66,.50,.54)),('093',[(0,.74),(35,.62),(60,.50),(100,.54),(135,.62),(160,.74),(180,.80)])):W['CD_'+m_]['asis']['h']=h_
+short('052y',((0,.74),(35,.60),(60,.46),(100,.50),(140,.78),(160,.83),(180,.83)),**S_);W['CD_091y']['asis']['top']=[(0,.90),(60,.80),(110,.80),(140,.95),(180,.95)]
+W['CD_037'].pop('glue',0);W['CD_037']['gone']={'Dress':[20,*B_]}   # its ruffle's stiff tabs stood out like spikes on a shorter hem
