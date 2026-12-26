@@ -30,7 +30,7 @@ def hard(q,x):
     """is this piece held by one joint alone"""
     b=q['I'][x].ravel();w=q['W'][x].ravel();t=np.bincount(b.astype(int),w);return t.max()>.985*w.sum()
 def push(m,path,o):
-    """o {shape: [(pieces, how far at the top, at the lower end)]}: what lies half in the cloth under it comes out of it, away from the middle of the body"""
+    """o {shape: [(pieces, how far at the top, at the lower end[, (height where it starts, height from which it is all of it)])]}: what lies half in the cloth under it comes out of it, away from the middle of the body"""
     if not o:return
     from rideredit import Edit
     e=Edit(m,path);o0=Edit(m)
@@ -38,8 +38,8 @@ def push(m,path,o):
     for a_,x_ in o.items():
         for n in e.named(a_):
             q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P))
-            for ids,a,b in x_:
-                v=np.flatnonzero(np.isin(pc[:z],ids));y=P[v,1];r=P[v]*[1,0,1];r/=np.maximum(np.linalg.norm(r,axis=1,keepdims=True),1e-3);t=(y.max()-y)/max(np.ptp(y),1e-3);P[v]+=r*(a+(b-a)*t*t)[:,None];q['done'][v]=True
+            for ids,a,b,*h in x_:
+                v=np.flatnonzero(np.isin(pc[:z],ids));y=P[v,1];r=P[v]*[1,0,1];r/=np.maximum(np.linalg.norm(r,axis=1,keepdims=True),1e-3);t=np.clip((h[0][0]-y)/(h[0][0]-h[0][1]),0,1) if h else (y.max()-y)/max(np.ptp(y),1e-3);P[v]+=r*(a+(b-a)*t*t)[:,None];q['done'][v]=True
     e.save(path)
 def stick(m,path,o):
     """o {shape: [(point, to point)]}: a point that strayed from its hem goes where the other one of the same hem is, and with its joints"""
@@ -53,6 +53,37 @@ def stick(m,path,o):
             for k in('P','W','I'):q[k][i]=q[k][j]
             q['done'][i]=True
     e.save(path)
+def even(m,path,o,band=.14,snap=.035):
+    """o {shape: [(pieces, height or None[, how far up])]}: the hem of these pieces, taken together, becomes one even line round each leg: what is above it moves along, less and less. None: the slanted line that fits the hem best; ('as', d): the line of the entry before it, d higher: a lining"""
+    if not o:return
+    from rideredit import Edit
+    e=Edit(m,path);o0=Edit(m)
+    for q in e.sh.values():q['done'][:]=False
+    for a_,x_ in o.items():
+        for n in e.named(a_):
+            q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P));f=e.faces(n,0);f=f[e.kept(n,0)];f=f[(f<z).all(1)];f=f[np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1)>1e-7]
+            line={}
+            for ids,T,*w in x_:
+                bd=w[0] if w else band;on=np.zeros(len(P),bool);on[:z]=np.isin(pc[:z],ids);g=f[on[f].all(1)]
+                ix=np.unique(P.round(4),axis=0,return_inverse=True)[1].ravel();ed=np.concatenate([g[:,[0,1]],g[:,[1,2]],g[:,[2,0]]]);_,j,c_=np.unique(np.sort(ix[ed],1),axis=0,return_inverse=True,return_counts=True);fr=np.zeros(len(P),bool);fr[ed[c_[j.ravel()]==1]]=True   # points on a free edge
+                for s in(1,-1):
+                    h=g[(P[g][:,:,0]*s>.005).all(1)]
+                    if not len(h):continue
+                    E=np.unique(np.sort(np.concatenate([h[:,[0,1]],h[:,[1,2]],h[:,[2,0]]]),1),axis=0);t=np.linspace(0,1,9)[:,None,None];S=(P[E[:,0]][None]*(1-t)+P[E[:,1]][None]*t).reshape(-1,3);lo=np.percentile(S[:,1],1);r=S[S[:,1]<lo+.10];c=(r.min(0)+r.max(0))/2;N=48
+                    A=lambda p:np.arctan2(p[:,0]-c[0],p[:,2]-c[2]);S=S[S[:,1]<lo+bd];b=((A(S)+np.pi)/(2*np.pi)*N).astype(int)%N;y=np.full(N,9.);np.minimum.at(y,b,S[:,1]);ok=np.flatnonzero(y<8);x=(np.arange(N)+.5)/N*2*np.pi-np.pi
+                    if len(ok)<6:continue
+                    y=np.interp(x,x[ok],y[ok],period=2*np.pi);M=np.c_[np.ones(N),np.cos(x),np.sin(x)]
+                    if isinstance(T,tuple):t_=lambda a,g_=line[s],d_=T[1]:g_(a)+d_
+                    elif T is None:
+                        k=np.ones(N,bool)
+                        for _ in range(4):co=np.linalg.lstsq(M[k],y[k],rcond=None)[0];d=np.abs(y-M@co);k=d<=np.sort(d)[int(N*.7)]
+                        t_=lambda a,co=co:co[0]+co[1]*np.cos(a)+co[2]*np.sin(a)
+                    else:t_=lambda a:np.full(len(a),float(T))
+                    if not isinstance(T,tuple):line[s]=t_
+                    if np.median(np.abs(y[ok]-t_(x[ok])))>.12:continue   # these end elsewhere
+                    v=np.unique(h);a=A(P[v]);yl=np.interp(a,x,y,period=2*np.pi);tg=t_(a);tg=np.where(np.abs(tg-yl)<.08,tg,yl);Y=P[v,1];top=np.maximum(tg,yl)+bd;u=np.clip((top-Y)/(top-yl),0,1);new=Y+(tg-yl)*u;new=np.where(fr[v]&(new<tg+snap),tg,new);new=np.maximum(new,tg);k=np.abs(new-Y)>1e-4;P[v[k],1]=new[k];q['done'][v[k]]=True
+                    print(m,'hem even',n,ids,s,'most %.3f'%np.abs(new-Y).max(),int(k.sum()))
+    e.save(path)
 def dye(m,path,o):
     """o {shape: [(piece, (x from, to), (y from, to), (z from, to), (x, y, z))]}: the points of a piece in this box (places of the normal outfit) take the colour the piece has at the last place: a lining that shows in a gap"""
     if not o:return
@@ -63,18 +94,19 @@ def dye(m,path,o):
     for a_,x_ in o.items():
         for n in e.named(a_):
             q=e.sh[n];P=o0.sh[n]['P0'];pc=o0.pieces(n);z=min(len(q['P0']),len(P))
-            for i,x,y,z_,c,*w in x_:   # one more: only the points of another colour (more than that far off), and each takes the nearest point's place in the picture that has the right one
+            for i,uv in [t for t in x_ if len(t)==2]:e.paint(n,np.array(i),np.array(uv));q['done'][list(i)]=True   # these points take this place in the picture
+            for i,x,y,z_,c,*w in [t for t in x_ if len(t)>2]:   # one more: only the points of another colour (more than that far off), and each takes the nearest point's place in the picture that has the right one
                 k=np.flatnonzero(pc[:z]==i);j=k[np.linalg.norm(P[k]-c,axis=1).argmin()] if len(c)==3 else 0;g=k[np.all([(P[k,a]>=r[0])&(P[k,a]<=r[1]) for a,r in enumerate((x,y,z_))],0)]
                 if w:
                     b=tview.rider(m,path);T=b.tex.astype(float);C=lambda v:T[(q['uv'][v,1]%1*T.shape[0]).astype(int)%T.shape[0],(q['uv'][v,0]%1*T.shape[1]).astype(int)%T.shape[1]]
-                    far=np.linalg.norm(C(k)-C(np.array([j])),axis=1)>w[0];ok=k[~far];g=np.intersect1d(g,k[far]);uv=q['uv'][ok[cKDTree(P[ok]).query(P[g])[1]]] if len(g) else np.zeros((0,2))
+                    t0=C(np.array([j])) if len(c)==3 else T[int(c[1]%1*T.shape[0]),int(c[0]%1*T.shape[1])];far=np.linalg.norm(C(k)-t0,axis=1)>w[0];ok=k[~far];g=np.intersect1d(g,k[far]);uv=np.array(c) if len(c)==2 else q['uv'][ok[cKDTree(P[ok]).query(P[g])[1]]] if len(g) else np.zeros((0,2))
                 else:uv=q['uv'][j] if len(c)==3 else np.array(c)   # two numbers: a place in the picture
                 e.paint(n,g,uv);q['done'][g]=True;print(m,'dyed',n,i,len(g))
     e.save(path)
 def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
     from rideredit import Edit
     from peplum import WRAPS as WR
-    stick(m,path,WR.get(m,{}).get('stick',{}));push(m,path,WR.get(m,{}).get('push',{}));dye(m,path,WR.get(m,{}).get('dye',{}))
+    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dye(m,path,WR.get(m,{}).get('dye',{}))
     if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
     still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}

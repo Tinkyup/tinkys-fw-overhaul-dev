@@ -441,7 +441,7 @@ def wrapped(e,o):
     nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}))
-    w.pop('rest',None);w.pop('push',None);w.pop('dye',None);w.pop('stick',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('soft',None)   # settle.py, stiff.py
+    w.pop('rest',None);w.pop('push',None);w.pop('dye',None);w.pop('stick',None);w.pop('even',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('soft',None);w.pop('glue',None)   # settle.py, stiff.py
     e.still=ex(w.pop('still',{}));[hold[n].extend(v) for n,v in e.still.items()]   # stays as it is and does not even bend with the cloth under it: plates and chains round the hip
     for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
         if not v:continue
@@ -450,6 +450,7 @@ def wrapped(e,o):
     go={full(n):[i_ for i_ in v if i_ not in hold[full(n)]] for n,v in c.get('gone',{}).items() if full(n) in e.sh}
     for n,v in ex(w.pop('gone',{})).items():
         if v:go[n]=sorted({*go.get(n,[]),*v})
+    for n,v in ex(w.pop('kept',{})).items():go[n]=[i_ for i_ in go.get(n,[]) if i_ not in v];hold[n]=[*hold[n],*v]   # cuts.json left it out; glue() in stiff.py puts it in its place
     bk_=w.pop('backs',True);own0_=ex(o['wrap'].get('gone',{}))
     for n,v in [x_ for x_ in go.items() if 'Parts' not in x_[0]] if bk_ else []:   # bows, pouches and flaps behind the hip had gone because of the saddle's back; now they sit in front of it (settle.py)
         q=e.sh[n];pc=e.pieces(n);x_=[]
@@ -679,7 +680,7 @@ def build(m,out,**o):
             for l in range(len(e.S[n][2])):f=e.faces(n,l);e.sh[n].setdefault('one',{})[l]=np.isin(pc,x_)[f].all(1)&(np.cross(P_[f[:,1]]-P_[f[:,0]],P_[f[:,2]]-P_[f[:,0]])[:,2]<0)
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
     print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
-    if 'wrap' in o:import settle,order,shutil,stiff,smooth;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);('asis' in WRAPS.get(m,{}) or smooth.smooth(m,out));stiff.stiff(m,out,skip=WRAPS.get(m,{}).get('soft',{}));order.order(m,out)
+    if 'wrap' in o:import settle,order,shutil,stiff,smooth;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);('asis' in WRAPS.get(m,{}) or smooth.smooth(m,out));stiff.stiff(m,out,skip=WRAPS.get(m,{}).get('soft',{}));stiff.glue(m,out,WRAPS.get(m,{}).get('glue'));order.order(m,out)
     return r_
 def onto(e,n,ids,m,gap):
     """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it; both as they are by now, shortened or not"""
