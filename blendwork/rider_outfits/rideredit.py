@@ -127,7 +127,7 @@ class Edit:
         N=np.stack([side*nx,y1,nz],1);P[v]=p*(1-t[:,None])+N*t[:,None];P[v,1]=y1
         up=smooth(y1,.80,.95);dn=smooth(y1,L2[1]+knee,L2[1]-knee)*(1. if shin else 0.);w={'Jnt_C_Hip':up}
         for sd,e in((1,'L'),(-1,'R')):
-            k=side==sd;w[next(j for j in('Jnt_%s_Hip'%e,'Jnt_%s_Leg1Twist'%e,'Jnt_%s_Leg1'%e) if j in s.pal)]=k*(1-up)*(1-dn);w['Jnt_%s_Leg2'%e]=k*(1-up)*dn
+            k=side==sd;w[next(j for j in('Jnt_%s_Leg1Twist'%e,'Jnt_%s_Leg1'%e,'Jnt_%s_Hip'%e) if j in s.pal)]=k*(1-up)*(1-dn);w['Jnt_%s_Leg2'%e]=k*(1-up)*dn
         top=y1>crotch[1]+.02   # the waistband keeps its own weights
         s.weigh(n,v[~top],{a_:np.asarray(b_)[~top] for a_,b_ in w.items()});q['drop'][v]=np.where(t>split,side,0)
         q['done'][v]=True;return t

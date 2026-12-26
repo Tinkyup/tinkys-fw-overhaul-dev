@@ -7,6 +7,7 @@ from ride import texel
 HERE=os.path.dirname(os.path.abspath(__file__))
 H=np.arange(.12,.95,.02);N=24
 CLOSED=['CD_'+m for m in '018y 028 028y 035 041 047 047y 051 089 093 094 107 108 117 133 135 142 143 164'.split()]   # covered.py: their own legwear closes the hip, no new trousers
+HEM={'CD_054y':.63}   # over the garter
 def rows(e):
     """how far round the leg something is there, at each height, and how much of it is skin"""
     X=np.stack([e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')]);C=np.zeros((len(H),2,N),bool);B=np.zeros((len(H),2,N),bool);k=9;g=(np.stack(np.meshgrid(*[np.arange(k)]*2),-1).reshape(-1,2)+1/3)/k;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)]
@@ -44,5 +45,5 @@ if __name__=='__main__':
     from multiprocessing import Pool
     f=HERE+'/hips.json';J=json.load(open(f)) if os.path.exists(f) else {}
     with Pool(4) as p:
-        for m,(r,t) in p.imap(go,[(sys.argv[1],m) for m in sys.argv[2:]]):print(m,r,t);J.pop(m,0) if m in CLOSED else J.__setitem__(m,r)
+        for m,(r,t) in p.imap(go,[(sys.argv[1],m) for m in sys.argv[2:]]):r[0]=HEM.get(m,r[0]);print(m,r,t);J.pop(m,0) if m in CLOSED else J.__setitem__(m,r)
     json.dump(J,open(f,'w'),sort_keys=True,separators=(',',':'))

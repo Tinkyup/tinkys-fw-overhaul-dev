@@ -27,12 +27,13 @@ def rider(m,path=None):
         finally:b.V=v
         return V
     if len(N0)==len(b.V):b.skin=skin
-    b.tid=np.concatenate([np.full(k,-1 if ('Body' in n or not T) else 0) for n,k in S]);b.tex=T.get(m+'_BC') if m+'_BC' in T else next((v for k,v in T.items() if 'Acc' not in k),np.zeros((1,1,3),np.uint8))
+    b.tid=np.concatenate([np.full(k,-2 if 'Gradation' in n else -1 if ('Body' in n or not T) else 0) for n,k in S]);b.tex=T.get(m+'_BC') if m+'_BC' in T else next((v for k,v in T.items() if 'Acc' not in k),np.zeros((1,1,3),np.uint8))
     return b
 @njit(cache=True)
 def ras(Q,F,UV,tid,tex,col,H,Wd,sc,oy,zb,img,N):
     th,tw=tex.shape[:2]
     for t in range(len(F)):
+        if tid[t]==-2:continue   # a layer of shade on the skin, which has a picture of its own
         x0,y0,z0=Q[F[t,0]];x1,y1,z1=Q[F[t,1]];x2,y2,z2=Q[F[t,2]]
         x0=Wd/2+x0*sc;x1=Wd/2+x1*sc;x2=Wd/2+x2*sc;y0=H*oy-y0*sc;y1=H*oy-y1*sc;y2=H*oy-y2*sc
         den=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2)

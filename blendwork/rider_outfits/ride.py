@@ -249,7 +249,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
     for n,v in ids:
         g=slice(s0,s0+len(v));q=e.sh[n];q['P'][v]=W[g];k=side[g];w={'Jnt_C_Hip':up[g]}
         for sd,E1 in((1,'L'),(-1,'R')):
-            nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);w[nm]=(k==sd)*(1-up[g])*(1-dn[g])
+            nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Leg1'%E1,'Jnt_%s_Hip'%E1) if j in e.pal);w[nm]=(k==sd)*(1-up[g])*(1-dn[g])
             if 'Jnt_%s_Leg2'%E1 in e.pal:w['Jnt_%s_Leg2'%E1]=(k==sd)*(1-up[g])*dn[g]
         m=y1[g]<crotch[1];e.weigh(n,v[m],{a_:b_[m] for a_,b_ in w.items()});q['drop'][v]=np.where(q['drop'][v]==9,9,np.where(t[g]>split,k,0));q['done'][v]=True
         for l,f in enumerate(lods(e,n)):
@@ -272,7 +272,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
             z0=np.interp(c[1],*zs);rc=np.hypot(c[0],c[2]-z0);ag=np.degrees(np.arctan2(abs(c[0]),c[2]-z0));q1=lambda G,b_,c_:float(bil(G,np.array([b_]),np.array([c_]))[0]);yy=float(max(y1[j]+c[1]-y[j],hem+.02));t_=float(smooth(np.array([yy]),crotch[1],crotch[0])[0])
             uu=q1(U_[sd],(yl[j]+c[1]-y[j]-y0)/.02-.5,ag/4) if sd in U_ else .5;out_=np.clip(rc-q1(RG[sd],(c[1]-y0)/(top-y0)*NY-.5,ag/10-.5),0,.015) if sd in RG else 0;sd,yy,uu=at_[2:] if at_ else (sd,yy,uu);t_=1. if at_ else t_;R_=np.interp(yy,*e.radius)+.004+out_+(.012 if at_ else 0)+shape(vf(yy),uu,flare,pleat);a_=2*np.pi*uu;cx,cz=[np.interp(yy,X_[:,1],X_[:,i]) for i in(0,2)];cc=-np.cos(a_);cc*=np.interp(yy,*flat) if cc<0 else 1
             G_=np.array([sd*(cx+R_*cc),yy,cz+R_*np.sin(a_)]);out0=np.degrees(np.arctan2(c[2]-z0,c[0]));out1=np.degrees(np.arctan2(np.sin(a_),sd*cc));r_=np.radians(((out1-out0+180)%360-180)*t_);sc=1-(1-ornscale)*t_;p=(q['P0'][g]-c)*sc;C_=(c+[0,yy-c[1],0])*(1-t_)+G_*t_
-            q['P'][g]=C_+np.stack([p[:,0]*np.cos(r_)-p[:,2]*np.sin(r_),p[:,1],p[:,0]*np.sin(r_)+p[:,2]*np.cos(r_)],1);hi=float(smooth(np.array([yy]),.80,.95)[0]);lw=float(smooth(np.array([yy]),X_[1,1]+knee,X_[1,1]-knee)[0]) if lo<X_[1,1]-.05 else 0;E1='L' if sd>0 else 'R';nm=next(j_ for j_ in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j_ in e.pal);one=np.ones(len(g))
+            q['P'][g]=C_+np.stack([p[:,0]*np.cos(r_)-p[:,2]*np.sin(r_),p[:,1],p[:,0]*np.sin(r_)+p[:,2]*np.cos(r_)],1);hi=float(smooth(np.array([yy]),.80,.95)[0]);lw=float(smooth(np.array([yy]),X_[1,1]+knee,X_[1,1]-knee)[0]) if lo<X_[1,1]-.05 else 0;E1='L' if sd>0 else 'R';nm=next(j_ for j_ in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Leg1'%E1,'Jnt_%s_Hip'%E1) if j_ in e.pal);one=np.ones(len(g))
             w={'Jnt_C_Hip':one*hi,nm:one*(1-hi)*(1-lw)}
             if 'Jnt_%s_Leg2'%E1 in e.pal:w['Jnt_%s_Leg2'%E1]=one*(1-hi)*lw
             if yy<crotch[1]:e.weigh(n,g,w)
@@ -338,7 +338,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
     G=bins(np.r_[y1[ok],S_[m,1]],np.r_[u[ok],us_[m]],np.r_[D[ok],Ds[m]],20,12,(y0,top),(0,1.0001));G=np.where(np.isnan(G),0,G);G=maximum_filter(G,3,mode='nearest');G=gaussian_filter1d(gaussian_filter1d(G,.8,axis=0,mode='nearest'),.8,axis=1,mode='nearest')
     # where the cloth lies closed over them they are left out, so that they cannot come through it at a bent knee
     cov=None
-    if left is not None:
+    if not getattr(e,"nocov",False) and (left is not None):
         cov=np.zeros((2,140,72),bool);z_=np.stack(np.meshgrid(*[np.arange(11)/10]*2),-1).reshape(-1,2);z_=z_[z_.sum(1)<=1];z_=np.c_[z_,1-z_.sum(1)];S_=np.einsum('ij,fjk->fik',z_,W[left]).reshape(-1,3);cx,cz=[np.interp(S_[:,1],X_[:,1],X_[:,i]) for i in(0,2)];ua=(np.arctan2(S_[:,2]-cz,cx-np.abs(S_[:,0]))/(2*np.pi))%1
         cov[(S_[:,0]<0).astype(int),np.clip((S_[:,1]*100).astype(int),0,139),(ua*72).astype(int)%72]=True;pad=np.pad(cov,((0,0),(0,0),(4,4)),mode='wrap');pad=np.stack([binary_erosion(binary_closing(x,np.ones((3,3))),np.ones((5,3))) for x in pad]);cov=pad[:,:,4:-4]
     up_=(y1>crotch[0]-.06)&~In;r_=np.hypot(W[:,0],W[:,2]);an=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]))
@@ -365,14 +365,16 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
                 ys=np.linspace(y0,top,ny+1);cr=int(np.argmin(np.abs(ys-(crotch[0]-.004))));ys[cr]=crotch[0]-.004;Y,U=np.meshgrid(ys,np.arange(nu+1)/nu,indexing='ij');n1=nu+1;tt=smooth(Y,crotch[1],crotch[0])
                 d=bil(G,(Y.ravel()-y0)/(top-y0)*20-.5,U.ravel()*12-.5).reshape(Y.shape)*np.interp(Y,[y0,y0+.05],[.9,1])+gap*np.interp(Y,[y0,y0+.05],[.4,1]);gt=gap+(.045 if utop<=0 else .012 if fit<50 else 0)*smooth(ys,.82,.93)
                 rr=np.interp(Y,*e.radius)-d+form(Y,U);a=2*np.pi*U;cx,cz=[np.interp(Y,X_[:,1],X_[:,i]) for i in(0,2)];c=-np.cos(a);fl=np.interp(Y,*flat);N=np.stack([np.maximum(cx+rr*np.where(c<0,c*fl,c),.002),Y+(np.interp(U*180,*dip)*np.clip(1-(Y-y0)/.3,0,1) if dip else 0),cz+rr*np.sin(a)],-1);Z=np.zeros_like(N);ang=U*180
+                last=None
                 for i in range(ny+1):
                     m=up_&(np.abs(y1-ys[i])<.03)
-                    if tt[i,0]>=1 or m.sum()<10:Z[i]=N[i];continue
+                    if tt[i,0]>=1 or m.sum()<10 and last is None:Z[i]=N[i];continue
+                    if m.sum()<10:Z[i]=last+[0,ys[i]-last[0,1],0];continue   # no cloth to go by up here: straight up, not two tubes
                     zc=(np.percentile(W[m,2],2)+np.percentile(W[m,2],98))/2;am=np.degrees(np.arctan2(np.abs(W[m,0]),W[m,2]-zc));rm=np.hypot(W[m,0],W[m,2]-zc);b=np.array([np.percentile(rm[np.abs(am-x)<15],8 if utop<=0 else fit) if (np.abs(am-x)<15).any() else np.nan for x in np.arange(0,181,15)]);b=fillnan(b[None],1)[0]
                     r1=np.interp(ang[i],np.arange(0,181,15),b)-gt[i]
                     if cutat:   # the hips go on from the outline of the two legs, neither pinched nor puffed out
                         c0=int(np.argmin(np.abs(ys-(crotch[0]-.03))));hw=N[c0,:,0].max();hd=np.ptp(N[c0,:,2])/2;w=np.radians(ang[i]);el=1/np.sqrt((np.sin(w)/hw)**2+(np.cos(w)/hd)**2);h_=float(smooth(np.array([ys[i]]),crotch[0]-.03,1.02)[0]);r0=np.interp(ang[i],np.arange(0,181,15),b)-gap;r1=np.clip(r0,el*(.97-.10*h_),el*(1.02-.02*h_));zc=zc*h_+(1-h_)*(N[c0,:,2].min()+N[c0,:,2].max())/2
-                    Z[i]=np.stack([np.maximum(r1*np.sin(np.radians(ang[i])),.001),np.full(n1,ys[i]),zc+r1*np.cos(np.radians(ang[i]))],-1)
+                    Z[i]=np.stack([np.maximum(r1*np.sin(np.radians(ang[i])),.001),np.full(n1,ys[i]),zc+r1*np.cos(np.radians(ang[i]))],-1);last=Z[i]
                 N=Z*(1-tt[...,None])+N*tt[...,None];idx=np.arange((ny+1)*n1).reshape(ny+1,n1);N[cr:,0,0]=N[cr:,-1,0]=0;
                 if cutat:   # the outline the cloth has to meet; above it the trousers go in under the cloth
                     if l==0:i=int(np.argmin(np.abs(ys-cutat)));e.seat=N[i].copy()
@@ -400,10 +402,10 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
             sk.paint=every;o=0;F=[];ot=[]
             for s_,(p_,nn,uv_,F_,I_,t_) in enumerate(sides):
                 if s_ and into[1] is not into[0]:o=0
-                _,n,free,room=into[s_];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0]);w=free[o:o+len(p_)];o+=len(p_);ot.append((n,q,own,w));ctr=p_-np.stack([np.sign(p_[:,0])*np.interp(p_[:,1],X_[:,1],X_[:,0]),p_[:,1],np.interp(p_[:,1],X_[:,1],X_[:,2])],1);m=p_[:,1]<crotch[0]-.05;sg=np.sign(np.median((nn*ctr).sum(1)[m])) or 1;q['P'][w]=p_;q['uv'][w]=np.clip(uv_,0,1);q['newn'].update(zip(w.tolist(),nn*sg));F.append(w[F_] if sg>0 else w[F_][:,::-1])
-                yy=p_[:,1];hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if lo<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
+                _,n,free,room=into[s_];q=e.sh[n];q.setdefault('add',{});q.setdefault('newn',{});own=int(sel_.get(n,np.zeros(1,int))[0]);w=free[o:o+len(p_)];o+=len(p_);ot.append((n,q,own,w));ctr=p_-np.stack([np.sign(p_[:,0])*np.interp(p_[:,1],X_[:,1],X_[:,0]),p_[:,1],np.interp(p_[:,1],X_[:,1],X_[:,2])],1);m=p_[:,1]<crotch[0]-.05;m=m if m.any() else np.ones(len(p_),bool);sg=np.sign(np.median((nn*ctr).sum(1)[m])) or 1;q['P'][w]=p_;q['uv'][w]=np.clip(uv_,0,1);q['newn'].update(zip(w.tolist(),nn*sg));F.append(w[F_] if sg>0 else w[F_][:,::-1])
+                yy=p_[:,1];hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if lo<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Leg1'%E1,'Jnt_%s_Hip'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
                 if 'Jnt_%s_Leg2'%E1 in e.pal:ww['Jnt_%s_Leg2'%E1]=(1-hi)*dn
-                o_=next(j for j in('Jnt_%s_Leg1Twist'%'RL'[s_],'Jnt_%s_Hip'%'RL'[s_],'Jnt_%s_Leg1'%'RL'[s_]) if j in e.pal);h_=.5*(mid[I_]|(t_<1e-6)).all(1)*ww[nm];ww[nm]=ww[nm]-h_;ww[o_]=h_   # and hang on both legs alike there
+                o_=next(j for j in('Jnt_%s_Leg1Twist'%'RL'[s_],'Jnt_%s_Leg1'%'RL'[s_],'Jnt_%s_Hip'%'RL'[s_]) if j in e.pal);h_=.5*(mid[I_]|(t_<1e-6)).all(1)*ww[nm];ww[nm]=ww[nm]-h_;ww[o_]=h_   # and hang on both legs alike there
                 e.weigh(n,w,ww)
             for (n,q,own,w),f_ in zip(ot,F):q['add'][l]=[tuple(x) for x in f_]+q['add'].get(l,[]);q.setdefault('newsrc',{}).update({int(x):int(own) for x in w});q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w);q['drop'][w]=9;q['done'][w]=True
             made.append((ot[0][0][7:].split('__')[0]+('' if ot[0][0]==ot[1][0] else '+'+ot[1][0][7:].split('__')[0]),nu,ny,amin,tot));continue
@@ -427,7 +429,7 @@ def underlay(e,ids,FL,side,u,y1,D,In,KK,t,rad,W,P,X_,flat,crotch,hem,knee,tint,g
         ids_=free[:V].reshape(2,ny+1,nu);F=[]
         for s_,sd in enumerate((1,-1)):
             Pn=N.copy();Pn[...,0]*=sd;I=ids_[s_];w=I.ravel();q['P'][w]=Pn.reshape(-1,3);q['uv'][w]=suv
-            yy=Y.ravel();hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if lo<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Hip'%E1,'Jnt_%s_Leg1'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
+            yy=Y.ravel();hi=smooth(yy,.80,.95);dn=smooth(yy,X_[1,1]+knee,X_[1,1]-knee) if lo<X_[1,1]-.05 else np.zeros(len(yy));E1='LR'[s_];nm=next(j for j in('Jnt_%s_Leg1Twist'%E1,'Jnt_%s_Leg1'%E1,'Jnt_%s_Hip'%E1) if j in e.pal);ww={'Jnt_C_Hip':hi,nm:(1-hi)*(1-dn)}
             if 'Jnt_%s_Leg2'%E1 in e.pal:ww['Jnt_%s_Leg2'%E1]=(1-hi)*dn
             e.weigh(n,w,ww);T_=[]
             for i in range(ny):
