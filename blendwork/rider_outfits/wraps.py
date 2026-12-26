@@ -111,3 +111,9 @@ W['CD_048y']['gone']['Dress']=[];also('048y','leave',{'Dress':[59,61]})   # the 
 also('x07','still',{'Dress':[*range(2,23),*range(26,33),*range(36,147)]})   # plates, chains and leaves round the hip keep their shape
 w('107',asis=dict(front=True))   # slit at the sides: the panel behind hangs beside the saddle, the one in front lies on the thigh
 W['CD_049y'][F]['Dress'][(0,18)]=(.76,.05,1.02,.07,False,(.30,.31));W['CD_049y'][F]['Dress'].pop((7,));also('049y','gone',{'PartsA':[0,1,2,3,4]})   # behind, the apron hangs as it always did; the pan goes with its handle
+also('113','rest',{'Dress':[15,35]});also('024y','rest',{'Dress':[7,13,27]})   # settle.py: a belt over a bodice, a ring that holds a bow
+also('048y','leave',{'Dress':[57,58,62]});also('048y','rest',{'Dress':[4,57,58,62]})   # the belt with its brooch and three tassels behind
+also('101','rest',{'Dress':[1]});also('101',F,{'Dress':{(20,):(.78,.05,.96,.07),(25,):(.78,.05,.96,.07)}})   # its jewel stays in front of the panel
+also('051y','leave',{'Dress':[71,102,132,133]})   # the yellow loop and the two tassels behind
+also('047','rest',{'Dress':[0,1,7]})   # shirt and belt behind
+also('145','still',{'Dress':[21,23,28,29]});W['CD_145']['front']['Dress']={(0,):(.72,.05,.90,.06,False,(.10,.11),1.,True)}   # the panel comes out from under the belt, the two loops stay on the belt

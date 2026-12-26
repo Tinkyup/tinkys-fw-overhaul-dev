@@ -441,6 +441,7 @@ def wrapped(e,o):
     nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}))
+    w.pop('rest',None)   # settle.py
     e.still=ex(w.pop('still',{}));[hold[n].extend(v) for n,v in e.still.items()]   # stays as it is and does not even bend with the cloth under it: plates and chains round the hip
     for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
         if not v:continue
