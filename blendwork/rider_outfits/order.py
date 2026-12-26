@@ -70,7 +70,7 @@ def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
         for n,i,f,d in D+bd:   # 2
             if n in skip:continue
             P,Q=A.sh[n]['P0'],E.sh[n]['P0'];N0,N1=nrm(P,f),nrm(Q,f);kp=E.kept(n,l)[i]
-            ok=np.ones(len(f),bool);C=np.full((len(g3),len(f)),-1);O=np.full((len(g3),len(f)),np.nan);up=~ok   # up: comes through somewhere
+            ok=np.ones(len(f),bool);C=np.full((len(g3),len(f)),-1);O=np.full((len(g3),len(f)),np.nan);up=~ok;nd=np.zeros(len(f))   # up: comes through somewhere, by how much
             for a in range(len(g3)):
                 v=np.flatnonzero(ok&kp)
                 if not len(v):break
@@ -78,10 +78,17 @@ def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
             for a in range(len(g3)):
                 v=np.flatnonzero(ok&kp)
                 if not len(v):break
-                p=np.einsum('j,fjk->fk',g3[a],Q[f[v]]);o,b=layers(p,C[a,v],N1[v],d[v],*S1,reach);ok[v]&=np.isfinite(o)|(b>-.012);up[v]|=~np.isfinite(o)|(o<.0015)&(np.abs(o-O[a,v])>.0007)   # as close to it as on the normal outfit: nothing to do
+                p=np.einsum('j,fjk->fk',g3[a],Q[f[v]]);o,b=layers(p,C[a,v],N1[v],d[v],*S1,reach);ok[v]&=np.isfinite(o)|(b>-.012);up[v]|=~np.isfinite(o)|(o<.0015)&(np.abs(o-O[a,v])>.0007);nd[v]=np.maximum(nd[v],np.where(np.isfinite(o),.0015-o,.0015-np.nan_to_num(b)))   # as close to it as on the normal outfit: nothing to do
             ok&=kp&up
             for t in np.unique(d[ok]):   # a tassel or a bead half under something: whole
                 if size.get(t,9)<=.13 and (ok&(d==t)).sum()<.8*(kp&(d==t)).sum():ok[d==t]=False
+            big=ok&(P[f][:,:,1].max(1)>.95)&np.array([size.get(t,0)>.3 for t in d])&(l==0)   # the shirt under a belt: pressed under it, not cut out; a slit showed above the belt
+            if big.any():
+                w=np.zeros(len(Q));dv=np.zeros_like(Q);k_=np.unique(Q.round(5),axis=0,return_inverse=True)[1].ravel()
+                for a in range(3):np.maximum.at(w,f[big][:,a],np.clip(nd[big],0,.014));np.add.at(dv,f[big][:,a],N1[big])
+                W_=np.zeros(k_.max()+1);np.maximum.at(W_,k_,w);D_=np.zeros((k_.max()+1,3));np.add.at(D_,k_,dv);D_/=np.maximum(np.linalg.norm(D_,axis=1,keepdims=True),1e-9);v=np.flatnonzero((W_[k_]>0)&(np.r_[A.pieces(n),np.full(len(Q)-len(A.pieces(n)),-1)]>=0));Q[v]-=D_[k_[v]]*W_[k_[v]][:,None];E.sh[n]['P'][v]=Q[v];E.sh[n]['done'][v]=True;c+=1
+                if say:print(m,'pressed under what lies on it',n[len(m)+1:],int(big.sum()),'faces, most %.3f'%nd[big].max())
+            ok&=~((P[f][:,:,1].max(1)>.95)&np.array([size.get(t,0)>.3 for t in d]))
             if ok.any():
                 x=np.zeros(len(A.faces(n,l)),bool);x[i[ok]]=True;E.lose(n,l,x);h+=int(ok.sum())
                 if l==0 and say:print(m,'under other cloth, gone',n[len(m)+1:],{back[t][1]:'%d of %d'%((d[ok]==t).sum(),(d==t).sum()) for t in np.unique(d[ok])})

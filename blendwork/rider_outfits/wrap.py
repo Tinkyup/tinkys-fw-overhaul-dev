@@ -383,19 +383,19 @@ def lap(e,skip,turns=10,room=.004,most=.02,sure=.7,y0=.80,y1=1.10):
                     if np.ptp(P[w],axis=0).max()<.166:a[w]=a[w].mean()
                 t+=a;h=np.maximum(np.hypot(P[:len(k),0],P[:len(k),2]),1e-6);P[:len(k),0]+=P[:len(k),0]/h*a;P[:len(k),2]+=P[:len(k),2]/h*a
     print(e.m,'about the hip:',n0,'points through, now',last)
-def carry(e,skip,ride,out=.005):
+def carry(e,skip,ride,out=.005,over={}):
     """{shape: [(pieces, piece under them, lowest height or None)]}: strips and flaps of leather that lie on a cloth: every point goes where the cloth under it goes, so that they keep their thickness, their
     order and their picture. A lowest height: first pressed together to it"""
     from scipy.spatial import cKDTree
     for a_,x_ in ride.items():
         for n in e.named(a_):
-            q=e.sh[n];pc=e.pieces(n);P0=q['P0'];sd=np.where(P0[:,0]>=0,1,-1)
+            q=e.sh[n];pc=e.pieces(n);P0=q['P0'];sd=np.where(P0[:,0]>=0,1,-1);OV={i:z for a,x in over.items() if n in e.named(a) for i,z in x.items()}
             for ids,b_,h_ in x_:
                 N_,b_=b_ if isinstance(b_,tuple) else (n,b_);Q_=e.sh[N_];O_,R_=Q_['P0'],Q_['P'];f=e.faces(N_,0);f=f[(e.pieces(N_)[f[:,0]]==b_)&e.kept(N_,0)];s_=np.sign(O_[f][:,:,0].mean(1))
                 for i_ in ids:
                     v=np.flatnonzero(pc==i_);p=P0[v].copy();c=np.sign(p[:,0].mean()) if abs(p[:,0].mean())>.015 else 0
                     if h_:T=p[:,1].max();p[:,1]=T-(T-p[:,1])*min(1,(T-h_)/(T-p[:,1].min()))
-                    g=f if c==0 else f[s_==c];g=g if len(g) else f;S=np.einsum('ij,fjk->fik',G,O_[g]).reshape(-1,3);M=np.einsum('ij,fjk->fik',G,R_[g]-O_[g]).reshape(-1,3);d,j=cKDTree(S).query(p,24);w=np.exp(-((d-d[:,:1])/.02)**2);w/=w.sum(1,keepdims=True);u=(w[...,None]*M[j]).sum(1);u=u.mean(0)[None] if np.ptp(P0[v],axis=0).max()<.10 else u;z=p+u;r=np.maximum(np.hypot(z[:,0],z[:,2]),1e-6);q['P'][v]=z+np.c_[z[:,0]/r,0*r,z[:,2]/r]*out
+                    g=f if c==0 else f[s_==c];g=g if len(g) else f;S=np.einsum('ij,fjk->fik',G,O_[g]).reshape(-1,3);M=np.einsum('ij,fjk->fik',G,R_[g]-O_[g]).reshape(-1,3);d,j=cKDTree(S).query(p,24);w=np.exp(-((d-d[:,:1])/.02)**2);w/=w.sum(1,keepdims=True);u=(w[...,None]*M[j]).sum(1);u=u.mean(0)[None] if np.ptp(P0[v],axis=0).max()<.10 else u;z=p+u;r=np.maximum(np.hypot(z[:,0],z[:,2]),1e-6);q['P'][v]=z+np.c_[z[:,0]/r,0*r,z[:,2]/r]*(out+OV.get(i_,0)*sm(p[:,1].max()-p[:,1],0,np.ptp(p[:,1])))[:,None]
                     W={};bc=G[j%len(G)];t=g[j//len(G)]
                     for k in range(j.shape[1]):
                         for y in range(3):
@@ -447,7 +447,7 @@ def hung(e,skip,back,near=.05):
                     if x.any():e.lose(n,l,x)
     print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
     return ok
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None,hemline=True):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None,hemline=True,evened=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -630,12 +630,42 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     if follows:follow(e,skip);lap(e,skip)
     if carried:
         c_=strips_on(e,skip,ride);print(mm,'carried by the cloth under them',c_)
-        for n,x_ in c_.items():carry(e,skip,{n[len(mm)+1:]:x_})
-    carry(e,skip,ride)
+        for n,x_ in c_.items():carry(e,skip,{n[len(mm)+1:]:x_},over=over)
+    carry(e,skip,ride,over=over)
     if back_:carry(e,skip,hung(e,skip,back_))
     for n,p in OLDP.items():e.sh[n]['P0']=p
+    if evened:evenhem(e,V,nin,skip,evened)
     fronts(e,front)
     if hemline:hemlining(e,V,nin,skip)
+def evenhem(e,V,nin,skip,how=True,arc=.085,deep=.10):
+    """the hem of each cloth on each leg follows one even line: notches where torn faces went close, tips that hang out of the line go up to it. What is jagged on the normal outfit too may stay as jagged as it
+    is there. how: True, or {shape: [pieces that stay as they are]}"""
+    from scipy.ndimage import median_filter
+    no=how if isinstance(how,dict) else {}
+    def low(q,f,ang,bins=120):   # the lowest cloth by direction, and how far out it is
+        B=np.full(bins,9.);R=np.full(bins,np.nan)
+        for t in np.linspace(0,1,13):
+            for i,j in((0,1),(1,2),(2,0)):
+                x=q[f[:,i]]*(1-t)+q[f[:,j]]*t;a,r=ang(x);k=(a/360*bins).astype(int)%bins;np.minimum.at(B,k,x[:,1]);R[k]=r
+        return B,R
+    def even(B,R):
+        z=np.flatnonzero(B<9);N=len(B)
+        if len(z)<N*.25:return None,None
+        B_=np.interp(np.arange(N),z,B[z],period=N);w=int(np.clip(round(arc/(np.nanmedian(R)*2*np.pi/N)),5,21))|1;return B_,gaussian_filter1d(median_filter(B_,w,mode='wrap'),max(w/8,.8),mode='wrap')
+    for n,v in V.items():
+        q=e.sh[n];P=q['P'];pc=e.pieces(n);m=len(pc);inn=np.zeros(m,bool);inn[:min(m,len(nin[n]))]=nin[n][:m];w_=np.zeros(m,bool);w_[v[v<m]]=True;s0,_,_,_,_=polar(e,P[:m]);f=e.faces(n,0);f=f[e.kept(n,0)&(f<m).all(1)];f=f[w_[f].all(1)&~inn[f].any(1)];keep={i for a,x in no.items() if n in e.named(a) for i in x}
+        for i in np.unique(pc[f[:,0]]):
+            if i in keep:continue
+            for s in(1,-1):
+                g=f[(pc[f[:,0]]==i)&(s0[f]==s).all(1)]
+                if len(g)<30:continue
+                leg=lambda x:(lambda t:((t[4]+90)%360,t[3]))(polar(e,x));B,R=low(P,g,leg);b,T=even(B,R)
+                if T is None or np.median(T)>.74:continue
+                B0,R0=low(q['P0'],g,lambda x:(np.degrees(np.arctan2(x[:,0],x[:,2]))%360,np.hypot(x[:,0],x[:,2])));z0=np.flatnonzero(B0<9);a0=0.
+                if len(z0)>20:
+                    b0=B0[z0];w0=int(np.clip(round(arc/(np.nanmedian(R0)*2*np.pi/120)),3,21))|1;a0=float(np.percentile(np.abs(b0-median_filter(b0,w0,mode='nearest')),80))
+                u=np.unique(g);a,_=leg(P[u]);x=a/3-.5;t=np.interp(x,np.arange(120),T,period=120);l=np.interp(x,np.arange(120),b,period=120);y=P[u,1];lo=y<t-a0-.002;hi=(y>t+a0+.002)&(y<t+deep)&(np.minimum(y-l,y-b[(a/3).astype(int)%120])<.008)
+                P[u[lo],1]=t[lo]-a0-(t[lo]-a0-y[lo])*.05;P[u[hi],1]=t[hi]+a0;print(e.m,'hem evened',n[len(e.m)+1:].split('__')[0],int(i),s,'as jagged as %.3f'%a0,'up',int(lo.sum()),'most %.3f'%(t-y).max(),'down',int(hi.sum()),'most %.3f'%((y-t)[hi].max() if hi.any() else 0))
 def hemlining(e,V,nin,skip,band=.09,clear=.05,off=.0015):
     """the inside of a hem: the game's linings came along in shreds, and what was left of the hem's underside hung loose under it. Near the hem they go, and the cloth itself is there a second time,
     turned inwards, in vertices and faces that went: the hem is one clean edge, closed from below"""

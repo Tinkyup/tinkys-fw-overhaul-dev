@@ -467,6 +467,17 @@ def wrapped(e,o):
     if 'sel' in w:sel=ex(w.pop('sel'))
     for n,v in ex(w.pop('plus',{})).items():sel[n]=sorted({*sel.get(n,[]),*v})
     for n,v in ex(w.pop('but',{})).items():sel[n]=[i_ for i_ in sel.get(n,[]) if i_ not in v]
+    for n,v in [(n_,list(v_)) for n_,v_ in go.items() if 'Parts' not in n_ and v_]:   # the one on the left was taken off and its twin on the right stayed: it comes back, the way its twin is
+        pc=e.pieces(n);P_=e.sh[n]['P0'][:len(pc)];C_={int(i_):(P_[pc==i_].mean(0),np.ptp(P_[pc==i_],axis=0)) for i_ in np.unique(pc)};x_=[]
+        for i_ in v:
+            if i_ in own0_[n] or i_ not in C_ or abs(C_[i_][0][0])<.03:continue
+            t_=[j_ for j_,(c_,z_) in C_.items() if j_!=i_ and np.abs(c_*[-1,1,1]-C_[i_][0]).max()<.012 and np.abs(z_-C_[i_][1]).max()<.01]
+            if not t_ or set(t_)&set(v):continue
+            x_.append(i_)
+            if t_[0] in sel.get(n,[]):sel[n]=sorted({*sel[n],i_})
+            else:hold[n]=[*hold[n],i_]
+            if t_[0] in W_.get(n,[]):W_[n]=[*W_[n],i_]
+        if x_:go[n]=[i_ for i_ in go[n] if i_ not in x_];print(e.m,'its twin stayed, back again',n,x_)
     ap_=w.pop('apron',True);nap_=ex(w.pop('noapron',{}));fr_=w['front']={k_:dict(v_) for k_,v_ in w.get('front',{}).items()};had_={n:{j_ for a_,b_ in fr_.items() if n in e.named(a_) for i_ in b_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))} for n in e.sh}
     for n,q in e.sh.items() if ap_ else []:   # a narrow panel down the middle of the front stays in one piece: a short apron over the lap that keeps its trim (wrap.py, front), with what is sewn on it
         pc=e.pieces(n);L_={i_:q['P0'][np.flatnonzero(pc==i_)] for i_ in np.unique(pc)}
@@ -662,7 +673,7 @@ def build(m,out,**o):
             for l in range(len(e.S[n][2])):f=e.faces(n,l);e.sh[n].setdefault('one',{})[l]=np.isin(pc,x_)[f].all(1)&(np.cross(P_[f[:,1]]-P_[f[:,0]],P_[f[:,2]]-P_[f[:,0]])[:,2]<0)
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
     print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
-    if 'wrap' in o:import settle,order,shutil,stiff;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);stiff.stiff(m,out);order.order(m,out)
+    if 'wrap' in o:import settle,order,shutil,stiff,smooth;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);('asis' in WRAPS.get(m,{}) or smooth.smooth(m,out));stiff.stiff(m,out);order.order(m,out)
     return r_
 def onto(e,n,ids,m,gap):
     """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it; both as they are by now, shortened or not"""

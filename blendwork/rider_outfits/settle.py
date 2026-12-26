@@ -36,9 +36,9 @@ def settle(m,path,gap=.006,inner=.02,low=.86,say=True,least=-.095,most=.11):
         if len(f) and 'Body' not in n:p=np.einsum('ij,fjk->fik',g,P[f]).reshape(-1,3);j,i=((p[:,1]-Y0)*SC).astype(int),((p[:,0]-X0)*SC).astype(int);u=(j>=0)&(j<NY)&(i>=0)&(i<NX);np.minimum.at(O,(j[u],i[u]),p[u,2])
     O=minimum_filter(O,(5,5));s=np.where((L>-5)&(O<L),np.minimum(L-O,most),0.);s0=s.max()
     s=maximum_filter(s,(11,19))
-    for ax,per in((0,1.),(1,1.5)):   # runs out over a hand's breadth upwards and to the sides: no ledge above the saddle
+    for ax,per in((0,.55),(1,1.5)):   # runs out over a hand's breadth upwards and to the sides: no ledge above the saddle
         t=s.copy()
-        for d in range(1,40):
+        for d in range(1,60):
             for g_ in((d,) if ax==0 else(d,-d)):r=np.zeros_like(s);z=slice(max(g_,0),None) if g_>0 else slice(None,g_);w=slice(None,-g_) if g_>0 else slice(-g_,None);r[(z,) if ax==0 else(slice(None),z)]=s[(w,) if ax==0 else(slice(None),w)];t=np.maximum(t,r-d/SC*per)
         s=t
     s=gaussian_filter(s,(6,9))*np.clip((1.29-y)/.08,0,1)[:,None]
