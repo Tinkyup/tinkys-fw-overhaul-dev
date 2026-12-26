@@ -131,7 +131,7 @@ def slit(m,path,o):
     F=lambda p:np.where((p[:,2]>.0)&(p[:,1]<hy[-1]),np.abs(p[:,0])-np.interp(p[:,1],hy,hw),1.)
     for q in e.sh.values():q['done'][:]=False
     for n,q in e.sh.items():
-        if 'hadow' in n or 'Body' in n:continue
+        if 'hadow' in n or 'Body' in n or 'Parts' in n:continue
         P=q['P'].copy();pc=o0.pieces(n)
         if len(pc)<len(P):continue
         pc=pc[:len(P)];y0=o0.sh[n]['P0'];can=~np.isin(pc,no[n])
@@ -175,7 +175,7 @@ def narrow(m,path,o):
     cape=limbs(m,path)   # they keep their shape
     for q in e.sh.values():q['done'][:]=False
     for n in(e.sh if not w else [x for a in w[0] for x in e.named(a)]):
-        if 'hadow' in n or 'Body' in n:continue
+        if 'hadow' in n or 'Body' in n or 'Parts' in n:continue   # weapons keep their shape
         q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P));D=np.zeros((len(P),2))
         for s in(1,-1):
             v=np.flatnonzero((P[:,0]*s>=0)&(P[:,1]<top));d=P[v][:,[0,2]]-ax[s];r=np.linalg.norm(d,axis=1);t=np.clip((top-P[v,1])/.25,0,1);t=t*t*(3-2*t);k=r>R;D[v[k]]=-(d[k]/r[k,None])*((r[k]-R)*(1-f)*t[k])[:,None]

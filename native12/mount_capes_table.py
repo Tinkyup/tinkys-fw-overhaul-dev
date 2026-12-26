@@ -23,7 +23,7 @@ FLYERS={'CD_'+b for b in ('002 002x 003 004 009 012 017q 017y 018v 019 020y 022x
  '108 109 114 115 120 124 126 130 133 138 139 143 144 163 164 304a 348a 358a 359b 393b 426a 427b x04 '
  'w02 002s 023s 025s 033s 038s v07 v09 v26 020s 022s 028s 034s 047s 051s 052s 053s v08 v15 v20 v33 v43 v64 w03 w12 w37 w86 w89 '
  # the copies for the ostrich
- '020t 025t 028t 033t n08 n64 m37 052t').split()}
+ '020t 025t 028t 033t n08 n64 m37 052t m02 n07').split()}
 PEGASI={'CD_'+b for b in '002 002x 012 022x 025y 092 097 114 145 163 359b 393b 427b w02 002s 025s 022s v45 w12'.split()}
 ORNIUS=('CD_277','CD_281','CD_286','CD_287','CD_295');PEGASUS=('CD_280','CD_294','CD_296');ELEPHANT='CD_284'   # armours; the elephant wears none: its model
 SHORT={'CD_'+b for b in 'w04 u04 w24'.split()}   # rider versions with a cape cut short: class A on horses, no setting on other mounts. All others keep the whole cape and the setting of the outfit they were made from

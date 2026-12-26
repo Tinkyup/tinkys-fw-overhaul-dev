@@ -287,22 +287,32 @@ W['CD_102'].pop('panel')   # the white cloth between the legs as it is: the piec
 # RIDER=near; native12/rider_outfits.py gives it to them). whole: without the settings of the shorter version
 import copy as copy_,os
 NEAR={}
-def gown(m,r=.18,f=.7,whole=True,keep=(),tab={},panel=None,but={},h=((.90,.02),(.80,.05),(.2,.10)),beads=False):
+def gown(m,r=.18,f=.7,whole=True,keep=(),tab={},panel=None,but={},h=((.90,.02),(.80,.05),(.2,.10)),beads=False,wide=0):
     """tab {shape: {pieces: (height it ends at, belt, how far it leans out)}}: a panel of its own down the front goes up as it is until it ends above the saddle's horn (wrap.slides). panel (height, belt, out, half
-    width): the same for one that is part of the skirt (wrap.panels), the slit begins under its hem"""
+    width): the same for one that is part of the skirt (wrap.panels), the slit begins under its hem, wide: half as wide"""
     d=W.setdefault('CD_'+m,{});NEAR['CD_'+m]=copy_.deepcopy(d)
-    if whole:d.clear()
+    if whole:k_={x:d[x] for x in('whole','clear') if x in d};d.clear();d.update(k_)   # but for what they say about the cape
     short(m,[(0,0),(180,0)],relax=0,keep=('noapron',*keep));d['narrow']=(.88,r,f);but={k:[*v] for k,v in but.items()}
-    if tab:d['slide']=tab;[but.setdefault(s_,[]).extend(i_) for s_,x_ in tab.items() for i_ in x_]
-    if panel:h_,top_,o_,w_=panel;d['panel']={'Dress':{(0,) if m!='005x' else (1,):('slide',h_,top_,o_,w_)}};h=((h_,0),(h_-.002,w_+.01),(.2,.11))
+    if tab:d['slide']=tab;d['leave']={k:sorted({*(d.get('leave') or {}).get(k,[]),*[i_ for t_ in v for i_ in t_]}) for k,v in tab.items()};[but.setdefault(s_,[]).extend(i_) for s_,x_ in tab.items() for i_ in x_]
+    if panel:h_,top_,o_,w_,*p_=panel;d['panel']={'Dress':{tuple(p_ or [0]):('slide',h_,top_,o_,w_)}};h=((h_,0),(h_-.002,wide or w_+.01),(.2,max(.11,wide+.01)))
     d['slit']=dict(h=[*h],but=but,beads=beads)
-T_=(.74,1.0,.03);TAB={'020':{'Base':{tuple(range(65)):T_}},'020y':{'Keep':{tuple(range(2,67)):T_}},'026y':{'Dress':{(4,):(.74,.95,.03)}},'030':{'Dress':{(19,84):(.76,1.0,.03)}},'106x':{'Dress':{(76,77):T_}},'052y':{'Dress':{(12,):T_}},
+T_=(.74,1.0,.03);TAB={'020':{'Base':{tuple(range(65)):T_}},'020y':{'Keep':{(1,):T_,tuple(range(2,67)):T_}},'026y':{'Dress':{(4,):(.74,.95,.03)}},'030':{'Dress':{(19,84):(.76,1.0,.03)}},'106x':{'Dress':{(76,77):T_}},'052y':{'Dress':{(12,):T_}},
  '050':{'Dress':{(3,21):(.74,.92,.03)}},'037':{'Dress':{(4,):T_,(5,22,23,25,26,30,33,35,37,40,47,51,53,56,57,58,131,132,133,134,135,165,168,188,191,192,195,198,199,201,202):(.80,1.0,.045)}},'025y':{'Dress':{(1,):T_}},
- '005':{'Dress':{(3,):(.74,.98,.03)}},'129':{'Dress':{(12,):T_}},'091y':{'Dress':{(13,):T_}}}
-PAN={'048y':(.74,.97,.03,.06),'145':(.74,.97,.03,.09),'005x':(.74,.97,.03,.06)};BUT={'025y':{'Dress':[13]},'005x':{'Dress':[0]},'309b':{'Dress':[0]},'026y':{'Dress':[15,16,55,56,76,113,114,115]},'031':{'Dress':[1]}}
+ '005':{'Dress':{(3,):(.68,.98,.05)}},'309b':{'Dress':{(0,):(.70,1.0,.03)}},'129':{'Dress':{(12,):T_}},'091y':{'Dress':{(13,):T_}}}
+PAN={'048y':(.74,.97,.03,.06),'145':(.74,.93,.03,.09),'005x':(.74,.97,.03,.09,1),'031':(.74,.95,.03,.10,1)};BUT={'025y':{'Dress':[13]},'005x':{'Dress':[0]},'026y':{'Dress':[15,16,55,56,76,113,114,115]}}
 SLIT={'104':((.90,.04),(.80,.09),(.2,.10)),'093':((.90,.03),(.80,.08),(.2,.12))}
 for m_ in '005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 037 048y 050 050y 052y 091 091y 093 103 104 106 106x 108 129 142 145 164 309b 010 010x x06'.split():
-    gown(m_,tab=TAB.get(m_,{}),panel=PAN.get(m_),but=BUT.get(m_,{}),beads=m_[:3]=='010',**({'h':SLIT[m_]} if m_ in SLIT else {}))
+    gown(m_,tab=TAB.get(m_,{}),panel=PAN.get(m_),but=BUT.get(m_,{}),beads=m_[:3]=='010',wide=.13 if m_=='145' else 0,**({'h':SLIT[m_]} if m_ in SLIT else {}))
+TAB.update({'003':{'PartsA':{(2,):T_}},'042y':{'Dress':{(23,):T_}},'031y':{'Dress':{(4,):T_}},'100':{'Dress':{(20,):T_}},'107':{'Dress_Keep':{(1,2,3,4,5,6,7):T_}},'002':{'Keep':{(1,):T_}},'095':{'Dress':{(17,):T_}},'101':{'Dress':{(20,):T_,(25,):T_}},'109':{'Dress':{(20,):T_}},'135':{'Dress':{(39,):T_}},
+ '102':{'Dress':{(7,14):(.74,1.12,.03)}}});PAN.update({'131':(.74,.97,.03,.10,1)})
+BUT.update({'042':{'Dress':[17]},'095':{'Dress':[39]},'004':{'Dress':[10]},'109':{'Dress':[16]},'135':{'Dress':[26]},'126':{'Dress':[0]}})
+for m_ in '002 003 004 012 019y 025 031y 033 042 042y 046 047 049 051 051y 052 087 090y 094 095 100 101 102 107 109 113 113w 115 119 126 131 135 136 141'.split():gown(m_,tab=TAB.get(m_,{}),panel=PAN.get(m_),but=BUT.get(m_,{}))
+W['CD_119']['gone']={'PartsA':[*range(60)]};W['CD_004']['gone']={'PartsA':[*range(20)]}   # the sword at the hip stood in the saddle
+for m_,x_ in(('003',{'PartsA':{(2,):(.76,.05,1.02,.07)}}),('126',{'Dress':{(0,):(.76,.05,1.0,.03)}})):W['CD_'+m_].pop('slide',0);W['CD_'+m_]['front']=x_;W['CD_'+m_]['asis']['front']=True   # their panel passes under the belt up to the chest: shortened in one piece (wrap.fronts)
+W['CD_102'].update(gone={'Dress':[3]},noboots=True);W['CD_102']['slit']['h']=[(.86,.0),(.80,.04),(.2,.10)]
+for m_ in('102','103'):W['CD_'+m_]['asis']['h']=[(0,-.2),(180,-.2)]   # the robe reaches the ground
+if os.environ.get('RIDER')!='near':
+    import rideredit;[rideredit.MATRICES.pop('CD_'+m_,0) for m_ in('102','103')]   # their hem keeps its own joints: given to the legs it broke apart
 gown('x04',whole=False);gown('024y',.14,.35,whole=False,keep=('cut','slide','front','panel'),but={'Dress':[0,10,11],'Keep':[0]})
 NEAR['CD_x07']={'still': {'Dress': [*range(2,23),*range(26,33),*range(36,147)]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'hem': 0.2, 'lose': {'Dress': [(0, 105, 270, 0, 0.36), (0, -90, -20, 0, 0.36)]}}   # its petals round each leg
 if os.environ.get('RIDER')=='near':W.update(NEAR)

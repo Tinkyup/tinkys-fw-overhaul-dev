@@ -441,6 +441,7 @@ def wrapped(e,o):
     nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}))
+    nb_=w.pop('noboots',False)   # its robe reaches the ground: no boots made from the corners of its hem
     w.pop('rest',None);w.pop('push',None);w.pop('narrow',None);w.pop('slit',None);w.pop('dye',None);w.pop('stick',None);w.pop('even',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('soft',None);w.pop('glue',None);w.pop('dome',None)   # settle.py, stiff.py
     e.still=ex(w.pop('still',{}));[hold[n].extend(v) for n,v in e.still.items()]   # stays as it is and does not even bend with the cloth under it: plates and chains round the hip
     for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
@@ -547,7 +548,7 @@ def wrapped(e,o):
     sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
     stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n] or i_ in fit_.get(n,{})] for n in e.sh}   # everything else stays whole
     r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v},short={n:v for n,v in fit_.items() if v})
-    r.update({k:w.pop(k) for k in list(w) if k in('capehem','top','band','sleeves','onto','skintop','flatuv','even','pic','slide','cut','panel')});r.update({k:o[k] for k in('boots','sleeves','capehem','onto') if k in o and k not in r});r['wrap']={**w,'sel':sel}
+    r.update({k:w.pop(k) for k in list(w) if k in('capehem','top','band','sleeves','onto','skintop','flatuv','even','pic','slide','cut','panel')});r.update({k:o[k] for k in('boots','sleeves','capehem','onto') if k in o and k not in r and not(k=='boots' and nb_)});r['wrap']={**w,'sel':sel}
     print(e.m,'wraps',{n[len(e.m)+1:]:v for n,v in sel.items()},'gone',{n[len(e.m)+1:]:v for n,v in go.items() if v},'capes',{n[len(e.m)+1:]:v for n,v in capes.items() if v});return r
 def build(m,out,**o):
     p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m);o={**dict(H=.79,whole=.2,front=.05),**KEEP.get(m,{}),**o};o.setdefault('wrap',WRAPS.get(m,{}));o=wrapped(e,o) if o['wrap'] is not None else {k_:v for k_,v in o.items() if k_!='wrap'};H=o['H'];cc=CUTS.get(m) or {};cc={**cc,'H':[max(h_,o['floor']) for h_ in cc['H']]} if 'floor' in o and cc.get('H') else cc;cc={**cc,'H':[min(h_,o['hmax']) for h_ in cc['H']]} if 'hmax' in o and cc.get('H') else cc;fr_=lambda n:[x for a_,b_ in o.get('free',{}).items() if n in e.named(a_) for x in b_]

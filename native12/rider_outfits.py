@@ -40,7 +40,7 @@ RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.spl
 assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
-GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x'.split()
+GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x 002 042y 049 052 094 100 102 107 113 113w 119 131 135 141'.split()
 def near(new):
     """the ostrich's copy of a rider version: CD_023s -> CD_023t, CD_w24 -> CD_m24, CD_z31 -> CD_l31"""
     return new[:6]+'t' if len(new)==7 else 'CD_'+{'w':'m','v':'n','u':'o','z':'l'}[new[3]]+new[4:]
