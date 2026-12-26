@@ -1,6 +1,7 @@
 """The last step of an outfit whose skirt is laid round the legs: the cloth behind the hip sits in the saddle, in front of its raised back, as on the game's own mounted outfits. A full skirt, a fur or a
 sash reached through that back, and the saddle showed as spots in the cloth. Every column of cloth behind the hip is moved towards the body as far as its outermost layer needs, all layers and the skin under them by the same way,
 so that none comes through another; above the saddle's back the cloth gets its fullness back over a hand's breadth.
+It may lie 35 mm deep in the padding, as the game's own mounted outfits do (CD_354a: 40 mm and more): pressed clear of it, the hip got flat and belts, bows and pouches were crushed.
 The sleeves of a robe in one piece stay out of it, and pieces named in `rest` (wraps.py): a belt over a bodice, a ring that holds a bow.
 A braid or a train that lies far behind on the mount hangs on its own joints and stays out of it.
 python3 settle.py DIR CD_...   works on DIR/CD_xxx.zst in place"""
@@ -28,10 +29,11 @@ def back(m,b,arms=ARMS):
 def hard(q,x):
     """is this piece held by one joint alone"""
     b=q['I'][x].ravel();w=q['W'][x].ravel();t=np.bincount(b.astype(int),w);return t.max()>.985*w.sum()
-def settle(m,path,gap=.006,inner=.02,low=.86,say=True,least=-.095,most=.11):
+def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
     from rideredit import Edit
     from peplum import WRAPS as WR
-    still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});b=tview.rider(m,path);e=Edit(m,path);L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
+    if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
+    still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
     for n in names:
         q=e.sh[n];P=q['P'];k=((e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle')<.3) if 'Body' in n else (e.on(n,'Hip|Leg1|Cloth|Skirt|Spine[123]')>.5))&(upper(e,n)<.3)&(P[:,2]<.03)&(P[:,1]<1.31)&(P[:,1]>.78);z_=e.pieces(n);m_=min(len(z_),len(P));c_=np.bincount(z_[:m_]);h_=(P[:m_,2]<-.05)&(P[:m_,1]>.78)&(P[:m_,1]<1.31);r_=np.bincount(z_[:m_],k[:m_]&h_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],h_,minlength=len(c_)),1);C_=h_&(np.abs(P[:m_,0])<.22);ce=np.bincount(z_[:m_],(e.on(n,'Hip|Leg1|Skirt|Sk_|Spine[12]')[:m_]>.5)&C_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],C_,minlength=len(c_)),1);lo_=np.full(len(c_),9.);np.minimum.at(lo_,z_[:m_],P[:m_,1]);robe=(r_<=.5)&(ce>.5)&(lo_<.5);k[:m_]=(((r_>.5)|robe)[z_[:m_]] if 'Body' not in n else k[:m_])&(P[:m_,2]<.03)&(P[:m_,1]<1.31)&(P[:m_,1]>.78);k[:m_]&=~(robe[z_[:m_]]&(np.abs(P[:m_,0])>.27));far_=np.bincount(z_[:m_],P[:m_,2]<-.36,minlength=len(c_))>0;k[:m_]&=~(far_[z_[:m_]]&(e.on(n,'Cloth')[:m_]>.5));k[:m_]&=~np.isin(z_[:m_],[i for a_,b_ in rest.items() if n in e.named(a_) for i in b_]);K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)];f=f[~np.isin(z_[f[:,0]],[i for a_,b_ in still.items() if n in e.named(a_) for i in b_])]   # plates and chains that stay as they are do not press the cloth
@@ -56,9 +58,14 @@ def settle(m,path,gap=.006,inner=.02,low=.86,say=True,least=-.095,most=.11):
         u=v[w];u=u[u<m_]
         for i in np.unique(z_[u]):
             x=np.flatnonzero(z_[:m_]==i)
-            if len(x)<3 or np.ptp(P[x,0])>.17 or not hard(q,x):continue
-            P[x,2]=Z0[n][x]+(P[x,2]-Z0[n][x]).max();q['done'][x]=True
-    if say:print(m,'behind the hip pressed by up to %.3f, %d vertices'%(s0,c))
+            if len(x)<3:continue
+            if np.ptp(P[x,0])<.17 and hard(q,x):P[x,2]=Z0[n][x]+(P[x,2]-Z0[n][x]).max();q['done'][x]=True;continue
+            A=P[x].copy();A[:,2]=Z0[n][x]
+            if np.ptp(A,axis=0).max()>whole_ or i in crush.get(n,[]):continue   # a bow, a disc, a scale, a flap on the belt: turned and moved, not squashed; a little outside the cloth it lay on
+            C=P[x].copy();a_,c_=A.mean(0),C.mean(0);U,_,Vt=np.linalg.svd((A-a_).T@(C-c_));D=(A-a_)@(U@np.diag([1,1,np.sign(np.linalg.det(U@Vt))])@Vt)+c_
+            if np.abs(D-C).max()<.002:continue
+            D[:,2]-=np.clip(np.percentile(D[:,2]-C[:,2],70),0,.02);P[x]=D;q['done'][x]=True;R_+=1
+    if say:print(m,'behind the hip pressed by up to %.3f, %d vertices, %d pieces keep their shape'%(s0,c,R_))
     if c:e.save(path)
 if __name__=='__main__':
     from multiprocessing import Pool

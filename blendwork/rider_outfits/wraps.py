@@ -117,3 +117,44 @@ also('101','rest',{'Dress':[1]});also('101',F,{'Dress':{(20,):(.78,.05,.96,.07),
 also('051y','leave',{'Dress':[71,102,132,133]})   # the yellow loop and the two tassels behind
 also('047','rest',{'Dress':[0,1,7]})   # shirt and belt behind
 also('145','still',{'Dress':[21,23,28,29]});W['CD_145']['front']['Dress']={(0,):(.72,.05,.90,.06,False,(.10,.11),1.,True)}   # the panel comes out from under the belt, the two loops stay on the belt
+# after the critics of all 101 (2026-12-26): the front rises in a wide even curve, the sharp bite over the pommel looked torn
+for m_ in('115','046','097y','041','042','107','028','136','086'):W['CD_'+m_]['asis'].update(outer=.26,inner=.03)
+W['CD_097y']['asis'].update(top=1.02);W['CD_115']['asis'].update(top=.95)
+for m_ in('042','042y'):also(m_,'rest',{'Mant':[0,1,2]})   # the cape on one shoulder: pressed clear of the saddle it tore below the emblem
+W['CD_090y']['front']['Dress'][(1,)]=(.74,.06,1.,.06,False,(.04,.26))   # no step between the short front and the long side
+# long front panels are not squashed any more: cut at the lap with their picture whole (cut), or gone up as they are with trim and fringe (slide), or the picture kept in its size (pic); wrap.py
+W['CD_034']['pic']={'Dress':{(9,):('crop',None)}}
+W['CD_002x'].update(cut={'Mat_Dress':{(1,):(.70,.90,.03)}},asis=dict(front=True,arch=False),front={})
+W['CD_107'].update(slide={'Dress_Keep':{(1,2,3,4,5,6,7):(.73,1.0,.06,9,.035)}},front={});W['CD_107']['asis'].update(deep='z')
+# the two edges of a skirt open in front or behind meet on the inside of the leg (shut), and a hem below the knee goes up behind it early enough (bend, knee): torn slits and corners hung there
+for m_ in '135 142 108 103 102 012 104 129 026y 106 106x 113w 309b 109 126 024 024y 010 010x 042y 006 x06 031 031y 033y 032 030 119 x07 004 x04 049 048y 051y 050 050y 052y 005 005x 091 091y 020 020y 145 087 094'.split():w(m_,shut=(40,40),bend=(96,132),knee=.32)
+for m_ in('002','037','113'):w(m_,shut=(40,40))   # their cuffs and frills fold up when the hem rises
+def lap(m,ids,**k):   # front panels that keep their own joints until cut, slide or panel (wrap.py) puts them over the lap: ids {shape: [pieces]}
+    d=W.setdefault('CD_'+m,{});d['front']={};also(m,'leave',ids);d['noapron']={**d.get('noapron',{}),**ids};d.update(k)
+lap('109',{'Dress':[4,16,18,19,20,21,22,23,37]},cut={'Dress':{(4,):(.73,1.0,.10)}},slide={'Dress':{(18,19,20,21,22,23):(.78,.98,.10,9,.01)}});W['CD_109']['front']={'Dress':{(3,):(.80,.03,1.02,.10)}}   # the half-round flap at the belt whole, in front of the straps
+lap('020y',{'Keep':[*range(1,80)]},cut={'Keep':{(1,):(.71,1.05,.09),(2,):(.74,.99,.09,9,-.006),tuple(range(3,80)):(.74,1.05,.10,9,.004)}})
+lap('052y',{'Dress':[12]},slide={'Dress':{(12,):(.72,1.04,.05,9,.0)}})
+lap('026y',{'Dress':[4,15,16,55,56,76,113,114,115]},cut={'Dress':{(4,15,16,55,56,76,113,114,115):(.72,1.0,.09)}});also('026y','gone',{'Dress':[29]})   # the ends of the sash hung down into the saddle below its knot
+lap('101',{'Dress':[20,25]},slide={'Dress':{(20,):(.78,.96,.07)}},cut={'Dress':{(25,):(.785,1.0,.05),(4,):(.74,1.0,.02,.14)}})
+lap('095',{'Dress':[17,39,40,41]},slide={'Dress':{(17,):(.765,.98,.12,9,.0)}},asis=dict(only={'Dress':[0]},top=.95,deep=True))
+lap('024y',{'Dress':[0,10,11],'Keep':[0]},but={},cut={'Dress':{(0,11):(.70,1.0,.06),(10,):(.72,.95,.07,9,.005)},'Keep':{(0,):(.77,.94,.055)}})
+lap('050',{},panel={'Dress':{(1,):('cut',.72,.965,.0,.10)}},cut={'Dress':{(3,):(.77,.95,.01),(21,):(.785,.95,.01)}});W['CD_050']['gone']['Dress']=[14,19]
+lap('049',{},panel={'Dress':{(0,):('cut',.70,.965,.025,.135,-.014)}})
+lap('048y',{},panel={'Dress':{(0,):('cut',.72,1.0,.03,.085)}})
+lap('145',{'Dress':[]},panel={'Dress':{(0,):('slide',.72,.92,.015,.093)}},clear=True);W['CD_145']['noapron']={'Dress':[0]}
+lap('046y',{'Acc':[7,9]},slide={'Acc':{(7,9):(.745,1.08,.12,9,.01)}})
+lap('031y',{'Dress':[4]},slide={'Dress':{(4,):(.71,.96,.08)}});d=W['CD_031y'];d['depth']=.02;d.pop('bend',None);d.pop('knee',None)   # its narrow hem crumpled when it rose behind the knee
+W['CD_108']['front']['Dress__Mat_Dress'][(4,)]=(.80,.10,1.02,.07)
+d=W['CD_006'];d['onto']={};d['gone']={};d['clear']=True   # the purple panel hangs from under the hood, below the chain with the heart, as on the normal outfit
+also('102','level',{'Dress':{3:.55}});W['CD_106']['flatuv']['Dress']={0:(.67,.935,.66)};W['CD_104']['shut']=(60,60)
+W['CD_113']['hem']=.33   # down over the joint of its two leg skins, which nobody sees under the gown
+d=W['CD_010'];d['over']={'Dress':{i:.016 for i in range(13,31) if i!=25}};d['gone']={**d.get('gone',{}),'Dress':[*d.get('gone',{}).get('Dress',[]),*range(88,141),*range(177,229)]}   # the flowers sit on the cloth; the thin second string of beads hung in pieces over the bent leg
+W['CD_024']['cut']={'Dress':{(1,):(.72,.95,.03,.32)},'DressA':{(0,):(.72,.95,.025,.32)}}   # the front of the slit skirt, one clean edge over the lap
+P_=[7,*range(14,23),*range(31,38)];also('126','leave',{'Dress':P_});also('126','rest',{'Dress':P_})   # the case with the brushes lies on the thigh as it is
+also('052y','rest',{'Dress':[0]})
+W['CD_019y']['front']={'Dress':{(1,):(.74,.06,1.0,.06,False,(.12,.20))}};P_=[61,63,65,67,69,72,96,97,100,102,104,107,118,119,120,122,123,124,126,127,128,131,134,139,155,159,160,161];also('019y','leave',{'Dress':P_});also('019y','rest',{'Dress':P_})   # the string of tassels hangs free
+P_=[22,25,26,47,51,53,56,57,58,*range(132,136),191,192,198,199,201,202];lap('037',{'Dress':[4,5,23,35]},slide={'Dress':{(4,):(.66,.97,.05)}},cut={'Dress':{(5,35,23):(.645,.93,.05,9,.016)}});also('037','leave',{'Dress':P_});also('037','rest',{'Dress':P_})   # the jewel, its link and the pendant in one line over the sash
+W['CD_020']['over']={'Dress':{4:.032}}
+P_=[59,61,73,75,78,79,92,93,95,96];also('048y','leave',{'Dress':P_});W['CD_048y']['panel']={'Dress':{(0,):('cut',.72,.975,.014,.085)}}   # the ends of the cord in front of the panel
+P_=[47,48,*range(50,55),*range(56,61),62,63,*range(65,79)];also('094','leave',{'Dress':P_});also('094','rest',{'Dress':P_})   # the chain about the hip stays linked
+d=W['CD_005']['front']['Dress'];d[[*d][0]]=(.72,.095,1.04,.12)

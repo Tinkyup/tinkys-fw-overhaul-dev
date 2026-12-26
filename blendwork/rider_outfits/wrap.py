@@ -197,7 +197,7 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
     its trim keep their width, the cloth above gives way; all layers move by the same way, so none comes through another. Small things on it (what is not in cloth {shape: pieces}) keep their
     shape: those that end above that height stay where they are, a lower one goes up as one (rise: these always do). lift {shape: pieces}: an apron of few points over
     cloth of many comes forward a little where the front rises, since its faces can't follow the arch as closely. flat: a panel that rises
-    as a whole and keeps the line of its hem. deep: the cloth takes the depth it had at its new height. out {shape: {piece: how much}}: a tassel comes forward"""
+    as a whole and keeps the line of its hem. deep: the cloth takes the depth it had at its new height ('z': only that, it keeps its joints). out {shape: {piece: how much}}: a tassel comes forward"""
     for a,b in out.items():
         for n in e.named(a):
             for i,z in b.items():v=np.flatnonzero(e.pieces(n)==i);e.sh[n]['P'][v,2]+=z;e.sh[n]['done'][v]=True
@@ -230,7 +230,8 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
             for j_ in np.unique(pc[~c]):
                 k=pc==j_
                 if np.ptp(P[e.pieces(n)[:len(P)]==j_],axis=0).max()<=.16:dz[k]=dz[k].mean();M[k]=M[k].mean(0)
-            q['P'][v,2]+=dz;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);t=t/t.sum(1,keepdims=True);W=np.zeros((len(v),len(q['bone'])));np.add.at(W,(np.arange(len(v))[:,None],q['I'][v]),q['W'][v]);m_=np.zeros_like(W);np.put_along_axis(m_,o,t,1);b=np.minimum(d/.04,1)[:,None];M=W*(1-b)+m_*b;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);q['W'][v]=t/t.sum(1,keepdims=True);q['I'][v]=np.where(t>0,o,0)
+            q['P'][v,2]+=dz
+            if deep!='z':o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);t=t/t.sum(1,keepdims=True);W=np.zeros((len(v),len(q['bone'])));np.add.at(W,(np.arange(len(v))[:,None],q['I'][v]),q['W'][v]);m_=np.zeros_like(W);np.put_along_axis(m_,o,t,1);b=np.minimum(d/.04,1)[:,None];M=W*(1-b)+m_*b;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);q['W'][v]=t/t.sum(1,keepdims=True);q['I'][v]=np.where(t>0,o,0)
         z=d>1e-4;q['P'][v[z],1]+=d[z];q['done'][v[z]]=True;n_+=z.sum()
     print(e.m,'front rises in an arch to',h,'from',round(float(L[:4].min()),2),n_,'points')
 def notbehind(e,V,sel,old,y1=None,least=.46):
@@ -448,7 +449,7 @@ def hung(e,skip,back,near=.05):
                     if x.any():e.lose(n,l,x)
     print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
     return ok
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None,hemline=True,evened=True):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None,hemline=True,evened=True,shut=None,bend=(126,152),knee=.36):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -491,6 +492,17 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     def at(T,s,y,u,wrapu):
         yy=np.clip(y/.02-.5,0,58.999);j=yy.astype(int);g=yy-j;uu=u/10-.5;c=np.floor(uu).astype(int);h=uu-c;N=T.shape[2];cl=(lambda c:c%N) if wrapu else (lambda c:np.clip(c,0,N-1));s=(s<0).astype(int)
         return (T[s,j,cl(c)]*(1-h)+T[s,j,cl(c+1)]*h)*(1-g)+(T[s,j+1,cl(c)]*(1-h)+T[s,j+1,cl(c+1)]*h)*g
+    # shut (front, behind): how wide a gap beside the middle may be, in degrees, that is closed between the legs: the two edges meet on the inside of the leg, straight, instead of leaving a torn slit there
+    shut=(shut,shut) if isinstance(shut,(int,float)) else shut or (0,0);GAP=np.zeros((2,2,60))
+    for s_ in(0,1):
+        for w_,t_ in enumerate(shut):
+            x=a if w_==0 else 180-a;g=np.full(60,np.nan);k=(sd<0)==s_;m=np.full(60,999.);np.minimum.at(m,i[k],x[k]);j=np.flatnonzero(m<999)
+            if t_ and len(j):m=np.interp(np.arange(60),j,m[j]);m=m*np.clip((t_+15-m)/15,0,1);GAP[w_,s_]=np.where(np.arange(60)*.02<.96,gaussian_filter1d(m,1),0)
+    if any(shut):print(mm,'gaps between the legs closed, front and behind',GAP[:,:,10:44].max((1,2)).round())
+    def meet(sd,a,y):
+        for w_ in(0,1):
+            g=np.where(sd<0,np.interp(y,(xg+.5)*.02,GAP[w_,1]),np.interp(y,(xg+.5)*.02,GAP[w_,0]));x=a if w_==0 else 180-a;x=np.maximum(x-g*(1-sm(x,g,g+30+g*1.6)),0);a=x if w_==0 else 180-x
+        return a
     # what lies under another layer all round is never seen and goes: two layers pressed together would show through each other
     OLD={};HID={}
     if thin:
@@ -551,10 +563,10 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
         return u
     def rises(sd,a,y,hp):
         """a skirt that ends about the knee: its hem goes up between the thighs and under the thigh, where one sits on it; there it hung out behind the bent knee as strips and tips"""
-        g=np.maximum(sm(a,126,152),1-sm(a,3,26))*((hp>.36)&(hp<.62))*rise;return np.where(y<.80,.80-(.80-y)*(1-g*(1-(.80-.64)/np.maximum(.80-hp,.16))),y)
+        g=np.maximum(sm(a,*bend),1-sm(a,3,26))*((hp>knee)&(hp<.62))*rise;return np.where(y<.80,.80-(.80-y)*(1-g*(1-(.80-.64)/np.maximum(.80-hp,.16))),y)
     def field(P,snap=None,inn=None,ov=0,hp=0.):
         """new places, and the places on the leg itself that give the weights"""
-        sd,r,a=pol(P);a=a if snap is None else np.where(snap==1,0,np.where(snap==2,180,a));y=np.where(P[:,1]<ym[0][-1],np.interp(P[:,1],*ym)+np.minimum(P[:,1]-ym[0][0],0),P[:,1]);y=shorter(sd,a,y);y=rises(sd,a,y,hp);d=np.maximum(r-at(R,sd,P[:,1],a,False),0)*scale;d=depth*(1-np.exp(-d/depth))+gap*sm(d,.001,.004);d=(d if inn is None else np.where(inn,d*.4-.004,d+.005))+ov
+        sd,r,a=pol(P);a=a if snap is None else np.where(snap==1,0,np.where(snap==2,180,a));y=np.where(P[:,1]<ym[0][-1],np.interp(P[:,1],*ym)+np.minimum(P[:,1]-ym[0][0],0),P[:,1]);y=shorter(sd,a,y);y=rises(sd,a,y,hp);d=np.maximum(r-at(R,sd,P[:,1],a,False),0)*scale;d=depth*(1-np.exp(-d/depth))+gap*sm(d,.001,.004);d=(d if inn is None else np.where(inn,d*.4-.004,d+.005))+ov;a=meet(sd,a,P[:,1])
         b=-90+2*a;sk=skin(kind,y,b)+THICK;wn=at(W,sd,y,b%360,True);k0=np.maximum(sk,np.where(bare,0,wn+.004));g=np.clip((y-h1)/max(.84-h1,.05),0,1);w=np.clip(np.cos(np.radians(b-90))+.75,0,1.4)/1.4;w=sm(w,0,1);lz=(loose[0]*(1-g)+loose[1]*g)*w+hang*np.clip(np.cos(np.radians(b-150)),0,1)*np.sin(np.pi*np.clip(g,0,1))
         u=sm(np.cos(np.radians(b-185)),.2,.85)*(1-sm(y,.74,.86))*behind;u=np.maximum(u,held(sd,a,P[:,1]));lz=lz*(1-.85*u);d=d*(1-.5*u)   # behind the thigh and the knee it lies close: room there folds up in the bend, or hangs below the thigh
         cx,cz=axis(e,y);rr=k0+lz+d*(.25+.75*w);nx=np.maximum(cx+rr*np.sin(np.radians(b)),.001);N=np.c_[sd*nx,y,cz+rr*np.cos(np.radians(b))];B0=np.c_[sd*np.maximum(cx+sk*np.sin(np.radians(b)),.001),y,cz+sk*np.cos(np.radians(b))];t=1-sm(y,*crotch);O=np.c_[P[:,0],y,P[:,2]]
@@ -756,8 +768,105 @@ def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None,wide=1.,copy=Fal
             x=q.get('xf',{}).get(l);f=e.faces(n,l);g=c[f].all(1)&BETWEEN.get((e.m,n,l),np.zeros(len(f),bool))|(c&(M>.9))[f].all(1)
             if x is not None:C+=int((x&g).sum());q['xf'][l]=x&~g
         print(e.m,'middle of the front whole again',C)
-def place(e,n,NEW,on):
-    """the faces of shape n between the points `on` once more, at the places NEW, held by the hip: in vertices and faces that went; the finest detail level there is room for"""
+def slides(e,sl):
+    """{shape: {(pieces): (h, top, out, w)}}: a long front panel goes up as it is until it ends at the height h; what would come above top (the height of the belt it hangs from) goes. Nothing is
+    pressed together: its hem, its picture and what is sewn on it keep their size. out: how far it leans out over the lap at its end; w: only within this distance from the middle; off: how far all of it comes forward"""
+    for a_,x_ in sl.items():
+        for n in e.named(a_):
+            q=e.sh[n];P0=q['P0'];m=len(P0);pc=e.pieces(n)[:m]
+            for ids,(h,top,*o_) in x_.items():
+                ids=(ids,) if isinstance(ids,int) else ids;out,w,off=(*o_,*(0.,9.,0.)[len(o_):]);c=np.isin(pc,ids)&(P0[:,2]>-.02)&(np.abs(P0[:,0])<w)&(P0[:,1]<top)
+                if not c.any():continue
+                if 'hold' in q:q['hold'][:m][c]=False
+                L=P0[c,1].min();D=h-L;big=np.zeros(m,bool);mv=np.zeros(m,bool)
+                for x in ids:
+                    k=(pc==x)&c
+                    if not k.any():continue
+                    if np.ptp(P0[k],axis=0).max()>.16:big|=k;mv|=k&(P0[:,1]<top-D)
+                    elif np.median(P0[k,1])+D<top-.02:mv|=k   # an ornament goes along whole, or goes
+                o=P0[big&(P0[:,1]>L)];yy=np.linspace(L,top,24);zz=gaussian_filter1d(np.array([np.percentile(o[np.abs(o[:,1]-t).argsort()[:max(6,len(o)//20)],2],60) for t in yy]),1.5);prof=lambda y:np.interp(y,yy,zz)
+                mv,A_,U_=uptop(e,n,c|(np.isin(pc,ids)&(P0[:,2]>-.02)&(np.abs(P0[:,0])<w)),mv,big,top-D);q['uv']=U_
+                for l in range(len(e.S[n][2])):
+                    f=e.faces(n,l);g=c[f].any(1)&~mv[f].all(1)&(P0[f][:,:,1].mean(1)<top)
+                    if g.any():e.lose(n,l,g)
+                    r=mv[f].all(1);x=q.get('xf',{}).get(l)
+                    if x is not None and len(x)==len(f):q['xf'][l]=x&~r
+                v=np.flatnonzero(mv);p=A_[v].copy();y=p[:,1]+D;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),v).astype(int);p[:,2]+=off*sm(top-y,0,.07)+prof(y)-prof(p[:,1])+out*np.clip((top-y)/max(top-h,.01),0,1)-.012*sm(y,top-.03,top+.01);p[:,1]=y;q['P'][v]=p;q['done'][v]=True;q['drop'][v]=0;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))});print(e.m,'panel went up as it is',n,ids,'by %.2f'%D,len(v),'of',int(c.sum()))
+def panels(e,pn):
+    """{shape: {(pieces): (mode, h, top, out, w, off)}}: like cuts ('cut') and slides ('slide'), for a front panel that is one piece with the cloth laid round the legs: that stays there, the panel is a copy of
+    its middle (up to w from it) over the lap, in vertices and faces that became free"""
+    for a_,x_ in pn.items():
+        for n in e.named(a_):
+            q=e.sh[n];P0=q['P0'];m=len(P0);pc=e.pieces(n)[:m];nr=vnormals(P0,np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]))
+            for ids,x in x_.items():
+                mode,h,top,out,w,off=(*x,*(1.,0.,9.,0.)[len(x)-2:]);ids=(ids,) if isinstance(ids,int) else ids;c_=np.isin(pc,ids)&(P0[:,2]>-.02)&(np.abs(P0[:,0])<w)&(nr[:,2]>0);c=c_&(P0[:,1]<top);NEW=P0.copy();UV=q['uv'].copy()
+                if not c.any():continue
+                if mode=='cut':
+                    low=c&(P0[:,1]<h);on=c&~low
+                    ed=np.zeros(m,bool)
+                    for l in range(len(e.S[n][2])):f=e.faces(n,l);f=f[c[f].all(1)&(~low[f]).any(1)];ed[f]=True
+                    ed&=low;j=np.flatnonzero(ed);k=e.faces(n,0);k=k[c[k].all(1)];NEW[j],UV[j]=onface(P0,q['uv'],k,P0[j,0],np.full(len(j),h),j);on,B_,V_=uptop(e,n,c_,c&~low|ed,None,top);x=on&~(c&~low|ed);NEW[x]=B_[x];UV[x]=V_[x]
+                else:
+                    L=P0[c,1].min();D=h-L;on,NEW,UV=uptop(e,n,c_,c&(P0[:,1]<top-D),None,top-D);o=P0[c];yy=np.linspace(L,top,24);zz=gaussian_filter1d(np.array([np.percentile(o[np.abs(o[:,1]-t).argsort()[:max(6,len(o)//20)],2],60) for t in yy]),1.5);prof=lambda y:np.interp(y,yy,zz)
+                    NEW[on,1]+=D;NEW[on,2]+=prof(NEW[on,1])-prof(NEW[on,1]-D)-.012*sm(NEW[on,1],top-.03,top+.01)
+                t=np.clip((top-NEW[:,1])/max(top-h,.01),0,1);NEW[:,2]+=out*t+off*sm(top-NEW[:,1],0,.07);place(e,n,NEW,on,UV);print(e.m,'panel copied',mode,n,ids,int(on.sum()))
+def cuts(e,ct):
+    """{shape: {(pieces): (h, top, out, w, off)}}: a long front panel is cut straight at the height h: what is above stays as it is, with its picture, what hangs lower goes. The hem lies on the cloth as it was, in
+    the picture too. top: from there up nothing moves; out: how far the end leans out over the lap; off: how far all of it comes forward; w: only within this distance from the middle"""
+    for a_,x_ in ct.items():
+        for n in e.named(a_):
+            q=e.sh[n];P0=q['P0'];m=len(P0);pc=e.pieces(n)[:m];nr=vnormals(P0,np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]));uv0=q['uv'];q['uv']=uv0.copy()
+            for ids,x in x_.items():
+                h,top,out,w,off=(*x,*(1.,0.,9.,0.)[len(x)-1:]);ids=(ids,) if isinstance(ids,int) else ids;c=np.isin(pc,ids)&(P0[:,2]>-.02)&(np.abs(P0[:,0])<w)&(P0[:,1]<top);low=c&(P0[:,1]<h);edge=np.zeros(m,bool);G0=e.faces(n,0);G0=G0[np.isin(pc[G0[:,0]],ids)&(P0[G0][:,:,1].min(1)<h+.05)&(P0[G0][:,:,1].max(1)>h-.05)]
+                if not low.any():continue
+                if 'hold' in q:q['hold'][:m][c]=False
+                for l in range(len(e.S[n][2])):
+                    f=e.faces(n,l);g=low[f].all(1);r=c[f].any(1)&~g;edge[f[r]]=True;z=q.get('xf',{}).get(l)
+                    if z is not None and len(z)==len(f):q['xf'][l]=z&~r
+                    e.lose(n,l,g)
+                v=np.flatnonzero(c&~low);P=P0.copy();q['drop'][v]=0
+                w_=np.flatnonzero(low&edge)
+                for s in(1,-1):
+                    j=w_[(nr[w_,2]*s>=0) if s>0 else (nr[w_,2]<0)];k=G0[(nr[G0][:,:,2].sum(1)*s)>0]
+                    if not len(j) or not len(k):continue
+                    p_,u_=onface(P0,uv0,k,P0[j,0],np.full(len(j),h),j);P[j]=p_;q['uv'][j]=u_
+                q['drop'][w_]=0;v=np.r_[v,w_];t=np.clip((top-P[v,1])/max(top-h,.01),0,1);q['P'][v]=P[v];q['P'][v,2]+=(out*t+off)*sm(t,0,.15);u=sm(t,0,.2);W={'Jnt_C_Hip':u.copy()}
+                for j in range(q['W'].shape[1]):
+                    b_=q['bone'][q['I'][v,j]].astype(str)
+                    for b in np.unique(b_):W[b]=W.get(b,0)+np.where(b_==b,q['W'][v,j],0)*(1-u)
+                e.weigh(n,v,{b:x_1 for b,x_1 in W.items() if b in e.pal});q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w_).astype(int);q['done'][v]=True;print(e.m,'panel cut at',h,n,ids,len(v),'hem',len(w_),'gone',int((low&~edge).sum()))
+def uptop(e,n,c,on,big,y):
+    """the faces of the panel c that cross the height y keep the part below it: their upper points come down to y, on the cloth and in the picture. on: the points below; big: what is cloth, no ornament.
+    Returns the points that take part, their places and their places in the picture"""
+    q=e.sh[n];P=q['P0'].copy();U=q['uv'].copy();m=len(P);x=np.zeros(m,bool);nr=vnormals(q['P0'],np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]))
+    for l in range(len(e.S[n][2])):f=e.faces(n,l);f=f[(c&big|on)[f].all(1)&on[f].any(1)] if big is not None else f[c[f].all(1)&on[f].any(1)];x[f]=True
+    x&=~on;k=e.faces(n,0);k=k[c[k].all(1)&(q['P0'][k][:,:,1].min(1)<y+.03)&(q['P0'][k][:,:,1].max(1)>y-.03)]
+    for s in(1,-1):
+        j=np.flatnonzero(x&((nr[:,2]*s>=0) if s>0 else (nr[:,2]<0)));z=k[(nr[k][:,:,2].sum(1)*s)>0]
+        if len(j) and len(z):P[j],U[j]=onface(q['P0'],q['uv'],z,q['P0'][j,0],np.full(len(j),y),j)
+    return on|x,P,U
+def onface(P0,uv0,k,x,y,j0=None):
+    """where the cloth of the faces k is at (x, y) seen from in front, and its place in the picture. j0: the points it is for: of several folds one behind the other theirs is taken"""
+    A=P0[k][:,:,:2];a=A[:,1]-A[:,0];b=A[:,2]-A[:,0];det=a[:,0]*b[:,1]-a[:,1]*b[:,0];ok=np.abs(det)>1e-9;k=k[ok];A=A[ok];a=a[ok];b=b[ok];det=det[ok];r=np.c_[x,y][:,None]-A[None,:,0];l1=(r[...,0]*b[:,1]-r[...,1]*b[:,0])/det;l2=(a[:,0]*r[...,1]-a[:,1]*r[...,0])/det;L=np.stack([1-l1-l2,l1,l2],2);
+    if not len(k):j0=np.zeros(len(x),int) if j0 is None else j0;return np.c_[x,y,P0[j0,2]],uv0[j0]
+    o_=np.maximum(-L.min(2),0)*np.sqrt(np.abs(det));o_=o_ if j0 is None else o_+.02*np.linalg.norm(uv0[k].mean(1)[None]-uv0[j0][:,None],axis=2)+.05*np.abs(P0[k][:,:,2].mean(1)[None]-P0[j0,2][:,None]);j=o_.argmin(1);L=np.maximum(L[np.arange(len(x)),j],0);L/=L.sum(1,keepdims=True);return np.einsum('ij,ijk->ik',L,P0[k[j]]),np.einsum('ij,ijk->ik',L,uv0[k[j]])
+def pics(e,pic):
+    """{shape: {(pieces): (mode, height)}}: a front panel that ends higher keeps its picture in the right size instead of squashed: 'crop': the cloth shows what was painted there at its new height,
+    the lower part of the picture is gone; 'slide': the picture goes up with the hem and its upper part ends under the belt, at the height given (None: the top of the panel)"""
+    for a_,x_ in pic.items():
+        for n in e.named(a_):
+            q=e.sh[n];pc=e.pieces(n);P0,P=q['P0'],q['P'];f=e.faces(n,0);nr=vnormals(P0,np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]));uv0=q['uv'];q['uv']=q['uv'].copy()
+            for ids,(mode,top) in x_.items():
+                ids=(ids,) if isinstance(ids,int) else ids;c=np.zeros(len(P0),bool);c[:len(P0)]=np.isin(pc[:len(P0)],ids)&(P0[:,2]>-.02);d=P[:len(P0),1]-P0[:,1];v=np.flatnonzero(c&(d>.004)&((P0[:,1]<top) if top else True))
+                if not len(v):continue
+                D=d[v].max() if mode=='slide' else 0;t=P[v,1]-D;g=f[c[f].all(1)];bad=0
+                for s in(1,-1):
+                    w=np.flatnonzero(nr[v,2]*s>=0) if s>0 else np.flatnonzero(nr[v,2]<0);k=g[(nr[g][:,:,2].sum(1)*s)>0]
+                    if not len(w) or not len(k):bad+=len(w);continue
+                    q['uv'][v[w]]=onface(P0,uv0,k,P0[v[w],0],t[w],v[w])[1]
+                q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),v).astype(int);q['done'][v]=True;print(e.m,'picture in its own size',n,ids,mode,len(v),'up to %.3f'%d[v].max(),'left',bad)
+def place(e,n,NEW,on,UV=None):
+    """the faces of shape n between the points `on` once more, at the places NEW, held by the hip: in vertices and faces that went; the finest detail level there is room for. UV: their places in the picture, if others"""
     q=e.sh[n];L=e.S[n][2];A=q.setdefault('add',{});nv=q.setdefault('newn',{});src=q.setdefault('newsrc',{});F=[e.faces(n,l) for l in range(len(L))];N=vnormals(NEW,np.concatenate([f[on[f].all(1)] for f in F]));used=np.zeros(e.S[n][1],bool);q['uv']=q['uv'].copy();P0=q['P0']
     for l in range(len(L)):used[F[l][e.kept(n,l)]]=True;used[np.array(A.get(l,[]),int).reshape(-1)]=True
     used[np.fromiter(nv,int,len(nv))]=True;f_=np.concatenate(F);out=vnormals(P0,f_)
@@ -767,7 +876,7 @@ def place(e,n,NEW,on):
             f=F[g][on[F[g]].all(1)];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];f=f[np.cross(P0[f[:,1]]-P0[f[:,0]],P0[f[:,2]]-P0[f[:,0]])[:,2]>0];_,i,j=np.unique(np.c_[P0,q['uv']][f.ravel()].round(4),axis=0,return_index=True,return_inverse=True);u=f.ravel()[i];f=j.reshape(-1,3)
             if len(f) and len(u)<=len(fr) and len(f)<=room:break
         else:print(e.m,'level',l,'no room for the panel',len(u),'of',len(fr),len(f),'of',room);continue
-        t=fr[:len(u)];q['P'][t]=NEW[u];q['uv'][t]=q['uv'][u];q['I'][t]=0;q['W'][t]=0;q['I'][t,0]=e.pal['Jnt_C_Hip'];q['W'][t,0]=1;near=np.flatnonzero(used);near=near[(near>=L[l][2])&(near<end)][0]
+        t=fr[:len(u)];q['P'][t]=NEW[u];q['uv'][t]=(q['uv'] if UV is None else UV)[u];q['I'][t]=0;q['W'][t]=0;q['I'][t,0]=e.pal['Jnt_C_Hip'];q['W'][t,0]=1;near=np.flatnonzero(used);near=near[(near>=L[l][2])&(near<end)][0]
         for a,b in zip(t,u):nv[int(a)]=N[b]/max(np.linalg.norm(N[b]),1e-9);src[int(a)]=int(near)
         q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),t).astype(int);q['drop'][t]=9;q['done'][t]=True;used[t]=True
         if 'hold' in q:q['hold'][t]=False
