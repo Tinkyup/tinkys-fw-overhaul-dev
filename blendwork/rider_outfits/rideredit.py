@@ -185,10 +185,11 @@ class Edit:
         P=dq['P0'];lo,hi=P[C].min(0),P[C].max(0);x0,y0,x1,y1=box;L=s.S[n][2];alln=np.zeros(s.S[n][1],bool)
         for l in range(len(L)):alln[s.faces(n,l)[s.kept(n,l)]]=True;alln[np.array(A.get(l,[]),int).reshape(-1)]=True
         alln[np.fromiter(nv,int,len(nv))]=True
+        _,i1,i2=np.unique(P.round(4),axis=0,return_index=True,return_inverse=True);same=i1[i2.ravel()];X=np.zeros((len(P),3));np.add.at(X,same,NN);NN=(X/np.maximum(np.linalg.norm(X,axis=1,keepdims=True),1e-9))[same]   # one vertex a point: the picture is laid on anew
         for l in range(len(L)):
             end=L[l+1][2] if l+1<len(L) else s.S[n][1];fr=np.arange(L[l][2],end);fr=fr[~alln[fr]];room=int((~s.kept(n,l)).sum())-len(A.get(l,[]))
             for g in range(min(l,len(LD)-1),len(LD)):   # the finest level of the boots that there is room for
-                f=o.faces(dn,g);f=f[C[f].all(1)];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];u=np.unique(f)
+                f=o.faces(dn,g);f=f[C[f].all(1)];f=same[f];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];u=np.unique(f)
                 if len(f) and len(u)<=len(fr) and len(f)<=room:break
             else:print(s.m,'level',l,'no room for the boots',len(u),len(fr),len(f),room);continue
             t=fr[:len(u)];m=np.full(len(P),-1);m[u]=t;q['P'][t]=P[u];z=np.zeros((len(u),4),int);names=dq['bone'][dq['I'][u]];w=dq['W'][u].copy()
@@ -261,7 +262,7 @@ class Edit:
         off,cnt,first=s.S[n][2][l];return np.frombuffer(bytes(s.d[off:off+2*cnt]),'<u2').reshape(-1,3).astype(int)+first
     def kept(s,n,l):
         """which faces of a detail level stay"""
-        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);k=k if x is None else k&~x;return k|q['hold'][s.faces(n,l)].all(1) if 'hold' in q else k   # hold: what stays in any case (peplum.py)
+        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);k=k if x is None else k&~x;k=k|q['hold'][s.faces(n,l)].all(1) if 'hold' in q else k;return k&~q['one'][l] if l in q.get('one',{}) else k   # hold: what stays in any case (peplum.py); one: but not the back of a sash
     def lose(s,n,l,x):
         """faces x (a mask) of a detail level go"""
         q=s.sh[n].setdefault('xf',{});q[l]=q[l]|x if l in q else x.copy();s.sh[n]['done'][np.unique(s.faces(n,l)[x])]=True

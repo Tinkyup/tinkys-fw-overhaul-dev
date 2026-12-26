@@ -63,7 +63,9 @@ def normals(V,F):
     _,i=np.unique(V.round(4),axis=0,return_inverse=True);i=i.ravel();s=np.zeros((i.max()+1,3));np.add.at(s,i,o);o=s[i];return o/np.maximum(np.linalg.norm(o,axis=1,keepdims=True),1e-12)
 def picture(V,b,mount,ctr,yaw,pit,H=560,Wd=520,sc=300,oy=.5):
     R=rot(yaw,pit).T;S=2;zb=np.full((H*S,Wd*S),-1e9);im=np.zeros((H*S,Wd*S,3));im[:]=(58,62,70)
-    ras(np.ascontiguousarray((V-ctr)@R),b.F,b.UV,b.tid,b.tex,SKIN,H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray((b.rec[id(V)][1] if id(V) in getattr(b,'rec',{}) else normals(V,b.F))@R))
+    Q_=(V-ctr)@R;F_=b.F;T_=b.tid
+    if os.environ.get('CULL'):k_=np.cross(np.c_[(Q_[F_[:,1]]-Q_[F_[:,0]])[:,:2],np.zeros(len(F_))],np.c_[(Q_[F_[:,2]]-Q_[F_[:,0]])[:,:2],np.zeros(len(F_))])[:,2]*float(os.environ['CULL'])>0;F_,T_=F_[k_],T_[k_]   # 1: only what faces the eye, as the game draws cloth
+    ras(np.ascontiguousarray(Q_),np.ascontiguousarray(F_),b.UV,np.ascontiguousarray(T_),b.tex,SKIN,H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray((b.rec[id(V)][1] if id(V) in getattr(b,'rec',{}) else normals(V,b.F))@R))
     if mount is not None:
         Vm,Fm=mount;ras(np.ascontiguousarray((Vm-ctr)@R),Fm,np.zeros((len(Vm),2)),np.full(len(Fm),-1),b.tex,np.array([150,122,84.]),H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray(normals(Vm,Fm)@R))
     if os.environ.get('INK'):   # dark lines where one surface ends in front of another, as the game draws them: folds and steps show as they do there

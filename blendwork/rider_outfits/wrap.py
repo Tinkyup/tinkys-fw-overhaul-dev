@@ -572,14 +572,18 @@ def fronts(e,front):
                     apron(e,n,i_,*x_[i_])
                     continue
                 v=np.flatnonzero(pc==i_);P=q['P0'][v];T=P[:,1].max();L=P[:,1].min();s=min(1,(T-h)/(T-L));p=P.copy();k=T-.03;p[:,1]=np.where(P[:,1]>k,P[:,1],k-(k-P[:,1])*min(1,(k-h)/(k-L)));p[:,2]=P[P[:,1]>k,2].mean()+(P[:,2]-P[P[:,1]>k,2].mean())*np.where(P[:,1]>k,1,s);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
-def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None):
+def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None,wide=1.):
     """a sash with its flowers, an apron, a back panel: the pieces ids stay in one piece on the hip and end at the height h. Below the top the plain cloth gets shorter, the lowest `trim` keeps its
     size; every point takes the depth the panel had at its new height and leans out over the lap (out). A small ornament goes along as one. The first piece says how the others move.
     A front panel leans forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there. both: front and back alike, for a skirt with slits.
-    mid=(a,b): only the middle of the front of a skirt that goes all round is such a panel, whole up to a from the middle, and runs into what lies round the leg up to b; a third value: under another panel, only its top and not closed between the legs"""
+    mid=(a,b): only the middle of the front of a skirt that goes all round is such a panel, whole up to a from the middle, and runs into what lies round the leg up to b; a third value: only the cloth above that height (0: .80, under another panel, and not closed between the legs). wide: how wide the lower end stays, for a sash that gets much shorter"""
     q=e.sh[n];pc=e.pieces(n);P0=q['P0'];ids=[x for x in ids if (pc==x).any()]
     if not ids:return
-    M=1-sm(np.abs(P0[:,0]),*mid[:2]) if mid else np.ones(len(P0));M=M*((P0[:,2]>0)*(upper(e,n)<.3)*(e.on(n,ARM)<.1)*(sm(P0[:,1],.80,.90) if len(mid)>2 else 1)) if mid else M;in_=M>.5;ids=[x for x in ids if ((pc==x)&in_).any()]
+    M=1-sm(np.abs(P0[:,0]),*mid[:2]) if mid else np.ones(len(P0));M=M*((P0[:,2]>0)*(upper(e,n)<.3)*(e.on(n,ARM)<.1)*(sm(P0[:,1],mid[2] or .80,(mid[2] or .82)+.08) if len(mid)>2 else 1)) if mid else M;
+    for x in ids if mid else ():   # an ornament goes along as one or not at all
+        v=pc==x
+        if v.any() and np.ptp(P0[v],axis=0).max()<=.15:M[v]=M[v].mean()
+    in_=M>.5;ids=[x for x in ids if ((pc==x)&in_).any()]
     if not ids:return
     T=top or P0[pc==ids[0],1].max();L=min(P0[(pc==x)&in_][:,1].min() for x in ids if ((pc==x)&in_).any());k=T-.05;up=lambda y:np.where(y>k,y,np.interp(y,[L,L+trim,k],[h,h+trim,k]));o=[P0[(pc==x)&(P0[:,1]<k)&in_,2] for x in ids];o=[x for x in o if len(x)];one=[x for x in o if x.min()>-.02 or x.max()<.02];z=np.concatenate(one or o or [np.ones(1)]).mean()   # a piece that goes all round does not say on which side the panel is
     for s in (1,-1) if both else (1 if z>0 else -1,):
@@ -597,11 +601,12 @@ def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None):
                 for j in range(q['W'].shape[1]):
                     b_=q['bone'][q['I'][v,j]].astype(str)
                     for b in np.unique(b_):W[b]=W.get(b,0)+np.where(b_==b,q['W'][v,j],0)*(1-m)
+            p[:,0]*=np.interp(P0[v,1],[L,k],[wide,1])
             q['P'][v]=p;e.weigh(n,v,{b:x_ for b,x_ in W.items() if b in e.pal})
-    if mid and len(mid)<3:   # the faces between the legs, that had gone when the skirt was divided
+    if mid and (len(mid)<3 or mid[2]):   # the faces between the legs, that had gone when the skirt was divided
         c=np.isin(pc,ids)&(M>.3)&(P0[:,1]<T);z=c[:len(q['drop'])];q['drop'][:len(z)][z]=0;C=0
         for l in range(len(e.S[n][2])):
-            x=q.get('xf',{}).get(l);f=e.faces(n,l);g=c[f].all(1)&BETWEEN.get((e.m,n,l),np.zeros(len(f),bool))
+            x=q.get('xf',{}).get(l);f=e.faces(n,l);g=c[f].all(1)&BETWEEN.get((e.m,n,l),np.zeros(len(f),bool))|(c&(M>.9))[f].all(1)
             if x is not None:C+=int((x&g).sum());q['xf'][l]=x&~g
         print(e.m,'middle of the front whole again',C)
 def follow(e,skip,near=.03,top=1.03,low=.97,small=.166):

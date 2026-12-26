@@ -438,7 +438,7 @@ def covertop(e,out):
 def wrapped(e,o):
     """options of an outfit whose own skirt is laid round the legs (wrap.py): 'wrap' {sel: {shape: pieces} or left out, what wrap.auto finds, plus: / but: more or fewer, and wrap.wrap's own};
     nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
-    w=dict(o['wrap']);c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
+    w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}));go={full(n):[i_ for i_ in v if i_ not in hold[full(n)]] for n,v in c.get('gone',{}).items() if full(n) in e.sh}
     for n,v in ex(w.pop('gone',{})).items():
         if v:go[n]=sorted({*go.get(n,[]),*v})
@@ -551,7 +551,7 @@ def build(m,out,**o):
             if kk_.any():kp,mv=bandup(e,n,pc,max(h_,h0 or 0),b_,P[:,1],kk_,o.get('even',.7));bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv);cut|=kk_
         z=np.setdiff1d(np.flatnonzero((cut|g|np.isin(pc,sm)&~w)&~q['hold']),s[n])
         if 'wrap' in o:   # beads, scales and studs on cloth that is laid round the legs or hangs as an apron stay (they went as if the cloth under them had been cut); wrap.hung puts them on it
-            fr_g={j_ for a_,x_ in o['wrap'].get('front',{}).items() if n in e.named(a_) for i_ in x_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))};sv_=[int(i_) for i_ in np.unique(big[~q['hold']]) if i_ in o['stay'].get(n,[]) and i_ not in o['wrap']['sel'].get(n,[]) and i_ not in o['wrap'].get('back_',{}).get(n,[]) and (~q['hold'][big==i_]).any() and ext[pc[big==i_]].max()<.13]
+            fr_g={j_ for a_,x_ in o['wrap'].get('front',{}).items() if n in e.named(a_) for i_ in x_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))};sv_=[int(i_) for i_ in np.unique(big[~q['hold']]) if i_ in o['stay'].get(n,[]) and i_ not in o['wrap']['sel'].get(n,[]) and i_ not in o['wrap'].get('back_',{}).get(n,[]) and (~q['hold'][big==i_]).any() and np.median(ext[pc[big==i_]])<.13]
             if sv_:k_=np.isin(big,sv_);q['hold'][k_]=True;z=z[~k_[z]];cut&=~k_;b_=[i_ for i_ in sv_ if i_ not in fr_g];o['wrap'].setdefault('back_',{}).setdefault(n,[]).extend(b_);print(m,'small pieces that stay',n[len(m)+1:],sv_)
         if len(z):e.hide(n,z)   # what hangs on other bones goes as well
         st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut&~bk,H,Y);c=np.concatenate([c]+bands_).astype(int);sh_=shards(e,n,cut,o.get('shard',.06));st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
@@ -579,6 +579,12 @@ def build(m,out,**o):
                 q=e.sh[n];pc=e.pieces(n);y=q['P0'][:,1]
                 for i_,y0 in x_.items():
                     k=np.flatnonzero((pc[:len(y)]==i_))
+                    if isinstance(y0,tuple):   # (from, to, where): the shade of scales painted on the cloth, that has moved under them: between these heights the cloth takes its picture from below, straight down
+                        from scipy.spatial import cKDTree
+                        lo_,hi_,at_=y0;X_=q['P0'][k];N_=vnormals(q['P0'],np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]))[k];g_=np.c_[X_[:,0],X_[:,2],.2*N_/np.maximum(np.linalg.norm(N_,axis=1,keepdims=True),1e-9)];b_=np.abs(y[k]-at_)<.035;
+                        import tview;T_=tview.rider(e.m).tex;uv_=q['uv'][k]%1;c_=T_[(uv_[:,1]*T_.shape[0]).astype(int),(uv_[:,0]*T_.shape[1]).astype(int)].astype(float);b_&=np.abs(c_-np.median(c_[b_],0)).sum(1)<70   # not from a lining
+                        j_=(y[k]>lo_)&(y[k]<hi_)
+                        j=k[j_];q['uv']=q['uv'].copy();q['uv'][j]=q['uv'][k[b_][cKDTree(g_[b_]).query(g_[j_])[1]]];q['done'][j]=True;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int);continue
                     if y0<0:j=k[y[k]>-y0];q['done'][j]=True;q['uv']=q['uv'].copy();q['uv'][j]=q['uv'][k[np.abs(y[k]+y0+.06).argmin()]];q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int);continue   # one color
                     a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
     if 'hip' in o:e.hip=o['hip']
@@ -615,6 +621,10 @@ def build(m,out,**o):
         if 'hadow' in n:continue
         L_=len(q['P0']);B=q['bone'][q['I'][:L_]].astype(str);h_=B=='Jnt_C_Hip';l_=(q['W'][:L_]*((np.char.find(B,'_Leg')>0)|(np.char.find(B,'_Foot')>0)|(np.char.find(B,'_Toe')>0))).sum(1);v=np.flatnonzero((q['P0'][:,1]<.42)&(l_>.2)&((q['W'][:L_]*h_).sum(1)>.04))
         if len(v):w_=np.where(h_[v],0,q['W'][v]);q['W'][v]=w_/w_.sum(1,keepdims=True);q['done'][v]=True;print(m,'legs off the hip',n,len(v))
+    for a_,x_ in getattr(e,'oneside',{}).items():   # a sash over the lap: nobody sees its back, and its place is needed
+        for n in e.named(a_):
+            pc=e.pieces(n);P_=e.sh[n]['P0']
+            for l in range(len(e.S[n][2])):f=e.faces(n,l);e.sh[n].setdefault('one',{})[l]=np.isin(pc,x_)[f].all(1)&(np.cross(P_[f[:,1]]-P_[f[:,0]],P_[f[:,2]]-P_[f[:,0]])[:,2]<0)
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
     print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
     if 'wrap' in o:import settle,order,shutil;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);order.order(m,out)

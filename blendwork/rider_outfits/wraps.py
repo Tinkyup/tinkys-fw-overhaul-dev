@@ -6,7 +6,7 @@ w('048y',gone={'PartsB':[*range(40)]});w('090y',gone={'PartsB':[*range(40)]})   
 w('034',hem=.62)   # a narrow front point down to the shin
 w('052',hem=.12);w('102',hem=.12)   # no legs under them: down to the shoes
 w('113',crop={'Keep':[(.185,[0]),(.55,[1])]},hem=.40);w('113w',crop={'Dress':[(.185,[0]),(.55,[1])]},hem=.40)   # the red underskirt came through, and the folded ruffle at the hem was torn to strips round a leg
-w('102',gone={'Dress':[7]})   # the long apron; its place holds the shoes
+w('102',front={'Dress':{(7,14):(.72,.05,.98,.02,False,None,.45)}},oneside={'Dress':[7]},leave={'Dress':[7,14]})   # the long gold sash, whole
 w('006',capes={'Dress':{6:1.0}})   # the purple panel on the cloak ends with it
 w('100',close={'Dress':{1:.80}},level={'Dress':{0:.46}},nolining={'Dress':[0]},over={'Dress':{0:.012}},line={'Dress':{0:.006}})   # the overskirt level, with its trim; the navy skirt all round
 # found at the second look, all from three sides
@@ -48,10 +48,13 @@ w('115',loose=(.018,.018),depth=.022)
 also('019y','front',{'Dress':{(1,61,63,65,67,69,97,100,102,104):(.74,.06,1.0,.06,False,(.12,.20))}})   # the string of tassels
 also('031y','front',{'Dress':{(4,15,57,72,73):(.70,.06,1.02,.07)}})
 w('108',leave={'Dress':[19,23,28,138,140,142,143,144,146],'Far':[0]})   # the braid and the fur over the saddle, as on the normal outfit
-
 also('108','but',{'Dress__Mat_Dress':[4]});also('108','front',{'Dress__Mat_Dress':{(4,):(.80,.06,1.02,.07),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
-also('106x','front',{'Dress':{(0,):(.74,.08,1.0,.05,False,(.07,.13))}})
-also('141','front',{'Dress':{(0,):(.72,.05,1.0,.05,False,(.07,.13))}})
+also('106x','leave',{'Dress':[*range(28,78)]});also('106x','front',{'Dress':{(76,77):(.72,.09,1.03,.05),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
 also('038y','lose',{'Dress':[(5,-90,270,.70,.955)]})   # the strap of the sword
 also('002x','leave',{'Mat_Dress':[*range(73,83),*range(82,87)]});also('002x','front',{'Mat_Dress':{(1,*range(73,87)):(.70,.08,1.0,.0,False,(.12,.18))}})
 also('095','leave',{'Dress':[*range(26,34)]})   # the chain at the wrist, whole
+also('106','front',{'Dress':{(0,):(.60,.03,1.03,.02,False,(.05,.10,.70))}});also('106','flatuv',{'Dress':{0:(.67,.90,.66)}})   # the lap closed between the legs; the painted shade of the scales no longer lay under them
+also('309b','front',{'Dress':{(0,):(.72,.05,1.0,.03,False,(.115,.16)),(1,):(.80,.0,1.0,.05,False,(.14,.20,0))}});also('126','front',{'Dress':{(0,):(.72,.06,1.0,.05,False,(.115,.16)),(3,):(.80,.0,1.0,.05,False,(.14,.20,0))}})   # the stole and the painted strip down the middle
+also('022x','but',{'Keep':[*range(1,19)]});also('022x','leave',{'Keep':[*range(2,19)]});also('022x','front',{'Keep':{tuple(range(1,19)):(.64,.06,1.0,.05)}})   # all rows of the bone plates
+also('113w','leave',{'Dress':[2]});also('113w','lose',{'Dress':[(2,0,360,.0,.84)]})   # the two ribbons of the bow behind
+also('141','gone',{'Dress':[32,33,34,35,40,41,42,43]})   # the fringe of the sash, off its end
