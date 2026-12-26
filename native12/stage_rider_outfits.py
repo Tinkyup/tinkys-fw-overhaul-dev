@@ -15,7 +15,7 @@ def same(a,b):
     def parts(f,raw):
         game,mine=[],{}
         for v,(_,m) in zip(values(f,0),rules(raw),strict=True):
-            if plain(m) in RIDERS:mine.setdefault(plain(m),[]).append(v)
+            if plain(m) in RIDERS or plain(m) in NEAR:mine.setdefault(plain(m),[]).append(v)
             else:game.append(v)
         return game,mine
     return parts(A,a)==parts(B,b)

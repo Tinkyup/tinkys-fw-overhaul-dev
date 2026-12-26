@@ -279,3 +279,20 @@ W['CD_091y']['narrow']=(.85,.12,.15);W['CD_050y']['depth']=.05   # drawn in, out
 W['CD_119']={'gone': {'PartsA': [*range(60)], 'Dress': [18]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'stick': {'Dress': [(191, 203), (194, 203), (197, 193), (207, 202)]}, 'even': {'Dress': [([0, 18], None), ([2], ('as', 0.003))]}, 'dye': {'Dress': [((371, 413, 415, 424, 2812, 2785, 2815, 2816), (0.068, 0.568))]}}   # no leg above the boot in this model: the cloth goes round each leg again, a whole skirt showed the gap
 W['CD_049']['asis']['h']=[(0,.76),(12,.64),(34,.38),(70,.34),(100,.37),(140,.76),(160,.83),(180,.83)];W['CD_049']['narrow']=(.85,.12,.35)   # no thigh in this model either: the hem covers the knee and the skirt falls close to the legs
 short('x07',[(0,0),(180,0)],relax=0,top=[(0,.92),(180,.95)],trim=.2,keep=('noapron',));W['CD_x07'].update(lose={'Dress':[(0,98,262,0,.92)]},gone={'Dress':[23,24]},narrow=(.88,.14,.35))   # its skirt of petals as it is, falling closer to the legs, without the half behind the hip and the bow's long ends that lay in the saddle
+
+# Two versions (owner, 2026-12-26: "THE LOWER BODY SHOULD MATCH THE UPPER BODY IN DESIGN AND QUALITY"). gown(): the outfit's own skirt, robe or coat at its full length, only opened over the pommel and
+# behind the hip and drawn in a little (narrow); nothing is squeezed. The ostrich's wings lie along the rider's legs and a gown would always go through them: for its classes the version above stays (NEAR,
+# built with RIDER=near; native12/rider_outfits.py gives it to them). whole: also the ornaments that the shorter versions had left out
+import copy as copy_,os
+NEAR={}
+def gown(m,r=.14,f=.35,whole=False,keep=()):
+    d=W.setdefault('CD_'+m,{});NEAR['CD_'+m]=copy_.deepcopy(d)
+    if whole:d.clear()
+    short(m,[(0,.72),(18,.45),(40,0),(105,0),(140,.78),(160,.83),(180,.83)],relax=0,top=[(0,.92),(60,.88),(110,.88),(140,.95),(180,.95)],trim=.05,keep=('noapron',*keep));d['narrow']=(.88,r,f)
+for m_ in '005 005x 006 020 020y 026y 028y 030 031 032 033y 091 103 106 106x 108 129 142 145 164 309b 093 010 104 x06 010x'.split():gown(m_)
+for m_ in '037 050 050y 052y 091y'.split():gown(m_,whole=True)
+W['CD_037']['gone']={'Dress':[20,154,156,177,179,158,159,160,161,164,166,167,169,170,171,172,173,174,175]}   # the ruffle over the mount's neck and behind the saddle: its stiff tabs stood out of the wyvern
+for m_ in '024y 025y'.split():gown(m_,keep=('cut','slide','front','panel'))   # the shorter front panel: the long one went through the pegasus' neck and the elephant's harness
+for m_ in '048y x04'.split():gown(m_,.18,.7)   # their trousers came through
+NEAR['CD_x07']={'still': {'Dress': [*range(2,23),*range(26,33),*range(36,147)]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'hem': 0.2, 'lose': {'Dress': [(0, 105, 270, 0, 0.36), (0, -90, -20, 0, 0.36)]}}   # its petals round each leg
+if os.environ.get('RIDER')=='near':W.update(NEAR)

@@ -38,6 +38,14 @@ UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'00
     'セオドラ':'022x','ギルキルス':'115','レヒネル':'143'}
 RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
 assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
+# The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
+OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
+GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x'.split()
+def near(new):
+    """the ostrich's copy of a rider version: CD_023s -> CD_023t, CD_w24 -> CD_m24, CD_z31 -> CD_l31"""
+    return new[:6]+'t' if len(new)==7 else 'CD_'+{'w':'m','v':'n','u':'o','z':'l'}[new[3]]+new[4:]
+NEAR={near(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in GOWNS}
+FULL={copy('CD_'+b):near(copy('CD_'+b)) for b in GOWNS};assert len(NEAR)==len(GOWNS) and not NEAR.keys()&RIDERS.keys()
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 # Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows
@@ -48,7 +56,7 @@ def foot(row):
     if not any(t.startswith('JID_') and t.endswith('下馬') for t in row) or MAP in row:return row
     return None if DUEL in row else row+[MAP]
 LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣'}
-COPY=re.compile(r'CD_(\d{3}[qrs]|[zwvu]\d\d)( ?\(.*\))?')
+COPY=re.compile(r'CD_(\d{3}[qrst]|[zwvulmno]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
 DELTAS=root/'blendwork/rider_outfits/deltas'
 def matches(c,tokens):
@@ -92,7 +100,10 @@ def rows(T):
                     to=mine.setdefault(new+m[len(src):],[])
                     if w and w not in to:to.append(w)
         assert mine,src
-        out+=mine.items()
+        for b,c in mine.items():
+            bird=[a for a in c if any(j in a or j+'下馬' in a for j in OSTRICH)] if new in FULL else []
+            out.append((b,[a for a in c if a not in bird]))
+            if bird:out.append((FULL[new]+b[len(new):],bird))
     return out
 def source(src,e):
     """the files an outfit can come from: the mod's own first, then the game's"""
@@ -103,7 +114,7 @@ def files(models=None):
     """{path below Mods: bytes}, made from the outfits in the game's and the mod's files; models: where else to look (tests without the game's files)"""
     import pack
     out={}
-    for new,(src,_) in RIDERS.items():
+    for new,(src,_) in [*RIDERS.items(),*NEAR.items()]:
         delta=(DELTAS/f'{new}.bfres.delta').read_bytes()
         for e in ('bfres','matb'):
             found=source(src,e)+([p for p in [Path(models)/src[3:]/f'{src}.{e}.zst'] if p.is_file()] if models else [])

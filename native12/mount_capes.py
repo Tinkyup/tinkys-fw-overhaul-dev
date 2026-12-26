@@ -28,7 +28,7 @@ def word(reg,v):
 def key(body):
     """the number that Hook computes from a body's name: CD_022x -> 22*16+9, CD_352a -> 352+2400"""
     n,c=body[3:6],body[6:]
-    if n[0] in 'uvwx':return (ord(n[0])-48)*100+int(n[1:])+2400
+    if n[0] in 'lmnouvwx':return (ord(n[0])-48)*100+int(n[1:])+2400
     n=int(n)
     return n+2400 if n>=300 else n*16+(ord(c)-0x70 if c else 0)
 def code():

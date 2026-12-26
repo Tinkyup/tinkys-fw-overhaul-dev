@@ -121,12 +121,17 @@ def narrow(m,path,o):
     if not o:return
     from rideredit import Edit
     top,R,f,*w=o;e=Edit(m,path);o0=Edit(m);ax={s:np.array([s*.10,.0]) for s in(1,-1)}   # the middle of each leg as the model stands
+    b=tview.rider(m,path);c=tview.Cloth(b);gs=set(tview.cape_groups(b,c));js={int(i) for i,g in zip(c.i,c.gid) if g in gs}|{i for i,n in enumerate(b.name) if any(t in n for t in('Arm','Hand','Wrist','Elbow'))}   # capes and hanging sleeves are not part of the skirt: they keep their shape
+    for i,p in enumerate(b.par):
+        if p in js:js.add(i)
+    cape=np.array([b.name[i] for i in js])
     for q in e.sh.values():q['done'][:]=False
     for n in(e.sh if not w else [x for a in w[0] for x in e.named(a)]):
         if 'hadow' in n or 'Body' in n:continue
         q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P));D=np.zeros((len(P),2))
         for s in(1,-1):
             v=np.flatnonzero((P[:,0]*s>=0)&(P[:,1]<top));d=P[v][:,[0,2]]-ax[s];r=np.linalg.norm(d,axis=1);t=np.clip((top-P[v,1])/.25,0,1);t=t*t*(3-2*t);k=r>R;D[v[k]]=-(d[k]/r[k,None])*((r[k]-R)*(1-f)*t[k])[:,None]
+        if len(cape):D*=(1-np.clip((q['W']*np.isin(np.array(q['bone'])[q['I']],cape)).sum(1)*2,0,1))[:,None]
         for i in np.unique(pc[:z]):
             v=np.flatnonzero(pc[:z]==i)
             if np.ptp(P[v],axis=0).max()<.10:D[v]=D[v].mean(0)

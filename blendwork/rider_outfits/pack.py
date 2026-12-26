@@ -26,7 +26,7 @@ def one(a):
     src,new=a
     from rideredit import mpath
     raw=lambda p:zstandard.ZstdDecompressor().decompress(open(p,'rb').read(),max_output_size=1<<30)
-    tmp='/tmp/%s.rider.zst'%src
+    tmp='/tmp/%s.rider.zst'%new
     import peplum,recipes
     (recipes if src in peplum.OLD else peplum).build(src,tmp)
     d=bytearray(raw(tmp));os.remove(tmp);n=len(d);mv.rename(d,src.encode(),new.encode());assert len(d)==n and src.encode() not in d
@@ -35,6 +35,10 @@ def one(a):
 if __name__=='__main__':
     from multiprocessing import Pool
     t=open(REPO+'native12/rider_outfits.py').read();ns={};exec(re.search(r'NAMES=.*?\nRIDERS=[^\n]*',t,re.S).group(0),ns)
-    todo=[(s,n) for n,(s,_) in ns['RIDERS'].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
+    exec(re.search(r'OSTRICH=.*?\nFULL=[^\n]*',t,re.S).group(0),ns);near=os.environ.get('RIDER')=='near'   # near: the copies for the ostrich (wraps.py NEAR)
+    todo=[(s,n) for n,(s,_) in ns['NEAR' if near else 'RIDERS'].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
     with Pool(min(4,os.cpu_count())) as p:r=p.map(one,todo,1)
     print(len(r),'packed,',sum(x[1] for x in r)//1000,'KB')
+    if not near:
+        import subprocess
+        subprocess.run([sys.executable,__file__,*sys.argv[1:]],env={**os.environ,'RIDER':'near'},check=True)
