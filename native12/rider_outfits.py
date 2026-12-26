@@ -122,9 +122,9 @@ def rows(T):
                 if m and l:out.append((m+b[len(new):],l))
     return out
 def source(src,e):
-    """the files an outfit can come from: the mod's own first, then the game's"""
+    """the files an outfit can come from: the mod's own first, then the game's, then older stages (an outfit can change after its rider version was made)"""
     rel=f'romfs/Character/CD/{src[3:]}/{src}.{e}.zst';stage=work/'latest.txt'
-    dirs=([work/stage.read_text().strip()/'Mods'] if stage.is_file() else [])+[root/f'out143/{title}/Mods',native,ancestor(rel).parents[4]]
+    dirs=([work/stage.read_text().strip()/'Mods'] if stage.is_file() else [])+[root/f'out143/{title}/Mods',native,ancestor(rel).parents[4],*sorted(work.glob('*/Mods'))]
     return [d/rel for d in dirs if (d/rel).is_file()]
 def files(models=None):
     """{path below Mods: bytes}, made from the outfits in the game's and the mod's files; models: where else to look (tests without the game's files)"""
