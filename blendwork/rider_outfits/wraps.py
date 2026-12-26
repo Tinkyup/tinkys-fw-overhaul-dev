@@ -41,3 +41,7 @@ also('095','noapron',{'Dress':[17]});also('018y','noapron',{'Dress':[53]})
 for m_ in('004','x04','024'):W.setdefault('CD_'+m_,{})['whole']=False   # these capes go into the high saddles at full length; every other cape stays whole (mount_capes.py lays it over the mount)
 also('024','but',{'Dress':[1,4,5,11],'DressA':[0]});also('024','front',{'Dress':{(1,4,5,11):(.74,.05,.97,.06,True)},'DressA':{(0,):(.74,.05,.97,.06,True)}})   # slit to the hip on both sides: a short panel in front and one behind
 W.setdefault('CD_024y',{})['apron']=False;also('024y','but',{'Dress':[0,10,11],'Keep':[0]});also('024y','front',{'Dress':{(0,10,11):(.75,.05,1.0,.06,True)},'Keep':{(0,):(.77,.055,.94,.05)}})   # the pleats, the string of shells and the gown's own front
+also('018','but',{'Dress':[9,14,20]});also('018','front',{'Dress':{(20,9,14):(.76,.05,1.02,.07)}})   # the leather panel under the red cloth, and the skull on it
+also('131','front',{'Dress':{(0,):(.74,.08,1.02,.05,False,(.10,.18))}})
+also('142','front',{'Dress':{(0,):(.72,.05,.97,.05,False,(.09,.15))}})
+w('115',loose=(.018,.018),depth=.022)

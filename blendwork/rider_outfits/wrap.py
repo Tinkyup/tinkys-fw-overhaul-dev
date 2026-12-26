@@ -9,6 +9,7 @@ from legfit import skin,polar,axis,B,THICK
 ARM='Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle'
 sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 G=(np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)+1/3)/7;G=G[G.sum(1)<1];G=np.c_[G,1-G.sum(1)]
+BETWEEN={}   # faces that went because they hung between the legs
 from numba import njit
 @njit(cache=True)
 def _seen(Q,F,H,Wd):
@@ -508,7 +509,7 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
         e.weigh(n,v,{b:np.broadcast_to(x,(len(v),)) for b,x in M.items() if b in e.pal})
         for l in range(len(e.S[n][2])):   # between the legs nothing hangs
             f=e.faces(n,l);g=k[f].all(1)&(np.abs(sg[f].sum(1))<3)&(q['P'][f][:,:,1].min(1)<.845)&(q['P'][f][:,:,1].max(1)<.90)
-            if g.any():e.lose(n,l,g)
+            if g.any():x=q.get('xf',{}).get(l);BETWEEN[e.m,n,l]=g if x is None else g&~x;e.lose(n,l,g)
     linings(e,HID,nin)
     for l,old in OLD.items():   # what did not show before and shows now, in front of cloth that is there: linings that came through
         for sd_ in(1,-1):
@@ -571,24 +572,37 @@ def fronts(e,front):
                     apron(e,n,i_,*x_[i_])
                     continue
                 v=np.flatnonzero(pc==i_);P=q['P0'][v];T=P[:,1].max();L=P[:,1].min();s=min(1,(T-h)/(T-L));p=P.copy();k=T-.03;p[:,1]=np.where(P[:,1]>k,P[:,1],k-(k-P[:,1])*min(1,(k-h)/(k-L)));p[:,2]=P[P[:,1]>k,2].mean()+(P[:,2]-P[P[:,1]>k,2].mean())*np.where(P[:,1]>k,1,s);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
-def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False):
+def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None):
     """a sash with its flowers, an apron, a back panel: the pieces ids stay in one piece on the hip and end at the height h. Below the top the plain cloth gets shorter, the lowest `trim` keeps its
     size; every point takes the depth the panel had at its new height and leans out over the lap (out). A small ornament goes along as one. The first piece says how the others move.
-    A front panel leans forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there. both: front and back alike, for a skirt with slits"""
+    A front panel leans forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there. both: front and back alike, for a skirt with slits.
+    mid=(a,b): only the middle of the front of a skirt that goes all round is such a panel, whole up to a from the middle, and runs into what lies round the leg up to b"""
     q=e.sh[n];pc=e.pieces(n);P0=q['P0'];ids=[x for x in ids if (pc==x).any()]
     if not ids:return
-    T=top or P0[pc==ids[0],1].max();L=min(P0[pc==x][:,1].min() for x in ids);k=T-.05;up=lambda y:np.where(y>k,y,np.interp(y,[L,L+trim,k],[h,h+trim,k]));o=[P0[(pc==x)&(P0[:,1]<k),2] for x in ids];o=[x for x in o if len(x)];one=[x for x in o if x.min()>-.02 or x.max()<.02];z=np.concatenate(one or o or [np.ones(1)]).mean()   # a piece that goes all round does not say on which side the panel is
-   
+    M=1-sm(np.abs(P0[:,0]),*mid) if mid else np.ones(len(P0));M=M*((P0[:,2]>0)*(upper(e,n)<.3)*(e.on(n,ARM)<.1)) if mid else M;in_=M>.5
+    T=top or P0[pc==ids[0],1].max();L=min(P0[(pc==x)&in_][:,1].min() for x in ids if ((pc==x)&in_).any());k=T-.05;up=lambda y:np.where(y>k,y,np.interp(y,[L,L+trim,k],[h,h+trim,k]));o=[P0[(pc==x)&(P0[:,1]<k)&in_,2] for x in ids];o=[x for x in o if len(x)];one=[x for x in o if x.min()>-.02 or x.max()<.02];z=np.concatenate(one or o or [np.ones(1)]).mean()   # a piece that goes all round does not say on which side the panel is
     for s in (1,-1) if both else (1 if z>0 else -1,):
-        o=P0[np.isin(pc,ids)&(P0[:,1]<k)&(P0[:,2]*s>0)];o=o[np.argsort(o[:,1])]
+        o=P0[np.isin(pc,ids)&(P0[:,1]<k)&(P0[:,2]*s>0)&in_];o=o[np.argsort(o[:,1])]
         if not len(o):continue
         yy=np.linspace(L,T,24);zz=gaussian_filter1d(np.array([o[np.abs(o[:,1]-t).argsort()[:max(4,len(o)//16)],2].mean() for t in yy]),1.5);prof=lambda y:np.interp(y,yy,zz)
         for x in ids:
-            v=np.flatnonzero((pc==x)&(P0[:,1]<T)&((P0[:,2]*s>0)|(not both)));P=P0[v];p=P.copy()
+            v=np.flatnonzero((pc==x)&(P0[:,1]<T)&(M>0)&((P0[:,2]*s>0)|(not both)));P=P0[v];p=P.copy()
             if not len(v):continue
             own=P[:,2]*s>0;p[:,1]=up(P[:,1]) if np.ptp(P,axis=0).max()>.15 else P[:,1]+up(P[:,1].mean())-P[:,1].mean()
             if trim:p[:,1]=np.where(own|(P[:,1]>=k),p[:,1],k-(k-p[:,1])*.35);p[:,2]+=(prof(p[:,1])-prof(P[:,1]))*own
-            p[:,2]+=out*s*own*(np.clip((k-p[:,1])/.1,0,2) if trim else 1);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
+            p[:,2]+=out*s*own*(np.clip((k-p[:,1])/.1,0,2) if trim else 1);m=M[v];W={'Jnt_C_Hip':m.copy()}
+            if mid:
+                p=m[:,None]*p+(1-m[:,None])*q['P'][v]
+                for j in range(q['W'].shape[1]):
+                    b_=q['bone'][q['I'][v,j]].astype(str)
+                    for b in np.unique(b_):W[b]=W.get(b,0)+np.where(b_==b,q['W'][v,j],0)*(1-m)
+            q['P'][v]=p;e.weigh(n,v,{b:x_ for b,x_ in W.items() if b in e.pal})
+    if mid:   # the faces between the legs, that had gone when the skirt was divided
+        c=np.isin(pc,ids)&(M>.3)&(P0[:,1]<T);z=c[:len(q['drop'])];q['drop'][:len(z)][z]=0;C=0
+        for l in range(len(e.S[n][2])):
+            x=q.get('xf',{}).get(l);f=e.faces(n,l);g=c[f].all(1)&BETWEEN.get((e.m,n,l),np.zeros(len(f),bool))
+            if x is not None:C+=int((x&g).sum());q['xf'][l]=x&~g
+        print(e.m,'middle of the front whole again',C)
 def follow(e,skip,near=.03,top=1.03,low=.97,small=.166):
     """buckles, knots, ends of a sash that lie on the laid cloth about the hip: they bend with the cloth under them (it came up through them over the raised thigh); ornaments as one"""
     from scipy.spatial import cKDTree

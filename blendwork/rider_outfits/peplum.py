@@ -471,7 +471,7 @@ def wrapped(e,o):
             from scipy.spatial import cKDTree
             t_=cKDTree(p_);g_=[int(i_)]
             for j_,x_ in L_.items():
-                if j_!=i_ and j_ not in had_[n] and j_ not in go.get(n,[]) and len(x_) and sz_(x_)<.15 and x_[:,1].max()<.99 and (x_[:,:2].mean(0)>a_[:2]-.01).all() and (x_[:,:2].mean(0)<b_[:2]+.01).all() and np.median(t_.query(x_)[0])<.04:g_.append(int(j_))
+                if j_!=i_ and j_ not in had_[n] and j_ not in go.get(n,[]) and len(x_) and sz_(x_)<.15 and x_[:,1].max()<1.10 and x_[:,1].min()<.99 and (x_[:,:2].mean(0)>a_[:2]-.01).all() and (x_[:,:2].mean(0)<b_[:2]+.01).all() and np.median(t_.query(x_)[0])<.04:g_.append(int(j_))
             fr_.setdefault(n[len(e.m)+1:],{})[tuple(g_)]=(max(.78,float(a_[1])),.05,1.02 if b_[1]>.95 else float(b_[1]),.07);sel[n]=[j_ for j_ in sel[n] if j_ not in g_];had_[n]|=set(g_);print(e.m,'an apron',n,g_,a_.round(2),b_.round(2))
             if n in W_:W_[n]=[j_ for j_ in W_[n] if j_ not in g_]
     capes={full(n):{int(i_):h_ for i_,h_ in v.items()} for n,v in c.get('cape',{}).items() if full(n) in e.sh};cx=w.pop('capes',{})
@@ -616,7 +616,7 @@ def build(m,out,**o):
         if len(v):w_=np.where(h_[v],0,q['W'][v]);q['W'][v]=w_/w_.sum(1,keepdims=True);q['done'][v]=True;print(m,'legs off the hip',n,len(v))
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
     print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
-    if 'wrap' in o:import settle;settle.settle(m,out)
+    if 'wrap' in o:import settle,order,shutil;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);order.order(m,out)
     return r_
 def onto(e,n,ids,m,gap):
     """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it; both as they are by now, shortened or not"""
