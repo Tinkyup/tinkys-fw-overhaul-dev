@@ -13,7 +13,7 @@ w('100',close={'Dress':{1:.80}},level={'Dress':{0:.46}},nolining={'Dress':[0]},o
 w('020',over={'Dress':{4:.022}});w('020y',over={'Dress':{2:.012}})   # the underskirt came through the upper one at the knee
 w('086',lose={'Dress':[(2,155,195,.72,.81),(11,155,195,.70,.81)]});w('018',lose={'Dress':[(0,100,270,.5,.72)]});w('026y',lose={'Dress':[(17,170,270,.45,.80)]})   # tips of the hem that hung under the thigh
 w('034',lose={'Dress':[(9,120,270,.5,.74)]});w('101',lose={'Dress':[(3,150,270,.3,.52),(4,150,270,.3,.52)]});w('049y',lose={'Dress':[(0,100,270,.3,.88)]});w('047y',lose={'Dress':[(1,150,270,.3,.52)]})
-w('031',lose={'Dress':[(2,170,270,.3,.52)]});w('x06',lose={'Keep':[(0,150,270,.3,.52)]});w('108',gone={'Far':[0]})
+w('031',lose={'Dress':[(2,170,270,.3,.52)]});w('x06',lose={'Keep':[(0,150,270,.3,.52)]})
 w('007',gone={'Keep':[2,4]});w('041',crop={'Dress':[(.80,[5])]})   # the vine and the ends of the bow, longer than the skirt
 w('038y',gone={'Dress':[17,25,34,32]});w('033',gone={'Dress':[66]});w('048y',gone={'PartsB':[*range(40)],'Dress':[59]});w('050',gone={'Dress':[19]})   # a sword that went through the knee, a ribbon on edge, holders of what is gone
 w('119',gone={'PartsA':[*range(60)],'Dress':[18]});w('030',leave={'Dress':[7,9]})
@@ -45,3 +45,6 @@ also('018','but',{'Dress':[9,14,20]});also('018','front',{'Dress':{(20,9,14):(.7
 also('131','front',{'Dress':{(0,):(.74,.08,1.02,.05,False,(.10,.18))}})
 also('142','front',{'Dress':{(0,):(.72,.05,.97,.05,False,(.09,.15))}})
 w('115',loose=(.018,.018),depth=.022)
+also('019y','front',{'Dress':{(1,61,63,65,67,69,97,100,102,104):(.74,.06,1.0,.06,False,(.12,.20))}})   # the string of tassels
+also('031y','front',{'Dress':{(4,15,57,72,73):(.70,.06,1.02,.07)}})
+w('108',leave={'Dress':[19,23,28,138,140,142,143,144,146],'Far':[0]})   # the braid and the fur over the saddle, as on the normal outfit

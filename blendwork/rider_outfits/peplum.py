@@ -494,7 +494,8 @@ def wrapped(e,o):
             for n,v in c_.items():hold[n]=[*hold[n],*v];fit_[n]={i_:h_ for i_,h_ in fit_[n].items() if i_ not in v}
         print(e.m,'cape stays whole',{n[len(e.m)+1:]:v for n,v in c_.items() if v})
     for n,v in f2_.items():fit_.setdefault(n,{}).update(v)   # {piece: (height it ends at, height it is pressed together from)}: panels in front, longer than the lap
-    tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
+    tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};tk_=ex(w.pop('cuttail',{}));[hold[n].extend(i_ for i_ in v if i_ not in tk_[n]) for n,v in tail.items() if n in hold]   # sleeves, ribbons and half capes keep their length too, unless cuttail names them
+    sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
     stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n] or i_ in fit_.get(n,{})] for n in e.sh}   # everything else stays whole
     r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v},short={n:v for n,v in fit_.items() if v})
     r.update({k:w.pop(k) for k in list(w) if k in('capehem','top','band','sleeves','onto','skintop','flatuv','even')});r.update({k:o[k] for k in('boots','sleeves','capehem','onto') if k in o and k not in r});r['wrap']={**w,'sel':sel}

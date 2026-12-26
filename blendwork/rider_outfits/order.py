@@ -16,18 +16,14 @@ def cloud(P,f,step=.004):
     p=P[f[i]];return p[:,0]+(p[:,1]-p[:,0])*u[:,:1]+(p[:,2]-p[:,0])*u[:,1:],i
 def layers(P,want,N,id_,Sp,Sn,Sid,reach,side=.006,who=False):
     """for points P (normals N, of piece id_): how far outside them the farthest other piece lies (first result) and how far inside the nearest one, both nan if there is none. want: only that piece; who: which piece the nearest outer one is"""
-    K=cKDTree(Sp);out=np.full(len(P),np.nan);inn=out.copy();w_=np.full(len(P),-1)
-    for a in range(0,len(P),20000):
-        L=K.query_ball_point(P[a:a+20000],np.hypot(reach,side))
-        for i,l in enumerate(L,a):
-            if not l:continue
-            l=np.array(l);l=l[(Sid[l]!=id_[i] if want is None else Sid[l]==want[i])&(Sn[l]@N[i]>.3)]
-            if not len(l):continue
-            d=Sp[l]-P[i];t=d@N[i];k=np.linalg.norm(d-t[:,None]*N[i],axis=1)<side
-            if not k.any():continue
-            t=t[k];l=l[k];o=t[t>=.0002];j=t[t<.0002]
-            if len(o):out[i]=o.min();w_[i]=l[t>=.0002][o.argmin()] if who else -1
-            if len(j):inn[i]=j.max()
+    K=cKDTree(Sp);out=np.full(len(P),np.inf);inn=-out;w_=np.full(len(P),-1)
+    for a in range(0,len(P),4000):
+        L=K.query_ball_point(P[a:a+4000],np.hypot(reach,side));k=np.fromiter(map(len,L),int,len(L))
+        if not k.sum():continue
+        l=np.concatenate([x for x in L if x]).astype(int);i=np.repeat(np.arange(a,a+len(L)),k);z=(Sid[l]!=id_[i] if want is None else Sid[l]==want[i])&((Sn[l]*N[i]).sum(1)>.3);l,i=l[z],i[z]
+        d=Sp[l]-P[i];t=(d*N[i]).sum(1);z=((d-t[:,None]*N[i])**2).sum(1)<side*side;l,i,t=l[z],i[z],t[z];o=t>=.0002;np.minimum.at(out,i[o],t[o]);np.maximum.at(inn,i[~o],t[~o])
+        if who:z=o&(t==out[i]);w_[i[z]]=l[z]
+    out[np.isinf(out)]=np.nan;inn[np.isinf(inn)]=np.nan
     return (out,np.where(w_>=0,Sid[w_],-1)) if who else (out,inn)
 def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
     from rideredit import Edit
