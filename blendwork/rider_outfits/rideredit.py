@@ -51,6 +51,13 @@ def matrices(m):
             o=sa+0x60*q;p,n=Q(d,o+0x20),H16(d,o+0x58);l=list(struct.unpack_from('<%dH'%n,d,p));assert max(l)<len(b.name)
             if j in l:l=sorted(i if x==j else x for x in l);struct.pack_into('<%dH'%n,d,p,*l)
     out='/tmp/%s.matrices.zst'%m;open(out,'wb').write(zstandard.ZstdCompressor(level=1).compress(bytes(d)));assert Body(m,out).bad<1e-4;return out
+def kept_once(f):
+    """the pieces of a shape do not change: worked out once"""
+    def g(s,n):
+        c=s.__dict__.setdefault('_'+f.__name__,{})
+        if n not in c:c[n]=f(s,n);c[n].setflags(write=False)
+        return c[n]
+    g.__doc__=f.__doc__;return g
 class Edit:
     def __init__(s,m,path=None):
         s.m=m;s.path=path;s.b=Body(m,path or (matrices(m) if m in MATRICES else None));s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
@@ -66,6 +73,7 @@ class Edit:
             r=[m for m in a if f(m)]
             if r:return r
         return []
+    @kept_once
     def pieces(s,n):
         import scipy.sparse as sp
         from scipy.sparse.csgraph import connected_components
@@ -75,6 +83,7 @@ class Edit:
             from scipy.spatial import cKDTree
             a=L[1][2];f0=np.unique(q['F']);f0=f0[f0<a];r[a:]=r[f0][cKDTree(q['P0'][f0]).query(q['P0'][a:])[1]]
         return r
+    @kept_once
     def lodpieces(s,n):
         """connected pieces of every detail level, each level's its own numbers"""
         import scipy.sparse as sp

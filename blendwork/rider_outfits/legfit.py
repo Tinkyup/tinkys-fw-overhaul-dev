@@ -4,6 +4,7 @@ each, 0 front, 90 outside)}, the median of the bare legs of all vanilla outfits 
 import json,os
 import numpy as np
 from scipy.spatial import cKDTree
+import hipref
 B=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bodyleg.json')))
 THICK=.006
 def skin(kind,y,a):
@@ -40,30 +41,6 @@ def skindown(e,y0):
             if not k.any():continue
             r=rx[k].min()-.008;s=np.radians(a);q['P'][i]=[r*np.sin(s),y0,r*np.cos(s)];q['done'][i]=True;tot+=1
     print(e.m,'skin down',tot)
-def bend(e,V):
-    """where the model has the bare leg, new trousers bend exactly as it does: with weights of their own the thigh came through them in the saddle"""
-    A=[]
-    for n,q in e.sh.items():
-        if 'Body' not in n or 'hadow' in n:continue
-        P=q['P0'];b=np.unique(e.faces(n,0));b=b[(P[b,1]>.10)&(P[b,1]<.92)&(e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb')[b]<.05)];A.append((n,b))
-    A=[x for x in A if len(x[1])>50]
-    if not A:return
-    X=np.concatenate([e.sh[n]['P0'][b] for n,b in A]);names=sorted({str(x) for n,b in A for x in e.sh[n]['bone'][np.unique(e.sh[n]['I'][b][e.sh[n]['W'][b]>.01])]}&set(e.pal));M=np.zeros((len(X),len(names)));o=0
-    for n,b in A:
-        q=e.sh[n];nm=q['bone'][q['I'][b]]
-        for j,x in enumerate(names):M[o:o+len(b),j]=np.where(nm==x,q['W'][b],0).sum(1)
-        o+=len(b)
-    t=cKDTree(X)
-    if 'Jnt_C_Hip' in names:M[:,names.index('Jnt_C_Hip')]*=np.clip((X[:,1]-.70)/.10,0,1);M/=np.maximum(M.sum(1,keepdims=True),1e-6)   # CD_113's bare legs, never seen, hang on the hip by a fifth down to the ankle: the knee broke
-    for s_ in 'LR':   # and those of CD_129 and CD_131 hang on the hip's side joint all the way to the knee, not on the thigh: the thigh lay too high and the knee was pinched
-        a_,b_='Jnt_%s_Hip'%s_,'Jnt_%s_Leg1'%s_
-        if a_ in names and b_ in e.pal:
-            if b_ not in names:names.append(b_);M=np.c_[M,np.zeros(len(M))]
-            j=names.index(a_);x=np.maximum(M[:,j]-np.interp(X[:,1],[.70,.80,.95],[0,.30,.75]),0);M[:,j]-=x;M[:,names.index(b_)]+=x
-    for n,v in V:
-        q=e.sh[n];P=q['P'][v];d,i=t.query(P,k=6);i=np.where(np.sign(X[i,0])*np.sign(P[:,:1])<0,i[:,:1],i);g=1/np.maximum(d,1e-4)**2;g/=g.sum(1,keepdims=True);z=(d[:,0]<.022)&(P[:,1]<.88)&(np.abs(P[:,0])>.004)
-        if not z.any():continue
-        w=(M[i[z]]*g[z][:,:,None]).sum(1);nm=q['bone'][q['I'][v[z]]];h=np.clip((.88-P[z,1])/.08,0,1);K=sorted(set(names)|{str(x) for x in np.unique(nm)});R={k:(np.where(nm==k,q['W'][v[z]],0).sum(1))*(1-h)+(w[:,names.index(k)]*h if k in names else 0) for k in K if k in e.pal};e.weigh(n,v[z],R)
 def lay(e,n,ids):
     """pieces that hung on the skirt that is gone (scales, beads, straps) are moved in until they lie on what is under them, and move with it"""
     X=[];W=[];A=[];pc=e.pieces(n);own=np.isin(pc,ids)
@@ -113,13 +90,20 @@ def tuck(e,top):
             nm=q['bone'][q['I'][z,b]]
             for x in np.unique(nm):R.setdefault(str(x),np.zeros(len(z)))[nm==x]+=(q['W'][z,b]*(1-h))[nm==x]
         e.weigh(n,z,{b:x for b,x in R.items() if b in e.pal})
+def loose(e,y,a,lo):
+    """how far cloth that hung as a skirt stands off the leg (e.loose: at the hem, at the hip): in front, outside and behind, not on the inside, which lies on the saddle"""
+    if not getattr(e,'loose',None):return 0.
+    h,t=e.loose[:2];n,d=(e.loose[2:4] if len(e.loose)>3 else (0,0));g=np.clip((y-lo)/max(.84-lo,.05),0,1);w=np.clip(np.cos(np.radians(a-90))+.55,0,1);w=w*w*(3-2*w);f=(h*(1-g)+t*g)*np.clip((.93-y)/.10,0,1)
+    return f*w+d*w*(1-g)*np.cos(np.radians(n*a))
 def fit(e,sel={}):
     kind=B['kind'][e.m];s_=lambda y:(lambda t:t*t*(3-2*t))(np.clip((y-.80)/.12,0,1))
     V=[(n,np.setdiff1d(np.fromiter(q['newn'],int),np.fromiter(q.get('trim',[]),int))) for n,q in e.sh.items() if q.get('newn') and 'hadow' not in n];V=[(n,v) for n,v in V if len(v)];lo=9.;top_=max([e.sh[n]['P'][v,1].max() for n,v in V] or [.94])
+    h0_=min([e.sh[n]['P'][v,1].min() for n,v in V] or [.5])
     for n,v in V:
-        q=e.sh[n];P=q['P'][v].copy();sd,cx,cz,r,a=polar(e,P);k=skin(kind,P[:,1],a)+THICK;t=s_(P[:,1]);R=k*(1-t)+np.clip(r,k,k+getattr(e,'hip',.02)+.05*np.clip(np.cos(np.radians(a-290)),0,1)+.05*np.clip(np.cos(np.radians(a-250)),0,1)*np.clip((P[:,1]-.84)/.06,0,1))*t;mid=np.abs(P[:,0])<.003
+        q=e.sh[n];P=q['P'][v].copy();sd,cx,cz,r,a=polar(e,P);k=skin(kind,P[:,1],a)+THICK+loose(e,P[:,1],a,h0_);t=s_(P[:,1]);R=k*(1-t)+np.clip(r,k,k+getattr(e,'hip',.02)+.05*np.clip(np.cos(np.radians(a-290)),0,1)+.05*np.clip(np.cos(np.radians(a-250)),0,1)*np.clip((P[:,1]-.84)/.06,0,1))*t;mid=np.abs(P[:,0])<.003
         x=np.maximum(cx+R*np.sin(np.radians(a)),.002);P[:,0]=np.where(mid&(P[:,1]>.83),P[:,0],sd*x);P[:,2]=cz+R*np.cos(np.radians(a));q['P'][v]=P;lo=min(lo,P[:,1].min())
-    waist(e,V);bend(e,V)
+    waist(e,V)
+    for n,v in V:e.weigh(n,v,hipref.weights(e,e.sh[n]['P'][v]))
     # legwear of its own under them: what lies close to the skin (stockings, wraps) goes as far as the trousers reach; boots stay whole, and the trousers end inside them
     boot={};lay_={}
     for n,q in e.sh.items():
@@ -143,7 +127,7 @@ def fit(e,sel={}):
             lay_[n]=w
             if 'hold' in q:q['hold'][w]=False
             # faces across the hem stay whole: their upper end goes under the trousers, where a stocking up to 8 mm thick came out through them
-            u=w[y[w]<.80];_,cx,cz,r,a=polar(e,P[u]);g=np.minimum(r,skin(kind,y[u],a)+THICK-.005)/np.maximum(r,1e-6);X=q['P'][u].copy();sg=np.where(X[:,0]>=0,1,-1);X[:,0]=sg*(cx+(X[:,0]*sg-cx)*g);X[:,2]=cz+(X[:,2]-cz)*g;q['P'][u]=X;q['done'][u]=True;w=w[y[w]>lo+.02]
+            u=w[y[w]<.80];_,cx,cz,r,a=polar(e,P[u]);g=np.minimum(r,skin(kind,y[u],a)+THICK-.005)/np.maximum(r,1e-6);X=q['P'][u].copy();sg=np.where(X[:,0]>=0,1,-1);X[:,0]=sg*(cx+(X[:,0]*sg-cx)*g);X[:,2]=cz+(X[:,2]-cz)*g;q['P'][u]=X;q['done'][u]=True;w=w[y[w]>lo+(.16 if getattr(e,'loose',None) else .02)]
             e.cover(n,w)
     # the hem lies over the leg this outfit has there, up to 2 mm off it
     H={s:np.zeros((9,36)) for s in(1,-1)};g=(np.stack(np.meshgrid(*[np.arange(8)]*2),-1).reshape(-1,2)+1/3)/8;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)]

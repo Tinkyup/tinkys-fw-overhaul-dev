@@ -297,6 +297,8 @@ _k('012',capes={'Dress':{1:1.07}});_k('010x',gone={'Dress':[105]});_k('106',gone
 from legfit import skindown,fit
 from attached import tidy
 from legfit import lay,tuck
+import wrap
+from wraps import W as WRAPS
 import json
 CUTS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cuts.json')))
 def _low(H):
@@ -432,8 +434,29 @@ def covertop(e,out):
     C|=np.roll(C,1,1)&np.roll(C,-1,1);n=0
     while n<12 and C[n].all():n+=1
     return .96+.015*n-.01 if n else 0.
+def wrapped(e,o):
+    """options of an outfit whose own skirt is laid round the legs (wrap.py): 'wrap' {sel: {shape: pieces} or left out, what wrap.auto finds, plus: / but: more or fewer, and wrap.wrap's own};
+    nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
+    w=dict(o['wrap']);c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
+    hold=ex(w.pop('leave',{}));go={full(n):[i_ for i_ in v if i_ not in hold[full(n)]] for n,v in c.get('gone',{}).items() if full(n) in e.sh}
+    for n,v in ex(w.pop('gone',{})).items():
+        if v:go[n]=sorted({*go.get(n,[]),*v})
+    sel,go,cp=wrap.auto(e,go)
+    if 'sel' in w:sel=ex(w.pop('sel'))
+    for n,v in ex(w.pop('plus',{})).items():sel[n]=sorted({*sel.get(n,[]),*v})
+    for n,v in ex(w.pop('but',{})).items():sel[n]=[i_ for i_ in sel.get(n,[]) if i_ not in v]
+    capes={full(n):{int(i_):h_ for i_,h_ in v.items()} for n,v in c.get('cape',{}).items() if full(n) in e.sh};cx=w.pop('capes',{})
+    for n in e.sh:capes.setdefault(n,{}).update({i_:h_ for a_,b_ in cx.items() if n in e.named(a_) for i_,h_ in b_.items()})
+    for n,v in cp.items():[capes[n].setdefault(i_,.93) for i_ in v]
+    capes={n:{i_:h_ for i_,h_ in v.items() if i_ not in hold[n]} for n,v in capes.items()}
+    tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
+    stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n]] for n in e.sh}   # everything else stays whole
+    r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v})
+    r.update({k:w.pop(k) for k in list(w) if k in('capehem','top','band','sleeves','onto','skintop','flatuv','even')});r.update({k:o[k] for k in('boots','sleeves','capehem','onto') if k in o and k not in r});r['wrap']={**w,'sel':sel}
+    print(e.m,'wraps',{n[len(e.m)+1:]:v for n,v in sel.items()},'gone',{n[len(e.m)+1:]:v for n,v in go.items() if v},'capes',{n[len(e.m)+1:]:v for n,v in capes.items() if v});return r
 def build(m,out,**o):
-    p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m);o={**dict(H=.79,whole=.2,front=.05),**KEEP.get(m,{}),**o};H=o['H'];cc=CUTS.get(m) or {};cc={**cc,'H':[max(h_,o['floor']) for h_ in cc['H']]} if 'floor' in o and cc.get('H') else cc;cc={**cc,'H':[min(h_,o['hmax']) for h_ in cc['H']]} if 'hmax' in o and cc.get('H') else cc;of=lambda d,n:(cc.get(d) or {}).get(n[len(m)+1:],[]);s=pick(e,**(o.get('pick',p) or {}))
+    p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m);o={**dict(H=.79,whole=.2,front=.05),**KEEP.get(m,{}),**o};o.setdefault('wrap',WRAPS.get(m,{}));o=wrapped(e,o) if o['wrap'] is not None else {k_:v for k_,v in o.items() if k_!='wrap'};H=o['H'];cc=CUTS.get(m) or {};cc={**cc,'H':[max(h_,o['floor']) for h_ in cc['H']]} if 'floor' in o and cc.get('H') else cc;cc={**cc,'H':[min(h_,o['hmax']) for h_ in cc['H']]} if 'hmax' in o and cc.get('H') else cc;fr_=lambda n:[x for a_,b_ in o.get('free',{}).items() if n in e.named(a_) for x in b_]
+    of=lambda d,n:(lambda r_:{i_:h_ for i_,h_ in r_.items() if int(i_) not in fr_(n)} if isinstance(r_,dict) else [i_ for i_ in r_ if i_ not in fr_(n)])((cc.get(d) or {}).get(n[len(m)+1:],[]));s=pick(e,**(o.get('pick',p) or {}))
     out_={n:list(of('gone',n))+[int(i_) for i_ in dict(of('cape',n) or {})]+[x for a,b in o.get('gone',{}).items() if n in e.named(a) for x in b]+[x for a,b in o.get('capes',{}).items() if n in e.named(a) for x in b] for n in e.sh};utop_=round(max(0.,min(max(cc.get('H') or [0]),1.08)+.03-.97,min(o.get('waisttop',1.10),covertop(e,out_))-.97),3);utop_=min(utop_,round(o.get('waisttop',2)-.97,3))
     if os.environ.get('SAYTOP'):print(m,'top',utop_+.97,'cloth to',round(covertop(e,out_),3),'H',max(cc.get('H') or [0]))
     r=dict(r or {});k=r.pop('skin',{});r.pop('keep',0);r.pop('waist',0);[r.pop(x,0) for x in('cuts','put','plain')]
@@ -447,7 +470,7 @@ def build(m,out,**o):
     if not own:e.skin=r['sk']=Skin(e,src(e,s) if src else s,**{'top':.97,**k})
     st={};spare=np.zeros((5,2),int)
     for n in e.sh:   # what stays
-        if n not in s and not any(n in e.named(a) for a in {**o.get('only',{}),**o.get('also',{})}) and not any(of(x_,n) for x_ in('cut','gone','cape','tail')):continue
+        if n not in s and not any(n in e.named(a) for a in {**o.get('only',{}),**o.get('also',{}),**o.get('capes',{})}) and not any(of(x_,n) for x_ in('cut','gone','cape','tail')):continue
         q=e.sh[n];s.setdefault(n,np.zeros(0,int));pc=e.lodpieces(n);P=q['P0'];Y=height(P,o['front'],o.get('back',0.),H,cc.get('H'));
         tl={int(i_):h_ for i_,h_ in dict(of('tail',n) or {}).items()}
         if tl:   # sleeves, ribbons and half capes: by their length from where they are held
@@ -510,10 +533,12 @@ def build(m,out,**o):
                     if y0<0:j=k[y[k]>-y0];q['done'][j]=True;q['uv']=q['uv'].copy();q['uv'][j]=q['uv'][k[np.abs(y[k]+y0+.06).argmin()]];q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int);continue   # one color
                     a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
     if 'hip' in o:e.hip=o['hip']
+    if 'loose' in o:e.loose=o['loose']   # a skirt that became trousers: wider than the leg, legfit.loose
     if 'under' in o:e.under=o['under']   # the skin goes up to this far below the top of new trousers
     if not own:fit(e,s)
     if o.get('tuck',True):tuck(e,min(utop_+.97,1.10))
     if 'skindown' in o:skindown(e,o['skindown'])
+    if 'wrap' in o:wrap.wrap(e,**o['wrap'])
     if 'skintop' in o:   # the skin of the legs above this height goes: trousers lie over it
         for n in e.sh:
             if 'Body' in n and 'hadow' not in n:P_=e.sh[n]['P0'];e.cover(n,np.flatnonzero((P_[:,1]>o['skintop'])&(P_[:,1]<.80)&(np.abs(P_[:,0])<.25)))
@@ -555,7 +580,7 @@ def go(a):
     if os.environ.get('AUTO'):KEEP.setdefault(a[0],{}).update(auto=float(os.environ['AUTO']),hem=None)
     try:build(*a)
     except(Exception,SystemExit):   # a SystemExit would end the worker, and the pool would wait for ever
-        import traceback;print("Traceback",a[0],traceback.format_exc()[-400:])
+        import traceback;print("Traceback",a[0],traceback.format_exc()[-900:])
 if __name__=='__main__':
     from multiprocessing import Pool
     with Pool(4) as p:p.map(go,[(m,'%s/%s.zst'%(sys.argv[1],m)) for m in sys.argv[2:]],1)

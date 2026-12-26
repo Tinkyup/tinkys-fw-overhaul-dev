@@ -66,6 +66,11 @@ def picture(V,b,mount,ctr,yaw,pit,H=560,Wd=520,sc=300,oy=.5):
     ras(np.ascontiguousarray((V-ctr)@R),b.F,b.UV,b.tid,b.tex,SKIN,H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray((b.rec[id(V)][1] if id(V) in getattr(b,'rec',{}) else normals(V,b.F))@R))
     if mount is not None:
         Vm,Fm=mount;ras(np.ascontiguousarray((Vm-ctr)@R),Fm,np.zeros((len(Vm),2)),np.full(len(Fm),-1),b.tex,np.array([150,122,84.]),H*S,Wd*S,sc*S,oy,zb,im,np.ascontiguousarray(normals(Vm,Fm)@R))
+    if os.environ.get('INK'):   # dark lines where one surface ends in front of another, as the game draws them: folds and steps show as they do there
+        d=np.zeros(zb.shape,bool);t=float(os.environ['INK'])/1000
+        for ax in(0,1):
+            z=np.diff(zb,2,axis=ax);k=np.abs(z)>t;sl=[slice(None)]*2;sl[ax]=slice(1,-1);d[tuple(sl)]|=k&(zb[tuple(sl)]>-1e8)
+        im[d]*=.12
     return np.asarray(Image.fromarray(im.astype(np.uint8)).resize((Wd,H),Image.BOX))
 def mounted(b,m,P,arm,cn,frames,settle=150):
     """[(vertices, (mount vertices, faces), centre)] at the frames (share of the clip), cloth settled and run through the clip"""
