@@ -1,6 +1,6 @@
 import zipfile,hashlib,os
 O="/mnt/c/Switch/Fire Emblem Fortune's Weave/ObeliskChamber-0.2.0/mods/"
-z=zipfile.ZipFile('/home/claude/deliver195/native12/release210/Tinkys.FW.Overhaul.v2.1.0.Native.1.2.zip')
+z=zipfile.ZipFile('/home/claude/deliver195/native12/release210-rebuilt/Tinkys.FW.Overhaul.v2.1.0.Native.1.2.zip')
 diff=[];n=0
 for i in z.infolist():
     r=i.filename.split('/',1)[1]; n+=1

@@ -1,5 +1,7 @@
-"""Package the installed 1.2 stage (v2.1.0) with player docs. Leave the live manifest alone."""
+"""Package the installed 1.2 stage (v2.1.0) with player docs. Leave the live manifest alone.
+argv: the stage (it must be the latest) and the SHA-256 of its WIP zip. release210/ holds the zip that was published and taken back on 2026-12-25."""
 import csv
+import sys
 from hashlib import sha256
 from pathlib import Path
 import zipfile
@@ -7,18 +9,18 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "deliver195/native12"
 TITLE = "04007EF01F8AE000"
-DIGEST = "74dcc5f61abad8781cb7e1713dc058e5247fbaf79533e00c2e994724aa468f4e"
-OUT = WORK / "release210" / "Tinkys.FW.Overhaul.v2.1.0.Native.1.2.zip"
+OUT = WORK / "release210-rebuilt" / "Tinkys.FW.Overhaul.v2.1.0.Native.1.2.zip"
 
 
 def digest(data):
     return sha256(data).hexdigest()
 
 
-def main():
-    stage = WORK / "riders-ohhlohal"
+def main(name, expected):
+    stage = WORK / name
+    assert (WORK / "latest.txt").read_text().strip() == name
     source = stage / "Tinkys FW Overhaul 1.2 WIP.zip"
-    assert digest(source.read_bytes()) == DIGEST
+    assert digest(source.read_bytes()) == expected
     notes = (ROOT / "release/changelog_2.1.0-native-1.2.md").read_bytes()
     # The manifest of the installed stage (101 rider outfits of 73 units).
     with (WORK / "manifest.csv").open(encoding="utf-8-sig") as f:
@@ -42,7 +44,7 @@ def main():
                 guide = guide[guide.index(b'## New Boons of Salvation'):]
                 data = notes + b'\n\n---\n\n' + guide
                 assert b'DB93B012' not in data and b'WIP' not in data
-            info = zipfile.ZipInfo(key, (2026, 12, 25, 0, 0, 0))
+            info = zipfile.ZipInfo(key, (2026, 12, 26, 0, 0, 0))
             info.external_attr = 0o100644 << 16
             out.writestr(info, data, zipfile.ZIP_DEFLATED, compresslevel=1)
     with zipfile.ZipFile(tmp) as archive:
@@ -59,4 +61,4 @@ def main():
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
-    main()
+    main(*sys.argv[1:])

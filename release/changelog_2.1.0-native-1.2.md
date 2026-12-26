@@ -16,16 +16,16 @@ Download the **mod ZIP** under Assets. GitHub’s automatic source archives cont
 ### Rider outfits
 
 - 28 more units have rider versions: Solel, Bertrand, Peter, Tobias, Lilian, Guzran, Inyoni, Lyrah, Eishet, Mahna, Shenlo, Baozi, Yanjin, Tahonia, Nathan, Kiroc, Zenzele, Nomved, Buspha, Dyan, Bahr Vahn, Bjor, Balboa, Lind and Tsuze, and with a shorter cape only, Theodora, Gilchris and Lechner. That makes 101 outfits of 73 units.
-- The 66 rider outfits of v2.0.9 are made again. Everything at the waist and hips now stays as on the normal outfit: belts, buckles, chains, bags and armor. Only the cloth below is shorter, with its own hem and trim, over riding trousers or the legwear the unit already has.
-- **Olympia** keeps her gold hip cages whole. In v2.0.9 they were cut and went through her trousers.
-- **Fabio**, **Hong Hua**, **Noctula** and **Nuzzuo** have their own leg shape again.
-- Skirts, sashes, swords and ornaments that still touched a mount are shorter or sit clear of it. This was checked on the Great Knight horse, ostrich, pegasus, wyvern and elephant.
+- The 66 rider outfits of v2.0.9 are made again. **Legs now have the size of each unit’s own body type.** The new riding trousers are made from the bare leg of that body type.
+- Loose and cut-off pieces that floated beside an outfit are gone, such as half belts, chain ends and single ornaments. On **Credna**, the purple strip and tassels lie on the cloak again.
+- Skirts, capes and wide sleeves end above the saddle. This was checked on all 21 mounted classes: horses, ostriches, pegasi, wyverns and the elephant.
+- What is left of a skirt keeps its own hem and trim, over riding trousers or the legwear the unit already has.
 - As before, rider versions appear by themselves in the mounted classes and stay on when the unit dismounts in battle. The Outfit options, the hub, dungeons and scenes are unchanged.
 
 ### Capes on mounts
 
 - Capes now also lie over ostriches, wyverns, pegasi and elephants instead of sinking into them. Before, this worked on horses only.
 - More capes are covered on horses, and wide ones lie better.
-- Ten rider outfits have a shorter cape, because the full length went into the Great Knight horse or the elephant.
+- Rider outfits with a long cape have a shorter one where the full length went into a mount.
 
-**Things to check in play** include rider outfits and capes on each mount, at rest and in attacks. A few small contacts remain: pegasus wings can pass through Jurah’s cloak, Lyrah’s sleeve and Hong Hua’s arm feather, reins can touch the coats of Talimun, Bertrand and Zenzele, and at a gallop the Great Knight saddle can show briefly at the hip of some outfits. Please include the outfit, class, mount and animation when reporting a problem.
+**Things to check in play** include rider outfits and capes on each mount, at rest and in attacks. A few small contacts remain, such as Hong Hua’s and Olympia’s sleeve ribbons, Majide’s chains, scabbards on the elephant and ostriches, and belts on the high saddles of the Great Knight. Please include the outfit, class, mount and animation when reporting a problem.
