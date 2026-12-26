@@ -16,7 +16,10 @@ def split(x):
         before[addr-256]=data[k+6:k+6+n]
         k+=6+n
     assert data[k:]==b'EEOF' and before.keys()|preview==raw.keys()
-    assert all(raw[p]==word for p,word in before.items() if p not in preview)
+    # The source ZIP may hold the older 80% of the army match; adapt.py writes 90% whichever it is.
+    older={0xf3f774:(0x52800a09,0x52800b49)}
+    word=lambda b:int.from_bytes(b,'little')
+    assert all(raw[p]==w or p in older and {word(raw[p]),word(w)}<=set(older[p]) for p,w in before.items() if p not in preview)
     restore={p:before[p] for p in preview&before.keys()}
     assert len(restore)==2
     # preview12.py emits the selector first, then blessing and Agarthan glow.
