@@ -187,7 +187,77 @@ def shape(e,V,level,close):
                     np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8),P[w,1])
                 P0=q['P0'].copy();P0[v]=P;q['P0']=P0
     return old
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.,lose={}):
+@njit(cache=True)
+def _depth(Q,F,H,Wd,y0,y1):
+    zb=np.full((y1-y0,Wd),np.float32(-1.));id_=np.full((y1-y0,Wd),np.int32(-1))
+    for t in range(len(F)):
+        x0,v0,z0=Q[F[t,0]];x1,v1,z1=Q[F[t,1]];x2,v2,z2=Q[F[t,2]]
+        if max(x0,x1,x2)-min(x0,x1,x2)>Wd/4:continue
+        den=(v1-v2)*(x0-x2)+(x2-x1)*(v0-v2)
+        if abs(den)<1e-9:continue
+        for y in range(max(y0,int(np.ceil(min(v0,v1,v2)))),min(y1-1,int(max(v0,v1,v2)))+1):
+            for x in range(max(0,int(np.ceil(min(x0,x1,x2)))),min(Wd-1,int(max(x0,x1,x2)))+1):
+                a=((v1-v2)*(x-x2)+(x2-x1)*(y-v2))/den;b=((v2-v0)*(x-x2)+(x0-x2)*(y-v2))/den;c=1-a-b
+                if a<-1e-6 or b<-1e-6 or c<-1e-6:continue
+                z=a*z0+b*z1+c*z2
+                if z>zb[y-y0,x]:zb[y-y0,x]=z;id_[y-y0,x]=t
+    return zb,id_
+def tuck(e,skip,turns=14,room=.0035,most=.016,sure=.72):
+    """two layers of cloth that lie on each other with different meshes come through each other in specks: the one that is outside nearly everywhere stays outside everywhere. Looked at all round
+    each leg, only at faces that look outwards; half of what is missing is taken from either layer, all of it from the one that hangs round the leg where the other is legwear or skin"""
+    H,W=480,720;done=[0,0]
+    for l in range(4):
+        for sd in(1,-1):
+            N=[]
+            for n,q in e.sh.items():
+                if 'hadow' in n or 'Gradation' in n or l>=len(e.S[n][2]):continue
+                P=q['P'];s0,_,_,r,a=polar(e,P);f=e.faces(n,l);k=e.kept(n,l)&(s0[f].sum(1)*sd>0)&(P[f][:,:,1].min(1)<.93)&(P[f][:,:,1].min(1)>.1)&(r[f].max(1)<.35)
+                if not k.any():continue
+                f=f[k];pc=e.pieces(n)[f[:,0]]
+                for i in np.unique(pc):
+                    g=f[pc==i]
+                    if skip[n][g].any() or len(g)>30:N.append((n,int(i),g))
+            if not any(skip[n][g].any() for n,_,g in N):continue
+            seams={n:np.unique(e.sh[n]['P0'].round(5),axis=0,return_inverse=True)[1].ravel() for n in {x[0] for x in N}};up=None
+            for turn in range(turns):
+                D=[]
+                for n,i,g in N:
+                    P=e.sh[n]['P'];_,cx,cz,r,a=polar(e,P);Q=np.c_[((a+90)%360)*2,P[:,1]*500,r];c=np.cross(P[g[:,1]]-P[g[:,0]],P[g[:,2]]-P[g[:,0]]);m=np.radians(a[g[:,0]]);o=(c[:,0]*sd*np.sin(m)+c[:,2]*np.cos(m))/np.maximum(np.linalg.norm(c,axis=1),1e-12);h=g[o>.15]
+                    if not len(h):D.append(None);continue
+                    y0=int(max(Q[h][:,:,1].min(),0));y1=int(min(Q[h][:,:,1].max()+2,H))
+                    if y1<=y0:D.append(None);continue
+                    z,t=_depth(Q,h,H,W,y0,y1);x=np.flatnonzero((t>=0).any(0));D.append((h,z,t,y0,y1,x[0],x[-1]+1) if len(x) else None)
+                if up is None:
+                    up=[]
+                    for i in range(len(N)):
+                        for j in range(i):
+                            if D[i] is None or D[j] is None or not(skip[N[i][0]][N[i][2]].any() or skip[N[j][0]][N[j][2]].any()):continue
+                            A,C=D[i],D[j];y0,y1,x0,x1=max(A[3],C[3]),min(A[4],C[4]),max(A[5],C[5]),min(A[6],C[6])
+                            if y0>=y1 or x0>=x1:continue
+                            p=A[1][y0-A[3]:y1-A[3],x0:x1];q=C[1][y0-C[3]:y1-C[3],x0:x1];m=(p>=0)&(q>=0)&(np.abs(p-q)<.06)
+                            if m.sum()<12:continue
+                            s=(p[m]>q[m]).mean()
+                            if s>=sure:up.append((i,j))
+                            elif s<=1-sure:up.append((j,i))
+                mv={n:[np.zeros(len(e.sh[n]['P'])),np.zeros(len(e.sh[n]['P']))] for n in seams};bad=0
+                for i,j in up:
+                    if D[i] is None or D[j] is None:continue
+                    A,C=D[i],D[j];y0,y1,x0,x1=max(A[3],C[3]),min(A[4],C[4]),max(A[5],C[5]),min(A[6],C[6])
+                    if y0>=y1 or x0>=x1:continue
+                    a_=slice(y0-A[3],y1-A[3]),slice(x0,x1);c_=slice(y0-C[3],y1-C[3]),slice(x0,x1);p,q=A[1][a_],C[1][c_];d=q-p;rm=(room+.004*np.exp(-(((np.arange(y0,y1)+.5)/500-.47)/.07)**2))[:,None]*np.ones(x1-x0);m=(p>=0)&(q>=0)&(d>-rm*.6)&(d<most)
+                    if not m.any():continue
+                    bad+=int((m&(d>0)).sum());x=d[m]+rm[m];ni,nj=N[i][0],N[j][0];fi,fj=A[0][A[2][a_][m]],C[0][C[2][c_][m]];mi,mj=skip[ni][fi].all(1),skip[nj][fj].all(1)
+                    for c in range(3):np.maximum.at(mv[ni][0],fi[:,c],np.where(mi,np.where(mj,x*.5,x),0));np.maximum.at(mv[nj][1],fj[:,c],np.where(mj,np.where(mi,x*.5,x),0))
+                if turn==0 and l==0:done[0]+=bad
+                if l==0:last=bad
+                if not bad:break
+                for n,(o,i) in mv.items():
+                    k=seams[n];O=np.zeros(k.max()+1);I=O.copy();np.maximum.at(O,k,o);np.maximum.at(I,k,i);v=np.flatnonzero(skip[n]&((O-I)[k]!=0))
+                    if not len(v):continue
+                    P=e.sh[n]['P'];s0,cx,cz,r,a=polar(e,P[v]);v=v[s0*sd>0];s0,cx,cz,r,a=polar(e,P[v]);x=np.clip((O-I)[k][v],-.006,.006);b=np.radians(a);P[v,0]+=sd*np.sin(b)*x;P[v,2]+=np.cos(b)*x
+            if l==0:done[1]+=last
+    print(e.m,'layers through each other: %d points, now %d'%tuple(done))
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.,lose={},tucked=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -340,6 +410,7 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
                 f=e.faces(n,l);r_=np.radians(b_[f]);d_=(np.degrees(np.arctan2(np.sin(r_).mean(1),np.cos(r_).mean(1)))+90)%360-90;y_=q['P'][f][:,:,1].mean(1);g=np.zeros(len(f),bool)
                 for i_,b0_,b1_,y0_,y1_ in x_:g|=(pc[f[:,0]]==i_)&(d_>=b0_)&(d_<=b1_)&(y_>=y0_)&(y_<=y1_)
                 if g.any():e.lose(n,l,g)
+    if tucked:tuck(e,skip)
     for n,p in OLDP.items():e.sh[n]['P0']=p
     for a_,x_ in front.items():
         for n in e.named(a_):
