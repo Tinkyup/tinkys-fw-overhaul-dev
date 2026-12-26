@@ -158,3 +158,41 @@ W['CD_020']['over']={'Dress':{4:.032}}
 P_=[59,61,73,75,78,79,92,93,95,96];also('048y','leave',{'Dress':P_});W['CD_048y']['panel']={'Dress':{(0,):('cut',.72,.975,.014,.085)}}   # the ends of the cord in front of the panel
 P_=[47,48,*range(50,55),*range(56,61),62,63,*range(65,79)];also('094','leave',{'Dress':P_});also('094','rest',{'Dress':P_})   # the chain about the hip stays linked
 d=W['CD_005']['front']['Dress'];d[[*d][0]]=(.72,.095,1.04,.12)
+d=W['CD_109'];d['front']={};also('109','leave',{'Dress':[3]});also('109','rest',{'Dress':[3]});d['cut']={'Dress':{(4,):(.73,.98,.10,.125,.0)}};d['slide']={'Dress':{(18,19,20,21,22,23):(.78,.98,.115,9,.016)}};d['lose']={'Dress':[(3,0,360,.0,.97)]};d['hem']=.15   # the panel with its border over the thighs, the wide trousers down to the shoes; the tail came down in a spike beside the saddle
+also('094','soft',{'Dress':[*range(47,79)]})   # stiff.py: links that share their joints with the next link stay linked
+P_=[*range(15,26),59,60,*range(62,76),*range(80,138),150,151,152,157,158];also('005','rest',{'Dress':P_});also('005','soft',{'Dress':[59,63]})   # the belt of discs and beads stays about the waist
+also('048y','rest',{'Dress':[57,58,62,72,74,76,77,80,81,89,90,91,94,99,100,101,102,105,106,109,110]})
+also('094','still',{'Dress':[*range(47,79)]});also('005','rest',{'Dress':[*range(15,26),*range(59,170)]})
+def whole(m,ids):   # chains, belts and tassels that keep their own joints and places through every step
+    for k in('leave','still','rest','soft'):also(m,k,ids)
+whole('094',{'Dress':[46]});whole('005',{'Dress':[*range(15,26),*range(58,170)]})
+whole('107',{'Dress':[22,24,25,*range(32,44)],'PartsA':[*range(9,53),55]})
+whole('006',{'Dress':[3,8,12,13,28,*range(26,31),33,34,38,41,46,47,49,52,53,*range(56,64),66,68,69,72]})
+also('107','gone',{'PartsA':[27,28,29,30,31,46,47,32]})   # the middle chain ends above the lap
+also('107','gone',{'PartsA':[9,10,11,42,12]})
+whole('010x',{'Dress':[43,44,*range(51,112)]});W['CD_010x'].get('gone',{}).pop('Dress',0)
+whole('010',{'Dress':[*range(32,35),*range(47,80),81,83,87,*range(143,176)]})
+w('010',hem=.2,crop={'Dress':[(.11,[0])]});W['CD_010']['over']['Dress'].update({24:.03,26:.03})   # the gown reaches the shin with its whole border, its ruffled edge short and straight
+w('010x',hem=.2)
+for m_ in '050 031 031y 032 004 x04 048y 101 104 026y 109 002 x07 135 142 108'.split():w(m_,hem=.2)   # long cloth reaches the shin, with its whole pattern: squeezed in at the knee its hem was torn
+for m_ in '126 113 020 020y 091y 042y 030'.split():w(m_,hem=.2)
+whole('004',{'Dress':[3,10,11,12,13,14,44,48,50,53,58]});whole('x04',{'Dress':[4,9,10,11,12,13,53,57,59,62,66]})   # the tabs of the belt with their studs
+whole('037',{'Dress':[22,23,26,35,47,51,56,57,58,198,199,201,202]})   # the long pendant
+W['CD_041']['asis'].update(h=.77);w('037',push={'Dress':[([22,26,47,51,56,57,58,198,199,201,202],.018,.018),([23,35],.018,.018)]});w('004',push={'Dress':[([11,44],.012,.05)]});w('x04',push={'Dress':[([10,53],.02,.05)]})
+w('037',push={'Dress':[([22,51,56,57,58],.016,.016),([26,47,198,199,201,202],.024,.024),([23,35],.018,.018)]});w('004',push={'Dress':[([11,44],0,.07)]})
+also('030','gone',{'Dress':[*range(83,101)]});also('030','hard',{'Dress':[9]});w('030',crop={'Dress':[(.93,[23])]})
+W['CD_106'].pop('flatuv',0);W['CD_106']['over']={'Dress':{i:.008 for i in range(81,157) if i not in(131,132)}}   # every scale over its painted shade
+whole('106x',{'Dress':[56,58,60,62,47,45,43,41]});also('106x','gone',{'Dress':[29,31,33,35,37,39,64,66,68,70,72,74]});W['CD_106x']['leave']['Dress']=[i for i in W['CD_106x']['leave']['Dress'] if i not in W['CD_106x']['gone']['Dress']]   # the chain of plates ends where the lap begins
+whole('x06',{'Dress':[3,4]});W['CD_x06'].update(hem=.2,push={'Dress':[([3,4],.004,.05)]})   # the hip plates whole over the robe
+whole('126',{'Dress':[7,*range(14,23),*range(31,38)]});W['CD_126'].update(push={'Dress':[([7,*range(14,23),*range(31,38)],.01,.03)]})   # the brush case
+whole('049',{'Dress':[7,57]})
+whole('113w',{'Dress':[9]});whole('113',{'Keep':[2]})   # the ribbed strap in one line over the belt
+W['CD_049']['panel']={'Dress':{(0,):('cut',.74,.965,.025,.27,-.014)}}
+W['CD_109']['cut']={'Dress':{(4,):(.76,1.0,.26)}};W['CD_109']['slide']={'Dress':{(18,19,20,21,22,23):(.78,.98,.10,9,.085)}}   # the whole front panel ends over the lap, its three tabs on it
+also('113','noapron',{'Keep':[2]});also('113w','noapron',{'Dress':[9]});w('113',loose=(.075,.03),hem=.40)
+whole('012',{'Dress':[7,8,9,10,15]});also('012','but',{'Dress':[2]});also('012','leave',{'Dress':[2]});w('012',hem=.2)   # the cape falls beside the leg instead of round it, the flaps at the hip stay whole
+w('113',hem=.2);also('113','lose',{'Body':[(3,-91,271,.24,.9),(4,-91,271,.24,.9)]})   # the calves inside the long skirt, never seen
+w('030',dye={'Dress':[(1,(-.2,.2),(.60,1.0),(0,.2),(.2,.8,0),40)]})   # the light lining of the skirt showed as a star at the inner thigh
+P_=[1,2,3,*range(8,14),*range(17,65)];w('020',crop={'Base':[(.70,[0])]});whole('020',{'Base':[0]});also('020','noapron',{'Base':[0]});whole('020',{'Base':P_});also('020','noapron',{'Base':P_});also('020','gone',{'Base':[4,5,6,7,14,15,16]})   # the tabs, their studs and the gold fringe as they are, the long panel under them ends over the lap
+P_=[3,5,7,*range(13,19),*range(19,67)];W['CD_020y'].update(cut={'Keep':{(1,):(.71,1.05,.09)}},crop={'Keep':[(.72,[2])]},push={'Keep':[([2,3,5,7,*range(13,67)],.004,.02)]});whole('020y',{'Keep':[2]});also('020y','noapron',{'Keep':[2]});whole('020y',{'Keep':P_});also('020y','gone',{'Keep':[4,6,8,9,10,11,12]})
+lap('091y',{'Dress':[13]},slide={'Dress':{(13,):(.75,1.08,.06,9,.01)}})   # the sash passes over the belt in one piece

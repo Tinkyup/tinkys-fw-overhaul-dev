@@ -198,6 +198,7 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
     shape: those that end above that height stay where they are, a lower one goes up as one (rise: these always do). lift {shape: pieces}: an apron of few points over
     cloth of many comes forward a little where the front rises, since its faces can't follow the arch as closely. flat: a panel that rises
     as a whole and keeps the line of its hem. deep: the cloth takes the depth it had at its new height ('z': only that, it keeps its joints). out {shape: {piece: how much}}: a tassel comes forward"""
+    ids={n:[i_ for i_ in i if i_ not in getattr(e,'still',{}).get(n,[])] for n,i in ids.items()}
     for a,b in out.items():
         for n in e.named(a):
             for i,z in b.items():v=np.flatnonzero(e.pieces(n)==i);e.sh[n]['P'][v,2]+=z;e.sh[n]['done'][v]=True
@@ -463,14 +464,17 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     for n,v in V.items():
         if 'hold' in e.sh[n]:e.sh[n]['hold'][v]=False   # peplum.py keeps the faces of what it holds, also those that go here
     if crop:   # {shape: [(height, pieces)]}: what hangs lower goes, a ruffle that would not lie round a leg
-        for n in list(V):
+        for n in list(e.sh):
             for a_,h_,ids in [(a_,*t_) for a_,b_ in crop.items() for t_ in b_]:
                 if n not in e.named(a_):continue
-                q=e.sh[n];pc=e.pieces(n);Y=q['P0'][:,1]
+                q=e.sh[n];pc=e.pieces(n);OLDP.setdefault(n,q['P0'].copy());P0=q['P0'].copy();m=len(P0);f=np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]);f=f[np.isin(pc[f[:,0]],ids)];k=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);k=np.concatenate([k,k[:,::-1]]);k=np.unique(k[(P0[k[:,0],1]>=h_)&(P0[k[:,1],1]<h_)],axis=0)
+                if len(k):   # one straight edge: the lower end of an edge that crosses the height goes up along it, in the cloth and in the picture; of several the steepest
+                    d=P0[k[:,0]]-P0[k[:,1]];k=k[np.lexsort((-d[:,1]/np.linalg.norm(d,axis=1),k[:,1]))];b,j=np.unique(k[:,1],return_index=True);a=k[j,0];t=((h_-P0[b,1])/(P0[a,1]-P0[b,1]))[:,None];P0[b]+=(P0[a]-P0[b])*t;P0[b,1]=h_;e.paint(n,b,q['uv'][b]*(1-t)+q['uv'][a]*t);q['P0']=P0
+                Y=q['P0'][:,1]
                 for l in range(len(e.S[n][2])):
-                    f=e.faces(n,l);x=np.isin(pc[f[:,0]],ids)&(Y[f].min(1)<h_)
+                    f=e.faces(n,l);x=np.isin(pc[f[:,0]],ids)&((Y[f].min(1)<h_)|(Y[f].max(1)<=h_))
                     if x.any():e.lose(n,l,x)
-                V[n]=V[n][~(np.isin(pc[V[n]],ids)&(Y[V[n]]<h_))]
+                if n in V:V[n]=V[n][~(np.isin(pc[V[n]],ids)&(Y[V[n]]<h_))]
     for n,v in V.items():   # the flat dark lids inside a skirt, that hide the legs from below, go
         q=e.sh[n];P=q['P0'];k=np.zeros(len(P),bool);k[v]=True;H_=np.zeros(len(P),bool);K_=H_.copy();ro=np.array([np.percentile(z_,60) if len(z_) else 0 for z_ in [np.hypot(P[v,0],P[v,2])[(P[v,1]/.04).astype(int)==i_] for i_ in range(30)]])
         al=e.faces(n,0);al=al[k[al].all(1)];c=np.cross(P[al[:,1]]-P[al[:,0]],P[al[:,2]]-P[al[:,0]]);p=points(P,al[np.abs(c[:,1])<=.6*np.linalg.norm(c,axis=1)]);T_=np.zeros((56,36));np.maximum.at(T_,((p[:,1]/.02).astype(int).clip(0,49),((np.degrees(np.arctan2(p[:,0],p[:,2]))+180)/10).astype(int)%36),np.hypot(p[:,0],p[:,2]));T_=np.maximum(T_,np.maximum(np.roll(T_,1,1),np.roll(T_,-1,1)));T_=np.max([T_[i_:i_+51] for i_ in range(5)],0)   # how far the standing cloth just above reaches: a train on the ground lies outside it and stays

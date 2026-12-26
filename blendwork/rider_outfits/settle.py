@@ -29,9 +29,40 @@ def back(m,b,arms=ARMS):
 def hard(q,x):
     """is this piece held by one joint alone"""
     b=q['I'][x].ravel();w=q['W'][x].ravel();t=np.bincount(b.astype(int),w);return t.max()>.985*w.sum()
+def push(m,path,o):
+    """o {shape: [(pieces, how far at the top, at the lower end)]}: what lies half in the cloth under it comes out of it, away from the middle of the body"""
+    if not o:return
+    from rideredit import Edit
+    e=Edit(m,path);o0=Edit(m)
+    for q in e.sh.values():q['done'][:]=False
+    for a_,x_ in o.items():
+        for n in e.named(a_):
+            q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P))
+            for ids,a,b in x_:
+                v=np.flatnonzero(np.isin(pc[:z],ids));y=P[v,1];r=P[v]*[1,0,1];r/=np.maximum(np.linalg.norm(r,axis=1,keepdims=True),1e-3);t=(y.max()-y)/max(np.ptp(y),1e-3);P[v]+=r*(a+(b-a)*t*t)[:,None];q['done'][v]=True
+    e.save(path)
+def dye(m,path,o):
+    """o {shape: [(piece, (x from, to), (y from, to), (z from, to), (x, y, z))]}: the points of a piece in this box (places of the normal outfit) take the colour the piece has at the last place: a lining that shows in a gap"""
+    if not o:return
+    from rideredit import Edit
+    from scipy.spatial import cKDTree
+    e=Edit(m,path);o0=Edit(m)
+    for q in e.sh.values():q['done'][:]=False
+    for a_,x_ in o.items():
+        for n in e.named(a_):
+            q=e.sh[n];P=o0.sh[n]['P0'];pc=o0.pieces(n);z=min(len(q['P0']),len(P))
+            for i,x,y,z_,c,*w in x_:   # one more: only the points of another colour (more than that far off), and each takes the nearest point's place in the picture that has the right one
+                k=np.flatnonzero(pc[:z]==i);j=k[np.linalg.norm(P[k]-c,axis=1).argmin()];g=k[np.all([(P[k,a]>=r[0])&(P[k,a]<=r[1]) for a,r in enumerate((x,y,z_))],0)]
+                if w:
+                    b=tview.rider(m,path);T=b.tex.astype(float);C=lambda v:T[(q['uv'][v,1]%1*T.shape[0]).astype(int)%T.shape[0],(q['uv'][v,0]%1*T.shape[1]).astype(int)%T.shape[1]]
+                    far=np.linalg.norm(C(k)-C(np.array([j])),axis=1)>w[0];ok=k[~far];g=np.intersect1d(g,k[far]);uv=q['uv'][ok[cKDTree(P[ok]).query(P[g])[1]]] if len(g) else np.zeros((0,2))
+                else:uv=q['uv'][j]
+                e.paint(n,g,uv);q['done'][g]=True;print(m,'dyed',n,i,len(g))
+    e.save(path)
 def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
     from rideredit import Edit
     from peplum import WRAPS as WR
+    push(m,path,WR.get(m,{}).get('push',{}));dye(m,path,WR.get(m,{}).get('dye',{}))
     if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
     still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
@@ -62,7 +93,7 @@ def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whol
             if np.ptp(P[x,0])<.17 and hard(q,x):P[x,2]=Z0[n][x]+(P[x,2]-Z0[n][x]).max();q['done'][x]=True;continue
             A=P[x].copy();A[:,2]=Z0[n][x]
             if np.ptp(A,axis=0).max()>whole_ or i in crush.get(n,[]):continue   # a bow, a disc, a scale, a flap on the belt: turned and moved, not squashed; a little outside the cloth it lay on
-            C=P[x].copy();a_,c_=A.mean(0),C.mean(0);U,_,Vt=np.linalg.svd((A-a_).T@(C-c_));D=(A-a_)@(U@np.diag([1,1,np.sign(np.linalg.det(U@Vt))])@Vt)+c_
+            C=P[x].copy();a_,c_=A.mean(0),C.mean(0);U,_,Vt=np.linalg.svd((A-a_).T@(C-c_));D=(A-a_)@(U@np.diag([1,1,np.sign(np.linalg.det(U@Vt))])@Vt)+c_ if np.ptp(A,axis=0).max()>.07 else A-a_+c_   # a bead, a link: only moved, or a chain of them fell apart
             if np.abs(D-C).max()<.002:continue
             D[:,2]-=np.clip(np.percentile(D[:,2]-C[:,2],70),0,.02);P[x]=D;q['done'][x]=True;R_+=1
     if say:print(m,'behind the hip pressed by up to %.3f, %d vertices, %d pieces keep their shape'%(s0,c,R_))
