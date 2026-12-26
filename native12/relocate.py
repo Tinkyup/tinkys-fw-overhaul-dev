@@ -307,6 +307,8 @@ def main():
     levelup_quote.add(composed,reserved,modules,result,extra,mainpath)
     import mount_capes
     mount_capes.add(composed,reserved,modules,extra,mainpath)
+    import patrols
+    patrols.add(composed,reserved,modules,extra,mainpath)
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'
