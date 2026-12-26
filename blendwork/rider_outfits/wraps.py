@@ -273,3 +273,8 @@ H_=lambda a,b,c,d,e=.78,f=.83,g=.83:[(0,a),(35,b),(60,c),(100,d),(140,e),(160,f)
 for m_,h_ in(('x06',H_(.80,.70,.54,.54)),('049',H_(.72,.55,.46,.52)),('104',H_(.74,.66,.50,.54)),('093',[(0,.74),(35,.62),(60,.50),(100,.54),(135,.62),(160,.74),(180,.80)])):W['CD_'+m_]['asis']['h']=h_
 short('052y',((0,.74),(35,.60),(60,.46),(100,.50),(140,.78),(160,.83),(180,.83)),**S_);W['CD_091y']['asis']['top']=[(0,.90),(60,.80),(110,.80),(140,.95),(180,.95)]
 W['CD_037'].pop('glue',0);W['CD_037']['gone']={'Dress':[20,*B_]}   # its ruffle's stiff tabs stood out like spikes on a shorter hem
+W['CD_007']['narrow']=(.60,.085,.10)   # its flared train went through the ostrich's wings: it falls closer to the leg, as long as before
+short('024y',((0,.74),(35,.60),(60,.46),(100,.50),(140,.78),(160,.83),(180,.83)),relax=6,top=[(0,.92),(60,.84),(110,.84),(140,.95),(180,.95)],keep=('cut','noapron','front'))
+W['CD_091y']['narrow']=(.85,.12,.15);W['CD_050y']['depth']=.05   # drawn in, out of the ostrich's shields; the lining no longer comes through the left leg
+W['CD_119']={'gone': {'PartsA': [*range(60)], 'Dress': [18]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'stick': {'Dress': [(191, 203), (194, 203), (197, 193), (207, 202)]}, 'even': {'Dress': [([0, 18], None), ([2], ('as', 0.003))]}, 'dye': {'Dress': [((371, 413, 415, 424, 2812, 2785, 2815, 2816), (0.068, 0.568))]}}   # no leg above the boot in this model: the cloth goes round each leg again, a whole skirt showed the gap
+W['CD_049']['asis']['h']=[(0,.76),(12,.64),(34,.38),(70,.34),(100,.37),(140,.76),(160,.83),(180,.83)];W['CD_049']['narrow']=(.85,.12,.35)   # no thigh in this model either: the hem covers the knee and the skirt falls close to the legs

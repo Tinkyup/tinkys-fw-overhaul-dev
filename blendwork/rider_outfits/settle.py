@@ -115,10 +115,28 @@ def dye(m,path,o):
                 else:uv=q['uv'][j] if len(c)==3 else np.array(c)   # two numbers: a place in the picture
                 e.paint(n,g,uv);q['done'][g]=True;print(m,'dyed',n,i,len(g))
     e.save(path)
+def narrow(m,path,o):
+    """o (height, radius, share[, shapes]): below that height, what stands further than the radius from the middle of its own leg comes in to that share of the rest. The length, the folds and the hem stay,
+    small ornaments move whole: a flared train that went through an ostrich's wings"""
+    if not o:return
+    from rideredit import Edit
+    top,R,f,*w=o;e=Edit(m,path);o0=Edit(m);ax={s:np.array([s*.10,.0]) for s in(1,-1)}   # the middle of each leg as the model stands
+    for q in e.sh.values():q['done'][:]=False
+    for n in(e.sh if not w else [x for a in w[0] for x in e.named(a)]):
+        if 'hadow' in n or 'Body' in n:continue
+        q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P));D=np.zeros((len(P),2))
+        for s in(1,-1):
+            v=np.flatnonzero((P[:,0]*s>=0)&(P[:,1]<top));d=P[v][:,[0,2]]-ax[s];r=np.linalg.norm(d,axis=1);t=np.clip((top-P[v,1])/.25,0,1);t=t*t*(3-2*t);k=r>R;D[v[k]]=-(d[k]/r[k,None])*((r[k]-R)*(1-f)*t[k])[:,None]
+        for i in np.unique(pc[:z]):
+            v=np.flatnonzero(pc[:z]==i)
+            if np.ptp(P[v],axis=0).max()<.10:D[v]=D[v].mean(0)
+        k=np.abs(D).max(1)>1e-5;q['P'][k,0]+=D[k,0];q['P'][k,2]+=D[k,1];q['done'][k]=True
+        if k.any():print(m,'drawn in to the leg',n,int(k.sum()),'points, most',round(float(np.linalg.norm(D,axis=1).max()),3))
+    e.save(path)
 def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
     from rideredit import Edit
     from peplum import WRAPS as WR
-    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}))
+    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}));narrow(m,path,WR.get(m,{}).get('narrow'))
     if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
     still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
