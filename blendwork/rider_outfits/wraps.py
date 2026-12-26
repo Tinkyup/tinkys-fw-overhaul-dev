@@ -238,3 +238,13 @@ B_=[*range(149,162),164,166,167,*range(169,185)];short('037',keep=('slide','cut'
 T_=[49,165,89,163,47,161,45,160,87,158,85,156,43,154,42,152,83,150,41,148,39,146,126,143,37,142,80,141,81,144,38,145,147,40,82,149,32,151,84,153,86,155,44,157,46,159,88,162,48,164,166,90,51,168,170,92,93,172,112,195,113,197,65,199,115,201,68,203,117,205,70,208,72,210,120,212,121,214,36,216,123,218,76,220,78,222,124,223,125,226,79,225,127,224,77,221,75,219,122,217,74,215,213,73,119,211,209,118,71,207,206,69,116,204,67,202]
 W['CD_091y'].update(kept={'Dress':T_},glue={'Dress':[(T_,[0],'sewn')]},gone={'Dress':[102,183,99,181,56,179,97,177,95,175,52,173,33,171,91,169,50,167,174,53,176,54,98,178,57,180,100,182,105,185,59,187,109,189,61,191,63,193,66,200,114,198,196,35,64,194,192,111,110,190,60,188,186,106,184,104]});short('091y',h=((0,.70),(8,.68),(22,.40),(70,.33),(100,.40),(140,.78),(160,.83),(180,.83)),keep=('slide','noapron'))   # its model has no knees: the hem covers them; no fringe over the pommel and the saddle's back
 W['CD_037']['slide']={'Dress':{(4,):(.80,1.0,.05)}};W['CD_037']['cut']={'Dress':{(5,35,23):(.77,.93,.05,9,.016)}}
+def back(m,h=.83,**k):
+    """a skirt that stays as designed and hung into the wyvern's high saddle: its hem behind the hip rises above the saddle's back (wrap.arched, around)"""
+    d=W.setdefault('CD_'+m,{});a=dict(d.get('asis') or {});a['more']=[*a.get('more',[]),dict(h=[(0,0),(95,0),(135,h-.05),(160,h),(180,h)],inner=.6,outer=.7,around=True,top=.97,trim=.04,deep=True,**k)];d['asis']=a
+for m_ in '035 043 095'.split():back(m_)
+back('046',h=.87);back('028',only={'Dress':[0]});back('136',h=.90,only={'Dress':[11]});W['CD_136']['gone']={'Dress':[33,55,116]}   # its tassel hung inside the saddle and came out as loose beads
+A_=dict(inner=.6,outer=.7,around=True,trim=.04,deep=True);W['CD_035y']['asis']=dict(A_,front=True,h=[(0,0),(95,0),(135,.78),(160,.83),(180,.83)],top=.97)
+W['CD_051y']['arch']=dict(A_,ids={'CD_051y_Keep__Mat_Dress':[0,1]},cloth={'CD_051y_Keep__Mat_Dress':[0,1]},h=[(0,0),(110,0),(145,.88),(160,.93),(180,.93)],top=1.08)
+short('093');short('019y',((0,.74),(35,.66),(60,.58),(100,.56),(140,.78),(160,.83),(180,.83)))
+W['CD_136']['asis']['more']+=[dict(only={'Dress':[0,3,7]},h=[(0,0),(110,0),(145,.80),(160,.86),(180,.86)],inner=.6,outer=.7,around=True,top=1.06,trim=.02)]
+W['CD_133']['asis']=dict(inner=.05,outer=.10,h=.90,only={'Dress':[11]});W['CD_020']['slide']={'Base':{(0,):(.92,1.0,.03)}}   # their front panels came out of the ostrich's pommel
