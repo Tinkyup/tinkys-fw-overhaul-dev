@@ -617,12 +617,12 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     holes(e,HID)
     ears(e,skip)
     if strip:strips(e,skip);holes(e,HID);ears(e,skip)
-    for a_,x_ in lose.items():   # {shape: [(piece, direction round the leg from, to, height from, to)]}: single bits that still hang loose
+    for a_,x_ in lose.items():   # {shape: [(piece, direction round the leg from, to, height from, to[, side: 1 the unit's left leg only, -1 the right])]}: single bits that still hang loose
         for n in e.named(a_):
-            q=e.sh[n];pc=e.pieces(n);_,_,_,_,b_=polar(e,q['P'])
+            q=e.sh[n];pc=e.pieces(n);s_,_,_,_,b_=polar(e,q['P'])
             for l in range(len(e.S[n][2])):
                 f=e.faces(n,l);r_=np.radians(b_[f]);d_=(np.degrees(np.arctan2(np.sin(r_).mean(1),np.cos(r_).mean(1)))+90)%360-90;y_=q['P'][f][:,:,1].mean(1);g=np.zeros(len(f),bool)
-                for i_,b0_,b1_,y0_,y1_ in x_:g|=(pc[f[:,0]]==i_)&(d_>=b0_)&(d_<=b1_)&(y_>=y0_)&(y_<=y1_)
+                for i_,b0_,b1_,y0_,y1_,*o_ in x_:g|=(pc[f[:,0]]==i_)&(d_>=b0_)&(d_<=b1_)&(y_>=y0_)&(y_<=y1_)&(not o_ or s_[f[:,0]]==o_[0])
                 if g.any():e.lose(n,l,g)
     for n,v in V.items() if inside else []:   # a lining ends a little above the hem it belongs to: it hung out under it in crumbs
         q=e.sh[n];P=q['P'];pc=e.pieces(n);s0,_,_,_,b_=polar(e,P);d_=(b_+90)%360;key=np.unique(q['P0'].round(5),axis=0,return_inverse=True)[1].ravel();f=e.faces(n,0);kp=np.zeros(len(P),bool);kp[f[e.kept(n,0)]]=True;v=v[kp[v]];o_=np.zeros(key.max()+1,bool);o_[key[v[~nin[n][v]]]]=True;c=0

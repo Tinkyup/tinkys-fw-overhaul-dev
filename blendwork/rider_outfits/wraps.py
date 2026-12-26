@@ -135,7 +135,7 @@ lap('109',{'Dress':[4,16,18,19,20,21,22,23,37]},cut={'Dress':{(4,):(.73,1.0,.10)
 lap('020y',{'Keep':[*range(1,80)]},cut={'Keep':{(1,):(.71,1.05,.09),(2,):(.74,.99,.09,9,-.006),tuple(range(3,80)):(.74,1.05,.10,9,.004)}})
 lap('052y',{'Dress':[12]},slide={'Dress':{(12,):(.72,1.04,.05,9,.0)}})
 lap('026y',{'Dress':[4,15,16,55,56,76,113,114,115]},cut={'Dress':{(4,15,16,55,56,76,113,114,115):(.72,1.0,.09)}});also('026y','gone',{'Dress':[29]})   # the ends of the sash hung down into the saddle below its knot
-lap('101',{'Dress':[20,25]},slide={'Dress':{(20,):(.78,.96,.07)}},cut={'Dress':{(25,):(.785,1.0,.05),(4,):(.74,1.0,.02,.14)}})
+lap('101',{'Dress':[20,25]},slide={'Dress':{(20,):(.78,.96,.07)}},cut={'Dress':{(25,):(.785,1.0,.05),(4,):(.74,1.0,.02,.09)}})
 lap('095',{'Dress':[17,39,40,41]},slide={'Dress':{(17,):(.765,.98,.12,9,.0)}},asis=dict(only={'Dress':[0]},top=.95,deep=True))
 lap('024y',{'Dress':[0,10,11],'Keep':[0]},but={},cut={'Dress':{(0,11):(.70,1.0,.06),(10,):(.72,.95,.07,9,.005)},'Keep':{(0,):(.77,.94,.055)}})
 lap('050',{},panel={'Dress':{(1,):('cut',.72,.965,.0,.10)}},cut={'Dress':{(3,):(.77,.95,.01),(21,):(.785,.95,.01)}});W['CD_050']['gone']['Dress']=[14,19]
@@ -195,4 +195,12 @@ w('113',hem=.2);also('113','lose',{'Body':[(3,-91,271,.24,.9),(4,-91,271,.24,.9)
 w('030',dye={'Dress':[(1,(-.2,.2),(.60,1.0),(0,.2),(.2,.8,0),40)]})   # the light lining of the skirt showed as a star at the inner thigh
 P_=[1,2,3,*range(8,14),*range(17,65)];w('020',crop={'Base':[(.70,[0])]});whole('020',{'Base':[0]});also('020','noapron',{'Base':[0]});whole('020',{'Base':P_});also('020','noapron',{'Base':P_});also('020','gone',{'Base':[4,5,6,7,14,15,16]})   # the tabs, their studs and the gold fringe as they are, the long panel under them ends over the lap
 P_=[3,5,7,*range(13,19),*range(19,67)];W['CD_020y'].update(cut={'Keep':{(1,):(.71,1.05,.09)}},crop={'Keep':[(.72,[2])]},push={'Keep':[([2,3,5,7,*range(13,67)],.004,.02)]});whole('020y',{'Keep':[2]});also('020y','noapron',{'Keep':[2]});whole('020y',{'Keep':P_});also('020y','gone',{'Keep':[4,6,8,9,10,11,12]})
-lap('091y',{'Dress':[13]},slide={'Dress':{(13,):(.75,1.08,.06,9,.01)}})   # the sash passes over the belt in one piece
+lap('091y',{'Dress':[13]},slide={'Dress':{(13,):(.75,1.08,.03,9,.0)}})   # the sash passes over the belt in one piece
+W['CD_145']['panel']={'Dress':{(0,):('cut',.74,.90,.015,.093,-.006)}};W['CD_050']['panel']={'Dress':{(1,):('cut',.72,.965,.0,.082,-.002)}};w('145',hem=.2);w('050y',hem=.2)   # the panel with its own picture, cut straight
+W['CD_093']['front']['Dress__Mat_Dress']={(38,):(.78,.05,1.02,.07)};whole('093',{'Dress':[62,149,119,59,60]});w('093',push={'Dress':[([59,60],.012,.035),([62,149,119],.035,.035)]})   # ring, rope and the two small tabs lie on the raised front, as on the normal outfit
+W['CD_095']['slide']={'Dress':{(17,):(.765,.98,.05,9,.0)}}   # flatter over the lap: the horn of the saddle came through it
+whole('052y',{'Dress__Mat_Dress':[0]})   # its folds were pressed flat and torn
+w('102',panel={'Dress':{(0,):('cut',.70,.90,.0,.088,-.004)}})   # white cloth between the coat's fronts, under the sash
+W['CD_108']['front']['Dress__Mat_Dress'].pop((0,));w('108',push={'Dress__Mat_Dress':[([4],.041,.036),([7],.0,.052)]})   # the apron lies on the robe, not in it
+d=W['CD_024'];d.pop('cut');d.update(but={},front={},hem=.2,panel={'Dress__Mat_Dress':{(1,):('cut',.72,.97,.0,.13)}},lose={'Dress__Mat_Dress':[(1,-91,70,0,.82,1)],'DressA':[(0,-91,70,0,.82,1)]})   # laid round the right leg to the shin; slit on the left, as it is
+whole('020y',{'Dress':[3,10]})   # the end of the sash with its fringe
