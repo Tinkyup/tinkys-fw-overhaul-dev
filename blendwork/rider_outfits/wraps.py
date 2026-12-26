@@ -40,13 +40,13 @@ for m_ in('097y','x04'):W.setdefault('CD_'+m_,{})['apron']=False   # these front
 also('095','but',{'Dress':[17,39,40,41]});also('095','front',{'Dress':{(17,39,40,41):(.72,.05,1.0,.10)}});also('018y','noapron',{'Dress':[53]})
 for m_ in('004','x04','024'):W.setdefault('CD_'+m_,{})['whole']=False   # these capes go into the high saddles at full length; every other cape stays whole (mount_capes.py lays it over the mount)
 also('024','but',{'Dress':[1,4,5,11],'DressA':[0]});also('024','front',{'Dress':{(1,4,5,11):(.74,.05,.97,.06,True)},'DressA':{(0,):(.74,.05,.97,.06,True)}})   # slit to the hip on both sides: a short panel in front and one behind
-W.setdefault('CD_024y',{})['apron']=False;also('024y','but',{'Dress':[0,10,11],'Keep':[0]});also('024y','front',{'Dress':{(0,10,11):(.75,.05,1.0,.06,True)},'Keep':{(0,):(.77,.055,.94,.05)}})   # the pleats, the string of shells and the gown's own front
+W.setdefault('CD_024y',{})['apron']=False;also('024y','but',{'Dress':[0,10,11],'Keep':[0]});also('024y','front',{'Dress':{(0,11):(.70,.05,1.0,.0,True),(10,):(.68,.06,.95,.0)},'Keep':{(0,):(.77,.055,.94,.05)}})   # the pleats, the string of shells and the gown's own front
 also('018','but',{'Dress':[9,14,20]});also('018','front',{'Dress':{(20,9,14):(.76,.05,1.02,.07)}})   # the leather panel under the red cloth, and the skull on it
 also('131','front',{'Dress':{(0,):(.74,.08,1.02,.05,False,(.10,.18))}})
 also('142','front',{'Dress':{(0,):(.72,.05,.97,.05,False,(.09,.15))}})
 w('115',loose=(.018,.018),depth=.022)
 also('019y','front',{'Dress':{(1,61,63,65,67,69,97,100,102,104):(.74,.06,1.0,.06,False,(.12,.20))}})   # the string of tassels
-also('031y','front',{'Dress':{(4,15,57,72,73):(.70,.06,1.02,.07)}})
+also('031y','leave',{'Dress':[4,15,57,72,73]});also('031y','gone',{'Dress':[11]})
 w('108',leave={'Dress':[19,23,28,138,140,142,143,144,146],'Far':[0]})   # the braid and the fur over the saddle, as on the normal outfit
 also('108','but',{'Dress__Mat_Dress':[4]});also('108','front',{'Dress__Mat_Dress':{(4,):(.80,.06,1.02,.07),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
 also('106x','leave',{'Dress':[*range(28,78)]});also('106x','front',{'Dress':{(76,77):(.72,.09,1.03,.05),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
@@ -58,3 +58,10 @@ also('309b','front',{'Dress':{(0,):(.72,.05,1.0,.03,False,(.115,.16)),(1,):(.80,
 also('022x','but',{'Keep':[*range(1,19)]});also('022x','leave',{'Keep':[*range(2,19)]});also('022x','front',{'Keep':{tuple(range(1,19)):(.64,.06,1.0,.05)}})   # all rows of the bone plates
 also('113w','leave',{'Dress':[2]});also('113w','lose',{'Dress':[(2,0,360,.0,.84)]})   # the two ribbons of the bow behind
 also('141','gone',{'Dress':[32,33,34,35,40,41,42,43]})   # the fringe of the sash, off its end
+F='front'   # more panels down the middle that were parted between the legs, with their trim
+also('093',F,{'Dress':{(0,):(.74,.06,1.0,.06,False,(.115,.15))}});also('090y',F,{'Dress':{(1,):(.74,.06,1.0,.06,False,(.12,.19))}});also('048y',F,{'Dress':{(0,):(.74,.06,1.0,.06,False,(.085,.12))}})
+also('049',F,{'Dress':{(0,):(.74,.06,1.0,.06,False,(.12,.13),1.,True)}});also('145','but',{'Dress':[21,23,28,29]});also('145',F,{'Dress':{(0,21,23,28,29):(.72,.06,1.0,.06,False,(.115,.12),1.,True)}})
+also('005','but',{'Dress':[3]});also('005','leave',{'Dress':[32,34,36,38,40,43,45,46,49,50,52,54,56,58]});also('005',F,{'Dress':{(3,32,34,36,38,40,43,45,46,49,50,52,54,56,58):(.72,.07,1.02,.12)}})
+W['CD_050']['gone']={'Dress':[19]};also('050','leave',{'Dress':[3,14,21]});also('050',F,{'Dress':{(1,3,14,21):(.70,.06,.98,.05,False,(.09,.095),1.,True)}})
+also('031y','leave',{'Dress':[0]});also('054y','leave',{'Dress':[4,5,11,12,13,26]});also('024y','leave',{'Dress':[1,2]});also('035','leave',{'Dress':[1]})   # long sashes, drapes and a fur at the hip keep their length beside the leg
+also('107','leave',{'Dress':[22,24,25,*range(32,44)],'Dress_Keep':[*range(2,8)],'PartsA':[*range(9,53)],'PartsA_Keep':[1,2,6]});also('107','but',{'Dress_Keep':[1]});also('107',F,{'Dress_Keep':{(1,*range(2,8)):(.74,.06,1.0,.10)}})   # both sashes with their fringe, the feathers of the sleeves
