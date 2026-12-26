@@ -3,7 +3,10 @@ adjusted so they don't clip into mount"; "why do these not apply to ALL mounted 
 
 A rider version is a copy of the outfit (blendwork/rider_outfits: recipes.py or CD_xxxy.py, pack.py -> deltas/, from which files() makes the models) with its own AssetTable rows
 [AID, 'デフォルト衣装', JID of a mounted class, mounted or dismounted, look, FOOT] -> 体モデル, like CD_045q. A unit that dismounts in battle keeps the rider version, as the class
-outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. The rows
+outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. So it does in dungeon
+encounters (owner, 2026-12-26: "in dungeon encounters, units cannot be mounted so do NOT use their rider version outfit"): the game shows every unit there in its dismounted
+class (131072 0x6ca010: kinds 6 and 7 of the running part, [[0x220ab10]+0x38]) and gives no place key, not even ダンジョン (CmdBtlUnit, 0xe94a00). A map battle gives BMAP
+(0x7d5580, 0x81eaf8, 0x81ed00, 0x81f860), and only there a unit gets on and off, so the rows of the dismounted classes ask for BMAP. The rows
 go behind the last row of an outfit copy, because a later matching row wins.
 
 Which units: vanilla Costume.bin bars their own outfit from the mounted classes. The conditions are not written by hand: rows() reads the game's own rows of the outfit
@@ -39,6 +42,11 @@ assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 # Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows
 LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
+MAP='BMAP';DUEL='施設戦闘'
+def foot(row):
+    """a row of a dismounted class only counts in a map battle; None: it can never count there"""
+    if not any(t.startswith('JID_') and t.endswith('下馬') for t in row) or MAP in row:return row
+    return None if DUEL in row else row+[MAP]
 LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣'}
 COPY=re.compile(r'CD_(\d{3}[qrs]|[zwvu]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
@@ -70,7 +78,7 @@ def rows(T):
         def worn(look):return plain(body(game,{aid,'デフォルト衣装',MOUNTED[0],*look}))==src
         looks=[l for l in ((),('FWT3',),('FWALT',),('FWT3','FWALT')) if worn(l)];assert looks,src
         need=[('' if all(t in l for l in looks) else '!')+t for t in ('FWT3','FWALT') if all(t in l for l in looks) or not any(t in l for l in looks)]
-        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend([aid,'デフォルト衣装',j,*l,*NOT[src],*FOOT] for j in J)
+        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend(foot([aid,'デフォルト衣装',j,*l,*NOT[src],*FOOT]) for j in J)
         for c,m in game:
             if plain(m)!=src or src in LOOKS:continue
             for a in c:
@@ -80,9 +88,9 @@ def rows(T):
                 if any(('!'+t in need) or (t[0]=='!' and t[1:] in need) for t in rest):continue
                 base=[aid]+(['デフォルト衣装'] if 'デフォルト衣装' in a else [])
                 for j in J if not jid else [j for j in J if j in jid]:
-                    w=base+[j]+need+[t for t in rest if t not in need]+FOOT
+                    w=foot(base+[j]+need+[t for t in rest if t not in need]+FOOT)
                     to=mine.setdefault(new+m[len(src):],[])
-                    if w not in to:to.append(w)
+                    if w and w not in to:to.append(w)
         assert mine,src
         out+=mine.items()
     return out
