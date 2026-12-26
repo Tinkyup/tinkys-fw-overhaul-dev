@@ -383,7 +383,7 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     for n,ids in sel.items():
         q=e.sh[n];P=q['P0'];pc=e.pieces(n);V[n]=np.flatnonzero(np.isin(pc,ids)&(P[:,1]<1.0)&(e.on(n,ARM)<.1)&(upper(e,n)<.3)&(np.abs(P[:,0])<.75))
     V={n:v for n,v in V.items() if len(v)}
-    if not V:print(mm,'nothing is laid round the legs');return
+    if not V:print(mm,'nothing is laid round the legs');fronts(e,front);return
     OLDP=shape(e,V,level,close)
     for n,v in V.items():
         if 'hold' in e.sh[n]:e.sh[n]['hold'][v]=False   # peplum.py keeps the faces of what it holds, also those that go here
@@ -561,17 +561,34 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     carry(e,skip,ride)
     if back_:carry(e,skip,hung(e,skip,back_))
     for n,p in OLDP.items():e.sh[n]['P0']=p
+    fronts(e,front)
+def fronts(e,front):
     for a_,x_ in front.items():
         for n in e.named(a_):
             q=e.sh[n];pc=e.pieces(n)
             for i_,(h,*_) in x_.items():
-                if isinstance(i_,tuple):   # a sash with its flowers, an apron: (height, how far out, top, trim): below the top it goes up to the height over the lap; the lowest `trim` keeps its size, the plain cloth above it is what gets shorter; a flower goes along as one
-                    z_=(*x_[i_],None,.0)[2:4] if len(x_[i_])<4 else x_[i_][2:4];T=z_[0] or q['P0'][pc==i_[0],1].max();L=min(q['P0'][pc==x][:,1].min() for x in i_);k=T-.05;m=z_[1];up=lambda y:np.where(y>k,y,np.interp(y,[L,L+m,k],[h,h+m,k]))
-                    o_=q['P0'][np.isin(pc,i_)&(q['P0'][:,1]<k)];z0_=o_[:,2].mean();o_=o_[o_[:,2]*z0_>0];o_=o_[np.argsort(o_[:,1])];yy=np.linspace(L,T,24);zz=np.array([o_[np.abs(o_[:,1]-t).argsort()[:max(4,len(o_)//16)],2].mean() for t in yy]);prof=lambda y:np.interp(y,yy,gaussian_filter1d(zz,1.5))   # a front panel is pushed forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there
-                    for x in i_:
-                        v=np.flatnonzero((pc==x)&(q['P0'][:,1]<T));P=q['P0'][v];p=P.copy();p[:,1]=up(P[:,1]) if np.ptp(P,axis=0).max()>.15 else P[:,1]+up(P[:,1].mean())-P[:,1].mean();p[:,1]=np.where((P[:,2]*z0_<0)&(P[:,1]<k)&(m>0),k-(k-p[:,1])*.35,p[:,1]);p[:,2]+=(prof(p[:,1])-prof(P[:,1]))*(m>0)*(P[:,2]*z0_>0)+x_[i_][1]*np.where(P[:,2]>0,float(z0_>0),-float(z0_<0))*(np.clip((k-p[:,1])/.1,0,2) if m else 1);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
+                if isinstance(i_,tuple):
+                    apron(e,n,i_,*x_[i_])
                     continue
                 v=np.flatnonzero(pc==i_);P=q['P0'][v];T=P[:,1].max();L=P[:,1].min();s=min(1,(T-h)/(T-L));p=P.copy();k=T-.03;p[:,1]=np.where(P[:,1]>k,P[:,1],k-(k-P[:,1])*min(1,(k-h)/(k-L)));p[:,2]=P[P[:,1]>k,2].mean()+(P[:,2]-P[P[:,1]>k,2].mean())*np.where(P[:,1]>k,1,s);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
+def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False):
+    """a sash with its flowers, an apron, a back panel: the pieces ids stay in one piece on the hip and end at the height h. Below the top the plain cloth gets shorter, the lowest `trim` keeps its
+    size; every point takes the depth the panel had at its new height and leans out over the lap (out). A small ornament goes along as one. The first piece says how the others move.
+    A front panel leans forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there. both: front and back alike, for a skirt with slits"""
+    q=e.sh[n];pc=e.pieces(n);P0=q['P0'];ids=[x for x in ids if (pc==x).any()]
+    if not ids:return
+    T=top or P0[pc==ids[0],1].max();L=min(P0[pc==x][:,1].min() for x in ids);k=T-.05;up=lambda y:np.where(y>k,y,np.interp(y,[L,L+trim,k],[h,h+trim,k]));o=[P0[(pc==x)&(P0[:,1]<k),2] for x in ids];o=[x for x in o if len(x)];one=[x for x in o if x.min()>-.02 or x.max()<.02];z=np.concatenate(one or o or [np.ones(1)]).mean()   # a piece that goes all round does not say on which side the panel is
+   
+    for s in (1,-1) if both else (1 if z>0 else -1,):
+        o=P0[np.isin(pc,ids)&(P0[:,1]<k)&(P0[:,2]*s>0)];o=o[np.argsort(o[:,1])]
+        if not len(o):continue
+        yy=np.linspace(L,T,24);zz=gaussian_filter1d(np.array([o[np.abs(o[:,1]-t).argsort()[:max(4,len(o)//16)],2].mean() for t in yy]),1.5);prof=lambda y:np.interp(y,yy,zz)
+        for x in ids:
+            v=np.flatnonzero((pc==x)&(P0[:,1]<T)&((P0[:,2]*s>0)|(not both)));P=P0[v];p=P.copy()
+            if not len(v):continue
+            own=P[:,2]*s>0;p[:,1]=up(P[:,1]) if np.ptp(P,axis=0).max()>.15 else P[:,1]+up(P[:,1].mean())-P[:,1].mean()
+            if trim:p[:,1]=np.where(own|(P[:,1]>=k),p[:,1],k-(k-p[:,1])*.35);p[:,2]+=(prof(p[:,1])-prof(P[:,1]))*own
+            p[:,2]+=out*s*own*(np.clip((k-p[:,1])/.1,0,2) if trim else 1);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
 def follow(e,skip,near=.03,top=1.03,low=.97,small=.166):
     """buckles, knots, ends of a sash that lie on the laid cloth about the hip: they bend with the cloth under them (it came up through them over the raised thigh); ornaments as one"""
     from scipy.spatial import cKDTree

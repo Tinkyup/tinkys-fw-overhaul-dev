@@ -481,6 +481,18 @@ def wrapped(e,o):
     f2_={n:{i_:h_ for a_,b_ in w.get('front2',{}).items() if n in e.named(a_) for i_,h_ in b_.items()} for n in e.sh};w.pop('front2',0)
     for n,v in f2_.items():go[n]=[i_ for i_ in go.get(n,[]) if i_ not in v]
     keepcape=ex(w.pop('cutcape',{}));fit_={n:{i_:h_ for i_,h_ in v.items() if 'Body' not in n and i_ not in keepcape[n] and i_ not in go.get(n,[])} for n,v in capes.items()};capes={n:{i_:h_ for i_,h_ in v.items() if i_ not in fit_[n]} for n,v in capes.items()}   # capes keep their hem: capeshort.py
+    full_=w.pop('whole',True)
+    if full_:   # the cape stays as long as it is, with what hangs on it: the cape setting (native12/mount_capes.py) lays it over the mount
+        from scipy.spatial import cKDTree
+        c_={n:[i_ for i_ in v if full_ is True or i_ in ex(full_).get(n,[])] for n,v in fit_.items()};X_=[e.sh[n]['P0'][np.isin(e.pieces(n),v)[:len(e.sh[n]['P0'])]] for n,v in c_.items() if v]
+        if X_:
+            t_=cKDTree(np.concatenate(X_))
+            for n,v in go.items():
+                pc=e.pieces(n);b_=[i_ for i_ in v if i_ not in own_[n] and (lambda p:len(p) and (lambda d_:np.median(d_)<.09 and d_.min()<.02)(t_.query(p)[0]) and sz_(p)<.35 and p[:,1].min()<1.0)(e.sh[n]['P0'][np.flatnonzero(pc==i_)])]
+                if b_:go[n]=[i_ for i_ in v if i_ not in b_];hold[n]=[*hold[n],*b_]
+                if b_ and n in W_:W_[n]=[i_ for i_ in W_[n] if i_ not in b_]
+            for n,v in c_.items():hold[n]=[*hold[n],*v];fit_[n]={i_:h_ for i_,h_ in fit_[n].items() if i_ not in v}
+        print(e.m,'cape stays whole',{n[len(e.m)+1:]:v for n,v in c_.items() if v})
     for n,v in f2_.items():fit_.setdefault(n,{}).update(v)   # {piece: (height it ends at, height it is pressed together from)}: panels in front, longer than the lap
     tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
     stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n] or i_ in fit_.get(n,{})] for n in e.sh}   # everything else stays whole
@@ -607,10 +619,10 @@ def build(m,out,**o):
     if 'wrap' in o:import settle;settle.settle(m,out)
     return r_
 def onto(e,n,ids,m,gap):
-    """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it"""
+    """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it; both as they are by now, shortened or not"""
     from scipy.spatial import cKDTree
-    q=e.sh[m];P=q['P0'];f=e.faces(m,0);f=f[e.kept(m,0)];f=f[P[f][:,:,2].max(1)<.0];g=(np.stack(np.meshgrid(*[np.arange(6)]*2),-1).reshape(-1,2)+1/3)/6;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)]
-    S=np.einsum('ij,fjk->fik',g,P[f]).reshape(-1,3);F=np.repeat(f,len(g),0);G=np.tile(g,(len(f),1));t=cKDTree(S[:,:2]);r=e.sh[n];v=np.setdiff1d(np.flatnonzero(np.isin(e.pieces(n),ids)),np.fromiter(r.get('newn',{}),int));X=r['P0'][v].copy()   # not what became trousers
+    q=e.sh[m];P=q['P'][:len(q['P0'])];f=e.faces(m,0);f=f[e.kept(m,0)];f=f[P[f][:,:,2].max(1)<.0];g=(np.stack(np.meshgrid(*[np.arange(6)]*2),-1).reshape(-1,2)+1/3)/6;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)]
+    S=np.einsum('ij,fjk->fik',g,P[f]).reshape(-1,3);F=np.repeat(f,len(g),0);G=np.tile(g,(len(f),1));t=cKDTree(S[:,:2]);r=e.sh[n];v=np.setdiff1d(np.flatnonzero(np.isin(e.pieces(n),ids)),np.fromiter(r.get('newn',{}),int));X=r['P'][v].copy()   # not what became trousers
     near=t.query_ball_point(X[:,:2],.012);k=np.array([(lambda c:c[S[c,2].argmin()] if len(c) else t.query(x[:2])[1])(np.array(c,int)) for c,x in zip(near,X)]);T=cKDTree(X[:,:2]);low=np.array([X[c,2].max() for c in T.query_ball_point(X[:,:2],.012)])
     d=np.minimum(S[k,2]-gap-low,0);d=np.array([d[c].mean() for c in T.query_ball_point(X[:,:2],.02)]);X[:,2]+=d;r['P'][v]=X;w={}
     for j in range(3):

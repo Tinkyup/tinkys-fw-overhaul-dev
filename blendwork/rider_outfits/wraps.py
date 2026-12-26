@@ -22,7 +22,7 @@ w('054y',lose={'Dress':[(1,120,270,.6,.80),(5,-90,270,0,.60)]});w('034y',lose={'
 w('002x',lose={'':[(1,-90,-20,.3,.52),(1,200,270,.3,.52)]});
 w("012",crop={"Dress":[(.195,[0])]})   # its train lies flat on the ground: torn round the leg
 w('006',onto={'Dress':([6,87,91],'Mant',.045)},gone={'Dress':[38,69]})   # the cloak came through the purple strip
-w('003',front2={'PartsA':{2:(.93,1.12)}})   # the red panel with the gold leaves, from the chest to under the belt
+w('003',leave={'PartsA':[2]},front={'PartsA':{(2,):(.78,.05,1.02,.07)}})   # the red panel with the gold leaves, from the chest to under the belt
 w('136',but={'Dress':[103,125,126,127,128]},ride={'Dress':[([125,126,127,128],3,None),([103],3,.86)]},leave={'Dress':[13,41]},front={'Dress':{13:(.82,0),41:(.90,0)}})   # the leather strips lie on the blue apron and go with it
 # found next to the normal outfit, all 101 (2026-12-26)
 def also(m,k,x):   # adds to what an outfit has: {shape: [pieces]} or {shape: {piece: value}}
@@ -38,3 +38,6 @@ also('109','but',{'Dress':[0,3,4,16,18,19,20,21,22,23]});also('109','front',{'Dr
 also('049y','but',{'Dress':[0,7,8,9,18]});also('049y','front',{'Dress':{(0,18):(.76,.05,1.02,.07),(7,):(.83,.03,1.02,.06),(8,):(.87,0),(9,):(.87,0)}});also('095','lose',{'Dress':[(16,140,270,.5,.9)]});also('106x','level',{'Dress':{1:.46,2:.46}})
 for m_ in('097y','x04'):W.setdefault('CD_'+m_,{})['apron']=False   # these front panels look better laid on the legs
 also('095','noapron',{'Dress':[17]});also('018y','noapron',{'Dress':[53]})
+for m_ in('004','x04','024'):W.setdefault('CD_'+m_,{})['whole']=False   # these capes go into the high saddles at full length; every other cape stays whole (mount_capes.py lays it over the mount)
+also('024','but',{'Dress':[1,4,5,11],'DressA':[0]});also('024','front',{'Dress':{(1,4,5,11):(.74,.05,.97,.06,True)},'DressA':{(0,):(.74,.05,.97,.06,True)}})   # slit to the hip on both sides: a short panel in front and one behind
+W.setdefault('CD_024y',{})['apron']=False;also('024y','but',{'Dress':[0,10,11],'Keep':[0]});also('024y','front',{'Dress':{(0,10,11):(.75,.05,1.0,.06,True)},'Keep':{(0,):(.77,.055,.94,.05)}})   # the pleats, the string of shells and the gown's own front
