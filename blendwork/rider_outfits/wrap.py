@@ -207,13 +207,14 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
         q=e.sh[n];f=e.faces(n,0);f=f[np.isin(e.pieces(n)[f[:,0]],i)]
         if len(f) and (cloth is None or n in cloth):X.append(points(q['P0'],f[np.isin(e.pieces(n)[f[:,0]],i if cloth is None else cloth[n])]))
     if not X:return
+    tops=top if isinstance(top,list) else [(0,top),(180,top)];top=max(t for _,t in tops)   # the cloth gives way below that height, which may differ by direction
     p=np.concatenate(X);p=p[((p[:,2]>0)&(np.abs(p[:,0])<.24)|around)&(p[:,1]<top)];w=.02;L=np.full(12,9.);co=lambda p:np.abs(np.arctan2(p[:,0],p[:,2]))/np.pi*12 if around else np.abs(p[:,0])/w
     if not len(p):return
     np.minimum.at(L,co(p).astype(int).clip(0,11),p[:,1]);j=np.flatnonzero(L<9);L=gaussian_filter1d(np.interp(np.arange(12),j,L[j]),1,mode='nearest');L=L*0+L.min() if flat else L
     for n,i in ids.items():
         q=e.sh[n];P=q['P0'];v=np.flatnonzero(np.isin(e.pieces(n)[:len(P)],i)&(P[:,1]<top)&((P[:,2]>-.02)|around)&(np.abs(P[:,0])<outer))
         if not len(v):continue
-        x=np.abs(P[v,0]);y=P[v,1];l=np.interp(co(P[v])-.5,np.arange(12),L);g=(1-sm(x,inner,outer))*(1. if around else sm(P[v,2],-.02,.04));H_=np.interp(np.abs(np.degrees(np.arctan2(P[v,0],P[v,2]))),*zip(*h)) if isinstance(h,list) else h;up=np.maximum(H_-l,0)*g;t=np.minimum(trim,(top-l)*.4);u=np.clip((y-l-t)/np.maximum(top-l-t,.02),0,1)
+        x=np.abs(P[v,0]);y=P[v,1];l=np.interp(co(P[v])-.5,np.arange(12),L);g=(1-sm(x,inner,outer))*(1. if around else sm(P[v,2],-.02,.04));H_=np.interp(np.abs(np.degrees(np.arctan2(P[v,0],P[v,2]))),*zip(*h)) if isinstance(h,list) else h;up=np.maximum(H_-l,0)*g;tp=np.interp(np.abs(np.degrees(np.arctan2(P[v,0],P[v,2]))),*zip(*tops));t=np.minimum(trim,(tp-l)*.4);u=np.clip((y-l-t)/np.maximum(tp-l-t,.02),0,1)
         d=up*(1-u)
         pc=e.pieces(n)[v]
         for j_ in np.unique(pc) if cloth is not None else []:

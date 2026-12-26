@@ -252,3 +252,18 @@ for m_ in '104 033y 010x 048y 093 019y 106 028'.split():W['CD_'+m_]['asis']['rel
 W['CD_031']['asis']['relax']=3;W['CD_142']['glue']={'Dress':[([9],[4],'sewn')]};W['CD_093']['glue']={'Dress':[([8],[2],'sewn')]}   # scabbards stay straight
 W['CD_020']['gone']['Base']+=[*range(17,65)];W['CD_020']['even']={'Dress':[([3],None)]}   # the gold threads at the front panel's old end hung in the air
 W['CD_133']['asis']=dict(inner=.05,outer=.12,h=.88,only={'Dress':[11,44]},flat=True);W['CD_035y']['asis'].update(only={'Dress':[8,64]},relax=4)
+W['CD_093'].pop('glue');G_=[8,25,37,48,49,77,78,79,126,127]
+for k_ in('still','rest','soft'):W['CD_093'][k_]['Dress']=[*W['CD_093'][k_]['Dress'],*G_]   # the dagger, its strap and the belt's shells keep their shape
+short('019y',((0,0),(40,0),(62,.55),(100,.56),(140,.78),(160,.83),(180,.83)));W['CD_019y']['front']={'Dress':{(1,):(.74,.06,1.0,.06,False,(.12,.2))}};W['CD_019y']['asis']['relax']=8
+W['CD_136']['asis']['more'][-1].update(h=[(0,0),(135,0),(155,.84),(180,.84)],top=1.02,only={'Dress':[7,3]})
+# only the skirt itself gives way, below the belt: sashes, ruffles, scales and chains above it end high enough and stay as they are
+short('104',only={'Dress':[2]},relax=6,top=.97);short('106',top=[(0,.82),(100,.80),(135,.93),(180,.97)])
+short('010x',relax=8,top=[(0,.90),(60,.84),(110,.84),(140,.94),(180,.95)]);short('048y',relax=8,top=[(0,.90),(60,.82),(110,.82),(140,.94),(180,.95)])
+short('031',only={'Dress':[2]},relax=3);W['CD_031']['slide']={'Dress':{(1,):(.78,.97,.03)}}
+short('142',only={'Keep':[0]},more=[dict(only={'Dress':[0,4]},h=.78,inner=.06,outer=.17,top=.97)]);W['CD_142'].pop('glue')
+short('033y',only={'Dress':[0]},relax=8)
+short('049',((0,.72),(35,.62),(60,.50),(100,.54),(140,.78),(160,.83),(180,.83)),only={'Dress':[0]},top=[(0,.92),(60,.84),(110,.84),(140,.95),(180,.95)])
+S_=dict(relax=6,top=[(0,.92),(60,.84),(110,.84),(140,.95),(180,.95)],keep=('slide','cut','front','noapron','panel'))   # these looked like boxy trousers laid round the legs: now the skirt they are
+for m_ in '005 006 020 026y 037 106x 107 108 x06'.split():short(m_,**S_)
+short('119',((0,.74),(30,.56),(55,.34),(100,.38),(140,.70),(160,.83),(180,.83)),**S_)   # it has no knees: the hem covers them
+for m_ in '005'.split():W['CD_'+m_]['asis']['front']=True
