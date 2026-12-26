@@ -30,7 +30,7 @@ def also(m,k,x):   # adds to what an outfit has: {shape: [pieces]} or {shape: {p
     for n,v in x.items():d[n]={**d.get(n,{}),**v} if isinstance(v,dict) else [*d.get(n,[]),*v]
 also('117','leave',{'Dress':[66,68,101,102,103,104,112,116,118,119,143,144,146,148,149,151,153,171,192,208,211,213,215,219,220]});also('024','leave',{'Dress':[6]});also('038y','leave',{'Dress':[14]})   # on one leg already
 also('050y','leave',{'Dress':[5,6]})   # the golden star is one stiff thing from the belt to its point
-also('007','but',{'Dress':[5,8,66,106,108,109,111]});also('007','front',{'Dress':{(5,8,66,108,109,111):(.76,.07,1.02,.02),(106,):(.78,.09)},'Keep':{(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})   # the sash of leaves with its flowers lies over the white skirt
+also('007','but',{'Dress':[5,8,66,106,108,109,111]});also('007','front',{'Dress':{(5,8,66,108,109,111):(.76,.07,1.02,.02),(106,):(.78,.09)},'Keep':{(0,):(.80,.0,1.0,.05,False,(.07,.12,0))}})   # the sash of leaves with its flowers lies over the white skirt
 also('050','gone',{'Dress':[3,14,21]})   # the frill down the middle, that has no cloth to lie on between the legs
 also('046y','leave',{'Acc':[7,9]});also('046y','front',{'Acc':{7:(.86,0),9:(.88,0)}})   # the apron with the fringe, over the lap
 also('004','gone',{'PartsA':[*range(20)]});also('x04','gone',{'PartsA':[*range(20)]})   # half a sword knot without its sword
@@ -39,7 +39,7 @@ also('049y','but',{'Dress':[0,7,8,9,18]});also('049y','front',{'Dress':{(0,18):(
 for m_ in('097y','x04'):W.setdefault('CD_'+m_,{})['apron']=False   # these front panels look better laid on the legs
 also('095','but',{'Dress':[17,39,40,41]});also('095','front',{'Dress':{(17,39,40,41):(.72,.05,1.0,.10)}});also('018y','noapron',{'Dress':[53]})
 for m_ in('004','x04','024'):W.setdefault('CD_'+m_,{})['whole']=False   # these capes go into the high saddles at full length; every other cape stays whole (mount_capes.py lays it over the mount)
-also('024','but',{'Dress':[1,4,5,11],'DressA':[0]});also('024','front',{'Dress':{(1,4,5,11):(.74,.05,.97,.06,True)},'DressA':{(0,):(.74,.05,.97,.06,True)}})   # slit to the hip on both sides: a short panel in front and one behind
+also('024','but',{'Dress':[1],'DressA':[0]});also('024','leave',{'Dress':[4,5,11]});also('024','front',{'Dress':{(1,):(.74,.012,.97,.06,True)},'DressA':{(0,):(.74,.012,.97,.06,True)}})   # slit to the hip on both sides: a short panel in front and one behind
 W.setdefault('CD_024y',{})['apron']=False;also('024y','but',{'Dress':[0,10,11],'Keep':[0]});also('024y','front',{'Dress':{(0,11):(.70,.05,1.0,.0,True),(10,):(.68,.06,.95,.0)},'Keep':{(0,):(.77,.055,.94,.05)}})   # the pleats, the string of shells and the gown's own front
 also('018','but',{'Dress':[9,14,20]});also('018','front',{'Dress':{(20,9,14):(.76,.05,1.02,.07)}})   # the leather panel under the red cloth, and the skull on it
 also('131','front',{'Dress':{(0,):(.74,.08,1.02,.05,False,(.10,.18))}})
@@ -48,8 +48,8 @@ w('115',loose=(.018,.018),depth=.022)
 also('019y','front',{'Dress':{(1,61,63,65,67,69,97,100,102,104):(.74,.06,1.0,.06,False,(.12,.20))}})   # the string of tassels
 also('031y','leave',{'Dress':[4,15,57,72,73]});also('031y','gone',{'Dress':[11]})
 w('108',leave={'Dress':[19,23,28,138,140,142,143,144,146],'Far':[0]})   # the braid and the fur over the saddle, as on the normal outfit
-also('108','but',{'Dress__Mat_Dress':[4]});also('108','front',{'Dress__Mat_Dress':{(4,):(.80,.06,1.02,.07),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
-also('106x','leave',{'Dress':[*range(28,78)]});also('106x','front',{'Dress':{(76,77):(.72,.09,1.03,.05),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
+also('108','but',{'Dress__Mat_Dress':[4]});also('108','front',{'Dress__Mat_Dress':{(4,):(.80,.06,1.02,.07),(0,):(.80,.0,1.0,.05,False,(.07,.12,0))}})
+also('106x','leave',{'Dress':[*range(28,78)]});also('106x','front',{'Dress':{(76,77):(.72,.09,1.03,.05),(0,):(.80,.0,1.0,.05,False,(.07,.12,0))}})
 also('038y','lose',{'Dress':[(5,-90,270,.70,.955)]})   # the strap of the sword
 also('002x','leave',{'Mat_Dress':[*range(73,83),*range(82,87)]});also('002x','front',{'Mat_Dress':{(1,*range(73,87)):(.70,.08,1.0,.0,False,(.12,.18))}})
 also('095','leave',{'Dress':[*range(26,34)]})   # the chain at the wrist, whole
@@ -83,3 +83,14 @@ for m_ in '054y 089 133 044y 053y 022x 043'.split():w(m_,asis=None)   # nothing 
 for m_ in '143 090y'.split():w(m_,asis=dict(front=True))
 w('090y',asis=dict(front=True,out={'Dress':{62:.02,63:.02}}));w('018',asis=dict(only={'Dress':[20]},h=.75,inner=.12,outer=.2,top=.95,flat=True));w('095',asis=dict(only={'Dress':[0]},top=.95,deep=True,more=[dict(only={'Dress':[17]},h=.77,inner=.2,outer=.3,top=.95,trim=.1,flat=True)]))
 w('042',asis=dict(top=.88,trim=0))
+w('x06',keepabove=None)   # its hip plates are better laid round the thigh
+w('007',asis=None)   # its robe follows the legs already
+w('002x',asis=dict(only={'Mat_Dress':[1]},flat=True,h=.72,top=.92,inner=.2,outer=.3,trim=.10))   # its trousers are its own; only the long panel in front gets shorter, under the gold knots
+w('023y',asis=None);w('120',asis=dict(arch=False,arms=True));w('049y',asis=dict(front=True,arch=False),lose={})
+w('086',asis=dict(arms=True))   # the daggers at their hips hang clear of the saddle
+w('104',keepabove=.66);w('018y',asis=dict(only={'Dress':[1]},deep=True));w('117',asis=None)
+for m_ in '038 035y 034y 093 019y'.split():w(m_,asis=dict(front=True,arch=False))
+w('032',keepabove=.66);w('034',asis=dict(front=True))
+W['CD_026y']['but']={'Dress':[4,15,16,29,55,56,76,113,114,115]};W['CD_026y']['leave']={'Dress':[15,16,55,56,76,113,114,115]};W['CD_026y'][F]={'Dress':{(4,):(.76,.0,1.0,.06),(29,):(.70,.02,.82,.04)}}   # the fur knot stays as it is, its tail is shorter
+W['CD_035y']['but']={'Dress':[32,40]};W['CD_035y'][F]={'Dress__Mat_Dress':{(40,32):(.75,.03,1.02,.05)}}   # the flap with its emblem
+W['CD_034'].pop('hem');W['CD_034'].pop('lose');w('034',asis=dict(only={'Dress':[9]},flat=True,h=.72,inner=.14,outer=.2,top=.95,trim=.04))

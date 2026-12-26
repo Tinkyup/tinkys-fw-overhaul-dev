@@ -5,6 +5,7 @@ H     the height where the cloth ends (bind pose; the crotch is at .84)
 whole pieces whose lowest point is less than this below H stay whole
 gone  {shape: pieces} that go wholly; stay {shape: pieces} that stay wholly
 hem   (width, picture of the texture): a border along the cut edge"""
+from scipy.spatial.distance import cdist
 import sys,os
 from ride import *
 from recipes import R,LEGS,WIDE,steps
@@ -500,11 +501,12 @@ def wrapped(e,o):
         print(e.m,'cape stays whole',{n[len(e.m)+1:]:v for n,v in c_.items() if v})
     for n,v in f2_.items():fit_.setdefault(n,{}).update(v)   # {piece: (height it ends at, height it is pressed together from)}: panels in front, longer than the lap
     tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};tk_=ex(w.pop('cuttail',{}));[hold[n].extend(i_ for i_ in v if i_ not in tk_[n]) for n,v in tail.items() if n in hold]   # sleeves, ribbons and half capes keep their length too, unless cuttail names them
-    as_=w.pop('asis',{} if os.environ.get('ASIS') else False);as_=dict(as_) if as_ else as_
+    as_=w.pop('asis',eval(os.environ.get('ASIS') or 'False'));as_=dict(as_) if as_ else as_
     if as_ is not False:   # a short skirt that ends above the saddle and spreads with the thighs already: as it is; what is behind the hip sits in front of the saddle's back (settle.py), and in front it makes room for the pommel (wrap.arched)
         for n in go:   # what went because it hung in the way of a skirt laid round the legs is back, but for the weapons at the hip
-            if 'Parts' not in n:b_=[i_ for i_ in go[n] if i_ not in own0_.get(n,[])];go[n]=[i_ for i_ in go[n] if i_ not in b_];hold[n].extend(b_);b_ and print(e.m,'nothing in the way, back again',n,b_)
+            if 'Parts' not in n or (as_ or {}).get('arms'):b_=[i_ for i_ in go[n] if i_ not in own0_.get(n,[])];go[n]=[i_ for i_ in go[n] if i_ not in b_];hold[n].extend(b_);b_ and print(e.m,'nothing in the way, back again',n,b_)
         from scipy.spatial import cKDTree
+        as_ and as_.pop('arms',0)
         ids_={n:[int(i_) for i_ in v] for n,v in sel.items() if v}
         for n,v in W_.items():ids_.setdefault(n,[]).extend(v)
         cl_={n:sorted(set(v)) for n,v in ids_.items()}
@@ -521,6 +523,13 @@ def wrapped(e,o):
             w['arch']=[]
             for x_ in [as_,*as_.pop('more',[])]:   # only: just these rise
                 x_=dict(x_);o_={n:v for n,v in ex(x_.pop('only',{})).items() if v};x_.pop('front',0);w['arch'].append(dict(ids=o_ or ids_,cloth=o_ or cl_,**x_))
+    lo_=w.pop('keepabove',.74)   # hip flaps, tassets and short upper layers that end above this height keep their own shape: only what is longer has to go round the legs
+    if lo_ and as_ is False:
+        for n,v in sel.items():
+            P_=e.sh[n]['P0'];y_={i_:P_[np.flatnonzero(e.pieces(n)[:len(P_)]==i_)] for i_ in v};b_=[i_ for i_,p_ in y_.items() if p_[:,1].min()>lo_ and p_[:,1].max()>.96 and np.ptp(p_,axis=0).max()>.09]   # hangs from the waist; what is sewn on longer cloth goes with that
+            big={i_:p_ for i_,p_ in y_.items() if np.ptp(p_,axis=0).max()>.15}
+            if big and b_:b_+=[i_ for i_,p_ in y_.items() if i_ not in b_ and i_ not in big and p_[:,1].min()>lo_-.06 and min(big,key=lambda j_:np.median(cdist(p_,big[j_]).min(1))) in b_]   # a button on a flap stays with it
+            hold[n].extend(b_);b_ and print(e.m,'short, stays as it is',n,b_)
     sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
     stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n] or i_ in fit_.get(n,{})] for n in e.sh}   # everything else stays whole
     r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v},short={n:v for n,v in fit_.items() if v})

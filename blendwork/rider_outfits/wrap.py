@@ -223,9 +223,10 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
         if flat or deep:   # as deep as the cloth was at its new height, and it swings like the cloth there; a small thing as one
             c=np.isin(pc,cloth.get(n,[])) if cloth is not None and not flat else np.ones(len(v),bool);S=v[c] if c.any() else v;k_=min(6,len(S));T=cKDTree(P[S][:,:2]);M=np.zeros((len(v),len(q['bone'])));Z=[]
             for a in(y,y+d):
-                t,o=T.query(np.c_[P[v,0],a],k=k_);t=1/np.maximum(t.reshape(len(v),k_),4e-3)**2;t/=t.sum(1,keepdims=True);o=o.reshape(len(v),k_);Z.append((P[S[o],2]*t).sum(1))
+                t,o=T.query(np.c_[P[v,0],a],k=k_);t=1/np.maximum(t.reshape(len(v),k_),2e-2 if flat else 4e-3)**2;t/=t.sum(1,keepdims=True);o=o.reshape(len(v),k_);Z.append((P[S[o],2]*t).sum(1))
             for r in range(k_):np.add.at(M,(np.arange(len(v))[:,None],q['I'][S[o[:,r]]]),q['W'][S[o[:,r]]]*t[:,[r]])
             dz=Z[1]-Z[0];b=d>1e-3
+            if flat:o=np.argsort(y);zp=lambda t:np.interp(t,y[o],gaussian_filter1d(P[v[o],2],max(2,len(o)/16),mode='nearest'));dz=zp(y+d)-zp(y)   # its folds stay with it
             for j_ in np.unique(pc[~c]):
                 k=pc==j_
                 if np.ptp(P[e.pieces(n)[:len(P)]==j_],axis=0).max()<=.16:dz[k]=dz[k].mean();M[k]=M[k].mean(0)
@@ -375,7 +376,7 @@ def lap(e,skip,turns=10,room=.004,most=.02,sure=.7,y0=.80,y1=1.10):
                 for i in z:   # cloth moves out as a soft swelling, an ornament as one
                     w=v[lp[v]==i];p=P[w]
                     if np.ptp(p,axis=0).max()<.166:b[w]=a[w].max()
-                    else:c=w[a[w]>0];g=np.exp(-(((p[:,None]-P[c][None])/.022)**2).sum(2));b[w]=np.maximum((g*a[c]).max(1),0)
+                    else:c=w[a[w]>0];g=np.exp(-(((p[:,None]-P[c][None])/.022)**2).sum(2));b[w]=np.maximum((g*a[c]).max(1),0) if len(c) else 0
                 a=np.minimum(b,np.maximum(.018-t,0))*sm(P[:len(k),1],y0-.02,y0+.03)*(1-sm(P[:len(k),1],y1-.05,y1))
                 for i in z:
                     w=v[lp[v]==i]
