@@ -461,6 +461,19 @@ def wrapped(e,o):
     if 'sel' in w:sel=ex(w.pop('sel'))
     for n,v in ex(w.pop('plus',{})).items():sel[n]=sorted({*sel.get(n,[]),*v})
     for n,v in ex(w.pop('but',{})).items():sel[n]=[i_ for i_ in sel.get(n,[]) if i_ not in v]
+    ap_=w.pop('apron',True);nap_=ex(w.pop('noapron',{}));fr_=w['front']={k_:dict(v_) for k_,v_ in w.get('front',{}).items()};had_={n:{j_ for a_,b_ in fr_.items() if n in e.named(a_) for i_ in b_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))} for n in e.sh}
+    for n,q in e.sh.items() if ap_ else []:   # a narrow panel down the middle of the front stays in one piece: a short apron over the lap that keeps its trim (wrap.py, front), with what is sewn on it
+        pc=e.pieces(n);L_={i_:q['P0'][np.flatnonzero(pc==i_)] for i_ in np.unique(pc)}
+        ok_=lambda p:p[:,0].min()<-.015 and p[:,0].max()>.015 and abs(p[:,0].min()+p[:,0].max())<.05 and np.abs(p[:,0]).max()<.17 and p[:,2].min()>0 and p[:,1].max()>.85 and sz_(p)>.15;low_=.90 if any(ok_(L_[i_]) and L_[i_][:,1].min()<.79 for i_ in sel.get(n,[]) if i_ not in nap_[n]) else .79   # what lies on such a panel goes forward with it
+        for i_ in [x_ for x_ in sel.get(n,[]) if x_ not in nap_[n]]:
+            p_=L_[i_];a_,b_=p_.min(0),p_.max(0)
+            if i_ in had_[n] or not(ok_(p_) and a_[1]<low_) or ap_ is not True and i_ not in ex(ap_).get(n,[]):continue
+            from scipy.spatial import cKDTree
+            t_=cKDTree(p_);g_=[int(i_)]
+            for j_,x_ in L_.items():
+                if j_!=i_ and j_ not in had_[n] and j_ not in go.get(n,[]) and len(x_) and sz_(x_)<.15 and x_[:,1].max()<.99 and (x_[:,:2].mean(0)>a_[:2]-.01).all() and (x_[:,:2].mean(0)<b_[:2]+.01).all() and np.median(t_.query(x_)[0])<.04:g_.append(int(j_))
+            fr_.setdefault(n[len(e.m)+1:],{})[tuple(g_)]=(max(.78,float(a_[1])),.05,1.02 if b_[1]>.95 else float(b_[1]),.07);sel[n]=[j_ for j_ in sel[n] if j_ not in g_];had_[n]|=set(g_);print(e.m,'an apron',n,g_,a_.round(2),b_.round(2))
+            if n in W_:W_[n]=[j_ for j_ in W_[n] if j_ not in g_]
     capes={full(n):{int(i_):h_ for i_,h_ in v.items()} for n,v in c.get('cape',{}).items() if full(n) in e.sh};cx=w.pop('capes',{})
     for n in e.sh:capes.setdefault(n,{}).update({i_:h_ for a_,b_ in cx.items() if n in e.named(a_) for i_,h_ in b_.items()})
     for n,v in cp.items():[capes[n].setdefault(i_,.93) for i_ in v]
@@ -524,6 +537,9 @@ def build(m,out,**o):
             b_,h0=next((x_[i_] for a_,x_ in bd.items() if n in e.named(a_) and i_ in x_),(.08,0));b_=o.get('capehem',0.);kk_=~g&(big==i_)&~slv   # plain: with its own hem moved up most of them crumpled
             if kk_.any():kp,mv=bandup(e,n,pc,max(h_,h0 or 0),b_,P[:,1],kk_,o.get('even',.7));bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv);cut|=kk_
         z=np.setdiff1d(np.flatnonzero((cut|g|np.isin(pc,sm)&~w)&~q['hold']),s[n])
+        if 'wrap' in o:   # beads, scales and studs on cloth that is laid round the legs or hangs as an apron stay (they went as if the cloth under them had been cut); wrap.hung puts them on it
+            fr_g={j_ for a_,x_ in o['wrap'].get('front',{}).items() if n in e.named(a_) for i_ in x_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))};sv_=[int(i_) for i_ in np.unique(big[~q['hold']]) if i_ in o['stay'].get(n,[]) and i_ not in o['wrap']['sel'].get(n,[]) and i_ not in o['wrap'].get('back_',{}).get(n,[]) and (~q['hold'][big==i_]).any() and ext[pc[big==i_]].max()<.13]
+            if sv_:k_=np.isin(big,sv_);q['hold'][k_]=True;z=z[~k_[z]];cut&=~k_;b_=[i_ for i_ in sv_ if i_ not in fr_g];o['wrap'].setdefault('back_',{}).setdefault(n,[]).extend(b_);print(m,'small pieces that stay',n[len(m)+1:],sv_)
         if len(z):e.hide(n,z)   # what hangs on other bones goes as well
         st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut&~bk,H,Y);c=np.concatenate([c]+bands_).astype(int);sh_=shards(e,n,cut,o.get('shard',.06));st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
         if o.get('hem') and len(c):

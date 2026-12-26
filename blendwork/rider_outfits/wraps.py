@@ -24,3 +24,17 @@ w("012",crop={"Dress":[(.195,[0])]})   # its train lies flat on the ground: torn
 w('006',onto={'Dress':([6,87,91],'Mant',.045)},gone={'Dress':[38,69]})   # the cloak came through the purple strip
 w('003',front2={'PartsA':{2:(.93,1.12)}})   # the red panel with the gold leaves, from the chest to under the belt
 w('136',but={'Dress':[103,125,126,127,128]},ride={'Dress':[([125,126,127,128],3,None),([103],3,.86)]},leave={'Dress':[13,41]},front={'Dress':{13:(.82,0),41:(.90,0)}})   # the leather strips lie on the blue apron and go with it
+# found next to the normal outfit, all 101 (2026-12-26)
+def also(m,k,x):   # adds to what an outfit has: {shape: [pieces]} or {shape: {piece: value}}
+    d=W.setdefault('CD_'+m,{}).setdefault(k,{})
+    for n,v in x.items():d[n]={**d.get(n,{}),**v} if isinstance(v,dict) else [*d.get(n,[]),*v]
+also('117','leave',{'Dress':[66,68,101,102,103,104,112,116,118,119,143,144,146,148,149,151,153,171,192,208,211,213,215,219,220]});also('024','leave',{'Dress':[6]});also('038y','leave',{'Dress':[14]})   # on one leg already
+also('050y','leave',{'Dress':[5,6]})   # the golden star is one stiff thing from the belt to its point
+also('007','but',{'Dress':[5,8,66,108,109,111]});also('007','front',{'Dress':{(5,8,66,108,109,111):(.86,.012)}})   # the sash of leaves lies on the white skirt
+also('050','gone',{'Dress':[3,14,21]})   # the frill down the middle, that has no cloth to lie on between the legs
+also('046y','leave',{'Acc':[7,9]});also('046y','front',{'Acc':{7:(.86,0),9:(.88,0)}})   # the apron with the fringe, over the lap
+also('004','gone',{'PartsA':[*range(20)]});also('x04','gone',{'PartsA':[*range(20)]})   # half a sword knot without its sword
+also('109','but',{'Dress':[0,3,4,16,18,19,20,21,22,23]});also('109','front',{'Dress':{(4,):(.72,.08,1.02,.10),(18,20,22):(.80,.08,1.02,.08),(16,):(.90,.02,1.02,.05),(3,):(.80,.03,1.02,.10),(19,21,23):(.86,.03,1.02,.06)}})
+also('049y','but',{'Dress':[0,7,8,9,18]});also('049y','front',{'Dress':{(0,18):(.76,.05,1.02,.07),(7,):(.83,.03,1.02,.06),(8,):(.87,0),(9,):(.87,0)}});also('095','lose',{'Dress':[(16,140,270,.5,.9)]});also('106x','level',{'Dress':{1:.46,2:.46}})
+for m_ in('097y','x04'):W.setdefault('CD_'+m_,{})['apron']=False   # these front panels look better laid on the legs
+also('095','noapron',{'Dress':[17]});also('018y','noapron',{'Dress':[53]})

@@ -376,7 +376,7 @@ def hung(e,skip,back,near=.05):
                     if x.any():e.lose(n,l,x)
     print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
     return ok
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},back=.60,behind=1.,lose={},tucked=True,follows=True):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -534,6 +534,16 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
                 f=e.faces(n,l);r_=np.radians(b_[f]);d_=(np.degrees(np.arctan2(np.sin(r_).mean(1),np.cos(r_).mean(1)))+90)%360-90;y_=q['P'][f][:,:,1].mean(1);g=np.zeros(len(f),bool)
                 for i_,b0_,b1_,y0_,y1_ in x_:g|=(pc[f[:,0]]==i_)&(d_>=b0_)&(d_<=b1_)&(y_>=y0_)&(y_<=y1_)
                 if g.any():e.lose(n,l,g)
+    for n,v in V.items() if inside else []:   # a lining ends a little above the hem it belongs to: it hung out under it in crumbs
+        q=e.sh[n];P=q['P'];pc=e.pieces(n);s0,_,_,_,b_=polar(e,P);d_=(b_+90)%360;key=np.unique(q['P0'].round(5),axis=0,return_inverse=True)[1].ravel();f=e.faces(n,0);kp=np.zeros(len(P),bool);kp[f[e.kept(n,0)]]=True;v=v[kp[v]];o_=np.zeros(key.max()+1,bool);o_[key[v[~nin[n][v]]]]=True;c=0
+        for i_ in np.unique(pc[v]):
+            for s_ in(1,-1):
+                w=v[(pc[v]==i_)&(s0[v]==s_)];a=w[~nin[n][w]];b=w[nin[n][w]&~o_[key[w]]]
+                if len(a)<12 or not len(b):continue
+                L=np.full(60,9.);np.minimum.at(L,(d_[a]/6).astype(int).clip(0,59),P[a,1]);j=np.flatnonzero(L<9)
+                if len(j)<6:continue
+                L=np.interp(np.arange(60),j,L[j]);L=np.maximum(np.maximum(np.r_[L[1:],L[-1]],np.r_[L[0],L[:-1]]),L);h=np.interp(d_[b]/6-.5,np.arange(60),L)+.008;x=(P[b,1]<h)&(P[b,1]>h-.07)&(P[b,1]<.80);P[b[x],1]=h[x];c+=x.sum()
+        print(mm,'lining above the hem',n,int(c))
     for a_,x_ in line.items():   # {shape: {piece: how far a hem may hang below its neighbourhood}}: corners and tongues of the hem go up to the line
         for n in e.named(a_):
             q=e.sh[n];pc=e.pieces(n);P=q['P'];s0,_,_,_,b_=polar(e,P);d_=(b_+90)%360
@@ -554,7 +564,13 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     for a_,x_ in front.items():
         for n in e.named(a_):
             q=e.sh[n];pc=e.pieces(n)
-            for i_,(h,_) in x_.items():
+            for i_,(h,*_) in x_.items():
+                if isinstance(i_,tuple):   # a sash with its flowers, an apron: (height, how far out, top, trim): below the top it goes up to the height over the lap; the lowest `trim` keeps its size, the plain cloth above it is what gets shorter; a flower goes along as one
+                    z_=(*x_[i_],None,.0)[2:4] if len(x_[i_])<4 else x_[i_][2:4];T=z_[0] or q['P0'][pc==i_[0],1].max();L=min(q['P0'][pc==x][:,1].min() for x in i_);k=T-.05;m=z_[1];up=lambda y:np.where(y>k,y,np.interp(y,[L,L+m,k],[h,h+m,k]))
+                    o_=q['P0'][np.isin(pc,i_)&(q['P0'][:,1]<k)];z0_=o_[:,2].mean();o_=o_[o_[:,2]*z0_>0];o_=o_[np.argsort(o_[:,1])];yy=np.linspace(L,T,24);zz=np.array([o_[np.abs(o_[:,1]-t).argsort()[:max(4,len(o_)//16)],2].mean() for t in yy]);prof=lambda y:np.interp(y,yy,gaussian_filter1d(zz,1.5))   # a front panel is pushed forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there
+                    for x in i_:
+                        v=np.flatnonzero((pc==x)&(q['P0'][:,1]<T));P=q['P0'][v];p=P.copy();p[:,1]=up(P[:,1]) if np.ptp(P,axis=0).max()>.15 else P[:,1]+up(P[:,1].mean())-P[:,1].mean();p[:,1]=np.where((P[:,2]*z0_<0)&(P[:,1]<k)&(m>0),k-(k-p[:,1])*.35,p[:,1]);p[:,2]+=(prof(p[:,1])-prof(P[:,1]))*(m>0)*(P[:,2]*z0_>0)+x_[i_][1]*np.where(P[:,2]>0,float(z0_>0),-float(z0_<0))*(np.clip((k-p[:,1])/.1,0,2) if m else 1);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
+                    continue
                 v=np.flatnonzero(pc==i_);P=q['P0'][v];T=P[:,1].max();L=P[:,1].min();s=min(1,(T-h)/(T-L));p=P.copy();k=T-.03;p[:,1]=np.where(P[:,1]>k,P[:,1],k-(k-P[:,1])*min(1,(k-h)/(k-L)));p[:,2]=P[P[:,1]>k,2].mean()+(P[:,2]-P[P[:,1]>k,2].mean())*np.where(P[:,1]>k,1,s);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
 def follow(e,skip,near=.03,top=1.03,low=.97,small=.166):
     """buckles, knots, ends of a sash that lie on the laid cloth about the hip: they bend with the cloth under them (it came up through them over the raised thigh); ornaments as one"""
@@ -572,6 +588,8 @@ def follow(e,skip,near=.03,top=1.03,low=.97,small=.166):
     for n,q in e.sh.items():
         if 'hadow' in n or 'Body' in n or 'Gradation' in n:continue
         P=q['P'];m=min(len(P),len(skip[n]));own_=skip[n][:m]&(P[:m,1]>.86)&~np.isin(e.pieces(n)[:m],[i for a,i in main if a==n]);v=np.flatnonzero((~skip[n][:m]&(P[:m,1]>.70)|own_)&(P[:m,1]<top)&(e.on(n,'Hip|Skirt|Cloth|Spine1|Leg1')[:m]>.6)&(upper(e,n)[:m]<.3)&(P[:m,2]>-.08))
+        if not len(v):continue
+        lp=e.lodpieces(n);lg_=e.on(n,'[LR]_Leg|[LR]_Knee');s1_=np.bincount(lp,lg_[:len(lp)])/np.maximum(np.bincount(lp),1);x1_=np.bincount(lp,P[:len(lp),0]>0)/np.maximum(np.bincount(lp),1);v=v[~((s1_>.8)&((x1_<.02)|(x1_>.98)))[lp[v]]|skip[n][v]]   # a garter goes with its leg
         if not len(v):continue
         lp=e.lodpieces(n);lo=np.full(lp.max()+1,9.);hi=-lo;np.minimum.at(lo,lp,P[:len(lp),1]);np.maximum.at(hi,lp,P[:len(lp),1]);sz=np.zeros(lp.max()+1)
         for a in range(3):x0=np.full(lp.max()+1,9.);x1=-x0;np.minimum.at(x0,lp,P[:len(lp),a]);np.maximum.at(x1,lp,P[:len(lp),a]);sz=np.maximum(sz,x1-x0)
