@@ -449,6 +449,14 @@ def wrapped(e,o):
             k_=np.flatnonzero(pc==i_);p_=q['P0'][k_]
             if len(k_) and p_[:,1].min()>.80 and .93<p_[:,1].max()<1.17 and p_[:,2].max()<.01 and np.ptp(p_,axis=0).max()>.07 and e.on(n,'Hip|Skirt|Spine1|Ba_0|Sk_|Bp_|Cc_|Sa_|Ds_')[k_].mean()>.6 and (bk_ is True or i_ in ex(bk_).get(n,[])):x_.append(i_)
         if x_:go[n]=[i_ for i_ in v if i_ not in x_];hold[n]=[*hold[n],*x_];print(e.m,'behind the hip, back again',n,x_)
+    hu_=w.pop('hung',True);sz_=lambda p:np.ptp(p,axis=0).max();own_=ex(o['wrap'].get('gone',{}));W_={}
+    for n,v in [x_ for x_ in go.items() if 'Parts' not in x_[0]] if hu_ else []:   # ornaments and strips in front and at the sides: wrap.hung puts them on the cloth they belong to
+        q=e.sh[n];pc=e.pieces(n);x_=[]
+        for i_ in v:
+            p_=q['P0'][np.flatnonzero(pc==i_)]
+            if len(p_) and i_ not in own_[n] and sz_(p_)<.27 and p_[:,1].min()>.40 and p_[:,1].max()<1.12 and abs(np.degrees(np.arctan2(abs(p_[:,0].mean()),p_[:,2].mean())))<100 and (hu_ is True or i_ in ex(hu_).get(n,[])):x_.append(i_)
+        if x_:go[n]=[i_ for i_ in go[n] if i_ not in x_];hold[n]=[*hold[n],*x_];W_[n]=x_
+    if W_:w['back_']=W_
     sel,go,cp=wrap.auto(e,go)
     if 'sel' in w:sel=ex(w.pop('sel'))
     for n,v in ex(w.pop('plus',{})).items():sel[n]=sorted({*sel.get(n,[]),*v})

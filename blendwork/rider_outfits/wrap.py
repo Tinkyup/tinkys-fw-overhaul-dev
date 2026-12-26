@@ -320,19 +320,20 @@ def carry(e,skip,ride,out=.005):
         for n in e.named(a_):
             q=e.sh[n];pc=e.pieces(n);P0=q['P0'];sd=np.where(P0[:,0]>=0,1,-1)
             for ids,b_,h_ in x_:
-                f=e.faces(n,0);f=f[(pc[f[:,0]]==b_)];s_=np.sign(P0[f][:,:,0].mean(1))
+                N_,b_=b_ if isinstance(b_,tuple) else (n,b_);Q_=e.sh[N_];O_,R_=Q_['P0'],Q_['P'];f=e.faces(N_,0);f=f[(e.pieces(N_)[f[:,0]]==b_)&e.kept(N_,0)];s_=np.sign(O_[f][:,:,0].mean(1))
                 for i_ in ids:
                     v=np.flatnonzero(pc==i_);p=P0[v].copy();c=np.sign(p[:,0].mean()) if abs(p[:,0].mean())>.015 else 0
                     if h_:T=p[:,1].max();p[:,1]=T-(T-p[:,1])*min(1,(T-h_)/(T-p[:,1].min()))
-                    g=f if c==0 else f[s_==c];S=np.einsum('ij,fjk->fik',G,P0[g]).reshape(-1,3);M=np.einsum('ij,fjk->fik',G,q['P'][g]-P0[g]).reshape(-1,3);d,j=cKDTree(S).query(p,24);w=np.exp(-((d-d[:,:1])/.02)**2);w/=w.sum(1,keepdims=True);u=(w[...,None]*M[j]).sum(1);z=p+u;r=np.maximum(np.hypot(z[:,0],z[:,2]),1e-6);q['P'][v]=z+np.c_[z[:,0]/r,0*r,z[:,2]/r]*out
+                    g=f if c==0 else f[s_==c];g=g if len(g) else f;S=np.einsum('ij,fjk->fik',G,O_[g]).reshape(-1,3);M=np.einsum('ij,fjk->fik',G,R_[g]-O_[g]).reshape(-1,3);d,j=cKDTree(S).query(p,24);w=np.exp(-((d-d[:,:1])/.02)**2);w/=w.sum(1,keepdims=True);u=(w[...,None]*M[j]).sum(1);u=u.mean(0)[None] if np.ptp(P0[v],axis=0).max()<.10 else u;z=p+u;r=np.maximum(np.hypot(z[:,0],z[:,2]),1e-6);q['P'][v]=z+np.c_[z[:,0]/r,0*r,z[:,2]/r]*out
                     W={};bc=G[j%len(G)];t=g[j//len(G)]
                     for k in range(j.shape[1]):
                         for y in range(3):
-                            for l in range(q['W'].shape[1]):
-                                nm=q['bone'][q['I'][t[:,k,y],l]].astype(str);x=q['W'][t[:,k,y],l]*bc[:,k,y]*w[:,k]
+                            for l in range(Q_['W'].shape[1]):
+                                nm=Q_['bone'][Q_['I'][t[:,k,y],l]].astype(str);x=Q_['W'][t[:,k,y],l]*bc[:,k,y]*w[:,k]
                                 for b in np.unique(nm):W[b]=W.get(b,0)+np.where(nm==b,x,0)
+                    if np.ptp(P0[v],axis=0).max()<.10:W={b:np.full(len(v),x.mean()) for b,x in W.items()}   # an ornament as one
                     e.weigh(n,v,{b:np.broadcast_to(x,(len(v),)) for b,x in W.items() if b in e.pal})
-def strips_on(e,skip,ride,near=.022):
+def strips_on(e,skip,ride,near=.035):
     """{shape: [(pieces, piece under them, lowest height)]}: the narrow pieces about the hip that lie on one large cloth nearly everywhere"""
     from scipy.spatial import cKDTree
     own={n:{i for a,x in ride.items() if n in e.named(a) for ids,_,_ in x for i in ids} for n in skip};r={}
@@ -350,9 +351,32 @@ def strips_on(e,skip,ride,near=.022):
             for b in big:
                 d,j=K[b].query(p);o=np.hypot(p[:,0],p[:,2])-R_[b][j]
                 if (d<near).mean()>.75:best.append((float(np.median(o)<0),float(np.median(d)),b))
-            if best and best[0][0]==0 or any(x[0]==0 for x in best):b=min(best)[2];r.setdefault(n,[]).append(([i],b,.86 if abs(p[:,0].mean())<.015 and p[:,1].min()<.845 and np.ptp(p[:,0])<.14 and p[:,1].max()>.93 else None))
+            if any(x[0]==0 for x in best):b=min(best)[2];r.setdefault(n,[]).append(([i],b,.86 if abs(p[:,0].mean())<.015 and p[:,1].min()<.845 and np.ptp(p[:,0])<.14 and p[:,1].max()>.93 else None))
     return r
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back=.60,behind=1.,lose={},tucked=True,follows=True):
+def hung(e,skip,back,near=.05):
+    """back {shape: pieces}: clasps, tassels, plates and strips that had been taken off, because they hung loose where the skirt was: each goes with the cloth it hung on; what hung on nothing goes"""
+    from scipy.spatial import cKDTree
+    B_=[]
+    for n,k in skip.items():
+        if not k.any():continue
+        P=e.sh[n]['P0'];f=e.faces(n,0);f=f[e.kept(n,0)&k[f].all(1)];z=e.pieces(n)[f[:,0]]
+        for i in np.unique(z):
+            g=f[z==i]
+            if np.ptp(P[np.unique(g)],axis=0).max()>.22:B_.append((n,int(i),cKDTree(np.einsum('ij,fjk->fik',G,P[g]).reshape(-1,3))))
+    ok={};no={}
+    for n,ids in back.items():
+        P=e.sh[n]['P0'];pc=e.pieces(n)
+        for i in ids:
+            p=P[:len(pc)][pc==i];d=[(float(np.median(K.query(p)[0])),b,c) for b,c,K in B_] if len(p) else []
+            if d and min(d)[0]<near:x=min(d);ok.setdefault(n[len(e.m)+1:],[]).append(([i],(x[1],x[2]),None))
+            else:
+                no.setdefault(n[len(e.m)+1:],[]).append(i)
+                for l in range(len(e.S[n][2])):
+                    x=pc[e.faces(n,l)[:,0]]==i
+                    if x.any():e.lose(n,l,x)
+    print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
+    return ok
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},back=.60,behind=1.,lose={},tucked=True,follows=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -525,6 +549,7 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
         c_=strips_on(e,skip,ride);print(mm,'carried by the cloth under them',c_)
         for n,x_ in c_.items():carry(e,skip,{n[len(mm)+1:]:x_})
     carry(e,skip,ride)
+    if back_:carry(e,skip,hung(e,skip,back_))
     for n,p in OLDP.items():e.sh[n]['P0']=p
     for a_,x_ in front.items():
         for n in e.named(a_):
