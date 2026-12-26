@@ -438,6 +438,7 @@ def hung(e,skip,back,near=.05):
     for n,ids in back.items():
         P=e.sh[n]['P0'];pc=e.pieces(n)
         for i in ids:
+            if i in getattr(e,'still',{}).get(n,[]):continue
             p=P[:len(pc)][pc==i];d=[(float(np.median(K.query(p)[0])),b,c) for b,c,K in B_] if len(p) else []
             if d and min(d)[0]<near:x=min(d);ok.setdefault(n[len(e.m)+1:],[]).append(([i],(x[1],x[2]),None))
             else:
@@ -786,7 +787,7 @@ def follow(e,skip,near=.03,top=1.03,low=.97,small=.166):
     X=np.concatenate([np.einsum('ij,fjk->fik',G,e.sh[n]['P'][f]).reshape(-1,3) for n,f in S]);R=[(n,x) for n,f in S for x in f];K=cKDTree(X);c=0
     for n,q in e.sh.items():
         if 'hadow' in n or 'Body' in n or 'Gradation' in n:continue
-        P=q['P'];m=min(len(P),len(skip[n]));own_=skip[n][:m]&(P[:m,1]>.86)&~np.isin(e.pieces(n)[:m],[i for a,i in main if a==n]);v=np.flatnonzero((~skip[n][:m]&(P[:m,1]>.70)|own_)&(P[:m,1]<top)&(e.on(n,'Hip|Skirt|Cloth|Spine1|Leg1')[:m]>.6)&(upper(e,n)[:m]<.3)&(P[:m,2]>-.08))
+        P=q['P'];m=min(len(P),len(skip[n]));own_=skip[n][:m]&(P[:m,1]>.86)&~np.isin(e.pieces(n)[:m],[i for a,i in main if a==n]);v=np.flatnonzero(~np.isin(e.pieces(n)[:m],getattr(e,'still',{}).get(n,[]))&(~skip[n][:m]&(P[:m,1]>.70)|own_)&(P[:m,1]<top)&(e.on(n,'Hip|Skirt|Cloth|Spine1|Leg1')[:m]>.6)&(upper(e,n)[:m]<.3)&(P[:m,2]>-.08))
         if not len(v):continue
         lp=e.lodpieces(n);lg_=e.on(n,'[LR]_Leg|[LR]_Knee');s1_=np.bincount(lp,lg_[:len(lp)])/np.maximum(np.bincount(lp),1);x1_=np.bincount(lp,P[:len(lp),0]>0)/np.maximum(np.bincount(lp),1);v=v[~((s1_>.8)&((x1_<.02)|(x1_>.98)))[lp[v]]|skip[n][v]]   # a garter goes with its leg
         if not len(v):continue

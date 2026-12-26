@@ -100,3 +100,14 @@ also('164','over',{'Dress':{33:.018,35:.018}})   # the lower edge of the green f
 also('309b','front',{'Dress':{(1,):(.72,.0,1.0,.05,False,(.10,.16,0))}})   # the lap closed under the stole
 also('x06','over',{'Keep':{0:.022}})   # the purple skirt stays under the white cloth over the thigh
 also('042y','leave',{'Dress':[25,46,47,48]});also('042y','front',{'Dress':{(25,46,47,48):(.955,.012,1.08,.02)}})   # the red flap whole with its clasps, over the apron
+# all 101 looked at, front and back
+W['CD_049'][F]={};also('049',F,{'Dress':{(0,):(.72,.0,1.0,.05,False,(.10,.16,0))}})   # the apron parts over the thighs; the lap is closed
+W['CD_050'][F]={};also('050',F,{'Dress':{(1,):(.72,0,.92,.05,False,(.08,.14,0)),(3,14,21):(.74,.03,.98,.05)}})
+also('052y','leave',{'Dress__Mat_Dress':[0]})   # the overskirt hangs beside the thigh in its own folds
+W['CD_101'].pop('lose');w('101',asis=dict(front=True,arch=False))   # both halves of its skirt go with the legs already
+also('037','gone',{'Dress':[20]})   # the short trousers under the skirt, not seen
+also('025y','leave',{'Dress':[74,75,90,91]});also('025y',F,{'Dress':{(90,91,74,75):(.80,.04,1.02,.06)}})   # both ribbons with their drops
+W['CD_048y']['gone']['Dress']=[];also('048y','leave',{'Dress':[59,61]})   # the ties at the belt
+also('x07','still',{'Dress':[*range(2,23),*range(26,33),*range(36,147)]})   # plates, chains and leaves round the hip keep their shape
+w('107',asis=dict(front=True))   # slit at the sides: the panel behind hangs beside the saddle, the one in front lies on the thigh
+W['CD_049y'][F]['Dress'][(0,18)]=(.76,.05,1.02,.07,False,(.30,.31));W['CD_049y'][F]['Dress'].pop((7,));also('049y','gone',{'PartsA':[0,1,2,3,4]})   # behind, the apron hangs as it always did; the pan goes with its handle

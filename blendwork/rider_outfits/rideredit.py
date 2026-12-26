@@ -216,7 +216,9 @@ class Edit:
             if not len(v):continue
             A,nv,L=s.S[n];assert A['_p0'][0]==0x518;P=q['P'];F=q['F'];buf=np.frombuffer(d,np.uint8)
             _,ix=np.unique(np.c_[q['P0'].round(5),P.round(5)],axis=0,return_inverse=True);ix=ix.ravel();FA=[s.faces(n,l) for l in range(len(L))];g=np.concatenate([s.kept(n,l) for l in range(len(L))]);F=np.concatenate(FA)
-            f_=F if 'rim' not in q else F[~q['rim'][F].all(1)];N0,N1=vnormals(q['P0'],f_),vnormals(P,F[g])
+            back=np.zeros(len(F),bool);_,j_,c_=np.unique(np.sort(ix[F],1),axis=0,return_inverse=True,return_counts=True);tw=np.flatnonzero(c_[j_.ravel()]>1)   # an edge closed from inside with the same points: faces in both directions, whose normals cancel out
+            if len(tw):o_=unpack(np.ascontiguousarray(raw(d,A['_n0'],nv,4)))[0];t_=q['P0'][F[tw]];back[tw]=(np.cross(t_[:,1]-t_[:,0],t_[:,2]-t_[:,0])*o_[F[tw]].sum(1)).sum(1)<0
+            f_=F[~back] if 'rim' not in q else F[~back&~q['rim'][F].all(1)];N0,N1=vnormals(q['P0'],f_),vnormals(P,F[g&~back])
             for N in(N0,N1):S_=np.zeros((ix.max()+1,3));np.add.at(S_,ix,N);N[:]=S_[ix];N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
             if q.get('xf'):   # where a lining went, the edge of the cloth no longer turns inside: start from the cloth's own normal there
                 o0=unpack(np.ascontiguousarray(raw(d,A['_n0'],nv,4)))[0];o0=o0/np.maximum(np.linalg.norm(o0,axis=1,keepdims=True),1e-9);e_=((N0*o0).sum(1)<.9)&(np.linalg.norm(N1,axis=1)>.5);N0[e_]=o0[e_]

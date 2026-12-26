@@ -1,6 +1,7 @@
 """The last step of an outfit whose skirt is laid round the legs: the cloth behind the hip sits in the saddle, in front of its raised back, as on the game's own mounted outfits. A full skirt, a fur or a
 sash reached through that back, and the saddle showed as spots in the cloth. Every column of cloth behind the hip is moved towards the body as far as its outermost layer needs, all layers and the skin under them by the same way,
 so that none comes through another; above the saddle's back the cloth gets its fullness back over a hand's breadth.
+The sleeves of a robe in one piece stay out of it.
 A braid or a train that lies far behind on the mount hangs on its own joints and stays out of it.
 python3 settle.py DIR CD_...   works on DIR/CD_xxx.zst in place"""
 import os,sys
@@ -29,10 +30,11 @@ def hard(q,x):
     b=q['I'][x].ravel();w=q['W'][x].ravel();t=np.bincount(b.astype(int),w);return t.max()>.985*w.sum()
 def settle(m,path,gap=.006,inner=.02,low=.86,say=True,least=-.095,most=.11):
     from rideredit import Edit
-    b=tview.rider(m,path);e=Edit(m,path);L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
+    from peplum import WRAPS as WR
+    still=WR.get(m,{}).get('still',{});b=tview.rider(m,path);e=Edit(m,path);L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
     for n in names:
-        q=e.sh[n];P=q['P'];k=((e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle')<.3) if 'Body' in n else (e.on(n,'Hip|Leg1|Cloth|Skirt|Spine[123]')>.5))&(upper(e,n)<.3)&(P[:,2]<.03)&(P[:,1]<1.31)&(P[:,1]>.78);z_=e.pieces(n);m_=min(len(z_),len(P));c_=np.bincount(z_[:m_]);h_=(P[:m_,2]<-.05)&(P[:m_,1]>.78)&(P[:m_,1]<1.31);r_=np.bincount(z_[:m_],k[:m_]&h_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],h_,minlength=len(c_)),1);k[:m_]=((r_>.5)[z_[:m_]] if 'Body' not in n else k[:m_])&(P[:m_,2]<.03)&(P[:m_,1]<1.31)&(P[:m_,1]>.78);far_=np.bincount(z_[:m_],P[:m_,2]<-.36,minlength=len(c_))>0;k[:m_]&=~(far_[z_[:m_]]&(e.on(n,'Cloth')[:m_]>.5));K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)]
+        q=e.sh[n];P=q['P'];k=((e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle')<.3) if 'Body' in n else (e.on(n,'Hip|Leg1|Cloth|Skirt|Spine[123]')>.5))&(upper(e,n)<.3)&(P[:,2]<.03)&(P[:,1]<1.31)&(P[:,1]>.78);z_=e.pieces(n);m_=min(len(z_),len(P));c_=np.bincount(z_[:m_]);h_=(P[:m_,2]<-.05)&(P[:m_,1]>.78)&(P[:m_,1]<1.31);r_=np.bincount(z_[:m_],k[:m_]&h_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],h_,minlength=len(c_)),1);C_=h_&(np.abs(P[:m_,0])<.22);ce=np.bincount(z_[:m_],(e.on(n,'Hip|Leg1|Skirt|Sk_|Spine[12]')[:m_]>.5)&C_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],C_,minlength=len(c_)),1);lo_=np.full(len(c_),9.);np.minimum.at(lo_,z_[:m_],P[:m_,1]);robe=(r_<=.5)&(ce>.5)&(lo_<.5);k[:m_]=(((r_>.5)|robe)[z_[:m_]] if 'Body' not in n else k[:m_])&(P[:m_,2]<.03)&(P[:m_,1]<1.31)&(P[:m_,1]>.78);k[:m_]&=~(robe[z_[:m_]]&(np.abs(P[:m_,0])>.27));far_=np.bincount(z_[:m_],P[:m_,2]<-.36,minlength=len(c_))>0;k[:m_]&=~(far_[z_[:m_]]&(e.on(n,'Cloth')[:m_]>.5));K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)];f=f[~np.isin(z_[f[:,0]],[i for a_,b_ in still.items() if n in e.named(a_) for i in b_])]   # plates and chains that stay as they are do not press the cloth
         if len(f) and 'Body' not in n:p=np.einsum('ij,fjk->fik',g,P[f]).reshape(-1,3);j,i=((p[:,1]-Y0)*SC).astype(int),((p[:,0]-X0)*SC).astype(int);u=(j>=0)&(j<NY)&(i>=0)&(i<NX);np.minimum.at(O,(j[u],i[u]),p[u,2])
     O=minimum_filter(O,(5,5));s=np.where((L>-5)&(O<L),np.minimum(L-O,most),0.);s0=s.max()
     s=maximum_filter(s,(11,19))
