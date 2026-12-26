@@ -89,6 +89,7 @@ def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
                 W_=np.zeros(k_.max()+1);np.maximum.at(W_,k_,w);D_=np.zeros((k_.max()+1,3));np.add.at(D_,k_,dv);D_/=np.maximum(np.linalg.norm(D_,axis=1,keepdims=True),1e-9);v=np.flatnonzero((W_[k_]>0)&(np.r_[A.pieces(n),np.full(len(Q)-len(A.pieces(n)),-1)]>=0));Q[v]-=D_[k_[v]]*W_[k_[v]][:,None];E.sh[n]['P'][v]=Q[v];E.sh[n]['done'][v]=True;c+=1
                 if say:print(m,'pressed under what lies on it',n[len(m)+1:],int(big.sum()),'faces, most %.3f'%nd[big].max())
             ok&=~((P[f][:,:,1].max(1)>.95)&np.array([size.get(t,0)>.3 for t in d]))
+            ok&=~((P[f][:,:,1].min(1)>1.03)&np.array([size.get(t,0)>.13 for t in d]))   # a belt behind a bow: up here nothing bends, and a hole in it shows the dress
             if ok.any():
                 x=np.zeros(len(A.faces(n,l)),bool);x[i[ok]]=True;E.lose(n,l,x);h+=int(ok.sum())
                 if l==0 and say:print(m,'under other cloth, gone',n[len(m)+1:],{back[t][1]:'%d of %d'%((d[ok]==t).sum(),(d==t).sum()) for t in np.unique(d[ok])})

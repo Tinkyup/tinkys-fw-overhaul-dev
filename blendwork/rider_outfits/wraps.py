@@ -53,7 +53,7 @@ also('106x','leave',{'Dress':[*range(28,78)]});also('106x','front',{'Dress':{(76
 also('038y','lose',{'Dress':[(5,-90,270,.70,.955)]})   # the strap of the sword
 also('002x','leave',{'Mat_Dress':[*range(73,83),*range(82,87)]});also('002x','front',{'Mat_Dress':{(1,*range(73,87)):(.70,.08,1.0,.0,False,(.12,.18))}})
 also('095','leave',{'Dress':[*range(26,34)]})   # the chain at the wrist, whole
-also('106','front',{'Dress':{(0,):(.60,.03,1.03,.02,False,(.05,.10,.70))}});also('106','flatuv',{'Dress':{0:(.67,.90,.66)}})   # the lap closed between the legs; the painted shade of the scales no longer lay under them
+also('106','flatuv',{'Dress':{0:(.67,.90,.66)}})   # the lap closed between the legs; the painted shade of the scales no longer lay under them
 also('309b','front',{'Dress':{(0,):(.72,.05,1.0,.03,False,(.115,.16)),(1,):(.80,.0,1.0,.05,False,(.14,.20,0))}});also('126','front',{'Dress':{(0,):(.72,.06,1.0,.05,False,(.115,.16)),(3,):(.80,.0,1.0,.05,False,(.14,.20,0))}})   # the stole and the painted strip down the middle
 also('022x','but',{'Keep':[*range(1,19)]});also('022x','leave',{'Keep':[*range(2,19)]});also('022x','front',{'Keep':{tuple(range(1,19)):(.64,.06,1.0,.05)}})   # all rows of the bone plates
 also('113w','leave',{'Dress':[2]});also('113w','lose',{'Dress':[(2,0,360,.0,.84)]})   # the two ribbons of the bow behind
@@ -96,3 +96,7 @@ W['CD_035y']['but']={'Dress':[32,40]};W['CD_035y'][F]={'Dress__Mat_Dress':{(40,3
 W['CD_034'].pop('hem');W['CD_034'].pop('lose');w('034',asis=dict(only={'Dress':[9]},flat=True,h=.72,inner=.14,outer=.2,top=.95,trim=.04))
 w('164',keepabove=None,over={'Dress':{11:.016,33:.016,34:.016,35:.016}});also('164','leave',{'Dress':[12,13]})   # the green flaps stay above the red skirt over the thighs
 also('164','over',{'Dress':{33:.018,35:.018}})   # the lower edge of the green flaps stands clear of the thigh
+# third look, close up (2026-12-26)
+also('309b','front',{'Dress':{(1,):(.72,.0,1.0,.05,False,(.10,.16,0))}})   # the lap closed under the stole
+also('x06','over',{'Keep':{0:.022}})   # the purple skirt stays under the white cloth over the thigh
+also('042y','leave',{'Dress':[25,46,47,48]});also('042y','front',{'Dress':{(25,46,47,48):(.955,.012,1.08,.02)}})   # the red flap whole with its clasps, over the apron
