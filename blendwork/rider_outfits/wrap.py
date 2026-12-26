@@ -218,7 +218,7 @@ def tuck(e,skip,turns=14,room=.0035,most=.016,sure=.72):
                     g=f[pc==i]
                     if skip[n][g].any() or len(g)>30:N.append((n,int(i),g))
             if not any(skip[n][g].any() for n,_,g in N):continue
-            seams={n:np.unique(e.sh[n]['P0'].round(5),axis=0,return_inverse=True)[1].ravel() for n in {x[0] for x in N}};up=None
+            tot={};seams={n:np.unique(e.sh[n]['P0'].round(5),axis=0,return_inverse=True)[1].ravel() for n in {x[0] for x in N}};up=None
             for turn in range(turns):
                 D=[]
                 for n,i,g in N:
@@ -254,10 +254,10 @@ def tuck(e,skip,turns=14,room=.0035,most=.016,sure=.72):
                 for n,(o,i) in mv.items():
                     k=seams[n];O=np.zeros(k.max()+1);I=O.copy();np.maximum.at(O,k,o);np.maximum.at(I,k,i);v=np.flatnonzero(skip[n]&((O-I)[k]!=0))
                     if not len(v):continue
-                    P=e.sh[n]['P'];s0,cx,cz,r,a=polar(e,P[v]);v=v[s0*sd>0];s0,cx,cz,r,a=polar(e,P[v]);x=np.clip((O-I)[k][v],-.006,.006);b=np.radians(a);P[v,0]+=sd*np.sin(b)*x;P[v,2]+=np.cos(b)*x
+                    P=e.sh[n]['P'];s0,cx,cz,r,a=polar(e,P[v]);v=v[s0*sd>0];s0,cx,cz,r,a=polar(e,P[v]);T=tot.setdefault(n,np.zeros(len(e.sh[n]['P'])));x=np.clip(T[v]+np.clip((O-I)[k][v],-.006,.006),-.013,.013)-T[v];T[v]+=x;b=np.radians(a);P[v,0]+=sd*np.sin(b)*x;P[v,2]+=np.cos(b)*x
             if l==0:done[1]+=last
     print(e.m,'layers through each other: %d points, now %d'%tuple(done))
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.,lose={},tucked=True):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.15,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.,lose={},tucked=True,follows=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -356,9 +356,12 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
         for s_,o_ in zip((1,-1),tail):
             if o_:u=np.maximum(u,(sd==s_)*sm(a,o_[0]-8,o_[0]+4)*(1-sm(y,o_[1]-.06,o_[1]+.04)))
         return u
-    def field(P,snap=None,inn=None,ov=0):
+    def rises(sd,a,y,hp):
+        """a skirt that ends about the knee: its hem goes up between the thighs and under the thigh, where one sits on it; there it hung out behind the bent knee as strips and tips"""
+        g=np.maximum(sm(a,126,152),1-sm(a,3,26))*((hp>.36)&(hp<.62))*rise;return np.where(y<.80,.80-(.80-y)*(1-g*(1-(.80-.64)/np.maximum(.80-hp,.16))),y)
+    def field(P,snap=None,inn=None,ov=0,hp=0.):
         """new places, and the places on the leg itself that give the weights"""
-        sd,r,a=pol(P);a=a if snap is None else np.where(snap==1,0,np.where(snap==2,180,a));y=np.where(P[:,1]<ym[0][-1],np.interp(P[:,1],*ym)+np.minimum(P[:,1]-ym[0][0],0),P[:,1]);y=shorter(sd,a,y);d=np.maximum(r-at(R,sd,P[:,1],a,False),0)*scale;d=depth*(1-np.exp(-d/depth))+gap*sm(d,.001,.004);d=(d if inn is None else np.where(inn,d*.4-.004,d+.005))+ov
+        sd,r,a=pol(P);a=a if snap is None else np.where(snap==1,0,np.where(snap==2,180,a));y=np.where(P[:,1]<ym[0][-1],np.interp(P[:,1],*ym)+np.minimum(P[:,1]-ym[0][0],0),P[:,1]);y=shorter(sd,a,y);y=rises(sd,a,y,hp);d=np.maximum(r-at(R,sd,P[:,1],a,False),0)*scale;d=depth*(1-np.exp(-d/depth))+gap*sm(d,.001,.004);d=(d if inn is None else np.where(inn,d*.4-.004,d+.005))+ov
         b=-90+2*a;sk=skin(kind,y,b)+THICK;wn=at(W,sd,y,b%360,True);k0=np.maximum(sk,np.where(bare,0,wn+.004));g=np.clip((y-h1)/max(.84-h1,.05),0,1);w=np.clip(np.cos(np.radians(b-90))+.75,0,1.4)/1.4;w=sm(w,0,1);lz=(loose[0]*(1-g)+loose[1]*g)*w+hang*np.clip(np.cos(np.radians(b-150)),0,1)*np.sin(np.pi*np.clip(g,0,1))
         u=sm(np.cos(np.radians(b-185)),.2,.85)*(1-sm(y,.74,.86))*behind;u=np.maximum(u,held(sd,a,P[:,1]));lz=lz*(1-.85*u);d=d*(1-.5*u)   # behind the thigh and the knee it lies close: room there folds up in the bend, or hangs below the thigh
         cx,cz=axis(e,y);rr=k0+lz+d*(.25+.75*w);nx=np.maximum(cx+rr*np.sin(np.radians(b)),.001);N=np.c_[sd*nx,y,cz+rr*np.cos(np.radians(b))];B0=np.c_[sd*np.maximum(cx+sk*np.sin(np.radians(b)),.001),y,cz+sk*np.cos(np.radians(b))];t=1-sm(y,*crotch);O=np.c_[P[:,0],y,P[:,2]]
@@ -370,11 +373,13 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
         for a_,x_ in over.items():
             if n in e.named(a_):
                 for i_,m_ in x_.items():ov[e.pieces(n)[v]==i_]=m_
-        X,Bp,t,sd=field(P[v],snap[v],nin[n][v],ov)
+        pv=e.pieces(n)[v];hp=np.zeros(pv.max()+1);yv=np.where(P[v,1]<ym[0][-1],np.interp(P[v,1],*ym)+np.minimum(P[v,1]-ym[0][0],0),P[v,1])
+        for i_ in np.unique(pv):hp[i_]=np.percentile(yv[pv==i_],2)
+        hp=hp[pv];X,Bp,t,sd=field(P[v],snap[v],nin[n][v],ov,hp)
         # ornaments move as one
         lp=e.lodpieces(n);mn=np.full((lp.max()+1,3),9.);mx=-mn;np.minimum.at(mn,lp,P);np.maximum.at(mx,lp,P);sz=(mx-mn).max(1);small=np.flatnonzero((sz<rigid)&(sz>0));ix=np.full(len(P),-1);ix[v]=np.arange(len(v));Q0=P[v].copy()
         for i in small[np.isin(small,np.unique(lp[v]))]:
-            w=np.flatnonzero(lp[v]==i);c=P[v[w]].mean(0)[None];N,b,t1,s1=field(c);h=np.array([[0,0,.01]]);
+            w=np.flatnonzero(lp[v]==i);c=P[v[w]].mean(0)[None];N,b,t1,s1=field(c,hp=hp[w[:1]]);h=np.array([[0,0,.01]]);
             d0=c[0]*[1,0,1]-[0,0,zz(c[0,1])];ax=axis(e,N[:,1]);d1=N[0]*[1,0,1]-[s1[0]*ax[0][0],0,ax[1][0]];th=(np.arctan2(d1[0],d1[2])-np.arctan2(d0[0],d0[2]))*t1[0];co,si=np.cos(th),np.sin(th);o=P[v[w]]-c;X[w]=N[0]+np.c_[o[:,0]*co+o[:,2]*si,o[:,1],-o[:,0]*si+o[:,2]*co];Bp[w]=b;t[w]=t1
         q['P'][v]=X;wt=hipref.weights(e,Bp);u=1-sm(P[v,1],.90,.985);M={}
         for b,x in wt.items():M[b]=M.get(b,0)+np.asarray(x)*u
@@ -411,12 +416,56 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
                 for i_,b0_,b1_,y0_,y1_ in x_:g|=(pc[f[:,0]]==i_)&(d_>=b0_)&(d_<=b1_)&(y_>=y0_)&(y_<=y1_)
                 if g.any():e.lose(n,l,g)
     if tucked:tuck(e,skip)
+    if follows:follow(e,skip)
     for n,p in OLDP.items():e.sh[n]['P0']=p
     for a_,x_ in front.items():
         for n in e.named(a_):
             q=e.sh[n];pc=e.pieces(n)
             for i_,(h,_) in x_.items():
                 v=np.flatnonzero(pc==i_);P=q['P0'][v];T=P[:,1].max();L=P[:,1].min();s=min(1,(T-h)/(T-L));p=P.copy();k=T-.03;p[:,1]=np.where(P[:,1]>k,P[:,1],k-(k-P[:,1])*min(1,(k-h)/(k-L)));p[:,2]=P[P[:,1]>k,2].mean()+(P[:,2]-P[P[:,1]>k,2].mean())*np.where(P[:,1]>k,1,s);q['P'][v]=p;e.weigh(n,v,{'Jnt_C_Hip':np.ones(len(v))})
+def follow(e,skip,near=.03,top=1.03,low=.97,small=.15):
+    """buckles, knots, ends of a sash that lie on the laid cloth about the hip: they bend with the cloth under them (it came up through them over the raised thigh); ornaments as one"""
+    from scipy.spatial import cKDTree
+    S=[];best=[]
+    for n,k in skip.items():   # the main cloth: the piece that goes round the hip with most of it
+        if not k.any():continue
+        q=e.sh[n];f=e.faces(n,0);f=f[e.kept(n,0)&k[f].all(1)];pc=e.pieces(n)[f[:,0]];P=q['P']
+        for i in np.unique(pc):
+            g=f[pc==i];y=P[g][:,:,1].mean(1);z=g[(y>.84)&(y<1.02)]
+            if len(z):t=np.arctan2(P[z][:,:,0].mean(1),P[z][:,:,2].mean(1));best.append((len(np.unique((t*6).astype(int)))*np.linalg.norm(np.cross(P[z[:,1]]-P[z[:,0]],P[z[:,2]]-P[z[:,0]]),axis=1).sum(),n,int(i),g))
+    if not best:return
+    _,mn_,mi_,g=max(best,key=lambda t:t[0]);S=[(mn_,g)]
+    if not S:return
+    X=np.concatenate([np.einsum('ij,fjk->fik',G,e.sh[n]['P'][f]).reshape(-1,3) for n,f in S]);R=[(n,x) for n,f in S for x in f];K=cKDTree(X);c=0
+    for n,q in e.sh.items():
+        if 'hadow' in n or 'Body' in n or 'Gradation' in n:continue
+        P=q['P'];m=min(len(P),len(skip[n]));own_=skip[n][:m]&(P[:m,1]>.86)&~((n==mn_)&(e.pieces(n)[:m]==mi_));v=np.flatnonzero((~skip[n][:m]&(P[:m,1]>.70)|own_)&(P[:m,1]<top)&(e.on(n,'Hip|Skirt|Cloth|Spine1|Leg1')[:m]>.6)&(upper(e,n)[:m]<.3)&(P[:m,2]>-.08))
+        if not len(v):continue
+        lp=e.lodpieces(n);lo=np.full(lp.max()+1,9.);hi=-lo;np.minimum.at(lo,lp,P[:len(lp),1]);np.maximum.at(hi,lp,P[:len(lp),1]);sz=np.zeros(lp.max()+1)
+        for a in range(3):x0=np.full(lp.max()+1,9.);x1=-x0;np.minimum.at(x0,lp,P[:len(lp),a]);np.maximum.at(x1,lp,P[:len(lp),a]);sz=np.maximum(sz,x1-x0)
+        v=v[hi[lp[v]]<1.16];d,j=K.query(P[v],6)
+        ok=d[:,0]<near;v,d,j=v[ok],d[ok],j[ok]
+        if not len(v):continue
+        g=np.exp(-(d/(d[:,:1]+.006))**2);g/=g.sum(1,keepdims=True)
+        W={};fi=j//len(G);bc=G[j%len(G)]
+        for a in range(j.shape[1]):
+            for x in np.unique(fi[:,a]):
+                k=np.flatnonzero(fi[:,a]==x);m_,t=R[x];s=e.sh[m_]
+                for z in range(3):
+                    for u in range(s['W'].shape[1]):
+                        ww=s['W'][t[z],u]
+                        if ww>0:nm=str(s['bone'][s['I'][t[z],u]]);W.setdefault(nm,np.zeros(len(v)));W[nm][k]+=ww*bc[k,a,z]*g[k,a]
+        s_=(1-sm(P[v,1],low,top))*np.where(skip[n][v],sm(P[v,1],.86,.90),1)
+        for i in np.unique(lp[v]):   # an ornament moves as one
+            if sz[i]<small:
+                k=lp[v]==i;s_[k]=s_[k].mean()
+                for b in W:W[b][k]=W[b][k].mean()
+        M={b:x*s_ for b,x in W.items() if b in e.pal};tt=sum(M.values())/np.maximum(s_,1e-9);M={b:x/np.maximum(tt,1e-9) for b,x in M.items()}
+        for j_ in range(q['W'].shape[1]):
+            nm=q['bone'][q['I'][v,j_]].astype(str)
+            for b in np.unique(nm):M[b]=M.get(b,0)+np.where(nm==b,q['W'][v,j_],0)*(1-s_)
+        e.weigh(n,v,{b:np.broadcast_to(x,(len(v),)) for b,x in M.items() if b in e.pal});c+=len(v)
+    print(e.m,'lies on the laid cloth and moves with it:',c,'cloth',mn_[len(e.m)+1:],mi_)
 def auto(e,gone={}):
     """{shape: pieces} that hang round the legs: cloth that reaches under the hip, with the studs and buckles on it; not legwear and guards on one leg, capes, sleeves, swords and what hangs at the
     belt. gone {shape: pieces that are left out in the saddle}: second result, the same with the small parts that belong to them"""

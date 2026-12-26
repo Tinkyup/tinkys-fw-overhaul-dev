@@ -442,6 +442,13 @@ def wrapped(e,o):
     hold=ex(w.pop('leave',{}));go={full(n):[i_ for i_ in v if i_ not in hold[full(n)]] for n,v in c.get('gone',{}).items() if full(n) in e.sh}
     for n,v in ex(w.pop('gone',{})).items():
         if v:go[n]=sorted({*go.get(n,[]),*v})
+    bk_=w.pop('backs',True)
+    for n,v in [x_ for x_ in go.items() if 'Parts' not in x_[0]] if bk_ else []:   # bows, pouches and flaps behind the hip had gone because of the saddle's back; now they sit in front of it (settle.py)
+        q=e.sh[n];pc=e.pieces(n);x_=[]
+        for i_ in v:
+            k_=np.flatnonzero(pc==i_);p_=q['P0'][k_]
+            if len(k_) and p_[:,1].min()>.80 and .93<p_[:,1].max()<1.17 and p_[:,2].max()<.01 and np.ptp(p_,axis=0).max()>.07 and e.on(n,'Hip|Skirt|Spine1|Ba_0|Sk_|Bp_|Cc_|Sa_|Ds_')[k_].mean()>.6 and (bk_ is True or i_ in ex(bk_).get(n,[])):x_.append(i_)
+        if x_:go[n]=[i_ for i_ in v if i_ not in x_];hold[n]=[*hold[n],*x_];print(e.m,'behind the hip, back again',n,x_)
     sel,go,cp=wrap.auto(e,go)
     if 'sel' in w:sel=ex(w.pop('sel'))
     for n,v in ex(w.pop('plus',{})).items():sel[n]=sorted({*sel.get(n,[]),*v})
@@ -450,9 +457,13 @@ def wrapped(e,o):
     for n in e.sh:capes.setdefault(n,{}).update({i_:h_ for a_,b_ in cx.items() if n in e.named(a_) for i_,h_ in b_.items()})
     for n,v in cp.items():[capes[n].setdefault(i_,.93) for i_ in v]
     capes={n:{i_:h_ for i_,h_ in v.items() if i_ not in hold[n]} for n,v in capes.items()}
-    tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
-    stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n]] for n in e.sh}   # everything else stays whole
-    r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v})
+    f2_={n:{i_:h_ for a_,b_ in w.get('front2',{}).items() if n in e.named(a_) for i_,h_ in b_.items()} for n in e.sh};w.pop('front2',0)
+    for n,v in f2_.items():go[n]=[i_ for i_ in go.get(n,[]) if i_ not in v]
+    keepcape=ex(w.pop('cutcape',{}));fit_={n:{i_:h_ for i_,h_ in v.items() if 'Body' not in n and i_ not in keepcape[n] and i_ not in go.get(n,[])} for n,v in capes.items()};capes={n:{i_:h_ for i_,h_ in v.items() if i_ not in fit_[n]} for n,v in capes.items()}   # capes keep their hem: capeshort.py
+    for n,v in f2_.items():fit_.setdefault(n,{}).update(v)   # {piece: (height it ends at, height it is pressed together from)}: panels in front, longer than the lap
+    tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
+    stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n] or i_ in fit_.get(n,{})] for n in e.sh}   # everything else stays whole
+    r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v},short={n:v for n,v in fit_.items() if v})
     r.update({k:w.pop(k) for k in list(w) if k in('capehem','top','band','sleeves','onto','skintop','flatuv','even')});r.update({k:o[k] for k in('boots','sleeves','capehem','onto') if k in o and k not in r});r['wrap']={**w,'sel':sel}
     print(e.m,'wraps',{n[len(e.m)+1:]:v for n,v in sel.items()},'gone',{n[len(e.m)+1:]:v for n,v in go.items() if v},'capes',{n[len(e.m)+1:]:v for n,v in capes.items() if v});return r
 def build(m,out,**o):
@@ -539,6 +550,12 @@ def build(m,out,**o):
     if not own:fit(e,s)
     if o.get('tuck',True):tuck(e,min(utop_+.97,1.10))
     if 'skindown' in o:skindown(e,o['skindown'])
+    if o.get('short'):
+        import capeshort
+        for n,x_ in o['short'].items():
+            fr__=next((np.clip(e.on(n,y_[0])/np.maximum(e.on(n,y_[0])+e.on(n,y_[1]),1e-6),0,1) for a_,y_ in o.get('sleeves',{}).items() if n in e.named(a_)),None)
+            for i_,h_ in x_.items():capeshort.short(e,n,i_,*(h_ if isinstance(h_,tuple) else (h_,)),free=fr__)
+        capeshort.weights(e)
     if 'wrap' in o:wrap.wrap(e,**o['wrap'])
     if 'skintop' in o:   # the skin of the legs above this height goes: trousers lie over it
         for n in e.sh:

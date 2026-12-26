@@ -22,3 +22,4 @@ w('054y',lose={'Dress':[(1,120,270,.6,.80),(5,-90,270,0,.60)]});w('034y',lose={'
 w('002x',lose={'':[(1,-90,-20,.3,.52),(1,200,270,.3,.52)]});
 w("012",crop={"Dress":[(.195,[0])]})   # its train lies flat on the ground: torn round the leg
 w('006',onto={'Dress':([6,87,91],'Mant',.045)},gone={'Dress':[38,69]})   # the cloak came through the purple strip
+w('003',front2={'PartsA':{2:(.93,1.12)}})   # the red panel with the gold leaves, from the chest to under the belt

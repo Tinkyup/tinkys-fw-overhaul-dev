@@ -28,7 +28,7 @@ def settle(m,path,gap=.006,inner=-.05,low=.86,say=True,least=-.095):
     b=tview.rider(m,path);e=Edit(m,path);L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
     for n in names:
-        q=e.sh[n];P=q['P'];k=(e.on(n,'Hip|Leg1|Cloth|Skirt')>.5)&(upper(e,n)<.3)&(P[:,2]<.02)&(P[:,1]<1.25)&(P[:,1]>.78);K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)]
+        q=e.sh[n];P=q['P'];k=(e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle')<.3)&(upper(e,n)<.3)&(P[:,2]<.02)&(P[:,1]<1.25)&(P[:,1]>.78);z_=e.pieces(n);m_=min(len(z_),len(P));c_=np.bincount(z_[:m_]);h_=(P[:m_,2]<-.05)&(P[:m_,1]>.78)&(P[:m_,1]<1.25);r_=np.bincount(z_[:m_],k[:m_]&h_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],h_,minlength=len(c_)),1);k[:m_]=(r_>.5)[z_[:m_]]&(P[:m_,2]<.02)&(P[:m_,1]<1.25)&(P[:m_,1]>.78);K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)]
         if len(f) and 'Body' not in n:p=np.einsum('ij,fjk->fik',g,P[f]).reshape(-1,3);j,i=((p[:,1]-Y0)*SC).astype(int),((p[:,0]-X0)*SC).astype(int);u=(j>=0)&(j<NY)&(i>=0)&(i<NX);np.minimum.at(O,(j[u],i[u]),p[u,2])
     O=minimum_filter(O,(5,5));s=np.where((L>-5)&(O<L),(inner-L)/np.maximum(inner-O,1e-3),1.);s0=s.min();need=s.copy()
     s=minimum_filter(s,(3,3))
