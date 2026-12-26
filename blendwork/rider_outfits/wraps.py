@@ -65,3 +65,8 @@ also('005','but',{'Dress':[3]});also('005','leave',{'Dress':[32,34,36,38,40,43,4
 W['CD_050']['gone']={'Dress':[19]};also('050','leave',{'Dress':[3,14,21]});also('050',F,{'Dress':{(1,3,14,21):(.70,.06,.98,.05,False,(.09,.095),1.,True)}})
 also('031y','leave',{'Dress':[0]});also('054y','leave',{'Dress':[4,5,11,12,13,26]});also('024y','leave',{'Dress':[1,2]});also('035','leave',{'Dress':[1]})   # long sashes, drapes and a fur at the hip keep their length beside the leg
 also('107','leave',{'Dress':[22,24,25,*range(32,44)],'Dress_Keep':[*range(2,8)],'PartsA':[*range(9,53)],'PartsA_Keep':[1,2,6]});also('107','but',{'Dress_Keep':[1]});also('107',F,{'Dress_Keep':{(1,*range(2,8)):(.74,.06,1.0,.10)}})   # both sashes with their fringe, the feathers of the sleeves
+also('046y','leave',{'Dress':[4,5]})   # the flaps of the coat end above the saddle
+also('035','leave',{'Dress':[7]})   # the dagger
+also('028','leave',{'Dress':[9]})   # the long end of its belt
+also('093','leave',{'Dress':[8,9,25,37,48,49,77,78,79,126,127]})   # the dagger with its rings and cords, the end of the sash behind
+for m_,v_ in {'142':[9,10],'086':[20],'120':[39],'044':[49],'032':[9],'107':[1],'049':[1,4],'020':[10],'145':[13,14],'022x':[21,23],'097y':[23,24]}.items():also(m_,'hard',{'Dress':v_})   # sheaths, pouches, a book, hip plates

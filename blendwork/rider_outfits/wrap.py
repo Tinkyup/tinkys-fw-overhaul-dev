@@ -191,6 +191,33 @@ def shape(e,V,level,close):
                         np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8 if turn==0 else 1.15),P[w,1])
                     P0=q['P0'].copy();P0[v]=P;q['P0']=P0
     return old
+def notbehind(e,V,sel,old,y1=None,least=.46):
+    """a short skirt, coat or flap that ends above the knee at the side but hangs lower behind: a rider sits on that part, and laid round the leg its corners stuck out under the thigh in loose
+    strips. Behind the side it ends where the side does; its trim moves along. y1: that height, where the outfit needs another one than its own side has"""
+    ang=lambda P:(np.where(P[:,0]>=0,1,-1),np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2])));top=.84;Q_=[];T=[]
+    for n in V:
+        q=e.sh[n];pc=e.pieces(n);f=e.faces(n,0)
+        for i in sel[n]:
+            g=f[pc[f[:,0]]==i]
+            if len(g):p=points(q['P0'],g);Q_.append(np.c_[p[:,1],ang(p)[0],ang(p)[1],np.full(len(p),len(T))]);T.append((n,i))
+    if not Q_:return
+    Q_=np.concatenate(Q_);done={}
+    for s in(1,-1):
+        k=(Q_[:,1]==s)&(Q_[:,2]>55)&(Q_[:,2]<100)
+        if y1 is None:
+            L=np.full(9,9.);np.minimum.at(L,((Q_[k,2]-55)/5).astype(int).clip(0,8),Q_[k,0]);L=L[L<9]
+            if len(L)<4:continue
+            h=float(np.median(L))-.015
+        else:h=y1
+        if not least<h<.80:continue
+        for j,(n,i) in enumerate(T):
+            z=(Q_[:,3]==j)&(Q_[:,1]==s)&(Q_[:,2]>95)
+            if not z.any() or Q_[z,0].min()>h-.02:continue
+            q=e.sh[n];pc=e.pieces(n);v=np.flatnonzero((pc==i)&(q['P0'][:,1]<top));P=q['P0'][v];s1,a1=ang(P)
+            L=np.full(60,9.);b=(Q_[:,3]==j)&(Q_[:,1]==s);np.minimum.at(L,(Q_[b,2]/3).astype(int).clip(0,59),Q_[b,0]);x=np.flatnonzero(L<9);l=np.interp(a1/3-.5,x,gaussian_filter1d(L[x],1,mode='nearest'))
+            w=(s1==s)&(l<h)&(l<top-.05)&(P[:,1]<top);g=np.clip((top-h)/np.maximum(top-l,.05),.15,1.);r=sm(a1,92,112);old.setdefault(n,q['P0'].copy());P[w,1]=(top-(top-P[:,1])*(1+(g-1)*r))[w]
+            P0=q['P0'].copy();P0[v]=P;q['P0']=P0;done.setdefault('%s %d'%(n[len(e.m)+1:].split('__')[0],i),[]).append((s,round(float(Q_[z,0].min()),2),round(h,2)))
+    if done:print(e.m,'not longer behind than at the side',done)
 @njit(cache=True)
 def _depth(Q,F,H,Wd,y0,y1):
     zb=np.full((y1-y0,Wd),np.float32(-1.));id_=np.full((y1-y0,Wd),np.int32(-1))
@@ -378,7 +405,7 @@ def hung(e,skip,back,near=.05):
                     if x.any():e.lose(n,l,x)
     print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
     return ok
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -387,6 +414,7 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     V={n:v for n,v in V.items() if len(v)}
     if not V:print(mm,'nothing is laid round the legs');fronts(e,front);return
     OLDP=shape(e,V,level,close)
+    if short:notbehind(e,V,sel,OLDP,float(short) if short is not True else None)
     for n,v in V.items():
         if 'hold' in e.sh[n]:e.sh[n]['hold'][v]=False   # peplum.py keeps the faces of what it holds, also those that go here
     if crop:   # {shape: [(height, pieces)]}: what hangs lower goes, a ruffle that would not lie round a leg

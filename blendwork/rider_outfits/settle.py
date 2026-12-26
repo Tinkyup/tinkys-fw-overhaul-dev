@@ -24,6 +24,9 @@ def back(m,b,arms=ARMS):
                 A=np.linalg.inv(W[h]@I);T=T@A[:3,:3].T+A[:3,3]
                 k=(T[F][:,:,2].min(1)<-.05)&(T[F][:,:,2].min(1)>-.30)&(np.cross(T[F[:,1]]-T[F[:,0]],T[F[:,2]]-T[F[:,0]])[:,2]>0);z,_=_depth(np.c_[(T[:,0]-X0)*SC,(T[:,1]-Y0)*SC,T[:,2]+10],F[k],250,4*NX,0,NY);o=np.maximum(o,np.where(z>0,z-10,-9)[:,:NX])
     b.skin=sk;return o
+def hard(q,x):
+    """is this piece held by one joint alone"""
+    b=q['I'][x].ravel();w=q['W'][x].ravel();t=np.bincount(b.astype(int),w);return t.max()>.985*w.sum()
 def settle(m,path,gap=.006,inner=.02,low=.86,say=True,least=-.095,most=.11):
     from rideredit import Edit
     b=tview.rider(m,path);e=Edit(m,path);L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
@@ -39,12 +42,20 @@ def settle(m,path,gap=.006,inner=.02,low=.86,say=True,least=-.095,most=.11):
             for g_ in((d,) if ax==0 else(d,-d)):r=np.zeros_like(s);z=slice(max(g_,0),None) if g_>0 else slice(None,g_);w=slice(None,-g_) if g_>0 else slice(-g_,None);r[(z,) if ax==0 else(slice(None),z)]=s[(w,) if ax==0 else(slice(None),w)];t=np.maximum(t,r-d/SC*per)
         s=t
     s=gaussian_filter(s,(6,9))*np.clip((1.29-y)/.08,0,1)[:,None]
-    c=0
+    c=0;Z0={}
     for n,k in K.items():
         q=e.sh[n];P=q['P'];v=np.flatnonzero(k&(P[:,2]<inner));q['done'][:]=False
         if not len(v):continue
+        Z0[n]=P[:,2].copy()
         fy=np.clip((P[v,1]-Y0)*SC-.5,0,NY-1.001);fx=np.clip((P[v,0]-X0)*SC-.5,0,NX-1.001);j,i=fy.astype(int),fx.astype(int);a,h=fy-j,fx-i;t=(s[j,i]*(1-h)+s[j,i+1]*h)*(1-a)+(s[j+1,i]*(1-h)+s[j+1,i+1]*h)*a;t=np.where(P[v,1]<Y0,0,t);z=P[v,2]+t*np.clip((inner-P[v,2])/.10,0,1);w=np.abs(z-P[v,2])>1e-5
         P[v[w],2]=z[w];q['done'][v[w]]=True;c+=w.sum()
+        if 'Body' in n:continue
+        z_=e.pieces(n);m_=min(len(z_),len(P))   # a sheath, a pouch, a stud: hard, held by one joint, not all round the body: it moves as one and keeps its shape
+        u=v[w];u=u[u<m_]
+        for i in np.unique(z_[u]):
+            x=np.flatnonzero(z_[:m_]==i)
+            if len(x)<3 or np.ptp(P[x,0])>.17 or not hard(q,x):continue
+            P[x,2]=Z0[n][x]+(P[x,2]-Z0[n][x]).max();q['done'][x]=True
     if say:print(m,'behind the hip pressed by up to %.3f, %d vertices'%(s0,c))
     if c:e.save(path)
 if __name__=='__main__':

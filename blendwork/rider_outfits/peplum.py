@@ -439,15 +439,20 @@ def wrapped(e,o):
     """options of an outfit whose own skirt is laid round the legs (wrap.py): 'wrap' {sel: {shape: pieces} or left out, what wrap.auto finds, plus: / but: more or fewer, and wrap.wrap's own};
     nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
-    hold=ex(w.pop('leave',{}));go={full(n):[i_ for i_ in v if i_ not in hold[full(n)]] for n,v in c.get('gone',{}).items() if full(n) in e.sh}
+    hold=ex(w.pop('leave',{}))
+    for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
+        if not v:continue
+        from scipy.spatial import cKDTree
+        pc=e.pieces(n);P_=e.sh[n]['P0'];t_=cKDTree(P_[np.isin(pc,v)]);hold[n]=sorted({*hold[n],*v,*[int(i_) for i_ in np.unique(pc) if (lambda p:len(p)>3 and np.ptp(p,axis=0).max()<.2 and np.median(t_.query(p)[0])<.015)(P_[pc==i_])]});print(e.m,'hard',n,hold[n])
+    go={full(n):[i_ for i_ in v if i_ not in hold[full(n)]] for n,v in c.get('gone',{}).items() if full(n) in e.sh}
     for n,v in ex(w.pop('gone',{})).items():
         if v:go[n]=sorted({*go.get(n,[]),*v})
-    bk_=w.pop('backs',True)
+    bk_=w.pop('backs',True);own0_=ex(o['wrap'].get('gone',{}))
     for n,v in [x_ for x_ in go.items() if 'Parts' not in x_[0]] if bk_ else []:   # bows, pouches and flaps behind the hip had gone because of the saddle's back; now they sit in front of it (settle.py)
         q=e.sh[n];pc=e.pieces(n);x_=[]
         for i_ in v:
             k_=np.flatnonzero(pc==i_);p_=q['P0'][k_]
-            if len(k_) and p_[:,1].min()>.80 and .93<p_[:,1].max()<1.17 and p_[:,2].max()<.01 and np.ptp(p_,axis=0).max()>.07 and e.on(n,'Hip|Skirt|Spine1|Ba_0|Sk_|Bp_|Cc_|Sa_|Ds_')[k_].mean()>.6 and (bk_ is True or i_ in ex(bk_).get(n,[])):x_.append(i_)
+            if len(k_) and i_ not in own0_[n] and p_[:,1].min()>(.80 if np.ptp(p_,axis=0).max()>.07 else .74) and (.93 if np.ptp(p_,axis=0).max()>.07 else .77)<p_[:,1].max()<1.17 and p_[:,2].max()<.01 and e.on(n,'Hip|Skirt|Spine1|Ba_0|Sk_|Bp_|Cc_|Sa_|Ds_')[k_].mean()>.6 and (bk_ is True or i_ in ex(bk_).get(n,[])):x_.append(i_)
         if x_:go[n]=[i_ for i_ in v if i_ not in x_];hold[n]=[*hold[n],*x_];print(e.m,'behind the hip, back again',n,x_)
     hu_=w.pop('hung',True);sz_=lambda p:np.ptp(p,axis=0).max();own_=ex(o['wrap'].get('gone',{}));W_={}
     for n,v in [x_ for x_ in go.items() if 'Parts' not in x_[0]] if hu_ else []:   # ornaments and strips in front and at the sides: wrap.hung puts them on the cloth they belong to
@@ -474,7 +479,7 @@ def wrapped(e,o):
                 if j_!=i_ and j_ not in had_[n] and j_ not in go.get(n,[]) and len(x_) and sz_(x_)<.15 and x_[:,1].max()<1.10 and x_[:,1].min()<.99 and (x_[:,:2].mean(0)>a_[:2]-.01).all() and (x_[:,:2].mean(0)<b_[:2]+.01).all() and np.median(t_.query(x_)[0])<.04:g_.append(int(j_))
             fr_.setdefault(n[len(e.m)+1:],{})[tuple(g_)]=(max(.78,float(a_[1])),.05,1.02 if b_[1]>.95 else float(b_[1]),.07);sel[n]=[j_ for j_ in sel[n] if j_ not in g_];had_[n]|=set(g_);print(e.m,'an apron',n,g_,a_.round(2),b_.round(2))
             if n in W_:W_[n]=[j_ for j_ in W_[n] if j_ not in g_]
-    capes={full(n):{int(i_):h_ for i_,h_ in v.items()} for n,v in c.get('cape',{}).items() if full(n) in e.sh};cx=w.pop('capes',{})
+    capes={full(n):{int(i_):h_ for i_,h_ in v.items()} for n,v in c.get('cape',{}).items() if full(n) in e.sh and 'Body' not in n};cx=w.pop('capes',{})
     for n in e.sh:capes.setdefault(n,{}).update({i_:h_ for a_,b_ in cx.items() if n in e.named(a_) for i_,h_ in b_.items()})
     for n,v in cp.items():[capes[n].setdefault(i_,.93) for i_ in v]
     capes={n:{i_:h_ for i_,h_ in v.items() if i_ not in hold[n]} for n,v in capes.items()}
@@ -627,7 +632,7 @@ def build(m,out,**o):
             for l in range(len(e.S[n][2])):f=e.faces(n,l);e.sh[n].setdefault('one',{})[l]=np.isin(pc,x_)[f].all(1)&(np.cross(P_[f[:,1]]-P_[f[:,0]],P_[f[:,2]]-P_[f[:,0]])[:,2]<0)
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
     print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
-    if 'wrap' in o:import settle,order,shutil;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);order.order(m,out)
+    if 'wrap' in o:import settle,order,shutil,stiff;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);stiff.stiff(m,out);order.order(m,out)
     return r_
 def onto(e,n,ids,m,gap):
     """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it; both as they are by now, shortened or not"""
