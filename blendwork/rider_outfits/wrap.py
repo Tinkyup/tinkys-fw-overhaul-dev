@@ -81,7 +81,7 @@ def linings(e,HID,nin):
             if not F_:continue
             Q=np.concatenate(Q_);i1=_seen(np.c_[(Q[:,0]+180)*4,Q[:,1]*500,Q[:,2]],np.concatenate(F_),500,1440);op=(i1<0)[:, ::8];ys=np.flatnonzero((i1>=0).any(1))
             if not len(ys):continue
-            op[:ys[0]]=False;op=np.concatenate([op]*3,1);op=maximum_filter(op,(9,35))[:,180:360];c_=0   # 35 columns of 2 degrees
+            op[:ys[0]]=False;op=np.concatenate([op]*3,1);op=maximum_filter(op,(9,81))[:,180:360];c_=0   # 81 columns of 2 degrees
             for n,f,Q,me in w_:
                 h=HID.get((n,l))
                 if h is None:continue
@@ -118,12 +118,82 @@ def ears(e,skip,turns=8):
                 if not g.any():break
                 e.lose(n,l,g);c+=g.sum()
             if l==0 and c:print(e.m,'points and slivers gone',n,c)
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005):
+def _cover(b,y,f,r=.09):
+    """cloth on a flat map round a leg or the body (3 mm a point, two turns wide), and the same without what is narrower than 2*TH"""
+    H,W=334,int(2*np.pi*r/.024)*8;q=np.c_[(b%360)/360*W,y/.003,np.zeros(len(b))];x=q[f][:,:,0];far=np.ptp(x,axis=1)>W/2;C=np.zeros((H,2*W),bool)
+    for s in(0,W):
+        x=q[f][:,:,0]+s;x=np.where((far[:,None])&(x-s<W/2),x+W,x);z=np.stack([x,q[f][:,:,1],np.zeros(x.shape)],2).reshape(-1,3);C|=_seen(z,np.arange(len(z)).reshape(-1,3),H,2*W)>=0
+    C[:,:W//4]|=C[:,W:W+W//4];C[:,2*W-W//4:]|=C[:,W-W//4:W]
+    return C,W
+def _thin(b,y,f,th,r=.09,isle=.006):
+    """share of each face that lies in cloth narrower than 2*th"""
+    from scipy.ndimage import distance_transform_edt as edt,label
+    if not len(f):return np.zeros(0)
+    C,W=_cover(b,y,f,r);i=edt(C)>th/.003;O=edt(~i)<=th/.003+1
+    bb=(b%360)[f];bb=np.where((np.ptp(bb,axis=1)[:,None]>180)&(bb<180),bb+360,bb);x=np.einsum('ij,fj->fi',G,bb)/360*W;v=np.einsum('ij,fj->fi',G,y[f])/.003;x=np.where(x<W/2,x+W,x)
+    if isle:   # and what lies alone, smaller than isle (m2)
+        L,N=label(C,np.ones((3,3)));z=np.bincount(L.ravel())*9e-6;z[0]=0;O&=~((L>0)&(z[L]<isle))
+    return 1-O[v.astype(int).clip(0,C.shape[0]-1),x.astype(int).clip(0,2*W-1)].mean(1)
+def strips(e,skip,th=.014):
+    """narrow strips and scraps that the outfit did not have: what is left of a layer whose other faces went, or a last bit of a train below the hem"""
+    for l in range(4):
+        c=[0,0]
+        for sd in(1,-1):
+            F_=[];T0=[];w_=[];o_=0;B=[];Y=[];B0=[];Y0=[];A_=[]
+            for n,k in skip.items():
+                if l>=len(e.S[n][2]) or not k.any():continue
+                q=e.sh[n];P=q['P'];P0=q['P0'];s0,_,_,r,a=polar(e,P);f=e.faces(n,l);z=k[f].all(1)&(s0[f].sum(1)*sd>0);w_.append((n,np.flatnonzero(z)));F_.append(f[z]+o_);A_.append(e.kept(n,l)[z]);B.append(a);Y.append(P[:,1]);B0.append(np.degrees(np.arctan2(P0[:,0],P0[:,2])));Y0.append(P0[:,1]);o_+=len(P)
+            if not F_:continue
+            F=np.concatenate(F_);A=np.concatenate(A_);B,Y,B0,Y0=[np.concatenate(x) for x in(B,Y,B0,Y0)];pc=np.concatenate([e.pieces(n)[e.faces(n,l)[i][:,0]]+1000*j for j,(n,i) in enumerate(w_)])
+            g=np.zeros(len(F),bool)
+            for _ in range(3):
+                a=np.flatnonzero(A&~g)
+                if not len(a):break
+                h=np.zeros(len(F));h[a]=_thin(B,Y,F[a],th);h0=_thin(B0,Y0,F,th,.15);x=(h>.5)&(h0<.3)&(Y[F].max(1)<.86);c[0]+=x.sum()
+                for i in np.unique(pc[a]):
+                    j=a[pc[a]==i];o=np.flatnonzero(pc==i);h=np.zeros(len(F));h[j]=_thin(B,Y,F[j],th);h0=np.zeros(len(F));h0[o]=_thin(B0,Y0,F[o],th,.15);z=(h>.5)&(h0<.3)&(Y[F].max(1)<.86);c[1]+=(z&~x).sum();x|=z
+                if not (x&~g).any():break
+                g|=x
+            k=0
+            for n,i in w_:
+                x=np.zeros(len(e.faces(n,l)),bool);x[i]=g[k:k+len(i)];k+=len(i)
+                if x.any():e.lose(n,l,x)
+        if l==0 and sum(c):print(e.m,'narrow strips and slivers gone',*c)
+def shape(e,V,level,close):
+    """before it is laid round the legs: level {shape: {piece: y}}: a skirt that is much longer behind (or in front) ends at the height y all round, its picture and trim move along;
+    close {shape: {piece: y}}: a skirt open behind goes all round below y. Works on P0; returns what was there"""
+    old={}
+    for a_,x_ in {**level,**close}.items():
+        for n in e.named(a_):old[n]=e.sh[n]['P0'].copy()
+    ang=lambda P:(np.where(P[:,0]>=0,1,-1),np.hypot(P[:,0],P[:,2]),np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2])))
+    for a_,x_ in close.items():
+        for n in e.named(a_):
+            q=e.sh[n];pc=e.pieces(n);f=e.faces(n,0)
+            for i,y1 in x_.items():
+                v=np.flatnonzero((pc==i)&(q['P0'][:,1]<y1));p=points(q['P0'],f[pc[f[:,0]]==i]);s0,_,a=ang(p);P=q['P0'][v];s1,r1,a1=ang(P);g=1-sm(P[:,1],y1-.15,y1)
+                for s in(1,-1):
+                    A=np.full(60,-1.);k=(s0==s)&(p[:,1]<y1)
+                    if not k.any():continue
+                    np.maximum.at(A,(p[k,1]/.02).astype(int).clip(0,59),a[k]);j=np.flatnonzero(A>0);A=gaussian_filter1d(np.interp(np.arange(60),j,A[j]),1.5);w=s1==s;t=a1[w]*(1+(180/np.maximum(np.interp(P[w,1]/.02-.5,np.arange(60),A),60)-1)*g[w]);t=np.minimum(t,180);P[w,0]=s*r1[w]*np.sin(np.radians(t));P[w,2]=r1[w]*np.cos(np.radians(t))
+                P0=q['P0'].copy();P0[v]=P;q['P0']=P0
+    for a_,x_ in level.items():
+        for n in e.named(a_):
+            q=e.sh[n];pc=e.pieces(n);f=e.faces(n,0)
+            for i,y1 in x_.items():
+                y1,ids=y1 if isinstance(y1,tuple) else (y1,[i]);top=.82;v=np.flatnonzero(np.isin(pc,ids)&(q['P0'][:,1]<top));p=points(q['P0'],f[np.isin(pc[f[:,0]],ids)]);s0,_,a=ang(p);P=q['P0'][v];s1,_,a1=ang(P)
+                for s in(1,-1):
+                    L=np.full(60,9.);k=s0==s
+                    if not k.any():continue
+                    np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8),P[w,1])
+                P0=q['P0'].copy();P0[v]=P;q['P0']=P0
+    return old
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
     for n,ids in sel.items():
         q=e.sh[n];P=q['P0'];pc=e.pieces(n);V[n]=np.flatnonzero(np.isin(pc,ids)&(P[:,1]<1.0)&(e.on(n,ARM)<.1)&(upper(e,n)<.3)&(np.abs(P[:,0])<.75))
+    OLDP=shape(e,V,level,close)
     for n,v in V.items():
         if 'hold' in e.sh[n]:e.sh[n]['hold'][v]=False   # peplum.py keeps the faces of what it holds, also those that go here
     if crop:   # {shape: [(height, pieces)]}: what hangs lower goes, a ruffle that would not lie round a leg
@@ -184,17 +254,51 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
         q=e.sh[n];P=q['P0'];f=np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]);f=f[skip[n][f].all(1)];c=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]);d=np.zeros(len(P));z=c[:,0]*P[f][:,:,0].mean(1)+c[:,2]*(P[f][:,:,2].mean(1)-zz(P[f][:,:,1].mean(1)))
         for j in range(3):np.add.at(d,f[:,j],z)
         nin[n]=d<0
+        for a_,ids in nolining.items():   # the inside of a layer that lies on another one: never seen
+            if n in e.named(a_):
+                pc=e.pieces(n)
+                for l in range(len(e.S[n][2])):
+                    f=e.faces(n,l);x=nin[n][f].all(1)&np.isin(pc[f[:,0]],ids)&(P[f][:,:,1].max(1)<.88)
+                    if x.any():
+                        e.lose(n,l,x)
+                        if (n,l) in HID:HID[n,l]=HID[n,l]&~x
     y0=np.percentile(S[:,1],.3);top=legtop(e,skip);h1=hem if hem else max(y0,.34);h1=h1 if hem or y0>top-.02 else min(h1,max(top-.05,.12));ym=ymap or ((y0,.90),(h1,.90));print(mm,'wrap from %.2f to %.2f, legs to %.2f'%(y0,h1,top),{n:len(v) for n,v in V.items()})
-    def field(P,snap=None,inn=None):
+    # a skirt open at the sides: its panel behind ends on the thigh, above the bend of the knee, with its whole picture; longer, it would hang behind the calf like a strap
+    tail=[]
+    for s_ in(1,-1):
+        o=np.zeros((60,72),bool);k=sd==s_;o[i[k],(a[k]/2.5).astype(int).clip(0,71)]=True;j=[y_ for y_ in range(int(.50/.02),int(.84/.02)) if o[y_,44:].any() and (~o[y_,20:52]).sum()>=4];o_=None
+        if back and len(j)>=3 and min(j)<=27 and y0<back-.03:
+            g_=[np.flatnonzero(~o[y_,20:52])+20 for y_ in j[:4]];ao=np.median(np.concatenate(g_))*2.5+1.25;yo=(max(j)+1)*.02;lo_=np.percentile(S[(sd==s_)&(a>ao),1],.5)
+            if yo>back+.04 and lo_<back-.02:o_=(ao,yo,lo_)
+        tail.append(o_)
+    print(mm,'wrap: open at the side',tail)
+    def shorter(sd,a,y):
+        y=y.copy()
+        for s_,o_ in zip((1,-1),tail):
+            if o_:
+                ao,yo,lo_=o_;lo_=np.interp(lo_,*ym) if lo_<ym[0][-1] else lo_;k=(sd==s_)&(a>ao)&(y<yo);y[k]=yo-(yo-y[k])*min(1,(yo-back)/(yo-lo_))
+        return y
+    def held(sd,a,y):
+        """1 on such a panel: it lies on the thigh"""
+        u=np.zeros(len(a))
+        for s_,o_ in zip((1,-1),tail):
+            if o_:u=np.maximum(u,(sd==s_)*sm(a,o_[0]-8,o_[0]+4)*(1-sm(y,o_[1]-.06,o_[1]+.04)))
+        return u
+    def field(P,snap=None,inn=None,ov=0):
         """new places, and the places on the leg itself that give the weights"""
-        sd,r,a=pol(P);a=a if snap is None else np.where(snap==1,0,np.where(snap==2,180,a));y=np.where(P[:,1]<ym[0][-1],np.interp(P[:,1],*ym)+np.minimum(P[:,1]-ym[0][0],0),P[:,1]);d=np.maximum(r-at(R,sd,P[:,1],a,False),0)*scale;d=depth*(1-np.exp(-d/depth))+gap*sm(d,.001,.004);d=d if inn is None else np.where(inn,d*.4-.004,d+.005)
+        sd,r,a=pol(P);a=a if snap is None else np.where(snap==1,0,np.where(snap==2,180,a));y=np.where(P[:,1]<ym[0][-1],np.interp(P[:,1],*ym)+np.minimum(P[:,1]-ym[0][0],0),P[:,1]);y=shorter(sd,a,y);d=np.maximum(r-at(R,sd,P[:,1],a,False),0)*scale;d=depth*(1-np.exp(-d/depth))+gap*sm(d,.001,.004);d=(d if inn is None else np.where(inn,d*.4-.004,d+.005))+ov
         b=-90+2*a;sk=skin(kind,y,b)+THICK;wn=at(W,sd,y,b%360,True);k0=np.maximum(sk,np.where(bare,0,wn+.004));g=np.clip((y-h1)/max(.84-h1,.05),0,1);w=np.clip(np.cos(np.radians(b-90))+.75,0,1.4)/1.4;w=sm(w,0,1);lz=(loose[0]*(1-g)+loose[1]*g)*w+hang*np.clip(np.cos(np.radians(b-150)),0,1)*np.sin(np.pi*np.clip(g,0,1))
+        u=sm(np.cos(np.radians(b-185)),.2,.85)*(1-sm(y,.74,.86))*behind;u=np.maximum(u,held(sd,a,P[:,1]));lz=lz*(1-.85*u);d=d*(1-.5*u)   # behind the thigh and the knee it lies close: room there folds up in the bend, or hangs below the thigh
         cx,cz=axis(e,y);rr=k0+lz+d*(.25+.75*w);nx=np.maximum(cx+rr*np.sin(np.radians(b)),.001);N=np.c_[sd*nx,y,cz+rr*np.cos(np.radians(b))];B0=np.c_[sd*np.maximum(cx+sk*np.sin(np.radians(b)),.001),y,cz+sk*np.cos(np.radians(b))];t=1-sm(y,*crotch);O=np.c_[P[:,0],y,P[:,2]]
         o=O.copy();return o*(1-t[:,None])+N*t[:,None],o*(1-t[:,None])+B0*t[:,None],t,sd
     for n,v in V.items():
         q=e.sh[n];P=q['P0'];sg=np.where(P[:,0]>=0,1,-1);k=skip[n];f=np.concatenate([e.faces(n,l) for l in range(len(e.S[n][2]))]);f=f[k[f].all(1)];x_=f[np.abs(sg[f].sum(1))<3];snap=np.zeros(len(P),int);ang=pol(P)[2];z=np.unique(x_);snap[z[(ang[z]<40)&(np.abs(P[z,0])<.12)]]=1;snap[z[(ang[z]>140)&(np.abs(P[z,0])<.25)]]=2
         key=np.unique(P.round(5),axis=0,return_inverse=True)[1].ravel();m=np.zeros(key.max()+1,int);np.maximum.at(m,key,snap);snap=m[key]
-        X,Bp,t,sd=field(P[v],snap[v],nin[n][v])
+        ov=np.zeros(len(v))
+        for a_,x_ in over.items():
+            if n in e.named(a_):
+                for i_,m_ in x_.items():ov[e.pieces(n)[v]==i_]=m_
+        X,Bp,t,sd=field(P[v],snap[v],nin[n][v],ov)
         # ornaments move as one
         lp=e.lodpieces(n);mn=np.full((lp.max()+1,3),9.);mx=-mn;np.minimum.at(mn,lp,P);np.maximum.at(mx,lp,P);sz=(mx-mn).max(1);small=np.flatnonzero((sz<rigid)&(sz>0));ix=np.full(len(P),-1);ix[v]=np.arange(len(v));Q0=P[v].copy()
         for i in small[np.isin(small,np.unique(lp[v]))]:
@@ -226,6 +330,8 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
                 if not g.any():break
     holes(e,HID)
     ears(e,skip)
+    if strip:strips(e,skip);holes(e,HID);ears(e,skip)
+    for n,p in OLDP.items():e.sh[n]['P0']=p
     for a_,x_ in front.items():
         for n in e.named(a_):
             q=e.sh[n];pc=e.pieces(n)
