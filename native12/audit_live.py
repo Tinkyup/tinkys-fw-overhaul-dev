@@ -15,9 +15,14 @@ records=0
 # Obelisk's own, not the pack's: they are listed separately and must be the only files outside the manifest.
 OBELISK_OWN={'.trinity-bundled','TrinityCore/.nxp-settings.ini','TrinityCore/LICENSE','TrinityCore/README.md',
              'TrinityCore/exefs/Trinity.dll','TrinityCore/plugin.json'}
+# Followers Follow, somebody else's mod ported to 1.2.0 for the owner's PC only (CHANGES.md, 2026-12-25). Never package it.
+LOCAL_ONLY={'Followers Follow/exefs/FollowersFollow.dll','Followers Follow/exefs/FollowersFollow.sites',
+            'Followers Follow/settings.ini'}
 _found={str(p.relative_to(mods)) for p in mods.rglob('*') if p.is_file()}
-assert _found-OBELISK_OWN==manifest.keys(),(sorted(_found-OBELISK_OWN-manifest.keys())[:20],sorted(manifest.keys()-_found)[:20])
-assert not OBELISK_OWN&manifest.keys()
+_pack=_found-OBELISK_OWN-LOCAL_ONLY
+assert _pack==manifest.keys(),(sorted(_pack-manifest.keys())[:20],sorted(manifest.keys()-_found)[:20])
+assert not (OBELISK_OWN|LOCAL_ONLY)&manifest.keys()
+print('Local only, never packaged:',sorted(_found&LOCAL_ONLY))
 print("Obelisk's own files in the mods folder (not the pack's):",sorted(_found&OBELISK_OWN))
 for name,h in manifest.items():
     b=(mods/name).read_bytes()
