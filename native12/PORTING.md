@@ -130,7 +130,7 @@ Run native12/accents.py in stage.py after battle.expand. Compare mip 0 coverage 
 
 ### 2026-12-19 — Battle outfit review in Change Look
 
-The installed review-oa86xy_j passed the native audit after recompilation. Keep before-update-3o9k60ov and history/20261219T104635835154Z-BDE67CF4.zip. In Dagsion inventory on save 006, Kalla is in squad 5, Mars in 6 and Credna in 8. Use Change Look with the second row empty and cycle the third row through personal, special and class. All three special outfits and their footwear appeared. The captures in deliver195/native12/ChangeLook show the fourth row switching to Past on special. Verify that appearance setting separately after confirmation and reload. No previews were applied during this check.
+The installed review-oa86xy_j passed the native audit after recompilation. Keep history/20261219T104635835154Z-BDE67CF4.zip; before-update-3o9k60ov went to the Recycle Bin on 2026-12-26 (one backup at any time). In Dagsion inventory on save 006, Kalla is in squad 5, Mars in 6 and Credna in 8. Use Change Look with the second row empty and cycle the third row through personal, special and class. All three special outfits and their footwear appeared. The captures in deliver195/native12/ChangeLook show the fourth row switching to Past on special. Verify that appearance setting separately after confirmation and reload. No previews were applied during this check.
 
 Compare the back and side silhouettes too. Aurora carries the gown motif through the class split, Jurah reshapes the fan and Smyrnos carries his gold ornamentation into a fitted bodice. Mars and Credna still read as personal garments with added armour from the sides and back. Recheck how the belt, cloak and trim connect.
 
@@ -453,7 +453,7 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blendwor
 python3 -B native12/kalla_braids.py
 ```
 
-Checked 632 braid tip triangles across 220 poses with no chest intersections. Live motion remains to be checked in game. Installed with native12/update.py and verified all 1,768 files. Backup before-update-vbj0tldw in the stage. Remove both new HR_x07 files on rollback and restore the backed-up table and log. No IPS changes. Audit history/20261221T044704237855Z-BDE67CF4.zip. Package SHA256 fa1cbcf85b06de70105e49afd00ea6b01b758fd2ad207e9424ea333c12145103.
+Checked 632 braid tip triangles across 220 poses with no chest intersections. Live motion remains to be checked in game. Installed with native12/update.py and verified all 1,768 files. Backup before-update-vbj0tldw in the stage (moved to the Recycle Bin on 2026-12-26: one backup at any time). Remove both new HR_x07 files on rollback and restore the backed-up table and log. No IPS changes. Audit history/20261221T044704237855Z-BDE67CF4.zip. Package SHA256 fa1cbcf85b06de70105e49afd00ea6b01b758fd2ad207e9424ea333c12145103.
 
 ### Native 1.2 WIP after v2.0.6 • Mars and Credna cloth
 
