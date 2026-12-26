@@ -115,16 +115,64 @@ def dye(m,path,o):
                 else:uv=q['uv'][j] if len(c)==3 else np.array(c)   # two numbers: a place in the picture
                 e.paint(n,g,uv);q['done'][g]=True;print(m,'dyed',n,i,len(g))
     e.save(path)
+def limbs(m,path):
+    """names of the joints of capes and of hanging sleeves, with all that hangs on them: they are not part of the skirt"""
+    b=tview.rider(m,path);c=tview.Cloth(b);gs=set(tview.cape_groups(b,c));js={int(i) for i,g in zip(c.i,c.gid) if g in gs}|{i for i,n in enumerate(b.name) if any(t in n for t in('Arm','Hand','Wrist','Elbow'))}
+    for i,p in enumerate(b.par):
+        if p in js:js.add(i)
+    return np.array([b.name[i] for i in js])
+def slit(m,path,o):
+    """o dict(h=[(height, half width), ...] from the top down, but={shape: pieces}): a riding slit in the front of a skirt. Cloth nearer to the middle than the half width at its height goes, all layers along the
+    same line; the edge is cut through the faces, so it is straight, and nothing else moves. Small ornaments go or stay whole; but: pieces that stay as they are
+    (panels, trousers); beads: the links of a chain across the front stay too"""
+    if not o:return
+    from rideredit import Edit
+    e=Edit(m,path);o0=Edit(m);cape=limbs(m,path);hy,hw=(np.array(x,float) for x in zip(*sorted(o['h'])));no={n:[i for a,b in o.get('but',{}).items() if n in e.named(a) for i in b] for n in e.sh};hw=np.r_[hw,0.];hy=np.r_[hy,hy[-1]+1e-4]
+    F=lambda p:np.where((p[:,2]>.0)&(p[:,1]<hy[-1]),np.abs(p[:,0])-np.interp(p[:,1],hy,hw),1.)
+    for q in e.sh.values():q['done'][:]=False
+    for n,q in e.sh.items():
+        if 'hadow' in n or 'Body' in n:continue
+        P=q['P'].copy();pc=o0.pieces(n)
+        if len(pc)<len(P):continue
+        pc=pc[:len(P)];y0=o0.sh[n]['P0'];can=~np.isin(pc,no[n])
+        if len(cape):can&=(q['W']*np.isin(np.array(q['bone'])[q['I']],cape)).sum(1)<.3
+        f_=F(P);IN=can&(f_<0)
+        for i in np.unique(pc[IN]):   # an ornament, or a piece that only just reaches into the slit
+            v=np.flatnonzero(pc==i)
+            if np.ptp(y0[v],axis=0).max()<.10:IN[v]=IN[v].mean()>.5
+        for i in np.unique(pc[IN]):   # flaps, shorts and belts that end above the lap stay; beads: so do the links of a chain across the front
+            v=np.flatnonzero(pc==i);d_=np.ptp(y0[v],axis=0).max()
+            if d_>=.10 and y0[v,1].min()>.62 or d_<.10 and o.get('beads') and y0[v,1].min()>.62:IN[v]=False
+        if not IN.any():continue
+        small=np.zeros(pc.max()+1,bool);a_=np.full((pc.max()+1,3),9.);b_=-a_;np.minimum.at(a_,pc,y0);np.maximum.at(b_,pc,y0);small=(b_-a_).max(1)<.10
+        uv0=q['uv'].copy();q['uv']=q['uv'].copy();g=np.unique(P.round(5),axis=0,return_inverse=True)[1].ravel();T={};k_=0
+        for l in range(len(e.S[n][2])):
+            f=e.faces(n,l);z=IN[f];e.lose(n,l,z.all(1)|z.any(1)&small[pc[f[:,0]]]);c=f[z.any(1)&~z.all(1)&~small[pc[f[:,0]]]];k_+=int(z.all(1).sum())
+            for i in range(3):
+                for j in range(3):
+                    if i!=j:
+                        for a,b in c[IN[c[:,i]]&~IN[c[:,j]]][:,[i,j]]:T.setdefault(int(a),set()).add(int(b))
+        where={}
+        for a,bs in T.items():
+            for b in bs:
+                lo,hi=0.,1.
+                for _ in range(18):
+                    t=(lo+hi)/2
+                    if F((P[a]+(P[b]-P[a])*t)[None])[0]<0:lo=t
+                    else:hi=t
+                p=P[a]+(P[b]-P[a])*hi;d=float(np.linalg.norm(p-P[a]));x=where.setdefault(int(g[a]),[]);x.append((d,tuple(p)))
+        for a,bs in T.items():
+            to=np.array(min(where[int(g[a])])[1]);b=min(bs,key=lambda b:np.linalg.norm(np.cross(P[b]-P[a],to-P[a]))/max(np.linalg.norm(P[b]-P[a]),1e-6));t=float(np.clip((to-P[a])@(P[b]-P[a])/max(((P[b]-P[a])**2).sum(),1e-9),0,1))
+            q['P'][a]=to;q['uv'][a]=uv0[a]*(1-t)+uv0[b]*t;M=np.zeros(len(q['bone']));np.add.at(M,q['I'][a],q['W'][a]*(1-t));np.add.at(M,q['I'][b],q['W'][b]*t);o_=np.argsort(-M)[:q['W'].shape[1]];w=M[o_]/M[o_].sum();q['W'][a]=w;q['I'][a]=np.where(w>0,o_,0);q['done'][a]=True
+        q['uvs']=np.array(sorted(T),int);print(m,'slit',n,k_,'faces gone,',len(T),'points on its edge')
+    e.save(path)
 def narrow(m,path,o):
     """o (height, radius, share[, shapes]): below that height, what stands further than the radius from the middle of its own leg comes in to that share of the rest. The length, the folds and the hem stay,
     small ornaments move whole: a flared train that went through an ostrich's wings"""
     if not o:return
     from rideredit import Edit
     top,R,f,*w=o;e=Edit(m,path);o0=Edit(m);ax={s:np.array([s*.10,.0]) for s in(1,-1)}   # the middle of each leg as the model stands
-    b=tview.rider(m,path);c=tview.Cloth(b);gs=set(tview.cape_groups(b,c));js={int(i) for i,g in zip(c.i,c.gid) if g in gs}|{i for i,n in enumerate(b.name) if any(t in n for t in('Arm','Hand','Wrist','Elbow'))}   # capes and hanging sleeves are not part of the skirt: they keep their shape
-    for i,p in enumerate(b.par):
-        if p in js:js.add(i)
-    cape=np.array([b.name[i] for i in js])
+    cape=limbs(m,path)   # they keep their shape
     for q in e.sh.values():q['done'][:]=False
     for n in(e.sh if not w else [x for a in w[0] for x in e.named(a)]):
         if 'hadow' in n or 'Body' in n:continue
@@ -141,7 +189,7 @@ def narrow(m,path,o):
 def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
     from rideredit import Edit
     from peplum import WRAPS as WR
-    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}));narrow(m,path,WR.get(m,{}).get('narrow'))
+    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}));slit(m,path,WR.get(m,{}).get('slit'));narrow(m,path,WR.get(m,{}).get('narrow'))
     if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
     still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}

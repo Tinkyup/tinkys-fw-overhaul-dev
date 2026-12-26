@@ -281,19 +281,28 @@ W['CD_049']['asis']['h']=[(0,.76),(12,.64),(34,.38),(70,.34),(100,.37),(140,.76)
 short('x07',[(0,0),(180,0)],relax=0,top=[(0,.92),(180,.95)],trim=.2,keep=('noapron',));W['CD_x07'].update(lose={'Dress':[(0,98,262,0,.92)]},gone={'Dress':[23,24]},narrow=(.88,.14,.35))   # its skirt of petals as it is, falling closer to the legs, without the half behind the hip and the bow's long ends that lay in the saddle
 
 W['CD_102'].pop('panel')   # the white cloth between the legs as it is: the piece cut out of it was ragged beside the sash
-# Two versions (owner, 2026-12-26: "THE LOWER BODY SHOULD MATCH THE UPPER BODY IN DESIGN AND QUALITY"). gown(): the outfit's own skirt, robe or coat at its full length, only opened over the pommel and
-# behind the hip and drawn in a little (narrow); nothing is squeezed. The ostrich's wings lie along the rider's legs and a gown would always go through them: for its classes the version above stays (NEAR,
-# built with RIDER=near; native12/rider_outfits.py gives it to them). whole: also the ornaments that the shorter versions had left out
+# Two versions (owner, 2026-12-26: "THE LOWER BODY SHOULD MATCH THE UPPER BODY IN DESIGN AND QUALITY"). gown(): the outfit's own skirt, robe or coat at its full length with all its ornaments. Nothing of it
+# is pressed together: it only gets a straight riding slit in front (settle.slit), for the pommel and the mount's neck, and falls a little closer to the leg (narrow). tab: the narrow panel down the middle
+# with what is sewn on it, it stays in one piece. The ostrich's wings lie along the rider's legs and a gown would always go through them: for its classes the version above stays (NEAR, built with
+# RIDER=near; native12/rider_outfits.py gives it to them). whole: without the settings of the shorter version
 import copy as copy_,os
 NEAR={}
-def gown(m,r=.18,f=.7,whole=False,keep=()):
+def gown(m,r=.18,f=.7,whole=True,keep=(),tab={},panel=None,but={},h=((.90,.02),(.80,.05),(.2,.10)),beads=False):
+    """tab {shape: {pieces: (height it ends at, belt, how far it leans out)}}: a panel of its own down the front goes up as it is until it ends above the saddle's horn (wrap.slides). panel (height, belt, out, half
+    width): the same for one that is part of the skirt (wrap.panels), the slit begins under its hem"""
     d=W.setdefault('CD_'+m,{});NEAR['CD_'+m]=copy_.deepcopy(d)
     if whole:d.clear()
-    short(m,[(0,.72),(18,.45),(40,0),(105,0),(140,.78),(160,.83),(180,.83)],relax=0,top=[(0,.92),(60,.88),(110,.88),(140,.95),(180,.95)],trim=.05,keep=('noapron',*keep));d['narrow']=(.88,r,f)
-for m_ in '005 005x 006 020 020y 026y 028y 030 031 032 033y 091 103 106 106x 108 129 142 145 164 309b 093 010 104 x06 010x'.split():gown(m_)
-for m_ in '037 050 050y 052y 091y'.split():gown(m_,whole=True)
-W['CD_037']['gone']={'Dress':[20,154,156,177,179,158,159,160,161,164,166,167,169,170,171,172,173,174,175]}   # the ruffle over the mount's neck and behind the saddle: its stiff tabs stood out of the wyvern
-gown('024y',.14,.35,keep=('cut','slide','front','panel'));gown('025y',keep=('cut','slide','front','panel'))   # the shorter front panel: the long one went through the pegasus' neck and the elephant's harness
-for m_ in '048y x04'.split():gown(m_)
+    short(m,[(0,0),(180,0)],relax=0,keep=('noapron',*keep));d['narrow']=(.88,r,f);but={k:[*v] for k,v in but.items()}
+    if tab:d['slide']=tab;[but.setdefault(s_,[]).extend(i_) for s_,x_ in tab.items() for i_ in x_]
+    if panel:h_,top_,o_,w_=panel;d['panel']={'Dress':{(0,) if m!='005x' else (1,):('slide',h_,top_,o_,w_)}};h=((h_,0),(h_-.002,w_+.01),(.2,.11))
+    d['slit']=dict(h=[*h],but=but,beads=beads)
+T_=(.74,1.0,.03);TAB={'020':{'Base':{tuple(range(65)):T_}},'020y':{'Keep':{tuple(range(2,67)):T_}},'026y':{'Dress':{(4,):(.74,.95,.03)}},'030':{'Dress':{(19,84):(.76,1.0,.03)}},'106x':{'Dress':{(76,77):T_}},'052y':{'Dress':{(12,):T_}},
+ '050':{'Dress':{(3,21):(.74,.92,.03)}},'037':{'Dress':{(4,):T_,(5,22,23,25,26,30,33,35,37,40,47,51,53,56,57,58,131,132,133,134,135,165,168,188,191,192,195,198,199,201,202):(.80,1.0,.045)}},'025y':{'Dress':{(1,):T_}},
+ '005':{'Dress':{(3,):(.74,.98,.03)}},'129':{'Dress':{(12,):T_}},'091y':{'Dress':{(13,):T_}}}
+PAN={'048y':(.74,.97,.03,.06),'145':(.74,.97,.03,.09),'005x':(.74,.97,.03,.06)};BUT={'025y':{'Dress':[13]},'005x':{'Dress':[0]},'309b':{'Dress':[0]},'026y':{'Dress':[15,16,55,56,76,113,114,115]},'031':{'Dress':[1]}}
+SLIT={'104':((.90,.04),(.80,.09),(.2,.10)),'093':((.90,.03),(.80,.08),(.2,.12))}
+for m_ in '005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 037 048y 050 050y 052y 091 091y 093 103 104 106 106x 108 129 142 145 164 309b 010 010x x06'.split():
+    gown(m_,tab=TAB.get(m_,{}),panel=PAN.get(m_),but=BUT.get(m_,{}),beads=m_[:3]=='010',**({'h':SLIT[m_]} if m_ in SLIT else {}))
+gown('x04',whole=False);gown('024y',.14,.35,whole=False,keep=('cut','slide','front','panel'),but={'Dress':[0,10,11],'Keep':[0]})
 NEAR['CD_x07']={'still': {'Dress': [*range(2,23),*range(26,33),*range(36,147)]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'hem': 0.2, 'lose': {'Dress': [(0, 105, 270, 0, 0.36), (0, -90, -20, 0, 0.36)]}}   # its petals round each leg
 if os.environ.get('RIDER')=='near':W.update(NEAR)
