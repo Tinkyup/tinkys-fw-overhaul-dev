@@ -57,7 +57,8 @@ def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
                 r=np.random.default_rng(1);A_=np.linalg.norm(np.cross(P[k[:,1]]-P[k[:,0]],P[k[:,2]]-P[k[:,0]]),axis=1)/2;t=np.clip(np.ceil(A_/.003**2),1,400).astype(int);z=np.repeat(np.arange(len(k)),t);uu=r.random((len(z),2));y=uu.sum(1)>1;uu[y]=1-uu[y];q=Q[k[z]];q=q[:,0]+(q[:,1]-q[:,0])*uu[:,:1]+(q[:,2]-q[:,0])*uu[:,1:];N1=nrm(Q,k)[z]
                 o,b1=layers(q[s],None,N1[s],w[s],*S1,.03);off=np.where(np.isfinite(o),-o,np.where(np.isfinite(b1),-b1,np.nan));off=off[np.isfinite(off)]
                 if len(off)<5:continue
-                need=min(b0,.004)-np.percentile(off,15)
+                o,b1=layers(p[s],None,N0[s],w[s],*S0,.03);was=np.where(np.isfinite(o),-o,np.where(np.isfinite(b1),-b1,np.nan));was=was[np.isfinite(was)]   # by the same measure: beads touch each other, and links go through each other
+                need=min(b0,.004,np.percentile(was,15) if len(was)>4 else 9)-np.percentile(off,15)
                 if need>.0005:
                     e_=N1[s].mean(0);e_/=max(np.linalg.norm(e_),1e-9);dv=e_*min(need,.03);move[x]=dv;kk=np.unique(k);Q[kk]+=dv;E.sh[n]['P'][kk]=Q[kk];E.sh[n]['done'][kk]=True;c+=1
         bd=[]   # the skin under cloth: goes like it, covers nothing
@@ -69,16 +70,18 @@ def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
         for n,i,f,d in D+bd:   # 2
             if n in skip:continue
             P,Q=A.sh[n]['P0'],E.sh[n]['P0'];N0,N1=nrm(P,f),nrm(Q,f);kp=E.kept(n,l)[i]
-            ok=np.ones(len(f),bool);C=np.full((len(g3),len(f)),-1);up=~ok   # up: comes through somewhere
+            ok=np.ones(len(f),bool);C=np.full((len(g3),len(f)),-1);O=np.full((len(g3),len(f)),np.nan);up=~ok   # up: comes through somewhere
             for a in range(len(g3)):
                 v=np.flatnonzero(ok&kp)
                 if not len(v):break
-                p=np.einsum('j,fjk->fk',g3[a],P[f[v]]);o,C[a,v]=layers(p,None,N0[v],d[v],*S0,reach,who=True);ok[v]&=np.isfinite(o)
+                p=np.einsum('j,fjk->fk',g3[a],P[f[v]]);o,C[a,v]=layers(p,None,N0[v],d[v],*S0,reach,who=True);O[a,v]=o;ok[v]&=np.isfinite(o)
             for a in range(len(g3)):
                 v=np.flatnonzero(ok&kp)
                 if not len(v):break
-                p=np.einsum('j,fjk->fk',g3[a],Q[f[v]]);o,b=layers(p,C[a,v],N1[v],d[v],*S1,reach);ok[v]&=np.isfinite(o)|(b>-.012);up[v]|=~np.isfinite(o)|(o<.0015)
+                p=np.einsum('j,fjk->fk',g3[a],Q[f[v]]);o,b=layers(p,C[a,v],N1[v],d[v],*S1,reach);ok[v]&=np.isfinite(o)|(b>-.012);up[v]|=~np.isfinite(o)|(o<.0015)&(np.abs(o-O[a,v])>.0007)   # as close to it as on the normal outfit: nothing to do
             ok&=kp&up
+            for t in np.unique(d[ok]):   # a tassel or a bead half under something: whole
+                if size.get(t,9)<=.13 and (ok&(d==t)).sum()<.8*(kp&(d==t)).sum():ok[d==t]=False
             if ok.any():
                 x=np.zeros(len(A.faces(n,l)),bool);x[i[ok]]=True;E.lose(n,l,x);h+=int(ok.sum())
                 if l==0 and say:print(m,'under other cloth, gone',n[len(m)+1:],{back[t][1]:'%d of %d'%((d[ok]==t).sum(),(d==t).sum()) for t in np.unique(d[ok])})

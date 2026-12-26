@@ -4,6 +4,7 @@ A point keeps its direction round the body (0 in front, 180 behind) as one round
 type with what the outfit wears there, plus the room the skirt has, plus what this layer lay outside the innermost one. Weights: hipref, the bending of the game's own mounted outfits."""
 import numpy as np
 from scipy.ndimage import gaussian_filter,gaussian_filter1d
+from scipy.spatial import cKDTree
 import hipref
 from legfit import skin,polar,axis,B,THICK
 ARM='Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle'
@@ -191,6 +192,46 @@ def shape(e,V,level,close):
                         np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8 if turn==0 else 1.15),P[w,1])
                     P0=q['P0'].copy();P0[v]=P;q['P0']=P0
     return old
+def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},rise={},flat=False,deep=False,out={}):
+    """a skirt that stays as it is, ids {shape: pieces}: only the middle of its front, where the pommel came through, rises to the height h in an arch that runs out over the thighs. The hem and
+    its trim keep their width, the cloth above gives way; all layers move by the same way, so none comes through another. Small things on it (what is not in cloth {shape: pieces}) keep their
+    shape: those that end above that height stay where they are, a lower one goes up as one (rise: these always do). lift {shape: pieces}: an apron of few points over
+    cloth of many comes forward a little where the front rises, since its faces can't follow the arch as closely. flat: a panel that rises
+    as a whole and keeps the line of its hem. deep: the cloth takes the depth it had at its new height. out {shape: {piece: how much}}: a tassel comes forward"""
+    for a,b in out.items():
+        for n in e.named(a):
+            for i,z in b.items():v=np.flatnonzero(e.pieces(n)==i);e.sh[n]['P'][v,2]+=z;e.sh[n]['done'][v]=True
+    X=[];V={};n_=0;part=lambda x,n:[i_ for a,b in x.items() if n in e.named(a) for i_ in b]
+    for n,i in ids.items():
+        q=e.sh[n];f=e.faces(n,0);f=f[np.isin(e.pieces(n)[f[:,0]],i)]
+        if len(f) and (cloth is None or n in cloth):X.append(points(q['P0'],f[np.isin(e.pieces(n)[f[:,0]],i if cloth is None else cloth[n])]))
+    if not X:return
+    p=np.concatenate(X);p=p[(p[:,2]>0)&(np.abs(p[:,0])<.24)&(p[:,1]<top)];w=.02;L=np.full(12,9.)
+    if not len(p):return
+    np.minimum.at(L,(np.abs(p[:,0])/w).astype(int).clip(0,11),p[:,1]);j=np.flatnonzero(L<9);L=gaussian_filter1d(np.interp(np.arange(12),j,L[j]),1,mode='nearest');L=L*0+L.min() if flat else L
+    for n,i in ids.items():
+        q=e.sh[n];P=q['P0'];v=np.flatnonzero(np.isin(e.pieces(n)[:len(P)],i)&(P[:,1]<top)&(P[:,2]>-.02)&(np.abs(P[:,0])<outer))
+        if not len(v):continue
+        x=np.abs(P[v,0]);y=P[v,1];l=np.interp(x/w-.5,np.arange(12),L);g=(1-sm(x,inner,outer))*sm(P[v,2],-.02,.04);up=np.maximum(h-l,0)*g;t=np.minimum(trim,(top-l)*.4);u=np.clip((y-l-t)/np.maximum(top-l-t,.02),0,1)
+        d=up*(1-u)
+        pc=e.pieces(n)[v]
+        for j_ in np.unique(pc) if cloth is not None else []:
+            k=pc==j_
+            if j_ in cloth.get(n,[]) or np.ptp(P[e.pieces(n)[:len(P)]==j_],axis=0).max()>.16:continue
+            d[k]=0 if y[k].min()>h-.03 and j_ not in part(rise,n) else d[k].mean()
+        z=np.isin(pc,part(lift,n));q['P'][v[z],2]+=.016*np.minimum(d[z]/.05,1)*(1-sm(y[z]+d[z],.86,.93))
+        if flat or deep:   # as deep as the cloth was at its new height, and it swings like the cloth there; a small thing as one
+            c=np.isin(pc,cloth.get(n,[])) if cloth is not None and not flat else np.ones(len(v),bool);S=v[c] if c.any() else v;k_=min(6,len(S));T=cKDTree(P[S][:,:2]);M=np.zeros((len(v),len(q['bone'])));Z=[]
+            for a in(y,y+d):
+                t,o=T.query(np.c_[P[v,0],a],k=k_);t=1/np.maximum(t.reshape(len(v),k_),4e-3)**2;t/=t.sum(1,keepdims=True);o=o.reshape(len(v),k_);Z.append((P[S[o],2]*t).sum(1))
+            for r in range(k_):np.add.at(M,(np.arange(len(v))[:,None],q['I'][S[o[:,r]]]),q['W'][S[o[:,r]]]*t[:,[r]])
+            dz=Z[1]-Z[0];b=d>1e-3
+            for j_ in np.unique(pc[~c]):
+                k=pc==j_
+                if np.ptp(P[e.pieces(n)[:len(P)]==j_],axis=0).max()<=.16:dz[k]=dz[k].mean();M[k]=M[k].mean(0)
+            q['P'][v,2]+=dz;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);t=t/t.sum(1,keepdims=True);W=np.zeros((len(v),len(q['bone'])));np.add.at(W,(np.arange(len(v))[:,None],q['I'][v]),q['W'][v]);m_=np.zeros_like(W);np.put_along_axis(m_,o,t,1);b=np.minimum(d/.04,1)[:,None];M=W*(1-b)+m_*b;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);q['W'][v]=t/t.sum(1,keepdims=True);q['I'][v]=np.where(t>0,o,0)
+        z=d>1e-4;q['P'][v[z],1]+=d[z];q['done'][v[z]]=True;n_+=z.sum()
+    print(e.m,'front rises in an arch to',h,'from',round(float(L[:4].min()),2),n_,'points')
 def notbehind(e,V,sel,old,y1=None,least=.46):
     """a short skirt, coat or flap that ends above the knee at the side but hangs lower behind: a rider sits on that part, and laid round the leg its corners stuck out under the thigh in loose
     strips. Behind the side it ends where the side does; its trim moves along. y1: that height, where the outfit needs another one than its own side has"""
@@ -405,13 +446,14 @@ def hung(e,skip,back,near=.05):
                     if x.any():e.lose(n,l,x)
     print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
     return ok
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
     for n,ids in sel.items():
         q=e.sh[n];P=q['P0'];pc=e.pieces(n);V[n]=np.flatnonzero(np.isin(pc,ids)&(P[:,1]<1.0)&(e.on(n,ARM)<.1)&(upper(e,n)<.3)&(np.abs(P[:,0])<.75))
     V={n:v for n,v in V.items() if len(v)}
+    for a_ in arch if isinstance(arch,list) else [arch] if arch else []:arched(e,**a_)
     if not V:print(mm,'nothing is laid round the legs');fronts(e,front);return
     OLDP=shape(e,V,level,close)
     if short:notbehind(e,V,sel,OLDP,float(short) if short is not True else None)

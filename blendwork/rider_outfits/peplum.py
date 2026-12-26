@@ -500,6 +500,27 @@ def wrapped(e,o):
         print(e.m,'cape stays whole',{n[len(e.m)+1:]:v for n,v in c_.items() if v})
     for n,v in f2_.items():fit_.setdefault(n,{}).update(v)   # {piece: (height it ends at, height it is pressed together from)}: panels in front, longer than the lap
     tail={full(n):[int(i_) for i_ in v] for n,v in c.get('tail',{}).items()};tk_=ex(w.pop('cuttail',{}));[hold[n].extend(i_ for i_ in v if i_ not in tk_[n]) for n,v in tail.items() if n in hold]   # sleeves, ribbons and half capes keep their length too, unless cuttail names them
+    as_=w.pop('asis',{} if os.environ.get('ASIS') else False);as_=dict(as_) if as_ else as_
+    if as_ is not False:   # a short skirt that ends above the saddle and spreads with the thighs already: as it is; what is behind the hip sits in front of the saddle's back (settle.py), and in front it makes room for the pommel (wrap.arched)
+        for n in go:   # what went because it hung in the way of a skirt laid round the legs is back, but for the weapons at the hip
+            if 'Parts' not in n:b_=[i_ for i_ in go[n] if i_ not in own0_.get(n,[])];go[n]=[i_ for i_ in go[n] if i_ not in b_];hold[n].extend(b_);b_ and print(e.m,'nothing in the way, back again',n,b_)
+        from scipy.spatial import cKDTree
+        ids_={n:[int(i_) for i_ in v] for n,v in sel.items() if v}
+        for n,v in W_.items():ids_.setdefault(n,[]).extend(v)
+        cl_={n:sorted(set(v)) for n,v in ids_.items()}
+        for n,v in ids_.items():
+            pc=e.pieces(n);P_=e.sh[n]['P0'];t_=cKDTree(P_[np.isin(pc,v)[:len(P_)]]);ids_[n]=sorted({*v,*[int(i_) for i_ in np.unique(pc) if i_ not in go.get(n,[]) and (lambda p:len(p)>3 and np.ptp(p,axis=0).max()<.5 and p[:,1].max()<1.05 and p[:,1].min()>.45 and np.median(t_.query(p)[0])<.03)(P_[np.flatnonzero(pc==i_)]) and e.on(n,'Leg1$|Leg2|Knee')[np.flatnonzero(pc==i_)].mean()<.5]})
+        [hold[n].extend(v) for n,v in sel.items()]
+        if (as_ or {}).get('front'):   # its panel in the middle is shortened on its own (wrap.fronts), the rest rises
+            for a_,b_ in w.get('front',{}).items():
+                fr_={int(i_) for t_ in b_ for i_ in (t_ if isinstance(t_,tuple) else (t_,))}
+                for n in e.named(a_):ids_[n]=[i_ for i_ in ids_.get(n,[]) if i_ not in fr_];cl_[n]=[i_ for i_ in cl_.get(n,[]) if i_ not in fr_]
+        else:w['front']={}
+        for a_,b_ in (as_ or {}).get('lift',{}).items():[ids_.setdefault(n,[]).extend(b_) for n in e.named(a_)]
+        if as_ is not None and as_.pop('arch',True):
+            w['arch']=[]
+            for x_ in [as_,*as_.pop('more',[])]:   # only: just these rise
+                x_=dict(x_);o_={n:v for n,v in ex(x_.pop('only',{})).items() if v};x_.pop('front',0);w['arch'].append(dict(ids=o_ or ids_,cloth=o_ or cl_,**x_))
     sel={n:[i_ for i_ in v if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in fit_.get(n,{}) and i_ not in hold[n]] for n,v in sel.items()};sel={n:v for n,v in sel.items() if v}
     stay={n:[int(i_) for i_ in np.unique(e.pieces(n)) if i_ not in go.get(n,[]) and i_ not in capes.get(n,{}) and i_ not in tail.get(n,[]) or i_ in sel.get(n,[]) or i_ in hold[n] or i_ in fit_.get(n,{})] for n in e.sh}   # everything else stays whole
     r=dict(H=.79,whole=.2,front=.05,own=True,nohips=True,free=stay,stay=stay,tuck=False,chain=False,gone={n:v for n,v in go.items() if v},capes={n:v for n,v in capes.items() if v},short={n:v for n,v in fit_.items() if v})

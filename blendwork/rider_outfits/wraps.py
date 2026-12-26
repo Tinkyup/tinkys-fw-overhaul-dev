@@ -70,3 +70,16 @@ also('035','leave',{'Dress':[7]})   # the dagger
 also('028','leave',{'Dress':[9]})   # the long end of its belt
 also('093','leave',{'Dress':[8,9,25,37,48,49,77,78,79,126,127]})   # the dagger with its rings and cords, the end of the sash behind
 for m_,v_ in {'142':[9,10],'086':[20],'120':[39],'044':[49],'032':[9],'107':[1],'049':[1,4],'020':[10],'145':[13,14],'022x':[21,23],'097y':[23,24]}.items():also(m_,'hard',{'Dress':v_})   # sheaths, pouches, a book, hip plates
+also('086','leave',{'Dress':[9]});also('133','leave',{'Dress':[9,10]})   # the sash and the gold drapes at the hip end above the saddle
+w('120',short=.62);w('142',short=.52)   # the long tail of the coat, the flap behind: up to the thigh
+also('145',F,{'Dress':{(0,21,23,28,29):(.72,.06,1.0,.06,False,(.088,.092),1.,True)}})
+also('089','leave',{'Dress':[0,7,15,18,19,80,114,139,143,145,146,147,152]});also('044','leave',{'Dress':[0,2,4,5,14,22]})   # end above the saddle's side and turn with the thighs already: as they are
+# short skirts that end above the saddle and spread with the thighs already: they stay as designed; the back sits in front of the saddle's back and the front rises over the pommel
+for m_ in '025 035 041 047 051 115'.split():w(m_,asis={})
+w('046',asis=dict(lift={'Dress':[24,27]}));w('136',asis=dict(top=.86,trim=.03))
+for m_ in '033 044 086 046y 028 047y'.split():w(m_,asis={})
+w('097y',asis=dict(top=.93))
+for m_ in '054y 089 133 044y 053y 022x 043'.split():w(m_,asis=None)   # nothing in the middle in front
+for m_ in '143 090y'.split():w(m_,asis=dict(front=True))
+w('090y',asis=dict(front=True,out={'Dress':{62:.02,63:.02}}));w('018',asis=dict(only={'Dress':[20]},h=.75,inner=.12,outer=.2,top=.95,flat=True));w('095',asis=dict(only={'Dress':[0]},top=.95,deep=True,more=[dict(only={'Dress':[17]},h=.77,inner=.2,outer=.3,top=.95,trim=.1,flat=True)]))
+w('042',asis=dict(top=.88,trim=0))
