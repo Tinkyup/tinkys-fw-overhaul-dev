@@ -1,6 +1,6 @@
 """A sash, a tabard or a row of tabs down the front, shortened without squeezing it (owner, 2026-12-26: "THEY ALL LOOK SUPER ROUGH AROUND THE EDGES"). Its lower end with hem, fringe and picture slides
 up as it is until it ends at the height h; what would come out above the belt goes. It lies on one smooth sheet in front of the skirt, so it cannot crumple, and moves with the skirt beside it.
-wraps.py: d['sash']={shape: {(pieces): (h, top of the visible part[, gap])}}"""
+wraps.py: d['sash']={shape: {(pieces): (h, top of the visible part[, gap, or 'own': as the panel's own upper part lay, or 'press': the same, but pressed together from below instead of slid, for plain cloth that is one with the sides[, how far its upper end goes in behind the belt]])}}"""
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
@@ -40,7 +40,7 @@ def sash(m,path,o,say=True):
         for n in e.named(a):
             q=e.sh[n];pc=o0.pieces(n);O=o0.sh[n]['P0'];uv0=o0.sh[n]['uv'];L=min(len(pc),len(O));pc=pc[:L];O=O[:L]
             for ids,(h,top,*r) in x.items():
-                gap=r[0] if r else .016;v=np.flatnonzero(np.isin(pc,ids)&(O[:,2]>-.02))
+                gap,tk=(*r,None)[:2] if r else (.016,None);press=gap=='press';own=press or gap=='own';gap=0. if own else gap;v=np.flatnonzero(np.isin(pc,ids)&(O[:,2]>-.02))
                 if not len(v):print(m,'sash: nothing there',n,ids);continue
                 size={i:np.ptp(O[pc==i],axis=0).max() for i in ids};inn=np.zeros(L,bool);inn[v]=True;fix=np.zeros(L,bool)   # fix: what goes on above the belt stays as it was
                 for l in range(len(e.S[n][2])):
@@ -54,8 +54,10 @@ def sash(m,path,o,say=True):
                 for i in range(len(YY)-2,-1,-1):
                     if YY[i]<top:A[i]=max(A[i],A[i+1]-.002)   # it does not swing back under itself
                 A=np.maximum(gaussian_filter1d(A,3),np.where(YY>top-.05,-9,A-.004));S1=(A,S0[1])
+                if own:S1=S0   # it lies as the upper part of the panel itself lay, with its weights
+                if tk:S1=(S1[0]-tk*np.clip((YY-top+.06)/.05,0,1),S1[1])   # its end goes in behind the belt
                 Q=O.copy();U=uv0.copy();mv=hang.copy()
-                y=O[:,1];y1=y+D;t=np.clip((y1-(top-.10))/.10,0,1);sc=np.minimum(np.interp(np.minimum(y1,top),YY,hw)/np.maximum(np.interp(y,YY,hw),1e-3),1.);xs=O[:,0]*(1-t+t*np.maximum(sc,.5));z1=at(S1,xs,np.minimum(y1,top+.01))+(O[:,2]-at(S0,O[:,0],y))
+                y=O[:,1];y1=h+(y-lo)*(top-h)/(top-lo) if press else y+D;t=np.clip((y1-(top-.10))/.10,0,1);sc=np.minimum(np.interp(np.minimum(y1,top),YY,hw)/np.maximum(np.interp(y,YY,hw),1e-3),1.);xs=O[:,0]*(1-t+t*np.maximum(sc,.5));xs=O[:,0] if press else xs;z1=at(S1,xs,np.minimum(y1,top+.01))+(O[:,2]-at(S0,O[:,0],y))
                 Q[mv]=np.c_[xs,y1,z1][mv]
                 for i in ids:   # ornaments keep their shape
                     if size[i]>=.10:continue
@@ -73,7 +75,7 @@ def sash(m,path,o,say=True):
                         for j in range(3):
                             if i!=j:
                                 for a_,b_ in f_[cr][gone[f_[cr][:,i]]&~gone[f_[cr][:,j]]][:,[i,j]]:T.setdefault(int(a_),set()).add(int(b_))
-                    mask=np.zeros(len(e.faces(n,l)),bool);mask[:len(f)]=dead|part;e.lose(n,l,mask);k_+=int(dead.sum())
+                    mask=np.zeros(len(e.faces(n,l)),bool);mask[:len(f)]=dead|part&(not press);e.lose(n,l,mask);k_+=int(dead.sum())
                 for a_,bs in T.items():
                     b=min(bs,key=lambda b:abs(Q[b,0]-Q[a_,0]));t_=np.clip((Q[a_,1]-top)/max(Q[a_,1]-Q[b,1],1e-6),0,1);Q[a_]=Q[a_]+(Q[b]-Q[a_])*t_;U[a_]=uv0[a_]+(uv0[b]-uv0[a_])*t_
                 # weights: of the skirt round it, the hip's at the belt
@@ -82,6 +84,10 @@ def sash(m,path,o,say=True):
                     if size[i]<.10:
                         k=pc[w]==i
                         if k.any():M[k]=M[k].mean(0);hp[k]=hp[k].mean()
+                if own:
+                    q0=o0.sh[n];u=v[~small[v]&(O[v,1]<top+.06)];u=u if len(u) else v;B=np.array([bi[str(b)] for b in q0['bone']]);A0=np.zeros((len(u),len(bones)));np.add.at(A0,(np.repeat(np.arange(len(u)),q0['I'].shape[1]),B[q0['I'][u]].ravel()),q0['W'][u].ravel());d,j=cKDTree(O[u][:,:2]/[.03,.02]).query(X[:,:2]/[.03,.02],min(12,len(u)));g_=np.exp(-(d-d[:,:1])**2/2);g_/=g_.sum(1,keepdims=True);M=np.einsum('ij,ijk->ik',g_,A0[j]);hp=np.ones((len(w),1))
+                    for i in ids:
+                        if size[i]<.10 and (pc[w]==i).any():M[pc[w]==i]=M[pc[w]==i].mean(0)
                 pal=np.array([bi[str(b)] for b in q['bone']]);HI=bi['Jnt_C_Hip'];M=M*hp;M[:,HI]+=1-hp[:,0];R=M[:,pal];R/=np.maximum(R.sum(1,keepdims=True),1e-6);c=q['W'].shape[1];od=np.argsort(-R,1)[:,:c];W=np.take_along_axis(R,od,1);W/=W.sum(1,keepdims=True)
                 q['P'][w]=X;q['uv'][w]=U[w];q['W'][w]=W;q['I'][w]=np.where(W>0,od,0);q['done'][w]=True;q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),w).astype(int)
                 back=np.setdiff1d(np.flatnonzero(inn&~mv),w)   # above the belt: as on the normal outfit

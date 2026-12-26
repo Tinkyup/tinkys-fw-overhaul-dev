@@ -341,7 +341,7 @@ for m_ in('004','x04'):W['CD_'+m_]['drop']=.14   # the cape hangs down beside th
 W['CD_010x']['slit']['left']=[(.2,.14),(.60,.10),(.70,.09),(.80,.09),(.8001,0)];W['CD_104']['slit']['left']=[(.2,.12),(.60,.10),(.88,.09),(.8801,0)]   # up to the slit they have on the left thigh: a strip was left between the two
 W['CD_090y']['panel']={'Dress':{(1,):('slide',.74,.97,.06,.055,.012)}};W['CD_090y']['slit'].update(h=[(.93,.03),(.88,.05),(.80,.06),(.2,.10)],moved=True)   # its panel with the point, higher up; what it hung on goes
 # The end of a sash slides up whole (sash.py): {outfit: (height it ends at, top of the visible part[, gap])} and how wide the slit is behind it. It takes the place of SASH where the pattern or the fringe was squeezed
-SLIDE={'005':(.74,1.0),'030':(.74,1.0),'050':(.74,.95),'052y':(.76,1.0),'091y':(.74,1.0),'101':(.74,.95),'107':(.74,.98),'309b':(.74,1.0),'042y':(.74,1.0)}
+SLIDE={'005':(.74,1.05),'030':(.74,1.0),'050':(.74,.89),'052y':(.76,1.0),'091y':(.74,1.10),'101':(.74,.95),'107':(.74,1.06),'309b':(.74,1.05),'042y':(.74,1.04)}   # the top edge ends behind the belt or the buckle
 SW={'005':.07,'030':.08,'050':.04,'052y':.05,'091y':.025,'101':.05,'309b':.03,'042y':.07}
 for m_,x_ in SLIDE.items():
     d=W['CD_'+m_];d.pop('front',0);d.pop('ontop',0);d['asis'].pop('front',0);d['sash']={k_:{t_:x_ for t_ in v_} for k_,v_ in SASH[m_].items()};d.setdefault('leave',{});b_=d['slit'].setdefault('but',{})
@@ -366,9 +366,82 @@ for m_,d in W.items():
         h_=sorted(d['slit']['h']);f_=lambda y:float(np_.interp(y,*zip(*h_)));d['slit']['h']=[(.73,.0),(.715,max(f_(.715),.055)),*[x_ for x_ in h_[::-1] if x_[0]<.70]]
 W['CD_012']['slit']['h']=[(.73,.0),(.715,.088),(.60,.095),(.2,.11)];W['CD_145'].pop('panel');W['CD_145']['slit']['h']=[(.73,0),(.715,.13),(.2,.14)]
 W['CD_051y']['most']=0.   # the cord came off its tassel
-W['CD_004']['gone']['Dress']=[15]   # the strap of the sword that is not there
+W['CD_004']['gone']['Dress']=[15,54]   # the strap of the sword that is not there, and its stud
 for m_ in('052','100','101','309b'):W['CD_'+m_]['slit']['h']=[(.68,0),(.665,.06),(.2,.11)]   # a corner of it still showed above the pommel
 W['CD_050'].setdefault('gone',{}).setdefault('Dress',[]);W['CD_050']['gone']['Dress']=[*W['CD_050']['gone']['Dress'],14,59,63]   # the ornaments on the part of the hem that the slit takes away
 W['CD_090y'].setdefault('gone',{})['Dress']=[46,48,49];W['CD_090y']['room']=True   # the tassels at the slit: their points are the room for the panel's new edge
+for m_ in '020 025y 030 037 047 049 050y 051 052y 091 095 102 113 113w 115'.split():W['CD_'+m_]['deep']=[(.86,.07),(.93,.0)]   # plain robes: low behind the hip it makes room for the wyvern saddle's back; where belts, fur, tassels or frames hang there it bent them
+# After the third round of critics
+for m_ in W:
+    d=W[m_]
+    if 'slit' in d and d['slit']['h'][:1]==[(.73,.0)] and m_ not in('CD_012','CD_145'):x_=d['slit']['h'][1][1];d['slit']['h']=[(.745,.0),(.738,.5*x_),(.725,.8*x_),(.69,1.05*x_),*d['slit']['h'][2:]]   # the slit begins as an arch round the pommel, not as a step
+for m_ in('052','100','101','309b'):W['CD_'+m_]['slit']['h']=[(.70,0),(.69,.03),(.675,.05),(.64,.065),(.2,.11)]
+d=W['CD_133'];d.pop('narrow');d.update(most=0.,side=0.);d.setdefault('leave',{}).setdefault('Dress',[]).extend(range(60,400))   # trousers: only the front panel changes; the end of its chain hung free behind the hip
+W['CD_028']['slit']['but']={'Dress':[5]}   # trousers
+W['CD_133']['slit']['beads']=True
+W['CD_007']['slit']['cut']=[1,66,93,106,108,113,114,115,117]   # flowers and leaves on the part of the skirt that the slit takes away
+W['CD_106']['most']=0.
+W['CD_145']['slit']['h']=[(.745,0),(.735,.07),(.72,.11),(.69,.13),(.2,.14)]
+for m_,p_ in {'037':{'Dress':{(4,):(.80,1.02)}},'020':{'Base':{(0,):(.78,1.0),(1,):(.80,1.03,.024),(2,3):(.80,1.03,.02)}}}.items():d=W['CD_'+m_];d.pop('front');d.pop('ontop',0);d['sash']=p_
+W['CD_024']['capes']={'PartsA':{0:(.72,1.25,.18,.9)}}   # just over the saddle: shorter it looked squashed
+for m_ in('004','x04'):W['CD_'+m_]['capes']={'Dress':{0:(.81,1.20,.12,.85)}};W['CD_'+m_]['drop']=.0
+W['CD_101']['sash']={'Dress':{(20,):(.70,1.0),(25,):(.70,1.0)}}
+# After the fourth round. The front panels that end at the arch of the slit, with everything above it as it is, look best: 090y 037 024y
+W['CD_309b']['sash']={k_:{p_:(.74,1.03,.012,.03) for p_ in x_} for k_,x_ in W['CD_309b']['sash'].items()}
+W['CD_042y']['sash']={k_:{p_:(.74,1.06,.012,.03) for p_ in x_} for k_,x_ in W['CD_042y']['sash'].items()}   # the end goes in behind the belt
+W['CD_101']['sash']={'Dress':{(20,):(.70,.93,.016,.012),(25,):(.70,.93,.016,.012)}}   # below the buckle
+W['CD_020']['sash']={'Base':{(0,):(.78,1.0,.008),(1,):(.0,1.0),(2,3):(.0,1.0)}}   # the tongue and the tabs stay as they are, only the long panel under them moves
+W['CD_030']['slit']['h']=[(.82,0),(.79,.05),(.76,.065),(.2,.10)]   # it begins under the front panel
+ARCH=[(.745,0),(.738,.03),(.725,.048),(.69,.06),(.2,.10)]
+d=W['CD_090y'];d.pop('panel');d.pop('room');d['gone']={};d['slit']=dict(h=ARCH,but={},beads=False)
+d=W['CD_037'];[d.pop(k_,0) for k_ in('slide','cut','push','sash')];d['slit'].update(but={},beads=False)
+d=W['CD_024y'];d.pop('cut');d.pop('front');d['leave']={};d['noapron']={};d['slit'].update(but={'Dress':[1,2]},h=[(.745,0),(.738,.05),(.725,.10),(.69,.16),(.2,.18)])
+W['CD_145']['slit']['close']=(.05,.16,.72)
+for m_ in('004','x04'):W['CD_'+m_]['drop']=.01   # it stays inside the hanging sleeves
+W['CD_024']['capes']={'PartsA':{0:(.70,1.36,.22,1.0)}}
+W['CD_007'].update(side=0.,most=0.);W['CD_007']['slit']['h']=[(.73,0),(.715,.03),(.69,.045),(.2,.07)]   # the flowers at the hip keep their shape
+for m_ in('041','048y','051y'):W['CD_'+m_].pop('narrow')
+W['CD_048y']['side']=0.   # white bits of the leg came out at the ankle
+W['CD_051y']['slit']['but']={'Dress':[0]}   # the robe under the long flap covers the inner leg
+# After the fifth round: a front panel is cut level over the horn, wider than the slit in the skirt under it; nothing is squeezed, and where the hip was drawn in it broke trims, straps and flowers
+WIDE=[(.75,0),(.744,.08),(.735,.15),(.2,.20)]
+for m_ in('007','309b','030','037'):W['CD_'+m_].pop('narrow')
+W['CD_007']['slit']['cut']=[1,93,106,117]
+d=W['CD_309b'];d.pop('sash');d.update(most=0.,side=0.);d['slit'].update(but={'Dress':[0]},h=ARCH,more=dict(h=WIDE,only={'Dress':[0]}))
+d=W['CD_101'];d.pop('sash');d['slit']=dict(but={'Dress':[2,3,4]},beads=False,h=[(.745,0),(.738,.06),(.725,.12),(.2,.16)])
+d=W['CD_030'];d.pop('sash');d['slit'].update(but={'Dress':[19]},h=ARCH,more=dict(h=WIDE,only={'Dress':[19]}));d.setdefault('gone',{}).setdefault('Dress',[]).extend(range(83,101))   # with the fringe of its old end
+d=W['CD_020'];d.pop('sash');d['slit'].update(but={'Base':[1,2,3]},h=ARCH)
+W['CD_037']['gone']={'Dress':[5,23,35,47]}   # the long part of the pendant
+W['CD_145']['slit']['h']=[(.735,0),(.7345,.135),(.2,.14)]
+for m_ in('004','x04'):W['CD_'+m_]['capes']={'Dress':{0:(.87,1.25,.12,.85)}}
+W['CD_024']['capes']={'PartsA':{0:(.76,1.36,.30,1.0,.8)}}
+# After the sixth round
+W['CD_007']['slit']['cut']+=[108,114,115]
+for k_ in('front','ontop'):W['CD_037'].pop(k_,0)   # the panel stays where it is, so the jewel lies on it
+W['CD_037']['gone']={'Dress':[5,23,35]}
+W['CD_101']['slit']=dict(but={'Dress':[4,20,25]},beads=False,h=[(.70,0),(.69,.02),(.66,.035),(.2,.06)],more=dict(h=WIDE,only={'Dress':[20,25]}))
+W['CD_030'].pop('deep')   # it bent the strap round the sheath
+# The front panels keep their hem, fringe and emblem after all: the end slides up along the line of the panel itself and moves with its weights ('own'), so it does not crumple
+P_=(5,22,23,25,26,30,33,35,37,40,47,51,53,56,57,58,131,132,133,134,135,165,168,188,191,192,195,198,199,201,202)
+d=W['CD_309b'];d['slit'].pop('more');d['sash']={'Dress':{(0,):(.74,1.03,'own')}}
+P_30=(19,*range(83,101));d=W['CD_030'];d['slit'].pop('more');d['slit']['but']={'Dress':[*P_30]};d['gone']={};d['sash']={'Dress':{P_30:(.74,1.0,'own')}}
+d=W['CD_101'];d['slit']=dict(but={'Dress':[20,25]},beads=False,h=[(.80,0),(.78,.05),(.74,.075),(.2,.11)]);d['sash']={'Dress':{(20,):(.72,.93,'own'),(25,):(.72,.93,'own')}}
+d=W['CD_037'];d['slit']['but']={'Dress':[4,*P_]};d['gone']={};d['sash']={'Dress':{(4,):(.74,1.02,'own')}}
+d=W['CD_145'];d['slit']=dict(but={'Dress':[99]},beads=False,h=ARCH);d['sash']={'Dress':{(99,):(.74,.93,'own')}}
+# Shorter capes: the depth of the folds goes down with the length
+for m_ in('004','x04'):W['CD_'+m_]['capes']={'Dress':{0:(.84,1.30,.12,.85)}};W['CD_'+m_]['flat']=.0
+d=W['CD_024'];d['capes']={'PartsA':{0:(.74,1.45,.30,.85,.3)}};d['flat']=.6;d['drop']=.0
+# After the seventh round
+for m_ in('004','x04'):W['CD_'+m_]['flat']=.15
+W['CD_x04'].pop('push',0)   # one of the belt's straps stood out over the pommel
+W['CD_309b']['sash']={'Dress':{(0,):(.76,1.0,'press')}}   # one cloth with the sides: slid up, it cut the trim over the hips
+W['CD_030']['slit']=dict(h=ARCH,part=(.16,{'Dress':[i for i in range(300) if i not in P_30]}))   # its front is open anyway: border and emblem stay whole
+d=W['CD_037'];d['slit']['cut']=[2,*B_];d['noapron']={'Dress':[4,*P_]};d['sash']={'Dress':{(4,):(.70,1.02,'own'),(5,23,35):(.71,.93,'own')}}   # the pendant whole, the ruffle ends with the skirt
+W['CD_145']['sash']={'Dress':{(99,):(.72,.87,'own')}}   # below the belt
+# After the eighth round
+W['CD_024'].update(flat=1.,capes={'PartsA':{0:(.82,1.45,.30,1.0,.0)}})   # the pleats stay whole and end above the saddle's rim
+W['CD_030']['slit']=dict(h=[(.745,0),(.738,.02),(.6,.03),(.2,.04)],part=(.10,{'Dress':[1]}))   # the skirt only, not the boots
+W['CD_024']['slit']=dict(h=[(.66,0),(.65,.03),(.61,.05),(.2,.05)],but={},beads=False)   # opens inside the saddle, so the front panel shows no notch
+d=W['CD_145'];d['sash']={'Dress':{(99,):(.72,.90,'own')}};d['slit']['h']=[(.80,0),(.785,.06),(.76,.10),(.72,.125),(.2,.13)]
 NEAR['CD_x07']={'still': {'Dress': [*range(2,23),*range(26,33),*range(36,147)]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'hem': 0.2, 'lose': {'Dress': [(0, 105, 270, 0, 0.36), (0, -90, -20, 0, 0.36)]}}   # its petals round each leg
 if os.environ.get('RIDER')=='near':W.update(NEAR)

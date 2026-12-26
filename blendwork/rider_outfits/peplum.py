@@ -442,7 +442,7 @@ def wrapped(e,o):
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}))
     nb_=w.pop('noboots',False)   # its robe reaches the ground: no boots made from the corners of its hem
-    w.pop('rest',None);w.pop('push',None);w.pop('narrow',None);w.pop('slit',None);w.pop('dye',None);w.pop('stick',None);w.pop('even',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('side',None);w.pop('sash',None);w.pop('room',None);w.pop('drop',None);w.pop('most',None);w.pop('soft',None);w.pop('glue',None);w.pop('dome',None)   # settle.py, stiff.py
+    w.pop('rest',None);w.pop('push',None);w.pop('narrow',None);w.pop('slit',None);w.pop('dye',None);w.pop('stick',None);w.pop('even',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('side',None);w.pop('sash',None);w.pop('room',None);w.pop('deep',None);w.pop('flat',None);w.pop('allcape',None);w.pop('drop',None);w.pop('most',None);w.pop('soft',None);w.pop('glue',None);w.pop('dome',None)   # settle.py, stiff.py
     e.still=ex(w.pop('still',{}));[hold[n].extend(v) for n,v in e.still.items()]   # stays as it is and does not even bend with the cloth under it: plates and chains round the hip
     for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
         if not v:continue
@@ -648,7 +648,7 @@ def build(m,out,**o):
         import capeshort
         for n,x_ in o['short'].items():
             fr__=next((np.clip(e.on(n,y_[0])/np.maximum(e.on(n,y_[0])+e.on(n,y_[1]),1e-6),0,1) for a_,y_ in o.get('sleeves',{}).items() if n in e.named(a_)),None)
-            for i_,h_ in x_.items():capeshort.short(e,n,i_,*(h_ if isinstance(h_,tuple) else (h_,)),free=fr__,drop=WRAPS.get(m,{}).get('drop',0.))
+            for i_,h_ in x_.items():capeshort.short(e,n,i_,*(h_ if isinstance(h_,tuple) else (h_,)),free=None if WRAPS.get(m,{}).get('allcape') else fr__,drop=WRAPS.get(m,{}).get('drop',0.),flat=WRAPS.get(m,{}).get('flat',1.))
         capeshort.weights(e)
     if 'wrap' in o:wrap.wrap(e,**o['wrap'])
     if o.get('slide'):wrap.slides(e,o['slide'])

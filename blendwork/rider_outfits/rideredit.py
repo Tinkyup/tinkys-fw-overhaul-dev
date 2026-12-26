@@ -58,6 +58,7 @@ def kept_once(f):
         if n not in c:c[n]=f(s,n);c[n].setflags(write=False)
         return c[n]
     g.__doc__=f.__doc__;return g
+SPLIT={('CD_145','Dress'):(0,lambda p:p[:,1].min()<.25 and p[:,1].max()>.98 and np.abs(p[:,0]).max()<.16)}
 class Edit:
     def __init__(s,m,path=None):
         s.m=m;s.path=path;s.b=Body(m,path or (matrices(m) if m in MATRICES else None));s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
@@ -79,6 +80,12 @@ class Edit:
         from scipy.sparse.csgraph import connected_components
         q=s.sh[n];_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);ix=ix.ravel();f=ix[q['F']];k=ix.max()+1
         l=connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(k,k)))[1];l=l[ix];c=np.bincount(l[q['F'][:,0]],minlength=l.max()+1);r=np.empty(len(c),int);r[np.argsort(-c,kind='stable')]=np.arange(len(c));r=r[l];L=s.S[n][2]
+        if (s.m,n[len(s.m)+1:].split('__')[0]) in SPLIT:   # a panel sewn to the skirt, with a picture of its own: a piece by itself, number 99
+            i,hold=SPLIT[s.m,n[len(s.m)+1:].split('__')[0]];F_=q['F'];c_=connected_components(sp.coo_matrix((np.ones(2*len(F_)),(np.r_[F_[:,0],F_[:,1]],np.r_[F_[:,1],F_[:,2]])),shape=(len(r),len(r))))[1]
+            for j in np.unique(c_[F_[:,0]]):
+                v=np.flatnonzero(c_==j)
+                if r[v[0]]==i and hold(q['P0'][v]):r[v]=-2
+            r[r>98]+=1;r[r==-2]=99
         if len(L)>1:   # the coarser levels: the piece their nearest vertex of the full mesh belongs to
             from scipy.spatial import cKDTree
             a=L[1][2];f0=np.unique(q['F']);f0=f0[f0<a];r[a:]=r[f0][cKDTree(q['P0'][f0]).query(q['P0'][a:])[1]]
