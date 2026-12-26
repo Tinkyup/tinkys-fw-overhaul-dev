@@ -442,7 +442,7 @@ def wrapped(e,o):
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}))
     nb_=w.pop('noboots',False)   # its robe reaches the ground: no boots made from the corners of its hem
-    w.pop('rest',None);w.pop('push',None);w.pop('narrow',None);w.pop('slit',None);w.pop('dye',None);w.pop('stick',None);w.pop('even',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('side',None);w.pop('sash',None);w.pop('room',None);w.pop('deep',None);w.pop('flat',None);w.pop('allcape',None);w.pop('drop',None);w.pop('most',None);w.pop('soft',None);w.pop('glue',None);w.pop('dome',None)   # settle.py, stiff.py
+    w.pop('rest',None);w.pop('push',None);w.pop('narrow',None);w.pop('slit',None);w.pop('dye',None);w.pop('stick',None);w.pop('even',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('side',None);w.pop('sash',None);w.pop('room',None);w.pop('deep',None);w.pop('flat',None);w.pop('allcape',None);w.pop('drop',None);w.pop('most',None);w.pop('under',None);w.pop('soft',None);w.pop('glue',None);w.pop('dome',None)   # settle.py, stiff.py
     e.still=ex(w.pop('still',{}));[hold[n].extend(v) for n,v in e.still.items()]   # stays as it is and does not even bend with the cloth under it: plates and chains round the hip
     for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
         if not v:continue
@@ -683,7 +683,7 @@ def build(m,out,**o):
             for l in range(len(e.S[n][2])):f=e.faces(n,l);e.sh[n].setdefault('one',{})[l]=np.isin(pc,x_)[f].all(1)&(np.cross(P_[f[:,1]]-P_[f[:,0]],P_[f[:,2]]-P_[f[:,0]])[:,2]<0)
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
     print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
-    if 'wrap' in o:import settle,order,shutil,stiff,smooth;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);('asis' in WRAPS.get(m,{}) or smooth.smooth(m,out));stiff.stiff(m,out,skip=WRAPS.get(m,{}).get('soft',{}));stiff.glue(m,out,WRAPS.get(m,{}).get('glue'));order.order(m,out,skin='slit' in WRAPS.get(m,{}));__import__('sash').sash(m,out,WRAPS.get(m,{}).get('sash'));__import__('loose').drop(m,out) if 'slit' in WRAPS.get(m,{}) else None
+    if 'wrap' in o:import settle,order,shutil,stiff,smooth;os.environ.get('PRE') and shutil.copy(out,'%s/%s.zst'%(os.environ['PRE'],m));settle.settle(m,out);('asis' in WRAPS.get(m,{}) or smooth.smooth(m,out));stiff.stiff(m,out,skip=WRAPS.get(m,{}).get('soft',{}));stiff.glue(m,out,WRAPS.get(m,{}).get('glue'));order.order(m,out,skin='slit' in WRAPS.get(m,{}));__import__('sash').sash(m,out,WRAPS.get(m,{}).get('sash'));__import__('loose').drop(m,out) if 'slit' in WRAPS.get(m,{}) else None;settle.under(m,out)
     return r_
 def ontop(e,n,ids,gap=.012,flap=.12,belt=9.,arm='Arm|Hand|Finger|Wrist|Elbow|Clavicle'):
     """a sash in front (pieces ids of shape n) moves with the skirt under it, gap in front of it: held by the hip alone, the skirt rose through it when the thighs did. Each row of it comes forward

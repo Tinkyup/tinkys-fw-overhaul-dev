@@ -121,6 +121,18 @@ def limbs(m,path):
     for i,p in enumerate(b.par):
         if p in js:js.add(i)
     return np.array([b.name[i] for i in js])
+def legwear(e,n):
+    """pieces that go right round each leg and never cross the middle between them: tights and trousers, also when they reach the waist"""
+    g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];pc=e.pieces(n);f=e.faces(n,0);P=e.sh[n]['P0'];o=[]
+    for i in np.unique(pc[f[:,0]]):
+        S=np.einsum('ij,fjk->fik',g,P[f[pc[f[:,0]]==i]]).reshape(-1,3);c=[]
+        if ((S[:,1]>.40)&(S[:,1]<.66)&(np.abs(S[:,0])<.008)).any():continue
+        for t in 'LR':
+            a,b=e.X['Jnt_%s_Leg1'%t],e.X.get('Jnt_%s_Knee'%t,e.X['Jnt_%s_Leg2'%t])
+            for y in np.linspace(b[1]+.06,a[1]-.14,4):
+                k=np.abs(S[:,1]-y)<.03;d=S[k][:,[0,2]]-(a+(b-a)*(a[1]-y)/(a[1]-b[1]))[[0,2]];k=np.hypot(*d.T)<.13;c.append(len(np.unique(((np.arctan2(d[k,1],d[k,0])+np.pi)/(2*np.pi)*16).astype(int)%16))/16)
+        if min(c)>.9:o.append(int(i))
+    return o
 def slit(m,path,o):
     """o dict(h=[(height, half width), ...] from the top down, but={shape: pieces}): a riding slit in the front of a skirt. Cloth nearer to the middle than the half width at its height goes, all layers along the
     same line; the edge is cut through the faces, so it is straight, and nothing else moves. Small ornaments go or stay whole; but: pieces that stay as they are
@@ -149,9 +161,10 @@ def slit(m,path,o):
         if len(cape):can&=(q['W']*np.isin(np.array(q['bone'])[q['I']],cape)).sum(1)<.3
         if o.get('moved'):can&=np.linalg.norm(P-y0[:len(P)],axis=1)<.10   # the copy of a panel that slid up
         leg=e.on(n,'Leg|Knee|Foot|Toe')[:len(P)]
-        for i in np.unique(pc):   # boots, straps, knee plates and trousers are not cut
+        lw_=legwear(o0,n)
+        for i in np.unique(pc):   # boots, straps, knee plates, tights and trousers are not cut
             v=np.flatnonzero(pc==i)
-            if i not in o.get('cut',()) and (y0[v,1].max()<.60 or y0[v,1].max()<1.0 and leg[v].mean()>.6):can[v]=False
+            if i not in o.get('cut',()) and (i in lw_ or y0[v,1].max()<.60 or y0[v,1].max()<1.0 and leg[v].mean()>.6):can[v]=False
         f_=F(P);IN=can&(f_<0)
         for i in np.unique(pc[IN]):   # an ornament, or a piece that only just reaches into the slit
             v=np.flatnonzero(pc==i)
@@ -205,19 +218,23 @@ def narrow(m,path,o):
         k=np.abs(D).max(1)>1e-5;q['P'][k,0]+=D[k,0];q['P'][k,2]+=D[k,1];q['done'][k]=True
         if k.any():print(m,'drawn in to the leg',n,int(k.sum()),'points, most',round(float(np.linalg.norm(D,axis=1).max()),3))
     e.save(path)
-def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
+def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26,under=None):
+    """under: (arms, up to which height, how steeply it runs out upwards, how far to the sides, how far down): only the cloth under the seat, drawn in as if the rider sat on it"""
     from rideredit import Edit
     from peplum import WRAPS as WR
-    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}));slit(m,path,WR.get(m,{}).get('slit'));narrow(m,path,WR.get(m,{}).get('narrow'))
-    if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
-    still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});most=WR.get(m,{}).get('most',most);low=.79 if WR.get(m,{}).get('deep') else low;R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
+    if not under:stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}));slit(m,path,WR.get(m,{}).get('slit'));narrow(m,path,WR.get(m,{}).get('narrow'))
+    if WR.get(m,{}).get('clear') and not under:gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
+    still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});deep=WR.get(m,{}).get('deep') if not under else None;most=most if under else WR.get(m,{}).get('most',most);low=.79 if deep else low;R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};y=Y0+(np.arange(NY)+.5)/SC;L=back(m,b,under[0]) if under else back(m,b)
+    if under:L[y>under[1]]=-9.
+    ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
+    y_=.40 if under else .78
     for n in names:
-        q=e.sh[n];P=q['P'];k=((e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle')<.3) if 'Body' in n else (e.on(n,'Hip|Leg1|Cloth|Skirt|Spine[123]')>.5))&(upper(e,n)<.3)&(P[:,2]<.03)&(P[:,1]<1.31)&(P[:,1]>.78);z_=e.pieces(n);m_=min(len(z_),len(P));c_=np.bincount(z_[:m_]);h_=(P[:m_,2]<-.05)&(P[:m_,1]>.78)&(P[:m_,1]<1.31);r_=np.bincount(z_[:m_],k[:m_]&h_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],h_,minlength=len(c_)),1);C_=h_&(np.abs(P[:m_,0])<.22);ce=np.bincount(z_[:m_],(e.on(n,'Hip|Leg1|Skirt|Sk_|Spine[12]')[:m_]>.5)&C_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],C_,minlength=len(c_)),1);lo_=np.full(len(c_),9.);np.minimum.at(lo_,z_[:m_],P[:m_,1]);robe=(r_<=.5)&(ce>.5)&(lo_<.5);k[:m_]=(((r_>.5)|robe)[z_[:m_]] if 'Body' not in n else k[:m_])&(P[:m_,2]<.03)&(P[:m_,1]<1.31)&(P[:m_,1]>.78);k[:m_]&=~(robe[z_[:m_]]&(np.abs(P[:m_,0])>.27));far_=np.bincount(z_[:m_],P[:m_,2]<-.36,minlength=len(c_))>0;k[:m_]&=~(far_[z_[:m_]]&(e.on(n,'Cloth')[:m_]>.5));k[:m_]&=~np.isin(z_[:m_],[i for a_,b_ in rest.items() if n in e.named(a_) for i in b_]);K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)];f=f[~np.isin(z_[f[:,0]],[i for a_,b_ in still.items() if n in e.named(a_) for i in b_])]   # plates and chains that stay as they are do not press the cloth
+        q=e.sh[n];P=q['P'];k=((e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb|Clavicle')<.3) if 'Body' in n else (e.on(n,'Hip|Leg1|Cloth|Skirt|Sk_|Spine[123]')>.5))&(upper(e,n)<.3)&(P[:,2]<.03)&(P[:,1]<1.31)&(P[:,1]>y_);z_=e.pieces(n);m_=min(len(z_),len(P));c_=np.bincount(z_[:m_]);h_=(P[:m_,2]<-.05)&(P[:m_,1]>.78)&(P[:m_,1]<1.31);r_=np.bincount(z_[:m_],k[:m_]&h_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],h_,minlength=len(c_)),1);C_=h_&(np.abs(P[:m_,0])<.22);ce=np.bincount(z_[:m_],(e.on(n,'Hip|Leg1|Skirt|Sk_|Spine[12]')[:m_]>.5)&C_,minlength=len(c_))/np.maximum(np.bincount(z_[:m_],C_,minlength=len(c_)),1);lo_=np.full(len(c_),9.);np.minimum.at(lo_,z_[:m_],P[:m_,1]);robe=(r_<=.5)&(ce>.5)&(lo_<.5);k[:m_]=(((r_>.5)|robe)[z_[:m_]] if 'Body' not in n else k[:m_])&(P[:m_,2]<.03)&(P[:m_,1]<1.31)&(P[:m_,1]>y_);k[:m_]&=~(robe[z_[:m_]]&(np.abs(P[:m_,0])>.27));far_=np.bincount(z_[:m_],P[:m_,2]<-.36,minlength=len(c_))>0;k[:m_]&=True if under else ~(far_[z_[:m_]]&(e.on(n,'Cloth')[:m_]>.5));k[:m_]&=~np.isin(z_[:m_],[i for a_,b_ in rest.items() if n in e.named(a_) for i in b_]);K[n]=k;f=e.faces(n,0);f=f[k[f].all(1)];f=f[~np.isin(z_[f[:,0]],[i for a_,b_ in still.items() if n in e.named(a_) for i in b_])]   # plates and chains that stay as they are do not press the cloth
         if len(f) and 'Body' not in n:p=np.einsum('ij,fjk->fik',g,P[f]).reshape(-1,3);j,i=((p[:,1]-Y0)*SC).astype(int),((p[:,0]-X0)*SC).astype(int);u=(j>=0)&(j<NY)&(i>=0)&(i<NX);np.minimum.at(O,(j[u],i[u]),p[u,2])
-    O=minimum_filter(O,(5,5));most=np.maximum(most,np.interp(y,*zip(*WR[m]['deep']))[:,None]) if WR.get(m,{}).get('deep') else most;s=np.where((L>-5)&(O<L),np.minimum(L-O,most),0.);s0=s.max()
+    O=minimum_filter(O,(5,5));most=np.maximum(most,np.interp(y,*zip(*deep))[:,None]) if deep else most;s=np.where((L>-5)&(O<L),np.minimum(L-O,most),0.);s0=s.max()
     s=maximum_filter(s,(11,19))
-    for ax,per in((0,.55),(1,WR.get(m,{}).get('side',1.5))):   # side: how steeply it runs out to the sides; runs out over a hand's breadth upwards and to the sides: no ledge above the saddle
+    for ax,per in((0,under[2] if under else .55),(1,2. if under else WR.get(m,{}).get('side',1.5))):   # side: how steeply it runs out to the sides; runs out over a hand's breadth upwards and to the sides: no ledge above the saddle
         t=s.copy()
         for d in range(1,60):
             for g_ in((d,) if ax==0 else(d,-d)):r=np.zeros_like(s);z=slice(max(g_,0),None) if g_>0 else slice(None,g_);w=slice(None,-g_) if g_>0 else slice(-g_,None);r[(z,) if ax==0 else(slice(None),z)]=s[(w,) if ax==0 else(slice(None),w)];t=np.maximum(t,r-d/SC*per)
@@ -228,7 +245,7 @@ def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whol
         q=e.sh[n];P=q['P'];v=np.flatnonzero(k&(P[:,2]<inner));q['done'][:]=False
         if not len(v):continue
         Z0[n]=P[:,2].copy()
-        fy=np.clip((P[v,1]-Y0)*SC-.5,0,NY-1.001);fx=np.clip((P[v,0]-X0)*SC-.5,0,NX-1.001);j,i=fy.astype(int),fx.astype(int);a,h=fy-j,fx-i;t=(s[j,i]*(1-h)+s[j,i+1]*h)*(1-a)+(s[j+1,i]*(1-h)+s[j+1,i+1]*h)*a;t=np.where(P[v,1]<Y0,0,t);z=P[v,2]+t*np.clip((inner-P[v,2])/.10,0,1);w=np.abs(z-P[v,2])>1e-5
+        fy=np.clip((P[v,1]-Y0)*SC-.5,0,NY-1.001);fx=np.clip((P[v,0]-X0)*SC-.5,0,NX-1.001);j,i=fy.astype(int),fx.astype(int);a,h=fy-j,fx-i;t=(s[j,i]*(1-h)+s[j,i+1]*h)*(1-a)+(s[j+1,i]*(1-h)+s[j+1,i+1]*h)*a;t=t*np.clip(1-(Y0-P[v,1])/under[4],0,1)*np.clip((under[3]-np.abs(P[v,0]))/.06,0,1) if under else np.where(P[v,1]<Y0,0,t);z=P[v,2]+t*np.clip((inner-P[v,2])/.10,0,1);w=np.abs(z-P[v,2])>1e-5
         P[v[w],2]=z[w];q['done'][v[w]]=True;c+=w.sum()
         if 'Body' in n:continue
         z_=e.pieces(n);m_=min(len(z_),len(P))   # a sheath, a pouch, a stud: hard, held by one joint, not all round the body: it moves as one and keeps its shape
@@ -248,8 +265,15 @@ def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whol
             q=e.sh[n];P=q['P'];z_=o0.pieces(n);m_=min(len(z_),len(P))
             if n not in Z0:continue
             for ids,z in gs:x=np.flatnonzero(np.isin(z_[:m_],ids));P[x]=q['P0'][x]+[0,0,z];q['done'][x]=True
-    if say:print(m,'behind the hip pressed by up to %.3f, %d vertices, %d pieces keep their shape'%(s0,c,R_))
+    if say:print(m,'under the seat' if under else 'behind the hip','pressed by up to %.3f, %d vertices, %d pieces keep their shape'%(s0,c,R_))
     if c:e.save(path)
+LEVEL={1:(-.08,.12,.84,.15,.06),2:(-.07,.16,.85,.16,.08),3:(-.06,.20,.86,.17,.12)}
+def under(m,path):
+    """the wyvern's saddle has a narrow raised back, 10 to 15 cm further forward than a wide skirt hangs under the seat: it cut through the cloth like a loose brown sickle. The cloth there is drawn in under
+    the rider, as if they sat on it; the hips above and the sides stay. `under` in wraps.py: how far (1 to 3): the least that clears it"""
+    from peplum import WRAPS as WR
+    k=WR.get(m,{}).get('under')
+    if k:least,most,y,x,d=LEVEL[k];settle(m,path,gap=.004,low=.70,least=least,most=most,under=(('CD_286','CD_295'),y,1.6,x,d))
 if __name__=='__main__':
     from multiprocessing import Pool
     with Pool(4) as p:p.starmap(settle,[(m,'%s/%s.zst'%(sys.argv[1],m)) for m in sys.argv[2:]],1)

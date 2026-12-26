@@ -9,7 +9,12 @@ else:
     out=work/(work/'latest.txt').read_text().strip()/'Mods'
     before=data=(out/TABLE).read_bytes();got=files();assert all((out/r).read_bytes()==b for r,b in got.items())
 assert route(data)==data
-ALL={**RIDERS,**NEAR};bird=lambda j:any(j in (o,o+'下馬') for o in OSTRICH)   # the ostrich's classes have their own copy of a gown
+ALL={**RIDERS,**NEAR,**WHOLE};on=lambda j,l:any(j in (o,o+'下馬') for o in l)
+def worn(copy_,j):
+    """which copy goes with a class; None: the outfit itself, or this mod's other copy of it (CD_042r)"""
+    if j.endswith('下馬') and copy_ in SLIT:return None   # on foot the skirt is closed
+    if on(j,WYVERN) and copy_ in DRAPED:return SEAT.get(copy_)
+    return FULL.get(copy_,copy_) if on(j,OSTRICH) else copy_
 T=rules(data);new={i for i,(c,m) in enumerate(T) if plain(m) in ALL};N=[r for i,r in enumerate(T) if i not in new]   # N: the table without rider versions
 assert len(new)==len(rows(T)) and [m for m,_ in rows(T)]==list(dict.fromkeys(m for m,_ in rows(T)))
 # a unit's rows only (the others never match)
@@ -27,7 +32,8 @@ def body(T,k):
     for l,m,_ in reversed(T):
         for a,b in l:
             if a<=k and not b&k:return m
-for aid in sorted(units):
+PART=os.environ.get('PART')   # '0/3': only every third unit, to run the parts side by side
+for aid in sorted(units)[int(PART[0]) if PART else 0::int(PART[2]) if PART else 1]:
     Z_=[(c,m) for c,m in N if m and 'FWALT' not in str(c)];A,Z=mine(T,aid),mine(N,aid);game=[r for r in Z if not COPY.fullmatch(r[1]) or not any('デフォルト衣装' in a for a in r[2])];own={s:k for k,(s,a) in RIDERS.items() if a==aid}
     for look in ((),('FWT3',),('FWALT',),('FWT3','FWALT')):
         for sex in ('男','女'):
@@ -36,11 +42,11 @@ for aid in sorted(units):
                     k={aid,'デフォルト衣装',j,sex,*look,*x};was=body(game,k);src=plain(was)   # what the unit wears there without copies
                     now=body(A,k);n+=1
                     # on foot only in a map battle: a dungeon encounter gives the dismounted class and no key for the place
-                    if src in own and ('BMAP' in x or not j.endswith('下馬')):assert now==(FULL.get(own[src],own[src]) if bird(j) else own[src])+was[len(src):],(aid,j,look,x,was,now)   # with the same parts hidden
+                    if src in own and ('BMAP' in x or not j.endswith('下馬')):assert now==(worn(own[src],j)+was[len(src):] if worn(own[src],j) else body(Z,k)),(aid,j,look,x,was,now)   # with the same parts hidden
                     else:assert now==body(Z,k),(aid,j,look,x,was,now)
                 k={aid,j,sex,*look,*(['BMAP'] if j.endswith('下馬') else [])};w=body(A,k)   # in the class outfit: nothing changes, but the alternate look comes with every class
                 v=body(Z,k)
-                if plain(v) in own and any(aid in a and not any(t=='デフォルト衣装' or t.startswith('JID_') for t in a) for c,m in Z_ if m==v for a in c):assert w==(FULL.get(own[plain(v)],own[plain(v)]) if bird(j) else own[plain(v)])+v[len(plain(v)):],(aid,j,look)   # worn in every class
+                if plain(v) in own and any(aid in a and not any(t=='デフォルト衣装' or t.startswith('JID_') for t in a) for c,m in Z_ if m==v for a in c):assert w==(worn(own[plain(v)],j)+v[len(plain(v)):] if worn(own[plain(v)],j) else v),(aid,j,look)   # worn in every class
                 elif 'FWALT' not in look:assert w==v
                 if j.endswith('下馬'):assert body(A,k-{'BMAP'})==body(Z,k-{'BMAP'}),(aid,j,look);n+=1
                 for place in ('拠点','ダンジョン','デモ','劇場'):
@@ -57,8 +63,8 @@ for sw in ((),('FWSW',)):
         for who in ((),('AID_マルティラ',),('SID_[e]FW_mk_MariaLook',)):
             for j in J:
                 k={'AID_マーナ','デフォルト衣装',j,'女',*sw,*p3,*who};a,b=body(A,k),body(Z,k);n+=1
-                if j.endswith('下馬'):q=k|{'BMAP'};assert body(A,q)==(('CD_n04' if bird(j) else 'CD_v04') if plain(body(Z,q))=='CD_104' and not who else body(Z,q)),(sw,p3,who,j)
-                assert a==(('CD_n04' if bird(j) else 'CD_v04') if plain(b)=='CD_104' and not who and not j.endswith('下馬') else b),(sw,p3,who,j,a,b)
+                if j.endswith('下馬'):q=k|{'BMAP'};assert body(A,q)==(worn('CD_v04',j) or 'CD_104' if plain(body(Z,q))=='CD_104' and not who else body(Z,q)),(sw,p3,who,j)
+                assert a==(worn('CD_v04',j) or 'CD_104' if plain(b)=='CD_104' and not who and not j.endswith('下馬') else b),(sw,p3,who,j,a,b)
 # a dungeon encounter: no rider version for any unit, look and outfit setting
 for new_,(src,aid) in RIDERS.items():
     A=mine(T,aid)
@@ -82,6 +88,7 @@ def links(d):
     assert p==len(d);return out
 for copy_,(src,aid) in ALL.items():
     if copy_ in NEAR:full=next(k for k,v in FULL.items() if v==copy_);assert copy_ not in BODIES and (copy_ in FLYERS)==(full in FLYERS),'the cape fix must know the copy '+copy_   # worn on the ostrich only
+    elif copy_ in WHOLE:assert copy_ not in BODIES and (copy_ in FLYERS)==(src in FLYERS),'the cape fix must know the copy '+copy_   # on the wyvern only
     elif copy_ in SHORT:assert BODIES[copy_]=='A' and copy_ not in FLYERS|PEGASI
     else:assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
     d,m=[decode(got[r]) if (r:=f'romfs/Character/CD/{copy_[3:]}/{copy_}.{e}.zst') in got else None for e in ('bfres','matb')]

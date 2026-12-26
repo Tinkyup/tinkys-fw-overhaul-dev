@@ -3,7 +3,7 @@ adjusted so they don't clip into mount"; "why do these not apply to ALL mounted 
 
 A rider version is a copy of the outfit (blendwork/rider_outfits: recipes.py or CD_xxxy.py, pack.py -> deltas/, from which files() makes the models) with its own AssetTable rows
 [AID, 'デフォルト衣装', JID of a mounted class, mounted or dismounted, look, FOOT] -> 体モデル, like CD_045q. A unit that dismounts in battle keeps the rider version, as the class
-outfits keep theirs. In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. So it does in dungeon
+outfits keep theirs, unless it is one with a riding slit: then its skirt closes (SLIT). In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. So it does in dungeon
 encounters (owner, 2026-12-26: "in dungeon encounters, units cannot be mounted so do NOT use their rider version outfit"): the game shows every unit there in its dismounted
 class (131072 0x6ca010: kinds 6 and 7 of the running part, [[0x220ab10]+0x38]) and gives no place key, not even ダンジョン (CmdBtlUnit, 0xe94a00). A map battle gives BMAP
 (0x7d5580, 0x81eaf8, 0x81ed00, 0x81f860), and only there a unit gets on and off, so the rows of the dismounted classes ask for BMAP. The rows
@@ -46,6 +46,20 @@ def near(new):
     return new[:6]+'t' if len(new)==7 else 'CD_'+{'w':'m','v':'n','u':'o','z':'l'}[new[3]]+new[4:]
 NEAR={near(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in GOWNS}
 FULL={copy('CD_'+b):near(copy('CD_'+b)) for b in GOWNS};assert len(NEAR)==len(GOWNS) and not NEAR.keys()&RIDERS.keys()
+# The whole skirt or the riding slit. These outfits only give way to a mount (shorter panels, sashes and capes) and look finished on foot too; every other one is a skirt or a robe that is open in
+# front, from the pommel down, so that it falls on both sides of a mount. The neck of a horse, a pegasus or the elephant's saddle stands before the opening. On a wyvern, whose neck lies low, and on
+# foot one looks into it, and there the outfit itself, closed, drapes well (renders of 2026-12-26: standing, running, attacking): no rider version there
+CLOSED='002x 018 018y 022x 023y 034 034y 035y 038 038y 044 044y 047y 049y 053y 054 086 089 117 120 143'.split()
+SLIT={copy('CD_'+b) for l in UNITS.values() for b in l.split() if b not in CLOSED};assert len(SLIT)==len(RIDERS)-len(CLOSED)
+WYVERN=['JID_'+j for j in 'ドラグーン ドラゴンマスター'.split()]
+DRAPED={*SLIT,*(copy('CD_'+b) for b in '038y 143'.split())}   # on a wyvern the whole outfit: the slit ones, and two whose shortened sash the saddle came through
+# a third copy with the closed skirt for the wyverns: the raised back of their saddle cut through the cloth behind, which is drawn in there
+def whole(new):
+    """the wyvern's copy of a rider version: CD_024s -> CD_024u, CD_w10 -> CD_p10, CD_z31 -> CD_r31"""
+    return new[:6]+'u' if len(new)==7 else 'CD_'+{'w':'p','v':'q','u':'s','z':'r'}[new[3]]+new[4:]
+THIRD='010 024y 028 030 031y 035 041 042y 043 049 050 050y 090y 091 091y'.split()
+WHOLE={whole(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in THIRD}
+SEAT={copy('CD_'+b):whole(copy('CD_'+b)) for b in THIRD};assert len(WHOLE)==len(THIRD) and SEAT.keys()<=SLIT and not WHOLE.keys()&{*RIDERS,*NEAR}
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 # Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows
@@ -56,7 +70,7 @@ def foot(row):
     if not any(t.startswith('JID_') and t.endswith('下馬') for t in row) or MAP in row:return row
     return None if DUEL in row else row+[MAP]
 LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣'}
-COPY=re.compile(r'CD_(\d{3}[qrst]|[zwvulmno]\d\d)( ?\(.*\))?')
+COPY=re.compile(r'CD_(\d{3}[qrstu]|[zwvulmnopqr]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
 DELTAS=root/'blendwork/rider_outfits/deltas'
 def matches(c,tokens):
@@ -101,9 +115,11 @@ def rows(T):
                     if w and w not in to:to.append(w)
         assert mine,src
         for b,c in mine.items():
+            if new in SLIT:c=[a for a in c if not any(t.startswith('JID_') and t.endswith('下馬') for t in a)]
+            air=[a for a in c if any(j in a or j+'下馬' in a for j in WYVERN)] if new in DRAPED else [];c=[a for a in c if a not in air]
             bird=[a for a in c if any(j in a or j+'下馬' in a for j in OSTRICH)] if new in FULL else []
-            out.append((b,[a for a in c if a not in bird]))
-            if bird:out.append((FULL[new]+b[len(new):],bird))
+            for m,l in ((new,[a for a in c if a not in bird]),(FULL.get(new),bird),(SEAT.get(new),air)):
+                if m and l:out.append((m+b[len(new):],l))
     return out
 def source(src,e):
     """the files an outfit can come from: the mod's own first, then the game's"""
@@ -114,7 +130,7 @@ def files(models=None):
     """{path below Mods: bytes}, made from the outfits in the game's and the mod's files; models: where else to look (tests without the game's files)"""
     import pack
     out={}
-    for new,(src,_) in [*RIDERS.items(),*NEAR.items()]:
+    for new,(src,_) in [*RIDERS.items(),*NEAR.items(),*WHOLE.items()]:
         delta=(DELTAS/f'{new}.bfres.delta').read_bytes()
         for e in ('bfres','matb'):
             found=source(src,e)+([p for p in [Path(models)/src[3:]/f'{src}.{e}.zst'] if p.is_file()] if models else [])

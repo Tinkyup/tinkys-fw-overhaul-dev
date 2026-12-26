@@ -35,10 +35,10 @@ def one(a):
 if __name__=='__main__':
     from multiprocessing import Pool
     t=open(REPO+'native12/rider_outfits.py').read();ns={};exec(re.search(r'NAMES=.*?\nRIDERS=[^\n]*',t,re.S).group(0),ns)
-    exec(re.search(r'OSTRICH=.*?\nFULL=[^\n]*',t,re.S).group(0),ns);near=os.environ.get('RIDER')=='near'   # near: the copies for the ostrich (wraps.py NEAR)
-    todo=[(s,n) for n,(s,_) in ns['NEAR' if near else 'RIDERS'].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
+    exec(re.search(r'OSTRICH=.*?\nSEAT=[^\n]*',t,re.S).group(0),ns);kind=os.environ.get('RIDER')   # near: the copies for the ostrich (wraps.py NEAR); whole: those for the wyvern (closed())
+    todo=[(s,n) for n,(s,_) in ns[{'near':'NEAR','whole':'WHOLE'}.get(kind,'RIDERS')].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
     with Pool(min(4,os.cpu_count())) as p:r=p.map(one,todo,1)
     print(len(r),'packed,',sum(x[1] for x in r)//1000,'KB')
-    if not near:
+    if not kind:
         import subprocess
-        subprocess.run([sys.executable,__file__,*sys.argv[1:]],env={**os.environ,'RIDER':'near'},check=True)
+        for k in('near','whole'):subprocess.run([sys.executable,__file__,*sys.argv[1:]],env={**os.environ,'RIDER':k},check=True)
