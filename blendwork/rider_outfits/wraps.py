@@ -8,7 +8,7 @@ w('052',hem=.12);w('102',hem=.12)   # no legs under them: down to the shoes
 w('113',crop={'Keep':[(.185,[0]),(.55,[1])]},hem=.40);w('113w',crop={'Dress':[(.185,[0]),(.55,[1])]},hem=.40)   # the red underskirt came through, and the folded ruffle at the hem was torn to strips round a leg
 w('102',gone={'Dress':[7]})   # the long apron; its place holds the shoes
 w('006',capes={'Dress':{6:1.0}})   # the purple panel on the cloak ends with it
-w('100',close={'Dress':{1:.80}},level={'Dress':{0:.46}},nolining={'Dress':[0]},over={'Dress':{0:.012}})   # the overskirt level, with its trim; the navy skirt all round
+w('100',close={'Dress':{1:.80}},level={'Dress':{0:.46}},nolining={'Dress':[0]},over={'Dress':{0:.012}},line={'Dress':{0:.006}})   # the overskirt level, with its trim; the navy skirt all round
 # found at the second look, all from three sides
 w('020',over={'Dress':{4:.022}});w('020y',over={'Dress':{2:.012}})   # the underskirt came through the upper one at the knee
 w('086',lose={'Dress':[(2,155,195,.72,.81),(11,155,195,.70,.81)]});w('018',lose={'Dress':[(0,100,270,.5,.72)]});w('026y',lose={'Dress':[(17,170,270,.45,.80)]})   # tips of the hem that hung under the thigh
@@ -23,3 +23,4 @@ w('002x',lose={'':[(1,-90,-20,.3,.52),(1,200,270,.3,.52)]});
 w("012",crop={"Dress":[(.195,[0])]})   # its train lies flat on the ground: torn round the leg
 w('006',onto={'Dress':([6,87,91],'Mant',.045)},gone={'Dress':[38,69]})   # the cloak came through the purple strip
 w('003',front2={'PartsA':{2:(.93,1.12)}})   # the red panel with the gold leaves, from the chest to under the belt
+w('136',but={'Dress':[103,125,126,127,128]},ride={'Dress':[([125,126,127,128],3,None),([103],3,.86)]},leave={'Dress':[13,41]},front={'Dress':{13:(.82,0),41:(.90,0)}})   # the leather strips lie on the blue apron and go with it
