@@ -187,12 +187,14 @@ def shape(e,V,level,close):
                     np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8),P[w,1])
                 P0=q['P0'].copy();P0[v]=P;q['P0']=P0
     return old
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.075,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,back=.60,behind=1.,lose={}):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
     for n,ids in sel.items():
         q=e.sh[n];P=q['P0'];pc=e.pieces(n);V[n]=np.flatnonzero(np.isin(pc,ids)&(P[:,1]<1.0)&(e.on(n,ARM)<.1)&(upper(e,n)<.3)&(np.abs(P[:,0])<.75))
+    V={n:v for n,v in V.items() if len(v)}
+    if not V:print(mm,'nothing is laid round the legs');return
     OLDP=shape(e,V,level,close)
     for n,v in V.items():
         if 'hold' in e.sh[n]:e.sh[n]['hold'][v]=False   # peplum.py keeps the faces of what it holds, also those that go here
@@ -331,6 +333,13 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     holes(e,HID)
     ears(e,skip)
     if strip:strips(e,skip);holes(e,HID);ears(e,skip)
+    for a_,x_ in lose.items():   # {shape: [(piece, direction round the leg from, to, height from, to)]}: single bits that still hang loose
+        for n in e.named(a_):
+            q=e.sh[n];pc=e.pieces(n);_,_,_,_,b_=polar(e,q['P'])
+            for l in range(len(e.S[n][2])):
+                f=e.faces(n,l);r_=np.radians(b_[f]);d_=(np.degrees(np.arctan2(np.sin(r_).mean(1),np.cos(r_).mean(1)))+90)%360-90;y_=q['P'][f][:,:,1].mean(1);g=np.zeros(len(f),bool)
+                for i_,b0_,b1_,y0_,y1_ in x_:g|=(pc[f[:,0]]==i_)&(d_>=b0_)&(d_<=b1_)&(y_>=y0_)&(y_<=y1_)
+                if g.any():e.lose(n,l,g)
     for n,p in OLDP.items():e.sh[n]['P0']=p
     for a_,x_ in front.items():
         for n in e.named(a_):

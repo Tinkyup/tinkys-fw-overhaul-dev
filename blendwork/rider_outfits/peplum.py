@@ -420,6 +420,7 @@ def bandup(e,n,piece,H,b,Y,cut,ev=.7):
                 for z_ in range(3):M+=W[ip[j[:,c_],z_]]*(bb[j[:,c_],z_]*g[:,c_])[:,None]
             o=np.argsort(-M,1)[:,:4];ww=np.take_along_axis(M,o,1);q['W'][w]=ww/ww.sum(1,keepdims=True);q['I'][w]=np.where(ww>0,o,0)
         keep|=top|still;keep[mv]=True;C.append(mv)
+        low=np.flatnonzero(k&keep&(q['P'][:,1]<H-.02));q['P'][low,1]=H;C.append(low)   # at the side edges a narrow tip stayed below the new hem: it goes flat into it
         # faces of the middle only
         for l in range(len(e.S[n][2])):
             fl=e.faces(n,l);z=mid[fl].all(1)|(mid[fl].any(1)&~(mid|top)[fl].all(1)&~(mid|bot)[fl].all(1))&k[fl].all(1);e.lose(n,l,z)
