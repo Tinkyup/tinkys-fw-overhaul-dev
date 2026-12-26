@@ -40,7 +40,7 @@ def stiff(m,path,tiny=.10,big=.42,thick=.016,was=.012,now=.018,skip={}):
     if done:B.save(path);print(m,'stiff again',done)
 def glue(m,path,o):
     """o {shape: [(pieces, pieces of the cloth under them)]}: scales, discs and plates sewn flat on a cloth. Hung by their upper end they stood off where the cloth bends; each is one stiff body on the spot of the cloth under its middle.
-    (pieces, cloth, 'hang'): tassels of a fringe, each with its bead and its strings, by their upper end"""
+    (pieces, cloth, 'hang'): tassels of a fringe, each with its bead and its strings, by their upper end; 'sewn': the same, but turned as the cloth is and moving with it alone"""
     if not o:return
     from rideredit import Edit
     from scipy.spatial import cKDTree
@@ -63,10 +63,10 @@ def glue(m,path,o):
                     P=q['P0'][x];m_=(P.min(0)+P.max(0))/2
                     if hang:m_[1]=P[:,1].max();P=m_+(P-m_)*(hang[1] if len(hang)>1 else 1)   # a fourth number: how big they stay
                     d,k=t.query(m_,12);k=c[k];side=np.sign(r['P'][k,0]*np.sign(m_[0]));ok=(side>0)|(abs(m_[0])<.02);k,d=(k[ok],d[ok]) if ok.sum()>2 else (k,d);w=1/(d+.004)**2;w/=w.sum();h=t.query_ball_point(m_,max(.05,d[0]+.03));h=c[h];a,b=q['P0'][h],r['P'][h];U,_,Vt=np.linalg.svd((a-a.mean(0)).T@(b-b.mean(0)));R=U@np.diag([1,1,np.sign(np.linalg.det(U@Vt))])@Vt
-                    if hang:u,v_=(a-a.mean(0))[:,[0,2]],(b-b.mean(0))[:,[0,2]];th=np.arctan2((u[:,0]*v_[:,1]-u[:,1]*v_[:,0]).sum(),(u*v_).sum());R=np.array([[np.cos(th),0,np.sin(th)],[0,1,0],[-np.sin(th),0,np.cos(th)]])   # hangs down
+                    if hang and hang[0]!='sewn':u,v_=(a-a.mean(0))[:,[0,2]],(b-b.mean(0))[:,[0,2]];th=np.arctan2((u[:,0]*v_[:,1]-u[:,1]*v_[:,0]).sum(),(u*v_).sum());R=np.array([[np.cos(th),0,np.sin(th)],[0,1,0],[-np.sin(th),0,np.cos(th)]])   # hangs down
                     r['P'][x]=(P-w@q['P0'][k])@R+w@r['P'][k];W=np.zeros(nb);np.add.at(W,r['I'][k].ravel(),(r['W'][k]*w[:,None]).ravel());j=np.argsort(-W)[:4];r['W'][x]=0;r['I'][x]=j[0]
                     for h_,j_ in enumerate(j):r['I'][x,h_]=j_;r['W'][x,h_]=W[j_]/W[j].sum()
-                    if hang:   # the strings hang along the shin when the knee bends
+                    if hang and hang[0]!='sewn':   # the strings hang along the shin when the knee bends
                         sh_=B.pal['Jnt_%s_Leg2'%('L' if (w@r['P'][k])[0]>0 else 'R')];t_=np.clip((P[:,1].max()-P[:,1])/.035,0,1);j=[j_ for j_ in j if j_!=sh_][:3];r['I'][x]=sh_;r['W'][x]=0
                         for h_,j_ in enumerate(j):r['I'][x,h_]=j_;r['W'][x,h_]=W[j_]/W.sum()*(1-t_)
                         r['W'][x,3]=1-r['W'][x].sum(1)

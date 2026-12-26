@@ -192,12 +192,12 @@ def shape(e,V,level,close):
                         np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8 if turn==0 else 1.15),P[w,1])
                     P0=q['P0'].copy();P0[v]=P;q['P0']=P0
     return old
-def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},rise={},flat=False,deep=False,out={}):
+def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},rise={},flat=False,deep=False,out={},around=False):
     """a skirt that stays as it is, ids {shape: pieces}: only the middle of its front, where the pommel came through, rises to the height h in an arch that runs out over the thighs. The hem and
     its trim keep their width, the cloth above gives way; all layers move by the same way, so none comes through another. Small things on it (what is not in cloth {shape: pieces}) keep their
     shape: those that end above that height stay where they are, a lower one goes up as one (rise: these always do). lift {shape: pieces}: an apron of few points over
     cloth of many comes forward a little where the front rises, since its faces can't follow the arch as closely. flat: a panel that rises
-    as a whole and keeps the line of its hem. deep: the cloth takes the depth it had at its new height ('z': only that, it keeps its joints). out {shape: {piece: how much}}: a tassel comes forward"""
+    as a whole and keeps the line of its hem. deep: the cloth takes the depth it had at its new height ('z': only that, it keeps its joints). out {shape: {piece: how much}}: a tassel comes forward. around: the sides and the back rise too, a long skirt becomes a shorter one; h: the height, or [(degrees from the front, height)]"""
     ids={n:[i_ for i_ in i if i_ not in getattr(e,'still',{}).get(n,[])] for n,i in ids.items()}
     for a,b in out.items():
         for n in e.named(a):
@@ -207,31 +207,32 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
         q=e.sh[n];f=e.faces(n,0);f=f[np.isin(e.pieces(n)[f[:,0]],i)]
         if len(f) and (cloth is None or n in cloth):X.append(points(q['P0'],f[np.isin(e.pieces(n)[f[:,0]],i if cloth is None else cloth[n])]))
     if not X:return
-    p=np.concatenate(X);p=p[(p[:,2]>0)&(np.abs(p[:,0])<.24)&(p[:,1]<top)];w=.02;L=np.full(12,9.)
+    p=np.concatenate(X);p=p[((p[:,2]>0)&(np.abs(p[:,0])<.24)|around)&(p[:,1]<top)];w=.02;L=np.full(12,9.);co=lambda p:np.abs(np.arctan2(p[:,0],p[:,2]))/np.pi*12 if around else np.abs(p[:,0])/w
     if not len(p):return
-    np.minimum.at(L,(np.abs(p[:,0])/w).astype(int).clip(0,11),p[:,1]);j=np.flatnonzero(L<9);L=gaussian_filter1d(np.interp(np.arange(12),j,L[j]),1,mode='nearest');L=L*0+L.min() if flat else L
+    np.minimum.at(L,co(p).astype(int).clip(0,11),p[:,1]);j=np.flatnonzero(L<9);L=gaussian_filter1d(np.interp(np.arange(12),j,L[j]),1,mode='nearest');L=L*0+L.min() if flat else L
     for n,i in ids.items():
-        q=e.sh[n];P=q['P0'];v=np.flatnonzero(np.isin(e.pieces(n)[:len(P)],i)&(P[:,1]<top)&(P[:,2]>-.02)&(np.abs(P[:,0])<outer))
+        q=e.sh[n];P=q['P0'];v=np.flatnonzero(np.isin(e.pieces(n)[:len(P)],i)&(P[:,1]<top)&((P[:,2]>-.02)|around)&(np.abs(P[:,0])<outer))
         if not len(v):continue
-        x=np.abs(P[v,0]);y=P[v,1];l=np.interp(x/w-.5,np.arange(12),L);g=(1-sm(x,inner,outer))*sm(P[v,2],-.02,.04);up=np.maximum(h-l,0)*g;t=np.minimum(trim,(top-l)*.4);u=np.clip((y-l-t)/np.maximum(top-l-t,.02),0,1)
+        x=np.abs(P[v,0]);y=P[v,1];l=np.interp(co(P[v])-.5,np.arange(12),L);g=(1-sm(x,inner,outer))*(1. if around else sm(P[v,2],-.02,.04));H_=np.interp(np.abs(np.degrees(np.arctan2(P[v,0],P[v,2]))),*zip(*h)) if isinstance(h,list) else h;up=np.maximum(H_-l,0)*g;t=np.minimum(trim,(top-l)*.4);u=np.clip((y-l-t)/np.maximum(top-l-t,.02),0,1)
         d=up*(1-u)
         pc=e.pieces(n)[v]
         for j_ in np.unique(pc) if cloth is not None else []:
             k=pc==j_
             if j_ in cloth.get(n,[]) or np.ptp(P[e.pieces(n)[:len(P)]==j_],axis=0).max()>.16:continue
-            d[k]=0 if y[k].min()>h-.03 and j_ not in part(rise,n) else d[k].mean()
+            d[k]=0 if y[k].min()>np.max(H_)-.03 and j_ not in part(rise,n) else d[k].mean()
         z=np.isin(pc,part(lift,n));q['P'][v[z],2]+=.016*np.minimum(d[z]/.05,1)*(1-sm(y[z]+d[z],.86,.93))
         if flat or deep:   # as deep as the cloth was at its new height, and it swings like the cloth there; a small thing as one
-            c=np.isin(pc,cloth.get(n,[])) if cloth is not None and not flat else np.ones(len(v),bool);S=v[c] if c.any() else v;k_=min(6,len(S));T=cKDTree(P[S][:,:2]);M=np.zeros((len(v),len(q['bone'])));Z=[]
+            c=np.isin(pc,cloth.get(n,[])) if cloth is not None and not flat else np.ones(len(v),bool);S=v[c] if c.any() else v;k_=min(60 if around else 6,len(S));an=np.arctan2(P[:,0],P[:,2]);ra=np.hypot(P[:,0],P[:,2]);kx=lambda i:np.c_[.25*np.sin(an[i]),.25*np.cos(an[i])] if around else P[i,0];T=cKDTree(np.c_[kx(S),P[S,1]]);M=np.zeros((len(v),len(q['bone'])));Z=[]
             for a in(y,y+d):
-                t,o=T.query(np.c_[P[v,0],a],k=k_);t=1/np.maximum(t.reshape(len(v),k_),2e-2 if flat else 4e-3)**2;t/=t.sum(1,keepdims=True);o=o.reshape(len(v),k_);Z.append((P[S[o],2]*t).sum(1))
+                t,o=T.query(np.c_[kx(v),a],k=k_);t=1/np.maximum(t.reshape(len(v),k_),4e-2 if around else 2e-2 if flat else 4e-3)**2;t/=t.sum(1,keepdims=True);o=o.reshape(len(v),k_);Z.append(((ra if around else P[:,2])[S[o]]*t).sum(1))
             for r in range(k_):np.add.at(M,(np.arange(len(v))[:,None],q['I'][S[o[:,r]]]),q['W'][S[o[:,r]]]*t[:,[r]])
             dz=Z[1]-Z[0];b=d>1e-3
             if flat:o=np.argsort(y);zp=lambda t:np.interp(t,y[o],gaussian_filter1d(P[v[o],2],max(2,len(o)/16),mode='nearest'));dz=zp(y+d)-zp(y)   # its folds stay with it
             for j_ in np.unique(pc[~c]):
                 k=pc==j_
                 if np.ptp(P[e.pieces(n)[:len(P)]==j_],axis=0).max()<=.16:dz[k]=dz[k].mean();M[k]=M[k].mean(0)
-            q['P'][v,2]+=dz
+            if around:q['P'][v,0]+=dz*np.sin(an[v]);q['P'][v,2]+=dz*np.cos(an[v])
+            else:q['P'][v,2]+=dz
             if deep!='z':o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);t=t/t.sum(1,keepdims=True);W=np.zeros((len(v),len(q['bone'])));np.add.at(W,(np.arange(len(v))[:,None],q['I'][v]),q['W'][v]);m_=np.zeros_like(W);np.put_along_axis(m_,o,t,1);b=np.minimum(d/.04,1)[:,None];M=W*(1-b)+m_*b;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);q['W'][v]=t/t.sum(1,keepdims=True);q['I'][v]=np.where(t>0,o,0)
         z=d>1e-4;q['P'][v[z],1]+=d[z];q['done'][v[z]]=True;n_+=z.sum()
     print(e.m,'front rises in an arch to',h,'from',round(float(L[:4].min()),2),n_,'points')

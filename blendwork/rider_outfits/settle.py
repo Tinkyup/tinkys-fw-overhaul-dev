@@ -41,6 +41,18 @@ def push(m,path,o):
             for ids,a,b,*h in x_:
                 v=np.flatnonzero(np.isin(pc[:z],ids));y=P[v,1];r=P[v]*[1,0,1];r/=np.maximum(np.linalg.norm(r,axis=1,keepdims=True),1e-3);t=np.clip((h[0][0]-y)/(h[0][0]-h[0][1]),0,1) if h else (y.max()-y)/max(np.ptp(y),1e-3);P[v]+=r*(a+(b-a)*t*t)[:,None];q['done'][v]=True
     e.save(path)
+def dome(m,path,o):
+    """o {shape: [(pieces, how much)]}: a panel over the lap that lay flat between the thighs while they came through at its sides: its sides rise over them"""
+    if not o:return
+    from rideredit import Edit
+    e=Edit(m,path);o0=Edit(m)
+    for q in e.sh.values():q['done'][:]=False
+    for a_,x_ in o.items():
+        for n in e.named(a_):
+            q=e.sh[n];P=q['P'];pc=o0.pieces(n)[:len(o0.sh[n]['P0'])];z=min(len(pc),len(P))
+            for ids,a in x_:
+                v=np.flatnonzero(np.isin(pc[:z],ids));t=np.clip((np.abs(P[v,0])-.03)/.09,0,1);t=t*t*(3-2*t)*np.clip((P[v,1].max()-P[v,1])/.05,0,1);P[v,1]+=.7*a*t;P[v,2]+=.7*a*t;q['done'][v]=True
+    e.save(path)
 def stick(m,path,o):
     """o {shape: [(point, to point)]}: a point that strayed from its hem goes where the other one of the same hem is, and with its joints"""
     if not o:return
@@ -106,7 +118,7 @@ def dye(m,path,o):
 def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whole_=.26):
     from rideredit import Edit
     from peplum import WRAPS as WR
-    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dye(m,path,WR.get(m,{}).get('dye',{}))
+    stick(m,path,WR.get(m,{}).get('stick',{}));even(m,path,WR.get(m,{}).get('even',{}));push(m,path,WR.get(m,{}).get('push',{}));dome(m,path,WR.get(m,{}).get('dome',{}));dye(m,path,WR.get(m,{}).get('dye',{}))
     if WR.get(m,{}).get('clear'):gap,least=.006,-.095   # a cape lies on this cloth and over the saddle's back: all of it stays clear of the saddle
     still=WR.get(m,{}).get('still',{});rest=WR.get(m,{}).get('rest',{});R_=0;b=tview.rider(m,path);e=Edit(m,path);crush={n:[i for a_,b_ in WR.get(m,{}).get('crush',{}).items() if n in e.named(a_) for i in b_] for n in e.sh};L=back(m,b);y=Y0+(np.arange(NY)+.5)/SC;ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,L,-9.);L=np.maximum(L,maximum_filter(np.where(L<-5,-.32,L),(7,13)));L=np.maximum(L,gaussian_filter(L,(3,6)));ok=(L>-.30)&(y[:,None]>low);L=np.where(ok,np.minimum(L+gap,least),-9.)
     names=[n for n in e.sh if 'hadow' not in n];g=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2);g=(g+1/3)/5;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];O=np.full((NY,NX),9.);K={}
