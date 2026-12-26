@@ -295,7 +295,7 @@ def gown(m,r=.18,f=.7,whole=True,keep=(),tab={},panel=None,but={},h=((.90,.02),(
     short(m,[(0,0),(180,0)],relax=0,keep=('noapron',*keep));d['narrow']=(.88,r,f);but={k:[*v] for k,v in but.items()}
     if tab:d['slide']=tab;d['leave']={k:sorted({*(d.get('leave') or {}).get(k,[]),*[i_ for t_ in v for i_ in t_]}) for k,v in tab.items()};[but.setdefault(s_,[]).extend(i_) for s_,x_ in tab.items() for i_ in x_]
     if panel:h_,top_,o_,w_,*p_=panel;d['panel']={'Dress':{tuple(p_ or [0]):('slide',h_,top_,o_,w_)}};h=((h_,0),(h_-.002,wide or w_+.01),(.2,max(.11,wide+.01)))
-    d['slit']=dict(h=[*h],but=but,beads=beads);d['side'],d['most']=.6,.06   # behind the hip the cloth goes over the saddle in a wide slope: pressed more, it had a dent beside it
+    d['slit']=dict(h=[*h],but=but,beads=beads);d['side'],d['most']=.6,.012   # behind the hip it sits as the normal outfit does: pressed off the saddle, belts, tassels, daggers and fur lost their shape and the hip had a dent
 T_=(.74,1.0,.03);TAB={'020':{'Base':{tuple(range(65)):T_}},'020y':{'Keep':{(1,):T_,tuple(range(2,67)):T_}},'026y':{'Dress':{(4,):(.74,.95,.03)}},'030':{'Dress':{(19,*range(83,101)):(.76,1.0,.03)}},'106x':{'Dress':{(76,77):T_}},'052y':{'Dress':{(12,):T_}},
  '050':{'Dress':{(3,21):(.74,.92,.03)}},'037':{'Dress':{(4,):T_,(5,22,23,25,26,30,33,35,37,40,47,51,53,56,57,58,131,132,133,134,135,165,168,188,191,192,195,198,199,201,202):(.80,1.0,.045)}},'025y':{'Dress':{(1,):T_}},
  '005':{'Dress':{(3,):(.68,.98,.05)}},'309b':{'Dress':{(0,):(.70,1.0,.03)}},'129':{'Dress':{(12,):T_}},'091y':{'Dress':{(13,):T_}}}
@@ -340,5 +340,35 @@ for m_ in '050y 091y 103 113 024y 005x'.split():W['CD_'+m_]['narrow']=(.88,.24,.
 for m_ in('004','x04'):W['CD_'+m_]['drop']=.14   # the cape hangs down beside the saddle
 W['CD_010x']['slit']['left']=[(.2,.14),(.60,.10),(.70,.09),(.80,.09),(.8001,0)];W['CD_104']['slit']['left']=[(.2,.12),(.60,.10),(.88,.09),(.8801,0)]   # up to the slit they have on the left thigh: a strip was left between the two
 W['CD_090y']['panel']={'Dress':{(1,):('slide',.74,.97,.06,.055,.012)}};W['CD_090y']['slit'].update(h=[(.93,.03),(.88,.05),(.80,.06),(.2,.10)],moved=True)   # its panel with the point, higher up; what it hung on goes
+# The end of a sash slides up whole (sash.py): {outfit: (height it ends at, top of the visible part[, gap])} and how wide the slit is behind it. It takes the place of SASH where the pattern or the fringe was squeezed
+SLIDE={'005':(.74,1.0),'030':(.74,1.0),'050':(.74,.95),'052y':(.76,1.0),'091y':(.74,1.0),'101':(.74,.95),'107':(.74,.98),'309b':(.74,1.0),'042y':(.74,1.0)}
+SW={'005':.07,'030':.08,'050':.04,'052y':.05,'091y':.025,'101':.05,'309b':.03,'042y':.07}
+for m_,x_ in SLIDE.items():
+    d=W['CD_'+m_];d.pop('front',0);d.pop('ontop',0);d['asis'].pop('front',0);d['sash']={k_:{t_:x_ for t_ in v_} for k_,v_ in SASH[m_].items()};d.setdefault('leave',{});b_=d['slit'].setdefault('but',{})
+    for k_,v_ in d['sash'].items():n_=[i_ for t_ in v_ for i_ in t_];d['leave'][k_]=sorted({*d['leave'].get(k_,[]),*n_});b_[k_]=[*b_.get(k_,[]),*n_]
+    if m_ in SW:d['slit']['h']=[(.93,SW[m_]*.6),(.88,SW[m_]),(.80,max(SW[m_],.06)),(.2,.10)]
+d=W['CD_102'];d.pop('front',0);d.pop('ontop',0);d['asis'].pop('front',0);d['gone']['Dress']=[3,7,14]   # its strap below the pendant goes: long, thin and with a wide end, it became a lump over the saddle
+d=W['CD_026y'];d['leave']['Dress']+=[29];d['slit']['but']['Dress']+=[29];d['slide']={'Dress':{(4,):(.78,.95,.03)}}   # the tails of its knot hang in front of the saddle's horn as they are
+W['CD_093']['slit']['left']=[(.2,.20),(.60,.18),(.80,.14),(.86,.10),(.8601,0)];W['CD_012']['slit']['h']=[(.79,.0),(.775,.088),(.60,.095),(.2,.11)]   # their front panel ends in a line: a pointed strip of it was left
+for m_ in('048y','031y'):W['CD_'+m_]['most']=0.
+# Ten of the other 31 failed the critics for the same reasons (fur, coats, belts and hems pressed off the saddle or cut): they stay as designed too, with a slit where the front met the saddle's horn
+for m_ in '007 024 028 035 041 043 054y 097y 133 046y'.split():gown(m_)
+W['CD_043']['most']=.035   # its fur lay in the saddle's back by itself
+W['CD_046y'].pop('noapron',0);W['CD_046y'].setdefault('leave',{})['Acc']=[7,9];W['CD_046y']['slit']['but'].setdefault('Acc',[]).extend([7,9])
+W['CD_024']['slit']['left']=[(.2,.14),(.70,.12),(.80,.10),(.8001,0)]
+# The three capes that are too long for a high saddle: the emblem on the back keeps its size, only the plain cloth below it gets shorter
+W['CD_024'].update(whole=False,drop=.04,capes={'PartsA':{0:(.86,1.25,.3,.9)}})
+for m_ in('004','x04'):W['CD_'+m_]['capes']={'Dress':{0:(.92,1.15,.12,.85)}}
+# The slit begins where the lap meets the pommel. From the belt on it was open above the saddle too: a square gap one could look through (critics, second round)
+import numpy as np_
+for m_,d in W.items():
+    if 'slit' in d and 'panel' not in d and d['slit']['h'][0][0]>.73:
+        h_=sorted(d['slit']['h']);f_=lambda y:float(np_.interp(y,*zip(*h_)));d['slit']['h']=[(.73,.0),(.715,max(f_(.715),.055)),*[x_ for x_ in h_[::-1] if x_[0]<.70]]
+W['CD_012']['slit']['h']=[(.73,.0),(.715,.088),(.60,.095),(.2,.11)];W['CD_145'].pop('panel');W['CD_145']['slit']['h']=[(.73,0),(.715,.13),(.2,.14)]
+W['CD_051y']['most']=0.   # the cord came off its tassel
+W['CD_004']['gone']['Dress']=[15]   # the strap of the sword that is not there
+for m_ in('052','100','101','309b'):W['CD_'+m_]['slit']['h']=[(.68,0),(.665,.06),(.2,.11)]   # a corner of it still showed above the pommel
+W['CD_050'].setdefault('gone',{}).setdefault('Dress',[]);W['CD_050']['gone']['Dress']=[*W['CD_050']['gone']['Dress'],14,59,63]   # the ornaments on the part of the hem that the slit takes away
+W['CD_090y'].setdefault('gone',{})['Dress']=[46,48,49];W['CD_090y']['room']=True   # the tassels at the slit: their points are the room for the panel's new edge
 NEAR['CD_x07']={'still': {'Dress': [*range(2,23),*range(26,33),*range(36,147)]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'hem': 0.2, 'lose': {'Dress': [(0, 105, 270, 0, 0.36), (0, -90, -20, 0, 0.36)]}}   # its petals round each leg
 if os.environ.get('RIDER')=='near':W.update(NEAR)
