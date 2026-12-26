@@ -66,7 +66,7 @@ class Skin:
             s.F[sd]=(sc,np.stack(G),L,keep)
         if mirror:s.F[-mirror]=s.F[mirror]
         for sd in(1,-1):
-            if sd not in s.F:s.F[sd]=s.F[-sd]
+            if sd not in s.F:s.F[sd]=s.F.get(-sd) or (np.zeros((1,NV,NA)),np.zeros((1,NV,NA,2)),np.zeros((NV,NA),int),np.array([0]))   # nothing seen at all: a panel (paint) has to cover it
     def inside(s,c,uv,R=512):
         """texture places of the chart c that lie beside what it covers go to the nearest place on it"""
         if c not in s.near:

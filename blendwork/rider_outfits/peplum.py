@@ -218,18 +218,32 @@ _k('042y',gone={'Dress':[91,92,93,94,95,97,98,100,101,102,103,105,106,139,166,18
 _k('136',short={'Dress':[([0,1,3,5,7],2,-.16,.55)]});_k('043',short={'Dress':[([0,1,6],2,-.15,.6)]})   # the fur's back lies before the high rear edge of the Great Knight's saddle
 _k('012',H=.92,band={'Dress':{2:(.0,.92)}})   # on the Ornius the short cape hung round the seat's back like a loop
 _k('133',only={'Dress':[2]},also={'Dress':[2]},force={'Dress':[2]},H=.74,band={'Dress':{2:(.22,.74)}})
-from touch import touch
-OLD=('CD_034','CD_034y','CD_049y')   # their tabards were short enough: recipes.py
-from fitpose import fit
+_k('012',capes={'Dress':{1:1.12}})
+OLD=()   # built by recipes.py once; all go through here now
+for m_ in '034 034y 049y'.split():_k(m_,own=True,only={})
+_k('101',gone={'PartsA':[0]})   # the shawl over both arms trailed through every saddle
+_k('006',capes={'Dress':{6:.95}})
+for m_ in '024 145'.split():_k(m_,capehem=.10)
+# cut above the saddles, these showed that there is nothing under their skirts: riding trousers down to their own legwear
+_k('x06',own=False,ride=dict(hem=.6))
+for m_ in '002x 003 005x'.split():_k(m_,own=False)
+from legfit import fit
+from attached import tidy
+import json
+CUTS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cuts.json')))
+HIPS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hips.json')))
 def chains(P,pc,sm,gap=.012):
     """the group of each small piece sm: pieces nearer to each other than gap belong together"""
     from scipy.spatial import cKDTree
     if not len(sm):return np.zeros(0,int)
     v=np.flatnonzero(np.isin(pc,sm));ix=np.full(pc.max()+1,-1);ix[sm]=np.arange(len(sm));a=cKDTree(P[v]).query_pairs(gap,output_type='ndarray');i,j=ix[pc[v[a[:,0]]]],ix[pc[v[a[:,1]]]]
     return connected_components(sp.coo_matrix((np.ones(len(i)),(i,j)),shape=(len(sm),)*2))[1]
-def height(P,front,back=0.):
-    """heights, less in front of the middle: there the cloth lies over the saddle and ends higher, by front; back: the same behind, where a saddle's rear edge stands up"""
-    a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]));return P[:,1]-front*(1-smooth(a,15,50))-back*smooth(a,115,150)
+def height(P,front,back=0.,H=0,C=None):
+    """heights, less in front of the middle: there the cloth lies over the saddle and ends higher, by front; back: the same behind, where a saddle's rear edge stands up;
+    C: the heights of cuts.json by direction, for a cut at H: no cloth reaches below them"""
+    a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]));Y=P[:,1]-front*(1-smooth(a,15,50))-back*smooth(a,115,150)
+    if not C:return Y
+    C=np.array(C);f=(np.degrees(np.arctan2(P[:,0],P[:,2]))+180)/5-.5;i=np.floor(f).astype(int);u=f-i;return np.minimum(Y,P[:,1]-(C[i%72]*(1-u)+C[(i+1)%72]*u-H))
 def border(e,n,c,hem,dry=False):
     """a strip in the picture hem[1], hem[0] wide, along the cut edge; c: the corners that were moved there"""
     q=e.sh[n];C=np.zeros(len(q['P0']),bool);C[c]=True;w,pic=hem;need={};x0,y0,x1,y1=pic;A=q.setdefault('add',{});nv=q.setdefault('newn',{});src=q.setdefault('newsrc',{})
@@ -324,17 +338,26 @@ def bandup(e,n,piece,H,b,Y,cut,ev=.7):
             fl=e.faces(n,l);z=mid[fl].all(1)|(mid[fl].any(1)&~(mid|top)[fl].all(1)&~(mid|bot)[fl].all(1))&k[fl].all(1);e.lose(n,l,z)
     return keep,(np.concatenate(C) if C else np.zeros(0,int))
 def build(m,out,**o):
-    p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m);o={**dict(H=.79,whole=.2,front=.05),**KEEP.get(m,{}),**o};H=o['H'];s=pick(e,**(o.get('pick',p) or {}))
+    p,r,before,after=(list(R.get(m,()))+[None]*4)[:4];e=Edit(m);o={**dict(H=.79,whole=.2,front=.05),**KEEP.get(m,{}),**o};H=o['H'];cc=CUTS.get(m) or {};of=lambda d,n:(cc.get(d) or {}).get(n[len(m)+1:],[]);s=pick(e,**(o.get('pick',p) or {}))
     r=dict(r or {});k=r.pop('skin',{});r.pop('keep',0);r.pop('waist',0);[r.pop(x,0) for x in('cuts','put','plain')]
     if m in LEGS and o.get('legs',True):k={**{a:b for a,b in (k or {}).items() if a in('blur',)},'paint':LEGS[m]}
     if 'paint' in o:k={'paint':o['paint']}
-    k=dict(k or {});src=k.pop('src',None);r.update(plain=(.965,0),utop=.0,fit=8,gusset=0);r.setdefault('taper',.06);own=o.get('own',False) or 'skin' in ((list(R.get(m,()))+[None]*2)[1] or {}) and R[m][1]['skin'] is None   # with its own trousers under the skirt: no new ones
+    k=dict(k or {});src=k.pop('src',None);r.update(plain=(.965,0),utop=round(max(0.,min(max(cc.get('H') or [0]),1.08)+.03-.97),3),fit=8,gusset=0);r.setdefault('taper',.06);own=o.get('own',False) or 'skin' in ((list(R.get(m,()))+[None]*2)[1] or {}) and R[m][1]['skin'] is None   # with its own trousers under the skirt: no new ones
+    if own and m in HIPS and not o.get('nohips'):   # but nothing of them under the hip: short ones, down to its own legwear
+        own=False;h_,pic=HIPS[m];r={**{'hem':h_,'knee':.07},**{x:y for x,y in r.items() if x in('crotch','flat','zc')}} if h_ else r;k=k if 'paint' in o or k.get('paint') and (h_ or 0)<.62 else {'paint':[_q(*pic)]} if pic else {};r.update(plain=(.965,0),utop=round(max(0.,min(max(cc.get('H') or [0]),1.08)+.03-.97),3),fit=8,gusset=0);r.setdefault('taper',.06)
+        if h_:r['hem']=h_;r['shin']=h_+.03   # the legs below them stay
+        t_={n:np.flatnonzero(np.isin(e.pieces(n),of('cut',n))&(e.sh[n]['P0'][:,1]<.97)) for n in e.sh if of('cut',n)};s={n:np.union1d(s.get(n,np.zeros(0,int)),t_.get(n,np.zeros(0,int))).astype(int) for n in {**s,**t_}};s={n:v for n,v in s.items() if len(v)}
     if not own:e.skin=r['sk']=Skin(e,src(e,s) if src else s,**{'top':.97,**k})
     st={};spare=np.zeros((5,2),int)
     for n in e.sh:   # what stays
-        if n not in s and not any(n in e.named(a) for a in {**o.get('only',{}),**o.get('also',{})}):continue
-        q=e.sh[n];s.setdefault(n,np.zeros(0,int));pc=e.lodpieces(n);P=q['P0'];Y=height(P,o['front'],o.get('back',0.));lo=np.full(pc.max()+1,9.);hi=-lo;np.minimum.at(lo,pc,Y);np.maximum.at(hi,pc,Y);big=e.pieces(n)
-        mn=np.full((pc.max()+1,3),9.);mx=-mn;np.minimum.at(mn,pc,P);np.maximum.at(mx,pc,P);ext=(mx-mn).max(1);whole=(hi>H)&(lo>H-np.where(ext>.3,min(.08,o['whole']),o['whole']));w=whole[pc];on=np.isin(big,[x for a,b in o['only'].items() if n in e.named(a) for x in b]) if 'only' in o else None;pk=np.bincount(big,np.isin(np.arange(len(P)),s[n]),minlength=big.max()+1)>0;pk[[i_ for a_,b_ in o.get('also',{}).items() if n in e.named(a_) for i_ in b_]]=True;w|=~pk[big] if on is None else ~on;w|=np.isin(big,[x for a,b in o.get('stay',{}).items() if n in e.named(a) for x in b]);g=np.isin(big,[x for a,b in o.get('gone',{}).items() if n in e.named(a) for x in b]);w&=~g
+        if n not in s and not any(n in e.named(a) for a in {**o.get('only',{}),**o.get('also',{})}) and not any(of(x_,n) for x_ in('cut','gone','cape','tail')):continue
+        q=e.sh[n];s.setdefault(n,np.zeros(0,int));pc=e.lodpieces(n);P=q['P0'];Y=height(P,o['front'],o.get('back',0.),H,cc.get('H'));
+        tl={int(i_):h_ for i_,h_ in dict(of('tail',n) or {}).items()}
+        if tl:   # sleeves, ribbons and half capes: by their length from where they are held
+            from autocut import reach
+            for i_,h_ in tl.items():v_=np.flatnonzero(e.pieces(n)==i_);Y[v_]=H+h_-reach(e,n,v_)
+        lo=np.full(pc.max()+1,9.);hi=-lo;np.minimum.at(lo,pc,Y);np.maximum.at(hi,pc,Y);big=e.pieces(n)
+        mn=np.full((pc.max()+1,3),9.);mx=-mn;np.minimum.at(mn,pc,P);np.maximum.at(mx,pc,P);ext=(mx-mn).max(1);whole=(hi>H)&(lo>H-np.where(ext>.3,min(.08,o['whole']),o['whole']));w=whole[pc];on=np.isin(big,[x for a,b in o['only'].items() if n in e.named(a) for x in b]) if 'only' in o else None;pk=np.bincount(big,np.isin(np.arange(len(P)),s[n]),minlength=big.max()+1)>0;pk[[i_ for a_,b_ in o.get('also',{}).items() if n in e.named(a_) for i_ in b_]+of('cut',n)+list(tl)+[int(i_) for i_ in dict(of('cape',n) or {})]]=True;w|=~pk[big] if on is None else ~on;w|=np.isin(big,[x for a,b in o.get('stay',{}).items() if n in e.named(a) for x in b]);w&=~np.isin(big,of('cut',n)+list(tl));cape={int(i_):h_ for i_,h_ in dict(of('cape',n) or {}).items()};cape.update({i_:h_ for a_,x_ in o.get('capes',{}).items() if n in e.named(a_) for i_,h_ in x_.items()});w&=~np.isin(big,list(cape));g=np.isin(big,of('gone',n))|np.isin(big,[x for a,b in o.get('gone',{}).items() if n in e.named(a) for x in b]);w&=~g
         for a_,bx in o.get('blot',{}).items():   # a dark lining: faces with their picture in this box go
             if n in e.named(a_):
                 uv_=q['uv'].reshape(len(P),-1)[:,:2];in_=(uv_>=bx[:2]).all(1)&(uv_<=bx[2:4]).all(1)&(P[:,1]<bx[4]);e.hide(n,np.flatnonzero(in_));g|=in_;w&=~in_
@@ -346,13 +369,17 @@ def build(m,out,**o):
             k_=sm[cl==c];keep_=hi[k_].max()>H+.03 and lo[k_].min()>H-(.32 if o.get('chain',True) else -.005)
             w[np.isin(pc,k_)&~g]=keep_
             if not keep_:w[np.isin(pc,k_[lo[k_]>H-.005])&~g]=True
-        cut=~w&~g&(hi[pc]>H)&~np.isin(pc,sm);q['hold']=w|cut&(Y>=H);L4=np.arange(len(P))>=(e.S[n][2][4][2] if len(e.S[n][2])>4 else len(P));q['hold'][L4&~w&(Y<H+.07)]=False   # far away there is little room, and the trousers come first
+        cut=~w&~g&((hi[pc]>H)|np.isin(big,list(cape)))&~np.isin(pc,sm);q['hold']=w|cut&(Y>=H);L4=np.arange(len(P))>=(e.S[n][2][4][2] if len(e.S[n][2])>4 else len(P));q['hold'][L4&~w&(Y<H+.07)]=False   # far away there is little room, and the trousers come first
         bands_=[];bd=o.get('band',{});bk=np.zeros(len(P),bool)
         if 'auto' in o:bd={**bd,n[len(m)+1:].split('__')[0].strip('_'):{int(i_):(o['auto'],0) for i_ in np.unique(big[cut]) if (cut&(big==i_)).sum()>150 and pk[i_] and Y[big==i_].min()<H-.06 and not any(i_ in x_ for a_,x_ in bd.items() if n in e.named(a_))}}
         for a_,x_ in bd.items():
             if n in e.named(a_):
                 for i_,(b_,h_) in x_.items():
+                    if i_ in cape:continue
                     kk_=cut&(big==i_);kp,mv=bandup(e,n,pc,h_ or H,b_,Y,kk_,o.get('even',.7));bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv)
+        for i_,h_ in cape.items():   # capes: level, with their own hem
+            b_,h0=next((x_[i_] for a_,x_ in bd.items() if n in e.named(a_) and i_ in x_),(.08,0));b_=o.get('capehem',0.);kk_=~g&(big==i_)   # plain: with its own hem moved up most of them crumpled
+            if kk_.any():kp,mv=bandup(e,n,pc,max(h_,h0 or 0),b_,P[:,1],kk_,o.get('even',.7));bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv);cut|=kk_
         z=np.setdiff1d(np.flatnonzero((cut|g|np.isin(pc,sm)&~w)&~q['hold']),s[n])
         if len(z):e.hide(n,z)   # what hangs on other bones goes as well
         st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut&~bk,H,Y);c=np.concatenate([c]+bands_).astype(int);st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
@@ -374,29 +401,6 @@ def build(m,out,**o):
     for a_,x_ in o.get('top',{}).items():   # boot tops that come through the trousers end at this height
         for n in e.named(a_):
             for i_,y0 in x_.items():e.hide(n,np.flatnonzero((e.pieces(n)[:len(e.sh[n]['P0'])]==i_)&(e.sh[n]['P0'][:,1]*np.sign(y0)>y0)))   # below 0: what is under -y0 goes
-    for a_,(l_,g_,y0,z_) in o.get('swing',{}).items():   # the scabbard hangs further out, clear of the trouser leg
-        for n in e.named(a_):
-            q=e.sh[n];k=np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));g_=np.radians(g_)
-            if len(k):q['done'][k]=True;x0=np.median(q['P0'][k[q['P0'][k,1]>y0-.05],0]);d=q['P'][k]-[x0,y0,0];q['P'][k]=np.c_[x0+d[:,0]*np.cos(g_)-d[:,1]*np.sin(g_),y0+d[:,0]*np.sin(g_)+d[:,1]*np.cos(g_),q['P'][k,2]]
-            if len(k) and z_:z_=np.radians(z_);z0=np.median(q['P0'][k[q['P0'][k,1]>y0-.05],2]);d=q['P'][k]-[0,y0,z0];q['P'][k]=np.c_[d[:,0],y0+d[:,1]*np.cos(z_)-d[:,2]*np.sin(z_),z0+d[:,1]*np.sin(z_)+d[:,2]*np.cos(z_)]
-    for a_,(l_,d_) in o.get('move',{}).items():   # what hangs behind the hips moves off the saddle's rear edge: pieces (None: all) by d_
-        for n in e.named(a_):
-            q=e.sh[n];k=np.arange(len(q['P'])) if l_ is None else np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));one='_w0' not in e.S[n][0];b_=e.b;d__=np.array(d_,float)
-            if one:d__=b_.W0[b_.ix[str(q['bone'][q['I'][0,0]])]][:3,:3].T@d__;q['rigid']=True   # a shape on one bone: its own axes
-            q['P'][k]=q['P'][k]+d__;q['done'][k]=True
-    for a_,l_ in o.get('short',{}).items():   # tails and ribbons that ended in a saddle: beyond the plane (axis, where) a piece keeps the share f of its length, and hangs on the bones of its new place
-        from scipy.spatial import cKDTree
-        for pc_,ax_,c_,f_ in l_:
-            for n in e.named(a_):
-                q=e.sh[n];pp=e.pieces(n)[:len(q['P'])];x0=q['P'].copy()
-                for i_ in pc_:
-                    k=np.flatnonzero(pp==i_);b_=k[x0[k,ax_]<c_]
-                    if not len(b_):continue
-                    r_=x0[k[np.argsort(np.abs(x0[k,ax_]-c_))[:12]]].mean(0);r_[ax_]=c_;d_=(x0[b_]-r_)*[f_==0,1,1];q['P'][b_]=x0[b_]+d_*(f_-1);j_=k[cKDTree(x0[k]).query(q['P'][b_])[1]];q['W'][b_],q['I'][b_]=q['W'][j_].copy(),q['I'][j_].copy();q['done'][b_]=True
-    for a_,(l_,to_) in o.get('bind',{}).items():   # a sword or an ornament that the cloth simulation threw through the saddle's back hangs still on this bone
-        for n in e.named(a_):
-            q=e.sh[n];k=np.arange(len(q['P'])) if l_ is None else np.flatnonzero(np.isin(e.pieces(n)[:len(q['P'])],l_));q['W'][k]=[1,0,0,0];q['I'][k]=e.pal[to_];q['done'][k]=True
-    touch(e,m)
     for a_,x_ in o.get('flatuv',{}).items():   # the shade under the skirt is painted on the trousers: above this height they take their picture from there
         for n in e.sh:
             if n in e.named(a_):
@@ -405,9 +409,9 @@ def build(m,out,**o):
                     k=np.flatnonzero((pc[:len(y)]==i_))
                     if y0<0:j=k[y[k]>-y0];q['done'][j]=True;q['uv']=q['uv'].copy();q['uv'][j]=q['uv'][k[np.abs(y[k]+y0+.06).argmin()]];q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int);continue   # one color
                     a=k[np.abs(y[k]-y0)<.03];q['uv']=q['uv'].copy();j=k[y[k]>y0];q['uv'][j,1]=np.median(q['uv'][a,1]);q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),j).astype(int)
-    if o.get('fit',True) and not own:fit(e,s,least=o.get('least',.46))
+    if not own:fit(e,s)
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
-    print(m,getattr(e,'lay',None));return finish(e,out)
+    print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish);return r_
 def go(a):
     if os.environ.get('TRY'):KEEP.setdefault(a[0],{}).update(eval(os.environ['TRY']))
     if os.environ.get('AUTO'):KEEP.setdefault(a[0],{}).update(auto=float(os.environ['AUTO']),hem=None)

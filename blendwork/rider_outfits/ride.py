@@ -140,7 +140,7 @@ def ride(e,sel,hem=None,ymap=None,radius=None,wide=0.,cut=None,depth=.12,thick=.
             q=np.intersect1d(k,f);kk[q],kl[q]=over_(G,C,d[q],yi[q],ai[q],.0015)
             if l==0:   # where there is cloth, in heights that run level with the hem
                 fo=f[~((side[f]==1).any(1)&(side[f]==-1).any(1)&(t0[f]>split).any(1))];G=np.zeros((ny,46,24),'f4');C=np.zeros((ny,46),np.int64);layers_(yl,a_,d,fo,G,C,.02,4.,y0,.008,.0015);O=C>0
-                for i in range(min(ny,8),0,-1):O[i-1]|=O[i]&(O[:i].sum(0)==0)
+                for i in range(min(ny-1,8),0,-1):O[i-1]|=O[i]&(O[:i].sum(0)==0)
         # how much cloth there is up to each angle: slits count for nothing, so their edges meet
         W=np.zeros((ny,46))
         for i,o in enumerate(O):

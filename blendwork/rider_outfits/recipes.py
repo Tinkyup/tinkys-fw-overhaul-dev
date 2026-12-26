@@ -3,7 +3,6 @@ cloth hangs, but at least 17 cm above the ground for long skirts, and above the 
 import sys,os
 from ride import *
 from over import over,need
-from touch import touch
 from extras import X as EXTRA,WIDE,LEGS
 def hide(n,k):
     """a step: pieces k of the shape with n in its name go"""
@@ -290,7 +289,7 @@ def build(m,out):
     if keep:s={}   # its own legwear is fine: only what lies on it changed
     if not s:   # no trousers to make: the unit wears its own under the shortened cloth
         if after:after(e,s)
-        touch(e,m);return finish(e,out)
+        return finish(e,out)
     ys=min(np.percentile(e.sh[k]['P0'][v,1],.5) for k,v in s.items());r.setdefault('hem',max(ys,.17) if ys<.45 else max(ys,.62))
     if ys>=.45:r.setdefault('flat',([.55,.80],[.70,.76]))   # a short leg leaves room for the thigh in it
     x=EXTRA.get(m)
@@ -298,7 +297,8 @@ def build(m,out):
     r.update(WIDE.get(m,{}));ride(e,s,**r)
     if after:after(e,s)
     if x:over(e,s,x)
-    touch(e,m);print(m,getattr(e,'lay',None));return finish(e,out)
+    from legfit import fit
+    fit(e,s);print(m,getattr(e,'lay',None));return finish(e,out)
 def go(a):
     try:build(*a)
     except(Exception,SystemExit):   # a SystemExit would end the worker, and the pool would wait for ever
