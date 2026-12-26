@@ -192,7 +192,7 @@ def shape(e,V,level,close):
                         np.minimum.at(L,(a[k]/3).astype(int).clip(0,59),p[k,1]);j=np.flatnonzero(L<9);L=np.interp(np.arange(60),j,L[j]);L=gaussian_filter1d(L,1,mode='nearest');w=s1==s;l=np.interp(a1[w]/3-.5,np.arange(60),L);P[w,1]=np.where(l<top-.05,top-(top-P[w,1])*np.clip((top-y1)/np.maximum(top-l,.05),.2,1.8 if turn==0 else 1.15),P[w,1])
                     P0=q['P0'].copy();P0[v]=P;q['P0']=P0
     return old
-def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},rise={},flat=False,deep=False,out={},around=False):
+def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},rise={},flat=False,deep=False,out={},around=False,relax=0):
     """a skirt that stays as it is, ids {shape: pieces}: only the middle of its front, where the pommel came through, rises to the height h in an arch that runs out over the thighs. The hem and
     its trim keep their width, the cloth above gives way; all layers move by the same way, so none comes through another. Small things on it (what is not in cloth {shape: pieces}) keep their
     shape: those that end above that height stay where they are, a lower one goes up as one (rise: these always do). lift {shape: pieces}: an apron of few points over
@@ -235,7 +235,24 @@ def arched(e,ids,cloth=None,h=.80,inner=.055,outer=.17,trim=.05,top=1.0,lift={},
             else:q['P'][v,2]+=dz
             if deep!='z':o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);t=t/t.sum(1,keepdims=True);W=np.zeros((len(v),len(q['bone'])));np.add.at(W,(np.arange(len(v))[:,None],q['I'][v]),q['W'][v]);m_=np.zeros_like(W);np.put_along_axis(m_,o,t,1);b=np.minimum(d/.04,1)[:,None];M=W*(1-b)+m_*b;o=np.argsort(-M,1)[:,:q['W'].shape[1]];t=np.take_along_axis(M,o,1);q['W'][v]=t/t.sum(1,keepdims=True);q['I'][v]=np.where(t>0,o,0)
         z=d>1e-4;q['P'][v[z],1]+=d[z];q['done'][v[z]]=True;n_+=z.sum()
+        if around and relax:   # squeezed cloth keeps every fold of its full length and crumples: they are drawn smooth, the more the shorter it became. The hem and the slits keep their line
+            c=np.isin(pc,cloth.get(n,[])) if cloth is not None else np.ones(len(v),bool);r=np.zeros(len(P));r[v]=np.where(c&(u<1),np.clip(d/.12,0,1)*sm(u,0.,.12),0);old=q['P'].copy();smooth(e,n,i,r,relax)
+            S=v[c];T=cKDTree(old[S])
+            for j_ in np.unique(pc[~c]):k=v[pc==j_];t,o=T.query(old[k],k=6);t=1/np.maximum(t,2e-3)**2;m_=((q['P']-old)[S[o]]*(t/t.sum(1,keepdims=True))[...,None]).sum(1);q['P'][k]+=m_.mean(0) if np.ptp(P[k],axis=0).max()<=.16 else m_
     print(e.m,'front rises in an arch to',h,'from',round(float(L[:4].min()),2),n_,'points')
+def smooth(e,n,ids,r,turns):
+    """the points of the pieces ids of shape n drawn towards the middle of their neighbours, each by its share r. A point on an open edge only follows the edge"""
+    q=e.sh[n];f=e.faces(n,0);f=f[np.isin(e.pieces(n)[f[:,0]],ids)&(r[f].max(1)>0)]
+    if not len(f):return
+    v,o=np.unique(f,return_inverse=True);k=np.unique(np.c_[e.pieces(n)[v],(q['P0'][v]/2e-5).round()],axis=0,return_inverse=True)[1].ravel();g=k[o.reshape(-1,3)];m=k.max()+1
+    E=np.sort(np.concatenate([g[:,[0,1]],g[:,[1,2]],g[:,[2,0]]]),1);E,t=np.unique(E[E[:,0]!=E[:,1]],axis=0,return_counts=True);edge=np.zeros(m,bool);edge[E[t==1]]=True
+    c=np.bincount(k,minlength=m);P=np.stack([np.bincount(k,q['P'][v,a],m)/c for a in range(3)],1);R=np.bincount(k,r[v],m)/c;old=P.copy()
+    w=np.stack([np.where((t>1)&edge[E[:,0]],0.,1.),np.where((t>1)&edge[E[:,1]],0.,1.)],1)
+    for _ in range(turns):
+        N=np.zeros((m,3));s=np.zeros(m)
+        for a,b in((0,1),(1,0)):np.add.at(N,E[:,a],P[E[:,b]]*w[:,[a]]);np.add.at(s,E[:,a],w[:,a])
+        P+=((N/np.maximum(s,1e-9)[:,None]-P)*(R*(s>0))[:,None])*.6
+    q['P'][v]+=(P-old)[k]
 def notbehind(e,V,sel,old,y1=None,least=.46):
     """a short skirt, coat or flap that ends above the knee at the side but hangs lower behind: a rider sits on that part, and laid round the leg its corners stuck out under the thigh in loose
     strips. Behind the side it ends where the side does; its trim moves along. y1: that height, where the outfit needs another one than its own side has"""

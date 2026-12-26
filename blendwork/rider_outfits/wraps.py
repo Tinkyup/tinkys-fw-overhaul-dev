@@ -227,9 +227,9 @@ w('x07',lose={'Dress':[(0,105,270,0,.36),(0,-90,-20,0,.36)]})   # the long petal
 B_=[*range(149,162),164,166,167,*range(169,185)];a_=[149,150,151,153,154,155,156,157,174,176,177,178,180,182,183,184];w('037',gone={'Dress':[20]+[b for b in B_ if b not in a_]},glue={'Dress':[(a_,[2],'hang',.85)]});also('037','leave',{'Dress':a_})   # the ruffle under the hem: its tabs keep their shape, those that still find room
 d=W['CD_024'];[d.pop(k,0) for k in('lose','panel','hem','shut','bend','knee')];d['asis']=dict(h=.66,inner=.05,outer=.13,deep=True);[d[k]['Dress'].append(10) for k in('still','rest','leave')]   # the slit skirt stays as designed, open at the left leg; only its front ends above the pommel
 w('109',dome={'Dress':[([4,18,19,20,21,22,23],.05)]})   # the front of the coat lies over the thighs, no longer in them
-def short(m,h=((0,.74),(35,.62),(60,.50),(100,.54),(140,.78),(160,.83),(180,.83)),only=None,top=.95,trim=.05,deep=True,keep=(),**k):
+def short(m,h=((0,.74),(35,.62),(60,.50),(100,.54),(140,.78),(160,.83),(180,.83)),only=None,top=.95,trim=.05,deep=True,keep=(),relax=0,**k):
     """the whole skirt becomes a shorter one that ends at the knee, above the pommel in front and above the highest saddle back (wyvern) behind (wrap.arched, around): its apron, trim, picture and folds stay as they are"""
-    d=W.setdefault('CD_'+m,{});[d.pop(x,0) for x in 'panel level lose hem shut bend knee cut slide front even oneside noapron crop close arch dome'.split() if x not in keep];a=dict(h=[*h],inner=.6,outer=.7,around=True,top=top,trim=trim,deep=deep,**k);d['asis']={**a,'only':only} if only else a
+    d=W.setdefault('CD_'+m,{});[d.pop(x,0) for x in 'panel level lose hem shut bend knee cut slide front even oneside noapron crop close arch dome'.split() if x not in keep];a=dict(h=[*h],inner=.6,outer=.7,around=True,top=top,trim=trim,deep=deep,relax=relax,**k);d['asis']={**a,'only':only} if only else a
 short('049',h=((0,.72),(35,.62),(60,.50),(100,.54),(140,.78),(160,.83),(180,.83)),only={'Dress':[0]})
 for m_ in '010x 031 033y 048y 104 106 142 164'.split():short(m_)
 W['CD_050']['gone']['Dress']+=[4,5];short('050')   # the big rings at the hips stay left out
@@ -242,9 +242,13 @@ def back(m,h=.83,**k):
     """a skirt that stays as designed and hung into the wyvern's high saddle: its hem behind the hip rises above the saddle's back (wrap.arched, around)"""
     d=W.setdefault('CD_'+m,{});a=dict(d.get('asis') or {});a['more']=[*a.get('more',[]),dict(h=[(0,0),(95,0),(135,h-.05),(160,h),(180,h)],inner=.6,outer=.7,around=True,top=.97,trim=.04,deep=True,**k)];d['asis']=a
 for m_ in '035 043 095'.split():back(m_)
-back('046',h=.87);back('028',only={'Dress':[0]});back('136',h=.90,only={'Dress':[11]});W['CD_136']['gone']={'Dress':[33,55,116]}   # its tassel hung inside the saddle and came out as loose beads
+back('046',h=.87);short('028',((0,.74),(35,.62),(60,.55),(100,.62),(140,.80),(160,.84),(180,.84)),only={'Dress':[0]},top=1.02);back('136',h=.90,only={'Dress':[11]});W['CD_136']['gone']={'Dress':[33,55,116]}   # its tassel hung inside the saddle and came out as loose beads
 A_=dict(inner=.6,outer=.7,around=True,trim=.04,deep=True);W['CD_035y']['asis']=dict(A_,front=True,h=[(0,0),(95,0),(135,.78),(160,.83),(180,.83)],top=.97)
 W['CD_051y']['arch']=dict(A_,ids={'CD_051y_Keep__Mat_Dress':[0,1]},cloth={'CD_051y_Keep__Mat_Dress':[0,1]},h=[(0,0),(110,0),(145,.88),(160,.93),(180,.93)],top=1.08)
 short('093');short('019y',((0,.74),(35,.66),(60,.58),(100,.56),(140,.78),(160,.83),(180,.83)))
 W['CD_136']['asis']['more']+=[dict(only={'Dress':[0,3,7]},h=[(0,0),(110,0),(145,.80),(160,.86),(180,.86)],inner=.6,outer=.7,around=True,top=1.06,trim=.02)]
 W['CD_133']['asis']=dict(inner=.05,outer=.10,h=.90,only={'Dress':[11]});W['CD_020']['slide']={'Base':{(0,):(.92,1.0,.03)}}   # their front panels came out of the ostrich's pommel
+for m_ in '104 033y 010x 048y 093 019y 106 028'.split():W['CD_'+m_]['asis']['relax']=8
+W['CD_031']['asis']['relax']=3;W['CD_142']['glue']={'Dress':[([9],[4],'sewn')]};W['CD_093']['glue']={'Dress':[([8],[2],'sewn')]}   # scabbards stay straight
+W['CD_020']['gone']['Base']+=[*range(17,65)];W['CD_020']['even']={'Dress':[([3],None)]}   # the gold threads at the front panel's old end hung in the air
+W['CD_133']['asis']=dict(inner=.05,outer=.12,h=.88,only={'Dress':[11,44]},flat=True);W['CD_035y']['asis'].update(only={'Dress':[8,64]},relax=4)
