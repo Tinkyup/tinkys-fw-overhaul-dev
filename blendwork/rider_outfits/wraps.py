@@ -204,3 +204,9 @@ w('102',panel={'Dress':{(0,):('cut',.70,.90,.0,.088,-.004)}})   # white cloth be
 W['CD_108']['front']['Dress__Mat_Dress'].pop((0,));w('108',push={'Dress__Mat_Dress':[([4],.041,.036),([7],.0,.052)]})   # the apron lies on the robe, not in it
 d=W['CD_024'];d.pop('cut');d.update(but={},front={},hem=.2,panel={'Dress__Mat_Dress':{(1,):('cut',.72,.97,.0,.13)}},lose={'Dress__Mat_Dress':[(1,-91,70,0,.82,1)],'DressA':[(0,-91,70,0,.82,1)]})   # laid round the right leg to the shin; slit on the left, as it is
 whole('020y',{'Dress':[3,10]})   # the end of the sash with its fringe
+W['CD_102']['panel']={'Dress':{(0,):('cut',.70,.97,.0,.06,-.012)}};also('012','rest',{'Dress':[0,1,11],'TransA':[*range(20)]})   # the staff and the lattice over the back are above the saddle as they are
+whole('032',{'Dress':[3]});whole('145',{'Dress':[13,14]});whole('050y',{'Dress':[5,6]});whole('024',{'Dress':[4,5,6,11]})   # the end of the sash, hip plates, the golden armour, the braided belt with its tassel
+also('109','over',{'Keep':{0:.012}});w('052y',push={'Dress__Mat_Dress':[([0],.0,.04)]})   # the trousers over what is under them, the overskirt clear of the skirt
+W['CD_107']['gone']['PartsA']=[9,10,11,12,13,14,27,28,29,30,31,42,46,47]   # the chains end above the lap: their lower ends hung loose inside the leg
+T_=[57,58,62,72,74,76,77,80,81,89,90,91,94,99,100,101,102,105,106,109,110];whole('048y',{'Dress':T_});w('048y',one={'Dress':[(T_,.03)]});W['CD_048y']['gone']['Dress']=[74,77,81];w('094',push={'Dress':[([46],-.012,-.02)]})   # three tassels with their knots, the disc on the belt behind
+w('119',stick={'Dress':[(191,203),(194,203),(197,193)]})   # three points of the hem at the right knee had strayed up the leg

@@ -441,7 +441,7 @@ def wrapped(e,o):
     nothing of it is cut, and there are no new trousers; what cuts.json says for capes, sleeves and hanging things still counts"""
     w=dict(o['wrap']);e.oneside=w.pop('oneside',{});c=CUTS.get(e.m) or {};full=lambda x:next((n for n in e.sh if n[len(e.m)+1:]==x),x);ex=lambda x:{n:[i_ for a_,b_ in x.items() if n in e.named(a_) for i_ in b_] for n in e.sh}
     hold=ex(w.pop('leave',{}))
-    w.pop('rest',None);w.pop('push',None);w.pop('dye',None);w.pop('crush',None);w.pop('clear',None);w.pop('soft',None)   # settle.py, stiff.py
+    w.pop('rest',None);w.pop('push',None);w.pop('dye',None);w.pop('stick',None);w.pop('crush',None);w.pop('one',None);w.pop('clear',None);w.pop('soft',None)   # settle.py, stiff.py
     e.still=ex(w.pop('still',{}));[hold[n].extend(v) for n,v in e.still.items()]   # stays as it is and does not even bend with the cloth under it: plates and chains round the hip
     for n,v in ex(w.pop('hard',{})).items():   # a sheath, a pouch, a plate: not cloth. It stays as it is, with the rings, studs and straps on it
         if not v:continue
@@ -599,7 +599,7 @@ def build(m,out,**o):
             if kk_.any():kp,mv=bandup(e,n,pc,max(h_,h0 or 0),b_,P[:,1],kk_,o.get('even',.7));bk|=kk_;q['hold'][kk_]=kp[kk_];bands_.append(mv);cut|=kk_
         z=np.setdiff1d(np.flatnonzero((cut|g|np.isin(pc,sm)&~w)&~q['hold']),s[n])
         if 'wrap' in o:   # beads, scales and studs on cloth that is laid round the legs or hangs as an apron stay (they went as if the cloth under them had been cut); wrap.hung puts them on it
-            fr_g={j_ for a_,x_ in o['wrap'].get('front',{}).items() if n in e.named(a_) for i_ in x_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))};sv_=[int(i_) for i_ in np.unique(big[~q['hold']]) if i_ in o['stay'].get(n,[]) and i_ not in o['wrap']['sel'].get(n,[]) and i_ not in o['wrap'].get('back_',{}).get(n,[]) and (~q['hold'][big==i_]).any() and np.median(ext[pc[big==i_]])<.13]
+            fr_g={j_ for a_,x_ in o['wrap'].get('front',{}).items() if n in e.named(a_) for i_ in x_ for j_ in (i_ if isinstance(i_,tuple) else (i_,))};sv_=[int(i_) for i_ in np.unique(big[~q['hold']]) if i_ in o['stay'].get(n,[]) and i_ not in o['gone'].get(n,[]) and i_ not in o['wrap']['sel'].get(n,[]) and i_ not in o['wrap'].get('back_',{}).get(n,[]) and (~q['hold'][big==i_]).any() and np.median(ext[pc[big==i_]])<.13]
             if sv_:k_=np.isin(big,sv_);q['hold'][k_]=True;z=z[~k_[z]];cut&=~k_;b_=[i_ for i_ in sv_ if i_ not in fr_g];o['wrap'].setdefault('back_',{}).setdefault(n,[]).extend(b_);print(m,'small pieces that stay',n[len(m)+1:],sv_)
         if len(z):e.hide(n,z)   # what hangs on other bones goes as well
         st[n]=dict(P=q['P0'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy());c=clip(e,n,cut&~bk,H,Y);c=np.concatenate([c]+bands_).astype(int);sh_=shards(e,n,cut,o.get('shard',.06));st[n].update(P=q['P'].copy(),W=q['W'].copy(),I=q['I'].copy(),uv=q['uv'].copy(),c=c)
