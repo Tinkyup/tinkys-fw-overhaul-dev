@@ -562,7 +562,9 @@ def build(m,out,**o):
         L_=len(q['P0']);B=q['bone'][q['I'][:L_]].astype(str);h_=B=='Jnt_C_Hip';l_=(q['W'][:L_]*((np.char.find(B,'_Leg')>0)|(np.char.find(B,'_Foot')>0)|(np.char.find(B,'_Toe')>0))).sum(1);v=np.flatnonzero((q['P0'][:,1]<.42)&(l_>.2)&((q['W'][:L_]*h_).sum(1)>.04))
         if len(v):w_=np.where(h_[v],0,q['W'][v]);q['W'][v]=w_/w_.sum(1,keepdims=True);q['done'][v]=True;print(m,'legs off the hip',n,len(v))
     if 'boots' in o:e.boots(e.named('Dress')[0],*o['boots'])
-    print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish);return r_
+    print(m,getattr(e,'lay',None));r_=finish(e,out);tidy(e,out,finish)
+    if 'wrap' in o:import settle;settle.settle(m,out)
+    return r_
 def onto(e,n,ids,m,gap):
     """pieces ids of shape n: weights of the outer side of the cape m behind the back, and at least gap outside it"""
     from scipy.spatial import cKDTree
