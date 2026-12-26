@@ -576,10 +576,11 @@ def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None):
     """a sash with its flowers, an apron, a back panel: the pieces ids stay in one piece on the hip and end at the height h. Below the top the plain cloth gets shorter, the lowest `trim` keeps its
     size; every point takes the depth the panel had at its new height and leans out over the lap (out). A small ornament goes along as one. The first piece says how the others move.
     A front panel leans forward, one behind the hip backward; what the same piece has on the other side ends higher, under the panel there. both: front and back alike, for a skirt with slits.
-    mid=(a,b): only the middle of the front of a skirt that goes all round is such a panel, whole up to a from the middle, and runs into what lies round the leg up to b"""
+    mid=(a,b): only the middle of the front of a skirt that goes all round is such a panel, whole up to a from the middle, and runs into what lies round the leg up to b; a third value: under another panel, only its top and not closed between the legs"""
     q=e.sh[n];pc=e.pieces(n);P0=q['P0'];ids=[x for x in ids if (pc==x).any()]
     if not ids:return
-    M=1-sm(np.abs(P0[:,0]),*mid) if mid else np.ones(len(P0));M=M*((P0[:,2]>0)*(upper(e,n)<.3)*(e.on(n,ARM)<.1)) if mid else M;in_=M>.5
+    M=1-sm(np.abs(P0[:,0]),*mid[:2]) if mid else np.ones(len(P0));M=M*((P0[:,2]>0)*(upper(e,n)<.3)*(e.on(n,ARM)<.1)*(sm(P0[:,1],.80,.90) if len(mid)>2 else 1)) if mid else M;in_=M>.5;ids=[x for x in ids if ((pc==x)&in_).any()]
+    if not ids:return
     T=top or P0[pc==ids[0],1].max();L=min(P0[(pc==x)&in_][:,1].min() for x in ids if ((pc==x)&in_).any());k=T-.05;up=lambda y:np.where(y>k,y,np.interp(y,[L,L+trim,k],[h,h+trim,k]));o=[P0[(pc==x)&(P0[:,1]<k)&in_,2] for x in ids];o=[x for x in o if len(x)];one=[x for x in o if x.min()>-.02 or x.max()<.02];z=np.concatenate(one or o or [np.ones(1)]).mean()   # a piece that goes all round does not say on which side the panel is
     for s in (1,-1) if both else (1 if z>0 else -1,):
         o=P0[np.isin(pc,ids)&(P0[:,1]<k)&(P0[:,2]*s>0)&in_];o=o[np.argsort(o[:,1])]
@@ -597,7 +598,7 @@ def apron(e,n,ids,h,out=0.,top=None,trim=0.,both=False,mid=None):
                     b_=q['bone'][q['I'][v,j]].astype(str)
                     for b in np.unique(b_):W[b]=W.get(b,0)+np.where(b_==b,q['W'][v,j],0)*(1-m)
             q['P'][v]=p;e.weigh(n,v,{b:x_ for b,x_ in W.items() if b in e.pal})
-    if mid:   # the faces between the legs, that had gone when the skirt was divided
+    if mid and len(mid)<3:   # the faces between the legs, that had gone when the skirt was divided
         c=np.isin(pc,ids)&(M>.3)&(P0[:,1]<T);z=c[:len(q['drop'])];q['drop'][:len(z)][z]=0;C=0
         for l in range(len(e.S[n][2])):
             x=q.get('xf',{}).get(l);f=e.faces(n,l);g=c[f].all(1)&BETWEEN.get((e.m,n,l),np.zeros(len(f),bool))

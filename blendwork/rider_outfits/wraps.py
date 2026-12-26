@@ -48,3 +48,7 @@ w('115',loose=(.018,.018),depth=.022)
 also('019y','front',{'Dress':{(1,61,63,65,67,69,97,100,102,104):(.74,.06,1.0,.06,False,(.12,.20))}})   # the string of tassels
 also('031y','front',{'Dress':{(4,15,57,72,73):(.70,.06,1.02,.07)}})
 w('108',leave={'Dress':[19,23,28,138,140,142,143,144,146],'Far':[0]})   # the braid and the fur over the saddle, as on the normal outfit
+
+also('108','but',{'Dress__Mat_Dress':[4]});also('108','front',{'Dress__Mat_Dress':{(4,):(.80,.06,1.02,.07),(0,):(.80,.0,1.0,.05,False,(.14,.20,0))}})
+also('106x','front',{'Dress':{(0,):(.74,.08,1.0,.05,False,(.07,.13))}})
+also('141','front',{'Dress':{(0,):(.72,.05,1.0,.05,False,(.07,.13))}})
