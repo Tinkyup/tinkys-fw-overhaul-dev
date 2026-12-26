@@ -28,7 +28,8 @@ def one(a):
     raw=lambda p:zstandard.ZstdDecompressor().decompress(open(p,'rb').read(),max_output_size=1<<30)
     tmp='/tmp/%s.rider.zst'%new
     import peplum,recipes
-    (recipes if src in peplum.OLD else peplum).build(src,tmp)
+    if os.environ.get('RIDER')=='whole':import settle;settle.seat(src,tmp)
+    else:(recipes if src in peplum.OLD else peplum).build(src,tmp)
     d=bytearray(raw(tmp));os.remove(tmp);n=len(d);mv.rename(d,src.encode(),new.encode());assert len(d)==n and src.encode() not in d
     s=raw(mpath(src));p=pack(s,bytes(d));assert unpack(s,p)==d
     open(f'{HERE}/deltas/{new}.bfres.delta','wb').write(p);return new,len(p)

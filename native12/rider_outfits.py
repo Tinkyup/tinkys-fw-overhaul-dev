@@ -57,7 +57,7 @@ DRAPED={*SLIT,*(copy('CD_'+b) for b in '038y 143'.split())}   # on a wyvern the 
 def whole(new):
     """the wyvern's copy of a rider version: CD_024s -> CD_024u, CD_w10 -> CD_p10, CD_z31 -> CD_r31"""
     return new[:6]+'u' if len(new)==7 else 'CD_'+{'w':'p','v':'q','u':'s','z':'r'}[new[3]]+new[4:]
-THIRD='010 024y 028 030 031y 035 041 042y 043 049 050 050y 090y 091 091y'.split()
+THIRD='010 024y 028 030 031y 035 043 049 050 050y 090y 091 091y'.split()
 WHOLE={whole(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in THIRD}
 SEAT={copy('CD_'+b):whole(copy('CD_'+b)) for b in THIRD};assert len(WHOLE)==len(THIRD) and SEAT.keys()<=SLIT and not WHOLE.keys()&{*RIDERS,*NEAR}
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes

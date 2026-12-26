@@ -445,10 +445,7 @@ W['CD_024']['slit']=dict(h=[(.66,0),(.65,.03),(.61,.05),(.2,.05)],but={},beads=F
 d=W['CD_145'];d['sash']={'Dress':{(99,):(.72,.90,'own')}};d['slit']['h']=[(.80,0),(.785,.06),(.76,.10),(.72,.125),(.2,.13)]
 NEAR['CD_x07']={'still': {'Dress': [*range(2,23),*range(26,33),*range(36,147)]}, 'shut': (40, 40), 'bend': (96, 132), 'knee': 0.32, 'hem': 0.2, 'lose': {'Dress': [(0, 105, 270, 0, 0.36), (0, -90, -20, 0, 0.36)]}}   # its petals round each leg
 if os.environ.get('RIDER')=='near':W.update(NEAR)
-def closed(d):
-    """the same outfit without the riding slit and what makes way for it: for the wyvern (rider_outfits.py THIRD), over whose low neck a whole skirt drapes"""
-    return {k:v for k,v in d.items() if k not in('narrow','leave','slit','front','ontop','gone','sash','panel','slide','lose','one')}
-if os.environ.get('RIDER')=='whole':
-    W.update({k:closed(d) for k,d in W.items() if 'slit' in d})
-    for k_,v_ in {1:'035 050 030 043 042y 090y',2:'050y 041 024y 031y 028',3:'091 049 010 091y'}.items():   # settle.under: the raised back of the wyvern's saddle
-        for m_ in v_.split():W['CD_'+m_]['under']=k_
+THIRD={'035':1,'050':1,'030':1,'043':1,'090y':1,'091':1,'091y':1,'010':1,'050y':2,'024y':1,'031y':2,'028':2,'049':3}   # the copies for the wyvern (rider_outfits.py THIRD): settle.under
+if os.environ.get('RIDER')=='whole':   # the outfit itself, drawn in under the seat and otherwise untouched
+    for m_,k_ in THIRD.items():W['CD_'+m_]={**{a:b for a,b in W['CD_'+m_].items() if a in('still','rest','crush')},'under':k_}
+    W['CD_010']['rest']={'Dress':[*range(13,31),*range(80,240)]};W['CD_049'].update(rest={'Dress':[6,41]},hang={'Dress':[([27,28],.95,.30)]})   # beads, pendant and bow keep their shape

@@ -265,6 +265,11 @@ def settle(m,path,gap=-.035,inner=.02,low=.86,say=True,least=-.135,most=.11,whol
             q=e.sh[n];P=q['P'];z_=o0.pieces(n);m_=min(len(z_),len(P))
             if n not in Z0:continue
             for ids,z in gs:x=np.flatnonzero(np.isin(z_[:m_],ids));P[x]=q['P0'][x]+[0,0,z];q['done'][x]=True
+    for a_,gs in (WR.get(m,{}).get('hang',{}) if under else {}).items():   # {shape: [(pieces, from which height down, slope)]}: ribbons keep their shape and swing in under the seat from there
+        o0=Edit(m)
+        for n in e.named(a_):
+            q=e.sh[n];z_=o0.pieces(n)[:len(q['P'])]
+            for ids,y0,g_ in gs:x=np.flatnonzero(np.isin(z_,ids));q['P'][x]=q['P0'][x];q['P'][x,2]+=np.clip(y0-q['P0'][x,1],0,1)*g_;q['done'][x]=True
     if say:print(m,'under the seat' if under else 'behind the hip','pressed by up to %.3f, %d vertices, %d pieces keep their shape'%(s0,c,R_))
     if c:e.save(path)
 LEVEL={1:(-.08,.12,.84,.15,.06),2:(-.07,.16,.85,.16,.08),3:(-.06,.20,.86,.17,.12)}
@@ -274,6 +279,11 @@ def under(m,path):
     from peplum import WRAPS as WR
     k=WR.get(m,{}).get('under')
     if k:least,most,y,x,d=LEVEL[k];settle(m,path,gap=.004,low=.70,least=least,most=most,under=(('CD_286','CD_295'),y,1.6,x,d))
+def seat(m,path):
+    """a copy for the wyvern: the outfit itself with only the cloth under the seat drawn in (RIDER=whole)"""
+    import shutil
+    from rideredit import mpath
+    shutil.copy(mpath(m),path);under(m,path)
 if __name__=='__main__':
     from multiprocessing import Pool
-    with Pool(4) as p:p.starmap(settle,[(m,'%s/%s.zst'%(sys.argv[1],m)) for m in sys.argv[2:]],1)
+    with Pool(4) as p:p.starmap(seat if os.environ.get('RIDER')=='whole' else settle,[(m,'%s/%s.zst'%(sys.argv[1],m)) for m in sys.argv[2:]],1)
