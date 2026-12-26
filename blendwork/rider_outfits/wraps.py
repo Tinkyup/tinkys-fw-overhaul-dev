@@ -94,3 +94,4 @@ w('032',keepabove=.66);w('034',asis=dict(front=True))
 W['CD_026y']['but']={'Dress':[4,15,16,29,55,56,76,113,114,115]};W['CD_026y']['leave']={'Dress':[15,16,55,56,76,113,114,115]};W['CD_026y'][F]={'Dress':{(4,):(.76,.0,1.0,.06),(29,):(.70,.02,.82,.04)}}   # the fur knot stays as it is, its tail is shorter
 W['CD_035y']['but']={'Dress':[32,40]};W['CD_035y'][F]={'Dress__Mat_Dress':{(40,32):(.75,.03,1.02,.05)}}   # the flap with its emblem
 W['CD_034'].pop('hem');W['CD_034'].pop('lose');w('034',asis=dict(only={'Dress':[9]},flat=True,h=.72,inner=.14,outer=.2,top=.95,trim=.04))
+w('164',keepabove=None,over={'Dress':{11:.016,33:.016,34:.016,35:.016}});also('164','leave',{'Dress':[12,13]})   # the green flaps stay above the red skirt over the thighs

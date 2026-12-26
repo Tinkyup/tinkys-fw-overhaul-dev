@@ -447,7 +447,7 @@ def hung(e,skip,back,near=.05):
                     if x.any():e.lose(n,l,x)
     print(e.m,'ornaments back on the cloth',{n:[(x[0][0],x[1][1]) for x in v] for n,v in ok.items()},'not',no)
     return ok
-def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None):
+def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,front={},rigid=.166,rise=1.,ymap=None,scale=.8,bare=False,lid=.03,thin=True,rings=2,crop=None,gap=.005,level={},close={},nolining={},over={},strip=True,line={},ride={},carried=True,back_={},inside=True,back=.60,behind=1.,lose={},tucked=True,follows=True,short=True,arch=None,hemline=True):
     """sel {shape: pieces}; hem: the height the lowest edge goes to (None: where it is, at least .34); loose: room at the hem and at the hip; depth: the most a layer lies outside the innermost;
     front {shape: {piece: (height it ends at, 0 in front / 1 behind)}}: narrow panels in the middle, shortened with their whole picture, held by the hip"""
     mm=e.m;kind=B['kind'][mm];V={}
@@ -635,6 +635,42 @@ def wrap(e,sel,hem=None,loose=(.05,.02),crotch=(.80,.94),depth=.035,hang=.02,fro
     if back_:carry(e,skip,hung(e,skip,back_))
     for n,p in OLDP.items():e.sh[n]['P0']=p
     fronts(e,front)
+    if hemline:hemlining(e,V,nin,skip)
+def hemlining(e,V,nin,skip,band=.09,clear=.05,off=.0015):
+    """the inside of a hem: the game's linings came along in shreds, and what was left of the hem's underside hung loose under it. Near the hem they go, and the cloth itself is there a second time,
+    turned inwards, in vertices and faces that went: the hem is one clean edge, closed from below"""
+    for n,v in V.items():
+        q=e.sh[n];P=q['P'];pc=e.pieces(n);L=e.S[n][2];s0,_,_,r_,b_=polar(e,P);dr=(((b_+90)%360)/6).astype(int).clip(0,59);A=q.setdefault('add',{});nv=q.setdefault('newn',{});src=q.setdefault('newsrc',{});q['uv']=q['uv'].copy();F=[e.faces(n,l) for l in range(len(L))];used=np.zeros(e.S[n][1],bool);wrapped_=np.zeros(len(P),bool);wrapped_[v]=True
+        for l in range(len(L)):used[F[l][e.kept(n,l)]]=True;used[np.array(A.get(l,[]),int).reshape(-1)]=True
+        used[np.fromiter(nv,int,len(nv))]=True;inn=np.zeros(len(P),bool);inn[:len(nin[n])]=nin[n][:len(P)];H=np.full((int(pc.max())+1,2,60),9.);f=F[0][e.kept(n,0)];f=f[wrapped_[f].all(1)&~inn[f].any(1)]
+        if len(f)<20:continue
+        for t in np.linspace(0,1,7):   # the hem of each piece on each leg, by direction
+            for i,j in((0,1),(1,2),(2,0)):x=P[f[:,i]]*(1-t)+P[f[:,j]]*t;_,_,_,_,b=polar(e,x);np.minimum.at(H,(pc[f[:,0]],(s0[f[:,0]]<0).astype(int),(((b+90)%360)/6).astype(int).clip(0,59)),x[:,1])
+        N=vnormals(P,np.concatenate([g[e.kept(n,l)&wrapped_[g].all(1)&~inn[g].any(1)] for l,g in enumerate(F)]));O=[];say=[]
+        for l in range(len(L)):
+            f=F[l];k=e.kept(n,l)&wrapped_[f].all(1)&(np.abs(np.where(s0[f]>0,1,-1).sum(1))==3);p=P[f];h=H[pc[f[:,0]],(s0[f[:,0]]<0).astype(int)][np.arange(len(f))[:,None],dr[f]].min(1);c=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]);c/=np.maximum(np.linalg.norm(c,axis=1,keepdims=True),1e-12);d=p.mean(1);sd_,_,_,_,bb=polar(e,d);bb=np.radians(bb);out_=c[:,0]*np.sign(p[:,:,0].sum(1))*np.sin(bb)+c[:,2]*np.cos(bb);y=p[:,:,1].min(1);rim=k&(c[:,1]<-.75)&(np.ptp(p[:,:,1],axis=1)<.02)&(p[:,:,1].max(1)<h+.03);o=k&~inn[f].all(1)&(~inn[f].any(1)|(out_>.35))&~rim;k&=h<.72;O.append(([f[o&k&(y<h+x)] for x in(band,.065,.045,.03)],k&~o&(y<h+clear)&(p[:,:,1].max(1)<h+band),(k&~o&~inn[f].all(1)|rim)&(y<h+clear)&(p[:,:,1].max(1)<h+band)))
+        for l in range(len(L)):
+            end=L[l+1][2] if l+1<len(L) else e.S[n][1];gone_=O[l][1]
+            if not gone_.any() and not len(O[l][0][0]):continue
+            kp=e.kept(n,l)&~gone_;w=np.zeros(len(used),bool)
+            for j in range(len(L)):w[F[j][e.kept(n,j)&~(gone_ if j==l else False)]]=True
+            for x in A.values():w[np.array(x,int).reshape(-1)]=True
+            fr=np.arange(L[l][2],end);fr=fr[~w[fr]&~np.isin(fr,np.fromiter(nv,int,len(nv)))];room=int((~kp).sum())-len(A.get(l,[]))
+            for g,f,own in[(l,f,own) for f in O[l][0] for own in(True,False)]+[(g,O[g][0][0],True) for g in range(l+1,len(L))]:
+                _,i,j=np.unique(np.c_[P,q['uv'],N][f.ravel()].round(4),axis=0,return_index=True,return_inverse=True);u=f.ravel()[i];f0,f=f,j.reshape(-1,3)
+                if len(f) and (len(u)<=len(fr) or not own) and len(f)<=room:break
+            else:   # no room: only what hangs loose goes
+                e.lose(n,l,O[l][2]);say.append('%d: %d of %d'%(l,len(f),room));continue
+            if gone_.any():e.lose(n,l,gone_)
+            if own:
+                t=fr[:len(u)];un=N[u]/np.maximum(np.linalg.norm(N[u],axis=1,keepdims=True),1e-9);q['P'][t]=P[u]-un*off;q['uv'][t]=q['uv'][u];q['I'][t]=q['I'][u];q['W'][t]=q['W'][u]
+                for a,b,x in zip(t,u,un):nv[int(a)]=-x;src[int(a)]=int(b)
+                q['uvs']=np.union1d(q.get('uvs',np.zeros(0,int)),t).astype(int);q['drop'][t]=9;q['done'][t]=True
+                if 'hold' in q:q['hold'][t]=False
+                f0=t[f]
+            A[l]=[tuple(int(y) for y in x) for x in f0[:,::-1]]+list(A.get(l,[]))   # no vertices left: the same ones, turned round
+            if l==0:print(e.m,'hem closed from inside',n[len(e.m)+1:],'level',g,'own' if own else 'same',len(u),'vertices',len(f),'faces, shreds gone',int(gone_.sum()))
+        if say:print(e.m,'hem: no room',n[len(e.m)+1:],say)
 def fronts(e,front):
     for a_,x_ in front.items():
         for n in e.named(a_):
