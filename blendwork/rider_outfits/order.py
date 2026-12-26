@@ -25,7 +25,7 @@ def layers(P,want,N,id_,Sp,Sn,Sid,reach,side=.006,who=False):
         if who:z=o&(t==out[i]);w_[i[z]]=l[z]
     out[np.isinf(out)]=np.nan;inn[np.isinf(inn)]=np.nan
     return (out,np.where(w_>=0,Sid[w_],-1)) if who else (out,inn)
-def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
+def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=(),skin=False):
     from rideredit import Edit
     A,E=Edit(m),Edit(m,path);c=h=0
     names=[n for n in A.sh if 'hadow' not in n and 'Gradation' not in n and 'Body' not in n];num={}
@@ -65,6 +65,7 @@ def order(m,path,y0=.80,y1=1.17,say=True,reach=.02,skip=()):
         for n in [x for x in A.sh if 'Body' in x and 'hadow' not in x and l<len(A.S[x][2])]:
             P=A.sh[n]['P0'];f,g=A.faces(n,l),E.faces(n,l);i=np.flatnonzero((f==g).all(1)&(P[f][:,:,1].min(1)<y1+.15)&(P[f][:,:,1].max(1)>y0)&(np.abs(P[f][:,:,0]).max(1)<.36)&(A.on(n,ARM)[f].max(1)<.1))
             if len(i):num.setdefault((n,0),len(num));bd.append((n,i,f[i],np.full(len(i),num[n,0])))
+        if skin:size.update({num[n,0]:9. for n,*_ in bd})   # the skin at the waist is pressed under the cloth like a shirt, not cut out: black holes showed over a belt
         back={v:k for k,v in num.items()}
         S1=world(E)
         for n,i,f,d in D+bd:   # 2
