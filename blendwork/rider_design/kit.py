@@ -32,8 +32,8 @@ def edit(m):
 class Fabric:
     """a cloth, leather or metal: colour, roughness/metal value and the fine grain of a place on a sheet. rect: x0,y0,x1,y1 in pixels of the 2048 sheet"""
     def __init__(s,m,rect,tint=None,grain=1.,mu=None):
-        x0,y0,x1,y1=rect;p=pictures(m);a=p['BC'][y0:y1,x0:x1,:3].astype(np.float32);s.col=np.median(a.reshape(-1,3),0);g=a.mean(2);g=g/max(np.median(g),1);g=np.clip(g-gaussian_filter(g,24)+1,.8,1.25)   # the grain only: no shade of the place it came from
-        s.mu=np.median(p['MU'][y0:y1,x0:x1].reshape(-1,4),0) if mu is None else np.array(mu,float);n=p['NM'][y0:y1,x0:x1].astype(np.float32)/127.5-1;s.nx,s.ny=[q-gaussian_filter(q,24) for q in(n[:,:,0],n[:,:,3])]
+        x0,y0,x1,y1=rect;p=pictures(m);a=p['BC'][y0:y1,x0:x1,:3].astype(np.float32);s.col=np.median(a.reshape(-1,3),0);g=a.mean(2);g=g/max(np.median(g),1);g=np.clip(g-gaussian_filter(g,8)+1,.88,1.12)   # the grain only: no shade, fold or drawn line of the place it came from (mirrored side by side they made a pattern)
+        s.mu=np.median(p['MU'][y0:y1,x0:x1].reshape(-1,4),0) if mu is None else np.array(mu,float);n=p['NM'][y0:y1,x0:x1].astype(np.float32)/127.5-1;s.nx,s.ny=[q-gaussian_filter(q,8) for q in(n[:,:,0],n[:,:,3])]
         s.g=np.block([[g,g[:,::-1]],[g[::-1],g[::-1,::-1]]]);s.grain=grain
         mir=lambda q,sx,sy:np.block([[q,q[:,::-1]*sx],[q[::-1]*sy,q[::-1,::-1]*sx*sy]]);s.nx,s.ny=mir(s.nx,-1,1),mir(s.ny,1,-1)
         if tint is not None:s.col=np.array(tint,np.float32)

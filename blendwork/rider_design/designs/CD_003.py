@@ -56,3 +56,4 @@ def build(g):
     q=g.panel('tongue',Polygon([(-.050,.512),(.050,.512),(.044,.468),(.020,.408),(0,.372),(-.020,.408),(-.044,.468)]),dton,at=2,lift=.0085,thick=.004,dome=.003,flare=lambda x,y:-.0085*np.clip((y-.440)/.030,0,1),fabric=gold,bone={'Jnt_S_Leg2':1.});q.c0=(128,235,0,255)
     # his greaves become boots: a foot of the same gold plates below them, its seams as on the greaves (the shape of a plated foot of the game's own, CD_047y)
     a=A(g);g.late=[];q=a.shoes('plate',gold,move=lambda P:np.c_[P[:,0],np.minimum(P[:,1],.158+.25*(P[:,1]-.158)),P[:,2]]);g.inside(q,D,[6,7],gap=.003,wide=0)
+    n=g.e.named('PartsA')[0];q=g.e.sh[n];u=q['uv']*2048;y=q['P0'][:,1];g.e.cover(n,np.flatnonzero((a.pc(n)==0)&(y<1.0)&(((u[:,1]<1200)&((u[:,0]<300)|(u[:,0]>1351)))|((u[:,1]>1500)&((u[:,0]>1845)|(u[:,0]<1297))))))   # the front edges of the cape turn inward: at riding length that strip hung as a flat board

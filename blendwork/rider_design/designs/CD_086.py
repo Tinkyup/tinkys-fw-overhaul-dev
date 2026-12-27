@@ -8,3 +8,4 @@ def build(g):
     a.strap(.33,.022,lea.dyed(k=.7),[a.studs([(x,.341) for x in range(-60,270,60)],3.6,iron)]) if 0 else None
     a.knee('disc',lea,w=.050,y0=.560,y1=.46,lines=[(0,4.5,iron)],stamps=[(fl,.510,.072,iron.mu)])
     g.inside(p,D,[0],gap=.003,wide=2)
+    q=g.e.sh[D];g.e.cover(D,np.flatnonzero((a.pc()==2)&(q['P'][:,2]<0)&(q['P0'][:,1]<.90)))   # the tip of the leather behind lay on the saddle

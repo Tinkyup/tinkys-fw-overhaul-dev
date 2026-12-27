@@ -16,7 +16,7 @@ CAPES={'CD_'+k:[dict(chains=c,**o) for c,o in v] for k,v in {
 SK=dict(skirt=True,slide=.05,lap=.9,cone=.5,H=.70,T=.94,spread=.25,keep=(.14,.8),front=.07,back=.09);d=lambda *i,s='Dress':[(s,k) for k in i]
 SKIRTS={'031':dict(add=d(1)),'031y':dict(add=d(1),front=.14,open=(.9,1.7)),'100':dict(add=d(1)),'107':{},'113':dict(back=.18),'025':{},'025y':{},'002':dict(add=d(0)),'002x':dict(add=[('Dress',0),('Dress',6)]),'024':dict(front=.14,open=(.7,1.4)),'024y':dict(back=.17),'145':dict(add=d(0)),'010':dict(back=.12),'010x':{},'091':{},'091y':{},
  '049':dict(add=d(0)),'050':{},'050y':dict(H=.74,front=.12,open=(.9,1.7),cone=.40,slim=.85),'052':dict(add=d(2)),'052y':{},'007':dict(add=d(0,s='Keep'),cut=[('Keep',0,.42)],H=.80,front=.11,open=(.9,1.7)),'x07':{},'033':{},'033y':{},'023y':dict(add=d(0,s='Keep')),'048y':dict(slim=.72,cone=.35),'090y':dict(cone=.35),'037':dict(add=d(0),back=.05),'093':{},'044':{},'044y':{},'097y':{},'102':dict(add=d(0),H=.72,T=1.25,cone=.25,slide=0,front=.05,back=.16,open=(.6,1.3),cut=[('Dress',3,.80)]),
- '012':dict(add=d(0),H=.80,front=.08,open=(.9,1.7)),'103':dict(add=d(0,2,5,6),back=.12),'104':{},'113w':dict(back=.18),'142':{},'309b':{},'125':dict(add=d(0)),'022y':dict(add=d(0)),'008':dict(add=d(1,2,3,4,9,10,11,12,13,14,15,16,17,32,33,34,35,36,37,38,39,40),fan=((0,1.0,-.10),(.62,.40,.62)))}
+ '012':dict(add=d(0),H=.80,front=.08,open=(.9,1.7)),'103':dict(add=d(0,2,5,6),back=.12),'104':{},'113w':dict(back=.18),'142':{},'309b':{},'125':dict(add=d(0)),'022y':dict(add=d(0)),'008':dict(add=d(1,2,3,4,20,9,10,11,12,13,14,15,16,17,32,33,34,35,36,37,38,39,40),fan=((0,1.0,-.10),(.62,.40,.62)))}
 for k,v in SKIRTS.items():CAPES.setdefault('CD_'+k,[]).append({**SK,**v})
 # men: their hip is 9 cm higher; robes and coat tails end at the middle of the thigh, over the trousers the designs give them
 SM={**SK,'H':.79,'T':1.03,'front':.08,'cone':.32}
@@ -89,3 +89,6 @@ for k,v in {.065:'031 010 103 097y',.075:'052y',.055:'044 024',.105:'107'}.items
 for k in '037 010x 050 023y'.split():CAPES['CD_'+k][-1].update(T=1.01)
 for k in '018y 144'.split():CAPES['CD_'+k][-1].update(T=1.10)
 for k,v in {'018y':.16,'010x':.15,'023y':.13}.items():CAPES['CD_'+k][-1].update(back=v)
+for k,v in {'018y':.19,'010x':.10,'107':.14,'086':.13}.items():CAPES['CD_'+k][-1].update(back=v)
+CAPES['CD_010x'][-1].update(back=.125)
+CAPES['CD_003'][0].update(soft=6,H=.88,back=.11,vent=(.35,1.2))

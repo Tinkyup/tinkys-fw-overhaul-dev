@@ -104,8 +104,28 @@ def crumbs(g,area=3e-4):
         u,ix=np.unique(q['P0'].round(4),axis=0,return_inverse=True);ix=ix.ravel();G=ix[k];l=connected_components(coo_matrix((np.ones(2*len(G)),(np.r_[G[:,0],G[:,1]],np.r_[G[:,1],G[:,2]])),(len(u),)*2),False)[1][G[:,0]]
         P=q['P'][k];A=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2;S=np.bincount(l,A);bad=k[S[l]<area]
         if len(bad):g.e.cover(n,np.unique(bad))
+def soften(g):
+    """a shortened cape has its joints closer together: the weights go over evenly from one to the next, so its lower end bends in a curve and not in flat boards. 'soft' in the list: how many rounds"""
+    import re
+    from capelist import CAPES
+    rounds=max([s.get('soft',0) for s in CAPES.get(g.m,()) if s.get('chains')] or [0])
+    if not rounds:return
+    pat='|'.join('(?:%s)'%s['chains'] for s in CAPES.get(g.m,()) if s.get('chains'))
+    for n,q in g.e.sh.items():
+        nm=[str(x)[4:] for x in q['bone']];is_=np.array([bool(re.search(pat,x)) for x in nm]);W=q['W'];I=q['I'];sh=(W*is_[I]).sum(1);v=np.flatnonzero(sh>.02)
+        if len(v)<50:continue
+        u,ix=np.unique(q['P0'][v].round(4),axis=0,return_inverse=True);ix=ix.ravel();N=len(u);D=np.zeros((N,len(nm)));c=np.zeros(N);pos=np.full(len(W),-1);pos[v]=ix
+        for k in range(W.shape[1]):np.add.at(D,(ix,I[v,k]),W[v,k])
+        np.add.at(c,ix,1);D/=c[:,None];F=g.e.faces(n,0);F=F[(pos[F]>=0).all(1)];F=pos[F];E=np.unique(np.sort(np.r_[F[:,:2],F[:,1:],F[:,[0,2]]],1),axis=0);E=E[E[:,0]!=E[:,1]]
+        Pn=np.zeros((N,3));Pn[ix]=q['P'][v];l=1/np.maximum(np.linalg.norm(Pn[E[:,0]]-Pn[E[:,1]],axis=1),.004)
+        s0=np.zeros(N);np.maximum.at(s0,ix,sh[v]);hold=np.clip((s0-.5)/.4,0,1)[:,None]
+        for r in range(rounds):
+            S=np.zeros_like(D);w=np.zeros(N)
+            for a,b in((0,1),(1,0)):np.add.at(S,E[:,a],D[E[:,b]]*l[:,None]);np.add.at(w,E[:,a],l)
+            D+=.5*hold*(S/np.maximum(w,1e-9)[:,None]-D)
+        o=np.argsort(-D,1)[:,:W.shape[1]];w=np.take_along_axis(D,o,1);w/=w.sum(1,keepdims=True);q['W'][v]=w[ix];q['I'][v]=o[ix];q['done'][v]=True
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];lap(g);crumbs(g);hidden(g)
+    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];lap(g);soften(g);crumbs(g);hidden(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     return g,st
