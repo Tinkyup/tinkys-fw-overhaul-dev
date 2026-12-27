@@ -16869,10 +16869,21 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Renders and measurements only, not looked at in the game. Backup: git; no game file changed.
 - Last look at 59 coats, robes and skirts seated, close up: CD_102 (the robe crumpled at the hip and came through the back panel; now it widens evenly from higher up, ends at 0.85 and goes in under the panel), CD_091y (the olive panels were cut off square; they now end whole, with gold edge and ring ornament), CD_025 (black lining left out that showed as a sliver under the leaves). These three were measured again at a gallop on the 11 mounts that press most only: 241, 51 and 41 pixels.
 
-## Rider outfits: the 82 designed versions packed for the installer (2026-12-27, waits for the owner's yes, not installed)
+## Rider outfits: the 82 designed versions packed for the installer (2026-12-27, installed: next section)
 
 - native12/rider_outfits.py `DESIGNED`: the 82 outfits with a designed riding bottom. One model does for all mounted classes, wyverns included (until now a gown had a second copy for the ostrich, and most open skirts were replaced by the whole outfit on a wyvern). On foot nothing changes.
 - 61 copies fall away (`OLD_COPIES`): `without()` takes their rows out of the AssetTable, stage_rider_outfits.py their models out of the stage. mount_capes_table.py is unchanged, so no code patch changes.
 - pack.py takes the designs (BUILT=folder with models built before); deltas/ now 104 files, 129 MB, because the new pictures are in them.
 - Checked in the cloud: route() on two copies of the table that hold the earlier rows gives the same rows as on a table without them; test_rider_outfits.py on that table: all unit and class cases and 104 models pass. The .matb of 93 outfits is not in the cloud and is tested when it is staged on the PC.
 - Not looked at in the game. Backup: git.
+
+## Installed on the owner's PC: the 82 designed rider outfits (2026-12-27 12:28 UTC; owner chose "Install all 82")
+
+- Stage riders-4_l9pepa on evasion-q7ddc7_c, commit ac1817ab. 84 live files changed (82 rider models, AssetTable, CHANGES.md), 122 taken out (61 copies for ostrich and wyvern classes with their .matb).
+- manifest.csv 9f48d79f7397e15d4e781ed02c6610da69677bfd3e84c473ed96287088b53cf9 (2,006 files), AssetTable 7ed9f64aa1512f90e5812df4134b25dd38039da57a528960f7b4714076c773b9, WIP zip 41f5c45c11d2365e8ab56e29b0e35e78bfaa58f1d19a3418508765167d6699a9.
+- No IPS changed (Mods IPS f9fae5d963e7c50d19adb94856823d41dde9f939f7628efc00a05d00f8081271, all 35 modules the same), so Set up was not run; ObeliskChamber's own check says the executable matches.
+- Order: stage_rider_outfits.py <live stage> **capes-v9o2jgjs**. Without the second argument the old rows' data stays in the AssetTable and test_battle.py's comparison fails. update.py now takes files out that are no longer in the manifest, after copying them to the backup.
+- Tests: 23 of 24 pass, test_rider_outfits.py with all .matb files among them. test_battle.py fails at line 58 as before (old bytes of CD_x04, x06, x07); with the live digests it passes. After the install check_recruits.py, audit_live.py and overlap.py passed and all 2,006 live files match the manifest.
+- CD_x04, x06 and x07 were not touched. **To do:** their rider versions (CD_u04, u06, u07) are still made from the older files of these outfits.
+- Backup: riders-4_l9pepa/before-update-figdggsu, all 206 changed or removed files. The one of evasion-q7ddc7_c is in the Recycle Bin.
+- **Not tested in game. Not released:** v2.1.0 still has the first rider outfits.
