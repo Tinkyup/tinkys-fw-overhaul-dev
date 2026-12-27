@@ -1,7 +1,7 @@
 """CD_141: blue trousers with the stitched chevrons of his tunic's seam, wound from the knee to his cloth shoes with linen like his arms and tied with his rope and its wooden rosette; tunic and cream skirt end over the thighs with the cut fringe"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;a.ready({D:[0]});a.coat(0,.80,slim=.15,top=1.0,snug=1.0,cone=.12,cut=False)
+    a=A(g);D=g.shape;a.ready({D:[0]});a.coat(0,.80,slim=.15,top=1.0,snug=1.0,cone=.10)
     bl=g.fabric(960,1180,1160,1500,size=0) if 0 else g.fabric(1000,540,1150,700,size=110);li=g.fabric(1660,1190,1900,1290,size=80);cr=g.fabric(500,300,800,480,size=110);rope=g.fabric(1500,1340,1740,1362,size=20);ro=a.pick(715,1360,975,1620);ink=(18,34,58)
     def chev(c):
         for x in(74,110):c.groove(c.line([(x,1.05),(x,.47)],1.2),.8,ink)

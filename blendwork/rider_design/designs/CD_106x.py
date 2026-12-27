@@ -11,4 +11,4 @@ def build(g):
         for y in np.arange(1.0,.66,-.058):
             q=[(90-14,y+.018),(90,y+.030),(90+14,y+.018),(90+11,y-.012),(90,y-.034),(90-11,y-.012)];m=c.poly(q);c.put(m,iron,up=1.8,ao=.6,aomm=4);c.ink(c.line(q,1.3,True),1.,dark(iron))
     p=a.pants('regular',bk,hem=.41,decos=[a.grad(st,.74,.55),feathers,chain,a.seam(270)],under=[8,9])
-    q=g.e.sh[D];v=np.flatnonzero((a.pc()==22)&(np.abs(q['P'][:,0])>.045));q['P'][v,0]=np.sign(q['P'][v,0])*(.045+(np.abs(q['P'][v,0])-.045)*.35);q['done'][v]=True   # the horns of the iron piece end at the edge of the coat
+    q=g.e.sh[D];v=np.flatnonzero((a.pc()==22)&(np.abs(q["P"][:,0])>.045));y0=q["P"][v,1].min();x=np.abs(q["P"][v,0]);q["P"][v,0]=np.sign(q["P"][v,0])*(.045+(x-.045)*.35);q["P"][v,1]=np.minimum(q["P"][v,1],1.06+(q["P"][v,1]-1.06)*.35);q["done"][v]=True

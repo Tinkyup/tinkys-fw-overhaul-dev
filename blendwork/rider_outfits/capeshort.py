@@ -8,11 +8,11 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 G=np.array([(a,b,5-a-b) for a in range(6) for b in range(6-a)])/5
 N=72
-def short(e,n,i,H,top=1.36,hem=.12,keep=.70,shape=.25,free=None,drop=0.,flat=1.,cut=False):
-    """piece i of shape n ends at the height H; hem: so much of it above the edge is pressed least (to keep); shape: how much of the hem's own line stays; free: share of each vertex that is a sleeve; drop: so much lower at the sides, beside the saddle, and closer to the body there: inside the sleeves; flat: what is left of the depth of the folds, which else stand up in crumples where the cloth is pressed together"""
+def short(e,n,i,H,top=1.36,hem=.12,keep=.70,shape=.25,free=None,drop=0.,flat=1.,cut=False,even=False):
+    """piece i of shape n ends at the height H; hem: so much of it above the edge is pressed least (to keep); shape: how much of the hem's own line stays; free: share of each vertex that is a sleeve; drop: so much lower at the sides, beside the saddle, and closer to the body there: inside the sleeves; flat: what is left of the depth of the folds, which else stand up in crumples where the cloth is pressed together; even: shortened alike in every direction, for a cloth whose edge runs up in a curve (by its own length in each direction the curve gets a tooth)"""
     q=e.sh[n];P=q['P0'];pc=e.pieces(n);v=np.flatnonzero(pc==i);f=e.faces(n,0);f=f[pc[f[:,0]]==i]
     if not len(f):return
-    S=np.einsum('ij,fjk->fik',G,P[f]).reshape(-1,3);th=lambda p:np.arctan2(p[:,0],p[:,2]);b=((th(S)+np.pi)/(2*np.pi)*N).astype(int)%N;lo=np.full(N,9.);np.minimum.at(lo,b,S[:,1]);g=np.flatnonzero(lo<9);L0=lo[g].min()
+    S=np.einsum('ij,fjk->fik',G,P[f]).reshape(-1,3);th=lambda p:np.arctan2(p[:,0],p[:,2]);b=((th(S)+np.pi)/(2*np.pi)*N).astype(int)%N;lo=np.full(N,9.);np.minimum.at(lo,b,S[:,1]);g=np.flatnonzero(lo<9);L0=lo[g].min();lo[g]=L0 if even else lo[g]
     if L0>H-.02:return
     T=min(top,np.percentile(S[:,1],97)-.03);T=max(T,H+.16);HB=H-drop*np.clip((2.75-np.abs((np.arange(N)+.5)/N*2*np.pi-np.pi))/.45,0,1)   # by direction
     x=np.r_[g-N,g,g+N];lo=np.interp(np.arange(-N,2*N),x,np.tile(lo[g],3));lo=np.minimum(np.minimum(gaussian_filter1d(lo,2.),gaussian_filter1d(minimum_filter1d(lo,5),1.)),T-.02)[N:2*N];end=np.where(lo<HB,HB+np.minimum((lo-L0)*shape,.10),lo);end=np.minimum(end,np.maximum(lo,HB+.10));end=np.maximum(end,HB)

@@ -6,5 +6,6 @@ def build(g):
     p=a.pants('gather',black,hem=.50,decos=[a.frieze(eyes,.74,.63,n=1,r=.105),a.pleats(26,.60,.52,(14,14,16))])
     a.sash([3],.80,True,tf);a.sash([3],.82,False,tb)
     b,t,c,*_=a.boots(black,.51,[a.wraps((12,12,14),9,.42,.18)],foot='corded',trims=[((222,196,70),80,gold)],cuff=(black,.05,[a.ring(.508,5,gold),a.ring(.492,2.4,gold),a.ring(.468,5,gold)]))
+    a.above([60,62,151,157],over=[3],gap=.006)
     a.knee('leaf',gold,w=.034,y0=.62,y1=.50,lines=[(0,3,gold.dyed(k=1.1))],gem=(gold.dyed((66,170,50),mu=(120,40,255,255)),.548,.020))
     a.hip('panel','square',90,violet,.062,1.04,.80,w1=.070,lines=[(5,4.,gold)],stamps=[(chain,.925,.12,gold.mu)],fringe=(gold,.040))

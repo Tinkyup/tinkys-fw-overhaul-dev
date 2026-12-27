@@ -16850,3 +16850,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Single faults repaired: CD_007, 018, 018y, 020, 024y, 025, 028y, 030, 031, 031y, 032, 033, 033y, 034, 037, 042, 042y, 044, 044y, 047, 047y, 049, 050, 050y, 052, 052y, 086, 090y, 091, 093, 097y, 101, 102, 103, 104, 106, 106x, 108, 113, 113w, 129, 135, 141, 145, 164, 309b, x06. All 82 were built again and looked at beside the original outfit, standing (front, back) and seated.
 - As in the version installed now, sheathed weapons at the hip are left out where they lay in the mount: CD_004, 047, 047y, 094, 119, x04.
 - Looked at on renders only, not in the game. Contact on the 21 mounted classes still has to be measured for these builds. Backup: git; no game file changed.
+
+## Rider outfits: designed riding bottoms, repairs after the last critic round (2026-12-27, in progress, not packed, not installed)
+
+- Fresh critics looked at the full renders of all 82 again: 16 without a remark (CD_003, 012, 018, 020y, 023y, 025y, 030, 042, 086, 090y, 094, 100, 108, 115, 119, 142). What a player would notice in the others was repaired; small points were left (stiff lap cloth in the seated renders of CD_047, 050, 106x; slightly wide garters in 033y; a step in the front cloth of 044y; small scraps in 049, 049y, 050y).
+- Recipes changed: CD_002x, 005, 006, 010, 020, 024y, 025, 031, 031y, 034, 037, 044, 052, 053y, 095, 097y, 102, 104, 106x, 107, 113, 113w, 120, 126, 129, 135, 141, 145, 309b, x07. Among them: gold shoulder and back plates of CD_010 back, inner cape feathers of CD_107 back at 60 % of their length, chain links and beads of CD_095 and 104 at their places, the pleated collar of CD_024y whole.
+- capeshort.py `even`: a cloth whose edge runs up in a curve is shortened alike in every direction (CD_126, tabard).
+- All 30 built again and looked at beside the original (front, back, seated). Mesh check of the 30: single edges with turned winding in the trousers (1 to 6 edges), plates and shoes that are parts of their own, one coplanar pair in CD_126.
+- Looked at on renders only, not in the game. Contact on the 21 mounted classes is being measured on these builds. Backup: git; no game file changed.
