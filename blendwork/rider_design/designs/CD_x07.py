@@ -6,3 +6,4 @@ def build(g):
     p=a.pants('tight',te,top=1.03,tuck=.97,hem=.27,decos=[a.grad(aq,.62,.52,k=.55),a.frieze(fe,.62,.44,n=1,r=.070),a.ring(.622,3.4,gold),a.ring(.435,3.4,gold),a.ring(.285,7,gold),a.seam(270,ink=(16,70,74))],most=.012)
     q=g.e.sh[D];v=np.flatnonzero((a.pc()==0)&(q["P"][:,2]<-.02)&(q["P"][:,1]<.93));q["P"][v,2]+=.027;q["done"][v]=True
     g.inside(p,D,[2,5,6,9,10,11,18,19],gap=.007,wide=2,deep=.05)
+    Q=g.e.sh[D]['P'];v=np.flatnonzero((a.pc()==2)&(Q[:,2]<-.08)&(Q[:,1]<1.0));Q[v,2]-=.055*np.clip((1.0-Q[v,1])/.10,0,1)*np.clip((-.08-Q[v,2])/.06,0,1);g.e.sh[D]['done'][v]=True   # the point of the flounce behind lies over the back edge of the saddle

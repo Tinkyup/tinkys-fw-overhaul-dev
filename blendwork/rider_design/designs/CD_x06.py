@@ -10,3 +10,5 @@ def build(g):
             for k,f in((1,gold),(.5,pu)):
                 m=c.poly([(x,.768+.026*k),(x+8*k,.768),(x,.768-.026*k),(x-8*k,.768)]);c.put(m,f,up=1.1);c.ink(m,1.,dark(gold))
     p=a.pants('regular',pu,hem=.50,decos=[chev,a.seam(92),a.seam(270)],under=[7,8,9,10,14,15,21,22,23,24])
+    a.shift([0,1],dy=.05,sh=g.e.named('Add')[0])   # the wings behind sit above the back edge of the saddle
+    Q=g.e.sh[K]['P'];g.e.cover(K,np.flatnonzero((a.pc(K)==0)&(Q[:,2]<-.03)&(Q[:,1]<.995)&(np.abs(Q[:,0])<.17)))   # and the white cloth under them does not come out below

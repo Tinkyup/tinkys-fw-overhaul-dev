@@ -16,7 +16,7 @@ def DSH(m):n=[k for k in edit(m).sh if 'hadow' not in k and ('_Dress__Mat_Dress'
 def lum(a):return a[...,0]*.30+a[...,1]*.59+a[...,2]*.11
 class A:
     def __init__(s,g):
-        g.late=[s.settle]
+        g.late=[s.settle,s._seat]
         f0=g.fabric
         def fab(x0,y0,x1,y1,size=None,**k):
             k.setdefault('grain',.35 if min(size or 999,x1-x0,y1-y0)<115 else .7);return f0(x0,y0,x1,y1,size=size,**k)   # a small place repeats: its grain would show as a pattern
@@ -84,10 +84,11 @@ class A:
             if T[j].max()<.03:continue
             q=np.array(Polygon(b*np.maximum(T[j],1e-3)[:,None]).convex_hull.exterior.coords);n=q[1:]-q[:-1];n=np.stack([n[:,1],-n[:,0]],1);c=(n*q[:-1]).sum(1);n,c=n*np.sign(c)[:,None],np.abs(c);x=b@n.T;G[j]=np.min(np.where(x>1e-9,c/np.maximum(x,1e-9),9.),1)   # how far a ray gets before it leaves the hull
         return np.maximum(G,T)
-    def settle(s,near=.007,keep=.75,rise=.32):
+    def settle(s,near=.003,keep=.4,rise=.6):
         """last step: behind the thighs shortened skirts lie close on the trousers (what stands off there hangs down beside the seat as a spike when the thigh rises), all layers together by the same way, so that none
         comes through another, and all of them move like the place of the trousers under them. near: distance of the innermost, keep: how much of the depth of folds and layers over it stays"""
         if getattr(s,'p',None) is None or not getattr(s,'hung',None):return
+        o=getattr(s,'lie',{});near,keep,rise=o.get('near',near),o.get('keep',keep),o.get('rise',rise)   # an outfit's own values: a.lie=dict(rise=...)
         from scipy import ndimage as nd
         T=s.taut(s.reach());s.g.leg=T;s.g._cl=None;M=gaussian_filter(maximum_filter1d(T,3,axis=0),(1,1),mode=('nearest','wrap'));C=np.full((81,72),9.);L=[]
         for sh,v,one,W,I in s.hung:
@@ -107,6 +108,55 @@ class A:
                 t=hug(P);d=np.abs(np.degrees(np.arctan2(P[:,0],P[:,2])));P=P*np.c_[t,np.ones(len(t)),t];P[:,1]+=np.clip(.92-P[:,1],0,None)*rise*S_((d-95)/35);q['P'][v]=P   # behind, the hem rises a little: it is what one sits on
                 s.g.hang(sh,v,s.g.cloth(P))
             q['done'][v]=True
+        s.g._bg=None
+    def _seat(s):
+        """after settle(), only for outfits that ask for it with a.lie=dict(H=...) right after A(g): what hangs down behind (straps, tabards, shawls; not cape and trousers) lies close on the trousers, before the back edge of the saddle, and ends at the height H, no higher than it must (H=.5: only close, nothing gets shorter). SEAT=.. in the environment tries a height. T: from here down. also=[pieces it takes for something else], off=[pieces that stay], front=[pieces before the saddle horn, which end together at the height HF], under=(parts of names: these shapes lie under all others)"""
+        o=getattr(s,'lie',{});H,T,far,gap,keep,wide,also,off,front,HF,under=[o.get(k,v) for k,v in dict(H=float(os.environ.get('SEAT',0))or None,T=1.0 if s.F else 1.04,far=.09,gap=.003,keep=.3,wide=30,also=[],off=[],front=[],HF=.86,under=()).items()]
+        off_=H is None;H=H or 0.
+        if off_ and not front or getattr(s,'p',None) is None and not o:return
+        S_=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1));M=gaussian_filter(maximum_filter1d(s.taut(s.reach()),3,axis=0),(1,1),mode=('nearest','wrap'));M=np.pad(M,((0,0),(2,2)),mode='wrap')
+        at=lambda G,y,a:map_coordinates(G,[np.clip((y-.6)/.01,0,80),(a%360)/5+2],order=1);pol=lambda P:(np.degrees(np.arctan2(P[:,0],P[:,2])),np.hypot(P[:,0],P[:,2]));L=[];small=[];tiny=lambda p:np.ptp(p,axis=0).max()<.10
+        for n in [n for n in s.e.sh if 'Mat_Dress' in n and 'Shadow' not in n]:
+            q=s.e.sh[n];P=q['P'];pc=s.pc(n);a,r=pol(P);ok=(np.arange(len(P))<len(q['P0']))&(q['drop']!=9);low=np.where(np.isin(pc,also) if n==s.D else False,.45,.60);k=S_((np.abs(a)-(150-wide))/wide);d=r-at(M,P[:,1],a)
+            for i in np.unique(pc[ok&(P[:,1]<T+.04)&(P[:,1]>.60)&(k>0)]):
+                m=ok&(pc==i);w=m&(P[:,1]<T)&(P[:,1]>low)&(k>.5)
+                if w.any() and tiny(P[m]) and P[m,1].max()<(.88 if s.F else .94):small.append((float(np.median(d[w])),n,i,m,k,d,a,r,P[w,1].min()));continue
+                if not w.any() or not(n==s.D and i in also) and (d[w].max()>far or P[m,1].max()<(.88 if s.F else .94) or P[m,1].min()<.58):continue   # a stocking or a strap round the leg
+                L.append((float(np.median(d[w])),n,i,m,k,d,a,r,P[w,1].min()))
+        if L and small:   # scales, beads and buckles at the lower edge of such a cloth go with it
+            t=cKDTree(np.concatenate([s.e.sh[x[1]]['P'][x[3]] for x in L if not tiny(s.e.sh[x[1]]['P'][x[3]])]or[np.full((1,3),9.)]));L+=[x for x in small if np.median(t.query(s.e.sh[x[1]]['P'][x[3]])[0])<.03]
+        def ras(P,n,m):   # how far out a piece reaches behind, by height and direction
+            G=np.zeros((81,72));f=s.e.faces(n,0);f=f[m[f].all(1)]
+            if len(f):X=np.einsum('ij,fjk->fik',np.c_[u,1-u.sum(1)],P[f]).reshape(-1,3);A,R=pol(X);y=np.round((X[:,1]-.6)/.01).astype(int);j=(y>=0)&(y<81)&(np.abs(A)>90);np.maximum.at(G,(y[j],np.round(A[j]/5).astype(int)%72),R[j])
+            return G
+        C=M.copy();u=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;u=u[u.sum(1)<=1]
+        N=len(L);win=np.zeros(N);V=[ras(s.e.sh[x[1]]['P'],x[1],x[3]) for x in L]
+        for p_ in range(N):
+            for q_ in range(N):
+                c=(V[p_]>0)&(V[q_]>0)
+                if c.sum()>2:win[p_]+=np.median((V[p_]-V[q_])[c])>0
+                elif L[p_][0]>L[q_][0]:win[p_]+=1
+            if any(x in L[p_][1] for x in under):win[p_]=-1
+        B=[x for x in L if not tiny(s.e.sh[x[1]]['P'][x[3]]) and x[2] not in off];big=min([x[8] for x in B]+[H]);K=[(cKDTree(s.e.sh[x[1]]['P'][x[3]]),x[8]) for x in B]
+        ends=lambda lo:max(lo,min(H+.15*(lo-big),T-.03))   # layers of different length stay steps, less high
+        owner=lambda p,lo:min([(np.median(t.query(p)[0]),l) for t,l in K if np.median(t.query(p)[0])<.05],default=(9,lo))[1]   # a scale or a bead moves as the cloth it sits on
+        def up(y,lo,end):   # the lower part goes up as it is, with its border and points; what is too long goes away above it, under belt and plates
+            g=end-lo;l=T-lo
+            if g<.004:return y
+            c=min(max(g/.85,.75*l),l);return np.where(T-y>c,y+g,T-(T-y)*(1-g/c))
+        for _,n,i,m,k,d,a,r,lo in [L[j] for j in np.argsort(win,kind='stable') if not off_]:   # from the innermost layer to the outermost: each stays over those before it
+            q=s.e.sh[n];P=q['P']
+            if i not in off and lo<T-.05:
+                v=np.flatnonzero(m&(P[:,1]<T)&(P[:,1]>(.45 if n==s.D and i in also else .60))&(k>0));end=ends(lo);z=up(P[v,1],lo,end);y=P[v,1]+(z-P[v,1])*k[v];e=d[v]
+                if tiny(P[m]):v=np.flatnonzero(m);e=d[v];c=P[v].mean(0);w=owner(P[v],lo);end=up(c[1],w,ends(w))-c[1]+lo;y=P[v,1]+max(end-lo,0)*float(S_(((abs(np.degrees(np.arctan2(c[0],c[2])))-(150-wide))/wide)))   # a scale, a bead or a buckle keeps its shape
+                r1=at(M,y,a[v])+np.where(e>gap,gap+(e-gap)*(1-(1-keep)*k[v]*S_((T-y)/.06)*(lo<.95)),e);g_=np.clip(at(C,y,a[v])+.006-r1,0,.03)*(e>0);G_=np.zeros((81,76));np.maximum.at(G_,(np.clip(np.round((y-.6)/.01),0,80).astype(int),np.round(a[v]%360/5).astype(int)%72+2),g_)
+                G_[:,:2]=G_[:,72:74];G_[:,74:]=G_[:,2:4];r1+=at(maximum_filter1d(G_,3,axis=0),y,a[v])*k[v]*(e>0)   # cloth and its lining go out together
+                if tiny(P[m]):r1=r[v]+np.median(r1-r[v])
+                P[v]=np.c_[P[v,0]*r1/np.maximum(r[v],1e-6),y,P[v,2]*r1/np.maximum(r[v],1e-6)];q['done'][v]=True;z=v[k[v]>.3];s.g.hang(n,z,s.g.cloth(P[z]));print('seat',n[-14:],i,len(v),round(lo,3))
+            C=np.maximum(C,np.pad(ras(P,n,m),((0,0),(2,2)),mode='wrap'))
+        if front:
+            q=s.e.sh[s.D];P=q['P'];a,r=pol(P);k=S_((75-np.abs(a))/25);v=np.flatnonzero((np.arange(len(P))<len(q['P0']))&(q['drop']!=9)&np.isin(s.pc(s.D),front)&(P[:,1]<T)&(k>0));lo=P[v][k[v]>.5][:,1].min()
+            if lo<HF:P[v,1]+=(up(P[v,1],lo,HF)-P[v,1])*k[v];q['done'][v]=True;print('front',front,round(lo,3))
         s.g._bg=None
     def rehang(s,ids,sh=None,y=1.06):
         """a tunic that keeps its length but hangs on the bones of what was longer is drawn out to twice its length over a bent thigh: below the height y it follows body and legs"""

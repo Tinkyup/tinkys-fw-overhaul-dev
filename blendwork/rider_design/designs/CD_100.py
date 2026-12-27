@@ -7,7 +7,7 @@ def build(g):
     navy=g.fabric(1260,1560,1600,1900,size=130);mag=g.fabric(130,1330,600,1700,size=90);ivory=g.fabric(860,690,1030,850,size=44);deep=mag.dyed(k=.62);pink=mag.dyed((226,128,232),mu=(0,90,255,255))
     nink=(22,22,44);mink=(92,30,92);iink=(112,86,60)
     g.crop(D,[1],1.0);pc=e.pieces(D);e.cover(D,np.flatnonzero((pc==1)&(e.sh[D]['P0'][:,1]<1.03)&(np.abs(e.sh[D]['P0'][:,0])>.06)));e.cover(D,np.flatnonzero(np.isin(pc,[0,44,45,60,61,74,75])));g.bare(.20,1.04)
-    g.pommel(D,[20],.955,tilt=24);g.cape(D,21,.88,top=1.02);g.ready(D,[18,19,26,27]);q=e.sh[D];v=np.flatnonzero(np.isin(pc,[18,19]));z=q['P'][v,2];q['P'][v,2]=np.where(z<-.12,-.12+(z+.12)*.55,z);q['done'][v]=True   # the front panel lies on the pommel, the drape behind ends above the saddle
+    g.pommel(D,[20],.955,tilt=24);g.cape(D,21,.93,top=1.04);g.ready(D,[18,19,26,27]);q=e.sh[D];v=np.flatnonzero(np.isin(pc,[18,19]));z=q['P'][v,2];q['P'][v,2]=np.where(z<-.12,-.12+(z+.12)*.55,z);q['done'][v]=True   # the front panel lies on the pommel, the drape behind ends above the saddle
     loops=g.cut(1360,1958,1870,2022,key=navy.col,tol=38,soft=24)
     def ribbon(c,pts,mm=9,f=mag):m=c.line(pts,mm);c.put(m,f,up=1.3,ao=.6,aomm=3);c.ink(m,1.1,mink)
     def draw(c):

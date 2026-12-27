@@ -1,7 +1,7 @@
 """CD_005: wide black trousers gathered under the knee, with the gold lines and the row of eyes of his skirt's hem, violet hip panels with his sash's chain of eyes and gold fringe, black boots tied with gold cord"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;tb,tf=a.find(.05,.40,-1),a.find(.05,.40,1);a.ready({D:[2,3]+tb+tf});a.drop([2,7,8])
+    a=A(g);a.lie=dict(H=.90,also=[3]);D=g.shape;tb,tf=a.find(.05,.40,-1),a.find(.05,.40,1);a.ready({D:[2,3]+tb+tf});a.drop([2,7,8])
     black=g.fabric(200,1200,700,1500,size=150);gold=g.fabric(100,1790,900,1812,size=20);violet=g.fabric(1260,1290,1420,1330,size=36).dyed((62,56,140));eyes=g.cut(150,1600,850,1812);chain=g.cut(1290,1400,1410,1575,key=(56,52,124),tol=50,soft=24)
     p=a.pants('gather',black,hem=.50,decos=[a.frieze(eyes,.74,.63,n=1,r=.105),a.pleats(26,.60,.52,(14,14,16))])
     a.sash([3],.80,True,tf);a.sash([3],.82,False,tb)
