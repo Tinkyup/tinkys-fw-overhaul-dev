@@ -21,7 +21,7 @@ for k,v in SKIRTS.items():CAPES.setdefault('CD_'+k,[]).append({**SK,**v})
 # men: their hip is 9 cm higher; robes and coat tails end at the middle of the thigh, over the trousers the designs give them
 SM={**SK,'H':.79,'T':1.03,'front':.08,'cone':.32}
 MEN={'019y':dict(add=d(1),H=.70),'144':dict(add=d(0),H=.72),'005x':dict(add=d(9,10,13)), '005':dict(add=d(3),back=.14), '006':dict(add=d(0),keep=(.22,.38),H=.82), '020y':dict(), '020':dict(add=d(11)),
- '032':dict(add=d(0,2,3)), '030':dict(add=d(19,23)), '042':dict(add=d(4)), '047':dict(add=d(2,3,9)), '047y':dict(add=d(1)), '051y':dict(add=d(0,1,s='Keep'),H=.80,cone=.3),
+ '032':dict(add=d(0,2,3)), '030':dict(add=d(19,23)), '042':dict(add=d(2,4)), '047':dict(add=d(2,3,9)), '047y':dict(add=d(1)), '051y':dict(add=d(0,1,s='Keep'),H=.80,cone=.3),
  '053y':dict(add=d(0,27)), '086':dict(add=d(2)), '087':dict(add=d(0,1),cut=[('Dress',1,.57)],front=.14,open=(.7,1.3)), '095':dict(add=d(0,16,17)), '101':dict(add=d(2,3,20,25,30)), '106x':dict(add=d(0,1,2),back=.13),
  '109':dict(add=d(3,4),keep=(.10,.8)), '042y':dict(add=d(2,23)), '018y':dict(add=d(1,2)), '108':dict(add=d(0)), '115':dict(add=d(0,3)), '119':dict(add=d(0)), '120':dict(add=d(1)), '129':dict(add=d(0,12)),
  '126':dict(add=d(0),skip=d(3,7,*range(16,23),*range(31,38))), '131':dict(add=d(0,1)), '135':dict(add=d(0)), '141':dict(add=d(0)), 'x06':dict(add=d(1)+d(0,s='Keep'),cut=[('Keep',0,.44)]), 'x04':dict(skip=d(0),add=d(2),H=.90,cone=.15)}
@@ -35,4 +35,20 @@ for k,v in ARCH.items():CAPES['CD_'+k][0].update(back=v,vent=(.35,.85))
 # compared side by side in the saddle: on these the surplus cloth of the skirt stays gathered below the belt; cut off there, layers and borders of theirs came apart
 for k in '005x 006 020 023y 037 042y 047 048y 050 051y 052 052y 101 103 109 113 113w 115 131 145 309b x04'.split():CAPES['CD_'+k][-1].update(gather=True)
 # and here the raised back of the saddle stood through the skirt
-for k,v in {'042':.20,'049':.20,'091':.115,'086':.15,'108':.17,'031y':.14,'131':.14,'135':.14}.items():CAPES['CD_'+k][-1].update(back=v)
+for k,v in {'042':.13,'049':.27,'090y':.17,'309b':.16,'129':.13,'091':.115,'086':.15,'108':.17,'031y':.14,'131':.14,'135':.19}.items():CAPES['CD_'+k][-1].update(back=v)
+# coats, kilts and tabs that keep their length, only behind they end above the raised back of the saddle
+RE=dict(skirt=True,lap=0,plain=1.,spread=.25,keep=(.10,.9),vent=(.45,1.1),T=1.03)
+REAR={'088y':dict(add=d(4,21),H=.80,back=.13),'163':dict(add=d(0),hide=1,H=.68,back=.19),'348a':dict(add=d(0,11),H=.76,back=.15),'138':dict(add=d(0,8),H=.76,back=.15),'089':dict(add=d(0,7,134,137,150),H=.71,back=.16,T=.98),
+ '143':dict(only=1,add=d(10),H=.80,T=1.02,back=.10),'022x':dict(add=d(8,58,60,62),only=1,cut=[('Dress',8,.72)],H=.84,T=.99),'026y':dict(only=1,add=d(17,22),cut=[('Dress',17,.72)],H=.82,back=.10),'018':dict(only=1,add=d(18,36,41,43),H=.80,back=.10),
+ '017y':dict(add=d(2,23),H=.72,back=.19,T=1.05)}
+for k,v in REAR.items():CAPES.setdefault('CD_'+k,[]).append({**RE,**v})
+# the outfit's own shorts or thigh pieces end where the skirt covers them (build.hidden)
+for k,v in {'093':d(2),'144':d(14,15)}.items():CAPES['CD_'+k][-1].update(own=v)
+# chosen side by side: the pleated hem before the lap; the cream robe ends above its slits in a clean line
+CAPES['CD_024'][-1].update(front=.05,open=(.5,1.1),gather=True);CAPES['CD_052'][-1].update(cut=[('Dress',2,.70)],cone=.3)
+CAPES['CD_006'][-1].update(cone=None,plain=.9,poke=.08);CAPES['CD_042'][-1].update(add=d(2,4),back=.07,gather=True)
+CAPES['CD_024y'][-1].update(cut=[('Dress',0,lambda P:np.where(P[:,2]<.03,.70,.60)),('Dress',11,.6),('Keep',0,.6)],gather=True,back=.10,plain=.9,cone=.35)
+CAPES['CD_107'][-1].update(skip=[('PartsA',i) for i in range(9,53)])
+CAPES['CD_115'][-1].update(H=.76,cone=None,plain=.95,back=.14);CAPES['CD_002'][0].update(cut=[('Dress',2,.64),('Dress',3,.64)]);CAPES['CD_107'][-1].update(own=d(2))
+CAPES['CD_032'][-1].update(cone=None,plain=.95,gather=True)
+CAPES['CD_031y'][-1].update(gap=.022,snug=.5,cut=[('Dress',1,.12)])   # its torn hem went in and out of the thigh

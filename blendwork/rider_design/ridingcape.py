@@ -106,7 +106,7 @@ def skirtpieces(m,src,s):
             v=np.flatnonzero(pc==i)
             if not len(v):continue
             y=P[v,1];ok=(soft[v].mean()>.25 and y.min()<H+.10 and arm[v].mean()<.3 and caped[v].mean()<.3 and y.max()<1.6 and (y.min()<H or len(v)<400))
-            ok=ok and (sh_,i) not in s.get('skip',()) or (sh_,i) in s.get('add',())
+            ok=ok and not s.get('only') and (sh_,i) not in s.get('skip',()) or (sh_,i) in s.get('add',())
             if ok:big.append((y.max()<H,i,v))
         for low,i,v in sorted(big,key=lambda x:x[0]):   # what lies wholly below the new hem goes with the skirt only where it hangs from it: no tassels of the greaves, no parts of a weapon that lie at the origin
             if low and (sh_,i) not in s.get('add',()) and (not pts or cKDTree(np.concatenate(pts)).query(P[v])[0].min()>.03):continue
