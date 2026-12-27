@@ -70,4 +70,22 @@ for cone,v in ((.5,{
 # the raised back of the saddle (CD_288 is the highest) still stood through these: their hem ends higher behind
 for k,v in {.13:'025y 024 002 033y 033 023y 037 144 163 022y 010 050 104 031 052y 145 049 048y 091y 100',.15:'010x 042 042y 006 047 051y 086 087 141 005x 032 019y 020 020y 030 047y 095 119 120 126 129',.165:'018y 002x 090y'}.items():
     for i in k and v.split():CAPES['CD_'+i][-1].update(back=k)
-CAPES['CD_145'][-1].update(thin=(.016,.035,.2))
+for k,v in {.17:'037 033 010 050 115 047 144',.19:'018y 052y 010x 051y 086 002x 023y 309b',.12:'050y'}.items():
+    for i in v.split():CAPES['CD_'+i][-1].update(back=k)
+CAPES['CD_050y'][-1].update(splice=('band',.10,.9));CAPES['CD_052'][-1].update(splice=.66);CAPES['CD_120'][-1].update(splice=.62);CAPES['CD_309b'][-1].pop('splice')
+CAPES['CD_042'][-1].update(skip=[('Dress',2)],back=.12)   # the green wrap keeps its point and its emblem, the black kilt under it is cut
+CAPES['CD_090y'][-1].update(skip=[('Dress_PartsB',i) for i in range(28)])
+for k in '309b','145':CAPES['CD_'+k][-1].update(thin=(.016,.035,.2))
+CAPES['CD_052'][-1].update(own=[('Dress',4)])
+CAPES['CD_025y'][-1].update(parts={('Dress',4):.79,('Dress',1):.80});CAPES['CD_090y'][-1].update(back=.20)
+for k,b in {'089':.17,'012':None,'348a':.20,'138':.20,'017y':.20,'107':.13}.items():CAPES['CD_'+k][-1].update(dict(trim=True) if b is None else dict(trim=True,back=b))
+for k,o in {'348a':dict(back=.27),'138':dict(back=.27),'107':dict(back=.18,thin=(.035,.01,.13),poke=.10),'007':dict(trim=True),'044':dict(trim=True,back=.15),'097y':dict(trim=True,back=.15),'103':dict(trim=True,back=.15),'017y':dict(back=.24)}.items():CAPES['CD_'+k][-1].update(o)
+CAPES['CD_088y'][-1].update(trim=True,splice=('band',.08,.9))
+# without a splice the hem is still pushed up behind: only as much as the raised back of the saddle needs
+for k,v in {.0:'012',.045:'031 024 145 010 033 309b 052y 025 007 103 097y 044',.08:'042 107',.10:'086 051y 348a 138 017y'}.items():
+    for i in v.split():CAPES['CD_'+i][-1].update(back=k)
+for k,v in {.065:'031 010 103 097y',.075:'052y',.055:'044 024',.105:'107'}.items():
+    for i in v.split():CAPES['CD_'+i][-1].update(back=k)
+for k in '037 010x 050 023y'.split():CAPES['CD_'+k][-1].update(T=1.01)
+for k in '018y 144'.split():CAPES['CD_'+k][-1].update(T=1.10)
+for k,v in {'018y':.16,'010x':.15,'023y':.13}.items():CAPES['CD_'+k][-1].update(back=v)
