@@ -76,25 +76,51 @@ class A:
     def drape(s,sh,v,mid=None):
         """cloth over hips and thighs; mid: these vertices are a bead or plate with its middle there, which moves as a whole. settle() goes over them once more when everything is in its place"""
         q=s.e.sh[sh];W=s.g.cloth(q['P'][v] if mid is None else mid[None]);s.g.hang(sh,v,W if mid is None else {b:np.full(len(v),w[0]) for b,w in W.items()});s.hung=getattr(s,'hung',[])+[(sh,v,mid is not None,q['W'][v].copy(),q['I'][v].copy())]
-    def settle(s,near=.007,keep=.30):
-        """last step: behind the thighs shortened skirts lie close on the trousers (what stands off there hangs down beside the seat as a spike when the thigh rises), all layers together and in their order, and all of
-        them move like the place of the trousers under them. near: distance of the innermost, keep: how much of the room between them stays"""
-        if s.p is None or not getattr(s,'hung',None):return
-        T=s.reach();s.g.leg=T;s.g._cl=None;M=np.pad(gaussian_filter(maximum_filter1d(T,3,axis=0),(1,1),mode=('nearest','wrap')),((0,0),(2,2)),mode='wrap')
-        def hug(p):
-            r=np.hypot(p[:,0],p[:,2]);a=np.degrees(np.arctan2(p[:,0],p[:,2]));d=np.abs(a);R=map_coordinates(M,[np.clip((p[:,1]-.6)/.01,0,80),(a%360)/5+2],order=1)+near;f=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1));k=f((d-85)/35)*f((1.0-p[:,1])/.10)*(1-keep);return np.where((r>R)&(R>.03),R+(r-R)*(1-k),r)/np.maximum(r,1e-6)
+    @staticmethod
+    def taut(T):
+        """as reach(), but as a cloth drawn round both legs would lie: straight from thigh to thigh"""
+        a=np.radians(np.arange(72)*5.);G=T.copy();b=np.stack([np.sin(a),np.cos(a)],1)
+        for j in range(len(T)):
+            if T[j].max()<.03:continue
+            q=np.array(Polygon(b*np.maximum(T[j],1e-3)[:,None]).convex_hull.exterior.coords);n=q[1:]-q[:-1];n=np.stack([n[:,1],-n[:,0]],1);c=(n*q[:-1]).sum(1);n,c=n*np.sign(c)[:,None],np.abs(c);x=b@n.T;G[j]=np.min(np.where(x>1e-9,c/np.maximum(x,1e-9),9.),1)   # how far a ray gets before it leaves the hull
+        return np.maximum(G,T)
+    def settle(s,near=.007,keep=.75,rise=.32):
+        """last step: behind the thighs shortened skirts lie close on the trousers (what stands off there hangs down beside the seat as a spike when the thigh rises), all layers together by the same way, so that none
+        comes through another, and all of them move like the place of the trousers under them. near: distance of the innermost, keep: how much of the depth of folds and layers over it stays"""
+        if getattr(s,'p',None) is None or not getattr(s,'hung',None):return
+        from scipy import ndimage as nd
+        T=s.taut(s.reach());s.g.leg=T;s.g._cl=None;M=gaussian_filter(maximum_filter1d(T,3,axis=0),(1,1),mode=('nearest','wrap'));C=np.full((81,72),9.);L=[]
         for sh,v,one,W,I in s.hung:
-            q=s.e.sh[sh];same=(np.abs(q['W'][v]-W).max(1)<1e-9)&(q['I'][v]==I).all(1)&(q['drop'][v]!=9);v=v[same]
+            q=s.e.sh[sh];v=v[(np.abs(q['W'][v]-W).max(1)<1e-9)&(q['I'][v]==I).all(1)&(q['drop'][v]!=9)]
             if not len(v):continue
-            P=q['P'][v]
+            L.append((sh,v,one));m=np.zeros(len(q['P']),bool);m[v]=True;f=s.e.faces(sh,0);f=f[m[f].all(1)]
+            if one or not len(f):continue
+            u=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;u=u[u.sum(1)<=1];X=np.einsum('ij,fjk->fik',np.c_[u,1-u.sum(1)],q['P'][f]).reshape(-1,3);y=np.round((X[:,1]-.6)/.01).astype(int);k=(y>=0)&(y<81);np.minimum.at(C,(y[k],np.round(np.degrees(np.arctan2(X[k,0],X[k,2]))/5).astype(int)%72),np.hypot(X[k,0],X[k,2]))
+        g=C<9;D=np.where(g,np.maximum(C-M-near,0),0);w=gaussian_filter(g.astype(float),(1.5,1.5),mode=('nearest','wrap'));D=gaussian_filter(D,(1.5,1.5),mode=('nearest','wrap'))/np.maximum(w,1e-3)
+        a=nd.distance_transform_edt(w<.05,return_indices=True)[1];D=gaussian_filter(nd.minimum_filter(D[a[0],a[1]],(5,3),mode=('nearest','wrap')),(1,1),mode=('nearest','wrap'));G=[np.pad(z,((0,0),(2,2)),mode='wrap') for z in(M,D)];S_=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+        def hug(p):
+            r=np.hypot(p[:,0],p[:,2]);a=np.degrees(np.arctan2(p[:,0],p[:,2]));at=[np.clip((p[:,1]-.6)/.01,0,80),(a%360)/5+2];R,d=[map_coordinates(z,at,order=1) for z in G];R=R+near;k=S_((np.abs(a)-85)/35)*S_((1.0-p[:,1])/.10);x=r-d*k;x=np.where(x>R,R+(x-R)*(1-k*(1-keep)),x);return np.where(R>near+.03,x,r)/np.maximum(r,1e-6)
+        for sh,v,one in L:
+            q=s.e.sh[sh];P=q['P'][v]
             if one:c=(P.min(0)+P.max(0))/2;t=hug(c[None])[0];q['P'][v]=P+[c[0]*(t-1),0,c[2]*(t-1)];s.g.hang(sh,v,{b:np.full(len(v),w[0]) for b,w in s.g.cloth((c*[t,1,t])[None]).items()})
-            else:t=hug(P);P=P*np.c_[t,np.ones(len(t)),t];q['P'][v]=P;s.g.hang(sh,v,s.g.cloth(P))
+            else:
+                t=hug(P);d=np.abs(np.degrees(np.arctan2(P[:,0],P[:,2])));P=P*np.c_[t,np.ones(len(t)),t];P[:,1]+=np.clip(.92-P[:,1],0,None)*rise*S_((d-95)/35);q['P'][v]=P   # behind, the hem rises a little: it is what one sits on
+                s.g.hang(sh,v,s.g.cloth(P))
             q['done'][v]=True
         s.g._bg=None
     def rehang(s,ids,sh=None,y=1.06):
         """a tunic that keeps its length but hangs on the bones of what was longer is drawn out to twice its length over a bent thigh: below the height y it follows body and legs"""
         sh=sh or s.D;P=s.e.sh[sh]['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y));s.drape(sh,v);s.e.sh[sh]['done'][v]=True;s.coats=getattr(s,'coats',[])+[(sh,i) for i in ids]
     def still(s,sh):return getattr(s,'fixed',{}).get(sh,np.zeros(len(s.e.sh[sh]['P']),bool))
+    def isles(s,i,boxes,sh=None):
+        """the vertices of the islands on the sheet that belong to the piece i (or a list) and lie wholly inside one of the boxes u0,v0,u1,v1 (pixels of the sheet)"""
+        from scipy.sparse import csr_matrix;from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];n=len(q['P']);f=np.concatenate([s.e.faces(sh,l) for l in range(len(s.e.S[sh][2]))]);E=np.r_[f[:,:2],f[:,1:]];nu,ix=connected_components(csr_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(n,n)),directed=False);u=q['uv']*2048;lo=np.full((nu,2),9e4);hi=np.full((nu,2),-9e4);np.minimum.at(lo,ix,u);np.maximum.at(hi,ix,u);ok=np.zeros(nu,bool)
+        for b in boxes:ok|=(lo>=np.array(b[:2])-1).all(1)&(hi<=np.array(b[2:])+1).all(1)
+        return np.flatnonzero(ok[ix]&np.isin(s.pc(sh),i))
+    def gone(s,i,boxes,sh=None):
+        """these islands (linings, folds) of a piece are left out"""
+        v=s.isles(i,boxes,sh);assert len(v),'no island in the box';s.e.cover(sh or s.D,v);s.g._bg=None
     def fast(s,i,boxes,sh=None,out=.004):
         """plates that belong to the piece i of a skirt (known by their islands on the sheet, each wholly inside one of the boxes u0,v0,u1,v1) keep their place and shape while the cloth under them gets shorter"""
         from scipy.sparse import csr_matrix;from scipy.sparse.csgraph import connected_components
