@@ -7,3 +7,8 @@ def build(g):
     a.tube('cuff',hide,.455,.415,[a.ring(.449,3,yel),a.ring(.421,3,yel)],out=.012)
     a.over([],D)
     v=[i for i in range(a.pc(B).max()+1) if g.e.sh[B]['P'][a.pc(B)==i,1].min()<.99]
+    # his two skirts, short: the rose one with the scrolls, the red one over it
+    H=.745;k=dict(on=[],flare=.10)
+    a.skirt(rose,H,front=.07,back=.13,top=1.05,lift=.003,name='rose',decos=[a.frieze(scr,H+.055,H+.004,n=7,r=.21,mirror=True) if 0 else a.pleats(12,1.0,H+.06,(120,40,40)),lambda c:[c.stamp(scr,[(x-10*s,H+.052),(x+10*s,H+.052),(x+10*s,H+.004),(x-10*s,H+.004)],up=.3) for x,s in((14,1),(44,-1),(74,1),(104,-1),(134,1),(164,-1))]],**k)
+    a.skirt(red,H+.050,front=.07,back=.13,top=1.07,lift=.010,name='red',pleats=16,depth=.005,decos=[a.pleats(16,1.02,H+.07,(120,8,12))],**k)
+    a.recut(D,[11],.945,b=.05,name='sash')   # the wine sash behind ends above the saddle, with its gold hem

@@ -6,3 +6,10 @@ def build(g):
     org=g.fabric(80,300,600,760,size=200);lot=g.cut(48,1010,634,1206);gold=g.fabric(3060,836,3400,856,size=14);red=g.fabric(1400,1310,1780,1400,size=80);navy=g.fabric(940,400,1080,560,size=100);key=g.cut(3050,824,3630,918)
     p=a.pants('baggy',org,hem=.42,decos=[a.frieze(lot,.690,.500,n=2,r=.098),a.ring(.696,3.4,gold),a.ring(.494,3.4,gold),a.seam(92,ink=(90,30,16)),a.seam(270,ink=(90,30,16))])
     a.tube('gaiter',navy,.455,.140,[a.ring(.422,58,red,up=.2),a.frieze(key,.446,.398,n=2,r=.062),a.ring(.452,4,gold),a.ring(.392,4,gold),a.wraps((104,18,24),7,.375,.17),a.ring(.147,5,gold)],out=lambda y,q,o:np.interp(y,[.14,.17,.43,.455],[.009,.0085,.0085,.011])+.006*np.clip((.24-y)/.06,0,1)*np.exp(-((np.asarray(q)%360-235)/40)**2));g.bare(.165,.44)
+    # the blue drape, short and whole, with the striped border of his cape
+    a.drop([2]);H=.80;rust=g.fabric(700,150,860,300,size=60) if 0 else navy.dyed((112,74,72));gr=navy.dyed((44,150,92));sal=navy.dyed((206,112,92));cre=navy.dyed((226,206,160))
+    q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(),[9,10,11,12,13,53,57,59,62,66])&(q['P0'][:,1]<1.0));q['P'][v,1]=np.interp(q['P0'][v,1],[.77,1.0],[.875,1.0]);q['done'][v]=True   # the leather tongues end above the pommel
+    def bord(c):
+        for y0,y1,f in((-1,.013,gr),(.017,.021,cre),(.028,.036,sal),(.046,.049,cre)):
+            m=c.poly([(-10,H+y0),(200,H+y0),(200,H+y1),(-10,H+y1)]);c.put(m,f,up=.4);c.ink(m,.9,(40,26,30))
+    a.skirt(navy.dyed((25,50,82)),H,front=.075,back=.13,top=1.12,name='drape',flare=.11,lift=.006,on=[],over=[3,4,9,10,11,12,13],pleats=10,depth=.004,ppm=1100,decos=[a.grad(rust,H+.16,H+.03),a.pleats(10,1.05,H+.06,(20,30,54)),bord])

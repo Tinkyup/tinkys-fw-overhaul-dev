@@ -10,3 +10,12 @@ def build(g):
     a.over([10,38,41,86,90,3]);a.front(plum,.060,1.02,.85,lines=[],more=lambda c:[a.vee(c,.955,-.045,20,cream,w=.06),a.vee(c,.905,-.045,8,cream,w=.06)])
     q=g.e.sh[D];m=g.e.sh[g.e.named('Mant')[0]];v=np.flatnonzero((a.pc()==6)&(q['P'][:,1]<1.30));T=cKDTree(m['P']);d,i=T.query(q['P'][v],k=12);z=m['P'][i][...,2].min(1);q['P'][v,2]=np.minimum(q['P'][v,2],z-.004*np.clip((1.30-q['P'][v,1])/.1,0,1));q['done'][v]=True   # the plum band lies on the cloak all the way down
     v=np.flatnonzero((a.pc()==1)&(q['P0'][:,1]<1.02));g.e.cover(D,v)
+    # the coat ends in a short skirt, open before the plum band as the long one, with its gold hem and flames
+    P=g.e.sh[D]['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.085)&(np.abs(P[:,0])<.33)));H=.765;lav=g.fabric(1250,1450,1400,1560,size=60)
+    def hem(c):
+        m=c.poly([(-10,H-.2),(200,H-.2),(200,H+.034),(-10,H+.034)]+[]);c.put(m,gold,up=.5);c.ink(m,1.,dark(gold))
+        for x in(30,75,120,165):
+            m=c.poly([(x-7,H+.030),(x-2.2,H+.055),(x,H+.100),(x+2.2,H+.055),(x+7,H+.030)]);c.put(m,gold,up=.5)
+        m=c.poly([(-10,1.092),(200,1.092),(200,1.116),(-10,1.116)]);c.put(m,gold,up=.8);c.ink(m,1.,dark(gold))
+        m=c.poly([(26,1.2),(30,1.2),(30,.5),(26,.5)]);c.put(m,gold,up=.5)
+    a.skirt(white,H,front=.09,back=.135,top=1.118,name='coat',span=(27.,180.),flare=.11,lift=.007,pleats=8,depth=.004,on=[(D,0)],ppm=700,decos=[a.pleats(8,1.04,H+.05,(150,150,176)),hem])

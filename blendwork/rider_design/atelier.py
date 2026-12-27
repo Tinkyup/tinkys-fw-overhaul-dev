@@ -28,10 +28,10 @@ class A:
     # what goes, what stays
     def pc(s,sh=None):return s.e.pieces(sh or s.D)
     def drop(s,ids,sh=None):sh=sh or s.D;s.e.cover(sh,np.flatnonzero(np.isin(s.pc(sh),ids)))
-    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None):
+    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None):
         """a cape cut off as a tailor would and hemmed anew: what lies above the height Y(points, standing) stays exactly as it is, folds, picture, joints and all, and hangs and flies like the long one; along the cut runs a new
         border b metres wide: draw(canvas) paints it, coordinates (metres along the hem, metres above it), c.len the length of the hem; inside(canvas) the one of the lining. Without draw it is the cape's own old hem, moved up:
-        border, corners and all. lining: box or boxes (x0,y0,x1,y1) of the lining on the sheet, where its place in the model does not tell; corners: those of the old hem on the sheet (left, right; of the lining too), where they are round; mid: so far to both sides of its middle the old hem keeps its own width (an emblem); zoom: border and emblem at this size; old: another line across the cloth on the sheet to go by, instead of its hem (below an emblem)"""
+        border, corners and all. lining: box or boxes (x0,y0,x1,y1) of the lining on the sheet, where its place in the model does not tell; corners: those of the old hem on the sheet (left, right; of the lining too), where they are round; mid: so far to both sides of its middle the old hem keeps its own width (an emblem); zoom: border and emblem at this size; old: another line across the cloth on the sheet to go by, instead of its hem (below an emblem); move: (dx, dy, zoom, (x, y) that keeps its place but for dx, dy, y above which nothing moves): the whole picture of the cloth goes up on the sheet, so that an emblem that hung low stays whole"""
         import scipy.sparse as sp
         from scipy.sparse.csgraph import connected_components
         from write import OWN
@@ -114,7 +114,7 @@ class A:
                 if not v.any():continue
                 O=C if O is None else O;lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();ln_=ln/sc_;p,t=walk(O,stretch((a[v,0]-o0)/sc_,ln_,lo,sc_),wide(sc_));out[v]=p+np.c_[t[:,1],-t[:,0]]*((a[v,1]/zoom+.003)/sc_)[:,None]
             return out
-        chains=None;U=[];H=[]
+        chains=None;U=[];H=[];move_b=.014
         for l in range(len(o.S[n][2])):
             f=o.faces(n,l);f=f[np.isin(pc[f[:,0]],ids)]
             if not len(f):continue
@@ -131,8 +131,28 @@ class A:
                     for i in range(len(C)-1):seg.append((bk,C[i,6:8],C[i+1,6:8],off[bk]+L_[i],off[bk]+L_[i+1]))
                     C2.append((bk,C,ic,off[bk],L_[-1]));off[bk]+=L_[-1]+.02
                 sb=np.array([x[0] for x in seg]);A_=np.array([x[1] for x in seg]);B_=np.array([x[2] for x in seg]);s0=np.array([x[3] for x in seg]);s1=np.array([x[4] for x in seg]);g2=np.linalg.norm(A_-B_,axis=1);sc={k:float((s1-s0)[sb==k].sum()/max(g2[sb==k].sum(),1e-9)) for k in(False,True) if (sb==k).any()};rows=[];s.hems=[]
+                def along(uv2,bk):
+                    """(place along the hem, distance from it) of points of the sheet"""
+                    out=np.zeros((len(uv2),2))
+                    for k in(False,True):
+                        v=np.flatnonzero(bk==k);z=np.flatnonzero(sb==k)
+                        if not len(v):continue
+                        if not len(z):out[v]=(0,9.);continue
+                        a,d=A_[z],B_[z]-A_[z];w=uv2[v][:,None]-a[None];t=np.clip((w*d).sum(2)/np.maximum((d*d).sum(1),1e-9),0,1);r=np.linalg.norm(w-t[:,:,None]*d,axis=2);j=r.argmin(1);i=np.arange(len(v));out[v,0]=s0[z][j]+(s1-s0)[z][j]*t[i,j];out[v,1]=r[i,j]*sc[k]
+                    return out
                 for bk,fn in((False,draw),(True,inside or draw)):
                     if not (sb==bk).any():rows.append(None);continue
+                    if move and not bk:   # the outside of the cloth gets a picture of its own
+                        v=np.unique(F[D[F[:,0],-1]<.5]);q0=D[v,6:8].min(0)-8;q1=D[v,6:8].max(0)+8;kk=min(1.,900/(q1-q0).max());w,h_=(np.ceil((q1-q0)*kk).astype(int)+1);X0,Y0=g.place(w,h_);P=lambda p,q0=q0,kk=kk:(p-q0)*kk-.5;yy,xx=np.mgrid[0:h_,0:w];px=np.stack([(xx+.5)/kk+q0[0],(yy+.5)/kk+q0[1]],2)
+                        dx,dy,zm,c0_,y0_=move;c0_=np.array(c0_,float);src=c0_+(px-c0_-np.array([dx,dy]))/zm;isl=np.zeros((S//2,S//2),np.uint8);cv2.fillPoly(isl,[t_ for t_ in np.round(uv[f[np.isin(comp[f[:,0]],[x[2] for x in C2 if not x[0]])]]/2).astype(np.int32)],1);isl=cv2.erode(isl,np.ones((9,9),np.uint8));ok=isl[(src[:,:,1]/2).astype(int).clip(0,S//2-1),(src[:,:,0]/2).astype(int).clip(0,S//2-1)]>0;g_=np.argwhere(isl)[:,::-1]*2.;src[~ok]=g_[cKDTree(g_).query(src[~ok])[1]];a=np.clip((px[:,:,1]-y0_)/70,0,1);a=(a*a*(3-2*a))
+                        def at(m):m=m.astype(np.float32)*k_-.5;return [cv2.remap(T[c].astype(np.float32),m[:,:,0],m[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for c in('BC','NM','MU')]
+                        z=[i*(1-a[:,:,None])+j*a[:,:,None] for i,j in zip(at(px),at(src))];c=Canvas(w,h_,P,fabric or g.fabric(*np.r_[A_[sb==bk][0]-30,A_[sb==bk][0]+30].clip(0,S-1).astype(int)),kk/sc[bk]);c.bc[:]=z[0][:,:,:3];c.nx[:]=z[1][:,:,0]/127.5-1;c.ny[:]=z[1][:,:,3]/127.5-1;c.mu[:]=z[2]
+                        for k,C,ic,o0,ln in C2:   # its hem
+                            if k:continue
+                            O=oldhem(C[:,6:8],f,comp,ic)
+                            if O is None:continue
+                            sd=along(px.reshape(-1,2),np.zeros(w*h_,bool)).reshape(h_,w,2);lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();p,t=walk(O,stretch((sd[:,:,0].ravel()-o0)/sc[bk],ln/sc[bk],lo,sc[bk]));m=(p+np.c_[t[:,1],-t[:,0]]*((sd[:,:,1].ravel()+.004)/sc[bk])[:,None]).reshape(h_,w,2);z=at(m);a=np.clip((move_b-sd[:,:,1])/.012,0,1);al=a[:,:,None];c.bc=c.bc*(1-al)+z[0][:,:,:3]*al;c.mu=c.mu*(1-al)+z[2]*al
+                        g.lay(c,X0,Y0);rows.append((X0,Y0,P));continue
                     Ln=off[bk]-.02;pp=min(ppm,2030/(Ln+.02));w,h_=int((Ln+.02)*pp),int((b+.014)*pp)+2;X0,Y0=(0,0) if home else g.place(w,h_);P=lambda p,pp=pp:np.stack([(p[:,0]+.01)*pp-.5,(b+.007-p[:,1])*pp-.5],-1);Ln=float(Ln)
                     if not home:c=Canvas(w,h_,P,fabric or g.fabric(*np.r_[A_[sb==bk][0]-30,A_[sb==bk][0]+30].clip(0,S-1).astype(int)),pp);c.len=Ln
                     if home:c=None;rows.append((ic_:=[]));[ic_.append((o0,ln,C[:,6:8],oldhem(C[:,6:8],f,comp,ic))) for k,C,ic,o0,ln in C2 if k==bk];s.hems+=[(bk,x[1],0 if x[3] is None else np.linalg.norm(np.diff(x[3],axis=0),axis=1).sum()*sc[bk]) for x in ic_];continue
@@ -142,26 +162,20 @@ class A:
                             x0,x1=int(round(o0*pp)),min(int(round((o0+ln+.02)*pp)),w);xs=((np.arange(x0,x1)+.5)/pp-.01-o0).clip(0,ln);d=((b+.007)-(np.arange(h_)+.5)/pp);A2=C[:,6:8];p,t=walk(A2,xs/ln*np.linalg.norm(np.diff(A2,axis=0),axis=1).sum(),wide(sc[bk]));up=np.c_[t[:,1],-t[:,0]];new=sample(p,t,up,d/sc[bk]);O=np.array(old,float) if old is not None and not bk else oldhem(A2,f,comp,ic)
                             if O is None or draw=='plain':layer=new
                             else:
-                                lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();ln_=ln/sc[bk];p,t=walk(O,stretch(xs/sc[bk],ln_,lo,sc[bk]),wide(sc[bk]));up=np.c_[t[:,1],-t[:,0]];old=sample(p,t,up,(d/zoom+.004).clip(.005)/sc[bk]);a=np.clip((d-b+min(.045,.45*b))/min(.04,.4*b),0,1);a=(a*a*(3-2*a))[:,None];layer=[x*(1-(a if x.ndim<3 else a[:,:,None]))+y*(a if x.ndim<3 else a[:,:,None]) for x,y in zip(old,new)];s.hems.append((bk,ln,lo*sc[bk]))
+                                lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();ln_=ln/sc[bk];p,t=walk(O,stretch(xs/sc[bk],ln_,lo,sc[bk]),wide(sc[bk]));up=np.c_[t[:,1],-t[:,0]];was=sample(p,t,up,(d/zoom+.004).clip(.005)/sc[bk]);a=np.clip((d-b+min(.045,.45*b))/min(.04,.4*b),0,1);a=(a*a*(3-2*a))[:,None];layer=[x*(1-(a if x.ndim<3 else a[:,:,None]))+y*(a if x.ndim<3 else a[:,:,None]) for x,y in zip(was,new)];s.hems.append((bk,ln,lo*sc[bk]))
                             sl=np.s_[:,x0:x1];c.bc[sl],c.nx[sl],c.ny[sl],c.mu[sl]=layer
                     else:fn(c)
                     g.lay(c,X0,Y0);rows.append((X0,Y0,P))
-            def along(uv2,bk):
-                """(place along the hem, distance from it) of points of the sheet"""
-                out=np.zeros((len(uv2),2))
-                for k in(False,True):
-                    v=np.flatnonzero(bk==k);z=np.flatnonzero(sb==k)
-                    if not len(v):continue
-                    if not len(z):out[v]=(0,9.);continue
-                    a,d=A_[z],B_[z]-A_[z];w=uv2[v][:,None]-a[None];t=np.clip((w*d).sum(2)/np.maximum((d*d).sum(1),1e-9),0,1);r=np.linalg.norm(w-t[:,:,None]*d,axis=2);j=r.argmin(1);i=np.arange(len(v));out[v,0]=s0[z][j]+(s1-s0)[z][j]*t[i,j];out[v,1]=r[i,j]*sc[k]
-                return out
             bk=D[:,-1]>.5;h=np.where(tiny,9.,along(D[:,6:8],bk)[:,1]-b)
+            if move:h=np.where(bk,h,-1.)
             def part(D,F,new):
                 Dv,Fv,_=tidy(D,F);bk=Dv[:,-1]>.5;uv_=Dv[:,6:8].copy()
                 if new:
                     a=along(Dv[:,6:8],bk)
                     for k in(0,1):
                         v=bk==bool(k)
+                        if move and not k:
+                            uv_[v]=rows[0][2](Dv[v,6:8])+rows[0][:2];continue
                         if v.any() and home:uv_[v]=old_place(rows[k],a[v],sc[bool(k)])
                         elif v.any():uv_[v]=rows[k][2](np.c_[a[v,0],np.minimum(a[v,1],b)])+rows[k][:2]
                 N_=Dv[:,3:6]/np.maximum(np.linalg.norm(Dv[:,3:6],axis=1,keepdims=True),1e-9);W=Dv[:,8:-2];return dict(P=Dv[:,:3],N=N_,uv=uv_,F=Fv,W={str(q['bone'][j]):W[:,j] for j in range(nb) if len(W) and W[:,j].max()>.004})
@@ -171,7 +185,7 @@ class A:
                 if len(a) and len(z):
                     i=np.unique(a);j=cKDTree(z[:,:3]).query(D[i,:3])[1];m=dict(zip(i,range(len(i))));k=len(i);far=np.linalg.norm(z[j,:3]-D[i,:3],axis=1);R=np.array([[m[x],m[y]] for x,y in a]);R=R[far[R].max(1)<.05]
                     if len(R):
-                        al=along(D[i,6:8],np.zeros(k,bool));uu=old_place(rows[0],np.c_[al[:,0],np.zeros(k)],sc[False]) if home else rows[0][2](np.c_[al[:,0],np.zeros(k)+.001])+rows[0][:2];Wn=np.r_[D[i,8:-2],z[j,8:-2]];f_=np.r_[np.c_[R[:,1],R[:,0],R[:,0]+k],np.c_[R[:,1],R[:,0]+k,R[:,1]+k]];low=_join([low,dict(P=np.r_[D[i,:3],z[j,:3]],N=np.tile([0.,-1.,0.],(2*k,1)),uv=np.r_[uu,uu],F=f_+len(low['P']),W={str(q['bone'][x]):Wn[:,x] for x in range(nb) if Wn[:,x].max()>.004})])
+                        al=along(D[i,6:8],np.zeros(k,bool));uu=old_place(rows[0],np.c_[al[:,0],np.zeros(k)],sc[False]) if home else rows[0][2](D[i,6:8])+rows[0][:2] if move else rows[0][2](np.c_[al[:,0],np.zeros(k)+.001])+rows[0][:2];Wn=np.r_[D[i,8:-2],z[j,8:-2]];f_=np.r_[np.c_[R[:,1],R[:,0],R[:,0]+k],np.c_[R[:,1],R[:,0]+k,R[:,1]+k]];low=_join([low,dict(P=np.r_[D[i,:3],z[j,:3]],N=np.tile([0.,-1.,0.],(2*k,1)),uv=np.r_[uu,uu],F=f_+len(low['P']),W={str(q['bone'][x]):Wn[:,x] for x in range(nb) if Wn[:,x].max()>.004})])
             H.append(low)
         p=Part(name,U,old=True);p.shade=True;r=Part(name+'hem',H);r.shade=True;p.back=r.back=False
         if home:
