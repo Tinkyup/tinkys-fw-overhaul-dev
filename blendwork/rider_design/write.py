@@ -19,18 +19,18 @@ def fabric(g,raw_):
     """the picture file with the second sheet under the first"""
     bx=BF.bntx(raw_);new={b'BC':g.sheet[0],b'NM':g.sheet[1],b'MU':g.sheet[2]}
     for t in bx['texs']:
-        if not t.name.startswith(g.m.encode()+b'_'):continue
-        ch=t.name[-2:];old=[B.level_blocks(t,l).copy() for l in range(t.mips)];full=X.rgb(t);assert (t.w,t.h)==(S,S) and t.fmt>>8==0x34,(t.name,t.w,t.h,hex(t.fmt))
-        low=new.get(ch);low=np.zeros_like(full) if low is None else low
-        im=np.vstack([full,low]);t.w,t.h=S,2*S;t.mips=13;t.brti.extend(bytes(8*(13-len(old))));t.rel=[];size=0
+        if t.name[:-2]!=g.m.encode()+b'_':continue   # CD_024_A_BC and the like belong to a material of their own
+        ch=t.name[-2:];old=[B.level_blocks(t,l).copy() for l in range(t.mips)];full=X.rgb(t);N=t.w;assert t.w==t.h and N in(S//2,S,2*S) and t.fmt>>8==0x34,(t.name,t.w,t.h,hex(t.fmt))
+        low=new.get(ch);low=np.zeros_like(full) if low is None else cv2.resize(low,(N,N),interpolation=cv2.INTER_AREA if N<S else cv2.INTER_CUBIC) if N!=S else low
+        full_mips=int(np.log2(N))+2;im=np.vstack([full,low]);t.w,t.h=N,2*N;t.brti.extend(bytes(8*(full_mips-t.mips)));t.mips=full_mips;t.rel=[];size=0
         for l in range(t.mips):
             _,_,w,h,bh=B.level_geom(t,l);t.rel.append(size);size+=((w+3)//4)*((h+8*bh-1)//(8*bh))*512*bh
         t.size=size;t.data=bytes(size);struct.pack_into('<H',t.brti,0x16,t.mips);struct.pack_into('<II',t.brti,0x24,t.w,t.h);put(t.brti,0x50,size)
         for l in range(t.mips):
             w,h,W,H,_=B.level_geom(t,l)
             if l:im=half2(im)
-            n=S>>l
-            if n>=8:b=np.concatenate([old[l],encode(np.ascontiguousarray(im[n:]),t.fmt&255==6)])
+            n=N>>l
+            if n>=8 and l<len(old):b=np.concatenate([old[l],encode(np.ascontiguousarray(im[n:]),t.fmt&255==6)])
             else:b=encode(np.pad(im,((0,8*H-h),(0,8*W-w),(0,0)),mode='edge'),t.fmt&255==6)
             t.data=B.put_level_blocks(t.data,t,l,b)
     old=sys.modules.get('resdic')
@@ -51,7 +51,7 @@ def shapes_with_sheet(g):
     """the shapes that use the outfit's own sheet: all but the bare body and its shade"""
     return [n for n in g.e.sh if n.split('__')[-1] in OWN]
 def write(g,out,level=9):
-    tmp='/tmp/%s.design.%d.zst'%(g.m,os.getpid());g.e.save(tmp);raw_=B.zread(tmp);os.remove(tmp);m=g.m.encode();L=Layout(raw_,m,m);d=L.d;S_=slots(raw_);base=Q(raw_,Q(raw_,0xb0)+8);names=list(S_);sheet=shapes_with_sheet(g);stat={}
+    tmp='/tmp/%s.design.%d.zst'%(g.m,os.getpid());g.e.save(tmp);raw_=B.zread(tmp);os.remove(tmp);L=Whole(raw_,next(iter(slots(raw_))).split('_Body')[0].split('_Dress')[0]);d=L.d;S_=slots(raw_);base=Q(raw_,Q(raw_,0xb0)+8);names=list(S_);sheet=shapes_with_sheet(g);stat={}
     pal=L.palette;pix={};[pix.setdefault(b,i) for i,b in enumerate(pal)]
     for j,n in enumerate(names):
         A,nv,LV=S_[n];o=sh(d,j);v=Q(d,o+16);assert d[v+77]==1;stride=I32(d,Q(d,v+56));off0=min(x[1] for x in A.values());start=Q_(raw_,v,base);shadow='hadow' in n;tot=0;joints=set();pad(L.vertices,8);p0=len(L.vertices);pos_=A['_p0'];stat[n]=[]
@@ -91,4 +91,31 @@ def write(g,out,level=9):
     for j in range(len(names)):v=Q(d,sh(d,j)+16);put(d,v+72,U32(d,v+72)+len(L.indices))
     r=L.finish(fabric(g,raw_));os.makedirs(os.path.dirname(out),exist_ok=True);open(out,'wb').write(zstandard.ZstdCompressor(level=level).compress(r));return stat
 I32=U32
+class Whole(Layout):
+    """Layout for files that an earlier step of the mod has added to: cape joints and their data behind the name list or behind the pictures. These blocks move in front of the names, their pointers with them"""
+    def __init__(self,raw,name):
+        r,s=B.bfres_check(raw);assert len(s)==5;x=raw.index(b'_STR');self.sections=s;pt=[B.rlt_ptrset([struct.unpack_from('<IHBB',raw,r+136+8*i) for i in range(h,h+c)]) for _,_,_,h,c in s]
+        st={};p=x+20
+        for _ in range(U32(raw,x+16)+1):v=B.sstr(raw,p);st[p]=v;p+=len(v)+3;p+=p%2
+        far=[q for q in pt[0] if q>=x]+[Q(raw,q) for q in pt[0] if Q(raw,q)>=x and Q(raw,q) not in st];blk=[]
+        if far:
+            a=[t for t in far if t<s[0][2]];b=[t for t in far if t>=s[0][2]]
+            if a:blk.append((min(a)&~7,s[0][2]))
+            if b:lo=min(b)&~7;hi=min([t for _,t,_,_,_ in s[1:] if t>lo]+[r]);assert max(b)<hi and all(not t<=lo<t+n for _,t,n,_,_ in s[1:]);blk.append((lo,hi))
+        self.d=bytearray(raw[:x]);mv_=[]
+        for lo,hi in blk:pad(self.d,16);mv_.append((lo,hi,len(self.d)+lo%16-lo));self.d.extend(bytes(lo%16)+raw[lo:hi])
+        new=lambda t:next((t+k for lo,hi,k in mv_ if lo<=t<hi),t);self.raw=raw;self.strings=dict(st);self.refs={};q0=set()
+        for q in pt[0]:
+            z=Q(raw,q);w=new(q);q0.add(w)
+            if z in st:self.refs[w]=st[z]
+            elif z>=x:at(self.d,w,new(z))
+        pt[0]=q0;self.ptrs=pt;d=self.d;m=name.encode();self.dictionaries=[]
+        for base in range(0,len(d)-24,8):
+            if U32(d,base+8)!=0xffffffff or bytes(d[base:base+4]) not in(bytes(4),b'_DIC'):continue
+            n=U32(d,base+4)
+            if not 0<n<4096:continue
+            k=[base+16+j*16 for j in range(1,n+1)]
+            if all(q in self.refs for q in k) and any(m in self.refs[q] for q in k):self.dictionaries.append((base,[self.refs[q].decode() for q in k]))
+        assert self.dictionaries;self.indices=bytearray();self.vertices=bytearray();self.names=list(BF.skl.skeleton(raw)[-1]);self.palette=slots_(raw)
+def slots_(raw):return BF.armour.slots(raw)
 def Q_(d,v,base):return base+U32(d,v+0x48)

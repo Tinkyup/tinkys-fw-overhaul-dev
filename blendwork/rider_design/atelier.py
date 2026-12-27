@@ -6,16 +6,20 @@ A(g) holds the garment. Painting on trousers: coordinates (direction round the l
   knee(kind, fabric, ...), shin(...), cuff(...)   guards, greaves or wraps, bands round the leg
   shoes(donor, ids, dye)                     footwear of the game's own, repainted, for who goes barefoot"""
 from kit import *
-from scipy.ndimage import maximum_filter1d
+from scipy.ndimage import maximum_filter1d,gaussian_filter1d
 # donor, piece, how far down it reaches
-STYLE={'M':dict(tight=('CD_005x',0,0.),regular=('CD_017y',0,.30),straight=('CD_030y',0,.23),gather=('CD_394a',1,.50),baggy=('CD_143',1,.16),wide=('CD_124',0,0.),short=('CD_108',1,.60)),'F':dict(tight=('CD_034',3,.22),regular=('CD_017y',0,.29),straight=('CD_030y',0,.23),gather=('CD_394a',1,.50),baggy=('CD_049y',1,.41))}
-EASE=dict(tight=.010,regular=.018,straight=.022,gather=.030,baggy=.040,wide=.05,short=.03)
+STYLE={'M':dict(tight=('CD_005x',0,0.),regular=('CD_017y',0,.30),straight=('CD_030y',0,.23),gather=('CD_394a',1,.50),baggy=('CD_088y',0,.41),long=('CD_143',1,.16),wide=('CD_124',0,0.),short=('CD_108',1,.60)),'F':dict(tight=('CD_034',3,.22),regular=('CD_017y',0,.29),straight=('CD_030y',0,.23),gather=('CD_394a',1,.50),baggy=('CD_049y',1,.41))}
+EASE=dict(tight=.010,regular=.018,straight=.022,gather=.030,baggy=.046,long=.040,wide=.05,short=.03)
 LEFT={'Jnt_S_Knee':.55,'Jnt_S_Leg2':.45}
 def dark(f,k=.40):return tuple(np.clip(np.array(f.col)*k+[4,2,6],0,255))
-def DSH(m):n=[k for k in edit(m).sh if 'hadow' not in k and ('_Dress__' in k or k==m+'__Mat_Dress')];return n[0]
+def DSH(m):n=[k for k in edit(m).sh if 'hadow' not in k and ('_Dress__Mat_Dress' in k or k==m+'__Mat_Dress')];return n[0]
 def lum(a):return a[...,0]*.30+a[...,1]*.59+a[...,2]*.11
 class A:
-    def __init__(s,g):s.g=g;s.e=g.e;s.D=g.shape;s.n=0;s.F=g.sex=='F'
+    def __init__(s,g):
+        f0=g.fabric
+        def fab(x0,y0,x1,y1,size=None,**k):
+            k.setdefault('grain',.35 if min(size or 999,x1-x0,y1-y0)<115 else .7);return f0(x0,y0,x1,y1,size=size,**k)   # a small place repeats: its grain would show as a pattern
+        g.fabric=fab;s.g=g;s.e=g.e;s.D=g.shape;s.n=0;s.F=g.sex=='F'
     def tone(s,p,t=None):
         """each part its own shade of the vertex colour, by which the game tells parts apart when it draws its lines"""
         s.n+=1;p.c0=(128,t or (28+37*s.n)%220+20,0,255);return p
@@ -38,24 +42,33 @@ class A:
         if y:s.trim(ids,y,front,sh)
         v=np.flatnonzero(np.isin(pc,ids)&(P[:,2]*sg>0)&(P[:,1]<top+.06)&(q['drop']!=9)&(np.abs(P[:,0])<.2));s.close(sh,v,gap,top)
         if len(tassels):
-            w=np.flatnonzero(np.isin(pc,list(tassels)));t1=P[w,1].max();new=P[v][P[v,1]<y+.02];P[w,1]+=y-t1+.006;tz=P[w][P[w,1]>y-.012][:,2];u=P[v][np.abs(P[v,1]-y)<.004];u=u[np.argsort(np.abs(u[:,0]))];P[w,2]+=(np.interp(np.abs(P[w][P[w,1]>y-.012][:,0]),np.abs(u[:,0]),u[:,2]).mean() if len(u) else tz.mean())-tz.mean();q['done'][w]=True;v=np.r_[v,w]
+            w=np.flatnonzero(np.isin(pc,list(tassels)));t1=P[w,1].max();new=P[v][P[v,1]<y+.02];P[w,1]+=y-t1+.006;f=s.e.faces(sh,0);u=P[np.intersect1d(np.unique(f),v)];u=u[np.abs(u[:,1]-y)<.006]
+            for i in tassels:   # each hangs from the cloth's edge just above it
+                k=np.flatnonzero(pc==i);h=P[k][P[k,1]>y-.012];n=u[np.argsort(np.abs(u[:,0]-h[:,0].mean()))[:6]] if len(u) else h
+                if len(h):P[k,2]+=np.median(n[:,2])-h[:,2].mean()
+            q['done'][w]=True;v=np.r_[v,w]
         if not still:t=np.clip((P[v,1]-top+.03)/.06,0,1);u=v[t<1];s.g.hang(sh,u,{'Jnt_C_Hip':np.ones(len(u))})
         s.g._bg=None
     def close(s,sh,v,gap=.007,top=1.0):
         """vertices below the height top come close to the trousers, straight back or forward, not nearer than gap"""
         P=s.e.sh[sh]['P'];p=P[v];T=np.pad(maximum_filter1d(s.reach(),15,axis=0),((0,0),(2,2)),mode='wrap');j=np.clip((p[:,1]-.6)/.01,0,80);sg=np.where(p[:,2]>=0,1,-1);z=np.abs(p[:,2]);x=np.abs(p[:,0])
         for _ in range(5):t=np.degrees(np.arctan2(p[:,0],sg*z));R=map_coordinates(T,[j,(t%360)/5+2],order=1)+gap;z=np.maximum(np.sqrt(np.maximum(R*R-x*x,0)),.04)
-        k=np.clip((top+.05-p[:,1])/.06,0,1);z1=np.minimum(np.abs(p[:,2]),z+np.clip(np.abs(p[:,2])-z,0,.02)*.25);z1=np.where(z>np.abs(p[:,2]),z,z1);P[v,2]=p[:,2]*(1-k)+sg*z1*k;s.e.sh[sh]['done'][v]=True
+        k=np.clip((top+.05-p[:,1])/.06,0,1);h=np.abs(p[:,2]);need=z-h;b=np.round(p[:,1]/.02).astype(int);b-=b.min();n=b.max()+1;g_=np.full(n,-9.);np.maximum.at(g_,b,need);ok=g_>-9   # all layers move together, as far as the innermost allows
+        g_=np.interp(np.arange(n),np.flatnonzero(ok),g_[ok]);g_=gaussian_filter1d(maximum_filter1d(g_,3),1.);dz=np.interp(p[:,1]/.02-np.round(p[:,1]/.02).min(),np.arange(n),g_)*k;pc=s.pc(sh)[v]
+        for i in np.unique(pc):   # beads and buckles stay stiff, cloth bends
+            m=pc==i
+            if np.ptp(p[m,1])<.075:dz[m]=dz[m].max()
+        P[v,2]=p[:,2]+sg*dz;s.e.sh[sh]['done'][v]=True
     def reach(s):
         """how far the trousers reach from the middle of the body, by height (from .6, steps of 1 cm) and direction (steps of 5 degrees)"""
-        g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];L=s.p.L[0];Q=np.einsum('ij,fjk->fik',g,L['P'][L['F']]).reshape(-1,3);G=np.zeros((81,72));k=(Q[:,1]>.6)&(Q[:,1]<1.4);Q=Q[k];np.maximum.at(G,(np.round((Q[:,1]-.6)/.01).astype(int),np.round(np.degrees(np.arctan2(Q[:,0],Q[:,2]))/5).astype(int)%72),np.hypot(Q[:,0],Q[:,2]))
+        g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];L=s.L;Q=np.einsum('ij,fjk->fik',g,L['P'][L['F']]).reshape(-1,3);G=np.zeros((81,72));k=(Q[:,1]>.6)&(Q[:,1]<1.4);Q=Q[k];np.maximum.at(G,(np.round((Q[:,1]-.6)/.01).astype(int),np.round(np.degrees(np.arctan2(Q[:,0],Q[:,2]))/5).astype(int)%72),np.hypot(Q[:,0],Q[:,2]))
         for i in range(len(G)-1):   # above its edge the last row
             if G[i+1].max()<.02:G[i+1]=G[i]
         return np.maximum(G,np.maximum(np.roll(G,1,1),np.roll(G,-1,1)))
     def coat(s,i,H,slim=.55,sh=None,follow=1.06,**k):
         """the skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
         import capeshort;sh=sh or s.D;e=s.e;q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
-        P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
+        s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
         w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
     def ready(s,but=()):
         """everything but the shapes' pieces in but {shape: ids} stands as in the rider version before: capes, sleeves, swords and pouches clear of the saddles"""
@@ -134,6 +147,12 @@ class A:
                 for k in t:cv2.fillConvexPoly(m,k,1,cv2.LINE_8,4)
             s._isl=cv2.connectedComponents(cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)))[1]
         l=s._isl[y0:y1,x0:x1];h,w=l.shape;b=l[h//3:h-h//3,w//3:w-w//3] if x is None else l[max(y-y0-6,0):y-y0+7,max(x-x0-6,0):x-x0+7];k=np.bincount(b[b>0]).argmax();m=(l==k).astype(np.float32);ys,xs=np.nonzero(l==k);q=slice(ys.min(),ys.max()+1),slice(xs.min(),xs.max()+1);c=s.g.cut(x0,y0,x1,y1);o=(np.array(c)*m[...,None])[q].view(type(c));o.nm=(c.nm*m[...,None])[q];return o
+    def lines(s,x0,y0,x1,y1,tol=30,soft=20,at=0):
+        """a pattern without its ground: the colour of the rectangle's upper edge (at=0) or of its lower edge (at=1) becomes clear"""
+        p=pictures(s.g.m)['BC'][y0:y1,x0:x1,:3];return s.g.cut(x0,y0,x1,y1,key=tuple(np.median((p[-4:] if at else p[:4]).reshape(-1,3),0)),tol=tol,soft=soft)
+    def over(s,ids,sh=None):
+        """pieces that lie over the panels (belt, buckle, chain), not under them"""
+        s.g.belt={**getattr(s.g,'belt',{}),sh or s.D:list(ids)};s.g._bg=None
     def band(s,w0,w1,y0,y1,f,edge=None,up=1.,at=0,out=.009):
         """a strip down a boot; w0, w1: half its width in metres above and below (the shin lies close to the leg's axis, so directions alone would narrow it)"""
         yy=np.linspace(y0,y1,24);w=np.linspace(w0,w1,24);R=np.array([skin(s.g.kind,np.array([v]),np.array([float(at)]))[0] for v in yy])+out;t=np.degrees(np.arcsin(np.clip(w/R,0,.96)));return s.field(np.r_[np.c_[at-t,yy],np.c_[at+t,yy][::-1]],f,edge,up)
@@ -155,14 +174,18 @@ class A:
         return lambda c:c.shade(np.clip(-c.fold[1],0,1)*.45+np.clip(np.abs(c.fold[0])-.1,0,1)*.35)
     def pants(s,style,f,top=1.09,hem=.42,decos=(),folds=None,least=.004,most=None,tuck=1.0,under=(),gap=.007,bare=None,ease=None):
         """under: pieces of the outfit (boots, greaves) the legs go into"""
-        g=s.g;d,p,r=STYLE[g.sex][style];assert hem>=r-1e-6,(style,'reaches down to',r);s.style=style;top=top-(0 if g.sex=='M' else .03);most=most or EASE[style]
+        g=s.g;d,p,r=STYLE[g.sex][style] if isinstance(style,str) else style;assert hem>=r-1e-6,(style,'reaches down to',r);s.style=style=style if isinstance(style,str) else 'baggy';top=top-(0 if g.sex=='M' else .03);most=most or EASE[style]
         def draw(c):
             s.shade()(c)
             for q in decos:q(c)
-        E=ease or (lambda y,a,o:np.clip(o,least,most)*np.where(y<hem+.05,.55+.45*np.clip((y-hem)/.05,0,1),1.))
+        k_=1.45 if style=='baggy' and not s.F else 1.;E=ease or (lambda y,a,o:np.clip(o*k_+(.004 if k_>1 else 0),least,most)*np.where(y<hem+.05,.55+.45*np.clip((y-hem)/.05,0,1),1.))
         q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E);s.tone(q);g.bare(*(bare or (hem-.03,top-.045)))
         if under:g.inside(q,s.D,list(under),gap=.003)
-        g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;return q
+        for sh,i in getattr(s,'coats',[]):g.inside(q,sh,[i],gap=.010,wide=2)
+        g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;s.L=q.L[0];return q
+    def legs(s,ids,sh=None,style='tight'):
+        """the outfit has trousers or stockings of its own under the skirt: these stay, and the panels lie on them"""
+        sh=sh or s.D;q=s.e.sh[sh];f=s.e.faces(sh,0);s.p=None;f=f[np.isin(s.pc(sh)[f[:,0]],ids)];u,k=np.unique(f,return_inverse=True);s.L=dict(P=q['P'][u],F=k.reshape(-1,3));s.style=style;s.g._grid(s.L)
     # panels
     @staticmethod
     def outline(kind,w,y0,y1,w1=None):
@@ -198,7 +221,7 @@ class A:
             for r in stamps:cu,y,h=r[:3];x=h*cu.shape[1]/cu.shape[0]/2;x0=r[4] if len(r)>4 else 0;c.stamp(cu,[(x0-x,y+h/2),(x0+x,y+h/2),(x0+x,y-h/2),(x0-x,y-h/2)],mu=r[3] if len(r)>3 else None,up=.8)
             c.ink(c.shape(o.buffer(-.0008)),1.,dark(f))
         k={'lift':.008,'thick':.0032,**k};q=s.g.panel(name,o,draw,at=at,fabric=f,**k);s.tone(q)
-        if k.get('body') is None and k.get('sink',True):s.g.inside(s.p,q,gap=.0025)
+        if s.p is not None and k.get('body') is None and k.get('sink',True):s.g.inside(s.p,q,gap=.0025)
         return q
     @staticmethod
     def vee(c,y,dy,mm,f,w=.2):
@@ -217,7 +240,7 @@ class A:
     def front(s,f,w,y0,y1,kind='point',at=0,**k):
         """a short apron before the saddle"""
         H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
-        q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.g.inside(s.p,q,gap=.009);return q
+        q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.p is None or s.g.inside(s.p,q,gap=.009);return q
     def knee(s,kind,f,w=.054,y0=None,y1=None,lines=None,stamps=(),more=None,dome=.010,lift=.004,gem=None,at=2,flare=None):
         """a guard for the knee. gem=(fabric, height, half size)"""
         c0=.545 if not s.F else .520;y0=y0 or c0+.085;y1=y1 or c0-.105;o=kind if hasattr(kind,'exterior') else s.outline(kind,w,y0,y1)
@@ -235,8 +258,16 @@ class A:
             for q in decos:q(c)
         q=s.g.trousers('CD_005x',0,y0,y1,draw,fabric=f,folds=0.,ease=E,res=res);q.name=name;s.tone(q)
         if bone:s.g.bind(q,bone)
-        if over:s.g.inside(s.p,q,gap=.003)
+        if over and s.p is not None:s.g.inside(s.p,q,gap=.003)
         return q
+    def strap(s,y,h,f,decos=(),gap=.002,name='strap'):
+        """a belt round the leg over the trousers, pulled into them a little"""
+        def out(yy,a,o):
+            a=np.asarray(a);R=np.stack([s.g.under(np.full(np.shape(a),y),a+k) for k in np.arange(-15,16,5)]).mean(0);return R-skin(s.g.kind,yy,a)+gap
+        q=s.tube(name,f,y+h/2,y-h/2,decos,out=out,over=False)
+        for L in s.p.L:
+            sd,r,a=s.g.polar(L['P']);k=np.clip(1.6-np.abs(L['P'][:,1]-y)/h,0,1);R=skin(s.g.kind,L['P'][:,1],a)+out(L['P'][:,1],a,0)-.003;t=np.where(k>0,1-k*np.clip(1-R/np.maximum(r,1e-6),0,1),1);cx,cz=s.g.axis(L['P'][:,1]);L['P'][:,0]=sd*(cx+(L['P'][:,0]*sd-cx)*t);L['P'][:,2]=cz+(L['P'][:,2]-cz)*t
+        s.g._grid(s.p.L[0]);return q
     def wraps(s,ink,n=8,y0=.55,y1=.30):
         """cloth wound round the leg"""
         def d(c):
@@ -270,7 +301,8 @@ class A:
         h=s.BOOT[foot][2];lo=max(h-.06,.10) if not s.F else max(h-.07,.13);q=s.shoes(foot,base,trims,k);s.g.bare(-.2,top-.012);over=h>.2
         t=s.tube('shaft',shaft or base,top,lo,decos,out=lambda y,a,o:np.where(y<h+.01,.0095 if over else .004,out*np.clip(.45+(y-h)/.05,.45,1) if not over else out),over=False);s.g.inside(q,t,gap=.0025) if over else s.g.inside(t,q,gap=.0025);r=[q,t]
         if cuff:f,hc,dc=cuff;c=s.tube('cuff',f,top+.004,top-hc,dc,out=out+.005,over=False);r.append(c)
-        if getattr(s,'p',None) is not None:s.g.inside(s.p,r[-1],gap=.003)
+        if getattr(s,'p',None) is not None:
+            for x in r[1:]:s.g.inside(s.p,x,gap=.003)
         return r
     def shoes(s,kind,base,trims=(),k=1.,top=None,over=True,**kw):
         """boots of the game's own, repainted in the outfit's leather, for who goes barefoot. top: they end at this height"""

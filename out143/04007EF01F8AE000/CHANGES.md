@@ -16793,3 +16793,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Contact left (pixels at 250 a metre): Solel 22 on CD_290 at a gallop, 9 or less elsewhere; Nuzzuo 55 on CD_276 at a gallop (belt behind the saddle's edge), 21 or less elsewhere; Cleobulus: wrist ribbons 112 on CD_280 and 59 on CD_296, upper sash 159 on CD_279, all while attacking.
 - Mesh check of the blender-asset-qa skill (`export.py`, `mesh_check.py`, Blender 5.3.1): it found plates whose front and back lay in one plane, turned rims, Cleobulus' two petals in one plane and knee plates that touched nothing; repaired in kit.py (`_thick`, rims) and the design. Left: 2 to 16 pairs of triangles closer than 1 mm between layers (Solel's trousers and hip panel, Cleobulus' feather rows, petals and greaves).
 - Checked on renders and by check.sh only. **Not packed, not installed, not seen in the game.** The installed rider outfits are still those of 2026-12-26.
+
+## Rider outfits: designed riding bottoms, batches 1 to 3 (2026-12-27, in progress, not packed, not installed)
+
+- Owner, 2026-12-27, on the first three: "They are well designed, continue and keep up the good work". Then: "Add shoes to barefoot units like solel" and "For solel make the shin parts into a pair of boots".
+- blendwork/rider_design/atelier.py: the pattern kit the recipes are written in (trouser styles after the game's own, boots and shoes from the game's own models, hip and front panels, knee guards, borders and emblems cut from the outfit's own picture, gowns shortened with their hem).
+- write.py: outfits whose file keeps extra data behind the names or between the sections load too (`Whole`); pictures of 1024 and 4096 get a second sheet of their own size.
+- Recipes: CD_002, 002x, 003 (greaves now boots), 004, 005, 006, 007, 010, 010x, 012, 018, 018y, 020, 020y, 023y, 024, 024y, 025, 025y, 026y, 028y, 164.
+- Looked at on renders only. Contact on the 21 mounted classes measured for CD_003 alone; mesh check and critics still to come. Backup: git; no game file changed.

@@ -126,7 +126,7 @@ class Part:
 PREV=os.environ.get('PREV','/tmp/rd/prev');_prev={}
 class Garment:
     def __init__(s,m,shape='Dress'):
-        s.m=m;s.e=Edit(m);s.kind=KIND[m];s.sex=s.kind[0];s.shape=s.e.named(shape)[0];s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
+        s.m=m;s.e=Edit(m);s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
         s.J=np.stack([s.e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')])
     def fabric(s,x0,y0,x1,y1,size=None,**k):
         """a fabric of the outfit; size: the plainest square of that size inside the rectangle (no seam, line or shade in the pattern)"""
@@ -245,7 +245,7 @@ class Garment:
     def trousers(s,donor,piece,top,hem,draw,ease=None,shape='Dress',res=(1100,1500),fabric=None,folds=1.,seam=.42):
         """the donor's trousers from the height top down to hem. draw(canvas) paints them; coordinates of the drawing: (direction round the leg, height), both legs alike.
         ease(y,a,own): distance from the skin given the donor's own; folds: strength of the donor's own folds"""
-        o=edit(donor);n=o.named(shape)[0];q=o.sh[n];pc=o.pieces(n);dk=donorkind(donor);W_,H_=res;pad=14.
+        o=edit(donor);n=next((k for k in o.named(shape) if k.endswith('Mat_Dress')),o.named(shape)[0]);q=o.sh[n];pc=o.pieces(n);dk=donorkind(donor);W_,H_=res;pad=14.
         P0=q['P0'];sd=np.where(P0[:,0]>=0,1,-1);px=lambda b,y:np.stack([(np.asarray(b)+pad)/(360+2*pad)*W_-.5,(top-np.asarray(y))/(top-hem)*H_-.5],-1)
         P=lambda p:px((p[:,0]-270)%360 if False else p[:,0]+90,p[:,1])   # the drawing's direction runs from -90 (inside) over 0 (front), 90 (outside), 180 (behind) to 270 (inside)
         Jd=np.stack([o.X['Jnt_L_'+k][1] for k in('Foot','Leg2','Leg1')]);Ju=s.J[:,1];ym=lambda y:np.interp(y,np.r_[Jd[0]-1,Jd,Jd[2]+1],np.r_[Ju[0]-1,Ju,Ju[2]+1]);ax_=lambda y,J_=np.stack([o.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')]):[np.interp(y,J_[:,1],J_[:,i]) for i in(0,2)]
@@ -368,7 +368,7 @@ class Garment:
         h=lambda yy,aa:s.point(np.array([sd]),np.array([yy]),np.array([aa]),s.under(np.array([yy]),np.array([aa])))[0];d=.02;p=h(y,a);up=h(y+d,a)-h(y-d,a);ac=(h(y,a+12)-h(y,a-12))*sd;o=np.cross(ac,up);o/=np.linalg.norm(o);o=o if (o@(p-np.array([sd*s.axis(y)[0],y,s.axis(y)[1]])))>0 else -o;up-=o*(o@up);up/=np.linalg.norm(up);x=np.cross(up,o);return p+o*lift,np.stack([x,up,o],1)
     def borrow(s,donor,ids,dye,shape='Dress',fit_=True,move=None,W=None,name=None,scale_=1.,lift=0.,draw=None):
         """pieces of another vanilla outfit on this unit's legs, repainted: dye(region, colour picture) -> colours; the pictures are copied to the new sheet"""
-        o=edit(donor);n=o.named(shape)[0];q=o.sh[n];pc=o.pieces(n);dk=donorkind(donor);f0=o.faces(n,0);f0=f0[np.isin(pc[f0[:,0]],ids)];pic=pictures(donor)
+        o=edit(donor);n=next((k for k in o.named(shape) if k.endswith('Mat_Dress')),o.named(shape)[0]);q=o.sh[n];pc=o.pieces(n);dk=donorkind(donor);f0=o.faces(n,0);f0=f0[np.isin(pc[f0[:,0]],ids)];pic=pictures(donor)
         # islands of the picture
         import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc
         v=np.unique(f0);u=q['uv'][v]*S;m=np.zeros((S//4,S//4),np.uint8)
