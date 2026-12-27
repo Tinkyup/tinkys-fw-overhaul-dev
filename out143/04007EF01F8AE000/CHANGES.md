@@ -16868,3 +16868,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Looked at: all 82 from behind, standing and at a gallop; the changed ones also beside their earlier version. Mesh check of the 38 changed ones: the same kinds of remarks as before.
 - Renders and measurements only, not looked at in the game. Backup: git; no game file changed.
 - Last look at 59 coats, robes and skirts seated, close up: CD_102 (the robe crumpled at the hip and came through the back panel; now it widens evenly from higher up, ends at 0.85 and goes in under the panel), CD_091y (the olive panels were cut off square; they now end whole, with gold edge and ring ornament), CD_025 (black lining left out that showed as a sliver under the leaves). These three were measured again at a gallop on the 11 mounts that press most only: 241, 51 and 41 pixels.
+
+## Rider outfits: the 82 designed versions packed for the installer (2026-12-27, waits for the owner's yes, not installed)
+
+- native12/rider_outfits.py `DESIGNED`: the 82 outfits with a designed riding bottom. One model does for all mounted classes, wyverns included (until now a gown had a second copy for the ostrich, and most open skirts were replaced by the whole outfit on a wyvern). On foot nothing changes.
+- 61 copies fall away (`OLD_COPIES`): `without()` takes their rows out of the AssetTable, stage_rider_outfits.py their models out of the stage. mount_capes_table.py is unchanged, so no code patch changes.
+- pack.py takes the designs (BUILT=folder with models built before); deltas/ now 104 files, 129 MB, because the new pictures are in them.
+- Checked in the cloud: route() on two copies of the table that hold the earlier rows gives the same rows as on a table without them; test_rider_outfits.py on that table: 694,564 unit and class cases and 104 models pass. The .matb of 93 outfits is not in the cloud and is tested when it is staged on the PC.
+- Not looked at in the game. Backup: git.

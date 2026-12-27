@@ -15,6 +15,7 @@ def same(a,b):
     def parts(f,raw):
         game,mine=[],{}
         for v,(_,m) in zip(values(f,0),rules(raw),strict=True):
+            if plain(m) in OLD_COPIES-{*RIDERS,*NEAR,*WHOLE}:continue
             if plain(m) in {**RIDERS,**NEAR,**WHOLE}:mine.setdefault(plain(m),[]).append(v)
             else:game.append(v)
         return game,mine
@@ -40,9 +41,15 @@ def main(expect,clean=None):
         else:
             assert not ancestor(rel).exists() and not (native/rel).exists()
             rows.append(['Mods',rel,'rider outfit','-','-','-',sha(decode(b))])
+    # models of copies that no row uses any more
+    drop={f'romfs/Character/CD/{n[3:]}/{n}.{e}.zst' for n in OLD_COPIES-{*RIDERS,*NEAR,*WHOLE} for e in ('bfres','matb')}
+    for rel in drop:
+        p=new/'Mods'/rel;p.unlink(missing_ok=True)
+        if p.parent.is_dir() and not any(p.parent.iterdir()):p.parent.rmdir()
+    rows=[r for r in rows if not(r[0]=='Mods' and r[1] in drop)]
     a,b=[{q.relative_to(s/'Mods').as_posix():q for q in (s/'Mods').rglob('*') if q.is_file()} for s in (prior,new)]
     differ={q for q in b if q not in a or a[q].read_bytes()!=b[q].read_bytes()}
-    assert a.keys()<=b.keys() and differ<=put.keys(),differ
+    assert a.keys()-b.keys()<=drop and not b.keys()&drop and differ<=put.keys(),differ
     with (new/'preview-romfs.csv').open('w',encoding='utf-8-sig',newline='') as f:csv.writer(f).writerows(rows)
     shutil.copy2(new/'preview-romfs.csv',work/'romfs.csv')
     print('Changed',sorted(differ),flush=True)

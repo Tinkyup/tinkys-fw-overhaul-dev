@@ -38,12 +38,19 @@ UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'00
     'セオドラ':'022x','ギルキルス':'115','レヒネル':'143'}
 RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
 assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
+# These have a riding bottom designed for them (blendwork/rider_design/designs: the outfit's own upper half over trousers and boots in its own cloth and metal; owner, 2026-12-27). It was made to fit
+# every mount, so one model does for all mounted classes
+DESIGNED=('002 002x 003 004 005 005x 006 007 010 010x 012 018 018y 020 020y 023y 024 024y 025 025y 026y 028y 030 031 031y 032 033 033y 034 037 042 042y 044 044y 047 047y 048y 049 049y '
+    '050 050y 051y 052 052y 053y 086 087 090y 091 091y 093 094 095 097y 100 101 102 103 104 106 106x 107 108 109 113 113w 115 119 120 126 129 131 135 136 141 142 145 164 309b x04 '
+    'x06 x07').split()
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
 GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x 002 042y 049 052 094 100 102 107 113 113w 119 131 135 141 007'.split()
+OLD_COPIES=set()   # copies of earlier versions that no row uses any more: route() takes their rows out
 def near(new):
     """the ostrich's copy of a rider version: CD_023s -> CD_023t, CD_w24 -> CD_m24, CD_z31 -> CD_l31"""
     return new[:6]+'t' if len(new)==7 else 'CD_'+{'w':'m','v':'n','u':'o','z':'l'}[new[3]]+new[4:]
+OLD_COPIES|={near(copy('CD_'+b)) for b in GOWNS if b in DESIGNED};GOWNS=[b for b in GOWNS if b not in DESIGNED]
 NEAR={near(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in GOWNS}
 FULL={copy('CD_'+b):near(copy('CD_'+b)) for b in GOWNS};assert len(NEAR)==len(GOWNS) and not NEAR.keys()&RIDERS.keys()
 # The whole skirt or the riding slit. These outfits only give way to a mount (shorter panels, sashes and capes) and look finished on foot too; every other one is a skirt or a robe that is open in
@@ -52,12 +59,13 @@ FULL={copy('CD_'+b):near(copy('CD_'+b)) for b in GOWNS};assert len(NEAR)==len(GO
 CLOSED='002x 018 018y 022x 023y 034 034y 035y 038 038y 044 044y 047y 049y 053y 054 086 089 117 120 143'.split()
 SLIT={copy('CD_'+b) for l in UNITS.values() for b in l.split() if b not in CLOSED};assert len(SLIT)==len(RIDERS)-len(CLOSED)
 WYVERN=['JID_'+j for j in 'ドラグーン ドラゴンマスター'.split()]
-DRAPED={*SLIT,*(copy('CD_'+b) for b in '038y 143'.split())}   # on a wyvern the whole outfit: the slit ones, and two whose shortened sash the saddle came through
+DRAPED={*SLIT,*(copy('CD_'+b) for b in '038y 143'.split())}-{copy('CD_'+b) for b in DESIGNED}   # on a wyvern the whole outfit: the slit ones without a designed bottom, and two whose shortened sash the saddle came through
 # a third copy with the closed skirt for the wyverns: the raised back of their saddle cut through the cloth behind, which is drawn in there
 def whole(new):
     """the wyvern's copy of a rider version: CD_024s -> CD_024u, CD_w10 -> CD_p10, CD_z31 -> CD_r31"""
     return new[:6]+'u' if len(new)==7 else 'CD_'+{'w':'p','v':'q','u':'s','z':'r'}[new[3]]+new[4:]
 THIRD='010 024y 028 030 031y 035 043 049 050 050y 090y 091 091y'.split()
+OLD_COPIES|={whole(copy('CD_'+b)) for b in THIRD if b in DESIGNED};THIRD=[b for b in THIRD if b not in DESIGNED]
 WHOLE={whole(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in THIRD}
 SEAT={copy('CD_'+b):whole(copy('CD_'+b)) for b in THIRD};assert len(WHOLE)==len(THIRD) and SEAT.keys()<=SLIT and not WHOLE.keys()&{*RIDERS,*NEAR}
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
@@ -140,9 +148,28 @@ def files(models=None):
             a=decode(found[0].read_bytes())
             out[f'romfs/Character/CD/{new[3:]}/{new}.{e}.zst']=zstandard.ZstdCompressor(level=9).compress(pack.unpack(a,delta) if e=='bfres' else pack.matb(a,src,new))
     return out
+def without(raw,gone):
+    """the table without the rows of these bodies; everything else keeps its value and its place"""
+    at=[r for r,(c,m) in enumerate(rules(raw)) if plain(m) in gone]
+    if not at:return raw
+    src=IsFile(raw);f=IsFile(raw);i,t=sheet(f,0);n=t['rs'];lo=i['rows'];hi=lo+n*i['count'];out=set(at);keep=[r for r in range(i['count']) if r not in out];to={r:k for k,r in enumerate(keep)}
+    assert not any(lo<=l[0]<hi and (l[0]-lo)//n in out for l in f.labels) and [p for p,(k,x) in f.ptr.items() if k=='d' and lo<=x<hi]==[i['at']+40]
+    mine={p:v for p,v in f.ptr.items() if lo<=p<hi};body_=b''.join(bytes(f.data[lo+n*r:lo+n*r+n]) for r in keep)
+    for p in mine:f.set_ptr(p,None)
+    f.data[lo:hi]=body_+bytes(hi-lo-len(body_))
+    for p,v in mine.items():
+        r,o=divmod(p-lo,n)
+        if r in to:f.ptr[lo+n*to[r]+o]=v
+    for l in f.labels:
+        if lo<=l[0]<hi:r,o=divmod(l[0]-lo,n);l[0]=lo+n*to[r]+o
+    for k in range(len(keep)):struct.pack_into('<H',f.data,lo+n*k+0x10,k)   # a row knows its own position
+    struct.pack_into('<H',f.data,i['at']+18,len(keep));out_=f.encode();test=IsFile(out_);was=values(src,0)
+    assert values(test,0)==[was[r] for r in keep]
+    for j in range(1,5):assert values(test,j)==values(src,j)
+    return out_
 def route(raw):
     """AssetTable with the rows of every rider version; a table that has them all is returned as it is"""
-    T=rules(raw);want=rows(T);bodies=[m for c,m in T]
+    raw=without(raw,OLD_COPIES-{*RIDERS,*NEAR,*WHOLE});T=rules(raw);want=rows(T);bodies=[m for c,m in T]
     # rows that are there: only their conditions change
     for b,c in want:
         if b not in bodies:continue
