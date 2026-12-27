@@ -175,14 +175,14 @@ class A:
     def part_front(s,i,keep,x,y,sh=None):
         """the short skirt of the piece i opens in front of the saddle between the lines -x and x, below the height y; keep: the plates on it stay"""
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];k=(s.pc(sh)==i)&(P[:,1]<y)&(P[:,2]>0)&(np.abs(P[:,0])<x);k[keep]=False;c=k&(np.abs(P[:,0])<x*.72);q['drop'][c]=9;v=np.flatnonzero(k&~c&(q['drop']!=9));P[v,0]=np.where(P[v,0]<0,-x,x);q['done'][v]=True;s.g._bg=None
-    def above(s,ids,sh=None,gap=.004,over=None,low=.40):
+    def above(s,ids,sh=None,gap=.004,over=None,low=.40,top=1.15):
         """the pieces ids (a tassel, a sash's end) lie over everything they reach across, softly lifted; over: only over these pieces"""
         from scipy import ndimage as nd
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];G=np.zeros((160,120));H=np.full((160,120),9.)
         f=s.e.faces(sh,0);f=f[(q['drop'][f]!=9).all(1)]
-        def put(h,G,op):X=np.einsum('ij,fjk->fik',u,q['P'][h]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);k=(X[:,1]>low)&(X[:,1]<1.15);op.at(G,(np.clip((X[k,1]*100).astype(int),0,159),(np.degrees(np.arctan2(X[k,0],X[k,2]))%360/3).astype(int)%120),r[k])
+        def put(h,G,op):X=np.einsum('ij,fjk->fik',u,q['P'][h]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);k=(X[:,1]>low)&(X[:,1]<top);op.at(G,(np.clip((X[k,1]*100).astype(int),0,159),(np.degrees(np.arctan2(X[k,0],X[k,2]))%360/3).astype(int)%120),r[k])
         mine=np.isin(pc[f[:,0]],ids);put(f[~mine] if over is None else f[np.isin(pc[f[:,0]],over)],G,np.maximum);put(f[mine],H,np.minimum);d=np.where((G>0)&(H<9),np.maximum(G+gap-H,0),0);d=np.where(d<.06,d,0);d=nd.maximum_filter(d,(3,3),mode=('nearest','wrap'));d=np.maximum(d,nd.gaussian_filter(d,(1.5,1.5),mode=('nearest','wrap')))
-        v=np.flatnonzero(np.isin(pc,ids)&(q['P'][:,1]>low)&(q['P'][:,1]<1.15));P=q['P'];r=np.hypot(P[v,0],P[v,2]);t=1+d[np.clip((P[v,1]*100).astype(int),0,159),(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120]/np.maximum(r,1e-6);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True;s.g._bg=None
+        v=np.flatnonzero(np.isin(pc,ids)&(q['P'][:,1]>low)&(q["P"][:,1]<top));P=q['P'];r=np.hypot(P[v,0],P[v,2]);t=1+d[np.clip((P[v,1]*100).astype(int),0,159),(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120]/np.maximum(r,1e-6);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True;s.g._bg=None
     def briefs(s):
         """what is worn under a skirt goes where trousers take its place: nothing of it can show at the crotch"""
         for sh in s.e.sh:

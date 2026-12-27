@@ -340,7 +340,7 @@ class Garment:
         g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];X_=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3);G=np.full((2,140,72),9.);sd,r,a=s.polar(X_);k_=r>skin(s.kind,X_[:,1],a)-deep;sd,r,a,X_=sd[k_],r[k_],a[k_],X_[k_];np.minimum.at(G,((sd<0).astype(int),np.clip((X_[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72),r);
         for _ in range(wide):G=np.minimum(np.minimum(np.minimum(G,np.roll(G,1,2)),np.roll(G,-1,2)),np.minimum(np.pad(G[:,1:],((0,0),(0,1),(0,0)),constant_values=9.),np.pad(G[:,:-1],((0,0),(1,0),(0,0)),constant_values=9.)))
         for L in p.L:
-            P=L['P'];o=P.copy();sd,r,a=s.polar(P);R=G[(sd<0).astype(int),np.clip((P[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72]-gap;k=r>R;cx,cz=s.axis(P[:,1]);t=np.where(k,np.maximum(R,.02)/np.maximum(r,1e-6),1);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*t);P[:,2]=cz+(P[:,2]-cz)*t
+            P=L['P'];o=P.copy();sd,r,a=s.polar(P);R=G[(sd<0).astype(int),np.clip((P[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72]-gap;k=r>R;cx,cz=s.axis(P[:,1]);t=np.where(k,np.maximum(R,.007)/np.maximum(r,1e-6),1);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*t);P[:,2]=cz+(P[:,2]-cz)*t
             if p.back:s._thick(L,o)
         if p.name=='trousers':s._grid(p.L[0])
     def _grid(s,L):

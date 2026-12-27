@@ -10,6 +10,6 @@ def build(g):
             for o in(-360,0,360):m=c.line(np.c_[x+o,y],3.4);c.put(m,vine,up=1.4,ao=.5,aomm=3);c.ink(m,.8,dark(vine))
     p=a.pants('tight',white,top=1.0,hem=.415,decos=[vines]+[a.emblem(heart,a0,y,.075,r=.075) for a0,y in((98,.74),(82,.665),(98,.59))],most=.013,least=.007)
     b=a.boots(leaf,.45,[a.zig(6,.44,.40,4,pale),a.seam(180,y0=.44,y1=.2,ink=(16,40,44))],foot='Flow',strap=False,cuff=(pale,.030,[a.ring(.447,2.5,vine),a.ring(.427,2.5,vine)]))
-    for q in b[:2]:g.inside(q,D,[6,7,9,10],gap=.003,wide=2,deep=.02)
+    for q in b[:2]:g.inside(q,D,[6,7,9,10],gap=.003,wide=3,deep=.05)
 def e_keep(g,a):
     K=g.e.named('Keep')[0];D=g.shape;low=a.find(-1,.72);low=[i for i in low if i not in(6,7,9,10)];a.ready({D:[6,7,9,10],K:[0]});a.drop(low);a.drop([i for i in range(1,a.pc(K).max()+1)],K);return K

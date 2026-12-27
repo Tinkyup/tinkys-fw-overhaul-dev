@@ -1,7 +1,7 @@
 """CD_x06: dark purple breeches with the gold chevrons and the diamond of his tabard, tucked into his own armoured boots; the white half skirt ends over the thighs with its gold double line and diamonds"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;K=g.e.named('Keep')[0];a.ready({D:[1],K:[0]});a.coat(0,.80,slim=.5,sh=K);a.coat(1,.80,slim=.7,cut=False)
+    a=A(g);D=g.shape;K=g.e.named('Keep')[0];a.ready({D:[1],K:[0],g.e.named('Add')[0]:[0,1]});a.coat(0,.945,slim=.5,sh=K);a.coat(1,.80,slim=.7,cut=False)
     pu=g.fabric(745,1180,1010,1260,size=60);gold=g.fabric(820,690,980,715,size=20)
     def chev(c):
         for y,m in((.712,9),(.684,3.2)):

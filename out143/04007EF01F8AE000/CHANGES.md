@@ -16841,3 +16841,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Looked at on renders only (stand and CD_279, some also CD_284 and CD_290). The contact measurement on the 21 mounted classes must be run again on these builds. Backup: git; no game file changed.
 - Own panels replaced by the outfit's original cloth, shortened with `tier`: CD_002x (belt, light blue hip cloths, fringe, front with the gold clasp), 031 (black panels with the chevrons, skirt), 037 (gown hem with the diamonds, both navy tabards), 044y (owl shawl over the leather strips). `tier(on=(shape, pieces))`: the cloth may lie on pieces of another shape.
 - Mesh check (`qa.sh`, blender-asset-qa) of the added parts: left are single edges with turned winding in the trousers (22 outfits, 1 or 2 edges), plates that stand a few millimetres off the cloth, and near-coplanar pairs in CD_100's feathers.
+
+## Rider outfits: designed riding bottoms, repairs after the third critic round (2026-12-27, in progress, not packed, not installed)
+
+- Eight fresh critics looked at pictures of all 82 (normal outfit above the rider version, bottom half close, seated on six mounts): 6 passed, 23 could be better, 53 had something to repair.
+- atelier.py `settle` (runs last for every outfit): shortened cloth lies close on the trousers behind the thighs, its hem rises a little behind, and it moves like the trousers under it, so a lap no longer crumples and no corner stands off behind a thigh. `hip` panels and their emblems stay rigid when seated; `knee` guards follow the knee bone. `isles` and `gone` leave out single linings and folds of a piece; `above` can be limited to a height (`top`).
+- kit.py `inside`: a foot inside a narrow gold greave is drawn in as far as the greave needs (CD_007, boot came through the gold).
+- Single faults repaired: CD_007, 018, 018y, 020, 024y, 025, 028y, 030, 031, 031y, 032, 033, 033y, 034, 037, 042, 042y, 044, 044y, 047, 047y, 049, 050, 050y, 052, 052y, 086, 090y, 091, 093, 097y, 101, 102, 103, 104, 106, 106x, 108, 113, 113w, 129, 135, 141, 145, 164, 309b, x06. All 82 were built again and looked at beside the original outfit, standing (front, back) and seated.
+- As in the version installed now, sheathed weapons at the hip are left out where they lay in the mount: CD_004, 047, 047y, 094, 119, x04.
+- Looked at on renders only, not in the game. Contact on the 21 mounted classes still has to be measured for these builds. Backup: git; no game file changed.
