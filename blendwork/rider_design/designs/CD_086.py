@@ -7,3 +7,4 @@ def build(g):
     a.boots(lea,.45,[a.band(.013,.010,.41,.22,te,(3.,lea.dyed(k=1.2)))],foot='soft',trims=[],cuff=(lea.dyed(k=.85),.036,[a.ring(.445,3,iron),a.ring(.420,3,iron)]))
     a.strap(.33,.022,lea.dyed(k=.7),[a.studs([(x,.341) for x in range(-60,270,60)],3.6,iron)]) if 0 else None
     a.knee('disc',lea,w=.050,y0=.560,y1=.46,lines=[(0,4.5,iron)],stamps=[(fl,.510,.072,iron.mu)])
+    g.inside(p,D,[0],gap=.003,wide=2)

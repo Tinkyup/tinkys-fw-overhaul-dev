@@ -70,10 +70,11 @@ class A:
         import capeshort;sh=sh or s.D;e=s.e;k.setdefault('top',(.95 if s.F else 1.0) if sh==s.D else 1.36);k.setdefault('cut',sh==s.D);q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) or bool(re.search('__S[lr]_',b)) and abs(e.X.get(b,(0,))[0])>.25 and e.X[b][1]>.85 for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
         s.tops={**getattr(s,'tops',{}),(sh,i):over or k['top']};s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
         s.fall(sh,i,v,H,k['top'],cone=cone)
-        w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
+        w=v[P[v,1]<follow]
+        if len(w):s.g.hang(sh,w,s.g.cloth(P[w]))
     def rehang(s,ids,sh=None,y=1.06):
         """a tunic that keeps its length but hangs on the bones of what was longer is drawn out to twice its length over a bent thigh: below the height y it follows body and legs"""
-        sh=sh or s.D;P=s.e.sh[sh]['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y));s.g.hang(sh,v,s.g.weights(P[v]));s.e.sh[sh]['done'][v]=True;s.coats=getattr(s,'coats',[])+[(sh,i) for i in ids]
+        sh=sh or s.D;P=s.e.sh[sh]['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y));s.g.hang(sh,v,s.g.cloth(P[v]));s.e.sh[sh]['done'][v]=True;s.coats=getattr(s,'coats',[])+[(sh,i) for i in ids]
     def still(s,sh):return getattr(s,'fixed',{}).get(sh,np.zeros(len(s.e.sh[sh]['P']),bool))
     def fast(s,i,boxes,sh=None,out=.004):
         """plates that belong to the piece i of a skirt (known by their islands on the sheet, each wholly inside one of the boxes u0,v0,u1,v1) keep their place and shape while the cloth under them gets shorter"""
@@ -86,7 +87,40 @@ class A:
         """the cloth of the piece i goes under the plates v (from fast()) that sit on it, above the height y"""
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];m=s.pc(sh)==i;m[v]=False;w=np.flatnonzero(m&(P[:,1]>y-.05)&(P[:,1]<1.02));f=s.e.faces(sh,0);f=f[np.isin(f[:,0],v)];u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];X=np.einsum('ij,fjk->fik',np.c_[u,1-u.sum(1)],P[f]).reshape(-1,3)
         A=lambda p:np.c_[np.arctan2(p[:,0],p[:,2])*.16,p[:,1]];T=cKDTree(A(X));d,j=T.query(A(P[w]),k=12);R=np.hypot(X[j][...,0],X[j][...,2]).min(1);k=np.clip((.045-d[:,0])/.03,0,1)*np.clip((P[w,1]-y+.05)/.05,0,1);r=np.hypot(P[w,0],P[w,2]);t=1+(np.minimum((R-gap)/np.maximum(r,1e-6),1)-1)*k;P[w,0]*=t;P[w,2]*=t
-        h=np.clip(k*1.6,0,1);m=h>.02;W={b:x[m]*(1-h[m]) for b,x in s.g.weights(P[w]).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+h[m];s.g.hang(sh,w[m],W);q['done'][w]=True;s.g._bg=None   # and moves with them, or it comes through when the thighs rise
+        h=np.clip(k*1.6,0,1);m=h>.02;W={b:x[m]*(1-h[m]) for b,x in s.g.cloth(P[w]).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+h[m];s.g.hang(sh,w[m],W);q['done'][w]=True;s.g._bg=None   # and moves with them, or it comes through when the thighs rise
+    def tier(s,i,boxes,low,k=.7,top=1.0,sh=None,gap=.005,tuck=.08,on=None,hip=False,wide=1.):
+        """an apron or shawl that lies on the skirt of the same piece i (its islands on the sheet, each wholly inside one of the boxes u0,v0,u1,v1; first the cloth, then its linings) ends at the height low with its own hem and pattern, k times as high as before; what is too long goes up behind the belt, below the height top. It lies on the skirt. Call it after coat(). boxes None: the whole piece; on: it lies on these pieces instead ('legs': on the trousers, call it after pants()); hip: it moves with the hip alone, as an apron before the saddle; wide: how much of its width it keeps at the hem"""
+        from scipy.sparse import csr_matrix;from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];n=len(q['P']);P0=q['P0'];f=np.concatenate([s.e.faces(sh,l) for l in range(len(s.e.S[sh][2]))]);E=np.r_[f[:,:2],f[:,1:]];nu,ix=connected_components(csr_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(n,n)),directed=False);u=q['uv'];lo=np.full((nu,2),9.);hi=np.full((nu,2),-9.);np.minimum.at(lo,ix,u);np.maximum.at(hi,ix,u);mine=np.isin(s.pc(sh),i);boxes=boxes or [(-99,-99,9999,9999)];sel=[mine&((lo>=np.array(b[:2])/2048).all(1)&(hi<=np.array(b[2:])/2048).all(1))[ix] for b in boxes];al=np.any(sel,0);y0=P0[al,1].min()
+        for m in sel:assert m.any(),'no island in the box'
+        w=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;w=w[w.sum(1)<=1];w=np.c_[w,1-w.sum(1)];f=s.e.faces(sh,0)
+        def reach(P,k,far,f=f):   # how far these faces reach from the middle, by height and direction
+            X=np.einsum('ij,fjk->fik',w,P[f[k]]).reshape(-1,3);X=X[(X[:,1]>.55)&(X[:,1]<1.1)];G=np.full((120,72),0. if far else 9.);(np.maximum if far else np.minimum).at(G,(np.clip((X[:,1]*100).astype(int),0,119),(np.degrees(np.arctan2(X[:,0],X[:,2]))%360/5).astype(int)%72),np.hypot(X[:,0],X[:,2]));G[G>8]=0
+            for j in range(118,0,-1):   # below the hem the last row
+                e_=G[j]<.02;G[j,e_]=G[j+1,e_]
+            for j in range(1,120):e_=G[j]<.02;G[j,e_]=G[j-1,e_]
+            for j in range(120):
+                g_=np.flatnonzero(G[j]>.02)
+                if len(g_):G[j]=np.interp(np.arange(72),np.r_[g_-72,g_,g_+72],np.tile(G[j,g_],3))
+            if far:G=maximum_filter1d(maximum_filter1d(G,5,axis=1,mode='wrap'),3,axis=0)
+            return np.pad(gaussian_filter(G,(1.2,1.5),mode=('nearest','wrap')),((0,0),(2,2)),mode='wrap')
+        A=reach(s.L['P'],slice(None),True,s.L['F']) if on=='legs' else reach(q['P'],(mine if on is None else np.isin(s.pc(sh),on))[f[:,0]]&~al[f[:,0]]&(q['drop'][f]!=9).all(1),True);B=reach(P0,al[f[:,0]],False)
+        for c,m in enumerate(sel):
+            v=np.flatnonzero(m&(P0[:,1]<top));y=P0[v,1];h=low+(y-y0)*k;t0=y0+(top-.02-low)/k;h=np.where(h>top-.02,top-.02+.02*np.clip((y-t0)/max(top-t0,1e-3),0,1),h);a=np.arctan2(P0[v,0],P0[v,2]);at=[h*100-.5,np.degrees(a)%360/5-.5+2];R=map_coordinates(A,at,order=1)+gap-.002*(c>0);r0=map_coordinates(B,at,order=1)-.002*(c>0);z=np.clip((top-h)/tuck,0,1);z=z*z*(3-2*z);r=r0*(1-z)+np.maximum(R,r0*(1-z))*z;c0=np.where(np.abs(a)>np.pi/2,np.pi*np.sign(a),0);a=c0+(a-c0)*np.minimum(1,np.hypot(P0[v,0],P0[v,2])/r)*(1-(1-wide)*np.clip((top-h)/(top-low),0,1));q['P'][v]=np.c_[np.sin(a)*r,h,np.cos(a)*r];s.g.hang(sh,v,{'Jnt_C_Hip':np.ones(len(v))} if hip else s.g.cloth(q['P'][v]));q['done'][v]=True
+        s.g._bg=None
+    def beads(s,ids,on,k=1.,top=1.0,gap=.004,sh=None):
+        """beads, blossoms and plates that hung on a wide skirt lie on the shortened one (its pieces on), each moved as a whole; below the height top the chain hangs k times as deep"""
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);f=s.e.faces(sh,0);f=f[np.isin(pc[f[:,0]],on)&(q['drop'][f]!=9).all(1)];u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];X=np.einsum('ij,fjk->fik',u,q['P'][f]).reshape(-1,3);G=np.zeros((130,72));np.maximum.at(G,((X[:,1]*100).astype(int).clip(0,129),(np.degrees(np.arctan2(X[:,0],X[:,2]))%360/5).astype(int)%72),np.hypot(X[:,0],X[:,2]))
+        G=maximum_filter1d(G,3,axis=1,mode='wrap');lo=np.array([np.flatnonzero(G[:,j]>0).min() if (G[:,j]>0).any() else 0 for j in range(72)])
+        for i in ids:
+            v=np.flatnonzero(pc==i)
+            if not len(v):continue
+            P=q['P0'][v];c=(P.min(0)+P.max(0))/2;h=c[1] if c[1]>top else top-(top-c[1])*k;a=np.arctan2(c[0],c[2]);j=int(np.degrees(a)%360/5)%72;r=np.hypot(c[0],c[2]);e_=np.array([np.sin(a),0,np.cos(a)])
+            if np.ptp(P[:,1])>.08:   # a plate stood out with the slope of the wide skirt: it is set upright
+                w=(P-c)@e_;y=P[:,1]-c[1];t=np.arctan((w*y).sum()/max((y*y).sum(),1e-9))*.85;P=P+(w*np.cos(t)-y*np.sin(t)-w)[:,None]*e_;P[:,1]=c[1]+y*np.cos(t)+w*np.sin(t)
+            d=(P@e_).min()-r;R=G[max(int(h*100),lo[j]),j]+gap-d if G[:,j].any() else r;R=R if c[1]<top+.02 else max(r,0);R=R if h<top-.04 else R+(r-R)*np.clip((h-top+.04)/.06,0,1)
+            n=np.array([np.sin(a)*R,h,np.cos(a)*R]);q['P'][v]=P-c+n;s.g.hang(sh,v,{b:np.full(len(v),w[0]) for b,w in s.g.cloth(n[None]).items()});q['done'][v]=True
+        s.g._bg=None
     def stiff(s,v,sh=None):
         """these vertices move with the hip alone"""
         s.g.hang(sh or s.D,v,{'Jnt_C_Hip':np.ones(len(v))})
@@ -327,7 +361,7 @@ class A:
         close,on=close if isinstance(close,tuple) else (close,.0015)
         if close:E=lambda y,a,o:np.where(y<close+.03,on+(np.asarray(E0(y,a,o))-on)*np.clip((y-close)/.03,0,1),E0(y,a,o))
         if flare:E=lambda y,a,o:E0(y,a,o)+flare*np.clip((hem+.07-y)/.05,0,1)
-        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E,calm=dict(tight=3).get(style,14));s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
+        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E,calm=dict(tight=3,baggy=20).get(style,14));s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
         s.layers();s.briefs()
         if under:g.inside(q,s.D,list(under),gap=.003)
         for sh,i in getattr(s,'coats',[]):g.inside(q,sh,[i],gap=.010,wide=2)

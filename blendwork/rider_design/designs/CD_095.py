@@ -1,6 +1,6 @@
 """CD_095: dark blue trousers with the black and white border of his apron between leather bands, in his own straps and knee guards; kilt and aprons end over the thighs with their borders"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;a.ready({D:[0,11,16,17]},keep=[1, 3, 11, 45]);a.drop([11]);a.coat(0,.79,slim=.55);[a.coat(i,.82,slim=.7) for i in(16,17)]
+    a=A(g);D=g.shape;a.ready({D:[0,11,16,17]},keep=[1, 3, 11, 45]);a.drop([11]);a.coat(0,.79,slim=.55);[a.tier(i,None,.80,k=.5,on=[0],hip=True) for i in(16,17)]
     bl=g.fabric(1640,1500,1720,1700,size=60);lea=g.fabric(880,1830,1000,1990,size=80);bd=g.cut(848,880,1010,968)
     p=a.pants('regular',bl,hem=.38,decos=[a.frieze(bd,.635,.555,n=5,r=.092),a.ring(.645,9,lea),a.ring(.546,9,lea),a.ring(.40,10,lea),a.seam(270)],under=[12,13,43,44,46,47,66,67])

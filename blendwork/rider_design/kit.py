@@ -194,6 +194,17 @@ class Garment:
         G,y0,dy=s.grid;q=map_coordinates(np.pad(G,((0,0),(2,2)),mode='wrap'),[np.clip((np.asarray(y)-y0)/dy,0,len(G)-1),(np.asarray(a)%360)/5+2],order=1);return np.maximum(q,k)
     def weights(s,P):
         return hipref.weights(s.e,P)
+    def cloth(s,P,back=.65):
+        """weights of a skirt over hips and thighs, by direction and height alone: folds and ruffles that lie at different depths in one place move as one, and the change from hip to thigh and from
+        one thigh to the other is soft, or the front crumples into shreds between the raised thighs. back: how much more the cloth beside the seat goes with the thigh, so that its corner does not hang down as a spike"""
+        if getattr(s,'_cl',None) is None:
+            a=np.radians(np.arange(0,360,5.));y=np.arange(.50,1.16,.01);ax,bz=(.160,.115);Y,A_=np.meshgrid(y,a,indexing='ij');G=np.stack([np.sin(A_)*ax,Y,np.cos(A_)*bz-.01],-1).reshape(-1,3);W=hipref.weights(s.e,G);s._cl={}
+            d=np.abs((np.degrees(A_)+180)%360-180);b=back*np.clip((d-80)/30,0,1)*np.clip((172-d)/22,0,1)*np.clip((.94-Y)/.12,0,1);T={k:w.reshape(Y.shape).copy() for k,w in W.items()};h=T['Jnt_C_Hip']*b;T['Jnt_C_Hip']=T['Jnt_C_Hip']-h
+            for e in 'LR':
+                n=next(x for x in('Jnt_%s_Leg1'%e,'Jnt_%s_Leg1Twist'%e) if x in T);T[n]=T[n]+h*((np.sin(A_)>=0)==(e=='L'))
+            s._cl={k:gaussian_filter(t,(2.,3.),mode=('nearest','wrap')) for k,t in T.items()}
+        u=(np.degrees(np.arctan2(P[:,0]/.160,(P[:,2]+.01)/.115))%360)/5;v=np.clip((P[:,1]-.50)/.01,0,64.999);i=v.astype(int);j=u.astype(int)%72;p,q=v-i,u-u.astype(int);k=(j+1)%72
+        return {n:(t[i,j]*(1-q)+t[i,k]*q)*(1-p)+(t[i+1,j]*(1-q)+t[i+1,k]*q)*p for n,t in s._cl.items()}
     def bind(s,part,W):
         """the part hangs on these bones only: {bone: share}, S for the side"""
         for q in part.L:k=q['P'][:,0]>=0;q['W']={b.replace('S_',e+'_'):np.where(k==(e=='L'),x,0.) if 'S_' in b else np.full(len(k),x) for b,x in W.items() for e in('LR' if 'S_' in b else 'L')}
@@ -259,6 +270,12 @@ class Garment:
         for i in range(2*n):
             S=np.zeros_like(X);np.add.at(S,E[:,0],X[E[:,1]]);np.add.at(S,E[:,1],X[E[:,0]]);X=X+(.5 if i%2==0 else -.51)*k*(S/d-X)
         return X[j]
+    def _round_legs(s,P,f,hem,n=30,strong=(1.3,4.)):
+        """wide trousers: the hollows between the donor's folds, which cut notches into the outline, are filled: over each stretch of a leg the cloth reaches at least nearly as far as its neighbours. The folds stay in the normal picture"""
+        sd=np.where(P[:,0]>=0,1,-1);cx,cz=s.axis(P[:,1]);x=P[:,0]*sd-cx;z=P[:,2]-cz;r=np.hypot(x,z);a=np.degrees(np.arctan2(x,z))%360;w=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;w=w[w.sum(1)<=1];w=np.c_[w,1-w.sum(1)];o=r-skin(s.kind,P[:,1],a)
+        X=np.einsum('ij,fjk->fik',w,P[f]).reshape(-1,3);S=np.where(X[:,0]>=0,1,-1);ax,az=s.axis(X[:,1]);u=X[:,0]*S-ax;v=X[:,2]-az;R=np.hypot(u,v);A=np.degrees(np.arctan2(u,v))%360;O=R-skin(s.kind,X[:,1],A);G=np.zeros((130,60));C=np.zeros((130,60));i=(X[:,1]*100).astype(int).clip(0,129),(A/6).astype(int)%60;np.add.at(G,i,O);np.add.at(C,i,1)
+        b=lambda q:gaussian_filter(q,strong,mode=('nearest','wrap'));b2=lambda q:gaussian_filter(q,(strong[1],1.5),mode=('nearest','wrap'));G=b2(G)/np.maximum(b2(C),1e-6);G=np.maximum(G,0)
+        t=map_coordinates(np.pad(G,((0,0),(2,2)),mode='wrap'),[P[:,1]*100-.5,a/6-.5+2],order=1);k=np.clip((s.J[2][1]*.93-P[:,1])/.08,0,1)*np.clip((P[:,1]-hem-.01)/.04,0,1)*(np.abs(P[:,0])>.004);r2=r+(t-o)*k*.85;m=np.maximum(r,1e-6);return np.stack([sd*(cx+x*r2/m),P[:,1],cz+z*r2/m],-1)
     def trousers(s,donor,piece,top,hem,draw,ease=None,shape='Dress',res=(1100,1500),fabric=None,folds=1.,seam=.42,calm=0):
         """the donor's trousers from the height top down to hem. draw(canvas) paints them; coordinates of the drawing: (direction round the leg, height), both legs alike.
         ease(y,a,own): distance from the skin given the donor's own; folds: strength of the donor's own folds; calm: rounds of smoothing at the knee"""
@@ -274,6 +291,7 @@ class Garment:
             sv=np.where(p[:,0]>=0,1,-1);cx,cz=ax_(p[:,1]);x=p[:,0]*sv-cx;z=p[:,2]-cz;r=np.hypot(x,z);a=np.degrees(np.arctan2(x,z))%360;own=r-skin(dk,p[:,1],a);p[:,1]=np.clip(ym(p[:,1]),hem,top);e_=own if ease is None else ease(p[:,1],a,own);r2=skin(s.kind,p[:,1],a)+e_;q_=s.point(sv,p[:,1],a,r2)
             q_[:,0]=np.where(mid&(p[:,1]>.8 if s.sex=='M' else mid&(p[:,1]>.7)),p[:,0],np.where(sv>0,np.maximum(q_[:,0],0),np.minimum(q_[:,0],0)))
             if calm:q_=s._calm(q_,f,hem,calm)
+            if calm>14:q_=s._round_legs(q_,f,hem)
             f,k_=s.patched(q_,f);side=np.sign(np.where(np.abs(q_[f][:,:,0].mean(1))<1e-5,1,q_[f][:,:,0].mean(1)));b=np.empty((len(f),3))
             if k_ and l==0:print(donor,'holes closed:',k_,'faces')
             for i in range(3):
@@ -312,7 +330,8 @@ class Garment:
     def inside(s,p,shape,ids=(),gap=.003,wide=1,deep=.004):
         """the part p stays inside pieces of the outfit (greaves, boots) wherever they close round the leg. deep: how far under the body type's own skin such a piece may lie and still count"""
         if isinstance(shape,Part):q={'P':shape.L[0]['P']};f=shape.L[0]['F']
-        else:q=s.e.sh[shape];f=s.e.faces(shape,0);f=f[np.isin(s.e.pieces(shape)[f[:,0]],ids)]
+        else:q=s.e.sh[shape];f=s.e.faces(shape,0);f=f[np.isin(s.e.pieces(shape)[f[:,0]],ids)];f=f[(q['drop'][f]!=9).all(1)]
+        if not len(f):return
         g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];X_=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3);G=np.full((2,140,72),9.);sd,r,a=s.polar(X_);k_=r>skin(s.kind,X_[:,1],a)-deep;sd,r,a,X_=sd[k_],r[k_],a[k_],X_[k_];np.minimum.at(G,((sd<0).astype(int),np.clip((X_[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72),r);
         for _ in range(wide):G=np.minimum(np.minimum(np.minimum(G,np.roll(G,1,2)),np.roll(G,-1,2)),np.minimum(np.pad(G[:,1:],((0,0),(0,1),(0,0)),constant_values=9.),np.pad(G[:,:-1],((0,0),(1,0),(0,0)),constant_values=9.)))
         for L in p.L:

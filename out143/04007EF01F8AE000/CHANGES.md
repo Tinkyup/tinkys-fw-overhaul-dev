@@ -16829,3 +16829,13 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - atelier.py: `rehang` (tunics that were drawn out over the thigh, CD_051y), a strap over the seam of two-part boots, `behind`, `stiff` and `part_front` (CD_050y: the skirt opens under the gold plate instead of coming through it).
 - Recipes changed: 002, 004, 005, 006, 007, 018, 020y, 024, 025, 025y, 030, 031, 031y, 042y, 049, 050y, 051y, 090y, 091, 093, 095, 103, 113, 113w, 115, 119, 126, 135, 141, 309b and the coats of 010x, 049y, 087, 102, 106x, 131. CD_003's shin parts are boots.
 - Looked at on renders only, not in the game. Contact on the 21 mounted classes has to be measured again for all. Backup: git; no game file changed.
+
+## Rider outfits: designed riding bottoms, compared with the originals and repaired (2026-12-27, in progress, not packed, not installed)
+
+- All 82 were looked at beside the original outfit (standing front, side and back, seated front and back). About 50 were changed where an emblem, border, chain or cloth of the original had been lost or looked cut.
+- atelier.py `tier`: an apron, shawl, sash or tabard is shortened with its own emblem, border and hem; the surplus goes up behind the belt. Used in CD_018, 024y (panel and silver pendant), 025 (second row of the skirt), 025y, 034, 047, 049, 049y, 052y, 053y, 091y, 093, 095, 101, 102, 107, 129, 145.
+- atelier.py `beads`: bead chains and gold plates that hung on a wide skirt lie on the shortened one, each bead moved as a whole. CD_010 has its overskirt, both bead chains, flower plates and bird panel again.
+- kit.py `_round_legs`: the hollows between the folds of the wide trousers no longer cut notches into the outline (CD_004, 018, 018y, 020, 020y, 030, 051y, 164, x04). `inside` no longer reckons with parts of a boot that had been cut away (it had left a step in CD_020's trousers).
+- kit.py `cloth`, atelier.py `coat`: the skirt front no longer crumples when seated. `cut=False` (the pattern pressed together, not cut) in CD_004, 031y, 032, 052, 108, 113w, 115, 141, 145, 309b, x06.
+- CD_097y: the short skirt itself went through the saddle under the pommel; shorter now.
+- Looked at on renders only (stand and CD_279, some also CD_284 and CD_290). The contact measurement on the 21 mounted classes must be run again on these builds. Backup: git; no game file changed.

@@ -1,7 +1,7 @@
 """CD_106x: trousers fading from black to steel blue with the dark feathers of his coat's hem, a chain of its iron scales down the side; coat and blue tabard end over the thighs, his own plated boots"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();sc=[i for i in range(28,pc.max()+1) if (pc==i).any() and P[pc==i][:,1].max()<.84 and P[pc==i][:,1].min()>.44 and np.ptp(P[pc==i][:,1])<.14];a.ready({D:[0,1,2]+sc});a.drop(sc);a.coat(0,.81,slim=.5,cut=False);[a.coat(i,.79,slim=.42,cut=False) for i in(1,2)]
+    a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();sc=[i for i in range(28,pc.max()+1) if (pc==i).any() and P[pc==i][:,1].max()<.84 and P[pc==i][:,1].min()>.44 and np.ptp(P[pc==i][:,1])<.14];a.ready({D:[0,1,2]+sc});a.drop(sc);a.coat(0,.81,slim=.5,cut=False);[a.coat(i,.803,slim=.42,cut=False) for i in(1,2)]
     bk=g.fabric(1330,80,1540,200,size=110);st=g.fabric(1300,1160,1480,1240,size=80);iron=g.fabric(560,1300,760,1380,size=60);a.shift([i for i in range(pc.max()+1) if (pc==i).any() and .80<P[pc==i][:,1].min() and P[pc==i][:,1].max()<1.3 and np.abs(P[pc==i][:,0]).max()<.09 and P[pc==i][:,2].max()<-.10],0,-.028);a.shift([22],0,-.030);blue=g.fabric(480,700,800,1000,size=110)
     def feathers(c):
         for r,y in enumerate((.60,.56,.52)):
