@@ -16874,5 +16874,5 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - native12/rider_outfits.py `DESIGNED`: the 82 outfits with a designed riding bottom. One model does for all mounted classes, wyverns included (until now a gown had a second copy for the ostrich, and most open skirts were replaced by the whole outfit on a wyvern). On foot nothing changes.
 - 61 copies fall away (`OLD_COPIES`): `without()` takes their rows out of the AssetTable, stage_rider_outfits.py their models out of the stage. mount_capes_table.py is unchanged, so no code patch changes.
 - pack.py takes the designs (BUILT=folder with models built before); deltas/ now 104 files, 129 MB, because the new pictures are in them.
-- Checked in the cloud: route() on two copies of the table that hold the earlier rows gives the same rows as on a table without them; test_rider_outfits.py on that table: 694,564 unit and class cases and 104 models pass. The .matb of 93 outfits is not in the cloud and is tested when it is staged on the PC.
+- Checked in the cloud: route() on two copies of the table that hold the earlier rows gives the same rows as on a table without them; test_rider_outfits.py on that table: all unit and class cases and 104 models pass. The .matb of 93 outfits is not in the cloud and is tested when it is staged on the PC.
 - Not looked at in the game. Backup: git.
