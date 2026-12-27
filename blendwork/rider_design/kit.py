@@ -132,7 +132,15 @@ def riding(m):
 class Garment:
     def __init__(s,m,shape='Dress'):
         s.m=m;s.e=Edit(m,riding(m));s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
-        s.J=np.stack([s.e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')])
+        s.cut_hems();s.J=np.stack([s.e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')])
+    def cut_hems(s):
+        """the faces below the clean hem that ridingcape.py has drawn (cut) go, at every distance and in the shadow"""
+        from capelist import CAPES
+        for c in CAPES.get(s.m,()) if not os.environ.get('LONG') else ():
+            for w,i,y in c.get('cut',()):
+                o=edit(s.m);n=o.named(w)[0];v=np.flatnonzero((o.pieces(n)==i)&(o.sh[n]['P0'][:,1]<y+1e-4));s.e.cover(n,v);P=o.sh[n]['P0'][v]
+                for sh in s.e.sh:
+                    if 'hadow' in sh:q=o.sh[sh]['P0'];s.e.cover(sh,np.flatnonzero((q[:,1]<y)&(cKDTree(P).query(q)[0]<.004)))
     def _firm(s):
         """legs meant to stay under a long gown hang on the hip by a fifth (CD_113, CD_141), or CD_025y's stockings), which tears them from knee and shoe in the saddle: below the thigh they follow the leg alone. Called when the file is written"""
         for n,q in s.e.sh.items():

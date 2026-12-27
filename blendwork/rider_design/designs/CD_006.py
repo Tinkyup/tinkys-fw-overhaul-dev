@@ -8,3 +8,5 @@ def build(g):
     b,t,c,*_=a.boots(white,.44,[a.band(.016,.010,.40,.15,plum,(3.,gold)),a.zig(4,.36,.31,6,gold)],cuff=(gold,.045,[a.ring(.437,3,cream),a.ring(.402,3,cream)]));a.drop(a.find(.05,.35))
     a.knee('disc',cream,w=.050,y0=.598,lines=[(0,4,gold)],stamps=[(medal,.548,.088)])
     a.over([10,38,41,86,90,3]);a.front(plum,.060,1.02,.85,lines=[],more=lambda c:[a.vee(c,.955,-.045,20,cream,w=.06),a.vee(c,.905,-.045,8,cream,w=.06)])
+    q=g.e.sh[D];m=g.e.sh[g.e.named('Mant')[0]];v=np.flatnonzero((a.pc()==6)&(q['P'][:,1]<1.30));T=cKDTree(m['P']);d,i=T.query(q['P'][v],k=12);z=m['P'][i][...,2].min(1);q['P'][v,2]=np.minimum(q['P'][v,2],z-.004*np.clip((1.30-q['P'][v,1])/.1,0,1));q['done'][v]=True   # the plum band lies on the cloak all the way down
+    v=np.flatnonzero((a.pc()==1)&(q['P0'][:,1]<1.02));g.e.cover(D,v)

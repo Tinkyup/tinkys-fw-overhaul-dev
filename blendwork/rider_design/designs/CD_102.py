@@ -8,3 +8,5 @@ def build(g):
             t=np.linspace(0,1,30);l=np.c_[90+s*(22-16*t**2),1.04-.36*t];m=c.line(l,4.5);c.put(m,gold,up=1.2,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,24);r=c.line(np.c_[90+s*6+5.5*np.cos(t),.668+.008*np.sin(t)],3.6,True);c.put(r,gold,up=1.3);c.ink(r,1.,dark(gold))
     p=a.pants('regular',dk,hem=.42,decos=[a.field([(66,1.05),(114,1.05),(102,.74),(90,.70),(78,.74)],teal),cord,a.field([(-125,.565),(305,.565),(305,.51),(-125,.51)],teal,edge=(3.6,gold)),a.seam(270)])
     a.boots(lea,.45,[a.band(.016,.010,.41,.16,teal,(3.,gold))],foot='low' if not a.F else 'Flow',cuff=(teal,.036,[a.ring(.446,3.4,gold),a.ring(.419,3.4,gold)]))
+    q=g.e.sh[D];f=g.e.faces(D,0);pc=a.pc();b=np.unique(f[pc[f[:,0]]==0]);v=np.flatnonzero((pc==7)&(q['P'][:,2]<-.02)&(q['P'][:,1]<1.02));pol=lambda p:np.c_[np.arctan2(p[:,0],-p[:,2])*.18,p[:,1]*.7];d,i=cKDTree(pol(q['P'][b])).query(pol(q['P'][v]),k=20);n=i[:,0]
+    q['W'][v]=q['W'][b[n]];q['I'][v]=q['I'][b[n]];R=np.hypot(*q['P'][b][:,[0,2]].T)[i].max(1)+.010;r=np.hypot(*q['P'][v][:,[0,2]].T);q['P'][v[:,None],[0,2]]*=np.maximum(R/r,1)[:,None];q['done'][v]=True   # the gold panels lie on the robe and move with it

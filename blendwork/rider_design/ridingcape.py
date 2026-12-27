@@ -7,8 +7,8 @@ import numpy as np,zstandard
 from scipy.ndimage import gaussian_filter1d
 # {outfit: [dict(chains (pattern on the group's tag), H: height of the hem, T: what lies above it stays, spread: how much of the hem's own width stays, keep: (height of the border, its share of the length that stays))]}
 from capelist import CAPES
-def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,1.15)):
-    """the map of the cape with the points P: heights below T move up so that the lowest comes to H; the width follows; slim: a wide bell hangs closer, down to this share of its width at the hem; front: so much shorter before the body, fully up to the direction open[0] (radians from straight ahead), not at all from open[1] on"""
+def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,1.15),plain=None):
+    """the map of the cape with the points P: heights below T move up so that the lowest comes to H; the width follows; slim: a wide bell hangs closer, down to this share of its width at the hem; front: so much shorter before the body, fully up to the direction open[0] (radians from straight ahead), not at all from open[1] on; plain: for a cape torn to unequal tails, whose lowest rows are a single corner: every point keeps its place across the back, times this share at the hem"""
     y0=np.percentile(P[:,1],.5);T=min(T,P[:,1].max()-.02);n=80;yy=np.linspace(y0,T,n);b=np.clip(((P[:,1]-y0)/(T-y0)*(n-1)),0,n-1).round().astype(int);ok=P[:,1]<=T+.02
     if H<=y0+.01:return None
     def prof(v,q):
@@ -26,6 +26,7 @@ def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,
     at=lambda t,y:np.interp(y,yy,t)
     def go(X):
         X=np.asarray(X,float);y=X[:,1];Y=f(y);lo,hi=at(x0,y),at(x1,y);a,b_=at(x0,Y),at(x1,Y);w=np.maximum(hi-lo,.02);W=np.maximum(b_-a,.02);W2=W*(1-spread)+w*spread;g_=1-(1-slim)*np.clip((T-Y)/max(T-H,.01),0,1);W2=W2*g_;c0,c1=(lo+hi)/2,(a+b_)/2;c1=c1*(1-spread)+c0*spread
+        if plain:c0=c1=np.zeros(len(X));W2=w*(1-(1-plain)*np.clip((T-Y)/max(T-H,.01),0,1))
         r=W2/w;x=c1+(X[:,0]-c0)*r;q0,q1=(at(z0,y)+at(z1,y))/2,(at(z0,Y)+at(z1,Y))/2;s_=spread if depth is None else depth;z=(q1*(1-s_)+q0*s_)*g_+(X[:,2]-q0)*np.clip(r,.6*slim,1.);k=np.clip((T-y)/.06,0,1);k=k*k*(3-2*k)
         if front:   # shorter before the body, where a rider's skirt would lie on the pommel
             t=np.clip((open[1]-np.abs(np.arctan2(X[:,0],X[:,2]+.02)))/(open[1]-open[0]),0,1);Y=Y+front*t*t*(3-2*t)*np.clip((T-Y)/max(T-H,.01),0,1)
@@ -79,13 +80,17 @@ def skirtpieces(m,src,s):
     for n,q in e.sh.items():
         if 'hadow' in n or 'Body' in n:continue
         pc=e.pieces(n);P=q['P0'];nm=np.array([str(x) for x in q['bone']]);k=np.zeros(len(P));on=lambda r:(q['W']*np.array([bool(r.search(x)) for x in nm])[q['I']]).sum(1)
-        soft,arm=on(SOFT),on(ARM);caped=on(re.compile(s.get('not','__(M[a-z]|Sw)_')));sh_=n[len(m)+1:].split('__')[0]
+        soft,arm=on(SOFT),on(ARM)+(q['W']*np.array([bool(re.search('__S[lr]_',x)) and x in e.X and abs(e.X[x][0])>.35 and e.X[x][1]>.70 for x in nm])[q['I']]).sum(1);caped=on(re.compile(s.get('not','__(M[a-z]|Sw|Xx)_')));sh_=n[len(m)+1:].split('__')[0]
+        big=[]
         for i in range(pc.max()+1):
             v=np.flatnonzero(pc==i)
             if not len(v):continue
             y=P[v,1];ok=(soft[v].mean()>.25 and y.min()<H+.10 and arm[v].mean()<.3 and caped[v].mean()<.3 and y.max()<1.6 and (y.min()<H or len(v)<400))
             ok=ok and (sh_,i) not in s.get('skip',()) or (sh_,i) in s.get('add',())
-            if ok:k[v]=1-np.clip(arm[v]*2,0,1);pts.append(P[v])
+            if ok:big.append((y.max()<H,i,v))
+        for low,i,v in sorted(big,key=lambda x:x[0]):   # what lies wholly below the new hem goes with the skirt only where it hangs from it: no tassels of the greaves, no parts of a weapon that lie at the origin
+            if low and (sh_,i) not in s.get('add',()) and (not pts or cKDTree(np.concatenate(pts)).query(P[v])[0].min()>.03):continue
+            k[v]=1-np.clip(arm[v]*2,0,1);pts.append(P[v])
         if k.any():o[n]=k
     T=cKDTree(np.concatenate(pts))
     for n,q in e.sh.items():
@@ -107,14 +112,14 @@ def short(m,src=None,out=None,spec=None):
     from rideredit import Body,slots,raw,unpack,pack,skinw,Q
     import bfresw as B
     spec=spec or CAPES[m];b=Body(m,src);d=b.d;N=len(b.name);W=b.W0.copy();g=[re.match(r'^(.*__([A-Za-z]+)_)([0-9a-z])([0-9a-z])$',n) for n in b.name];moved=np.zeros(N,bool)
-    S=slots(bytes(d));sh=[(n,np.asarray(P,float),*skinw(at,len(P))) for n,P,uv,f,at in B.bfres_shapes(bytes(d))];new={n:P.copy() for n,P,_,_ in sh};jac={}
+    S=slots(bytes(d));sh=[(n,np.asarray(P,float),*skinw(at,len(P))) for n,P,uv,f,at in B.bfres_shapes(bytes(d))];new={n:P.copy() for n,P,_,_ in sh};orig={n:P.copy() for n,P,_,_ in sh};jac={}
     for s in spec:
         if s.get('skirt'):
             pcs=skirtpieces(m,src,s);w_={}
             for n,P,I,w in sh:   # the chains that move these pieces
                 if n in pcs:
                     for q in range(w.shape[1]):np.add.at(w_.setdefault('w',np.zeros(N)),b.sl[I[pcs[n]>0,q]],w[pcs[n]>0,q])
-            tags={g[i][1] for i in range(N) if g[i] and w_['w'][i]>1};js=np.array([bool(x and x[1] in tags) for x in g])
+            tags={g[i][1] for i in range(N) if g[i] and w_['w'][i]>1};tags-={x for x in tags if re.search('__S[lr]_',x) and np.mean([abs(b.W0[i,0,3]) for i in range(N) if g[i] and g[i][1]==x])>.35};js=np.array([bool(x and x[1] in tags) for x in g])
         else:js=np.array([bool(x and re.fullmatch(s['chains'],x[1].replace('Jnt_','').replace('Cloth',''))) for x in g]);assert js.any(),(m,s['chains'])
         own=np.isin(np.arange(N),np.flatnonzero(js))
         for i in range(N):   # small joints that hang on the cape's joints
@@ -127,7 +132,10 @@ def short(m,src=None,out=None,spec=None):
             e=Edit(m,src);n=e.named(w_)[0];share[n][e.pieces(n)==i]=1.;t=next(k for k in share if 'hadow' in k)
             from scipy.spatial import cKDTree
             x=next(q[1] for q in sh if q[0]==t);share[t]=np.where(cKDTree(e.sh[n]['P0'][e.pieces(n)==i]).query(x)[0]<.004,1.,share[t])
-        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open')})
+        for w_,i,y in s.get('cut',()):   # a torn hem goes: the piece ends in a clean line at this height before it is shortened (kit.Garment leaves out the faces below it)
+            from rideredit import Edit
+            e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y);new[n][v,1]=q[v,1]
+        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain')})
         if go_ is None:continue
         fit=slope(A,go_(pre(A)),s.get('T',1.15),cone) if cone else lambda X:X;go=lambda X:fit(go_(pre(X)))
         for n,P,I,w in sh:
@@ -154,7 +162,7 @@ def short(m,src=None,out=None,spec=None):
     for k,i in enumerate(b.sl[:b.ns]):
         if moved[i]:struct.pack_into('<12f',d,inv+48*k,*np.linalg.inv(W[i])[:3].ravel())
     for n in new:
-        A_,nv,_=S[n];f,o,st=A_['_p0'];P=new[n];P0=next(x[1] for x in sh if x[0]==n);v=np.flatnonzero(np.abs(P-P0).max(1)>1e-6)
+        A_,nv,_=S[n];f,o,st=A_['_p0'];P=new[n];P0=orig[n];v=np.flatnonzero(np.abs(P-P0).max(1)>1e-6)
         if not len(v):continue
         t='<f4' if f==0x518 else '<f2';assert f in(0x518,0x515),hex(f)
         for i in v:struct.pack_into('<3'+t[1:].replace('f4','f').replace('f2','e'),d,o+st*int(i),*P[i])
