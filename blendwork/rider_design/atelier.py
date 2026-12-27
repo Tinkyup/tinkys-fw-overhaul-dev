@@ -16,6 +16,7 @@ def DSH(m):n=[k for k in edit(m).sh if 'hadow' not in k and ('_Dress__Mat_Dress'
 def lum(a):return a[...,0]*.30+a[...,1]*.59+a[...,2]*.11
 class A:
     def __init__(s,g):
+        g.late=[s.settle]
         f0=g.fabric
         def fab(x0,y0,x1,y1,size=None,**k):
             k.setdefault('grain',.35 if min(size or 999,x1-x0,y1-y0)<115 else .7);return f0(x0,y0,x1,y1,size=size,**k)   # a small place repeats: its grain would show as a pattern
@@ -71,10 +72,28 @@ class A:
         s.tops={**getattr(s,'tops',{}),(sh,i):over or k['top']};s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
         s.fall(sh,i,v,H,k['top'],cone=cone)
         w=v[P[v,1]<follow]
-        if len(w):s.g.hang(sh,w,s.g.cloth(P[w]))
+        if len(w):s.drape(sh,w)
+    def drape(s,sh,v,mid=None):
+        """cloth over hips and thighs; mid: these vertices are a bead or plate with its middle there, which moves as a whole. settle() goes over them once more when everything is in its place"""
+        q=s.e.sh[sh];W=s.g.cloth(q['P'][v] if mid is None else mid[None]);s.g.hang(sh,v,W if mid is None else {b:np.full(len(v),w[0]) for b,w in W.items()});s.hung=getattr(s,'hung',[])+[(sh,v,mid is not None,q['W'][v].copy(),q['I'][v].copy())]
+    def settle(s,near=.007,keep=.30):
+        """last step: behind the thighs shortened skirts lie close on the trousers (what stands off there hangs down beside the seat as a spike when the thigh rises), all layers together and in their order, and all of
+        them move like the place of the trousers under them. near: distance of the innermost, keep: how much of the room between them stays"""
+        if s.p is None or not getattr(s,'hung',None):return
+        T=s.reach();s.g.leg=T;s.g._cl=None;M=np.pad(gaussian_filter(maximum_filter1d(T,3,axis=0),(1,1),mode=('nearest','wrap')),((0,0),(2,2)),mode='wrap')
+        def hug(p):
+            r=np.hypot(p[:,0],p[:,2]);a=np.degrees(np.arctan2(p[:,0],p[:,2]));d=np.abs(a);R=map_coordinates(M,[np.clip((p[:,1]-.6)/.01,0,80),(a%360)/5+2],order=1)+near;f=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1));k=f((d-85)/35)*f((1.0-p[:,1])/.10)*(1-keep);return np.where((r>R)&(R>.03),R+(r-R)*(1-k),r)/np.maximum(r,1e-6)
+        for sh,v,one,W,I in s.hung:
+            q=s.e.sh[sh];same=(np.abs(q['W'][v]-W).max(1)<1e-9)&(q['I'][v]==I).all(1)&(q['drop'][v]!=9);v=v[same]
+            if not len(v):continue
+            P=q['P'][v]
+            if one:c=(P.min(0)+P.max(0))/2;t=hug(c[None])[0];q['P'][v]=P+[c[0]*(t-1),0,c[2]*(t-1)];s.g.hang(sh,v,{b:np.full(len(v),w[0]) for b,w in s.g.cloth((c*[t,1,t])[None]).items()})
+            else:t=hug(P);P=P*np.c_[t,np.ones(len(t)),t];q['P'][v]=P;s.g.hang(sh,v,s.g.cloth(P))
+            q['done'][v]=True
+        s.g._bg=None
     def rehang(s,ids,sh=None,y=1.06):
         """a tunic that keeps its length but hangs on the bones of what was longer is drawn out to twice its length over a bent thigh: below the height y it follows body and legs"""
-        sh=sh or s.D;P=s.e.sh[sh]['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y));s.g.hang(sh,v,s.g.cloth(P[v]));s.e.sh[sh]['done'][v]=True;s.coats=getattr(s,'coats',[])+[(sh,i) for i in ids]
+        sh=sh or s.D;P=s.e.sh[sh]['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y));s.drape(sh,v);s.e.sh[sh]['done'][v]=True;s.coats=getattr(s,'coats',[])+[(sh,i) for i in ids]
     def still(s,sh):return getattr(s,'fixed',{}).get(sh,np.zeros(len(s.e.sh[sh]['P']),bool))
     def fast(s,i,boxes,sh=None,out=.004):
         """plates that belong to the piece i of a skirt (known by their islands on the sheet, each wholly inside one of the boxes u0,v0,u1,v1) keep their place and shape while the cloth under them gets shorter"""
@@ -108,7 +127,7 @@ class A:
         if isinstance(on,tuple):   # (shape, pieces): on the trousers and on these pieces of another shape
             f2=s.e.faces(on[0],0);q2=s.e.sh[on[0]];A=np.maximum(A,reach(q2['P'],np.isin(s.pc(on[0])[f2[:,0]],on[1])&(q2['drop'][f2]!=9).all(1),True,f2))
         for c,m in enumerate(sel):
-            v=np.flatnonzero(m&(P0[:,1]<top));y=P0[v,1];h=low+(y-y0)*k;t0=y0+(top-.02-low)/k;h=np.where(h>top-.02,top-.02+.02*np.clip((y-t0)/max(top-t0,1e-3),0,1),h);a=np.arctan2(P0[v,0],P0[v,2]);at=[h*100-.5,np.degrees(a)%360/5-.5+2];R=map_coordinates(A,at,order=1)+gap-.002*(c>0);r0=map_coordinates(B,at,order=1)-.002*(c>0);z=np.clip((top-h)/tuck,0,1);z=z*z*(3-2*z);r=r0*(1-z)+np.maximum(R,r0*(1-z))*z;c0=np.where(np.abs(a)>np.pi/2,np.pi*np.sign(a),0);a=c0+(a-c0)*np.minimum(1,np.hypot(P0[v,0],P0[v,2])/r)*(1-(1-wide)*np.clip((top-h)/(top-low),0,1));q['P'][v]=np.c_[np.sin(a)*r,h,np.cos(a)*r];s.g.hang(sh,v,{'Jnt_C_Hip':np.ones(len(v))} if hip else s.g.cloth(q['P'][v]));q['done'][v]=True
+            v=np.flatnonzero(m&(P0[:,1]<top));y=P0[v,1];h=low+(y-y0)*k;t0=y0+(top-.02-low)/k;h=np.where(h>top-.02,top-.02+.02*np.clip((y-t0)/max(top-t0,1e-3),0,1),h);a=np.arctan2(P0[v,0],P0[v,2]);at=[h*100-.5,np.degrees(a)%360/5-.5+2];R=map_coordinates(A,at,order=1)+gap-.002*(c>0);r0=map_coordinates(B,at,order=1)-.002*(c>0);z=np.clip((top-h)/tuck,0,1);z=z*z*(3-2*z);r=r0*(1-z)+np.maximum(R,r0*(1-z))*z;c0=np.where(np.abs(a)>np.pi/2,np.pi*np.sign(a),0);a=c0+(a-c0)*np.minimum(1,np.hypot(P0[v,0],P0[v,2])/r)*(1-(1-wide)*np.clip((top-h)/(top-low),0,1));q['P'][v]=np.c_[np.sin(a)*r,h,np.cos(a)*r];s.stiff(v,sh) if hip else s.drape(sh,v);q['done'][v]=True
         s.g._bg=None
     def beads(s,ids,on,k=1.,top=1.0,gap=.004,sh=None):
         """beads, blossoms and plates that hung on a wide skirt lie on the shortened one (its pieces on), each moved as a whole; below the height top the chain hangs k times as deep"""
@@ -121,7 +140,7 @@ class A:
             if np.ptp(P[:,1])>.08:   # a plate stood out with the slope of the wide skirt: it is set upright
                 w=(P-c)@e_;y=P[:,1]-c[1];t=np.arctan((w*y).sum()/max((y*y).sum(),1e-9))*.85;P=P+(w*np.cos(t)-y*np.sin(t)-w)[:,None]*e_;P[:,1]=c[1]+y*np.cos(t)+w*np.sin(t)
             d=(P@e_).min()-r;R=G[max(int(h*100),lo[j]),j]+gap-d if G[:,j].any() else r;R=R if c[1]<top+.02 else max(r,0);R=R if h<top-.04 else R+(r-R)*np.clip((h-top+.04)/.06,0,1)
-            n=np.array([np.sin(a)*R,h,np.cos(a)*R]);q['P'][v]=P-c+n;s.g.hang(sh,v,{b:np.full(len(v),w[0]) for b,w in s.g.cloth(n[None]).items()});q['done'][v]=True
+            n=np.array([np.sin(a)*R,h,np.cos(a)*R]);q['P'][v]=P-c+n;s.drape(sh,v,n);q['done'][v]=True
         s.g._bg=None
     def stiff(s,v,sh=None):
         """these vertices move with the hip alone"""
@@ -421,7 +440,12 @@ class A:
         return d
     def hip(s,name,kind,at,f,w,y0,y1,**k):
         """a tasset: held by the belt, falling softly from it, over the thigh"""
-        b=1.065 if not s.F else 1.0;return s.flap(name,kind,at,f,w,y0,y1,**{'lift':max(.012,EASE[s.style]*.5),'belt':b,'slope':.62,'step':.010,**k})
+        b=1.065 if not s.F else 1.0;g=s.g;st=[(r[1]-r[2]/2,r[1]+r[2]/2) for r in k.get('stamps',())]
+        def W(V):   # every height moves as one and an emblem as a whole: metal and embroidery keep their shape on the raised thigh
+            sd=1 if V[:,0].mean()>=0 else -1;y=V[:,1].copy()
+            for lo,hi in st[:1]:h=(hi-lo)/2;y=(lo+hi)/2+np.sign(y-(lo+hi)/2)*np.maximum(np.abs(y-(lo+hi)/2)-h,0)
+            a_=np.asarray(at(y) if callable(at) else np.full(len(y),float(at)));return g.weights(g.point(np.full(len(y),sd),y,a_,g.under(y,a_)))
+        return s.flap(name,kind,at,f,w,y0,y1,**{'lift':max(.012,EASE[s.style]*.5),'belt':b,'slope':.62,'step':.010,**({} if {'rigid','bone','body'}&{*k} else {'W':W}),**k})
     def front(s,f,w,y0,y1,kind='point',at=0,**k):
         """a short apron before the saddle"""
         H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
@@ -435,7 +459,9 @@ class A:
             for r in stamps:cu,y,h=r[:3];x=h*cu.shape[1]/cu.shape[0]/2;c.stamp(cu,[(-x,y+h/2),(x,y+h/2),(x,y-h/2),(-x,y-h/2)],mu=r[3] if len(r)>3 else f.mu,up=.8,relief=1.3)
             if gem:G,y,h=gem;m=c.poly([(0,y+h),(h*.66,y),(0,y-h),(-h*.66,y)]);b=c.poly([(0,y+h*1.4),(h*.95,y),(0,y-h*1.4),(-h*.95,y)]);c.put(b,f.dyed(k=1.12),up=1.2);c.ink(b,1.1,dark(f));c.put(m,G,up=1.4);c.ink(m,1.1,dark(G));c.light(c.poly([(-h*.1,y+h*.7),(h*.25,y+h*.15),(-h*.35,y+h*.05)]),.45)
             c.ink(c.shape(o.buffer(-.001)),1.2,dark(f))
-        return s.tone(s.g.panel('knee',o,draw,at=at,lift=lift,thick=.006,dome=dome,round_=.005,fabric=f,bone=LEFT,flare=flare),255)
+        def W(V):   # its middle goes with the kneecap, its top leans with the thigh, its point with the shin
+            j=s.g.J[1][1]+.015;t=(V[:,1]-j+.01)/.075;u=np.clip(t,0,1);u=u*u*(3-2*u)*.96;d=np.clip(-t,0,1)*.62;e='L' if V[:,0].mean()>=0 else 'R';h=next(x for x in('Jnt_%s_Leg1'%e,'Jnt_%s_Leg1Twist'%e) if x in s.e.pal);return {h:u,'Jnt_%s_Leg2'%e:d,'Jnt_%s_Knee'%e:1-u-d}
+        return s.tone(s.g.panel('knee',o,draw,at=at,lift=lift,thick=.006,dome=dome,round_=.005,fabric=f,W=W,flare=flare),255)
     def tube(s,name,f,y0,y1,decos=(),out=.0085,res=(900,600),bone=None,over=True):
         """a greave, cuff, wrap or garter close round the leg"""
         E=out if callable(out) else (lambda y,a,o:np.full(len(y),out))

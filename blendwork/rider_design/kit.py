@@ -16,7 +16,7 @@ from scipy.ndimage import gaussian_filter,map_coordinates
 from shapely.geometry import Polygon,Point,LineString
 from shapely.affinity import scale as sscale
 import shapely
-B=X.B;S=2048
+B=X.B;S=2048;DIP=float(os.environ.get('DIP','.015'))
 KIND=legfit.B['kind'];skin=legfit.skin
 def donorkind(m):return KIND.get(m,'M4' if m.endswith('a') else 'F2')
 _pic={}
@@ -196,14 +196,19 @@ class Garment:
         return hipref.weights(s.e,P)
     def cloth(s,P,back=.65):
         """weights of a skirt over hips and thighs, by direction and height alone: folds and ruffles that lie at different depths in one place move as one, and the change from hip to thigh and from
-        one thigh to the other is soft, or the front crumples into shreds between the raised thighs. back: how much more the cloth beside the seat goes with the thigh, so that its corner does not hang down as a spike"""
+        one thigh to the other is soft, or the front crumples into shreds between the raised thighs. back: how much more the cloth beside the seat goes with the thigh, so that its corner does not hang down as a spike.
+        s.leg (Atelier.settle): how far the trousers reach there; the cloth then moves like the very place of the trousers under it, so that thigh and seat never come through"""
         if getattr(s,'_cl',None) is None:
-            a=np.radians(np.arange(0,360,5.));y=np.arange(.50,1.16,.01);ax,bz=(.160,.115);Y,A_=np.meshgrid(y,a,indexing='ij');G=np.stack([np.sin(A_)*ax,Y,np.cos(A_)*bz-.01],-1).reshape(-1,3);W=hipref.weights(s.e,G);s._cl={}
-            d=np.abs((np.degrees(A_)+180)%360-180);b=back*np.clip((d-80)/30,0,1)*np.clip((172-d)/22,0,1)*np.clip((.94-Y)/.12,0,1);T={k:w.reshape(Y.shape).copy() for k,w in W.items()};h=T['Jnt_C_Hip']*b;T['Jnt_C_Hip']=T['Jnt_C_Hip']-h
+            a=np.radians(np.arange(0,360,5.));y=np.arange(.50,1.16,.01);Y,A_=np.meshgrid(y,a,indexing='ij');leg=getattr(s,'leg',None)
+            if leg is None:X_,Z_=np.sin(A_)*.160,np.cos(A_)*.115-.01
+            else:R=np.maximum(gaussian_filter(leg[np.clip((y-.6)/.01,0,80).round().astype(int)],(1.,1.),mode=('nearest','wrap')),.05);c=np.clip((np.abs((np.degrees(A_)+180)%360-180)-15)/30,0,1);c=c*c*(3-2*c);X_,Z_=np.sin(A_)*(R*c+.160*(1-c)),np.cos(A_)*(R*c+.115*(1-c))   # before the crotch it spans from thigh to thigh
+            d=np.abs((np.degrees(A_)+180)%360-180);G=np.stack([X_,Y-(0 if leg is None else DIP*np.clip((130-d)/40,0,1)*np.clip((1.02-Y)/.08,0,1)),Z_],-1).reshape(-1,3);W=hipref.weights(s.e,G);s._cl={}
+            b=0 if leg is not None else back*np.clip((d-80)/30,0,1)*np.clip((172-d)/22,0,1)*np.clip((.94-Y)/.12,0,1);T={k:w.reshape(Y.shape).copy() for k,w in W.items()};h=T['Jnt_C_Hip']*b;T['Jnt_C_Hip']=T['Jnt_C_Hip']-h
             for e in 'LR':
                 n=next(x for x in('Jnt_%s_Leg1'%e,'Jnt_%s_Leg1Twist'%e) if x in T);T[n]=T[n]+h*((np.sin(A_)>=0)==(e=='L'))
-            s._cl={k:gaussian_filter(t,(2.,3.),mode=('nearest','wrap')) for k,t in T.items()}
-        u=(np.degrees(np.arctan2(P[:,0]/.160,(P[:,2]+.01)/.115))%360)/5;v=np.clip((P[:,1]-.50)/.01,0,64.999);i=v.astype(int);j=u.astype(int)%72;p,q=v-i,u-u.astype(int);k=(j+1)%72
+            s._cl={k:gaussian_filter(t,(2.,3.) if leg is None else (1.2,2.),mode=('nearest','wrap')) for k,t in T.items()}
+        ax,bz,o=(.160,.115,.01) if getattr(s,'leg',None) is None else (1.,1.,0.)
+        u=(np.degrees(np.arctan2(P[:,0]/ax,(P[:,2]+o)/bz))%360)/5;v=np.clip((P[:,1]-.50)/.01,0,64.999);i=v.astype(int);j=u.astype(int)%72;p,q=v-i,u-u.astype(int);k=(j+1)%72
         return {n:(t[i,j]*(1-q)+t[i,k]*q)*(1-p)+(t[i+1,j]*(1-q)+t[i+1,k]*q)*p for n,t in s._cl.items()}
     def bind(s,part,W):
         """the part hangs on these bones only: {bone: share}, S for the side"""
