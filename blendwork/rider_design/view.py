@@ -39,7 +39,7 @@ def outfit(m,path=None):
     b=rider(m,path);d=bytes(b.d);_,t=X.textures(path or mpath(m));ALSO={'Mat_CDAcc':('DA_','CDAcc_'),'Mat_Acc':('CDAcc_','DA_'),'Mat_DressAcc':('CDAcc_','DA_'),'Mat_CDJewel':('DJ_',),'Mat_Prop':('EvilArm_',),'Mat_Dress_Mant':(m+'_Mant_',)};use=[m+'_']
     S_=slots(d);T=[];g=[];mt=[]
     for n,k in b.parts:A,nv,_=S_[n];q,w=unpack(np.ascontiguousarray(raw(d,A['_t0'],nv,4)));T.append(q);g.append(np.where(w==3,-1.,1.));e=n.split('__')[-1];o=next((q[:-2] for z in ALSO.get(e,()) for q in t if q.startswith(z) and q.endswith('_BC')),None);use+=[o] if o and o not in use else [];mt.append(np.full(k,0 if e in('Mat_Dress','Mat_Far') else -2 if 'Gradation' in e else use.index(o) if o else -1))
-    p=[[X.rgb(t[u+c]) for u in use] for c in('BC','NM','MU')];h,w=p[0][0].shape[:2]
+    flat=lambda u,c:np.broadcast_to(np.uint8([127,127,255,255] if c=='NM' else [0,179,255,255]),X.rgb(t[u+'BC']).shape);p=[[X.rgb(t[u+c]) if u+c in t else flat(u,c) for u in use] for c in('BC','NM','MU')];h,w=p[0][0].shape[:2]
     b.pic=[np.ascontiguousarray(np.concatenate([x if x.shape[:2]==(h,w) else x[np.arange(h)*x.shape[0]//h][:,np.arange(w)*x.shape[1]//w] for x in l])) for l in p]
     b.T0=np.concatenate(T);b.sg=np.concatenate(g);b.mat=np.concatenate(mt);b.shp=np.concatenate([np.full(k,i) for i,(n,k) in enumerate(b.parts)])
     if os.environ.get('HIDE'):   # shapes left out, or shape/height range of the bind pose: PartsA

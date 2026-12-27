@@ -138,9 +138,10 @@ class Garment:
         from capelist import CAPES
         for c in CAPES.get(s.m,()) if not os.environ.get('LONG') else ():
             for w,i,y in c.get('cut',()):
-                o=edit(s.m);n=o.named(w)[0];v=np.flatnonzero((o.pieces(n)==i)&(o.sh[n]['P0'][:,1]<y+1e-4));s.e.cover(n,v);P=o.sh[n]['P0'][v]
+                Y=y if callable(y) else lambda P,y=y:y
+                o=edit(s.m);n=o.named(w)[0];v=np.flatnonzero((o.pieces(n)==i)&(o.sh[n]['P0'][:,1]<Y(o.sh[n]['P0'])+1e-4));s.e.cover(n,v);P=o.sh[n]['P0'][v]
                 for sh in s.e.sh:
-                    if 'hadow' in sh:q=o.sh[sh]['P0'];s.e.cover(sh,np.flatnonzero((q[:,1]<y)&(cKDTree(P).query(q)[0]<.004)))
+                    if 'hadow' in sh:q=o.sh[sh]['P0'];s.e.cover(sh,np.flatnonzero((q[:,1]<Y(q))&(cKDTree(P).query(q)[0]<.004)))
     def _firm(s):
         """legs meant to stay under a long gown hang on the hip by a fifth (CD_113, CD_141), or CD_025y's stockings), which tears them from knee and shoe in the saddle: below the thigh they follow the leg alone. Called when the file is written"""
         for n,q in s.e.sh.items():

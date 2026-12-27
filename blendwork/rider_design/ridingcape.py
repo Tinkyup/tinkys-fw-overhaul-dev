@@ -136,7 +136,7 @@ def short(m,src=None,out=None,spec=None):
             x=next(q[1] for q in sh if q[0]==t);share[t]=np.where(cKDTree(e.sh[n]['P0'][e.pieces(n)==i]).query(x)[0]<.004,1.,share[t])
         for w_,i,y in s.get('cut',()):   # a torn hem goes: the piece ends in a clean line at this height before it is shortened (kit.Garment leaves out the faces below it)
             from rideredit import Edit
-            e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y);new[n][v,1]=q[v,1]
+            e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y(q[v]) if callable(y) else y);new[n][v,1]=q[v,1]
         A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent')})
         if s.get('fan'):   # a fan of tail feathers gets smaller round the point it opens from
             c_,k_=map(np.array,s['fan']);cone=None;pre=lambda X:np.asarray(X,float)
@@ -160,7 +160,8 @@ def short(m,src=None,out=None,spec=None):
                 if len(c)<3:continue
                 q=b.W0[c,:3,3];l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
                 if l[-1]<.05:continue
-                u=np.linspace(0,l[-1],24*len(c));y=go(np.stack([np.interp(u,l,q[:,e]) for e in range(3)],1));r=np.r_[0,np.cumsum(np.linalg.norm(np.diff(y,axis=0),axis=1))]
+                L_=np.interp(-s['low'],-q[:,1],l) if 'low' in s else l[-1]   # the strip as far as the cut has left it
+                u=np.linspace(0,L_,24*len(c));y=go(np.stack([np.interp(u,l,q[:,e]) for e in range(3)],1));r=np.r_[0,np.cumsum(np.linalg.norm(np.diff(y,axis=0),axis=1))]
                 pos[c]=np.stack([np.interp(l/l[-1]*r[-1],r,y[:,e]) for e in range(3)],1)
         for i in np.flatnonzero(own):moved[i]=True;W[i,:3,3]=pos[i]
         for i in np.flatnonzero(own):
