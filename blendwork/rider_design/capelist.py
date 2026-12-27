@@ -2,7 +2,7 @@ M='._CD1__Mt_'
 CAPES={'CD_'+k:[dict(chains=c,**o) for c,o in v] for k,v in {
  '004':[('._CD1__(Mt|Rl|Rr)_',dict(T=1.25,H=.88,whole=[('Dress',0)]))],'x04':[('._CD1__(Mt|Rl|Rr)_',dict(T=1.25,H=.88,whole=[('Dress',0)]))],
  '003':[(M,dict(H=0.82,T=1.30,plain=.85))],'042':[('L_CD1__Mt_',{})],'042y':[('L_CD1__Mt_',{})],'020y':[(M,dict(H=0.84,T=1.30,plain=.85))],'025y':[(M,{})],'024':[('C_CD1__Mt_',dict(whole=[('PartsA',0)],T=1.2))],'002':[('._CD1__M[lr]_',dict(T=.95))],'002x':[(M,{})],
- '145':[('C_CD1__Ma_',dict(H=0.84))],'095':[(M,dict(H=0.84,T=1.30,plain=.85))],'006':[('C_CD1__M[ct]_',dict(H=0.86,T=1.25,cone=.3,whole=[('Mant',0),('Dress',6)],cut=[('Mant',0,.50),('Dress',6,.50)]))],'047y':[('C_CD1__Ma_',{})],'052y':[('C_CD1__M[lr]_',{})],'x07':[('._CD1__T[lr]_',dict(T=.95))],'019y':[(M,dict(H=0.84))],'033y':[('C_CD1__Ma_',dict(H=0.84))],
+ '145':[('C_CD1__Ma_',dict(H=.78,T=1.25,plain=.85))],'095':[(M,dict(H=0.84,T=1.30,plain=.85))],'006':[('C_CD1__M[ct]_',dict(H=0.86,T=1.25,cone=.3,whole=[('Mant',0),('Dress',6)],cut=[('Mant',0,.50),('Dress',6,.50)]))],'047y':[('C_CD1__Ma_',{})],'052y':[('C_CD1__M[lr]_',{})],'x07':[('._CD1__T[lr]_',dict(T=.95))],'019y':[(M,dict(H=0.84))],'033y':[('C_CD1__Ma_',dict(H=0.84))],
  '023y':[('L_CD1__St_',{})],'053y':[('L_CD1__Mt_',dict(H=.92,T=1.35,plain=.6)),('R_CD1__Mt_',dict(H=0.95,T=1.30,plain=.6))],'028':[('C_CD1__Bk_',{})],'028y':[(M,dict(H=0.84,T=1.30,plain=.85))],'037':[('C_CD1__Ma_',{})],'034':[('._CD1__S[lr]_',{})],'034y':[('C_CD1__Ma_',dict(H=0.84))],'038':[('._CD1__M[af]_',{})],'038y':[(M,{})],
  '041':[('C_CD1__B[lr]_',{})],'089':[('C_CD1__Mn_',{})],'018y':[(M,dict(H=0.88,T=1.30,cone=.4,cut=[('PartsA',0,.45)]))],'043':[('L_CD1__Mt_',{})],'012':[(M,dict(H=0.90,cone=.3))],'050y':[('[LR]_CD__M[lr]_',dict(H=1.0,T=1.30))],'108':[('C_CD1__Ta_',{})],'109':[(M,dict(H=0.84,T=1.30,plain=.85))],'120':[(M,dict(H=0.86,T=1.30,plain=.85))],'126':[(M,{})],'133':[(M,dict(H=0.9,plain=.7)),('R_CD1__Mr_',dict(H=1.0,T=1.40,spread=1.,keep=(.10,.9)))],
  '022x':[('._CD0__Mt_',{})],'115':[(M,dict(H=0.84,T=1.30,plain=.85))],'143':[('._CD__Mt_',dict(H=0.84,T=1.30,plain=.85))],
@@ -25,3 +25,6 @@ MEN={'144':dict(add=d(0),H=.72),'005x':dict(add=d(9,10,13)), '005':dict(add=d(3)
  '109':dict(add=d(3,4),keep=(.10,.8)), '042y':dict(add=d(2,23)), '018y':dict(add=d(1,2)), '108':dict(add=d(0)), '115':dict(add=d(0,3)), '119':dict(add=d(0)), '120':dict(add=d(1)), '129':dict(add=d(0,12)),
  '126':dict(add=d(0),skip=d(3,7,*range(16,23),*range(31,38))), '131':dict(add=d(0,1)), '135':dict(add=d(0)), '141':dict(add=d(0)), 'x06':dict(add=d(1)+d(0,s='Keep'),cut=[('Keep',0,.44)]), 'x04':dict(skip=d(0),add=d(2),H=.90,cone=.15)}
 for k,v in MEN.items():CAPES.setdefault('CD_'+k,[]).append({**SM,**v})
+# every point keeps its place across the back (see mapper: plain): hangs smoother than the other cut, compared side by side in the saddle
+PLAIN={k:1.18 for k in '025y 002x 052y 019y 033y 034y 041 012 022x'.split()}|{k:1.28 for k in '042 042y 047y 038 038y 089 108 126 004 x04'.split()}
+for k,v in PLAIN.items():CAPES['CD_'+k][0].update(plain=.85,T=v)

@@ -119,7 +119,7 @@ def short(m,src=None,out=None,spec=None):
             for n,P,I,w in sh:   # the chains that move these pieces
                 if n in pcs:
                     for q in range(w.shape[1]):np.add.at(w_.setdefault('w',np.zeros(N)),b.sl[I[pcs[n]>0,q]],w[pcs[n]>0,q])
-            tags={g[i][1] for i in range(N) if g[i] and w_['w'][i]>1};tags-={x for x in tags if re.search('__S[lr]_',x) and np.mean([abs(b.W0[i,0,3]) for i in range(N) if g[i] and g[i][1]==x])>.35};js=np.array([bool(x and x[1] in tags) for x in g])
+            tags={g[i][1] for i in range(N) if g[i] and w_['w'][i]>1};tags-={x for x in tags if re.search('__S[lr]_',x) and np.mean([abs(b.W0[i,0,3]) for i in range(N) if g[i] and g[i][1]==x])>.35};js=np.array([bool(x and x[1] in tags) for x in g])&~moved   # the cape's own joints stay where the cape's map put them
         else:js=np.array([bool(x and re.fullmatch(s['chains'],x[1].replace('Jnt_','').replace('Cloth',''))) for x in g]);assert js.any(),(m,s['chains'])
         own=np.isin(np.arange(N),np.flatnonzero(js))
         for i in range(N):   # small joints that hang on the cape's joints
