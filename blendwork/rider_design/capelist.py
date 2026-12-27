@@ -52,3 +52,18 @@ CAPES['CD_107'][-1].update(skip=[('PartsA',i) for i in range(9,53)])
 CAPES['CD_115'][-1].update(H=.76,cone=None,plain=.95,back=.14);CAPES['CD_002'][0].update(cut=[('Dress',2,.64),('Dress',3,.64)]);CAPES['CD_107'][-1].update(own=d(2))
 CAPES['CD_032'][-1].update(cone=None,plain=.95,gather=True)
 CAPES['CD_031y'][-1].update(gap=.022,snug=.5,cut=[('Dress',1,.12)])   # its torn hem went in and out of the thigh
+# long skirts and robes are taken up in the middle, their own hem is sewn on at riding length (ridingcape.splice)
+_D=lambda i:('Dress',i)
+for cone,v in ((.5,{
+ '031y':dict(splice=.60),'025y':dict(parts={_D(4):.79,_D(1):.68}),'002':dict(splice=.60,poke=.08),'002x':dict(splice=(.84,.46,.75)),'010x':dict(splice=(.90,.62,.40),back=.05),'049':dict(splice=(.80,.66,.42),back=.13),
+ '050':dict(splice=(.84,.52,.62)),'050y':dict(splice=.56,parts={_D(5):('small',.62),_D(6):('small',.62)}),'090y':dict(splice=(.88,.74,.8)),'044y':dict(splice=('band',.24,.6),back=.05),'102':dict(splice=.64,cut=()),
+ '104':dict(splice=(.80,.53,.5)),'142':dict(splice=.68,H=.70),'309b':dict(splice=.72,H=.70),'125':dict(splice=.62),'022y':dict(splice=.60),'023y':dict(splice=(.80,.50,.35)),'100':dict(splice=.56,poke=.08),
+ '113':dict(splice=.56,back=.12),'113w':dict(splice=.56,back=.12),'048y':dict(splice=(.79,.36,.8)),'091y':dict(splice=(.79,.17,.8)),'037':dict(splice=(.88,.40,.55)),'093':dict(splice=(.80,.42,.7),poke=.06),
+ '091':dict(splice=(.80,.33,.55)),'033y':dict(splice=(.90,.55,.55))}),
+ (.32,{'005':dict(splice=.70,H=.76),'005x':dict(splice=.68,H=.76),'006':dict(splice=(.92,.72,.6),cut=(),H=.76),'020y':dict(splice=(.93,.60,.5),H=.74),'020':dict(splice=(.90,.64,.5),H=.74),'032':dict(splice=.67,H=.74),
+ '030':dict(splice=(.88,.70,.5),H=.74),'047':dict(splice=(.92,.80,.6),H=.76),'047y':dict(splice=('band',.24,.6),H=.76,own=[_D(5)],poke=.08),'051y':dict(H=.80,poke=.08),'053y':dict(splice=('band',.12,.9),H=.76,back=.17),
+ '086':dict(H=.76),'087':dict(splice=.62,H=.74,cut=(),poke=.08),'095':dict(splice=(.90,.66,.85),H=.76),'101':dict(splice=.62,H=.76,back=.12,parts={_D(20):None,_D(25):None}),'106x':dict(splice=.70,H=.76,parts={_D(0):.84}),
+ '109':dict(splice=.66,H=.74),'042y':dict(splice=.66,H=.74),'018y':dict(splice=(.92,.74,.55),H=.74),'120':dict(splice=(.90,.50,.5),H=.76),'129':dict(splice=.72,H=.78,parts={_D(12):(.92,.62,.7)}),
+ '126':dict(splice=(.90,.68,.5),H=.72),'131':dict(splice=.68,H=.76,back=.18),'135':dict(splice=.70,H=.80),'144':dict(splice=(.82,.60,1.),H=.70),'x06':dict(splice=(.84,.50,.5),cut=(),H=.78,back=.12),
+ 'x04':dict(splice=('band',.10,.9),H=.80),'119':dict(splice=.66,H=.79),'141':dict(splice=.62,H=.74),'108':dict(splice=.70,H=.80,back=.10)})):
+    for k,o in v.items():CAPES['CD_'+k][-1].update(dict(gather=True,keep=(.05,1.),slide=0,cone=cone,**o))

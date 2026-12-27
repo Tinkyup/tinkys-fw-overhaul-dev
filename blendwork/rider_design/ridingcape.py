@@ -88,6 +88,67 @@ def slope(P,C,T,cone,top=None):
     def go(X):
         X=np.asarray(X,float);a,r=pol(X);t=map_coordinates(K,[(X[:,1]-h[0])/.01,(a+np.pi)/(2*np.pi)*n+.5],order=1,mode='nearest');t=np.where(X[:,1]<T+1e-6,t,1);return np.c_[c[0]+(X[:,0]-c[0])*t,X[:,1],c[1]+(X[:,2]-c[1])*t]
     return go
+def splice(P,s,H,lap=.015,tight=.985):
+    """a long skirt taken up in the middle, as a tailor does it when neither the folds below the belt nor the border may suffer. P: its points; s: (y1, y2, k): the cloth stays as it is down to y1, the border from y2 down
+    is sewn on there, k times as high and as much narrower as the skirt is narrower there; ('band', b, k): the border is b high above the hem in every direction (slanted hems) and ends at H; a number: cut off there.
+    Returns the map and the test for what lay between and goes"""
+    n=36;c=np.array([0.,-.02]);pol=lambda X:(np.arctan2(X[:,0]-c[0],X[:,2]-c[1]),np.hypot(X[:,0]-c[0],X[:,2]-c[1]));a,r=pol(P);b=((a+np.pi)/(2*np.pi)*n).astype(int)%n;at=lambda t,a:np.interp((a+np.pi)/(2*np.pi)*n-.5,np.arange(-1,n+1),np.r_[t[-1],t,t[0]])
+    def per(f,sm=1.5):
+        o=np.full(n,np.nan)
+        for i in range(n):
+            m=f(i)
+            if m is not None:o[i]=m
+        z=np.flatnonzero(np.isfinite(o));return gaussian_filter1d(np.interp(np.arange(n),np.r_[z-n,z,z+n],np.tile(o[z],3)),sm,mode='wrap') if len(z) else np.ones(n)
+    if not isinstance(s,tuple):y1=np.full(n,float(s));y2=np.full(n,-9.);k=1.;t=np.ones(n)
+    else:
+        if s[0]=='band':h=per(lambda i:np.percentile(P[b==i,1],1) if (b==i).sum()>5 else None,1.);k=s[2];y2=h+s[1];y1=np.maximum(H+s[1]*k-lap,y2)
+        else:y1,y2,k=np.full(n,float(s[0])),np.full(n,float(s[1])),s[2]
+        def rad(y):
+            def f(i):
+                m=(b==i)&(np.abs(P[:,1]-y[i])<.035);return np.percentile(r[m],85) if m.sum()>2 else None
+            return per(f)
+        t=rad(y1)/rad(y2)*tight;t=np.where(y1-y2<.02,1.,t)
+    def go(X):
+        X=np.asarray(X,float);y=X[:,1];a,_=pol(X);u,v=at(y1,a),at(y2,a);same=u-v<.02;low=(y<(u+v)/2)&~same;q=np.where(low,at(t,a),1.);Y=np.where(same,y,np.where(low,u+lap+(np.minimum(y,v)-v)*k,np.maximum(y,u)));return np.c_[c[0]+(X[:,0]-c[0])*q,Y,c[1]+(X[:,2]-c[1])*q]
+    def mid(X):a,_=pol(X);u,v=at(y1,a),at(y2,a);return (X[:,1]>v)&(X[:,1]<u)&(u-v>=.02)
+    return go,mid
+def splicer(m,src,s,sh,share,A,H):
+    """splice() for a whole skirt: 'splice' for all its pieces, 'parts' {(shape, piece): other heights}; beads and plates go as they are with the cloth they lie on, those of the part taken out go"""
+    from rideredit import Edit
+    from scipy.spatial import cKDTree
+    e=Edit(m,src);d=s.get('splice');same=(lambda X:np.asarray(X,float),lambda X:np.zeros(len(X),bool));main=splice(A,d,H) if d else same;pt={}
+    for (w,i),q in s.get('parts',{}).items():
+        n=e.named(w)[0];P=e.sh[n]['P0'][e.pieces(n)==i]
+        if isinstance(q,tuple) and q[0]=='small':   # a stiff ornament gets smaller round the place it hangs from
+            c=P[P[:,1]>P[:,1].max()-.06].mean(0);pt[n,i]=((lambda X,c=c,k=q[1]:c+(np.asarray(X,float)-c)*k),same[1])
+        else:pt[n,i]=splice(P,q,H) if q else same
+    if not d and pt:   # the joints follow the piece named first
+        main=next(iter(pt.values()))
+    res={};keep={}
+    def do(n,v,p):
+        pc=e.pieces(n)[v];small=np.zeros(len(v),bool);mv=np.zeros((len(v),3));mid=np.zeros(len(v),bool);who=np.zeros(len(v),int);L=[main]
+        for i in np.unique(pc):
+            h=np.flatnonzero(pc==i);f=pt.get((n,i),main if d else same);o=(p[h].max(0)+p[h].min(0))/2
+            if (n,i) not in pt and np.ptp(p[h],axis=0).max()<.12:small[h]=True;mv[h]=f[0](o[None])[0]-o;mid[h]=f[1](p[h]).mean()>.5
+            else:
+                if f not in L:L.append(f)
+                who[h]=L.index(f);mid[h]=f[1](p[h])
+        def fn(X):
+            Y=np.array(X,float);Z=Y.copy()
+            for q,f in enumerate(L):
+                h=(who==q)&~small
+                if h.any():Y[h]=f[0](Z[h])
+            Y[small]+=mv[small];return Y
+        return fn,mid
+    for n,P,I,w in sh:
+        if 'hadow' in n:continue
+        v=np.flatnonzero((share[n]>.01)&(P[:,1]<s.get('T',1.15)+.02))
+        if len(v):fn,mid=do(n,v,P[v]);keep[n]=(P[v],fn(P[v]),mid,share[n][v]>.6)
+    C0=np.concatenate([x[0] for x in keep.values()]);C1=np.concatenate([x[1] for x in keep.values()]);M=np.concatenate([x[2] for x in keep.values()]);G=np.concatenate([x[3] for x in keep.values()]);tree=cKDTree(C0)
+    def of(n,v,p):
+        if 'hadow' not in n:return do(n,v,p)
+        j=tree.query(p)[1];o=C1[j]-C0[j];return (lambda X:np.asarray(X,float)+o),M[j]   # the shadow follows the cloth
+    top=np.concatenate([P[(share[n]>.6)&(P[:,1]>=s.get('T',1.15)+.02)] for n,P,_,_ in sh if 'hadow' not in n]);return dict(cloud=np.r_[C1[G&~M],top],of=of,all=main[0])
 def turn(a,b):
     """the smallest turn that takes direction a to b"""
     a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);c=a@b;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
@@ -155,7 +216,7 @@ def short(m,src=None,out=None,spec=None):
         for w_,i,y in s.get('cut',()):   # a torn hem goes: the piece ends in a clean line at this height before it is shortened (kit.Garment leaves out the faces below it)
             from rideredit import Edit
             e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y(q[v]) if callable(y) else y);new[n][v,1]=q[v,1]
-        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent','slide','slant')})
+        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));sp=splicer(m,src,s,sh,share,A,HH) if s.get('splice') or s.get('parts') else None;cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);A0=A;A=sp['cloud'] if sp else A;pre=(lambda X:np.asarray(X,float)) if sp else pre;HH=max(HH,np.percentile(pre(A)[:,1],.5)+.012) if sp else HH;go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent','slide','slant')})
         if s.get('fan'):   # a fan of tail feathers gets smaller round the point it opens from
             c_,k_=map(np.array,s['fan']);cone=None;pre=lambda X:np.asarray(X,float)
             def go_(X):o=X-c_;w=np.clip((np.linalg.norm(o,axis=1)-.12)/.15,0,1)[:,None];return c_+o*(1-(1-k_)*w*w*(3-2*w))
@@ -187,10 +248,12 @@ def short(m,src=None,out=None,spec=None):
                 if 'hadow' in n:   # the shadow follows the cloth
                     a_=np.concatenate([orig[x] for x in new if 'hadow' not in x]);b_=np.concatenate([new[x] for x in new if 'hadow' not in x]);from scipy.spatial import cKDTree;new[n][v]+=((b_-a_)[cKDTree(a_).query(p)[1]]+p-new[n][v])*k[v];continue
                 go=lambda X,L=LS[n]:fc(go_(pre(X),L))
+            elif sp:
+                k[v]*=1.;fn,mid=sp['of'](n,v,p);GATHER.setdefault(m,[]).append((n,v[mid]));go=lambda X,fn=fn:fit(go_(fn(X)))
             else:go=lambda X:fit(go_(pre(X)))
             new[n][v]+=(go(p)-new[n][v])*k[v]   # what an earlier map of the list did stays, by the share that is not this one's
             J=np.stack([(go(p+e)-go(p-e))/2e-3 for e in np.eye(3)*1e-3],2);J=np.eye(3)+(J-np.eye(3))*k[v][:,:,None];bad=np.abs(np.linalg.det(J))<1e-3;J[bad]=np.eye(3);jac.setdefault(n,[]).append((v,J))
-        go=lambda X:fit(go_(pre(X)));pos=go(b.W0[:,:3,3])
+        go=lambda X:fit(go_(sp['all'](X) if sp else pre(X)));pos=go(b.W0[:,:3,3])
         if s.get('even',not s.get('skirt')):   # the joints of a strip keep their shares of its length: where the map gathers the cloth they came to lie a centimetre apart, and the strip folded there
             for i in np.flatnonzero(own):
                 if b.par[i]>=0 and own[b.par[i]]:continue

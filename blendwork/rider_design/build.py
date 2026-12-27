@@ -53,8 +53,8 @@ def lap(g):
                 for b in np.unique(q['I'][v,c]):
                     z=q['I'][v,c]==b;W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(z,q['W'][v,c]*(1-w[v]),0)
             g.hang(n,v,W)
-def hidden(g,rim=.035,far=.09,poke=None):
-    """shorts, trousers and thighs that lie wholly under the skirt are left out, as in the game's own models: nothing of them can come through it in any pose. Nearer than rim to where the skirt ends (hem, slits) they stay"""
+def hidden(g,rim=.035,far=.09,poke=None,deep=.115,thin=.016):
+    """shorts, trousers and thighs that lie wholly under the skirt are left out, as in the game's own models: nothing of them can come through it in any pose. Nearer than rim to where the skirt ends (hem, slits) they stay as they are; from there to deep they stay too, but draw in by up to thin, so the leg is closed when the cloth lifts"""
     from capelist import CAPES
     from ridingcape import skirtpieces
     from rideredit import MATRICES,matrices
@@ -74,22 +74,22 @@ def hidden(g,rim=.035,far=.09,poke=None):
     def under(P,F):
         m=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);V=np.zeros_like(P)
         for c in range(3):np.add.at(V,F[:,c],m)
-        V/=np.linalg.norm(V,axis=1,keepdims=True)+1e-12;cov=np.zeros(len(P),bool)
+        V/=np.linalg.norm(V,axis=1,keepdims=True)+1e-12;cov=np.zeros(len(P),bool);out=np.zeros(len(P))
         for i in range(len(P)):
             j=T.query_ball_point(P[i]+V[i]*far/2,far/2+poke+.012)
             if not j:continue
-            d=X[j]-P[i];h=d@V[i];r=np.linalg.norm(d-h[:,None]*V[i],axis=1);cov[i]=((r<.014)&(h>-poke)&(h<far)&(N[j]@V[i]>.25)).any()
-        o=np.flatnonzero(~cov);hid=cov.copy()
-        if len(o):hid&=cKDTree(P[o]).query(P)[0]>rim
-        return hid
+            d=X[j]-P[i];h=d@V[i];r=np.linalg.norm(d-h[:,None]*V[i],axis=1);ok=(r<.014)&(h>-poke)&(h<far)&(N[j]@V[i]>.25);cov[i]=ok.any()
+            if cov[i]:out[i]=min(max(.008-h[ok].min(),0),.035)
+        o=np.flatnonzero(~cov);d=cKDTree(P[o]).query(P)[0] if len(o) else np.full(len(P),9.);d[~cov]=0
+        t=np.clip((d-rim)/(deep-rim),0,1);return d>deep,-V*np.maximum(thin*t*t*(3-2*t),out*np.clip(d/rim,0,1))[:,None]   # what stands out of the cloth goes back under it
     for p in g.parts:
         if p.name not in('trousers','thigh'):continue
-        for L in p.L:hid=under(L['P'],L['F']);L['F']=L['F'][~hid[L['F']].all(1)]
+        for L in p.L:hid,mv=under(L['P'],L['F']);L['F']=L['F'][~hid[L['F']].all(1)];L['P']=L['P']+mv
         print('  hidden',p.name,int(hid.sum()),'of',len(hid))
     for s in CAPES.get(g.m,()):   # the outfit's own shorts, trousers or thigh plates (own: [(shape, piece)])
         for w,i in s.get('own',()):
             n=g.e.named(w)[0];q=g.e.sh[n];v=g.e.pieces(n)==i;f=g.e.faces(n,0);f=f[v[f].all(1)&(q['drop'][f]!=9).all(1)];u,ix=np.unique(f,return_inverse=True);f=ix.reshape(-1,3);P=np.asarray(q['P'][u],float)
-            t,k=np.unique(P.round(4),axis=0,return_inverse=True);hid=under(t,k.ravel()[f])[k.ravel()];g.e.cover(n,u[hid]);print('  hidden own',i,int(hid.sum()),'of',len(u))
+            t,k=np.unique(P.round(4),axis=0,return_inverse=True);hid,mv=under(t,k.ravel()[f]);hid=hid[k.ravel()];q['P'][u]+=mv[k.ravel()];g.e.cover(n,u[hid]);print('  hidden own',i,int(hid.sum()),'of',len(u))
 def crumbs(g,area=3e-4):
     """what a cut has left of a piece in shreds of a few faces, hanging on nothing, goes too"""
     from scipy.sparse import coo_matrix
