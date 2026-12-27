@@ -158,10 +158,14 @@ class Garment:
         e=s.e;q=e.sh[shape];v=np.flatnonzero(np.isin(e.pieces(shape),ids)&(q['P'][:,1]<top));P=q['P'][v];d=top-P[:,1];t=np.radians(tilt)*np.clip(d/.16,0,1);dd=d*k;o=P.copy();o[:,1]=top-dd*np.cos(t);o[:,2]=P[:,2]+dd*np.sin(t);q['P'][v]=o;q['done'][v]=True
         i=int(np.flatnonzero(q['bone']=='Jnt_C_Hip')[0]);a=np.clip(d/.03,0,1);q['W'][v]*=(1-a)[:,None]
         j=np.argmin(q['W'][v],1);h=(q['I'][v]==i);has=h.any(1);j=np.where(has,h.argmax(1),j);w=q['W'][v];w[np.arange(len(v)),j]+=a;ii=q['I'][v];ii[np.arange(len(v)),j]=i;w/=w.sum(1,keepdims=True);q['W'][v]=w;q['I'][v]=ii;s._bg=None
-    def bare(s,lo,hi):
-        """the skin between these heights, under new cloth, goes"""
+    def bare(s,lo,hi,clean=.045):
+        """the skin between these heights, under new cloth, goes; what is left below ends in a level line at lo, so no corner of skin stands over the hem"""
         for n,q in s.e.sh.items():
-            if 'Body' in n or 'Gradation' in n:P=q['P0'];s.e.cover(n,np.flatnonzero((P[:,1]>lo)&(P[:,1]<hi)&(np.abs(P[:,0])<.3)&(s.e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)))
+            if 'Body' in n or 'Gradation' in n:
+                P=q['P0'];k=(P[:,1]>lo)&(P[:,1]<hi)&(np.abs(P[:,0])<.3)&(s.e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1);s.e.cover(n,np.flatnonzero(k))
+                if clean and 'Body' in n:
+                    v=np.flatnonzero(k&(P[:,1]<lo+clean)&(q['drop']!=9))
+                    if len(v):sd,r,a=s.polar(P[v]);Y=np.full(len(v),lo);t=(r+skin(s.kind,Y,a)-skin(s.kind,P[v,1],a)).clip(.01)/np.maximum(r,1e-6);cx,cz=s.axis(P[v,1]);dx,dz=s.axis(Y);q['P'][v]=np.c_[sd*(dx+(P[v,0]*sd-cx)*t),Y,dz+(P[v,2]-cz)*t];q['done'][v]=True
     # the sheet
     def place(s,w,h):
         """room for a drawing: the lowest place where it fits (a skyline in steps of 4 pixels)"""
@@ -284,11 +288,18 @@ class Garment:
             i=cv2.distanceTransformWithLabels((~hit).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)[1];ys,xs=np.nonzero(hit);lut=np.zeros(i.max()+1,int);lut[i[ys,xs]]=np.arange(len(ys));j=lut[i];nx=nx[ys[j],xs[j]];ny=ny[ys[j],xs[j]]
         q=np.hypot(nx,ny);bad=cv2.dilate((q>seam).astype(np.uint8),np.ones((7,7),np.uint8))>0;w=gaussian_filter((~bad).astype(np.float32),6)+1e-4
         nx,ny=[np.where(bad,gaussian_filter(np.where(bad,0,z),6)/w,z) for z in(nx,ny)];nx,ny=[gaussian_filter(z,1.2) for z in(nx,ny)];C.nx+=nx*k;C.ny+=ny*k;C.fold=(nx,ny)
-    def inside(s,p,shape,ids=(),gap=.003,wide=1):
-        """the part p stays inside pieces of the outfit (greaves, boots) wherever they close round the leg"""
+    def outside(s,p,shape,ids,y0,y1,gap=.005,blend=.05):
+        """the part p hangs over pieces of the outfit (a sock's top) between the heights y0 and y1: one smooth ring per leg, so the hem stays round"""
+        q=s.e.sh[shape];f=s.e.faces(shape,0);f=f[np.isin(s.e.pieces(shape)[f[:,0]],ids)];g=np.array([(1,0,0),(0,1,0),(0,0,1),(.5,.5,0),(0,.5,.5),(.5,0,.5),(1/3,1/3,1/3)]);X=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3);sd,r,a=s.polar(X);k=(X[:,1]>y0-.004)&(X[:,1]<y1);G=np.zeros((2,72));np.maximum.at(G,((sd<0).astype(int)[k],(a[k]/5).astype(int)%72),r[k])
+        G=np.max([np.roll(G,i,1) for i in range(-2,3)],0);G=np.mean([np.roll(G,i,1) for i in range(-3,4)],0)+gap
+        for L in p.L:
+            P=L['P'];o=P.copy();sd,r,a=s.polar(P);R=np.stack([np.interp(a,np.arange(-1,74)*5+2.5,np.r_[g_[-1],g_,g_[0],g_[1]]) for g_ in G])[(sd<0).astype(int),np.arange(len(P))];w=np.clip((y1+blend-P[:,1])/blend,0,1);w=w*w*(3-2*w);t=(r+np.maximum(R-r,0)*w)/np.maximum(r,1e-6);cx,cz=s.axis(P[:,1]);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*t);P[:,2]=cz+(P[:,2]-cz)*t
+            if p.back:s._thick(L,o)
+    def inside(s,p,shape,ids=(),gap=.003,wide=1,deep=.004):
+        """the part p stays inside pieces of the outfit (greaves, boots) wherever they close round the leg. deep: how far under the body type's own skin such a piece may lie and still count"""
         if isinstance(shape,Part):q={'P':shape.L[0]['P']};f=shape.L[0]['F']
         else:q=s.e.sh[shape];f=s.e.faces(shape,0);f=f[np.isin(s.e.pieces(shape)[f[:,0]],ids)]
-        g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];X_=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3);G=np.full((2,140,72),9.);sd,r,a=s.polar(X_);k_=r>skin(s.kind,X_[:,1],a)-.004;sd,r,a,X_=sd[k_],r[k_],a[k_],X_[k_];np.minimum.at(G,((sd<0).astype(int),np.clip((X_[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72),r);
+        g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];X_=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3);G=np.full((2,140,72),9.);sd,r,a=s.polar(X_);k_=r>skin(s.kind,X_[:,1],a)-deep;sd,r,a,X_=sd[k_],r[k_],a[k_],X_[k_];np.minimum.at(G,((sd<0).astype(int),np.clip((X_[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72),r);
         for _ in range(wide):G=np.minimum(np.minimum(np.minimum(G,np.roll(G,1,2)),np.roll(G,-1,2)),np.minimum(np.pad(G[:,1:],((0,0),(0,1),(0,0)),constant_values=9.),np.pad(G[:,:-1],((0,0),(1,0),(0,0)),constant_values=9.)))
         for L in p.L:
             P=L['P'];o=P.copy();sd,r,a=s.polar(P);R=G[(sd<0).astype(int),np.clip((P[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72]-gap;k=r>R;cx,cz=s.axis(P[:,1]);t=np.where(k,np.maximum(R,.02)/np.maximum(r,1e-6),1);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*t);P[:,2]=cz+(P[:,2]-cz)*t

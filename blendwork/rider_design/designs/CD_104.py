@@ -3,4 +3,4 @@ from atelier import *
 def build(g):
     a=A(g);D=g.shape;a.ready({D:[2,14,17]});a.drop([14,17]);a.coat(2,.80,slim=.45)
     vi=g.fabric(320,1500,560,1700,size=110);bd=g.cut(84,1735,590,2025,key=(138,106,190),tol=44,soft=20);gold=g.fabric(1500,1300,1640,1440,size=60);cor=g.fabric(120,1980,180,2035,size=40);dk=g.fabric(1320,1450,1370,1700,size=50)
-    p=a.pants('tight',vi,top=1.03,hem=.40,decos=[a.frieze(bd,.70,.575,n=2,r=.080),a.ring(.572,3.4,gold),a.ring(.47,3,gold),a.ring(.455,5,cor),a.seam(270,ink=(70,50,110))],most=.012,under=[10,11,47,48])
+    p=a.pants('tight',vi,top=1.03,hem=.42,close=.46,decos=[a.frieze(bd,.70,.575,n=2,r=.080),a.ring(.572,3.4,gold),a.ring(.47,3,gold),a.ring(.455,5,cor),a.seam(270,ink=(70,50,110))],most=.012,under=[10,11,47,48])

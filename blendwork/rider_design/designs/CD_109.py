@@ -6,4 +6,4 @@ def build(g):
     def cord(c):
         for s in(1,-1):
             x=90+s*20;m=c.line([(x,1.0),(x,.66)],4.2);c.put(m,gold,up=1.2,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,24);r=c.line(np.c_[x+5*np.cos(t),.652+.0085*np.sin(t)],3.6,True);c.put(r,gold,up=1.3);c.ink(r,1.,dark(gold))
-    p=a.pants('straight',sl,hem=.235,decos=[a.field([(58,1.05),(122,1.05),(118,.62),(90,.585),(62,.62)],dk,edge=(6,nv)),cord,a.field([(-125,.46),(305,.46),(305,.20),(-125,.20)],nv),a.pleats(30,.455,.25,(20,24,32)),a.seam(270)],under=[6,7])
+    p=a.pants('straight',sl,hem=.238,flare=.006,decos=[a.field([(58,1.05),(122,1.05),(118,.62),(90,.585),(62,.62)],dk,edge=(6,nv)),cord,a.field([(-125,.46),(305,.46),(305,.20),(-125,.20)],nv),a.pleats(30,.455,.25,(20,24,32)),a.seam(270)])

@@ -20,20 +20,20 @@ def fabric(g,raw_):
     bx=BF.bntx(raw_);new={b'BC':g.sheet[0],b'NM':g.sheet[1],b'MU':g.sheet[2]}
     for t in bx['texs']:
         if t.name[:-2]!=g.m.encode()+b'_':continue   # CD_024_A_BC and the like belong to a material of their own
-        ch=t.name[-2:];bc7=t.fmt>>8==0x20;old=[] if bc7 else [B.level_blocks(t,l).copy() for l in range(t.mips)];full=X.rgb(t);N=t.w
+        ch=t.name[-2:];bc7=t.fmt>>8==0x20;old=[] if bc7 else [B.level_blocks(t,l).copy() for l in range(t.mips)];full=X.rgb(t);N=t.w;M=t.h
         if bc7:   # CD_103's are BC7: written as ASTC 8x8 like all the others
             assert struct.unpack_from('<I',t.brti,0x1c)[0]==t.fmt and t.bhlog==4;t.fmt=0x3400|t.fmt&255;struct.pack_into('<I',t.brti,0x1c,t.fmt)
-        assert t.w==t.h and N in(S//2,S,2*S) and t.fmt>>8==0x34,(t.name,t.w,t.h,hex(t.fmt))
-        low=new.get(ch);low=np.zeros_like(full) if low is None else cv2.resize(low,(N,N),interpolation=cv2.INTER_AREA if N<S else cv2.INTER_CUBIC) if N!=S else low
-        full_mips=int(np.log2(N))+2;im=np.vstack([full,low]);t.w,t.h=N,2*N;t.brti.extend(bytes(8*(full_mips-t.mips)));t.mips=full_mips;t.rel=[];size=0
+        assert M in(N,2*N) and N in(S//2,S,2*S) and t.fmt>>8==0x34,(t.name,t.w,t.h,hex(t.fmt))
+        low=new.get(ch);low=np.zeros_like(full) if low is None else cv2.resize(low,(N,M),interpolation=cv2.INTER_AREA if N<S else cv2.INTER_CUBIC) if (N,M)!=(S,S) else low   # CD_x06, CD_x07: 2048 x 4096 of their own
+        full_mips=int(np.log2(M))+2;im=np.vstack([full,low]);t.w,t.h=N,2*M;t.brti.extend(bytes(8*(full_mips-t.mips)));t.mips=full_mips;t.rel=[];size=0
         for l in range(t.mips):
             _,_,w,h,bh=B.level_geom(t,l);t.rel.append(size);size+=((w+3)//4)*((h+8*bh-1)//(8*bh))*512*bh
         t.size=size;t.data=bytes(size);struct.pack_into('<H',t.brti,0x16,t.mips);struct.pack_into('<II',t.brti,0x24,t.w,t.h);put(t.brti,0x50,size)
         for l in range(t.mips):
             w,h,W,H,_=B.level_geom(t,l)
             if l:im=half2(im)
-            n=N>>l
-            if n>=8 and l<len(old):b=np.concatenate([old[l],encode(np.ascontiguousarray(im[n:]),t.fmt&255==6)])
+            n=M>>l
+            if n>=8 and l<len(old):b=np.concatenate([old[l],encode(np.pad(im[n:],((0,0),(0,8*W-w),(0,0)),mode='edge'),t.fmt&255==6)])
             else:b=encode(np.pad(im,((0,8*H-h),(0,8*W-w),(0,0)),mode='edge'),t.fmt&255==6)
             t.data=B.put_level_blocks(t.data,t,l,b)
     old=sys.modules.get('resdic')

@@ -5,6 +5,5 @@ def build(g):
     slate=g.fabric(200,900,340,1000,size=80);hide=g.fabric(1090,220,1220,400,size=80);red=g.fabric(1320,760,1480,920,size=80);gold=g.fabric(1010,1480,1130,1500,size=18).dyed((214,166,112));lite=slate.dyed(k=1.35)
     p=a.pants('baggy',slate,hem=.445,under=[7,8],decos=[a.lace(90,.86,.62,16,hide.dyed(k=1.5),hide,red,n=5,mm=7),a.seam(270),a.ring(.60,5,lite),a.ring(.585,2,lite),a.pleats(24,.58,.515,(20,26,32))])
     a.tube('strap',hide,.535,.487,[a.ring(.529,2,hide.dyed(k=1.6)),a.ring(.493,2,hide.dyed(k=1.6)),a.studs([(x,.511) for x in range(-75,270,30)],4.,gold)],out=.012);
-    a.strap(.755,.036,hide,[a.ring(.768,2,hide.dyed(k=1.6)),a.ring(.742,2,hide.dyed(k=1.6)),a.studs([(90,.755)],8,g.fabric(1460,1480,1540,1500,size=18))])
     b=a.shoes('soft',hide.dyed(k=1.15),top=.165);g.inside(b,D,[7,8,33,34],gap=.002);g.bare(.11,.50)
     a.sash([18],.80,False)

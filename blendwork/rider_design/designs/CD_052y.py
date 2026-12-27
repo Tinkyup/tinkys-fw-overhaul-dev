@@ -2,5 +2,5 @@
 from atelier import *
 def build(g):
     a=A(g);D=g.shape;a.ready({D:[0,1,12]});a.coat(1,.80,slim=.40);a.coat(0,.81,slim=.42);a.coat(12,.80,slim=.8)
-    cr=g.fabric(1480,1640,1720,1900,size=120);scr=a.lines(44,1660,206,1888,tol=36);ch=g.cut(1045,1950,1538,1996);te=g.fabric(1150,1180,1450,1280,size=80);gold=g.fabric(330,1130,760,1190,size=60)
+    cr=g.fabric(1480,1640,1720,1900,size=120);scr=a.lines(56,1664,196,1888,tol=36);ch=g.cut(1045,1950,1538,1996);te=g.fabric(1150,1180,1450,1280,size=80);gold=g.fabric(330,1130,760,1190,size=60)
     p=a.pants('tight',cr,hem=.24,decos=[a.emblem(scr,90,.655,.20,r=.080),a.frieze(ch,.345,.293,n=1,r=.060),a.ring(.265,12,te),a.ring(.280,3,gold),a.ring(.250,3,gold),a.seam(270,ink=(150,140,124))],most=.012)

@@ -3,6 +3,6 @@ from atelier import *
 def build(g):
     a=A(g);D=g.shape;P=g.e.sh[D]['P'];pc=a.pc();fr=[i for i in range(pc.max()+1) if P[pc==i][:,1].max()<.30 and np.hypot(P[pc==i][:,0],P[pc==i][:,2]).mean()>.175];a.ready({D:[0,4,9]+fr});a.drop(fr);g.crop(D,[0],.985);a.coat(4,.76,slim=.8);a.coat(9,.80,slim=.6)
     cr=g.fabric(1340,1150,1660,1500,size=120);navy=g.fabric(1660,120,1780,560,size=80);gold=g.fabric(60,1010,150,1080,size=40);lil=g.fabric(1960,900,2010,1600,size=40)
-    hem=a.turn(g.cut(1722,1025,1910,1495,key=(232,212,192),tol=20,soft=20))
-    p=a.pants('tight',cr,hem=.40,decos=[a.frieze(hem,.665,.535,n=1,r=.075),a.ring(.528,4,gold),a.seam(270,ink=(150,130,110))],most=.012,under=[16,17])
+    hem=a.turn(g.cut(1722,1025,1910,1495,key=(232,212,192),tol=36,soft=20))
+    p=a.pants('tight',cr,hem=.375,close=.41,decos=[a.frieze(hem,.665,.535,n=1,r=.075),a.ring(.528,4,gold),a.seam(270,ink=(150,130,110))],most=.012,under=[16,17])
     a.hip('panel','square',90,cr,.080,1.0,.79,w1=.098,lift=.014,lines=[(0,2,navy)],stamps=[(hem,.832,.075,None)])
