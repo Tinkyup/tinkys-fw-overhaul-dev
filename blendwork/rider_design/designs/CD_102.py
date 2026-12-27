@@ -1,7 +1,7 @@
 """CD_102: dark trousers and boots with the gold cords and rings of the robe; the robe and its teal panels end over the thighs"""
 from atelier import *
 def build(g):
-    a=A(g);g.late=[];D=g.shape
+    a=A(g);g.late=[];D=g.shape;a.drop([7])   # the ornament of the front hem folded up into a bag on the lap
     dk=g.fabric(560,1300,760,1700,size=130);teal=g.fabric(700,800,760,860,size=60);gold=g.fabric(480,400,760,460,size=60);lea=g.fabric(150,1050,300,1200,size=80)
     def cord(c):
         for s in(1,-1):

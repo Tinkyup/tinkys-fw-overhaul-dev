@@ -15,7 +15,7 @@ CAPES={'CD_'+k:[dict(chains=c,**o) for c,o in v] for k,v in {
 # skirts at riding length: {outfit: what is added to or left out of the pieces found by themselves (ridingcape.skirtpieces), other heights}
 SK=dict(skirt=True,slide=.05,lap=.9,cone=.5,H=.70,T=.94,spread=.25,keep=(.14,.8),front=.07,back=.09);d=lambda *i,s='Dress':[(s,k) for k in i]
 SKIRTS={'031':dict(add=d(1)),'031y':dict(add=d(1),front=.14,open=(.9,1.7)),'100':dict(add=d(1)),'107':{},'113':dict(back=.18),'025':{},'025y':{},'002':dict(add=d(0)),'002x':dict(add=[('Dress',0),('Dress',6)]),'024':dict(front=.14,open=(.7,1.4)),'024y':dict(back=.17),'145':dict(add=d(0)),'010':dict(back=.12),'010x':{},'091':{},'091y':{},
- '049':dict(add=d(0)),'050':{},'050y':dict(H=.74,front=.12,open=(.9,1.7),cone=.40,slim=.85),'052':dict(add=d(2)),'052y':{},'007':dict(add=d(0,s='Keep'),cut=[('Keep',0,.42)],H=.80,front=.11,open=(.9,1.7)),'x07':{},'033':{},'033y':{},'023y':dict(add=d(0,s='Keep')),'048y':dict(slim=.72,cone=.35),'090y':dict(cone=.35),'037':dict(add=d(0),back=.05),'093':{},'044':{},'044y':{},'097y':{},'102':dict(add=d(0),H=.70,T=1.12,cone=.25,front=.10,open=(.6,1.3)),
+ '049':dict(add=d(0)),'050':{},'050y':dict(H=.74,front=.12,open=(.9,1.7),cone=.40,slim=.85),'052':dict(add=d(2)),'052y':{},'007':dict(add=d(0,s='Keep'),cut=[('Keep',0,.42)],H=.80,front=.11,open=(.9,1.7)),'x07':{},'033':{},'033y':{},'023y':dict(add=d(0,s='Keep')),'048y':dict(slim=.72,cone=.35),'090y':dict(cone=.35),'037':dict(add=d(0),back=.05),'093':{},'044':{},'044y':{},'097y':{},'102':dict(add=d(0),H=.72,T=1.25,cone=.25,slide=0,front=.05,back=.16,open=(.6,1.3),cut=[('Dress',3,.80)]),
  '012':dict(add=d(0),H=.80,front=.08,open=(.9,1.7)),'103':dict(add=d(0,2,5,6),back=.12),'104':{},'113w':dict(back=.18),'142':{},'309b':{},'125':dict(add=d(0)),'022y':dict(add=d(0)),'008':dict(add=d(1,2,3,4,9,10,11,12,13,14,15,16,17,32,33,34,35,36,37,38,39,40),fan=((0,1.0,-.10),(.62,.40,.62)))}
 for k,v in SKIRTS.items():CAPES.setdefault('CD_'+k,[]).append({**SK,**v})
 # men: their hip is 9 cm higher; robes and coat tails end at the middle of the thigh, over the trousers the designs give them
@@ -32,3 +32,7 @@ for k,v in PLAIN.items():CAPES['CD_'+k][0].update(plain=.85,T=v)
 # over the raised back of a saddle the middle of a cape's hem is higher: there the game pushed the lowest joints up and folded the cape (CD_018y, CD_112)
 ARCH={k:.12 for k in '112 020y 003 095 109 115 120 028y 143 138 348a 124 017y 029y 040 114 163 144 133 022x 034y 038y 002x 025y 052y 004 x04 126'.split()}|{'018y':.05,'003':.17}
 for k,v in ARCH.items():CAPES['CD_'+k][0].update(back=v,vent=(.35,.85))
+# compared side by side in the saddle: on these the surplus cloth of the skirt stays gathered below the belt; cut off there, layers and borders of theirs came apart
+for k in '005x 006 020 023y 037 042y 047 048y 050 051y 052 052y 101 103 109 113 113w 115 131 145 309b x04'.split():CAPES['CD_'+k][-1].update(gather=True)
+# and here the raised back of the saddle stood through the skirt
+for k,v in {'042':.20,'049':.20,'091':.115,'086':.15,'108':.17,'031y':.14,'131':.14,'135':.14}.items():CAPES['CD_'+k][-1].update(back=v)

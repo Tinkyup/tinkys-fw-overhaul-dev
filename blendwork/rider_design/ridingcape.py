@@ -161,7 +161,7 @@ def short(m,src=None,out=None,spec=None):
             def go_(X):o=X-c_;w=np.clip((np.linalg.norm(o,axis=1)-.12)/.15,0,1)[:,None];return c_+o*(1-(1-k_)*w*w*(3-2*w))
         if go_ is None:continue
         fit=slope(A,go_(pre(A)),s.get('T',1.15),cone) if cone else lambda X:X
-        if s.get('slide') and s.get('skirt'):   # how far each piece goes up; where the cloth is cut off below the belt it lies as close as there
+        if s.get('slide') and s.get('skirt') and not s.get('gather') and not s.get('fan'):   # how far each piece goes up; where the cloth is cut off below the belt it lies as close as there
             from rideredit import Edit
             pieces=Edit(m,src);sh.sort(key=lambda x:'hadow' in x[0]);LS={};C_=[]
             for n,P,I,w in sh:
@@ -183,7 +183,7 @@ def short(m,src=None,out=None,spec=None):
             k=np.clip(share[n]*s.get('hold',1.6),0,1)[:,None];v=np.flatnonzero((k[:,0]>0)&(P[:,1]<(9. if s.get('fan') else s.get('T',1.15)+.02)))
             if not len(v):continue
             p=P[v]
-            if s.get('slide') and s.get('skirt'):
+            if s.get('slide') and s.get('skirt') and not s.get('gather') and not s.get('fan'):
                 if 'hadow' in n:   # the shadow follows the cloth
                     a_=np.concatenate([orig[x] for x in new if 'hadow' not in x]);b_=np.concatenate([new[x] for x in new if 'hadow' not in x]);from scipy.spatial import cKDTree;new[n][v]+=((b_-a_)[cKDTree(a_).query(p)[1]]+p-new[n][v])*k[v];continue
                 go=lambda X,L=LS[n]:fc(go_(pre(X),L))
