@@ -1,7 +1,7 @@
 """CD_135: trousers of his purple cloth with a second row of his leather tongues hung from a maroon band round the thigh, and leather knees with curved seams over his own shin armour; the long skirt and the sash end over the thighs"""
 from atelier import *
 def build(g):
-    a=A(g);a.lie=dict(H=.87,also=[4],front=[26]);D=g.shape;s=[37,38,39,40,41];a.ready({D:[0,4,9]+s});a.drop([9]);a.coat(0,.80,slim=.42);g.crop(D,s,.82)
+    a=A(g);g.late=[];D=g.shape;s=[37,38,39,40,41];a.ready({D:[0,4,9]+s});a.drop([9]);g.crop(D,s,.82)
     pu=g.fabric(1350,1760,1590,1960,size=110);lea=g.fabric(680,1200,770,1340,size=80);ma=g.fabric(610,60,690,460,size=60);gold=g.fabric(240,320,390,370,size=40);ink=(24,18,16)
     def tongues(c):
         n=9

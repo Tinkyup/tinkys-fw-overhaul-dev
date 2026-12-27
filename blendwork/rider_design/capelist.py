@@ -13,3 +13,11 @@ SKIRTS={'031':dict(add=d(1)),'031y':dict(add=d(1),front=.14,open=(.9,1.7)),'100'
  '049':dict(add=d(0)),'050':{},'050y':dict(H=.74,front=.12,open=(.9,1.7),cone=.62),'052':dict(add=d(2)),'052y':{},'007':dict(add=d(0,s='Keep'),H=.80,front=.11,open=(.9,1.7)),'x07':{},'033':{},'033y':{},'023y':dict(add=d(0,s='Keep')),'048y':{},'090y':{},'037':dict(add=d(0)),'093':{},'044':{},'044y':{},'097y':{},'102':dict(H=.78,front=.10),
  '012':dict(add=d(0),H=.80,front=.08,open=(.9,1.7)),'103':dict(add=d(0,2,5,6)),'104':{},'113w':{},'142':{},'309b':{}}
 for k,v in SKIRTS.items():CAPES.setdefault('CD_'+k,[]).append({**SK,**v})
+# men: their hip is 9 cm higher; robes and coat tails end at the middle of the thigh, over the trousers the designs give them
+SM={**SK,'H':.79,'T':1.03,'front':.08}
+MEN={'005x':dict(add=d(9,10,13)), '005':dict(add=d(3)), '006':dict(add=d(0)), '020y':dict(), '020':dict(add=d(11)),
+ '032':dict(add=d(0,2,3)), '030':dict(add=d(19,23)), '042':dict(add=d(4)), '047':dict(add=d(2,3,9)), '047y':dict(add=d(1)), '051y':dict(add=d(0,1)),
+ '053y':dict(add=d(0,27)), '086':dict(add=d(2)), '087':dict(add=d(0,1)), '095':dict(add=d(0,16,17)), '101':dict(add=d(2,3,20,25,30)), '106x':dict(add=d(0,1,2)),
+ '109':dict(add=d(3,4)), '108':dict(add=d(0)), '115':dict(add=d(0,3)), '119':dict(add=d(0)), '120':dict(add=d(1)), '129':dict(add=d(0,12)),
+ '126':dict(add=d(0,3)), '131':dict(add=d(0,1)), '135':dict(add=d(0)), '141':dict(add=d(0)), 'x06':dict(add=d(1)+d(0,s='Keep')), 'x04':dict(skip=d(0),add=d(2),H=.86,cone=.3)}
+for k,v in MEN.items():CAPES.setdefault('CD_'+k,[]).append({**SM,**v})

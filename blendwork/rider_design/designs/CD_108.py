@@ -1,7 +1,7 @@
 """CD_108: cream trousers with the violet border and the gold cords and rings of his cape at the knee, in his own strapped boots; the skirt ends over the thighs under the fur"""
 from atelier import *
 def build(g):
-    a=A(g);a.lie=dict(front=[4]);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();s=[i for i in range(pc.max()+1) if (pc==i).any() and .59<P[pc==i][:,1].min() and P[pc==i][:,1].max()<.66];a.ready({D:[0,1]+s});a.drop([1]+s);a.coat(0,.80,slim=.5,cut=False)
+    a=A(g);g.late=[];D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();s=[i for i in range(pc.max()+1) if (pc==i).any() and .59<P[pc==i][:,1].min() and P[pc==i][:,1].max()<.66];a.ready({D:[0,1]+s});a.drop([1]+s);
     cr=g.fabric(760,1640,900,1900,size=120);vi=g.fabric(1380,1500,1600,1900,size=110);cord=g.cut(1700,1925,2020,2015,key=(62,52,74),tol=44,soft=20);gold=g.fabric(900,1280,1000,1330,size=40)
     def loops(c):
         n=5

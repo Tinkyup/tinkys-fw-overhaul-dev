@@ -152,7 +152,8 @@ class Garment:
         """pieces (capes, sleeves, what hangs from the back) as they are in the rider version made before, which is clear of the saddles there: same vertices, new places and joints. PREV: its folder"""
         global _prev
         if s.m not in _prev:_prev[s.m]=Edit(s.m,PREV+'/%s.zst'%s.m)
-        e=s.e;q,o=e.sh[shape],_prev[s.m].sh[shape];assert len(q['P'])==len(o['P0']);v=np.flatnonzero(np.isin(e.pieces(shape),ids));q['P'][v]=o['P0'][v];q['W'][v]=o['W'][v];q['I'][v]=o['I'][v];q['done'][v]=True;used=np.zeros(len(q['P']),bool)
+        e=s.e;q,o=e.sh[shape],_prev[s.m].sh[shape];assert len(q['P'])==len(o['P0']);pc=e.pieces(shape);far=np.abs(q['P0']-edit(s.m).sh[shape]['P0']).max(1)>1e-3;ids=[i for i in np.ravel(ids) if far[pc==i].mean()<.05]   # not what ridingcape.py has shortened
+        v=np.flatnonzero(np.isin(e.pieces(shape),ids));q['P'][v]=o['P0'][v];q['W'][v]=o['W'][v];q['I'][v]=o['I'][v];q['done'][v]=True;used=np.zeros(len(q['P']),bool)
         f=o['F'];used[f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]]=True;n=e.S[shape][2][1][2] if len(e.S[shape][2])>1 else len(used);e.cover(shape,v[(v<n)&~used[v]]);s._bg=None
     def cape(s,shape,i,H,**k):
         """a cape ends at the height H, whole, with its hem and border (capeshort.py)"""

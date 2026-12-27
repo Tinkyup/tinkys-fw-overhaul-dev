@@ -55,4 +55,4 @@ def build(g):
         for k in(.35,.62):c.groove(c.line([(-.040*(1-k)-.004,.500),(0,.500-.115*(1-k)),(.040*(1-k)+.004,.500)],1.1),.6,gink)
     q=g.panel('tongue',Polygon([(-.050,.512),(.050,.512),(.044,.468),(.020,.408),(0,.372),(-.020,.408),(-.044,.468)]),dton,at=2,lift=.0085,thick=.004,dome=.003,flare=lambda x,y:-.0085*np.clip((y-.440)/.030,0,1),fabric=gold,bone={'Jnt_S_Leg2':1.});q.c0=(128,235,0,255)
     # his greaves become boots: a foot of the same gold plates below them, its seams as on the greaves (the shape of a plated foot of the game's own, CD_047y)
-    a=A(g);q=a.shoes('plate',gold,move=lambda P:np.c_[P[:,0],np.minimum(P[:,1],.158+.25*(P[:,1]-.158)),P[:,2]]);g.inside(q,D,[6,7],gap=.003,wide=0)
+    a=A(g);g.late=[];q=a.shoes('plate',gold,move=lambda P:np.c_[P[:,0],np.minimum(P[:,1],.158+.25*(P[:,1]-.158)),P[:,2]]);g.inside(q,D,[6,7],gap=.003,wide=0)

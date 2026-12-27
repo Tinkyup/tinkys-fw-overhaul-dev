@@ -1,7 +1,7 @@
 """CD_004: riding trousers of his red kilt cloth with its maroon acanthus growing up from the hem, studded leather boots in the green of his belt under the key-pattern anklets, his sun medal on the knees"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;a.ready({D:[0,1,6,7]});a.coat(0,.82,top=1.25,slim=1.,follow=0,cut=False);a.drop([1])
+    a=A(g);g.late=[];D=g.shape;a.ready({D:[0,1,6,7]});a.drop([1])
     red=g.fabric(250,1480,600,1640,size=130);wine=g.fabric(700,1250,760,1290,size=40).dyed((138,32,56));olive=g.fabric(1230,520,1500,660,size=110);gold=g.fabric(980,810,1040,830,size=18).dyed((226,200,92))
     vine=g.cut(300,1690,520,2010,key=(160,76,60),tol=34,soft=22);sun=g.cut(812,1266,1086,1541);pal=a.pick(555,810,975,1085);dia=g.cut(1660,540,1702,700)
     p=a.pants('baggy',red,hem=.44,decos=[a.motif(vine,3,.62,.36,r=.10),a.ring(.45,30,wine),a.seam(94)])
