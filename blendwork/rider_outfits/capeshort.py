@@ -8,7 +8,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 G=np.array([(a,b,5-a-b) for a in range(6) for b in range(6-a)])/5
 N=72
-def short(e,n,i,H,top=1.36,hem=.12,keep=.70,shape=.25,free=None,drop=0.,flat=1.):
+def short(e,n,i,H,top=1.36,hem=.12,keep=.70,shape=.25,free=None,drop=0.,flat=1.,cut=False):
     """piece i of shape n ends at the height H; hem: so much of it above the edge is pressed least (to keep); shape: how much of the hem's own line stays; free: share of each vertex that is a sleeve; drop: so much lower at the sides, beside the saddle, and closer to the body there: inside the sleeves; flat: what is left of the depth of the folds, which else stand up in crumples where the cloth is pressed together"""
     q=e.sh[n];P=q['P0'];pc=e.pieces(n);v=np.flatnonzero(pc==i);f=e.faces(n,0);f=f[pc[f[:,0]]==i]
     if not len(f):return
@@ -25,7 +25,9 @@ def short(e,n,i,H,top=1.36,hem=.12,keep=.70,shape=.25,free=None,drop=0.,flat=1.)
         z=np.flatnonzero(np.isfinite(R[k]));R[k]=np.interp(np.arange(ny),z,R[k,z]) if len(z) else .2
     def at(t,y):
         a=(t+np.pi)/(2*np.pi)*N-.5;j=np.floor(a).astype(int);u=a-j;w=np.clip(yb(y)-.5,0,ny-1.001);k=w.astype(int);h=w-k;return ((R[j%N,k]*(1-h)+R[j%N,k+1]*h)*(1-u)+(R[(j+1)%N,k]*(1-h)+R[(j+1)%N,k+1]*h)*u)
-    p=P[v];t=th(p);a=(t+np.pi)/(2*np.pi)*N-.5;j=np.floor(a).astype(int);u=a-j;l=lo[j%N]*(1-u)+lo[(j+1)%N]*u;h=end[j%N]*(1-u)+end[(j+1)%N]*u;m=np.minimum(hem,(T-l)*(.6 if rk else .3));d=np.minimum(m*keep,(T-h)*(.7 if rk else .45));y=p[:,1];y1=np.where(y<l+m,h+(y-l)/np.maximum(m,1e-6)*d,h+d+(y-l-m)/np.maximum(T-l-m,1e-6)*(T-h-d))
+    p=P[v];t=th(p);a=(t+np.pi)/(2*np.pi)*N-.5;j=np.floor(a).astype(int);u=a-j;l=lo[j%N]*(1-u)+lo[(j+1)%N]*u;h=end[j%N]*(1-u)+end[(j+1)%N]*u;m=np.minimum(hem,(T-l)*(.6 if rk else .3));d=np.minimum(m*keep,(T-h)*(.7 if rk else .45));y=p[:,1]
+    if cut:m=d=np.maximum(T-h-.004,.01)   # nothing is pressed: the lower part moves up whole, what lay above it is gone behind the belt
+    y1=np.where(y<l+m,h+(y-l)/np.maximum(m,1e-6)*d,h+d+(y-l-m)/np.maximum(T-l-m,1e-6)*(T-h-d))
     y1=np.where((y<T)&(l<h-.005),y1,y);y1=y1 if rk else np.maximum(y1,HB[j%N]-.004)
     if free is not None:y1=y+(y1-y)*(1-free[v])
     k=y1-y>1e-4;w=v[k];p,t,y,y1=p[k],t[k],y[k],y1[k];r0=np.hypot(p[:,0],p[:,2]);yy=np.maximum(y,(l+m)[k]) if rk else y;a0,a1=at(t,yy),at(t,np.maximum(y1,(h+d)[k]) if rk else y1);rr=r0*np.clip(a1/np.maximum(a0,1e-3),.5,1.2) if flat>=1 else a1+(r0-a0)*(1-(1-flat)*np.clip((T-y1)/.12,0,1)*np.clip((y1-y)/.10,0,1));rr*=1-(.20*np.clip((2.75-np.abs(t))/.45,0,1)*np.clip((T-y1)/.25,0,1) if drop else 0.);X=np.c_[np.sin(t)*rr,y1,np.cos(t)*rr];q['P'][w]=X

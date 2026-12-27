@@ -67,10 +67,13 @@ class A:
         return np.maximum(G,np.maximum(np.roll(G,1,1),np.roll(G,-1,1)))
     def coat(s,i,H,slim=.55,sh=None,follow=1.06,snug=0,over=None,cone=None,**k):
         """cone: from the height top down it widens evenly, by so many metres a metre at most (a coat without a waist seam). over: up to this height it gives way under what lies on it (else up to top). top: what lies above it stays where it is (below the belt, or the cloth would slide up through it). snug: from this height down close all over, not more and more towards the hem. The skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
-        import capeshort;sh=sh or s.D;e=s.e;k.setdefault('top',(.95 if s.F else 1.0) if sh==s.D else 1.36);q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff|__S[lr]_',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
+        import capeshort;sh=sh or s.D;e=s.e;k.setdefault('top',(.95 if s.F else 1.0) if sh==s.D else 1.36);k.setdefault('cut',sh==s.D);q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) or bool(re.search('__S[lr]_',b)) and abs(e.X.get(b,(0,))[0])>.25 and e.X[b][1]>.85 for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
         s.tops={**getattr(s,'tops',{}),(sh,i):over or k['top']};s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
         s.fall(sh,i,v,H,k['top'],cone=cone)
         w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
+    def rehang(s,ids,sh=None,y=1.06):
+        """a tunic that keeps its length but hangs on the bones of what was longer is drawn out to twice its length over a bent thigh: below the height y it follows body and legs"""
+        sh=sh or s.D;P=s.e.sh[sh]['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y));s.g.hang(sh,v,s.g.weights(P[v]));s.e.sh[sh]['done'][v]=True;s.coats=getattr(s,'coats',[])+[(sh,i) for i in ids]
     def still(s,sh):return getattr(s,'fixed',{}).get(sh,np.zeros(len(s.e.sh[sh]['P']),bool))
     def fast(s,i,boxes,sh=None,out=.004):
         """plates that belong to the piece i of a skirt (known by their islands on the sheet, each wholly inside one of the boxes u0,v0,u1,v1) keep their place and shape while the cloth under them gets shorter"""
@@ -79,6 +82,17 @@ class A:
         ok=np.zeros(nu,bool)
         for b in boxes:ok|=(lo>=b[:2]).all(1)&(hi<=b[2:]).all(1)
         v=np.flatnonzero(ok[ix]&(s.pc(sh)==i));P=q['P0'][v].copy();r=np.hypot(P[:,0],P[:,2]);P[:,[0,2]]*=(1+out/np.maximum(r,.02))[:,None];q['P'][v]=P;q['done'][v]=True;s.fixed=getattr(s,'fixed',{});m=s.fixed.setdefault(sh,np.zeros(n,bool));m[v]=True;s.g._bg=None;return v
+    def behind(s,i,v,y,sh=None,gap=.005):
+        """the cloth of the piece i goes under the plates v (from fast()) that sit on it, above the height y"""
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];m=s.pc(sh)==i;m[v]=False;w=np.flatnonzero(m&(P[:,1]>y-.05)&(P[:,1]<1.02));f=s.e.faces(sh,0);f=f[np.isin(f[:,0],v)];u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];X=np.einsum('ij,fjk->fik',np.c_[u,1-u.sum(1)],P[f]).reshape(-1,3)
+        A=lambda p:np.c_[np.arctan2(p[:,0],p[:,2])*.16,p[:,1]];T=cKDTree(A(X));d,j=T.query(A(P[w]),k=12);R=np.hypot(X[j][...,0],X[j][...,2]).min(1);k=np.clip((.045-d[:,0])/.03,0,1)*np.clip((P[w,1]-y+.05)/.05,0,1);r=np.hypot(P[w,0],P[w,2]);t=1+(np.minimum((R-gap)/np.maximum(r,1e-6),1)-1)*k;P[w,0]*=t;P[w,2]*=t
+        h=np.clip(k*1.6,0,1);m=h>.02;W={b:x[m]*(1-h[m]) for b,x in s.g.weights(P[w]).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+h[m];s.g.hang(sh,w[m],W);q['done'][w]=True;s.g._bg=None   # and moves with them, or it comes through when the thighs rise
+    def stiff(s,v,sh=None):
+        """these vertices move with the hip alone"""
+        s.g.hang(sh or s.D,v,{'Jnt_C_Hip':np.ones(len(v))})
+    def part_front(s,i,keep,x,y,sh=None):
+        """the short skirt of the piece i opens in front of the saddle between the lines -x and x, below the height y; keep: the plates on it stay"""
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];k=(s.pc(sh)==i)&(P[:,1]<y)&(P[:,2]>0)&(np.abs(P[:,0])<x);k[keep]=False;c=k&(np.abs(P[:,0])<x*.72);q['drop'][c]=9;v=np.flatnonzero(k&~c&(q['drop']!=9));P[v,0]=np.where(P[v,0]<0,-x,x);q['done'][v]=True;s.g._bg=None
     def above(s,ids,sh=None,gap=.004,over=None,low=.40):
         """the pieces ids (a tassel, a sash's end) lie over everything they reach across, softly lifted; over: only over these pieces"""
         from scipy import ndimage as nd
@@ -313,7 +327,7 @@ class A:
         close,on=close if isinstance(close,tuple) else (close,.0015)
         if close:E=lambda y,a,o:np.where(y<close+.03,on+(np.asarray(E0(y,a,o))-on)*np.clip((y-close)/.03,0,1),E0(y,a,o))
         if flare:E=lambda y,a,o:E0(y,a,o)+flare*np.clip((hem+.07-y)/.05,0,1)
-        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E);s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
+        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E,calm=dict(tight=3).get(style,14));s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
         s.layers();s.briefs()
         if under:g.inside(q,s.D,list(under),gap=.003)
         for sh,i in getattr(s,'coats',[]):g.inside(q,sh,[i],gap=.010,wide=2)
@@ -417,7 +431,7 @@ class A:
         return d
     # footwear
     @staticmethod
-    def dye(base,trims=(),k=1.,ref=None):
+    def dye(base,trims=(),k=1.,ref=None,nm=1):
         """colours of the outfit on a borrowed picture: base for all, trims [((r,g,b) there, tolerance, fabric)]; light and dark stay as painted"""
         def d(R,cm):
             a=R[0][:,:,:3].astype(np.float32);l=lum(a);M=[(base,np.ones(l.shape))]
@@ -427,15 +441,16 @@ class A:
                 w=m>.5
                 for _,m2 in M[i+1:]:w&=m2<.5
                 r=ref if ref and i==0 else np.percentile(l[w],60) if w.any() else 128;c=np.clip(f.col[None,None]*np.clip(l/max(r,1),.12,1.35)[:,:,None]*k,0,255);o=o*(1-m[:,:,None])+c*m[:,:,None];mu=mu*(1-m[:,:,None])+np.array(f.mu,np.float32)*m[:,:,None]
-            q=R[0].copy();q[:,:,:3]=o.clip(0,255);return [q,R[1],mu.clip(0,255).astype(np.uint8)]
+            q=R[0].copy();q[:,:,:3]=o.clip(0,255);n=R[1] if nm==1 else (127+(R[1].astype(np.float32)-127)*nm).clip(0,255).astype(np.uint8);return [q,n,mu.clip(0,255).astype(np.uint8)]
         return d
     BOOT={'tall':('CD_106',[1,2],.44),'soft':('CD_108',[8,9],.21),'ankle':('CD_051',[5,6],.16),'corded':('CD_051',[5,6,28,29,37,38,40,41],.16),'plate':('CD_047y',[15,16],.17),'low':('CD_032',[6,7],.12),'work':('CD_131',[2,3,6,7,8,9],.23),
         'Ftall':('CD_041',[11,12],.45),'Fsoft':('CD_049y',[5,6],.35),'Flow':('CD_091',[6,7],.26),'Fcuff':('CD_145',[4,5,15,16],.28),'Fcourt':('CD_002x',[7,8,9,10],.48),'Fband':('CD_309b',[3,4,7,8,11,12],.19)}
-    def boots(s,base,top=.42,decos=(),trims=(),foot='soft',out=.009,k=1.,cuff=None,shaft=None):
-        """a tall boot: a foot of the game's own and a shaft; cuff=(fabric, height, decos): turned over at the top; shaft: its cloth, if not the foot's"""
+    def boots(s,base,top=.42,decos=(),trims=(),foot='soft',out=.009,k=1.,cuff=None,shaft=None,strap=None):
+        """a tall boot: a foot of the game's own and a shaft; cuff=(fabric, height, decos): turned over at the top; shaft: its cloth, if not the foot's; strap: fabric of the strap over the seam at the ankle (of itself the cuff's)"""
         h=s.BOOT[foot][2];lo=max(h-.06,.10) if not s.F else max(h-.07,.13);q=s.shoes(foot,base,trims,k,top=lo+.022 if h>.2 else None);s.g.bare(-.2,top-.012);over=h>.2
         t=s.tube('shaft',shaft or base,top,lo,decos,out=lambda y,a,o:np.where(y<h+.01,.0095 if over else .004,out*np.clip(.45+(y-h)/.05,.45,1) if not over else out),over=False);s.g.inside(q,t,gap=.0025) if over else s.g.inside(t,q,gap=.0025);r=[q,t]
         if cuff:f,hc,dc=cuff;c=s.tube('cuff',f,top+.004,top-hc,dc,out=out+.005,over=False);r.append(c)
+        if over and strap is not False:f=strap or (cuff[0] if cuff else base.dyed(k=.75));r.append(s.tube('strap',f,lo+.018,lo-.012,[s.ring(lo+.0145,1.6,f.dyed(k=.55)),s.ring(lo-.0085,1.6,f.dyed(k=.55))],out=lambda y,a,o:.0135+.0015*np.sin(np.clip((y-lo+.012)/.03,0,1)*np.pi),over=False,res=(900,60)))
         if getattr(s,'p',None) is not None:
             for x in r[1:]:s.g.inside(s.p,x,gap=.003)
         return r
@@ -443,4 +458,4 @@ class A:
         """boots of the game's own, repainted in the outfit's leather, for who goes barefoot. top: they end at this height"""
         donor,ids,h=s.BOOT[kind];h=min(h,top or 9);top=top or (h if kind=='soft' else None)
         if top:kw['move']=lambda P:np.c_[P[:,0],np.where(P[:,1]>top,top+.03*(P[:,1]-top),P[:,1]),P[:,2]]
-        s.g.bare(-.2,h-.03);q=s.g.borrow(donor,ids,s.dye(base,trims,k),**{'shape':DSH(donor),'name':'shoe',**kw});q.top=h;return s.tone(q)
+        s.g.bare(-.2,h-.03);q=s.g.borrow(donor,ids,s.dye(base,trims,k,nm=.4 if kind=='Flow' else 1),**{'shape':DSH(donor),'name':'shoe',**kw});q.top=h;return s.tone(q)

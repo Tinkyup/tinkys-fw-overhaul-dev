@@ -54,7 +54,7 @@ def shapes_with_sheet(g):
     """the shapes that use the outfit's own sheet: all but the bare body and its shade"""
     return [n for n in g.e.sh if n.split('__')[-1] in OWN]
 def write(g,out,level=9):
-    tmp='/tmp/%s.design.%d.zst'%(g.m,os.getpid());g.e.save(tmp);raw_=B.zread(tmp);os.remove(tmp);L=Whole(raw_,next(iter(slots(raw_))).split('_Body')[0].split('_Dress')[0]);d=L.d;S_=slots(raw_);base=Q(raw_,Q(raw_,0xb0)+8);names=list(S_);sheet=shapes_with_sheet(g);stat={}
+    g._firm();tmp='/tmp/%s.design.%d.zst'%(g.m,os.getpid());g.e.save(tmp);raw_=B.zread(tmp);os.remove(tmp);L=Whole(raw_,next(iter(slots(raw_))).split('_Body')[0].split('_Dress')[0]);d=L.d;S_=slots(raw_);base=Q(raw_,Q(raw_,0xb0)+8);names=list(S_);sheet=shapes_with_sheet(g);stat={}
     pal=L.palette;pix={};[pix.setdefault(b,i) for i,b in enumerate(pal)]
     for j,n in enumerate(names):
         A,nv,LV=S_[n];o=sh(d,j);v=Q(d,o+16);assert d[v+77]==1;stride=I32(d,Q(d,v+56));off0=min(x[1] for x in A.values());start=Q_(raw_,v,base);shadow='hadow' in n;tot=0;joints=set();pad(L.vertices,8);p0=len(L.vertices);pos_=A['_p0'];stat[n]=[]

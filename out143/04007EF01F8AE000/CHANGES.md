@@ -16808,3 +16808,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - atelier.py: shortened cloth starts below the belt and stays under belts, plates and pendants (`top`, `beneath`, `above`, `fast`, `fall`); layered skirts keep their order (`layers`); undergarments are dropped under trousers (`briefs`); ornaments are cut along their outline (`shape`, `vivid`). kit.py: hems hang over a sock's top (`outside`).
 - Looked at on renders: thighs, boots and waists of all 82 against the original outfits, faults found there repaired. CD_x04, x06 and x07 come from the tailoring work of another thread; their installed files must be read again before anything is packed.
 - Contact with the 21 mounted classes is being measured, mesh check and critics are still to come. Backup: git; no game file changed.
+
+## Rider outfits: designed riding bottoms, close-up repairs (2026-12-27, in progress, not packed, not installed)
+
+- Every one of the 82 outfits was looked at close up on renders, standing and seated. Repairs that work for all: legs that some originals hang partly on the hip bone no longer come apart at the knee when seated (kit.py `_firm`, run in write.py); the folds behind the knee are smoothed (`_calm`); shortened coats are moved up whole, so hem and ornament keep their natural size (capeshort.py `cut`, on for the main dress); side skirts on sleeve-named bones are shortened too (CD_005x).
+- atelier.py: `rehang` (tunics that were drawn out over the thigh, CD_051y), a strap over the seam of two-part boots, `behind`, `stiff` and `part_front` (CD_050y: the skirt opens under the gold plate instead of coming through it).
+- Recipes changed: 002, 004, 005, 006, 007, 018, 020y, 024, 025, 025y, 030, 031, 031y, 042y, 049, 050y, 051y, 090y, 091, 093, 095, 103, 113, 113w, 115, 119, 126, 135, 141, 309b and the coats of 010x, 049y, 087, 102, 106x, 131. CD_003's shin parts are boots.
+- Looked at on renders only, not in the game. Contact on the 21 mounted classes has to be measured again for all. Backup: git; no game file changed.

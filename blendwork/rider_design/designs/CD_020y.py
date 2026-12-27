@@ -4,6 +4,6 @@ def build(g):
     a=A(g);D=g.shape;K=g.e.named('Keep')[0];a.ready({D:[2,8,11],K:[1]});a.drop([2,8,11]);a.drop([1],K)
     org=g.fabric(1180,960,1330,1120,size=110);yel=g.fabric(360,1000,500,1150,size=90).dyed((206,176,92));sand=g.fabric(1080,1298,1180,1312,size=14).dyed((176,132,104));black=g.fabric(640,1500,740,1700,size=80)
     hem=g.cut(1118,1160,1362,1325)
-    p=a.pants('baggy',org,hem=.42,decos=[a.motif(g.cut(1192,1165,1294,1262,only=((206,180,96),75),soft=20),4,.665,.075,yel.mu,r=.10),a.field([(-120,.545),(300,.545),(300,.40),(-120,.40)],black),a.teeth(8,.585,.545,.525,yel),a.seam(92,ink=(120,52,30))],under=[5,6])
+    p=a.pants('baggy',org,hem=.42,decos=[a.frieze(g.cut(1167,1158,1315,1300),.70,.555,n=4,r=.10),a.field([(-120,.545),(300,.545),(300,.40),(-120,.40)],black),a.ring(.553,3,black),a.seam(92,ink=(120,52,30))],under=[5,6])
     a.tube('cuff',black,.485,.405,[a.ring(.478,3.4,yel),a.ring(.412,3.4,yel)]+[a.studs([(x,.445) for x in range(-90,270,60)],13,yel),a.studs([(x,.445) for x in range(-90,270,60)],9,black),a.studs([(x,.445) for x in range(-90,270,60)],5,yel)],out=.013)
     a.sash([i for i in range(a.pc(K).max()+1) if i!=1],None,True,sh=K)

@@ -128,6 +128,12 @@ class Garment:
     def __init__(s,m,shape='Dress'):
         s.m=m;s.e=Edit(m);s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
         s.J=np.stack([s.e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')])
+    def _firm(s):
+        """legs meant to stay under a long gown hang on the hip by a fifth (CD_113, CD_141), or CD_025y's stockings), which tears them from knee and shoe in the saddle: below the thigh they follow the leg alone. Called when the file is written"""
+        for n,q in s.e.sh.items():
+            b=np.array([str(x) for x in q['bone']]);leg=np.array([any(k in x for k in('Leg','Knee','Foot','Toe')) for x in b]);I,W=q['I'],q['W'];l=np.where(leg[I],W,0).sum(1);h=np.where((b=='Jnt_C_Hip')[I],W,0);k=(q['P0'][:,1]<.80)&(h.sum(1)>.02)&(l+h.sum(1)>.98)&(l>.4)
+            if not k.any():continue
+            t=np.clip((.80-q['P0'][:,1])/.20,0,1)[:,None];w=np.where((b=='Jnt_C_Hip')[I],W*(1-t),W);w/=w.sum(1,keepdims=True);q['W']=np.where(k[:,None],w,W);q['done'][k]=True
     def fabric(s,x0,y0,x1,y1,size=None,**k):
         """a fabric of the outfit; size: the plainest square of that size inside the rectangle (no seam, line or shade in the pattern)"""
         if size:
@@ -246,9 +252,16 @@ class Garment:
             while a in nxt and a not in seen and len(loop)<200:seen.add(a);loop.append(nxt[a][1]);a=nxt[a][0]
             if a==a0 and 3<=len(loop)<=most:new+=[(loop[0],loop[k],loop[k+1]) for k in range(1,len(loop)-1)]
         return np.r_[f,np.array(new,int).reshape(-1,3)],len(new)
-    def trousers(s,donor,piece,top,hem,draw,ease=None,shape='Dress',res=(1100,1500),fabric=None,folds=1.,seam=.42):
+    def _calm(s,P,f,hem,n):
+        """the pinched folds round the knee, which stand out as thorns once the knee is bent, are smoothed without the leg getting thinner (Taubin); the folds stay in the normal picture"""
+        j=np.unique(P.round(5),axis=0,return_inverse=True)[1].ravel();m=j.max()+1;X=np.zeros((m,3));X[j]=P;g=j[f];E=np.concatenate([g[:,[0,1]],g[:,[1,2]],g[:,[2,0]]]);E=np.unique(np.sort(E,1),axis=0);E=E[E[:,0]!=E[:,1]];y=s.J[1][1]
+        u,c=np.unique(np.sort(np.concatenate([g[:,[0,1]],g[:,[1,2]],g[:,[2,0]]]),1),axis=0,return_counts=True);rim=np.zeros(m,bool);rim[u[c==1]]=True;k=np.clip((.17-np.abs(X[:,1]-y+.01))/.06,0,1)*~rim*(np.abs(X[:,0])>.006);k=k[:,None];d=np.maximum(np.bincount(E.ravel(),minlength=m),1)[:,None]
+        for i in range(2*n):
+            S=np.zeros_like(X);np.add.at(S,E[:,0],X[E[:,1]]);np.add.at(S,E[:,1],X[E[:,0]]);X=X+(.5 if i%2==0 else -.51)*k*(S/d-X)
+        return X[j]
+    def trousers(s,donor,piece,top,hem,draw,ease=None,shape='Dress',res=(1100,1500),fabric=None,folds=1.,seam=.42,calm=0):
         """the donor's trousers from the height top down to hem. draw(canvas) paints them; coordinates of the drawing: (direction round the leg, height), both legs alike.
-        ease(y,a,own): distance from the skin given the donor's own; folds: strength of the donor's own folds"""
+        ease(y,a,own): distance from the skin given the donor's own; folds: strength of the donor's own folds; calm: rounds of smoothing at the knee"""
         o=edit(donor);n=next((k for k in o.named(shape) if k.endswith('Mat_Dress')),o.named(shape)[0]);q=o.sh[n];pc=o.pieces(n);dk=donorkind(donor);W_,H_=res;pad=14.
         P0=q['P0'];sd=np.where(P0[:,0]>=0,1,-1);px=lambda b,y:np.stack([(np.asarray(b)+pad)/(360+2*pad)*W_-.5,(top-np.asarray(y))/(top-hem)*H_-.5],-1)
         P=lambda p:px((p[:,0]-270)%360 if False else p[:,0]+90,p[:,1])   # the drawing's direction runs from -90 (inside) over 0 (front), 90 (outside), 180 (behind) to 270 (inside)
@@ -260,6 +273,7 @@ class Garment:
             # faces across the middle belong to the side of their centre; their corners past the middle go onto it
             sv=np.where(p[:,0]>=0,1,-1);cx,cz=ax_(p[:,1]);x=p[:,0]*sv-cx;z=p[:,2]-cz;r=np.hypot(x,z);a=np.degrees(np.arctan2(x,z))%360;own=r-skin(dk,p[:,1],a);p[:,1]=np.clip(ym(p[:,1]),hem,top);e_=own if ease is None else ease(p[:,1],a,own);r2=skin(s.kind,p[:,1],a)+e_;q_=s.point(sv,p[:,1],a,r2)
             q_[:,0]=np.where(mid&(p[:,1]>.8 if s.sex=='M' else mid&(p[:,1]>.7)),p[:,0],np.where(sv>0,np.maximum(q_[:,0],0),np.minimum(q_[:,0],0)))
+            if calm:q_=s._calm(q_,f,hem,calm)
             f,k_=s.patched(q_,f);side=np.sign(np.where(np.abs(q_[f][:,:,0].mean(1))<1e-5,1,q_[f][:,:,0].mean(1)));b=np.empty((len(f),3))
             if k_ and l==0:print(donor,'holes closed:',k_,'faces')
             for i in range(3):

@@ -3,6 +3,6 @@ from atelier import *
 def build(g):
     a=A(g);D=g.shape;a.ready({D:[0,1,4,74,75]});a.drop([4,74,75]);a.coat(0,.80,slim=.42);g.crop(D,[1],1.0)
     cream=g.fabric(200,1330,420,1420,size=70);gold=g.fabric(1330,1100,1380,1220,size=40);loops=g.cut(100,1545,650,1975,key=(226,214,208),tol=30,soft=24);scr=g.cut(1057,1548,1222,1741,key=(228,216,208),tol=30,soft=24);cor=g.fabric(1500,1120,1560,1400,size=40)
-    p=a.pants('tight',cream,hem=.44,decos=[a.frieze(loops,.76,.54,n=1,r=.075),a.seam(270,ink=(150,130,120)),a.ring(.515,3,cor)],most=.012,under=[7,8])
-    a.tube('cuff',gold,.475,.435,[a.ring(.468,2.4,cor),a.ring(.442,2.4,cor)],out=.012)
+    p=a.pants('tight',cream,hem=.538,decos=[a.frieze(loops,.76,.54,n=1,r=.075),a.seam(270,ink=(150,130,120))],most=.012,under=[7,8])
+    a.tube('cuff',gold,.588,.552,[a.ring(.581,2.4,cor),a.ring(.559,2.4,cor)],out=.010)
     a.front(cream,.050,1.03,.79,kind='square',lines=[(0,4.5,gold)],stamps=[(scr,.905,.108,gold.mu)])
