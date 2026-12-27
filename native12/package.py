@@ -41,6 +41,13 @@ def audit():
         used.update(actual)
         files[name+'/exefs/'+build.ljust(64,'0')+'.ips']=blob
     assert len(files)==35
+    import dungeon_party   # written for 1.2.0 itself, so it has no row in the relocation tables
+    blob=dungeon_party.build((root/'deliver195/patch12/seg10').read_bytes())
+    for k in range(5,len(blob)-4,10):
+        p,n=struct.unpack_from('>IH',blob,k);p-=256
+        assert n==4 and p not in used,hex(p)
+        used[p]=struct.unpack_from('<I',blob,k+6)[0]
+    files['Free Dungeon Party/exefs/'+build.ljust(64,'0')+'.ips']=blob
     seen=set()
     todo=[p for p in used if p//4<len(y) and y[p//4]]
     todo.extend([q for p,q in used.items() if p//4>=len(y) and q in used])

@@ -61,7 +61,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 
 | Boon | Cost | What it does |
 |---|---|---|
-| **Original Difficulty** | Free | ON gives you the base game's enemies: no HP bonus, no added class skills or boss skills, base growths and caps of 99, base AI, and base-size skirmishes. Off by default. Your own units keep the mod's changes. Applies from the next map. |
+| **Original Difficulty** | Free | ON gives you the base game's enemies: no HP bonus, no added class skills or boss skills, base growths and caps of 99, base AI, base dungeon patrols, and base-size skirmishes. Off by default. Your own units keep the mod's changes. Applies from the next map. |
 | **Growth Method** | Free | After Increased EXP, use Left, Right or Confirm to cycle Fixed, Mixed (default vanilla rules) and Random (fresh game RNG seed per level). Remove any old FixedGrowths folder before setup. |
 | **Enemy Level Bonus** | Free | Extra levels for enemies on Hard, from +0 to +20 (Left / Right or A to change). **It is +5 until you change it**, also with Original Difficulty ON. The base game adds no levels on Hard; for that, set it to +0 or switch it OFF. |
 | **Enemy HP x1.5** | Free | Enemies on Hard have 1.5 times their HP. **It is on until you turn it off**: buy it, then switch it OFF. It does nothing while Original Difficulty is ON. Applies from the next map. |
@@ -291,6 +291,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
   - Most enemies that wait for you to come in reach also move out from turn 4. Bosses and guards stay.
   - Thief and pegasus-type enemies go for your weakest unit.
 - **Skirmishes** have 10 enemies (base: 4 to 6).
+- **Dungeon patrols** always have 5 enemies of mixed types (base: 1 to 5, often all alike). Story hordes and the prologue dungeon stay as they are.
 
 ### Battle setup
 

@@ -26,15 +26,20 @@ def one(a):
     src,new=a
     from rideredit import mpath
     raw=lambda p:zstandard.ZstdDecompressor().decompress(open(p,'rb').read(),max_output_size=1<<30)
-    tmp='/tmp/%s.rider.zst'%src
+    tmp='/tmp/%s.rider.zst'%new
     import peplum,recipes
-    (recipes if src in peplum.OLD else peplum).build(src,tmp)
+    if os.environ.get('RIDER')=='whole':import settle;settle.seat(src,tmp)
+    else:(recipes if src in peplum.OLD else peplum).build(src,tmp)
     d=bytearray(raw(tmp));os.remove(tmp);n=len(d);mv.rename(d,src.encode(),new.encode());assert len(d)==n and src.encode() not in d
     s=raw(mpath(src));p=pack(s,bytes(d));assert unpack(s,p)==d
     open(f'{HERE}/deltas/{new}.bfres.delta','wb').write(p);return new,len(p)
 if __name__=='__main__':
     from multiprocessing import Pool
     t=open(REPO+'native12/rider_outfits.py').read();ns={};exec(re.search(r'NAMES=.*?\nRIDERS=[^\n]*',t,re.S).group(0),ns)
-    todo=[(s,n) for n,(s,_) in ns['RIDERS'].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
+    exec(re.search(r'OSTRICH=.*?\nSEAT=[^\n]*',t,re.S).group(0),ns);kind=os.environ.get('RIDER')   # near: the copies for the ostrich (wraps.py NEAR); whole: those for the wyvern (closed())
+    todo=[(s,n) for n,(s,_) in ns[{'near':'NEAR','whole':'WHOLE'}.get(kind,'RIDERS')].items() if not sys.argv[1:] or s in sys.argv[1:]];os.makedirs(HERE+'/deltas',exist_ok=True)
     with Pool(min(4,os.cpu_count())) as p:r=p.map(one,todo,1)
     print(len(r),'packed,',sum(x[1] for x in r)//1000,'KB')
+    if not kind:
+        import subprocess
+        for k in('near','whole'):subprocess.run([sys.executable,__file__,*sys.argv[1:]],env={**os.environ,'RIDER':k},check=True)

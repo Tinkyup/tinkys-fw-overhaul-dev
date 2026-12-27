@@ -51,6 +51,14 @@ def matrices(m):
             o=sa+0x60*q;p,n=Q(d,o+0x20),H16(d,o+0x58);l=list(struct.unpack_from('<%dH'%n,d,p));assert max(l)<len(b.name)
             if j in l:l=sorted(i if x==j else x for x in l);struct.pack_into('<%dH'%n,d,p,*l)
     out='/tmp/%s.matrices.zst'%m;open(out,'wb').write(zstandard.ZstdCompressor(level=1).compress(bytes(d)));assert Body(m,out).bad<1e-4;return out
+def kept_once(f):
+    """the pieces of a shape do not change: worked out once"""
+    def g(s,n):
+        c=s.__dict__.setdefault('_'+f.__name__,{})
+        if n not in c:c[n]=f(s,n);c[n].setflags(write=False)
+        return c[n]
+    g.__doc__=f.__doc__;return g
+SPLIT={('CD_145','Dress'):(0,lambda p:p[:,1].min()<.25 and p[:,1].max()>.98 and np.abs(p[:,0]).max()<.16)}
 class Edit:
     def __init__(s,m,path=None):
         s.m=m;s.path=path;s.b=Body(m,path or (matrices(m) if m in MATRICES else None));s.d=s.b.d;s.S=slots(bytes(s.d));b=s.b;s.X={n:b.W0[i][:3,3] for n,i in b.ix.items()};s.pal={}
@@ -66,15 +74,23 @@ class Edit:
             r=[m for m in a if f(m)]
             if r:return r
         return []
+    @kept_once
     def pieces(s,n):
         import scipy.sparse as sp
         from scipy.sparse.csgraph import connected_components
         q=s.sh[n];_,ix=np.unique(q['P0'].round(5),axis=0,return_inverse=True);ix=ix.ravel();f=ix[q['F']];k=ix.max()+1
         l=connected_components(sp.coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(k,k)))[1];l=l[ix];c=np.bincount(l[q['F'][:,0]],minlength=l.max()+1);r=np.empty(len(c),int);r[np.argsort(-c,kind='stable')]=np.arange(len(c));r=r[l];L=s.S[n][2]
+        if (s.m,n[len(s.m)+1:].split('__')[0]) in SPLIT:   # a panel sewn to the skirt, with a picture of its own: a piece by itself, number 99
+            i,hold=SPLIT[s.m,n[len(s.m)+1:].split('__')[0]];F_=q['F'];c_=connected_components(sp.coo_matrix((np.ones(2*len(F_)),(np.r_[F_[:,0],F_[:,1]],np.r_[F_[:,1],F_[:,2]])),shape=(len(r),len(r))))[1]
+            for j in np.unique(c_[F_[:,0]]):
+                v=np.flatnonzero(c_==j)
+                if r[v[0]]==i and hold(q['P0'][v]):r[v]=-2
+            r[r>98]+=1;r[r==-2]=99
         if len(L)>1:   # the coarser levels: the piece their nearest vertex of the full mesh belongs to
             from scipy.spatial import cKDTree
             a=L[1][2];f0=np.unique(q['F']);f0=f0[f0<a];r[a:]=r[f0][cKDTree(q['P0'][f0]).query(q['P0'][a:])[1]]
         return r
+    @kept_once
     def lodpieces(s,n):
         """connected pieces of every detail level, each level's its own numbers"""
         import scipy.sparse as sp
@@ -176,10 +192,11 @@ class Edit:
         P=dq['P0'];lo,hi=P[C].min(0),P[C].max(0);x0,y0,x1,y1=box;L=s.S[n][2];alln=np.zeros(s.S[n][1],bool)
         for l in range(len(L)):alln[s.faces(n,l)[s.kept(n,l)]]=True;alln[np.array(A.get(l,[]),int).reshape(-1)]=True
         alln[np.fromiter(nv,int,len(nv))]=True
+        _,i1,i2=np.unique(P.round(4),axis=0,return_index=True,return_inverse=True);same=i1[i2.ravel()];X=np.zeros((len(P),3));np.add.at(X,same,NN);NN=(X/np.maximum(np.linalg.norm(X,axis=1,keepdims=True),1e-9))[same]   # one vertex a point: the picture is laid on anew
         for l in range(len(L)):
             end=L[l+1][2] if l+1<len(L) else s.S[n][1];fr=np.arange(L[l][2],end);fr=fr[~alln[fr]];room=int((~s.kept(n,l)).sum())-len(A.get(l,[]))
             for g in range(min(l,len(LD)-1),len(LD)):   # the finest level of the boots that there is room for
-                f=o.faces(dn,g);f=f[C[f].all(1)];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];u=np.unique(f)
+                f=o.faces(dn,g);f=f[C[f].all(1)];f=same[f];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];u=np.unique(f)
                 if len(f) and len(u)<=len(fr) and len(f)<=room:break
             else:print(s.m,'level',l,'no room for the boots',len(u),len(fr),len(f),room);continue
             t=fr[:len(u)];m=np.full(len(P),-1);m[u]=t;q['P'][t]=P[u];z=np.zeros((len(u),4),int);names=dq['bone'][dq['I'][u]];w=dq['W'][u].copy()
@@ -206,7 +223,9 @@ class Edit:
             if not len(v):continue
             A,nv,L=s.S[n];assert A['_p0'][0]==0x518;P=q['P'];F=q['F'];buf=np.frombuffer(d,np.uint8)
             _,ix=np.unique(np.c_[q['P0'].round(5),P.round(5)],axis=0,return_inverse=True);ix=ix.ravel();FA=[s.faces(n,l) for l in range(len(L))];g=np.concatenate([s.kept(n,l) for l in range(len(L))]);F=np.concatenate(FA)
-            f_=F if 'rim' not in q else F[~q['rim'][F].all(1)];N0,N1=vnormals(q['P0'],f_),vnormals(P,F[g])
+            back=np.zeros(len(F),bool);_,j_,c_=np.unique(np.sort(ix[F],1),axis=0,return_inverse=True,return_counts=True);tw=np.flatnonzero(c_[j_.ravel()]>1)   # an edge closed from inside with the same points: faces in both directions, whose normals cancel out
+            if len(tw):o_=unpack(np.ascontiguousarray(raw(d,A['_n0'],nv,4)))[0];t_=q['P0'][F[tw]];back[tw]=(np.cross(t_[:,1]-t_[:,0],t_[:,2]-t_[:,0])*o_[F[tw]].sum(1)).sum(1)<0
+            f_=F[~back] if 'rim' not in q else F[~back&~q['rim'][F].all(1)];N0,N1=vnormals(q['P0'],f_),vnormals(P,F[g&~back])
             for N in(N0,N1):S_=np.zeros((ix.max()+1,3));np.add.at(S_,ix,N);N[:]=S_[ix];N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
             if q.get('xf'):   # where a lining went, the edge of the cloth no longer turns inside: start from the cloth's own normal there
                 o0=unpack(np.ascontiguousarray(raw(d,A['_n0'],nv,4)))[0];o0=o0/np.maximum(np.linalg.norm(o0,axis=1,keepdims=True),1e-9);e_=((N0*o0).sum(1)<.9)&(np.linalg.norm(N1,axis=1)>.5);N0[e_]=o0[e_]
@@ -252,7 +271,7 @@ class Edit:
         off,cnt,first=s.S[n][2][l];return np.frombuffer(bytes(s.d[off:off+2*cnt]),'<u2').reshape(-1,3).astype(int)+first
     def kept(s,n,l):
         """which faces of a detail level stay"""
-        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);k=k if x is None else k&~x;return k|q['hold'][s.faces(n,l)].all(1) if 'hold' in q else k   # hold: what stays in any case (peplum.py)
+        q=s.sh[n];k=s.keep(q,s.faces(n,l));x=q.get('xf',{}).get(l);k=k if x is None else k&~x;k=k|q['hold'][s.faces(n,l)].all(1) if 'hold' in q else k;return k&~q['one'][l] if l in q.get('one',{}) else k   # hold: what stays in any case (peplum.py); one: but not the back of a sash
     def lose(s,n,l,x):
         """faces x (a mask) of a detail level go"""
         q=s.sh[n].setdefault('xf',{});q[l]=q[l]|x if l in q else x.copy();s.sh[n]['done'][np.unique(s.faces(n,l)[x])]=True
