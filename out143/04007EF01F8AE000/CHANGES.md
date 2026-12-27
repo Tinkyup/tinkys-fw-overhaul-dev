@@ -16801,3 +16801,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - write.py: outfits whose file keeps extra data behind the names or between the sections load too (`Whole`); pictures of 1024 and 4096 get a second sheet of their own size.
 - Recipes: CD_002, 002x, 003 (greaves now boots), 004, 005, 006, 007, 010, 010x, 012, 018, 018y, 020, 020y, 023y, 024, 024y, 025, 025y, 026y, 028y, 164.
 - Looked at on renders only. Contact on the 21 mounted classes measured for CD_003 alone; mesh check and critics still to come. Backup: git; no game file changed.
+
+## Rider outfits: designed riding bottoms, all 82 recipes (2026-12-27, in progress, not packed, not installed)
+
+- blendwork/rider_design/designs now holds a recipe for each of the 82 outfits that get a new bottom half. The other 19 keep the artist's own legs: CD_019y, 022x, 028, 034y, 035, 035y, 038, 038y, 041, 043, 046, 046y, 051, 054, 054y, 089, 117, 133, 143. In CD_005x, 028y, 034, 049y and 094 the own legs stay too; only skirts and tails were shortened.
+- atelier.py: shortened cloth starts below the belt and stays under belts, plates and pendants (`top`, `beneath`, `above`, `fast`, `fall`); layered skirts keep their order (`layers`); undergarments are dropped under trousers (`briefs`); ornaments are cut along their outline (`shape`, `vivid`). kit.py: hems hang over a sock's top (`outside`).
+- Looked at on renders: thighs, boots and waists of all 82 against the original outfits, faults found there repaired. CD_x04, x06 and x07 come from the tailoring work of another thread; their installed files must be read again before anything is packed.
+- Contact with the 21 mounted classes is being measured, mesh check and critics are still to come. Backup: git; no game file changed.

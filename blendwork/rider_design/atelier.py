@@ -66,10 +66,38 @@ class A:
             if G[i+1].max()<.02:G[i+1]=G[i]
         return np.maximum(G,np.maximum(np.roll(G,1,1),np.roll(G,-1,1)))
     def coat(s,i,H,slim=.55,sh=None,follow=1.06,snug=0,**k):
-        """snug: from this height down close all over, not more and more towards the hem. The skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
-        import capeshort;sh=sh or s.D;e=s.e;q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
-        s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
+        """top: what lies above it stays where it is (below the belt, or the cloth would slide up through it). snug: from this height down close all over, not more and more towards the hem. The skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
+        import capeshort;sh=sh or s.D;e=s.e;k.setdefault('top',(.95 if s.F else 1.0) if sh==s.D else 1.36);q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
+        s.tops={**getattr(s,'tops',{}),(sh,i):k['top']};s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
+        s.fall(sh,i,v,H,k['top'])
         w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
+    def still(s,sh):return getattr(s,'fixed',{}).get(sh,np.zeros(len(s.e.sh[sh]['P']),bool))
+    def fast(s,i,boxes,sh=None,out=.004):
+        """plates that belong to the piece i of a skirt (known by their islands on the sheet, each wholly inside one of the boxes u0,v0,u1,v1) keep their place and shape while the cloth under them gets shorter"""
+        from scipy.sparse import csr_matrix;from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];n=len(q['P']);f=np.concatenate([s.e.faces(sh,l) for l in range(len(s.e.S[sh][2]))]);E=np.r_[f[:,:2],f[:,1:]];nu,ix=connected_components(csr_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(n,n)),directed=False);u=q['uv'];lo=np.full((nu,2),9.);hi=np.full((nu,2),-9.);np.minimum.at(lo,ix,u);np.maximum.at(hi,ix,u)
+        ok=np.zeros(nu,bool)
+        for b in boxes:ok|=(lo>=b[:2]).all(1)&(hi<=b[2:]).all(1)
+        v=np.flatnonzero(ok[ix]&(s.pc(sh)==i));P=q['P0'][v].copy();r=np.hypot(P[:,0],P[:,2]);P[:,[0,2]]*=(1+out/np.maximum(r,.02))[:,None];q['P'][v]=P;q['done'][v]=True;s.fixed=getattr(s,'fixed',{});m=s.fixed.setdefault(sh,np.zeros(n,bool));m[v]=True;s.g._bg=None;return v
+    def above(s,ids,sh=None,gap=.004,over=None,low=.40):
+        """the pieces ids (a tassel, a sash's end) lie over everything they reach across, softly lifted; over: only over these pieces"""
+        from scipy import ndimage as nd
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];G=np.zeros((160,120));H=np.full((160,120),9.)
+        f=s.e.faces(sh,0);f=f[(q['drop'][f]!=9).all(1)]
+        def put(h,G,op):X=np.einsum('ij,fjk->fik',u,q['P'][h]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);k=(X[:,1]>low)&(X[:,1]<1.15);op.at(G,(np.clip((X[k,1]*100).astype(int),0,159),(np.degrees(np.arctan2(X[k,0],X[k,2]))%360/3).astype(int)%120),r[k])
+        mine=np.isin(pc[f[:,0]],ids);put(f[~mine] if over is None else f[np.isin(pc[f[:,0]],over)],G,np.maximum);put(f[mine],H,np.minimum);d=np.where((G>0)&(H<9),np.maximum(G+gap-H,0),0);d=np.where(d<.06,d,0);d=nd.maximum_filter(d,(3,3),mode=('nearest','wrap'));d=np.maximum(d,nd.gaussian_filter(d,(1.5,1.5),mode=('nearest','wrap')))
+        v=np.flatnonzero(np.isin(pc,ids)&(q['P'][:,1]>low)&(q['P'][:,1]<1.15));P=q['P'];r=np.hypot(P[v,0],P[v,2]);t=1+d[np.clip((P[v,1]*100).astype(int),0,159),(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120]/np.maximum(r,1e-6);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True;s.g._bg=None
+    def briefs(s):
+        """what is worn under a skirt goes where trousers take its place: nothing of it can show at the crotch"""
+        for sh in s.e.sh:
+            if 'hadow' in sh or 'Body' in sh or 'Gradation' in sh:continue
+            pc=s.pc(sh);P=s.e.sh[sh]['P0'];ids=[]
+            for i in range(pc.max()+1):
+                q=P[pc==i]
+                if len(q)<300:continue
+                a,b=q.min(0),q.max(0)
+                if abs(a[0]+b[0])<.03 and .26<b[0]-a[0]<.38 and .79<a[1]<.845 and .95<b[1]<1.10 and .16<b[2]-a[2]<.24:ids.append(i)
+            if ids:s.drop(ids,sh)
     def layers(s,gap=.006,reach=.12):
         """shortened skirts that lie over one another in the outfit keep their order: per eighth of the way round, the one that was inside stays inside"""
         g=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;g=g[g.sum(1)<=1];g=np.c_[g,1-g.sum(1)]
@@ -87,13 +115,44 @@ class A:
                     if c.sum()>12 and np.median(((Go+Ho-Gi-Hi)/2)[:,k*9:k*9+9][c])>.0015:S[k*9:k*9+9]=True
                 if not S.any():continue
                 G=grid(qo,fo,qo['P'])[0];G=np.min([np.roll(G,x,1) for x in(-1,0,1)],0);G=np.minimum(G,np.minimum(np.pad(G[1:],((0,1),(0,0)),constant_values=9.),np.pad(G[:-1],((1,0),(0,0)),constant_values=9.)))
-                v=np.unique(fi);P=qi['P'];r=np.hypot(P[v,0],P[v,2]);d=(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/5).astype(int)%72;y=np.clip((P[v,1]*100).astype(int),0,159);R=G[y,d]-gap;k=S[d]&(G[y,d]<9)&(r>R)&(r<R+reach)&(P[v,1]<1.15);t=R[k]/np.maximum(r[k],1e-6);P[v[k],0]*=t;P[v[k],2]*=t;qi['done'][v[k]]=True
-        s.g._bg=None
-    def ready(s,but=()):
-        """everything but the shapes' pieces in but {shape: ids} stands as in the rider version before: capes, sleeves, swords and pouches clear of the saddles"""
+                v=np.unique(fi);P=qi['P'];r=np.hypot(P[v,0],P[v,2]);d=(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/5).astype(int)%72;y=np.clip((P[v,1]*100).astype(int),0,159);R=G[y,d]-gap;k=S[d]&(G[y,d]<9)&(r>R)&(r<R+reach)&(P[v,1]<min(s.tops.get((sh,i),1.15),1.15)+.02)&~s.still(sh)[v];t=R[k]/np.maximum(r[k],1e-6);P[v[k],0]*=t;P[v[k],2]*=t;qi['done'][v[k]]=True
+        s.beneath([(sh,i) for sh,i,*_ in C],reach=getattr(s,'deep',.035));s.g._bg=None
+    def beneath(s,coats,gap=.004,reach=.035):
+        """what lay over a skirt in the outfit (tabs, plates, pendants, a sash) lies over the shortened one too: the skirt gives way softly under it"""
+        from scipy import ndimage as nd
+        u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
+        def grid(P,f,out):
+            X=np.einsum('ij,fjk->fik',u,P[f]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);a=(np.degrees(np.arctan2(X[:,0],X[:,2]))%360/3).astype(int)%120;y=np.clip((X[:,1]*100).astype(int),0,159);G=np.full((160,120),0. if out else 9.);(np.maximum if out else np.minimum).at(G,(y,a),r);return G
+        for sh,i in coats:
+            q=s.e.sh[sh];f=s.e.faces(sh,0);f=f[(s.pc(sh)[f[:,0]]==i)&(q['drop'][f]!=9).all(1)]
+            if not len(f):continue
+            fx=s.still(sh);hard=f[fx[f].all(1)];f=f[~fx[f].any(1)]   # plates of the skirt itself that keep their place (fast)
+            was=grid(q['P0'],f,True);v=np.unique(f);P=q['P'];y=np.clip((P[v,1]*100).astype(int),0,159);a=(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120;r=np.hypot(P[v,0],P[v,2]);need=np.zeros((160,120));now=grid(P,f,True)
+            for n,o in s.e.sh.items():
+                if 'hadow' in n or 'Body' in n or 'Gradation' in n:continue
+                pc=s.pc(n);F=s.e.faces(n,0);F=F[(o['drop'][F]!=9).all(1)]
+                for k in range(pc.max()+1):
+                    if (n,k) in coats and not((n,k)==(sh,i) and len(hard)):continue
+                    h=hard if (n,k)==(sh,i) else F[pc[F[:,0]]==k]
+                    if len(h)<8 or o['P'][h][...,1].max()<.60 or o['P'][h][...,1].min()>1.15:continue
+                    g0=grid(o['P0'],h,False);both=(g0<9)&(was>0)
+                    if both.sum()<4 or np.median((g0-was)[both])<.0008 or np.median((g0-was)[both])>max(.06,reach):continue
+                    g1=nd.minimum_filter(grid(o['P'],h,False),(3,3),mode=('nearest','wrap'));d=now-(g1-gap);need=np.maximum(need,np.where((g1<9)&(now>0)&(d>0)&(d<reach),d,0))
+            if need.max()<=0:continue
+            need=nd.maximum_filter(need,(3,3),mode=('nearest','wrap'));need=np.maximum(need,nd.gaussian_filter(need,(1.2,1.5),mode=('nearest','wrap')));k=(P[v,1]<min(s.tops.get((sh,i),1.15),1.15)+.02)&~s.still(sh)[v];t=(r-need[y,a])/np.maximum(r,1e-6);t=np.where(k,t,1);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True
+    def fall(s,sh,i,v,H,top,give=.030):
+        """a shortened skirt hangs no wider at any height than the long one did there (its wide lower part has moved up and would stand out as a roll round the hip); give: so much wider at the hem"""
+        from scipy import ndimage as nd
+        q=s.e.sh[sh];f=s.e.faces(sh,0);f=f[s.pc(sh)[f[:,0]]==i];u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
+        def grid(P):
+            X=np.einsum('ij,fjk->fik',u,P[f]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);a=(np.degrees(np.arctan2(X[:,0],X[:,2]))%360/5).astype(int)%72;y=np.clip((X[:,1]*100).astype(int),0,159);G=np.zeros((160,72));np.maximum.at(G,(y,a),r);return G
+        A=grid(q['P0']);B=grid(q['P']);y=np.arange(160)/100.+.005;t=np.clip((top-y)/max(top-H,.05),0,1)[:,None];cap=nd.gaussian_filter(nd.maximum_filter(A,(3,5),mode=('nearest','wrap')),(1,1.5),mode=('nearest','wrap'))+.004+give*t**1.5
+        k=np.where((A>0)&(B>cap),cap/np.maximum(B,1e-6),1.);k[(y>top+.02)]=1;k=np.minimum(nd.minimum_filter(k,(3,3),mode=('nearest','wrap')),1);k=nd.gaussian_filter(k,(1.5,1.5),mode=('nearest','wrap'));P=q['P'];a=np.degrees(np.arctan2(P[v,0],P[v,2]))%360/5-.5;w=map_coordinates(np.pad(k,((0,0),(2,2)),mode='wrap'),[P[v,1]*100-.5,a+2],order=1,mode='nearest');P[v,0]*=w;P[v,2]*=w;q['done'][v]=True
+    def ready(s,but=(),keep=()):
+        """keep: belts and what sits on them, which stay where the outfit has them, over the shortened skirt (the version before had them closer to the body, for its trousers without a skirt). Everything but the shapes' pieces in but {shape: ids} stands as in the rider version before: capes, sleeves, swords and pouches clear of the saddles"""
         for n in s.e.sh:
             if 'hadow' in n or 'Body' in n or 'Gradation' in n:continue
-            k=next((v for q,v in dict(but).items() if s.e.named(q)[0]==n),());ids=[i for i in range(s.pc(n).max()+1) if i not in k]
+            k=next((v for q,v in dict(but).items() if s.e.named(q)[0]==n),());k=[*k,*(keep if n==s.D else ())];ids=[i for i in range(s.pc(n).max()+1) if i not in k]
             if ids:s.g.ready(n,ids)
     # painting on trousers
     def seam(s,a0,a1=None,y0=1.05,y1=.42,ink=(40,34,40),mm=1.1):
@@ -108,13 +167,13 @@ class A:
     def ring(s,y,mm,f,up=1.4,ink=None):
         def d(c):m=c.line([(-120,y),(300,y)],mm);c.put(m,f,up=up,ao=.5,aomm=4);c.ink(m,1.1,ink or dark(f))
         return d
-    def frieze(s,cut_,y0,y1,mu=None,n=None,r=.080,phase=0.,relief=1.,k=1.):
-        """a border of the outfit's own cloth runs round the leg: repeated as often as its shape asks"""
+    def frieze(s,cut_,y0,y1,mu=None,n=None,r=.080,phase=0.,relief=1.,k=1.,mirror=False):
+        """a border of the outfit's own cloth runs round the leg: repeated as often as its shape asks; mirror: every other time turned over, so that a picture whose ends differ meets itself"""
         h,w=cut_.shape[:2];deg=(y0-y1)*w/h/r*57.3;n=n or max(1,int(round(360/deg)));u=360/n
         def d(c):
             for i in range(-1,n+1):
                 a=-90+phase+u*i
-                if a+u>-104 and a<284:c.stamp(cut_,[(a,y0),(a+u,y0),(a+u,y1),(a,y1)],mu=mu,relief=relief,k=k)
+                if a+u>-104 and a<284:x0,x1=(a+u,a) if mirror and i%2 else (a,a+u);c.stamp(cut_,[(x0,y0),(x1,y0),(x1,y1),(x0,y1)],mu=mu,relief=relief,k=k)
         return d
     def emblem(s,cut_,a,y,h,mu=None,r=.085,up=.6,relief=1.,k=1.):
         w=h*cut_.shape[1]/cut_.shape[0]/r*57.3/2;return lambda c:c.stamp(cut_,[(a-w,y+h/2),(a+w,y+h/2),(a+w,y-h/2),(a-w,y-h/2)],mu=mu,up=up,relief=relief,k=k)
@@ -169,6 +228,16 @@ class A:
     def lines(s,x0,y0,x1,y1,tol=30,soft=20,at=0):
         """a pattern without its ground: the colour of the rectangle's upper edge (at=0) or of its lower edge (at=1) becomes clear"""
         p=pictures(s.g.m)['BC'][y0:y1,x0:x1,:3];return s.g.cut(x0,y0,x1,y1,key=tuple(np.median((p[-4:] if at else p[:4]).reshape(-1,3),0)),tol=tol,soft=soft)
+    def shape(s,poly):
+        """an ornament cut out along its outline: poly = its corners on the sheet"""
+        q=np.array(poly,float);x0,y0=np.floor(q.min(0)).astype(int)-1;x1,y1=np.ceil(q.max(0)).astype(int)+2;m=np.zeros((y1-y0,x1-x0),np.uint8);cv2.fillPoly(m,[np.round((q-[x0,y0])*16).astype(np.int32)],255,cv2.LINE_AA,4);c=s.g.cut(x0,y0,x1,y1);m=(m/255.)[...,None].astype(np.float32);o=(np.array(c)*m).view(type(c));o.nm=c.nm*m;return o
+    def vivid(s,x0,y0,x1,y1,th=34,soft=14):
+        """an ornament in colour on pale cloth, without the shadows of the cloth: what has colour stays"""
+        c=s.g.cut(x0,y0,x1,y1);p=np.asarray(pictures(s.g.m)['BC'][y0:y1,x0:x1,:3],np.float32);m=np.clip((p.max(2)-p.min(2)-th)/soft,0,1)[...,None];o=(np.array(c)*m).view(type(c));o.nm=c.nm*m;return o
+    def straight(s,line,up,down):
+        """a border that runs in a curve on the sheet, made straight: line = points along it, up and down = how many pixels it reaches above and below the line"""
+        q=np.array(line,float);x=np.arange(int(q[0,0]),int(q[-1,0])+1);y=np.interp(x,q[:,0],q[:,1]);k=max(int(np.diff(q[:,0]).min())//3,1);z=np.pad(y,k,mode='edge');y=np.convolve(z,np.ones(2*k+1)/(2*k+1),'valid');r=np.arange(-up,down+1);mx=np.repeat(x[None].astype(np.float32),len(r),0);my=(y[None]+r[:,None]).astype(np.float32)
+        c=s.g.cut(0,int(y.min()-up)-2,int(x[-1])+3,int(y.max()+down)+4);my-=int(y.min()-up)-2;o=cv2.remap(np.array(c).astype(np.float32),mx,my,cv2.INTER_LINEAR).view(type(c));o.nm=cv2.remap(np.asarray(c.nm).astype(np.float32),mx,my,cv2.INTER_LINEAR);return o
     @staticmethod
     def turn(c,k=1):
         """a cut turned k quarters clockwise, for what lies on its side on the sheet"""
@@ -243,7 +312,7 @@ class A:
         if close:E=lambda y,a,o:np.where(y<close+.03,on+(np.asarray(E0(y,a,o))-on)*np.clip((y-close)/.03,0,1),E0(y,a,o))
         if flare:E=lambda y,a,o:E0(y,a,o)+flare*np.clip((hem+.07-y)/.05,0,1)
         q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E);s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
-        s.layers()
+        s.layers();s.briefs()
         if under:g.inside(q,s.D,list(under),gap=.003)
         for sh,i in getattr(s,'coats',[]):g.inside(q,sh,[i],gap=.010,wide=2)
         g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;q.hem=hem;s.L=q.L[0];return q
