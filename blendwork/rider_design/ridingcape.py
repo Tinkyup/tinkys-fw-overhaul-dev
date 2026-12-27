@@ -136,10 +136,13 @@ def short(m,src=None,out=None,spec=None):
             from rideredit import Edit
             e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y);new[n][v,1]=q[v,1]
         A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain')})
+        if s.get('fan'):   # a fan of tail feathers gets smaller round the point it opens from
+            c_,k_=map(np.array,s['fan']);cone=None;pre=lambda X:np.asarray(X,float)
+            def go_(X):o=X-c_;w=np.clip((np.linalg.norm(o,axis=1)-.12)/.15,0,1)[:,None];return c_+o*(1-(1-k_)*w*w*(3-2*w))
         if go_ is None:continue
         fit=slope(A,go_(pre(A)),s.get('T',1.15),cone) if cone else lambda X:X;go=lambda X:fit(go_(pre(X)))
         for n,P,I,w in sh:
-            k=np.clip(share[n]*s.get('hold',1.6),0,1)[:,None];v=np.flatnonzero((k[:,0]>0)&(P[:,1]<s.get('T',1.15)+.02))
+            k=np.clip(share[n]*s.get('hold',1.6),0,1)[:,None];v=np.flatnonzero((k[:,0]>0)&(P[:,1]<(9. if s.get('fan') else s.get('T',1.15)+.02)))
             if not len(v):continue
             p=P[v];new[n][v]=p+(go(p)-p)*k[v]
             J=np.stack([(go(p+e)-go(p-e))/2e-3 for e in np.eye(3)*1e-3],2);J=np.eye(3)+(J-np.eye(3))*k[v][:,:,None];bad=np.abs(np.linalg.det(J))<1e-3;J[bad]=np.eye(3);jac.setdefault(n,[]).append((v,J))
