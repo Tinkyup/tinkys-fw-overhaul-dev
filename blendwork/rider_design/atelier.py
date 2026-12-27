@@ -138,6 +138,7 @@ class A:
         from scipy.sparse import csr_matrix;from scipy.sparse.csgraph import connected_components
         sh=sh or s.D;q=s.e.sh[sh];n=len(q['P']);P0=q['P0'];f=np.concatenate([s.e.faces(sh,l) for l in range(len(s.e.S[sh][2]))]);E=np.r_[f[:,:2],f[:,1:]];nu,ix=connected_components(csr_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(n,n)),directed=False);u=q['uv'];lo=np.full((nu,2),9.);hi=np.full((nu,2),-9.);np.minimum.at(lo,ix,u);np.maximum.at(hi,ix,u);mine=np.isin(s.pc(sh),i);boxes=boxes or [(-99,-99,9999,9999)];sel=[mine&((lo>=np.array(b[:2])/2048).all(1)&(hi<=np.array(b[2:])/2048).all(1))[ix] for b in boxes];al=np.any(sel,0);y0=P0[al,1].min()
         for m in sel:assert m.any(),'no island in the box'
+        wx=np.zeros(nu);np.maximum.at(wx,ix,np.abs(P0[:,0]));wy=np.full(nu,9.);np.minimum.at(wy,ix,P0[:,1]);wing=((wx>.40)&(wy>.60))[ix]   # sleeves are no skirt to lie on
         w=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;w=w[w.sum(1)<=1];w=np.c_[w,1-w.sum(1)];f=s.e.faces(sh,0)
         def reach(P,k,far,f=f):   # how far these faces reach from the middle, by height and direction
             X=np.einsum('ij,fjk->fik',w,P[f[k]]).reshape(-1,3);X=X[(X[:,1]>.55)&(X[:,1]<1.1)];G=np.full((120,72),0. if far else 9.);(np.maximum if far else np.minimum).at(G,(np.clip((X[:,1]*100).astype(int),0,119),(np.degrees(np.arctan2(X[:,0],X[:,2]))%360/5).astype(int)%72),np.hypot(X[:,0],X[:,2]));G[G>8]=0
@@ -149,7 +150,7 @@ class A:
                 if len(g_):G[j]=np.interp(np.arange(72),np.r_[g_-72,g_,g_+72],np.tile(G[j,g_],3))
             if far:G=maximum_filter1d(maximum_filter1d(G,5,axis=1,mode='wrap'),3,axis=0)
             return np.pad(gaussian_filter(G,(1.2,1.5),mode=('nearest','wrap')),((0,0),(2,2)),mode='wrap')
-        A=reach(s.L['P'],slice(None),True,s.L['F']) if on=='legs' or isinstance(on,tuple) else reach(q['P'],(mine if on is None else np.isin(s.pc(sh),on))[f[:,0]]&~al[f[:,0]]&(q['drop'][f]!=9).all(1),True);B=reach(P0,al[f[:,0]],False)
+        A=reach(s.L['P'],slice(None),True,s.L['F']) if on=='legs' or isinstance(on,tuple) else reach(q['P'],(mine if on is None else np.isin(s.pc(sh),on))[f[:,0]]&~al[f[:,0]]&(q['drop'][f]!=9).all(1)&~wing[f[:,0]],True);B=reach(P0,al[f[:,0]],False)
         if isinstance(on,tuple):   # (shape, pieces): on the trousers and on these pieces of another shape
             f2=s.e.faces(on[0],0);q2=s.e.sh[on[0]];A=np.maximum(A,reach(q2['P'],np.isin(s.pc(on[0])[f2[:,0]],on[1])&(q2['drop'][f2]!=9).all(1),True,f2))
         for c,m in enumerate(sel):
