@@ -130,8 +130,14 @@ def soften(g):
             for a,b in((0,1),(1,0)):np.add.at(S,E[:,a],D[E[:,b]]*l[:,None]);np.add.at(w,E[:,a],l)
             D+=.5*hold*(S/np.maximum(w,1e-9)[:,None]-D)
         o=np.argsort(-D,1)[:,:W.shape[1]];w=np.take_along_axis(D,o,1);w/=w.sum(1,keepdims=True);q['W'][v]=w[ix];q['I'][v]=o[ix];q['done'][v]=True
+def capes(g):
+    """capes that are cut and hemmed anew (capelist.py, RECUT)"""
+    from capelist import RECUT
+    if g.m in RECUT and not os.environ.get('LONG'):
+        from atelier import A
+        a=object.__new__(A);a.g,a.e,a.D,a.F,a.n=g,g.e,g.shape,g.sex=='F',0;a.recape(**RECUT[g.m])
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];lap(g);soften(g);crumbs(g);hidden(g)
+    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];lap(g);soften(g);crumbs(g);hidden(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     return g,st

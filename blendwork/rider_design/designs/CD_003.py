@@ -6,7 +6,7 @@ def build(g):
     white=g.fabric(300,1700,1000,1980,size=150);sage=g.fabric(270,1330,400,1480,size=60).dyed((199,214,194));red=g.fabric(300,640,1200,1100,size=130);gold=g.fabric(140,1080,270,1290,size=56);dark=g.fabric(1420,1700,1640,1880,size=120)
     gink=(92,72,44);sink=(142,164,146);rink=(110,34,30)
     # his robe ends under the belt, the tabard under the buckle
-    g.crop(D,[0],1.135);g.cape(e.named('PartsA')[0],0,float(os.environ.get('CAPEH','.66')))   # his cape ends above the back of the ostrich's saddle
+    g.crop(D,[0],1.135);
     g.crop(e.named('PartsA')[0],[2],1.10);g.bare(.40,1.02)
     leaf=g.cut(1862,563,1982,632,key=(218,80,64),tol=45,soft=30)
     def draw(c):
@@ -56,4 +56,7 @@ def build(g):
     q=g.panel('tongue',Polygon([(-.050,.512),(.050,.512),(.044,.468),(.020,.408),(0,.372),(-.020,.408),(-.044,.468)]),dton,at=2,lift=.0085,thick=.004,dome=.003,flare=lambda x,y:-.0085*np.clip((y-.440)/.030,0,1),fabric=gold,bone={'Jnt_S_Leg2':1.});q.c0=(128,235,0,255)
     # his greaves become boots: a foot of the same gold plates below them, its seams as on the greaves (the shape of a plated foot of the game's own, CD_047y)
     a=A(g);g.late=[];q=a.shoes('plate',gold,move=lambda P:np.c_[P[:,0],np.minimum(P[:,1],.158+.25*(P[:,1]-.158)),P[:,2]]);g.inside(q,D,[6,7],gap=.003,wide=0)
-    n=g.e.named('PartsA')[0];q=g.e.sh[n];u=q['uv']*2048;y=q['P0'][:,1];g.e.cover(n,np.flatnonzero((a.pc(n)==0)&(y<1.0)&(((u[:,1]<1200)&((u[:,0]<300)|(u[:,0]>1351)))|((u[:,1]>1500)&((u[:,0]>1845)|(u[:,0]<1297))))))   # the front edges of the cape turn inward: at riding length that strip hung as a flat board
+    # his cape is cut above the saddle, a little longer at the sides, with the double gold line of its pattern along the new hem
+    def hem(c):
+        for y0,y1 in((.004,.0085),(.0145,.019)):m=c.poly([(-1,y0),(9,y0),(9,y1),(-1,y1)]);c.put(m,gold,up=.5,soft=.6);c.ink(m,.9,rink)
+    a.recut('PartsA',[0],lambda P:.93-.15*np.clip((np.abs(P[:,0])-.12)/.35,0,1)**1.3,hem,red,b=.032,inside=lambda c:(c.shade(np.ones((c.h,c.w))*.6),hem(c)))

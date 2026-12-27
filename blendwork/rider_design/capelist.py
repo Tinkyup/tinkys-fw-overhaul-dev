@@ -91,7 +91,7 @@ for k in '018y 144'.split():CAPES['CD_'+k][-1].update(T=1.10)
 for k,v in {'018y':.16,'010x':.15,'023y':.13}.items():CAPES['CD_'+k][-1].update(back=v)
 for k,v in {'018y':.19,'010x':.10,'107':.14,'086':.13}.items():CAPES['CD_'+k][-1].update(back=v)
 CAPES['CD_010x'][-1].update(back=.125)
-CAPES['CD_003'][0].update(soft=6,H=.88,back=.11,vent=(.35,1.2))
+CAPES.pop('CD_003')   # its cape is cut and hemmed anew (atelier.py, recut())
 del CAPES['CD_142']
 def newskirt(*ids):
     """these have a new short skirt of their own (atelier.py, skirt()): only the cape rows stay"""
@@ -110,3 +110,11 @@ newskirt('141','086','090y','007','023y','025y')
 CAPES['CD_028']=[]
 newskirt('052y','106','144')
 for _s in CAPES.get('CD_144',[]):_s['soft']=6
+RECUT={}   # {outfit: how its cape is cut and hemmed anew (atelier.py, recape())}
+def recape(i,H,**k):
+    i='CD_'+i;c=[s for s in CAPES.get(i,()) if not s.get('skirt')];CAPES[i]=[s for s in CAPES.get(i,()) if s.get('skirt')]
+    if not CAPES[i]:del CAPES[i]
+    RECUT[i]=dict(dict(pat='|'.join('(?:%s)'%s['chains'] for s in c)),H=H,**k)
+for _i in '040 029y 028y 020y 112 114 124 126 138 143 163 017y 038y 109 115 120 095 034y 036y 144 025y 053y 004 x04'.split():recape(_i,.93)
+for _i,_k in {'040':dict(b=.27),'114':dict(b=.37,mid=.19,zoom=.8),'028y':dict(b=.36,mid=.13,zoom=.72),'143':dict(b=.125),'029y':dict(b=.06),'020y':dict(b=.06),'112':dict(b=.06,H=.90),'017y':dict(b=.06),'095':dict(b=.06),'115':dict(b=.36,zoom=.85,mid=.21,old=((1455,930),(2015,930)))}.items():RECUT['CD_'+_i].update(_k)
+for _i in '002x 022x 024 027y 033y 037 038 042 042y 043 047y 050y 052y 088y 089 108 041 145 133 019y 018y 348a 012 006 022y'.split():recape(_i,.90 if _i in '002x 022x 024 033y 037 042 050y 089 145 022y 012 047y 052y 088y 044y'.split() else .93)
