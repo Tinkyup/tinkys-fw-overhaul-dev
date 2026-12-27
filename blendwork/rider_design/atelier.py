@@ -1,0 +1,279 @@
+"""Pattern pieces for the designs: what most riding bottoms need, each drawn from the outfit's own fabrics and motifs. A recipe (designs/CD_xxx.py) chooses, places and adds what only that outfit has.
+
+A(g) holds the garment. Painting on trousers: coordinates (direction round the leg, height); on panels: (metres across, height). Every deco is a function of the canvas, made by one of the methods below:
+  pants(style, fabric, top, hem, decos)      the breeches; styles in STYLE
+  flap(name, shape, at, fabric, ...)         tassets, aprons, hip panels with border lines, emblem and fringe
+  knee(kind, fabric, ...), shin(...), cuff(...)   guards, greaves or wraps, bands round the leg
+  shoes(donor, ids, dye)                     footwear of the game's own, repainted, for who goes barefoot"""
+from kit import *
+from scipy.ndimage import maximum_filter1d
+# donor, piece, how far down it reaches
+STYLE={'M':dict(tight=('CD_005x',0,0.),regular=('CD_017y',0,.30),straight=('CD_030y',0,.23),gather=('CD_394a',1,.50),baggy=('CD_143',1,.16),wide=('CD_124',0,0.),short=('CD_108',1,.60)),'F':dict(tight=('CD_034',3,.22),regular=('CD_017y',0,.29),straight=('CD_030y',0,.23),gather=('CD_394a',1,.50),baggy=('CD_049y',1,.41))}
+EASE=dict(tight=.010,regular=.018,straight=.022,gather=.030,baggy=.040,wide=.05,short=.03)
+LEFT={'Jnt_S_Knee':.55,'Jnt_S_Leg2':.45}
+def dark(f,k=.40):return tuple(np.clip(np.array(f.col)*k+[4,2,6],0,255))
+def DSH(m):n=[k for k in edit(m).sh if 'hadow' not in k and ('_Dress__' in k or k==m+'__Mat_Dress')];return n[0]
+def lum(a):return a[...,0]*.30+a[...,1]*.59+a[...,2]*.11
+class A:
+    def __init__(s,g):s.g=g;s.e=g.e;s.D=g.shape;s.n=0;s.F=g.sex=='F'
+    def tone(s,p,t=None):
+        """each part its own shade of the vertex colour, by which the game tells parts apart when it draws its lines"""
+        s.n+=1;p.c0=(128,t or (28+37*s.n)%220+20,0,255);return p
+    # what goes, what stays
+    def pc(s,sh=None):return s.e.pieces(sh or s.D)
+    def drop(s,ids,sh=None):sh=sh or s.D;s.e.cover(sh,np.flatnonzero(np.isin(s.pc(sh),ids)))
+    def trim(s,ids,y,front=False,sh=None,back=True):
+        """as crop, but only the half behind the body, or before it"""
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];k=np.isin(s.pc(sh),ids)&(P[:,1]<y)&((P[:,2]>0) if front else (P[:,2]<0));s.e.cover(sh,np.flatnonzero(k));v=np.flatnonzero(k&(q['drop']!=9));q['P'][v,1]=y;q['done'][v]=True;s.g._bg=None
+    def find(s,lo,hi,z=None,sh=None):
+        """the pieces that lie between two heights; z: 1 before the body, -1 behind it"""
+        q=s.e.sh[sh or s.D];pc=s.pc(sh);P=q['P0'];return [i for i in range(pc.max()+1) if P[pc==i,1].min()>=lo and P[pc==i,1].max()<=hi and (z is None or P[pc==i,2].mean()*z>0)]
+    def shift(s,ids,dy=0.,dz=0.,like=None,sh=None):
+        """small pieces (tassels, beads) move with the cloth they hang from"""
+        sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));q['P'][v,1]+=dy;q['P'][v,2]+=dz;q['done'][v]=True;s.g._bg=None
+        if like:s.e.weld(sh,v,like) if hasattr(s.e,'weld') else None
+    def sash(s,ids,y,front=True,tassels=(),top=1.0,gap=.007,sh=None,still=False):
+        """an end of cloth that hangs before or behind the body: cut straight at the height y, close to the body, on the hip; its tassels move up to its new edge. Call it after pants()"""
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);P=q['P'];sg=1 if front else -1;s.g._bg=None
+        if y:s.trim(ids,y,front,sh)
+        v=np.flatnonzero(np.isin(pc,ids)&(P[:,2]*sg>0)&(P[:,1]<top+.06)&(q['drop']!=9)&(np.abs(P[:,0])<.2));s.close(sh,v,gap,top)
+        if len(tassels):
+            w=np.flatnonzero(np.isin(pc,list(tassels)));t1=P[w,1].max();new=P[v][P[v,1]<y+.02];P[w,1]+=y-t1+.006;tz=P[w][P[w,1]>y-.012][:,2];u=P[v][np.abs(P[v,1]-y)<.004];u=u[np.argsort(np.abs(u[:,0]))];P[w,2]+=(np.interp(np.abs(P[w][P[w,1]>y-.012][:,0]),np.abs(u[:,0]),u[:,2]).mean() if len(u) else tz.mean())-tz.mean();q['done'][w]=True;v=np.r_[v,w]
+        if not still:t=np.clip((P[v,1]-top+.03)/.06,0,1);u=v[t<1];s.g.hang(sh,u,{'Jnt_C_Hip':np.ones(len(u))})
+        s.g._bg=None
+    def close(s,sh,v,gap=.007,top=1.0):
+        """vertices below the height top come close to the trousers, straight back or forward, not nearer than gap"""
+        P=s.e.sh[sh]['P'];p=P[v];T=np.pad(maximum_filter1d(s.reach(),15,axis=0),((0,0),(2,2)),mode='wrap');j=np.clip((p[:,1]-.6)/.01,0,80);sg=np.where(p[:,2]>=0,1,-1);z=np.abs(p[:,2]);x=np.abs(p[:,0])
+        for _ in range(5):t=np.degrees(np.arctan2(p[:,0],sg*z));R=map_coordinates(T,[j,(t%360)/5+2],order=1)+gap;z=np.maximum(np.sqrt(np.maximum(R*R-x*x,0)),.04)
+        k=np.clip((top+.05-p[:,1])/.06,0,1);z1=np.minimum(np.abs(p[:,2]),z+np.clip(np.abs(p[:,2])-z,0,.02)*.25);z1=np.where(z>np.abs(p[:,2]),z,z1);P[v,2]=p[:,2]*(1-k)+sg*z1*k;s.e.sh[sh]['done'][v]=True
+    def reach(s):
+        """how far the trousers reach from the middle of the body, by height (from .6, steps of 1 cm) and direction (steps of 5 degrees)"""
+        g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];L=s.p.L[0];Q=np.einsum('ij,fjk->fik',g,L['P'][L['F']]).reshape(-1,3);G=np.zeros((81,72));k=(Q[:,1]>.6)&(Q[:,1]<1.4);Q=Q[k];np.maximum.at(G,(np.round((Q[:,1]-.6)/.01).astype(int),np.round(np.degrees(np.arctan2(Q[:,0],Q[:,2]))/5).astype(int)%72),np.hypot(Q[:,0],Q[:,2]))
+        for i in range(len(G)-1):   # above its edge the last row
+            if G[i+1].max()<.02:G[i+1]=G[i]
+        return np.maximum(G,np.maximum(np.roll(G,1,1),np.roll(G,-1,1)))
+    def coat(s,i,H,slim=.55,sh=None,follow=1.06,**k):
+        """the skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
+        import capeshort;sh=sh or s.D;e=s.e;q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
+        P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
+        w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
+    def ready(s,but=()):
+        """everything but the shapes' pieces in but {shape: ids} stands as in the rider version before: capes, sleeves, swords and pouches clear of the saddles"""
+        for n in s.e.sh:
+            if 'hadow' in n or 'Body' in n or 'Gradation' in n:continue
+            k=next((v for q,v in dict(but).items() if s.e.named(q)[0]==n),());ids=[i for i in range(s.pc(n).max()+1) if i not in k]
+            if ids:s.g.ready(n,ids)
+    # painting on trousers
+    def seam(s,a0,a1=None,y0=1.05,y1=.42,ink=(40,34,40),mm=1.1):
+        y=np.linspace(y0,y1,30);t=(y0-y)/(y0-y1);a1=a0 if a1 is None else a1;return lambda c:c.groove(c.line(np.c_[a0+(a1-a0)*np.sin(t*np.pi/2),y],mm),.7,ink)
+    def stripe(s,a,mm,f,y0=1.05,y1=.42,a1=None,up=1.2,ink=None,edge=None):
+        """a band sewn down the leg; edge=(mm, fabric): bound on both sides"""
+        y=np.linspace(y0,y1,30);t=(y0-y)/(y0-y1);L=np.c_[a+((a if a1 is None else a1)-a)*np.sin(t*np.pi/2),y]
+        def d(c):
+            if edge:m=c.line(L,mm+2*edge[0]);c.put(m,edge[1],up=up,ao=.5,aomm=4);c.ink(m,1.1,ink or dark(edge[1]))
+            m=c.line(L,mm);c.put(m,f,up=.5 if edge else up,ao=0 if edge else .5,aomm=4);c.ink(m,1.,ink or dark(f))
+        return d
+    def ring(s,y,mm,f,up=1.4,ink=None):
+        def d(c):m=c.line([(-120,y),(300,y)],mm);c.put(m,f,up=up,ao=.5,aomm=4);c.ink(m,1.1,ink or dark(f))
+        return d
+    def frieze(s,cut_,y0,y1,mu=None,n=None,r=.080,phase=0.,relief=1.,k=1.):
+        """a border of the outfit's own cloth runs round the leg: repeated as often as its shape asks"""
+        h,w=cut_.shape[:2];deg=(y0-y1)*w/h/r*57.3;n=n or max(1,int(round(360/deg)));u=360/n
+        def d(c):
+            for i in range(-1,n+1):
+                a=-90+phase+u*i
+                if a+u>-104 and a<284:c.stamp(cut_,[(a,y0),(a+u,y0),(a+u,y1),(a,y1)],mu=mu,relief=relief,k=k)
+        return d
+    def emblem(s,cut_,a,y,h,mu=None,r=.085,up=.6,relief=1.,k=1.):
+        w=h*cut_.shape[1]/cut_.shape[0]/r*57.3/2;return lambda c:c.stamp(cut_,[(a-w,y+h/2),(a+w,y+h/2),(a+w,y-h/2),(a-w,y-h/2)],mu=mu,up=up,relief=relief,k=k)
+    def teeth(s,n,y0,y1,yb,f,ink=None,up=.6,phase=0.):
+        """a zigzag field: points at y0, valleys at y1, down to yb"""
+        z=[(-120+phase+180/n*i,y0 if i%2 else y1) for i in range(int(440/(180/n))+1)]
+        def d(c):m=c.poly(z+[(330,yb),(-120,yb)]);c.put(m,f,up=up);c.ink(m,1.3,ink or dark(f))
+        return d
+    def zig(s,n,y0,y1,mm,f,up=.8,phase=0.):
+        z=[(-120+phase+180/n*i,y0 if i%2 else y1) for i in range(int(440/(180/n))+1)]
+        def d(c):m=c.line(z,mm);c.put(m,f,up=up);c.ink(m,1.,dark(f))
+        return d
+    def field(s,pts,f,edge=None,up=.6,ink=None):
+        """a piece of other cloth sewn in; pts (direction, height); edge=(mm, fabric)"""
+        def d(c):
+            m=c.poly(pts);c.put(m,f,up=up,ao=.5,aomm=4);c.ink(m,1.2,ink or dark(f))
+            if edge:b=c.line(pts,edge[0],True);c.put(b,edge[1],up=1.,ao=.4,aomm=3);c.ink(b,1.,dark(edge[1]))
+        return d
+    def lace(s,a,y0,y1,w,rib,bind,ground,n=6,mm=8):
+        """an open side, bound, with ribbons crossing over it"""
+        W=lambda y:w*(.62+.38*np.sin(np.clip((y-y1)/(y0-y1),0,1)*np.pi))
+        def d(c):
+            y=np.linspace(y0,y1,40);L,R=np.c_[a-W(y),y],np.c_[a+W(y),y];m=c.poly(np.r_[L,R[::-1]]);c.put(m,ground,up=-1.)
+            for q in(L,R):b=c.line(q,6.5);c.put(b,bind,up=1.4,ao=.5,aomm=3);c.ink(b,1.1,dark(bind))
+            ys=np.linspace(y0-.015,y1+.012,n+1)
+            for i in range(n):
+                for k in(1,-1):m=c.line([(a-k*(W(ys[i])+1),ys[i]),(a+k*(W(ys[i+1])+1),ys[i+1])],mm);c.put(m,rib,up=1.3,ao=.6,aomm=3);c.ink(m,1.1,dark(rib))
+            for v in ys:m=c.dots([(a-W(v)-1,v),(a+W(v)+1,v)],3.4);c.put(m,bind.dyed(k=1.12),up=1.);c.ink(m,.9,dark(bind))
+        return d
+    def studs(s,pts,mm,f):
+        def d(c):m=c.dots(pts,mm);c.put(m,f,up=2.,ao=.5,aomm=3);c.ink(m,1.,dark(f))
+        return d
+    def quilt(s,n,y0,y1,ink,a0=-90,a1=270):
+        """crossing seams, padded between"""
+        def d(c):
+            u=(a1-a0)/n
+            for i in range(-n,2*n):
+                for k in(1,-1):
+                    p=np.array([(a0+u*i,y0),(a0+u*i+k*(y0-y1)/.085*57.3*.6,y1)]);t=np.linspace(0,1,40)[:,None];l=p[0]+(p[1]-p[0])*t;l=l[(l[:,0]>a0)&(l[:,0]<a1)]
+                    if len(l)>1:c.groove(c.line(l,1.),.9,ink)
+        return d
+    def pick(s,x0,y0,x1,y1,x=None,y=None):
+        """one ornament from the sheet alone, by the outline it has in the outfit's own map: the island round the middle of the rectangle (or round x,y)"""
+        if not hasattr(s,'_isl'):
+            m=np.zeros((S,S),np.uint8)
+            for n,q in s.e.sh.items():
+                if 'Body' in n or 'hadow' in n or 'Gradation' in n or n.split('__')[-1] not in('Mat_Dress','Mat_Far'):continue
+                f=s.e.faces(n,0);cv2.fillPoly(m,[],1);t=np.round(q['uv'][f]*S*16).astype(np.int32)
+                for k in t:cv2.fillConvexPoly(m,k,1,cv2.LINE_8,4)
+            s._isl=cv2.connectedComponents(cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)))[1]
+        l=s._isl[y0:y1,x0:x1];h,w=l.shape;b=l[h//3:h-h//3,w//3:w-w//3] if x is None else l[max(y-y0-6,0):y-y0+7,max(x-x0-6,0):x-x0+7];k=np.bincount(b[b>0]).argmax();m=(l==k).astype(np.float32);ys,xs=np.nonzero(l==k);q=slice(ys.min(),ys.max()+1),slice(xs.min(),xs.max()+1);c=s.g.cut(x0,y0,x1,y1);o=(np.array(c)*m[...,None])[q].view(type(c));o.nm=(c.nm*m[...,None])[q];return o
+    def band(s,w0,w1,y0,y1,f,edge=None,up=1.,at=0,out=.009):
+        """a strip down a boot; w0, w1: half its width in metres above and below (the shin lies close to the leg's axis, so directions alone would narrow it)"""
+        yy=np.linspace(y0,y1,24);w=np.linspace(w0,w1,24);R=np.array([skin(s.g.kind,np.array([v]),np.array([float(at)]))[0] for v in yy])+out;t=np.degrees(np.arcsin(np.clip(w/R,0,.96)));return s.field(np.r_[np.c_[at-t,yy],np.c_[at+t,yy][::-1]],f,edge,up)
+    def grad(s,f,y0,y1,k=1.):
+        """another colour from the height y0, full at y1, as cloth dyed in two colours"""
+        def d(c):y=c.P(np.array([[0,y0],[0,y1]]))[:,1];t=np.clip((np.arange(c.h)-y[0])/(y[1]-y[0]),0,1);t=t*t*(3-2*t)*k;c.put(np.broadcast_to(t[:,None],(c.h,c.w)).astype(np.float32).copy(),f)
+        return d
+    def motif(s,cut_,n,y,h,mu=None,r=.085,phase=0.,relief=1.,up=.4):
+        """a motif n times round the leg"""
+        E=[s.emblem(cut_,-90+phase+360/n*i,y,h,mu,r,up,relief) for i in range(-1,n+1)]
+        def d(c):
+            for q in E:q(c)
+        return d
+    def pleats(s,n,y0,y1,ink):
+        def d(c):
+            for i in range(n):a=-90+360*i/n;c.groove(c.line([(a,y0),(a+3,(y0+y1)/2),(a+1,y1+.012*(i%2))],1.5),.55,ink)
+        return d
+    def shade(s):
+        return lambda c:c.shade(np.clip(-c.fold[1],0,1)*.45+np.clip(np.abs(c.fold[0])-.1,0,1)*.35)
+    def pants(s,style,f,top=1.09,hem=.42,decos=(),folds=None,least=.004,most=None,tuck=1.0,under=(),gap=.007,bare=None,ease=None):
+        """under: pieces of the outfit (boots, greaves) the legs go into"""
+        g=s.g;d,p,r=STYLE[g.sex][style];assert hem>=r-1e-6,(style,'reaches down to',r);s.style=style;top=top-(0 if g.sex=='M' else .03);most=most or EASE[style]
+        def draw(c):
+            s.shade()(c)
+            for q in decos:q(c)
+        E=ease or (lambda y,a,o:np.clip(o,least,most)*np.where(y<hem+.05,.55+.45*np.clip((y-hem)/.05,0,1),1.))
+        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E);s.tone(q);g.bare(*(bare or (hem-.03,top-.045)))
+        if under:g.inside(q,s.D,list(under),gap=.003)
+        g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;return q
+    # panels
+    @staticmethod
+    def outline(kind,w,y0,y1,w1=None):
+        """w: half the width above, w1 below"""
+        w1=w if w1 is None else w1;t=np.linspace(0,1,14)
+        if kind=='point':r=[(w,y0),(w1,y1+w1*.95),(0,y1)]
+        elif kind=='square':r=[(w,y0),(w1,y1),(0,y1)]
+        elif kind=='round':r=[(w,y0)]+[(w1*np.cos(a),y1+min(w1,(y0-y1)*.8)*(1-np.sin(a))) for a in np.linspace(0,np.pi/2,12)]
+        elif kind=='disc':r=[(w*np.sin(q),(y0-w)+w*np.cos(q)) for q in np.linspace(0,np.pi,17)];r[0]=(1e-4,y0);r[-1]=(0,y0-2*w)
+        elif kind=='leaf':r=[(max(w*np.sqrt(max(1-x**2.2,0))*(1-.35*x),1e-4)+(w1-w)*np.sin(x*np.pi),y0+(y1-y0)*x) for x in t]
+        elif kind=='swallow':r=[(w,y0),(w1,y1),(0,y1+w1*.9)]
+        elif kind=='shield':r=[(w,y0),(w1,y0+(y1-y0)*.55)]+[(w1*np.cos(a)**.8,y0+(y1-y0)*(.55+.45*np.sin(a))) for a in np.linspace(.15,np.pi/2,9)]
+        elif kind=='spade':r=[(w*.55,y0),(w,y0+(y1-y0)*.45),(w*.92,y0+(y1-y0)*.62),(w*.5,y0+(y1-y0)*.86),(0,y1)]
+        elif kind=='step':r=[(w,y0),(w,y0+(y1-y0)*.62),(w*.68,y0+(y1-y0)*.62),(w*.68,y0+(y1-y0)*.82),(w*.34,y0+(y1-y0)*.82),(w*.34,y1),(0,y1)]
+        r=np.array(r);return Polygon(np.r_[r,(r*[-1,1])[::-1][(1 if abs(r[-1,0])<1e-9 else 0):]]).buffer(0)
+    def border(s,c,o,lines,ink=None):
+        """lines [(distance from the edge, width, fabric)] in mm"""
+        for d,w,f in lines:
+            z=o.buffer(-d/1000,join_style=2) if d else o;m=c.shape(z.difference(z.buffer(-w/1000,join_style=2)));c.put(m,f,up=.6,soft=.6)
+            if w>1.6:c.ink(m,.9,ink or dark(f))
+        return c
+    def flap(s,name,kind,at,f,w,y0,y1,w1=None,lines=(),stamps=(),more=None,fringe=None,**k):
+        """stamps [(cut, height, h, material)] on the middle line; more(canvas): what else is painted; fringe=(fabric, length in m)"""
+        o=kind if hasattr(kind,'exterior') else s.outline(kind,w,y0,y1,w1)
+        def draw(c):
+            c.shade(np.broadcast_to(np.clip(1-np.linspace(0,1,c.h)[:,None]*3.5,0,1)*.45,(c.h,c.w)))
+            if fringe:
+                F,l=fringe;lo=o.bounds[1];m=c.shape(o)*0;z=c.shape(o.difference(o.intersection(Polygon([(-1,lo+l),(1,lo+l),(1,9),(-1,9)]))));c.put(z,F)
+                for x in np.arange(-w-.02,w+.02,.0045):c.groove(c.line([(x,lo-.01),(x+.0006,lo+l)],1.1),.8,dark(F))
+                b=c.line([(-1,lo+l),(1,lo+l)],3.2);c.put(b,F.dyed(k=1.1),up=1.);c.ink(b,1.,dark(F))
+            if more:more(c)
+            s.border(c,o,lines)
+            for r in stamps:cu,y,h=r[:3];x=h*cu.shape[1]/cu.shape[0]/2;x0=r[4] if len(r)>4 else 0;c.stamp(cu,[(x0-x,y+h/2),(x0+x,y+h/2),(x0+x,y-h/2),(x0-x,y-h/2)],mu=r[3] if len(r)>3 else None,up=.8)
+            c.ink(c.shape(o.buffer(-.0008)),1.,dark(f))
+        k={'lift':.008,'thick':.0032,**k};q=s.g.panel(name,o,draw,at=at,fabric=f,**k);s.tone(q)
+        if k.get('body') is None and k.get('sink',True):s.g.inside(s.p,q,gap=.0025)
+        return q
+    @staticmethod
+    def vee(c,y,dy,mm,f,w=.2):
+        """a pointed band across a panel"""
+        m=c.line([(-w,y-dy*w/.06),(0,y+dy*0),(w,y-dy*w/.06)],mm);c.put(m,f,up=.6);c.ink(m,1.,dark(f))
+    def barbs(s,f,n=9):
+        """the quill and barbs of a feather"""
+        def d(c):
+            x0,y0,x1,y1=c.outline.bounds;c.groove(c.line([(0,y1),(0,y0+.004)],1.8),.8,dark(f))
+            for y in np.linspace(y0+.02,y1,n):
+                for k in(1,-1):c.groove(c.line([(0,y-.012),(k*(x1-x0)*.32,y+.010),(k*(x1-x0)*.6,y+.035)],1.),.6,dark(f))
+        return d
+    def hip(s,name,kind,at,f,w,y0,y1,**k):
+        """a tasset: held by the belt, falling softly from it, over the thigh"""
+        b=1.065 if not s.F else 1.0;return s.flap(name,kind,at,f,w,y0,y1,**{'lift':max(.012,EASE[s.style]*.5),'belt':b,'slope':.62,'step':.010,**k})
+    def front(s,f,w,y0,y1,kind='point',at=0,**k):
+        """a short apron before the saddle"""
+        H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
+        q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.g.inside(s.p,q,gap=.009);return q
+    def knee(s,kind,f,w=.054,y0=None,y1=None,lines=None,stamps=(),more=None,dome=.010,lift=.004,gem=None,at=2,flare=None):
+        """a guard for the knee. gem=(fabric, height, half size)"""
+        c0=.545 if not s.F else .520;y0=y0 or c0+.085;y1=y1 or c0-.105;o=kind if hasattr(kind,'exterior') else s.outline(kind,w,y0,y1)
+        def draw(c):
+            r=lines if lines is not None else [(0,4.,f.dyed(k=1.10))];s.border(c,o,r)
+            if more:more(c)
+            for r in stamps:cu,y,h=r[:3];x=h*cu.shape[1]/cu.shape[0]/2;c.stamp(cu,[(-x,y+h/2),(x,y+h/2),(x,y-h/2),(-x,y-h/2)],mu=r[3] if len(r)>3 else f.mu,up=.8,relief=1.3)
+            if gem:G,y,h=gem;m=c.poly([(0,y+h),(h*.66,y),(0,y-h),(-h*.66,y)]);b=c.poly([(0,y+h*1.4),(h*.95,y),(0,y-h*1.4),(-h*.95,y)]);c.put(b,f.dyed(k=1.12),up=1.2);c.ink(b,1.1,dark(f));c.put(m,G,up=1.4);c.ink(m,1.1,dark(G));c.light(c.poly([(-h*.1,y+h*.7),(h*.25,y+h*.15),(-h*.35,y+h*.05)]),.45)
+            c.ink(c.shape(o.buffer(-.001)),1.2,dark(f))
+        return s.tone(s.g.panel('knee',o,draw,at=at,lift=lift,thick=.006,dome=dome,round_=.005,fabric=f,bone=LEFT,flare=flare),255)
+    def tube(s,name,f,y0,y1,decos=(),out=.0085,res=(900,600),bone=None,over=True):
+        """a greave, cuff, wrap or garter close round the leg"""
+        E=out if callable(out) else (lambda y,a,o:np.full(len(y),out))
+        def draw(c):
+            for q in decos:q(c)
+        q=s.g.trousers('CD_005x',0,y0,y1,draw,fabric=f,folds=0.,ease=E,res=res);q.name=name;s.tone(q)
+        if bone:s.g.bind(q,bone)
+        if over:s.g.inside(s.p,q,gap=.003)
+        return q
+    def wraps(s,ink,n=8,y0=.55,y1=.30):
+        """cloth wound round the leg"""
+        def d(c):
+            for i,y in enumerate(np.linspace(y0,y1,n+1)):x=np.linspace(-120,300,60);l=np.c_[x,y+(1 if i%2 else -1)*.012*np.sin(np.radians(x+20))-.006];c.groove(c.line(l,1.3),1.,ink);c.shade(gaussian_filter(np.roll(c.line(l,5),int(c.mm(4)),0),c.mm(3))*.5)
+        return d
+    def cross(s,f,y0,y1,n=4,mm=8):
+        """ribbons wound crosswise"""
+        def d(c):
+            v=np.linspace(y0,y1,n+1)
+            for a,b in zip(v,v[1:]):
+                for k in(1,-1):x=np.linspace(-215,215,80);m=c.line(np.c_[90+x,(a+b)/2+k*(a-b)/2*np.cos(np.radians(x))],mm);c.put(m,f,up=1.3,ao=.6,aomm=3);c.ink(m,1.1,dark(f))
+        return d
+    # footwear
+    @staticmethod
+    def dye(base,trims=(),k=1.,ref=None):
+        """colours of the outfit on a borrowed picture: base for all, trims [((r,g,b) there, tolerance, fabric)]; light and dark stay as painted"""
+        def d(R,cm):
+            a=R[0][:,:,:3].astype(np.float32);l=lum(a);M=[(base,np.ones(l.shape))]
+            for c,t,f in trims:M.append((f,np.clip((t-np.linalg.norm(a-np.array(c,np.float32),axis=2))/12+.5,0,1)))
+            o=np.zeros_like(a);mu=R[2].astype(np.float32)
+            for i,(f,m) in enumerate(M):
+                w=m>.5
+                for _,m2 in M[i+1:]:w&=m2<.5
+                r=ref if ref and i==0 else np.percentile(l[w],60) if w.any() else 128;c=np.clip(f.col[None,None]*np.clip(l/max(r,1),.12,1.35)[:,:,None]*k,0,255);o=o*(1-m[:,:,None])+c*m[:,:,None];mu=mu*(1-m[:,:,None])+np.array(f.mu,np.float32)*m[:,:,None]
+            q=R[0].copy();q[:,:,:3]=o.clip(0,255);return [q,R[1],mu.clip(0,255).astype(np.uint8)]
+        return d
+    BOOT={'tall':('CD_106',[1,2],.44),'soft':('CD_108',[8,9],.21),'ankle':('CD_051',[5,6],.16),'corded':('CD_051',[5,6,28,29,37,38,40,41],.16),'plate':('CD_047y',[15,16],.17),'low':('CD_032',[6,7],.12),'work':('CD_131',[2,3,6,7,8,9],.23),
+        'Ftall':('CD_041',[11,12],.45),'Fsoft':('CD_049y',[5,6],.35),'Flow':('CD_091',[6,7],.26),'Fcuff':('CD_145',[4,5,15,16],.28),'Fcourt':('CD_002x',[7,8,9,10],.48),'Fband':('CD_309b',[3,4,7,8,11,12],.19)}
+    def boots(s,base,top=.42,decos=(),trims=(),foot='soft',out=.009,k=1.,cuff=None,shaft=None):
+        """a tall boot: a foot of the game's own and a shaft; cuff=(fabric, height, decos): turned over at the top; shaft: its cloth, if not the foot's"""
+        h=s.BOOT[foot][2];lo=max(h-.06,.10) if not s.F else max(h-.07,.13);q=s.shoes(foot,base,trims,k);s.g.bare(-.2,top-.012);over=h>.2
+        t=s.tube('shaft',shaft or base,top,lo,decos,out=lambda y,a,o:np.where(y<h+.01,.0095 if over else .004,out*np.clip(.45+(y-h)/.05,.45,1) if not over else out),over=False);s.g.inside(q,t,gap=.0025) if over else s.g.inside(t,q,gap=.0025);r=[q,t]
+        if cuff:f,hc,dc=cuff;c=s.tube('cuff',f,top+.004,top-hc,dc,out=out+.005,over=False);r.append(c)
+        if getattr(s,'p',None) is not None:s.g.inside(s.p,r[-1],gap=.003)
+        return r
+    def shoes(s,kind,base,trims=(),k=1.,top=None,over=True,**kw):
+        """boots of the game's own, repainted in the outfit's leather, for who goes barefoot. top: they end at this height"""
+        donor,ids,h=s.BOOT[kind];h=min(h,top or 9);top=top or (h if kind=='soft' else None)
+        if top:kw['move']=lambda P:np.c_[P[:,0],np.where(P[:,1]>top,top+.03*(P[:,1]-top),P[:,1]),P[:,2]]
+        s.g.bare(-.2,h-.03);q=s.g.borrow(donor,ids,s.dye(base,trims,k),**{'shape':DSH(donor),'name':'shoe',**kw});q.top=h;return s.tone(q)
