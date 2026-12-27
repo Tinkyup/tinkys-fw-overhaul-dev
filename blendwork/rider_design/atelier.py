@@ -233,6 +233,69 @@ class A:
         def put(h,G,op):X=np.einsum('ij,fjk->fik',u,q['P'][h]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);k=(X[:,1]>low)&(X[:,1]<top);op.at(G,(np.clip((X[k,1]*100).astype(int),0,159),(np.degrees(np.arctan2(X[k,0],X[k,2]))%360/3).astype(int)%120),r[k])
         mine=np.isin(pc[f[:,0]],ids);put(f[~mine] if over is None else f[np.isin(pc[f[:,0]],over)],G,np.maximum);put(f[mine],H,np.minimum);d=np.where((G>0)&(H<9),np.maximum(G+gap-H,0),0);d=np.where(d<.06,d,0);d=nd.maximum_filter(d,(3,3),mode=('nearest','wrap'));d=np.maximum(d,nd.gaussian_filter(d,(1.5,1.5),mode=('nearest','wrap')))
         v=np.flatnonzero(np.isin(pc,ids)&(q['P'][:,1]>low)&(q["P"][:,1]<top));P=q['P'];r=np.hypot(P[v,0],P[v,2]);t=1+d[np.clip((P[v,1]*100).astype(int),0,159),(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120]/np.maximum(r,1e-6);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True;s.g._bg=None
+    LEGS={'F1':'CD_031','F2':'CD_090y','F3':'CD_142','CD_113w':'CD_114'}   # outfits whose bare body has whole legs, by body type (113w has a mesh of its own, which it shares with 114)
+    def thighs(s,top=.93):
+        """bare legs up to the hip in the body's own shape and skin: an outfit with a long skirt has them only as far as they were seen. The skin of the same body type from another outfit (one mesh for all, the same places on the skin's picture) fills what is missing; where both have a point, this outfit's own counts"""
+        e=s.e;n=next(k for k in e.sh if 'Mat_Body' in k and 'hadow' not in k);q=e.sh[n];kind=s.g.kind;o=edit(s.LEGS.get(s.g.m,s.LEGS[kind]));on=next(k for k in o.sh if 'Mat_Body' in k and 'hadow' not in k);w=o.sh[on];f=o.faces(on,0);P=w['P0'];c=P[f].mean(1);hand=o.on(on,'Arm|Hand|Finger|Wrist|Thumb|Elbow');f=f[(c[:,1]<top)&(np.abs(c[:,0])<.3)&(hand[f].max(1)<.1)]
+        have=np.unique(e.faces(n,0));leg=(q['P0'][have,1]<1.05)&(e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')[have]<.1);have=have[leg];key=lambda uv,P_:np.c_[uv*400,np.sign(P_[:,0])*(np.abs(P_[:,0])>.004)*30]
+        same=np.zeros(len(P),bool);near=np.zeros(len(P),int)
+        if len(have):
+            u=np.unique(f);dd,j=cKDTree(key(q['uv'][have],q['P0'][have])).query(key(w['uv'][u],P[u]));ok=dd<.8;same[u]=ok;near[u]=have[j]
+            tri={tuple(sorted(t)) for t in np.unique(np.c_[q['P0'].round(4)],axis=0,return_inverse=True)[1].ravel()[e.faces(n,0)]};lab=np.unique(q['P0'].round(4),axis=0,return_inverse=True)[1].ravel();done=same[f].all(1)&np.array([tuple(sorted(lab[near[t]])) in tri for t in f]);f=f[~done]
+        # what the outfit's own shoes, stockings and boots cover stays away: only from the lowest height on at which this outfit shows a whole ring of skin, or from the top of its stockings
+        lo=s.legfrom if hasattr(s,'legfrom') else (np.percentile(q['P0'][have,1],99) if len(have) and q['P0'][have,1].max()<.75 else .60 if not len(have) else 0.)
+        f=f[P[f][:,:,1].max(1)>lo-.05]
+        G=s.wrapped(P[np.unique(f)]);c=P[f].mean(1);y=np.clip((c[:,1]*100).astype(int),0,129);f=f[~G[(c[:,0]>0).astype(int),y]]
+        if not len(f):return
+        u,ix=np.unique(f,return_inverse=True);F=ix.reshape(-1,3);N=unpack(np.ascontiguousarray(raw(bytes(o.d),o.S[on][0]['_n0'],o.S[on][1],4)))[0][u];X_=np.where(same[u][:,None],q['P0'][near[u]] if len(have) else P[u],P[u])
+        # where this outfit's leg is a little slimmer (made for a boot), the new skin runs into it over 6 cm
+        if same[u].any() and same[u].sum()<len(u):
+            k=same[u];d_,j=cKDTree(P[u][k]).query(P[u][~k],3);h=1/(d_+1e-4);t=(X_[k]-P[u][k])[j];X_[~k]+=(t*h[:,:,None]).sum(1)/h.sum(1)[:,None]*np.clip(1-d_[:,:1]/.06,0,1)
+        W={};nm=w['bone']
+        for c_ in range(w['W'].shape[1]):
+            for k_ in range(len(u)):
+                x=w['W'][u[k_],c_]
+                if x>0:W.setdefault(str(nm[w['I'][u[k_],c_]]),np.zeros(len(u)))[k_]+=x
+        own=np.flatnonzero(same[u])   # at the seam this outfit's own weights and normals: the two meshes stay together in every pose
+        if len(own):
+            for b in W:W[b][own]=0
+            nq=unpack(np.ascontiguousarray(raw(bytes(e.d),e.S[n][0]['_n0'],e.S[n][1],4)))[0];N[own]=nq[near[u[own]]]
+            for c_ in range(q['W'].shape[1]):
+                for k_ in own:
+                    x=q['W'][near[u[k_]],c_]
+                    if x>0:W.setdefault(str(q['bone'][q['I'][near[u[k_]],c_]]),np.zeros(len(u)))[k_]+=x
+        for b in list(W):
+            if b not in e.pal:
+                t='Jnt_C_Hip' if not b[4] in 'LR' or 'Hip' in b else 'Jnt_%s_%s'%(b[4],'Leg1' if 'Leg1' in b else 'Leg2');W[t]=W.get(t,np.zeros(len(u)))+W.pop(b)
+        p=Part('thigh',[dict(P=X_,N=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9),uv=w['uv'][u],F=F,W=W)]*4);p.home=n;p.src=(o,on,u);p.shade=True;s.g.parts.append(p);s.g._bg=None;return p
+    def wrapped(s,X,over=2):
+        """at which heights (cm) of each leg the outfit's own stockings, boots, greaves or wraps go all the way round it: no new skin there but the last `over` cm under their edge. X: points of the legs"""
+        C_=np.zeros((2,130,24),bool);u=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2)/4.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];C=np.zeros((2,130,2));R=np.zeros((2,130))
+        for k in(0,1):
+            p=X[(X[:,0]>0)==k];y=p[:,1]*100
+            for j in range(130):
+                m=np.abs(y-j-.5)<2.5
+                if m.sum()>5:C[k,j]=(p[m][:,[0,2]].min(0)+p[m][:,[0,2]].max(0))/2;R[k,j]=np.ptp(p[m][:,[0,2]],axis=0).max()/2
+        for sh in s.e.sh:
+            if 'hadow' in sh or 'Body' in sh or 'Gradation' in sh:continue
+            q=s.e.sh[sh];pc=s.pc(sh);P=q['P0'];leg=s.e.on(sh,'Leg|Knee|Foot|Toe');F=s.e.faces(sh,0);F=F[(q['drop'][F]!=9).all(1)]
+            for i in range(pc.max()+1):
+                m=pc==i
+                if leg[m].mean()<.6 or P[m,1].min()>.85:continue
+                Q=np.einsum('ij,fjk->fik',u,P[F[pc[F[:,0]]==i]]).reshape(-1,3);j=(Q[:,1]*100).astype(int);z=(j>=0)&(j<130);Q,j=Q[z],j[z];k=(Q[:,0]>0).astype(int);d=Q[:,[0,2]]-C[k,j];r=np.hypot(d[:,0],d[:,1]);z=r<R[k,j]+.03;a=(np.degrees(np.arctan2(d[:,0],d[:,1]))%360/15).astype(int);H=np.zeros((2,130,24),bool);H[k[z],j[z],a[z]]=True;C_|=H
+        from scipy.ndimage import binary_closing
+        G=np.stack([binary_closing(np.pad(x.mean(1)>.6,9),np.ones(9))[9:-9] for x in C_])   # greaves over a stocking, several plates together; a gap of some centimetres between two of them is covered in the outfit too
+        for k in(0,1):   # the uppermost centimetres stay under the edge
+            e=G[k].copy()
+            for j in range(over):e[:-1]&=e[1:]
+            G[k]=e
+        return G
+    def shorts(s,f,hem=.775,top=1.02,decos=(),**k):
+        """riding shorts under a skirt, in a cloth of the outfit"""
+        s.g.late=[];s.thighs(hem+.05)
+        for sh in s.e.sh:   # the dark that fills a long skirt from inside
+            if 'Gradation' in sh:s.e.cover(sh,np.arange(len(s.e.sh[sh]['P'])))
+        p=s.pants('tight',f,top=top,hem=hem,decos=list(decos),bare=(hem+.006,top-.075),**{'least':.003,'most':.009,**k});return p
     def briefs(s):
         """what is worn under a skirt goes where trousers take its place: nothing of it can show at the crotch"""
         for sh in s.e.sh:

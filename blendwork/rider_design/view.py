@@ -66,7 +66,7 @@ def shot(b,V,mount,ctr,yaw,pit,H=800,Wd=560,sc=470,N=None,T=None,ink=5):
 def stand(b):
     V=b.skin(b.W0);return V,None,b.W0[b.ix['Jnt_C_Hip'],:3,3]
 def ride(b,m,arm,cn='IdleLoop',fr=.35):
-    tview.TUNE_FOR=CO.tune(arm);V,M,c=mounted(b,m,CO.P,arm,cn,[fr])[0];return V,M,c
+    tview.TUNE_FOR=(lambda m:None) if os.environ.get("NOTUNE") else CO.tune(arm);V,M,c=mounted(b,m,CO.P,arm,cn,[fr])[0];return V,M,c
 def sheet(b,X_,views,off,**k):
     V,M,c=X_;return np.concatenate([shot(b,V,M,c+np.array(off),y,p,**k) for y,p in views],1)
 E_=os.environ.get

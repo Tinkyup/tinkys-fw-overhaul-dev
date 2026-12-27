@@ -56,6 +56,10 @@ def shapes_with_sheet(g):
 def write(g,out,level=9):
     g._firm();tmp='/tmp/%s.design.%d.zst'%(g.m,os.getpid());g.e.save(tmp);raw_=B.zread(tmp);os.remove(tmp);L=Whole(raw_,next(iter(slots(raw_))).split('_Body')[0].split('_Dress')[0]);d=L.d;S_=slots(raw_);base=Q(raw_,Q(raw_,0xb0)+8);names=list(S_);sheet=shapes_with_sheet(g);stat={}
     pal=L.palette;pix={};[pix.setdefault(b,i) for i,b in enumerate(pal)]
+    for s_ in 'LR':   # a skirt to the ground: the outfit's own mesh never used the thigh joint, its twist joint turns with it
+        for x_ in ('Leg1','Leg2'):
+            k_='Jnt_%s_%s'%(s_,x_);t_=next((z for z in pix if z.startswith(k_)),None)
+            if k_ not in pix and t_:pix[k_]=pix[t_];print(g.m,k_,'->',t_)
     for j,n in enumerate(names):
         A,nv,LV=S_[n];o=sh(d,j);v=Q(d,o+16);assert d[v+77]==1;stride=I32(d,Q(d,v+56));off0=min(x[1] for x in A.values());start=Q_(raw_,v,base);shadow='hadow' in n;tot=0;joints=set();pad(L.vertices,8);p0=len(L.vertices);pos_=A['_p0'];stat[n]=[]
         for l,(off,cnt,first) in enumerate(LV):
@@ -66,13 +70,13 @@ def write(g,out,level=9):
                 fu,_,_=A['_u0'];x=uread(fu,buf[:,fld('_u0'):]);x[:,1]*=.5;q=upack(fu,x);buf[:,fld('_u0'):fld('_u0')+q.shape[1]]=q
             B_=[buf];F_=[f];k0=len(buf)
             for p in g.parts:
-                if (shadow and not (p.name in('trousers',) or getattr(p,'shade',False))) or ('hadow' in n and 'Parts' in n) or not (shadow or n==g.shape):continue
+                if (shadow and not (p.name in('trousers',) or getattr(p,'shade',False))) or ('hadow' in n and 'Parts' in n) or not (shadow or n==(getattr(p,'home',None) or g.shape)):continue
                 q=p.L[min(3 if shadow else l,len(p.L)-1)]
                 if not shadow and l>=len(p.L)+1 and len(p.L)<4:continue
                 if l==4 and np.ptp(q['P'],axis=0).max()<.05:continue
                 b=np.zeros((len(q['P']),stride),np.uint8)
                 def put_(k,a):b[:,fld(k):fld(k)+a.shape[1]]=a
-                put_('_p0',q['P'].astype('<f4').view('u1').reshape(len(b),-1));uv=q['uv']/S;uv=np.c_[uv[:,0],uv[:,1]*.5] if p.old else np.c_[uv[:,0],.5+uv[:,1]*.5];put_('_u0',upack(A['_u0'][0],uv));T,s_=tangents(q['P'],q['N'],uv,q['F'])
+                put_('_p0',q['P'].astype('<f4').view('u1').reshape(len(b),-1));uv=q['uv']/S;uv=q['uv'] if getattr(p,'home',None) else np.c_[uv[:,0],uv[:,1]*.5] if p.old else np.c_[uv[:,0],.5+uv[:,1]*.5];put_('_u0',upack(A['_u0'][0],uv));T,s_=tangents(q['P'],q['N'],uv,q['F'])
                 put_('_n0',pack(q['N'],np.ones(len(b))).view('u1').reshape(-1,4));put_('_t0',pack(T,np.where(s_<0,3,1)).view('u1').reshape(-1,4));c=np.array(getattr(p,'c0',(128,77,0,255)),np.uint8);put_('_c0',np.broadcast_to(c if A['_c0'][0]==0x10b else np.zeros(4,np.uint8),(len(b),4)).copy())
                 W=q['W'] or g.weights(q['P']);K=[k for k in W if W[k].max()>.004];M=np.stack([W[k] for k in K],1);o_=np.argsort(-M,1)[:,:4];w=np.take_along_axis(M,o_,1);ix=np.array([pix[k] for k in K])[o_]
                 if w.shape[1]<4:w=np.pad(w,((0,0),(0,4-w.shape[1])));ix=np.pad(ix,((0,0),(0,4-ix.shape[1])))

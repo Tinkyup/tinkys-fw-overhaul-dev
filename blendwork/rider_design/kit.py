@@ -124,9 +124,14 @@ class Part:
     """one mesh at up to five detail levels: L[l]=dict(P,N,uv (pixels of the new sheet, or of the old one if old),F,W {bone: share})"""
     def __init__(s,name,L,old=False):s.name,s.L,s.old,s.back=name,L,old,False
 PREV=os.environ.get('PREV','/tmp/rd/prev');_prev={}
+def riding(m):
+    """the outfit's file with cape and skirt at riding length (ridingcape.py), or None: the game's own"""
+    from capelist import CAPES
+    if m not in CAPES or os.environ.get('LONG'):return None
+    import ridingcape,rideredit;return ridingcape.short(m,rideredit.matrices(m) if m in rideredit.MATRICES else None)
 class Garment:
     def __init__(s,m,shape='Dress'):
-        s.m=m;s.e=Edit(m);s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
+        s.m=m;s.e=Edit(m,riding(m));s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
         s.J=np.stack([s.e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')])
     def _firm(s):
         """legs meant to stay under a long gown hang on the hip by a fifth (CD_113, CD_141), or CD_025y's stockings), which tears them from knee and shoe in the saddle: below the thigh they follow the leg alone. Called when the file is written"""

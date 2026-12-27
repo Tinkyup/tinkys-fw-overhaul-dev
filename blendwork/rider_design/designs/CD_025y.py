@@ -1,7 +1,6 @@
-"""CD_025y: the first tier of her blue gown stays as a short skirt, the tabard ends in its gold scrolls before the saddle; cream breeches with the gold loops of her cape down to a gold cuff"""
+"""CD_025y: gown and tabard end on the thigh, her own dark stockings below; riding shorts in the cream of the cape"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;a.ready({D:[0,1,4,74,75]});a.drop([4,74,75]);a.coat(0,.80,slim=.42);a.tier(1,None,.775,k=.42,on=[0],hip=True,gap=.002)
+    a=A(g);D=g.shape
     cream=g.fabric(200,1330,420,1420,size=70);gold=g.fabric(1330,1100,1380,1220,size=40);loops=g.cut(100,1545,650,1975,key=(226,214,208),tol=30,soft=24);scr=g.cut(1057,1548,1222,1741,key=(228,216,208),tol=30,soft=24);cor=g.fabric(1500,1120,1560,1400,size=40)
-    p=a.pants('tight',cream,hem=.538,decos=[a.frieze(loops,.76,.54,n=1,r=.075),a.seam(270,ink=(150,130,120))],most=.012,under=[7,8])
-    a.tube('cuff',gold,.588,.552,[a.ring(.581,2.4,cor),a.ring(.559,2.4,cor)],out=.010)
+    a.legfrom=.55;a.shorts(cream,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
