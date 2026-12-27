@@ -222,6 +222,13 @@ class A:
     def stiff(s,v,sh=None):
         """these vertices move with the hip alone"""
         s.g.hang(sh or s.D,v,{'Jnt_C_Hip':np.ones(len(v))})
+    def frame(s,ids,at,k=.6,turn=0.,sh=None,bone='Jnt_C_Hip',move=(0.,0.,0.)):
+        """a stiff ornament of the hips (metal wing, frame) made smaller round the point it hangs from (x of the side it is on, y, z) and turned outward by so many degrees; it moves with the hip as one, so it keeps its shape"""
+        q=s.e.sh[sh or s.D];pc=s.pc(sh)
+        for i in ids:
+            v=np.flatnonzero(pc==i);P=q['P0'][v];sg=np.sign(P[:,0].mean()) or 1;c=np.array([sg*at[0],at[1],at[2]]);d=(P-c)*k;t=np.radians(turn)*sg;m=np.array([sg*move[0],move[1],move[2]])
+            q['P'][v]=np.c_[d[:,0]*np.cos(t)-d[:,1]*np.sin(t),d[:,0]*np.sin(t)+d[:,1]*np.cos(t),d[:,2]]+c+m;s.g.hang(sh or s.D,v,{bone:np.ones(len(v))});q['done'][v]=True
+        s.g._bg=None
     def part_front(s,i,keep,x,y,sh=None):
         """the short skirt of the piece i opens in front of the saddle between the lines -x and x, below the height y; keep: the plates on it stay"""
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];k=(s.pc(sh)==i)&(P[:,1]<y)&(P[:,2]>0)&(np.abs(P[:,0])<x);k[keep]=False;c=k&(np.abs(P[:,0])<x*.72);q['drop'][c]=9;v=np.flatnonzero(k&~c&(q['drop']!=9));P[v,0]=np.where(P[v,0]<0,-x,x);q['done'][v]=True;s.g._bg=None

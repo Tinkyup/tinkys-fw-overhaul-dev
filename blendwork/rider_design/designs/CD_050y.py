@@ -6,3 +6,4 @@ def build(g):
     a.shorts(bl,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     q=g.e.sh[D];P=q['P0'];uv=q['uv']*2048;f=g.e.faces(D,0);u=uv[f].mean(1);c=P[f].mean(1);k=(g.e.pieces(D)[f]==0).all(1)&(c[:,1]<1.0)&(u[:,0]>1195)&(u[:,0]<1650)&(u[:,1]>115)&(u[:,1]<1120)&(np.degrees(np.abs(np.arctan2(c[:,0],c[:,2])))>62)
     g.e.cover(D,np.unique(f[k]))   # the white petticoat is seen in the front only; behind and at the sides it came through the short skirt
+    a.frame([5,6],(.13,1.10,0.),.60,12)   # the gold wings of the hips, smaller, as one piece with the hip

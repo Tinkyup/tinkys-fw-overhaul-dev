@@ -56,7 +56,7 @@ CAPES['CD_031y'][-1].update(gap=.022,snug=.5,cut=[('Dress',1,.12)])   # its torn
 _D=lambda i:('Dress',i)
 for cone,v in ((.5,{
  '031y':dict(splice=.60),'031':{},'025':{},'024':{},'145':{},'010':{},'052':dict(splice=('band',.10,.9),cut=(),poke=.10),'052y':{},'033':{},'025y':dict(parts={_D(4):.79,_D(1):.68}),'002':dict(splice=.60,poke=.08),'002x':dict(splice=(.84,.46,.75)),'010x':dict(splice=(.90,.62,.40),back=.05),'049':dict(splice=(.80,.66,.42),back=.13),
- '050':dict(splice=(.84,.52,.62)),'050y':dict(splice=.56,parts={_D(5):('small',.62),_D(6):('small',.62)}),'090y':dict(splice=(.88,.74,.8)),'044y':dict(splice=('band',.24,.6),back=.05),'102':dict(splice=.64,cut=()),
+ '050':dict(splice=(.84,.52,.62)),'050y':dict(splice=.56,skip=[_D(5),_D(6)]),'090y':dict(splice=(.88,.74,.8)),'044y':dict(splice=('band',.24,.6),back=.05),'102':dict(splice=.64,cut=()),
  '104':dict(splice=(.80,.53,.5)),'142':dict(splice=.68,H=.70),'309b':dict(splice=.72,H=.70),'125':dict(splice=.62),'022y':dict(splice=.60),'023y':dict(splice=(.80,.50,.35)),'100':dict(splice=.56,poke=.08),
  '113':dict(splice=.56,back=.12),'113w':dict(splice=.56,back=.12),'048y':dict(splice=(.79,.36,.8)),'091y':dict(splice=(.79,.17,.8)),'037':dict(splice=(.88,.40,.55)),'093':dict(splice=(.80,.42,.7),poke=.06),
  '091':dict(splice=(.80,.33,.55)),'x07':dict(splice=('band',.45,.6),H=.66,back=.12),'163':dict(H=.70,back=.06,poke=.12,gap=.014,snug=.5,thin=(.04,.006,.13),own=[_D(i) for i in (8,9,51,52)]),'033y':dict(splice=(.90,.55,.55))}),
@@ -67,3 +67,7 @@ for cone,v in ((.5,{
  '126':dict(splice=(.90,.68,.5),H=.72),'131':dict(splice=.68,H=.76,back=.18),'135':dict(splice=.70,H=.80),'144':dict(splice=(.82,.60,1.),H=.70),'x06':dict(splice=(.84,.50,.5),cut=(),H=.78,back=.12),
  'x04':dict(splice=('band',.10,.9),H=.80),'119':dict(splice=.66,H=.79),'141':dict(splice=.62,H=.74),'108':dict(splice=.70,H=.80,back=.10),'143':dict(add=[_D(7),_D(10)],splice=(.90,.72,.55),H=.76,front=.04)})):
     for k,o in v.items():CAPES['CD_'+k][-1].update(dict(gather=True,trim=True,keep=(.05,1.),slide=0,cone=cone,**o))
+# the raised back of the saddle (CD_288 is the highest) still stood through these: their hem ends higher behind
+for k,v in {.13:'025y 024 002 033y 033 023y 037 144 163 022y 010 050 104 031 052y 145 049 048y 091y 100',.15:'010x 042 042y 006 047 051y 086 087 141 005x 032 019y 020 020y 030 047y 095 119 120 126 129',.165:'018y 002x 090y'}.items():
+    for i in k and v.split():CAPES['CD_'+i][-1].update(back=k)
+CAPES['CD_145'][-1].update(thin=(.016,.035,.2))
