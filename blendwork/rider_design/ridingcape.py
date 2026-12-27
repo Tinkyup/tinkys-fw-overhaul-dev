@@ -88,9 +88,10 @@ def slope(P,C,T,cone,top=None):
     def go(X):
         X=np.asarray(X,float);a,r=pol(X);t=map_coordinates(K,[(X[:,1]-h[0])/.01,(a+np.pi)/(2*np.pi)*n+.5],order=1,mode='nearest');t=np.where(X[:,1]<T+1e-6,t,1);return np.c_[c[0]+(X[:,0]-c[0])*t,X[:,1],c[1]+(X[:,2]-c[1])*t]
     return go
-def splice(P,s,H,lap=.015,tight=.985):
+def splice(P,s,H,lap=.015,tight=.985,trim=None,T=9.):
     """a long skirt taken up in the middle, as a tailor does it when neither the folds below the belt nor the border may suffer. P: its points; s: (y1, y2, k): the cloth stays as it is down to y1, the border from y2 down
     is sewn on there, k times as high and as much narrower as the skirt is narrower there; ('band', b, k): the border is b high above the hem in every direction (slanted hems) and ends at H; a number: cut off there.
+    trim: (front, open, back, vent) as in mapper: before the body and behind it so much more is cut out that the border ends there at once where a rider's hem ends, instead of being pushed up.
     Returns the map and the test for what lay between and goes"""
     n=36;c=np.array([0.,-.02]);pol=lambda X:(np.arctan2(X[:,0]-c[0],X[:,2]-c[1]),np.hypot(X[:,0]-c[0],X[:,2]-c[1]));a,r=pol(P);b=((a+np.pi)/(2*np.pi)*n).astype(int)%n;at=lambda t,a:np.interp((a+np.pi)/(2*np.pi)*n-.5,np.arange(-1,n+1),np.r_[t[-1],t,t[0]])
     def per(f,sm=1.5):
@@ -99,10 +100,15 @@ def splice(P,s,H,lap=.015,tight=.985):
             m=f(i)
             if m is not None:o[i]=m
         z=np.flatnonzero(np.isfinite(o));return gaussian_filter1d(np.interp(np.arange(n),np.r_[z-n,z,z+n],np.tile(o[z],3)),sm,mode='wrap') if len(z) else np.ones(n)
-    if not isinstance(s,tuple):y1=np.full(n,float(s));y2=np.full(n,-9.);k=1.;t=np.ones(n)
+    if trim is not None:
+        g=(np.arange(n)+.5)/n*2*np.pi-np.pi;bump=lambda d,o:(lambda t:t*t*(3-2*t))(np.clip((o[1]-d)/(o[1]-o[0]),0,1));H=np.minimum(H+trim[0]*bump(np.abs(g),trim[1])+trim[2]*bump(np.pi-np.abs(g),trim[3]),T-.05)
+    low=lambda:per(lambda i:np.percentile(P[b==i,1],1) if (b==i).sum()>5 else None,1.)
+    if not isinstance(s,tuple):y1=np.maximum(np.full(n,float(s or 0)),H if trim is not None else -9.);y2=np.full(n,-9.);k=1.;t=np.ones(n)
     else:
         if s[0]=='band':h=per(lambda i:np.percentile(P[b==i,1],1) if (b==i).sum()>5 else None,1.);k=s[2];y2=h+s[1];y1=np.maximum(H+s[1]*k-lap,y2)
-        else:y1,y2,k=np.full(n,float(s[0])),np.full(n,float(s[1])),s[2]
+        else:
+            y1,y2,k=np.full(n,float(s[0])),np.full(n,float(s[1])),s[2]
+            if trim is not None:y1=np.clip(H-lap-(np.minimum(low(),y2)-y2)*k,y1,T-.03)
         def rad(y):
             def f(i):
                 m=(b==i)&(np.abs(P[:,1]-y[i])<.035);return np.percentile(r[m],85) if m.sum()>2 else None
@@ -116,13 +122,13 @@ def splicer(m,src,s,sh,share,A,H):
     """splice() for a whole skirt: 'splice' for all its pieces, 'parts' {(shape, piece): other heights}; beads and plates go as they are with the cloth they lie on, those of the part taken out go"""
     from rideredit import Edit
     from scipy.spatial import cKDTree
-    e=Edit(m,src);d=s.get('splice');same=(lambda X:np.asarray(X,float),lambda X:np.zeros(len(X),bool));main=splice(A,d,H) if d else same;pt={}
+    e=Edit(m,src);d=s.get('splice');same=(lambda X:np.asarray(X,float),lambda X:np.zeros(len(X),bool));tr=dict(trim=(s.get('front',0.),s.get('open',(.5,1.15)),s.get('back',0.),s.get('vent',(.45,1.05))),T=s.get('T',1.15)) if s.get('trim') else {};main=splice(A,d,H,**tr) if d or tr else same;pt={}
     for (w,i),q in s.get('parts',{}).items():
         n=e.named(w)[0];P=e.sh[n]['P0'][e.pieces(n)==i]
         if isinstance(q,tuple) and q[0]=='small':   # a stiff ornament gets smaller round the place it hangs from
             c=P[P[:,1]>P[:,1].max()-.06].mean(0);pt[n,i]=((lambda X,c=c,k=q[1]:c+(np.asarray(X,float)-c)*k),same[1])
-        else:pt[n,i]=splice(P,q,H) if q else same
-    if not d and pt:   # the joints follow the piece named first
+        else:pt[n,i]=splice(P,q,H,**tr) if q or tr else same
+    if not d and not tr and pt:   # the joints follow the piece named first
         main=next(iter(pt.values()))
     res={};keep={}
     def do(n,v,p):
@@ -216,7 +222,7 @@ def short(m,src=None,out=None,spec=None):
         for w_,i,y in s.get('cut',()):   # a torn hem goes: the piece ends in a clean line at this height before it is shortened (kit.Garment leaves out the faces below it)
             from rideredit import Edit
             e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y(q[v]) if callable(y) else y);new[n][v,1]=q[v,1]
-        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));sp=splicer(m,src,s,sh,share,A,HH) if s.get('splice') or s.get('parts') else None;cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);A0=A;A=sp['cloud'] if sp else A;pre=(lambda X:np.asarray(X,float)) if sp else pre;HH=max(HH,np.percentile(pre(A)[:,1],.5)+.012) if sp else HH;go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent','slide','slant')})
+        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));sp=splicer(m,src,s,sh,share,A,HH) if s.get('splice') or s.get('parts') or s.get('trim') else None;cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);A0=A;A=sp['cloud'] if sp else A;pre=(lambda X:np.asarray(X,float)) if sp else pre;HH=max(HH,np.percentile(pre(A)[:,1],.5)+.012) if sp else HH;go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent','slide','slant') and not(sp and s.get('trim') and k in('front','back'))})
         if s.get('fan'):   # a fan of tail feathers gets smaller round the point it opens from
             c_,k_=map(np.array,s['fan']);cone=None;pre=lambda X:np.asarray(X,float)
             def go_(X):o=X-c_;w=np.clip((np.linalg.norm(o,axis=1)-.12)/.15,0,1)[:,None];return c_+o*(1-(1-k_)*w*w*(3-2*w))

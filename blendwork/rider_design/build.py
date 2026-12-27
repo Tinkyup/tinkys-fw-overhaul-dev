@@ -59,7 +59,8 @@ def hidden(g,rim=.035,far=.09,poke=None,deep=.115,thin=.016):
     from ridingcape import skirtpieces
     from rideredit import MATRICES,matrices
     from write import cKDTree
-    poke=poke or max([s.get('poke',.035) for s in CAPES.get(g.m,())] or [.035])
+    poke=poke or max([s.get('poke',.035) for s in CAPES.get(g.m,())] or [.035]);w=[s['thin'] for s in CAPES.get(g.m,()) if 'thin' in s]
+    if w:thin,rim,deep=w[0]   # an outfit whose thighs still come through draws them in more, sooner
     X=[];N=[];u=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
     for s in CAPES.get(g.m,()):
         if not s.get('skirt') or not (s.get('lap') or s.get('hide')) or s.get('fan'):continue
