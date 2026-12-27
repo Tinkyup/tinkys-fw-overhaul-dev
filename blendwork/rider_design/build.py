@@ -3,18 +3,20 @@ import sys,importlib,time
 from write import *
 from scipy.ndimage import gaussian_filter,map_coordinates
 import os;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'designs'))
-def legs(g,y):
+def legs(g,y,own=None):
     """how far the legs with all that is worn on them reach from the middle of the body, by height and direction (steps of 5 degrees)"""
     u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];X=[p.L[0]['P'][p.L[0]['F']] for p in g.parts if p.name in('thigh','trousers')]
     for n,q in g.e.sh.items():
         if 'Mat_Body' in n and 'hadow' not in n:f=g.e.faces(n,0);f=f[(g.e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)[f].all(1)];X.append(q['P'][f])
+        elif 'hadow' not in n and own is not None and n in own:   # the outfit's own trousers and what sits on the thigh
+            f=g.e.faces(n,0);w=(g.e.on(n,'Leg|Knee')>.5)&(own[n]<.1);X.append(q['P'][f[w[f].all(1)]])
     X=np.einsum('ij,fjk->fik',u,np.concatenate(X)).reshape(-1,3);R=np.zeros((len(y),72));k=(X[:,1]>y[0]-.005)&(X[:,1]<y[-1]);X=X[k];np.maximum.at(R,(np.round((X[:,1]-y[0])/(y[1]-y[0])).astype(int).clip(0,len(y)-1),np.round(np.degrees(np.arctan2(X[:,0],X[:,2]))/5).astype(int)%72),np.hypot(X[:,0],X[:,2]))
     for i in range(1,len(y)):   # above its edge the last row
         if R[i].max()<.05:R[i]=R[i-1]
     return R
-def close(g,n,v,P,T,keep,gap=.012):
+def close(g,n,v,P,T,keep,gap=.012,own=None):
     """the skirt nearer to the thighs: what stands off them would stand up in the air as soon as the thigh is raised. Of the distance to the shorts (or trousers) the share keep stays, more behind; beads and plates move as a whole"""
-    A=np.arange(0,360,5.);y=np.arange(.50,1.16,.01);R=legs(g,y);b=np.stack([np.sin(np.radians(A)),np.cos(np.radians(A))],1)
+    A=np.arange(0,360,5.);y=np.arange(.50,1.16,.01);R=legs(g,y,own);b=np.stack([np.sin(np.radians(A)),np.cos(np.radians(A))],1)
     from shapely.geometry import Polygon
     for j in range(len(y)):   # drawn straight from thigh to thigh
         q=np.array(Polygon(b*np.maximum(R[j],1e-3)[:,None]).convex_hull.exterior.coords);m=q[1:]-q[:-1];m=np.stack([m[:,1],-m[:,0]],1);c=(m*q[:-1]).sum(1);m,c=m*np.sign(c)[:,None],np.abs(c);x=b@m.T;R[j]=np.maximum(R[j],np.min(np.where(x>1e-9,c/np.maximum(x,1e-9),9.),1))
@@ -33,18 +35,19 @@ def lap(g):
     On the joints alone, a hand of cloth was thrown into shards on the lap and jittered in game (owner, 2026-12-27: "skirt is glitching")"""
     import os
     from capelist import CAPES
-    from ridingcape import skirtpieces
+    from ridingcape import skirtpieces,SOFT
     from rideredit import MATRICES,matrices
     for s in CAPES.get(g.m,()):
         L=float(os.environ.get('LAP',s.get('lap',0))) if s.get('skirt') else 0
         if not L:continue
-        for n,k in skirtpieces(g.m,matrices(g.m) if g.m in MATRICES else None,s).items():
+        S=skirtpieces(g.m,matrices(g.m) if g.m in MATRICES else None,s);own={n:np.r_[S.get(n,np.zeros(len(edit(g.m).sh[n]['P0'])) if n in edit(g.m).sh else np.zeros(0)),np.zeros(9**7)][:len(q['P'])] for n,q in g.e.sh.items() if 'hadow' not in n}
+        for n,k in S.items():
             q=g.e.sh.get(n)
             if q is None:continue
-            nv=min(len(k),len(q['P']));T=s.get('T',.94);P=q['P'][:nv];nm=np.array([str(x) for x in q['bone']]);cl=(q['W'][:nv]*np.array(['Cloth' in x for x in nm])[q['I'][:nv]]).sum(1);a=np.clip((T+.04-P[:,1])/.10,0,1);w=L*k[:nv]*(cl>.05)*np.where(P[:,1]>T+.04,0,1)
+            nv=min(len(k),len(q['P']));T=s.get('T',.94);P=q['P'][:nv];nm=np.array([str(x) for x in q['bone']]);cl=(q['W'][:nv]*np.array([bool(SOFT.search(x)) for x in nm])[q['I'][:nv]]).sum(1);a=np.clip((T+.04-P[:,1])/.10,0,1);w=L*k[:nv]*(cl>.05)*np.where(P[:,1]>T+.04,0,1)
             v=np.flatnonzero(w>.02)
             if not len(v):continue
-            q['P'][v]+=(close(g,n,v,P[v],T,s.get('snug',.35))-P[v])*(w[v]/L)[:,None];q['done'][v]=True;P=q['P'][:nv]
+            q['P'][v]+=(close(g,n,v,P[v],T,s.get('snug',.35),s.get('gap',.012),own)-P[v])*(w[v]/L)[:,None];q['done'][v]=True;P=q['P'][:nv]
             W={b:x*w[v] for b,x in g.cloth(P[v]).items()}
             for c in range(q['W'].shape[1]):
                 for b in np.unique(q['I'][v,c]):

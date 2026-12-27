@@ -136,6 +136,8 @@ class Garment:
     def cut_hems(s):
         """the faces below the clean hem that ridingcape.py has drawn (cut) go, at every distance and in the shadow"""
         from capelist import CAPES
+        from ridingcape import GATHER
+        for n,v in GATHER.get(s.m,()):s.e.cover(n,v)
         for c in CAPES.get(s.m,()) if not os.environ.get('LONG') else ():
             for w,i,y in c.get('cut',()):
                 Y=y if callable(y) else lambda P,y=y:y
