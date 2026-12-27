@@ -53,8 +53,52 @@ def lap(g):
                 for b in np.unique(q['I'][v,c]):
                     z=q['I'][v,c]==b;W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(z,q['W'][v,c]*(1-w[v]),0)
             g.hang(n,v,W)
+def hidden(g,rim=.035,far=.09,poke=.035):
+    """shorts, trousers and thighs that lie wholly under the skirt are left out, as in the game's own models: nothing of them can come through it in any pose. Nearer than rim to where the skirt ends (hem, slits) they stay"""
+    from capelist import CAPES
+    from ridingcape import skirtpieces
+    from rideredit import MATRICES,matrices
+    from write import cKDTree
+    X=[];N=[];u=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
+    for s in CAPES.get(g.m,()):
+        if not s.get('skirt') or not s.get('lap') or s.get('fan'):continue
+        for n,k in skirtpieces(g.m,matrices(g.m) if g.m in MATRICES else None,s).items():
+            q=g.e.sh.get(n)
+            if q is None or 'hadow' in n:continue
+            f=g.e.faces(n,0);f=f[(f<len(k)).all(1)];f=f[(k[f]>.5).all(1)&(q['drop'][f]!=9).all(1)]
+            if not len(f):continue
+            P=q['P'][f];m=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);l=np.linalg.norm(m,axis=1);ok=l>1e-9;X.append(np.einsum('ij,fjk->fik',u,P[ok]).reshape(-1,3));N.append(np.repeat(m[ok]/l[ok][:,None],len(u),0))
+    if not X:return
+    X=np.concatenate(X);N=np.concatenate(N);T=cKDTree(X)
+    for p in g.parts:
+        if p.name not in('trousers','thigh'):continue
+        for L in p.L:
+            P,F=L['P'],L['F'];m=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);V=np.zeros_like(P)
+            for c in range(3):np.add.at(V,F[:,c],m)
+            V/=np.linalg.norm(V,axis=1,keepdims=True)+1e-12;cov=np.zeros(len(P),bool)
+            for i in range(len(P)):
+                j=T.query_ball_point(P[i]+V[i]*far/2,far/2+poke+.012)
+                if not j:continue
+                d=X[j]-P[i];h=d@V[i];r=np.linalg.norm(d-h[:,None]*V[i],axis=1);cov[i]=((r<.014)&(h>-poke)&(h<far)&(N[j]@V[i]>.25)).any()
+            o=np.flatnonzero(~cov);hid=cov.copy()
+            if len(o):hid&=cKDTree(P[o]).query(P)[0]>rim
+            L['F']=F[~hid[F].all(1)]
+        print('  hidden',p.name,int(hid.sum()),'of',len(P))
+def crumbs(g,area=3e-4):
+    """what a cut has left of a piece in shreds of a few faces, hanging on nothing, goes too"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    for n,q in g.e.sh.items():
+        if 'hadow' in n or 'Body' in n:continue
+        f=g.e.faces(n,0);gone=(q['drop'][f]==9).any(1) if len(f) else np.zeros(0,bool)
+        if not gone.any():continue
+        pc=g.e.pieces(n);hurt=np.unique(pc[f[gone][:,0]]);k=f[~gone];k=k[np.isin(pc[k[:,0]],hurt)]
+        if not len(k):continue
+        u,ix=np.unique(q['P0'].round(4),axis=0,return_inverse=True);ix=ix.ravel();G=ix[k];l=connected_components(coo_matrix((np.ones(2*len(G)),(np.r_[G[:,0],G[:,1]],np.r_[G[:,1],G[:,2]])),(len(u),)*2),False)[1][G[:,0]]
+        P=q['P'][k];A=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2;S=np.bincount(l,A);bad=k[S[l]<area]
+        if len(bad):g.e.cover(n,np.unique(bad))
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];lap(g)
+    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];lap(g);crumbs(g);hidden(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     return g,st

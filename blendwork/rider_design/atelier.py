@@ -237,7 +237,9 @@ class A:
     def thighs(s,top=.93):
         """bare legs up to the hip in the body's own shape and skin: an outfit with a long skirt has them only as far as they were seen. The skin of the same body type from another outfit (one mesh for all, the same places on the skin's picture) fills what is missing; where both have a point, this outfit's own counts"""
         e=s.e;n=next(k for k in e.sh if 'Mat_Body' in k and 'hadow' not in k);q=e.sh[n];kind=s.g.kind;o=edit(s.LEGS.get(s.g.m,s.LEGS[kind]));on=next(k for k in o.sh if 'Mat_Body' in k and 'hadow' not in k);w=o.sh[on];f=o.faces(on,0);P=w['P0'];c=P[f].mean(1);hand=o.on(on,'Arm|Hand|Finger|Wrist|Thumb|Elbow');f=f[(c[:,1]<top)&(np.abs(c[:,0])<.3)&(hand[f].max(1)<.1)]
-        have=np.unique(e.faces(n,0));leg=(q['P0'][have,1]<1.05)&(e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')[have]<.1);have=have[leg];key=lambda uv,P_:np.c_[uv*400,np.sign(P_[:,0])*(np.abs(P_[:,0])>.004)*30]
+        have=np.unique(e.faces(n,0));leg=(q['P0'][have,1]<1.05)&(e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')[have]<.1);have=have[leg]
+        if getattr(s,'newleg',False):e.cover(n,have);have=have[:0]   # an outfit whose own lower leg has another mesh: the whole leg comes from the body type, no seam at the knee
+        key=lambda uv,P_:np.c_[uv*400,np.sign(P_[:,0])*(np.abs(P_[:,0])>.004)*30]
         same=np.zeros(len(P),bool);near=np.zeros(len(P),int)
         if len(have):
             u=np.unique(f);dd,j=cKDTree(key(q['uv'][have],q['P0'][have])).query(key(w['uv'][u],P[u]));ok=dd<.8;same[u]=ok;near[u]=have[j]
