@@ -148,7 +148,7 @@ Backstab, Rev Up and Dual Wield last until the unit attacks with them, and can't
   | Ability | Base | Mod |
   |---|---|---|
   | Diadems | 3% to 25% | Lck ÷ 2 |
-  | Evasion / Evasion+ | 3% / 5% | Lck ÷ 2 / Lck |
+  | Evasion / Evasion+ | 3% / 5% | 20% / 30% |
   | Aegis / Pavise | 20% | Res / Def |
   | Counterflurry | 20% | Dex |
   | Go No Sen / Sen No Sen | 25% | Str / Dex |
