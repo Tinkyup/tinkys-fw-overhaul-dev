@@ -7,8 +7,7 @@ import numpy as np,zstandard
 from scipy.ndimage import gaussian_filter1d
 # {outfit: [dict(chains (pattern on the group's tag), H: height of the hem, T: what lies above it stays, spread: how much of the hem's own width stays, keep: (height of the border, its share of the length that stays))]}
 from capelist import CAPES
-SLID=[]   # tells which points of the cloth the last map has gathered below the belt
-GATHER={}   # {outfit: [(shape, vertices of the gathered part)]}: kit.Garment leaves its faces out, belt and upper layers cover the place
+GATHER={}   # {outfit: [(shape, vertices of the part that was taken out below the belt)]}: kit.Garment leaves its faces out
 def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,1.15),plain=None,back=0.,vent=(.45,1.05),slide=0.,slant=.35):
     """the map of the cape with the points P: heights below T move up so that the lowest comes to H; the width follows; slim: a wide bell hangs closer, down to this share of its width at the hem; front: so much shorter before the body, fully up to the direction open[0] (radians from straight ahead), not at all from open[1] on; plain: for a cape torn to unequal tails, whose lowest rows are a single corner: every point keeps its place across the back, times this share at the hem"""
     y0=np.percentile(P[:,1],.5);T=min(T,P[:,1].max()-.02);n=80;yy=np.linspace(y0,T,n);b=np.clip(((P[:,1]-y0)/(T-y0)*(n-1)),0,n-1).round().astype(int);ok=P[:,1]<=T+.02
@@ -25,17 +24,26 @@ def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,
     from scipy.interpolate import PchipInterpolator
     s=np.linspace(0,1,40);A=np.array([y0,H]);k0=h/m;c=PchipInterpolator([y0-.3,y0,y0+m,y0+m+(T-y0-m)*.5,T,T+.05],[H-.3*k0,H,H+h,H+h+(T-H-h)*.44,T,T+.05])
     if slide:   # a hem moved up as it is, pattern and all, as a tailor takes a skirt up at the waist: what is too long is gathered in the last hand's breadth (slide) below the belt
-        g=min(slide,(T-H)*.4);a_=np.arctan2(P[:,0],P[:,2]+.02);b_=((a_+np.pi)/(2*np.pi)*36).astype(int)%36;h_=np.full(36,np.nan)
-        for k in range(36):   # every direction by its own length: the short side of a slanted hem would go up under the belt with the long one
-            m_=(b_==k)&(P[:,1]<T-.05)
-            if m_.sum()>3:h_[k]=np.percentile(P[m_,1],2)
-        z=np.flatnonzero(np.isfinite(h_));h_=gaussian_filter1d(np.interp(np.arange(36),np.r_[z-36,z,z+36],np.tile(h_[z],3)),1.2,mode='wrap');t_=np.minimum(np.minimum(H+slant*(h_-y0),np.maximum(h_,H)),T-g-.05);lift=lambda X:np.interp(np.arctan2(X[:,0],X[:,2]+.02),(np.arange(-1,37)+.5)/36*2*np.pi-np.pi,np.r_[(t_-h_)[-1],t_-h_,(t_-h_)[0]]).clip(0)
-        def slid(X):y=X[:,1];s_=T-g-lift(X);return np.where(y>=T,y,np.where(y<s_,y+lift(X),T-g+g*(y-s_)/(T-s_)))
-        SLID[:]=[lambda X:np.where(lift(X)>.05,(X[:,1]>T-g-lift(X)+.01)&(X[:,1]<T-.004),False)]
+        g=min(slide,(T-H)*.4);mid=(np.arange(-1,37)+.5)/36*2*np.pi-np.pi;way=lambda X:np.arctan2(X[:,0],X[:,2]+.02);ring=lambda v,X:np.interp(way(X),mid,np.r_[v[-1],v,v[0]])
+        def hem(P):   # the height of the hem in 36 directions
+            b_=((way(P)+np.pi)/(2*np.pi)*36).astype(int)%36;h_=np.full(36,np.nan)
+            for k in range(36):
+                m_=(b_==k)&(P[:,1]<T-.05)
+                if m_.sum()>3:h_[k]=np.percentile(P[m_,1],2)
+            z=np.flatnonzero(np.isfinite(h_));return gaussian_filter1d(np.interp(np.arange(36),np.r_[z-36,z,z+36],np.tile(h_[z],3)),1.2,mode='wrap') if len(z) else np.full(36,T)
+        h0=hem(P);t0=np.minimum(np.maximum(h0,H),T-g-.05)   # every direction by its own length: the short side of a slanted hem would go up under the belt with the long one
+        def lift(X,Q=None):
+            """how far the cloth goes up; Q: the piece it belongs to. A shorter layer over the skirt goes up less and stays the shorter one"""
+            if Q is None:return ring(t0-h0,X).clip(0)
+            h=np.maximum(hem(Q),h0);return ring(np.minimum(np.maximum(h,t0+slant*(h-h0)),np.maximum(h,T-.05))-h,X).clip(0)
+        def slid(X,L=None):   # the joints (no L) keep some room below the belt; the cloth is cut off at the belt, as a tailor takes a skirt up at the waist
+            y=X[:,1]
+            if L is not None:return np.where(y>=T,y,np.minimum(y+L,T))
+            L=lift(X);s_=T-g-L;return np.where(y>=T,y,np.where(y<s_,y+L,T-g+g*(y-s_)/(T-s_)))
     f=lambda y:np.where(y>=T,y,c(np.clip(y,y0-.3,T)))
     at=lambda t,y:np.interp(y,yy,t)
-    def go(X):
-        X=np.asarray(X,float);y=X[:,1];Y=slid(X) if slide else f(y);lo,hi=at(x0,y),at(x1,y);a,b_=at(x0,Y),at(x1,Y);w=np.maximum(hi-lo,.02);W=np.maximum(b_-a,.02);W2=W*(1-spread)+w*spread;g_=1-(1-slim)*np.clip((T-Y)/max(T-H,.01),0,1);W2=W2*g_;c0,c1=(lo+hi)/2,(a+b_)/2;c1=c1*(1-spread)+c0*spread
+    def go(X,L=None):
+        X=np.asarray(X,float);y=X[:,1];Y=slid(X,L) if slide else f(y);lo,hi=at(x0,y),at(x1,y);a,b_=at(x0,Y),at(x1,Y);w=np.maximum(hi-lo,.02);W=np.maximum(b_-a,.02);W2=W*(1-spread)+w*spread;g_=1-(1-slim)*np.clip((T-Y)/max(T-H,.01),0,1);W2=W2*g_;c0,c1=(lo+hi)/2,(a+b_)/2;c1=c1*(1-spread)+c0*spread
         if plain:c0=c1=np.zeros(len(X));W2=w*(1-(1-plain)*np.clip((T-Y)/max(T-H,.01),0,1))
         r=W2/w;x=c1+(X[:,0]-c0)*r;q0,q1=(at(z0,y)+at(z1,y))/2,(at(z0,Y)+at(z1,Y))/2;s_=spread if depth is None else depth;z=(q1*(1-s_)+q0*s_)*g_+(X[:,2]-q0)*np.clip(r,.6*slim,1.);k=np.clip((T-y)/.06,0,1);k=k*k*(3-2*k)
         if front:   # shorter before the body, where a rider's skirt would lie on the pommel
@@ -43,7 +51,7 @@ def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,
         if back:   # and behind, where the raised back of the saddle stands: fully up to vent[0] radians from straight behind, not at all from vent[1] on
             t=np.clip((vent[1]-np.abs(np.arctan2(X[:,0],-(X[:,2]+.02))))/(vent[1]-vent[0]),0,1);Y=Y+back*t*t*(3-2*t)*np.clip((T-Y)/max(T-H,.01),0,1)
         return np.c_[X[:,0]+(x-X[:,0])*k,Y,X[:,2]+(z-X[:,2])*k]
-    return go
+    go.lift,go.top=(lift,lambda X:ring(t0,X)[0]) if slide else (None,None);return go
 def unroll(P,T,cone):
     """a train that lies on the floor, or a hem spread out on it, becomes hanging cloth first: what lies outside a cone round the body counts as further length. Without it the map would lift the floor with the
     train on it: a flat brim round the hip. The hem keeps the heights it had in every direction"""
@@ -64,10 +72,10 @@ def unroll(P,T,cone):
     def go(X):
         X=np.asarray(X,float);a,r=pol(X);y=X[:,1];d=y<T;Y=np.where(d,T-ln(a,r,y)*at(q,a),y);R=np.where(d,np.minimum(r,at(r0,a)+cone*(T-Y)),r);t=R/np.maximum(r,1e-6);return np.c_[c[0]+(X[:,0]-c[0])*t,Y,c[1]+(X[:,2]-c[1])*t]
     return go
-def slope(P,C,T,cone):
+def slope(P,C,T,cone,top=None):
     """what the map has made too flat (the flare of a long hem on a few centimetres of height) hangs steeper: no direction reaches further out than a cone round the body, folds and layers keep their proportions.
     P: the cloud as it was, C: as mapped"""
-    T=min(T,P[:,1].max()-.02);n=36;c=np.array([0.,-.02]);pol=lambda X:(np.arctan2(X[:,0]-c[0],X[:,2]-c[1]),np.hypot(X[:,0]-c[0],X[:,2]-c[1]))
+    T=top or min(T,P[:,1].max()-.02);n=36;c=np.array([0.,-.02]);pol=lambda X:(np.arctan2(X[:,0]-c[0],X[:,2]-c[1]),np.hypot(X[:,0]-c[0],X[:,2]-c[1]))
     a,r=pol(P);b=((a+np.pi)/(2*np.pi)*n).astype(int)%n;o=np.full(n,np.nan)
     for i in range(n):
         m=(b==i)&(P[:,1]<T+.02)&(P[:,1]>T-.08)
@@ -78,7 +86,7 @@ def slope(P,C,T,cone):
     G=gaussian_filter(maximum_filter(G,(3,3),mode=('nearest','wrap')),(1.,1.),mode=('nearest','wrap'));K=np.minimum(1,(r0[None]+cone*np.clip(T-h,0,None)[:,None]+.004)/np.maximum(G,.02));K=gaussian_filter(K,(1.5,1.),mode=('nearest','wrap'));K=np.pad(K,((0,0),(1,1)),mode='wrap')
     from scipy.ndimage import map_coordinates
     def go(X):
-        X=np.asarray(X,float);a,r=pol(X);t=map_coordinates(K,[(X[:,1]-h[0])/.01,(a+np.pi)/(2*np.pi)*n+.5],order=1,mode='nearest');t=np.where(X[:,1]<T,t,1);return np.c_[c[0]+(X[:,0]-c[0])*t,X[:,1],c[1]+(X[:,2]-c[1])*t]
+        X=np.asarray(X,float);a,r=pol(X);t=map_coordinates(K,[(X[:,1]-h[0])/.01,(a+np.pi)/(2*np.pi)*n+.5],order=1,mode='nearest');t=np.where(X[:,1]<T+1e-6,t,1);return np.c_[c[0]+(X[:,0]-c[0])*t,X[:,1],c[1]+(X[:,2]-c[1])*t]
     return go
 def turn(a,b):
     """the smallest turn that takes direction a to b"""
@@ -148,20 +156,41 @@ def short(m,src=None,out=None,spec=None):
             from rideredit import Edit
             e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y(q[v]) if callable(y) else y);new[n][v,1]=q[v,1]
         A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent','slide','slant')})
-        band=list(SLID) if s.get('trim') else [];SLID.clear()
         if s.get('fan'):   # a fan of tail feathers gets smaller round the point it opens from
             c_,k_=map(np.array,s['fan']);cone=None;pre=lambda X:np.asarray(X,float)
             def go_(X):o=X-c_;w=np.clip((np.linalg.norm(o,axis=1)-.12)/.15,0,1)[:,None];return c_+o*(1-(1-k_)*w*w*(3-2*w))
         if go_ is None:continue
-        fit=slope(A,go_(pre(A)),s.get('T',1.15),cone) if cone else lambda X:X;go=lambda X:fit(go_(pre(X)))
+        fit=slope(A,go_(pre(A)),s.get('T',1.15),cone) if cone else lambda X:X
+        if s.get('slide') and s.get('skirt'):   # how far each piece goes up; where the cloth is cut off below the belt it lies as close as there
+            from rideredit import Edit
+            pieces=Edit(m,src);sh.sort(key=lambda x:'hadow' in x[0]);LS={};C_=[]
+            for n,P,I,w in sh:
+                k=np.clip(share[n]*s.get('hold',1.6),0,1);v=np.flatnonzero((k>0)&(P[:,1]<s.get('T',1.15)+.02))
+                if 'hadow' in n or not len(v):continue
+                p=P[v]
+                pc=pieces.pieces(n)[v];q_=pre(p);lf=go_.lift;L=np.zeros(len(v));out_=np.zeros(len(v),bool);T_=s.get('T',.94)
+                for i in np.unique(pc):
+                    c=pc==i;X_=q_[c];size=np.ptp(X_,axis=0).max()
+                    if size>.12:L[c]=lf(X_,X_);out_[c]=(X_[:,1]<T_)&(X_[:,1]+L[c]>=T_-1e-6)
+                    else:   # beads, studs and shells go up with the cloth they lie on; those of the part that is taken out go, those above the new hem stay where they are
+                        o=X_.mean(0)[None];l=lf(o)[0]
+                        if o[0,1]+l<T_-.02:L[c]=l
+                        elif o[0,1]<go_.top(o)+.03:out_[c]=True
+                if out_.any():GATHER.setdefault(m,[]).append((n,v[out_]))
+                LS[n]=L;c=share[n][v]>.6;C_.append((p[c],go_(pre(p[c]),L[c])))
+            fc=slope(np.concatenate([x[0] for x in C_]),np.concatenate([x[1] for x in C_]),s.get('T',1.15),cone or .5,top=min(s.get('T',1.15),A[:,1].max()-.02))
         for n,P,I,w in sh:
             k=np.clip(share[n]*s.get('hold',1.6),0,1)[:,None];v=np.flatnonzero((k[:,0]>0)&(P[:,1]<(9. if s.get('fan') else s.get('T',1.15)+.02)))
             if not len(v):continue
             p=P[v]
-            if band:GATHER.setdefault(m,[]).append((n,v[(k[v,0]>.99)&band[0](pre(p))]))
+            if s.get('slide') and s.get('skirt'):
+                if 'hadow' in n:   # the shadow follows the cloth
+                    a_=np.concatenate([orig[x] for x in new if 'hadow' not in x]);b_=np.concatenate([new[x] for x in new if 'hadow' not in x]);from scipy.spatial import cKDTree;new[n][v]+=((b_-a_)[cKDTree(a_).query(p)[1]]+p-new[n][v])*k[v];continue
+                go=lambda X,L=LS[n]:fc(go_(pre(X),L))
+            else:go=lambda X:fit(go_(pre(X)))
             new[n][v]+=(go(p)-new[n][v])*k[v]   # what an earlier map of the list did stays, by the share that is not this one's
             J=np.stack([(go(p+e)-go(p-e))/2e-3 for e in np.eye(3)*1e-3],2);J=np.eye(3)+(J-np.eye(3))*k[v][:,:,None];bad=np.abs(np.linalg.det(J))<1e-3;J[bad]=np.eye(3);jac.setdefault(n,[]).append((v,J))
-        pos=go(b.W0[:,:3,3])
+        go=lambda X:fit(go_(pre(X)));pos=go(b.W0[:,:3,3])
         if s.get('even',not s.get('skirt')):   # the joints of a strip keep their shares of its length: where the map gathers the cloth they came to lie a centimetre apart, and the strip folded there
             for i in np.flatnonzero(own):
                 if b.par[i]>=0 and own[b.par[i]]:continue
