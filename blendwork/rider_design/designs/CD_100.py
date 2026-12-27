@@ -45,7 +45,7 @@ def build(g):
     def dknee(c):
         edge(c);c.stamp(lotus,[(-.052,.603),(.052,.603),(.052,.531),(-.052,.531)],mu=ivory.mu,relief=1.6,k=1.08);d=Polygon([(0,.632),(.011,.614),(0,.596),(-.011,.614)]);m=c.shape(d);c.put(m,pink,up=1.5);c.ink(m,1.2,mink)
         for k in(.75,.5):c.groove(c.line(np.r_[half[6:-1]*[k,1]+[0,.012*(1-k)],[[0,.468+.02*(1-k)]]],.9),.5,iink);c.groove(c.line(np.r_[half[6:-1]*[-k,1]+[0,.012*(1-k)],[[0,.468+.02*(1-k)]]],.9),.5,iink)
-    kq=g.panel('knee',Polygon(kn),dknee,at=2,lift=.007,thick=.005,dome=.008,flare=lambda x,y:.019*np.clip((.585-y)/.035,0,1),fabric=ivory,bone={'Jnt_S_Knee':.55,'Jnt_S_Leg2':.45});kq.c0=(128,160,0,255)
+    kq=g.panel('knee',Polygon(kn),dknee,at=2,lift=.007,thick=.005,dome=.008,flare=lambda x,y:.019*np.clip((.585-y)/.035,0,1)-.006*np.clip((y-.600)/.025,0,1),fabric=ivory,bone={'Jnt_S_Knee':.55,'Jnt_S_Leg2':.45});kq.c0=(128,160,0,255)
     # feathers of her sleeves, laid round the calf
     A=e.named('PartsA')[0];q=e.sh[A];pa=e.pieces(A);f0=np.unique(e.faces(A,0));S1,S2=e.X['Jnt_L_Arm1'],e.X['Jnt_L_Arm2'];ax=(S2-S1)/np.linalg.norm(S2-S1);left=[i for i in(2,3) if q['P0'][f0[pa[f0]==i],0].mean()>0][0]
     v=f0[pa[f0]==left];o=q['P0'][v];h=(o-S1)@ax;u=np.cross(ax,[0,0,1]);u/=np.linalg.norm(u);w=np.cross(ax,u);h0,h1=h.min(),h.max();c_=o-S1-np.outer(h,ax);rr=np.hypot(c_@u,c_@w);r0=np.percentile(rr[h<h0+.03],50);print('feather ring',h0,h1,r0,rr.max())
@@ -66,4 +66,4 @@ def build(g):
         z=o.buffer(-.012,join_style=1);m=c.shape(z.difference(z.buffer(-.008,join_style=1)));c.put(m,navy);c.ink(m,1.,nink)
     def pet(w,y0,y1,s=.35):t=np.linspace(0,1,16);a=np.c_[w*np.sqrt(1-t**2.2)*(1-s*t)+.002,y0+(y1-y0)*t];return Polygon(np.r_[a,(a*[-1,1])[::-1]])
     for i,(at,w,y1) in enumerate(((112,.085,.740),(72,.060,.770))):
-        z=g.panel('petal%d'%i,pet(w,.985,y1),petal,at=at,lift=.006+.004*i,thick=.003,fabric=mag,belt=.94);z.c0=(128,190+20*i,0,255);g.inside(p,z,gap=.002)
+        z=g.panel('petal%d'%i,pet(w,.985,y1),petal,at=at,lift=.006+.004*i,thick=.003,fabric=mag,belt=.94,tuck=.004*(1-min(i,1)));z.c0=(128,190+20*i,0,255);g.inside(p,z,gap=.002)

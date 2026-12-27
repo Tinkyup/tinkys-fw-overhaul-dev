@@ -122,7 +122,7 @@ def smoothn(P,F,key=None):
     n=vnormals(P,F);_,ix=np.unique((P if key is None else key).round(5),axis=0,return_inverse=True);ix=ix.ravel();o=np.zeros((ix.max()+1,3));np.add.at(o,ix,n);n=o[ix];return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
 class Part:
     """one mesh at up to five detail levels: L[l]=dict(P,N,uv (pixels of the new sheet, or of the old one if old),F,W {bone: share})"""
-    def __init__(s,name,L,old=False):s.name,s.L,s.old=name,L,old
+    def __init__(s,name,L,old=False):s.name,s.L,s.old,s.back=name,L,old,False
 PREV=os.environ.get('PREV','/tmp/rd/prev');_prev={}
 class Garment:
     def __init__(s,m,shape='Dress'):
@@ -213,6 +213,10 @@ class Garment:
         """trousers come out from under the belt as softly as the panel on them (panel(slope=))"""
         T=legfit.inside(s.e,False,True)
         for q in p.L:s._round(q['P'],T,slope,gap=gap)
+    def _thick(s,L,old,t=.0015):
+        """front and back of a plate pushed inside something keep a thickness: they never lie in one plane"""
+        P=L['P'];sd,r,_=s.polar(P);r0=s.polar(old)[1];k=np.unique(np.c_[np.round(L['uv'],2),sd>0],axis=0,return_inverse=True)[1].ravel();m0,m1=np.zeros(k.max()+1),np.zeros(k.max()+1);np.maximum.at(m0,k,r0);np.maximum.at(m1,k,r)
+        back=(r0<m0[k]-1e-4)&(r>m1[k]-t);cx,cz=s.axis(P[:,1]);f=np.where(back,(m1[k]-t)/np.maximum(r,1e-6),1);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*f);P[:,2]=cz+(P[:,2]-cz)*f
     @staticmethod
     def _round(P,T,slope,soft=.010,gap=.002):
         """cloth that comes out from under the belt falls in a round line, not in a corner: from the belt's lower edge it may go out by slope metres a metre"""
@@ -287,7 +291,8 @@ class Garment:
         g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];X_=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3);G=np.full((2,140,72),9.);sd,r,a=s.polar(X_);k_=r>skin(s.kind,X_[:,1],a)-.004;sd,r,a,X_=sd[k_],r[k_],a[k_],X_[k_];np.minimum.at(G,((sd<0).astype(int),np.clip((X_[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72),r);
         for _ in range(wide):G=np.minimum(np.minimum(np.minimum(G,np.roll(G,1,2)),np.roll(G,-1,2)),np.minimum(np.pad(G[:,1:],((0,0),(0,1),(0,0)),constant_values=9.),np.pad(G[:,:-1],((0,0),(1,0),(0,0)),constant_values=9.)))
         for L in p.L:
-            P=L['P'];sd,r,a=s.polar(P);R=G[(sd<0).astype(int),np.clip((P[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72]-gap;k=r>R;cx,cz=s.axis(P[:,1]);t=np.where(k,np.maximum(R,.02)/np.maximum(r,1e-6),1);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*t);P[:,2]=cz+(P[:,2]-cz)*t
+            P=L['P'];o=P.copy();sd,r,a=s.polar(P);R=G[(sd<0).astype(int),np.clip((P[:,1]/.01).astype(int),0,139),(a/5).astype(int)%72]-gap;k=r>R;cx,cz=s.axis(P[:,1]);t=np.where(k,np.maximum(R,.02)/np.maximum(r,1e-6),1);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*t);P[:,2]=cz+(P[:,2]-cz)*t
+            if p.back:s._thick(L,o)
         if p.name=='trousers':s._grid(p.L[0])
     def _grid(s,L):
         """distance of the trousers' surface by height and direction, for what goes on top of them"""
@@ -297,7 +302,7 @@ class Garment:
             k=np.isfinite(z[y])
             if k.any():z[y]=np.interp(np.arange(72),np.flatnonzero(k),z[y][k],period=72)
         s.grid=(np.nan_to_num(z,nan=0.),y0,dy)
-    def panel(s,name,outline,draw,at=0.,lift=.002,thick=.004,dome=0.,round_=.004,side=(1,-1),fabric=None,ppm=1500,step=.012,back=True,rigid=None,flare=None,smooth_=2.,bone=None,body=None,belt=None,slope=None,W=None):
+    def panel(s,name,outline,draw,at=0.,lift=.002,thick=.004,dome=0.,round_=.004,side=(1,-1),fabric=None,ppm=1500,step=.012,back=True,rigid=None,flare=None,smooth_=2.,bone=None,body=None,belt=None,slope=None,W=None,tuck=0.):
         """a plate or flap. outline: points (x across in metres, y height); x=0 lies in the direction at (degrees; or a function of the height). lift: distance from what is under it, thick: its thickness,
         dome: extra rise in its middle, flare(x,y): more distance, rigid: moves as one with the leg at that height (None: bends with the leg), bone: {bone: share} with S for the side,
         body: laid round the hips instead of a leg, hanging straight down below that height (at: 0 front, 180 behind); side=(1,) then"""
@@ -327,16 +332,17 @@ class Garment:
                 if back and l<4:
                     V.append(bk);N.append(-smoothn(bk,F));U.append(uv);Fs.append(F[:,::-1]+len(p));i=np.arange(nb);j=np.r_[i[1:],0];ex=np.stack([i,j],1) if True else None
                     # the rim between front and back
-                    o=2*len(p);V.append(np.r_[f_[:nb],bk[:nb]]);c_=f_[:nb]-point(sd,p[:nb,1],a[:nb],r[:nb]*0);t=np.roll(f_[:nb],-1,0)-np.roll(f_[:nb],1,0);rn=np.cross(t,nf[:nb]);rn/=np.maximum(np.linalg.norm(rn,axis=1,keepdims=True),1e-9);rn*=np.sign((rn*(f_[:nb]-f_.mean(0))).sum(1).sum() or 1);N.append(np.r_[rn,rn]);U.append(np.r_[uv[:nb],uv[:nb]]);R=np.r_[np.stack([i,j,i+nb],1),np.stack([j,j+nb,i+nb],1)]+o;q=np.concatenate(V);x=np.cross(q[R[:,1]]-q[R[:,0]],q[R[:,2]]-q[R[:,0]]);bad=(x*np.concatenate(N)[R[:,0]]).sum(1)<0;R[bad]=R[bad][:,[0,2,1]];Fs.append(R)
+                    o=2*len(p);V.append(np.r_[f_[:nb],bk[:nb]]);c_=f_[:nb]-point(sd,p[:nb,1],a[:nb],r[:nb]*0);t=np.roll(f_[:nb],-1,0)-np.roll(f_[:nb],1,0);rn=np.cross(t,nf[:nb]);rn/=np.maximum(np.linalg.norm(rn,axis=1,keepdims=True),1e-9);rn*=np.sign((rn*(f_[:nb]-f_.mean(0))).sum(1).sum() or 1);N.append(np.r_[rn,rn]);U.append(np.r_[uv[:nb],uv[:nb]]);R=np.r_[np.stack([i,j,i+nb],1),np.stack([j,j+nb,i+nb],1)]+o;q=np.concatenate(V);ccw=(p[:nb,0]*np.roll(p[:nb,1],-1)-np.roll(p[:nb,0],-1)*p[:nb,1]).sum()>0;R=R if ccw!=(sd>0) else R[:,[0,2,1]];x=np.cross(q[R[:,1]]-q[R[:,0]],q[R[:,2]]-q[R[:,0]]);N[-1]=N[-1]*(1 if (x*np.concatenate(N)[R[:,0]]).sum()>=0 else -1);Fs.append(R)
                 V,N,U,F=np.concatenate(V),np.concatenate(N),np.concatenate(U),np.concatenate(Fs);W_=W(V) if W else s._panelw(sd,rigid,bone or ({'Jnt_C_Hip':1.} if body is not None else None),V);Q.append(dict(P=V,N=N,uv=U,F=F+i0,W=W_));i0+=len(V)
             part.L.append(_join(Q))
         if belt:   # its top is held by the belt: above that height it lies inside it
             T=legfit.inside(s.e,False,True)
             for q in part.L:
-                P=q['P']
+                P=q['P'];o=P.copy()
                 if slope:s._round(P,T,slope)
-                s._within(P,T,belt,.0015)
-        s.parts.append(part);part.rect=(X0,Y0,w,h);return part
+                s._within(P,T,belt,.0015+tuck)
+                s._thick(q,o)
+        s.parts.append(part);part.rect=(X0,Y0,w,h);part.back=back;return part
     def _panelw(s,sd,rigid,bone,V):
         if bone:return {b.replace('S_','LR'[sd<0]+'_'):np.full(len(V),x) for b,x in bone.items()}
         if rigid is not None:
