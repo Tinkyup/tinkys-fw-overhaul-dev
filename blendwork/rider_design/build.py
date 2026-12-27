@@ -1,9 +1,57 @@
 """python3 build.py CD_003 OUTFOLDER : makes the designed riding version (designs/CD_003.py)"""
 import sys,importlib,time
 from write import *
+from scipy.ndimage import gaussian_filter,map_coordinates
 import os;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'designs'))
+def legs(g,y):
+    """how far the legs with all that is worn on them reach from the middle of the body, by height and direction (steps of 5 degrees)"""
+    u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];X=[p.L[0]['P'][p.L[0]['F']] for p in g.parts if p.name in('thigh','trousers')]
+    for n,q in g.e.sh.items():
+        if 'Mat_Body' in n and 'hadow' not in n:f=g.e.faces(n,0);f=f[(g.e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)[f].all(1)];X.append(q['P'][f])
+    X=np.einsum('ij,fjk->fik',u,np.concatenate(X)).reshape(-1,3);R=np.zeros((len(y),72));k=(X[:,1]>y[0]-.005)&(X[:,1]<y[-1]);X=X[k];np.maximum.at(R,(np.round((X[:,1]-y[0])/(y[1]-y[0])).astype(int).clip(0,len(y)-1),np.round(np.degrees(np.arctan2(X[:,0],X[:,2]))/5).astype(int)%72),np.hypot(X[:,0],X[:,2]))
+    for i in range(1,len(y)):   # above its edge the last row
+        if R[i].max()<.05:R[i]=R[i-1]
+    return R
+def close(g,n,v,P,T,keep,gap=.012):
+    """the skirt nearer to the thighs: what stands off them would stand up in the air as soon as the thigh is raised. Of the distance to the shorts (or trousers) the share keep stays, more behind; beads and plates move as a whole"""
+    A=np.arange(0,360,5.);y=np.arange(.50,1.16,.01);R=legs(g,y);b=np.stack([np.sin(np.radians(A)),np.cos(np.radians(A))],1)
+    from shapely.geometry import Polygon
+    for j in range(len(y)):   # drawn straight from thigh to thigh
+        q=np.array(Polygon(b*np.maximum(R[j],1e-3)[:,None]).convex_hull.exterior.coords);m=q[1:]-q[:-1];m=np.stack([m[:,1],-m[:,0]],1);c=(m*q[:-1]).sum(1);m,c=m*np.sign(c)[:,None],np.abs(c);x=b@m.T;R[j]=np.maximum(R[j],np.min(np.where(x>1e-9,c/np.maximum(x,1e-9),9.),1))
+    R=gaussian_filter(R,(1.5,1.),mode=('nearest','wrap'));R=np.pad(R,((0,0),(0,1)),mode='wrap')
+    g.leg=np.array([np.interp(h,y,R[:,j]) for h in .6+.01*np.arange(81) for j in range(72)]).reshape(81,72);g._cl=None   # kit.cloth: the skirt moves like the very place of the leg under it
+    def f(X):
+        a=np.degrees(np.arctan2(X[:,0],X[:,2]));r=np.hypot(X[:,0],X[:,2]);u=map_coordinates(R,[np.clip((X[:,1]-.5)/.01,0,65),(a%360)/5],order=1)+gap;d=np.clip((np.abs(a)-80)/60,0,1);k=keep+(max(.65,keep)-keep)*d;h=np.clip((T+.02-X[:,1])/.10,0,1);h=h*h*(3-2*h)
+        return (r+(u+(r-u)*np.where(r>u,k,.2)-r)*h)/np.maximum(r,1e-6)
+    pc=g.e.pieces(n)[v];t=f(P);o=P.copy();o[:,[0,2]]*=t[:,None]
+    for i in np.unique(pc):
+        m=pc==i
+        if np.ptp(P[m],axis=0).max()<.09:c=P[m].mean(0);z=f(c[None])[0];o[m]=P[m]+[c[0]*(z-1),0,c[2]*(z-1)]
+    return o
+def lap(g):
+    """a short skirt lies on the thighs like the skirts of the game's own riders: for the share lap it moves with hip and thighs as cloth drawn over them would (kit.cloth), only the rest swings on its cloth joints.
+    On the joints alone, a hand of cloth was thrown into shards on the lap and jittered in game (owner, 2026-12-27: "skirt is glitching")"""
+    import os
+    from capelist import CAPES
+    from ridingcape import skirtpieces
+    from rideredit import MATRICES,matrices
+    for s in CAPES.get(g.m,()):
+        L=float(os.environ.get('LAP',s.get('lap',0))) if s.get('skirt') else 0
+        if not L:continue
+        for n,k in skirtpieces(g.m,matrices(g.m) if g.m in MATRICES else None,s).items():
+            q=g.e.sh.get(n)
+            if q is None:continue
+            nv=min(len(k),len(q['P']));T=s.get('T',.94);P=q['P'][:nv];nm=np.array([str(x) for x in q['bone']]);cl=(q['W'][:nv]*np.array(['Cloth' in x for x in nm])[q['I'][:nv]]).sum(1);a=np.clip((T+.04-P[:,1])/.10,0,1);w=L*k[:nv]*(cl>.05)*np.where(P[:,1]>T+.04,0,1)
+            v=np.flatnonzero(w>.02)
+            if not len(v):continue
+            q['P'][v]+=(close(g,n,v,P[v],T,s.get('snug',.35))-P[v])*(w[v]/L)[:,None];q['done'][v]=True;P=q['P'][:nv]
+            W={b:x*w[v] for b,x in g.cloth(P[v]).items()}
+            for c in range(q['W'].shape[1]):
+                for b in np.unique(q['I'][v,c]):
+                    z=q['I'][v,c]==b;W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(z,q['W'][v,c]*(1-w[v]),0)
+            g.hang(n,v,W)
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];
+    g=Garment(m);importlib.import_module(m).build(g);[f() for f in getattr(g,'late',[])];lap(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     return g,st
