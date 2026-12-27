@@ -120,6 +120,9 @@ def tangents(P,N,uv,F):
     o-=N*(o*N).sum(1,keepdims=True);l=np.linalg.norm(o,axis=1,keepdims=True);o=np.where(l>1e-9,o/np.maximum(l,1e-9),np.cross(N,[0,1,.013]));o/=np.maximum(np.linalg.norm(o,axis=1,keepdims=True),1e-9);s=np.where((np.cross(N,o)*v).sum(1)<0,1,-1);return o,s   # +1: cross(N,T) looks up the picture, as in the game's files
 def smoothn(P,F,key=None):
     n=vnormals(P,F);_,ix=np.unique((P if key is None else key).round(5),axis=0,return_inverse=True);ix=ix.ravel();o=np.zeros((ix.max()+1,3));np.add.at(o,ix,n);n=o[ix];return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
+def _joinp(Q):
+    """both sides of a part as one"""
+    return dict(P=np.concatenate([q['P'] for q in Q]),N=np.concatenate([q['N'] for q in Q]),uv=np.concatenate([q['uv'] for q in Q]),F=np.concatenate([q['F'] for q in Q]),W=None)
 class Part:
     """one mesh at up to five detail levels: L[l]=dict(P,N,uv (pixels of the new sheet, or of the old one if old),F,W {bone: share})"""
     def __init__(s,name,L,old=False):s.name,s.L,s.old,s.back=name,L,old,False
@@ -411,6 +414,57 @@ class Garment:
                     sd,r,a=s.polar(P);u=s.under(P[:,1],a)+max(lift,.003);f=1+(np.maximum(u/np.maximum(r,1e-6),1)-1)*np.clip((belt+.012-P[:,1])/.02,0,1);cx,cz=s.axis(P[:,1]);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*f);P[:,2]=cz+(P[:,2]-cz)*f
                 s._thick(q,o)
         s.parts.append(part);part.rect=(X0,Y0,w,h);part.back=back;return part
+    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None):
+        """a new short skirt round the hips, closed or open at the front/behind. hem: height by direction (0 front, 90 side, 180 behind), both sides alike; span: directions it covers on each side; flare: how much it widens
+        per metre; pleats: how many, all round, of the given depth. draw(canvas): coordinates (direction, height); the drawing is laid on from the hem upwards, so that a border runs along the hem wherever that is.
+        on: only these pieces [(shape, piece)], the skin and new trousers are what it lies on (else all that is there and not named in belt)"""
+        h_=lambda a:np.asarray(hem(np.asarray(a,float)),float);A0,A1=span;aa=np.linspace(A0,A1,181);lo=float(h_(aa).min());pad=3.;R=.205;w=int(np.radians(A1-A0+2*pad)*R*ppm)+2;h=int((top-lo+.012)*ppm)+2;X0,Y0=s.place(w,h)
+        P=lambda p:np.stack([(p[:,0]-A0+pad)/(A1-A0+2*pad)*w-.5,(top+.006-p[:,1])*ppm-.5],-1);C=Canvas(w,h,P,fabric,ppm);draw(C);s.lay(C,X0,Y0);part=Part(name,[]);begin=top-.05 if begin is None else begin
+        y=np.arange(lo-.02,top+.021,.01)[::-1];t=np.arange(0,360,5.);G=s.bodyunder(np.repeat(y[:,None],72,1),np.repeat(t[None],len(y),0)) if on is None else s.hips(y,t,on);G=np.maximum(G,.05)
+        X=G*np.sin(np.radians(t));Z=G*np.cos(np.radians(t))   # cloth spans from thigh to thigh: the hull of what is under it, a little softened
+        for i in range(len(y)):
+            H=np.array(shapely.MultiPoint(np.c_[X[i],Z[i]]).convex_hull.exterior.coords);d=np.c_[np.sin(np.radians(t)),np.cos(np.radians(t))];n=np.stack([H[1:,1]-H[:-1,1],-(H[1:,0]-H[:-1,0])],1);c=(n*H[:-1]).sum(1);f=np.sign(c)[:,None];n=n*f;c=c*f[:,0];q=d@n.T;G[i]=np.where(q>1e-9,c/np.maximum(q,1e-9),9.).min(1)
+        G=np.maximum.accumulate(G,0);G=gaussian_filter(G,(1.5,1.2),mode=('nearest','wrap'));G=np.pad(G[::-1],((0,0),(2,2)),mode='wrap')
+        rad=lambda y_,a:map_coordinates(G,[np.clip((y_-(lo-.02))/.01,0,len(G)-1),(a%360)/5+2],order=1)
+        for l,(da,dy) in enumerate(((3.75 if pleats else 5.,.012),(5.,.016),(7.5,.025),(12.,.04),(20.,.07))):
+            na=max(int(round((A1-A0)/da)),4);nv=max(int(round((top-lo)/dy)),3);a=np.linspace(A0,A1,na+1);v=np.linspace(0,1,nv+1);V,A_=np.meshgrid(v,a,indexing='ij');hh=h_(A_);y_=top+(hh-top)*V;fall=np.clip(begin-y_,0,None);r=rad(y_,A_)+lift+flare*fall
+            if pleats and l<4:r=r+depth*(np.clip(fall/.10,0,1))*np.cos(np.radians(A_)*pleats)
+            tx=y_-(hh-lo);k=lambda i,j:i*(na+1)+j;i,j=np.meshgrid(np.arange(nv),np.arange(na),indexing='ij');i,j=i.ravel(),j.ravel();F=np.r_[np.stack([k(i,j),k(i+1,j),k(i+1,j+1)],1),np.stack([k(i,j),k(i+1,j+1),k(i,j+1)],1)];uv=P(np.c_[A_.ravel(),np.maximum(tx,lo).ravel()])+[X0,Y0];Q=[];i0=0;n=len(uv);rim=[k(nv,x) for x in range(na+1)]
+            if A0>0:rim=[k(x,0) for x in range(nv+1)]+rim[1:]
+            if A1<180:rim=rim+[k(x,na) for x in range(nv-1,-1,-1)]
+            rim=np.array(rim)
+            for sd in side:
+                o=s.bodypoint(y_,A_*sd,r).reshape(-1,3);b=s.bodypoint(y_,A_*sd,r-thick).reshape(-1,3);f=F if sd>0 else F[:,[0,2,1]];nf=s._mean(o,f,A_.ravel(),(A0<=0,A1>=180));U=[uv,uv];VV=[o,b];NN=[nf,-nf];FF=[f,f[:,::-1]+n];m=len(rim)
+                if l<3:
+                    e=o[rim];g=np.gradient(e,axis=0);rn=np.cross(g,nf[rim]);rn/=np.maximum(np.linalg.norm(rn,axis=1,keepdims=True),1e-9);rn*=np.sign((rn*(e-o.mean(0))).sum()or 1);x=np.arange(m-1);z=np.r_[np.stack([x,x+1,x+m],1),np.stack([x+1,x+m+1,x+m],1)]+2*n;VV+=[np.r_[e,b[rim]]];NN+=[np.r_[rn,rn]];U+=[np.r_[uv[rim],uv[rim]]];c=np.concatenate(VV);cr=np.cross(c[z[:,1]]-c[z[:,0]],c[z[:,2]]-c[z[:,0]]);z=z if (cr*np.concatenate(NN)[z[:,0]]).sum()>=0 else z[:,::-1];FF+=[z]
+                v_=np.concatenate(VV);f=np.concatenate(FF);x=np.cross(v_[f[:,1]]-v_[f[:,0]],v_[f[:,2]]-v_[f[:,0]]);N_=np.concatenate(NN);assert ((x*N_[f].mean(1)).sum(1)<0).mean()<.10,(name,'faces turned inside out')
+                Q.append(dict(P=v_,N=N_,uv=np.concatenate(U),F=f+i0,W=None));i0+=len(v_)
+            part.L.append(_joinp(Q))
+        if belt:
+            T=legfit.inside(s.e,False,True)
+            for q in part.L:s._within(q['P'],T,belt,.0015)
+        s._cl=None
+        for q in part.L:q['W']=s.cloth(q['P'],swing)
+        s._cl=None;s.parts.append(part);part.back=True;part.rect=(X0,Y0,w,h);return part
+    def hips(s,y,t,on):
+        """like bodyunder(), of the body, the new trousers and the given pieces alone; where the outfit has left the body out, the measures of the game's own bodies"""
+        u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];Q=[np.einsum('ij,fjk->fik',u,p.L[0]['P'][p.L[0]['F']]).reshape(-1,3) for p in s.parts if p.name in('trousers','thigh')]
+        for n,q in s.e.sh.items():
+            f=s.e.faces(n,0)
+            if 'hadow' in n or 'Grad' in n or not len(f):continue
+            if 'Body' in n:f=f[(s.e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb')[f]<.1).all(1)]
+            else:f=f[np.isin(s.e.pieces(n)[f[:,0]],[i for x,i in on if s.e.named(x)[0]==n])&(q['drop'][f]!=9).all(1)]
+            if len(f):Q.append(np.einsum('ij,fjk->fik',u,q['P'][f]).reshape(-1,3))
+        d=0 if s.sex=='F' else .086;a=np.interp(y-d,[.95,1.06,1.12],[.158,.122,.118])[:,None];b=np.interp(y-d,[.95,1.06,1.12],[.118,.094,.092])[:,None];r_=np.radians(t);G=1/np.sqrt((np.sin(r_)/a)**2+(np.cos(r_)/b)**2)
+        if Q:P=np.concatenate(Q);r=np.hypot(P[:,0],P[:,2]);i=np.round((y[0]-P[:,1])/.01).astype(int);k=(i>=0)&(i<len(y))&(r<.32);np.maximum.at(G,(i[k],np.round(np.degrees(np.arctan2(P[k,0],P[k,2]))/5).astype(int)%72),r[k])
+        return G
+    @staticmethod
+    def _mean(P,F,a,closed):
+        """normals of one half; where the other half goes on (front, behind) they lie in the middle plane"""
+        n=vnormals(P,F);n=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
+        for c,e in zip(closed,(a.min(),a.max())):
+            if c:k=np.abs(a-e)<1e-6;n[k,0]=0
+        return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
     def _panelw(s,sd,rigid,bone,V):
         if bone:return {b.replace('S_','LR'[sd<0]+'_'):np.full(len(V),x) for b,x in bone.items()}
         if rigid is not None:

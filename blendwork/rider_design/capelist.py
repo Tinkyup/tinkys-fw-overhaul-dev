@@ -23,7 +23,7 @@ SM={**SK,'H':.79,'T':1.03,'front':.08,'cone':.32}
 MEN={'019y':dict(add=d(1),H=.70),'144':dict(add=d(0),H=.72),'005x':dict(add=d(9,10,13)), '005':dict(add=d(3),back=.14), '006':dict(add=d(0),keep=(.22,.38),H=.82), '020y':dict(), '020':dict(add=d(11)),
  '032':dict(add=d(0,2,3)), '030':dict(add=d(19,23)), '042':dict(add=d(2,4)), '047':dict(add=d(2,3,9)), '047y':dict(add=d(1)), '051y':dict(add=d(0,1,s='Keep'),H=.80,cone=.3),
  '053y':dict(add=d(0,27)), '086':dict(add=d(2)), '087':dict(add=d(0,1),cut=[('Dress',1,.57)],front=.14,open=(.7,1.3)), '095':dict(add=d(0,16,17)), '101':dict(add=d(2,3,20,25,30)), '106x':dict(add=d(0,1,2),back=.13),
- '109':dict(add=d(3,4),keep=(.10,.8)), '042y':dict(add=d(2,23)), '018y':dict(add=d(1,2)), '108':dict(add=d(0)), '115':dict(add=d(0,3)), '119':dict(add=d(0)), '120':dict(add=d(1)), '129':dict(add=d(0,12)),
+ '109':dict(skip=d(3,4,16,17,18,20,22),keep=(.10,.8)), '042y':dict(add=d(2,23)), '018y':dict(add=d(1,2)), '108':dict(add=d(0)), '115':dict(add=d(0,3)), '119':dict(add=d(0)), '120':dict(add=d(1)), '129':dict(add=d(0,12)),
  '126':dict(add=d(0),skip=d(3,7,*range(16,23),*range(31,38))), '131':dict(add=d(0,1)), '135':dict(add=d(0)), '141':dict(add=d(0)), 'x06':dict(add=d(1)+d(0,s='Keep'),cut=[('Keep',0,.44)]), 'x04':dict(skip=d(0),add=d(2),H=.90,cone=.15)}
 for k,v in MEN.items():CAPES.setdefault('CD_'+k,[]).append({**SM,**v})
 # every point keeps its place across the back (see mapper: plain): hangs smoother than the other cut, compared side by side in the saddle
@@ -92,3 +92,11 @@ for k,v in {'018y':.16,'010x':.15,'023y':.13}.items():CAPES['CD_'+k][-1].update(
 for k,v in {'018y':.19,'010x':.10,'107':.14,'086':.13}.items():CAPES['CD_'+k][-1].update(back=v)
 CAPES['CD_010x'][-1].update(back=.125)
 CAPES['CD_003'][0].update(soft=6,H=.88,back=.11,vent=(.35,1.2))
+del CAPES['CD_142']
+def newskirt(*ids):
+    """these have a new short skirt of their own (atelier.py, skirt()): only the cape rows stay"""
+    for i in ids:
+        CAPES['CD_'+i]=[s for s in CAPES['CD_'+i] if not s.get('skirt')]
+        if not CAPES['CD_'+i]:del CAPES['CD_'+i]
+newskirt('107','052','103')
+newskirt('163','100')

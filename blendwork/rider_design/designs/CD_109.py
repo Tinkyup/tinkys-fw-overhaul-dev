@@ -1,7 +1,7 @@
 """CD_109: slate trousers with dark side panels and the gold cords and rings of his robe, gathered into dark ribbed boots; robe, front and back ends lie over the thighs"""
 from atelier import *
 def build(g):
-    a=A(g);g.late=[];D=g.shape;K=g.e.named('Keep')[0];a.ready({D:[1,3,4],K:[0]});a.drop([1,4,18,19,20,21,22,23]);a.drop([0],K);
+    a=A(g);g.late=[];D=g.shape;K=g.e.named('Keep')[0];a.ready({D:[1,3,4],K:[0]});a.drop([1,3,4,17,18,19,20,21,22,23]);a.drop([0],K);
     sl=g.fabric(1500,1450,1620,1650,size=110);dk=g.fabric(1160,900,1300,1100,size=110);nv=g.fabric(860,1830,1400,1880,size=60);gold=g.fabric(100,430,440,470,size=50)
     def cord(c):
         for s in(1,-1):

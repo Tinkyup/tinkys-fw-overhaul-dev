@@ -70,6 +70,9 @@ def hidden(g,rim=.035,far=.09,poke=None,deep=.115,thin=.016):
             f=g.e.faces(n,0);f=f[(f<len(k)).all(1)];f=f[(k[f]>.5).all(1)&(q['drop'][f]!=9).all(1)]
             if not len(f):continue
             P=q['P'][f];m=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);l=np.linalg.norm(m,axis=1);ok=l>1e-9;X.append(np.einsum('ij,fjk->fik',u,P[ok]).reshape(-1,3));N.append(np.repeat(m[ok]/l[ok][:,None],len(u),0))
+    for p in g.parts:   # a new skirt covers like an old one
+        if p.name.startswith('skirt') and getattr(p,'cover',True):
+            q=p.L[0];f=q['F'];P=q['P'][f];m=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);l=np.linalg.norm(m,axis=1);c=P.mean(1);ok=(l>1e-9)&((m*c*[1,0,1]).sum(1)>0);X.append(np.einsum('ij,fjk->fik',u,P[ok]).reshape(-1,3));N.append(np.repeat(m[ok]/l[ok][:,None],len(u),0))
     if not X:return
     X=np.concatenate(X);N=np.concatenate(N);T=cKDTree(X)
     def under(P,F):

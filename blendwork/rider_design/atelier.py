@@ -599,6 +599,15 @@ class A:
         """a short apron before the saddle"""
         H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
         q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.p is None or s.g.inside(s.p,q,gap=.009);return q
+    def skirt(s,f,H,front=.05,back=.15,top=1.0,decos=(),name='skirt',wf=32.,wb=48.,over=(),oversh=None,**k):
+        """a new short skirt over trousers or shorts: H its length at the side; before the saddle horn it is shorter by front, behind, on the saddle, by back"""
+        t=top-(0 if s.g.sex=='M' else .03);hem=lambda a:H+front*np.exp(-(a/wf)**2)+back*np.exp(-((180-a)/wb)**2)
+        def draw(c):
+            for q in decos:q(c)
+        if over:s.over(over,oversh)
+        s.g._bg=None;p=s.g.skirt(name,t,hem if not callable(H) else H,draw,f,**k);s.tone(p);s.g._bg=None
+        if over:s.g.inside(p,oversh or s.D,list(over),gap=.004,wide=2,deep=.03)
+        return p
     def knee(s,kind,f,w=.054,y0=None,y1=None,lines=None,stamps=(),more=None,dome=.010,lift=.004,gem=None,at=2,flare=None):
         """a guard for the knee. gem=(fabric, height, half size)"""
         c0=.545 if not s.F else .520;y0=y0 or c0+.085;y1=y1 or c0-.105;o=kind if hasattr(kind,'exterior') else s.outline(kind,w,y0,y1)
