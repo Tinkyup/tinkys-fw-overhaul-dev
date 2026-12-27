@@ -7,7 +7,7 @@ import numpy as np,zstandard
 from scipy.ndimage import gaussian_filter1d
 # {outfit: [dict(chains (pattern on the group's tag), H: height of the hem, T: what lies above it stays, spread: how much of the hem's own width stays, keep: (height of the border, its share of the length that stays))]}
 from capelist import CAPES
-def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,1.15),plain=None):
+def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,1.15),plain=None,back=0.,vent=(.45,1.05)):
     """the map of the cape with the points P: heights below T move up so that the lowest comes to H; the width follows; slim: a wide bell hangs closer, down to this share of its width at the hem; front: so much shorter before the body, fully up to the direction open[0] (radians from straight ahead), not at all from open[1] on; plain: for a cape torn to unequal tails, whose lowest rows are a single corner: every point keeps its place across the back, times this share at the hem"""
     y0=np.percentile(P[:,1],.5);T=min(T,P[:,1].max()-.02);n=80;yy=np.linspace(y0,T,n);b=np.clip(((P[:,1]-y0)/(T-y0)*(n-1)),0,n-1).round().astype(int);ok=P[:,1]<=T+.02
     if H<=y0+.01:return None
@@ -30,6 +30,8 @@ def mapper(P,H,T,spread=.35,keep=(.12,.85),depth=None,front=0.,slim=1.,open=(.5,
         r=W2/w;x=c1+(X[:,0]-c0)*r;q0,q1=(at(z0,y)+at(z1,y))/2,(at(z0,Y)+at(z1,Y))/2;s_=spread if depth is None else depth;z=(q1*(1-s_)+q0*s_)*g_+(X[:,2]-q0)*np.clip(r,.6*slim,1.);k=np.clip((T-y)/.06,0,1);k=k*k*(3-2*k)
         if front:   # shorter before the body, where a rider's skirt would lie on the pommel
             t=np.clip((open[1]-np.abs(np.arctan2(X[:,0],X[:,2]+.02)))/(open[1]-open[0]),0,1);Y=Y+front*t*t*(3-2*t)*np.clip((T-Y)/max(T-H,.01),0,1)
+        if back:   # and behind, where the raised back of the saddle stands: fully up to vent[0] radians from straight behind, not at all from vent[1] on
+            t=np.clip((vent[1]-np.abs(np.arctan2(X[:,0],-(X[:,2]+.02))))/(vent[1]-vent[0]),0,1);Y=Y+back*t*t*(3-2*t)*np.clip((T-Y)/max(T-H,.01),0,1)
         return np.c_[X[:,0]+(x-X[:,0])*k,Y,X[:,2]+(z-X[:,2])*k]
     return go
 def unroll(P,T,cone):
@@ -135,7 +137,7 @@ def short(m,src=None,out=None,spec=None):
         for w_,i,y in s.get('cut',()):   # a torn hem goes: the piece ends in a clean line at this height before it is shortened (kit.Garment leaves out the faces below it)
             from rideredit import Edit
             e=Edit(m,src);n=e.named(w_)[0];q=next(x for x in sh if x[0]==n)[1];v=e.pieces(n)==i;q[v,1]=np.maximum(q[v,1],y);new[n][v,1]=q[v,1]
-        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain')})
+        A=np.concatenate([P[share[n]>.6] for n,P,_,_ in sh if 'hadow' not in n]);HH=s.get('H',round(.80*b.W0[b.ix['Jnt_C_Hip'],1,3],3));cone=s.get('cone');pre=unroll(A,s.get('T',1.15),cone*.4) if cone else lambda X:np.asarray(X,float);go_=mapper(pre(A),HH,s.get('T',1.15),**{k:v for k,v in s.items() if k in('spread','keep','depth','front','slim','open','plain','back','vent')})
         if s.get('fan'):   # a fan of tail feathers gets smaller round the point it opens from
             c_,k_=map(np.array,s['fan']);cone=None;pre=lambda X:np.asarray(X,float)
             def go_(X):o=X-c_;w=np.clip((np.linalg.norm(o,axis=1)-.12)/.15,0,1)[:,None];return c_+o*(1-(1-k_)*w*w*(3-2*w))
@@ -144,9 +146,22 @@ def short(m,src=None,out=None,spec=None):
         for n,P,I,w in sh:
             k=np.clip(share[n]*s.get('hold',1.6),0,1)[:,None];v=np.flatnonzero((k[:,0]>0)&(P[:,1]<(9. if s.get('fan') else s.get('T',1.15)+.02)))
             if not len(v):continue
-            p=P[v];new[n][v]=p+(go(p)-p)*k[v]
+            p=P[v];new[n][v]+=(go(p)-new[n][v])*k[v]   # what an earlier map of the list did stays, by the share that is not this one's
             J=np.stack([(go(p+e)-go(p-e))/2e-3 for e in np.eye(3)*1e-3],2);J=np.eye(3)+(J-np.eye(3))*k[v][:,:,None];bad=np.abs(np.linalg.det(J))<1e-3;J[bad]=np.eye(3);jac.setdefault(n,[]).append((v,J))
         pos=go(b.W0[:,:3,3])
+        if s.get('even',not s.get('skirt')):   # the joints of a strip keep their shares of its length: where the map gathers the cloth they came to lie a centimetre apart, and the strip folded there
+            for i in np.flatnonzero(own):
+                if b.par[i]>=0 and own[b.par[i]]:continue
+                c=[i]
+                while True:
+                    k=[j for j in range(N) if b.par[j]==c[-1] and own[j] and g[j]]
+                    if len(k)!=1:break
+                    c.append(k[0])
+                if len(c)<3:continue
+                q=b.W0[c,:3,3];l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
+                if l[-1]<.05:continue
+                u=np.linspace(0,l[-1],24*len(c));y=go(np.stack([np.interp(u,l,q[:,e]) for e in range(3)],1));r=np.r_[0,np.cumsum(np.linalg.norm(np.diff(y,axis=0),axis=1))]
+                pos[c]=np.stack([np.interp(l/l[-1]*r[-1],r,y[:,e]) for e in range(3)],1)
         for i in np.flatnonzero(own):moved[i]=True;W[i,:3,3]=pos[i]
         for i in np.flatnonzero(own):
             c=[k for k in range(N) if b.par[k]==i and own[k]]

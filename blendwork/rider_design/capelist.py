@@ -2,24 +2,24 @@ M='._CD1__Mt_'
 CAPES={'CD_'+k:[dict(chains=c,**o) for c,o in v] for k,v in {
  '004':[('._CD1__(Mt|Rl|Rr)_',dict(T=1.25,H=.88,whole=[('Dress',0)]))],'x04':[('._CD1__(Mt|Rl|Rr)_',dict(T=1.25,H=.88,whole=[('Dress',0)]))],
  '003':[(M,dict(H=0.82,T=1.30,plain=.85))],'042':[('L_CD1__Mt_',{})],'042y':[('L_CD1__Mt_',{})],'020y':[(M,dict(H=0.84,T=1.30,plain=.85))],'025y':[(M,{})],'024':[('C_CD1__Mt_',dict(whole=[('PartsA',0)],T=1.2))],'002':[('._CD1__M[lr]_',dict(T=.95))],'002x':[(M,{})],
- '145':[('C_CD1__Ma_',dict(H=.78,T=1.25,plain=.85))],'095':[(M,dict(H=0.84,T=1.30,plain=.85))],'006':[('C_CD1__M[ct]_',dict(H=0.86,T=1.25,cone=.3,whole=[('Mant',0),('Dress',6)],cut=[('Mant',0,.50),('Dress',6,.50)]))],'047y':[('C_CD1__Ma_',{})],'052y':[('C_CD1__M[lr]_',{})],'x07':[('._CD1__T[lr]_',dict(T=.95))],'019y':[(M,dict(H=0.84))],'033y':[('C_CD1__Ma_',dict(H=0.84))],
- '023y':[('L_CD1__St_',{})],'053y':[('L_CD1__Mt_',dict(H=.92,T=1.35,plain=.6)),('R_CD1__Mt_',dict(H=0.95,T=1.30,plain=.6))],'028':[('C_CD1__Bk_',{})],'028y':[(M,dict(H=0.84,T=1.30,plain=.85))],'037':[('C_CD1__Ma_',{})],'034':[('._CD1__S[lr]_',{})],'034y':[('C_CD1__Ma_',dict(H=0.84))],'038':[('._CD1__M[af]_',{})],'038y':[(M,{})],
- '041':[('C_CD1__B[lr]_',{})],'089':[('C_CD1__Mn_',{})],'018y':[(M,dict(H=0.88,T=1.30,cone=.4,cut=[('PartsA',0,.45)]))],'043':[('L_CD1__Mt_',{})],'012':[(M,dict(H=0.90,cone=.3))],'050y':[('[LR]_CD__M[lr]_',dict(H=1.0,T=1.30))],'108':[('C_CD1__Ta_',{})],'109':[(M,dict(H=0.84,T=1.30,plain=.85))],'120':[(M,dict(H=0.86,T=1.30,plain=.85))],'126':[(M,{})],'133':[(M,dict(H=0.9,plain=.7)),('R_CD1__Mr_',dict(H=1.0,T=1.40,spread=1.,keep=(.10,.9)))],
+ '145':[('C_CD1__Ma_',dict(H=.82,T=1.25,plain=.6))],'095':[(M,dict(H=0.84,T=1.30,plain=.85))],'006':[('C_CD1__M[ct]_',dict(H=0.86,T=1.25,cone=.3,whole=[('Mant',0),('Dress',6)],cut=[('Mant',0,.50),('Dress',6,.50)]))],'047y':[('C_CD1__Ma_',{})],'052y':[('C_CD1__M[lr]_',{})],'x07':[('._CD1__T[lr]_',dict(T=.95))],'019y':[(M,dict(H=0.84))],'033y':[('C_CD1__Ma_',dict(H=0.84))],
+ '023y':[('L_CD1__St_',{})],'053y':[('L_CD1__Mt_',dict(H=.80,T=1.42,plain=.95)),('R_CD1__Mt_',dict(H=0.90,T=1.30,plain=.9))],'028':[('C_CD1__Bk_',{})],'028y':[(M,dict(H=0.84,T=1.30,plain=.85))],'037':[('C_CD1__Ma_',{})],'034':[('._CD1__S[lr]_',{})],'034y':[('C_CD1__Ma_',dict(H=0.84))],'038':[('._CD1__M[af]_',{})],'038y':[(M,{})],
+ '041':[('C_CD1__B[lr]_',{})],'089':[('C_CD1__Mn_',{})],'018y':[(M,dict(H=0.72,T=1.42,plain=.75,cut=[('PartsA',0,.60)]))],'043':[('L_CD1__Mt_',{})],'012':[(M,dict(H=0.90,cone=.3))],'050y':[('[LR]_CD__M[lr]_',dict(H=1.0,T=1.30))],'108':[('C_CD1__Ta_',{})],'109':[(M,dict(H=0.84,T=1.30,plain=.85))],'120':[(M,dict(H=0.86,T=1.30,plain=.85))],'126':[(M,{})],'133':[(M,dict(H=1.0,plain=.7)),('R_CD1__Mr_',dict(H=1.0,T=1.40,spread=1.,keep=(.10,.9)))],
  '022x':[('._CD0__Mt_',{})],'115':[(M,dict(H=0.84,T=1.30,plain=.85))],'143':[('._CD__Mt_',dict(H=0.84,T=1.30,plain=.85))],
  # the units this mod adds, and the other capes that reached the mount
  '144':[('._CD1__Mt_',dict(H=.80,T=1.35,plain=.75))],'348a':[('._CD__M_',dict(H=.82,T=1.30,plain=.85))],'138':[('._CD__M_',dict(H=.82,T=1.30,plain=.85))],'124':[('._CD__Mt_',dict(H=.82,T=1.30,plain=.8))],'112':[('C_CD1__Mt_',dict(H=.82,T=1.30,plain=.9))],
- '163':[('C_CD1__Mt_',dict(H=.80,T=1.30,plain=.9))],'017y':[('C_CD1__Mt_',dict(H=.82,T=1.30,plain=.85))],'027y':[('C_CD1__Mt_',dict(H=.76,T=1.20,plain=.85))],'029y':[('C_CD1__Mt_',dict(H=.84,T=1.35,plain=.85))],'040':[('C_CD1__Mt_',dict(H=.82,T=1.30,plain=.85))],'114':[('C_CD1__Mt_',dict(H=.76,T=1.20,plain=.85))],
+ '163':[('C_CD1__Mt_',dict(H=.80,T=1.30,plain=.9))],'017y':[('C_CD1__Mt_',dict(H=.82,T=1.30,plain=.85))],'027y':[('C_CD1__Mt_',dict(H=.87,T=1.20,plain=.85))],'029y':[('C_CD1__Mt_',dict(H=.84,T=1.35,plain=.85))],'040':[('C_CD1__Mt_',dict(H=.82,T=1.30,plain=.85))],'114':[('C_CD1__Mt_',dict(H=.76,T=1.20,plain=.85))],
  '036y':[('C_CD__Mt_',dict(H=.78,T=1.20,plain=.85))],'088y':[('L_CD1__Mt_',dict(H=.88,plain=.8))],'022y':[('L_CD1__Mt_',dict(H=.82,plain=.8))],
 }.items()}
 # skirts at riding length: {outfit: what is added to or left out of the pieces found by themselves (ridingcape.skirtpieces), other heights}
-SK=dict(skirt=True,cone=.5,H=.70,T=.94,spread=.25,keep=(.14,.8),front=.07);d=lambda *i,s='Dress':[(s,k) for k in i]
+SK=dict(skirt=True,cone=.5,H=.70,T=.94,spread=.25,keep=(.14,.8),front=.07,back=.09);d=lambda *i,s='Dress':[(s,k) for k in i]
 SKIRTS={'031':dict(add=d(1)),'031y':dict(add=d(1),front=.14,open=(.9,1.7)),'100':dict(add=d(1)),'107':{},'113':{},'025':{},'025y':{},'002':dict(add=d(0)),'002x':dict(add=[('Dress',0),('Dress',6)]),'024':dict(front=.14,open=(.7,1.4)),'024y':{},'145':dict(add=d(0)),'010':{},'010x':{},'091':{},'091y':{},
  '049':dict(add=d(0)),'050':{},'050y':dict(H=.74,front=.12,open=(.9,1.7),cone=.40,slim=.85),'052':dict(add=d(2)),'052y':{},'007':dict(add=d(0,s='Keep'),cut=[('Keep',0,.42)],H=.80,front=.11,open=(.9,1.7)),'x07':{},'033':{},'033y':{},'023y':dict(add=d(0,s='Keep')),'048y':dict(slim=.72,cone=.35),'090y':dict(cone=.35),'037':dict(add=d(0)),'093':{},'044':{},'044y':{},'097y':{},'102':dict(add=d(0),H=.70,T=1.12,cone=.25,front=.10,open=(.6,1.3)),
  '012':dict(add=d(0),H=.80,front=.08,open=(.9,1.7)),'103':dict(add=d(0,2,5,6)),'104':{},'113w':{},'142':{},'309b':{},'125':dict(add=d(0)),'022y':dict(add=d(0)),'008':dict(add=d(1,2,3,4,9,10,11,12,13,14,15,16,17,32,33,34,35,36,37,38,39,40),fan=((0,1.0,-.10),(.62,.40,.62)))}
 for k,v in SKIRTS.items():CAPES.setdefault('CD_'+k,[]).append({**SK,**v})
 # men: their hip is 9 cm higher; robes and coat tails end at the middle of the thigh, over the trousers the designs give them
 SM={**SK,'H':.79,'T':1.03,'front':.08,'cone':.32}
-MEN={'144':dict(add=d(0),H=.72),'005x':dict(add=d(9,10,13)), '005':dict(add=d(3)), '006':dict(add=d(0),keep=(.22,.38),H=.82), '020y':dict(), '020':dict(add=d(11)),
+MEN={'019y':dict(add=d(1),H=.70),'144':dict(add=d(0),H=.72),'005x':dict(add=d(9,10,13)), '005':dict(add=d(3)), '006':dict(add=d(0),keep=(.22,.38),H=.82), '020y':dict(), '020':dict(add=d(11)),
  '032':dict(add=d(0,2,3)), '030':dict(add=d(19,23)), '042':dict(add=d(4)), '047':dict(add=d(2,3,9)), '047y':dict(add=d(1)), '051y':dict(add=d(0,1,s='Keep'),H=.80,cone=.3),
  '053y':dict(add=d(0,27)), '086':dict(add=d(2)), '087':dict(add=d(0,1),cut=[('Dress',1,.57)],front=.14,open=(.7,1.3)), '095':dict(add=d(0,16,17)), '101':dict(add=d(2,3,20,25,30)), '106x':dict(add=d(0,1,2)),
  '109':dict(add=d(3,4),keep=(.10,.8)), '042y':dict(add=d(2,23)), '018y':dict(add=d(1,2)), '108':dict(add=d(0)), '115':dict(add=d(0,3)), '119':dict(add=d(0)), '120':dict(add=d(1)), '129':dict(add=d(0,12)),
@@ -28,3 +28,6 @@ for k,v in MEN.items():CAPES.setdefault('CD_'+k,[]).append({**SM,**v})
 # every point keeps its place across the back (see mapper: plain): hangs smoother than the other cut, compared side by side in the saddle
 PLAIN={k:1.18 for k in '025y 002x 052y 019y 033y 034y 041 012 022x'.split()}|{k:1.28 for k in '042 042y 047y 038 038y 089 108 126 004 x04'.split()}
 for k,v in PLAIN.items():CAPES['CD_'+k][0].update(plain=.85,T=v)
+# over the raised back of a saddle the middle of a cape's hem is higher: there the game pushed the lowest joints up and folded the cape (CD_018y, CD_112)
+ARCH={k:.12 for k in '112 020y 003 095 109 115 120 028y 143 138 348a 124 017y 029y 040 114 163 144 133 022x 034y 038y 002x 025y 052y 004 x04 012 126'.split()}|{'018y':.05}
+for k,v in ARCH.items():CAPES['CD_'+k][0].update(back=v,vent=(.35,.85))

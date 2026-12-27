@@ -10,7 +10,7 @@ from rideredit import slots,raw,unpack
 sys.argv=_a
 @njit(cache=True)
 def ras3(Q,F,UV,mat,bc,nm,mu,col,H,Wd,sc,zb,img,N,T,sg,idb):
-    th,tw=bc.shape[:2]
+    th,tw=bc.shape[:2];th//=max(1,mat.max()+1)   # the pictures of the other materials stand below the first one
     for t in range(len(F)):
         if mat[t]==-2:continue
         i,j,k=F[t];x0,y0,z0=Q[i];x1,y1,z1=Q[j];x2,y2,z2=Q[k]
@@ -28,7 +28,7 @@ def ras3(Q,F,UV,mat,bc,nm,mu,col,H,Wd,sc,zb,img,N,T,sg,idb):
                 n/=np.sqrt((n*n).sum())+1e-9;me=0.;ro=.7
                 if mat[t]<0:p0,p1,p2=col
                 else:
-                    u=a*UV[i,0]+b*UV[j,0]+c*UV[k,0];v=a*UV[i,1]+b*UV[j,1]+c*UV[k,1];iy=int((v%1.)*th)%th;ix=int((u%1.)*tw)%tw;p0=float(bc[iy,ix,0]);p1=float(bc[iy,ix,1]);p2=float(bc[iy,ix,2]);me=mu[iy,ix,0]/255.;ro=mu[iy,ix,1]/255.
+                    u=a*UV[i,0]+b*UV[j,0]+c*UV[k,0];v=a*UV[i,1]+b*UV[j,1]+c*UV[k,1];iy=int((v%1.)*th)%th+mat[t]*th;ix=int((u%1.)*tw)%tw;p0=float(bc[iy,ix,0]);p1=float(bc[iy,ix,1]);p2=float(bc[iy,ix,2]);me=mu[iy,ix,0]/255.;ro=mu[iy,ix,1]/255.
                     nx=nm[iy,ix,0]/127.5-1;ny=nm[iy,ix,3]/127.5-1;tt-=n*(tt*n).sum();tt/=np.sqrt((tt*tt).sum())+1e-9;s=sg[i]
                     bb=np.array([n[1]*tt[2]-n[2]*tt[1],n[2]*tt[0]-n[0]*tt[2],n[0]*tt[1]-n[1]*tt[0]])*s;nz=np.sqrt(max(1-nx*nx-ny*ny,.05));n=tt*nx+bb*ny+n*nz;n/=np.sqrt((n*n).sum())+1e-9
                 d=n[0]*-.35+n[1]*.45+n[2]*.82;d=max(0.,d);w=min(max((d-.30)/.35,0.),1.);w=w*w*(3-2*w);sh=.60+.28*w+.30*d
@@ -36,9 +36,11 @@ def ras3(Q,F,UV,mat,bc,nm,mu,col,H,Wd,sc,zb,img,N,T,sg,idb):
                 if me>.5:sh*=.80+.30*max(0.,n[1]*.6+n[2]*.4)
                 img[y,x,0]=min(255.,p0*sh+sp*(p0*.6+70));img[y,x,1]=min(255.,p1*sh+sp*(p1*.6+70));img[y,x,2]=min(255.,p2*sh+sp*(p2*.6+70))
 def outfit(m,path=None):
-    b=rider(m,path);d=bytes(b.d);_,t=X.textures(path or mpath(m));p={n[-2:]:X.rgb(x) for n,x in t.items() if n.startswith(m+'_')};b.pic=[np.ascontiguousarray(p[c]) for c in('BC','NM','MU')]
+    b=rider(m,path);d=bytes(b.d);_,t=X.textures(path or mpath(m));ALSO={'Mat_CDAcc':('DA_','CDAcc_'),'Mat_Acc':('CDAcc_','DA_'),'Mat_DressAcc':('CDAcc_','DA_'),'Mat_CDJewel':('DJ_',),'Mat_Prop':('EvilArm_',),'Mat_Dress_Mant':(m+'_Mant_',)};use=[m+'_']
     S_=slots(d);T=[];g=[];mt=[]
-    for n,k in b.parts:A,nv,_=S_[n];q,w=unpack(np.ascontiguousarray(raw(d,A['_t0'],nv,4)));T.append(q);g.append(np.where(w==3,-1.,1.));e=n.split('__')[-1];mt.append(np.full(k,0 if e in('Mat_Dress','Mat_Far') else -2 if 'Gradation' in e else -1))
+    for n,k in b.parts:A,nv,_=S_[n];q,w=unpack(np.ascontiguousarray(raw(d,A['_t0'],nv,4)));T.append(q);g.append(np.where(w==3,-1.,1.));e=n.split('__')[-1];o=next((q[:-2] for z in ALSO.get(e,()) for q in t if q.startswith(z) and q.endswith('_BC')),None);use+=[o] if o and o not in use else [];mt.append(np.full(k,0 if e in('Mat_Dress','Mat_Far') else -2 if 'Gradation' in e else use.index(o) if o else -1))
+    p=[[X.rgb(t[u+c]) for u in use] for c in('BC','NM','MU')];h,w=p[0][0].shape[:2]
+    b.pic=[np.ascontiguousarray(np.concatenate([x if x.shape[:2]==(h,w) else x[np.arange(h)*x.shape[0]//h][:,np.arange(w)*x.shape[1]//w] for x in l])) for l in p]
     b.T0=np.concatenate(T);b.sg=np.concatenate(g);b.mat=np.concatenate(mt);b.shp=np.concatenate([np.full(k,i) for i,(n,k) in enumerate(b.parts)])
     if os.environ.get('HIDE'):   # shapes left out, or shape/height range of the bind pose: PartsA
         for i,(n,k) in enumerate(b.parts):

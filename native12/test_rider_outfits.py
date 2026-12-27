@@ -3,7 +3,7 @@ argv (optional): an AssetTable.bin to run route() on instead of the stage's, and
 from rider_outfits import *
 import numpy as np
 import bfresw as B
-from mount_capes_table import BODIES,FLYERS,PEGASI,SHORT
+from mount_capes_table import BODIES,FLYERS,PEGASI
 if len(sys.argv)>1:before=Path(sys.argv[1]).read_bytes();data=route(before);got=files(*sys.argv[2:3])
 else:
     out=work/(work/'latest.txt').read_text().strip()/'Mods'
@@ -53,7 +53,7 @@ for aid in sorted(units)[int(PART[0]) if PART else 0::int(PART[2]) if PART else 
                     k={aid,'デフォルト衣装',j,sex,place,*look};assert body(A,k)==body(Z,k) and plain(body(A,k)) not in ALL,(aid,j,place);n+=1
             for j in ('JID_無職','JID_ソードマスター','JID_戦車兵','JID_ジ・エターナル'):
                 k={aid,'デフォルト衣装',j,sex,*look};assert body(A,k)==body(Z,k);n+=1
-for other in ('AID_カイ','AID_セオドラ','AID_オーケル'):
+for other in ('AID_オーケル',):
     A,Z=mine(T,other),mine(N,other)
     for j in J:assert body(A,{other,'デフォルト衣装',j,'FWT3'})==body(Z,{other,'デフォルト衣装',j,'FWT3'})
 # Marna with the switch and as a stand-in: the rider version only where the game gives her CD_104
@@ -89,7 +89,7 @@ def links(d):
 for copy_,(src,aid) in ALL.items():
     if copy_ in NEAR:full=next(k for k,v in FULL.items() if v==copy_);assert copy_ not in BODIES and (copy_ in FLYERS)==(full in FLYERS),'the cape fix must know the copy '+copy_   # worn on the ostrich only
     elif copy_ in WHOLE:assert copy_ not in BODIES and (copy_ in FLYERS)==(src in FLYERS),'the cape fix must know the copy '+copy_   # on the wyvern only
-    elif copy_ in SHORT:assert BODIES[copy_]=='A' and copy_ not in FLYERS|PEGASI
+    elif src[3:] in DESIGNED:assert copy_ not in {*BODIES,*FLYERS,*PEGASI},'a riding cape keeps its own cloth settings: '+copy_
     else:assert (src in BODIES)==(copy_ in BODIES) and BODIES.get(src)==BODIES.get(copy_),'the cape fix must know the copy '+copy_
     d,m=[decode(got[r]) if (r:=f'romfs/Character/CD/{copy_[3:]}/{copy_}.{e}.zst') in got else None for e in ('bfres','matb')]
     assert src.encode() not in d

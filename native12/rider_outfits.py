@@ -18,7 +18,8 @@ sys.path.insert(0,str(root/'blendwork/rider_outfits'))
 HORSE=['JID_'+j for j in '軽騎兵 フォレストナイト バーディンガー カタフラクト トルバドール ハイエピタフ ボウナイト オリハルディア グレートナイト セーレ ヴァルキュリウム ザ・キャバリアー'.split()]
 OTHER=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス 天翼兵 バイヴ・カハ 聖天翼兵 ドラグーン ドラゴンマスター 戦象兵'.split()]   # ostrich, pegasus, wyvern, elephant; nobody sits on the chariot (戦車兵)
 MOUNTED=HORSE+OTHER
-NAMES={'CD_042y':'CD_042q','CD_005':'CD_z05','CD_031':'CD_z31','CD_100':'CD_z00'}   # the first four, installed before the others
+NAMES={'CD_042y':'CD_042q','CD_005':'CD_z05','CD_031':'CD_z31','CD_100':'CD_z00',   # the first four, installed before the others
+    'CD_022y':'CD_022r'}   # CD_022s is CD_022x's
 def copy(src):
     """CD_023y -> CD_023s, CD_024 -> CD_w24, CD_107 -> CD_v07, CD_x04 -> CD_u04: as long as the source, and a name that the cape fix (mount_capes.py) can tell apart"""
     if src in NAMES:return NAMES[src]
@@ -32,17 +33,20 @@ UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'00
     'ウーシュラ':'034 034y','ディエゴ':'038 038y','ニネ':'041','ハルヴィン':'054 054y','ペペ':'089',
     # not barred, but their cloth went into a mount (owner, 2026-12-25: "audit the non restricted units on riding and flying mounts")
     'ソレル':'003','ベルトラン':'018 018y','ピーテル':'026y','トビヤス':'043','リリアン':'044 044y','グザラン':'086','イニオニ':'097y','FW_ライラー':'102 012','イシエト':'103','マーナ':'104','シンラ':'106 106x',
-    'ヒョウシ':'108','ガンシン':'109','タホウニア':'113w','ネイサン':'117','キロイカ':'120','ゼンゼル':'126','ノムヴェデ':'129','ブスファ':'131','ダヤン':'133','バーン・バーン':'135','ビジョウ':'141',
+    'ヒョウシ':'108','ガンシン':'109','タホウニア':'113w 114','ネイサン':'117','キロイカ':'120','ゼンゼル':'126','ノムヴェデ':'129','ブスファ':'131','ダヤン':'133','バーン・バーン':'135','ビジョウ':'141',
     'ボルボア':'142','リンド':'164','ツルス':'309b',
+    # units this mod adds (owner, 2026-12-27: "Design for all added units too like maria Orpheus long etc")
+    'ロン':'144','カストール':'348a','クラプカ':'138','チルネシュ':'124','セントリオン':'112','アンナ':'163','チェイエン':'125','フォトナ':'008',
+    'カイ':'017y','ウルタンド':'027y','ゴライアス':'029y','セテス':'040','ルルディヤー':'036y','イオ':'088y',
     # their capes only: shorter
-    'セオドラ':'022x','ギルキルス':'115','レヒネル':'143'}
+    'セオドラ':'022x 022y','ギルキルス':'115','レヒネル':'143'}
 RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
 assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
-# These have a riding bottom designed for them (blendwork/rider_design/designs: the outfit's own upper half over trousers and boots in its own cloth and metal; owner, 2026-12-27). It was made to fit
+# These have a riding bottom designed for them (blendwork/rider_design/designs: the outfit's own upper half over trousers and boots in its own cloth and metal; owner, 2026-12-27) or a riding cape (capelist.py). Both were made to fit
 # every mount, so one model does for all mounted classes
-DESIGNED=('002 002x 003 004 005 005x 006 007 010 010x 012 018 018y 020 020y 023y 024 024y 025 025y 026y 028y 030 031 031y 032 033 033y 034 037 042 042y 044 044y 047 047y 048y 049 049y '
-    '050 050y 051y 052 052y 053y 086 087 090y 091 091y 093 094 095 097y 100 101 102 103 104 106 106x 107 108 109 113 113w 115 119 120 126 129 131 135 136 141 142 145 164 309b x04 '
-    'x06 x07').split()
+DESIGNED=('002 002x 003 004 005 005x 006 007 008 010 010x 012 017y 018 018y 019y 020 020y 022x 022y 023y 024 024y 025 025y 026y 027y 028 028y 029y 030 031 031y 032 033 033y 034 '
+    '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088y 089 090y 091 091y 093 094 095 097y 100 101 102 '
+    '103 104 106 106x 107 108 109 112 113 113w 114 115 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 163 164 309b 348a x04 x06 x07').split()
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
 GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x 002 042y 049 052 094 100 102 107 113 113w 119 131 135 141 007'.split()
