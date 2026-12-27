@@ -1,2 +1,10 @@
-"""CD_028: its own trousers or legs; the cape ends above the saddle (capelist.py)"""
-def build(g):pass
+"""CD_028: the tail of the black coat whole and short: it goes from black into grey and ends in the red claws, clear of saddle and mount; belts, chain, dagger and the striped trousers his own"""
+from atelier import *
+def build(g):
+    a=A(g);g.late=[];D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.06)))
+    bk=g.fabric(520,300,700,460,size=60);gr=g.fabric(560,800,620,900,size=30).dyed((150,150,152));red=g.fabric(290,950,420,1040,size=50).dyed((226,44,84));H=.765
+    claw=lambda x:H+.12*np.exp(-((180-x)/48.)**2)+.055*np.abs(((x-90)/15.)%2-1)+.10*np.clip((112-x)/20,0,1)
+    def claws(c):
+        for x in(75,105,135,165,195):
+            m=c.poly([(x+30*0-15,H-.06),(x-13,H+.075),(x-6,H+.10),(x,H+.150),(x+6,H+.10),(x+13,H+.075),(x+15,H-.06)]);c.put(m,red,up=.6);c.ink(m,1.3,(60,8,24))
+    a.skirt(bk,claw,top=1.11,on=[(D,5)],span=(88.,180.),flare=.16,lift=.006,level=False,swing=.5,name='tail',decos=[a.grad(gr,H+.20,H+.09),claws])

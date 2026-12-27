@@ -3,9 +3,13 @@ from atelier import *
 def build(g):
     a=A(g);D=g.shape
     white=g.fabric(1380,1560,1460,1660,size=60).dyed((222,226,224));vine=g.fabric(20,960,170,1020,size=40).dyed((50,98,96));leaf=g.fabric(1100,220,1180,260,size=30).dyed((30,72,76));pale=g.fabric(1250,560,1330,620,size=40);gold=g.fabric(520,1395,740,1420,size=20)
-    a.drop(range(1,8),g.e.named('Keep')[0]);a.drop([i for i in a.find(-1,.70) if a.e.sh[D]['uv'][a.pc()==i].min(0)[0]*2048>1060 and (a.pc()==i).sum()<260]);a.drop([i for i in a.find(.05,.20) if abs(a.e.sh[D]["P0"][a.pc()==i][:,0].mean())>.18]);
+    a.drop(range(0,8),g.e.named('Keep')[0]);P=g.e.sh[D]['P0'];pc=a.pc();a.drop([i for i in range(pc.max()+1) if (pc==i).any() and P[pc==i,1].min()>.46 and P[pc==i,1].max()<.93]+[33,34,53,54]);a.clear(.90,keep=(1,2,5,8));uv=g.e.sh[D]['uv']*2048;a.drop([i for i in range(pc.max()+1) if (pc==i).any() and 1040<uv[pc==i,0].min() and uv[pc==i,0].max()<1222 and uv[pc==i,1].max()<475 and P[pc==i,1].max()<.93]);g.e.cover(D,np.flatnonzero((pc==5)&(P[:,2]>.0)));a.drop([i for i in a.find(.05,.20) if abs(P[pc==i][:,0].mean())>.18]);q=g.e.sh[D];v=np.flatnonzero(pc==5);q['P'][v,1]=np.interp(P[v,1],[.66,.96],[.80,.96]);r=np.hypot(q['P'][v,0],q['P'][v,2]);q['P'][v]*=np.c_[1+.016/r,np.ones(len(v)),1+.016/r];q['done'][v]=True   # the long leaves behind end above the saddle
     def vines(c):   # the green lines that run slanting down the white skirt
         for x in range(-150,330,60):
             s=np.linspace(0,1,24);l=np.c_[x+34*s+5*np.sin(s*5),1.02-.245*s];m=c.line(l,4.5);c.put(m,vine,up=.8,ao=.3,aomm=3);c.ink(m,.8,(28,60,60))
-    a.shorts(white,least=.007,most=.013,decos=[vines,a.ring(.786,5,vine)])
+    a.shorts(white,least=.007,most=.013,decos=[a.ring(.786,5,vine)])
     b=a.boots(leaf,.45,[a.zig(6,.44,.40,4,pale),a.seam(180,y0=.44,y1=.2,ink=(16,40,44))],foot='Flow',strap=False,cuff=(pale,.030,[a.ring(.447,2.5,vine),a.ring(.427,2.5,vine)]))
+    H=.735;heart=g.cut(1052,16,1196,190,key=(188,188,188),tol=22,soft=12)
+    def slant(c):   # the green tendrils of the long skirt, slanting
+        for x in range(-20,200,24):s_=np.linspace(0,1,24);m=c.line(np.c_[x+20*s_+3*np.sin(s_*5),1.10-(1.10-H-.03)*s_],4.);c.put(m,vine,up=.8,ao=.3,aomm=3);c.ink(m,.8,(28,60,60))
+    a.skirt(white,H,front=.05,back=.125,top=1.06,on=[],over=[2],flare=.15,lift=.004,pleats=12,depth=.004,decos=[slant,a.ring(H+.032,5,vine),a.ring(H+.005,5,vine),*[a.emblem(heart,x,H+.036,.046,r=.21,up=1.4) for x in(15,45,75,105,135,165)]])

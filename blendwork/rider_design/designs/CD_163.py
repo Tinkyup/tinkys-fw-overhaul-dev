@@ -1,7 +1,7 @@
 """CD_163: the white tunic skirt whole, with its gold fringe along the hem, on the thigh and before the back of the saddle; the cape ends above it (capelist.py); riding shorts in the cream of the tunic with its gold braid"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;wh=g.fabric(1434,594,1740,778,size=110).dyed((214,196,186));gold=g.fabric(1100,1960,1500,2030,size=40);P=g.e.sh[D]['P0'];pc=a.pc()
+    a=A(g);D=g.shape;wh=g.fabric(1434,594,1740,778,size=110).dyed((214,196,186));gold=g.fabric(26,500,54,1900,size=26).dyed((224,178,120));P=g.e.sh[D]['P0'];pc=a.pc()
     a.shorts(wh,hem=.76,top=.88,decos=[a.ring(.772,6,gold),a.seam(90),a.seam(270)])
     b=next(k for k in g.e.sh if 'Mat_Body' in k and 'hadow' not in k);Q=g.e.sh[b]['P0'];g.e.cover(b,np.flatnonzero((Q[:,1]>.6)&(Q[:,1]<.915)&(np.abs(Q[:,0])<.25)&(g.e.on(b,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)))
     a.drop([0,1],sh=next(k for k in g.e.sh if 'Gradation' in k and 'hadow' not in k));a.drop([0]);H=.735;lt=wh.dyed((226,212,202));dg=gold.dyed(k=.72)

@@ -88,7 +88,10 @@ def hidden(g,rim=.035,far=.09,poke=None,deep=.115,thin=.016):
         t=np.clip((d-rim)/(deep-rim),0,1);return d>deep,-V*np.maximum(thin*t*t*(3-2*t),out*np.clip(d/rim,0,1))[:,None]   # what stands out of the cloth goes back under it
     for p in g.parts:
         if p.name not in('trousers','thigh'):continue
-        for L in p.L:hid,mv=under(L['P'],L['F']);L['F']=L['F'][~hid[L['F']].all(1)];L['P']=L['P']+mv
+        for L in p.L:
+            hid,mv=under(L['P'],L['F'])
+            if L['P'][:,1].min()>.70:k=L['P'][:,1]<L['P'][:,1].min()+.045;hid&=~k   # the hem of shorts stays whole: it shows as soon as the thigh is raised
+            L['F']=L['F'][~hid[L['F']].all(1)];L['P']=L['P']+mv
         print('  hidden',p.name,int(hid.sum()),'of',len(hid))
     for s in CAPES.get(g.m,()):   # the outfit's own shorts, trousers or thigh plates (own: [(shape, piece)])
         for w,i in s.get('own',()):

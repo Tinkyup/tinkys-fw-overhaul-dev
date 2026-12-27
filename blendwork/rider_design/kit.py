@@ -414,9 +414,10 @@ class Garment:
                     sd,r,a=s.polar(P);u=s.under(P[:,1],a)+max(lift,.003);f=1+(np.maximum(u/np.maximum(r,1e-6),1)-1)*np.clip((belt+.012-P[:,1])/.02,0,1);cx,cz=s.axis(P[:,1]);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*f);P[:,2]=cz+(P[:,2]-cz)*f
                 s._thick(q,o)
         s.parts.append(part);part.rect=(X0,Y0,w,h);part.back=back;return part
-    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None):
+    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None,level=False):
         """a new short skirt round the hips, closed or open at the front/behind. hem: height by direction (0 front, 90 side, 180 behind), both sides alike; span: directions it covers on each side; flare: how much it widens
         per metre; pleats: how many, all round, of the given depth. draw(canvas): coordinates (direction, height); the drawing is laid on from the hem upwards, so that a border runs along the hem wherever that is.
+        level: the drawing keeps its own heights (a tab or panel whose outline is cut by hem).
         on: only these pieces [(shape, piece)], the skin and new trousers are what it lies on (else all that is there and not named in belt)"""
         h_=lambda a:np.asarray(hem(np.asarray(a,float)),float);A0,A1=span;aa=np.linspace(A0,A1,181);lo=float(h_(aa).min());pad=3.;R=.205;w=int(np.radians(A1-A0+2*pad)*R*ppm)+2;h=int((top-lo+.012)*ppm)+2;X0,Y0=s.place(w,h)
         P=lambda p:np.stack([(p[:,0]-A0+pad)/(A1-A0+2*pad)*w-.5,(top+.006-p[:,1])*ppm-.5],-1);C=Canvas(w,h,P,fabric,ppm);draw(C);s.lay(C,X0,Y0);part=Part(name,[]);begin=top-.05 if begin is None else begin
@@ -429,7 +430,7 @@ class Garment:
         for l,(da,dy) in enumerate(((3.75 if pleats else 5.,.012),(5.,.016),(7.5,.025),(12.,.04),(20.,.07))):
             na=max(int(round((A1-A0)/da)),4);nv=max(int(round((top-lo)/dy)),3);a=np.linspace(A0,A1,na+1);v=np.linspace(0,1,nv+1);V,A_=np.meshgrid(v,a,indexing='ij');hh=h_(A_);y_=top+(hh-top)*V;fall=np.clip(begin-y_,0,None);r=rad(y_,A_)+lift+flare*fall
             if pleats and l<4:r=r+depth*(np.clip(fall/.10,0,1))*np.cos(np.radians(A_)*pleats)
-            tx=y_-(hh-lo);k=lambda i,j:i*(na+1)+j;i,j=np.meshgrid(np.arange(nv),np.arange(na),indexing='ij');i,j=i.ravel(),j.ravel();F=np.r_[np.stack([k(i,j),k(i+1,j),k(i+1,j+1)],1),np.stack([k(i,j),k(i+1,j+1),k(i,j+1)],1)];uv=P(np.c_[A_.ravel(),np.maximum(tx,lo).ravel()])+[X0,Y0];Q=[];i0=0;n=len(uv);rim=[k(nv,x) for x in range(na+1)]
+            tx=y_ if level else y_-(hh-lo);k=lambda i,j:i*(na+1)+j;i,j=np.meshgrid(np.arange(nv),np.arange(na),indexing='ij');i,j=i.ravel(),j.ravel();F=np.r_[np.stack([k(i,j),k(i+1,j),k(i+1,j+1)],1),np.stack([k(i,j),k(i+1,j+1),k(i,j+1)],1)];uv=P(np.c_[A_.ravel(),np.maximum(tx,lo).ravel()])+[X0,Y0];Q=[];i0=0;n=len(uv);rim=[k(nv,x) for x in range(na+1)]
             if A0>0:rim=[k(x,0) for x in range(nv+1)]+rim[1:]
             if A1<180:rim=rim+[k(x,na) for x in range(nv-1,-1,-1)]
             rim=np.array(rim)

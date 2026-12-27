@@ -1,6 +1,15 @@
-"""CD_031: her brown wrap skirt ends on the thigh, her own black lacings below it; riding shorts of the skirt's cloth with a gold edge"""
+"""CD_031: the brown skirt short, with its engraved lozenges and double line along the hem and her black tabs with the gold fringe before and behind; brown riding shorts with a gold edge"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape
-    br=g.fabric(150,1350,430,1650,size=110);black=g.fabric(60,2,80,3,size=4) if 0 else g.fabric(460,520,700,560,size=30);gold=g.fabric(1345,1055,1500,1210,size=60);zz=g.cut(232,1045,900,1160);chain=g.cut(950,680,1010,1010,key=(48,42,38),tol=30,soft=30)
-    a.shorts(br,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
+    a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();a.drop([2,10]);g.e.cover(D,np.flatnonzero((pc==1)&(P[:,1]<.985)))
+    br=g.fabric(150,1350,430,1650,size=60).dyed((122,102,72));dk=g.fabric(1090,1400,1200,1900,size=60).dyed((62,50,38));gold=g.fabric(1345,1055,1500,1210,size=60);bk=g.fabric(460,520,700,560,size=30);tab=g.cut(1130,560,1246,1166,key=(188,188,188),tol=22,soft=12)
+    a.shorts(dk,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)]);H=.735;ln=(66,52,36)
+    def eng(c):
+        for y in(H+.012,H+.022):c.groove(c.line([(-10,y),(195,y)],1.2),.8,ln)
+        for x in(45,90,135):
+            for k in(1.,.55):c.groove(c.line([(x,H+.038+.075*k),(x+9*k,H+.075),(x,H+.112-.075*k),(x-9*k,H+.075)],1.2,True),.8,ln)
+        c.ink(c.poly([(-10,H+.002),(195,H+.002),(195,H-.05),(-10,H-.05)]),1.4,ln)
+    a.skirt(br,H,top=1.02,on=[('Dress',1)],over=[7],front=.05,back=.125,flare=.10,decos=[eng])
+    for n,c0,lo in(('skirt front',0,.80),('skirt back',180,.875)):
+        w=12.5;h=lambda x,c0=c0,lo=lo:lo+.030*np.abs(x-c0)/w
+        a.skirt(bk,h,top=1.02,on=[('Dress',1)],name=n,span=(0.,w) if c0==0 else (180-w,180.),flare=.10,lift=.013,level=True,decos=[a.emblem(tab,c0,(1.01+lo)/2,1.01-lo,r=.17)])

@@ -96,7 +96,17 @@ del CAPES['CD_142']
 def newskirt(*ids):
     """these have a new short skirt of their own (atelier.py, skirt()): only the cape rows stay"""
     for i in ids:
-        CAPES['CD_'+i]=[s for s in CAPES['CD_'+i] if not s.get('skirt')]
+        CAPES['CD_'+i]=[s for s in CAPES.get('CD_'+i,[]) if not s.get('skirt')]
         if not CAPES['CD_'+i]:del CAPES['CD_'+i]
 newskirt('107','052','103')
 newskirt('163','100')
+newskirt('010','031','125');CAPES.pop('CD_094',None)
+newskirt('093','113w','119','047y')
+newskirt('012','002','143','044y')
+for _i,_n in(('012',5),('002',4)):
+    for _s in CAPES.get('CD_'+_i,[]):_s['soft']=_n
+newskirt('101','024y','088y','097y')
+newskirt('141','086','090y','007','023y','025y')
+CAPES['CD_028']=[]
+newskirt('052y','106','144')
+for _s in CAPES.get('CD_144',[]):_s['soft']=6

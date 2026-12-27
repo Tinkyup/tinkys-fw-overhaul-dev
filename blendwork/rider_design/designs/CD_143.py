@@ -1,2 +1,8 @@
-"""CD_143: its own trousers or legs; the cape ends above the saddle (capelist.py)"""
-def build(g):pass
+"""CD_143: his own trousers, closed at the hips with the same cloth; the loincloth whole and short before and behind, with its violet lozenges and meander; the cape ends above the saddle (capelist.py)"""
+from atelier import *
+def build(g):
+    a=A(g);g.late=[];D=g.shape;a.legs([1,8,12,13,14,15]) if 0 else None;a.drop([7,10])
+    gr=g.fabric(1640,320,1760,440,size=70);bk=g.fabric(1100,120,1160,260,size=30)
+    a.tube('hips',gr.dyed(k=.8),1.09,.80,out=.0085,over=False)
+    t=g.cut(1026,84,1186,466,key=(188,188,188),tol=22,soft=10)
+    a.tab(bk,t,0,.865,w=17.,top=1.09,on=[(D,1)]);a.tab(bk,t,180,.90,w=19.,top=1.09,on=[(D,1)])

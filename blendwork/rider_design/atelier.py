@@ -27,6 +27,15 @@ class A:
     # what goes, what stays
     def pc(s,sh=None):return s.e.pieces(sh or s.D)
     def drop(s,ids,sh=None):sh=sh or s.D;s.e.cover(sh,np.flatnonzero(np.isin(s.pc(sh),ids)))
+    def clear(s,y=.80,low=.64,keep=(),sh=None,far=.15):
+        """the long skirt and all that hangs on it goes: pieces that reach below the height y, but not boots and greaves (those end below low and lie on the leg)"""
+        sh=sh or s.D;P=s.e.sh[sh]['P0'];pc=s.pc(sh);ids=[]
+        for i in range(pc.max()+1):
+            k=pc==i
+            if i in keep or not k.any() or P[k,1].min()>=y:continue
+            p=P[k];ax=[np.interp(p[:,1],s.g.J[:,1],s.g.J[:,j]) for j in(0,2)];r=np.hypot(np.abs(p[:,0])-ax[0],p[:,2]-ax[1])
+            if p[:,1].max()>low or np.median(r)>far:ids.append(i)
+        s.drop(ids,sh);return ids
     def trim(s,ids,y,front=False,sh=None,back=True):
         """as crop, but only the half behind the body, or before it"""
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];k=np.isin(s.pc(sh),ids)&(P[:,1]<y)&((P[:,2]>0) if front else (P[:,2]<0));s.e.cover(sh,np.flatnonzero(k));v=np.flatnonzero(k&(q['drop']!=9));q['P'][v,1]=y;q['done'][v]=True;s.g._bg=None
@@ -299,12 +308,12 @@ class A:
             for j in range(over):e[:-1]&=e[1:]
             G[k]=e
         return G
-    def shorts(s,f,hem=.775,top=1.02,decos=(),**k):
+    def shorts(s,f,hem=.775,top=1.02,decos=(),res=(1100,640),**k):
         """riding shorts under a skirt, in a cloth of the outfit"""
         s.g.late=[];s.thighs(hem+.05)
         for sh in s.e.sh:   # the dark that fills a long skirt from inside
             if 'Gradation' in sh:s.e.cover(sh,np.arange(len(s.e.sh[sh]['P'])))
-        p=s.pants('tight',f,top=top,hem=hem,decos=list(decos),bare=(hem+.006,top-.075),**{'least':.003,'most':.009,**k});return p
+        p=s.pants('tight',f,top=top,hem=hem,res=res,decos=list(decos),bare=(hem+.006,top-.075),**{'least':.003,'most':.009,**k});return p
     def briefs(s):
         """what is worn under a skirt goes where trousers take its place: nothing of it can show at the crotch"""
         for sh in s.e.sh:
@@ -518,9 +527,22 @@ class A:
         def d(c):
             for i in range(n):a=-90+360*i/n;c.groove(c.line([(a,y0),(a+3,(y0+y1)/2),(a+1,y1+.012*(i%2))],1.5),.55,ink)
         return d
+    def flower(s,x,y,r,f,ink=None,n=5,turn=0.,R=.21,up=1.4):
+        """a flower with pointed petals; r its half size in metres, R the distance of the cloth from the axis"""
+        t=np.radians(turn+np.arange(0,360,3.));u=(t*n/2/np.pi)%1;q=r*(.30+.70*np.sin(np.pi*u)**.8*np.where(u<.5,1,1));k=57.3/R;l=np.c_[x+q*np.sin(t)*k,y+q*np.cos(t)]
+        def d(c):
+            m=c.poly(l);c.put(m,f,up=up,ao=.5,aomm=4);c.ink(m,1.1,ink or dark(f))
+            for i in range(n):a=np.radians(turn+360/n*(i+.5));c.groove(c.line([(x+.2*r*np.sin(a)*k,y+.2*r*np.cos(a)),(x+.7*r*np.sin(a)*k,y+.7*r*np.cos(a))],1.),.6,ink or dark(f))
+        return d
+    def fringe(s,n,y0,y1,f,ink=None):
+        """threads hanging along a hem"""
+        def d(c):
+            m=c.poly([(-120,y0),(300,y0),(300,y1),(-120,y1)]);c.put(m,f,up=.6);c.ink(m,1.1,ink or dark(f))
+            for i in range(n):a=-120+420/n*(i+.5);c.groove(c.line([(a,y0),(a+.6*(i%2),y1)],1.1),.8,ink or dark(f))
+        return d
     def shade(s):
         return lambda c:c.shade(np.clip(-c.fold[1],0,1)*.45+np.clip(np.abs(c.fold[0])-.1,0,1)*.35)
-    def pants(s,style,f,top=1.09,hem=.42,decos=(),folds=None,least=.004,most=None,tuck=1.0,under=(),gap=.007,bare=None,ease=None,close=None,flare=0):
+    def pants(s,style,f,top=1.09,hem=.42,decos=(),folds=None,least=.004,most=None,tuck=1.0,under=(),gap=.007,bare=None,ease=None,close=None,flare=0,res=(1100,1500)):
         """under: pieces of the outfit (boots, greaves) the legs go into; close: below this height the cloth lies on the skin (open boots, laces over it), or (height, metres off the skin); flare: metres the free hem stands off (over a sock of the outfit)"""
         g=s.g;d,p,r=STYLE[g.sex][style] if isinstance(style,str) else style;assert hem>=r-1e-6,(style,'reaches down to',r);s.style=style=style if isinstance(style,str) else 'baggy';top=top-(0 if g.sex=='M' else .03);most=most or EASE[style]
         def draw(c):
@@ -531,7 +553,7 @@ class A:
         close,on=close if isinstance(close,tuple) else (close,.0015)
         if close:E=lambda y,a,o:np.where(y<close+.03,on+(np.asarray(E0(y,a,o))-on)*np.clip((y-close)/.03,0,1),E0(y,a,o))
         if flare:E=lambda y,a,o:E0(y,a,o)+flare*np.clip((hem+.07-y)/.05,0,1)
-        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E,calm=dict(tight=3,baggy=20).get(style,14));s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
+        q=g.trousers(d,p,top,hem,draw,res=res,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E,calm=dict(tight=3,baggy=20).get(style,14));s.tone(q);g.bare(*(bare or (hem+.004,top-.045)))
         s.layers();s.briefs()
         if under:g.inside(q,s.D,list(under),gap=.003)
         for sh,i in getattr(s,'coats',[]):g.inside(q,sh,[i],gap=.010,wide=2)
@@ -599,15 +621,27 @@ class A:
         """a short apron before the saddle"""
         H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
         q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.p is None or s.g.inside(s.p,q,gap=.009);return q
-    def skirt(s,f,H,front=.05,back=.15,top=1.0,decos=(),name='skirt',wf=32.,wb=48.,over=(),oversh=None,**k):
+    def skirt(s,f,H,front=.05,back=.15,top=1.0,decos=(),name='skirt',wf=32.,wb=48.,over=(),oversh=None,gap=.004,**k):
         """a new short skirt over trousers or shorts: H its length at the side; before the saddle horn it is shorter by front, behind, on the saddle, by back"""
         t=top-(0 if s.g.sex=='M' else .03);hem=lambda a:H+front*np.exp(-(a/wf)**2)+back*np.exp(-((180-a)/wb)**2)
         def draw(c):
             for q in decos:q(c)
         if over:s.over(over,oversh)
         s.g._bg=None;p=s.g.skirt(name,t,hem if not callable(H) else H,draw,f,**k);s.tone(p);s.g._bg=None
-        if over:s.g.inside(p,oversh or s.D,list(over),gap=.004,wide=2,deep=.03)
+        if over:s.g.inside(p,oversh or s.D,list(over),gap=gap,wide=2,deep=.03)
         return p
+    def loose(s,i,keep,sh=None):
+        """of a piece made of separate bits (a row of flaps) only those stay whose middle keep(direction -180..180 with the left side positive, height) wants"""
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);f=s.e.faces(sh,0);f=f[pc[f[:,0]]==i];P=q['P'];n=len(P);ix=np.unique(P.round(4),axis=0,return_inverse=True)[1].ravel();G=ix[f];l=connected_components(coo_matrix((np.ones(2*len(G)),(np.r_[G[:,0],G[:,1]],np.r_[G[:,1],G[:,2]])),(ix.max()+1,)*2),False)[1][ix];gone=[]
+        for c in np.unique(l[f]):
+            v=np.flatnonzero((l==c)&(pc==i));m=P[v].mean(0)
+            if not keep(np.degrees(np.arctan2(m[0],m[2])),m[1]):gone+=list(v)
+        s.e.cover(sh,np.array(gone,int));return len(np.unique(l[f])),len(gone)
+    def tab(s,f,cut_,c,lo,w=12.5,top=1.02,point=.030,lift=.013,flare=.10,name=None,on=(),side=(1,-1),r=.17,cloth=None,decos=(),**k):
+        """a hanging tab or loincloth of the outfit, before (c=0) or behind (c=180): cut_ its picture, drawn whole between top and lo; w its half width in degrees, point how much its middle hangs lower"""
+        t=top-(0 if s.g.sex=='M' else .03);d=([s.emblem(cut_,c,(t+lo)/2,t-lo,r=r)] if cut_ is not None else [])+list(decos);return s.skirt(f,lambda x:lo+point*np.abs(x-c)/w,top=top,on=list(on),name=name or('skirt front' if c==0 else 'skirt back'),span=(0.,w) if c==0 else (c-w,c+0. if c==180 else c+w),flare=flare,lift=lift,level=True,side=side,decos=d,**k)
     def knee(s,kind,f,w=.054,y0=None,y1=None,lines=None,stamps=(),more=None,dome=.010,lift=.004,gem=None,at=2,flare=None):
         """a guard for the knee. gem=(fabric, height, half size)"""
         c0=.545 if not s.F else .520;y0=y0 or c0+.085;y1=y1 or c0-.105;o=kind if hasattr(kind,'exterior') else s.outline(kind,w,y0,y1)

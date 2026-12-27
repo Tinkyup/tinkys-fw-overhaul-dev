@@ -5,6 +5,6 @@ def build(g):
     navy=g.fabric(1260,1560,1600,1900,size=60);mag=g.fabric(130,1330,600,1700,size=60).dyed((186,74,180));deep=mag.dyed(k=.62)
     a.drop([0,44,45,60,61,74,75]);g.e.cover(D,np.flatnonzero((pc==1)&(P[:,1]<1.03)))
     a.shorts(navy,decos=[a.ring(.786,4,mag),a.seam(90),a.seam(270)]);ch=g.cut(1326,1960,1386,2014,key=(50,54,94),tol=60,soft=24);H=.735
-    a.skirt(navy.dyed((56,60,104)),H,top=1.09,on=[],over=[2,3,4],front=.05,back=.125,flare=.10,decos=[a.zig(20,H+.030,H+.012,1.6,mag),a.zig(20,H+.012,H+.030,1.6,mag)])
+    a.skirt(navy.dyed((56,60,104)),H,top=1.15,gap=.014,on=[],over=[2,3,4],front=.05,back=.125,flare=.10,decos=[a.zig(20,H+.030,H+.012,1.6,mag),a.zig(20,H+.012,H+.030,1.6,mag)])
     h2=lambda x:.775+.15*np.clip((52-x)/30,0,1)+.105*np.exp(-((180-x)/48)**2)
-    a.skirt(mag,h2,top=1.09,on=[],over=[2,3,4],name='skirt over',span=(24.,180.),flare=.14,lift=.010,pleats=18,depth=.003,decos=[a.pleats(18,1.1,.80,(120,40,116)),a.ring(.80,7,navy.dyed((62,64,110)))])
+    a.skirt(mag,h2,top=1.09,on=[],over=[2,3,4],name='skirt over',span=(24.,180.),flare=.19,lift=.016,decos=[a.pleats(18,1.1,.80,(120,40,116)),a.ring(.80,7,navy.dyed((62,64,110)))])
