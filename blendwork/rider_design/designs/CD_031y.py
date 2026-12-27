@@ -1,0 +1,6 @@
+"""CD_031y: black breeches with her orange cord down the side and the gold lozenges of her overskirt above the knee; the olive overskirt with its gold lines and the red ruffles end over the thighs"""
+from atelier import *
+def build(g):
+    a=A(g);D=g.shape;a.ready({D:[0,1,4,11,36]});a.drop([1,36]);[a.coat(i,.80,slim=.5) for i in(0,4,11)]
+    bl=g.fabric(150,150,400,600,size=130);org=g.fabric(1250,1332,1600,1350,size=14);gold=g.fabric(1330,1925,1420,2030,size=40);red=g.fabric(560,920,760,1040,size=60)
+    p=a.pants('tight',bl,top=1.04,hem=.42,decos=[a.stripe(92,7,org,y0=1.05,y1=.62,edge=(2.4,gold)),a.zig(4,.66,.56,3.4,gold),a.zig(4,.61,.51,3.4,gold,phase=0),a.ring(.485,6,org),a.seam(270)],most=.012,under=[21,22])

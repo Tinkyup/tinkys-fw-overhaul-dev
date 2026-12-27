@@ -65,10 +65,10 @@ class A:
         for i in range(len(G)-1):   # above its edge the last row
             if G[i+1].max()<.02:G[i+1]=G[i]
         return np.maximum(G,np.maximum(np.roll(G,1,1),np.roll(G,-1,1)))
-    def coat(s,i,H,slim=.55,sh=None,follow=1.06,**k):
-        """the skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
+    def coat(s,i,H,slim=.55,sh=None,follow=1.06,snug=0,**k):
+        """snug: from this height down close all over, not more and more towards the hem. The skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
         import capeshort;sh=sh or s.D;e=s.e;q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
-        s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
+        s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
         w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
     def ready(s,but=()):
         """everything but the shapes' pieces in but {shape: ids} stands as in the rider version before: capes, sleeves, swords and pouches clear of the saddles"""
@@ -150,6 +150,12 @@ class A:
     def lines(s,x0,y0,x1,y1,tol=30,soft=20,at=0):
         """a pattern without its ground: the colour of the rectangle's upper edge (at=0) or of its lower edge (at=1) becomes clear"""
         p=pictures(s.g.m)['BC'][y0:y1,x0:x1,:3];return s.g.cut(x0,y0,x1,y1,key=tuple(np.median((p[-4:] if at else p[:4]).reshape(-1,3),0)),tol=tol,soft=soft)
+    @staticmethod
+    def turn(c,k=1):
+        """a cut turned k quarters clockwise, for what lies on its side on the sheet"""
+        n=np.rot90(c.nm,-k).copy();o=np.rot90(np.asarray(c),-k).copy().view(type(c))
+        for _ in range(k%4):n=np.dstack([n[...,1],-n[...,0],*[n[...,i] for i in range(2,n.shape[2])]])
+        o.nm=n;return o
     def over(s,ids,sh=None):
         """pieces that lie over the panels (belt, buckle, chain), not under them"""
         s.g.belt={**getattr(s.g,'belt',{}),sh or s.D:list(ids)};s.g._bg=None
@@ -166,6 +172,40 @@ class A:
         def d(c):
             for q in E:q(c)
         return d
+    def drops(s,f,ink,tan,y0,y1,n=7,edge=None):
+        """a border of the kind of CD_047's tunic: tongues of light cloth on a band, a drop with a red outline under each"""
+        u=360/n;h=y0-y1
+        def d(c):
+            m=c.poly([(-125,y0),(305,y0),(305,y1),(-125,y1)]);c.put(m,f,up=.6);c.ink(m,1.2,dark(f))
+            for i in range(-1,n+2):
+                a=-90+u*i;t=np.linspace(np.pi,2*np.pi,15);w=u*.36
+                k=c.poly(np.r_[[(a-w,y0+.002)],np.c_[a+w*np.cos(t),y0-.30*h+.20*h*np.sin(t)],[(a+w,y0+.002)]]);c.put(k,tan,up=.6);c.ink(k,1.,dark(tan))
+                b=a+u/2;t=np.linspace(-.25*np.pi,1.25*np.pi,17);q=np.r_[[(b,y1+.62*h)],np.c_[b+u*.13*np.cos(-t),y1+.27*h+.13*h*np.sin(-t)]];k=c.poly(q);c.put(k,tan,up=.8);l=c.line(q,2.6,True);c.put(l,ink,up=.4)
+        return d
+    def meander(s,n,y0,y1,mm,f,up=.7,phase=0.):
+        """a line going up and down in squares"""
+        u=360/n;z=[]
+        for i in range(-1,n+2):a=-90+phase+u*i;z+=[(a,y1),(a,y0),(a+u/2,y0),(a+u/2,y1)]
+        def d(c):m=c.line(z,mm);c.put(m,f,up=up);c.ink(m,1.,dark(f))
+        return d
+    def patch(s,a,y,w,h,f,ink):
+        """a mended place: a square of cloth on its corner, held with stitches"""
+        P=np.array([(a,y+h),(a+w,y),(a,y-h),(a-w,y)],float)
+        def d(c):
+            m=c.poly(P);c.put(m,f,up=.8,ao=.4,aomm=3);c.ink(m,1.2,ink)
+            for i in range(4):
+                p,q=P[i],P[(i+1)%4]
+                for t in(.2,.4,.6,.8):b=p+(q-p)*t;o=(b-np.array([a,y]))*.16;l=c.line([b-o,b+o],1.5);c.ink(l,1.4,ink)
+        return d
+    def lozenges(s,n,y,h,mm,f,rows=3,phase=0.,up=.6):
+        """nested lozenges round the leg, each half as high again inside the other"""
+        u=360/n
+        def d(c):
+            for i in range(-1,n+1):
+                a=-90+phase+u*(i+.5)
+                for k in range(rows):
+                    t=1-k/rows;w=u*.46*t;q=[(a,y+h/2*t),(a+w,y),(a,y-h/2*t),(a-w,y)];m=c.poly(q) if k==rows-1 else c.line(q,mm,True);c.put(m,f,up=up);c.ink(m,.9,dark(f))
+        return d
     def pleats(s,n,y0,y1,ink):
         def d(c):
             for i in range(n):a=-90+360*i/n;c.groove(c.line([(a,y0),(a+3,(y0+y1)/2),(a+1,y1+.012*(i%2))],1.5),.55,ink)
@@ -178,11 +218,11 @@ class A:
         def draw(c):
             s.shade()(c)
             for q in decos:q(c)
-        k_=1.45 if style=='baggy' and not s.F else 1.;E=ease or (lambda y,a,o:np.clip(o*k_+(.004 if k_>1 else 0),least,most)*np.where(y<hem+.05,.55+.45*np.clip((y-hem)/.05,0,1),1.))
-        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E);s.tone(q);g.bare(*(bare or (hem-.03,top-.045)))
+        k_=1.45 if style=='baggy' and not s.F else 1.;E=ease or (lambda y,a,o:np.clip(o*k_+(.004 if k_>1 else 0),least,most)*np.where(y<hem+.05,(.55 if under else .95)+(.45 if under else .05)*np.clip((y-hem)/.05,0,1),1.)+(0 if under else .003*np.clip((hem+.07-y)/.05,0,1)))
+        q=g.trousers(d,p,top,hem,draw,fabric=f,folds=dict(tight=.35).get(style,.8) if folds is None else folds,ease=E);s.tone(q);g.bare(*(bare or (hem-.03 if under else hem+.012,top-.045)))
         if under:g.inside(q,s.D,list(under),gap=.003)
         for sh,i in getattr(s,'coats',[]):g.inside(q,sh,[i],gap=.010,wide=2)
-        g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;s.L=q.L[0];return q
+        g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;q.hem=hem;s.L=q.L[0];return q
     def legs(s,ids,sh=None,style='tight'):
         """the outfit has trousers or stockings of its own under the skirt: these stay, and the panels lie on them"""
         sh=sh or s.D;q=s.e.sh[sh];f=s.e.faces(sh,0);s.p=None;f=f[np.isin(s.pc(sh)[f[:,0]],ids)];u,k=np.unique(f,return_inverse=True);s.L=dict(P=q['P'][u],F=k.reshape(-1,3));s.style=style;s.g._grid(s.L)
