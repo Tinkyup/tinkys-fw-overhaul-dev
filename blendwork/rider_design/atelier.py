@@ -65,11 +65,11 @@ class A:
         for i in range(len(G)-1):   # above its edge the last row
             if G[i+1].max()<.02:G[i+1]=G[i]
         return np.maximum(G,np.maximum(np.roll(G,1,1),np.roll(G,-1,1)))
-    def coat(s,i,H,slim=.55,sh=None,follow=1.06,snug=0,**k):
-        """top: what lies above it stays where it is (below the belt, or the cloth would slide up through it). snug: from this height down close all over, not more and more towards the hem. The skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
-        import capeshort;sh=sh or s.D;e=s.e;k.setdefault('top',(.95 if s.F else 1.0) if sh==s.D else 1.36);q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
-        s.tops={**getattr(s,'tops',{}),(sh,i):k['top']};s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
-        s.fall(sh,i,v,H,k['top'])
+    def coat(s,i,H,slim=.55,sh=None,follow=1.06,snug=0,over=None,cone=None,**k):
+        """cone: from the height top down it widens evenly, by so many metres a metre at most (a coat without a waist seam). over: up to this height it gives way under what lies on it (else up to top). top: what lies above it stays where it is (below the belt, or the cloth would slide up through it). snug: from this height down close all over, not more and more towards the hem. The skirt of a coat or robe ends at the height H with its hem and border, closer to the body, and lies on the thighs"""
+        import capeshort;sh=sh or s.D;e=s.e;k.setdefault('top',(.95 if s.F else 1.0) if sh==s.D else 1.36);q=e.sh[sh];n=[b for b in q['bone']];arm=np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Wrist|Elbow|Sleeve|Sode|Shoulder|Cuff|__S[lr]_',b)) for b in n]);free=(q['W']*arm[q['I']]).sum(1).clip(0,1);capeshort.short(e,sh,i,H,free=free,**k);capeshort.weights(e);s.g._bg=None
+        s.tops={**getattr(s,'tops',{}),(sh,i):over or k['top']};s.coats=getattr(s,'coats',[])+[(sh,i)];P=q['P'];v=np.flatnonzero((s.pc(sh)==i)&(free<.3)&(P[:,1]<1.25)&(q['drop']!=9));p=P[v];sv=np.where(p[:,0]>=0,1,-1);t=np.clip((1.25-p[:,1])/(1.25-H),0,1);t=np.clip((snug-p[:,1])/.14,0,1) if snug else t;r=np.hypot(p[:,0],p[:,2]);lim=.175+.035*t;r1=np.where(r>lim,lim+(r-lim)*(1-(1-slim)*t),r);P[v,0]*=r1/np.maximum(r,1e-6);P[v,2]*=r1/np.maximum(r,1e-6);q['done'][v]=True
+        s.fall(sh,i,v,H,k['top'],cone=cone)
         w=v[P[v,1]<follow];s.g.hang(sh,w,s.g.weights(P[w]))
     def still(s,sh):return getattr(s,'fixed',{}).get(sh,np.zeros(len(s.e.sh[sh]['P']),bool))
     def fast(s,i,boxes,sh=None,out=.004):
@@ -140,13 +140,15 @@ class A:
                     g1=nd.minimum_filter(grid(o['P'],h,False),(3,3),mode=('nearest','wrap'));d=now-(g1-gap);need=np.maximum(need,np.where((g1<9)&(now>0)&(d>0)&(d<reach),d,0))
             if need.max()<=0:continue
             need=nd.maximum_filter(need,(3,3),mode=('nearest','wrap'));need=np.maximum(need,nd.gaussian_filter(need,(1.2,1.5),mode=('nearest','wrap')));k=(P[v,1]<min(s.tops.get((sh,i),1.15),1.15)+.02)&~s.still(sh)[v];t=(r-need[y,a])/np.maximum(r,1e-6);t=np.where(k,t,1);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True
-    def fall(s,sh,i,v,H,top,give=.030):
+    def fall(s,sh,i,v,H,top,give=.030,cone=None):
         """a shortened skirt hangs no wider at any height than the long one did there (its wide lower part has moved up and would stand out as a roll round the hip); give: so much wider at the hem"""
         from scipy import ndimage as nd
         q=s.e.sh[sh];f=s.e.faces(sh,0);f=f[s.pc(sh)[f[:,0]]==i];u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)]
         def grid(P):
             X=np.einsum('ij,fjk->fik',u,P[f]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);a=(np.degrees(np.arctan2(X[:,0],X[:,2]))%360/5).astype(int)%72;y=np.clip((X[:,1]*100).astype(int),0,159);G=np.zeros((160,72));np.maximum.at(G,(y,a),r);return G
         A=grid(q['P0']);B=grid(q['P']);y=np.arange(160)/100.+.005;t=np.clip((top-y)/max(top-H,.05),0,1)[:,None];cap=nd.gaussian_filter(nd.maximum_filter(A,(3,5),mode=('nearest','wrap')),(1,1.5),mode=('nearest','wrap'))+.004+give*t**1.5
+        if cone:
+            f=f[np.isin(f,v).all(1)];B=grid(q['P']);j=int(round(top*100));w=np.max(B[j-1:j+4],0);w=np.where(w>0,w,np.median(w[w>0]));w=nd.gaussian_filter1d(w,2,mode='wrap');cap=np.minimum(cap,w[None]+cone*np.clip(top-y,0,None)[:,None])
         k=np.where((A>0)&(B>cap),cap/np.maximum(B,1e-6),1.);k[(y>top+.02)]=1;k=np.minimum(nd.minimum_filter(k,(3,3),mode=('nearest','wrap')),1);k=nd.gaussian_filter(k,(1.5,1.5),mode=('nearest','wrap'));P=q['P'];a=np.degrees(np.arctan2(P[v,0],P[v,2]))%360/5-.5;w=map_coordinates(np.pad(k,((0,0),(2,2)),mode='wrap'),[P[v,1]*100-.5,a+2],order=1,mode='nearest');P[v,0]*=w;P[v,2]*=w;q['done'][v]=True
     def ready(s,but=(),keep=()):
         """keep: belts and what sits on them, which stay where the outfit has them, over the shortened skirt (the version before had them closer to the body, for its trousers without a skirt). Everything but the shapes' pieces in but {shape: ids} stands as in the rider version before: capes, sleeves, swords and pouches clear of the saddles"""

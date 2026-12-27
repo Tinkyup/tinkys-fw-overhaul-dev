@@ -352,6 +352,8 @@ class Garment:
                 P=q['P'];o=P.copy()
                 if slope:s._round(P,T,slope)
                 s._within(P,T,belt,.0015+tuck)
+                if s.grid is not None and body is None:   # never under the trousers' cloth, however narrow the waist above is
+                    sd,r,a=s.polar(P);u=s.under(P[:,1],a)+max(lift,.003);f=1+(np.maximum(u/np.maximum(r,1e-6),1)-1)*np.clip((belt+.012-P[:,1])/.02,0,1);cx,cz=s.axis(P[:,1]);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*f);P[:,2]=cz+(P[:,2]-cz)*f
                 s._thick(q,o)
         s.parts.append(part);part.rect=(X0,Y0,w,h);part.back=back;return part
     def _panelw(s,sd,rigid,bone,V):
