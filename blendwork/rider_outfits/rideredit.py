@@ -237,6 +237,7 @@ class Edit:
                 for i,g_ in new_.items():   # vertices put to new use: their own normal, any tangent across it
                     if a=='_n0':new[i]=g_
                     else:x_=np.cross(g_,[0,1,.01]);new[i]=x_/max(np.linalg.norm(x_),1e-9)
+                if 'same' in q:new[q['same']]=old[q['same']]   # moved as a whole: the shading stays the artist's
                 pk=pack(new,w)
                 for i in v:struct.pack_into('<I',d,A[a][1]+A[a][2]*int(i),int(pk[i]))
             if A.get('_w0',(0,))[0] in(0x519,0x518,0x517,0x115,0x112,0x109):   # a shape on one bone keeps its vertices; only its faces can go

@@ -5,7 +5,7 @@ def build(g):
     white=g.fabric(300,1700,1000,1980,size=150);sage=g.fabric(270,1330,400,1480,size=60).dyed((199,214,194));red=g.fabric(300,640,1200,1100,size=130);gold=g.fabric(140,1080,270,1290,size=56);dark=g.fabric(1420,1700,1640,1880,size=120)
     gink=(92,72,44);sink=(142,164,146);rink=(110,34,30)
     # his robe ends under the belt, the tabard under the buckle
-    g.crop(D,[0],1.115);g.cape(e.named('PartsA')[0],0,float(os.environ.get('CAPEH','.66')))   # his cape ends above the back of the ostrich's saddle
+    g.crop(D,[0],1.135);g.cape(e.named('PartsA')[0],0,float(os.environ.get('CAPEH','.66')))   # his cape ends above the back of the ostrich's saddle
     g.crop(e.named('PartsA')[0],[2],1.10);g.bare(.40,1.02)
     leaf=g.cut(1862,563,1982,632,key=(218,80,64),tol=45,soft=30)
     def draw(c):
@@ -36,7 +36,7 @@ def build(g):
             for yv,k in leaves:c.stamp(leaf,[(-.042*k,yv+.0205*k),(.042*k,yv+.0205*k),(.042*k,yv-.0205*k),(-.042*k,yv-.0205*k)],mu=gold.mu,up=1.)
         return draw
     up=Polygon([(-.058,1.115),(.058,1.115),(.062,1.062),(.070,1.040),(.077,1.018),(.080,.995),(0,.925),(-.080,.995),(-.077,1.018),(-.070,1.040),(-.062,1.062)]);q=g.panel('hip',up,cloth(up,((1.026,.95),(.982,.9))),at=90,lift=.015,thick=.0035,step=.009,flare=lambda x,y:-.0135*np.clip((y-.975)/.09,0,1)**1.3-.004*np.clip((np.abs(x)-.055)/.03,0,1),fabric=red,bone={'Jnt_C_Hip':1.},belt=1.065,slope=.62);q.c0=(128,175,0,255);g.rounded(p,.62);g.inside(p,q,gap=.009,wide=2)
-    front=Polygon([(-.070,1.125),(.070,1.125),(.070,.905),(0,.835),(-.070,.905)]);q=g.panel('front',front,cloth(front,((1.018,.95),(.970,.95),(.922,.95))),at=0,lift=.004,thick=.0035,fabric=red,body=.99,side=(1,));q.c0=(128,200,0,255)
+    front=Polygon([(-.070,1.125),(.070,1.125),(.070,.905),(0,.835),(-.070,.905)]);q=g.panel('front',front,cloth(front,((1.018,.95),(.970,.95),(.922,.95))),at=0,lift=.004,thick=.0035,flare=lambda x,y:-.005*np.clip((y-1.030)/.02,0,1),fabric=red,body=.99,side=(1,),W=lambda P:(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-1.0)/.08,0,1)));g.inside(p,q,gap=.013);q.c0=(128,200,0,255)   # its top moves with the buckle
     # knee guards: the sun of his collar
     pts=[(0,.445),(.034,.487),(.050,.500),(.046,.530),(.066,.560),(.040,.572),(.040,.606),(.018,.594),(0,.648)];knee=Polygon(pts+[(-x,yv) for x,yv in pts[-2:0:-1]])
     gem=g.cut(1842,8,1948,143,key=(189,189,189),tol=30,soft=20)

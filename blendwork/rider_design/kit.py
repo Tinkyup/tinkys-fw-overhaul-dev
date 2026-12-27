@@ -297,7 +297,7 @@ class Garment:
             k=np.isfinite(z[y])
             if k.any():z[y]=np.interp(np.arange(72),np.flatnonzero(k),z[y][k],period=72)
         s.grid=(np.nan_to_num(z,nan=0.),y0,dy)
-    def panel(s,name,outline,draw,at=0.,lift=.002,thick=.004,dome=0.,round_=.004,side=(1,-1),fabric=None,ppm=1500,step=.012,back=True,rigid=None,flare=None,smooth_=2.,bone=None,body=None,belt=None,slope=None):
+    def panel(s,name,outline,draw,at=0.,lift=.002,thick=.004,dome=0.,round_=.004,side=(1,-1),fabric=None,ppm=1500,step=.012,back=True,rigid=None,flare=None,smooth_=2.,bone=None,body=None,belt=None,slope=None,W=None):
         """a plate or flap. outline: points (x across in metres, y height); x=0 lies in the direction at (degrees; or a function of the height). lift: distance from what is under it, thick: its thickness,
         dome: extra rise in its middle, flare(x,y): more distance, rigid: moves as one with the leg at that height (None: bends with the leg), bone: {bone: share} with S for the side,
         body: laid round the hips instead of a leg, hanging straight down below that height (at: 0 front, 180 behind); side=(1,) then"""
@@ -328,7 +328,7 @@ class Garment:
                     V.append(bk);N.append(-smoothn(bk,F));U.append(uv);Fs.append(F[:,::-1]+len(p));i=np.arange(nb);j=np.r_[i[1:],0];ex=np.stack([i,j],1) if True else None
                     # the rim between front and back
                     o=2*len(p);V.append(np.r_[f_[:nb],bk[:nb]]);c_=f_[:nb]-point(sd,p[:nb,1],a[:nb],r[:nb]*0);t=np.roll(f_[:nb],-1,0)-np.roll(f_[:nb],1,0);rn=np.cross(t,nf[:nb]);rn/=np.maximum(np.linalg.norm(rn,axis=1,keepdims=True),1e-9);rn*=np.sign((rn*(f_[:nb]-f_.mean(0))).sum(1).sum() or 1);N.append(np.r_[rn,rn]);U.append(np.r_[uv[:nb],uv[:nb]]);R=np.r_[np.stack([i,j,i+nb],1),np.stack([j,j+nb,i+nb],1)]+o;q=np.concatenate(V);x=np.cross(q[R[:,1]]-q[R[:,0]],q[R[:,2]]-q[R[:,0]]);bad=(x*np.concatenate(N)[R[:,0]]).sum(1)<0;R[bad]=R[bad][:,[0,2,1]];Fs.append(R)
-                V,N,U,F=np.concatenate(V),np.concatenate(N),np.concatenate(U),np.concatenate(Fs);W=s._panelw(sd,rigid,bone or ({'Jnt_C_Hip':1.} if body is not None else None),V);Q.append(dict(P=V,N=N,uv=U,F=F+i0,W=W));i0+=len(V)
+                V,N,U,F=np.concatenate(V),np.concatenate(N),np.concatenate(U),np.concatenate(Fs);W_=W(V) if W else s._panelw(sd,rigid,bone or ({'Jnt_C_Hip':1.} if body is not None else None),V);Q.append(dict(P=V,N=N,uv=U,F=F+i0,W=W_));i0+=len(V)
             part.L.append(_join(Q))
         if belt:   # its top is held by the belt: above that height it lies inside it
             T=legfit.inside(s.e,False,True)
