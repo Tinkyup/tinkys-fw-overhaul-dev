@@ -1,10 +1,12 @@
-"""CD_164: his red riding trousers, full above and gathered at the shin, with the dark hem and its row of spades and staples, over his green leather leggings, with shoes of the same leather"""
+"""CD_164: his own red panel trousers (owner, 2026-12-28: "redo for lind keeping existing design"): wide and straight, the dark hem with its full row of spades and staples, the dark inner side showing between the
+panels, over the green leather leggings with their white cuff; the hem ends on the shin, clear of saddle and stirrup, and he wears shoes of the leggings' leather for riding"""
 from atelier import *
 def build(g):
-    a=A(g);g.late=[];D=g.shape;a.ready({D:[9,10,5]});a.drop([9,10]);g.crop(D,[5],.405,below=False)
-    red=g.fabric(200,1720,420,1880,size=110).dyed(k=1.12);green=g.fabric(1320,280,1500,430,size=90);black=g.fabric(80,1190,900,1370,size=100).dyed((38,46,44));mint=g.fabric(1350,900,1480,960,size=40)
-    band=a.lines(12,1420,496,1612,tol=45)
-    p=a.pants('baggy',red,hem=.41,decos=[a.frieze(band,.56,.43,n=2,r=.092),a.stripe(90,24,black,y0=1.05,y1=.62,edge=(3,mint)),a.ring(.43,12,black)])
-    b=a.shoes('soft',green,k=1.1,top=.125);g.inside(b,D,[5],gap=.004,wide=2);g.bare(-.2,.40)
-    a.tube('garter',black,.435,.400,[a.ring(.429,2.6,red),a.ring(.406,2.6,red)],out=.013)
-    a.knee('spade',green.dyed(k=1.15),w=.040,y0=.640,y1=.490,lines=[(0,3.4,green.dyed(k=.6)),(6,1.6,mint)],gem=(red.dyed((210,16,44),mu=(60,60,255,255)),.566,.018))
+    a=A(g);g.late=[];D=g.shape;a.ready({D:[9,10,5]});a.drop([9,10])
+    red=g.fabric(200,1720,420,1880,size=110).dyed(k=1.12);green=g.fabric(1320,280,1500,430,size=90);black=g.fabric(80,1190,900,1370,size=100).dyed((38,46,44));band=a.lines(12,1420,496,1612,tol=45);H=.375
+    wide=lambda y,q,o:np.interp(y,[H,.50,.70,.90,1.02],[.040,.034,.024,.013,.007])*(1-.55*np.clip(np.cos(np.radians(np.asarray(q)-270)),0,1)**1.5)+.35*np.clip(o,0,.012)
+    inner=a.field([(232,1.02),(308,1.02),(303,H-.03),(237,H-.03)],black,(2.4,red.dyed(k=.45)))
+    dark_=a.field([(-140,H+.040),(320,H+.040),(320,H-.03),(-140,H-.03)],black)
+    a.pants('straight',red,hem=H,folds=.35,ease=wide,decos=[a.pleats(10,.98,H+.16,(110,4,20)),dark_,a.frieze(band,H+.150,H+.010,n=2,r=.110),a.ring(H+.012,2.6,red)])
+    b=a.shoes('soft',green,k=1.1,top=.125);g.inside(b,D,[5],gap=.004,wide=2)
+    P=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==5)&(P[:,1]>.62)))   # the green leggings showed at the seat beside the red cloth

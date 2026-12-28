@@ -9,3 +9,4 @@ def build(g):
     a.skirt(bl,hem,top=1.00,span=(12.,180.),flare=.17,lift=.003,on=[],over=[27,28,29,30]+list(range(43,63)),pleats=20,depth=.004,decos=[a.pleats(20,.95,H+.06,(34,78,140)),a.frieze(ar,H+.075,H-.002,r=.21)])
     q=g.e.sh[D];P=q['P0'];X=q['P'];v=np.flatnonzero((a.pc()==1)&(P[:,1]<1.02));f=P[v,2]>0
     X[v,1]=np.where(f,np.interp(P[v,1],[.28,.39,.80,1.02],[.765,.845,.875,1.02]),np.interp(P[v,1],[.28,.79,.80,1.02],[.90,.905,.91,1.02]));q['done'][v]=True;g.e.cover(D,v[(~f)&(P[v,1]<.79)]);w=v[X[v,1]<.97];a.drape(D,w)
+    a.drop([27,28,29,30]);a.charm(list(range(43,53)),group=True);a.charm(list(range(53,63)),group=True)   # the loose cord ends behind stood out as spikes; the fringes at the hips keep their shape

@@ -7,3 +7,4 @@ def build(g):
     e=lambda x:lambda c:(lambda m:(c.put(m,sal,up=.8),c.ink(m,1.,(110,70,50))))(c.line([(x,H-.03),(x,1.2)],7))
     k=dict(top=1.075,on=[],over=[10,38,39,40,44,59,60,62],lift=.010,front=.05,back=.125,flare=.09,ppm=1100)
     a.skirt(sg,H,side=(-1,),decos=dec,**k);a.skirt(sg,H,side=(1,),span=(0,46),name='skirt front',decos=dec+[e(45)],**k);a.skirt(sg,H,side=(1,),span=(66,180),name='skirt back',decos=dec+[e(67)],**k)
+    a.drop([40])   # the red tab under the sash behind came through it

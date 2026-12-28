@@ -1,7 +1,10 @@
 """CD_023y: the black skirt short, with the violet drops and the wine-red chain of the long one along its hem; the violet drape, the bows and all her beads as they were; black riding shorts with a violet edge"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;a.drop([0],g.e.named('Keep')[1])
+    a=A(g);D=g.shape;K=g.e.named('Keep')[1];a.drop([0,4],K);a.drop([i for i in range(a.pc(K).max()+1) if (a.pc(K)==i).any() and g.e.sh[K]['P0'][a.pc(K)==i,1].mean()<.98 and np.abs(g.e.sh[K]['P0'][a.pc(K)==i,0]).max()<.12 and g.e.sh[K]['P0'][a.pc(K)==i,2].mean()>.08],K)
+    for n in [x for x in g.e.sh if 'CDAcc' in x and 'hadow' not in x]:
+        O=g.e.sh[n]['P0'];q_=a.pc(n);a.drop([i for i in range(q_.max()+1) if (q_==i).any() and O[q_==i,1].max()<1.0 and np.abs(O[q_==i,0]).max()<.12 and O[q_==i,2].mean()>.05 and O[q_==i,1].min()>.5],n)
+    # the bead net before her: its own joints threw it off the lap
     black=g.fabric(1400,1180,1700,1420,size=140);vio=g.fabric(1100,120,1200,300,size=80);bd=g.cut(1168,1550,2016,2030);H=.735
     a.shorts(black,decos=[a.ring(.786,4,vio),a.seam(90),a.seam(270)])
     q=g.e.sh[D];pc=a.pc();sm=[0]+[i for i in range(pc.max()+1) if (pc==i).any() and q['P0'][pc==i,1].min()>.50 and q['P0'][pc==i,1].max()<1.0];v=np.flatnonzero(np.isin(pc,sm)&(q['P0'][:,1]<.95));q['P'][v,1]=np.interp(q['P0'][v,1],[.70,.95],[.80,.95]);q['done'][v]=True   # the drape ends above the saddle

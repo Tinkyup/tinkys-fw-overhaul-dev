@@ -5,4 +5,4 @@ def build(g):
     gr=g.fabric(1640,320,1760,440,size=70);bk=g.fabric(1100,120,1160,260,size=30)
     a.tube('hips',gr.dyed(k=.8),1.09,.80,out=.0085,over=False)
     t=g.cut(1026,84,1186,466,key=(188,188,188),tol=22,soft=10)
-    a.tab(bk,t,0,.865,w=17.,top=1.09,on=[(D,1)]);a.tab(bk,t,180,.90,w=19.,top=1.09,on=[(D,1)])
+    a.tab(bk,t,0,.80,w=17.,top=1.09,lift=.018,flare=.13,on=[(D,1)],over=[18,24,29,98,99]);a.tab(bk,t,180,.90,w=19.,top=1.04,lift=.018,flare=.13,on=[(D,1)],over=[18,29,36])

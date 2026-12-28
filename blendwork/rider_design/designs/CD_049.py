@@ -5,7 +5,8 @@ def build(g):
     mu=g.fabric(420,640,1000,710,size=100);pl=g.fabric(1250,1560,1400,1640,size=70);cr=g.fabric(560,1500,680,1720,size=70);fr=g.fabric(480,1400,700,1750,size=60).dyed((166,142,112));pk=g.cut(140,8,2040,100);em=a.lines(530,1838,694,1962,tol=26);dk=(60,36,44)
     bl=lambda P:.990+.032*np.cos(np.arctan2(P[:,0],P[:,2])-1.31)   # the middle of the leather belt, which hangs aslant
     a.shorts(mu,decos=[a.ring(.786,4,pl),a.seam(90),a.seam(270)]);g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<bl(P)-.012)&(np.abs(P[:,0])<.33)))
-    X=g.e.sh[D]['P'];v=np.flatnonzero(np.isin(pc,[7,19,22,41,53,54]));t=1+.012/np.maximum(np.hypot(P[v,0],P[v,2]),.04);X[v,0]*=t;X[v,2]*=t;g.e.sh[D]['done'][v]=True   # the belt lies on the skirt
+    X=g.e.sh[D]['P'];v=np.flatnonzero(np.isin(pc,[7,19,22,41,53,54]));t=1+.024/np.maximum(np.hypot(P[v,0],P[v,2]),.04);X[v,0]*=t;X[v,2]*=t;g.e.sh[D]['done'][v]=True   # the belt lies on the skirt
+    a.drop([27,28])   # the long ends of the bow went through the saddle
     lie=[7,19,22,41,53,54]
     a.skirt(mu,H,top=1.08,front=.05,back=.13,flare=.17,lift=.003,on=[],over=lie,pleats=18,depth=.004,decos=[a.pleats(18,1.0,H+.04,(74,34,48)),a.frieze(pk,H+.034,H-.004,r=.21)])
     def kilt(c):

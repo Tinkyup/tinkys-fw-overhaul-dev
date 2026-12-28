@@ -1,2 +1,4 @@
-"""CD_034y: its own trousers or legs; the cape ends above the saddle (capelist.py)"""
-def build(g):pass
+"""CD_034y: her own outfit; the sword in its sheath hangs stiff from the hip beside the thigh (it bent over the raised leg like a folded umbrella)"""
+from atelier import *
+def build(g):
+    a=A(g);g.late=[];B=g.e.named('PartsB')[0];n=a.pc(B).max()+1;a.rigid(list(range(n)),B,turn=60,lean=42,move=(.012,0,0),pivot=(.15,1.0,.08))

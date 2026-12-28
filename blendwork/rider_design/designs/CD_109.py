@@ -18,3 +18,6 @@ def build(g):
     q=g.e.sh[D];P=q['P0'];pc=a.pc();v=np.flatnonzero((np.isin(pc,[0,16,39])&(P[:,1]<1.03)&(P[:,2]>.0)));k=.38*np.clip((1.03-P[v,1])/.06,0,1)*np.clip(P[v,2]/.12,0,1)   # belt and front point sink a good part of the way onto the lap: on the hip alone they stood off it like a shelf
     X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1
     W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
+    # the point of the belt before the body, whole, with its two corded rings; the scales of the breastplate hang stiff above it
+    a.drop([16,17,39]);a.charm([37,38],group=True,bone={'Jnt_C_Spine1':.6,'Jnt_C_Hip':.4});pt=g.cut(1040,1632,1180,1748,key=(56,70,80),tol=26,soft=14)
+    a.tab(nv,None,0,.90,w=20.,top=1.06,point=-.055,lift=.030,flare=.13,name='belt point',on=[],over=[0],decos=[a.emblem(pt,0,.955,.075,r=.17),lambda c:c.ink(c.line([(-20,.952),(0,.905),(20,.952)],1.8),1.1,ink)])

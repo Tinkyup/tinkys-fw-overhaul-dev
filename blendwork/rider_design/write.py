@@ -7,6 +7,8 @@ from kit import *
 import battle_fit12 as BF
 from battle_fit12 import Layout,at,short,pad,put
 from armour import sh
+from refine import refine
+FINE=os.environ.get('FINE','1')=='1'
 ASTC=os.environ.get('ASTC','/tmp/rd/astc')
 def encode(img,srgb):
     """ASTC 8x8 blocks [h/8, w/8, 16] of an RGBA picture"""
@@ -82,7 +84,9 @@ def write(g,out,level=9):
                 if w.shape[1]<4:w=np.pad(w,((0,0),(0,4-w.shape[1])));ix=np.pad(ix,((0,0),(0,4-ix.shape[1])))
                 nw=W_[A['_w0'][0]][0];ni={0x30b:4,0x309:2}[A['_i0'][0]];w=np.where(w<.004,0,w);w[:,nw:]=0;w/=w.sum(1,keepdims=True);ix=np.where(w>0,ix,0);put_('_w0',wpack(A['_w0'][0],w));put_('_i0',ix[:,:ni].astype('u1'));joints|=set(int(x) for x in np.unique(ix[w>0]))
                 B_.append(b);F_.append(q['F']+k0);k0+=len(b)
-            buf=np.concatenate(B_);f=np.concatenate(F_);assert k0<65535,(n,l,k0)
+            buf=np.concatenate(B_);f=np.concatenate(F_)
+            if not shadow and 'Body' not in n and 'Gradation' not in n and FINE:buf,f=refine(buf,f,A,start,pal,l,uread,upack,wpack,pack)
+            assert len(buf)<65535,(n,l,len(buf))
             if not len(f):buf=np.lib.stride_tricks.as_strided(np.frombuffer(raw_,np.uint8,offset=start),(nv,stride),(stride,1))[:1].copy();f=np.zeros((1,3),int)
             P=buf[:,fld('_p0'):fld('_p0')+12].copy().view('<f4') if pos_[0]==0x518 else None;mh=Q(d,o+24)+56*l
             if P is not None and len(F_)>1:

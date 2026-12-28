@@ -18,3 +18,4 @@ def build(g):
         for b in np.unique(q['I'][v,c]):W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(q['I'][v,c]==b,q['W'][v,c]*(1-k),0)
     p=q['P'][v];d,i=cKDTree(p).query(p,k=24);s=np.exp(-(d/.02)**2);s/=s.sum(1,keepdims=True)
     g.hang(D,v,{b:(np.broadcast_to(x,len(v))[i]*s).sum(1) for b,x in W.items()})   # neighbours move alike: at the new hem lie points from very different heights of the old cape
+    uv=q['uv']*2048;pc=a.pc();g.e.cover(D,np.flatnonzero(np.isin(pc,[9,10])&(uv[:,1]>205)));a.skinned([19])   # the red claws below the hip plates stood in the seat; the garter goes with the skin under it

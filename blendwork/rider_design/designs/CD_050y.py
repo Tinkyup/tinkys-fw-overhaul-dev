@@ -11,3 +11,4 @@ def build(g):
     a.skirt(bl,hem,top=1.02,name='skirt right',span=(0.,180.),side=(-1,),flare=.18,lift=.012,on=[],pleats=14,depth=.005,decos=[a.pleats(14,1.0,H+.09,(24,60,130)),fr])
     a.skirt(bl,hem,top=1.02,name='skirt left',span=(36.,180.),side=(1,),flare=.18,lift=.012,on=[],pleats=14,depth=.005,decos=[a.pleats(14,1.0,H+.09,(24,60,130)),fr])
     a.frame([5,6],(.13,1.10,0.),.60,12)   # the gold wings of the hips, smaller, as one piece with the hip
+    P=q['P0'];X=q['P'];v=np.flatnonzero((a.pc()==0)&(P[:,1]<1.06)&(np.abs(P[:,0])<.3));t=np.clip((1.06-P[v,1])/.05,0,1);t=1+.017*t*t*(3-2*t)/np.maximum(np.hypot(X[v,0],X[v,2]),.04);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # the golden belt lies on the skirts, moved out evenly: raised place by place it broke up at the navel

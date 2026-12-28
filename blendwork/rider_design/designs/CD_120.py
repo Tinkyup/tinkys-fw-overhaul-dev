@@ -8,3 +8,14 @@ def build(g):
     p=a.pants('regular',nv,hem=.42,decos=[a.meander(12,.715,.690,4,grn),a.lozenges(8,.632,.090,4.2,grn,rows=3),a.lozenges(8,.632,.090,4.2,grn,rows=3,phase=22.5) if 0 else a.ring(.578,4,grn),a.seam(92),a.seam(270)])
     a.boots(lea,.45,[a.band(.013,.010,.41,.22,te,(3.,lea.dyed(k=1.25)))],foot='soft',cuff=(lea.dyed(k=.85),.036,[a.ring(.445,3,iron),a.ring(.420,3,iron)]))
     a.knee('disc',lea,w=.050,y0=.560,y1=.46,lines=[(0,4.5,iron)],stamps=[(ro,.510,.072,iron.mu)])
+    # the leather apron with its green middle, whole and short: the old one crumpled over the raised thighs
+    n_=g.e.named('Pants')[0];g.e.cover(D,np.flatnonzero((a.pc()==0)&(g.e.sh[D]['P0'][:,1]<1.04)&(g.e.sh[D]['P0'][:,2]>.03)&(np.abs(g.e.sh[D]['P0'][:,0])<.16)));lo=.82
+    def bands(c):
+        m=c.poly([(-8.5,1.2),(8.5,1.2),(8.5,lo-.03),(-8.5,lo-.03)]);c.put(m,te,up=.5);c.ink(m,1.3,(20,14,12))
+        for x in(-20.5,-15,15,20.5):c.groove(c.line([(x,1.1),(x,lo-.03)],1.8),1.,(24,16,14))
+        c.groove(c.line([(-22,lo+.012),(22,lo+.012)],1.6),1.,(24,16,14))
+    a.tab(lea.dyed(k=.72),None,0,lo,w=22.,top=1.09,point=0.,lift=.020,flare=.13,on=[],over=[12,14,26,27,58,59,19,21],decos=[bands])
+    # his blue wrap, whole and short, open before the apron, with the green meander
+    P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==1)&(P0[:,1]<1.05)&(np.abs(P0[:,0])<.42)));H=.80
+    a.skirt(nv,H,front=.05,back=.13,top=1.085,name='wrap',span=(26.,180.),flare=.12,lift=.012,ppm=800,on=[],over=[12,14,17,18,19,20,21,22,23,24,25,39],pleats=12,depth=.004,decos=[a.pleats(12,1.04,H+.06,(12,16,28)),a.ring(H+.010,4,grn),a.zig(16,H+.050,H+.026,3.,grn)])
+    n_=g.e.named('PartsA')[0];a.rigid([0],n_)

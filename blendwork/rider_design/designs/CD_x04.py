@@ -9,7 +9,12 @@ def build(g):
     # the blue drape, short and whole, with the striped border of his cape
     a.drop([2]);H=.80;rust=g.fabric(700,150,860,300,size=60) if 0 else navy.dyed((112,74,72));gr=navy.dyed((44,150,92));sal=navy.dyed((206,112,92));cre=navy.dyed((226,206,160))
     q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(),[9,10,11,12,13,53,57,59,62,66])&(q['P0'][:,1]<1.0));q['P'][v,1]=np.interp(q['P0'][v,1],[.77,1.0],[.875,1.0]);q['done'][v]=True   # the leather tongues end above the pommel
-    def bord(c):
-        for y0,y1,f in((-1,.013,gr),(.017,.021,cre),(.028,.036,sal),(.046,.049,cre)):
-            m=c.poly([(-10,H+y0),(200,H+y0),(200,H+y1),(-10,H+y1)]);c.put(m,f,up=.4);c.ink(m,.9,(40,26,30))
-    a.skirt(navy.dyed((25,50,82)),H,front=.075,back=.13,top=1.12,name='drape',flare=.11,lift=.006,on=[],over=[3,4,9,10,11,12,13],pleats=10,depth=.004,ppm=1100,decos=[a.grad(rust,H+.16,H+.03),a.pleats(10,1.05,H+.06,(20,30,54)),bord])
+    def drape(sd,lo,fr):   # falls longer over the right thigh, as the outfit has it
+        h=lambda x:lo+(fr-lo)*np.exp(-(np.asarray(x)/38.)**2)+(.930-lo)*np.exp(-((180-np.asarray(x))/50.)**2)
+        def bord(c):
+            x=np.arange(-8,190,1.);b=h(np.clip(np.abs(x),0,180))
+            for y0,y1,f in((-.03,.012,gr),(.017,.021,cre),(.028,.035,sal),(.044,.047,cre)):
+                m=c.poly(np.r_[np.c_[x,b+y0],np.c_[x,b+y1][::-1]]);c.put(m,f,up=.4);c.ink(m,.9,(40,26,30))
+            for k in(.25,.45,.66):l=c.line(np.c_[x,1.06+(b-1.06)*k+.012*np.sin(np.radians(x*3+k*200))],2.2);c.groove(l,.9,(14,24,44))
+        a.skirt(navy.dyed((25,50,82)),h,top=1.12,name='drape',side=(sd,),flare=.12,lift=.006,on=[],over=[3,4,9,10,11,12,13],level=True,pleats=10,depth=.004,ppm=1000,decos=[a.grad(rust,lo+.17,lo+.05),a.pleats(10,1.05,lo+.08,(20,30,54)),bord])
+    drape(-1,.765,.865);drape(1,.835,.865)

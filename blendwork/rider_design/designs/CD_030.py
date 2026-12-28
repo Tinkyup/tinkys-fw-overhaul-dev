@@ -6,3 +6,14 @@ def build(g):
     fl=a.lines(80,1180,662,1366,tol=34)
     p=a.pants('baggy',red,hem=.42,decos=[a.frieze(fl,.655,.47,n=2,r=.092),a.seam(92),a.seam(270)])
     a.boots(red,.445,[a.wraps((34,14,16),11,.42,.14)],foot='low',cuff=(red,.045,[a.ring(.435,3,cream),a.ring(.411,3,cream)]))
+    # his long coat short: the wine skirt with its woven hem, open before the leather apron with the flame; the loops of the belt hang over both
+    a.drop([19,23,*range(83,101)]);H=.765;ap=g.cut(832,802,1030,1376);ink=(60,34,26);lt=g.fabric(860,820,1000,1100,size=70);fm=g.cut(78,1196,664,1366,only=((250,204,152),70),soft=26)
+    def hem(c):
+        m=c.poly([(-10,H+.016),(195,H+.016),(195,H-.05),(-10,H-.05)]);c.put(m,cream,up=.6);c.ink(m,1.,ink)
+        for x in(62,118,166):a.emblem(fm,x,H+.050,.085,r=.21,up=.6)(c)
+        m=c.line([(15.5,1.2),(15.5,H-.05)],7);c.put(m,cream,up=.7);c.ink(m,1.,ink)
+    a.skirt(red,H,front=.075,back=.13,top=1.10,name='coat',span=(14.,180.),flare=.11,lift=.004,on=[],over=[7,37,38,39,40,41,42,43,44,45,46,48,5],pleats=10,depth=.004,decos=[a.pleats(10,1.04,H+.06,(40,10,12)),hem])
+    def side(c):
+        for s_ in(-1,1):m=c.line([(s_*15.6,1.2),(s_*15.6,.6)],9);c.put(m,g.fabric(1720,1700,1840,1960,size=40),up=.9);c.ink(m,1.,ink)
+    a.tab(lt,None,0,.800,w=17.,top=1.10,point=0.,lift=.012,flare=.12,on=[],over=[48,39,43,7,46],decos=[a.emblem(ap,0,.93,.26,r=.17),side])
+    a.rigid([9],turn=22,lean=16,move=(.012,0,0))   # the dagger in its blue sheath is stiff

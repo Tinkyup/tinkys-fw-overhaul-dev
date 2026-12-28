@@ -4,3 +4,12 @@ def build(g):
     a=A(g);g.late=[];D=g.shape;a.ready({D:[0,12,27]});a.drop([12]);
     cr=g.fabric(800,1190,940,1330,size=100);red=g.fabric(560,1850,1180,1920,size=70);heart=g.cut(190,875,372,1050,only=((128,26,44),90))
     p=a.pants('regular',cr,hem=.46,decos=[a.emblem(heart,90,.665,.105,r=.095),a.teeth(9,.60,.55,.50,red),a.ring(.497,3,red),a.seam(270,ink=(120,108,92))],under=[8,9,13,14,29,30]);g.inside(p,D,[8,9,13,14],gap=.005,wide=3)
+    P=g.e.sh[D]['P0'];uv=g.e.sh[D]['uv']%1;v=np.flatnonzero((a.pc()==0)&(uv[:,0]>.24)&(uv[:,0]<.64)&(uv[:,1]>.87)&(P[:,1]>.90));X=g.e.sh[D]['P'];r=np.hypot(X[v,0],X[v,2]);k=1-.016*np.clip((P[v,1]-.90)/.05,0,1)/np.maximum(r,.05);X[v,0]*=k;X[v,2]*=k;g.e.sh[D]['done'][v]=True   # the red drape lies well inside the leather strips
+    a.drop([27]);te=g.fabric(1550,800,1600,900,size=40).dyed((104,72,58));lt=g.fabric(1590,800,1630,900,size=40);rb=g.fabric(1550,1068,1650,1105,size=24);lo=.80
+    def apron(c):
+        v=lambda y,w:c.poly([(-w,y+.10),(0,y),(w,y+.10),(w,y+.16),(0,y+.06),(-w,y+.16)])
+        m=c.poly([(-6.2,1.2),(6.2,1.2),(6.2,.900),(0,.868),(-6.2,.900)]);c.put(m,lt,up=.6);c.ink(m,1.2,(66,48,40));m=c.poly([(-6.2,.880),(0,.848),(6.2,.880),(6.2,.852),(0,.825),(-6.2,.852)]);c.put(m,lt,up=.6);c.ink(m,1.2,(66,48,40))
+        m=c.poly([(-20,lo+.022),(20,lo+.022),(20,lo-.03),(-20,lo-.03)]);c.put(m,rb,up=.5);c.ink(m,1.1,(66,48,40))
+        for x in np.arange(-14,15,1.5):c.groove(c.line([(x,lo+.020),(x,lo-.02)],1.),.7,(150,140,120))
+    a.tab(te,None,0,lo,w=10.,top=1.10,point=0.,lift=.016,flare=.10,on=[],over=[20,21,23],decos=[apron])   # the apron before, short and whole
+    uv=g.e.sh[D]['uv']*1000;P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(uv[:,0]>275)&(uv[:,0]<725)&(uv[:,1]>150)&(uv[:,1]<448)&(P0[:,1]<1.0)))   # the ribbed edge of the coat's lining bunched up between the thighs

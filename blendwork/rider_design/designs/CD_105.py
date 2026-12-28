@@ -22,3 +22,4 @@ def build(g):
         a.skirt(f,h,side=(-1,),span=(0,28),name=n+' front',lift=lift,flare=fl,pleats=26,depth=.004,decos=d+q,**t);a.skirt(f,h,side=(-1,),span=(62,183),name=n+' back',lift=lift,flare=fl,pleats=26,depth=.004,decos=d+r,**t)
     for i in lie:
         v=np.flatnonzero(pc==i);a.drape(D,v,mid=g.e.sh[D]['P'][v].mean(0))
+    a.rigid([0,1],g.e.named('Keep')[0],turn=-24,size=.80,move=(0,0,.006),bone={'Jnt_C_Hip':.6,'Jnt_C_Spine1':.4})   # the two ends of the bow fall stiffly over the lap: bent by the thighs they broke into shards

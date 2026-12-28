@@ -11,3 +11,4 @@ def build(g):
     b,t,c,*_=a.boots(black,.51,[a.wraps((12,12,14),9,.42,.18)],foot='corded',trims=[((222,196,70),80,gold)],cuff=(black,.05,[a.ring(.508,5,gold),a.ring(.492,2.4,gold),a.ring(.468,5,gold)]))
     a.above([60,62,151,157],over=[3],gap=.006)
     a.knee('leaf',gold,w=.034,y0=.62,y1=.50,lines=[(0,3,gold.dyed(k=1.1))],gem=(gold.dyed((66,170,50),mu=(120,40,255,255)),.548,.020))
+    a.trim([3],.975,front=True);a.charm([60,62]);a.charm([59,63])   # the sash ends under the great eye; the orange drops keep their shape

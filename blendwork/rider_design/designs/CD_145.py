@@ -8,3 +8,4 @@ def build(g):
     a.skirt(te,H,top=1.09,front=.05,back=.125,flare=.17,lift=.004,on=[],over=[2],pleats=16,depth=.004,decos=[a.pleats(16,1.0,H+.085,(48,104,112)),a.frieze(fe,H+.078,H-.003,r=.21)])
     sc=g.cut(14,470,160,1108);w=np.hstack([np.asarray(sc)[:,::-1],np.asarray(sc)]).view(type(sc));f=sc.nm[:,::-1].copy();f[:,:,0]*=-1;w.nm=np.hstack([f,sc.nm]);lo=H+.035   # one half of the panel is on the sheet
     a.tab(vi,None,0,lo,w=17.,top=1.085,point=0.,lift=.014,flare=.19,decos=[a.emblem(w,0,lo+.115,.23,r=.17)],over=[2],gap=.003)
+    X=g.e.sh[D]['P'];v=np.flatnonzero(pc==14);t=1+.009/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=t;X[v,2]*=t;X[v,0]+=.006   # the iron plate lies on the straps

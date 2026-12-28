@@ -8,7 +8,7 @@ def build(g):
     a.strap(.33,.022,lea.dyed(k=.7),[a.studs([(x,.341) for x in range(-60,270,60)],3.6,iron)]) if 0 else None
     a.knee('disc',lea,w=.050,y0=.560,y1=.46,lines=[(0,4.5,iron)],stamps=[(fl,.510,.072,iron.mu)])
     g.inside(p,D,[0],gap=.003,wide=2)
-    H=.80
+    H=.80;P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((pc==3)&(P0[:,1]<1.03)&(P0[:,2]>-.02)));a.drop([0],g.e.named('Inner')[0])   # the sash's point below the belt lay half in the leather
     def plates(c):
         for x in(0,180):
             m=c.poly([(x-15,1.2),(x+15,1.2),(x+15,H-.05),(x-15,H-.05)]);c.put(m,te,up=.5)

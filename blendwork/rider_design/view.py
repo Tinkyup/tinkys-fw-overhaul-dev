@@ -45,6 +45,12 @@ def outfit(m,path=None):
     if os.environ.get('HIDE'):   # shapes left out, or shape/height range of the bind pose: PartsA
         for i,(n,k) in enumerate(b.parts):
             if os.environ['HIDE'] in n:b.mat[b.shp==i]=-2
+    if os.environ.get('LAY'):   # every connected piece in a colour of its own, to see which layer comes through which; new parts and pieces of the outfit alike
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        b.prep();e_=np.zeros(len(b.V));e_[b.F.ravel()]=np.repeat(b.shp,3)[:3*len(b.F)] if len(b.shp)==len(b.F) else 0;ix=np.unique(np.c_[b.V.round(5),e_],axis=0,return_inverse=True)[1].ravel();f=ix[b.F];l=connected_components(coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(ix.max()+1,)*2),False)[1][ix]
+        n=l.max()+1;c=np.random.RandomState(3).randint(40,250,(n,1,3)).astype(np.uint8);b.pic=[np.ascontiguousarray(c),np.full((n,1,4),127,np.uint8),np.ascontiguousarray(np.uint8(np.broadcast_to([0,179,255,255],(n,1,4))))];lf=l[b.F[:,0]]
+        b.mat=np.where(b.mat[:len(b.F)]==-2,-2,lf) if len(b.mat)>=len(b.F) else lf;b.lay=_names(m,b.V,l)   # its name: the piece of the original it is, + for a new part
     sk=b.skin;b.recT={}
     def skin_(W):
         V=sk(W);r=b.rec.pop(id(V),None);v=b.V;n_=dict(b.rec);b.V=v+b.T0*1e-3
@@ -54,6 +60,20 @@ def outfit(m,path=None):
         if r is not None:b.rec[id(V)]=r
         b.recT[id(V)]=(V,(V2-V)*1e3);return V
     b.skin=skin_;return b
+def _names(m,V,l):
+    """what each connected piece of a new model was in the original: letter of the shape and number of the piece (Edit.pieces), + where it is new"""
+    from rideredit import Edit
+    from scipy.spatial import cKDTree
+    e=Edit(m,None);P=[];K=[]
+    for n,q in e.sh.items():
+        if 'hadow' in n or not len(q['P0']):continue
+        pc=e.pieces(n);a=n[len(m)+1:].split('__')[0];a={'Dress':'','Body':'B'}.get(a,a[:2]+':');P.append(q['P0']);K+=[a+str(x) for x in pc]
+    T=cKDTree(np.concatenate(P));K=np.array(K);d,j=T.query(V);o={}
+    for i in np.unique(l):
+        k=l==i;g=d[k]<.03
+        if g.mean()<.6:o[i]='+';continue
+        u,c=np.unique(K[j[k][g]],return_counts=True);o[i]=str(u[c.argmax()])+('' if np.median(d[k])<.012 else '~')
+    return o
 def shot(b,V,mount,ctr,yaw,pit,H=800,Wd=560,sc=470,N=None,T=None,ink=5):
     R=rot(yaw,pit).T;K=2;z=np.full((H*K,Wd*K),-1e9);im=np.zeros((H*K,Wd*K,3));im[:]=(58,62,70);ib=np.full(z.shape,-9)
     c=np.ascontiguousarray;N=b.rec[id(V)][1] if N is None else N;T=b.recT[id(V)][1] if T is None else T
@@ -64,7 +84,14 @@ def shot(b,V,mount,ctr,yaw,pit,H=800,Wd=560,sc=470,N=None,T=None,ink=5):
         d=np.zeros(z.shape,bool);t=ink/1000
         for ax in(0,1):q=np.diff(z,2,axis=ax);k=np.abs(q)>t;sl=[slice(None)]*2;sl[ax]=slice(1,-1);d[tuple(sl)]|=k&(z[tuple(sl)]>-1e8)
         im[d]*=.25
-    return np.asarray(Image.fromarray(im.astype(np.uint8)).resize((Wd,H),Image.BOX))
+    I=Image.fromarray(im.astype(np.uint8)).resize((Wd,H),Image.BOX)
+    if getattr(b,'lay',None):
+        from PIL import ImageDraw
+        D=ImageDraw.Draw(I)
+        for i in np.unique(ib):
+            if i<0 or (ib==i).sum()<240:continue
+            y,x=np.nonzero(ib==i);k=np.argmin((y-y.mean())**2+(x-x.mean())**2);D.text((x[k]//K-5,y[k]//K-5),b.lay.get(i,'?'),fill=(0,0,0),stroke_width=1,stroke_fill=(255,255,255))
+    return np.asarray(I)
 def stand(b):
     V=b.skin(b.W0);return V,None,b.W0[b.ix['Jnt_C_Hip'],:3,3]
 def ride(b,m,arm,cn='IdleLoop',fr=.35):

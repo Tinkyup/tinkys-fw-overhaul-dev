@@ -16912,3 +16912,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - A critic looked at the full renders of the 8; findings repaired. Left as small: bare lower back of CD_133 between the strips at a gallop, uneven tails there.
 - Tests in the cloud: test_rider_outfits.py on the AssetTable of the live stage dragon-label-lj55fpqm in three parts, 123 models pass; test_mount_capes.py run again with the code built for the section above (2,296 pairs as the table says, 1,342 others untouched).
 - Looked at on renders only. **Not tested in game, not installed.** The install changes the Mods IPS: run Set up. Backup: git.
+
+## Rider outfits: second full rework after the owner's 15 game photos of 2026-12-28 (in progress, not packed, not installed)
+
+- Owner's points: thighs dented, thin or missing at the hems (Aurora, Troy), Aswan's missing feet, clipping, low-poly cloth; special outfits of Kalla, Credna and Mars anew; Lind (CD_164) and Nydine Part 3 (CD_093y) with a rider version that keeps the existing design.
+- blendwork/rider_design/build.py: `_level`, `_near`, `_over` (hems of riding shorts lie exactly on the skin, the skin under them is cut straight), `_solid` (rigid metal), `flow` (the cape's joint shares are evened out in space, so hems no longer crumple), `flaps`. refine.py: cloth is subdivided; what hangs on the hip alone keeps the game's own shape; soft limit of joints per point. bodyleg.json: body types corrected.
+- atelier.py: `rigid` (sheaths, daggers), `charm` (pendants, chain links), `skinned` and `onleg` (garters, thigh bands), `robe`, `recut` with emblems. pose_check.py: the penetration check of the Blender clothing skill, run in the saddle poses.
+- Separate critics judged all 115 outfits on full renders; about 65 had a fault that a player could notice. Their list was worked off outfit by outfit: torn remains of long skirts replaced by whole short ones (CD_019y, 030, 033, 348a, 120 and others), sheaths and pendants stiff.
+- Backup: git. **Not tested in game.**

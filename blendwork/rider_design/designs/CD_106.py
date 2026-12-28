@@ -15,4 +15,5 @@ def build(g):
             for r in range(6):
                 y=1.015-.030*r;n=6-r
                 for i in range(n):x=cx+(i-(n-1)/2)*11.5;q=[(x,y+.024),(x+4.9,y),(x,y-.030-(.03 if r==5 else 0)),(x-4.9,y)];m=c.poly(q);c.put(m,gl,up=1.6,ao=.6,aomm=4);c.ink(c.line(q,1.2,True),.9,dark(gl));c.groove(c.line([(x,y+.018),(x,y-.022)],1.2),.5,dark(gl))
+    pc=a.pc();a.drop([i for i in range(81,pc.max()+1) if (pc==i).any() and P[pc==i,1].max()<1.0 and P[pc==i,1].min()>.55 and np.ptp(P[pc==i,1])<.09])   # single scales left over beside the painted ones
     a.skirt(bl,H,front=.06,back=.13,top=1.10,on=[],over=[9],flare=.11,lift=.004,decos=[mail,a.ring(H+.007,6,vi),a.ring(H+.018,2,vi)])

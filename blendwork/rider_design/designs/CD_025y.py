@@ -5,7 +5,7 @@ def build(g):
     cream=g.fabric(200,1330,420,1420,size=70);gold=g.fabric(1330,1100,1380,1220,size=40);loops=g.cut(100,1545,650,1975,key=(226,214,208),tol=30,soft=24);scr=g.cut(1057,1548,1222,1741,key=(228,216,208),tol=30,soft=24);cor=g.fabric(1500,1120,1560,1400,size=40)
     a.legfrom=.652;a.shorts(cream,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     a.drop([90,91,74,75])   # the coral ribbons beside the tabard ran in and out of the short skirt; the sash above keeps the colour
-    P=g.e.sh[D]['P0'];pc=a.pc();a.drop([4]);g.e.cover(D,np.flatnonzero(np.isin(pc,(0,1))&(P[:,1]<1.0)));H=.735;bl=g.fabric(880,300,1500,480,size=120);dk=(60,84,140);tb=g.cut(1052,1500,1228,2030)
+    P=g.e.sh[D]['P0'];pc=a.pc();a.drop([4]);g.e.cover(D,np.flatnonzero(np.isin(pc,(0,1))&((P[:,1]<1.0)|(P[:,1]<1.045)&(np.abs(P[:,0])<.07)&(P[:,2]>0))));H=.735;bl=g.fabric(880,300,1500,480,size=120);dk=(60,84,140);tb=g.cut(1052,1500,1228,2030)
     a.skirt(bl,H,front=.05,back=.125,top=1.05,on=[],over=[11,13,42],flare=.15,lift=.003,pleats=20,depth=.004,decos=[a.pleats(20,1.02,H+.02,dk),a.ring(H+.008,5,gold)])
     a.tab(cream,tb,0,.785,w=20.,top=1.04,point=0.,lift=.014,r=.19,flare=.15,over=[13],decos=[a.ring(.789,5,gold)])
     q=g.e.sh[D];uv=q['uv']*2048

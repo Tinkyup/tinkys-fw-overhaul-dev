@@ -11,5 +11,5 @@ def build(g):
     def lines(c):
         l=c.line([(38,1.2),(38,H+.075),(44,H+.052),(60,H+.045),(200,H+.045)],2.6);c.put(l,gold,up=.5);c.ink(l,.7,dark(gold))
         c.stamp(leaf,[(168,1.02),(192,1.02),(192,H+.175),(168,H+.175)],up=.3)
-    a.skirt(br,lambda x:H+.030+.10*np.clip((60-x)/25,0,1)**1.5+.125*np.exp(-((180-x)/48)**2),top=1.06,name='bronze',span=(34.,180.),flare=.17,lift=.013,on=[],over=[10,16,17],pleats=12,depth=.007,decos=[a.pleats(12,1.0,H+.07,(74,54,26)),lines])
-    a.skirt(red,lambda x:.865+.03*np.cos(np.radians(x*9)),top=1.05,name='frill',span=(0.,50.),flare=.22,lift=.012,pleats=30,depth=.006,on=[],over=[10,16,17],decos=[a.pleats(30,.98,.87,(74,14,30))])
+    a.skirt(br,lambda x:H+.030+.10*np.clip((60-x)/25,0,1)**1.5+.125*np.exp(-((180-x)/48)**2),top=1.01,name='bronze',span=(34.,180.),flare=.17,lift=.009,on=[],over=[10,15,16,17],pleats=12,depth=.007,decos=[a.pleats(12,1.0,H+.07,(74,54,26)),lines])
+    a.skirt(red,lambda x:.865+.03*np.cos(np.radians(x*9)),top=1.02,name='frill',span=(0.,50.),flare=.17,lift=.016,pleats=30,depth=.006,on=[],over=[10,16,17],decos=[a.pleats(30,.98,.87,(74,14,30))])

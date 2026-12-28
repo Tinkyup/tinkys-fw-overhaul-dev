@@ -10,4 +10,5 @@ def build(g):
         def border(c,c0=c0,lo=lo):
             h=lo+.004;c.stamp(bdw,[(c0-13.5,h+.044),(c0+13.5,h+.044),(c0+13.5,h),(c0-13.5,h)],up=.2)
         a.skirt(dk,lo,on=[],top=1.02,name=n,span=(0.,13.) if c0==0 else (167.,180.),flare=.10,lift=.016,level=True,front=0.,back=0.,decos=[border])
+    P=g.e.sh[D]['P0'];v=np.flatnonzero((a.pc()==1)&(P[:,1]<1.075)&(P[:,2]<-.02));X=g.e.sh[D]['P'];k=1-.030*np.clip((1.075-P[v,1])/.03,0,1)/np.hypot(X[v,0],X[v,2]);X[v,0]*=k;X[v,2]*=k   # the leather under the red sash lies well inside it
     a.sash([10,38],.85,front=False)

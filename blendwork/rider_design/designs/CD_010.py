@@ -15,3 +15,4 @@ def build(g):
         for i,x in enumerate(np.arange(36,190,16.)):a.flower(x,.868+(.007 if i%2 else -.005),.027,ora,(130,84,60),turn=i*40)(c)
     a.skirt(blue,h2,top=1.125,on=[],over=[3],ppm=1050,name='skirt over',span=(20.,180.),flare=.15,lift=.012,decos=[tier])
     a.waist([p for p in g.parts if p.name.startswith('skirt')])
+    P=g.e.sh[D]['P0'];pc=a.pc();a.drop([i for i in range(60,pc.max()+1) if (pc==i).any() and np.ptp(P[pc==i],axis=0).max()<.024 and P[pc==i,2].mean()>.143 and P[pc==i,1].max()<1.0]);a.charm([25],move=(0,0,.014))   # the thin second chain had lost its end with the long skirt
