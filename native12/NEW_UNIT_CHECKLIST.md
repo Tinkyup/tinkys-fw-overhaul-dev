@@ -26,6 +26,7 @@ Check a unit with `native12/unit_audit.py --units XXX`. It covers the lines mark
 - [ ] HubDispos placement, Situation row, perch questions PCHQ_N, facility reactions キャラ反応_N (auto)
 - [ ] GmapEvent 待機会話: parent row keyed by the voice code, child rows for each MID_Gmap_Fix and MID_Gmap_Banquet line (auto: linked). A row in GmapEvent_P2 (Jurah, Smyrnos, Anna) replaces the main one
 - [ ] Tutorial_P2 加入_N tip (auto), Timeline permission strings
+- [ ] JobIntro.bin: cast rows for the title screen demo, built by jobintro_table.py (auto)
 - [ ] Scout row and scene, recruit switch in Reward (MATID_Reward_FW_Recruit_NN) with its text
 
 ## 4. Texts: USen, the same in EUen, CNzh
@@ -42,6 +43,7 @@ Check a unit with `native12/unit_audit.py --units XXX`. It covers the lines mark
 - [ ] Every voiced line plays something. Lookup order: the line's reference, then V_EN_<line> if that name is listed, then PartVoice.
       A listed name without a file blocks PartVoice, so give it a file (unit_gaps_voice.py), or set a reference (auto)
 - [ ] Battle clips V_EN_AV_XXX0_: Attack_L/H/LF/HF, Critical, Damage_L/H/D, Dodge, Select_A/B/C, WinN, WinP, Cheer, Strategy, Thanks (auto)
+- [ ] A unit with a dragon form: its FID_ row names a second voice (Mar2, Lyr2, Nom2) with 30 clips per language
 - [ ] The _Senior versions of Cheer, Strategy_Join and Thanks (auto)
 - [ ] 40 reaction clips V_EN_PTV_XXX0_01-40. With fewer, lines may only name the numbers that exist (auto)
 - [ ] Defeat, retreat, level-up, skill level-up and class change recordings, or a reference to another clip (auto)

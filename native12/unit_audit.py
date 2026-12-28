@@ -111,6 +111,7 @@ def audit(T,pid,code,E,exists):
     else: yield 'Profile','row (PRF_)','missing'
     for t,fl,pats in(('support list (支援一覧)','Reliance.bin',['RID_{N}','RID_FW_{N}']),('fast travel (ファストトラベル_)','Variable.bin',['ファストトラベル_{N}','ファストトラベル_FW_{N}']),
         ('met flag (面識_)','Variable.bin',['面識_{N}','面識_FW_{N}']),('deployment flag (PID_x_D)','Variable.bin',['PID_{N}_D','PID_FW_{N}_D']),('roam flag (PID_x_R)','Variable.bin',['PID_{N}_R','PID_FW_{N}_R']),
+        ('title demo (JobIntro)','JobIntro.bin',['PID_{N}','PID_FW_{N}']),
         ('hub placement (HubDispos)','HubDispos/',['PID_{N}','PID_FW_{N}']),('whereabouts (Situation)','Situation.bin',['PID_{N}','PID_FW_{N}','{N}']),('ending row (Ending)','Ending.bin',['PID_{N}','PID_FW_{N}']),
         ('perch questions (止まり木質問)','Facility.bin',['PCHQ_{N}','PCHQ_FW_{N}']),('facility reactions (施設_キャラ反応)','FacilityScene.bin',['キャラ反応_{N}','キャラ反応_FW_{N}']),
         ('join tip (Tutorial TIPS)','Tutorial.bin',['加入_{N}','加入_FW_{N}'])):
