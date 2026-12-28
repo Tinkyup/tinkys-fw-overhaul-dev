@@ -16913,7 +16913,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Tests in the cloud: test_rider_outfits.py on the AssetTable of the live stage dragon-label-lj55fpqm in three parts, 123 models pass; test_mount_capes.py run again with the code built for the section above (2,296 pairs as the table says, 1,342 others untouched).
 - Looked at on renders only. **Not tested in game, not installed.** The install changes the Mods IPS: run Set up. Backup: git.
 
-## Rider outfits: second full rework after the owner's 15 game photos of 2026-12-28 (packed and tested, not installed)
+## Rider outfits: second full rework after the owner's 15 game photos of 2026-12-28 (installed 2026-12-28)
 
 - Owner's points: thighs dented, thin or missing at the hems (Aurora, Troy), Aswan's missing feet, clipping, low-poly cloth; special outfits of Kalla, Credna and Mars anew; Lind (CD_164) and Nydine Part 3 (CD_093y) with a rider version that keeps the existing design.
 - blendwork/rider_design/build.py: `_level`, `_near`, `_over` (hems of riding shorts lie exactly on the skin, the skin under them is cut straight), `_solid` (rigid metal), `flow` (the cape's joint shares are evened out in space, so hems no longer crumple), `flaps`. refine.py: cloth is subdivided; what hangs on the hip alone keeps the game's own shape; soft limit of joints per point. bodyleg.json: body types corrected.
@@ -16932,4 +16932,5 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - CD_145: cape with its arched border and level hem, belt whole, hip plates stiff. CD_037: wide navy panel with the whole pendant, pattern of the shawl whole. CD_109: gold chain, belt point and shirt edge as in the normal outfit. CD_133: no folded spikes among the cape's tails. CD_050y: hip closed below the belt. Also CD_017, 018, 020y, 028, 028y, 103, 143, 348a.
   - Known and left: at single frames of the wyvern gallop the saddle's back touches the cloth of CD_017, 109 and 145, as described above.
 - Tests: test_rider_outfits.py in 4 parts (PART=0/4 to 3/4) on the live AssetTable e6a7900f, 124 models passed; test_mount_capes.py passed (2296 outfits and mounts, 1342 others untouched). The code of mount_capes.py does not change through this rework.
+- Installed 2026-12-28 as stage riders-_e5_awqg on riders-x9hv986z: 117 files (114 models, CD_093s.matb, AssetTable, CHANGES.md; CD_088y was identical to the installed one). Mods IPS unchanged (bae8a699), so no Set up. All 2,213 live files match the manifest 38b4abbc; test_rider_outfits.py, test_mount_capes.py, test_battle.py, check_recruits.py and audit_live.py passed. Backup on the PC: riders-_e5_awqg/before-update-qvuumgup. PC commit c608a32b (local).
 - Backup: git. **Not tested in game.**
