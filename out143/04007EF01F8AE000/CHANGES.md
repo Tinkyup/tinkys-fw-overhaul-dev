@@ -16946,3 +16946,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Own skirt or coat instead of a replacement: Nydine (093, 093y), Credna (006), Peter Part 3 (026y); Aurora special has her pink fade back; Sofia Part 3, Anatolia, Lyrah, Leda, Gaitz, Ursula, Lilian and Sha Lan repaired. Looked at in renders on the armoured horse only.
 - Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
 - Backup: git. **Not tested in game, not installed.**
+
+## New-unit checklist and audit of the 35 added units (2026-12-28, no game file changed)
+- `native12/NEW_UNIT_CHECKLIST.md`: every area a regular recruit has (47 compared), including the dungeon encounter assist lines. `native12/unit_audit.py` checks a unit against it, read-only (`--units Lin`, `--sound` to look for the voice files; `--missing` takes a list of voice names known to have no file).
+- Compared: the installed 1.2 build, the unmodified 1.2 files, update 131072. Nothing heard or seen in game.
+- **Voice names listed without a file.** A listed name wins over PartVoice, so the line should be silent: Cleobulus 48, Myson 48, Gladius 14, and defeat/retreat of Fortuna, Credna, Kalla, Churness, Chiara, Nomved (2 each). Lookup read in the 131072 code (0x115A770, 0xA488E0), not traced again in 1.2.
+- **Churness, Chiara:** none of the 53 listed battle clips has a file, so battle and dungeon assist are silent. Cir9/Che9 have 36 real clips per language. **Nomved:** no battle clip files either (Nom0), so the assist substitution alone can't help.
+- **Jurah, Smyrnos:** 1.2 ships their own Call/Response, but the substitution table at 0x1919DC4 still replaces them. **Aurora:** no Call_Senior. **Anna:** 8 recordings of 1.2 are not in V_EN.bin/V_JP.bin.
+- **GmapEvent 待機会話:** only Troy, Centurio and Tahonia have their MID_Gmap_Fix lines linked. The code that picks a line was not fully traced.
+- Not fixed yet. Variables, profile fields and support counts that are missing are listed by the script.
