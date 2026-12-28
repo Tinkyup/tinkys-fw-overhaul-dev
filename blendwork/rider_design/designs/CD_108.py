@@ -20,7 +20,7 @@ def build(g):
     a.tab(vi,None,0,.822,w=17.,top=1.10,point=0.,lift=.016,flare=.16,decos=[ends,a.emblem(fl,0,.900,.105,r=.17,up=.8),lambda c:[c.groove(c.line([(x,1.1),(x,.838)],1.5),.8,(30,24,38)) for x in(-14.5,14.5)]])
     a.drop([19])   # a lone scale of the feather tail that went
     # the pelt behind with its feathers in rows and the gold scales down its middle, short, whole
-    fu=g.fabric(60,60,300,300,size=90);fl_=lambda x:.915+.022*np.abs(((np.asarray(x)-180)/7.%1)*2-1)
+    fu=g.fabric(60,60,300,300,size=90);fl_=lambda x:.905+.012*np.abs(np.sin(np.radians((np.asarray(x)-180)*180/7.)))+.03*np.clip((150-np.asarray(x))/14,0,1)
     def plumes(c):
         for j,y in enumerate(np.arange(.925,1.09,.024)):
             for i in range(-1,10):

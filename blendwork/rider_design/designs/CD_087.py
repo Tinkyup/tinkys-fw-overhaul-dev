@@ -5,7 +5,7 @@ def build(g):
     lav=g.fabric(120,1480,480,1600,size=110);blue=g.fabric(1300,1450,1700,1500,size=80);red=g.fabric(680,1200,740,1500,size=60);navy=g.fabric(1560,1090,1600,1300,size=40)
     p=a.pants('regular',lav,hem=.31,decos=[a.field([(-125,.665),(305,.665),(305,.575),(-125,.575)],blue),a.meander(11,.645,.605,5,red),a.ring(.590,4,red),a.ring(.665,3,red),a.ring(.335,12,navy),a.seam(270,ink=(96,88,108))])
     q=g.e.sh[D];P=q['P0'];pc=a.pc();uv=q['uv']%1
-    g.e.cover(D,np.flatnonzero((pc==1)&(uv[:,0]>.50)&(uv[:,1]>.62)&(P[:,1]<1.02)|(pc==0)&(P[:,1]<1.07)|(pc==1)&(P[:,1]<.97)));H=.765
+    g.e.cover(D,np.flatnonzero((pc==1)&(uv[:,0]>.50)&(uv[:,1]>.62)&(P[:,1]<1.02)|(pc==0)&(P[:,1]<1.07)|(pc==1)&(P[:,1]<1.06)));H=.765
     side=lambda x:H+.055*np.exp(-(np.asarray(x)/32.)**2)+.120*np.exp(-((180-np.asarray(x))/48.)**2)
     def hem(c):
         x=np.arange(-8,190,1.);b=side(np.abs(x));l=c.line(np.c_[x,b+.003],6.);c.put(l,red,up=.5);l=c.line(np.c_[x,b+.030],2.6);c.put(l,red,up=.5)

@@ -17,8 +17,8 @@ def build(g):
         x=np.arange(20,184,.5);t=.845-.045*(1-np.abs(((x-26)/22.%1)*2-1)**1.6);m=c.poly(np.r_[np.c_[x,t],[[184,1.2],[20,1.2]]]);c.put(m,org,up=.4);c.ink(c.line(np.c_[x,t],1.4),1.,(40,26,16))
         for z in range(26,184,22):c.groove(c.line([(z,1.1),(z,.6)],2.6),1.6,(16,14,12))
     a.skirt(blk,kh,top=1.0,name='kilt',span=(26.,180.),flare=.15,lift=.010,level=True,pleats=8,depth=.005,on=[],decos=[panel])
-    st=[(x,y_) for y_,X in((.89,(-13,-4.5,4.5,13)),(.85,(-8.5,0,8.5)),(.81,(-4,4))) for x in X]
+    st=[(x,y_) for y_,X in((.89,(-13,-4.5,4.5,13)),(.84,(-8.5,0,8.5)),(.79,(-4,4)),(.745,(0,))) for x in X]
     def rim(c):
         for x in(-17,17):c.groove(c.line([(x,1.1),(x*.9,.50)],2.),1.2,dk)
-    a.tab(lea,None,0,.765,w=20.,top=1.0,point=.012,lift=.018,flare=.14,on=[],decos=[rim,a.studs(st,10.,met)])
+    a.tab(lea,None,0,.70,w=20.,top=1.05,point=.012,lift=.034,flare=.14,on=[],decos=[rim,a.studs(st,10.,met)])
     a.shoes('soft',g.fabric(60,1780,300,1840,size=80),top=.19)

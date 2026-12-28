@@ -17,4 +17,4 @@ def build(g):
             for s_ in(-1.6,0,1.6):m=c.line([(x0+s_,.865),(x0+s_,.885)],2.);c.put(m,wh,up=.8);c.ink(m,.8,(70,60,60))
             m=c.poly([(x0-3,.858),(x0+3,.858),(x0+3,.836),(x0-3,.836)]);c.put(m,wh,up=1.);c.ink(m,1.,(70,60,60));m=c.dots([(x0,.847)],3.2);c.ink(m,1.,(70,60,60));m=c.poly([(x0-6,.822),(x0+6,.822),(x0+6,.79),(x0-6,.79)]);c.put(m,wh,up=.8);c.ink(m,1.,(70,60,60))
         return d
-    for x0 in(0,27):a.tab(lea,None,x0,.812,w=5.2,top=1.02,point=0.,lift=.027,flare=.17,name='tag %d'%x0,on=[],decos=[tag(x0)])   # the three studded tags, short and whole
+    for x0 in(0,27):a.tab(lea,None,x0,.812,w=5.2,top=1.10,point=0.,lift=.036,flare=.17,name='tag %d'%x0,on=[],decos=[tag(x0)])   # the three studded tags, short and whole

@@ -151,7 +151,7 @@ RECUT['CD_x04'].update(H=.90,move=(0,-37,.49,(1299,231),130,185,(1233,161,1366,3
 RECUT['CD_144'].update(b=.16,H=.90)
 newskirt('025')
 newskirt('041')
-RECUT['CD_163'].update(front=1.03)
+RECUT['CD_163'].update(front=lambda P:np.interp(P[:,0],[.04,.12,.30],[1.0,1.06,1.13]))
 
 def meander(c,g,o0,ln):
     """CD_143: his violet meander with its line, straight along the hem between the borders of the sides"""
@@ -189,3 +189,8 @@ _h=[(828,269),(842,274),(855,286),(866,305),(876,328),(884,348),(903,366),(917,3
 RECUT['CD_138'].update(move=(0,-62,.74,(829,405),0,1,(690,250,976,555)),shape=_h+[(1658-x,y) for x,y in _h[-2:0:-1]])   # the emblem whole, a little smaller, above the hem
 RECUT['CD_x04'].update(res=1400)
 RECUT['CD_095'].update(H=.95,side=.05,apart=(1,4,5),up=(-.36,.11,.15))   # its long corner went into the back of the flying mounts
+def bound(c,g,o0,ln):
+    """CD_126: the dark red binding of his cape, whole along the hem"""
+    f=g.fabric(1010,1290,1130,1330,size=40);m=c.poly([(o0-.02,-.04),(o0+ln+.02,-.04),(o0+ln+.02,.019),(o0-.02,.019)]);c.put(m,f,up=.8);c.ink(m,1.2,(40,14,18))
+RECUT['CD_126'].update(decor=bound)
+newskirt('048y')

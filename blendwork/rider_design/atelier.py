@@ -230,7 +230,7 @@ class A:
         def Y(P):
             y=H-side*np.clip((np.abs(P[:,0])-x0)/(x1-x0),0,1)**1.3
             if up:y=y+up[2]*np.exp(-((P[:,0]-up[0])/up[1])**2)   # up=(x, width, metres): a part that hangs lower than the rest once the arm is raised
-            return y if front is None else np.where(P[:,2]>.02,front,y)
+            return y if front is None else np.where(P[:,2]>.02,front(P) if callable(front) else front,y)
         for n in [n for n in o.sh if 'hadow' not in n]:
             q=o.sh[n];pc=o.pieces(n);P=q['P0'];w=(q['W']*np.array([bool(re.match(pat,str(x).replace('Jnt_','').replace('Cloth',''))) for x in q['bone']])[q['I']]).sum(1);big=[];gone=[];nn=n.split('__')[0][len(s.g.m)+1:]
             for i in range(pc.max()+1):
@@ -264,6 +264,20 @@ class A:
                 if calm:
                     for j in [j for j in u['W'] if j in up]:w=u['W'].pop(j);u['W'][up[j]]=u['W'].get(up[j],0)+w
                 if out:P=u['P'];t_=np.clip((1.40-P[:,1])/.30,0,1);P[:,2]-=out*t_*t_*(3-2*t_)*(P[:,2]<0)
+        # near the new hem the shares of the joints are evened out over a few centimetres, cloth and lining together: the hem waved in steps where one joint gave way to the next
+        if not made:return made
+        from scipy.spatial import cKDTree
+        U=list({id(l):l for x in made for t in x for l in t.L}.values());Q=[t.L[0] for x in made for t in x];Pq=np.concatenate([np.asarray(l['P'],float) for l in Q]);nm=sorted({b for l in U for b in l['W']});M=np.concatenate([np.stack([np.broadcast_to(np.asarray(l['W'].get(b,0.),float),(len(l['P']),)) for b in nm],1) for l in Q])
+        near=Pq[:,1]-Y(Pq)<.20;Pq,M=Pq[near],M[near]
+        if len(Pq)>50:
+            u,i=np.unique(Pq.round(4),axis=0,return_index=True);Pq,M=Pq[i],M[i];T=cKDTree(Pq)
+            for l in U:
+                P=np.asarray(l['P'],float);h=P[:,1]-Y(P);t=np.clip((.15-h)/.12,0,1);v=np.flatnonzero(t>0)
+                if not len(v):continue
+                d,j=T.query(P[v],60,distance_upper_bound=.07);ok=np.isfinite(d);w=np.where(ok,np.exp(-(np.where(ok,d,1)/.030)**2),0);j=np.where(ok,j,0);S_=np.einsum('ij,ijk->ik',w,M[j])/np.maximum(w.sum(1),1e-9)[:,None];o=np.stack([np.broadcast_to(np.asarray(l['W'].get(b,0.),float),(len(P),)) for b in nm],1).copy();tt=(t[v]*t[v]*(3-2*t[v]))[:,None];o[v]=o[v]*(1-tt)+S_*tt
+                l['W_']={b:o[:,k] for k,b in enumerate(nm) if o[:,k].max()>.004}
+            for l in U:
+                if 'W_' in l:l['W']=l.pop('W_')
         return made
     def bits(s,test,sh=None):
         """single feathers, beads and scraps that no piece number tells apart: every connected bit of the mesh as it is now whose points pass test(points) goes"""
@@ -927,6 +941,15 @@ class A:
             for c in range(q['W'].shape[1]):
                 for b in np.unique(q['I'][v[t],c]):k=q['I'][v[t],c]==b;W[nm[b]]=W.get(nm[b],0)+float((q['W'][v[t],c]*k).mean())
             W={b:w for b,w in(bone or W).items() if w>.04};z=sum(W.values());q['P'][v]=P+top+np.array(move,float);s.e.weigh(sh,v,{b:np.full(len(v),w/z) for b,w in W.items()});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in i]]
+        s.g._bg=None
+    def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None):
+        """a belt, plate or draped sash keeps the shape and the joints the game gave it (at most moved out evenly, out metres), and the new parts under it stay inside it: raised to the new cloth place by place a golden plate looked crushed (critics, 2026-12-28)"""
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);v=np.flatnonzero(np.isin(pc,ids)&((q['P0'][:,1]>y) if y else True));o=edit(s.g.m).sh[sh];P=o['P0'][v].astype(float)
+        t=1+out/np.maximum(np.hypot(P[:,0],P[:,2]),.05);q['P'][v]=P*np.c_[t,t*0+1,t];nm=[str(b) for b in o['bone']];W={}
+        for c in range(o['W'].shape[1]):
+            for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+np.where(o['I'][v,c]==b,o['W'][v,c],0)
+        s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in np.ravel(ids)]];s.g._bg=None
+        for p in parts:s.g.inside(p,sh,list(ids),gap=gap,wide=2)
         s.g._bg=None
     def loose(s,i,keep,sh=None):
         """of a piece made of separate bits (a row of flaps) only those stay whose middle keep(direction -180..180 with the left side positive, height) wants"""

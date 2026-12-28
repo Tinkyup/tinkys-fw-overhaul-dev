@@ -17,6 +17,6 @@ def build(g):
     a.drop([145,146])   # two lone golden tips of the lower fringe
     for n,b in g.e.sh.items():
         if 'Body' in n and 'hadow' not in n:P=b['P0'];Y=b['P'];w=np.flatnonzero((P[:,1]>.90)&(P[:,1]<1.075)&(np.abs(P[:,0])<.22)&(g.e.on(n,'Arm|Hand|Finger|Wrist|Elbow')<.1));t=1-.014*np.clip((1.075-P[w,1])/.03,0,1)/np.maximum(np.hypot(Y[w,0],Y[w,2]),.05);Y[w,0]*=t;Y[w,2]*=t;b['done'][w]=True   # the hip came through the cloth under the ruffle
-    a.above([10],over=[19],gap=.004,low=.85,top=1.15)
+    a.asis([2,19]);a.above([10],over=[19],gap=.004,low=.85,top=1.15)
     g.loose=[("_Dress__Mat_Dress",36)];a.skirt(jade,lambda x:side(x)-.012-tip(x,W/2+18),top=1.0,name='under',span=(18.,180.),on=[],over=[],flare=.17,lift=.003,level=True,pleats=20,depth=.004,decos=[row(18+W/2,jade,False)])
     a.skirt(teal,lambda x:side(x)-tip(x,18),top=1.0,name='feathers',span=(18.,180.),on=[],over=[2,3,6,9,10,13,14,15,16,19],flare=.19,lift=.011,level=True,pleats=20,depth=.005,decos=[row(18.,teal,True)])

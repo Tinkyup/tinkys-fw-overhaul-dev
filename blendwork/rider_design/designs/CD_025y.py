@@ -12,3 +12,4 @@ def build(g):
     for i in range(pc.max()+1):   # the coral ribbons at the wrists: half as long, they reached the horse
         v=np.flatnonzero(pc==i);m=uv[v].mean(0) if len(v) else (0,0)
         if len(v) and 1390<m[0]<1600 and 1060<m[1]<1770 and np.abs(P[v,0]).mean()>.3:h=g.e.X['Jnt_%s_Hand'%('L' if P[v,0].mean()>0 else 'R')];o=P[v][np.linalg.norm(P[v]-h,axis=1).argmin()];q['P'][v]=o+(P[v]-o)*.5;q['done'][v]=True;print('RIBBON',i,len(v))
+    a.trim([11],.90)   # its long end stood out behind like a board

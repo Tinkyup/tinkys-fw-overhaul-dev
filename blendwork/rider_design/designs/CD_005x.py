@@ -14,5 +14,6 @@ def build(g):
         x=np.arange(20,176,1.);b=d(np.abs(x));m=c.poly(np.r_[np.c_[x,b+.032],np.c_[x,b-.03][::-1]]);c.put(m,gold,up=1.);c.ink(m,1.2,dark(gold))
         for z in np.arange(22,176,1.9):c.groove(c.line([(z,float(d(z))+.030),(z+1.4,float(d(z))-.02)],1.),.7,dark(gold))
         for k in(.22,.42,.64,.86):y=1.03-(1.03-b-.032)*k;c.groove(c.line(np.c_[x,y+.010*np.sin(np.radians((x-30)*1.25))*k],2.4),1.3,(8,8,10));c.light(c.line(np.c_[x,y+.007+.010*np.sin(np.radians((x-30)*1.25))*k],2.4),.16)
-    a.skirt(bk,d,top=1.055,name='drape',span=(32.,166.),on=[],over=[],flare=.16,lift=.008,level=True,pleats=0,decos=[swag])
-    a.above([1],gap=.009,low=.60)   # the violet hip cloth with its gold edge lies over the black drapery, as on the long robe
+    a.skirt(bk,d,top=1.055,name='drape',span=(32.,166.),on=[(D,1)],over=[],flare=.16,lift=.012,level=True,pleats=0,decos=[swag,lambda c:(lambda m:(c.put(m,gold,up=1.),c.ink(m,1.1,dark(gold))))(c.poly([(20,1.075),(180,1.075),(180,1.036),(20,1.036)]))])
+    t_=np.degrees(np.arctan2(np.abs(P0[:,0]),P0[:,2]));g.e.cover(D,np.flatnonzero((a.pc()==1)&(P0[:,1]<1.005)&(t_>42)&(t_<158)))   # the violet hip cloth goes under the bound edge of the drapery
+    g.e.cover(D,np.flatnonzero((a.pc()==1)&(np.abs(P0[:,0])>.072)&(P0[:,1]<.955)&(P0[:,2]>0)))   # tips of the hip cloth and its white lining beside the front panel

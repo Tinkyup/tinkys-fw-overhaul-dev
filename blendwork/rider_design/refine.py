@@ -5,8 +5,8 @@ import re
 import numpy as np
 from rideredit import unpack
 STEP=(.016,.028)
-CLOTH=re.compile('Cloth|Cape|Mant|Skirt|Mafl|Sash|Belt|Ribbon');LEG=re.compile('Hip|Leg|Knee|Spine1');ARM=re.compile('Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Head|Neck|Foot|Toe')
-def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000):
+CAPE=re.compile('__M[a-z]?_|Cape|Mant');CLOTH=re.compile('Cloth|Cape|Mant|Skirt|Mafl|Sash|Belt|Ribbon');LEG=re.compile('Hip|Leg|Knee|Spine1');ARM=re.compile('Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Head|Neck|Foot|Toe')
+def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000,rest=None):
     if l>1 or not len(f) or '_w0' not in A:return buf,f
     fld=lambda k:A[k][1]-start;n0=len(buf);P=buf[:,fld('_p0'):fld('_p0')+12].copy().view('<f4').astype(float).reshape(n0,3)
     from write import W_
@@ -16,7 +16,8 @@ def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000):
     for k in range(wn):
         z=w[:,k]>0;np.add.at(D,(np.flatnonzero(z),[J[b] for b in I[z,k]]),w[z,k])
     is_=lambda r:D[:,[bool(r.search(nm[b])) for b in used]].sum(1)
-    N=unpack(np.ascontiguousarray(buf[:,fld('_n0'):fld('_n0')+4]))[0];T,s=unpack(np.ascontiguousarray(buf[:,fld('_t0'):fld('_t0')+4]));fu=A['_u0'][0];ul=upack(fu,np.zeros((1,2))).shape[1];uv=uread(fu,buf[:,fld('_u0'):fld('_u0')+8]);cloth=is_(CLOTH);soft=np.clip(cloth+is_(LEG),0,1)-is_(ARM);col=buf[:,fld('_c0'):fld('_c0')+4].astype(float)
+    N=unpack(np.ascontiguousarray(buf[:,fld('_n0'):fld('_n0')+4]))[0];T,s=unpack(np.ascontiguousarray(buf[:,fld('_t0'):fld('_t0')+4]));fu=A['_u0'][0];ul=upack(fu,np.zeros((1,2))).shape[1];uv=uread(fu,buf[:,fld('_u0'):fld('_u0')+8]);cloth=is_(CLOTH);cloth=cloth-2*is_(CAPE);soft=np.clip(cloth+is_(LEG),0,1)-is_(ARM)   # a cape hangs on a grid of joints: it keeps the game's own mesh and shares, which fold it cleanly
+    col=buf[:,fld('_c0'):fld('_c0')+4].astype(float)
     src=np.arange(n0);step=STEP[l];mob=soft>.5
     hip_=[J[b] for b in used if nm[b].endswith('C_Hip')]
     if hip_:mob=mob&(D[:,hip_[0]]<.999)   # what hangs on the hip alone is a sheath, a plate, a belt: it keeps the game's own shape
@@ -24,7 +25,8 @@ def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000):
         key,ix=np.unique(P.round(5),axis=0,return_inverse=True);ix=ix.ravel();M=np.zeros((len(key),3));np.add.at(M,ix,N);one=np.bincount(ix);
         E=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);a,b=ix[E[:,0]],ix[E[:,1]];lo,hi=np.minimum(a,b),np.maximum(a,b);code=lo*len(key)+hi;L=np.linalg.norm(P[E[:,0]]-P[E[:,1]],axis=1)
         bend=(np.abs(D[E[:,0]]-D[E[:,1]]).sum(1)>.06)|((N[E[:,0]]*N[E[:,1]]).sum(1)<.995)
-        want=(L>step)&bend&mob[E[:,0]]&mob[E[:,1]];cut=np.unique(code[want])
+        few=((D[E[:,0]]>.004)|(D[E[:,1]]>.004)).sum(1)<=wn   # a point between needs all the joints of both ends: with some left out it jumped off the cloth in dashes and steps (capes on a grid of joints)
+        want=(L>step)&bend&mob[E[:,0]]&mob[E[:,1]]&few;cut=np.unique(code[want])
         if not len(cut):break
         c=np.isin(code,cut);m=len(f);e01,e12,e20=c[:m],c[m:2*m],c[2*m:]
         half=E[c];h=np.sort(half,1);u,inv=np.unique(h,axis=0,return_inverse=True);inv=inv.ravel()
@@ -47,6 +49,16 @@ def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000):
         X=np.zeros_like(S);n=np.zeros(K)
         for a,b in((0,1),(1,0)):np.add.at(X,E[:,a],S[E[:,b]]);np.add.at(n,E[:,a],1)
         S=np.where(n[:,None]>0,S*(1-cl)+X/np.maximum(n,1)[:,None]*cl,S)
+    # cloth and its lining, a few millimetres apart, go together: evened out each by itself they cut through one another in dashes and steps
+    from scipy.spatial import cKDTree
+    Mn=np.zeros((K,3));np.add.at(Mn,ix,N);Mn/=np.maximum(np.linalg.norm(Mn,axis=1,keepdims=True),1e-9);z=np.flatnonzero(cl[:,0]>0)
+    if len(z)>20:
+        d_,j_=cKDTree(key[z]).query(key[z],16,distance_upper_bound=.009);hit=np.isfinite(d_);jj=np.where(hit,j_,0);opp=hit&((Mn[z][:,None]*Mn[z][jj]).sum(2)<-.5);g_=np.where(opp,1/(np.where(hit,d_,1)+.002)**2,0);tot=g_.sum(1)
+        for r in range(3):
+            Z=S[z];Y=np.zeros_like(Z)
+            for k in range(16):Y+=Z[jj[:,k]]*g_[:,k][:,None]
+            S[z]=np.where(tot[:,None]>0,.5*Z+.5*Y/np.maximum(tot,1e-9)[:,None],Z)
+    S0=np.zeros_like(S);np.add.at(S0,ix,D);S0/=np.bincount(ix)[:,None];cov=np.sort(S,1)[:,::-1][:,:wn].sum(1);m_=np.clip((cov-.90)/.08,0,1)[:,None];S=S*m_+S0*(1-m_)   # evened out only where the vertex can hold the joints
     D=np.where(cl[ix]>0,S[ix],D);o=np.argsort(-D,1);w=np.take_along_axis(D,o,1);soft_=(cl[ix]>0).ravel()
     if w.shape[1]>wn:w[:,:wn]=np.where(soft_[:,None],np.maximum(w[:,:wn]-w[:,wn:wn+1],0),w[:,:wn])   # less the first joint left out: no jump where the choice of joints changes
     o,w=o[:,:wn],w[:,:wn]
