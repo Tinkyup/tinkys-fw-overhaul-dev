@@ -16980,7 +16980,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Left as they are, like most added recruits: no growth list (growths are in Person), no MS限定_ scene flags or ending partner flag, not in the rewatch list of cutscenes, no join tip. Lind also has no birthday, height, birth year or seniors.
 - No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**
 
-## Fixes of the unit audit (2026-12-28, native 1.2; not installed yet)
+## Fixes of the unit audit (2026-12-28, native 1.2; installed 2026-12-28)
 
 - Owner, on the audit's list of gaps: "fix everything except for the first one". The first one is the battle and dungeon assist audio of Churness and Chiara, which stays silent.
 - `p1rec/unit_gaps.py` with `unit_gaps_text.py` and `unit_gaps_voice.py`; stage `native12/stage_unit_gaps.py <latest stage>` (EUen = USen). Backup: git and the stage before it.
@@ -16998,3 +16998,4 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Left as they are: MS限定_ flags (no table names them for these units), growth list and 自動成長適用技能 (empty for some of the game's recruits too), Recall (a list per cutscene), recruit switches for Solel, Castor, Nathan, Creek and Lyrah (not in the owner's list of switches), bath looks and class outfit limits (visual work).
 - `unit_audit.py` no longer reports what turned out not to be a gap. It now shows only Churness and Chiara's battle and assist audio and five units without seniors (Fortuna, Eishet, Solel, Jurah, Lyrah).
 - Tests in the cloud: link voice emulation 132 cases; every old text and attribute unchanged except the clip numbers above; every table differs only in the expected rows; stage script on a mock stage of the live files (542 files). The out143 tree has the tables, texts and sound data, not the voice clips. **Not tested in game.**
+- Installed 2026-12-28 as stage unitgaps-lz87saha on waiting-p4_w2940: 544 files, 2,915 live files match manifest 39bc2d2c, Mods IPS f6eebd9a (3 words changed: 0x1958a84, 0x1958e2c, 0x1999b64). Set up run (68 s), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: unitgaps-lz87saha/before-update-4id7obps.
