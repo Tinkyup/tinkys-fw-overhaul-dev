@@ -237,20 +237,41 @@ def cutunder(g):
                 P=np.asarray(L['P'],float);d,k=T.query(P);h=((P-X[k])*N[k]).sum(1);lat=np.sqrt(np.maximum(d*d-h*h,0));c=(d<.045)&(lat<.014)&(far[k]>.030);f=np.asarray(L['F']);w=c[f].all(1);n+=int(w.sum());L['F']=L['F'][~w]
             if n:print('  %s under %s: %d faces out of sight'%(p.name,r.name,n))
 
+def hemline(a,y,n=48):
+    """the lowest height of a skirt in every direction, evenly from one direction to the next: a hem that runs up and down on foot comes to lie along the new one"""
+    import scipy.ndimage as nd
+    j=np.round(a/(360/n)).astype(int)%n;m=np.full(n,9.);np.minimum.at(m,j,y);k=m<8;m=np.interp(np.arange(n),np.arange(n)[k],m[k],period=n);m=nd.gaussian_filter1d(nd.minimum_filter1d(m,3,mode='wrap'),1.5,mode='wrap');return np.interp(a%360,np.arange(n+1)*360./n,np.r_[m,m[:1]])
+def hide(g,layers):
+    """what of the lower layers of cloth lies well inside the upper one is out of sight: it goes, or the two cut through each other where their coarse triangles meet"""
+    import scipy.ndimage as nd
+    sh,v,ang,t,out=layers[-1]
+    if len(layers)<2 or out<=0:return
+    r=np.full(len(g.e.sh[sh]['P']),-1);r[v]=np.arange(len(v));f=r[g.e.faces(sh,0)];f=f[(f>=0).all(1)]
+    if not len(f):return
+    b=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8;b=b[b.sum(1)<=1];b=np.c_[b,1-b.sum(1)];a=np.radians(ang);T=np.einsum('ij,fj->fi',b,t[f]).ravel();c=np.einsum('ij,fj->fi',b,np.cos(a)[f]).ravel();s=np.einsum('ij,fj->fi',b,np.sin(a)[f]).ravel();A=np.degrees(np.arctan2(s,c))%360
+    C=np.zeros((60,120),bool);C[np.clip((T/.025).astype(int)+10,0,59),(A/3).astype(int)%120]=True;C=np.pad(C,((0,0),(8,8)),mode='wrap');C=nd.binary_closing(C,np.ones((3,3)));C=nd.binary_erosion(C,np.ones((5,7)))[:,8:-8];n=0
+    for sh2,v2,a2,t2,_ in layers[:-1]:
+        q=g.e.sh[sh2];m=np.zeros(len(q['P']),bool);m[v2]=C[np.clip((t2/.025).astype(int)+10,0,59),((a2%360)/3).astype(int)%120]&(t2<.92)
+        if sh2==sh:m[v]=False
+        F=g.e.faces(sh2,0);bad=np.zeros(len(m),bool);bad[F[~m[F].all(1)].ravel()]=True;w=np.flatnonzero(m&~bad);n+=len(w);g.e.cover(sh2,w)
+    print('  out of sight under the next layer',n)
 def wear(g):
     """the outfit's own skirt goes on in one piece from the waist (owner, 2026-12-28: "Compare to their normal version???"): below the waist its cloth lies on the new skirt that was made and draped for the saddle, height by height
     and direction by direction, with its own pleats, seams, border and fringe; then that skirt goes. Atelier.own names the pieces"""
     import scipy.ndimage as nd
     G_=getattr(g,'wears',[])
+    LAY={}
     TOP={}   # per guide: how far out the layers put on so far reach, by direction and share
-    for sh,v,name,y0,low,band,mid,H,out,relief,wide in G_:
+    for sh,v,name,y0,low,band,mid,H,out,relief,wide,sew,fold in G_:
         p=next(p for p in g.parts if p.name==name);L=p.L[0];row,F=outer(L);Q=np.asarray(L['P'],float)[row];n=normals(Q,F);W={b:np.broadcast_to(np.asarray(w,float),(len(L['P']),))[row] for b,w in L['W'].items()};q=g.e.sh[sh];X=np.asarray(q['P'][v],float)
         if not len(v):print('  NOTHING to lay on',name);continue
         # where each point of the guide was: direction and share of the way from the waist to its hem, as it was drawn
         A0=p.angle[row];T0=p.share[row];ang=np.degrees(np.arctan2(X[:,0],X[:,2]));y=X[:,1]
         if wide:ang=np.where(X[:,2]>0,np.degrees(X[:,0]/wide),((180-np.degrees(X[:,0]/wide))+180)%360-180)   # a narrow strip keeps its width: by direction it would spread with the skirt
-        low=low(np.abs(ang)) if callable(low) else low;s=y-low;h=H(np.abs(ang));z=np.where(s<band,h+s,h+band+(s-band)*(y0-h-band)/np.maximum(y0-low-band,1e-6));t=(z-h)/(y0-h)   # 1 at the waist, 0 at the hem; the border keeps its width
-        r=np.hypot(X[:,0],X[:,2]);i=np.clip((y/.01).astype(int),0,199);j=(np.round(ang/5).astype(int))%72;E=np.zeros((200,72));C=np.zeros((200,72));np.add.at(E,(i,j),r);np.add.at(C,(i,j),1.);k=lambda a:nd.gaussian_filter(a,(2.,2.5),mode=('nearest','wrap'));env=k(E)/np.maximum(k(C),1e-6);rel=np.clip(r-env[i,j],-.02,.02)*np.clip(t*1.2+.2,.35,1)*relief+out
+        low=low(np.abs(ang)) if callable(low) else hemline(ang,y)-low[1] if isinstance(low,tuple) else low;s=np.maximum(y-low,0) if fold else y-low;h=H(np.abs(ang));z=np.where(s<band,h+s,h+band+(s-band)*(y0-h-band)/np.maximum(y0-low-band,1e-6))
+        if sew is not None:b_=np.minimum(y0-h-sew-.028,y0-low-sew-.030);z=np.where(y>=y0-sew,y,np.where(s<b_,h+s,h+b_+(s-b_)*(y0-sew-h-b_)/np.maximum(y0-sew-low-b_,1e-6)));flat=np.where((y<y0-sew)&(s>b_),0.,np.clip(np.minimum(np.abs(y-y0+sew),np.abs(s-b_))/.03,.35,1))
+        t=(z-h)/(y0-h)   # 1 at the waist, 0 at the hem; the border keeps its width
+        r=np.hypot(X[:,0],X[:,2]);i=np.clip((y/.01).astype(int),0,199);j=(np.round(ang/5).astype(int))%72;E=np.zeros((200,72));C=np.zeros((200,72));np.add.at(E,(i,j),r);np.add.at(C,(i,j),1.);k=lambda a:nd.gaussian_filter(a,(2.,2.5),mode=('nearest','wrap'));env=k(E)/np.maximum(k(C),1e-6);rel=np.clip(r-env[i,j],-.02,.02)*np.clip(t*1.2+.2,.35,1)*relief*(1. if sew is None else flat)+out
         ia,it=(np.round(ang/4).astype(int))%90,np.clip((t/.04).astype(int),0,29);Z=TOP.setdefault(name,np.full((30,90),-1.))
         if out>0:   # never inside the layer below: the whole layer goes out evenly, so that its own two sides stay apart
             lo=np.full((30,90),9.);np.minimum.at(lo,(it,ia),rel);lo=nd.minimum_filter(lo,(3,3),mode=('nearest','wrap'));up_=np.where((Z>-.5)&(lo<8),nd.maximum_filter(Z,(3,3),mode=('nearest','wrap'))+.004-lo,0.);up_=nd.gaussian_filter(nd.maximum_filter(np.clip(up_,0,.04),(3,3),mode=('nearest','wrap')),(1.,1.2),mode=('nearest','wrap'))
@@ -266,5 +287,6 @@ def wear(g):
             for b in np.unique(q['I'][v,c_]):V[nm[b]]=V.get(nm[b],0)+np.where(q['I'][v,c_]==b,q['W'][v,c_],0)*(1-m)
         for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
         g.e.weigh(sh,v,{b:x for b,x in V.items() if np.max(x)>1e-4});q['done'][v]=True;print('  own skirt on',name,len(v))
+        LAY.setdefault(name,[]).append((sh,v,ang,t,out));hide(g,LAY[name])
     for name in {x[2] for x in G_}:g.parts=[p for p in g.parts if p.name!=name]
     g._bg=None

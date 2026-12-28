@@ -947,17 +947,26 @@ class A:
         s.g._cl=None
         for b,w in s.g.cloth(P[v].astype(float)).items():W[b]=W.get(b,0)+w*t
         s.g._cl=None;s.e.weigh(sh,v,{b:w for b,w in W.items() if np.max(w)>1e-4});q['done'][v]=True;s.g.coats=getattr(s.g,'coats',[])+[(sh,v,y[0]+mid-.10,name,None if strands is None else h<strands)];s.g._bg=None
-    def own(s,ids,guide,y0,H,low=None,band=.05,mid=.07,out=0.,relief=1.,sh=None,wide=None,cut=False,where=None):
+    def own(s,ids,guide,y0,H,low=None,band=.05,mid=.07,out=0.,relief=1.,sh=None,wide=None,cut=False,where=None,sew=None,fold=False):
         """the outfit's own skirt, shortened: from the height y0 (the waist, where nothing changes) its cloth goes over, within mid, to the skirt guide (a skirt() with the hem H) and lies on it as it falls in the saddle (drape.wear);
-        low: its lowest point on foot; band: border or fringe that keeps its width; out: how far a layer lies over the one below, relief: how deep its folds stay; wide: for a narrow strip before or behind, the radius (.20) at which it keeps its own width"""
+        low: its lowest point on foot; band: border or fringe that keeps its width; out: how far a layer lies over the one below, relief: how deep its folds stay; wide: for a narrow strip before or behind, the radius (.20) at which it keeps its own width;
+        sew: as a tailor would: this much below y0 stays as it is, the lower end too, and what lay between goes into the seam where they meet (pressed together evenly, ruffles and patterns came out crushed). low=('hem', up): its hem as it runs, up and down, comes to lie so much above the hem H; fold: what hangs below low is turned up instead"""
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.5))
         if where is not None:v=v[np.asarray(where)[v]]   # only these points of a piece that also holds the bodice
         if cut:s.e.cover(sh,v[P[v,1]<low]);v=v[P[v,1]>=low]   # strings and trains: what hangs below low is left off
         h=H if callable(H) else (lambda a:np.full(np.shape(a),float(H)));L=guide.L[0];X=np.asarray(L['P'],float);a=np.degrees(np.arctan2(X[:,0],X[:,2]));b=h(np.abs(a));guide.angle=a;guide.share=(X[:,1]-b)/(y0-b)
-        s.g.wears=getattr(s.g,'wears',[])+[(sh,v,guide.name,y0,P[v,1].min() if low is None else low,band,mid,h,out,relief,wide)];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]]
+        s.g.wears=getattr(s.g,'wears',[])+[(sh,v,guide.name,y0,P[v,1].min() if low is None else low,band,mid,h,out,relief,wide,sew,fold)];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]]
+    def bycolour(s,ids,test,sh=None,top=1.02):
+        """points of a piece that is several cloths in one: its connected bits below top whose middle colour (r,g,b 0-255) and points pass test(colour, points); for own(where=)"""
+        from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P0'];n=len(P);f=s.e.faces(sh,0);f=f[np.isin(s.pc(sh)[f[:,0]],ids)&(P[f][:,:,1]<top).all(1)];l=connected_components(coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(n,n)),False)[1];b=s.g.pic['BC'];H_,W_=b.shape[:2];c=b[(q['uv'][:,1]*H_).astype(int)%H_,(q['uv'][:,0]*W_).astype(int)%W_,:3].astype(float);m=np.zeros(n,bool);u=np.unique(f)
+        for i in np.unique(l[u]):
+            v=u[l[u]==i]
+            if test(np.median(c[v],0),P[v]):m[v]=True
+        return m
     def mine(s,f,*layers,H=.735,front=.02,back=.125,top=1.10,over=(),flare=.16,lift=.004,sh=None,name='skirt',**k):
         """own() in one go: a guide skirt of the cloth f with the hem H, and on it the outfit's own layers, from the innermost out; a layer is a list of pieces, or (pieces, options of own: y0, low, band, mid, out, relief, sh)"""
-        h=lambda x:H+front*np.exp(-(np.asarray(x,float)/32.)**2)+back*np.exp(-((180-np.asarray(x,float))/48.)**2);p=s.skirt(f,h,top=top,on=[],over=list(over),flare=flare,lift=lift,pleats=0,name=name,**k)
+        h=lambda x:H+front*np.exp(-(np.asarray(x,float)/32.)**2)+back*np.exp(-((180-np.asarray(x,float))/48.)**2);p=s.skirt(f,h,top=top,on=[],over=list(over),flare=flare,lift=lift,pleats=0,name=name,**{'ppm':220,**k})
         for i,l in enumerate(layers):
             ids,o=(l[0],dict(l[1])) if isinstance(l,tuple) else (l,{});z=o.pop('sh',sh);y=o.pop('y0',1.0);li=o.pop('lining',True);s.own(ids,p,y,h,sh=z,**{**dict(band=.06,out=.010*i,relief=1. if len(layers)==1 else .5),**o})
             if li:s.lining(ids,z)

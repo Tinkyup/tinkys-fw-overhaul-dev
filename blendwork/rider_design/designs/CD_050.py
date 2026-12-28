@@ -6,4 +6,4 @@ def build(g):
     v=np.flatnonzero(pc==19);q['P'][v,1]=np.interp(P[v,1],[P[v,1].min(),.96],[.87,.975]);q['P'][v,2]=P[v,2]*.86;q['done'][v]=True   # the golden point behind ends above the saddle
     g.loose=[('_Dress__Mat_Dress',4),('_Dress__Mat_Dress',5),('_Dress__Mat_Dress',19)]   # the golden cage is metal: it keeps its shape and its own joints
     lo=P[pc==1,1].min();a.mine(bl,([1],dict(y0=.98,low=lo)),([3,21],dict(y0=.98,low=lo,lining=False)),flare=.18)
-    a.follow([i for i in range(pc.max()+1) if (pc==i).any() and i not in(1,3,21,4,5,19) and P[pc==i,1].max()<.90 and P[pc==i,1].min()>.10 and np.hypot(*P[pc==i][:,[0,2]].mean(0))>.17],1,size=.7)
+    a.drop([57,58,59,63,64,65,*[i for i in range(pc.max()+1) if (pc==i).any() and P[pc==i,1].max()<.35 and np.ptp(P[pc==i],0).max()<.07 and abs(P[pc==i,0].mean())<.24 and P[pc==i,2].mean()>.15]]);a.follow([i for i in range(pc.max()+1) if (pc==i).any() and i not in(1,3,21,4,5,19) and P[pc==i,1].max()<.90 and P[pc==i,1].min()>.10 and np.hypot(*P[pc==i][:,[0,2]].mean(0))>.17],1,size=.7)

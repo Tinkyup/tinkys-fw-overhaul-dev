@@ -5,5 +5,6 @@ def build(g):
     cr=g.fabric(1340,1150,1660,1500,size=120);navy=g.fabric(1660,120,1780,560,size=80);gold=g.fabric(60,1010,150,1080,size=40)
     a.shorts(navy,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     a.mine(cr,([0],dict(y0=.95)),([9],dict(y0=.95,wide=.20,low=.35,lining=False)),([4],dict(y0=.95,wide=.20,low=.35,lining=False)),flare=.18)
+    a.drop([2]);a.bits(lambda P:P[:,1].max()<.23 and np.hypot(*P[:,[0,2]].mean(0))>.17)   # the lace frill and its beads at the floor
     a.drop([47]);a.rigid([5,23,35],size=.41,move=(0,.045,.028),pivot=(0,.925,.125))   # the long pendant with its stones, whole, a size smaller, on the front strip
     g.bare(.16,.385);a.shins(.39)
