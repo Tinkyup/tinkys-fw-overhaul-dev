@@ -17,3 +17,6 @@ def build(g):
     a.skirt(vi,side,top=1.02,name='skirt front',span=(0.,19.),on=[],over=[],flare=.14,lift=.005,level=True,pleats=0,decos=[a.pleats(12,1.0,H+.16,(84,58,130)),hem])
     q=g.e.sh[D];X=q['P'];pc=a.pc();v=np.flatnonzero(np.isin(pc,[1,*range(71,85)])&(q['P0'][:,1]<1.01));k=1+.013*np.clip((1.01-q['P0'][v,1])/.05,0,1)/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=k;X[v,2]*=k;q['done'][v]=True   # the end of the shawl lies on the skirt
     a.charm([9,50,51,52,53,54],group=True,bone={'Jnt_C_Hip':1.})   # the golden flower with its leaves is one stiff thing
+    pc=a.pc();P0=q['P0'];k_=np.isin(pc,[1,*range(71,85)]);v=np.flatnonzero(k_&(P0[:,1]<1.0)&(P0[:,2]<0.));t=np.clip(-P0[v,2]/.09,0,1);X[v,1]+=t*(.86+(P0[v,1]-.69)*(1.0-.86)/.31-P0[v,1]).clip(0);q['done'][v]=True   # behind it ends above the saddle
+    v=np.flatnonzero((pc==1)&(P0[:,1]<1.0)&(P0[:,2]>.0));a.drape(D,v)
+    for i in range(71,85):a.charm([i],bone={'Jnt_C_Hip':1.}) if P0[pc==i][:,2].mean()<0 else a.drape(D,np.flatnonzero(pc==i),X[pc==i].mean(0))

@@ -3,7 +3,7 @@ from atelier import *
 def build(g):
     a=A(g);D=g.shape;pass
     org=g.fabric(935,1376,1280,1392,size=30).dyed((214,134,88));yel=g.fabric(1500,700,1548,860,size=50).dyed((234,216,88));vio=g.fabric(905,1880,1010,1960,size=50).dyed((110,96,240))
-    a.shorts(yel,decos=[a.ring(.786,4,org),a.seam(90),a.seam(270)])
+    a.shorts(yel,top=1.045,tuck=1.3,decos=[a.ring(.786,4,org),a.seam(90),a.seam(270)]);a.charm([48,65],move=(.014,0,-.004));a.charm([49,66],move=(-.014,0,-.004))
     lz=[a.field([(t*45-11,y),(t*45,y+.028),(t*45+11,y),(t*45,y-.028)],f) for y,f in((.395,yel),(.335,vio)) for t in range(-2,7)]
     a.boots(org,.46,[*lz,a.ring(.300,3,yel)],foot='Flow',cuff=(yel,.030,[a.ring(.455,2,org),a.ring(.435,2,org)]))
     # the fan of feathers is whole as in the game's own outfit; it is one stiff thing on the hip, spread level behind her above every cantle

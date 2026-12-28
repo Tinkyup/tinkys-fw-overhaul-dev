@@ -12,3 +12,4 @@ def build(g):
     a.skirt(bl,lambda x:H+.16*np.exp(-((180-x)/52.)**2),top=1.02,span=(38.,180.),flare=.24,lift=.006,on=[],over=[0,9],decos=[teeth])
     for k,sg in(([46,73,79],-1),([47,74,80],1)):   # the two skull pendants lie along the thighs, each as one stiff thing
         a.rigid(k,turn=-38,lean=10,move=(0,.004,.012),pivot=(sg*.105,1.02,.12),bone={'Jnt_C_Hip':1.})
+    a.drop(range(120,136));g.e.cover(D,np.flatnonzero((pc==9)&(P[:,2]<.06)));a.drape(D,np.flatnonzero((pc==0)&(X[:,1]<.99)))   # the lower fur goes with the skirt it lies on; the white balls between the two furs hung alone

@@ -9,4 +9,6 @@ def build(g):
     for q in(b,t):g.inside(q,D,[6,7],gap=.002)
     a.knee('disc',gold,w=.050,y0=.602,lines=[],stamps=[(sun,.552,.101)],dome=.012)
     a.hip('tasset','point',88,olive,.062,1.04,.80,w1=.070,lift=.030,lines=[(0,4.,gold),(7,1.2,gold)],stamps=[(pal,.895,.068,gold.mu)])
-    a.drop([13,14])   # these two straps sank into the raised thigh
+    # the straps of his belt anew, whole, five in front as on the kilt: the old ones sank into the raised thigh
+    a.drop([10,11,12,13,14,44,48,50,53,58]);st=g.cut(1742,520,1829,772);br=olive.dyed((52,49,30))
+    for n_,c_ in enumerate((0,22,44)):a.tab(br,st,c_,.862,w=9.5,top=1.08,point=.016,lift=.012,flare=.12,name='strap%d'%n_,on=[],over=[2,3,17,22,43,46,56,59],decos=[a.studs([(c_,.905)],9.,gold)],r=.19)

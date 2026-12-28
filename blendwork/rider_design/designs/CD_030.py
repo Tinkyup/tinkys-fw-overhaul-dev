@@ -17,3 +17,4 @@ def build(g):
         for s_ in(-1,1):m=c.line([(s_*15.6,1.2),(s_*15.6,.6)],9);c.put(m,g.fabric(1720,1700,1840,1960,size=40),up=.9);c.ink(m,1.,ink)
     a.tab(lt,None,0,.800,w=17.,top=1.10,point=0.,lift=.012,flare=.12,on=[],over=[48,39,43,7,46],decos=[a.emblem(ap,0,.93,.26,r=.17),side])
     a.rigid([9],turn=22,lean=16,move=(.012,0,0))   # the dagger in its blue sheath is stiff
+    P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==7)&(P0[:,1]<1.0)&(P0[:,0]>.15)));a.drop([34])   # the loop of the belt that held the sheath where it hung before

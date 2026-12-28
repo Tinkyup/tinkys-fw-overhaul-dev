@@ -1,5 +1,11 @@
 """CD_120: dark blue riding trousers with the green nested lozenges and steps of his wrap over the knee, an iron rosette on a leather knee guard and buckled leather boots; the wrap behind ends over the saddle"""
 from atelier import *
+def out(a,ids,d):
+    """each of these plates whole, a little further out from the body, fast on the hip"""
+    P=a.g.e.sh[a.D]['P0'];pc=a.pc()
+    for i in ids:
+        k=pc==i
+        if k.any():c=P[k].mean(0);r=max(np.hypot(c[0],c[2]),.05);a.charm([i],bone={'Jnt_C_Hip':1.},move=(c[0]/r*d,0,c[2]/r*d))
 def build(g):
     a=A(g);g.late=[];D=g.shape;P=g.e.sh[D]['P'];pc=a.pc();low=[i for i in range(pc.max()+1) if (pc==i).any() and (P[pc==i][:,1].max()<.36 or .74<P[pc==i][:,1].min() and P[pc==i][:,1].max()<.77)];a.ready({D:[1,10,11]+low},keep=[12, 14, 17, 22, 23]);a.drop([10,11,60,77]+low);
     v=np.flatnonzero((pc==0)&(P[:,1]<.93)&(P[:,2]<-.06));g.e.cover(D,v)   # the stiff flap behind stood out over the saddle, the wrap covers the place
@@ -19,3 +25,4 @@ def build(g):
     P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==1)&(P0[:,1]<1.05)&(np.abs(P0[:,0])<.42)));H=.80
     a.skirt(nv,H,front=.05,back=.13,top=1.085,name='wrap',span=(26.,180.),flare=.12,lift=.012,ppm=800,on=[],over=[12,14,17,18,19,20,21,22,23,24,25,39],pleats=12,depth=.004,decos=[a.pleats(12,1.04,H+.06,(12,16,28)),a.ring(H+.010,4,grn),a.zig(16,H+.050,H+.026,3.,grn)])
     n_=g.e.named('PartsA')[0];a.rigid([0],n_)
+    out(a,range(17,26),.013)   # the silver rosettes lie on the belts, each whole

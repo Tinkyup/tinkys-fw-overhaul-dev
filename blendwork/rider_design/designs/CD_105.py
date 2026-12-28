@@ -23,3 +23,4 @@ def build(g):
     for i in lie:
         v=np.flatnonzero(pc==i);a.drape(D,v,mid=g.e.sh[D]['P'][v].mean(0))
     a.rigid([0,1],g.e.named('Keep')[0],turn=-24,size=.80,move=(0,0,.006),bone={'Jnt_C_Hip':.6,'Jnt_C_Spine1':.4})   # the two ends of the bow fall stiffly over the lap: bent by the thighs they broke into shards
+    a.drop(range(2,10),g.e.named('Keep')[0])   # the beads that ended the cords of the bow hung alone

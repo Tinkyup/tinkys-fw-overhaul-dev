@@ -557,10 +557,10 @@ class A:
         return G
     def shorts(s,f,hem=.775,top=1.02,decos=(),res=(1100,640),**k):
         """riding shorts under a skirt, in a cloth of the outfit"""
-        s.g.late=[];s.thighs(hem+.05);k.setdefault('ease',lambda y,a,o:.0028+(np.clip(o,.003,.009)-.0028)*np.clip((y-hem-.02)/.06,0,1))
+        s.g.late=[];s.thighs(hem+.05);k.setdefault('ease',lambda y,a,o:.0028+(np.clip(o,.003,.009)-.0028)*np.clip((y-hem-.02)/.06,0,1)+.0035*np.clip((y-top+.07)/.04,0,1))
         for sh in s.e.sh:   # the dark that fills a long skirt from inside
             if 'Gradation' in sh:s.e.cover(sh,np.arange(len(s.e.sh[sh]['P'])))
-        p=s.pants('tight',f,top=top,hem=hem,res=res,decos=list(decos),bare=(hem+.045,top-.075),**{'least':.003,'most':.009,**k});return p   # the skin goes on 4.5 cm under the cloth, as in the game's own outfits: ending at the hem it left a hole as soon as the thigh was raised (owner, 2026-12-28: "why are some thighs dented")
+        p=s.pants('tight',f,top=top,hem=hem,res=res,decos=list(decos),bare=(hem+.045,top-.045),**{'least':.003,'most':.0125,**k});return p   # the skin goes on 4.5 cm under the cloth, as in the game's own outfits: ending at the hem it left a hole as soon as the thigh was raised (owner, 2026-12-28: "why are some thighs dented")
     def briefs(s):
         """what is worn under a skirt goes where trousers take its place: nothing of it can show at the crotch"""
         for sh in s.e.sh:
@@ -900,6 +900,11 @@ class A:
             if np.ptp(p[:,1])<l*1.5:continue
             w=np.flatnonzero(p[:,1]<lo+l);y=p[w,1];A=np.c_[np.ones(len(w)),y];m=np.stack([A@np.linalg.lstsq(A,p[w,j],rcond=None)[0] for j in(0,2)],1);t=np.clip((y-lo)/l,k,1)**.8;p[w,0]=m[:,0]+(p[w,0]-m[:,0])*t;p[w,2]=m[:,1]+(p[w,2]-m[:,1])*t;P[v]=p;q['done'][v]=True
         s.g._bg=None
+    def shins(s,y):
+        """the new bare legs end at the height y, inside the outfit's own boots: the shins came through them"""
+        for p in s.g.parts:
+            if p.name=='thigh':
+                for L in p.L:L['F']=L['F'][~(L['P'][L['F']][:,:,1]<y).all(1)]
     def skinned(s,ids,sh=None):
         """garters and thigh bands move exactly as the skin beside them does"""
         e=s.e;sh=sh or s.D;b=e.sh[next(k for k in e.sh if 'Mat_Body' in k and 'hadow' not in k)];q=e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));nm=np.array([str(x) for x in b['bone']]);d,i=cKDTree(b['P0']).query(q['P0'][v],k=8);w=1/(d+.004);w/=w.sum(1,keepdims=True);W={}

@@ -6,3 +6,4 @@ def build(g):
     p=a.pants('baggy',slate,hem=.445,under=[7,8],decos=[a.lace(90,.86,.62,16,hide.dyed(k=1.5),hide,red,n=5,mm=7),a.seam(270),a.ring(.60,5,lite),a.ring(.585,2,lite),a.pleats(24,.58,.515,(20,26,32))])
     g.inside(a.tube('under',slate,.53,.40,[a.field([(-125,.535),(305,.535),(305,.487),(-125,.487)],hide,up=2.),a.ring(.531,2.4,hide.dyed(k=1.6)),a.ring(.491,2.4,hide.dyed(k=1.6)),a.studs([(x,.511) for x in range(-75,270,30)],4.,gold)],out=.004),D,[7,8],gap=.003,wide=2,deep=.02);
     b=a.shoes('soft',hide.dyed(k=1.15),top=.165);g.inside(b,D,[7,8,33,34],gap=.002);g.bare(.11,.50)
+    a.drape(D,np.flatnonzero(np.isin(a.pc(),[9,21,39,40])&(g.e.sh[D]['P0'][:,1]<.99)))   # the leather strips go with the raised thigh

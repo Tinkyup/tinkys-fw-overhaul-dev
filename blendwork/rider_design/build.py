@@ -85,7 +85,8 @@ def hidden(g,rim=.035,far=.09,poke=None,deep=.115,thin=.016):
             d=X[j]-P[i];h=d@V[i];r=np.linalg.norm(d-h[:,None]*V[i],axis=1);ok=(r<.014)&(h>-poke)&(h<far)&(N[j]@V[i]>.25);cov[i]=ok.any()
             if cov[i]:out[i]=min(max(.008-h[ok].min(),0),.035)
         o=np.flatnonzero(~cov);d=cKDTree(P[o]).query(P)[0] if len(o) else np.full(len(P),9.);d[~cov]=0
-        t=np.clip((d-rim)/(deep-rim),0,1);return d>deep,-V*np.maximum(thin*t*t*(3-2*t),out*np.clip(d/rim,0,1))[:,None]   # what stands out of the cloth goes back under it
+        t=np.clip((d-rim)/(deep-rim),0,1);   # drawn in from deep on, left out only far in: from low in front one looks up under a hem on a flying mount
+        return d>.21,-V*np.maximum(thin*t*t*(3-2*t),out*np.clip(d/rim,0,1))[:,None]   # what stands out of the cloth goes back under it
     for p in g.parts:
         if p.name not in('trousers','thigh'):continue
         for L in p.L:

@@ -11,3 +11,14 @@ def build(g):
     q=g.e.sh[D];f=g.e.faces(D,0);pc=a.pc();b=np.unique(f[pc[f[:,0]]==0]);v=np.flatnonzero((pc==7)&(q['P'][:,2]<-.02)&(q['P'][:,1]<1.02));pol=lambda p:np.c_[np.arctan2(p[:,0],-p[:,2])*.18,p[:,1]*.7];d,i=cKDTree(pol(q['P'][b])).query(pol(q['P'][v]),k=20);n=i[:,0]
     q['W'][v]=q['W'][b[n]];q['I'][v]=q['I'][b[n]];R=np.hypot(*q['P'][b][:,[0,2]].T)[i].max(1)+.010;r=np.hypot(*q['P'][v][:,[0,2]].T);q['P'][v[:,None],[0,2]]*=np.maximum(R/r,1)[:,None];q['done'][v]=True   # the gold panels lie on the robe and move with it
     a.charm([14,16,17,19,21,22,54,55],group=True,bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5})   # the golden pendant is one stiff thing
+    # the open robe and its teal panels before, short and whole: dark, over it the teal with the gold edge and corded rings, the grey under-robe between
+    P0=q['P0'];v=np.flatnonzero((pc==0)&(P0[:,1]<1.0)&(np.abs(P0[:,0])<.35)&(g.e.on(D,'Arm|Hand|Finger|Wrist|Elbow')<.1));g.e.cover(D,v);H=.76
+    gry=g.fabric(1860,300,1960,700,size=80);hb=lambda x:H+.13*np.exp(-((180-np.asarray(x))/48.)**2)
+    a.skirt(gry,H+.05,top=1.07,name='robe grey',span=(0.,24.),flare=.10,lift=.003,on=[],level=True)
+    a.skirt(dk,hb,top=1.09,name='robe',span=(52.,180.),flare=.15,lift=.004,on=[],over=[3],level=True,pleats=14,depth=.0025,decos=[a.pleats(14,1.05,H+.03,(16,18,22))])
+    ht=lambda x:H+.028+.05*np.clip((np.asarray(x)-46)/16,0,1)**2
+    def panel(c):
+        x=np.arange(12,66,1.);l=np.r_[[(14.5,1.2)],np.c_[x[x>=14.5],ht(x[x>=14.5])+.008],[(62,1.2)]];m=c.line(l,4.2);c.put(m,gold,up=1.1,ao=.4,aomm=3);c.ink(m,1.,dark(gold))
+        for x0,y0 in((24,.985),(28,.885)):
+            t=np.linspace(0,1,20);m=c.line(np.c_[x0+16*t**2,y0-.085*t],3.4);c.put(m,gold,up=1.1,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,20);m=c.line(np.c_[x0+2.6*np.cos(t),y0+.010+.0085*np.sin(t)],3.2,True);c.put(m,gold,up=1.2);c.ink(m,1.,dark(gold))
+    a.skirt(teal,ht,top=1.09,name='robe panel',span=(14.,62.),flare=.15,lift=.015,on=[],level=True,decos=[panel])

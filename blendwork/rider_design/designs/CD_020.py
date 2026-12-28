@@ -15,4 +15,4 @@ def build(g):
     q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(D),[7,25,73]));q['P'][v,1]+=.05;q['done'][v]=True   # the dagger over the cantle
     a.recut(B,[0],.80,b=.03,name='apron lining');a.recut(B,[1],.845,b=.03,name='apron')
     a.rigid([7,25,28,53,54,73,*range(173,180)],move=(0,.05,0))   # dagger, scabbard, rings and stones hang from the belt as one thing
-    a.drop(list(range(17,65)),B);J=g.e.named('Jewel')[0];a.rigid([*range(23,33),42,43],J,move=(0,.05,0));a.rigid([19]);a.rigid([10]);a.drop([5],B)
+    a.drop(list(range(17,65)),B);J=g.e.named('Jewel')[0];a.rigid([*range(23,33),42,43],J,move=(0,.05,0));a.rigid([19]);a.rigid([10]);a.drop([5,15],B)

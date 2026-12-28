@@ -1,18 +1,24 @@
-"""CD_029: his own fur and leather kilt; behind, where the raised back of the saddle came through, its strips end higher, and in front two flaps instead of the apron leave its horn free. Leather shoes under his own cuffs"""
+"""CD_029: his kilt short and whole: the black panels with their orange tops over the shaggy dark fur, the studded leather apron before the saddle's horn, leather breeches to the thigh; leather shoes under his own cuffs"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;q=g.e.sh[D];P=q['P'];p=a.pc()
-    v=np.flatnonzero(np.isin(p,(0,13,14,16,24,95,143,161,181,190))&(P[:,2]<-.06)&(P[:,1]<1.0)&(np.abs(P[:,0])<.30));b=np.clip((-.06-P[v,2])/.10,0,1)*np.clip((.30-np.abs(P[v,0]))/.10,0,1)
-    P[v,1]+=np.where(np.isin(p[v],(0,24,143,181,190)),.78,.45)*(1.0-P[v,1])*b;q['done'][v]=True
-    # the horn of the saddle stood through apron and fur: instead of the apron two studded flaps of its leather hang to both sides of it, the fur in the middle ends before it
-    v=np.flatnonzero((p==0)&(P[:,2]>.05)&(np.abs(P[:,0])<.14)&(P[:,1]<.95));P[v,1]+=.42*(.95-P[v,1])*np.clip((.14-np.abs(P[v,0]))/.06,0,1);P[v,2]+=.022*np.clip((.95-P[v,1])/.06,0,1);q['done'][v]=True;a.drape(D,v)
-    K=next(k for k in g.e.sh if 'Keep' in k and 'hadow' not in k);q=g.e.sh[K];P=q['P'];o=a.pc(K);v=np.flatnonzero((o==0)&(P[:,1]<.94));P[v,1]=.94-.10*(.94-P[v,1]);q['done'][v]=True;g.hang(K,np.flatnonzero((o==0)&(P[:,1]<1.02)),{'Jnt_C_Hip':1.})
+    a=A(g);g.late=[];D=g.shape;q=g.e.sh[D];P0=q['P0'];p=a.pc()
+    K=next(k for k in g.e.sh if 'Keep' in k and 'hadow' not in k);q=g.e.sh[K];P=q['P'];o=a.pc(K);v=np.flatnonzero((o==0)&(P[:,1]<.94));P[v,1]=.94-.02*(.94-P[v,1]);q['done'][v]=True;g.hang(K,np.flatnonzero((o==0)&(P[:,1]<1.02)),{'Jnt_C_Hip':1.})
     y={k:P[o==k,1].mean() for k in np.unique(o)};a.drop([k for k in y if k and y[k]<.90],K)
-    lea=g.fabric(300,1290,520,1470,size=120);met=g.fabric(620,1490,750,1580,size=60);dk=(28,16,18)
-    for c in(23,-23):
-        def draw(d,c=c):
-            for x in(c-9.6,c+9.6):d.ink(d.poly([(x-.35,.94),(x+.35,.94),(x+.35,.62),(x-.35,.62)]),1.2,dk)
-            a.studs([(c-4.5,.855),(c+4.5,.855),(c,.80),(c-4.5,.745),(c+4.5,.745)],9.,met)(d)
-        a.tab(lea,None,c,.66,w=12.,top=.922,point=-.02,lift=.044,flare=.16,name='skirt front',decos=[draw])
+    a.drop([0,13,14,95,129,181]);g.e.cover(D,np.flatnonzero((p==24)&(P0[:,1]<1.04)&(P0[:,2]<0)))
+    lea=g.fabric(300,1290,520,1470,size=120);met=g.fabric(620,1490,750,1580,size=60);dk=(28,16,18);fur=g.fabric(700,1180,820,1320,size=70);blk=g.fabric(1370,660,1520,800,size=90);org=g.fabric(1370,520,1500,610,size=70);hide=g.fabric(100,1850,380,1990,size=110)
+    a.pants('tight',hide,hem=.66,top=1.02,least=.004,most=.012,bare=(.70,.98),decos=[a.ring(.672,5,hide.dyed(k=1.4)),a.seam(90),a.seam(270)])
+    H=.665;tooth=lambda x:H+.030*np.abs(((np.asarray(x)/13.)%1)*2-1)+.018*np.abs(((np.asarray(x)/31.+.3)%1)*2-1)+.05*np.exp(-(np.asarray(x)/32.)**2)+.13*np.exp(-((180-np.asarray(x))/48.)**2)
+    def hair(c):
+        r=np.random.RandomState(4)
+        for x,yv in zip(r.uniform(-4,184,260),r.uniform(H,1.0,260)):c.groove(c.line([(x,yv),(x+r.uniform(-1.4,1.4),yv-.035)],1.1),.7,(20,14,10))
+    a.skirt(fur,tooth,top=1.0,flare=.10,lift=.003,level=True,on=[],decos=[hair])
+    kh=lambda x:H+.012+.045*np.clip((48-np.asarray(x))/22,0,1)+.12*np.exp(-((180-np.asarray(x))/42.)**2)
+    def panel(c):
+        x=np.arange(20,184,.5);t=.845-.045*(1-np.abs(((x-26)/22.%1)*2-1)**1.6);m=c.poly(np.r_[np.c_[x,t],[[184,1.2],[20,1.2]]]);c.put(m,org,up=.4);c.ink(c.line(np.c_[x,t],1.4),1.,(40,26,16))
+        for z in range(26,184,22):c.groove(c.line([(z,1.1),(z,.6)],2.6),1.6,(16,14,12))
+    a.skirt(blk,kh,top=1.0,name='kilt',span=(26.,180.),flare=.15,lift=.010,level=True,pleats=8,depth=.005,on=[],decos=[panel])
+    st=[(x,y_) for y_,X in((.89,(-13,-4.5,4.5,13)),(.85,(-8.5,0,8.5)),(.81,(-4,4))) for x in X]
+    def rim(c):
+        for x in(-17,17):c.groove(c.line([(x,1.1),(x*.9,.50)],2.),1.2,dk)
+    a.tab(lea,None,0,.765,w=20.,top=1.0,point=.012,lift=.018,flare=.14,on=[],decos=[rim,a.studs(st,10.,met)])
     a.shoes('soft',g.fabric(60,1780,300,1840,size=80),top=.19)
-    P0=g.e.sh[D]['P0'];p=a.pc();g.e.cover(D,np.flatnonzero((p==24)&(P0[:,1]<1.0)&(P0[:,2]<0)|np.isin(p,(0,24))&(P0[:,1]<.93)&(P0[:,2]<-.06)&(np.abs(P0[:,0])<.22)))   # what still hung before the back of the saddle

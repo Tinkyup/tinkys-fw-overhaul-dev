@@ -13,3 +13,11 @@ def build(g):
         for x in np.arange(-14,15,1.5):c.groove(c.line([(x,lo+.020),(x,lo-.02)],1.),.7,(150,140,120))
     a.tab(te,None,0,lo,w=10.,top=1.10,point=0.,lift=.016,flare=.10,on=[],over=[20,21,23],decos=[apron])   # the apron before, short and whole
     uv=g.e.sh[D]['uv']*1000;P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(uv[:,0]>275)&(uv[:,0]<725)&(uv[:,1]>150)&(uv[:,1]<448)&(P0[:,1]<1.0)))   # the ribbed edge of the coat's lining bunched up between the thighs
+    # the leather coat below the red drape anew, short and whole, open before, with its studs and the ribbed edge
+    g.e.cover(D,np.flatnonzero((a.pc()==0)&(uv[:,0]>268)&(uv[:,0]<620)&(uv[:,1]>345)&(uv[:,1]<728)&(np.abs(P0[:,0])<.45)));H=.755;ct=g.fabric(700,900,820,1080,size=90)
+    h=lambda x:H+.06*np.clip((50-np.asarray(x))/28,0,1)**1.5+.12*np.exp(-((180-np.asarray(x))/48.)**2)
+    def trim(c):
+        x=np.arange(18,184,1.);y=h(np.abs(x));m=c.poly(np.r_[np.c_[x,y+.013],np.c_[x,y-.03][::-1]]);c.put(m,rb,up=.6);c.ink(m,1.1,(66,48,40));m=c.poly([(18,1.2),(23.5,1.2),(23.5,.5),(18,.5)]);c.put(m,rb,up=.6);c.ink(m,1.1,(66,48,40))
+        for z in np.arange(19,184,1.6):c.groove(c.line([(z,h(abs(z))+.011),(z,h(abs(z))-.02)],1.),.7,(150,140,120))
+        a.studs([(z,float(h(z))+.034) for z in range(32,180,15)],7.,te.dyed(k=.6))(c)
+    a.skirt(ct,h,top=1.03,name='coat',span=(20.,180.),flare=.14,lift=.004,level=True,pleats=8,depth=.004,on=[],over=[0],decos=[a.pleats(8,.95,H+.04,(48,32,26)),trim])

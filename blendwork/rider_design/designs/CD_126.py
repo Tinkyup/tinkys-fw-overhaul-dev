@@ -8,10 +8,10 @@ def build(g):
     a.strap(.677,.052,red,[a.ring(.690,3,sil)],gap=.011)
     q=g.e.sh[D];nm=np.array([str(x) for x in q['bone']]);k=(q['W']*np.array(['__Ep_' in x or '__Bp_' in x for x in nm])[q['I']]).sum(1);v=np.flatnonzero((a.pc()==0)&(k>.02));lo=np.clip((1.0-q['P'][v,1])/.14,0,1)*.5*(q['P'][v,2]>-.05);l=np.clip(.5+q['P'][v,0]/.12,0,1)
     g.hang(D,v,{'Jnt_C_Hip':1-lo,'Jnt_L_Leg1Twist':lo*l,'Jnt_R_Leg1Twist':lo*(1-l)})   # the robe is a hand long below the belt now: hip and thighs carry it, its own cloth joints threw the corners about
-    P=q['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.075)&(np.abs(P[:,0])<.42)));H=.775;lie=[12,14,15,23,26,28,30];g.loose=[('_Dress__Mat_Dress',12)];g.hard=[(D,14),(D,15)];ink=(34,28,26);tf=g.cut(1000,1010,1130,1262);rd=g.fabric(1000,1285,1130,1330,size=40);pts=lambda o:[(-20,H+.050+o),(0,H+.050+o),(45,H+.095+o),(90,H+.095+o),(135,H+.095+o),(180,H+.050+o),(200,H+.050+o)]
+    P=q['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.075)&(np.abs(P[:,0])<.42)));H=.775;lie=[12,14,15,23,26,28,30];g.loose=[*getattr(g,'loose',[]),('_Dress__Mat_Dress',12),*[('_Dress__Mat_Dress',i) for i in br]];g.hard=[(D,14),(D,15)];ink=(34,28,26);tf=g.cut(1000,1010,1130,1262);rd=g.fabric(1000,1285,1130,1330,size=40);pts=lambda o:[(-20,H+.050+o),(0,H+.050+o),(45,H+.095+o),(90,H+.095+o),(135,H+.095+o),(180,H+.050+o),(200,H+.050+o)]
     def skirt(c):
         z=pts(0);m=c.poly([(-20,1.2)]+z+[(200,1.2)]);c.put(m,bk,up=.8);c.ink(m,1.1,ink);c.put(c.line(pts(.030),3.),sil,up=.6);c.groove(c.line([(-20,H+.008),(200,H+.008)],1.1),.6,(60,52,84))
-    a.skirt(li,H,top=1.10,front=.06,back=.13,flare=.17,lift=.003,on=[],over=lie+br,pleats=14,depth=.003,decos=[skirt])
+    a.skirt(li,H,top=1.10,front=.06,back=.13,flare=.17,lift=.003,on=[],over=lie,pleats=14,depth=.003,decos=[skirt])
     def panel(x0,lo):
         def d(c):
             a.emblem(tf,x0,lo+.105,.125,r=.17)(c)

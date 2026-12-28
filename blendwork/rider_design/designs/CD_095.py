@@ -8,7 +8,7 @@ def build(g):
     a.skirt(bl2,H,on=[],top=1.02,front=.06,back=.13,flare=.10,lift=.004,pleats=16,depth=.005,decos=[a.pleats(16,1.0,H+.035,(10,18,40)),lambda c:(lambda m:(c.put(m,lea,up=.8),c.ink(m,1.2,(24,16,12))))(c.poly([(-20,H+.026),(200,H+.026),(200,H-.06),(-20,H-.06)]))])
     for n,c0,lo in(('apron',0,.80),('apron back',180,.87)):   # his aprons with their border, whole
         def border(c,c0=c0,lo=lo):
-            h=lo+.004;c.stamp(bdw,[(c0-13.5,h+.044),(c0+13.5,h+.044),(c0+13.5,h),(c0-13.5,h)],up=.2)
+            h=lo+.022;c.stamp(bdw,[(c0-13.5,h+.044),(c0+13.5,h+.044),(c0+13.5,h),(c0-13.5,h)],up=.2)
         a.skirt(dk,lo,on=[],top=1.02,name=n,span=(0.,13.) if c0==0 else (167.,180.),flare=.10,lift=.016,level=True,front=0.,back=0.,decos=[border])
     P=g.e.sh[D]['P0'];v=np.flatnonzero((a.pc()==1)&(P[:,1]<1.075)&(P[:,2]<-.02));X=g.e.sh[D]['P'];k=1-.030*np.clip((1.075-P[v,1])/.03,0,1)/np.hypot(X[v,0],X[v,2]);X[v,0]*=k;X[v,2]*=k   # the leather under the red sash lies well inside it
     a.sash([10,38],.85,front=False)

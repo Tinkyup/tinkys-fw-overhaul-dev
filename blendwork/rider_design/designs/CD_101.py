@@ -11,3 +11,4 @@ def build(g):
     t=lambda lo:[a.fringe(150,lo+.030,lo-.02,pl.dyed(k=.86),(40,28,30))]
     a.tab(pl,None,0,.86,w=15.,top=1.08,point=.0,lift=.017,on=[],decos=t(.86));a.tab(pl,None,180,.945,w=15.,top=1.10,point=.0,lift=.019,on=[],decos=t(.945))
     n=g.e.named('PartsA')[0];q=g.e.sh[n];y=q['P0'][:,1];q['P'][:,1]=np.where(y<1.12,1.12-(1.12-y)*.55,q['P'][:,1]);q['done'][:]=True   # the scarf's loops end above the knee
+    a.drape(D,np.flatnonzero(np.isin(a.pc(),[11,19])&(g.e.sh[D]['P0'][:,1]<1.06)));a.above([1],over=[11,19],gap=.006,low=.80,top=1.2)   # the loops of the sash lie on hip and thigh

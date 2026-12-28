@@ -11,3 +11,4 @@ def build(g):
         for x in(-3,0,3):c.groove(c.line([(x*.6,1.1),(x,H)],1.3),.8,(140,136,130))
         for s in(-1,1):m=c.line([(6*s,1.2),(8.5*s,H-.05)],6);c.put(m,gy,up=.9);c.ink(m,1.,(20,36,54))
     a.skirt(bl,H,front=.06,back=.13,top=1.08,on=[(D,14),(D,15)],flare=.10,lift=.003,decos=[hem])
+    a.drop([10,26,27,50]);a.rigid([11,19,20,23,24,51],size=.62,move=(-.005,-.005,-.075),lean=4)   # one of the two bags, smaller, on the hip behind the thigh: the other hung through the back of the saddle

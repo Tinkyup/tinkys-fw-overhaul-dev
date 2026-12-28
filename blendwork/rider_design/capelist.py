@@ -149,3 +149,5 @@ RECUT.pop('CD_133');CAPES['CD_133']=[dict(chains='C_CD1__Mt_',H=.85,T=1.46,plain
 RECUT.pop('CD_109');CAPES['CD_109']=[dict(chains='._CD1__Mt_',H=.84,T=1.50,plain=.9,depth=0.)]+[s for s in CAPES.get('CD_109',[]) if s.get('skirt')]   # taken up as a whole: the crossing gold cords stay whole
 RECUT['CD_x04'].update(H=.90,move=(0,-37,.49,(1299,231),130,185,(1233,161,1366,331)))   # the sun stays whole above the hem
 RECUT['CD_144'].update(b=.16,H=.90)
+newskirt('025')
+newskirt('041')

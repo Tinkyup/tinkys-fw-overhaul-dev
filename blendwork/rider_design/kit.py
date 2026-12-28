@@ -414,7 +414,7 @@ class Garment:
                     sd,r,a=s.polar(P);u=s.under(P[:,1],a)+max(lift,.003);f=1+(np.maximum(u/np.maximum(r,1e-6),1)-1)*np.clip((belt+.012-P[:,1])/.02,0,1);cx,cz=s.axis(P[:,1]);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*f);P[:,2]=cz+(P[:,2]-cz)*f
                 s._thick(q,o)
         s.parts.append(part);part.rect=(X0,Y0,w,h);part.back=back;return part
-    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None,level=False):
+    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None,level=False,snug=False):
         """a new short skirt round the hips, closed or open at the front/behind. hem: height by direction (0 front, 90 side, 180 behind), both sides alike; span: directions it covers on each side; flare: how much it widens
         per metre; pleats: how many, all round, of the given depth. draw(canvas): coordinates (direction, height); the drawing is laid on from the hem upwards, so that a border runs along the hem wherever that is.
         level: the drawing keeps its own heights (a tab or panel whose outline is cut by hem).
@@ -428,7 +428,7 @@ class Garment:
         G=np.maximum.accumulate(G,0);G=gaussian_filter(G,(1.5,1.2),mode=('nearest','wrap'));G=np.pad(G[::-1],((0,0),(2,2)),mode='wrap')
         rad=lambda y_,a:map_coordinates(G,[np.clip((y_-(lo-.02))/.01,0,len(G)-1),(a%360)/5+2],order=1)
         for l,(da,dy) in enumerate(((min(2.5,360/max(pleats,1)/6) if pleats else 3.,.011),(3.75,.016),(7.5,.025),(12.,.04),(20.,.07))):
-            na=max(int(round((A1-A0)/da)),4);nv=max(int(round((top-lo)/dy)),3);a=np.linspace(A0,A1,na+1);v=np.linspace(0,1,nv+1);V,A_=np.meshgrid(v,a,indexing='ij');hh=h_(A_);y_=top+(hh-top)*V;fall=np.clip(begin-y_,0,None);r=rad(y_,A_)+lift+flare*fall
+            na=max(int(round((A1-A0)/da)),4);nv=max(int(round((top-lo)/dy)),3);a=np.linspace(A0,A1,na+1);v=np.linspace(0,1,nv+1);V,A_=np.meshgrid(v,a,indexing='ij');hh=h_(A_);y_=top+(hh-top)*V;fall=np.clip(begin-y_,0,None);r=rad(y_,A_)+lift+flare*fall-(max(lift-.003,0)*np.clip(1-(top-y_)/.04,0,1) if snug else 0)   # snug: its upper edge lies on the waist
             if pleats and l<4:r=r+depth*(np.clip(fall/.10,0,1))*np.cos(np.radians(A_)*pleats)
             tx=y_ if level else y_-(hh-lo);k=lambda i,j:i*(na+1)+j;i,j=np.meshgrid(np.arange(nv),np.arange(na),indexing='ij');i,j=i.ravel(),j.ravel();F=np.r_[np.stack([k(i,j),k(i+1,j),k(i+1,j+1)],1),np.stack([k(i,j),k(i+1,j+1),k(i,j+1)],1)];uv=P(np.c_[A_.ravel(),np.maximum(tx,lo).ravel()])+[X0,Y0];Q=[];i0=0;n=len(uv);rim=[k(nv,x) for x in range(na+1)]
             if A0>0:rim=[k(x,0) for x in range(nv+1)]+rim[1:]

@@ -15,3 +15,4 @@ def build(g):
             t=np.linspace(0,2*np.pi,20);m=c.poly(np.c_[x+7.5+2.2*np.sin(t),H+.019+.007*np.cos(t)]);c.put(m,wine,up=.8)
         m=c.line([(x,H+.038+(.007 if i%2 else -.007)) for i,x in enumerate(np.arange(-15,200,7.5))],3.4);c.put(m,wine,up=.7)
     a.skirt(black,H,front=.05,back=.125,top=1.06,on=[],over=[0],flare=.14,lift=.004,decos=[hem,a.ring(H+.004,4,vio)])
+    a.drop([*range(39,50),*range(206,216)])   # the two strings that hung to the knees between the legs

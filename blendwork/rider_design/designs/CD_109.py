@@ -19,5 +19,5 @@ def build(g):
     X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1
     W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
     # the point of the belt before the body, whole, with its two corded rings; the scales of the breastplate hang stiff above it
-    a.drop([16,17,39]);a.charm([37,38],group=True,bone={'Jnt_C_Spine1':.6,'Jnt_C_Hip':.4});pt=g.cut(1040,1632,1180,1748,key=(56,70,80),tol=26,soft=14)
+    a.drop([16,17,37,38,39]);g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.035)&(np.abs(P[:,0])<.30)&(g.e.on(D,'Arm|Hand|Finger|Wrist|Elbow')<.1)));a.skirt(nv,.955,top=1.10,name='belt',flare=.15,lift=.022,on=[],level=True,snug=True,decos=[lambda c:[c.groove(c.line([(-5,y),(190,y)],1.6),.9,ink) for y in(.965,1.03)]]);pt=g.cut(1040,1632,1180,1748,only=((206,164,116),70),soft=26)
     a.tab(nv,None,0,.90,w=20.,top=1.06,point=-.055,lift=.030,flare=.13,name='belt point',on=[],over=[0],decos=[a.emblem(pt,0,.955,.075,r=.17),lambda c:c.ink(c.line([(-20,.952),(0,.905),(20,.952)],1.8),1.1,ink)])

@@ -2,7 +2,7 @@
 shells, leaves and chains lie over it, the two dark tails behind short and whole under the ruffle; without the pendants whose strings end higher now"""
 from atelier import *
 def build(g):
-    a=A(g);a.drop([34,35,108,109,121,122]);D=g.shape;q=g.e.sh[D];pc=a.pc();O=edit(g.m).sh[D]['P0'];X=q['P'];g.e.cover(D,np.flatnonzero(pc==0));a.drop([5,11,12,17,18]+[i for i in range(37,pc.max()+1) if (pc==i).any() and O[pc==i,1].min()<.735 and O[pc==i,1].max()<.85 and np.hypot(O[pc==i,0],O[pc==i,2]).mean()>.18])   # of the leaf fringe the upper row stays: the lower one hid the feathers
+    a=A(g);a.drop([34,35,108,109,121,122,75,76,83,84,62,66,57,58]);D=g.shape;q=g.e.sh[D];pc=a.pc();O=edit(g.m).sh[D]['P0'];X=q['P'];g.e.cover(D,np.flatnonzero(pc==0));a.drop([5,11,12,17,18]+[i for i in range(37,pc.max()+1) if (pc==i).any() and O[pc==i,1].min()<.735 and O[pc==i,1].max()<.85 and np.hypot(O[pc==i,0],O[pc==i,2]).mean()>.18])   # of the leaf fringe the upper row stays: the lower one hid the feathers
     v=np.flatnonzero(np.isin(pc,[23,24]));o=O[v];X[v,1]=1.0-(1.0-o[:,1])*.33;X[v,0]=o[:,0]*.80;X[v,2]=-.105+(o[:,2]+.09)*.16;q['done'][v]=True
     teal=g.fabric(470,1880,540,1900,size=14).dyed((58,166,156));jade=teal.dyed((150,232,212));gold=g.fabric(1820,2200,1880,2300,size=30).dyed((226,170,96));pink=teal.dyed((246,214,240));fe=g.cut(466,1626,544,2040);H=.735;W=18.
     side=lambda x:H+.045*np.exp(-((np.asarray(x)-20)/26.)**2)+.125*np.exp(-((180-np.asarray(x))/48.)**2)

@@ -12,4 +12,4 @@ def build(g):
     a.skirt(cr,H+.045,top=1.165,name='skirt over',span=(24.,180.),flare=.20,lift=.012,pleats=22,depth=.005,decos=[a.pleats(22,1.06,H+.07,ln),ruffle],**k)
     a.waist([p for p in g.parts if p.name.startswith(('skirt','flounce'))],y0=1.05,y1=1.13)
     q=g.e.sh[K];pk=a.pc(K);P=q['P'];v=np.flatnonzero((pk==2)&(q['P0'][:,1]<1.10));P[v,2]+=.030*np.clip((1.10-P[v,1])/.16,0,1);q['done'][v]=True   # the gold band lies on the skirt
-    a.drop([35])
+    a.drop([35]);a.trim([2],.80,front=True,sh=K)

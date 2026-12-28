@@ -6,3 +6,4 @@ def build(g):
     a.shorts(wine,hem=.79,decos=[a.ring(.80,5,gold),a.seam(90),a.seam(270)])
     K=next(k for k in g.e.sh if '_Keep' in k and 'hadow' not in k);q=g.e.sh[K]['P0'];pk=a.pc(K);a.drop([i for i in range(2,pk.max()+1) if (pk==i).any() and q[pk==i,1].min()<.785 and q[pk==i,2].mean()>.05 and abs(q[pk==i,0].mean())<.09],K);a.drop([119]);a.recut(K,[1],.775,b=.03,name='apron')   # the scale apron ends before the pommel (griffins)
     a.drop([36,37,41,55]);a.onleg([6,7,15],.005)   # the small horns beside the knees were half in the raised thighs: shards
+    a.above([8,22,38,39,40,56,57,58,59,60,62,86],gap=.008)   # the back apron lies whole on the shorts
