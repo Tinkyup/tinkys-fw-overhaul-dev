@@ -169,7 +169,7 @@ def main():
         if not k.startswith('PID_') or not cell(f,o,L[20]) or not sn: continue
         if want: 
             if code not in want: continue
-        elif sn not in(40,41,*range(65,71),*range(72,93),*range(100,106)): continue
+        elif sn not in(40,41,*range(65,71),*range(72,94),*range(100,106)): continue
         for area,item,gap in audit(T,k,code,E,exists): out.append((code,k,cell(f,o,L[0]),area,item,gap))
     for r in out:
         if r[5]: print(*r,sep=' | ')
