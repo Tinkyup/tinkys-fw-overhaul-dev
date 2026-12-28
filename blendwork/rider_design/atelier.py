@@ -238,6 +238,15 @@ class A:
                     for j in [j for j in u['W'] if j in up]:w=u['W'].pop(j);u['W'][up[j]]=u['W'].get(up[j],0)+w
                 if out:P=u['P'];t_=np.clip((1.40-P[:,1])/.30,0,1);P[:,2]-=out*t_*t_*(3-2*t_)*(P[:,2]<0)
         return made
+    def bits(s,test,sh=None):
+        """single feathers, beads and scraps that no piece number tells apart: every connected bit of the mesh as it is now whose points pass test(points) goes"""
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];u,ix=np.unique(np.c_[q['P0'].round(4),s.pc(sh)],axis=0,return_inverse=True);ix=ix.ravel();F=np.concatenate([s.e.faces(sh,l) for l in range(len(s.e.S[sh][2]))]);F=ix[F[(q['drop'][F]!=9).all(1)]];l=connected_components(coo_matrix((np.ones(2*len(F)),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),(len(u),)*2),False)[1][ix];n=0
+        for c in np.unique(l[q['drop']!=9]):
+            v=np.flatnonzero(l==c)
+            if test(P[v]):s.e.cover(sh,v);n+=1
+        s.g._bg=None;return n
     def clear(s,y=.80,low=.64,keep=(),sh=None,far=.15):
         """the long skirt and all that hangs on it goes: pieces that reach below the height y, but not boots and greaves (those end below low and lie on the leg)"""
         sh=sh or s.D;P=s.e.sh[sh]['P0'];pc=s.pc(sh);ids=[]

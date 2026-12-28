@@ -1,6 +1,8 @@
-"""CD_091: the pleated skirt and its cream overskirt end on the thigh, her own boots below; olive riding shorts"""
+"""CD_091: her tan pleated skirt short, and over it the cream overskirt, open before, with its olive zigzag and lozenges along the hem; her own boots; olive riding shorts"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape
-    tan=g.fabric(700,1500,860,1800,size=90).dyed((118,122,72));cr=g.fabric(400,860,640,1040,size=90);grn=g.fabric(1480,560,1520,640,size=30);tau=g.fabric(1820,960,1960,1100,size=60)
-    a.shorts(tan,decos=[a.ring(.786,4,cr),a.seam(90),a.seam(270)])
+    a=A(g);D=g.shape;S=next(k for k in g.e.sh if '_Skirt_' in k and 'hadow' not in k);a.drop([0,1],S)
+    ol=g.fabric(700,1500,860,1800,size=90).dyed((118,122,72));tan=g.fabric(720,1500,860,1800,size=90).dyed((190,170,128));cr=g.fabric(400,860,460,1040,size=90);zz=g.cut(449,1155,668,1248,only=((146,144,92),62),soft=26);H=.725
+    a.shorts(ol,decos=[a.ring(.786,4,cr),a.seam(90),a.seam(270)])
+    a.skirt(tan,H,top=1.02,front=.05,back=.125,flare=.18,lift=.003,on=[],over=[0,*range(15,23)],pleats=32,depth=.006,decos=[a.pleats(32,1.0,H+.01,(120,100,66))])
+    a.skirt(cr,lambda x:H+.050+.13*np.clip((46-x)/30,0,1)**1.3+.115*np.exp(-((180-x)/48)**2),top=1.04,name='skirt over',span=(16.,180.),flare=.20,lift=.012,on=[],over=[0,*range(15,23)],pleats=14,depth=.007,decos=[a.pleats(14,1.0,H+.11,(170,162,120)),a.frieze(zz,H+.115,H+.068,r=.21)])

@@ -6,3 +6,8 @@ def build(g):
     a.shorts(yel,decos=[a.ring(.786,4,org),a.seam(90),a.seam(270)])
     lz=[a.field([(t*45-11,y),(t*45,y+.028),(t*45+11,y),(t*45,y-.028)],f) for y,f in((.395,yel),(.335,vio)) for t in range(-2,7)]
     a.boots(org,.46,[*lz,a.ring(.300,3,yel)],foot='Flow',cuff=(yel,.030,[a.ring(.455,2,org),a.ring(.435,2,org)]))
+    # the tail plate lies close to her back and has only its outer fingers: the middle ones went through every cantle
+    a.drop([1,3,35,37,51,52,53,75,76,77,80,86,91]);q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(),[2,4,25,50,54,74,78,79,92,102])&(q['P'][:,2]<-.13));P=q['P'];P[v,2]=-.13+(P[v,2]+.13)*.45;P[v,1]+=.03;q['done'][v]=True;g._bg=None
+    for n in g.e.sh:
+        if 'hadow' not in n and 'Body' not in n:x=g.e.sh[n];pc=a.pc(n);a.drop([i for i in range(pc.max()+1) if (pc==i).any() and x['P'][pc==i,1].min()>.45 and x['P'][pc==i,1].max()<.86 and x['P'][pc==i,2].mean()<-.21],n)   # what hung on the tail
+    a.bits(lambda P:P[:,1].max()<.915 and P[:,1].min()<.86 and P[:,2].mean()<-.15 and np.ptp(P[:,1])>.06)   # the lowest feathers went into the horse's cover

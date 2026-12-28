@@ -12,3 +12,5 @@ def build(g):
     a.skirt(rose,H,front=.07,back=.13,top=1.05,lift=.003,name='rose',decos=[a.frieze(scr,H+.055,H+.004,n=7,r=.21,mirror=True) if 0 else a.pleats(12,1.0,H+.06,(120,40,40)),lambda c:[c.stamp(scr,[(x-10*s,H+.052),(x+10*s,H+.052),(x+10*s,H+.004),(x-10*s,H+.004)],up=.3) for x,s in((14,1),(44,-1),(74,1),(104,-1),(134,1),(164,-1))]],**k)
     a.skirt(red,H+.050,front=.07,back=.13,top=1.07,lift=.010,name='red',pleats=16,depth=.005,decos=[a.pleats(16,1.02,H+.07,(120,8,12))],**k)
     a.recut(D,[11],.945,b=.05,name='sash')   # the wine sash behind ends above the saddle, with its gold hem
+    q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(D),[7,25,73]));q['P'][v,1]+=.05;q['done'][v]=True   # the dagger over the cantle
+    a.recut(B,[0],.80,b=.03,name='apron lining');a.recut(B,[1],.845,b=.03,name='apron')
