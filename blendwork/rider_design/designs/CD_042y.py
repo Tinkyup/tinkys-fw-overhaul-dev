@@ -4,5 +4,5 @@ def build(g):
     a=A(g);g.late=[];D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc()
     bl=g.fabric(530,1700,640,1780,size=70);gold=g.fabric(490,1200,920,1245,size=40);gr=g.fabric(200,120,500,420,size=120);eye=g.cut(204,1190,434,1532)
     p=a.pants('regular',bl,hem=.32,decos=[a.teeth(8,.74,.57,.20,gr),a.zig(8,.74,.57,2.8,gold),a.ring(.345,4,gold),a.seam(270)])
-    a.mine(bl,([5],dict(y0=.99)),([2],dict(y0=.99,out=.012)),([22],dict(y0=.99,low=.66,wide=.20,out=.020)),([17],dict(y0=.99,wide=.20,out=.018)),([23],dict(y0=.99,wide=.20,sew=.05,out=.020)),([25,46,47,48],dict(y0=.99,wide=.20,low=.66,out=.028,lining=False)),H=.66,front=.11,back=.27)
+    a.mine(bl,([5],dict(y0=.99)),([2],dict(y0=.99,out=.012)),([22],dict(y0=.99,low=.66,wide=.20,out=.020)),([17],dict(y0=.99,wide=.20,out=.018)),([23],dict(y0=.99,wide=.20,low=.68,fold=True,out=.020)),([25,46,47,48],dict(y0=.99,wide=.20,low='own',out=.028,lining=False)),H=.66,front=.11,back=.27)
     a.follow([75,91,92,93,94,95,97,98,100,101,102,103,105,106,137,139,165,166,181,194],2,size=1.)

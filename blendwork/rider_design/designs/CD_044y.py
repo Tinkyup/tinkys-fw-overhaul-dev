@@ -4,4 +4,4 @@ def build(g):
     a=A(g);D=g.shape;C=g.e.named('Cloth')[0];P=g.e.sh[C]['P0']
     nv=g.fabric(1660,300,1980,420,size=80);red=g.fabric(400,1580,640,1630,size=50).dyed((204,50,36));fl=[35,*range(42,53)]
     a.shorts(nv,decos=[a.ring(.786,4,red),a.seam(90),a.seam(270)])
-    a.mine(red,(fl,dict(y0=.96,low=.71,band=.04,lining=False)),([0],dict(sh=C,y0=.985,low=lambda d:.53-.29*np.clip((d-95)/35,0,1),out=.012)),H=.71,front=.03)
+    a.mine(red,(fl,dict(y0=.96,low='own',relief=.7,lining=False)),([0],dict(sh=C,y0=.985,low=.68,fold=True,relief=.6,out=.012)),H=.71,front=.03)

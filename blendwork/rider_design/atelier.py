@@ -968,10 +968,10 @@ class A:
             if test(np.median(c[v],0),P[v]):m[v]=True
         return m
     def mine(s,f,*layers,H=.735,front=.02,back=.125,top=1.10,over=(),flare=.16,lift=.004,sh=None,name='skirt',**k):
-        """own() in one go: a guide skirt of the cloth f with the hem H, and on it the outfit's own layers, from the innermost out; a layer is a list of pieces, or (pieces, options of own: y0, low, band, mid, out, relief, sh; up: so much shorter than the skirt)"""
+        """own() in one go: a guide skirt of the cloth f with the hem H, and on it the outfit's own layers, from the innermost out; a layer is a list of pieces, or (pieces, options of own: y0, low, band, mid, out, relief, sh; low='own': it keeps its own length, all of it; up: so much shorter than the skirt)"""
         h=lambda x:H+front*np.exp(-(np.asarray(x,float)/32.)**2)+back*np.exp(-((180-np.asarray(x,float))/48.)**2);p=s.skirt(f,h,top=top,on=[],over=list(over),flare=flare,lift=lift,pleats=0,name=name,**{'ppm':220,**k})
         for i,l in enumerate(layers):
-            ids,o=(l[0],dict(l[1])) if isinstance(l,tuple) else (l,{});z=o.pop('sh',sh);y=o.pop('y0',1.0);li=o.pop('lining',True);u=o.pop('up',0.);s.own(ids,p,y,(lambda x,u=u:h(x)+u) if u else h,sh=z,**{**dict(band=.06,out=.010*i,relief=1. if len(layers)==1 else .5),**o})
+            ids,o=(l[0],dict(l[1])) if isinstance(l,tuple) else (l,{});z=o.pop('sh',sh);y=o.pop('y0',1.0);li=o.pop('lining',True);u=o.pop('up',0.);o={**o,'low':(lambda a_:h(a_))} if o.get('low')=='own' else o;s.own(ids,p,y,(lambda x,u=u:h(x)+u) if u else h,sh=z,**{**dict(band=.06,out=.010*i,relief=1. if len(layers)==1 else .5),**o})
             if li:s.lining(ids,z)
         return p
     def lining(s,ids,sh=None,top=1.0):

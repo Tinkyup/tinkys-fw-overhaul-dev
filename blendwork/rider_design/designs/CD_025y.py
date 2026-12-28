@@ -6,7 +6,7 @@ def build(g):
     a.legfrom=.652;a.shorts(g.fabric(880,300,1500,480,size=120).dyed(k=.72),decos=[a.ring(.786,5,gold),a.ring(.800,2,gold),a.seam(90),a.seam(270)])
     a.drop([90,91,74,75])   # the coral ribbons beside the tabard ran in and out of the short skirt; the sash above keeps the colour
     P=g.e.sh[D]['P0'];pc=a.pc();bl=g.fabric(880,300,1500,480,size=120)
-    a.mine(bl,([4],dict(y0=.98)),([0],dict(y0=1.0,low=.30)),([1],dict(y0=1.0,wide=.19,lining=False)));a.follow([11,42,13],0,size='ride')
+    a.mine(bl,([4],dict(y0=.98,low=.69,fold=True,relief=.7)),([0],dict(y0=1.0,low=.72,fold=True,relief=.7,out=.010)),([1],dict(y0=1.0,wide=.19,low=.69,fold=True,out=.016,lining=False)));a.follow([11,42,13],0,size='ride')
     q=g.e.sh[D];uv=q['uv']*2048
     for i in range(pc.max()+1):   # the coral ribbons at the wrists: half as long, they reached the horse
         v=np.flatnonzero(pc==i);m=uv[v].mean(0) if len(v) else (0,0)
