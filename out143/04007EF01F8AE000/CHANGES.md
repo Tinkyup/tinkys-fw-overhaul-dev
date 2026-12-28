@@ -16951,10 +16951,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Tests in the cloud: nomved_check.py; test_recruit_gate.py (432 cases) and test_link_voice.py (126 cases) with the new words added to the installed IPS in memory; stage_nomved.py on a mock stage of the live files. **Not tested in game.**
 - Installed 2026-12-28 as stage nomved-bt1ka2ic on riders-_e5_awqg: 359 files, 2,425 live files match manifest ce53c737, Mods IPS b66866c1. Set up run (138 s, launcher open), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: nomved-bt1ka2ic/before-update-95czn8_2.
 
-## Waiting lines on the world map, defeat and retreat voice of Nomved and Lind (2026-12-28, native 1.2; not installed yet)
+## Waiting lines on the world map for Nomved and Lind, defeat and retreat voice of Nomved (2026-12-28, native 1.2; not installed yet)
 
 - Owner: "Make sure every area a recruitable character should have is covered". Found by checking both with native12/unit_audit.py of the recruit audit.
 - `p1rec/waiting_lines.py`, stage `native12/stage_waiting.py <latest stage>`. GmapEvent 待機会話: a row for Nom (8 lines) and Lin (5 lines); their Gmap_Wait texts were there but no row named them. Chances and conditions are values of the game's own rows; what each condition means is read off the game's lines, not traced in code.
-- MID_DIE and MID_RETREAT of both are named in the voice index without a file, which also keeps the reaction from playing. They now have the unit's own reactions Despair (23) and Sorrow (14), EN and JP: 16 new files. The out143 tree in git has the table change only, not these 16 files (the source audio is only on the PC).
+- MID_DIE and MID_RETREAT of Nomved are named in the voice index without a file, which also keeps the reaction from playing. They now have his own reactions Despair (23) and Sorrow (14), EN and JP: 8 new files. Lind has the game's own recordings of both, which stay. The out143 tree in git has the table change only, not these 8 files.
 - Left as they are, like most added recruits: no growth list (growths are in Person), no MS限定_ scene flags or ending partner flag, not in the rewatch list of cutscenes, no join tip. Lind also has no birthday, height, birth year or seniors.
 - No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**

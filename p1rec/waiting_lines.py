@@ -1,12 +1,13 @@
-"""World map waiting lines and defeat / retreat voice of Nomved and Lind (owner, 2026-12-28: "Make sure every area a recruitable character
+"""World map waiting lines of Nomved and Lind, defeat / retreat voice of Nomved (owner, 2026-12-28: "Make sure every area a recruitable character
 should have is covered (combat, hub life, etc)"; found with native12/unit_audit.py of the recruit audit).
 usage: waiting_lines.py <romfs of the mod> <Sound folder of update 131072>. Changes GmapEvent.bin, adds sound files. Runs once per tree.
 
 - Both have their Gmap_Wait texts, but GmapEvent 待機会話 has no row that names them. One parent row per voice code, one child row per text. Child
   row: text +32, u8 chance +40, u8 priority chance +41, u16 condition +42. The game's own values: plain lines 20 / 0 / 0; hot place
   0 / 50 / 0x14; rough ground 0 / 50 / 2; enemies near 0 / 100 / 0x40 (meaning read off the game's lines with that value, not traced in code).
-- MID_DIE_<code>0_01 and MID_RETREAT_<code>0_01 are named in V_EN / V_JP.bin but have no file, and a named clip without a file is played instead of
-  the reaction (0x115a770, 131072): silent. They get the unit's own reactions Despair (23) and Sorrow (14), byte for byte, with lip-sync."""
+- MID_DIE_Nom0_01 and MID_RETREAT_Nom0_01 are named in V_EN / V_JP.bin but have no file, and a named clip without a file is played instead of
+  the reaction (0x115a770, 131072): silent. They get his own reactions Despair (23) and Sorrow (14), byte for byte,
+  with lip-sync. Lind has the game's own recordings of both; they stay."""
 import sys, struct
 from pathlib import Path
 from nomved_data import Table, IsFile
@@ -14,7 +15,7 @@ from nomved_voice import index
 PLAIN = (20, 0, 0); TEXT = 'MID_Gmap_Fix_%s_%s_%s_001'
 LINES = {'Nom': [('Normal', 'm0%d' % n, PLAIN) for n in range(1, 6)] + [('Condition01', 'm01', (0, 50, 0x14)), ('Condition05', 'm01', (0, 50, 2)), ('Condition08', 'm01', (0, 100, 0x40))],
          'Lin': [('Normal', 'm0%d' % n, PLAIN) for n in range(1, 6)]}
-CLIPS = {'DIE': 23, 'RETREAT': 14}
+CLIPS = {'DIE': 23, 'RETREAT': 14}; SILENT = ['Nom']
 
 def read(path):
     """[(code, [(text, chance, priority, condition)])], checked against the row numbers the format keeps"""
@@ -47,7 +48,7 @@ def write(romfs, game):
     waiting(romfs / 'GameData/GmapEvent.bin'); new = ['GameData/GmapEvent.bin']
     for lang in ('EN', 'JP'):
         names = index(romfs / ('Sound/V_%s.bin' % lang))
-        for code in LINES:
+        for code in SILENT:
             for kind, n in CLIPS.items():
                 path = names['V_%s_MID_%s_%s0_01' % (lang, kind, code)]; assert path.startswith('stream/') and not (game / path).exists() and not (romfs / 'Sound' / path).exists(), path
                 clip = 'V/%s/PTV/%s0/V_%s_PTV_%s0_%02d' % (lang, code, lang, code, n)

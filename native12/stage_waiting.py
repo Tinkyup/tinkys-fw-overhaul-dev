@@ -1,5 +1,5 @@
-"""Stage the world map waiting lines and the defeat / retreat voice of Nomved and Lind (2026-12-28; p1rec/waiting_lines.py) on a copy of
-the latest stage, like stage_nomved.py (new folder waiting-*). GmapEvent.bin changes and 16 sound files are new; no code changes.
+"""Stage the world map waiting lines of Nomved and Lind and the defeat / retreat voice of Nomved (2026-12-28; p1rec/waiting_lines.py) on a copy of
+the latest stage, like stage_nomved.py (new folder waiting-*). GmapEvent.bin changes and 8 sound files are new; no code changes.
 Then the tests, package.py, update.py; no Set up. argv: expected latest stage name."""
 import shutil,tempfile
 from stage_encelite import stage
@@ -15,7 +15,7 @@ def main(expect):
         for rel in ('GameData/GmapEvent.bin','Sound/V_EN.bin','Sound/V_JP.bin'):
             (t/rel).parent.mkdir(exist_ok=True);shutil.copy2(prior/'Mods/romfs'/rel,t/rel)
         put={'romfs/'+rel:(t/rel).read_bytes() for rel in waiting_lines.write(t,old/'romfs/Sound')}
-    assert len(put)==17
+    assert len(put)==9
     for rel in put:
         if rel.endswith('GmapEvent.bin'):assert ('Mods',rel) in have
         else:assert ('Mods',rel) not in have and not (prior/'Mods'/rel).exists() and not ancestor(rel).exists() and not (native/rel).exists(),rel
