@@ -68,7 +68,7 @@ These are added to the Boons of Salvation menu at the Obelisk.
 | **No Level Cap** | 10000 karma shards | Your units can level past 99, up to 255. |
 | **Elite Enemies** | 1000 karma shards | Stronger enemies for New Game+. See *New Game+*. |
 | **Clear Data Carry-Over** | Free | Characters join with their record from your clear data. See *New Game+*. |
-| **Recruit: \<name\>** | Free | One switch for each of 30 added recruits. OFF makes that unit Not Recruitable and removes the Dagsion spot this mod gave them. |
+| **Recruit: \<name\>** | Free | One switch for each of 32 added recruits, Lind and Nomved included. OFF makes that unit Not Recruitable and removes the Dagsion spot this mod gave them. |
 
 ---
 
@@ -211,7 +211,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 | Renown 10 | Hong Hua, Troy, Creek, Nathan, Tahonia, Anna, Klapka, Aswan, Long, Gilchris, Lechner, Shenlo, Churness, Chiara, Baozi, Dyan, Cleobulus, Myson |
 | Renown 10, after Eishet joins | Yanjin |
 | Renown 10 and Voice Log No. 006 | Orpheus |
-| Renown 11 | Cai, Dietrich, Leda, Talimun, Orchel, Anatolia, Centurio, Gladius (as Cruaidín; on Bertrand's route from chapter 12) |
+| Renown 11 | Cai, Dietrich, Leda, Talimun, Orchel, Anatolia, Centurio, Gladius (as Cruaidín; on Bertrand's route from chapter 12), Nomved (in the temple from the Grand Festival) |
 | Renown 12 | Theodora, Fortuna, Maria (Mahna), Mars, Smyrnos, Jurah, Kalla, Credna |
 | Renown 12 and support level 3 | Eishet |
 | Renown 12 and support level 5 | Eshmel |
@@ -240,6 +240,7 @@ Talk to them in Dagsion. They join at Lv 1, usually in a starting class; the god
 - **Orpheus:** Def/Res ×1.5 for himself and allies within 5 spaces, and he may act again after healing. After he acts, miasma within 2 spaces of him disappears.
 - **Cleobulus:** a mage who gives allies within 2 spaces Mag+5. **Myson** lowers the Hit of foes within 2 spaces and can halve damage.
 - **Gladius:** *Blows, Not Words* (Lv 20 and 35) gives Avo and Crit when the foe attacks first. He has bonds with Bertrand and Mars.
+- **Nomved:** a Bishop with a Healing Staff. *Stillness* gives Res+10% and Avo+15 at or above half HP, its Prestige version Def+10%, Res+20% and Avo+25 at any HP. *Rite of Mercy* (Lv 20 and 35) makes his healing magic also restore 10% / 20% of the ally's max HP. As Wiseman or The Avatar his healing magic gets Rng+1 and allies within 2 spaces get Res+8%. He has bonds with Ninae, Orchel, Diego, Loretta and Credna.
 - **Solel:** lances and white magic. He survives a lethal hit at 1 HP (if he had 2 or more), restores HP every turn, gives allies within 2 spaces Hit/Avo+10, and can learn to halve the foe's Hit. After he acts, miasma within 2 spaces of him disappears.
 - **Lyrah:** dark magic that can confuse foes.
   - *Dragon form:* once per map, a lethal hit leaves her at 1 HP, and she then becomes a dragon with full HP for 3 turns.

@@ -309,6 +309,10 @@ def main():
     mount_capes.add(composed,reserved,modules,extra,mainpath)
     import patrols
     patrols.add(composed,reserved,modules,extra,mainpath)
+    import recruit_gate
+    recruit_gate.add(composed,reserved,modules,result,extra,mainpath)
+    import link_voice
+    link_voice.add(composed,reserved,modules,result,extra,mainpath)
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'

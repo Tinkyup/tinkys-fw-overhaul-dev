@@ -16955,3 +16955,27 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - **Jurah, Smyrnos:** 1.2 ships their own Call/Response, but the substitution table at 0x1919DC4 still replaces them. **Aurora:** no Call_Senior. **Anna:** 8 recordings of 1.2 are not in V_EN.bin/V_JP.bin.
 - **GmapEvent 待機会話:** only Troy, Centurio and Tahonia have their MID_Gmap_Fix lines linked. The code that picks a line was not fully traced.
 - Not fixed yet. Variables, profile fields and support counts that are missing are listed by the script.
+
+## Nomved as a recruit; recruit switches of Lind and Nomved (2026-12-28, native 1.2; installed 2026-12-28)
+
+- Owner: "Add nomved as a recruitable unit / Renown 11 / Create recruit switch for Lind and nomved same as other ones and group then together / Make sure every area a recruitable character should have is covered (combat, hub life, etc)"; "Class unique skill should be set on wiseman and the avatar / Give personal ability , prestige version, and unique learned ability and + version"; "Should be percentage based not flat stat".
+- `p1rec/nomved_data.py` with `nomved_text.py` (backup `p1rec/bak_nomved/`; a tree that has the playable Nomved is left alone), check `nomved_check.py` (only the expected rows and texts differ). 99 files: Person, Profile, Growth, Skill, Reliance (91st support row, 5 pairs, 9 offers), Reward, Variable, Situation, Hub_000, Facility, FacilityScene, Ending and 205 texts each in USen and CNzh.
+- Offer: Renown 11, in the temple from the Grand Festival on. Bishop, Healing Staff. The game's own bases; growths are the game's +20 each (total 420; other recruits got +10, his 240 was far below them); caps 255.
+- Switches: Reward kinds 71 (Lind, 11章以降) and 72 (Nomved, 12章以降), next to each other after Gladius's. OFF removes the offer, the hub row and, with `native12/recruit_gate.py`, the random free-roam placement. Seen, not changed: Gladius's switch does not stop his random roaming.
+- Abilities (ours): class ability High Priest's Ward (Wiseman / The Avatar): healing magic Rng+1, allies within 2 spaces Res+8%. Stillness: Res+10%, Avo+15 at HP >= 50%. Prestige Stillness: Def+10%, Res+20%, Avo+25. Rite of Mercy / + (Lv 20 / 35): healing magic also restores 10% / 20% of the ally's max HP.
+  - The rates are those of 2026-12-22 (+4 = 10%, +8 = 20%). Both Stillness rows are timing 2 (0x902540 passes only those), so they count outside combat too. Avo stays a number like every combat stat.
+  - Heal %: effect 10 in a timing-2 row. 0x7ad3c0 adds effect 9 (flat) and 10 (rounded up % of max HP of its x1, the other unit of the action) of the healer's timing-2 rows; the caller at 0x15c7b0c passes no unit, so a number shown before a target is chosen leaves the % out. The same check is in 1.2 at 0x7adbb0.
+- Battle voice, `p1rec/nomved_voice.py`: the game registers all 53 battle cues V_AV_Nom0_* but has no audio for them (base, 131072, 1.2). Each cue gets one of his 40 hub reactions, EN and JP, byte for byte with its lip-sync, chosen by mood name and length, not by ear: 212 new files. New perch cue V_PTV_Nom0_Bird in sound data 126-150.
+- Assist lines, `native12/link_voice.py`: Lind and Nomved had no Call / Response cue, so they were silent in command battles. Both now use Strategy_Join and Thanks like the other added units (13 words).
+- **Changes the Mods IPS: run Set up after the install.** `relocate.py` calls both code modules. Stage: `native12/stage_nomved.py <latest stage>`, which also adds his row to Outfit Unlock's Costume_P2.bin and copies USen to EUen.
+- Saves: support bonds are saved by name (written at 0x8EBF60, read at 0x8EC180), so no save edits.
+- Tests in the cloud: nomved_check.py; test_recruit_gate.py (432 cases) and test_link_voice.py (126 cases) with the new words added to the installed IPS in memory; stage_nomved.py on a mock stage of the live files. **Not tested in game.**
+- Installed 2026-12-28 as stage nomved-bt1ka2ic on riders-_e5_awqg: 359 files, 2,425 live files match manifest ce53c737, Mods IPS b66866c1. Set up run (138 s, launcher open), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: nomved-bt1ka2ic/before-update-95czn8_2.
+
+## Waiting lines on the world map for Nomved and Lind, defeat and retreat voice of Nomved (2026-12-28, native 1.2; not installed yet)
+
+- Owner: "Make sure every area a recruitable character should have is covered". Found by checking both with native12/unit_audit.py of the recruit audit.
+- `p1rec/waiting_lines.py`, stage `native12/stage_waiting.py <latest stage>`. GmapEvent 待機会話: a row for Nom (8 lines) and Lin (5 lines); their Gmap_Wait texts were there but no row named them. Chances and conditions are values of the game's own rows; what each condition means is read off the game's lines, not traced in code.
+- MID_DIE and MID_RETREAT of Nomved are named in the voice index without a file, which also keeps the reaction from playing. They now have his own reactions Despair (23) and Sorrow (14), EN and JP: 8 new files. Lind has the game's own recordings of both, which stay. The out143 tree in git has the table change only, not these 8 files.
+- Left as they are, like most added recruits: no growth list (growths are in Person), no MS限定_ scene flags or ending partner flag, not in the rewatch list of cutscenes, no join tip. Lind also has no birthday, height, birth year or seniors.
+- No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**
