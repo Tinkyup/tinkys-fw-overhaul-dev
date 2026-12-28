@@ -13,5 +13,5 @@ def build(g):
     # his own coat, whole, only shorter below the waist band, with the gold border of its hem
     v=np.flatnonzero((a.pc()==0)&(q['P0'][:,1]>.80)&(np.abs(q['P0'][:,0])<.36));nm=np.array([str(b) for b in q['bone']]);leg=np.array(['Leg' in b for b in nm]);W={b:np.where(q['I'][v]==j,q['W'][v],0).sum(1) for j,b in enumerate(nm) if not leg[j] and (q['I'][v]==j).any()}
     W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][v]*leg[q['I'][v]]).sum(1);g.e.weigh(D,v,{b:x for b,x in W.items() if np.max(x)>1e-4})   # the coat's waist goes with the hip: with the thigh's share it folded into itself over the raised leg
-    a.mine(white,([0],dict(y0=1.0,low=.46,band=.10,relief=.35,mid=.11,lining=False,where=np.abs(g.e.sh[D]['P0'][:,0])<.42)),H=.66,front=.11,back=.27,flare=.22)
+    a.mine(white,([0],dict(y0=1.03,low=.46,band=.09,relief=.35,mid=.11,lining=False,where=np.abs(g.e.sh[D]['P0'][:,0])<.42)),H=.59,front=.16,back=.34,flare=.22)
     a.drop([27,45,85,88,30,33,34,38,41,46,47,49]);a.charm([3,86,68,69],group=True,bone={'Jnt_C_Hip':1.})   # the pendant hangs from the belt as one thing; its long tassels stood out stiffly over the thighs

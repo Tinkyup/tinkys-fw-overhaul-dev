@@ -296,6 +296,8 @@ def turned(P0,P1,N,F):
 def _low(f,ang):
     """low as a function of the direction: f(degrees from the front), or f(degrees, side) with side 1 on the left for a hem cut slanting"""
     a=(np.asarray(ang,float)+180)%360-180;return f(np.abs(a)) if f.__code__.co_argcount==1 else f(np.abs(a),np.sign(a))
+def _arch(low,H):
+    return lambda a:low+H(np.abs(a))-H(np.array(90.))
 def wear(g):
     """the outfit's own skirt goes on in one piece from the waist (owner, 2026-12-28: "Compare to their normal version???"): below the waist its cloth lies on the new skirt that was made and draped for the saddle, height by height
     and direction by direction, with its own pleats, seams, border and fringe; then that skirt goes. Atelier.own names the pieces. Its mesh is divided finely first (finer): the cloth becomes parts of the riding version with the outfit's own picture (home, old), the coarse faces go"""
@@ -306,6 +308,7 @@ def wear(g):
     for num,(sh,v,name,y0,low0,band,mid,H,out,relief,wide,sew,fold) in enumerate(G_):
         p=next(p for p in g.parts if p.name==name);L=p.L[0];row,F=outer(L);Q=np.asarray(L['P'],float)[row];n=normals(Q,F);W={b:np.broadcast_to(np.asarray(w,float),(len(L['P']),))[row] for b,w in L['W'].items()};q=g.e.sh[sh]
         if not len(v):print('  NOTHING to lay on',name);continue
+        if fold and isinstance(low0,(int,float)):low0=_arch(low0,H)   # the hem rises over horn and back of the saddle: more is turned up there, or the cloth was squeezed into what is left (Zenzele's front came out crumpled)
         # where each point of the guide was: direction and share of the way from the waist to its hem, as it was drawn
         A0=p.angle[row];T0=p.share[row];wrap=np.r_[np.arange(len(A0)),np.flatnonzero(A0<-120),np.flatnonzero(A0>120)];off=np.r_[np.zeros(len(A0)),np.full((A0<-120).sum(),360.),np.full((A0>120).sum(),-360.)];U=np.c_[(A0[wrap]+off)/60.,T0[wrap]];one=np.unique(U.round(4),axis=0,return_index=True)[1];wrap,U=wrap[one],U[one]
         names_=list(W);M_=np.stack([W[b] for b in names_],1);tab=LinearNDInterpolator(U,np.c_[Q,n,M_][wrap]);near=cKDTree(U);k=lambda a:nd.gaussian_filter(a,(2.,2.5),mode=('nearest','wrap'))

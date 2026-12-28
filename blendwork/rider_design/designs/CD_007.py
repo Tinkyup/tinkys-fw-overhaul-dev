@@ -9,7 +9,7 @@ def build(g):
             s=np.linspace(0,1,24);l=np.c_[x+34*s+5*np.sin(s*5),1.02-.245*s];m=c.line(l,4.5);c.put(m,vine,up=.8,ao=.3,aomm=3);c.ink(m,.8,(28,60,60))
     a.shorts(white,least=.007,most=.013,decos=[a.ring(.786,5,vine)])
     b=a.boots(leaf,.45,[a.zig(6,.44,.40,4,pale),a.seam(180,y0=.44,y1=.2,ink=(16,40,44))],foot='Flow',strap=False,cuff=(pale,.030,[a.ring(.447,2.5,vine),a.ring(.427,2.5,vine)]))
-    a.mine(white,([0],dict(sh=K,y0=.98,relief=.4)),([5],dict(y0=.98,low=.55,out=.006,lining=False)),([1,2,3,4,6,8,9,10],dict(sh=K,y0=.98,low=.01,out=.008,lining=False)),([8],dict(y0=.98,low=.45,out=.014,wide=.20,lining=False)))
+    a.mine(white,([0],dict(sh=K,y0=.98,relief=.4,low=.67,fold=True)),([5],dict(y0=.98,low=.55,out=.006,lining=False)),([1,2,3,4,6,8,9,10],dict(sh=K,y0=.98,low=.67,fold=True,out=.008,lining=False)),([8],dict(y0=.98,low=.45,out=.014,wide=.20,lining=False)))
     a.follow([103,105,107,110,111,109],(K,0),size=.8)
     q=g.e.sh[D];pc=a.pc()
     for i in(6,7,9,10):   # the gold lies on the boots

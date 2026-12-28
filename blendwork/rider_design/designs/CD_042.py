@@ -5,7 +5,7 @@ def build(g):
     gr=g.fabric(760,1330,1000,1420,size=80);dk=g.fabric(600,1880,740,1980,size=80);gold=g.fabric(200,770,240,1000,size=50);tre=g.cut(1860,585,2022,736,only=((222,190,150),90),soft=30);teal=g.fabric(1870,480,1960,570,size=60)
     p=a.pants('regular',gr,hem=.44,decos=[a.zig(9,.70,.535,2.8,gold),a.ring(.520,3,gold),a.seam(270)],under=[9,10,14,15])
     a.mine(dk,([4],dict(y0=.97)),([2],dict(y0=.97,low=.66,out=.012)),([37,38,56,67],dict(y0=.97,low=.66,out=.018,lining=False)),([17],dict(y0=.97,wide=.20,low=.62,out=.020,lining=False)),([28],dict(y0=.97,wide=.20,low=.66,out=.020,lining=False)),H=.66,front=.11,back=.27)
-    a.rigid([23]);a.above([21],over=[16],gap=.004)
+    a.asis([21]);a.rigid([23]);a.above([21],over=[16],gap=.004)
     P0=g.e.sh[D]['P0'];pc=a.pc()
     for i in range(34,95):   # the beads over the back lie on the skin, each whole
         k=pc==i
