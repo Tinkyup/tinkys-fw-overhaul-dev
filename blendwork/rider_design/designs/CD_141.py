@@ -11,7 +11,7 @@ def build(g):
     a.tube('rope',rope,.428,.408,[a.wraps((92,66,40),2,.427,.409)],out=.0145)
     g.bare(.20,.42);a.knee('disc',rope.dyed(k=.8),w=.042,y0=.545,y1=.46,lines=[(0,2.,rope.dyed(k=.6))],stamps=[(ro,.503,.078,rope.mu)])
     H=.80;q=g.e.sh[D];col=pictures(g.m)['BC'];n=len(col);uv=q['uv']%1;C=col[np.clip((uv[:,1]*n).astype(int),0,n-1),np.clip((uv[:,0]*col.shape[1]).astype(int),0,col.shape[1]-1),:3].astype(int)
-    g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.18)&(np.abs(P[:,0])<.26)&(uv[:,0]>.12)&(uv[:,0]<.42)&(uv[:,1]<.13)))   # what was left of the old cream skirt under the tunic's arch
+    g.late.append(lambda:g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.18)&(np.abs(P[:,0])<.26)&(uv[:,0]>.06)&(uv[:,0]<.42)&(uv[:,1]<.13))))   # what was left of the old cream skirt under the tunic's arch
     def seam(c):
         c.groove(c.line([(-10,H+.030),(195,H+.030)],1.4),.9,(120,112,128))
         for x in np.arange(-2,190,7.):m=c.poly([(x-.5,H-.01),(x+.5,H-.01),(x,H+.022)]);c.shade(m*.9);c.groove(c.line([(x,H-.01),(x,H+.022)],1.3),1.,(110,102,118))

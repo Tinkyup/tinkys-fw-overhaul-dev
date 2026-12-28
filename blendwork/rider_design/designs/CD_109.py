@@ -11,9 +11,14 @@ def build(g):
         for x in np.arange(-10,192,2.4):c.groove(c.line([(x,H+.032),(x,H-.02)],1.1),.7,ink)
     def side(c):
         for x in(62,120):m=c.line([(x,1.2),(x,H+.034)],14);c.put(m,nv,up=.8);c.ink(m,1.,ink)
+    def flaps(c):   # the three gold-lined tabs of the long robe's front, on each side
+        for x,lo in((13,.850),(31,.835),(49,.815)):
+            m=c.poly([(x-7,1.12),(x+7,1.12),(x+7,lo),(x-7,lo)]);c.put(m,nv,up=1.);c.ink(m,1.1,ink)
+            for z in(-4.2,0,4.2):l=c.line([(x+z,1.10),(x+z,lo+.020)],2.6);c.put(l,gold,up=.6);c.ink(l,.8,dark(gold))
+            c.groove(c.line([(x-7,lo+.010),(x+7,lo+.010)],1.2),.7,ink)
     fl=g.cut(1016,1274,1068,1520,key=(188,188,188),tol=22,soft=10)
-    a.skirt(sl,H,front=.055,back=.125,top=1.06,flare=.17,lift=.012,on=[],over=[0,16],decos=[side,rib])
-    for c,lo in((0,.850),(21,.835),(42,.815),(136,.80),(153,.85)):
+    a.skirt(sl,H,front=.055,back=.125,top=1.06,flare=.17,lift=.012,on=[],over=[0,16],decos=[side,rib,flaps])
+    for c,lo in((136,.80),(153,.85)):
         a.tab(nv,fl,c,lo,w=7.6,top=1.0,point=-.014,lift=.024 if c>90 else .036,flare=.17,name='flap %d'%c,on=[],over=[0,16])
     q=g.e.sh[D];P=q['P0'];pc=a.pc();v=np.flatnonzero((np.isin(pc,[0,16,39])&(P[:,1]<1.03)&(P[:,2]>.0)));k=.38*np.clip((1.03-P[v,1])/.06,0,1)*np.clip(P[v,2]/.12,0,1)   # belt and front point sink a good part of the way onto the lap: on the hip alone they stood off it like a shelf
     X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1

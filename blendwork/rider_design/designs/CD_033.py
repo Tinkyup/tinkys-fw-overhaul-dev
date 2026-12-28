@@ -16,3 +16,4 @@ def build(g):
         v=np.flatnonzero(a.pc()==i)
         if len(v):a.drape(D,v)
     a.under_plate(S,[55,59,60,61,62],gap=.006)   # the skirt came through between two tabs on a flying mount
+    a.charm([67,68,69,70,71,73,74,75,77,79])   # each shell of the belt keeps its shape

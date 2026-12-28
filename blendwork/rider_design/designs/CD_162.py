@@ -24,4 +24,4 @@ def build(g):
     a.skirt(wh,H,top=1.10,front=.055,back=.125,flare=.17,lift=.007,on=[],over=[17,27],decos=[petals,arches(12,H+.105,H+.125,4.3,H-.02),rim])
     g.bare(.80,1.085)
     a.recut(D,[4],.83,b=.03,name='panel')
-    a.rigid([13],move=(-.022,.045,0),size=.86);a.rigid([14],move=(.022,.045,0),size=.86)   # the hip plates are metal: they keep their shape
+    a.rigid([13],move=(-.026,.060,0),size=.70);a.rigid([14],move=(.026,.060,0),size=.70)   # the hip plates are metal: they keep their shape

@@ -13,4 +13,4 @@ def build(g):
         v=np.flatnonzero(pc==i);m=uv[v].mean(0) if len(v) else (0,0)
         if len(v) and 1390<m[0]<1600 and 1060<m[1]<1770 and np.abs(P[v,0]).mean()>.3:h=g.e.X['Jnt_%s_Hand'%('L' if P[v,0].mean()>0 else 'R')];o=P[v][np.linalg.norm(P[v]-h,axis=1).argmin()];q['P'][v]=o+(P[v]-o)*.5;q['done'][v]=True;print('RIBBON',i,len(v))
     a.trim([11],.90)   # its long end stood out behind like a board
-    a.asis([3,11,13,42,*range(47,52)],out=.008,parts=S,gap=.004);a.under_plate(T,[13],gap=.004);a.trim([11],.90)   # sash, ribbon and garland in the game's own shape
+    a.asis([3,11,13,*range(47,52)],out=.008,parts=S,gap=.004);a.under_plate(T,[13],gap=.004)   # sash, ribbon and garland in the game's own shape

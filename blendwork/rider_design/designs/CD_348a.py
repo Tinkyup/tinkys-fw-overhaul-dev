@@ -18,3 +18,4 @@ def build(g):
             m=c.poly([(x0-3,.858),(x0+3,.858),(x0+3,.836),(x0-3,.836)]);c.put(m,wh,up=1.);c.ink(m,1.,(70,60,60));m=c.dots([(x0,.847)],3.2);c.ink(m,1.,(70,60,60));m=c.poly([(x0-6,.822),(x0+6,.822),(x0+6,.79),(x0-6,.79)]);c.put(m,wh,up=.8);c.ink(m,1.,(70,60,60))
         return d
     for x0 in(0,27):a.tab(lea,None,x0,.812,w=5.2,top=1.10,point=0.,lift=.036,flare=.17,name='tag %d'%x0,on=[],decos=[tag(x0)])   # the three studded tags, short and whole
+    g.bare(.80,1.05)
