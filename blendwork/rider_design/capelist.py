@@ -138,6 +138,7 @@ newskirt('024','091')
 newskirt('033y','037')
 newskirt('050y')
 RECUT['CD_017y'].update(b=.48,zoom=.60,mid=.15,H=.92,skip=(('Acc',11),))
+RECUT.pop('CD_036y');CAPES['CD_036y']=[dict(chains='[LRC]_CD__Mt_',H=.82,T=1.25,plain=.8)]   # one cloth with points all round that hangs over the arms too: taken up as a whole, its golden points stay as they are
 RECUT['CD_348a'].update(b=.31,zoom=.66,H=.90)
 newskirt('145','002x','010x','043','047','135')
 newskirt('131','042y','113')

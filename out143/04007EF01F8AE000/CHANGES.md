@@ -16887,3 +16887,15 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - CD_x04, x06 and x07 were not touched. **To do:** their rider versions (CD_u04, u06, u07) are still made from the older files of these outfits.
 - Backup: riders-4_l9pepa/before-update-figdggsu, all 206 changed or removed files. The one of evasion-q7ddc7_c is in the Recycle Bin.
 - **Not tested in game. Not released:** v2.1.0 still has the first rider outfits.
+
+## Rider outfits: all reworked after the owner's game photos of 2026-12-27, added units, three more early looks (2026-12-28, packed, not installed)
+
+- Owner's points: Yang Jie (CD_087) blue specks on the trousers and broken skirt; capes that looked crumpled (Solel, Mars and others); tights that looked deformed at the thigh; Credna; the units this mod adds; Lyrah (CD_102, CD_012); Yanjin (CD_109); Dyan's two ties at the top.
+- 112 outfits now have a designed rider version (`DESIGNED` in native12/rider_outfits.py; 82 were installed before). New for units: Long, Castor (CD_348a), Klapka, Churness, Centurio, Anna, Chiara, Fortuna, Cai, Ultand, Goliath, Seteth, Ludia, Io, Theodora, Gilchris, Lechner. Women's legs are bare under skirts with riding shorts; tights stay where they belong to the outfit.
+- Capes are cut anew and hemmed with their own border (`RECUT` in blendwork/rider_design/capelist.py) and keep the game's own cloth settings: mount_capes_table.py no longer names the designed copies. **This changes the Mods IPS: run Set up after the install.**
+- Early looks of Cai (CD_017), Goliath (CD_029) and Io (CD_088): hem behind ends above the raised back of the saddle; Goliath gets leather shoes and his apron lies over the pommel. Ludia (CD_036y): until now only a ribbon of the cape was cut, not the cape; now the whole cape ends higher, the dagger is a size smaller.
+- Legs: every leg joint where it was, no leg thinner than the unit's own body type (all measured).
+- Contact, 21 mounts, idle, gallop and attack; the bow and tome attacks of CD_282, 285, 292 with their own clips. **Not measured:** gallop and attack on CD_277, 281, 287 and the attack on CD_284, whose clips are not in the cloud.
+- Tests in the cloud: test_rider_outfits.py (all unit and class cases, 121 models; some .matb and CD_035's files are missing there), test_mount_capes.py with the new code beside the stage's IPS (2,296 pairs as the table says, 1,342 others untouched).
+- `LOOKS` for Castor: his armour comes only with FWSW and FWT3. `HIDE` knows '!重装移動', so that the rows "(-A)" of Goliath and Centurio are covered.
+- Looked at on renders only. Not tested in game. To do: Orpheus (CD_162), Maria Part 3 (CD_105), CD_u04, u06, u07 from the newer files. Backup: git (deltas before this commit).

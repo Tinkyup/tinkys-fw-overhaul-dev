@@ -37,15 +37,15 @@ UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'00
     'ボルボア':'142','リンド':'164','ツルス':'309b',
     # units this mod adds (owner, 2026-12-27: "Design for all added units too like maria Orpheus long etc")
     'ロン':'144','カストール':'348a','クラプカ':'138','チルネシュ':'124','セントリオン':'112','アンナ':'163','チェイエン':'125','フォトナ':'008',
-    'カイ':'017y','ウルタンド':'027y','ゴライアス':'029y','セテス':'040','ルルディヤー':'036y','イオ':'088y',
+    'カイ':'017 017y','ウルタンド':'027y','ゴライアス':'029 029y','セテス':'040','ルルディヤー':'036y','イオ':'088 088y',
     # their capes only: shorter
     'セオドラ':'022x 022y','ギルキルス':'115','レヒネル':'143'}
 RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
 assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # These have a riding bottom designed for them (blendwork/rider_design/designs: the outfit's own upper half over trousers and boots in its own cloth and metal; owner, 2026-12-27) or a riding cape (capelist.py). Both were made to fit
 # every mount, so one model does for all mounted classes
-DESIGNED=('002 002x 003 004 005 005x 006 007 008 010 010x 012 017y 018 018y 019y 020 020y 022x 022y 023y 024 024y 025 025y 026y 027y 028 028y 029y 030 031 031y 032 033 033y 034 '
-    '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088y 089 090y 091 091y 093 094 095 097y 100 101 102 '
+DESIGNED=('002 002x 003 004 005 005x 006 007 008 010 010x 012 017 017y 018 018y 019y 020 020y 022x 022y 023y 024 024y 025 025y 026y 027y 028 028y 029 029y 030 031 031y 032 033 033y 034 '
+    '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088 088y 089 090y 091 091y 093 094 095 097y 100 101 102 '
     '103 104 106 106x 107 108 109 112 113 113w 114 115 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 163 164 309b 348a x04 x06 x07').split()
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
@@ -74,14 +74,14 @@ WHOLE={whole(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in THIRD}
 SEAT={copy('CD_'+b):whole(copy('CD_'+b)) for b in THIRD};assert len(WHOLE)==len(THIRD) and SEAT.keys()<=SLIT and not WHOLE.keys()&{*RIDERS,*NEAR}
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
-# Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows
-LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
+# Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows. Castor: the armour is the look that FWSW picks in Part 3; the clothes CD_110 are short enough to ride in
+LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']],'CD_348a':[['FWSW','FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
 MAP='BMAP';DUEL='施設戦闘'
 def foot(row):
     """a row of a dismounted class only counts in a map battle; None: it can never count there"""
     if not any(t.startswith('JID_') and t.endswith('下馬') for t in row) or MAP in row:return row
     return None if DUEL in row else row+[MAP]
-LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣'}
+LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣','!重装移動'}
 COPY=re.compile(r'CD_(\d{3}[qrstu]|[zwvulmnopqr]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
 DELTAS=root/'blendwork/rider_outfits/deltas'
@@ -110,9 +110,9 @@ def rows(T):
         assert own,(src,aid)
         # the looks in which this outfit is worn: every other look of the unit is kept out
         def worn(look):return plain(body(game,{aid,'デフォルト衣装',MOUNTED[0],*look}))==src
-        looks=[l for l in ((),('FWT3',),('FWALT',),('FWT3','FWALT')) if worn(l)];assert looks,src
+        looks=[l for l in ((),('FWT3',),('FWALT',),('FWT3','FWALT')) if worn(l)];assert looks or src in LOOKS,src
         need=[('' if all(t in l for l in looks) else '!')+t for t in ('FWT3','FWALT') if all(t in l for l in looks) or not any(t in l for l in looks)]
-        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend(foot([aid,'デフォルト衣装',j,*l,*NOT[src],*FOOT]) for j in J)
+        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend(foot([aid,'デフォルト衣装',j,*l,*NOT.get(src,()),*FOOT]) for j in J)
         for c,m in game:
             if plain(m)!=src or src in LOOKS:continue
             for a in c:
