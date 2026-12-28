@@ -1,8 +1,9 @@
 """CD_106x: trousers fading from black to steel blue with the dark feathers of his coat's hem, a chain of its iron scales down the side, his own plated boots; the coat goes on below the waist as a short skirt fading to steel, with
 a belt of his iron at the waist, the blue tabard, its iron lance and the two chains of scales"""
 from atelier import *
+import re
 def build(g):
-    a=A(g);g.late=[];D=g.shape;q=g.e.sh[D];P=q['P0'];pc=a.pc();low=[i for i in range(3,pc.max()+1) if (pc==i).any() and P[pc==i][:,1].min()>.44 and P[pc==i][:,1].max()<1.05 and np.abs(P[pc==i][:,0]).max()<.40];a.ready({D:[0,1,2]+low});a.drop(low);g.e.cover(D,np.flatnonzero(np.isin(pc,[0,1,2])&(P[:,1]<1.0)))
+    a=A(g);g.late=[];D=g.shape;q=g.e.sh[D];P=q['P0'];pc=a.pc();low=[i for i in range(3,pc.max()+1) if (pc==i).any() and P[pc==i][:,1].min()>.44 and P[pc==i][:,1].max()<1.05 and np.abs(P[pc==i][:,0]).max()<.40];a.ready({D:[0,1,2]+low});a.drop(low);g.e.cover(D,np.flatnonzero(np.isin(pc,[0,1,2])&(P[:,1]<np.where(P[:,2]<0,1.022,1.0))))
     X=q['P'];v=np.flatnonzero(np.isin(pc,[0,1,2])&(q['drop']!=9)&(X[:,1]<1.34)&(np.abs(X[:,0])<.32));t=np.clip((1.34-X[v,1])/.27,0,1);t=t*t*(3-2*t);e=np.hypot(X[v,0]/.172,X[v,2]/.142);k=1-t*.9*np.clip(1-1/np.maximum(e,1e-6),0,1);X[v,0]*=k;X[v,2]*=k;q['done'][v]=True   # the coat is gathered under a belt of his iron
     bk=g.fabric(1330,80,1540,200,size=110);st=g.fabric(1300,1160,1480,1240,size=80);iron=g.fabric(560,1300,760,1380,size=60);blue=g.fabric(330,560,440,1000,size=110).dyed(k=.72);H=.785
     def feathers(c):
@@ -29,3 +30,4 @@ def build(g):
         for x in range(0,181,20):l=[(x-6.5,1.026),(x,1.044),(x+6.5,1.026),(x,1.008)];m=c.poly(l);c.put(m,iron.dyed(k=1.1),up=1.8,ao=.6,aomm=4);c.ink(c.line(l,1.2,True),1.,dark(iron))
     b=a.skirt(bk,lambda x:.998+0*x,on=[(D,0),(D,1),(D,2)],top=1.054,flare=0.,lift=.012,name='belt',decos=[belt])
     a.waist([p for p in g.parts if p.name.startswith(('skirt','belt'))],y0=.98,y1=1.05)
+    sp=next(b for b in g.e.pal if re.fullmatch('Jnt_C_Spine1?',b));v=np.flatnonzero(np.isin(pc,[0,1,2])&(q['drop']!=9)&(P[:,1]<1.16)&(np.abs(P[:,0])<.30));t=1-.85*np.clip((X[v,1]-.98)/.07,0,1);u=pc[v]==0;X[v,2]-=np.where(u&(X[v,2]>.03),.010*np.clip((1.16-X[v,1])/.05,0,1),0);g.hang(D,v,{'Jnt_C_Hip':t,sp:1-t});q['done'][v]=True   # held by the belt: his cloth joints blew the front out over it

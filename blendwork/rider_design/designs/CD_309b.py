@@ -9,7 +9,7 @@ def build(g):
     def tier(c):
         z=lambda o:[(-20,H+.085+o),(0,H+.085+o),(45,H+.085+o),(90,H+.045+o),(135,H+.085+o),(180,H+.085+o),(200,H+.085+o)]
         m=c.line(z(0),5);c.put(m,gr,up=.7);c.ink(m,1.,ink);c.groove(c.line(z(.012),1.2),.7,ink);c.groove(c.line([(-20,H+.010),(200,H+.010)],1.1),.7,ink)
-    a.skirt(wh,H,top=1.125,front=.05,back=.13,flare=.17,lift=.003,on=[],over=lie,pleats=14,depth=.004,decos=[a.pleats(14,1.0,H+.02,(186,186,206)),tier])
+    a.skirt(wh,H,top=1.150,front=.05,back=.13,flare=.17,lift=.003,on=[],over=lie,pleats=14,depth=.004,decos=[a.pleats(14,1.0,H+.02,(186,186,206)),tier])
     def panel(x0,lo,p=.045,w=16.):
         def d(c):
             y=lambda x:lo+p*abs(x-x0)/w
@@ -18,4 +18,8 @@ def build(g):
             for s_ in(-1,1):m=c.line([(x0+s_*(w-.8),1.2),(x0+s_*(w-.8),lo+p-.01)],9);c.put(m,gr,up=.8);c.ink(m,1.,ink)
             m=c.line([(x0-w,lo+p+.003),(x0,lo+.003),(x0+w,lo+p+.003)],4);c.put(m,gr,up=.8);c.ink(m,.9,ink)
         return d
-    k=dict(w=16.,top=1.125,point=.045,lift=.012,flare=.18,on=[],over=lie);a.tab(wh,None,0,.775,decos=[panel(0,.775)],**k);a.tab(wh,None,180,.855,decos=[panel(180,.855)],**{**k,'lift':.015})
+    k=dict(w=16.,top=1.150,point=.045,lift=.012,flare=.18,on=[],over=lie);a.tab(wh,None,0,.775,decos=[panel(0,.775)],**k);a.tab(wh,None,180,.855,decos=[panel(180,.855)],**{**k,'lift':.015})
+    a.waist([p for p in g.parts if p.name.startswith('skirt')],y0=1.03,y1=1.10)
+    q=g.e.sh[D];X=q['P']
+    for i in(7,8):   # her boots are wider at the top
+        v=np.flatnonzero((pc==i)&(P[:,1]>.30));c=X[v[P[v,1]>.40]].mean(0);t=1+.09*np.clip((P[v,1]-.30)/.12,0,1);X[v,0]=c[0]+(X[v,0]-c[0])*t;X[v,2]=c[2]+(X[v,2]-c[2])*t;q['done'][v]=True

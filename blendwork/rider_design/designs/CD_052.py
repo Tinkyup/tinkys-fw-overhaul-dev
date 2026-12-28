@@ -9,5 +9,5 @@ def build(g):
         a.emblem(sc,0,.962,.078,r=.18)(c)
     kn=[21,22,23,26,27,28,32,33,34,50,51,52]
     a.skirt(cr,H,top=1.12,front=.05,back=.125,on=[(D,4)],flare=.12,lift=.004,over=[5,6],decos=[border])
-    P=g.e.sh[D]['P0'];pc=a.pc();lo=[i for i in kn if P[pc==i,1].max()<.82];a.drop(lo);a.above([i for i in kn if i not in lo],gap=.004)
+    P=g.e.sh[D]['P0'];pc=a.pc();lo=[i for i in kn if P[pc==i,1].max()<.82];a.drop(lo);a.above([i for i in kn if i not in lo],gap=.010)
     q=g.e.sh[D];P=q['P0'];X=q['P'];pc=a.pc();v=np.flatnonzero(np.isin(pc,[12,13,37,38,49,55]));X[v,2]-=.020*np.clip((1.08-P[v,1])/.06,0,1);q['done'][v]=True

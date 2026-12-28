@@ -13,3 +13,6 @@ def build(g):
         return d
     dec=[a.grad(pink,H+.17,H+.075),a.frieze(fr,H+.060,H+.016,r=.21)];k=dict(top=1.035,on=[],over=[6]+lie,front=.05,back=.125,flare=.17,lift=.004,ppm=1200)
     a.skirt(blue,H,side=(-1,),decos=dec+[edge()],**k);a.skirt(blue,H,side=(1,),span=(0,16),name='skirt front',decos=dec+[edge(16)],**k);a.skirt(blue,H,side=(1,),span=(42,180),name='skirt back',decos=dec+[edge(42)],**k)
+    for i in lie:   # the beads lie on the skirt and go with it: on their old joints they stood in the air
+        v=np.flatnonzero(pc==i)
+        if np.ptp(P[v],axis=0).max()<.06:a.drape(D,v,mid=g.e.sh[D]['P'][v].mean(0))

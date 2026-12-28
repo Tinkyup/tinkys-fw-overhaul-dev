@@ -13,3 +13,6 @@ def build(g):
     def slant(c):   # the green tendrils of the long skirt, slanting
         for x in range(-20,200,24):s_=np.linspace(0,1,24);m=c.line(np.c_[x+20*s_+3*np.sin(s_*5),1.10-(1.10-H-.03)*s_],4.);c.put(m,vine,up=.8,ao=.3,aomm=3);c.ink(m,.8,(28,60,60))
     a.skirt(white,H,front=.05,back=.125,top=1.06,on=[],over=[2],flare=.15,lift=.004,pleats=12,depth=.004,decos=[slant,a.ring(H+.032,5,vine),a.ring(H+.005,5,vine),*[a.emblem(heart,x,H+.036,.046,r=.21,up=1.4) for x in(15,45,75,105,135,165)]])
+    q=g.e.sh[D];pc=a.pc()
+    for i in(6,7,9,10):   # the gold lies on the boots
+        v=np.flatnonzero(pc==i);Q=q['P'];Y=q['P0'][v,1];s_=np.sign(q['P0'][v,0].mean());cx,cz=s_*np.interp(Y,[.09,.35],[.092,.097]),np.interp(Y,[.09,.35],[-.018,-.032]);x,z=Q[v,0]-cx,Q[v,2]-cz;t=1+.009/np.maximum(np.hypot(x,z),.02);Q[v,0]=cx+x*t;Q[v,2]=cz+z*t;q['done'][v]=True

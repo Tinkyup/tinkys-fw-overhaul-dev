@@ -1,7 +1,7 @@
 """CD_042y: long black trousers with the gold zigzag of his skirt rising from the ankle, over his gold anklets; the black skirt short, with the green teeth and gold zigzag along its hem, and over it the green panel before and behind with the gold eye at its end; belt and pendants are his own"""
 from atelier import *
 def build(g):
-    a=A(g);g.late=[];D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();a.drop([2,5,17,22,23,75,91,92,93,94,95,97,98,100,101,102,103,105,106,137,165,194])
+    a=A(g);g.late=[];D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();a.drop([2,5,17,22,23,75,91,92,93,94,95,97,98,100,101,102,103,105,106,137,165,194,139,166,181])
     bl=g.fabric(530,1700,640,1780,size=70);gold=g.fabric(490,1200,920,1245,size=40);gr=g.fabric(200,120,500,420,size=120);eye=g.cut(204,1190,434,1532);H=.775
     p=a.pants('regular',bl,hem=.32,decos=[a.teeth(8,.74,.57,.20,gr),a.zig(8,.74,.57,2.8,gold),a.ring(.345,4,gold),a.seam(270)])
     lie=[6,25,30,46,47,48]
