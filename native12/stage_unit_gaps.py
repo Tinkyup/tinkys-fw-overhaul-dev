@@ -18,7 +18,7 @@ def main(expect):
             if p.suffix in ('.opus','.lips'):q.touch()
             else:shutil.copy2(p,q)
         put={}
-        for rel in unit_gaps.build(top,native/'romfs',[old/'romfs',base/'romfs']):
+        for rel in unit_gaps.build(top,native/'romfs',[prior/'Mods/romfs',old/'romfs',base/'romfs']):
             q=prior/'Mods/romfs'/rel;b=(top/rel).read_bytes();assert b,rel
             if q.is_file() and q.read_bytes()==b:continue
             if not q.is_file() and rel.startswith(('GameData/','Msg/')):
