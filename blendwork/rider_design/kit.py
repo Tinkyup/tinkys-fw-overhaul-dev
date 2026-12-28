@@ -456,7 +456,7 @@ class Garment:
             if 'Body' in n:f=f[(s.e.on(n,'Arm|Hand|Finger|Wrist|Elbow|Thumb')[f]<.1).all(1)]
             else:f=f[np.isin(s.e.pieces(n)[f[:,0]],[i for x,i in on if s.e.named(x)[0]==n])&(q['drop'][f]!=9).all(1)]
             if len(f):Q.append(np.einsum('ij,fjk->fik',u,q['P'][f]).reshape(-1,3))
-        d=0 if s.sex=='F' else .086;a=np.interp(y-d,[.95,1.06,1.12],[.158,.122,.118])[:,None];b=np.interp(y-d,[.95,1.06,1.12],[.118,.094,.092])[:,None];r_=np.radians(t);G=1/np.sqrt((np.sin(r_)/a)**2+(np.cos(r_)/b)**2)
+        d=0 if s.sex=='F' else .086;m=getattr(s,'slimwaist',1.);a=np.interp(y-d,[.95,1.06,1.12],[.158,.122*m,.118*m])[:,None];b=np.interp(y-d,[.95,1.06,1.12],[.118,.094*m,.092*m])[:,None];r_=np.radians(t);G=1/np.sqrt((np.sin(r_)/a)**2+(np.cos(r_)/b)**2)
         if Q:P=np.concatenate(Q);r=np.hypot(P[:,0],P[:,2]);i=np.round((y[0]-P[:,1])/.01).astype(int);k=(i>=0)&(i<len(y))&(r<.32);np.maximum.at(G,(i[k],np.round(np.degrees(np.arctan2(P[k,0],P[k,2]))/5).astype(int)%72),r[k])
         return G
     @staticmethod

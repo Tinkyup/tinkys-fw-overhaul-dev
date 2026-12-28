@@ -6,6 +6,7 @@ A(g) holds the garment. Painting on trousers: coordinates (direction round the l
   knee(kind, fabric, ...), shin(...), cuff(...)   guards, greaves or wraps, bands round the leg
   shoes(donor, ids, dye)                     footwear of the game's own, repainted, for who goes barefoot"""
 from kit import *
+import re
 from kit import _join
 from scipy.ndimage import maximum_filter1d,gaussian_filter1d
 # donor, piece, how far down it reaches
@@ -864,6 +865,14 @@ class A:
             v=np.flatnonzero((l==c)&(pc==i));m=P[v].mean(0)
             if not keep(np.degrees(np.arctan2(m[0],m[2])),m[1]):gone+=list(v)
         s.e.cover(sh,np.array(gone,int));return len(np.unique(l[f])),len(gone)
+    def waist(s,parts,y0=1.03,y1=1.11,k=.85,bone=None):
+        """the top of a new skirt goes along with the back, so that it does not open under a belt that hangs on the spine"""
+        bone=bone or next(b for b in s.e.pal if re.fullmatch('Jnt_C_Spine1?',b))
+        for p in parts:
+            for x in {id(l):l for l in p.L}.values():
+                W=x['W'];t=np.clip((x['P'][:,1]-y0)/(y1-y0),0,1)*k
+                for b in W:W[b]=W[b]*(1-t)
+                W[bone]=W.get(bone,0)+t
     def tab(s,f,cut_,c,lo,w=12.5,top=1.02,point=.030,lift=.013,flare=.10,name=None,on=(),side=(1,-1),r=.17,cloth=None,decos=(),**k):
         """a hanging tab or loincloth of the outfit, before (c=0) or behind (c=180): cut_ its picture, drawn whole between top and lo; w its half width in degrees, point how much its middle hangs lower"""
         t=top-(0 if s.g.sex=='M' else .03);d=([s.emblem(cut_,c,(t+lo)/2,t-lo,r=r)] if cut_ is not None else [])+list(decos);return s.skirt(f,lambda x:lo+point*np.abs(x-c)/w,top=top,on=list(on),name=name or('skirt front' if c==0 else 'skirt back'),span=(0.,w) if c==0 else (c-w,c+0. if c==180 else c+w),flare=flare,lift=lift,level=True,side=side,decos=d,**k)
