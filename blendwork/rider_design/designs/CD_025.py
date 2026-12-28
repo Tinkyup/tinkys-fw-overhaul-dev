@@ -15,4 +15,5 @@ def build(g):
     # the upper tier, short and whole, with the loops of his jacket's ends
     q=g.e.sh[D];g.e.cover(D,np.flatnonzero(np.isin(a.pc(),[1,2])&(q['P0'][:,1]<1.05)));lo=g.cut(560,730,890,1110,only=((150,136,112),60),soft=24)
     up=lambda x:H+.085+.022*np.abs(np.cos(np.radians(np.asarray(x)*4.)))**.8+.055*np.exp(-(np.asarray(x)/30.)**2)+.115*np.exp(-((180-np.asarray(x))/48.)**2)
-    a.skirt(blue,up,top=1.09,name='tier',flare=.19,lift=.012,on=[],over=[7],pleats=8,depth=.007,decos=[a.pleats(8,1.03,H+.14,(38,86,128)),*[a.emblem(lo,x,H+.185,.17,r=.21,up=.5) for x in(28,73,118,160)]])
+    a.skirt(blue,up,top=1.15,name='tier',snug=True,flare=.19,lift=.012,on=[],over=[7],pleats=8,depth=.007,decos=[a.pleats(8,1.03,H+.14,(38,86,128)),*[a.emblem(lo,x,H+.185,.17,r=.21,up=.5) for x in(28,73,118,160)]])
+    a.above([7],gap=.012,low=.90,top=1.25)   # belt and buckle lie on the tiers

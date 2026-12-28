@@ -9,3 +9,5 @@ def build(g):
             b=float(claw(np.array(x)));m=c.poly([(x-12,b-.09),(x-11,b+.012),(x,b+.150),(x+11,b+.012),(x+12,b-.09)]);c.put(m,red,up=.6);c.ink(m,1.3,(60,8,24))
     a.skirt(bk,claw,top=1.11,on=[(D,5)],span=(88.,180.),flare=.16,lift=.006,level=False,swing=.5,name='tail',decos=[a.grad(gr,H+.20,H+.09),claws])
     a.rigid([4],turn=20,lean=20,move=(.015,0,0),pivot=(.18,1.10,.03))   # the dagger is stiff
+    for i in(10,11,28):a.charm([i],bone={'Jnt_C_Hip':1.})
+    a.above([22,27,67,68,69,71],over=[10,11,17,28],gap=.005)   # the pointed plates of the hip keep their shape, the belt lies on them

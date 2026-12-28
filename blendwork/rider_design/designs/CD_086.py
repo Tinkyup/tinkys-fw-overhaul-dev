@@ -18,3 +18,5 @@ def build(g):
         m=c.poly([(-10,H+.022),(195,H+.022),(195,H-.05),(-10,H-.05)]);c.put(m,lea.dyed(k=1.15),up=1.);c.ink(m,1.2,(24,18,14))
         for x in np.arange(6,180,14.):c.disc(x,H+.011,.0035,iron) if hasattr(c,'disc') else a.studs([(x,H+.011)],3.4,iron)(c)
     a.skirt(lea.dyed(k=.9),H,front=.06,back=.13,top=1.10,on=[],over=[3],flare=.10,lift=.013,decos=[plates])
+    a.above([6],over=[2,3],gap=.005)
+    for i in(21,22,23):c_=g.e.sh[D]['P0'][a.pc()==i].mean(0);r=np.hypot(c_[0],c_[2]);a.charm([i],bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5},move=(c_[0]/r*.012,-.016,c_[2]/r*.012))   # the silver rosettes keep their round shape

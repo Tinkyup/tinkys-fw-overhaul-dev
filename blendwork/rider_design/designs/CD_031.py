@@ -9,7 +9,7 @@ def build(g):
         for x in(45,90,135):
             for k in(1.,.55):c.groove(c.line([(x,H+.038+.075*k),(x+9*k,H+.075),(x,H+.112-.075*k),(x-9*k,H+.075)],1.2,True),.8,ln)
         c.ink(c.poly([(-10,H+.002),(195,H+.002),(195,H-.05),(-10,H-.05)]),1.4,ln)
-    a.skirt(br,H,top=1.02,on=[('Dress',1)],over=[7],front=.05,back=.125,flare=.10,decos=[eng])
+    a.skirt(br,H,top=1.05,snug=True,on=[('Dress',1)],over=[7],front=.05,back=.125,flare=.10,decos=[eng])
     for n,c0,lo in(('skirt front',0,.80),('skirt back',180,.875)):
         w=12.5;h=lambda x,c0=c0,lo=lo:lo+.030*np.abs(x-c0)/w
         a.skirt(bk,h,top=1.02,on=[('Dress',1)],name=n,span=(0.,w) if c0==0 else (180-w,180.),flare=.10,lift=.013,level=True,decos=[a.emblem(tab,c0,(1.01+lo)/2,1.01-lo,r=.17)])

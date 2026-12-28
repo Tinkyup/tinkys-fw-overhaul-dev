@@ -151,3 +151,41 @@ RECUT['CD_x04'].update(H=.90,move=(0,-37,.49,(1299,231),130,185,(1233,161,1366,3
 RECUT['CD_144'].update(b=.16,H=.90)
 newskirt('025')
 newskirt('041')
+RECUT['CD_163'].update(front=1.03)
+
+def meander(c,g,o0,ln):
+    """CD_143: his violet meander with its line, straight along the hem between the borders of the sides"""
+    t=g.cut(56,430,816,492,only=((98,80,162),58),soft=22);h=.062;w=h*760/62;x0,x1=o0+.075,o0+ln-.075;n=max(1,round((x1-x0)/w*10))/10;u=(x1-x0)/n
+    i=0
+    while i<n-1e-6:
+        f=min(1.,n-i);c.stamp(t if f>.999 else t[:,:int(round(t.shape[1]*f))].view(type(t)) if 0 else t,[(x0+i*u,.030+h),(x0+(i+1)*u,.030+h),(x0+(i+1)*u,.030),(x0+i*u,.030)],up=.2);i+=1
+def lozenges(c,g,o0,ln):
+    """CD_144: grey edge, a row of grey squares standing on their tips and tan triangles between them"""
+    gy=g.fabric(1000,2010,1700,2034,size=20).dyed((98,94,90));ink=(58,50,46);n=int(round(ln/.082));u=ln/n
+    m=c.poly([(o0-.02,.016),(o0+ln+.02,.016),(o0+ln+.02,-.03),(o0-.02,-.03)]);c.put(m,gy,up=.3);c.ink(m,1.,ink)
+    for i in range(n):
+        x=o0+u*(i+.5);m=c.poly([(x,.092),(x+u*.42,.054),(x,.016),(x-u*.42,.054)]);c.put(m,gy,up=.3);c.ink(m,1.,ink)
+    for i in range(n+1):
+        x=o0+u*i;c.groove(c.line([(x-u*.30,.018),(x,.046),(x+u*.30,.018)],1.3),.6,ink)
+def gilded(c,g,o0,ln):
+    """CD_348a: the gold border of his cape: two lines, a meander between, a pointed gable over each part and dots beside it"""
+    go=g.fabric(560,300,1080,560,size=60).dyed((232,190,138));n=max(1,int(round(ln/.215)));u=ln/n;ink=(120,92,62)
+    def put(m,k=.35):c.put(m,go,up=k);c.ink(m,.7,ink)
+    for i in range(n):
+        x=o0+u*i;L=lambda t,y:(x+u*t,y)
+        put(c.poly([L(.07,.030),L(.93,.030),L(.955,.020),L(.045,.020)]))
+        b=c.poly([L(.12,.082),L(.88,.082),L(.945,.038),L(.055,.038)]);put(b)
+        z=[];k=7;w=.70/k
+        for j in range(k):a=.15+w*j;z+=[L(a,.052),L(a,.068),L(a+w/2,.068),L(a+w/2,.052)]
+        c.groove(c.line(z,2.2),1.,(74,62,52))
+        put(c.poly([L(.29,.090),L(.38,.090),L(.5,.132),L(.62,.090),L(.71,.090),L(.5,.156)]));put(c.poly([L(.43,.090),L(.57,.090),L(.5,.112)]))
+        for t in(.17,.83):put(c.dots([L(t,.096)],5.))
+    for i in range(n+1):
+        x=o0+u*i;put(c.poly([(x-u*.085,.082),(x-u*.045,.082),(x,.050),(x+u*.045,.082),(x+u*.085,.082),(x,.022)]))
+RECUT['CD_143'].update(decor=meander,b=.115)
+RECUT['CD_144'].pop('mid',0);RECUT['CD_144'].update(decor=lozenges,b=.12,zoom=1.)
+RECUT['CD_348a'].update(decor=gilded,b=.18,zoom=1.)
+_h=[(828,269),(842,274),(855,286),(866,305),(876,328),(884,348),(903,366),(917,391),(925,418),(940,444),(962,466),(935,467),(888,458),(880,440),(870,431),(860,436),(853,452),(864,470),(849,496),(838,518),(829,540)]
+RECUT['CD_138'].update(move=(0,-62,.74,(829,405),0,1,(690,250,976,555)),shape=_h+[(1658-x,y) for x,y in _h[-2:0:-1]])   # the emblem whole, a little smaller, above the hem
+RECUT['CD_x04'].update(res=1400)
+RECUT['CD_095'].update(H=.95,side=.05,apart=(1,4,5),up=(-.36,.11,.15))   # its long corner went into the back of the flying mounts

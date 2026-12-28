@@ -8,3 +8,4 @@ def build(g):
     def fringe(c):
         m=c.poly([(-10,H+.030),(195,H+.030),(195,H-.05),(-10,H-.05)]);c.put(m,gold,up=.8);c.groove(np.max([c.line([(x,H+.026),(x,H-.02)],.9) for x in np.arange(-2,184,1.6)],0),.9,(150,110,60));r=c.line([(-10,H+.029),(195,H+.029)],3.6);c.put(r,gold,up=1.4);c.ink(r,1.1,(120,84,44))
     a.skirt(lt,H,top=1.13,on=[],over=[1],front=.05,back=.125,pleats=24,depth=.003,flare=.16,decos=[a.pleats(24,1.12,H+.04,(170,150,142)),fringe])
+    N=g.e.named('PartsA')[0];q=g.e.sh[N];P=q['P0'];v=np.flatnonzero((a.pc(N)==0)&(P[:,1]>.95)&(P[:,1]<1.20)&(P[:,2]>.04)&(P[:,0]<.14));q['P'][v,2]+=.016;q['done'][v]=True   # its gold edge came through the red flap

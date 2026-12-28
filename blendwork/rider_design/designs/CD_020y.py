@@ -7,3 +7,10 @@ def build(g):
     p=a.pants('baggy',org,hem=.42,decos=[a.frieze(g.cut(1167,1158,1315,1300),.70,.555,n=4,r=.10),a.field([(-120,.545),(300,.545),(300,.40),(-120,.40)],black),a.ring(.553,3,black),a.seam(92,ink=(120,52,30))],under=[5,6])
     a.tube('cuff',black,.485,.405,[a.ring(.478,3.4,yel),a.ring(.412,3.4,yel)]+[a.studs([(x,.445) for x in range(-90,270,60)],13,yel),a.studs([(x,.445) for x in range(-90,270,60)],9,black),a.studs([(x,.445) for x in range(-90,270,60)],5,yel)],out=.013)
     a.drop([i for i in range(4,66) if i not in(5,7,13,14,17,18)],K);a.above([5,7],K,gap=.007,low=.60)   # the golden fringe hung free between the thighs; the red flaps lie on them
+    a.drop([2,3,5,7,14,17],K);rd=g.fabric(600,570,650,620,size=40);met=g.fabric(700,20,900,80,size=40)
+    # his three red panels with the gold studs, short, whole, under the sash
+    for c0,w,lo,L in((0,9.,.815,.022),(24,8.5,.83,.017)):
+        def d(c,c0=c0,w=w,lo=lo):
+            for s_ in(-1,1):c.groove(c.line([(c0+s_*(w-1.6),1.1),(c0+s_*(w-1.6),lo+.028),(c0,lo+.006)],1.2),.8,(90,4,8))
+            a.studs([(c0+dx,y) for dx in((-3.4,3.4) if c0 else (0,)) for y in(lo+.058,lo+.105)],6.,met)(c)
+        a.tab(rd,None,c0,lo,w=w,top=1.06,point=.026,lift=L,flare=.15,name='panel %d'%c0,on=[],decos=[d])

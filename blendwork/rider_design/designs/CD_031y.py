@@ -17,5 +17,5 @@ def build(g):
         for k in(.25,.5,.75):y=1.02-(1.02-rl(np.abs(x)))*k;c.groove(c.line(np.c_[x,y+.004*np.sin(np.radians(x*4+k*200))],2.2),1.,(62,46,20))
         m=c.line(np.c_[x,rl(np.abs(x))+.005],2.);c.put(m,gold,up=.4)
     rl=lambda x:.918+.045*np.clip(np.asarray(x)/70.,0,1)
-    a.skirt(br,rl,top=1.045,name='roll',flare=.17,lift=.020,on=[],level=True,snug=True,decos=[roll])   # her rolled waistband, whole
+    a.skirt(br,rl,top=1.035,name='roll',flare=.17,lift=.013,on=[],level=True,decos=[roll])   # her rolled waistband, whole
     a.skirt(red,lambda x:.862+.11*np.clip(np.asarray(x)/52.,0,1)**1.6+.004*np.cos(np.radians(np.asarray(x)*30.)),top=1.0,name='frill',span=(0.,52.),flare=.17,lift=.014,pleats=30,depth=.004,on=[],snug=True,decos=[a.pleats(30,.98,.87,(74,14,30))]);a.above([10,16,17],gap=.006,low=.85,top=1.08);a.above([15],gap=.004)

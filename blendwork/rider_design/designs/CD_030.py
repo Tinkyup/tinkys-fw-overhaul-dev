@@ -10,7 +10,7 @@ def build(g):
     a.drop([19,23,*range(83,101)]);H=.765;ap=g.cut(832,802,1030,1376);ink=(60,34,26);lt=g.fabric(860,820,1000,1100,size=70);fm=g.cut(78,1196,664,1366,only=((250,204,152),70),soft=26)
     def hem(c):
         m=c.poly([(-10,H+.016),(195,H+.016),(195,H-.05),(-10,H-.05)]);c.put(m,cream,up=.6);c.ink(m,1.,ink)
-        for x in(62,118,166):a.emblem(fm,x,H+.050,.085,r=.21,up=.6)(c)
+        a.frieze(fl,H+.100,H+.022,r=.21)(c)
         m=c.line([(15.5,1.2),(15.5,H-.05)],7);c.put(m,cream,up=.7);c.ink(m,1.,ink)
     a.skirt(red,H,front=.075,back=.13,top=1.10,name='coat',span=(14.,180.),flare=.11,lift=.004,on=[],over=[7,37,38,39,40,41,42,43,44,45,46,48,5],pleats=10,depth=.004,decos=[a.pleats(10,1.04,H+.06,(40,10,12)),hem])
     def side(c):
@@ -18,3 +18,4 @@ def build(g):
     a.tab(lt,None,0,.800,w=17.,top=1.10,point=0.,lift=.012,flare=.12,on=[],over=[48,39,43,7,46],decos=[a.emblem(ap,0,.93,.26,r=.17),side])
     a.rigid([9],turn=22,lean=16,move=(.012,0,0))   # the dagger in its blue sheath is stiff
     P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==7)&(P0[:,1]<1.0)&(P0[:,0]>.15)));a.drop([34])   # the loop of the belt that held the sheath where it hung before
+    a.drop([35])   # the hook of the belt hung alone behind the sheath

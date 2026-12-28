@@ -17,3 +17,7 @@ def build(g):
     a.skirt(teal,w_,top=1.062,name='wrap',span=(8.,180.),on=[],over=[1,21,28],flare=.17,lift=.013,level=True,pleats=0,decos=[folds])
     a.tab(dk,None,180,.905,w=15.,top=1.09,point=.012,lift=.020,flare=.13,on=[],over=[23],decos=[lambda c:[c.groove(c.line([(180+x*.6,1.1),(180+x*1.5,.88)],1.8),.9,(6,14,14)) for x in(-7,-2.5,2.5,7)]])   # the dark tail under the golden plate, short; its old one stood up as a spike
     a.rigid([23]);a.above([21],over=[16],gap=.004)
+    P0=g.e.sh[D]['P0'];pc=a.pc()
+    for i in range(34,95):   # the beads over the back lie on the skin, each whole
+        k=pc==i
+        if k.any() and np.ptp(P0[k],axis=0).max()<.05 and P0[k,1].mean()>1.04 and P0[k,2].mean()<.02 and np.hypot(P0[k,0],P0[k,2]).mean()<.25:m=P0[k].mean(0);a.charm([i],move=(m[0]/np.hypot(m[0],m[2])*.012,0,m[2]/np.hypot(m[0],m[2])*.012))

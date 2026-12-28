@@ -7,5 +7,8 @@ def build(g):
     g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.045)));a.drop([99])
     a.skirt(te,H,top=1.09,front=.05,back=.125,flare=.17,lift=.004,on=[],over=[2],pleats=16,depth=.004,decos=[a.pleats(16,1.0,H+.085,(48,104,112)),a.frieze(fe,H+.078,H-.003,r=.21)])
     sc=g.cut(14,470,160,1108);w=np.hstack([np.asarray(sc)[:,::-1],np.asarray(sc)]).view(type(sc));f=sc.nm[:,::-1].copy();f[:,:,0]*=-1;w.nm=np.hstack([f,sc.nm]);lo=H+.035   # one half of the panel is on the sheet
-    a.tab(vi,None,0,lo,w=17.,top=1.085,point=0.,lift=.014,flare=.19,decos=[a.emblem(w,0,lo+.115,.23,r=.17)],over=[2],gap=.003)
+    a.tab(vi,None,0,lo,w=17.,top=1.02,point=0.,lift=.014,flare=.19,decos=[a.emblem(w,0,lo+.115,.23,r=.17)],over=[2],gap=.003)
     X=g.e.sh[D]['P'];v=np.flatnonzero(pc==14);t=1+.009/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=t;X[v,2]*=t;X[v,0]+=.006   # the iron plate lies on the straps
+    a.drop([22,24,30,33])   # two ends of straps lay alone on the skirt behind
+    P0=g.e.sh[D]['P0']
+    for k,sg in(([21,28,31,36],-1),([23,29,32,38],1)):a.rigid(k,turn=0,lean=0,size=.72,move=(0,.045,.024),bone={'Jnt_C_Hip':1.})   # the two buckled straps keep their shape

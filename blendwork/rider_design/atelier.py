@@ -29,7 +29,7 @@ class A:
     # what goes, what stays
     def pc(s,sh=None):return s.e.pieces(sh or s.D)
     def drop(s,ids,sh=None):sh=sh or s.D;s.e.cover(sh,np.flatnonzero(np.isin(s.pc(sh),ids)))
-    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None,edge=None):
+    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None,edge=None,decor=None,res=900,shape=None):
         """edge: ((x0,y0,x1,y1) of the outfit's trim on its sheet, metres): the new hem is bound with it, where the old trim was a piece of its own. a cape cut off as a tailor would and hemmed anew: what lies above the height Y(points, standing) stays exactly as it is, folds, picture, joints and all, and hangs and flies like the long one; along the cut runs a new
         border b metres wide: draw(canvas) paints it, coordinates (metres along the hem, metres above it), c.len the length of the hem; inside(canvas) the one of the lining. Without draw it is the cape's own old hem, moved up:
         border, corners and all. lining: box or boxes (x0,y0,x1,y1) of the lining on the sheet, where its place in the model does not tell; corners: those of the old hem on the sheet (left, right; of the lining too), where they are round; mid: so far to both sides of its middle the old hem keeps its own width (an emblem); zoom: border and emblem at this size; old: another line across the cloth on the sheet to go by, instead of its hem (below an emblem); move: (dx, dy, zoom, (x, y) that keeps its place but for dx, dy, y above which nothing moves[, radius round that place outside which nothing moves]): the whole picture of the cloth goes up on the sheet, so that an emblem that hung low stays whole"""
@@ -152,7 +152,7 @@ class A:
                 for bk,fn in((False,draw),(True,inside or draw)):
                     if not (sb==bk).any():rows.append(None);continue
                     if move and not bk:   # the outside of the cloth gets a picture of its own
-                        v=np.unique(F[D[F[:,0],-1]<.5]);q0=D[v,6:8].min(0)-8;q1=D[v,6:8].max(0)+8;kk=min(1.,900/(q1-q0).max());w,h_=(np.ceil((q1-q0)*kk).astype(int)+1);X0,Y0=g.place(w,h_);P=lambda p,q0=q0,kk=kk:(p-q0)*kk-.5;yy,xx=np.mgrid[0:h_,0:w];px=np.stack([(xx+.5)/kk+q0[0],(yy+.5)/kk+q0[1]],2)
+                        v=np.unique(F[D[F[:,0],-1]<.5]);q0=D[v,6:8].min(0)-8;q1=D[v,6:8].max(0)+8;kk=min(k_ if res>900 else 1.,res/(q1-q0).max());w,h_=(np.ceil((q1-q0)*kk).astype(int)+1);X0,Y0=g.place(w,h_);P=lambda p,q0=q0,kk=kk:(p-q0)*kk-.5;yy,xx=np.mgrid[0:h_,0:w];px=np.stack([(xx+.5)/kk+q0[0],(yy+.5)/kk+q0[1]],2)
                         dx,dy,zm,c0_,y0_,*r_=move;box_=r_.pop() if len(r_)>1 else None;c0_=np.array(c0_,float);src=c0_+(px-c0_-np.array([dx,dy]))/zm;isl=np.zeros((S//2,S//2),np.uint8);cv2.fillPoly(isl,[t_ for t_ in np.round(uv[f[np.isin(comp[f[:,0]],[x[2] for x in C2 if not x[0]])]]/2).astype(np.int32)],1);isl=cv2.erode(isl,np.ones((9,9),np.uint8));ok=isl[(src[:,:,1]/2).astype(int).clip(0,S//2-1),(src[:,:,0]/2).astype(int).clip(0,S//2-1)]>0;g_=np.argwhere(isl)[:,::-1]*2.;src[~ok]=g_[cKDTree(g_).query(src[~ok])[1]];a=np.clip((px[:,:,1]-y0_)/70,0,1)*(np.clip((r_[0]-np.linalg.norm(px-c0_-np.array([dx,dy]),axis=2))/50,0,1) if r_ else 1);a=(a*a*(3-2*a))
                         def at(m):m=m.astype(np.float32)*k_-.5;return [cv2.remap(T[c].astype(np.float32),m[:,:,0],m[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for c in('BC','NM','MU')]
                         if box_:   # an emblem on plain cloth: lifted off it, the cloth closed behind it, and set down again smaller
@@ -161,6 +161,7 @@ class A:
                                 Gm_=T[c].astype(np.float32).copy();Bm_=Gm_[by0:by1,bx0:bx1].copy();
                                 if al_m is None:   # what is cloth under it: the plain colours round it, closed in
                                     k8=cv2.resize(Bm_[:,:,:3],None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA);hot=(k8[:,:,0]>k8[:,:,2]+22)|(k8[:,:,0]>150);hot=cv2.morphologyEx(np.pad(hot.astype(np.uint8),20),cv2.MORPH_CLOSE,np.ones((15,15),np.uint8))[20:-20,20:-20];hot=cv2.dilate(hot,np.ones((3,3),np.uint8))
+                                    if shape is not None:sm_=np.zeros(Bm_.shape[:2],np.uint8);cv2.fillPoly(sm_,[np.round((np.array(shape,float)*k_-[bx0,by0])*16).astype(np.int32)],255,cv2.LINE_AA,4);hot=cv2.dilate((cv2.resize(sm_,hot.shape[::-1],interpolation=cv2.INTER_AREA)>8).astype(np.uint8),np.ones((3,3),np.uint8));al_m=sm_.astype(np.float32)/255
                                 Rm_=np.dstack([gaussian_filter(cv2.resize(cv2.inpaint(cv2.resize(Bm_[:,:,i],hot.shape[::-1],interpolation=cv2.INTER_AREA).clip(0,255).astype(np.uint8),hot,3,cv2.INPAINT_TELEA).astype(np.float32),Bm_.shape[1::-1],interpolation=cv2.INTER_LINEAR),5) for i in range(Bm_.shape[2])])
                                 if al_m is None:al_m=np.clip((np.abs(Bm_[:,:,:3]-Rm_[:,:,:3]).max(2)-34)/26,0,1)
                                 hm_=gaussian_filter(cv2.resize(cv2.dilate(hot,np.ones((3,3),np.uint8)).astype(np.float32),Bm_.shape[1::-1]),3)[:,:,None];Gm_[by0:by1,bx0:bx1]=Bm_*(1-hm_)+Rm_*hm_;T[c]=Gm_;sg_=.42/zm;Zm_=np.zeros_like(Gm_);Zm_[by0:by1,bx0:bx1]=Bm_*al_m[:,:,None];Em_[c]=np.dstack([gaussian_filter(Zm_[by0-20:by1+20,bx0-20:bx1+20],(sg_,sg_,0))])
@@ -181,10 +182,13 @@ class A:
                         for k,C,ic,o0,ln in C2:
                             if k!=bk:continue
                             x0,x1=int(round(o0*pp)),min(int(round((o0+ln+.02)*pp)),w);xs=((np.arange(x0,x1)+.5)/pp-.01-o0).clip(0,ln);d=((b+.007)-(np.arange(h_)+.5)/pp);A2=C[:,6:8];p,t=walk(A2,xs/ln*np.linalg.norm(np.diff(A2,axis=0),axis=1).sum(),wide(sc[bk]));up=np.c_[t[:,1],-t[:,0]];new=sample(p,t,up,d/sc[bk]);O=np.array(old,float) if old is not None and not bk else oldhem(A2,f,comp,ic)
-                            if O is None or draw=='plain':layer=new
+                            if O is None or draw=='plain' or decor:layer=new
                             else:
                                 lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();ln_=ln/sc[bk];p,t=walk(O,stretch(xs/sc[bk],ln_,lo,sc[bk]),wide(sc[bk]));up=np.c_[t[:,1],-t[:,0]];was=sample(p,t,up,(d/zoom+.004).clip(.005)/sc[bk]);a=np.clip((d-b+min(.045,.45*b))/min(.04,.4*b),0,1);a=(a*a*(3-2*a))[:,None];layer=[x*(1-(a if x.ndim<3 else a[:,:,None]))+y*(a if x.ndim<3 else a[:,:,None]) for x,y in zip(was,new)];s.hems.append((bk,ln,lo*sc[bk]))
                             sl=np.s_[:,x0:x1];c.bc[sl],c.nx[sl],c.ny[sl],c.mu[sl]=layer
+                        if decor and not bk:
+                            for k,C,ic,o0,ln in C2:
+                                if k==bk:decor(c,g,o0,ln)   # the border drawn anew on the cape's own cloth: metres along the hem from o0, ln long
                     else:fn(c)
                     if edge:
                         f_=g.fabric(*edge[0],size=60);w_=edge[1];m=c.poly([(-9,-.05),(99,-.05),(99,w_),(-9,w_)]);c.put(m,f_,up=.9,ao=.5,aomm=4);c.ink(c.line([(-9,w_),(99,w_)],1.2),1.,dark(f_))
@@ -218,13 +222,14 @@ class A:
                 t.home=n
                 for x in t.L:x['uv']=x['uv']/S
         g.parts+=[p,r];s.drop(ids,n);return p,r
-    def recape(s,pat,H,side=.12,x0=.12,x1=.45,ids=None,skip=(),share=.2,mini=.18,front=None,name='cape',calm=.09,out=0.,**k):
+    def recape(s,pat,H,side=.12,x0=.12,x1=.45,ids=None,skip=(),share=.2,mini=.18,front=None,name='cape',calm=.09,out=0.,apart=(),up=None,**k):
         """calm: joints that lie less than this above the new hem (or below it) no longer turn on their own: a corner that hung on one of them flapped over like folded paper. out: so far the cape goes back from the body below the shoulders, where belt or tunic came through it. recut() for a whole cape: every piece that hangs on the cloth chains pat. H: the hem behind, side: so much lower at the sides (from x0 to x1 metres off the middle), front: the hem before the body, if another.
         Small things sewn on below the cut go with it. ids {shape: pieces} where the chains do not tell"""
         import re
         o=edit(s.g.m);made=[]
         def Y(P):
             y=H-side*np.clip((np.abs(P[:,0])-x0)/(x1-x0),0,1)**1.3
+            if up:y=y+up[2]*np.exp(-((P[:,0]-up[0])/up[1])**2)   # up=(x, width, metres): a part that hangs lower than the rest once the arm is raised
             return y if front is None else np.where(P[:,2]>.02,front,y)
         for n in [n for n in o.sh if 'hadow' not in n]:
             q=o.sh[n];pc=o.pieces(n);P=q['P0'];w=(q['W']*np.array([bool(re.match(pat,str(x).replace('Jnt_','').replace('Cloth',''))) for x in q['bone']])[q['I']]).sum(1);big=[];gone=[];nn=n.split('__')[0][len(s.g.m)+1:]
@@ -240,7 +245,8 @@ class A:
                 if np.ptp(P[v,1])>=mini and h.max()>.05:big.append(i)
                 elif np.median(h)<.01:gone.append(i)
             if gone:s.drop(gone,n)
-            if big:made.append(s.recut(n,big,Y,name=name+str(len(made) or ''),**k))
+            for z,kk in ((sorted(set(big)-set(apart)),k),(sorted(set(big)&set(apart)),{**k,'b':.004})):   # apart: ribs and thorns on the cloth, only cut off
+                if z:made.append(s.recut(n,z,Y,name=name+str(len(made) or ''),**kk))
             if big or gone:print(s.g.m,nn,'cape',big,'gone',gone,'hems (lining, new, old length)',[(x[0],round(x[1],2),round(x[2],2)) for x in getattr(s,'hems',[])])
         return s.cape_like(made,pat,Y,calm,out)
     def cape_like(s,made,pat,Y,calm=.09,out=0.):

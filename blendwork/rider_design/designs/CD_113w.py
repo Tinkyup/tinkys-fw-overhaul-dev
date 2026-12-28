@@ -1,7 +1,7 @@
 """CD_113w: the cream gown short: pleated skirt with the swagged overskirt and its folded ruffle, open before over the red one; the gold chain ends above the saddle; red riding shorts with a gold edge"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();a.drop([1,2]);g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.10)));a.trim([9],.86,front=True)
+    a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();a.drop([1,2]);g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<np.where(P[:,2]<-.02,1.145,1.10))));a.trim([9],.86,front=True)
     red=g.fabric(800,1500,980,1860,size=110);gold=g.fabric(1360,1500,1385,1560,size=24);cr=g.fabric(260,620,620,860,size=90);lt=cr.dyed((226,220,190));H=.735;ink=(122,112,78)
     a.shorts(red,least=.014,most=.022,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)]);k=dict(top=1.15,on=[],over=[13,16,46])
     a.skirt(red,H,front=.05,back=.125,flare=.10,ppm=800,span=(0,40),name='skirt under',decos=[a.ring(H+.010,4,gold)],**k)

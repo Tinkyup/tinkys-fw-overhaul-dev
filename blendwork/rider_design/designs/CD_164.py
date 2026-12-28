@@ -10,3 +10,8 @@ def build(g):
     a.pants('straight',red,hem=H,folds=.35,ease=wide,decos=[a.pleats(10,.98,H+.16,(110,4,20)),dark_,a.frieze(band,H+.150,H+.010,n=2,r=.110),a.ring(H+.012,2.6,red)])
     b=a.shoes('soft',green,k=1.1,top=.125);g.inside(b,D,[5],gap=.004,wide=2)
     P=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==5)&(P[:,1]>.62)))   # the green leggings showed at the seat beside the red cloth
+    q=g.e.sh[D];pc=a.pc();v=np.flatnonzero(np.isin(pc,[7,11,33,34,35])&(P[:,1]<1.14)&(P[:,2]>.05));t=np.clip((1.14-P[v,1])/.06,0,1);X=q['P'];X[v,2]+=.010*t+.012*(pc[v]==7)*t;X[v,1]+=.03*t*np.clip((1.06-P[v,1])/.1,0,1);w=t*.8;n0=np.array([str(x) for x in q['bone']])
+    W={}
+    for c in range(q['W'].shape[1]):
+        for b in np.unique(q['I'][v,c]):W[n0[b]]=W.get(n0[b],0)+np.where(q['I'][v,c]==b,q['W'][v,c],0)*(1-w)
+    W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+w*.75;W['Jnt_C_Spine1']=W.get('Jnt_C_Spine1',0)+w*.25;g.hang(D,v,W)   # the plate with its red flap keeps its shape over the lap

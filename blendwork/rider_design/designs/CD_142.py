@@ -7,14 +7,11 @@ def build(g):
     g.late=getattr(g,'late',[]);a.rigid([9,10],turn=25,lean=22,move=(.03,0,0),pivot=(.19,1.02,.0))   # the dagger in its green sheath is stiff
     # the strips of the leather apron, before and behind, whole and short; the old ones were folded up between the thighs and on the horse
     P=g.e.sh[g.shape]['P0'];pc=a.pc();g.e.cover(g.shape,np.flatnonzero((pc==0)&(P[:,1]<.925)));le=g.fabric(395,1500,570,1700,size=70);ir=g.fabric(740,1040,1060,1150,size=30)
-    def strips(c0,n,w,lo):
+    def strip(x0,w,lo):   # one strip: its red middle line, silver along both edges and a small triangle at the tip
         def d(c):
-            for i in range(n+1):
-                x=c0-w+2*w*i/n
-                for s_,e_ in((-1,i>0),(1,i<n)):
-                    if e_:
-                        m=c.line([(x+s_*1.1,lo-.02),(x+s_*1.1,lo+.055),(x+s_*2.2,lo+.068)],3.2);c.put(m,ir,up=.7);c.ink(m,.9,(60,56,52))
-                if 0<i<n:m=c.line([(x,lo-.02),(x,lo+.13)],2.2);c.put(m,red.dyed(k=.7),up=-.6);c.ink(m,.8,(50,30,24))
+            tip=[(x0-w,lo+.055),(x0,lo),(x0+w,lo+.055)]
+            m=c.line([(x0-w,1.1),*tip,(x0+w,1.1)],7.);c.put(m,ir,up=.8);c.ink(m,1.,(60,56,52))
+            m=c.line([(x0,1.1),(x0,lo+.075)],2.4);c.put(m,red.dyed(k=.7),up=-.6);c.ink(m,.8,(50,30,24));m=c.poly([(x0-w*.34,lo+.058),(x0+w*.34,lo+.058),(x0,lo+.030)]);c.put(m,ir,up=.8);c.ink(m,1.,(60,56,52))
         return d
-    a.tab(le,None,0,.790,w=30.,top=1.0,point=0.,lift=.016,flare=.10,on=[],over=[0,*range(11,60)],decos=[strips(0,3,30.,.790)])
-    a.tab(le,None,180,.845,w=46.,top=1.0,point=0.,lift=.016,flare=.12,on=[],over=[0,*range(11,60)],decos=[strips(180,5,46.,.845)])
+    for i,(x0,lo) in enumerate(((-22,.800),(0,.785),(22,.800))):a.tab(le,None,x0,lo,w=8.6,top=1.0,point=.055,lift=.016+.002*(i==1),flare=.10,name='strip %d'%i,on=[],over=[0,*range(11,60)],decos=[strip(x0,8.6,lo)])
+    for i,(x0,lo) in enumerate(((149,.850),(180,.862),(211,.850))):a.tab(le,None,x0,lo,w=11.5,top=1.0,point=.045,lift=.016+.002*(i==1),flare=.12,name='strip behind %d'%i,on=[],over=[0,*range(11,60)],decos=[strip(x0,11.5,lo)])

@@ -4,3 +4,5 @@ def build(g):
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(P[:,1]<.86)&(P[:,2]<-.09)&(np.abs(P[:,0])<.17)))   # the strips in the middle behind went through the saddle: only their ends came out of it
     a.above([3],gap=.008,low=.70)
     a.drop([54,59]);a.above([46,47,48,49,*range(119,123),*range(125,129)],over=[3],gap=.010)   # the plates on the thighs came through the hip armour; its buckled straps lie on it
+    a.tube('hips',g.fabric(700,1500,900,1650,size=80).dyed((40,30,28)),1.16,.80,out=.004,over=False)   # dark cloth under the plates: skin showed between them
+    g.bare(.80,1.06)

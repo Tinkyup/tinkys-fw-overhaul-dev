@@ -14,11 +14,12 @@ def build(g):
     # the open robe and its teal panels before, short and whole: dark, over it the teal with the gold edge and corded rings, the grey under-robe between
     P0=q['P0'];v=np.flatnonzero((pc==0)&(P0[:,1]<1.0)&(np.abs(P0[:,0])<.35)&(g.e.on(D,'Arm|Hand|Finger|Wrist|Elbow')<.1));g.e.cover(D,v);H=.76
     gry=g.fabric(1860,300,1960,700,size=80);hb=lambda x:H+.13*np.exp(-((180-np.asarray(x))/48.)**2)
-    a.skirt(gry,H+.05,top=1.07,name='robe grey',span=(0.,24.),flare=.10,lift=.003,on=[],level=True)
+    a.skirt(gry,H+.05,top=1.10,name='robe grey',span=(0.,26.),flare=.10,lift=.003,on=[],level=True)
     a.skirt(dk,hb,top=1.09,name='robe',span=(52.,180.),flare=.15,lift=.004,on=[],over=[3],level=True,pleats=14,depth=.0025,decos=[a.pleats(14,1.05,H+.03,(16,18,22))])
     ht=lambda x:H+.028+.05*np.clip((np.asarray(x)-46)/16,0,1)**2
     def panel(c):
         x=np.arange(12,66,1.);l=np.r_[[(14.5,1.2)],np.c_[x[x>=14.5],ht(x[x>=14.5])+.008],[(62,1.2)]];m=c.line(l,4.2);c.put(m,gold,up=1.1,ao=.4,aomm=3);c.ink(m,1.,dark(gold))
         for x0,y0 in((24,.985),(28,.885)):
             t=np.linspace(0,1,20);m=c.line(np.c_[x0+16*t**2,y0-.085*t],3.4);c.put(m,gold,up=1.1,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,20);m=c.line(np.c_[x0+2.6*np.cos(t),y0+.010+.0085*np.sin(t)],3.2,True);c.put(m,gold,up=1.2);c.ink(m,1.,dark(gold))
-    a.skirt(teal,ht,top=1.09,name='robe panel',span=(14.,62.),flare=.15,lift=.015,on=[],level=True,decos=[panel])
+    a.skirt(teal,ht,top=1.09,name='robe panel',span=(11.,62.),flare=.15,lift=.015,on=[],level=True,decos=[panel])
+    uv=q['uv']%1*2048;g.e.cover(D,np.flatnonzero((pc==0)&(uv[:,0]>1770)&(uv[:,1]<1020)&(P0[:,1]<1.10)))   # the grey under-robe is the new one up to the belt

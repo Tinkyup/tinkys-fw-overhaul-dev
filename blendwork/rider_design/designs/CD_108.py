@@ -10,6 +10,7 @@ def build(g):
             for z in(m,k):c.put(z,gold,up=1.2,ao=.4,aomm=3);c.ink(z,1.,dark(gold))
             for s in(-10,10):t=np.linspace(0,2*np.pi,20);z=c.line(np.c_[x+s+4.5*np.cos(t),.742+.0068*np.sin(t)],3.,True);c.put(z,gold,up=1.2);c.ink(z,1.,dark(gold))
     p=a.pants('regular',cr,hem=.425,decos=[a.field([(-125,.775),(305,.775),(305,.595),(-125,.595)],vi,edge=(3.4,gold)),loops,a.seam(270,ink=(130,122,110))],under=[8,9,12,13])
+    g.outside(p,D,[12,13],.40,.52)
     q=g.e.sh[D];uv=q['uv']%1;g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.045)));H=.755;F=[n for n in g.e.sh if n.endswith('Mat_Far') and 'hadow' not in n and 'Dress' in n][0]
     a.loose(0,lambda d,y:y>.90 and abs(d)>128 or y>1.0,F)
     fl=g.cut(1826,1064,1954,1220,key=(56,46,68),tol=36,soft=16);side=lambda x:H+.055*np.exp(-(np.asarray(x)/32.)**2)+.120*np.exp(-((180-np.asarray(x))/48.)**2)

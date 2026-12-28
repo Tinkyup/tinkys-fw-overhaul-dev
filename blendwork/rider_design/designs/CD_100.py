@@ -6,7 +6,7 @@ def build(g):
     a.drop([0,19,20,44,45,60,61,74,75]);g.e.cover(D,np.flatnonzero((pc==1)&(P[:,1]<1.03)))
     a.shorts(navy,decos=[a.ring(.786,4,mag),a.seam(90),a.seam(270)]);ch=g.cut(1326,1960,1386,2014,key=(50,54,94),tol=60,soft=24);H=.735
     a.skirt(navy.dyed((56,60,104)),H,top=1.15,gap=.014,on=[],over=[2,3,4],front=.05,back=.125,flare=.10,decos=[a.zig(20,H+.030,H+.012,1.6,mag),a.zig(20,H+.012,H+.030,1.6,mag)])
-    h2=lambda x:.775+.15*np.clip((52-x)/30,0,1)+.105*np.exp(-((180-x)/48)**2)
+    h2=lambda x:.775+.15*np.clip((52-x)/30,0,1)+.145*np.exp(-((180-x)/48)**2)
     a.skirt(mag,h2,top=1.09,on=[],over=[2,3,4],name='skirt over',span=(24.,180.),flare=.19,lift=.016,decos=[a.pleats(18,1.1,.80,(120,40,116)),a.ring(.80,7,navy.dyed((62,64,110)))])
     lo=.80;fr=lambda c:[c.groove(c.line([(x,lo+.035),(x,lo-.04)],1.6),1.1,(110,36,104)) for x in np.arange(-20,21,2.6)]+[c.ink(c.line([(-20,lo+.037),(20,lo+.037)],1.6),1.,(110,36,104))]
     a.tab(mag,None,0,lo,w=17.,top=1.10,point=0.,lift=.022,flare=.13,on=[],over=[2,3,4,50,51,52,54,56,57,64],decos=[a.pleats(9,1.0,lo+.05,(120,40,116)),fr])   # the sash's end hangs from the belt

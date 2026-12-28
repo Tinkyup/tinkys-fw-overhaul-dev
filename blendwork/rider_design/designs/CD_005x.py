@@ -8,4 +8,11 @@ def build(g):
     def wave(c):
         x=np.arange(20,184,1.);b=h(np.abs(x));t=b+.050+.022*np.cos(np.radians(x*8));m=c.poly(np.r_[np.c_[x,t],np.c_[x,b-.03][::-1]]);c.put(m,gold,up=1.);c.ink(m,1.2,dark(gold))
     a.skirt(bk,h,top=1.10,span=(30.,180.),on=[(D,0)],over=[1],flare=.13,lift=.004,level=True,pleats=12,depth=.005,decos=[a.pleats(12,1.02,H+.08,(8,8,10))])
-    a.above([1],gap=.006,low=.60)   # the violet hip cloth with its gold edge lies over the black drapery, as on the long robe
+    uv=g.e.sh[D]['uv']%1*2048;P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==1)&(uv[:,0]>540)&(uv[:,0]<1062)&(uv[:,1]>345)&(uv[:,1]<940)))
+    d=lambda x:.835+.050*np.clip((62-np.asarray(x))/40,0,1)-.004+.075*np.exp(-((172-np.asarray(x))/30.)**2)
+    def swag(c):   # the draped cloth with its broad ribbed gold edge, whole
+        x=np.arange(20,176,1.);b=d(np.abs(x));m=c.poly(np.r_[np.c_[x,b+.032],np.c_[x,b-.03][::-1]]);c.put(m,gold,up=1.);c.ink(m,1.2,dark(gold))
+        for z in np.arange(22,176,1.9):c.groove(c.line([(z,float(d(z))+.030),(z+1.4,float(d(z))-.02)],1.),.7,dark(gold))
+        for k in(.22,.42,.64,.86):y=1.03-(1.03-b-.032)*k;c.groove(c.line(np.c_[x,y+.010*np.sin(np.radians((x-30)*1.25))*k],2.4),1.3,(8,8,10));c.light(c.line(np.c_[x,y+.007+.010*np.sin(np.radians((x-30)*1.25))*k],2.4),.16)
+    a.skirt(bk,d,top=1.055,name='drape',span=(32.,166.),on=[],over=[],flare=.16,lift=.008,level=True,pleats=0,decos=[swag])
+    a.above([1],gap=.009,low=.60)   # the violet hip cloth with its gold edge lies over the black drapery, as on the long robe

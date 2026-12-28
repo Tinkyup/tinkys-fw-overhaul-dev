@@ -15,5 +15,9 @@ def build(g):
         for i,x in enumerate(np.arange(36,190,16.)):a.flower(x,.868+(.007 if i%2 else -.005),.027,ora,(130,84,60),turn=i*40)(c)
     a.skirt(blue,h2,top=1.125,on=[],over=[3],ppm=1050,name='skirt over',span=(20.,180.),flare=.15,lift=.012,decos=[tier])
     a.waist([p for p in g.parts if p.name.startswith('skirt')])
-    P=g.e.sh[D]['P0'];pc=a.pc();a.drop([i for i in range(60,pc.max()+1) if (pc==i).any() and np.ptp(P[pc==i],axis=0).max()<.024 and P[pc==i,2].mean()>.143 and P[pc==i,1].max()<1.0]);a.charm([25],move=(0,0,.014))   # the thin second chain had lost its end with the long skirt
+    q0=g.e.sh[D];P=q0['P0'];pc=a.pc();a.drop([i for i in range(60,pc.max()+1) if (pc==i).any() and np.ptp(P[pc==i],axis=0).max()<.024 and P[pc==i,2].mean()>.143 and P[pc==i,1].max()<1.0]);a.charm([25],move=(0,0,.014))   # the thin second chain had lost its end with the long skirt
     a.drop([71,77,85,122,124,150,211])   # single beads far from their chain, the needle under the star behind
+    P=q0['P0'];X=q0['P'];pc=a.pc()
+    for i in [50,54,61,62,63,64,72,73,75,76,78,79,148,153,157,164,167,171,172,173,174,175]:   # the bead chains lie on the skirt, each bead whole
+        k=pc==i
+        if k.any() and (q0['drop'][k]!=9).all():m=P[k].mean(0);t=.020*np.clip((1.05-m[1])/.05,0,1)/np.hypot(m[0],m[2]);X[k]=P[k]+[m[0]*t,0,m[2]*t];q0['done'][k]=True;a.drape(D,np.flatnonzero(k),mid=X[k].mean(0));g.loose=[*getattr(g,'loose',[]),(D,i)]
