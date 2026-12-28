@@ -17011,3 +17011,9 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Run on the pack's Reward.bin and on copies of two stage versions; a second run changes nothing.
 - Stage `native12/stage_boon_order.py <latest stage>`: Reward.bin only, no code, no Set up. **Not tested in game.**
 - Installed 2026-12-28 as stage boonorder-1jfepe5q on unitgaps-lz87saha: 2,915 live files match manifest e99c7211, no code change. Passed on the PC: test_recruit_gate (432 cases), test_link_voice (132), test_tiers, test_status_slots, test_wardrobe, test_battle, check_pointers, check_recruits, audit_live. The other native12 tests were not run.
+
+## Voice of Nomved's dragon form (2026-12-28, native 1.2; not installed yet)
+
+- Found by the audit of Nomved: his dragon look names voice Nom2; V_EN.bin and V_JP.bin list 30 battle clips each for it, and none has a file (base game, update 131072, patch 1.2, mod).
+- `p1rec/nomved_dragon_voice.py`: each clip gets the reaction that the same cue of his human voice uses (nomved_voice.py), EN and JP, with lip-sync: 120 files. It is his plain voice, not lowered like the other dragons'. Which voice code the battle uses while he is transformed was not traced.
+- Stage `native12/stage_nomved_dragon_voice.py <latest stage>`: only new files, no code, no Set up. The data script was run on a copy of the mod's voice index and the update's Nom0 clips; the stage script has not been run yet. **Not heard in game.**
