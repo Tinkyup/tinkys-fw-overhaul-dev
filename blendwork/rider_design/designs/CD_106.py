@@ -12,5 +12,5 @@ def build(g):
     s=[i for i in range(20,pc.max()+1) if (pc==i).any() and P[pc==i,1].max()<1.05 and np.ptp(P[pc==i],0).max()<.25];lo=[i for i in s if P[pc==i,1].min()<.60];a.drop(lo)
     w=a.bycolour([0],lambda c,p:c[2]>2.15*c[0] or c[2]>1.7*c[0] and p[:,1].min()>.80,top=1.10);g.e.cover(D,np.flatnonzero(w))   # the dark inside of robe and hip plates, which came through
     h=a.bycolour([0],lambda c,p:p[:,1].min()>.80,top=1.10)   # hip plates with their cloth edge: they lie on the robe
-    a.mine(bl,([0],dict(where=~w&~h,y0=1.03,low=.66,fold=True,lining=False)),([0],dict(where=~w&h,y0=1.03,low=.69,out=.012,lining=False)),H=.685,front=.0,back=.16)
+    a.mine(bl,([0],dict(where=~w&~h,y0=1.03,low=.66,fold=True,lining=False)),([0],dict(where=~w&h,y0=1.03,low=.69,out=.012,lining=False)),H=.685,front=.11,back=.27)
     a.follow([i for i in s if i not in lo],0,size='ride')

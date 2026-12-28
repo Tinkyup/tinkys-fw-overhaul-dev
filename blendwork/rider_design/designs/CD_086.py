@@ -7,7 +7,7 @@ def build(g):
     a.boots(lea,.45,[a.band(.013,.010,.41,.22,te,(3.,lea.dyed(k=1.2)))],foot='soft',trims=[],cuff=(lea.dyed(k=.85),.036,[a.ring(.445,3,iron),a.ring(.420,3,iron)]))
     a.strap(.33,.022,lea.dyed(k=.7),[a.studs([(x,.341) for x in range(-60,270,60)],3.6,iron)]) if 0 else None
     a.knee('disc',lea,w=.050,y0=.560,y1=.46,lines=[(0,4.5,iron)],stamps=[(fl,.510,.072,iron.mu)])
-    a.mine(te,([2],dict(y0=1.0,low=.68)),([20],dict(y0=1.0,low=.68,out=.010,lining=False)),([3],dict(y0=1.0,low=.68,out=.016,lining=False)),([9],dict(y0=1.0,low=.54,out=.022,lining=False)),H=.67,front=.0,back=.18)
+    a.mine(te,([2],dict(y0=1.0,low=.68)),([20],dict(y0=1.0,low=.68,out=.010,lining=False)),([3],dict(y0=1.0,low=.68,out=.016,lining=False)),([9],dict(y0=1.0,low=.54,out=.022,lining=False)),H=.67,front=.11,back=.27)
     a.drop([0],g.e.named('Inner')[0])
     a.above([6],over=[2,3],gap=.005)
     for i in(21,22,23):c_=g.e.sh[D]['P0'][a.pc()==i].mean(0);r=np.hypot(c_[0],c_[2]);a.charm([i],bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5},move=(c_[0]/r*.012,-.016,c_[2]/r*.012))   # the silver rosettes keep their round shape

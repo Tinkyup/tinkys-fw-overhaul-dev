@@ -8,4 +8,4 @@ def build(g):
         for o in(0.,.013):c.groove(c.line([(x,y+.018+o) for x,y in z[1:-1]],1.2),.7,ink)
         c.put(c.line(z[1:-1],5),tr,up=.9,ao=.4,aomm=3)
     p=a.pants('regular',pl,hem=.49,decos=[patch,a.field([(-125,.535),(305,.535),(305,.40),(-125,.40)],rib),a.pleats(34,.535,.50,ink),a.seam(270)]);g.outside(p,D,[6,7],.49,.54)
-    a.mine(pl,([1],dict(y0=.98,low=.66,fold=True)),([0],dict(y0=.99,low=.66,fold=True,out=.014)),H=.66,front=.0,back=.18)
+    a.mine(pl,([1],dict(y0=.98,low=.66,fold=True)),([0],dict(y0=.99,low=.66,fold=True,out=.014)),H=.66,front=.11,back=.27)

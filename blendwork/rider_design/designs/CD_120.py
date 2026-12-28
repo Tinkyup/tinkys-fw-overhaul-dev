@@ -12,6 +12,6 @@ def build(g):
     p=a.pants('regular',nv,hem=.42,decos=[a.meander(12,.715,.690,4,grn),a.lozenges(8,.632,.090,4.2,grn,rows=3),a.lozenges(8,.632,.090,4.2,grn,rows=3,phase=22.5) if 0 else a.ring(.578,4,grn),a.seam(92),a.seam(270)])
     a.boots(lea,.45,[a.band(.013,.010,.41,.22,te,(3.,lea.dyed(k=1.25)))],foot='soft',cuff=(lea.dyed(k=.85),.036,[a.ring(.445,3,iron),a.ring(.420,3,iron)]))
     a.knee('disc',lea,w=.050,y0=.560,y1=.46,lines=[(0,4.5,iron)],stamps=[(ro,.510,.072,iron.mu)])
-    a.mine(nv,([1],dict(y0=.99,fold=True,low=.66)),([0],dict(y0=.99,wide=.20,low=.66,out=.014)),H=.68,front=.02,back=.18)
+    a.mine(nv,([1],dict(y0=.99,fold=True,low=.66)),([0],dict(y0=.99,wide=.20,low=.66,out=.014)),H=.68,front=.11,back=.27)
     n_=g.e.named('PartsA')[0];a.rigid([0],n_)
     out(a,range(17,26),.013)   # the silver rosettes lie on the belts, each whole

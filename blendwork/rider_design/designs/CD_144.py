@@ -9,5 +9,5 @@ def build(g):
         for y in np.arange(.80,.60,-.040):m=c.poly([(90,y+.018),(97,y),(90,y-.018),(83,y)]);c.put(m,gy,up=.5);c.ink(m,1.,(24,34,46))
         m=c.line([(-120,.560),(300,.560)],7);c.put(m,gy,up=.6);c.ink(m,1.,(24,34,46))
     p=a.pants('regular',cu,hem=.45,decos=[side,a.seam(270)],under=[1,2]);g.inside(p,D,[1,2],gap=.003,wide=2)
-    a.mine(bl,([0],dict(y0=.99,sew=.03)),H=.66,front=.0,back=.18)
+    a.mine(bl,([0],dict(y0=.99,sew=.03)),H=.66,front=.11,back=.27)
     a.drop([10,26,27,50]);a.rigid([12,28,33],turn=-20,move=(0,.03,.02));a.rigid([11,19,20,23,24,51],size=.62,move=(-.005,-.005,-.075),lean=4)   # one of the two bags, smaller, on the hip behind the thigh: the other hung through the back of the saddle

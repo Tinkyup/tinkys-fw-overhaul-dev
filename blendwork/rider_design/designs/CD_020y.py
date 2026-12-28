@@ -22,4 +22,4 @@ def build(g):
             v=np.flatnonzero(k==i);lo,hi=P[v].min(0),P[v].max(0)
             if n==D and i in(14,31):q['P'][v,1]+=.042*np.clip((1.06-P[v,1])/.08,0,1);q['done'][v]=True
             elif hi[2]<-.10 and hi[1]<1.085 and lo[1]>.75 and lo[0]>-.30 and hi[0]<.30:q['P'][v,1]+=.042;q['done'][v]=True;print('DAGGER',n[-18:],i,lo.round(2),hi.round(2))
-    a.mine(org,([2],dict(y0=1.02,low=.36,relief=.25)),H=.66,front=.0,back=.18)
+    a.mine(org,([2],dict(y0=1.02,low=.36,relief=.25)),H=.66,front=.11,back=.27)

@@ -3,4 +3,4 @@ from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;a.ready({D:[1]});a.legs([0]);H=.83
     bk=g.fabric(1100,1100,1300,1500,size=120) if 0 else g.fabric(1130,560,1330,860,size=60);bk=g.fabric(1060,1240,1300,1700,size=140);gold=g.fabric(1010,1840,1060,1980,size=36)
-    a.mine(bk,([9,10],dict(y0=1.0)),([13],dict(y0=1.0,wide=.20,out=.010)),([1],dict(y0=.99,low=.68,out=.018,lining=False)),H=.68,front=.0,back=.18)
+    a.mine(bk,([9,10],dict(y0=1.0)),([13],dict(y0=1.0,wide=.20,out=.010)),([1],dict(y0=.99,low=.68,out=.018,lining=False)),H=.68,front=.11,back=.27)
