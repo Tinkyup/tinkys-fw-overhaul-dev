@@ -115,6 +115,14 @@ class A:
                 if not v.any():continue
                 O=C if O is None else O;lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();ln_=ln/sc_;p,t=walk(O,stretch((a[v,0]-o0)/sc_,ln_,lo,sc_),wide(sc_));out[v]=p+np.c_[t[:,1],-t[:,0]]*((a[v,1]/zoom+.003)/sc_)[:,None]
             return out
+        from scipy import ndimage
+        shore={}
+        def ashore(p,k):
+            """places beside the slanting edge of the cloth on the sheet (another thing's picture is there) go to the nearest place on the cloth"""
+            if b<.13:return p
+            if k not in shore:
+                f=o.faces(n,0);f=f[np.isin(pc[f[:,0]],ids)];c,bk=islands(f,len(uv));m=np.zeros((S//2,S//2),np.uint8);[cv2.fillConvexPoly(m,t,1) for t in np.round(uv[f[bk[f[:,0]]==k]]/2).astype(np.int32)];m=cv2.erode(m,np.ones((5,5),np.uint8));shore[k]=ndimage.distance_transform_edt(m==0,return_indices=True)
+            d,ij=shore[k];x,y=(p[:,0]/2).astype(int).clip(0,S//2-1),(p[:,1]/2).astype(int).clip(0,S//2-1);q_=p.copy();v=d[y,x]>0;q_[v]=np.c_[ij[1][y,x],ij[0][y,x]][v]*2.+1;return q_
         chains=None;U=[];H=[];move_b=.014
         for l in range(len(o.S[n][2])):
             f=o.faces(n,l);f=f[np.isin(pc[f[:,0]],ids)]
@@ -169,7 +177,7 @@ class A:
                     if edge:
                         f_=g.fabric(*edge[0],size=60);w_=edge[1];m=c.poly([(-9,-.05),(99,-.05),(99,w_),(-9,w_)]);c.put(m,f_,up=.9,ao=.5,aomm=4);c.ink(c.line([(-9,w_),(99,w_)],1.2),1.,dark(f_))
                     g.lay(c,X0,Y0);rows.append((X0,Y0,P))
-            bk=D[:,-1]>.5;h=np.where(tiny,9.,along(D[:,6:8],bk)[:,1]-b)
+            bk=D[:,-1]>.5;h=np.where(tiny,9.,along(D[:,6:8],bk)[:,1]-(np.where(bk,min(b,.05),b) if home else b))   # a high border belongs to the outside alone
             if bk.any() and (~bk).any():   # the lining goes exactly where the outside goes: on joints of its own it came through at the corners
                 t=cKDTree(D[~bk,:3]);d_,j_=t.query(D[bk,:3],k=3);w_=1/np.maximum(d_,1e-4);w_/=w_.sum(1,keepdims=True);D[np.flatnonzero(bk)[d_[:,0]<.05],8:-2]=np.einsum('ij,ijk->ik',w_,D[~bk][j_][:,:,8:-2])[d_[:,0]<.05]
             if move:h=np.where(bk,h,-1.)
@@ -181,7 +189,7 @@ class A:
                         v=bk==bool(k)
                         if move and not k:
                             uv_[v]=rows[0][2](Dv[v,6:8])+rows[0][:2];continue
-                        if v.any() and home:uv_[v]=old_place(rows[k],a[v],sc[bool(k)])
+                        if v.any() and home:uv_[v]=ashore(old_place(rows[k],a[v],sc[bool(k)]),bool(k))
                         elif v.any():uv_[v]=rows[k][2](np.c_[a[v,0],np.minimum(a[v,1],b)])+rows[k][:2]
                 N_=Dv[:,3:6]/np.maximum(np.linalg.norm(Dv[:,3:6],axis=1,keepdims=True),1e-9);W=Dv[:,8:-2];return dict(P=Dv[:,:3],N=N_,uv=uv_,F=Fv,W={str(q['bone'][j]):W[:,j] for j in range(nb) if len(W) and W[:,j].max()>.004})
             d1,f1,_=clip(D,F,h);d2,f2,_=clip(D,F,-h);U.append(part(d1,f1,False));low=part(d2,f2,True) if len(f2) else H[-1]
