@@ -31,3 +31,4 @@ def build(g):
     b=a.skirt(bk,lambda x:.998+0*x,on=[(D,0),(D,1),(D,2)],top=1.054,flare=0.,lift=.012,name='belt',decos=[belt])
     a.waist([p for p in g.parts if p.name.startswith(('skirt','belt'))],y0=.98,y1=1.05)
     sp=next(b for b in g.e.pal if re.fullmatch('Jnt_C_Spine1?',b));v=np.flatnonzero(np.isin(pc,[0,1,2])&(q['drop']!=9)&(P[:,1]<1.16)&(np.abs(P[:,0])<.30));t=1-.85*np.clip((X[v,1]-.98)/.07,0,1);u=pc[v]==0;X[v,2]-=np.where(u&(X[v,2]>.03),.010*np.clip((1.16-X[v,1])/.05,0,1),0);g.hang(D,v,{'Jnt_C_Hip':t,sp:1-t});q['done'][v]=True   # held by the belt: his cloth joints blew the front out over it
+    a.ownside([8,9])

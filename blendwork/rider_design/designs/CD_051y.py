@@ -18,3 +18,4 @@ def build(g):
             for s_ in(-1,1):c.groove(c.line([(x0+(s_ if i%2 else -s_)*2.,y) for i,y in enumerate(np.arange(1.035,H+.115,-.016))],1.3),.7,(92,70,14))
     a.skirt(bl,up,name='skirt over',lift=.010,pleats=10,depth=.003,decos=[a.pleats(10,1.0,H+.10,ink),tunic],**k)
     a.waist([p for p in g.parts if p.name.startswith('skirt')],y0=1.03,y1=1.10,k=1.)
+    a.asis([6]);a.charm([60,69,75,80,93,94,95,112,119,126,133],group=True);a.charm([62,66,76,79,89,90,91,111,118,121,132],group=True)   # his sheath stays straight; the knots with their tassels whole

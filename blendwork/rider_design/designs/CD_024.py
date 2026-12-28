@@ -8,7 +8,7 @@ def build(g):
     a.skirt(white,H,top=1.10,front=.05,back=.125,flare=.18,lift=.004,on=[],over=[0,4],pleats=20,depth=.004,decos=[a.pleats(20,1.0,H+.13,(196,188,196)),a.frieze(feath,H+.130,H+.002,r=.21)])
     g.bare(.80,1.03)
     # the pointed apron with its ring of feathers, whole, on the short skirt
-    q=g.e.sh[D];P=q['P0'];g.e.cover(D,np.flatnonzero((a.pc()==4)&(P[:,2]>.045)&(np.abs(P[:,0])<.125)));lau=g.cut(1446,240,1612,354,key=(187,187,187),tol=22,soft=8);lil=white.dyed((205,198,206))
+    q=g.e.sh[D];P=q['P0'];g.e.cover(D,np.flatnonzero((a.pc()==4)&(P[:,1]<1.03)));lau=g.cut(1446,240,1612,354,key=(187,187,187),tol=22,soft=8);lil=white.dyed((205,198,206))
     ap=lambda x:.842+.0036*np.asarray(x)
     def rim(c):x=np.arange(-42,43,1.);m=c.line(np.c_[x,ap(np.abs(x))+.004],5.);c.put(m,lil,up=.7);c.ink(c.line(np.c_[x,ap(np.abs(x))+.009],1.2),1.,(120,112,124))
     a.skirt(white,ap,top=1.075,name='apron',span=(0.,42.),flare=.17,lift=.012,level=True,on=[],over=[0],decos=[a.emblem(lau,0,.925,.095,r=.19,up=2.2),rim])

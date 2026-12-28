@@ -194,3 +194,4 @@ def bound(c,g,o0,ln):
     f=g.fabric(1010,1290,1130,1330,size=40);m=c.poly([(o0-.02,-.04),(o0+ln+.02,-.04),(o0+ln+.02,.019),(o0-.02,.019)]);c.put(m,f,up=.8);c.ink(m,1.2,(40,14,18))
 RECUT['CD_126'].update(decor=bound)
 newskirt('048y')
+RECUT['CD_053y'].update(b=.03)

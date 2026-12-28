@@ -13,3 +13,4 @@ def build(g):
     P0=g.e.sh[D]['P0']
     for k,sg in(([21,28,31,36],-1),([23,29,32,38],1)):a.rigid(k,turn=0,lean=0,size=.72,move=(0,.045,.024),bone={'Jnt_C_Hip':1.})   # the two buckled straps keep their shape
     v=np.flatnonzero(np.isin(a.pc(),[2,13]));g.hang(D,v,{'Jnt_C_Hip':np.ones(len(v))})   # the iron belt sits on the hips, as the skirt under it
+    g.loose=[*getattr(g,'loose',[]),(D,2),(D,13)]

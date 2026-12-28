@@ -7,3 +7,4 @@ def build(g):
     t=g.cut(1026,84,1186,466,key=(188,188,188),tol=22,soft=10)
     a.tab(bk,t,0,.775,w=17.,top=1.055,lift=.018,flare=.13,on=[(D,1)],over=[18,24,29,98,99]);a.tab(bk,t,180,.90,w=19.,top=1.04,lift=.018,flare=.13,on=[(D,1)],over=[18,29,36])
     a.charm([24,98,99],group=True,bone={'Jnt_C_Hip':1.},move=(0,0,.012))   # the rosette of the belt with its clasps, whole
+    a.asis([18,29,36,100,101,102,103,104,*range(110,115),*range(122,127)],out=.012)   # the three belts whole, as the game made them

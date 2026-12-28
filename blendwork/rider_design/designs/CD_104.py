@@ -20,3 +20,5 @@ def build(g):
     pc=a.pc();P0=q['P0'];k_=np.isin(pc,[1,*range(71,85)]);v=np.flatnonzero(k_&(P0[:,1]<1.0)&(P0[:,2]<0.));t=np.clip(-P0[v,2]/.09,0,1);X[v,1]+=t*(.86+(P0[v,1]-.69)*(1.0-.86)/.31-P0[v,1]).clip(0);q['done'][v]=True   # behind it ends above the saddle
     v=np.flatnonzero((pc==1)&(P0[:,1]<1.0)&(P0[:,2]>.0));a.drape(D,v)
     for i in range(71,85):a.charm([i],bone={'Jnt_C_Hip':1.}) if P0[pc==i][:,2].mean()<0 else a.drape(D,np.flatnonzero(pc==i),X[pc==i].mean(0))
+    a.asis([i for i in [*range(22,41),*range(109,125)] if i not in(26,27,29,30)],out=.016)   # the belt of coins lies whole over shawl and frills
+    a.follow([71,73,76,78,80,82,83,92,97,98],1)   # the golden drops stay sewn on the shawl

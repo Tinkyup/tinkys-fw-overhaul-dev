@@ -14,5 +14,6 @@ def build(g):
             t=np.linspace(0,1,14);w=3.4*np.sin(np.pi*t)**.8*(1-.45*t);l=np.r_[np.c_[x-w,H+.048+.085*t],np.c_[x+w,H+.048+.085*t][::-1]];m=c.poly(l);c.put(m,vio,up=.8);c.ink(m,1.1,(30,12,40))
             t=np.linspace(0,2*np.pi,20);m=c.poly(np.c_[x+7.5+2.2*np.sin(t),H+.019+.007*np.cos(t)]);c.put(m,wine,up=.8)
         m=c.line([(x,H+.038+(.007 if i%2 else -.007)) for i,x in enumerate(np.arange(-15,200,7.5))],3.4);c.put(m,wine,up=.7)
-    a.skirt(black,H,front=.05,back=.125,top=1.06,on=[],over=[0],flare=.14,lift=.004,decos=[hem,a.ring(H+.004,4,vio)])
+    a.skirt(black,H,front=.05,back=.125,top=1.09,on=[],over=[0],flare=.14,lift=.004,decos=[hem,a.ring(H+.004,4,vio)])
     a.drop([*range(39,50),*range(206,216)])   # the two strings that hung to the knees between the legs
+    pk=a.pc(K);P=g.e.sh[K]['P0'];a.charm([i for i in range(pk.max()+1) if (pk==i).any() and np.ptp(P[pk==i],axis=0).max()<.05],K)   # each bead of the net keeps its shape

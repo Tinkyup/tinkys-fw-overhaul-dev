@@ -7,4 +7,4 @@ def build(g):
     a.skirt(cr,H,front=.05,back=.125,flare=.17,lift=.003,pleats=24,depth=.004,ppm=1100,decos=[a.pleats(24,1.05,H+.05,(150,146,150)),a.frieze(ch,H+.034,H+.012,r=.21)],**k)
     h=lambda x:H+.075+.05*np.exp(-(x/32.)**2)+.115*np.exp(-((180-x)/48.)**2)+.030*np.abs((x/18.)%2-1)
     a.skirt(te,h,flare=.18,lift=.016,pleats=20,depth=.006,name='skirt over',ppm=1000,decos=[a.pleats(20,1.08,.86,(36,84,80))],**k)
-    a.tab(gold,st,0,.825,w=10.,top=1.10,point=.04,lift=.022,r=.17,flare=.17)
+    a.tab(gold,st,0,.825,w=10.,top=1.15,point=.04,lift=.034,r=.17,flare=.17)

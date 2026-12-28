@@ -18,3 +18,7 @@ def build(g):
     S+=[a.skirt(wh,lo,top=1.11,begin=1.05,name='drape',span=(16.,180.),flare=.18,lift=.009,level=True,on=[],pleats=9,depth=.007,ppm=1000,decos=[folds])]
     a.asis([4],out=.013)
     a.frame(np.flatnonzero(x>.09),(.15,1.09,.01),.62,25,sh=n)
+    a.drop([11,12])   # the white points of the stockings lay loose in the bent knees
+    for k in([58,72,74,89,90,91,94],[57,76,77,99,100,101,102],[62,80,81,105,106,109,110]):a.charm(k,group=True,move=(0,-.004,-.020))   # each tassel whole, knot and all
+    g.e.cover(D,np.flatnonzero((a.pc()==0)&(g.e.sh[D]['P0'][:,1]<1.0)))
+    for x in(-1,1):a.charm([i for i in(59,61,73,75,78,79,92,93,95,96,103,104,107,108) if g.e.sh[D]['P0'][a.pc()==i,0].mean()*x>0],group=True,move=(0,0,.030))   # the two dark tassels of the lacing before, whole

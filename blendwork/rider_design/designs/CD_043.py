@@ -18,6 +18,7 @@ def build(g):
     fh=lambda x:H+.095+.125*np.exp(-((180-np.asarray(x))/56.)**2)+.05*np.clip((46-np.asarray(x))/20,0,1)+.012*np.abs(((np.asarray(x)/6.5)%1)*2-1)+.006*np.interp(np.asarray(x)*1.7,np.arange(400),jag)
     def hair(c):
         r=np.random.RandomState(5)
-        for x,y in zip(r.uniform(20,186,420),r.uniform(H+.06,1.08,420)):
-            l=c.line([(x,y),(x+r.uniform(-.9,.9),y-r.uniform(.018,.036))],1.3);(c.groove(l,.8,(84,50,50)) if r.rand()<.7 else c.light(l,.12))
+        for x,y in zip(r.uniform(20,186,900),r.uniform(H+.06,1.08,900)):
+            l=c.line([(x,y),(x+r.uniform(-.9,.9),y-r.uniform(.022,.044))],2.);(c.groove(l,1.3,(76,44,44)) if r.rand()<.65 else c.light(l,.2))
     a.skirt(fu,fh,top=1.07,name='pelt',span=(26.,180.),flare=.24,lift=.016,on=[],over=[1,63],level=True,pleats=9,depth=.004,decos=[hair])
+    a.rigid([48],move=(0,.006,.016))   # the buckle of bone lies whole on the pelt

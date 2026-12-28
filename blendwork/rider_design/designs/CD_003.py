@@ -21,11 +21,6 @@ def build(g):
             c.groove(c.line([(a,.70),(a+3,.655),(a+2,.632+.012*(a%30>0))],1.5),.55,(176,172,162))
         m=c.poly([(-120,.628),(300,.628),(300,.603),(-120,.603)]);c.put(m,sage,up=.8);c.ink(m,1.4,sink)
         m=c.poly([(-120,.715),(300,.715),(300,.700),(-120,.700)]);c.put(m,gold,up=1.2,ao=.6);c.ink(m,1.6,gink)
-        # the shield of red cloth sewn on the outside of the thigh, under the hip panel
-        for s_,f_,up_,col in((1.,red,1.,rink),(.905,gold,.5,None),(.865,red,.5,None),(.775,gold,.5,None),(.735,red,.5,None)):
-            k=lambda a,yv:(90+a*s_,.925+(yv-.925)*(s_ if s_==1 else 1-(1-s_)*.42));m=c.poly([k(-41,1.08),k(41,1.08),k(37,.860),k(0,.712),k(-37,.860)]);c.put(m,f_,up=up_)
-            if col:c.ink(m,1.4,col)
-        for yv,kk in((.822,.95),):c.stamp(leaf,[(90-21*kk,yv+.0205*kk),(90+21*kk,yv+.0205*kk),(90+21*kk,yv-.0205*kk),(90-21*kk,yv-.0205*kk)],mu=gold.mu,up=1.)
     p=g.trousers('CD_394a',1,1.12,.385,draw,fabric=white,ease=lambda y,a,o:np.where(y>.69,o,(lambda t:o*t+(1-t)*np.where(y>.50,.009,.0035))(np.clip((y-.625)/.065,0,1)**1.5)));g.inside(p,D,[6,7]);g.tuck(p,1.02,.007);g.belt={D:[5,8,9,10,11,12,13,14,15,16,17]+list(range(18,60))};p.c0=(128,28,0,255)
     def border(c,o,w=5.5,inner=None):
         """the double gold line of his cape along the edge"""

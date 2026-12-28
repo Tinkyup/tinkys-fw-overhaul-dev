@@ -8,4 +8,5 @@ def build(g):
     dec=[a.pleats(14,1.02,H+.045,(70,18,34)),a.zig(14,H+.040,H+.020,4.,org),a.ring(H+.006,5,org)]
     a.skirt(wi,H,side=(1,),span=(14.,180.),lift=.008,decos=dec,**k);dec=[a.pleats(14,1.02,H+.097,(70,18,34)),a.zig(14,H+.092,H+.072,4.,org),a.ring(H+.058,5,org)];a.skirt(wi,lambda x:H+.13*np.exp(-((180-x)/48.)**2)+.05*np.clip((135-x)/30,0,1),side=(-1,),span=(104.,180.),name='skirt back',lift=.008,decos=dec,**k)
     a.tab(bu.dyed((92,28,46)),None,0,.805,w=24.,top=1.02,point=-.012,lift=.016,flare=.13,r=.17,decos=[lambda c:[(lambda m:(c.put(m,org,up=.8),c.ink(m,1.,(90,36,16))))(c.line([(-24,y+.045),(0,y),(24,y+.045)],mm)) for y,mm in((.835,9),(.862,5))]])
-    for k in((10,13,14),(19,20,21),(26,27,28),(38,46,49),(40,45,50),(51,52,53)):a.charm(k,C,group=True)   # medal, bead and bone hang as one thing
+    a.charm((10,13,14),C,group=True,move=(.004,0,-.022))
+    for k in((19,20,21),(26,27,28),(38,46,49),(40,45,50),(51,52,53)):a.charm(k,C,group=True)   # medal, bead and bone hang as one thing

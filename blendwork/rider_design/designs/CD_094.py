@@ -13,6 +13,4 @@ def build(g):
             for b in np.unique(q['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+float(np.where(q['I'][v,c]==b,q['W'][v,c],0).mean())
         return W
     pl=share(55)
-    for i,k in((54,1.),(56,1.),(52,.75),(58,.75),(50,.45),(60,.45),(71,.2),(72,.2)):   # the chains hang from the plate behind: near it they go with it
-        o=share(i);a.charm([i],bone={b:k*pl.get(b,0)+(1-k)*o.get(b,0) for b in {*pl,*o}})
-    a.charm([i for i in range(50,79) if i not in(50,52,54,56,58,60,71,72)])   # every link of the chains behind keeps its shape
+    a.rigid(list(range(50,55))+[56,58,60]+list(range(61,79)),bone={**{b:w for b,w in pl.items() if w>.02}},move=(0,0,-.010))   # the chains behind hang whole from their plate, as the game made them

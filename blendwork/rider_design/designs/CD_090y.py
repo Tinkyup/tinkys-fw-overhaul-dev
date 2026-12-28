@@ -10,3 +10,4 @@ def build(g):
     a.skirt(te,H,top=1.075,on=[],front=.05,back=.125,flare=.16,pleats=16,depth=.004,decos=[a.pleats(16,1.05,H+.07,(24,60,62)),a.frieze(bd,H+.060,H+.002,r=.21)])
     a.tab(br,st,0,.80,w=11.,top=1.05,point=.035,lift=.018,r=.17,flare=.16)
     a.skirt(dk,lambda x:.865+.10*np.clip((180-x)/52,0,1)**1.3-.012*np.cos(np.radians((180-x)*9)),top=1.075,on=[],span=(126.,180.),flare=.16,lift=.018,name='skirt drape',pleats=20,depth=.003,level=True,decos=[lambda c:[c.groove(c.line([(126+d*.6,1.05),(150+d,.96-d*.001),(180,.90+d*.0012)],1.5),.7,(10,30,36)) for d in(0,14,28,42)]])
+    for k in([61,76,77,94,95,96,99],[59,80,81,102,103,104,105],[64,84,85,108,109,112,113]):a.charm(k,group=True,move=(0,-.004,-.026))   # each tassel whole, knot and all

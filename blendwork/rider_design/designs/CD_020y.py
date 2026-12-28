@@ -9,7 +9,7 @@ def build(g):
     a.drop([i for i in range(4,66) if i not in(5,7,13,14,17,18)],K);a.above([5,7],K,gap=.007,low=.60)   # the golden fringe hung free between the thighs; the red flaps lie on them
     a.drop([2,3,5,7,14,17],K);rd=g.fabric(600,570,650,620,size=40);met=g.fabric(700,20,900,80,size=40)
     # his three red panels with the gold studs, short, whole, under the sash
-    for c0,w,lo,L in((0,9.,.815,.022),(24,8.5,.83,.017)):
+    for c0,w,lo,L in((0,9.,.88,.020),(24,8.5,.895,.015)):
         def d(c,c0=c0,w=w,lo=lo):
             for s_ in(-1,1):c.groove(c.line([(c0+s_*(w-1.6),1.1),(c0+s_*(w-1.6),lo+.028),(c0,lo+.006)],1.2),.8,(90,4,8))
             a.studs([(c0+dx,y) for dx in((-3.4,3.4) if c0 else (0,)) for y in(lo+.058,lo+.105)],6.,met)(c)

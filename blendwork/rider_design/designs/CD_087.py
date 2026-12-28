@@ -21,7 +21,7 @@ def build(g):
             for x in(c0-w,c0+w):m=c.poly([(x-2.6,1.3),(x+2.6,1.3),(x+2.6,.5),(x-2.6,.5)]);c.put(m,blue,up=.5);c.ink(m,1.,(18,26,48))
             m=c.poly([(c0-w-4,lo+.030),(c0+w+4,lo+.030),(c0+w+4,lo-.05),(c0-w-4,lo-.05)]);c.put(m,navy,up=.3);c.ink(m,1.,(12,16,34));[c.groove(c.line([(x,lo+.026),(x,lo-.02)],1.6),1.,(10,14,30)) for x in np.arange(c0-w-2,c0+w+3,2.4)]
         return d
-    a.tab(red,None,0,.815,w=19.,top=1.04,point=0.,lift=.014,flare=.14,on=(),decos=[strip(0,.815,19.)]);a.tab(red,None,180,.880,w=19.,top=1.04,point=0.,lift=.014,flare=.14,on=(),decos=[strip(180,.880,19.)])
+    a.tab(red,None,0,.815,w=19.,top=1.07,point=0.,lift=.024,flare=.14,on=(),decos=[strip(0,.815,19.)]);a.tab(red,None,180,.880,w=19.,top=1.04,point=0.,lift=.014,flare=.14,on=(),decos=[strip(180,.880,19.)])
     col=pictures(g.m)['BC'];n_=len(col);uv=g.e.sh[D]['uv']%1;C=col[np.clip((uv[:,1]*n_).astype(int),0,n_-1),np.clip((uv[:,0]*col.shape[1]).astype(int),0,col.shape[1]-1),:3].astype(int)
     P=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(P[:,1]<1.135)&(C[:,0]>C[:,2]+20)))   # the red robe under the sash came through it
     a.above([11,12],over=[0],gap=.004,low=1.0,top=1.2)

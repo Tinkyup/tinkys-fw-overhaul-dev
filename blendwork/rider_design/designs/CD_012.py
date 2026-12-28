@@ -18,5 +18,5 @@ def build(g):
         for b in np.unique(q['I'][v,c]):W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(q['I'][v,c]==b,q['W'][v,c]*(1-k),0)
     p=q['P'][v];d,i=cKDTree(p).query(p,k=24);s=np.exp(-(d/.02)**2);s/=s.sum(1,keepdims=True)
     g.hang(D,v,{b:(np.broadcast_to(x,len(v))[i]*s).sum(1) for b,x in W.items()})   # neighbours move alike: at the new hem lie points from very different heights of the old cape
-    uv=q['uv']*2048;pc=a.pc();g.e.cover(D,np.flatnonzero(np.isin(pc,[9,10])&(uv[:,1]>205)));a.drop([19])   # the red claws below the hip plates stood in the seat; the garter goes with the skin under it
-    P=q['P0'];v=np.flatnonzero(np.isin(a.pc(),[8,9,10,11])&(P[:,1]<.80)&(P[:,2]<0));q['P'][v,1]=.80-(.80-P[v,1])*.55;q['done'][v]=True   # the pointed end behind, shorter, clear of the saddle
+    a.drop([19]);P=q['P0'];v=np.flatnonzero(np.isin(a.pc(),[9,10,11])&(P[:,1]<.95));q['P'][v,1]=.95-(.95-P[v,1])*np.where(P[v,2]<0,.42,.50);q['done'][v]=True   # the plates of the hips with their points and claws, whole but shorter, clear of the saddle
+    a.rigid([7],move=(-.010,0,0));a.rigid([8],move=(.010,0,0))   # the red hip plates with their claws are stiff

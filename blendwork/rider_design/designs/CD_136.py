@@ -16,7 +16,7 @@ def build(g):
     v=np.flatnonzero((pc==1)&(P[:,2]<-.02));y=q['P'][v,1];q['P'][v,1]=np.where(y<1.005,1.005-(1.005-y)*.45,y)   # no lock of fur hangs down behind the hip
     orn=[i for i in range(1,pc.max()+1) if P[pc==i][:,2].mean()<-.14 and P[pc==i][:,1].max()<1.0 and P[pc==i][:,1].min()>.68];e.cover(D,np.flatnonzero(np.isin(pc,[0]+orn)));v=np.flatnonzero(np.isin(pc,[1,36]));s_=.45*np.clip((P[v,1]-1.03)/.10,0,1);g.hang(D,v,{'Jnt_C_Hip':1-s_,'Jnt_C_Spine1':s_})
     # leather strips, knot, gold ring and tassel in front: the same pieces, shorter, one with the hip
-    v=np.flatnonzero(np.isin(pc,[103,125,126,127,128]));d=np.clip(1.0-P[v,1],0,None);q['P'][v,1]=np.where(P[v,1]<1.0,1.0-d*.50,P[v,1]);q['P'][v,2]=P[v,2]+d*.10-.013*np.clip((P[v,1]-.970)/.02,0,1);g.hang(D,v,{'Jnt_C_Hip':1.})
+    v=np.flatnonzero(np.isin(pc,[103,125,126,127,128]));d=np.clip(1.0-P[v,1],0,None);q['P'][v,1]=np.where(P[v,1]<1.0,1.0-d*.50,P[v,1]);q['P'][v,2]=P[v,2]+d*.20-.013*np.clip((P[v,1]-.970)/.02,0,1);g.hang(D,v,{'Jnt_C_Hip':1.})
     v=np.flatnonzero(np.isin(pc,[13,41]));c=np.array([0,.965,.150]);q['P'][v]=(P[v]-c)*[.66,.58,.66]+c+[0,0,.022];g.hang(D,v,{'Jnt_C_Hip':1.})
     v=np.flatnonzero((pc==5)&(P[:,2]>.10)&(np.abs(P[:,0])<.12));g.hang(D,v,{'Jnt_C_Hip':1.})
     zig=g.cut(228,1444,856,1491,key=(189,189,189),tol=40,soft=20)
@@ -83,4 +83,4 @@ def build(g):
     def dwrap(c):
         yy=np.linspace(0,1,c.h)[:,None]
         for i,y0 in enumerate(np.linspace(.545,.33,9)):x=np.linspace(-120,300,60);s_=1 if i%2 else -1;l=np.c_[x,y0+s_*.012*np.sin(np.radians(x+20))-.006];c.groove(c.line(l,1.3),1.,wink);c.shade(gaussian_filter(np.roll(c.line(l,5),int(c.mm(4)),0),c.mm(3))*.5)
-    h=g.trousers('CD_005x',0,.555,.300,dwrap,fabric=wrap,folds=0.,res=(800,420),ease=lambda y,a,o:np.full(len(y),.0075));h.name='wrap';h.c0=(128,45,0,255);g.inside(p,h,gap=.002);g.inside(h,D,[18,19],gap=.002)
+    h=g.trousers('CD_005x',0,.555,.300,dwrap,fabric=wrap,folds=0.,res=(800,420),ease=lambda y,a,o:np.full(len(y),.0075));h.name='wrap';h.c0=(128,45,0,255);g.inside(p,h,gap=.007);g.inside(h,D,[18,19],gap=.002)

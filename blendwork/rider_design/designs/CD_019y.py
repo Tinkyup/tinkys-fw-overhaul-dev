@@ -14,6 +14,6 @@ def build(g):
     q=g.e.sh[D];P=q['P0'];pc=a.pc()
     for i in range(61,162):   # the string of bone tassels lies on it, before the body; the one behind sat in the saddle
         v=np.flatnonzero(pc==i)
-        if not len(v) or np.ptp(P[v],axis=0).max()>.08 or P[v,1].min()<.78 or P[v,1].max()>1.0 or np.abs(P[v,0]).max()>.25:continue
+        if not len(v) or np.ptp(P[v],axis=0).max()>.08 or P[v,1].min()<.66 or P[v,1].max()>1.03 or np.abs(P[v,0]).max()>.25:continue
         a.drop([i])   # over the raised thighs and the pommel they were one lump
     a.drop([30,54,88]);a.drop([5])   # the torn plate of the left hip

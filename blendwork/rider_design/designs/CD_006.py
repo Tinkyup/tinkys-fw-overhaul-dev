@@ -16,7 +16,6 @@ def build(g):
         m=c.poly([(-10,H-.2),(200,H-.2),(200,H+.034),(-10,H+.034)]+[]);c.put(m,gold,up=.5);c.ink(m,1.,dark(gold))
         for x in(30,75,120,165):
             m=c.poly([(x-7,H+.030),(x-2.2,H+.055),(x,H+.100),(x+2.2,H+.055),(x+7,H+.030)]);c.put(m,gold,up=.5)
-        m=c.poly([(-10,1.092),(200,1.092),(200,1.116),(-10,1.116)]);c.put(m,gold,up=.8);c.ink(m,1.,dark(gold))
         m=c.poly([(26,1.2),(30,1.2),(30,.5),(26,.5)]);c.put(m,gold,up=.5)
     a.skirt(white,H,front=.09,back=.135,top=1.118,name='coat',span=(27.,180.),flare=.12,lift=.013,pleats=8,depth=.004,on=[(D,0)],ppm=700,decos=[a.pleats(8,1.04,H+.05,(150,150,176)),hem])
     a.drop([27,45,85,88,30,33,34,38,41,46,47,49]);a.charm([3,86,68,69],group=True,bone={'Jnt_C_Hip':1.})   # the pendant hangs from the belt as one thing; its long tassels stood out stiffly over the thighs

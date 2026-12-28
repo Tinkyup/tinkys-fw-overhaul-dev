@@ -942,14 +942,29 @@ class A:
                 for b in np.unique(q['I'][v[t],c]):k=q['I'][v[t],c]==b;W[nm[b]]=W.get(nm[b],0)+float((q['W'][v[t],c]*k).mean())
             W={b:w for b,w in(bone or W).items() if w>.04};z=sum(W.values());q['P'][v]=P+top+np.array(move,float);s.e.weigh(sh,v,{b:np.full(len(v),w/z) for b,w in W.items()});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in i]]
         s.g._bg=None
-    def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None):
+    def stiffen(s,ids,k=.5,bone='Jnt_C_Hip',sh=None):
+        """plates that the raised thigh would crumple: a share k of them goes with the hip"""
+        sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));nm=[str(b) for b in q['bone']];W={bone:np.full(len(v),float(k))}
+        for c in range(q['W'].shape[1]):
+            for b in np.unique(q['I'][v,c]):W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(q['I'][v,c]==b,q['W'][v,c],0)*(1-k)
+        s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g._bg=None
+    def ownside(s,ids,sh=None):
+        """points of a boot or legging that hang on a joint of the other leg (they stand out as a spike when the legs part) move as their nearest sound neighbour"""
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);nm=np.array([str(b) for b in q['bone']])
+        for i in ids:
+            v=np.flatnonzero(pc==i);o='_R_' if q['P0'][v,0].mean()>0 else '_L_';bad=((q['W'][v]>.01)&np.array([o in b for b in nm])[q['I'][v]]).any(1)
+            if bad.any() and not bad.all():j=cKDTree(q['P0'][v[~bad]]).query(q['P0'][v[bad]])[1];q['W'][v[bad]]=q['W'][v[~bad]][j];q['I'][v[bad]]=q['I'][v[~bad]][j];q['done'][v]=True;print('  other leg:',i,int(bad.sum()))
+    def follow(s,ids,on,sh=None):
+        """beads, studs and buckles sewn on the piece `on`: once everything is in its place each goes, whole, wherever the nearest bit of that piece went, and moves with it (build.follow)"""
+        sh=sh or s.D;s.g.follows=[*getattr(s.g,'follows',[]),*[(sh,int(i),on) for i in ids]];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,int(i)) for i in ids]]
+    def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None,step=.004):
         """a belt, plate or draped sash keeps the shape and the joints the game gave it (at most moved out evenly, out metres), and the new parts under it stay inside it: raised to the new cloth place by place a golden plate looked crushed (critics, 2026-12-28)"""
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);v=np.flatnonzero(np.isin(pc,ids)&((q['P0'][:,1]>y) if y else True));o=edit(s.g.m).sh[sh];P=o['P0'][v].astype(float)
         t=1+out/np.maximum(np.hypot(P[:,0],P[:,2]),.05);q['P'][v]=P*np.c_[t,t*0+1,t];nm=[str(b) for b in o['bone']];W={}
         for c in range(o['W'].shape[1]):
             for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+np.where(o['I'][v,c]==b,o['W'][v,c],0)
         s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in np.ravel(ids)]];s.g._bg=None
-        for p in parts:s.g.inside(p,sh,list(ids),gap=gap,wide=2)
+        for k,p in enumerate(parts):s.g.inside(p,sh,list(ids),gap=gap+step*(len(parts)-1-k),wide=2)   # from the innermost to the outermost: they stay apart
         s.g._bg=None
     def loose(s,i,keep,sh=None):
         """of a piece made of separate bits (a row of flaps) only those stay whose middle keep(direction -180..180 with the left side positive, height) wants"""

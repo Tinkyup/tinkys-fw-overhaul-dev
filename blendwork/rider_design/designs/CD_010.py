@@ -21,3 +21,5 @@ def build(g):
     for i in [50,54,61,62,63,64,72,73,75,76,78,79,148,153,157,164,167,171,172,173,174,175]:   # the bead chains lie on the skirt, each bead whole
         k=pc==i
         if k.any() and (q0['drop'][k]!=9).all():m=P[k].mean(0);t=.020*np.clip((1.05-m[1])/.05,0,1)/np.hypot(m[0],m[2]);X[k]=P[k]+[m[0]*t,0,m[2]*t];q0['done'][k]=True;a.drape(D,np.flatnonzero(k),mid=X[k].mean(0));g.loose=[*getattr(g,'loose',[]),(D,i)]
+    a.drop([49,52,81,83,72,50,59,61,62,63,64,66,68,73,79,168,170,54,75,76,78,*range(103,121),146,*range(194,210)])   # chains that ended in the middle of the cloth: the star stands alone, as a clasp
+    P=q0['P0'];pc=a.pc();a.drop([i for i in range(20,pc.max()+1) if i not in(25,82) and (pc==i).any() and np.ptp(P[pc==i],axis=0).max()<.03 and P[pc==i,1].max()<1.045 and np.abs(P[pc==i,0]).max()<.3])

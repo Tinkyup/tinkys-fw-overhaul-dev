@@ -491,8 +491,20 @@ def fulllegs(g):
     for p in g.parts:
         for x in {id(l):l for l in p.L}.values():x['P'],_=out(np.asarray(x['P'],float),lw(p,x))   # a part may be one and the same at every detail level
     g._bg=None
+def follow(g):
+    """see atelier.follow"""
+    from scipy.spatial import cKDTree
+    for sh,i,on in getattr(g,'follows',[]):
+        q=g.e.sh[sh];pc=g.e.pieces(sh);v=np.flatnonzero((pc==i)&(q['drop']!=9));w=np.flatnonzero((pc==on)&(q['drop']!=9))
+        if not len(v) or not len(w):continue
+        P0=np.asarray(q['P0'],float);d,j=cKDTree(P0[w]).query(P0[v].mean(0),3)
+        if d[0]>.05:g.e.cover(sh,v);continue   # what it was sewn on is gone
+        w=w[j];q['P'][v]=P0[v]+(q['P'][w]-P0[w]).mean(0);nm=[str(b) for b in q['bone']];W={}
+        for c in range(q['W'].shape[1]):
+            for b,x in zip(q['I'][w,c],q['W'][w,c]):W[nm[b]]=W.get(nm[b],0)+float(x)/3
+        g.e.weigh(sh,v,{b:np.full(len(v),x) for b,x in W.items() if x>.01});q['done'][v]=True
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);sew(g)
+    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);sew(g);follow(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     return g,st

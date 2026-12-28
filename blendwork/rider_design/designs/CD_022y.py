@@ -14,3 +14,4 @@ def build(g):
     for i in np.unique(pc[pc>=30]):
         k=pc==i
         if P[k,2].mean()<-.10 and .70<P[k,1].mean()<1.02:a.drape(D,np.flatnonzero(k),mid=P[k].mean(0))   # the dark panel behind and its bone scales go down over the seat together
+    a.drop([53,55])   # the torn tips of cloth under the hip plates

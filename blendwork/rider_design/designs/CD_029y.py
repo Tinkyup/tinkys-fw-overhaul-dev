@@ -8,3 +8,4 @@ def build(g):
     g.bare(.80,1.06)
     for n,q in g.e.sh.items():
         if 'Body' in n and 'hadow' not in n:P=q['P0'];X=q['P'];v=np.flatnonzero((P[:,1]>.86)&(P[:,1]<1.18)&(np.abs(P[:,0])<.36)&(g.e.on(n,'Arm|Hand|Finger|Wrist|Elbow')<.1));t=1-.028*np.clip((1.18-P[v,1])/.06,0,1)/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # the flank came through where the hip armour is pinched by the raised thigh
+    a.stiffen([3],.45)
