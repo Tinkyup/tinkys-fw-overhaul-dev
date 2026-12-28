@@ -657,7 +657,7 @@ def underskirt(g):
         r=np.hypot(P[:,0],P[:,2]);k=np.flatnonzero((q['drop']!=9)&(P[:,1]>np.maximum(.88,low[i]+.05))&(r<R[i]+.004)&(P[:,1]<top[i]+.03));d=.014*np.clip((top[i[k]]+.03-P[k,1])/.04,0,1)*np.clip((P[k,1]-.88)/.03,0,1);t=1-d/np.maximum(r[k],.05);P[k,0]*=t;P[k,2]*=t;q['P'][k]=P[k];q['done'][k]=True   # the row at the edge stays, further in
     print('  skin under the skirt',n_)
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);collar(g);collarw(g);drape(g);cutunder(g);underskirt(g);tuck(g);sew(g);wear(g);follow(g)
+    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);collar(g);collarw(g);drape(g);cutunder(g);underskirt(g);tuck(g);sew(g);wear(g);follow(g);[f() for f in getattr(g,'last',[])]
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     clothvalues(m,f'{out}/{m}.zst');return g,st

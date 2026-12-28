@@ -16943,6 +16943,6 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `own(low=…, fold=True)`: natural length down to `low`, the rest turned up. `low` may be f(degrees) or f(degrees, side) for a slanting hem (Nydine).
 - The skirt's cloth joints just above the waist go to the hip: they drew the waist down over the thighs and tore it. The old long skirt is no obstacle for the new one while it is draped.
 - kit.py `_firm` no longer takes the hip's share from beads sewn on a hem: they hung free of the cloth (Tialla, Noctula).
-- Own skirt or coat instead of a replacement: Nydine (093, 093y), Credna (006), Peter Part 3 (026y); Aurora special has her pink fade back; Sofia Part 3, Anatolia, Lyrah, Leda, Gaitz, Ursula, Lilian and Sha Lan repaired. Looked at in renders on the armoured horse only.
+- Own skirt or coat instead of a replacement: Nydine (093, 093y), Credna (006), Peter Part 3 (026y), Nuzzuo (136), Cai Part 3 (017y); Kalla special (x07) and Nomved (129) laid anew; Aurora special has her pink fade back; Sofia Part 3, Anatolia, Lyrah, Leda, Gaitz, Ursula, Lilian and Sha Lan repaired. Looked at in renders on the armoured horse only.
 - Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
 - Backup: git. **Not tested in game, not installed.**

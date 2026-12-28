@@ -12,6 +12,11 @@ def build(g):
         for p in g.parts:
             if p.name=='trousers':
                 for L in {id(l):l for l in p.L}.values():X=L['P'];d=np.abs(np.degrees(np.arctan2(X[:,0],X[:,2])));L['F']=L['F'][((X[L['F'],1]<.885)|(d[L['F']]<48)|(d[L['F']]>135)).any(1)]
+    def hip():
+        for p in g.parts:
+            if p.name =='thigh':
+                for L in {id(l):l for l in p.L}.values():X=L['P'];d=np.abs(np.degrees(np.arctan2(X[:,0],X[:,2])));k=np.clip((d-40)/15,0,1)*np.clip((165-d)/20,0,1)*np.clip((X[:,1]-.80)/.04,0,1)*np.clip((1.02-X[:,1])/.04,0,1);t=1+.020*k/np.maximum(np.hypot(X[:,0],X[:,2]),.05);X[:,0]*=t;X[:,2]*=t   # close behind the cut-outs
+    g.last=[hip]
     g.late=[*getattr(g,'late',[]),sides]
     N=g.e.named('PartsA')[0];q=g.e.sh[N];P=q['P0'];v=np.flatnonzero((a.pc(N)==0)&(P[:,1]>.95)&(P[:,1]<1.20)&(P[:,2]>.04)&(P[:,0]<.14));q['P'][v,2]+=.016;q['done'][v]=True   # its gold edge came through the red flap
     g.e.cover(N,np.flatnonzero((a.pc(N)==0)&(P[:,0]<.035)&(P[:,2]>.05)&(P[:,1]<1.075)))
