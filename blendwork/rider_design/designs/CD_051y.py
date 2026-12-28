@@ -19,3 +19,4 @@ def build(g):
     a.skirt(bl,up,name='skirt over',lift=.010,pleats=10,depth=.003,decos=[a.pleats(10,1.0,H+.10,ink),tunic],**k)
     a.waist([p for p in g.parts if p.name.startswith('skirt')],y0=1.03,y1=1.10,k=1.)
     a.asis([6]);a.charm([60,69,75,80,93,94,95,112,119,126,133],group=True);a.charm([62,66,76,79,89,90,91,111,118,121,132],group=True)   # his sheath stays straight; the knots with their tassels whole
+    a.charm([68,70,71,102],group=True)   # the yellow ribbon of the sheath: one end was caught in the tunic and pulled into a sail

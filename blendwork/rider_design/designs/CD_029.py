@@ -24,3 +24,5 @@ def build(g):
     a.tab(lea,None,0,.70,w=20.,top=1.05,point=.012,lift=.034,flare=.14,on=[],decos=[rim,a.studs(st,10.,met)])
     a.shoes('soft',g.fabric(60,1780,300,1840,size=80),top=.19)
     g.bare(.72,.985)
+    a.drop([143,190])   # two ends of straps hung loose before his thigh
+    a.drop([161])   # a strap end behind was pulled through the back of the saddle

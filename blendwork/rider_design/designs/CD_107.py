@@ -6,3 +6,4 @@ def build(g):
     red=g.fabric(150,300,700,650,size=80);orn=g.cut(323,790,398,853,key=(122,29,32),tol=40,soft=30);H=.72
     a.skirt(red,H,top=1.085,front=.06,back=.13,pleats=30,depth=.0035,on=[],over=[],flare=.10,decos=[a.pleats(30,1.1,H-.01,(62,14,18)),*[a.emblem(orn,x,H+.030,.040,r=.21) for x in range(12,180,24)]])
     a.drop([1,2,3,4,5,6,7],K)   # the end of her sash hung through the pommel
+    a.asis([13,31,23],out=.012)   # the red sheath is stiff: its end was sewn to the skirt and torn

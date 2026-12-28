@@ -6,7 +6,7 @@ def build(g):
     a.drop([6,62,64,65]);g.nosew=True
     # the lower fur anew, whole: thick pelt with a shaggy hem, short behind; the arch of bone lies over it
     v=np.flatnonzero((pc==1)&(X[:,2]<-.10));X[v,2]=-.10+(X[v,2]+.10)*.55;q['done'][v]=True
-    a.drop([66,67,68,81,82,83]);g.e.cover(D,np.flatnonzero(pc==0));v=np.flatnonzero(pc==63);X[v,1]=P[v,1]+.085;X[v,2]=P[v,2]*.88-.010;q['done'][v]=True
+    a.drop([66,67,68,81,82,83]);g.e.cover(D,np.flatnonzero(pc==0));v=np.flatnonzero(pc==63);X[v,1]=P[v,1].max()+.095+(P[v,1]-P[v,1].max())*.72;X[v,0]=P[v,0]*.86;X[v,2]=P[v,2]*.88-.010;q['done'][v]=True
     def teeth(c):
         for x in np.arange(-6,200,12.):m=c.line([(x-3.6,H-.03),(x,H+.085),(x+3.6,H-.03)],3.);c.put(m,cr,up=.5);c.ink(m,1.,(96,74,50))
     a.skirt(bl,lambda x:H+.16*np.exp(-((180-x)/52.)**2),top=1.02,span=(38.,180.),flare=.24,lift=.006,on=[],over=[0,9],decos=[teeth])

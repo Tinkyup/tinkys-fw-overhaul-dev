@@ -8,3 +8,4 @@ def build(g):
     for n,q in g.e.sh.items():
         if 'Body' in n and 'hadow' not in n:P=q['P0'];X=q['P'];v=np.flatnonzero((P[:,1]>.86)&(P[:,1]<1.18)&(np.abs(P[:,0])<.36)&(g.e.on(n,'Arm|Hand|Finger|Wrist|Elbow')<.1));t=1-.034*np.clip((1.18-P[v,1])/.06,0,1)/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # the flank came through where the hip armour is pinched by the raised thigh
     for n in [x for x in g.e.sh if 'Body' in x and 'hadow' not in x]:g.e.cover(n,np.flatnonzero((a.pc(n)>0)&(g.e.sh[n]['P0'][:,1]>.70)&(np.abs(g.e.sh[n]['P0'][:,0])<.30)&(g.e.on(n,'Leg')>.2)))   # the raised thigh came through the hip armour
+    q=g.e.sh[D];P=q['P0'];X=q['P'];pc=a.pc();t=np.exp(-(X[:,0]/.17)**4)*np.clip((P[:,1]-.74)/.06,0,1)*np.clip((1.16-P[:,1])/.12,0,1);v=np.flatnonzero((P[:,2]<-.12)&(t>.01)&(P[:,1]<1.2)&(P[:,1]>.7));X[v,2]+=.055*t[v];q['done'][v]=True   # flat behind: the back of the Ornius saddle came through the hip armour

@@ -14,3 +14,11 @@ def build(g):
             for s_ in(-1,1):c.groove(c.line([(c0+s_*(w-1.6),1.1),(c0+s_*(w-1.6),lo+.028),(c0,lo+.006)],1.2),.8,(90,4,8))
             a.studs([(c0+dx,y) for dx in((-3.4,3.4) if c0 else (0,)) for y in(lo+.058,lo+.105)],6.,met)(c)
         a.tab(rd,None,c0,lo,w=w,top=1.06,point=.026,lift=L,flare=.15,name='panel %d'%c0,on=[],decos=[d])
+    for n in g.e.sh:   # the dagger behind hangs a hand higher, close under the bundle: on a wyvern it sank into the back of the saddle
+        if 'hadow' in n or 'Body' in n or 'Acc' in n:continue
+        q=g.e.sh[n];P=q['P0'];k=a.pc(n)
+        for i in np.unique(k):
+            v=np.flatnonzero(k==i);lo,hi=P[v].min(0),P[v].max(0)
+            if n==D and i in(14,31):q['P'][v,1]+=.042*np.clip((1.06-P[v,1])/.08,0,1);q['done'][v]=True
+            elif hi[2]<-.10 and hi[1]<1.085 and lo[1]>.75 and lo[0]>-.30 and hi[0]<.30:q['P'][v,1]+=.042;q['done'][v]=True;print('DAGGER',n[-18:],i,lo.round(2),hi.round(2))
+

@@ -23,3 +23,4 @@ def build(g):
     a.skirt(ct,h,top=1.03,name='coat',span=(20.,180.),flare=.14,lift=.004,level=True,pleats=8,depth=.004,on=[],over=[0],decos=[a.pleats(8,.95,H+.04,(48,32,26)),trim])
     c_=g.e.sh[D]['uv']%1*2048;k_=(a.pc()==0)&(c_[:,0]>.24*2048)&(c_[:,0]<.64*2048)&(c_[:,1]>.87*2048)&(P0[:,1]<1.05);v=np.flatnonzero(k_);X=g.e.sh[D]['P'];r=np.maximum(np.hypot(X[v,0],X[v,2]),.05);t=1+.016*np.clip((1.05-P0[v,1])/.08,0,1)/r;X[v,0]*=t;X[v,2]*=t;a.drape(D,v)   # the red drape lies on the coat
     g.late.append(lambda:g.e.cover(D,np.flatnonzero((a.pc()==7)&(g.e.sh[D]['P0'][:,0]>-.01)&(g.e.sh[D]['P'][:,1]<1.10))))   # the pale half of the cape came out under the red one's hem
+    a.asis([13,14])   # the bone guards of the thighs stay whole: their tips were sewn to the coat and pulled up

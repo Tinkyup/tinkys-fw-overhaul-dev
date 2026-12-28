@@ -17,3 +17,4 @@ def build(g):
     a.tab(rd,None,0,.795,w=9.5,top=1.085,point=.004,lift=.018,flare=.10,name='red',on=[],decos=[a.pleats(30,1.05,.82,(70,12,22)),lambda c:c.groove(c.line([(-12,.806),(12,.806)],1.2),.7,(60,10,20))])
     a.charm([14],bone={'Jnt_C_Hip':1.},move=(0,-.022,.018))
     a.drop([89,90]);a.asis([37,38,39,40,79,80,81,82,83,84,18,21,28,29,30,36,41,43],out=.012,parts=[p],gap=.004)   # two pins had lost their straps; the leather and its strips behind keep the game's shape
+    q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(),[18,21,36,41,43])&(q['P'][:,2]<-.05));y=q['P'][v,1];q['P'][v,1]=np.where(y<1.02,1.02-(1.02-y)*.48,y)   # the strips behind end above the saddle: they came out through its back
