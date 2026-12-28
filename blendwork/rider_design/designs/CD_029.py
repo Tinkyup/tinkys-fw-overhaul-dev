@@ -11,12 +11,13 @@ def build(g):
     def hair(c):
         r=np.random.RandomState(4)
         for x,yv in zip(r.uniform(-4,184,260),r.uniform(H,1.0,260)):c.groove(c.line([(x,yv),(x+r.uniform(-1.4,1.4),yv-.035)],1.1),.7,(20,14,10))
-    a.skirt(fur,tooth,top=1.0,flare=.10,lift=.003,level=True,on=[],decos=[hair])
+    S=[a.skirt(fur,tooth,top=1.0,flare=.10,lift=.003,level=True,on=[],decos=[hair])]
     kh=lambda x:H+.012+.045*np.clip((48-np.asarray(x))/22,0,1)+.12*np.exp(-((180-np.asarray(x))/42.)**2)
     def panel(c):
         x=np.arange(20,184,.5);t=.845-.045*(1-np.abs(((x-26)/22.%1)*2-1)**1.6);m=c.poly(np.r_[np.c_[x,t],[[184,1.2],[20,1.2]]]);c.put(m,org,up=.4);c.ink(c.line(np.c_[x,t],1.4),1.,(40,26,16))
         for z in range(26,184,22):c.groove(c.line([(z,1.1),(z,.6)],2.6),1.6,(16,14,12))
-    a.skirt(blk,kh,top=1.0,name='kilt',span=(26.,180.),flare=.15,lift=.010,level=True,pleats=8,depth=.005,on=[],decos=[panel])
+    S+=[a.skirt(blk,kh,top=1.0,name='kilt',span=(26.,180.),flare=.15,lift=.010,level=True,pleats=8,depth=.005,on=[],decos=[panel])]
+    a.asis([16,24],out=.008,parts=S,gap=.007)
     st=[(x,y_) for y_,X in((.89,(-13,-4.5,4.5,13)),(.84,(-8.5,0,8.5)),(.79,(-4,4)),(.745,(0,))) for x in X]
     def rim(c):
         for x in(-17,17):c.groove(c.line([(x,1.1),(x*.9,.50)],2.),1.2,dk)

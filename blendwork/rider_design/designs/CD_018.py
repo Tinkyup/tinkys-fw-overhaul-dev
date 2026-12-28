@@ -3,10 +3,9 @@ from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;torn=[0,15,16,24,27];tb=[48,49,50,52,53,54,56,57,58,59];a.ready({D:torn+[18,36,41,43]});a.drop(torn)
     slate=g.fabric(200,900,340,1000,size=80);hide=g.fabric(1090,220,1220,400,size=80);red=g.fabric(1320,760,1480,920,size=80);gold=g.fabric(1010,1480,1130,1500,size=18).dyed((214,166,112));lite=slate.dyed(k=1.35)
-    p=a.pants('baggy',slate,hem=.445,under=[7,8],decos=[a.lace(90,.86,.62,16,hide.dyed(k=1.5),hide,red,n=5,mm=7),a.seam(270),a.ring(.60,5,lite),a.ring(.585,2,lite),a.pleats(24,.58,.515,(20,26,32))])
+    p=a.pants('baggy',slate,top=1.115,hem=.445,under=[7,8],decos=[a.lace(90,.86,.62,16,hide.dyed(k=1.5),hide,red,n=5,mm=7),a.seam(270),a.ring(.60,5,lite),a.ring(.585,2,lite),a.pleats(24,.58,.515,(20,26,32))])
     g.inside(a.tube('under',slate,.53,.40,[a.field([(-125,.535),(305,.535),(305,.487),(-125,.487)],hide,up=2.),a.ring(.531,2.4,hide.dyed(k=1.6)),a.ring(.491,2.4,hide.dyed(k=1.6)),a.studs([(x,.511) for x in range(-75,270,30)],4.,gold)],out=.004),D,[7,8],gap=.003,wide=2,deep=.02);
     b=a.shoes('soft',hide.dyed(k=1.15),top=.165);g.inside(b,D,[7,8,33,34],gap=.002);g.bare(.11,.50)
-    a.drape(D,np.flatnonzero(np.isin(a.pc(),[9,21,39,40])&(g.e.sh[D]['P0'][:,1]<.99)))   # the leather strips go with the raised thigh
     # red cloth and leather before, short, whole: they stood out over the lap like boards
     a.drop([9,20]);br=g.fabric(1090,220,1220,400,size=90);rd=g.fabric(1320,760,1480,920,size=80);tip=g.fabric(1010,1480,1130,1500,size=18).dyed((226,178,140))
     for c0,w in((27,5.5),(41,5.5)):
@@ -17,4 +16,4 @@ def build(g):
     a.tab(br,None,0,.815,w=17.,top=1.075,point=-.006,lift=.012,flare=.10,name='leather',on=[],decos=[lambda c:[c.groove(c.line([(x,1.1),(x,.8)],1.3),.9,(30,16,12)) for x in(-14.5,14.5)]])
     a.tab(rd,None,0,.795,w=9.5,top=1.085,point=.004,lift=.018,flare=.10,name='red',on=[],decos=[a.pleats(30,1.05,.82,(70,12,22)),lambda c:c.groove(c.line([(-12,.806),(12,.806)],1.2),.7,(60,10,20))])
     a.charm([14],bone={'Jnt_C_Hip':1.},move=(0,-.022,.018))
-    a.drop([89,90]);a.rigid([18,21,28,29,30,36,41,43],move=(0,0,-.012))   # two pins had lost their straps; the leather and its strips behind keep the game's shape
+    a.drop([89,90]);a.asis([37,38,39,40,79,80,81,82,83,84,18,21,28,29,30,36,41,43],out=.012,parts=[p],gap=.004)   # two pins had lost their straps; the leather and its strips behind keep the game's shape

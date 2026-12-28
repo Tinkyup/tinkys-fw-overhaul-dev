@@ -23,4 +23,4 @@ def build(g):
             a.studs([(c0+dx,y) for dx in((-3.4,3.4) if c0 else (0,)) for y in(lo+.058,lo+.105)],6.,met)(c)
         a.tab(hide.dyed(k=1.15),None,c0,lo,w=w,top=1.075,point=.026,lift=L,flare=.15,name='panel %d'%c0,on=[],decos=[d])
     a.above([16],gap=.004)
-    g.e.cover(D,np.flatnonzero((a.pc()==16)&(g.e.sh[D]['P0'][:,2]<-.075)))   # the leather behind ran in and out of the wine sash
+    g.e.cover(D,np.flatnonzero((a.pc()==16)&(g.e.sh[D]['P0'][:,2]<-.075)&(g.e.sh[D]['P0'][:,0]>-.08)))   # the leather behind ran in and out of the wine sash

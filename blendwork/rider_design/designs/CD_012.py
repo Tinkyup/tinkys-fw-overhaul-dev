@@ -11,7 +11,7 @@ def build(g):
             for h,mm in((.075,3.2),):
                 m=c.line([(x,H+.115+h),(x+12,H+.10),(x,H+.012),(x-12,H+.10)],mm,True);c.put(m,pk,up=.6)
             for q in(-1,1):m=c.line([(x+30+q*3,1.1),(x+30+q*9,H+.12),(x+30+q*3,H+.02)],2.);c.put(m,pk,up=.4)
-    a.skirt(blue,H,front=.06,back=.13,top=1.06,on=[],flare=.12,lift=.004,decos=[a.grad(red,H+.17,H+.03),spider,a.ring(H+.006,5,red.dyed(k=.7))])
+    S=[a.skirt(blue,H,front=.06,back=.13,top=1.06,on=[],flare=.12,lift=.004,decos=[a.grad(red,H+.17,H+.03),spider,a.ring(H+.006,5,red.dyed(k=.7))])]
     q=g.e.sh[D];v=np.flatnonzero((a.pc()==1)&(q['P0'][:,1]<1.0));q['P'][v,1]=np.interp(q['P0'][v,1],[.40,.60,1.0],[.77,.95,1.0]);q['done'][v]=True   # the long tail of the frame on the back stood in the saddle at rest: only its bare shaft is shorter, spokes and pale tip keep their size
     v=np.flatnonzero(a.pc()==2);nm=np.array([str(x) for x in q['bone']]);k=.4;W={'Jnt_C_Spine1':np.full(len(v),k)}   # so short a cape was thrown up by the high saddle of the ostrich: a good part of it moves with the back, the rest swings
     for c in range(q['W'].shape[1]):
@@ -19,4 +19,4 @@ def build(g):
     p=q['P'][v];d,i=cKDTree(p).query(p,k=24);s=np.exp(-(d/.02)**2);s/=s.sum(1,keepdims=True)
     g.hang(D,v,{b:(np.broadcast_to(x,len(v))[i]*s).sum(1) for b,x in W.items()})   # neighbours move alike: at the new hem lie points from very different heights of the old cape
     a.drop([19]);P=q['P0'];v=np.flatnonzero(np.isin(a.pc(),[9,10,11])&(P[:,1]<.95));q['P'][v,1]=.95-(.95-P[v,1])*np.where(P[v,2]<0,.42,.50);q['done'][v]=True   # the plates of the hips with their points and claws, whole but shorter, clear of the saddle
-    a.rigid([7],move=(-.010,0,0));a.rigid([8],move=(.010,0,0))   # the red hip plates with their claws are stiff
+    a.asis([7,8,11],out=.006,parts=S,gap=.004);a.asis([9,10],out=.014)   # the hip plates with ribbons and claws as the game made them

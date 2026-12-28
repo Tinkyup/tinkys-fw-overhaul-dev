@@ -964,8 +964,28 @@ class A:
         for c in range(o['W'].shape[1]):
             for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+np.where(o['I'][v,c]==b,o['W'][v,c],0)
         s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in np.ravel(ids)]];s.g._bg=None
-        for k,p in enumerate(parts):s.g.inside(p,sh,list(ids),gap=gap+step*(len(parts)-1-k),wide=2)   # from the innermost to the outermost: they stay apart
+        for k,p in enumerate(parts):s.under_plate(p,ids,sh,gap+step*(len(parts)-1-k))
+        if parts and not any(p.name=='trousers' for p in parts):
+            for p in s.g.parts:
+                if p.name=='trousers':s.under_plate(p,parts[0],gap=.004)   # shorts below a skirt that a plate presses in   # from the innermost to the outermost: they stay apart
         s.g._bg=None
+    def under_plate(s,p,ids,sh=None,gap=.004,slope=.35):
+        """the new cloth p goes in under a belt or plate and comes out again below it in a soft curve, measured from the middle of the body (measured from each leg, as kit.inside does, a skirt tore open at its middle behind)"""
+        sh=sh or s.D
+        if isinstance(ids,Part):q=ids.L[0];f=q['F']
+        else:q=s.e.sh[sh];f=s.e.faces(sh,0);f=f[np.isin(s.pc(sh)[f[:,0]],ids)];f=f[(q['drop'][f]!=9).all(1)]
+        if not len(f):return
+        g=(np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)+1/3)/9;g=g[g.sum(1)<1];g=np.c_[g,1-g.sum(1)];X=np.einsum('ij,fjk->fik',g,q['P'][f]).reshape(-1,3)
+        if not isinstance(ids,Part):_,r,b=s.g.polar(X);X=X[r>skin(s.g.kind,X[:,1],b)-.004]   # what of a plate or bodice lies inside the body does not count
+        r=np.hypot(X[:,0],X[:,2]);a=np.degrees(np.arctan2(X[:,0],X[:,2]))%360;G=np.full((160,90),9.);np.minimum.at(G,(np.clip((X[:,1]/.01).astype(int),0,159),(a/4).astype(int)%90),r)
+        for n in range(16):   # one cell wider as it is, then rising gently away from the plate's edge
+            c=.01*slope*(n>0);V=np.pad(G,((1,1),(0,0)),constant_values=9.);G=np.minimum.reduce([G,np.roll(G,1,1)+c,np.roll(G,-1,1)+c,V[2:]+c,V[:-2]+c])
+        E=np.where(G>5,.40,G);E=gaussian_filter(np.minimum(E,.40),1.,mode=('nearest','wrap'))-gap
+        for L in {id(l):l for l in p.L}.values():
+            P=L['P'];o=P.copy();r=np.maximum(np.hypot(P[:,0],P[:,2]),1e-6);a=np.degrees(np.arctan2(P[:,0],P[:,2]))%360/4-.5;y=np.clip(P[:,1]/.01-.5,0,158);i=y.astype(int);j=np.floor(a).astype(int);u=y-i;w=a-j;j0,j1=j%90,(j+1)%90
+            R=(E[i,j0]*(1-w)+E[i,j1]*w)*(1-u)+(E[i+1,j0]*(1-w)+E[i+1,j1]*w)*u;t=np.minimum(1,np.maximum(R,.05)/r);P[:,0]*=t;P[:,2]*=t
+            if p.back:s.g._thick(L,o)
+        if p.name=='trousers':s.g._grid(p.L[0])
     def loose(s,i,keep,sh=None):
         """of a piece made of separate bits (a row of flaps) only those stay whose middle keep(direction -180..180 with the left side positive, height) wants"""
         from scipy.sparse import coo_matrix

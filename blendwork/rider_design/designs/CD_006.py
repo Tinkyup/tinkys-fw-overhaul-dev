@@ -11,11 +11,11 @@ def build(g):
     q=g.e.sh[D];m=g.e.sh[g.e.named('Mant')[0]];v=np.flatnonzero((a.pc()==6)&(q['P'][:,1]<1.30));T=cKDTree(m['P']);d,i=T.query(q['P'][v],k=12);z=m['P'][i][...,2].min(1);q['P'][v,2]=np.minimum(q['P'][v,2],z-.004*np.clip((1.30-q['P'][v,1])/.1,0,1));q['done'][v]=True   # the plum band lies on the cloak all the way down
     v=np.flatnonzero((a.pc()==1)&(q['P0'][:,1]<1.02));g.e.cover(D,v)
     # the coat ends in a short skirt, open before the plum band as the long one, with its gold hem and flames
-    P=g.e.sh[D]['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.085)&(np.abs(P[:,0])<.33)));H=.765;lav=g.fabric(1250,1450,1400,1560,size=60)
+    P=g.e.sh[D]['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.19)&(np.abs(P[:,0])<.33)));H=.765;lav=g.fabric(1250,1450,1400,1560,size=60)
     def hem(c):
         m=c.poly([(-10,H-.2),(200,H-.2),(200,H+.034),(-10,H+.034)]+[]);c.put(m,gold,up=.5);c.ink(m,1.,dark(gold))
         for x in(30,75,120,165):
             m=c.poly([(x-7,H+.030),(x-2.2,H+.055),(x,H+.100),(x+2.2,H+.055),(x+7,H+.030)]);c.put(m,gold,up=.5)
         m=c.poly([(26,1.2),(30,1.2),(30,.5),(26,.5)]);c.put(m,gold,up=.5)
-    a.skirt(white,H,front=.09,back=.135,top=1.118,name='coat',span=(27.,180.),flare=.12,lift=.013,pleats=8,depth=.004,on=[(D,0)],ppm=700,decos=[a.pleats(8,1.04,H+.05,(150,150,176)),hem])
+    c_=a.skirt(white,H,front=.09,back=.135,top=1.28,name='coat',span=(27.,180.),flare=.12,lift=.013,pleats=8,depth=.004,on=[(D,0)],ppm=700,decos=[a.pleats(8,1.04,H+.05,(150,150,176)),hem]);a.waist([c_],y0=1.03,y1=1.15,k=.95)   # the coat's lower part goes along with the back where the jacket ends
     a.drop([27,45,85,88,30,33,34,38,41,46,47,49]);a.charm([3,86,68,69],group=True,bone={'Jnt_C_Hip':1.})   # the pendant hangs from the belt as one thing; its long tassels stood out stiffly over the thighs
