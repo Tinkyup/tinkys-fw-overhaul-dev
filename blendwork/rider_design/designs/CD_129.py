@@ -8,5 +8,5 @@ def build(g):
     q=g.e.sh[D];P=q['P0'];pc=a.pc();uv=q['uv']%1;g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.075)&(np.abs(P[:,0])<.42)));a.drop([12])
     white=g.fabric(970,700,1060,1000,size=80).dyed((226,226,238));ring=g.cut(690,930,800,1160,key=(72,46,66),tol=34,soft=16);ch=g.cut(596,60,1158,146);vio=g.fabric(430,300,460,600,size=24);tab=g.cut(424,560,532,960,key=(62,46,116),tol=34,soft=16)
     disc=[i for i in range(9,pc.max()+1) if (pc==i).any() and P[pc==i,1].min()>1.0 and P[pc==i,1].max()<1.12 and np.hypot(P[pc==i,0],P[pc==i,2]).mean()<.24]
-    g.hard=[(D,i) for i in disc];a.robe(pl,white,gold,ring,ch,.785,over=disc,top=1.10,ink=(110,80,36))
-    a.tab(vio,tab,0,.850,w=8.5,top=1.10,point=.020,lift=.030,r=.17,flare=.17,decos=[lambda c:[c.put(c.line([(x,1.2),(x,.87),(0,.852)],3.),gold,up=.6) for x in(-7.6,7.6)]])
+    g.hard=[(D,i) for i in disc];a.robe(pl,white,gold,ring,ch,.77,front=.0,over=disc,top=1.10,ink=(110,80,36))
+    a.tab(vio,tab,0,.805,w=8.5,top=1.10,point=.020,lift=.030,r=.17,flare=.17,decos=[lambda c:[c.put(c.line([(x,1.2),(x,.825),(0,.807)],3.),gold,up=.6) for x in(-7.6,7.6)]])

@@ -18,7 +18,7 @@ def build(g):
             for s_ in(-1,1):m=c.line([(x0+s_*(w-.8),1.2),(x0+s_*(w-.8),lo+p-.01)],9);c.put(m,gr,up=.8);c.ink(m,1.,ink)
             m=c.line([(x0-w,lo+p+.003),(x0,lo+.003),(x0+w,lo+p+.003)],4);c.put(m,gr,up=.8);c.ink(m,.9,ink)
         return d
-    k=dict(w=16.,top=1.150,point=.045,lift=.012,flare=.18,on=[],over=lie);a.tab(wh,None,0,.775,decos=[panel(0,.775)],**k);a.tab(wh,None,180,.855,decos=[panel(180,.855)],**{**k,'lift':.015})
+    k=dict(w=16.,top=1.150,point=.045,lift=.012,flare=.18,on=[],over=lie);a.tab(wh,None,0,.775,decos=[panel(0,.775)],**k);a.tab(wh,None,180,.855,decos=[panel(180,.855)],**{**k,'lift':.015,'top':1.105})
     a.waist([p for p in g.parts if p.name.startswith('skirt')],y0=1.03,y1=1.10)
     q=g.e.sh[D];X=q['P']
     for i in(7,8):   # her boots are wider at the top

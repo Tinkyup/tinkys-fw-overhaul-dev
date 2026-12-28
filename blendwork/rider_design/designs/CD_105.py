@@ -1,4 +1,4 @@
-"""CD_105: her violet gown short, fitted at the hip as before, with its gold border of drops and lozenges above a fluted hem and the black frill under it, open over the right thigh between black ruffles; coin belt, coral ruffle and sash ends lie on it; plum riding shorts with a coral edge, her own shoes and gold anklets"""
+"""CD_105: her violet gown short, fitted at the hip as before, with its gold border of drops and lozenges above a fluted hem and the black frill under it, closed all round; coin belt, coral ruffle and sash ends lie on it; plum riding shorts with a coral edge, her own shoes and gold anklets"""
 from atelier import *
 def gild(c):
     """of a border only the gold: what is more red than blue"""
@@ -13,13 +13,10 @@ def build(g):
     for i in lie:
         v=np.flatnonzero(pc==i);t=1+.021/np.hypot(*X[v][:,[0,2]].mean(0));X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # the belt lies on the skirt
     dec=[a.frieze(fr,H+.098,H+.016,r=.21),a.pleats(26,H+.05,H-.01,(74,52,130))]
-    e=lambda x:lambda c:(lambda m:(c.put(m,bk,up=1.),c.ink(m,1.,ln)))(c.line([(x,H-.04),(x,1.2)],9))
-    k=dict(top=1.075,on=[],over=[],front=.05,back=.125,ppm=1200)
-    for f,h,lift,fl,d,n in((bk,H-.022,.002,.17,[a.pleats(40,H+.06,H-.03,(60,44,66))],'frill'),(vi,H,.006,.15,dec,'skirt')):
-        q=[e(28)] if n=='skirt' else [];r=[e(62)] if n=='skirt' else []
-        t={**k,'top':.92} if n=='frill' else k
-        a.skirt(f,h,side=(1,),span=(0,183),name=n+' left',lift=lift,flare=fl,pleats=26,depth=.004,decos=d,**t)
-        a.skirt(f,h,side=(-1,),span=(0,28),name=n+' front',lift=lift,flare=fl,pleats=26,depth=.004,decos=d+q,**t);a.skirt(f,h,side=(-1,),span=(62,183),name=n+' back',lift=lift,flare=fl,pleats=26,depth=.004,decos=d+r,**t)
+    # one closed gown: the black frill all round and the violet one over it; nothing gapes over the shorts
+    k=dict(on=[],over=[],front=.045,back=.125,ppm=1200,top=1.075)
+    a.skirt(bk,H-.026,name='frill',lift=.002,flare=.15,pleats=26,depth=.004,decos=[a.pleats(40,H+.06,H-.03,(60,44,66))],**k)
+    a.skirt(vi,H,name='skirt',lift=.009,flare=.15,pleats=26,depth=.004,decos=dec,**{**k,'over':lie})
     for i in lie:
         v=np.flatnonzero(pc==i);a.drape(D,v,mid=g.e.sh[D]['P'][v].mean(0))
     a.rigid([0,1],g.e.named('Keep')[0],turn=-24,size=.80,move=(0,0,.006),bone={'Jnt_C_Hip':.6,'Jnt_C_Spine1':.4})   # the two ends of the bow fall stiffly over the lap: bent by the thighs they broke into shards

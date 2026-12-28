@@ -6,7 +6,19 @@ import numpy as np
 from rideredit import unpack
 STEP=(.016,.028)
 CAPE=re.compile('__M[a-z]?_|Cape|Mant');CLOTH=re.compile('Cloth|Cape|Mant|Skirt|Mafl|Sash|Belt|Ribbon');LEG=re.compile('Hip|Leg|Knee|Spine1');ARM=re.compile('Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Head|Neck|Foot|Toe')
-def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000,rest=None):
+def _seams(P,N,f,own):
+    """the points of the outfit's own mesh that lie on or under another panel (edge to edge, overlapping flaps and pleats, trimmings)"""
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    f=f[(f<own).all(1)];r=np.zeros(len(P),bool)
+    if not len(f):return r
+    key,ix=np.unique(P[:own].round(5),axis=0,return_inverse=True);ix=ix.ravel();n=len(key);w=ix[f];E=np.concatenate([w[:,[0,1]],w[:,[1,2]]]);comp=connected_components(sp.coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),shape=(n,n)))[1]
+    u=np.array([[i,j,6-i-j] for i in range(7) for j in range(7-i)])/6.;T=P[f];big=np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1);u1=np.array([[1,1,1]])/3.
+    X=[];C=[];M=[];nn=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])/np.maximum(big,1e-12)[:,None]
+    for k,b in((big>8e-5,u),(big<=8e-5,u1)):X.append(np.einsum('ij,fjk->fik',b,T[k]).reshape(-1,3));C.append(np.repeat(comp[w[k,0]],len(b)));M.append(np.repeat(nn[k],len(b),0))
+    X,C,M=map(np.concatenate,(X,C,M));v=np.unique(f);d,j=cKDTree(X).query(P[v],40,distance_upper_bound=.012);hit=np.isfinite(d);j=np.where(hit,j,0);dv=X[j]-P[v][:,None];h=np.abs((dv*N[v][:,None]).sum(2));lat=np.sqrt(np.maximum((dv**2).sum(2)-h*h,0));o=(M[j]*N[v][:,None]).sum(2);hit&=((C[j]!=comp[ix[v]][:,None])&(np.abs(o)>.5))|((h>.0012)&(lat<.0035)&(o>.5));r[v]=hit.any(1);a=np.zeros(n,bool);np.logical_or.at(a,ix,r[:own]);r[:own]=a[ix];return r
+def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000,rest=None,own=None):
     if l>1 or not len(f) or '_w0' not in A:return buf,f
     fld=lambda k:A[k][1]-start;n0=len(buf);P=buf[:,fld('_p0'):fld('_p0')+12].copy().view('<f4').astype(float).reshape(n0,3)
     from write import W_
@@ -21,6 +33,7 @@ def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000,rest=None):
     src=np.arange(n0);step=STEP[l];mob=soft>.5
     hip_=[J[b] for b in used if nm[b].endswith('C_Hip')]
     if hip_:mob=mob&(D[:,hip_[0]]<.999)   # what hangs on the hip alone is a sheath, a plate, a belt: it keeps the game's own shape
+    seam=_seams(P,N,f,n0 if own is None else own)
     for turn in range(3):
         key,ix=np.unique(P.round(5),axis=0,return_inverse=True);ix=ix.ravel();M=np.zeros((len(key),3));np.add.at(M,ix,N);one=np.bincount(ix);
         E=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);a,b=ix[E[:,0]],ix[E[:,1]];lo,hi=np.minimum(a,b),np.maximum(a,b);code=lo*len(key)+hi;L=np.linalg.norm(P[E[:,0]]-P[E[:,1]],axis=1)
@@ -34,6 +47,7 @@ def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000,rest=None):
         id_=np.full(3*m,-1);id_[np.flatnonzero(c)]=len(P)+inv;q=id_.reshape(3,m)
         i,j=u[:,0],u[:,1];mid=(P[i]+P[j])/2;nn=M/np.maximum(np.linalg.norm(M,axis=1,keepdims=True),1e-9);ni,nj=nn[ix[i]],nn[ix[j]];back=lambda x,p,n_:x-((x-p)*n_).sum(1,keepdims=True)*n_
         d=.75*((back(mid,P[i],ni)+back(mid,P[j],nj))/2-mid);ok=((ni*nj).sum(1)>.35)[:,None];ln=np.linalg.norm(P[i]-P[j],axis=1,keepdims=True);d=np.where(ok,d*np.minimum(1,.12*ln/np.maximum(np.linalg.norm(d,axis=1,keepdims=True),1e-9)),0)
+        sm=seam[i]&seam[j];d[sm]=0;seam=np.r_[seam,sm]
         P=np.r_[P,mid+d];x=N[i]+N[j];x=np.where(np.linalg.norm(x,axis=1,keepdims=True)<.2,N[i],x);N=np.r_[N,x/np.linalg.norm(x,axis=1,keepdims=True)];x=T[i]+T[j];x=np.where(np.linalg.norm(x,axis=1,keepdims=True)<.2,T[i],x);T=np.r_[T,x/np.linalg.norm(x,axis=1,keepdims=True)];s=np.r_[s,s[i]]
         uv=np.r_[uv,(uv[i]+uv[j])/2];D=np.r_[D,(D[i]+D[j])/2];col=np.r_[col,(col[i]+col[j])/2];mob=np.r_[mob,mob[i]&mob[j]];cloth=np.r_[cloth,(cloth[i]+cloth[j])/2];src=np.r_[src,src[i]]
         A0,B0,C0=f.T;p,r,t=q;out=[]
@@ -45,6 +59,9 @@ def refine(buf,f,A,start,pal,l,uread,upack,wpack,pack,limit=60000,rest=None):
         f=np.concatenate([np.stack(x,1) for x in out])
     if len(P)==n0:return buf,f
     key,ix=np.unique(P.round(5),axis=0,return_inverse=True);ix=ix.ravel();K=len(key);E=np.unique(np.sort(np.concatenate([ix[f[:,[0,1]]],ix[f[:,[1,2]]],ix[f[:,[2,0]]]]),1),axis=0);E=E[E[:,0]!=E[:,1]];S=np.zeros((K,D.shape[1]));np.add.at(S,ix,D);S/=np.bincount(ix)[:,None];cl=np.zeros(K);np.maximum.at(cl,ix,cloth);cl=np.clip((cl-.35)/.3,0,1)[:,None]*.5
+    if seam.any():   # where two panels lie on one another, both keep the game's own shares: evened out each by itself the seam opened over the thigh (CD_027y)
+        from scipy.spatial import cKDTree
+        cl=cl*np.clip(cKDTree(P[seam]).query(key)[0]/.02,0,1)[:,None]
     for r in range(4 if l==0 else 2):
         X=np.zeros_like(S);n=np.zeros(K)
         for a,b in((0,1),(1,0)):np.add.at(X,E[:,a],S[E[:,b]]);np.add.at(n,E[:,a],1)

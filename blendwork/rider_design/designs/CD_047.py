@@ -16,11 +16,11 @@ def build(g):
             t=np.linspace(np.pi,2*np.pi,11);w=7.4;m=c.poly([(x-w,1.2)]+[(x+w*np.cos(u),H+.150+.022*np.sin(u)) for u in t]+[(x+w,1.2)]);c.put(m,tan,up=.6);c.ink(m,1.,dark(tan))
             b=x+9;q=[(b,H+.140)]+[(b+2.7*np.cos(-u),H+.108+.012*np.sin(-u)) for u in np.linspace(-.25*np.pi,1.25*np.pi,15)];c.put(c.poly(q),tan,up=.8);c.put(c.line(q,3.,True),red,up=.4)
     a.skirt(vio,H+.070,top=1.06,front=.055,back=.125,name='skirt over',flare=.16,lift=.018,on=[],over=[7]+lie,decos=[tunic])
-    q=g.e.sh[D];P=q['P0'];X=q['P'];v=np.flatnonzero(np.isin(a.pc(),[24,27,30,33,55,57,63,79]));r=np.hypot(P[v,0],P[v,2]);t=1+.026*np.clip((1.10-P[v,1])/.04,0,1)/np.maximum(r,.04);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # the sash lies on both skirts
+    q=g.e.sh[D];P=q['P0'];X=q['P'];v=np.flatnonzero(np.isin(a.pc(),[24,27,30,33,55,57,63,79]));r=np.hypot(P[v,0],P[v,2]);t=1+.034*np.clip((1.10-P[v,1])/.04,0,1)/np.maximum(r,.04);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # the sash lies on both skirts
     # the lobes of the belt, whole: a row of leather tongues under it
     lea=g.fabric(30,40,150,100,size=60)
     def rim(c):
         x=np.arange(-14,196,.6);y=lob(np.abs(x))+.008;m=c.line(np.c_[x,y],2.);c.groove(m,1.,dark(lea))
         for z in np.arange(-24,200,24.):m=c.line([(z+12,1.1),(z+12,.95)],1.8);c.groove(m,1.4,dark(lea))
     lob=lambda x:.930+.034*np.abs(np.sin(np.radians((np.asarray(x)+12.)*7.5-90)))**2.2
-    a.skirt(lea,lob,top=1.10,name='tongues',flare=.15,lift=.027,level=True,on=[],over=[7],decos=[rim])
+    a.skirt(lea,lob,top=1.10,name='tongues',flare=.15,lift=.024,level=True,on=[],over=[7],decos=[rim])

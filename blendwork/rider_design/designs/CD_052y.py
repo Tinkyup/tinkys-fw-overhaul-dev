@@ -1,10 +1,9 @@
-"""CD_052y: her white skirt short with the ringed border, over it the teal one in points, and the teal strip with the gold scrolls before; white riding shorts with a gold edge"""
+"""CD_052y: her own gown, only shorter: the white pleated skirt with its ringed border, the teal overskirt that opens in front and falls to the sides in its folds, and the long teal panel with the gold scrolls; white riding shorts with a gold edge"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;a.drop([0,1,12])
-    cr=g.fabric(1480,1640,1720,1900,size=120);ch=g.cut(1045,1950,1538,1996);te=g.fabric(1120,60,1200,420,size=60).dyed((64,134,118));gold=g.fabric(330,1130,760,1190,size=60);st=g.cut(1922,706,2042,1184,key=(188,188,188),tol=22,soft=10)
-    a.shorts(cr,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)]);H=.735;k=dict(top=1.12,on=[])
-    a.skirt(cr,H,front=.05,back=.125,flare=.17,lift=.003,pleats=24,depth=.004,ppm=1100,decos=[a.pleats(24,1.05,H+.05,(150,146,150)),a.frieze(ch,H+.034,H+.012,r=.21)],**k)
-    h=lambda x:H+.075+.05*np.exp(-(x/32.)**2)+.115*np.exp(-((180-x)/48.)**2)+.030*np.abs((x/18.)%2-1)
-    a.skirt(te,h,flare=.18,lift=.016,pleats=20,depth=.006,name='skirt over',ppm=1000,decos=[a.pleats(20,1.08,.86,(36,84,80))],**k)
-    a.tab(gold,st,0,.825,w=10.,top=1.15,point=.04,lift=.034,r=.17,flare=.17)
+    a=A(g);D=g.shape
+    cr=g.fabric(1480,1640,1720,1900,size=120);gold=g.fabric(330,1130,760,1190,size=60);H=.725
+    a.shorts(cr,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
+    h=lambda x:H+.02*np.exp(-(np.asarray(x)/32.)**2)+.125*np.exp(-((180-np.asarray(x))/48.)**2)
+    p=a.skirt(cr,h,top=1.10,on=[],flare=.18,lift=.004,pleats=0)
+    k=dict(low=.02,band=.07);a.own([1],p,1.0,h,relief=.25,**k);a.own([0],p,1.03,h,out=.018,relief=.7,**k);a.own([12],p,1.03,h,out=.026,relief=.6,low=.17,band=.07);a.lining([0,1])

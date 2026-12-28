@@ -16934,3 +16934,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Tests: test_rider_outfits.py in 4 parts (PART=0/4 to 3/4) on the live AssetTable e6a7900f, 124 models passed; test_mount_capes.py passed (2296 outfits and mounts, 1342 others untouched). The code of mount_capes.py does not change through this rework.
 - Installed 2026-12-28 as stage riders-_e5_awqg on riders-x9hv986z: 117 files (114 models, CD_093s.matb, AssetTable, CHANGES.md; CD_088y was identical to the installed one). Mods IPS unchanged (bae8a699), so no Set up. All 2,213 live files match the manifest 38b4abbc; test_rider_outfits.py, test_mount_capes.py, test_battle.py, check_recruits.py and audit_live.py passed. Backup on the PC: riders-_e5_awqg/before-update-qvuumgup. PC commit c608a32b (local).
 - Backup: git. **Not tested in game.**
+
+## Rider outfits: everyone wears their own skirt again (2026-12-28, in progress, not installed)
+
+- Owner's points: disjointed waists compared with the normal version, open or empty thighs, clipping (Credna), Ludia's cape on Great Knight, "use the Blender skills to fix everything".
+- New drape.py / drape_bl.py: cloth is draped over the seated body and the saddle with Blender's cloth simulation. atelier.py `own` / `mine`: instead of a new skirt the outfit's own skirt layers are kept, unchanged above the hip, and only made shorter on a draped guide skirt; `follow` keeps sewn-on parts on that cloth; `lining` gives the inside the colour of the outside.
+- Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
+- Backup: git. **Not tested in game, not installed.**
