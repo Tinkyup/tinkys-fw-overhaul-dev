@@ -16895,7 +16895,20 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Capes are cut anew and hemmed with their own border (`RECUT` in blendwork/rider_design/capelist.py) and keep the game's own cloth settings: mount_capes_table.py no longer names the designed copies. **This changes the Mods IPS: run Set up after the install.**
 - Early looks of Cai (CD_017), Goliath (CD_029) and Io (CD_088): hem behind ends above the raised back of the saddle; in front the cloth leaves the horn of the saddle free. Goliath: two studded leather flaps instead of the apron, and leather shoes. Ludia (CD_036y): until now only a ribbon of the cape was cut, not the cape; now the whole cape ends higher, the dagger is a size smaller.
 - Legs: every leg joint where it was, no leg thinner than the unit's own body type (all measured).
-- Contact, 21 mounts, idle, gallop and attack; the bow and tome attacks of CD_282, 285, 292 with their own clips. **Not measured:** gallop and attack on CD_277, 281, 287 and the attack on CD_284, whose clips are not in the cloud.
+- Contact, 21 mounts, idle, gallop and attack; the bow and tome attacks of CD_282, 285, 292 with their own clips. Gallop and attack on the Ornius (CD_277, 281, 287) and the attack on the elephant (CD_284) were measured later, see the next section.
 - Tests in the cloud: test_rider_outfits.py (all unit and class cases, 121 models; some .matb and CD_035's files are missing there), test_mount_capes.py with the new code beside the stage's IPS (2,296 pairs as the table says, 1,342 others untouched).
-- `LOOKS` for Castor: his armour comes only with FWSW and FWT3. `HIDE` knows '!重装移動', so that the rows "(-A)" of Goliath and Centurio are covered.
-- Looked at on renders only. Not tested in game. To do: Orpheus (CD_162), Maria Part 3 (CD_105), CD_u04, u06, u07 from the newer files. Backup: git (deltas before this commit).
+- `LOOKS` for Castor: corrected in the next section. `HIDE` knows '!重装移動', so that the rows "(-A)" of Goliath and Centurio are covered.
+- Looked at on renders only. Not tested in game. Orpheus, Maria Part 3 and CD_u04, u06, u07: next section. Backup: git (deltas before this commit).
+
+## Rider outfits: Orpheus, Maria in Part 3, Yanjin's waist, divine outfits from the newest files (2026-12-28, packed, not installed)
+
+- `DESIGNED` is now 114: Orpheus (CD_162, new row in UNITS) and Maria in Part 3 (CD_105, copy CD_v05) added.
+- Yanjin (CD_109), owner: "top and bottom look disjointed". The robe now runs through under the belt in one piece: short, with the corded flaps and the ribbed hem of the original; trousers in the brown of the under-robe; the cape is taken up as a whole and keeps its gold pattern.
+- Dyan (CD_133): the cape is taken up as a whole, so all points and both ties at the top are the game's own; apron shorter. Whether the ties still stutter can only be seen in the game. Long (CD_144): sash end higher, clear of the Ornius.
+- Mars, Credna and Kalla divine (CD_u04, u06, u07) are made from the newest live files of CD_x04, x06, x07. These three files must be the same at the install, otherwise the deltas do not fit. Mars: the star on the cape is whole. Credna: skirt closed at the waist. Kalla: short dark tails, no lining showing.
+- `LOOKS`: Castor's armour also comes in his normal Part 3 (key 3部 without FWSW), not only with FWSW and FWT3; the same for Maria's CD_105. route() puts the new rows after the last row of the outfits themselves; before, a Part 3 row further down would have won over the rider version.
+- Legs of these 8: no joint moved; none thinner than the body type, but for 2 of 1,026 places on CD_x04 (at most 7 mm).
+- Contact of these 8 on all 21 mounted classes, idle, gallop and attack, now with the Ornius' and the elephant's own clips: largest single spots 819 pixels (CD_105, behind the feathers of CD_280 and 296), 667 (CD_162, the horn of CD_289 in front of the cloth), 581 (CD_144, cloak at the feathers of the Ornius); looked at on renders, no cloth goes through a mount visibly there.
+- A critic looked at the full renders of the 8; findings repaired. Left as small: bare lower back of CD_133 between the strips at a gallop, uneven tails there.
+- Tests in the cloud: test_rider_outfits.py on the AssetTable of the live stage dragon-label-lj55fpqm in three parts, 123 models pass; test_mount_capes.py run again with the code built for the section above (2,296 pairs as the table says, 1,342 others untouched).
+- Looked at on renders only. **Not tested in game, not installed.** The install changes the Mods IPS: run Set up. Backup: git.

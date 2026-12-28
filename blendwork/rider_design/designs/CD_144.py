@@ -2,7 +2,7 @@
 from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;n=D;P=g.e.sh[n]['P0'];pc=g.e.pieces(n);g.e.cover(n,np.flatnonzero((pc==0)&(P[:,1]<1.045)))
-    q=g.e.sh[n];v=np.flatnonzero(np.isin(pc,(5,9))&(P[:,1]<1.03));q['P'][v,1]=np.interp(P[v,1],[P[v,1].min(),1.03],[.875,1.03]);q['done'][v]=True   # the sash's ends stop above the saddle
+    q=g.e.sh[n];v=np.flatnonzero(np.isin(pc,(5,9))&(P[:,1]<1.03));q['P'][v,1]=np.interp(P[v,1],[P[v,1].min(),1.03],[.935,1.03]);q['done'][v]=True   # the sash's ends stop above the saddle
     bl=g.fabric(980,1700,1700,1900,size=130).dyed((30,64,94));gy=g.fabric(1000,2010,1700,2034,size=20).dyed((104,120,134));wh=g.fabric(740,1275,1080,1320,size=40);H=.80
     def hem(c):
         m=c.poly([(-10,H+.012),(195,H+.012),(195,H-.05),(-10,H-.05)]);c.put(m,gy,up=.6);c.ink(m,1.1,(20,36,54))

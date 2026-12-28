@@ -35,7 +35,7 @@ def body(T,k):
 PART=os.environ.get('PART')   # '0/3': only every third unit, to run the parts side by side
 for aid in sorted(units)[int(PART[0]) if PART else 0::int(PART[2]) if PART else 1]:
     Z_=[(c,m) for c,m in N if m and 'FWALT' not in str(c)];A,Z=mine(T,aid),mine(N,aid);game=[r for r in Z if not COPY.fullmatch(r[1]) or not any('デフォルト衣装' in a for a in r[2])];own={s:k for k,(s,a) in RIDERS.items() if a==aid}
-    for look in ((),('FWT3',),('FWALT',),('FWT3','FWALT')):
+    for look in ((),('FWT3',),('FWALT',),('FWT3','FWALT'),('3部',),('FWT3','3部'),('FWT3','3部','FWSW')):
         for sex in ('男','女'):
             for j in J:
                 for x in ((),('BMAP',),('施設戦闘',),('弓',),('剣',),('BMAP','剣'),('BMAP','弓')):
@@ -56,15 +56,18 @@ for aid in sorted(units)[int(PART[0]) if PART else 0::int(PART[2]) if PART else 
 for other in ('AID_オーケル',):
     A,Z=mine(T,other),mine(N,other)
     for j in J:assert body(A,{other,'デフォルト衣装',j,'FWT3'})==body(Z,{other,'デフォルト衣装',j,'FWT3'})
-# Marna with the switch and as a stand-in: the rider version only where the game gives her CD_104
+# Marna with the switch and as a stand-in: the rider version only where the game gives her CD_104, and Maria's where it gives CD_105
 A,Z=mine(T,'AID_マーナ'),mine(N,'AID_マーナ')
+def mahna(b,who,j):
+    src=plain(b);k={'CD_104':'CD_v04','CD_105':'CD_v05'}.get(src) if (src=='CD_105')==bool(who) else None
+    return worn(k,j) or src if k else b
 for sw in ((),('FWSW',)):
     for p3 in ((),('FWT3',),('FWT3','3部')):
         for who in ((),('AID_マルティラ',),('SID_[e]FW_mk_MariaLook',)):
             for j in J:
                 k={'AID_マーナ','デフォルト衣装',j,'女',*sw,*p3,*who};a,b=body(A,k),body(Z,k);n+=1
-                if j.endswith('下馬'):q=k|{'BMAP'};assert body(A,q)==(worn('CD_v04',j) or 'CD_104' if plain(body(Z,q))=='CD_104' and not who else body(Z,q)),(sw,p3,who,j)
-                assert a==(worn('CD_v04',j) or 'CD_104' if plain(b)=='CD_104' and not who and not j.endswith('下馬') else b),(sw,p3,who,j,a,b)
+                if j.endswith('下馬'):q=k|{'BMAP'};assert body(A,q)==mahna(body(Z,q),who,j),(sw,p3,who,j)
+                assert a==(b if j.endswith('下馬') else mahna(b,who,j)),(sw,p3,who,j,a,b)
 # a dungeon encounter: no rider version for any unit, look and outfit setting
 for new_,(src,aid) in RIDERS.items():
     A=mine(T,aid)

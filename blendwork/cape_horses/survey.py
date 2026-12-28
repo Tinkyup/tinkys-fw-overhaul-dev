@@ -27,6 +27,7 @@ def load(p):
     global MOD
     if p:
         s=importlib.util.spec_from_file_location('fixmod',p);MOD=importlib.util.module_from_spec(s);s.loader.exec_module(MOD)
+ALSO={'CD_105':'CD_104','CD_162':'CD_144'} # outfits missing from looks.pkl: posed like a unit of the same body type and riding sets
 def plan(every=False):
     """one anim set per body and armour: {(body, armour): (sex, anim, weapon, horse, [units])}"""
     o={}
@@ -36,6 +37,9 @@ def plan(every=False):
         a=a.split('|')[-1]
         if a[3:6] not in('998','999','991','992') and k in o:o[k][4]=sorted(set(o[k][4])|set(u));continue
         o[k]=[sex,a,w,h,sorted(set(u)|set(o[k][4] if k in o else []))]
+    for m,q in ALSO.items():
+        for (n,arm),v in list(o.items()):
+            if n==q:o.setdefault((m,arm),v[:4]+[[]])
     return o
 def work(t):
     (m,arm),(sex,a,w,h,u)=t;r={}

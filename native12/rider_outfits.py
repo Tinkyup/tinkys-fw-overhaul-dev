@@ -32,12 +32,12 @@ UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'00
     'マクシム':'028 028y','フィアナ':'037','ヌディーヌ':'093',
     'ウーシュラ':'034 034y','ディエゴ':'038 038y','ニネ':'041','ハルヴィン':'054 054y','ペペ':'089',
     # not barred, but their cloth went into a mount (owner, 2026-12-25: "audit the non restricted units on riding and flying mounts")
-    'ソレル':'003','ベルトラン':'018 018y','ピーテル':'026y','トビヤス':'043','リリアン':'044 044y','グザラン':'086','イニオニ':'097y','FW_ライラー':'102 012','イシエト':'103','マーナ':'104','シンラ':'106 106x',
+    'ソレル':'003','ベルトラン':'018 018y','ピーテル':'026y','トビヤス':'043','リリアン':'044 044y','グザラン':'086','イニオニ':'097y','FW_ライラー':'102 012','イシエト':'103','マーナ':'104 105','シンラ':'106 106x',
     'ヒョウシ':'108','ガンシン':'109','タホウニア':'113w 114','ネイサン':'117','キロイカ':'120','ゼンゼル':'126','ノムヴェデ':'129','ブスファ':'131','ダヤン':'133','バーン・バーン':'135','ビジョウ':'141',
     'ボルボア':'142','リンド':'164','ツルス':'309b',
     # units this mod adds (owner, 2026-12-27: "Design for all added units too like maria Orpheus long etc")
     'ロン':'144','カストール':'348a','クラプカ':'138','チルネシュ':'124','セントリオン':'112','アンナ':'163','チェイエン':'125','フォトナ':'008',
-    'カイ':'017 017y','ウルタンド':'027y','ゴライアス':'029 029y','セテス':'040','ルルディヤー':'036y','イオ':'088 088y',
+    'オルフェウス':'162','カイ':'017 017y','ウルタンド':'027y','ゴライアス':'029 029y','セテス':'040','ルルディヤー':'036y','イオ':'088 088y',
     # their capes only: shorter
     'セオドラ':'022x 022y','ギルキルス':'115','レヒネル':'143'}
 RIDERS={copy('CD_'+b):('CD_'+b,'AID_'+a) for a,l in UNITS.items() for b in l.split()}   # copy: (outfit, unit)
@@ -46,7 +46,7 @@ assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # every mount, so one model does for all mounted classes
 DESIGNED=('002 002x 003 004 005 005x 006 007 008 010 010x 012 017 017y 018 018y 019y 020 020y 022x 022y 023y 024 024y 025 025y 026y 027y 028 028y 029 029y 030 031 031y 032 033 033y 034 '
     '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088 088y 089 090y 091 091y 093 094 095 097y 100 101 102 '
-    '103 104 106 106x 107 108 109 112 113 113w 114 115 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 163 164 309b 348a x04 x06 x07').split()
+    '103 104 105 106 106x 107 108 109 112 113 113w 114 115 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 162 163 164 309b 348a x04 x06 x07').split()
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
 GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x 002 042y 049 052 094 100 102 107 113 113w 119 131 135 141 007'.split()
@@ -74,8 +74,8 @@ WHOLE={whole(copy('CD_'+b)):RIDERS[copy('CD_'+b)] for b in THIRD}
 SEAT={copy('CD_'+b):whole(copy('CD_'+b)) for b in THIRD};assert len(WHOLE)==len(THIRD) and SEAT.keys()<=SLIT and not WHOLE.keys()&{*RIDERS,*NEAR}
 # no rider version in the hub and dungeons, where the game shows no mount (its own rows [拠点] and [ダンジョン] set 馬モデル null; the class key stays), nor in scenes
 FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
-# Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows. Castor: the armour is the look that FWSW picks in Part 3; the clothes CD_110 are short enough to ride in
-LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']],'CD_348a':[['FWSW','FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
+# Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows; Maria in Part 3 (hidden marker) wears CD_105, as the scenes' Martila does. Castor: the armour is his look in Part 3; the clothes CD_110 are short enough to ride in
+LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']],'CD_105':[['AID_マルティラ'],['SID_[e]FW_mk_MariaLook','3部','!FWSW'],['SID_[e]FW_mk_MariaLook','FWSW','FWT3']],'CD_348a':[['3部','!FWSW'],['FWSW','FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
 MAP='BMAP';DUEL='施設戦闘'
 def foot(row):
     """a row of a dismounted class only counts in a map battle; None: it can never count there"""
@@ -185,14 +185,15 @@ def route(raw):
         assert cell(test,offsets(test,0)[at],fs[0])==c
         for j in range(1,5):assert values(test,j)==values(src,j)
         raw=out
-    # the others go together behind the last copy, in their order
+    # the others go together behind the last copy, in their order, and behind the rows of the outfits themselves (Maria's and Castor's in Part 3 stand at the end of the table)
     new=[(b,c) for b,c in want if b not in bodies]
     if not new:return raw
     src=IsFile(raw);i,t=sheet(src,0);os_=offsets(src,0);fs=t['fields']
     copies=[r for r,b in enumerate(bodies) if b and COPY.fullmatch(b) and any('デフォルト衣装' in a or 'FWALT' in a for a in T[r][0])]
     # the template row only sets the body
     tm=next(r for r in copies if all(cell(src,os_[r],f) in (0,None,[],'',0.0) for f in fs[2:]) and not key(src,os_[r]))
-    f=IsFile(raw);at=copies[-1]+1;put=Merger(f,src).insert_rows(i['name'],None,[os_[tm]]*len(new),t['rs'],at_index=at)
+    own={RIDERS[b][0] for b,_ in ((plain(b),c) for b,c in new) if b in RIDERS};at=max(copies[-1],*(r for r,b in enumerate(bodies) if plain(b) in own))+1
+    f=IsFile(raw);put=Merger(f,src).insert_rows(i['name'],None,[os_[tm]]*len(new),t['rs'],at_index=at)
     obj=SK.__new__(SK);obj.K=f;obj.F=fs;obj.rows=dict(enumerate(put));obj.log=[]
     for k,(b,c) in enumerate(new):obj.nested(k,0,c);obj.sptr(k,1,b)
     out=f.encode();test=IsFile(out);was,now=values(src,0),values(test,0)
