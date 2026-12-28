@@ -1,8 +1,9 @@
 """CD_106x: trousers fading from black to steel blue with the dark feathers of his coat's hem, a chain of its iron scales down the side, his own plated boots; the coat goes on below the waist as a short skirt fading to steel, with
-the blue tabard, its iron lance and the two chains of scales"""
+a belt of his iron at the waist, the blue tabard, its iron lance and the two chains of scales"""
 from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;q=g.e.sh[D];P=q['P0'];pc=a.pc();low=[i for i in range(3,pc.max()+1) if (pc==i).any() and P[pc==i][:,1].min()>.44 and P[pc==i][:,1].max()<1.05 and np.abs(P[pc==i][:,0]).max()<.40];a.ready({D:[0,1,2]+low});a.drop(low);g.e.cover(D,np.flatnonzero(np.isin(pc,[0,1,2])&(P[:,1]<1.0)))
+    X=q['P'];v=np.flatnonzero(np.isin(pc,[0,1,2])&(q['drop']!=9)&(X[:,1]<1.34)&(np.abs(X[:,0])<.32));t=np.clip((1.34-X[v,1])/.27,0,1);t=t*t*(3-2*t);e=np.hypot(X[v,0]/.172,X[v,2]/.142);k=1-t*.9*np.clip(1-1/np.maximum(e,1e-6),0,1);X[v,0]*=k;X[v,2]*=k;q['done'][v]=True   # the coat is gathered under a belt of his iron
     bk=g.fabric(1330,80,1540,200,size=110);st=g.fabric(1300,1160,1480,1240,size=80);iron=g.fabric(560,1300,760,1380,size=60);blue=g.fabric(330,560,440,1000,size=110).dyed(k=.72);H=.785
     def feathers(c):
         for r,y in enumerate((.60,.56,.52)):
@@ -22,4 +23,9 @@ def build(g):
         for i in range(30):
             x=-90+12*(i+.5)
             if min(abs((x-z+180)%360-180) for z in(0,180))>15:c.groove(c.line([(x-6,H-.03),(x-3.5,H+.02),(x,H+.05),(x+3.5,H+.02),(x+6,H-.03)],1.2),.7,(24,32,52))
-    a.skirt(bk,H,on=[(D,0),(D,1),(D,2)],top=1.045,front=.06,back=.13,flare=.11,lift=.004,decos=[a.grad(st,H+.13,H+.0,.8),coat])
+    a.skirt(bk,H,on=[(D,0),(D,1),(D,2)],top=1.045,front=.06,back=.13,flare=.13,lift=.004,decos=[a.grad(st,H+.13,H+.0,.8),coat])
+    def belt(c):
+        for y in(1.049,1.003):r=c.line([(-20,y),(200,y)],4);c.put(r,iron.dyed(k=1.15),up=1.2);c.ink(r,1.,(14,14,20))
+        for x in range(0,181,20):l=[(x-6.5,1.026),(x,1.044),(x+6.5,1.026),(x,1.008)];m=c.poly(l);c.put(m,iron.dyed(k=1.1),up=1.8,ao=.6,aomm=4);c.ink(c.line(l,1.2,True),1.,dark(iron))
+    b=a.skirt(bk,lambda x:.998+0*x,on=[(D,0),(D,1),(D,2)],top=1.054,flare=0.,lift=.012,name='belt',decos=[belt])
+    a.waist([p for p in g.parts if p.name.startswith(('skirt','belt'))],y0=.98,y1=1.05)

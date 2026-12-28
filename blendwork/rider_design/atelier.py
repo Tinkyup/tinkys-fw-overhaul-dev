@@ -497,6 +497,7 @@ class A:
         # what the outfit's own shoes, stockings and boots cover stays away: only from the lowest height on at which this outfit shows a whole ring of skin, or from the top of its stockings
         lo=s.legfrom if hasattr(s,'legfrom') else (np.percentile(q['P0'][have,1],99) if len(have) and q['P0'][have,1].max()<.75 else .60 if not len(have) else 0.)
         f=f[P[f][:,:,1].max(1)>lo-.05]
+        if not len(f):return   # its own legs reach far enough
         G=s.wrapped(P[np.unique(f)]);c=P[f].mean(1);y=np.clip((c[:,1]*100).astype(int),0,129);f=f[~G[(c[:,0]>0).astype(int),y]]
         if not len(f):return
         u,ix=np.unique(f,return_inverse=True);F=ix.reshape(-1,3);N=unpack(np.ascontiguousarray(raw(bytes(o.d),o.S[on][0]['_n0'],o.S[on][1],4)))[0][u];X_=np.where(same[u][:,None],q['P0'][near[u]] if len(have) else P[u],P[u])
@@ -533,7 +534,7 @@ class A:
             q=s.e.sh[sh];pc=s.pc(sh);P=q['P0'];leg=s.e.on(sh,'Leg|Knee|Foot|Toe');F=s.e.faces(sh,0);F=F[(q['drop'][F]!=9).all(1)]
             for i in range(pc.max()+1):
                 m=pc==i
-                if leg[m].mean()<.6 or P[m,1].min()>.85:continue
+                if not m.any() or leg[m].mean()<.6 or P[m,1].min()>.85:continue
                 Q=np.einsum('ij,fjk->fik',u,P[F[pc[F[:,0]]==i]]).reshape(-1,3);j=(Q[:,1]*100).astype(int);z=(j>=0)&(j<130);Q,j=Q[z],j[z];k=(Q[:,0]>0).astype(int);d=Q[:,[0,2]]-C[k,j];r=np.hypot(d[:,0],d[:,1]);z=r<R[k,j]+.03;a=(np.degrees(np.arctan2(d[:,0],d[:,1]))%360/15).astype(int);H=np.zeros((2,130,24),bool);H[k[z],j[z],a[z]]=True;C_|=H
         from scipy.ndimage import binary_closing
         G=np.stack([binary_closing(np.pad(x.mean(1)>.6,9),np.ones(9))[9:-9] for x in C_])   # greaves over a stocking, several plates together; a gap of some centimetres between two of them is covered in the outfit too
