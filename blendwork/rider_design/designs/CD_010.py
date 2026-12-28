@@ -6,11 +6,11 @@ def build(g):
     a.clear(.80);a.drop([0,2]);a.shorts(blue,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     a.boots(white,.46,[a.band(.014,.010,.45,.16,blue,(2.6,gold))],foot='Flow',cuff=(gold,.032,[a.ring(.455,2,blue),a.ring(.435,2,blue)]))
     loz=g.cut(66,404,714,456,key=(160,162,182),tol=34,soft=20);tr=g.cut(722,1796,940,1976);ora=g.fabric(820,1100,860,1150,size=24).dyed((232,184,144));H=.74
-    a.skirt(white,H,top=1.08,on=[],over=[3],front=.045,back=.125,flare=.11,pleats=24,depth=.003,decos=[a.pleats(24,1.12,H+.05,(176,178,200)),a.frieze(loz,H+.044,H+.014,r=.21)])
+    a.skirt(white,H,top=1.06,on=[],over=[3],front=.045,back=.125,flare=.11,pleats=24,depth=.003,decos=[a.pleats(24,1.12,H+.05,(176,178,200)),a.frieze(loz,H+.044,H+.014,r=.21)])
     op=lambda x:.17*np.clip((50-x)/28,0,1);h2=lambda x:.765+op(x)+.11*np.exp(-((180-x)/48)**2)
     def tier(c):
         m=c.poly([(-10,.868),(195,.868),(195,.70),(-10,.70)]);c.put(m,pink,up=.6);c.ink(m,1.2,(120,70,110))
         for x in(52,84,116,148,180):a.emblem(tr,x,.812,.088,r=.21)(c)
         for y,w,f in((.773,5,blue),(.781,2,gold)):r=c.line([(-10,y),(195,y)],w);c.put(r,f)
         for i,x in enumerate(np.arange(36,190,16.)):a.flower(x,.868+(.007 if i%2 else -.005),.027,ora,(130,84,60),turn=i*40)(c)
-    a.skirt(blue,h2,top=1.12,on=[],over=[3],ppm=1050,name='skirt over',span=(20.,180.),flare=.15,lift=.012,decos=[tier])
+    a.skirt(blue,h2,top=1.075,on=[],over=[3],ppm=1050,name='skirt over',span=(20.,180.),flare=.15,lift=.012,decos=[tier])

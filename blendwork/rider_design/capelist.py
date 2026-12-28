@@ -137,3 +137,4 @@ RECUT['CD_017y'].update(b=.025)
 RECUT['CD_144'].update(b=.10)
 
 newskirt('024','091')
+newskirt('033y','037')
