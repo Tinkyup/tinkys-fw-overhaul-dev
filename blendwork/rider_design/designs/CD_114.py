@@ -2,4 +2,13 @@
 from atelier import *
 def build(g):
     a=A(g)
-    for i,m in((10,(-.010,0,.016)),(16,(-.022,.02,0)),(11,(-.012,0,-.014))):a.rigid([i],move=m)
+    for i,m,*k in((10,(-.012,.020,.046),.78),(16,(-.022,.02,0)),(11,(-.012,0,-.014))):a.rigid([i],move=m,size=(k or [1])[0])
+    def clear():   # the tunic came through the red front panel
+        q=g.e.sh[g.shape];P=q['P0'];v=np.flatnonzero((a.pc()==4)&(P[:,1]>.84)&(P[:,1]<1.0)&(np.abs(P[:,0])<.12)&(P[:,2]>.05));t=np.clip((1.0-P[v,1])/.04,0,1)*np.clip((P[v,1]-.84)/.04,0,1);q['P'][v,2]-=.014*t
+        from scipy.spatial import cKDTree
+        for i in(4,59):
+            v=np.flatnonzero((a.pc()==i)&(P[:,1]>.84)&(np.abs(P[:,0])<.12)&(P[:,2]>.05));r=np.flatnonzero(a.pc()==5);j=r[cKDTree(P[r]).query(P[v])[1]];nm=[str(b) for b in q['bone']];W={}
+            for c in range(q['W'].shape[1]):
+                for k,(x,w) in enumerate(zip(q['I'][j,c],q['W'][j,c])):W.setdefault(nm[x],np.zeros(len(v)))[k]+=w
+            g.e.weigh(g.shape,v,W)
+    g.last=[clear]

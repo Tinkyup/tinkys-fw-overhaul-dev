@@ -326,7 +326,10 @@ def wear(g):
             tc=np.clip(t,max(T0.min(),0)+.002,T0.max()-.002);R_=tab(np.c_[ang/60.,tc]);e=np.isnan(R_).any(1)
             if e.any():R_[e]=np.c_[Q,n,M_][wrap][near.query(np.c_[ang/60.,tc][e])[1]]
             dn=tab(np.c_[ang/60.,np.clip(tc,.06,1)]);up=tab(np.c_[ang/60.,np.clip(tc,.06,1)-.05]);g_=np.nan_to_num((up-dn)[:,:3])/.05;B=R_[:,:3]+g_*np.clip(tc-t,0,.4)[:,None]   # what hangs below the hem goes on in the direction of the cloth
-            nn=R_[:,3:6];nn=nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9);m=np.clip((y0-X[:,1])/mid,0,1);m=m*m*(3-2*m);return B+nn*(rel+.0015-thin)[:,None],m,np.maximum(R_[:,6:],0),t,ang,env
+            nn=R_[:,3:6];nn=nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9);zz=np.where(X[:,1]<y0,z,X[:,1]);m=np.clip((y0-zz)/mid,0,1);m=m*m*(3-2*m)
+            # near the waist: the outfit's own shape at the height the cloth gets, not at the height it had (a long skirt lay in a ledge under the belt, with a shadow across it)
+            e_=lambda y_:nd.map_coordinates(env[0],[np.clip(y_/.01-.5,0,199),(ang/5)%72],order=1,mode='grid-wrap');k_=np.where(X[:,1]<y0,np.clip((e_(zz)+(r-e_(X[:,1]))*np.where(m>0,1-m*(1-relief),1.))/np.maximum(r,1e-6),.3,1.2),1.);own_=np.c_[X[:,0]*k_,zz,X[:,2]*k_]
+            return own_,B+nn*(rel+.0015-thin)[:,None],m,np.maximum(R_[:,6:],0),t,ang,env
         A,nv,LV=g.e.S[sh];on=np.zeros(len(q['P']),bool);on[v]=True;arm=g.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');yes=np.asarray(q['P'])[:,1]>=y0-1e-6;yes=(on|yes&(arm<.25)).astype(float)
         bn=[str(b) for b in q['bone']];jn=sorted(set(bn));ji={b:i for i,b in enumerate(jn)};JW=np.zeros((len(q['P']),len(jn)))
         for c_ in range(q['W'].shape[1]):np.add.at(JW,(np.arange(len(JW)),[ji[bn[x]] for x in q['I'][:,c_]]),q['W'][:,c_])
@@ -346,18 +349,18 @@ def wear(g):
             nj=len(jn)
             # the inside of the cloth stays 3 mm within its outside, but for the edge where the two meet: with shallower folds they lay in one another and showed through as specks
             ky,ik=np.unique(X.round(4),axis=0,return_inverse=True);ik=ik.ravel();io=(n_*X*[1,0,1]).sum(1);both=np.zeros((len(ky),2),bool);both[ik,(io>0).astype(int)]=True;rim=both.all(1);th=getattr(g,'apart',.003);thin=np.where(io<0,th*np.clip(cKDTree(ky[rim]).query(X)[0]/.015,0,1) if rim.any() else th,0.)*np.clip((y0-X[:,1])/.03,0,1)
-            B_,m,mw,t,ang,env_=lay(X,env,env is None,thin)
+            Y_,B_,m,mw,t,ang,env_=lay(X,env,env is None,thin)
             if env is None:
                 env=env_
                 if isinstance(low0,tuple):a_=ang.copy();y_=np.minimum(X[:,1],y0);env[2]=lambda x,a_=a_,y_=y_:np.interp(x%360,np.arange(0,361,3.),hemline(np.r_[a_,np.arange(0,361,3.)],np.r_[y_,np.full(121,9.)])[len(a_):])
-            m=m*np.clip(D[:,nj+6],0,1);P=X*(1-m[:,None])+B_*m[:,None];V={b:D[:,i]*(1-m) for b,i in ji.items()}
+            m=m*np.clip(D[:,nj+6],0,1);P=Y_*(1-m[:,None])+B_*m[:,None];V={b:D[:,i]*(1-m) for b,i in ji.items()}
             for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
             uv=D[:,nj+4:nj+6].copy()
             if sheet:uv[:,1]*=.5
             LL.append(dict(P=P,N=turned(X,P,n_,f_),uv=uv,F=f_,W={b:x for b,x in V.items() if np.max(x)>1e-4},c0=np.round(D[:,nj:nj+4]).astype(np.uint8)));rec.append((t,ang,X[:,1]<y0,O));g.e.lose(sh,l,ok)
         s=next(i for i,x in enumerate(LL) if x);empty=lambda x:{**x,'F':x['F'][:0]};LL=[x or empty(LL[s]) for x in LL];w_=Part('own %d'%num,LL,True);w_.home=sh;g.parts.append(w_);g.fine_.setdefault(sh,[]).append((v,LL[s],rec[s][3]))
         # the outfit's own points as well: what is sewn on the cloth, its shadow
-        X=np.asarray(q['P'][v],float);B_,m,mw,*_=lay(X,env);q['P'][v]=X*(1-m[:,None])+B_*m[:,None];V={b:JW[v][:,i]*(1-m) for b,i in ji.items()}
+        X=np.asarray(q['P'][v],float);Y_,B_,m,mw,*_=lay(X,env);q['P'][v]=Y_*(1-m[:,None])+B_*m[:,None];V={b:JW[v][:,i]*(1-m) for b,i in ji.items()}
         for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
         if 'hold' in q:
             for l in range(len(LV)):f=g.e.faces(sh,l);q['hold'][np.unique(f[on[f].any(1)])]=False   # held faces would stay in spite of lose

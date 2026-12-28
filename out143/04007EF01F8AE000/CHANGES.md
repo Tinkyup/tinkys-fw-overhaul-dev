@@ -16944,5 +16944,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - The skirt's cloth joints just above the waist go to the hip: they drew the waist down over the thighs and tore it. The old long skirt is no obstacle for the new one while it is draped.
 - kit.py `_firm` no longer takes the hip's share from beads sewn on a hem: they hung free of the cloth (Tialla, Noctula).
 - Own skirt or coat instead of a replacement: Nydine (093, 093y), Credna (006), Peter Part 3 (026y), Nuzzuo (136), Cai Part 3 (017y), Mars (004), Solel (003), Talimun Part 3 (020y); Kalla special (x07) and Nomved (129) laid anew; Aurora special has her pink fade back; Sofia Part 3, Anatolia, Lyrah, Leda, Gaitz, Ursula, Lilian and Sha Lan repaired. Looked at in renders on the armoured horse only.
+- drape.py `wear`: near the waist the cloth takes the outfit's own shape at the height it gets, not at the height it had on foot. Before, the wide lower part of a long skirt stood out as a ledge right under the belt with a shadow line across it (Michaela, Aurora, Cleobulus). All 115 rebuilt with it.
+- Myson (101) has his own black skirt back; Olympia Part 3 (050y) keeps her ruffled front; Tahonia's (114) pouch stands clear of the red skirt, and the tunic no longer comes through the front panel.
 - Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
 - Backup: git. **Not tested in game, not installed.**
