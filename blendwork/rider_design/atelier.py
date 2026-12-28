@@ -973,13 +973,13 @@ class A:
     def follow(s,ids,on,sh=None):
         """beads, studs and buckles sewn on the piece `on`: once everything is in its place each goes, whole, wherever the nearest bit of that piece went, and moves with it (build.follow)"""
         sh=sh or s.D;s.g.follows=[*getattr(s.g,'follows',[]),*[(sh,int(i),on) for i in ids]];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,int(i)) for i in ids]]
-    def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None,step=.004):
+    def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None,step=.004,fade=(1.02,1.07)):
         """a belt, plate or draped sash keeps the shape and the joints the game gave it (at most moved out evenly, out metres), and the new parts under it stay inside it: raised to the new cloth place by place a golden plate looked crushed (critics, 2026-12-28)"""
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);v=np.flatnonzero(np.isin(pc,ids)&((q['P0'][:,1]>y) if y else True));o=edit(s.g.m).sh[sh];P=o['P0'][v].astype(float)
         o_=np.full(len(v),float(out))
         for j in np.ravel(ids):   # a whole bodice moves out at the waist only: moved out over the chest it came through the sash laid over it (Fianna, critics, 2026-12-28)
             k=pc[v]==j
-            if k.any() and P[k,1].max()>1.2:o_[k]*=np.clip((1.07-P[k,1])/.05,0,1)
+            if k.any() and P[k,1].max()>1.3:o_[k]*=np.clip((fade[1]-P[k,1])/(fade[1]-fade[0]),0,1)
         t=1+o_/np.maximum(np.hypot(P[:,0],P[:,2]),.05);q['P'][v]=P*np.c_[t,t*0+1,t];nm=[str(b) for b in o['bone']];W={}
         for c in range(o['W'].shape[1]):
             for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+np.where(o['I'][v,c]==b,o['W'][v,c],0)

@@ -15,3 +15,4 @@ def build(g):
     v=np.flatnonzero(np.isin(a.pc(),[2,13]));g.hang(D,v,{'Jnt_C_Hip':np.ones(len(v))})   # the iron belt sits on the hips, as the skirt under it
     a.asis([2,14,13],out=.006,parts=S,gap=.008)
     g.loose=[*getattr(g,'loose',[]),(D,2),(D,13)]
+    for k,sd in((14,'L'),(13,'R')):a.rigid([k],bone={'Jnt_C_Hip':.6,'Jnt_%s_Leg1Twist'%sd:.4},lean=3,move=(.012 if sd=='L' else -.012,0,0))   # the two iron plates are stiff: bent over the hip they looked like horns

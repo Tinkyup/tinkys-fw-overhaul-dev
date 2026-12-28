@@ -1,7 +1,7 @@
 """CD_017: his cream tunic skirt short and whole over his own trousers, with the blue flap and its white knots, the three red leather tabs with their steel points and the bag as before, all lying on the lap"""
 from atelier import *
 def build(g):
-    a=A(g);D=g.shape;q=g.e.sh[D];P=q['P0'];pc=a.pc();a.drop([1,30,31,32]);g.e.cover(D,np.flatnonzero((np.isin(pc,(0,10)))&(P[:,1]<np.where(pc==0,1.10,1.085))&(np.abs(P[:,0])<.40)))
+    a=A(g);D=g.shape;q=g.e.sh[D];P=q['P0'];pc=a.pc();a.drop([1,30,31,32]);bc=g.pic['BC'];C=bc[(q['uv'][:,1]*len(bc)).astype(int)%len(bc),(q['uv'][:,0]*bc.shape[1]).astype(int)%bc.shape[1],:3].astype(int);redc=C[:,0]>C[:,2]+40;g.e.cover(D,np.flatnonzero((np.isin(pc,(0,10)))&(P[:,1]<np.where((np.abs(P[:,0])<.13)&~redc,1.125,np.where(pc==0,1.10,1.085)))&(np.abs(P[:,0])<.40)))
     cr=g.fabric(540,410,710,500,size=80);bl=g.fabric(420,1330,660,1370,size=70);red=g.fabric(1811,1294,1940,1466,size=60);st=g.fabric(1880,870,1915,925,size=20);wh=g.fabric(1000,440,1150,560,size=40).dyed((236,232,226));H=.755
     kn=g.cut(500,1345,580,1470,only=((226,224,226),60),soft=20);ink=(120,112,96)
     S=[a.skirt(cr,H,top=1.10,front=.10,back=.125,flare=.17,lift=.006,on=[(D,2)],pleats=14,depth=.005,decos=[a.pleats(14,1.02,H+.03,(170,160,140)),lambda c:c.groove(c.line([(-8,H+.010),(195,H+.010)],1.3),.6,ink)])]
