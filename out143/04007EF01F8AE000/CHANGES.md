@@ -16979,3 +16979,22 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - MID_DIE and MID_RETREAT of Nomved are named in the voice index without a file, which also keeps the reaction from playing. They now have his own reactions Despair (23) and Sorrow (14), EN and JP: 8 new files. Lind has the game's own recordings of both, which stay. The out143 tree in git has the table change only, not these 8 files.
 - Left as they are, like most added recruits: no growth list (growths are in Person), no MS限定_ scene flags or ending partner flag, not in the rewatch list of cutscenes, no join tip. Lind also has no birthday, height, birth year or seniors.
 - No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**
+
+## Fixes of the unit audit (2026-12-28, native 1.2; not installed yet)
+
+- Owner, on the audit's list of gaps: "fix everything except for the first one". The first one is the battle and dungeon assist audio of Churness and Chiara, which stays silent.
+- `p1rec/unit_gaps.py` with `unit_gaps_text.py` and `unit_gaps_voice.py`; stage `native12/stage_unit_gaps.py <latest stage>` (EUen = USen). Backup: git and the stage before it.
+- **Voice names without a file** (120 lines per language): Cleobulus, Myson, Gladius, and defeat and retreat of Fortuna, Credna, Kalla, Churness, Chiara. Each name now has a file: the unit's own reaction that the text names, Despair (23) for a defeat, Sorrow (14) for a retreat, with its lip-sync, EN and JP. Checked first against the mod, 1.2, update and base sound folders. Chosen by mood name, not by ear.
+- **Other silent lines:** lines with no voice at all, mostly on the world map, got a reaction number the unit has (attribute byte 53). One line of Yanjin (LG_3_M02) named a reaction they have no recording for.
+- **Dungeon assist, changes the Mods IPS (run Set up):** `native12/link_voice.py` OWN: Jurah, Smyrnos and Klapka play their own Call / Response recordings instead of Strategy_Join / Thanks. Their cues had no name in the sound data 000-025 and 126-150; added like the perch cues.
+- Aurora is not silent when calling a senior, as the audit had said: the cue reuses their Call clips.
+- **Anna:** 8 recordings of 1.2 (six arena, two temple) added to V_EN.bin / V_JP.bin.
+- **World map waiting lines:** 207 lines linked in GmapEvent 待機会話 (Jurah, Smyrnos and Anna in GmapEvent_P2.bin, whose rows replace the main ones). Troy, Centurio and Tahonia had chance 0 on every line, now 20. The meaning of the conditions is read off the game's lines, not traced in code.
+- **New texts, USen and CNzh:** four waiting lines each for Hong Hua, Nathan and Creek; month chats of Nathan and Creek (LG_1_M12, LG_2_M01, M02; Nathan also M03) and of Lind (LG_2_M01 to M04).
+- **Variable:** fast travel flags of Fortuna (1280) and Solel (1311).
+- **Profile:** career years, seniors, birthdays Solel 7/1, Lyrah 11/13 (170 cm), Lind 2/26 (186 cm). These values are ours.
+- **Reliance 特殊支援:** 21 new pairs, so every added unit has at least 5.
+- **Tutorial_P2 TIPS:** a loading-screen tip about the personal ability of 24 units once they have joined. **Skill:** icons for the hidden class ability rows of Baozi, Dyan and Orpheus. No ability or learnset changed.
+- Left as they are: MS限定_ flags (no table names them for these units), growth list and 自動成長適用技能 (empty for some of the game's recruits too), Recall (a list per cutscene), recruit switches for Solel, Castor, Nathan, Creek and Lyrah (not in the owner's list of switches), bath looks and class outfit limits (visual work).
+- `unit_audit.py` no longer reports what turned out not to be a gap. It now shows only Churness and Chiara's battle and assist audio and five units without seniors (Fortuna, Eishet, Solel, Jurah, Lyrah).
+- Tests in the cloud: link voice emulation 132 cases; every old text and attribute unchanged except the clip numbers above; every table differs only in the expected rows; stage script on a mock stage of the live files (542 files). The out143 tree has the tables, texts and sound data, not the voice clips. **Not tested in game.**

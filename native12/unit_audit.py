@@ -67,6 +67,9 @@ def learned(T,lid):
         return out
     return []
 
+ROSTER={'Mna':'Mra'}      # their Profile row names these labels
+LATE={'Nat':4,'Hri':4}      # reach Dagsion in LG_1_M06
+
 def talk_keys(T):
     """voice ids with a 待機会話 row, and the ids that have MID_Gmap_Fix lines linked."""
     s=T.strings('GmapEvent.bin'); fix={m[1] for x in s for m in [re.match(r'MID_Gmap_Fix_\w+?_([A-Z][a-z]{2})_m',x)] if m}
@@ -81,8 +84,9 @@ TEXT={ # file: label pattern. Every regular recruit has these.
  'Thermae':r'MID_SV_Thermae_{I}_m\d\d_\d\d','System_Facility':r'MID_FT_CharacterHelp_{I}','Ending':r'MID_END_Solo_Living_{I}_001'}
 MONTHS=['LG_1_M%02d'%i for i in range(2,13)]+['LG_2_M%02d'%i for i in range(1,5)]+['LG_3_M%02d'%i for i in range(2,7)]
 VOICED={'Arena_Train','Bird','Classchange','Die','Gmap_CaptureAnimal','Gmap_Explore','Gmap_Wait','Levelup','LikesDislikes','Meal','Serve','Stage_Act','Stage_Watch','Thermae'}
+# Not a gap (checked 2026-12-28): growth list, 自動成長適用技能 (empty for game recruits too), MS限定_ flags (no table names them for these units), Recall (list per cutscene).
 # Units whose Call / Response is replaced in code by Strategy_Join / Thanks (0x1919DC4, dev log), or whose cues play those clips (Lin).
-LINK_SUB='Mar Smi Cla Jun Car Gra Mna Lec Day Sol Lyr Fot Ish Kra Lin'.split()
+LINK_SUB='Mar Cla Car Gra Mna Lec Day Sol Lyr Fot Ish Lin Nom'.split()      # Jun, Smi and Kra play their own (link_voice.py OWN)
 LINK=['Call','Call_Senior','Response','Response_Senior']
 AV='Attack_L Attack_H Attack_LF Attack_HF Critical Damage_L Damage_H Damage_D Dodge Select_A Select_B Select_C WinN WinP Cheer Cheer_Senior Strategy Strategy_Join Strategy_Join_Senior Thanks Thanks_Senior'.split()
 
@@ -99,20 +103,17 @@ def audit(T,pid,code,E,exists):
     gap+=['upgrades'] if len([a for a in lv if 1<a<100])<2 else []; gap+=['Lv 100'] if 100 not in lv else []
     yield 'Data','personal abilities at Lv 1/20/35/100',', '.join(gap)
     yield 'Data','class ability (SID_FW_ucls_)','' if has('Skill.bin','SID_FW_ucls_{N}') else 'missing'
-    yield 'Data','growth list (Person 成長リスト)','' if g(22) else 'empty'
-    yield 'Data','auto-level skill set (Person 自動成長適用技能)','' if g(135) else 'empty'
     pr=next((x for x in T.rows('Profile.bin','プロフィール') if x[0]==g(21)),None)
     if pr:
         v=lambda n:cell(pr[1],pr[2],pr[3][n])
-        for n,t in(('月','birthday'),('身長(cm)','height'),('年','birth year'),('目上対象','senior list'),('スカウト紹介文','scout intro'),('ファストトラベル紹介文','fast-travel help'),('施設会話用識別子','facility id')):
+        for n,t in(('月','birthday'),('身長(cm)','height'),('年','career years'),('目上対象','senior list'),('スカウト紹介文','scout intro'),('ファストトラベル紹介文','fast-travel help'),('施設会話用識別子','facility id')):
             yield 'Profile',t+' (%s)'%n,'' if v(n) else 'empty'
     else: yield 'Profile','row (PRF_)','missing'
     for t,fl,pats in(('support list (支援一覧)','Reliance.bin',['RID_{N}','RID_FW_{N}']),('fast travel (ファストトラベル_)','Variable.bin',['ファストトラベル_{N}','ファストトラベル_FW_{N}']),
         ('met flag (面識_)','Variable.bin',['面識_{N}','面識_FW_{N}']),('deployment flag (PID_x_D)','Variable.bin',['PID_{N}_D','PID_FW_{N}_D']),('roam flag (PID_x_R)','Variable.bin',['PID_{N}_R','PID_FW_{N}_R']),
-        ('scene flags (MS限定_健在_, 加入生存_, 第三部_現地_/拠点_)','Variable.bin',['MS限定_健在_{N}','MS限定_健在_FW_{N}']),('ending partner flag (MS限定_エンディング_相手選択_)','Variable.bin',['MS限定_エンディング_相手選択_{N}']),
         ('hub placement (HubDispos)','HubDispos/',['PID_{N}','PID_FW_{N}']),('whereabouts (Situation)','Situation.bin',['PID_{N}','PID_FW_{N}','{N}']),('ending row (Ending)','Ending.bin',['PID_{N}','PID_FW_{N}']),
         ('perch questions (止まり木質問)','Facility.bin',['PCHQ_{N}','PCHQ_FW_{N}']),('facility reactions (施設_キャラ反応)','FacilityScene.bin',['キャラ反応_{N}','キャラ反応_FW_{N}']),
-        ('rewatch list (Recall 保存対象キャラ)','Recall.bin',['PID_{N}','PID_FW_{N}']),('join tip (Tutorial TIPS)','Tutorial.bin',['加入_{N}','加入_FW_{N}'])):
+        ('join tip (Tutorial TIPS)','Tutorial.bin',['加入_{N}','加入_FW_{N}'])):
         pats=[p for p in pats if 'FW_' not in p or bare!=jp]
         if fl in('Situation.bin','Ending.bin','Recall.bin','HubDispos/') and bare!=jp: pats=[p for p in pats if 'FW_' in p]
         yield 'Data',t,'' if has(fl,*pats) else 'missing'
@@ -127,10 +128,11 @@ def audit(T,pid,code,E,exists):
         miss=[]
         for fn,p in TEXT.items():
             if (lang,fn) not in T.m: continue
-            q=re.compile(p.replace('{I}',code)+'$')
+            q=re.compile(p.replace('{I}',ROSTER.get(code,code) if fn=='Roster' else code)+'$')
             if not any(q.match(l) for l in T.msg(lang,fn).labels): miss.append(fn)
-        miss+=[fn for fn in MONTHS if (lang,fn) in T.m and not any(('_%s_m01_001'%code) in l for l in T.msg(lang,fn).labels)]
+        miss+=[fn for fn in MONTHS[LATE.get(code,0):] if (lang,fn) in T.m and not any(('_%s_m01_001'%code) in l for l in T.msg(lang,fn).labels)]
         yield 'Text',lang,', '.join(miss)
+    PTV={int(k[-2:]) for k in E if k.startswith('V_EN_PTV_%s0_'%code) and k[-2:].isdigit() and (not exists or exists(E[k]))}; lost=collections.Counter()
     dead=collections.Counter(); none=collections.Counter()
     for fn in VOICED:
         m=T.msg('USen',fn); q=re.compile(TEXT[fn].replace('{I}',code)+'$') if fn!='Gmap_Wait' else re.compile(r'MID_Gmap_\w+_%s_m\d\d_001$'%code)
@@ -139,15 +141,15 @@ def audit(T,pid,code,E,exists):
             r=m.atr_recs[i]; ref=attr(m,r,65); own='V_EN_'+l in E
             if ref: continue
             if own and exists and not exists(E['V_EN_'+l]): dead[fn]+=1
+            elif not own and 0<r[53]<=40 and r[53] not in PTV: lost[fn]+=1
             elif not own and not r[53] and not re.match('MID_(Strengths|Likes|Dislikes)',l): none[fn]+=1
     yield 'Voice','lines whose own voice file does not exist',', '.join('%s %d'%x for x in sorted(dead.items())) if exists else 'not checked'
     yield 'Voice','lines with no voice at all',', '.join('%s %d'%x for x in sorted(none.items()))
     def clips(c): return [k for k in E if re.match(r'V_EN_AV_%s0_%s_\d+$'%(code,c),k) and (not exists or exists(E[k]))]
     a=[c for c in AV if not clips(c)]
     yield 'Voice','battle clips (V_AV_)','all missing' if len(a)==len(AV) else ', '.join(a)
-    yield 'Voice','dungeon assist clips (Call / Response)',', '.join(c for c in LINK if not clips(c)) if code not in LINK_SUB or not clips('Strategy_Join') else ''
-    n=len([k for k in E if k.startswith('V_EN_PTV_%s0_'%code) and k[-2:].isdigit() and (not exists or exists(E[k]))])
-    yield 'Voice','reaction clips (V_PTV_)','' if n>=40 else '%d of 40'%n
+    yield 'Voice','dungeon assist clips (Call / Response)',', '.join(c for c in LINK if not clips(c) and not (c=='Call_Senior' and clips('Call'))) if code not in LINK_SUB or not clips('Strategy_Join') else ''
+    yield 'Voice','lines naming a reaction clip the unit lacks (V_PTV_)',', '.join('%s %d'%x for x in sorted(lost.items()))
 
 def main():
     a=argparse.ArgumentParser(); a.add_argument('--van',required=True); a.add_argument('--mod',required=True); a.add_argument('--sound'); a.add_argument('--missing',help='file with voice names known to have no file'); a.add_argument('--units'); a.add_argument('--csv')

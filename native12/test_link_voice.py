@@ -52,10 +52,9 @@ def run(voice,arg):
     assert u.reg_read(UC_ARM64_REG_PC)==END and u.reg_read(UC_ARM64_REG_SP)==SP and [u.reg_read(X(i)) for i in range(19,29)]==[0xabc000+i for i in range(19,29)]
     (name,unit,slot),=got;assert (unit,slot)==(UNIT,SLOT);return name
 SWAP={'Call':'Strategy_Join','Call_Senior':'Strategy_Join_Senior','Response':'Thanks','Response_Senior':'Thanks_Senior'}
-LIST='Mar0 Smi0 Cla0 Jun0 Car0 Gra0 Mna0 Lec0 Day0 Sol0 Lyr0 Fot0 Ish0'.split();n=0
-for voice in LIST+['Kra0','Nin0','Shi0','Gla0','Lin1','Nom1','Lin0','Nom0']:
+LIST='Mar0 Cla0 Car0 Gra0 Mna0 Lec0 Day0 Sol0 Lyr0 Fot0 Ish0'.split();n=0
+for voice in LIST+[*S.OWN,'Aur0','Nin0','Shi0','Gla0','Lin1','Nom1','Lin0','Nom0']:
     for arg in [*SWAP,'Name_Nin0','A_line_name_of_30_characters_x']:
         want=SWAP.get(arg,arg) if voice in LIST or voice in S.CODES else arg
-        if voice=='Kra0':want={'Call':'Call_Senior','Call_Senior':'Call_Senior'}.get(arg,SWAP.get(arg,arg))
         name=run(voice,arg);assert name==want,(voice,arg,name,want);n+=1
 print(n,'cases OK')
