@@ -16935,7 +16935,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Installed 2026-12-28 as stage riders-_e5_awqg on riders-x9hv986z: 117 files (114 models, CD_093s.matb, AssetTable, CHANGES.md; CD_088y was identical to the installed one). Mods IPS unchanged (bae8a699), so no Set up. All 2,213 live files match the manifest 38b4abbc; test_rider_outfits.py, test_mount_capes.py, test_battle.py, check_recruits.py and audit_live.py passed. Backup on the PC: riders-_e5_awqg/before-update-qvuumgup. PC commit c608a32b (local).
 - Backup: git. **Not tested in game.**
 
-## Nomved as a recruit; recruit switches of Lind and Nomved (2026-12-28, native 1.2; not installed yet)
+## Nomved as a recruit; recruit switches of Lind and Nomved (2026-12-28, native 1.2; installed 2026-12-28)
 
 - Owner: "Add nomved as a recruitable unit / Renown 11 / Create recruit switch for Lind and nomved same as other ones and group then together / Make sure every area a recruitable character should have is covered (combat, hub life, etc)"; "Class unique skill should be set on wiseman and the avatar / Give personal ability , prestige version, and unique learned ability and + version"; "Should be percentage based not flat stat".
 - `p1rec/nomved_data.py` with `nomved_text.py` (backup `p1rec/bak_nomved/`; a tree that has the playable Nomved is left alone), check `nomved_check.py` (only the expected rows and texts differ). 99 files: Person, Profile, Growth, Skill, Reliance (91st support row, 5 pairs, 9 offers), Reward, Variable, Situation, Hub_000, Facility, FacilityScene, Ending and 205 texts each in USen and CNzh.
@@ -16949,3 +16949,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - **Changes the Mods IPS: run Set up after the install.** `relocate.py` calls both code modules. Stage: `native12/stage_nomved.py <latest stage>`, which also adds his row to Outfit Unlock's Costume_P2.bin and copies USen to EUen.
 - Saves: support bonds are saved by name (written at 0x8EBF60, read at 0x8EC180), so no save edits.
 - Tests in the cloud: nomved_check.py; test_recruit_gate.py (432 cases) and test_link_voice.py (126 cases) with the new words added to the installed IPS in memory; stage_nomved.py on a mock stage of the live files. **Not tested in game.**
+- Installed 2026-12-28 as stage nomved-bt1ka2ic on riders-_e5_awqg: 359 files, 2,425 live files match manifest ce53c737, Mods IPS b66866c1. Set up run (138 s, launcher open), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: nomved-bt1ka2ic/before-update-95czn8_2.
+
+## Waiting lines on the world map, defeat and retreat voice of Nomved and Lind (2026-12-28, native 1.2; not installed yet)
+
+- Owner: "Make sure every area a recruitable character should have is covered". Found by checking both with native12/unit_audit.py of the recruit audit.
+- `p1rec/waiting_lines.py`, stage `native12/stage_waiting.py <latest stage>`. GmapEvent 待機会話: a row for Nom (8 lines) and Lin (5 lines); their Gmap_Wait texts were there but no row named them. Chances and conditions are values of the game's own rows; what each condition means is read off the game's lines, not traced in code.
+- MID_DIE and MID_RETREAT of both are named in the voice index without a file, which also keeps the reaction from playing. They now have the unit's own reactions Despair (23) and Sorrow (14), EN and JP: 16 new files. The out143 tree in git has the table change only, not these 16 files (the source audio is only on the PC).
+- Left as they are, like most added recruits: no growth list (growths are in Person), no MS限定_ scene flags or ending partner flag, not in the rewatch list of cutscenes, no join tip. Lind also has no birthday, height, birth year or seniors.
+- No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**
