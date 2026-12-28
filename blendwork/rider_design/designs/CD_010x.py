@@ -4,4 +4,4 @@ def build(g):
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();blue=g.fabric(560,1200,860,1420,size=120);gold=g.fabric(560,300,680,400,size=60)
     a.shorts(blue,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     lie=[i for i in range(pc.max()+1) if i not in (0,25) and (pc==i).any() and .78<P[pc==i,1].min()<1.02 and np.abs(P[pc==i,0]).max()<.26 and P[pc==i,1].max()<1.03]
-    a.mine(blue,([0],dict(y0=1.02,lining=False)),flare=.17);a.follow(lie,0)
+    a.mine(blue,([0],dict(y0=1.02,low=.36,fold=True,relief=.2,lining=False)),flare=.17);a.follow(lie,0)

@@ -16939,5 +16939,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 
 - Owner's points: disjointed waists compared with the normal version, open or empty thighs, clipping (Credna), Ludia's cape on Great Knight, "use the Blender skills to fix everything".
 - New drape.py / drape_bl.py: cloth is draped over the seated body and the saddle with Blender's cloth simulation. atelier.py `own` / `mine`: instead of a new skirt the outfit's own skirt layers are kept, unchanged above the hip, and only made shorter on a draped guide skirt; `follow` keeps sewn-on parts on that cloth; `lining` gives the inside the colour of the outside.
+- drape.py `wear`: the shortened skirt gets a fine mesh of its own (`finer`; edges shared with cloth that stays coarse are left whole, or the joint shows cracks), the game's shading is turned with it, layers out of sight go (`hide`), the lining stays 3 mm inside.
+- `own(low=…, fold=True)`: natural length down to `low`, the rest turned up. `low` may be f(degrees) or f(degrees, side) for a slanting hem (Nydine).
+- The skirt's cloth joints just above the waist go to the hip: they drew the waist down over the thighs and tore it. The old long skirt is no obstacle for the new one while it is draped.
+- kit.py `_firm` no longer takes the hip's share from beads sewn on a hem: they hung free of the cloth (Tialla, Noctula).
+- Own skirt or coat instead of a replacement: Nydine (093, 093y), Credna (006), Peter Part 3 (026y); Aurora special has her pink fade back; Sofia Part 3, Anatolia, Lyrah, Leda, Gaitz, Ursula, Lilian and Sha Lan repaired. Looked at in renders on the armoured horse only.
 - Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
 - Backup: git. **Not tested in game, not installed.**

@@ -6,4 +6,4 @@ def build(g):
     a.shorts(black,decos=[a.ring(.786,4,vio),a.seam(90),a.seam(270)])
     a.drop([39,40,41,42,43,44,45,46,47,48,49]);a.drop(range(14),next(n for n in g.e.sh if 'Mat_CDAcc' in n and 'hadow' not in n))
     a.follow(range(206,216),0)   # the two long strings would hang between the legs
-    a.mine(black,([0],dict(sh=K,y0=.97,relief=.3)),([0],dict(y0=.97,low=.45,out=.016,relief=.5,lining=False)))
+    a.mine(black,([0],dict(sh=K,y0=.97,low=.68,fold=True,relief=.3)),([0],dict(y0=.97,low=.68,fold=True,out=.016,relief=.5,lining=False)))

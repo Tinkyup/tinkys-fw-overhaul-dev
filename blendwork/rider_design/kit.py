@@ -151,7 +151,7 @@ class Garment:
         """legs meant to stay under a long gown hang on the hip by a fifth (CD_113, CD_141), or CD_025y's stockings), which tears them from knee and shoe in the saddle: below the thigh they follow the leg alone. Called when the file is written"""
         for n,q in s.e.sh.items():
             b=np.array([str(x) for x in q['bone']]);leg=np.array([any(k in x for k in('Leg','Knee','Foot','Toe')) for x in b]);I,W=q['I'],q['W'];l=np.where(leg[I],W,0).sum(1);h=np.where((b=='Jnt_C_Hip')[I],W,0);k=(q['P0'][:,1]<.80)&(h.sum(1)>.02)&(l+h.sum(1)>.98)&(l>.4)
-            x=np.asarray(q['P0']);pc=s.e.pieces(n);mid=(np.abs(x[:,0])<.035)&(x[:,1]<.80)&(x[:,1]>.3);skirts=[i for i in np.unique(pc[mid]) if mid[pc==i].sum()>5] if 'Body' not in n else [];k&=~np.isin(pc,skirts)   # a skirt or apron crosses between the legs: changed here and there only, it wrinkled over the thigh (CD_027y)
+            x=np.asarray(q['P0']);pc=s.e.pieces(n);mid=(np.abs(x[:,0])<.035)&(x[:,1]<.80)&(x[:,1]>.3);skirts=[i for i in np.unique(pc[mid]) if mid[pc==i].sum()>5] if 'Body' not in n else [];k&=~np.isin(pc,skirts+[i for a_,i,_,_ in getattr(s,'follows',[]) if a_==n])   # beads on a hem keep the joints of the cloth they are sewn on: without the hip's share they hung free of it (CD_025, CD_090y). A skirt or apron crosses between the legs: changed here and there only, it wrinkled over the thigh (CD_027y)
             if not k.any():continue
             t=np.clip((.80-q['P0'][:,1])/.20,0,1)[:,None];w=np.where((b=='Jnt_C_Hip')[I],W*(1-t),W);w/=w.sum(1,keepdims=True);q['W']=np.where(k[:,None],w,W);q['done'][k]=True
     def fabric(s,x0,y0,x1,y1,size=None,**k):
