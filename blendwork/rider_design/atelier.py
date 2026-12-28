@@ -951,7 +951,7 @@ class A:
         """the outfit's own skirt, shortened: from the height y0 (the waist, where nothing changes) its cloth goes over, within mid, to the skirt guide (a skirt() with the hem H) and lies on it as it falls in the saddle (drape.wear);
         low: its lowest point on foot; band: border or fringe that keeps its width; out: how far a layer lies over the one below, relief: how deep its folds stay; wide: for a narrow strip before or behind, the radius (.20) at which it keeps its own width;
         sew: as a tailor would: this much below y0 stays as it is, the lower end too, and what lay between goes into the seam where they meet (pressed together evenly, ruffles and patterns came out crushed). low=('hem', up): its hem as it runs, up and down, comes to lie so much above the hem H; fold: what hangs below low is turned up instead"""
-        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.5))
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.95))
         if where is not None:v=v[np.asarray(where)[v]]   # only these points of a piece that also holds the bodice
         if cut:s.e.cover(sh,v[P[v,1]<low]);v=v[P[v,1]>=low]   # strings and trains: what hangs below low is left off
         h=H if callable(H) else (lambda a:np.full(np.shape(a),float(H)));L=guide.L[0];X=np.asarray(L['P'],float);a=np.degrees(np.arctan2(X[:,0],X[:,2]));b=h(np.abs(a));guide.angle=a;guide.share=(X[:,1]-b)/(y0-b)

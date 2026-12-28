@@ -151,7 +151,7 @@ RECUT['CD_x04'].update(H=.90,move=(0,-37,.49,(1299,231),130,185,(1233,161,1366,3
 RECUT['CD_144'].update(b=.16,H=.90)
 newskirt('025')
 newskirt('041')
-newskirt('022y','033','050','102','088y','109','019y','053y','089','120','005x','032','030','020y')   # their own skirts, shortened by atelier.own
+newskirt('022y','033','050','102','088y','109','019y','053y','089','120','005x','032','030','020y','142','x07')   # their own skirts, shortened by atelier.own
 RECUT['CD_163'].update(front=lambda P:np.interp(P[:,0],[.04,.12,.30],[1.0,1.06,1.13]))
 
 def meander(c,g,o0,ln):
