@@ -6,7 +6,7 @@ A rider version is a copy of the outfit (blendwork/rider_outfits: recipes.py or 
 outfits keep theirs, unless it is one with a riding slit: then its skirt closes (SLIT). In the hub and dungeons (where it keeps its class key), in scenes and in other classes the unit keeps the normal outfit. So it does in dungeon
 encounters (owner, 2026-12-26: "in dungeon encounters, units cannot be mounted so do NOT use their rider version outfit"): the game shows every unit there in its dismounted
 class (131072 0x6ca010: kinds 6 and 7 of the running part, [[0x220ab10]+0x38]) and gives no place key, not even ダンジョン (CmdBtlUnit, 0xe94a00). A map battle gives BMAP
-(0x7d5580, 0x81eaf8, 0x81ed00, 0x81f860), and only there a unit gets on and off, so the rows of the dismounted classes ask for BMAP. The rows
+(1.2: 0x7d5d84, 0x81e970, 0x81ec28, 0x81f81c). The rows ask for BMAP, or mounted for 施設戦闘 (places), even when an encounter retains the mounted class key. The rows
 go behind the last row of an outfit copy, because a later matching row wins.
 
 Which units: vanilla Costume.bin bars their own outfit from the mounted classes. The conditions are not written by hand: rows() reads the game's own rows of the outfit
@@ -29,7 +29,7 @@ UNITS={'ダンテ':'031 031y','ボナパルテ':'042 042y','スミルノス':'00
     'アナトリア':'024 024y','トロイア':'145','マジーデ':'095','アウロラ':'010 010x','ソフィア':'091 091y','ミュソン':'101','クレール':'006 x06','ミカエラ':'049 049y','オリンピア':'050 050y',
     'ファビオ':'032','ゲイツ':'030','シロッコ':'047 047y','ザーコネ':'094','ヨーカイ':'087','グラディウス':'119','マーズ':'004 x04','バッカニア':'046 046y','サラン':'052 052y','ヌッツォ':'136',
     'シモン':'035 035y','ナジャ':'051 051y','カーラ':'007 x07','ディートリヒ':'019y','エスメラルダ':'033 033y','レダ':'023y','ムウ':'048y','ダイトウ':'053y','ノクチュラ':'090y',
-    'マクシム':'028 028y','フィアナ':'037','ヌディーヌ':'093',
+    'マクシム':'028 028y','フィアナ':'037','ヌディーヌ':'093 093y',
     'ウーシュラ':'034 034y','ディエゴ':'038 038y','ニネ':'041','ハルヴィン':'054 054y','ペペ':'089',
     # not barred, but their cloth went into a mount (owner, 2026-12-25: "audit the non restricted units on riding and flying mounts")
     'ソレル':'003','ベルトラン':'018 018y','ピーテル':'026y','トビヤス':'043','リリアン':'044 044y','グザラン':'086','イニオニ':'097y','FW_ライラー':'102 012','イシエト':'103','マーナ':'104 105','シンラ':'106 106x',
@@ -45,7 +45,7 @@ assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # These have a riding bottom designed for them (blendwork/rider_design/designs: the outfit's own upper half over trousers and boots in its own cloth and metal; owner, 2026-12-27) or a riding cape (capelist.py). Both were made to fit
 # every mount, so one model does for all mounted classes
 DESIGNED=('002 002x 003 004 005 005x 006 007 008 010 010x 012 017 017y 018 018y 019y 020 020y 022x 022y 023y 024 024y 025 025y 026y 027y 028 028y 029 029y 030 031 031y 032 033 033y 034 '
-    '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088 088y 089 090y 091 091y 093 094 095 097y 100 101 102 '
+    '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088 088y 089 090y 091 091y 093 093y 094 095 097y 100 101 102 '
     '103 104 105 106 106x 107 108 109 112 113 113w 114 115 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 162 163 164 309b 348a x04 x06 x07').split()
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
@@ -77,10 +77,12 @@ FOOT=['!拠点','!ダンジョン','!デモ','!劇場']
 # Marna: her second look (FWSW: the switch that swaps her and Maria in Part 3) and her stand-ins keep their own rows; Maria in Part 3 (hidden marker) wears CD_105, as the scenes' Martila does. Castor: the armour is his look in Part 3; the clothes CD_110 are short enough to ride in
 LOOKS={'CD_104':[['!FWSW'],['FWSW','!FWT3']],'CD_105':[['AID_マルティラ'],['SID_[e]FW_mk_MariaLook','3部','!FWSW'],['SID_[e]FW_mk_MariaLook','FWSW','FWT3']],'CD_348a':[['3部','!FWSW'],['FWSW','FWT3']]};NOT={'CD_104':['!AID_マルティラ','!SID_[e]FW_mk_MariaLook']}
 MAP='BMAP';DUEL='施設戦闘'
-def foot(row):
-    """a row of a dismounted class only counts in a map battle; None: it can never count there"""
-    if not any(t.startswith('JID_') and t.endswith('下馬') for t in row) or MAP in row:return row
-    return None if DUEL in row else row+[MAP]
+def places(row):
+    """where a rider body is worn: on a map (BMAP) in both forms of a class, and mounted also in the preview of the class change and exam screens (1.2: 0x1444f74 gives it 施設戦闘). Encounters give no place key, so they get none"""
+    if MAP in row:return [row]
+    down=any(t.startswith('JID_') and t.endswith('下馬') for t in row)
+    if DUEL in row:return [] if down else [row]
+    return [row+[MAP]]+([] if down else [row+[DUEL]])
 LOOK={'FWT3','!FWT3','FWALT','!FWALT'};HIDE={'BMAP','施設戦闘','弓','剣','!重装移動'}
 COPY=re.compile(r'CD_(\d{3}[qrstu]|[zwvulmnopqr]\d\d)( ?\(.*\))?')
 TABLE='romfs/GameData/AssetTable.bin'
@@ -108,11 +110,14 @@ def rows(T):
         mine={}
         own=[a for c,m in game if plain(m)==src for a in c if aid in a]
         assert own,(src,aid)
+        # Keep the human-only filter installed by stage_eishet and stage_seteth on later rebuilds.
+        dragon={'AID_マーズ':'!JID_FW_マーズ竜','AID_セテス':'!JID_セテス竜'}.get(aid,'!JID_イシエト竜_オルヘル')
+        exclude=[dragon] if all(dragon in a for a in own) else []
         # the looks in which this outfit is worn: every other look of the unit is kept out
         def worn(look):return plain(body(game,{aid,'デフォルト衣装',MOUNTED[0],*look}))==src
         looks=[l for l in ((),('FWT3',),('FWALT',),('FWT3','FWALT')) if worn(l)];assert looks or src in LOOKS,src
         need=[('' if all(t in l for l in looks) else '!')+t for t in ('FWT3','FWALT') if all(t in l for l in looks) or not any(t in l for l in looks)]
-        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend(foot([aid,'デフォルト衣装',j,*l,*NOT.get(src,()),*FOOT]) for j in J)
+        for l in LOOKS.get(src,()):mine.setdefault(new,[]).extend(w for j in J for w in places([aid,'デフォルト衣装',j,*l,*NOT.get(src,()),*FOOT]))
         for c,m in game:
             if plain(m)!=src or src in LOOKS:continue
             for a in c:
@@ -122,9 +127,9 @@ def rows(T):
                 if any(('!'+t in need) or (t[0]=='!' and t[1:] in need) for t in rest):continue
                 base=[aid]+(['デフォルト衣装'] if 'デフォルト衣装' in a else [])
                 for j in J if not jid else [j for j in J if j in jid]:
-                    w=foot(base+[j]+need+[t for t in rest if t not in need]+FOOT)
+                    where=places(base+[j]+need+[t for t in rest if t not in need]+FOOT+exclude)
                     to=mine.setdefault(new+m[len(src):],[])
-                    if w and w not in to:to.append(w)
+                    to+=[w for w in where if w not in to]
         assert mine,src
         for b,c in mine.items():
             if new in SLIT:c=[a for a in c if not any(t.startswith('JID_') and t.endswith('下馬') for t in a)]

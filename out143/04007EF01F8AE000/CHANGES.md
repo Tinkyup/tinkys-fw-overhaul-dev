@@ -16913,7 +16913,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Tests in the cloud: test_rider_outfits.py on the AssetTable of the live stage dragon-label-lj55fpqm in three parts, 123 models pass; test_mount_capes.py run again with the code built for the section above (2,296 pairs as the table says, 1,342 others untouched).
 - Looked at on renders only. **Not tested in game, not installed.** The install changes the Mods IPS: run Set up. Backup: git.
 
-## Rider outfits: second full rework after the owner's 15 game photos of 2026-12-28 (in progress, not packed, not installed)
+## Rider outfits: second full rework after the owner's 15 game photos of 2026-12-28 (packed and tested, not installed)
 
 - Owner's points: thighs dented, thin or missing at the hems (Aurora, Troy), Aswan's missing feet, clipping, low-poly cloth; special outfits of Kalla, Credna and Mars anew; Lind (CD_164) and Nydine Part 3 (CD_093y) with a rider version that keeps the existing design.
 - blendwork/rider_design/build.py: `_level`, `_near`, `_over` (hems of riding shorts lie exactly on the skin, the skin under them is cut straight), `_solid` (rigid metal), `flow` (the cape's joint shares are evened out in space, so hems no longer crumple), `flaps`. refine.py: cloth is subdivided; what hangs on the hip alone keeps the game's own shape; soft limit of joints per point. bodyleg.json: body types corrected.
@@ -16925,4 +16925,6 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - contact.py and solve_touch.py also check the six outfit and class pairs that the plan leaves out (CD_036y, 042y, 047y, 093y, 120); rags of the old apron removed behind on CD_120.
 - New stretch_check.py finds cloth that tears or is pulled long in motion: CD_051y, 053y, 107, 029 repaired. CD_028y: the left knee plate moved with the wrong bone.
 - Leg sizes checked on all 115 and again on the repaired ones: joints unchanged, no leg thinner than the body type.
+- Packed: all 115 deltas made again (blendwork/rider_outfits/pack.py), CD_093s is new (Nydine Part 3: 093y in UNITS and DESIGNED of native12/rider_outfits.py). rider_outfits.py and test_rider_outfits.py are now the versions installed on the PC (`places()`: BMAP, or mounted for the class screens).
+- Tests: test_rider_outfits.py in 4 parts (PART=0/4 to 3/4) on the live AssetTable e6a7900f, 124 models passed; test_mount_capes.py passed (2296 outfits and mounts, 1342 others untouched). The code of mount_capes.py does not change through this rework.
 - Backup: git. **Not tested in game.**
