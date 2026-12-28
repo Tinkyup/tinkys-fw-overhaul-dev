@@ -6,5 +6,5 @@ def build(g):
     def arrow(c):
         for x in(46,134):
             m=c.poly([(x-3,1.2),(x+3,1.2),(x+3,H+.075),(x+9,H+.075),(x,H+.035),(x-9,H+.075),(x-3,H+.075)]);c.put(m,cr,up=.8);c.ink(m,1.1,(90,70,50))
-    a.skirt(te,H,front=.06,back=.13,top=1.14,on=[(D,0)],flare=.10,lift=.004,decos=[arrow,a.fringe(190,H+.012,H-.05,cr,(120,96,70))])
-    k=dict(top=1.13,on=[(D,0)],point=.0);a.tab(vi,t,24,.845,w=12.,lift=.012,name='skirt front',**k);a.tab(vi,t,180,.945,w=12.,lift=.014,**k)
+    a.skirt(te,H,front=.06,back=.13,top=1.14,on=[(D,0)],flare=.10,lift=.011,decos=[arrow,a.fringe(190,H+.012,H-.05,cr,(120,96,70))])
+    k=dict(top=1.13,on=[(D,0)],point=.0);a.tab(vi,t,24,.845,w=12.,lift=.019,name="skirt front",**k);a.tab(vi,t,180,.945,w=12.,lift=.021,**k)

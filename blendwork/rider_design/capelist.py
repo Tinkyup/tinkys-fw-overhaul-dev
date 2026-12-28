@@ -64,7 +64,7 @@ for cone,v in ((.5,{
  '030':dict(splice=(.88,.70,.5),H=.74),'047':dict(splice=(.92,.80,.6),H=.76),'047y':dict(splice=('band',.24,.6),H=.76,own=[_D(5)],poke=.08),'051y':dict(H=.80,poke=.08),'053y':dict(splice=('band',.12,.9),H=.76,back=.17),
  '086':dict(H=.76),'087':dict(splice=.62,H=.74,cut=(),poke=.08),'095':dict(splice=(.90,.66,.85),H=.76),'101':dict(splice=.62,H=.76,back=.12,parts={_D(20):None,_D(25):None}),'106x':dict(splice=.70,H=.76,parts={_D(0):.84}),
  '109':dict(splice=.66,H=.74),'042y':dict(splice=.66,H=.74),'018y':dict(splice=(.92,.74,.55),H=.74),'120':dict(splice=(.90,.50,.5),H=.76),'129':dict(splice=.72,H=.78,parts={_D(12):(.92,.62,.7)}),
- '126':dict(splice=(.90,.68,.5),H=.72),'131':dict(splice=.68,H=.76,back=.18),'135':dict(splice=.70,H=.80),'144':dict(splice=(.82,.60,1.),H=.70),'x06':dict(splice=(.84,.50,.5),cut=(),H=.78,back=.12),
+ '126':dict(splice=(.90,.68,.5),H=.72,back=.17),'131':dict(splice=.68,H=.76,back=.18),'135':dict(splice=.70,H=.80),'144':dict(splice=(.82,.60,1.),H=.70),'x06':dict(splice=(.84,.50,.5),cut=(),H=.78,back=.12),
  'x04':dict(splice=('band',.10,.9),H=.80),'119':dict(splice=.66,H=.79),'141':dict(splice=.62,H=.74),'108':dict(splice=.70,H=.80,back=.10),'143':dict(add=[_D(7),_D(10)],splice=(.90,.72,.55),H=.76,front=.04)})):
     for k,o in v.items():CAPES['CD_'+k][-1].update(dict(gather=True,trim=True,keep=(.05,1.),slide=0,cone=cone,**o))
 # the raised back of the saddle (CD_288 is the highest) still stood through these: their hem ends higher behind
@@ -124,7 +124,6 @@ RECUT['CD_006'].update(ppm=800)
 newskirt('020')
 RECUT['CD_109'].update(b=.42,zoom=.72,mid=.17)
 RECUT['CD_114'].pop('mid');RECUT['CD_114'].pop('b');RECUT['CD_114'].update(move=(0,-428,.60,(478,2011),1130),zoom=1.)
-RECUT['CD_126'].update(out=.035)
 RECUT['CD_120'].update(old=((640,1420),(850,1490),(1096,1510),(1350,1490),(1560,1420)))
 RECUT['CD_120'].update(old=((708,1338),(850,1412),(1000,1452),(1075,1456),(1130,1456),(1200,1454),(1350,1412),(1494,1342)))
 newskirt('042','095','106x')
@@ -141,3 +140,7 @@ newskirt('050y')
 RECUT['CD_017y'].update(b=.48,zoom=.60,mid=.15,H=.92,skip=(('Acc',11),))
 RECUT['CD_348a'].update(b=.31,zoom=.66,H=.90)
 newskirt('145','002x','010x','043','047','135')
+newskirt('131','042y','113')
+newskirt('309b','049','126')
+newskirt('051y')
+RECUT['CD_126'].update(out=.03)
