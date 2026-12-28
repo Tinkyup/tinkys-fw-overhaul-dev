@@ -326,9 +326,9 @@ def wear(g):
             tc=np.clip(t,max(T0.min(),0)+.002,T0.max()-.002);R_=tab(np.c_[ang/60.,tc]);e=np.isnan(R_).any(1)
             if e.any():R_[e]=np.c_[Q,n,M_][wrap][near.query(np.c_[ang/60.,tc][e])[1]]
             dn=tab(np.c_[ang/60.,np.clip(tc,.06,1)]);up=tab(np.c_[ang/60.,np.clip(tc,.06,1)-.05]);g_=np.nan_to_num((up-dn)[:,:3])/.05;B=R_[:,:3]+g_*np.clip(tc-t,0,.4)[:,None]   # what hangs below the hem goes on in the direction of the cloth
-            nn=R_[:,3:6];nn=nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9);zz=np.where(X[:,1]<y0,z,X[:,1]);m=np.clip((y0-zz)/mid,0,1);m=m*m*(3-2*m)
-            # near the waist: the outfit's own shape at the height the cloth gets, not at the height it had (a long skirt lay in a ledge under the belt, with a shadow across it)
-            e_=lambda y_:nd.map_coordinates(env[0],[np.clip(y_/.01-.5,0,199),(ang/5)%72],order=1,mode='grid-wrap');k_=np.where(X[:,1]<y0,np.clip((e_(zz)+(r-e_(X[:,1]))*np.where(m>0,1-m*(1-relief),1.))/np.maximum(r,1e-6),.3,1.2),1.);own_=np.c_[X[:,0]*k_,zz,X[:,2]*k_]
+            nn=R_[:,3:6];nn=nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9);zz=np.where(X[:,1]<y0,z,X[:,1]) if sew is None else X[:,1];m=np.clip((y0-zz)/mid,0,1);m=m*m*(3-2*m)
+            # near the waist: the outfit's own shape at the height the cloth gets, not at the height it had (not where it is sewn: there what lies between is pressed into the seam) (a long skirt lay in a ledge under the belt, with a shadow across it)
+            e_=lambda y_:nd.map_coordinates(env[0],[np.clip(y_/.01-.5,0,199),(ang/5)%72],order=1,mode='grid-wrap');far_=np.clip(1-np.abs(X[:,1]-zz)/.12,.15,1);k_=np.where(X[:,1]<y0,np.clip((e_(zz)+(r-e_(X[:,1]))*far_)/np.maximum(r,1e-6),.3,1.2),1.);own_=np.c_[X[:,0]*k_,zz,X[:,2]*k_]
             return own_,B+nn*(rel+.0015-thin)[:,None],m,np.maximum(R_[:,6:],0),t,ang,env
         A,nv,LV=g.e.S[sh];on=np.zeros(len(q['P']),bool);on[v]=True;arm=g.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');yes=np.asarray(q['P'])[:,1]>=y0-1e-6;yes=(on|yes&(arm<.25)).astype(float)
         bn=[str(b) for b in q['bone']];jn=sorted(set(bn));ji={b:i for i,b in enumerate(jn)};JW=np.zeros((len(q['P']),len(jn)))

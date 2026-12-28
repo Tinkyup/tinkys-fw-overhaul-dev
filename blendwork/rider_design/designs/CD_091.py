@@ -5,4 +5,4 @@ def build(g):
     ol=g.fabric(700,1500,860,1800,size=90).dyed((118,122,72));tan=g.fabric(720,1500,860,1800,size=90).dyed((190,170,128));cr=g.fabric(400,860,460,1040,size=90);zz=g.cut(449,1155,668,1248,only=((146,144,92),62),soft=26);H=.725
     a.drop([15,18,19,22])   # small ends of the corset's laces stood through the skirt behind
     a.shorts(ol,decos=[a.ring(.786,4,cr),a.seam(90),a.seam(270)])
-    a.mine(tan,([0],dict(y0=.95,sew=.015)),([1],dict(y0=.95,sew=.015,low=.285,out=.014)),sh=S,H=.725,flare=.18)
+    a.mine(tan,([0],dict(y0=.95)),([1],dict(y0=.95,low=.285,out=.014)),sh=S,H=.725,flare=.18)

@@ -6,4 +6,4 @@ def build(g):
     loz=lambda x0,y0,y1,w:lambda c:[(lambda l:(c.put(l,sil,up=.7),c.ink(l,.8,(40,30,44))))(c.line([(x0,y),(x0+w,y-.040),(x0,y-.080),(x0-w,y-.040)],3.6,True)) for y in np.arange(y0,y1,-.080)]
     a.pants('regular',pl,hem=.44,decos=[loz(92,.86,.50,11),a.seam(270)])
     a.boots(black,.47,[a.band(.014,.009,.42,.14,pl,(3.,sil))],foot='low',cuff=(pl,.035,[a.ring(.466,3,sil),a.ring(.444,3,sil)]))
-    a.mine(pl,([0],dict(y0=1.0,sew=.03)),([2,3],dict(y0=1.02,sew=.05,out=.014,lining=False)),H=.66,front=.0,back=.18,over=[8,9,12,13])
+    a.mine(pl,([0],dict(y0=1.0)),([2,3],dict(y0=1.02,out=.014,lining=False)),H=.66,front=.0,back=.18,over=[8,9,12,13])
