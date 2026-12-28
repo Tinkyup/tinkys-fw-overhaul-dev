@@ -9,6 +9,6 @@ def build(g):
     S+=[a.skirt(cr,H+.034,top=1.035,begin=.99,front=.05,back=.125,flare=.225,lift=.006,name="skirt over",on=[],over=[35],pleats=12,depth=.003,decos=[a.pleats(12,1.0,H+.14,(196,170,148)),a.frieze(dia,H+.150,H+.036,r=.21)])]
     a.asis([0],out=.011,parts=S,gap=.004,step=.002)
     em=g.cut(1910,460,1975,550,key=(36,38,60),tol=40,soft=24);fr=lambda lo:lambda c:[c.groove(c.line([(x,lo+.055),(x,lo-.05)],1.6),1.,(12,12,24)) for x in np.arange(-15,196,2.6)]
-    a.tab(navy,None,0,.835,w=13.,top=1.03,point=0.,lift=.025,flare=.20,decos=[fr(.835)]);a.drop([4,47]);a.rigid([5,23,35],size=.41,move=(0,.045,.028),pivot=(0,.925,.125))   # the long pendant with its stones, whole, a size smaller, on the short tab
+    a.tab(navy,None,0,.835,w=24.,top=1.075,point=0.,lift=.004,flare=.20,decos=[fr(.835)]);a.drop([4,47]);a.rigid([5,23,35],size=.41,move=(0,.045,.028),pivot=(0,.925,.125))   # the long pendant with its stones, whole, a size smaller, on the short tab
     a.tab(navy,None,180,.875,w=13.,top=1.03,point=0.,lift=.030,flare=.20,decos=[a.emblem(em,180,.955,.055,r=.17),fr(.875)])
     g.bare(.16,.385);a.shins(.39)

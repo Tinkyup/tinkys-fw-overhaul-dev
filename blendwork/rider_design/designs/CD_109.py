@@ -24,7 +24,7 @@ def build(g):
     X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1
     W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
     # the point of the belt before the body, whole, with its two corded rings; the scales of the breastplate hang stiff above it
-    a.drop([16,17,37,38,39]);g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.035)&(np.abs(P[:,0])<.30)&(g.e.on(D,'Arm|Hand|Finger|Wrist|Elbow')<.1)));a.skirt(nv,.985,top=1.10,name='belt',flare=.15,lift=.030,on=[],level=True,snug=True,decos=[lambda c:[c.groove(c.line([(-5,y),(190,y)],1.6),.9,ink) for y in(.995,1.04)]])
+    a.drop([17]);g.e.cover(D,np.flatnonzero((pc==0)&((P[:,1]<1.01)|(q['uv'][:,1]>1700/2048)&(P[:,1]<1.08))&(np.abs(P[:,0])<.30)&(g.e.on(D,'Arm|Hand|Finger|Wrist|Elbow')<.1)));a.skirt(nv,.955,top=1.08,name='belt',flare=.15,lift=.022,on=[],level=True,snug=True,decos=[lambda c:[c.groove(c.line([(-5,y),(190,y)],1.6),.9,ink) for y in(.966,1.02)]])
     def close():   # the back of the saddle came through the tunic on a galloping horse
         for p in g.parts:
             if p.name.startswith(('skirt','flap')):

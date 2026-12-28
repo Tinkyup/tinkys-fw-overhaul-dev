@@ -5,9 +5,10 @@ def build(g):
     org=g.fabric(1180,960,1330,1120,size=110);yel=g.fabric(360,1000,500,1150,size=90).dyed((206,176,92));sand=g.fabric(1080,1298,1180,1312,size=14).dyed((176,132,104));black=g.fabric(640,1500,740,1700,size=80)
     hem=g.cut(1118,1160,1362,1325)
     p=a.pants('baggy',org,hem=.42,decos=[a.frieze(g.cut(1167,1158,1315,1300),.70,.555,n=4,r=.10),a.field([(-120,.545),(300,.545),(300,.40),(-120,.40)],black),a.ring(.553,3,black),a.seam(92,ink=(120,52,30))],under=[5,6])
+    v=np.flatnonzero(np.isin(a.pc(),[3,10]));q=g.e.sh[D];q['P0'][v]=edit(g.m).sh[D]['P0'][v];q['drop'][v]=0;a.rigid([3,10],size=.62,lean=6,bone={'Jnt_C_Hip':.6,'Jnt_R_Leg1Twist':.4})   # the end of the sash whole, with its scrolls and its golden cap, but smaller: it was cut off in the middle of the pattern
     a.tube('cuff',black,.485,.405,[a.ring(.478,3.4,yel),a.ring(.412,3.4,yel)]+[a.studs([(x,.445) for x in range(-90,270,60)],13,yel),a.studs([(x,.445) for x in range(-90,270,60)],9,black),a.studs([(x,.445) for x in range(-90,270,60)],5,yel)],out=.013)
     a.drop([i for i in range(4,66) if i not in(5,7,13,14,17,18)],K);a.above([5,7],K,gap=.007,low=.60)   # the golden fringe hung free between the thighs; the red flaps lie on them
-    a.drop([2,3,5,7,14,17],K);rd=g.fabric(600,570,650,620,size=40);met=g.fabric(700,20,900,80,size=40)
+    a.drop([2,3,5,7,14,17,60,66],K);rd=g.fabric(600,570,650,620,size=40);met=g.fabric(700,20,900,80,size=40)
     # his three red panels with the gold studs, short, whole, under the sash
     for c0,w,lo,L in((0,9.,.88,.020),(24,8.5,.895,.015)):
         def d(c,c0=c0,w=w,lo=lo):

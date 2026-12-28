@@ -195,3 +195,14 @@ def bound(c,g,o0,ln):
 RECUT['CD_126'].update(decor=bound)
 newskirt('048y')
 RECUT['CD_053y'].update(b=.03)
+def arches(c,g,o0,ln):
+    """CD_145: the border of his cape, whole along the new hem: the arches with their turquoise lines and the row of fans above them"""
+    t=g.cut(1268,1934,1332,2040);fan=g.cut(1300,1818,1360,1906,key=(136,124,236),tol=30,soft=20);n=max(1,int(round(ln/.045)));u=ln/n;c.put(c.poly([(o0-.02,.18),(o0+ln*.45,.18),(o0+ln*.45,-.02),(o0-.02,-.02)]),g.fabric(1180,1660,1300,1700,size=60))
+    for i in range(n):x=o0+u*i;c.stamp(t,[(x,.072),(x+u,.072),(x+u,-.002),(x,-.002)],up=.2)
+    for i in range(1,n,3):x=o0+u*(i+.5);c.stamp(fan,[(x-.030,.150),(x+.030,.150),(x+.030,.086),(x-.030,.086)],up=.2)
+RECUT['CD_145'].update(decor=arches,b=.16,side=.03)
+def fringed(c,g,o0,ln):
+    """CD_037: the fringe of her shawl; the lozenges and cream blossoms go up whole above it"""
+    ink=(34,34,96);n=int(ln/.017)
+    for i in range(n+1):x=o0+ln*i/n;c.groove(c.line([(x,.052),(x,-.02)],2.),1.,ink)
+RECUT['CD_037'].update(decor=fringed,b=.06,move=(0,-150,1.,(280,600),240))

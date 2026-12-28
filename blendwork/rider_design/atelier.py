@@ -129,7 +129,11 @@ class A:
             if not len(f):continue
             comp,bk0=islands(f,len(uv));D0=np.c_[q['P0'],N0,uv,W0,comp.astype(float),bk0.astype(float)];D,F,u=tidy(D0,f);D,F,cutv=clip(D,F,D[:,1]-Y_(D[:,:3])+1e-6);D,F,u=tidy(D,F);cutv=cutv[u];ed=border(F);ed=ed[cutv[ed].all(1)];ci=D[:,-2].round().astype(int);len_=np.bincount(ci[ed[:,0]],np.linalg.norm(D[ed[:,0],:3]-D[ed[:,1],:3],axis=1),minlength=ci.max()+1);tiny=len_[ci]<.06   # a rim keeps its picture
             if chains is None:
-                e_=ed[~tiny[ed[:,0]]];chains=[(D[C[0],-1]>.5,D[C],ci[C[0]]) for C in lines(e_,lambda i:(D[i,-1]>.5,)+tuple(D[i,6:8].round(1)))];
+                e_=ed[~tiny[ed[:,0]]]
+                if len(e_):   # both halves of the cloth share one picture, mirrored: one half draws the line, else it jumped from one to the other and the border broke up (CD_145)
+                    M_=D[e_].mean(1);t_=cKDTree(M_[:,6:8]);tw=np.array([any(np.linalg.norm(M_[j,:3]-M_[i,:3])>.12 for j in t_.query_ball_point(M_[i,6:8],14)) for i in range(len(M_))])
+                    if tw.mean()>.5:print(g.m,'mirrored picture',round(float(tw.mean()),2));e_=e_[M_[:,0]>=-1e-4]
+                chains=[(D[C[0],-1]>.5,D[C],ci[C[0]]) for C in lines(e_,lambda i:(D[i,-1]>.5,)+tuple(D[i,6:8].round(1)))];
                 if os.environ.get('DBG'):print('chains',[(c[0],c[2],len(c[1]),round(float(np.linalg.norm(np.diff(c[1][:,:3],axis=0),axis=1).sum()),3),c[1][0,6:8].round(),c[1][-1,6:8].round()) for c in chains],'tiny',{int(k):round(float(len_[k]),3) for k in np.flatnonzero(len_)})
                 chains=[c for c in chains if np.linalg.norm(np.diff(c[1][:,:3],axis=0),axis=1).sum()>.03];off={False:0.,True:0.};seg=[];C2=[]
                 for bk,C,ic in chains:
@@ -901,6 +905,18 @@ class A:
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));P=q['P0'][v].astype(float);top=P[P[:,1]>np.percentile(P[:,1],92)].mean(0) if pivot is None else np.array(pivot,float);d=(P-top)*size;t=np.radians(turn);c,n=np.cos(t),np.sin(t)
         d=np.c_[d[:,0],d[:,1]*c-d[:,2]*n,d[:,2]*c+d[:,1]*n];l=np.radians(lean)*np.sign(P[:,0].mean());c,n=np.cos(l),np.sin(l);d=np.c_[d[:,0]*c-d[:,1]*n,d[:,1]*c+d[:,0]*n,d[:,2]];q['P'][v]=top+d+np.array(move,float)
         s.e.weigh(sh,v,{b:np.full(len(v),float(w)) for b,w in (bone or {'Jnt_C_Hip':1.}).items()});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]];s.g._bg=None
+    def evenleg(s,ids,side=1,at=(20,80),top=.82,sh=None):
+        """stockings whose picture is dark where the long skirt lay over them (one leg, the backs): everywhere the picture of the strip that was seen, on side (1 left, -1 right) in the directions at (0 front, 90 outside), height by height;
+        every piece of the picture (stocking, welt) by itself, those that end below top"""
+        from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));P=np.asarray(q['P0'][v],float);o=np.argsort(s.g.J[:,1]);e=np.where(P[:,0]>=0,1,-1);x=e*np.abs(np.interp(P[:,1],s.g.J[o,1],s.g.J[o,0]));z=np.interp(P[:,1],s.g.J[o,1],s.g.J[o,2]);d=np.degrees(np.arctan2((P[:,0]-x)*e,P[:,2]-z))
+        f=np.concatenate([np.frombuffer(bytes(s.e.d[a:a+2*c]),'<u2').reshape(-1,3).astype(int)+b for a,c,b in s.e.S[sh][2][:1]]);n=len(q['P0']);k=connected_components(coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(n,n)),False)[1][v];uv=np.asarray(q['uv'][v],float)
+        K=[(i,P[k==i,1].min(),P[k==i,1].max()) for i in np.unique(k)]
+        for i,lo,hi in K:
+            if hi>top:continue
+            like=[j for j,a,b in K if abs(a-lo)<.012 and abs(b-hi)<.012];r=np.flatnonzero((e==side)&(d>=at[0])&(d<=at[1])&np.isin(k,like));m=np.flatnonzero(k==i)
+            if not len(r):continue
+            w=np.exp(-((P[r,1][None]-P[m,1][:,None])/.008)**2-((d[r]-np.mean(at))/12.)[None]**2)+1e-12*np.exp(-np.abs(P[r,1][None]-P[m,1][:,None])/.01);s.e.paint(sh,v[m],w@uv[r]/w.sum(1,keepdims=True))
     def onleg(s,ids,out=.005,sh=None,skin=True):
         """bands, plates and garters of the outfit lie on its legwear: moved out from the leg's axis, going with the leg under them"""
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);P=q['P'];o=np.argsort(s.g.J[:,1])
@@ -960,7 +976,11 @@ class A:
     def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None,step=.004):
         """a belt, plate or draped sash keeps the shape and the joints the game gave it (at most moved out evenly, out metres), and the new parts under it stay inside it: raised to the new cloth place by place a golden plate looked crushed (critics, 2026-12-28)"""
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);v=np.flatnonzero(np.isin(pc,ids)&((q['P0'][:,1]>y) if y else True));o=edit(s.g.m).sh[sh];P=o['P0'][v].astype(float)
-        t=1+out/np.maximum(np.hypot(P[:,0],P[:,2]),.05);q['P'][v]=P*np.c_[t,t*0+1,t];nm=[str(b) for b in o['bone']];W={}
+        o_=np.full(len(v),float(out))
+        for j in np.ravel(ids):   # a whole bodice moves out at the waist only: moved out over the chest it came through the sash laid over it (Fianna, critics, 2026-12-28)
+            k=pc[v]==j
+            if k.any() and P[k,1].max()>1.2:o_[k]*=np.clip((1.07-P[k,1])/.05,0,1)
+        t=1+o_/np.maximum(np.hypot(P[:,0],P[:,2]),.05);q['P'][v]=P*np.c_[t,t*0+1,t];nm=[str(b) for b in o['bone']];W={}
         for c in range(o['W'].shape[1]):
             for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+np.where(o['I'][v,c]==b,o['W'][v,c],0)
         s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in np.ravel(ids)]];s.g._bg=None
