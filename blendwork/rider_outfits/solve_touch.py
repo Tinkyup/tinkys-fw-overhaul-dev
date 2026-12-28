@@ -14,7 +14,7 @@ from rideredit import Edit
 import touch as TC
 from scipy.spatial import cKDTree
 from multiprocessing import Pool
-P=plan()
+P=__import__("contact").P
 SEX={}
 for (q,_),v in P.items():SEX.setdefault(q,v[0])
 ARMS=os.environ.get('ARMS','CD_290 CD_277 CD_280 CD_286 CD_284').split()

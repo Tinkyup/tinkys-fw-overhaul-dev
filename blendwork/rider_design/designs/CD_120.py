@@ -26,3 +26,4 @@ def build(g):
     a.skirt(nv,H,front=.05,back=.13,top=1.085,name='wrap',span=(26.,180.),flare=.12,lift=.012,ppm=800,on=[],over=[12,14,17,18,19,20,21,22,23,24,25,39],pleats=12,depth=.004,decos=[a.pleats(12,1.04,H+.06,(12,16,28)),a.ring(H+.010,4,grn),a.zig(16,H+.050,H+.026,3.,grn)])
     n_=g.e.named('PartsA')[0];a.rigid([0],n_)
     out(a,range(17,26),.013)   # the silver rosettes lie on the belts, each whole
+    g.e.cover(D,np.flatnonzero((a.pc()==0)&(g.e.sh[D]['P0'][:,1]<1.0)&(np.abs(g.e.sh[D]['P0'][:,0])<.40)&(g.e.sh[D]['P0'][:,2]<.06)))   # rags of the old apron's inner side showed behind, under the wrap

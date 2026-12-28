@@ -16922,6 +16922,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `asis(..., step=)` and `under_plate`: a belt or plate keeps the game's shape and the new cloth goes in under it in a soft curve.
 - A second critic round on the 34 changed outfits found 12 with a noticeable fault, repaired. A third, on the 27 changed since, found 7 (CD_008, 025y, 029, 029y, 049y, 102, 162), repaired. Those repairs were looked at in renders, not by critics again.
 - check.sh, all 115 on 21 mounted classes, at rest, galloping and attacking: 25 outfits repaired in all; parts that sank into the saddle are shorter, higher or flatter behind (CD_008, 018, 020y, 029, 029y, 043, 102, 103, 109, 133, 135, 162). Left as it is: in single frames of the wyvern gallop the top of the saddle's back touches the cloth behind (CD_017y, 051y, 108, 143 and others); the game's own mounted outfit CD_045 shows the same in that frame.
+- contact.py and solve_touch.py also check the six outfit and class pairs that the plan leaves out (CD_036y, 042y, 047y, 093y, 120); rags of the old apron removed behind on CD_120.
 - New stretch_check.py finds cloth that tears or is pulled long in motion: CD_051y, 053y, 107, 029 repaired. CD_028y: the left knee plate moved with the wrong bone.
 - Leg sizes checked on all 115 and again on the repaired ones: joints unchanged, no leg thinner than the body type.
 - Backup: git. **Not tested in game.**
