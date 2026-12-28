@@ -79,7 +79,7 @@ def write(g,out,level=9):
                 b=np.zeros((len(q['P']),stride),np.uint8)
                 def put_(k,a):b[:,fld(k):fld(k)+a.shape[1]]=a
                 put_('_p0',q['P'].astype('<f4').view('u1').reshape(len(b),-1));uv=q['uv']/S;uv=q['uv'] if getattr(p,'home',None) else np.c_[uv[:,0],uv[:,1]*.5] if p.old else np.c_[uv[:,0],.5+uv[:,1]*.5];put_('_u0',upack(A['_u0'][0],uv));T,s_=tangents(q['P'],q['N'],uv,q['F'])
-                put_('_n0',pack(q['N'],np.ones(len(b))).view('u1').reshape(-1,4));put_('_t0',pack(T,np.where(s_<0,3,1)).view('u1').reshape(-1,4));c=np.array(getattr(p,'c0',(128,77,0,255)),np.uint8);put_('_c0',np.broadcast_to(c if A['_c0'][0]==0x10b else np.zeros(4,np.uint8),(len(b),4)).copy())
+                put_('_n0',pack(q['N'],np.ones(len(b))).view('u1').reshape(-1,4));put_('_t0',pack(T,np.where(s_<0,3,1)).view('u1').reshape(-1,4));c=np.array(q.get('c0',getattr(p,'c0',(128,77,0,255))),np.uint8);put_('_c0',np.broadcast_to(c if A['_c0'][0]==0x10b else np.zeros(4,np.uint8),(len(b),4)).copy())
                 W=q['W'] or g.weights(q['P']);K=[k for k in W if W[k].max()>.004];M=np.stack([W[k] for k in K],1);o_=np.argsort(-M,1);w=np.take_along_axis(M,o_,1);w=np.maximum(w[:,:4]-w[:,4:5],0) if w.shape[1]>4 else w;o_=o_[:,:4];w=w[:,:4];ix=np.array([pix[k] for k in K])[o_]
                 if w.shape[1]<4:w=np.pad(w,((0,0),(0,4-w.shape[1])));ix=np.pad(ix,((0,0),(0,4-ix.shape[1])))
                 nw=W_[A['_w0'][0]][0];ni={0x30b:4,0x309:2}[A['_i0'][0]];w=np.where(w<.004,0,w);w[:,nw:]=0;w/=w.sum(1,keepdims=True);ix=np.where(w>0,ix,0);put_('_w0',wpack(A['_w0'][0],w));put_('_i0',ix[:,:ni].astype('u1'));joints|=set(int(x) for x in np.unique(ix[w>0]))

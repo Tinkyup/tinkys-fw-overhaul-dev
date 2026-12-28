@@ -103,7 +103,10 @@ def hidden(g,rim=.035,far=.09,poke=None,deep=.115,thin=.016):
 def _tight(g,n,q,v):
     """which of the points v fit the leg like a stocking: on the leg's joints alone, at most 12 mm above the skin"""
     from kit import skin
-    P=np.asarray(q['P'],float)[v];sd,r,a=g.polar(P);return (g.e.on(n,'Hip|Leg|Knee|Spine1?$')[v]>.97)&(r<skin(g.kind,P[:,1],a)+.012)&(P[:,1]<.93)
+    P=np.asarray(q['P'],float)[v];sd,r,a=g.polar(P);own=np.zeros(len(q['P']),bool)   # not the outfit's own skirt: a close one was cut open over the hips
+    for w in getattr(g,'wears',[]):
+        if w[0]==n:own[w[1]]=True
+    return ~own[v]&(g.e.on(n,'Hip|Leg|Knee|Spine1?$')[v]>.97)&(r<skin(g.kind,P[:,1],a)+.012)&(P[:,1]<.93)
 def _over(g):
     """trousers and shorts lie outside the real skin round their hem: where the leg of the model is fuller than the table of its body type the cloth was inside it"""
     from scipy.ndimage import gaussian_filter,maximum_filter
@@ -504,22 +507,21 @@ def follow(g):
     for sh,i,on,size in getattr(g,'follows',[]):
         q=g.e.sh[sh];pc=g.e.pieces(sh);v=np.flatnonzero((pc==i)&(q['drop']!=9));sb,ob=on if isinstance(on,tuple) else (sh,on);u_=g.e.sh[sb];w=np.flatnonzero((g.e.pieces(sb)==ob)&(u_['drop']!=9))
         if not len(v) or not len(w):continue
-        P0=np.asarray(q['P0'],float);O0,O1=np.asarray(u_['P0'],float)[w],np.asarray(u_['P'],float)[w];T=cKDTree(O0);d,j=T.query(P0[v].mean(0),3)
+        P0=np.asarray(q['P0'],float);O0,O1=np.asarray(u_['P0'],float)[w],np.asarray(u_['P'],float)[w];nm=sorted({str(b) for b in u_['bone']});JW=_cols(u_,nm)[w]
+        for v_,L_,R_ in getattr(g,'fine_',{}).get(sb,[]):   # cloth of drape.wear: its fine mesh tells where the place went
+            if not np.isin(v_,w).any():continue
+            k=~np.isin(w,v_);nm2=sorted(set(nm)|set(L_['W']));Z=np.zeros((k.sum()+len(R_),len(nm2)));Z[:k.sum(),[nm2.index(b) for b in nm]]=JW[k]
+            for b,x in L_['W'].items():Z[k.sum():,nm2.index(b)]=x
+            O0,O1,JW,nm,w=np.r_[O0[k],R_],np.r_[O1[k],L_['P']],Z,nm2,np.r_[w[k],np.full(len(R_),-1)]
+        T=cKDTree(O0);d,j=T.query(P0[v].mean(0),3)
         if size!='ride' and d[0]>.05:g.e.cover(sh,v);continue   # what it was sewn on is gone
         if size=='ride':   # a frill or drape: every point goes as the cloth under it goes, so its own folds stay
-            d,j=T.query(P0[v],min(40,len(w)));h=np.exp(-((d-d[:,:1])/.025)**2);h/=h.sum(1,keepdims=True);q['P'][v]=P0[v]+((O1-O0)[j]*h[:,:,None]).sum(1);nm=[str(b) for b in u_['bone']];W={}
-            for c in range(u_['W'].shape[1]):
-                I_,W_=u_['I'][w,c],u_['W'][w,c]
-                for b in np.unique(I_):W[nm[b]]=W.get(nm[b],0)+(np.where(I_==b,W_,0)[j]*h).sum(1)
-            g.e.weigh(sh,v,{b:x for b,x in W.items() if x.max()>.01});q['done'][v]=True;continue
+            d,j=T.query(P0[v],min(40,len(w)));h=np.exp(-((d-d[:,:1])/.025)**2);h/=h.sum(1,keepdims=True);q['P'][v]=P0[v]+((O1-O0)[j]*h[:,:,None]).sum(1);X=np.einsum('ij,ijk->ik',h,JW[j]);g.e.weigh(sh,v,{b:x for b,x in zip(nm,X.T) if x.max()>.01});q['done'][v]=True;continue
         if size:   # the cloth round it, before and after: how it turned there
             k=T.query(P0[v].mean(0),min(60,len(w)))[1];A,B=O0[k],O1[k];u,_,z=np.linalg.svd((A-A.mean(0)).T@(B-B.mean(0)));e=np.diag([1,1,np.sign(np.linalg.det(z.T@u.T))]);R=z.T@e@u.T
             q['P'][v]=O1[j].mean(0)+((P0[v]-O0[j].mean(0))*size)@R.T
         else:q['P'][v]=P0[v]+(O1[j]-O0[j]).mean(0)
-        w=w[j];nm=[str(b) for b in u_['bone']];W={}
-        for c in range(u_['W'].shape[1]):
-            for b,x in zip(u_['I'][w,c],u_['W'][w,c]):W[nm[b]]=W.get(nm[b],0)+float(x)/3
-        g.e.weigh(sh,v,{b:np.full(len(v),x) for b,x in W.items() if x>.01});q['done'][v]=True
+        g.e.weigh(sh,v,{b:np.full(len(v),x) for b,x in zip(nm,JW[j].mean(0)) if x>.01});q['done'][v]=True
 def _held(g):
     """what holds the top of a new skirt: bodice, sash and belt that go round the waist on hip and spine. By direction (every 5 degrees): the height of its lower edge, its radius by height, and the joints it moves with there"""
     import re

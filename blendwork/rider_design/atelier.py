@@ -954,6 +954,9 @@ class A:
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.95))
         if where is not None:v=v[np.asarray(where)[v]]   # only these points of a piece that also holds the bodice
         if cut:s.e.cover(sh,v[P[v,1]<low]);v=v[P[v,1]>=low]   # strings and trains: what hangs below low is left off
+        # just above the waist the game's own skirt joints hold the cloth: in the saddle they drew the waist down over the thighs. It goes with the hip there
+        t=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]>=y0-mid)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.36));nm=np.array([str(b) for b in q['bone']]);cl=np.array(['Cloth' in b for b in nm])
+        if len(t):W={b:np.where(q['I'][t]==j,q['W'][t],0).sum(1) for j,b in enumerate(nm) if not cl[j] and (q['I'][t]==j).any()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][t]*cl[q['I'][t]]).sum(1);s.e.weigh(sh,t,{b:x for b,x in W.items() if np.max(x)>1e-4})
         h=H if callable(H) else (lambda a:np.full(np.shape(a),float(H)));L=guide.L[0];X=np.asarray(L['P'],float);a=np.degrees(np.arctan2(X[:,0],X[:,2]));b=h(np.abs(a));guide.angle=a;guide.share=(X[:,1]-b)/(y0-b)
         s.g.wears=getattr(s.g,'wears',[])+[(sh,v,guide.name,y0,P[v,1].min() if low is None else low,band,mid,h,out,relief,wide,sew,fold)];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]]
     def bycolour(s,ids,test,sh=None,top=1.02):
