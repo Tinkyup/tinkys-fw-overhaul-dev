@@ -1,4 +1,4 @@
-"""CD_006: his white coat ends at the hip with its gold hem, plum breeches with the pointed bands of his stole, ram's-horn guards on the knees and white boots with gold under the anklets"""
+"""CD_006: his own white coat, whole, ends on the thigh with its gold hem, plum breeches with the pointed bands of his stole, ram's-horn guards on the knees and white boots with gold under the anklets"""
 from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;a.ready({D:[0,1]});g.crop(D,[1],1.0);
@@ -10,12 +10,8 @@ def build(g):
     a.over([10,38,41,86,90,3]);a.front(plum,.060,1.02,.85,lines=[],more=lambda c:[a.vee(c,.955,-.045,20,cream,w=.06),a.vee(c,.905,-.045,8,cream,w=.06)])
     q=g.e.sh[D];m=g.e.sh[g.e.named('Mant')[0]];v=np.flatnonzero((a.pc()==6)&(q['P'][:,1]<1.30));T=cKDTree(m['P']);d,i=T.query(q['P'][v],k=12);z=m['P'][i][...,2].min(1);q['P'][v,2]=np.minimum(q['P'][v,2],z-.004*np.clip((1.30-q['P'][v,1])/.1,0,1));q['done'][v]=True   # the plum band lies on the cloak all the way down
     v=np.flatnonzero((a.pc()==1)&(q['P0'][:,1]<1.02));g.e.cover(D,v)
-    # the coat ends in a short skirt, open before the plum band as the long one, with its gold hem and flames
-    P=g.e.sh[D]['P0'];pc=a.pc();g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.19)&(np.abs(P[:,0])<.33)));H=.765;lav=g.fabric(1250,1450,1400,1560,size=60)
-    def hem(c):
-        m=c.poly([(-10,H-.2),(200,H-.2),(200,H+.034),(-10,H+.034)]+[]);c.put(m,gold,up=.5);c.ink(m,1.,dark(gold))
-        for x in(30,75,120,165):
-            m=c.poly([(x-7,H+.030),(x-2.2,H+.055),(x,H+.100),(x+2.2,H+.055),(x+7,H+.030)]);c.put(m,gold,up=.5)
-        m=c.poly([(26,1.2),(30,1.2),(30,.5),(26,.5)]);c.put(m,gold,up=.5)
-    c_=a.skirt(white,H,front=.09,back=.135,top=1.28,name='coat',span=(27.,180.),flare=.12,lift=.013,pleats=8,depth=.004,on=[(D,0)],ppm=700,decos=[a.pleats(8,1.04,H+.05,(150,150,176)),hem]);a.waist([c_],y0=1.03,y1=1.15,k=.95)   # the coat's lower part goes along with the back where the jacket ends
+    # his own coat, whole, only shorter below the waist band, with the gold border of its hem
+    v=np.flatnonzero((a.pc()==0)&(q['P0'][:,1]>.80)&(np.abs(q['P0'][:,0])<.36));nm=np.array([str(b) for b in q['bone']]);leg=np.array(['Leg' in b for b in nm]);W={b:np.where(q['I'][v]==j,q['W'][v],0).sum(1) for j,b in enumerate(nm) if not leg[j] and (q['I'][v]==j).any()}
+    W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][v]*leg[q['I'][v]]).sum(1);g.e.weigh(D,v,{b:x for b,x in W.items() if np.max(x)>1e-4})   # the coat's waist goes with the hip: with the thigh's share it folded into itself over the raised leg
+    a.mine(white,([0],dict(y0=1.0,low=.46,band=.10,relief=.35,mid=.11,lining=False,where=np.abs(g.e.sh[D]['P0'][:,0])<.42)),H=.66,front=.0,back=.18,flare=.22)
     a.drop([27,45,85,88,30,33,34,38,41,46,47,49]);a.charm([3,86,68,69],group=True,bone={'Jnt_C_Hip':1.})   # the pendant hangs from the belt as one thing; its long tassels stood out stiffly over the thighs

@@ -517,7 +517,7 @@ class A:
         def put(h,G,op):X=np.einsum('ij,fjk->fik',u,q['P'][h]).reshape(-1,3);r=np.hypot(X[:,0],X[:,2]);k=(X[:,1]>low)&(X[:,1]<top);op.at(G,(np.clip((X[k,1]*100).astype(int),0,159),(np.degrees(np.arctan2(X[k,0],X[k,2]))%360/3).astype(int)%120),r[k])
         mine=np.isin(pc[f[:,0]],ids);put(f[~mine] if over is None else f[np.isin(pc[f[:,0]],over)],G,np.maximum);put(f[mine],H,np.minimum);d=np.where((G>0)&(H<9),np.maximum(G+gap-H,0),0);d=np.where(d<.06,d,0);d=nd.maximum_filter(d,(3,3),mode=('nearest','wrap'));d=np.maximum(d,nd.gaussian_filter(d,(1.5,1.5),mode=('nearest','wrap')))
         v=np.flatnonzero(np.isin(pc,ids)&(q['P'][:,1]>low)&(q["P"][:,1]<top));P=q['P'];r=np.hypot(P[v,0],P[v,2]);t=1+d[np.clip((P[v,1]*100).astype(int),0,159),(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120]/np.maximum(r,1e-6);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True;s.g._bg=None
-    LEGS={'F1':'CD_031','F2':'CD_090y','F3':'CD_090y','CD_113w':'CD_114','CD_022x':'CD_022x'}   # outfits whose bare body has whole legs, by body type (113w has a mesh of its own, which it shares with 114)
+    LEGS={'M1':'CD_018','M2':'CD_095','M3':'CD_026y','M4':'CD_042','M5':'CD_029','CD_348a':'CD_348a','F1':'CD_031','F2':'CD_090y','F3':'CD_090y','CD_113w':'CD_114','CD_022x':'CD_022x'}   # outfits whose bare body has whole legs, by body type (113w has a mesh of its own, which it shares with 114)
     def thighs(s,top=.93):
         """bare legs up to the hip in the body's own shape and skin: an outfit with a long skirt has them only as far as they were seen. The skin of the same body type from another outfit (one mesh for all, the same places on the skin's picture) fills what is missing; where both have a point, this outfit's own counts"""
         e=s.e;n=next(k for k in e.sh if 'Mat_Body' in k and 'hadow' not in k);q=e.sh[n];kind=s.g.kind;o=edit(s.LEGS.get(s.g.m) or s.LEGS[kind]);on=next(k for k in o.sh if 'Mat_Body' in k and 'hadow' not in k);w=o.sh[on];f=o.faces(on,0);P=w['P0'];c=P[f].mean(1);hand=o.on(on,'Arm|Hand|Finger|Wrist|Thumb|Elbow');f=f[(c[:,1]<top)&(np.abs(c[:,0])<.3)&(hand[f].max(1)<.1)]
@@ -936,6 +936,52 @@ class A:
             if np.ptp(p[:,1])<l*1.5:continue
             w=np.flatnonzero(p[:,1]<lo+l);y=p[w,1];A=np.c_[np.ones(len(w)),y];m=np.stack([A@np.linalg.lstsq(A,p[w,j],rcond=None)[0] for j in(0,2)],1);t=np.clip((y-lo)/l,k,1)**.8;p[w,0]=m[:,0]+(p[w,0]-m[:,0])*t;p[w,2]=m[:,1]+(p[w,2]-m[:,1])*t;P[v]=p;q['done'][v]=True
         s.g._bg=None
+    def coat(s,ids,y,to,sh=None,mid=.05,name='coat',back=0.,front=0.,wb=48.,wf=32.,band=.05,strands=None):
+        """the outfit's own coat or gown, shortened as one piece of cloth: seams, bands and hem stay its own. y: heights on the long one, to: where they come (both falling); what lies between is drawn up where the cloth is plain.
+        back, front: how much higher the hem runs behind (on the saddle) and before; band: its border keeps its width; strands: a fringe below this height (on the long one) is not laid as cloth, its strands hang on.
+        Above the first height nothing changes; below it the cloth goes over to hips and thighs and is laid over the seated legs (drape.py)"""
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(pc,ids)&(P[:,1]<y[0]+mid)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.36))
+        h=P[v,1].astype(float);P[v,1]=np.where(h<y[0],np.interp(h,y[::-1],to[::-1]),h);an=np.abs(np.degrees(np.arctan2(P[v,0],P[v,2])));P[v,1]+=(back*np.exp(-((180-an)/wb)**2)+front*np.exp(-(an/wf)**2))*np.clip((y[0]-P[v,1])/max(y[0]-to[-1]-band,.05),0,1);t=np.clip((y[0]+mid-P[v,1])/(2*mid),0,1);t=t*t*(3-2*t);nm=[str(b) for b in q['bone']];W={}
+        for c in range(q['W'].shape[1]):
+            for j in np.unique(q['I'][v,c]):W[nm[j]]=W.get(nm[j],0)+np.where(q['I'][v,c]==j,q['W'][v,c],0)*(1-t)
+        s.g._cl=None
+        for b,w in s.g.cloth(P[v].astype(float)).items():W[b]=W.get(b,0)+w*t
+        s.g._cl=None;s.e.weigh(sh,v,{b:w for b,w in W.items() if np.max(w)>1e-4});q['done'][v]=True;s.g.coats=getattr(s.g,'coats',[])+[(sh,v,y[0]+mid-.10,name,None if strands is None else h<strands)];s.g._bg=None
+    def own(s,ids,guide,y0,H,low=None,band=.05,mid=.07,out=0.,relief=1.,sh=None,wide=None,cut=False,where=None,sew=None,fold=False):
+        """the outfit's own skirt, shortened: from the height y0 (the waist, where nothing changes) its cloth goes over, within mid, to the skirt guide (a skirt() with the hem H) and lies on it as it falls in the saddle (drape.wear);
+        low: its lowest point on foot; band: border or fringe that keeps its width; out: how far a layer lies over the one below, relief: how deep its folds stay; wide: for a narrow strip before or behind, the radius (.20) at which it keeps its own width;
+        sew: as a tailor would: this much below y0 stays as it is, the lower end too, and what lay between goes into the seam where they meet (pressed together evenly, ruffles and patterns came out crushed). low=('hem', up): its hem as it runs, up and down, comes to lie so much above the hem H; fold: what hangs below low is turned up instead"""
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<np.where(P[:,1]<.72,.95,np.where(P[:,1]<.96,.45,.30))))   # a wide wrap below; higher up out there are the sleeves
+        if where is not None:v=v[np.asarray(where)[v]]   # only these points of a piece that also holds the bodice
+        if cut:s.e.cover(sh,v[P[v,1]<low]);v=v[P[v,1]>=low]   # strings and trains: what hangs below low is left off
+        # just above the waist the game's own skirt joints hold the cloth: in the saddle they drew the waist down over the thighs. It goes with the hip there
+        t=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]>=y0-mid)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.36));nm=np.array([str(b) for b in q['bone']]);cl=np.array(['Cloth' in b for b in nm])
+        if len(t):W={b:np.where(q['I'][t]==j,q['W'][t],0).sum(1) for j,b in enumerate(nm) if not cl[j] and (q['I'][t]==j).any()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][t]*cl[q['I'][t]]).sum(1);s.e.weigh(sh,t,{b:x for b,x in W.items() if np.max(x)>1e-4})
+        h=H if callable(H) else (lambda a:np.full(np.shape(a),float(H)));L=guide.L[0];X=np.asarray(L['P'],float);a=np.degrees(np.arctan2(X[:,0],X[:,2]));b=h(np.abs(a));guide.angle=a;guide.share=(X[:,1]-b)/(y0-b)
+        s.g.wears=getattr(s.g,'wears',[])+[(sh,v,guide.name,y0,P[v,1].min() if low is None else low,band,mid,h,out,relief,wide,sew,fold)];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]]
+    def bycolour(s,ids,test,sh=None,top=1.02):
+        """points of a piece that is several cloths in one: its connected bits below top whose middle colour (r,g,b 0-255) and points pass test(colour, points); for own(where=)"""
+        from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P0'];n=len(P);f=s.e.faces(sh,0);f=f[np.isin(s.pc(sh)[f[:,0]],ids)&(P[f][:,:,1]<top).all(1)];l=connected_components(coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(n,n)),False)[1];b=s.g.pic['BC'];H_,W_=b.shape[:2];c=b[(q['uv'][:,1]*H_).astype(int)%H_,(q['uv'][:,0]*W_).astype(int)%W_,:3].astype(float);m=np.zeros(n,bool);u=np.unique(f)
+        for i in np.unique(l[u]):
+            v=u[l[u]==i]
+            if test(np.median(c[v],0),P[v]):m[v]=True
+        return m
+    def mine(s,f,*layers,H=.735,front=.02,back=.125,top=1.10,over=(),flare=.16,lift=.004,sh=None,name='skirt',**k):
+        """own() in one go: a guide skirt of the cloth f with the hem H, and on it the outfit's own layers, from the innermost out; a layer is a list of pieces, or (pieces, options of own: y0, low, band, mid, out, relief, sh)"""
+        h=lambda x:H+front*np.exp(-(np.asarray(x,float)/32.)**2)+back*np.exp(-((180-np.asarray(x,float))/48.)**2);p=s.skirt(f,h,top=top,on=[],over=list(over),flare=flare,lift=lift,pleats=0,name=name,**{'ppm':220,**k})
+        for i,l in enumerate(layers):
+            ids,o=(l[0],dict(l[1])) if isinstance(l,tuple) else (l,{});z=o.pop('sh',sh);y=o.pop('y0',1.0);li=o.pop('lining',True);s.own(ids,p,y,h,sh=z,**{**dict(band=.06,out=.010*i,relief=1. if len(layers)==1 else .5),**o})
+            if li:s.lining(ids,z)
+        return p
+    def lining(s,ids,sh=None,top=1.0):
+        """the inside of an own skirt in the plain cloth of its outside: under the long skirt nobody saw it, it was left dark, and over the seated thighs it looked like a hole"""
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P0'];f=s.e.faces(sh,0);f=f[np.isin(s.pc(sh)[f[:,0]],ids)];n=np.zeros((len(P),3));m=np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]])
+        for k in range(3):np.add.at(n,f[:,k],m)
+        k=np.isin(s.pc(sh),ids)&(P[:,1]<top);o=(n*P*[1,0,1]).sum(1);v=np.flatnonzero(k&(o<0));w=np.flatnonzero(k&(o>0))
+        if not len(v) or not len(w):return v   # a piece with one side only
+        b=s.g.pic['BC'][:,:,:3].astype(np.float32);H_,W_=b.shape[:2];m=cv2.blur(b,(25,25));e=np.sqrt(np.maximum(cv2.blur(b*b,(25,25))-m*m,0)).max(2)
+        x=(q['uv'][w,0]*W_).astype(int)%W_;y=(q['uv'][w,1]*H_).astype(int)%H_;c=m[y,x];l=c.mean(1);mid=np.median(c[l>=np.percentile(l,40)],0);z=(e[y,x]+3*np.abs(c-mid).max(1)).argmin();s.e.paint(sh,v,np.tile(q['uv'][w[z]],(len(v),1)));return v
     def shins(s,y):
         """the new bare legs end at the height y, inside the outfit's own boots: the shins came through them"""
         for p in s.g.parts:
@@ -970,9 +1016,9 @@ class A:
         for i in ids:
             v=np.flatnonzero(pc==i);o='_R_' if q['P0'][v,0].mean()>0 else '_L_';bad=((q['W'][v]>.01)&np.array([o in b for b in nm])[q['I'][v]]).any(1)
             if bad.any() and not bad.all():j=cKDTree(q['P0'][v[~bad]]).query(q['P0'][v[bad]])[1];q['W'][v[bad]]=q['W'][v[~bad]][j];q['I'][v[bad]]=q['I'][v[~bad]][j];q['done'][v]=True;print('  other leg:',i,int(bad.sum()))
-    def follow(s,ids,on,sh=None):
-        """beads, studs and buckles sewn on the piece `on`: once everything is in its place each goes, whole, wherever the nearest bit of that piece went, and moves with it (build.follow)"""
-        sh=sh or s.D;s.g.follows=[*getattr(s.g,'follows',[]),*[(sh,int(i),on) for i in ids]];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,int(i)) for i in ids]]
+    def follow(s,ids,on,sh=None,size=None):
+        """beads, studs and buckles sewn on the piece `on`: once everything is in its place each goes, whole, wherever the nearest bit of that piece went, and moves with it (build.follow); size: it also turns with the cloth there, and is made so much smaller or larger"""
+        sh=sh or s.D;s.g.follows=[*getattr(s.g,'follows',[]),*[(sh,int(i),on,size) for i in ids]];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,int(i)) for i in ids]]
     def asis(s,ids,out=.0,parts=(),gap=.004,sh=None,y=None,step=.004,fade=(1.02,1.07)):
         """a belt, plate or draped sash keeps the shape and the joints the game gave it (at most moved out evenly, out metres), and the new parts under it stay inside it: raised to the new cloth place by place a golden plate looked crushed (critics, 2026-12-28)"""
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);v=np.flatnonzero(np.isin(pc,ids)&((q['P0'][:,1]>y) if y else True));o=edit(s.g.m).sh[sh];P=o['P0'][v].astype(float)

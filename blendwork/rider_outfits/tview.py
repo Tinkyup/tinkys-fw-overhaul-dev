@@ -76,7 +76,7 @@ def picture(V,b,mount,ctr,yaw,pit,H=560,Wd=520,sc=300,oy=.5):
     return np.asarray(Image.fromarray(im.astype(np.uint8)).resize((Wd,H),Image.BOX))
 def mounted(b,m,P,arm,cn,frames,settle=150):
     """[(vertices, (mount vertices, faces), centre)] at the frames (share of the clip), cloth settled and run through the clip"""
-    sex,a,w,horse,u=P[m,arm] if (m,arm) in P else (lambda k:(k[0],OTHER[arm][0][k[0]!='男'],OTHER[arm][2],OTHER[arm][1],[]))(next(v for (q,_),v in P.items() if q==m));s=aset(a+'_'+w,cn);rc,mc_=clip(s,cn);n=min(len(rc.fr),len(mc_.fr));ks=np.arange(n);tu=TUNE_FOR(m);c=Cloth(b);gs=cape_groups(b,c)
+    sex,a,w,horse,u=P[m,arm] if (m,arm) in P else (lambda k:(k[0],OTHER[arm][0][k[0]!='男'],OTHER[arm][2],OTHER[arm][1],[]))(next(v for (q,_),v in P.items() if q==m));w=os.environ.get('WPN',w);s=aset(a+'_'+w,cn);rc,mc_=clip(s,cn);n=min(len(rc.fr),len(mc_.fr));ks=np.arange(n);tu=TUNE_FOR(m);c=Cloth(b);gs=cape_groups(b,c)
     if tu:tu(c,gs)
     h=body(horse or arm);ar=body(arm);W=b.pose(rc,ks);Wh=h.pose(mc_,ks);Wa=ar.pose(mc_,ks);ca=Cloth(ar,mount=False);e=(np.zeros((0,3)),np.zeros((0,3)),np.zeros(0),np.zeros(0,int))
     A,E,R,T=cols(b,W);x,y,r,t=cols(h,Wh,MCOL.get(arm) if tu else None);p,q,rr,tt=cols(ar,Wa);o=[];want={int(f*(n-1)) for f in frames}

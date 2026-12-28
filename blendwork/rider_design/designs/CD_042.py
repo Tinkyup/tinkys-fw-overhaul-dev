@@ -1,21 +1,10 @@
-"""CD_042: dark green trousers with the gold zigzag of his skirt running down to the knee, in his own greaves; a new short kilt with the zigzag along its hem under the green wrap, his trefoil on a short tab"""
+"""CD_042: dark green trousers with the gold zigzag of his skirt running down to the knee, in his own greaves; his own zigzag skirt, wrap, trefoil panel and the tail behind, only shorter, the waist as on foot"""
 from atelier import *
 def build(g):
-    a=A(g);g.late=[];D=g.shape;a.ready({D:[4,6]});u_=g.e.sh[D]['uv']%1;a.drop([2,4,6,17,28]+[i for i in range(30,a.pc().max()+1) if (a.pc()==i).any() and .285<u_[a.pc()==i,0].mean()<.345 and .24<u_[a.pc()==i,1].mean()<.36]);H=.785
+    a=A(g);g.late=[];D=g.shape;a.ready({D:[2,4,6,17,28,37,38,56,67]});u_=g.e.sh[D]['uv']%1;a.drop([6]+[i for i in range(30,a.pc().max()+1) if (a.pc()==i).any() and .285<u_[a.pc()==i,0].mean()<.345 and .24<u_[a.pc()==i,1].mean()<.36]);H=.785
     gr=g.fabric(760,1330,1000,1420,size=80);dk=g.fabric(600,1880,740,1980,size=80);gold=g.fabric(200,770,240,1000,size=50);tre=g.cut(1860,585,2022,736,only=((222,190,150),90),soft=30);teal=g.fabric(1870,480,1960,570,size=60)
     p=a.pants('regular',gr,hem=.44,decos=[a.zig(9,.70,.535,2.8,gold),a.ring(.520,3,gold),a.seam(270)],under=[9,10,14,15])
-    k=dict(on=[],over=[1],front=.06,back=.13,top=1.03)
-    a.skirt(dk,H,flare=.10,lift=.004,pleats=14,depth=.004,decos=[a.grad(gr,H+.13,H+.03),a.zig(34,H+.075,H+.006,2.4,gold),a.pleats(14,1.0,H+.09,(6,14,14))],**k)
-    a.tab(teal,None,0,.80,w=14.,top=1.03,point=-.012,lift=.014,flare=.10,on=[],decos=[a.emblem(tre,0,.872,.072,r=.21,up=.8)])
-    # the green wrap round the hips, whole: gathered under the plate before, wider at the sides, with its folds and the gold lines behind
-    w_=lambda x:np.interp(x,[8,40,80,130,180],[.985,.905,.870,.875,.880])
-    def folds(c):
-        x=np.arange(8,186,2.)
-        for k in(.17,.36,.56,.78):y=1.035+(w_(x)-1.035)*k;c.groove(c.line(np.c_[x,y+.006*np.sin(np.radians(x*5+k*300))],2.4),1.,(20,80,64));c.light(c.line(np.c_[x,y+.006+.006*np.sin(np.radians(x*5+k*300))],2.),.16)
-        c.ink(c.line(np.c_[x,w_(x)+.003],1.8),1.1,(18,70,58))
-        for d,m_ in((.018,2.6),(.030,1.6)):l=c.line([(150,w_(150)+d),(165,w_(165)+d+.004),(186,w_(180)+d+.012)],m_);c.put(l,gold,up=.5)
-    a.skirt(teal,w_,top=1.062,name='wrap',span=(8.,180.),on=[],over=[1,21,28],flare=.17,lift=.013,level=True,pleats=0,decos=[folds])
-    a.tab(dk,None,180,.905,w=15.,top=1.09,point=.012,lift=.020,flare=.13,on=[],over=[23],decos=[lambda c:[c.groove(c.line([(180+x*.6,1.1),(180+x*1.5,.88)],1.8),.9,(6,14,14)) for x in(-7,-2.5,2.5,7)]])   # the dark tail under the golden plate, short; its old one stood up as a spike
+    a.mine(dk,([4],dict(y0=.97)),([2],dict(y0=.97,low=.66,out=.012)),([37,38,56,67],dict(y0=.97,low=.66,out=.018,lining=False)),([17],dict(y0=.97,wide=.20,low=.62,out=.020,lining=False)),([28],dict(y0=.97,wide=.20,low=.66,out=.020,lining=False)),H=.66,front=.0,back=.18)
     a.rigid([23]);a.above([21],over=[16],gap=.004)
     P0=g.e.sh[D]['P0'];pc=a.pc()
     for i in range(34,95):   # the beads over the back lie on the skin, each whole

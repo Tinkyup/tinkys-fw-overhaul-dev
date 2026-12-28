@@ -99,7 +99,7 @@ def newskirt(*ids):
         CAPES['CD_'+i]=[s for s in CAPES.get('CD_'+i,[]) if not s.get('skirt')]
         if not CAPES['CD_'+i]:del CAPES['CD_'+i]
 newskirt('107','052','103')
-newskirt('163','100')
+newskirt('163','100','348a')
 newskirt('010','031','125');CAPES.pop('CD_094',None)
 newskirt('093','113w','119','047y')
 newskirt('012','002','143','044y')
@@ -138,7 +138,7 @@ newskirt('024','091')
 newskirt('033y','037')
 newskirt('050y')
 RECUT['CD_017y'].update(b=.48,zoom=.60,mid=.15,H=.92,skip=(('Acc',11),))
-RECUT.pop('CD_036y');CAPES['CD_036y']=[dict(chains='[LRC]_CD__Mt_',H=.82,T=1.25,plain=.8)]   # one cloth with points all round that hangs over the arms too: taken up as a whole, its golden points stay as they are
+RECUT.pop('CD_036y');CAPES['CD_036y']=[dict(chains='[LRC]_CD__Mt_',H=.84,T=1.25,plain=.8,back=.08,vent=(.5,1.1))]   # one cloth with points all round that hangs over the arms too: taken up as a whole, its golden points stay as they are
 RECUT['CD_348a'].update(b=.31,zoom=.66,H=.90)
 newskirt('145','002x','010x','043','047','135')
 newskirt('131','042y','113')
@@ -151,6 +151,7 @@ RECUT['CD_x04'].update(H=.90,move=(0,-37,.49,(1299,231),130,185,(1233,161,1366,3
 RECUT['CD_144'].update(b=.16,H=.90)
 newskirt('025')
 newskirt('041')
+newskirt('022y','033','050','102','088y','109','019y','053y','089','120','005x','032','030','020y','142','x07')   # their own skirts, shortened by atelier.own
 RECUT['CD_163'].update(front=lambda P:np.interp(P[:,0],[.04,.12,.30],[1.0,1.06,1.13]))
 
 def meander(c,g,o0,ln):
@@ -206,3 +207,7 @@ def fringed(c,g,o0,ln):
     ink=(34,34,96);n=int(ln/.017)
     for i in range(n+1):x=o0+ln*i/n;c.groove(c.line([(x,.052),(x,-.02)],2.),1.,ink)
 RECUT['CD_037'].update(decor=fringed,b=.06,move=(0,-150,1.,(280,600),240))
+
+# a cape's own collision values at riding length: {outfit: (joints, radius, rows that are tested as capsules)}. The pack's longer reach (capework/cape_grow_run.sh: 4 cm and a capsule on every joint) was made for the long
+# cape beside the horse; on the short one it held the middle of the hem up on the saddle and pushed the side out over the shield arm (owner, 2026-12-28). These are the game's own values
+CLOTH={'CD_036y':(r'ClothCD__Mt_\d(\d)$',.02,())}

@@ -16935,6 +16935,27 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Installed 2026-12-28 as stage riders-_e5_awqg on riders-x9hv986z: 117 files (114 models, CD_093s.matb, AssetTable, CHANGES.md; CD_088y was identical to the installed one). Mods IPS unchanged (bae8a699), so no Set up. All 2,213 live files match the manifest 38b4abbc; test_rider_outfits.py, test_mount_capes.py, test_battle.py, check_recruits.py and audit_live.py passed. Backup on the PC: riders-_e5_awqg/before-update-qvuumgup. PC commit c608a32b (local).
 - Backup: git. **Not tested in game.**
 
+## Rider outfits: everyone wears their own skirt again (2026-12-28, in progress, not installed)
+
+- Owner's points: disjointed waists compared with the normal version, open or empty thighs, clipping (Credna), Ludia's cape on Great Knight, "use the Blender skills to fix everything".
+- New drape.py / drape_bl.py: cloth is draped over the seated body and the saddle with Blender's cloth simulation. atelier.py `own` / `mine`: instead of a new skirt the outfit's own skirt layers are kept, unchanged above the hip, and only made shorter on a draped guide skirt; `follow` keeps sewn-on parts on that cloth; `lining` gives the inside the colour of the outside.
+- drape.py `wear`: the shortened skirt gets a fine mesh of its own (`finer`; edges shared with cloth that stays coarse are left whole, or the joint shows cracks), the game's shading is turned with it, layers out of sight go (`hide`), the lining stays 3 mm inside.
+- `own(low=…, fold=True)`: natural length down to `low`, the rest turned up. `low` may be f(degrees) or f(degrees, side) for a slanting hem (Nydine).
+- The skirt's cloth joints just above the waist go to the hip: they drew the waist down over the thighs and tore it. The old long skirt is no obstacle for the new one while it is draped.
+- kit.py `_firm` no longer takes the hip's share from beads sewn on a hem: they hung free of the cloth (Tialla, Noctula).
+- Own skirt or coat instead of a replacement: Nydine (093, 093y), Credna (006), Peter Part 3 (026y); Aurora special has her pink fade back; Sofia Part 3, Anatolia, Lyrah, Leda, Gaitz, Ursula, Lilian and Sha Lan repaired. Looked at in renders on the armoured horse only.
+- Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
+- Backup: git. **Not tested in game, not installed.**
+
+## New-unit checklist and audit of the 35 added units (2026-12-28, no game file changed)
+- `native12/NEW_UNIT_CHECKLIST.md`: every area a regular recruit has (47 compared), including the dungeon encounter assist lines. `native12/unit_audit.py` checks a unit against it, read-only (`--units Lin`, `--sound` to look for the voice files; `--missing` takes a list of voice names known to have no file).
+- Compared: the installed 1.2 build, the unmodified 1.2 files, update 131072. Nothing heard or seen in game.
+- **Voice names listed without a file.** A listed name wins over PartVoice, so the line should be silent: Cleobulus 48, Myson 48, Gladius 14, and defeat/retreat of Fortuna, Credna, Kalla, Churness, Chiara, Nomved (2 each). Lookup read in the 131072 code (0x115A770, 0xA488E0), not traced again in 1.2.
+- **Churness, Chiara:** none of the 53 listed battle clips has a file, so battle and dungeon assist are silent. Cir9/Che9 have 36 real clips per language. **Nomved:** no battle clip files either (Nom0), so the assist substitution alone can't help.
+- **Jurah, Smyrnos:** 1.2 ships their own Call/Response, but the substitution table at 0x1919DC4 still replaces them. **Aurora:** no Call_Senior. **Anna:** 8 recordings of 1.2 are not in V_EN.bin/V_JP.bin.
+- **GmapEvent 待機会話:** only Troy, Centurio and Tahonia have their MID_Gmap_Fix lines linked. The code that picks a line was not fully traced.
+- Not fixed yet. Variables, profile fields and support counts that are missing are listed by the script.
+
 ## Nomved as a recruit; recruit switches of Lind and Nomved (2026-12-28, native 1.2; installed 2026-12-28)
 
 - Owner: "Add nomved as a recruitable unit / Renown 11 / Create recruit switch for Lind and nomved same as other ones and group then together / Make sure every area a recruitable character should have is covered (combat, hub life, etc)"; "Class unique skill should be set on wiseman and the avatar / Give personal ability , prestige version, and unique learned ability and + version"; "Should be percentage based not flat stat".
@@ -16960,3 +16981,32 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**
 - Installed 2026-12-28 as stage waiting-p4_w2940 on nomved-bt1ka2ic: 10 files, 2,433 live files match manifest dc63295e, Mods IPS unchanged (b66866c1). check_recruits.py, audit_live.py and 7 tests passed. Backup on the PC: waiting-p4_w2940/before-update-0fxmmwiq.
 - format_check.py fails on its voice index comparison, on earlier stages since 2026-12-27 too: its fixed copy predates that day's voice work. The rest of it finds 0 problems. The check still needs updating.
+
+
+## Fixes of the unit audit (2026-12-28, native 1.2; installed 2026-12-28)
+
+- Owner, on the audit's list of gaps: "fix everything except for the first one". The first one is the battle and dungeon assist audio of Churness and Chiara, which stays silent.
+- `p1rec/unit_gaps.py` with `unit_gaps_text.py` and `unit_gaps_voice.py`; stage `native12/stage_unit_gaps.py <latest stage>` (EUen = USen). Backup: git and the stage before it.
+- **Voice names without a file** (120 lines per language): Cleobulus, Myson, Gladius, and defeat and retreat of Fortuna, Credna, Kalla, Churness, Chiara. Each name now has a file: the unit's own reaction that the text names, Despair (23) for a defeat, Sorrow (14) for a retreat, with its lip-sync, EN and JP. Checked first against the mod, 1.2, update and base sound folders. Chosen by mood name, not by ear.
+- **Other silent lines:** lines with no voice at all, mostly on the world map, got a reaction number the unit has (attribute byte 53). One line of Yanjin (LG_3_M02) named a reaction they have no recording for.
+- **Dungeon assist, changes the Mods IPS (run Set up):** `native12/link_voice.py` OWN: Jurah, Smyrnos and Klapka play their own Call / Response recordings instead of Strategy_Join / Thanks. Their cues had no name in the sound data 000-025 and 126-150; added like the perch cues.
+- Aurora is not silent when calling a senior, as the audit had said: the cue reuses their Call clips.
+- **Anna:** 8 recordings of 1.2 (six arena, two temple) added to V_EN.bin / V_JP.bin.
+- **World map waiting lines:** 207 lines linked in GmapEvent 待機会話 (Jurah, Smyrnos and Anna in GmapEvent_P2.bin, whose rows replace the main ones). Troy, Centurio and Tahonia had chance 0 on every line, now 20. The meaning of the conditions is read off the game's lines, not traced in code.
+- **New texts, USen and CNzh:** four waiting lines each for Hong Hua, Nathan and Creek; month chats of Nathan and Creek (LG_1_M12, LG_2_M01, M02; Nathan also M03) and of Lind (LG_2_M01 to M04).
+- **Variable:** fast travel flags of Fortuna (1280) and Solel (1311).
+- **Profile:** career years, seniors, birthdays Solel 7/1, Lyrah 11/13 (170 cm), Lind 2/26 (186 cm). These values are ours.
+- **Reliance 特殊支援:** 21 new pairs, so every added unit has at least 5.
+- **Tutorial_P2 TIPS:** a loading-screen tip about the personal ability of 24 units once they have joined. **Skill:** icons for the hidden class ability rows of Baozi, Dyan and Orpheus. No ability or learnset changed.
+- Left as they are: MS限定_ flags (no table names them for these units), growth list and 自動成長適用技能 (empty for some of the game's recruits too), Recall (a list per cutscene), recruit switches for Solel, Castor, Nathan, Creek and Lyrah (not in the owner's list of switches), bath looks and class outfit limits (visual work).
+- `unit_audit.py` no longer reports what turned out not to be a gap. It now shows only Churness and Chiara's battle and assist audio and five units without seniors (Fortuna, Eishet, Solel, Jurah, Lyrah).
+- Tests in the cloud: link voice emulation 132 cases; every old text and attribute unchanged except the clip numbers above; every table differs only in the expected rows; stage script on a mock stage of the live files (542 files). The out143 tree has the tables, texts and sound data, not the voice clips. **Not tested in game.**
+- Installed 2026-12-28 as stage unitgaps-lz87saha on waiting-p4_w2940: 544 files, 2,915 live files match manifest 39bc2d2c, Mods IPS f6eebd9a (3 words changed: 0x1958a84, 0x1958e2c, 0x1999b64). Set up run (68 s), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: unitgaps-lz87saha/before-update-4id7obps.
+
+## Boon menu: Growth Method stands with the mod's other boons (2026-12-28, native 1.2; not installed yet)
+
+- Owner: "i want all switches grouped together". The 32 recruit switches were already one block (Reward.bin rows 110-141). The menu adds the 因果報酬 rows in table order: read in the 131072 code (0x19627D0-0x1962900). The session on the owner's PC reports the same for 1.2's code; its addresses are not logged here.
+- `p1rec/boon_order.py`: the three rows of kind 70 (10章以降) move from after Increased Exp to just above No Level Cap. The mod's boons are then rows 81-141: Growth Method, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Enemy Level Bonus, Enemy HP x1.5, the recruits. The script checks that every row keeps its values, key and id; only the position field changes. Change Look (the game's own, Reward_P2) is not touched, and its place in the menu was not checked.
+- ORDER: growth_method.py asserts its rows right after Increased Exp, so run boon_order.py after it. Backup `p1rec/bak_boonorder/Reward.bin`.
+- Run on the pack's Reward.bin and on copies of two stage versions; a second run changes nothing.
+- Stage `native12/stage_boon_order.py <latest stage>`: Reward.bin only, no code, no Set up. **The stage script has not been run yet. Not tested in game.**
