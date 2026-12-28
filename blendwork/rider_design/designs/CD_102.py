@@ -23,3 +23,11 @@ def build(g):
             t=np.linspace(0,1,20);m=c.line(np.c_[x0+16*t**2,y0-.085*t],3.4);c.put(m,gold,up=1.1,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,20);m=c.line(np.c_[x0+2.6*np.cos(t),y0+.010+.0085*np.sin(t)],3.2,True);c.put(m,gold,up=1.2);c.ink(m,1.,dark(gold))
     a.skirt(teal,ht,top=1.09,name='robe panel',span=(11.,62.),flare=.15,lift=.015,on=[],level=True,decos=[panel])
     uv=q['uv']%1*2048;g.e.cover(D,np.flatnonzero((pc==0)&(uv[:,0]>1770)&(uv[:,1]<1020)&(P0[:,1]<1.10)))   # the grey under-robe is the new one up to the belt
+    def close():   # the tail of the robe lies close behind: the back of a wyvern's saddle came through its lower end
+        v=np.flatnonzero((a.pc()==3)&(q['P'][:,1]<1.03)&(q['P'][:,2]<-.05));t=.022*np.clip((1.03-q['P'][v,1])/.09,0,1);q['P'][v,2]+=t;q['done'][v]=True
+    g.late.append(close)
+    def over():   # the teal panel behind lies on the dark robe, with its own straight edge: the robe's cut edge lay over it in shreds
+        X=q['P']
+        for ids,o in(((3,),.012),((8,),.016),((13,15,18,20,23,39),.016)):
+            v=np.flatnonzero(np.isin(a.pc(),ids)&(P0[:,2]<-.02));k=o*np.clip((1.36-P0[v,1])/.08,0,1);r=np.maximum(np.hypot(X[v,0],X[v,2]),.04);X[v,0]*=1+k/r;X[v,2]*=1+k/r;q['done'][v]=True
+    g.late.append(over)

@@ -21,7 +21,12 @@ def build(g):
             b=22.5*i;c.groove(c.line([(b-9.5,1.2),(b-10.5,.985),(b-7,.94),(b,.885),(b+7,.94),(b+10.5,.985),(b+9.5,1.2)],1.5),.75,ln)
     q=g.e.sh[D];X=q['P'];v=np.flatnonzero(np.isin(a.pc(),[0,13,14]));t=1+np.where(a.pc()[v]==0,.013,.020)/np.maximum(np.hypot(X[v,0],X[v,2]),.04);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # rope and hip plates lie on the skirt
     def rim(c):a.ring(H+.007,2.2,wh,ink=ln)(c)
-    a.skirt(wh,H,top=1.10,front=.055,back=.125,flare=.17,lift=.007,on=[],over=[17,27],decos=[petals,arches(12,H+.105,H+.125,4.3,H-.02),rim])
+    a.skirt(wh,H,top=1.10,front=.055,back=.185,flare=.17,lift=.007,on=[],over=[17,27],decos=[petals,arches(12,H+.105,H+.125,4.3,H-.02),rim])
     g.bare(.80,1.085)
     a.recut(D,[4],.83,b=.03,name='panel')
     a.rigid([13],move=(-.026,.060,0),size=.70);a.rigid([14],move=(.026,.060,0),size=.70)   # the hip plates are metal: they keep their shape
+    def close():   # the back of the saddle came through the skirt on a galloping horse
+        for p in g.parts:
+            if p.name.startswith('skirt'):
+                for l in p.L:P=l['P'];P[:,2]+=.022*np.clip((1.0-P[:,1])/.09,0,1)*np.clip((.17-np.abs(P[:,0]))/.05,0,1)*(P[:,2]<-.06)
+    g.late.append(close)

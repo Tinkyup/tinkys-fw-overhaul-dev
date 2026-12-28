@@ -15,5 +15,5 @@ def build(g):
         m=c.poly([(-20,1.2),(200,1.2),(200,H-.1),(-20,H-.1)]);c.put(m,pu.dyed(k=.55),up=-.6)
         for x in np.arange(0,190,12.):
             t=np.linspace(np.pi,2*np.pi,9);w=5.3;q=[(x-w,1.2)]+[(x+w*np.cos(u),H+.078+.016*np.sin(u)) for u in t]+[(x+w,1.2)];m=c.poly(q);c.put(m,lea,up=1.4,ao=.7,aomm=4);c.ink(c.line(q,1.4,True),1.1,ink);d=c.dots([(x,H+.080)],3.2);c.put(d,gold,up=1.2);c.ink(d,.8,dark(gold))
-    a.skirt(lea,lambda x:H+.055+.055*np.exp(-(x/32.)**2)+.12*np.exp(-((180-x)/48.)**2),top=1.075,name='skirt over',flare=.17,lift=.012,on=[],over=[22],decos=[strips]);a.above([26],gap=.005);a.rigid([4],move=(0,.015,.035))
+    a.skirt(lea,lambda x:H+.055+.055*np.exp(-(x/32.)**2)+.12*np.exp(-((180-x)/48.)**2),top=1.075,name='skirt over',flare=.17,lift=.012,on=[],over=[22],decos=[strips]);a.above([26],gap=.005);a.rigid([4],move=(0,.022,.030),size=.42)
     a.drop([26])

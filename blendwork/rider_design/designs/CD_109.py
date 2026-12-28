@@ -17,7 +17,7 @@ def build(g):
             for z in(-4.2,0,4.2):l=c.line([(x+z,1.10),(x+z,lo+.020)],2.6);c.put(l,gold,up=.6);c.ink(l,.8,dark(gold))
             c.groove(c.line([(x-7,lo+.010),(x+7,lo+.010)],1.2),.7,ink)
     fl=g.cut(1016,1274,1068,1520,key=(188,188,188),tol=22,soft=10)
-    a.skirt(sl,H,front=.055,back=.125,top=1.06,flare=.17,lift=.012,on=[],over=[0,16],decos=[side,rib,flaps])
+    a.skirt(sl,H,front=.055,back=.175,top=1.06,flare=.17,lift=.012,on=[],over=[0,16],decos=[side,rib,flaps])
     for c,lo in((136,.80),(153,.85)):
         a.tab(nv,fl,c,lo,w=7.6,top=1.0,point=-.014,lift=.024 if c>90 else .036,flare=.17,name='flap %d'%c,on=[],over=[0,16])
     q=g.e.sh[D];P=q['P0'];pc=a.pc();v=np.flatnonzero((np.isin(pc,[0,16,39])&(P[:,1]<1.03)&(P[:,2]>.0)));k=.38*np.clip((1.03-P[v,1])/.06,0,1)*np.clip(P[v,2]/.12,0,1)   # belt and front point sink a good part of the way onto the lap: on the hip alone they stood off it like a shelf
@@ -25,3 +25,8 @@ def build(g):
     W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
     # the point of the belt before the body, whole, with its two corded rings; the scales of the breastplate hang stiff above it
     a.drop([16,17,37,38,39]);g.e.cover(D,np.flatnonzero((pc==0)&(P[:,1]<1.035)&(np.abs(P[:,0])<.30)&(g.e.on(D,'Arm|Hand|Finger|Wrist|Elbow')<.1)));a.skirt(nv,.985,top=1.10,name='belt',flare=.15,lift=.030,on=[],level=True,snug=True,decos=[lambda c:[c.groove(c.line([(-5,y),(190,y)],1.6),.9,ink) for y in(.995,1.04)]])
+    def close():   # the back of the saddle came through the tunic on a galloping horse
+        for p in g.parts:
+            if p.name.startswith(('skirt','flap')):
+                for l in p.L:P=l['P'];P[:,2]+=.020*np.clip((1.0-P[:,1])/.09,0,1)*np.clip((.20-np.abs(P[:,0]))/.05,0,1)*(P[:,2]<-.06)
+    g.late.append(close)

@@ -56,7 +56,7 @@ CAPES['CD_031y'][-1].update(gap=.022,snug=.5,cut=[('Dress',1,.12)])   # its torn
 _D=lambda i:('Dress',i)
 for cone,v in ((.5,{
  '031y':dict(splice=.60),'031':{},'025':{},'024':{},'145':{},'010':{},'052':dict(splice=('band',.10,.9),cut=(),poke=.10),'052y':{},'033':{},'025y':dict(parts={_D(4):.79,_D(1):.68}),'002':dict(splice=.60,poke=.08),'002x':dict(splice=(.84,.46,.75)),'010x':dict(splice=(.90,.62,.40),back=.05),'049':dict(splice=(.80,.66,.42),back=.13),
- '050':dict(splice=(.84,.52,.62)),'050y':dict(splice=.56,skip=[_D(5),_D(6)]),'090y':dict(splice=(.88,.74,.8)),'044y':dict(splice=('band',.24,.6),back=.05),'102':dict(splice=.64,cut=()),
+ '050':dict(splice=(.84,.52,.62)),'050y':dict(splice=.56,skip=[_D(5),_D(6)]),'090y':dict(splice=(.88,.74,.8)),'044y':dict(splice=('band',.24,.6),back=.05),'102':dict(splice=.60,cut=(),back=.06),
  '104':dict(splice=(.80,.53,.5)),'142':dict(splice=.68,H=.70),'309b':dict(splice=.72,H=.70),'125':dict(splice=.62),'022y':dict(splice=.60),'023y':dict(splice=(.80,.50,.35)),'100':dict(splice=.56,poke=.08),
  '113':dict(splice=.56,back=.12),'113w':dict(splice=.56,back=.12),'048y':dict(splice=(.79,.36,.8)),'091y':dict(splice=(.79,.17,.8)),'037':dict(splice=(.88,.40,.55)),'093':dict(splice=(.80,.42,.7),poke=.06),
  '091':dict(splice=(.80,.33,.55)),'x07':dict(splice=('band',.45,.6),H=.66,back=.12),'163':dict(H=.70,back=.06,poke=.12,gap=.014,snug=.5,thin=(.04,.006,.13),own=[_D(i) for i in (8,9,51,52)]),'033y':dict(splice=(.90,.55,.55))}),
