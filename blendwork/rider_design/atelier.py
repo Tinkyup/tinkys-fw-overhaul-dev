@@ -28,8 +28,8 @@ class A:
     # what goes, what stays
     def pc(s,sh=None):return s.e.pieces(sh or s.D)
     def drop(s,ids,sh=None):sh=sh or s.D;s.e.cover(sh,np.flatnonzero(np.isin(s.pc(sh),ids)))
-    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None):
-        """a cape cut off as a tailor would and hemmed anew: what lies above the height Y(points, standing) stays exactly as it is, folds, picture, joints and all, and hangs and flies like the long one; along the cut runs a new
+    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None,edge=None):
+        """edge: ((x0,y0,x1,y1) of the outfit's trim on its sheet, metres): the new hem is bound with it, where the old trim was a piece of its own. a cape cut off as a tailor would and hemmed anew: what lies above the height Y(points, standing) stays exactly as it is, folds, picture, joints and all, and hangs and flies like the long one; along the cut runs a new
         border b metres wide: draw(canvas) paints it, coordinates (metres along the hem, metres above it), c.len the length of the hem; inside(canvas) the one of the lining. Without draw it is the cape's own old hem, moved up:
         border, corners and all. lining: box or boxes (x0,y0,x1,y1) of the lining on the sheet, where its place in the model does not tell; corners: those of the old hem on the sheet (left, right; of the lining too), where they are round; mid: so far to both sides of its middle the old hem keeps its own width (an emblem); zoom: border and emblem at this size; old: another line across the cloth on the sheet to go by, instead of its hem (below an emblem); move: (dx, dy, zoom, (x, y) that keeps its place but for dx, dy, y above which nothing moves): the whole picture of the cloth goes up on the sheet, so that an emblem that hung low stays whole"""
         import scipy.sparse as sp
@@ -165,6 +165,8 @@ class A:
                                 lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();ln_=ln/sc[bk];p,t=walk(O,stretch(xs/sc[bk],ln_,lo,sc[bk]),wide(sc[bk]));up=np.c_[t[:,1],-t[:,0]];was=sample(p,t,up,(d/zoom+.004).clip(.005)/sc[bk]);a=np.clip((d-b+min(.045,.45*b))/min(.04,.4*b),0,1);a=(a*a*(3-2*a))[:,None];layer=[x*(1-(a if x.ndim<3 else a[:,:,None]))+y*(a if x.ndim<3 else a[:,:,None]) for x,y in zip(was,new)];s.hems.append((bk,ln,lo*sc[bk]))
                             sl=np.s_[:,x0:x1];c.bc[sl],c.nx[sl],c.ny[sl],c.mu[sl]=layer
                     else:fn(c)
+                    if edge:
+                        f_=g.fabric(*edge[0],size=60);w_=edge[1];m=c.poly([(-9,-.05),(99,-.05),(99,w_),(-9,w_)]);c.put(m,f_,up=.9,ao=.5,aomm=4);c.ink(c.line([(-9,w_),(99,w_)],1.2),1.,dark(f_))
                     g.lay(c,X0,Y0);rows.append((X0,Y0,P))
             bk=D[:,-1]>.5;h=np.where(tiny,9.,along(D[:,6:8],bk)[:,1]-b)
             if bk.any() and (~bk).any():   # the lining goes exactly where the outside goes: on joints of its own it came through at the corners
@@ -228,10 +230,10 @@ class A:
             b=Body(s.g.m);y=Y(b.W0[:,:3,3]);own=np.array([bool(re.match(pat,x.replace('Jnt_','').replace('Cloth',''))) for x in b.name]);up={}
             for j in np.flatnonzero(own&(b.W0[:,1,3]<y+calm)):
                 k=j
-                while b.par[k]>=0 and own[b.par[k]] and b.W0[k,1,3]<y[k]+calm:k=b.par[k]
+                while b.par[k]>=0 and own[b.par[k]] and b.W0[k,1,3]<y[k]+calm and b.name[b.par[k]] in s.e.pal:k=b.par[k]   # only a joint that the outfit's own cloth hangs on
                 if k!=j:up[b.name[j]]=b.name[k]
         for t in [t for x in made for t in x]:
-            for u in t.L:
+            for u in {id(l):l for l in t.L}.values():
                 if calm:
                     for j in [j for j in u['W'] if j in up]:w=u['W'].pop(j);u['W'][up[j]]=u['W'].get(up[j],0)+w
                 if out:P=u['P'];t_=np.clip((1.40-P[:,1])/.30,0,1);P[:,2]-=out*t_*t_*(3-2*t_)*(P[:,2]<0)
@@ -471,7 +473,9 @@ class A:
         same=np.zeros(len(P),bool);near=np.zeros(len(P),int)
         if len(have):
             u=np.unique(f);dd,j=cKDTree(key(q['uv'][have],q['P0'][have])).query(key(w['uv'][u],P[u]));ok=dd<.8;same[u]=ok;near[u]=have[j]
-            tri={tuple(sorted(t)) for t in np.unique(np.c_[q['P0'].round(4)],axis=0,return_inverse=True)[1].ravel()[e.faces(n,0)]};lab=np.unique(q['P0'].round(4),axis=0,return_inverse=True)[1].ravel();done=same[f].all(1)&np.array([tuple(sorted(lab[near[t]])) in tri for t in f]);f=f[~done]
+            tri={tuple(sorted(t)) for t in np.unique(np.c_[q['P0'].round(4)],axis=0,return_inverse=True)[1].ravel()[e.faces(n,0)]};lab=np.unique(q['P0'].round(4),axis=0,return_inverse=True)[1].ravel();done=same[f].all(1)&np.array([tuple(sorted(lab[near[t]])) in tri for t in f])
+            T=np.array(list(tri));E_,c_=np.unique(np.sort(np.r_[T[:,:2],T[:,1:],T[:,[0,2]]],1),axis=0,return_counts=True);in_={tuple(e_) for e_ in E_[c_>1]};g_=lab[near[f]];done|=same[f].all(1)&(sum(np.array([tuple(sorted(t[[a,b]])) in in_ for t in g_]).astype(int) for a,b in((0,1),(1,2),(0,2)))>=2)   # the same four points, split along the other diagonal
+            f=f[~done]
         # what the outfit's own shoes, stockings and boots cover stays away: only from the lowest height on at which this outfit shows a whole ring of skin, or from the top of its stockings
         lo=s.legfrom if hasattr(s,'legfrom') else (np.percentile(q['P0'][have,1],99) if len(have) and q['P0'][have,1].max()<.75 else .60 if not len(have) else 0.)
         f=f[P[f][:,:,1].max(1)>lo-.05]

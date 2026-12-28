@@ -136,8 +136,42 @@ def capes(g):
     if g.m in RECUT and not os.environ.get('LONG'):
         from atelier import A
         a=object.__new__(A);a.g,a.e,a.D,a.F,a.n=g,g.e,g.shape,g.sex=='F',0;a.recape(**RECUT[g.m])
+def fulllegs(g):
+    """no leg is thinner than the bare leg of the unit's body type (owner: "strictly the unit's body type size"): a few of the game's own outfits have slimmer legs, under a gown nobody saw it. Where the outermost
+    thing on the leg lies inside that skin, skin and all that is worn on it go out together by what is missing"""
+    import re
+    from scipy.ndimage import gaussian_filter,maximum_filter
+    LEG='(Leg[12]|Knee|Foot|Toe)';u=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];J=g.J;ny=44;yy=.09+.02*np.arange(ny)
+    S0=np.stack([skin(g.kind,yy,np.full(ny,a*10.)) for a in range(36)],1);X=[]
+    lw=lambda p,x:np.full(len(x['P']),0. if re.search('skirt|tab|apron|sash|cape',p.name) else 1.) if x['W'] is None else sum((np.asarray(w) for b,w in x['W'].items() if re.search(LEG,b) and 'Cloth' not in b),np.zeros(1))*np.ones(len(x['P']))
+    for n,q in g.e.sh.items():
+        if 'hadow' in n:continue
+        f=g.e.faces(n,0)
+        if not len(f):continue
+        q['leg_']=g.e.on(n,LEG)-g.e.on(n,'Cloth.*'+LEG);f=f[(q['drop'][f]!=9).all(1)&(q['leg_'][f]>.5).all(1)]
+        if len(f):X.append(np.einsum('ij,fjk->fik',u,q['P'][f]).reshape(-1,3))
+    for p in g.parts:
+        x=p.L[0];w=lw(p,x);f=np.asarray(x['F']);f=f[(w[f]>.5).all(1)]
+        if len(f):X.append(np.einsum('ij,fjk->fik',u,x['P'][f]).reshape(-1,3))
+    if not X:return
+    X=np.concatenate(X)
+    def polar(P):sd=np.where(P[:,0]>=0,1,-1);cx=np.interp(P[:,1],J[:,1],J[:,0]);cz=np.interp(P[:,1],J[:,1],J[:,2]);x=P[:,0]*sd-cx;z=P[:,2]-cz;return sd,x,z,np.hypot(x,z),np.degrees(np.arctan2(x,z))%360
+    D=[]
+    for side in(1,-1):
+        sd,x,z,r,a=polar(X);i=np.round((X[:,1]-.09)/.02).astype(int);j=np.round(a/10).astype(int)%36;k=(sd==side)&(i>=0)&(i<ny);k[k]&=r[k]<S0[i[k],j[k]]+.02;G=np.zeros((ny,36));np.maximum.at(G,(i[k],j[k]),r[k])
+        d=np.where(G>.55*S0,np.maximum(S0-G,0),0)*np.clip((yy-.13)/.05,0,1)[:,None]*np.clip((.86-yy)/.08,0,1)[:,None];d=np.where(d>.0015,d,0);D.append(gaussian_filter(maximum_filter(d,3,mode=('nearest','wrap')),(.8,.8),mode=('nearest','wrap')))
+    D=np.array(D);print('  full legs',int((D>.003).sum()),'places, most %.0f mm'%(D.max()*1000))
+    if D.max()<.002:return
+    def out(P,w):
+        sd,x,z,r,a=polar(P);i=((P[:,1]-.09)/.02).clip(0,ny-1.001);j=a/10;i0=i.astype(int);j0=j.astype(int)%36;fi,fj=i-i0,j-np.floor(j);s_=(sd<0).astype(int);h=lambda q_:D[s_,q_,j0]*(1-fj)+D[s_,q_,(j0+1)%36]*fj
+        d=(h(i0)*(1-fi)+h(i0+1)*fi)*np.clip(w/.5,0,1)*(r<.17);R=np.maximum(r,1e-5);Q=P.copy();Q[:,0]+=sd*x/R*d;Q[:,2]+=z/R*d;return Q,d>1e-5
+    for n,q in g.e.sh.items():
+        if 'leg_' in q:q['P'],m=out(np.asarray(q['P'],float),q.pop('leg_'));q['done'][m]=True
+    for p in g.parts:
+        for x in {id(l):l for l in p.L}.values():x['P'],_=out(np.asarray(x['P'],float),lw(p,x))   # a part may be one and the same at every detail level
+    g._bg=None
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];lap(g);soften(g);crumbs(g);hidden(g)
+    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);crumbs(g);hidden(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     return g,st
