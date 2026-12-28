@@ -4,6 +4,7 @@ def build(g):
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc()
     navy=g.fabric(1260,1560,1600,1900,size=60);mag=g.fabric(130,1330,600,1700,size=60).dyed((186,74,180));deep=mag.dyed(k=.62)
     a.drop([0,53,55]);g.e.cover(D,np.flatnonzero((pc==1)&(P[:,1]<1.03)))
+    X=g.e.sh[D]['P'];v=np.flatnonzero((pc==1)&(P[:,1]<1.12)&(np.abs(P[:,0])<.2));t=1-.012*np.clip((1.12-P[v,1])/.04,0,1)/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=t;X[v,2]*=t;g.e.sh[D]['done'][v]=True   # the gown stays inside the draped sash
     a.shorts(navy,decos=[a.ring(.786,4,mag),a.seam(90),a.seam(270)]);ch=g.cut(1326,1960,1386,2014,key=(50,54,94),tol=60,soft=24);H=.735
     S=[a.skirt(navy.dyed((56,60,104)),H,top=1.06,on=[],over=[3,4],front=.05,back=.125,flare=.10,decos=[a.zig(20,H+.030,H+.012,1.6,mag),a.zig(20,H+.012,H+.030,1.6,mag)])]
     h2=lambda x:.775+.15*np.clip((52-x)/30,0,1)+.145*np.exp(-((180-x)/48)**2)

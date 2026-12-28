@@ -11,7 +11,8 @@ def build(g):
         x=np.arange(-12,196,.5)
         m=c.poly(np.r_[np.c_[x,st(x,.075)],[[196,1.3],[-12,1.3]]]);c.put(m,tl,up=.2)
         m=c.poly(np.r_[np.c_[x,st(x,.085)],np.c_[x,st(x,.040)][::-1]]);c.put(m,yel,up=.5);c.ink(m,.8,(120,120,50))
-    a.skirt(aq,H,front=.05,back=.125,top=1.09,on=[],over=[9,20,21,55,56,57,58,59,60,61,62],flare=.17,lift=.0,pleats=20,depth=.003,decos=[steps,a.pleats(20,1.0,H+.01,(60,150,150))])
+    S=a.skirt(aq,H,front=.05,back=.125,top=1.09,on=[],over=[9,20,21,55,56,57,58,59,60,61,62],flare=.17,lift=.0,pleats=20,depth=.003,decos=[steps,a.pleats(20,1.0,H+.01,(60,150,150))])
     for i in (9,20,21,55,59,60,61,62):   # the woven tabs go with the skirt they lie on
         v=np.flatnonzero(a.pc()==i)
         if len(v):a.drape(D,v)
+    a.under_plate(S,[55,59,60,61,62],gap=.006)   # the skirt came through between two tabs on a flying mount

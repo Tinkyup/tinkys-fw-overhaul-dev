@@ -20,10 +20,18 @@ def build(g):
     a.tab(vi,None,0,.822,w=17.,top=1.10,point=0.,lift=.016,flare=.16,decos=[a.emblem(fl,0,.905,.105,r=.17,up=.8),lambda c:[c.groove(c.line([(x,1.1),(x,.80)],1.5),.8,(30,24,38)) for x in(-14.5,14.5)]])
     a.drop([19])   # a lone scale of the feather tail that went
     # the pelt behind with its feathers in rows and the gold scales down its middle, short, whole
-    fu=g.fabric(60,60,300,300,size=90);fl_=lambda x:.895+.022*np.abs(np.sin(np.radians((np.asarray(x)-180)*180/11.)))+.10*np.clip((150-np.asarray(x))/26,0,1)**1.4
-    def plumes(c):
-        for j,y in enumerate(np.arange(.925,1.13,.034)):
-            for i in range(-1,7):
-                x=180-11*i-(5.5 if j%2 else 0);k=.94+.05*((i*7+j*3)%4);m=c.poly([(x-5.6,y+.060),(x-5.9,y+.026),(x-3.2,y+.004),(x-1.2,y-.004),(x,y-.022),(x+2.0,y-.002),(x+4.4,y+.010),(x+5.9,y+.028),(x+5.6,y+.060)]);c.put(m,fu.dyed(k=k),up=1.1,ao=.45,aomm=5);c.ink(m,1.1,(120,104,84));c.groove(c.line([(x,y-.012),(x+.3,y+.034)],1.),.6,(150,134,110))
-        for y in np.arange(.930,1.12,.036):m=c.poly([(173.6,y+.004),(180,y-.018),(186.4,y+.004),(180,y+.018)]);c.put(m,gold,up=1.8,ao=.6,aomm=4);c.ink(m,1.2,dark(gold))
-    a.skirt(fu,fl_,top=1.15,name='pelt',span=(124.,180.),flare=.16,lift=.020,on=[],level=True,decos=[plumes])
+    fu=g.fabric(60,60,300,300,size=90)
+    # four rows of feathers one over the other, each with its own points standing free, as on the long tail
+    for k,(y0,x0) in enumerate(((.900,128.),(.948,131.),(.996,135.))):
+        n=12.;off=n/2*(k%2);tooth=lambda x,off=off:np.abs((((np.asarray(x)-180+off)/n)%1)*2-1)   # 0 at a feather's middle side, 1 at its tip
+        hem=lambda x,y0=y0,x0=x0,tooth=tooth:y0+.030*(1-tooth(x)**1.3)+.055*np.clip((x0+20-np.asarray(x))/20,0,1)**1.3
+        def plumes(c,y0=y0,off=off,k=k):
+            for i in range(-1,6):
+                x=180-n*i-off+n*0;t=x-n/2
+                c.put(c.poly([(t-n/2,y0+.09),(t+n/2,y0+.09),(t+n/2,y0+.02),(t,y0-.03),(t-n/2,y0+.02)]),fu.dyed(k=.93+.05*((i*5+k*3)%3)),up=.6)
+                c.groove(c.line([(t,y0+.004),(t+.4,y0+.075)],1.4),.9,(150,134,110))
+                for s_ in(-1,1):
+                    for u in(.2,.5):c.groove(c.line([(t+.2*s_,y0+.03+.05*u),(t+s_*n*.36,y0+.018+.05*u)],1.),.5,(176,160,134))
+                c.groove(c.line([(t+n/2,y0+.03),(t+n/2,y0+.09)],1.3),.9,(120,104,84))
+            m=c.poly([(174.4,y0+.050),(180,y0+.022),(185.6,y0+.050),(180,y0+.074)]);c.put(m,gold,up=1.8,ao=.6,aomm=4);c.ink(m,1.2,dark(gold))
+        a.skirt(fu,hem,top=1.10,name='pelt %d'%k,span=(x0,180.),flare=.16+.02*k,lift=.016+.007*k,on=[],level=True,ppm=1300,decos=[plumes])

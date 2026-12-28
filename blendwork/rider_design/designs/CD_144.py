@@ -10,5 +10,10 @@ def build(g):
         m=c.poly([(-6,1.2),(6,1.2),(8,H-.05),(-8,H-.05)]);c.put(m,wh,up=.3)
         for x in(-3,0,3):c.groove(c.line([(x*.6,1.1),(x,H)],1.3),.8,(140,136,130))
         for s in(-1,1):m=c.line([(6*s,1.2),(8.5*s,H-.05)],6);c.put(m,gy,up=.9);c.ink(m,1.,(20,36,54))
-    a.skirt(bl,H,front=.06,back=.13,top=1.08,on=[(D,14),(D,15)],flare=.10,lift=.003,decos=[hem])
+    a.drop([14,15]);cu=g.fabric(980,1700,1700,1900,size=130).dyed((44,56,72))
+    def side(c):   # the coat's border of diamonds goes down the outside of the leg and round above the boot
+        for y in np.arange(.80,.60,-.040):m=c.poly([(90,y+.018),(97,y),(90,y-.018),(83,y)]);c.put(m,gy,up=.5);c.ink(m,1.,(24,34,46))
+        m=c.line([(-120,.560),(300,.560)],7);c.put(m,gy,up=.6);c.ink(m,1.,(24,34,46))
+    p=a.pants('regular',cu,hem=.45,decos=[side,a.seam(270)],under=[1,2]);g.inside(p,D,[1,2],gap=.003,wide=2)
+    a.skirt(bl,H,front=.06,back=.13,top=1.08,on=[],flare=.10,lift=.003,decos=[hem])
     a.drop([10,26,27,50]);a.rigid([11,19,20,23,24,51],size=.62,move=(-.005,-.005,-.075),lean=4)   # one of the two bags, smaller, on the hip behind the thigh: the other hung through the back of the saddle

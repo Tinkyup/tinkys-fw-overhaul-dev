@@ -6,6 +6,7 @@ def build(g):
     def border(c):
         m=c.poly([(-20,H-.05),(200,H-.05),(200,H+.030),(-20,H+.030)]);c.put(m,gr);c.ink(m,1.2,ln)
         m=c.poly([(-4.5,H-.05),(4.5,H-.05),(4.5,1.2),(-4.5,1.2)]);c.put(m,gr,up=.5);c.ink(m,1.2,ln);c.groove(c.line([(0,H-.05),(0,1.2)],1.2),.8,ln)
+        t=np.linspace(0,np.pi,40);l=np.c_[72-17*np.cos(t),H+.026+.088*np.sin(t)];b=c.line(l,11);c.put(b,gr);c.ink(b,1.2,ln)   # the round arch of his border
         a.emblem(sc,0,.962,.078,r=.18)(c)
     kn=[21,22,23,26,27,28,32,33,34,50,51,52]
     a.skirt(cr,H,top=1.12,front=.05,back=.125,on=[(D,4)],flare=.12,lift=.004,over=[5,6],decos=[border])

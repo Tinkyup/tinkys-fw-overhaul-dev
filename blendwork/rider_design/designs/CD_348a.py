@@ -9,7 +9,7 @@ def build(g):
             x=(i+.5)*180/n;y=float(hem(min(abs(x),180)));m=c.line([(x,y+.052),(x,y-.02)],2.2);c.groove(m,1.6,ink)
         x=np.arange(-3,184,1.);y=hem(np.abs(x))-.012*np.abs(((np.abs(x)*n/180.)%1)*2-1);c.groove(c.line(np.c_[x,y+.056],1.8),1.,ink)
     a.skirt(wh,hem,top=1.10,on=[(D,11)],over=lie,flare=.14,lift=.006,level=True,pleats=16,depth=.004,decos=[a.pleats(16,1.05,H+.08,(176,176,196)),fringe])
-    a.drop([73,74,75,76,78,79,82,83,84]);g.e.cover(D,np.flatnonzero((a.pc()==11)&(P[:,2]<-.03)));lea=g.fabric(1040,40,1180,110,size=40)
+    a.drop([73,74,75,76,78,79,82,83,84,175,179]);g.e.cover(D,np.flatnonzero((a.pc()==11)&(P[:,2]<-.03)));lea=g.fabric(1040,40,1180,110,size=40)
     a.charm([56],bone={'Jnt_C_Hip':1.},move=(0,0,.010));a.charm([41,72],group=True,bone={'Jnt_C_Hip':1.},move=(0,0,.008))   # emblem and buckle of the belt, whole
     def tag(x0):
         def d(c):
