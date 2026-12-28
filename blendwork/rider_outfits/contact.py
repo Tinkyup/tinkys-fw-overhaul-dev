@@ -15,7 +15,14 @@ from rider_outfits import RIDERS
 from multiprocessing import Pool
 P=plan();SEX={};CP={v[0]:k for k,v in RIDERS.items()}
 for (q,_),v in P.items():SEX.setdefault(q,v[0])
-HORSE=sorted({a for _,a in P});ARMS=HORSE+list(tview.OTHER)
+HORSE=sorted({a for _,a in P})
+for m_ in sorted({q for q,_ in P}):   # a class that the plan leaves out for an outfit: its own clips with that class's mount and weapon
+    own=next(v for (q,_),v in P.items() if q==m_)
+    for a_ in HORSE:
+        if (m_,a_) not in P:
+            o_=next((v for (q,b),v in P.items() if b==a_ and v[0]==own[0]),None)
+            if o_:P[m_,a_]=(own[0],own[1],o_[2],o_[3],own[4])
+ARMS=HORSE+list(tview.OTHER)
 CLIPS=[(('IdleLoop',),(.05,.35,.65,.95)),(('RunLoop',),(.05,.2,.35,.5,.65,.8,.95)),(('AttackC','AttackSC','AttackMC'),(.1,.2,.3,.4,.5,.6,.7,.8,.9))]   # bows and tomes have no AttackC
 def tune(a):
     if a in MCOL:return lambda m:(lambda c:tuner(*MT.CLASSES[c]) if c else None)(MT.BODIES.get(CP.get(m,m)))
