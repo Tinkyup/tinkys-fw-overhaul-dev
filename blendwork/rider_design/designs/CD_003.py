@@ -59,4 +59,5 @@ def build(g):
     # his cape is cut above the saddle, a little longer at the sides, with the double gold line of its pattern along the new hem
     def hem(c):
         for y0,y1 in((.004,.0085),(.0145,.019)):m=c.poly([(-1,y0),(9,y0),(9,y1),(-1,y1)]);c.put(m,gold,up=.5,soft=.6);c.ink(m,.9,rink)
-    a.recut('PartsA',[0],lambda P:.93-.15*np.clip((np.abs(P[:,0])-.12)/.35,0,1)**1.3,hem,red,b=.032,inside=lambda c:(c.shade(np.ones((c.h,c.w))*.6),hem(c)))
+    Y=lambda P:.93-.10*np.clip((np.abs(P[:,0])-.12)/.35,0,1)**1.3
+    a.cape_like([a.recut('PartsA',[0],Y,hem,red,b=.032,inside=lambda c:(c.shade(np.ones((c.h,c.w))*.6),hem(c)))],'C_CD1__Mt_|L_CD1__Mt_|R_CD1__Mt_',Y,calm=.15)

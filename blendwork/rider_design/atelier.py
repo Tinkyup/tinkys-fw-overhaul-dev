@@ -167,6 +167,8 @@ class A:
                     else:fn(c)
                     g.lay(c,X0,Y0);rows.append((X0,Y0,P))
             bk=D[:,-1]>.5;h=np.where(tiny,9.,along(D[:,6:8],bk)[:,1]-b)
+            if bk.any() and (~bk).any():   # the lining goes exactly where the outside goes: on joints of its own it came through at the corners
+                t=cKDTree(D[~bk,:3]);d_,j_=t.query(D[bk,:3],k=3);w_=1/np.maximum(d_,1e-4);w_/=w_.sum(1,keepdims=True);D[np.flatnonzero(bk)[d_[:,0]<.05],8:-2]=np.einsum('ij,ijk->ik',w_,D[~bk][j_][:,:,8:-2])[d_[:,0]<.05]
             if move:h=np.where(bk,h,-1.)
             def part(D,F,new):
                 Dv,Fv,_=tidy(D,F);bk=Dv[:,-1]>.5;uv_=Dv[:,6:8].copy()
@@ -193,11 +195,11 @@ class A:
                 t.home=n
                 for x in t.L:x['uv']=x['uv']/S
         g.parts+=[p,r];s.drop(ids,n);return p,r
-    def recape(s,pat,H,side=.12,x0=.12,x1=.45,ids=None,skip=(),share=.2,mini=.18,front=None,name='cape',**k):
-        """recut() for a whole cape: every piece that hangs on the cloth chains pat. H: the hem behind, side: so much lower at the sides (from x0 to x1 metres off the middle), front: the hem before the body, if another.
+    def recape(s,pat,H,side=.12,x0=.12,x1=.45,ids=None,skip=(),share=.2,mini=.18,front=None,name='cape',calm=.09,out=0.,**k):
+        """calm: joints that lie less than this above the new hem (or below it) no longer turn on their own: a corner that hung on one of them flapped over like folded paper. out: so far the cape goes back from the body below the shoulders, where belt or tunic came through it. recut() for a whole cape: every piece that hangs on the cloth chains pat. H: the hem behind, side: so much lower at the sides (from x0 to x1 metres off the middle), front: the hem before the body, if another.
         Small things sewn on below the cut go with it. ids {shape: pieces} where the chains do not tell"""
         import re
-        o=edit(s.g.m);out=[]
+        o=edit(s.g.m);made=[]
         def Y(P):
             y=H-side*np.clip((np.abs(P[:,0])-x0)/(x1-x0),0,1)**1.3
             return y if front is None else np.where(P[:,2]>.02,front,y)
@@ -215,9 +217,25 @@ class A:
                 if np.ptp(P[v,1])>=mini and h.max()>.05:big.append(i)
                 elif np.median(h)<.01:gone.append(i)
             if gone:s.drop(gone,n)
-            if big:out.append(s.recut(n,big,Y,name=name+str(len(out) or ''),**k))
+            if big:made.append(s.recut(n,big,Y,name=name+str(len(made) or ''),**k))
             if big or gone:print(s.g.m,nn,'cape',big,'gone',gone,'hems (lining, new, old length)',[(x[0],round(x[1],2),round(x[2],2)) for x in getattr(s,'hems',[])])
-        return out
+        return s.cape_like(made,pat,Y,calm,out)
+    def cape_like(s,made,pat,Y,calm=.09,out=0.):
+        """the ends of a cut cape move with the joint above them (see recape)"""
+        import re
+        if calm:
+            from rideredit import Body
+            b=Body(s.g.m);y=Y(b.W0[:,:3,3]);own=np.array([bool(re.match(pat,x.replace('Jnt_','').replace('Cloth',''))) for x in b.name]);up={}
+            for j in np.flatnonzero(own&(b.W0[:,1,3]<y+calm)):
+                k=j
+                while b.par[k]>=0 and own[b.par[k]] and b.W0[k,1,3]<y[k]+calm:k=b.par[k]
+                if k!=j:up[b.name[j]]=b.name[k]
+        for t in [t for x in made for t in x]:
+            for u in t.L:
+                if calm:
+                    for j in [j for j in u['W'] if j in up]:w=u['W'].pop(j);u['W'][up[j]]=u['W'].get(up[j],0)+w
+                if out:P=u['P'];t_=np.clip((1.40-P[:,1])/.30,0,1);P[:,2]-=out*t_*t_*(3-2*t_)*(P[:,2]<0)
+        return made
     def clear(s,y=.80,low=.64,keep=(),sh=None,far=.15):
         """the long skirt and all that hangs on it goes: pieces that reach below the height y, but not boots and greaves (those end below low and lie on the leg)"""
         sh=sh or s.D;P=s.e.sh[sh]['P0'];pc=s.pc(sh);ids=[]
@@ -233,6 +251,9 @@ class A:
     def find(s,lo,hi,z=None,sh=None):
         """the pieces that lie between two heights; z: 1 before the body, -1 behind it"""
         q=s.e.sh[sh or s.D];pc=s.pc(sh);P=q['P0'];return [i for i in range(pc.max()+1) if P[pc==i,1].min()>=lo and P[pc==i,1].max()<=hi and (z is None or P[pc==i,2].mean()*z>0)]
+    def void(s,ids,lo=.60,hi=.98,r=.26,k=36):
+        """the black sheet that closes a gown from below (without it one saw into the game's own skirt) goes: the riding shorts are there now"""
+        q=s.e.sh[s.D];P=q['P0'];bc=s.g.pic['BC'][:,:,:3];h,w=bc.shape[:2];uv=q['uv']%1.;c=bc[(uv[:,1]*h).astype(int).clip(0,h-1),(uv[:,0]*w).astype(int).clip(0,w-1)].max(1);v=np.flatnonzero(np.isin(s.pc(),ids)&(c<k)&(P[:,1]>lo)&(P[:,1]<hi)&(np.hypot(P[:,0],P[:,2])<r));print('void',len(v));s.e.cover(s.D,v);s.g._bg=None
     def shift(s,ids,dy=0.,dz=0.,like=None,sh=None):
         """small pieces (tassels, beads) move with the cloth they hang from"""
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));q['P'][v,1]+=dy;q['P'][v,2]+=dz;q['done'][v]=True;s.g._bg=None
