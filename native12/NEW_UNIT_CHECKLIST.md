@@ -8,6 +8,7 @@ Check a unit with `native12/unit_audit.py --units XXX`. It covers the lines mark
 - [ ] Person row: PID, MPID name, voice code, serial number, class list (auto: starting items, learnset)
 - [ ] Person overlay rows (Person_P0/P1/P2) changed too: in 1.2 they replace the main row
 - [ ] Learnset LID_N: personal ability at Lv 1, 20, 35 and 100 (auto). **Owner approves abilities and learnsets first**
+- [ ] Personal growths: the game's own value +10 in all nine stats, HP to Charm (auto). A unit without game growths, or with other values, needs the owner's OK and a line in README.md
 - Not needed: growth list GLID_N and 自動成長適用技能. They are empty for some of the game's own recruits too
 - [ ] Class ability SID_FW_ucls_N and hidden SID_[e]FW_ucls_N, with icon and help text (auto: exists)
 - [ ] AssetTable: AID row, face info FID_ with the voice code, bath looks テルマエ：, class outfit limits (Costume 衣装制限). FaceSet and AnimSet entries

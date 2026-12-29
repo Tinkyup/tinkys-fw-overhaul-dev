@@ -67,6 +67,8 @@ def learned(T,lid):
         return out
     return []
 
+GROWTHS=range(87,96)      # Person columns HP..Cha of the personal growth
+OWN_GROWTH={'Fot','Sol','Orp','Mna','Lyr'}      # the game has none for the first three; Maria has game +10 in total, spread differently; Lyrah 500 by the owner (README)
 ROSTER={'Mna':'Mra'}      # their Profile row names these labels
 LATE={'Nat':4,'Hri':4}      # reach Dagsion in LG_1_M06
 
@@ -90,7 +92,7 @@ LINK_SUB='Mar Cla Car Gra Mna Lec Day Sol Lyr Fot Ish Lin Nom'.split()      # Ju
 LINK=['Call','Call_Senior','Response','Response_Senior']
 AV='Attack_L Attack_H Attack_LF Attack_HF Critical Damage_L Damage_H Damage_D Dodge Select_A Select_B Select_C WinN WinP Cheer Cheer_Senior Strategy Strategy_Join Strategy_Join_Senior Thanks Thanks_Senior'.split()
 
-def audit(T,pid,code,E,exists):
+def audit(T,pid,code,E,exists,game=None):
     """yield (area, item, gap) for one unit. gap '' means present."""
     jp=pid[4:]; bare=jp.replace('FW_',''); names={jp,bare}
     has=lambda f,*pats:any(p.replace('{N}',n) in T.strings(f) for p in pats for n in names)
@@ -102,6 +104,10 @@ def audit(T,pid,code,E,exists):
     gap=[] if 1 in lv or [x for x in forced if not x.startswith(('SID_[e]','SID_FW_ucls')) and x not in('SID_冥府値','SID_血印持ち','SID_汚染無効','SID_バースト無効')] else ['Lv 1']
     gap+=['upgrades'] if len([a for a in lv if 1<a<100])<2 else []; gap+=['Lv 100'] if 100 not in lv else []
     yield 'Data','personal abilities at Lv 1/20/35/100',', '.join(gap)
+    v=(game or {}).get(pid.replace('FW_',''))
+    if v and code not in OWN_GROWTH:
+        d=[g(j)-x for j,x in zip(GROWTHS,v)]      # Myson's Charm stays at the game's 1
+        yield 'Data','personal growths (the game\'s +10 in all nine)','' if all(y==10 or x==1 and y==0 for x,y in zip(v,d)) else 'game '+' '.join('%+d'%y for y in d)
     yield 'Data','class ability (SID_FW_ucls_)','' if has('Skill.bin','SID_FW_ucls_{N}') else 'missing'
     pr=next((x for x in T.rows('Profile.bin','プロフィール') if x[0]==g(21)),None)
     if pr:
@@ -163,6 +169,7 @@ def main():
     elif a.missing:
         M=set(open(a.missing).read().split()); exists=lambda p:os.path.basename(p)[:-5] not in M
     want=a.units.split(',') if a.units else None; out=[]
+    game={x[0]:[cell(x[1],x[2],x[4][j]) for j in GROWTHS] for x in Tree(a.van.split(',')).rows('Person.bin','個人')}
     P={x[0]:x for x in T.rows('Person.bin','個人')} # an overlay row replaces the main row
     for k,f,o,F,L in P.values():
         code=cell(f,o,L[1]); sn=cell(f,o,L[2])
@@ -170,7 +177,7 @@ def main():
         if want: 
             if code not in want: continue
         elif sn not in(40,41,*range(65,71),*range(72,94),*range(100,106)): continue
-        for area,item,gap in audit(T,k,code,E,exists): out.append((code,k,cell(f,o,L[0]),area,item,gap))
+        for area,item,gap in audit(T,k,code,E,exists,game): out.append((code,k,cell(f,o,L[0]),area,item,gap))
     for r in out:
         if r[5]: print(*r,sep=' | ')
     if a.csv:
