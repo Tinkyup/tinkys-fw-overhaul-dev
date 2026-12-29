@@ -17066,3 +17066,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - -6.01, 52, -34.20, -72 (the mod's own) -> -13.47, 52, -32.82, 180 (fence, 3.3)
 - As reported by the session on the owner's PC: two critics turned down most of the first places and passed all 8 final ones. A test for places closed off in one story state was added; the ten new spots pass it too. The exact old values are in `p1rec/street_spots_move.py` on that PC, which has `--restore`.
 - Stage streetmove-nhpugtxd on protectfull-cbm0h5qj, manifest 7cf27cf7cfa826c0, 36 of 36 tests, 3,036 live files match. No code change, no Set up. **Not seen in game yet.**
+
+## Nomved gets his People tab entry and map marker (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Owner: "i still cannot find nomved in dagsion (in part 3 section 5), he is not in the people tab either".
+- Cause, as reported by the session on the owner's PC: he was placed (22:29 autosave: by Klere's temple, next to Hong Hua). The base game's 0x123D680 compares each person with PID_ノムヴェデ and refuses him unless the route is 7; the owner is on Ishmal's, 9. That removes both the People tab entry and the map marker.
+- Fix: the word at 0x123D7CC jumps to 50 new words between 0x18FFC4C and 0x191B554; no earlier patch word changed. In the army he counts like everyone else; otherwise he is listed only once the festival has opened and while his recruit switch is not off.
+- The game's code run on the seven Part 3 saves that have him: hidden in all without the fix, listed in all with it, nobody else changes. Saves untouched.
+- Scripts on that PC only: `native12/nomved_list.py`, `stage_nomved_list.py`, `test_nomved_list.py`, two lines in `relocate.py`. Stage nomvedlist-4faawacu on streetmove-nhpugtxd, manifest 7d404c5bb9c9917b, IPS d20f6c771f0ddbc5, executable 0eb3380c130e. 37 of 37 tests, 3,036 live files match, Set up passed with none of 36,394 records left out, check_recruits and audit_live passed. **Not seen in game yet.**
+- Open: Gladius has no place in the city in that autosave although 2 of 91 spots were free.
