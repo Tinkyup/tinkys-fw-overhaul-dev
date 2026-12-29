@@ -313,6 +313,8 @@ def main():
     recruit_gate.add(composed,reserved,modules,result,extra,mainpath)
     import link_voice
     link_voice.add(composed,reserved,modules,result,extra,mainpath)
+    import protect_full
+    protect_full.add(composed,reserved,modules,result,extra,mainpath)
     report('extra-words.csv','Module Address Word Purpose',extra)
     report('relocations.csv','Module Old New State OldTarget NewTarget Word',result)
     out=work/(work/'latest.txt').read_text().strip()/'Candidates'

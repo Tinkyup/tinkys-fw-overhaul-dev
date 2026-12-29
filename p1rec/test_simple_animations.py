@@ -94,8 +94,8 @@ def main():
       put(board+0x4b8,hidden|16,4);put(0x2219380,camera,4);put(scene+0x270,flags,4)
       state=lambda n:[get(n+off,1) for off in (0x120,0x520,0x620)]
       shown,gone=[1,1,0],[0,0,0]
-      eligible=flags&0xa0c0==0x40
-      full=camera==3 and eligible
+      eligible=flags&0x20c0==0x40
+      full=camera==3 and eligible and not flags&0x8000
       if full:
        # The first update of the protector in mode 3 hides, before the placement is done.
        put(0x22b3f44,0,4);put(guard+0x60,slot,4);put(guard+0x2a4,0,4);x(19,guard)

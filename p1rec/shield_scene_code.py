@@ -144,6 +144,7 @@ RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp
 #  scene with flag 0x80 (0x110D2E0 / 0x110D338 -> 0x110D3D4). A Protect scene has flag 0x40 without 0x80: its zoom-in sets mode 3
 #  (0x110DCD8, 0x110DEB8, 0x110E16C, 0x110E47C) and leaves every unit shown, so the bit was never there and nobody was hidden.
 # Full = mode 3, flag 0x40 (the exit 0x10F5464 then reaches HZ), no 0x8000 (Simple: no zoom-in, exit before HZ), no 0x2000, no 0x80.
+# Bit 27 of the participants is still set in Simple too, so the map does not move them there.
 # HIDEW keeps its own record: a shown scene node it switches off (+0x120) gets HMAG at +0x126. Restore switches on marked nodes only
 #  (0x110CF60(0) would also show child nodes that 0x822FE4 keeps off). It runs at HZ and, if a scene ended another way, at the next HK.
 #  The native hide bit is neither read nor written. HIDF = 1 while nodes are hidden.
@@ -168,7 +169,8 @@ CAMERA_HIDE = camera_hide()
 # HIDEW is one word in GA6, patched below into a branch to HideNodes in the dense window. w15 = 1: hide too, 0: only bit 27.
 HIDEW = [('L','HIDEW'), 'nop']
 HIDEN = [('L','HideNodes'), 'ldr w10,[x10,#0x70]',
-         'mov w11,#0xa0c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
+         'mov w11,#0x20c0', 'and w11,w10,w11', 'cmp w11,#0x40', 'b.ne {HWr}',
+         'tst w10,#0x8000', 'csel w15,w15,wzr,eq']   # Simple: only bit 27 of the participants, as before
 # Main slots 0/1 and the actual protector in x16. The other support
 # slot may be occupied by an unrelated map unit.
 HIDEN += ['ldr x3,[x16,#0x58]','cbz x3,{HWr}','ldr x3,[x3,#8]','cbz x3,{HWr}']
