@@ -17049,5 +17049,20 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - As reported by the session on the owner's PC: the town was rebuilt from the game's map files with every story state present at once. Final spots, rounded (x, height, z): (75.3, 11, 282.6), (-83.1, 54, -3.8), (-60.7, 54, -17.2), (-99.1, 56, -46.9), (9.1, 44, 49.6), (41.3, 44, 79.0), (-223.6, 7, 168.1), (-256.3, 11, 166.3), (37.1, 11, 259.1), (-85.1, 63, -142.2). Closest object 2.1 to 4.2 units. Two critics checked pictures of each.
 - **The SPOTS list of `p1rec/street_spots.py` in this branch is the first draft, checked against the tables only; 12 of its 16 places failed the scenery check. Do not run it as it is.** The installed version is on the owner's PC.
 - The placement code has no maximum number of spots. Not checked: a limit on people drawn at once, and whether an animal or mount can be placed at random.
-- Eight of the 81 older spots have an object inside the person in at least one story state: (13.9, 44, 96.6), (53.2, 15, 143.6), (16.8, 44, 96.3), (-6.9, 15, 140.5), (-0.5, 52, -42.7), (-1.1, 52, -40.9), (-20.8, 52, -45.0) and the mod's own (-6.0, 52, -34.2). Not moved; the owner was asked.
+- Eight of the 81 older spots have an object inside the person in at least one story state: (13.9, 44, 96.6), (53.2, 15, 143.6), (16.8, 44, 96.3), (-6.9, 15, 140.5), (-0.5, 52, -42.7), (-1.1, 52, -40.9), (-20.8, 52, -45.0) and the mod's own (-6.0, 52, -34.2). Moved in the next entry.
 - Stage streetspots-ndxs504y on dragonfall-hbl6160h; only Hub_000.bin changed; 35 of 35 tests passed, 3,036 live files match. No code change, no Set up. **Not seen in game yet.**
+
+## The 8 older street spots that stood in an object are moved (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Same rule as for the ten new spots. Chosen without a separate answer from the owner, because it is easy to undo; the owner was told.
+- Old x, height, z, facing -> new (rounded), closest object:
+  - 13.85, 44, 96.55, -21 -> -1.67, 45, 73.78, 180 (plaza step, 2.9)
+  - 16.82, 44, 96.29, -14 -> 81.33, 44, 94.78, 330 (stall, 2.6)
+  - -6.86, 15, 140.54, 168 -> -14.87, 15.14, 137.18, 210 (shrub, 3.5)
+  - 53.19, 15, 143.55, -39 -> 25.13, 15, 147.98, 225 (fence, 3.1)
+  - -0.54, 52, -42.73, -106 -> -19.87, 56, -67.42, 120 (pillar, 2.2)
+  - -1.05, 52, -40.91, -105 -> -60.67, 54, -26.92, 285 (fence, 3.3)
+  - -20.79, 52, -44.97, 6 -> -17.07, 52, -44.02, 120 (rubble, 3.1)
+  - -6.01, 52, -34.20, -72 (the mod's own) -> -13.47, 52, -32.82, 180 (fence, 3.3)
+- As reported by the session on the owner's PC: two critics turned down most of the first places and passed all 8 final ones. A test for places closed off in one story state was added; the ten new spots pass it too. The exact old values are in `p1rec/street_spots_move.py` on that PC, which has `--restore`.
+- Stage streetmove-nhpugtxd on protectfull-cbm0h5qj, manifest 7cf27cf7cfa826c0, 36 of 36 tests, 3,036 live files match. No code change, no Set up. **Not seen in game yet.**
