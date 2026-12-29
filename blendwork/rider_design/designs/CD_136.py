@@ -13,7 +13,7 @@ def build(g):
     for i_ in(1,5,36):v=np.flatnonzero(pc==i_);q['P'][v]=close(P[v]);q['done'][v]=True
     q['same']=np.flatnonzero(pc==1)
     v=np.flatnonzero(np.isin(pc,[5,36]));q['P'][v,2]+=.034*np.clip((P[v,1]-.955)/.02,0,1)*np.clip((-P[v,2]-.05)/.05,0,1)   # belt and waistband stay under the fur
-    v=np.flatnonzero((pc==1)&(P[:,2]<-.02));y=q['P'][v,1];q['P'][v,1]=np.where(y<1.005,1.005-(1.005-y)*.45,y)   # no lock of fur hangs down behind the hip
+    v=np.flatnonzero((pc==1)&(P[:,2]<-.02));y=q['P'][v,1];q['P'][v,1]=np.where(y<1.005,1.005-(1.005-y)*.95,y)   # no lock of fur hangs down behind the hip
     orn=[i for i in range(1,pc.max()+1) if P[pc==i][:,2].mean()<-.14 and P[pc==i][:,1].max()<1.0 and P[pc==i][:,1].min()>.68];e.cover(D,np.flatnonzero(np.isin(pc,orn)));v=np.flatnonzero(np.isin(pc,[1,36]));s_=.45*np.clip((P[v,1]-1.03)/.10,0,1);g.hang(D,v,{'Jnt_C_Hip':1-s_,'Jnt_C_Spine1':s_})
     # leather strips, knot, gold ring and tassel in front: the same pieces, shorter, one with the hip
     v=np.flatnonzero(np.isin(pc,[103,125,126,127,128]));d=np.clip(1.0-P[v,1],0,None);q['P'][v,1]=np.where(P[v,1]<1.0,1.0-d*.50,P[v,1]);q['P'][v,0]=P[v,0]*(1-.42*np.clip((.985-P[v,1])/.08,0,1));q['P'][v,2]=P[v,2]+d*.24-.013*np.clip((P[v,1]-.970)/.02,0,1);g.hang(D,v,{'Jnt_C_Hip':1.})

@@ -846,7 +846,7 @@ class A:
         g.tuck(q,tuck-(0 if g.sex=='M' else .03),gap);s.p=q;q.hem=hem;s.L=q.L[0];return q
     def legs(s,ids,sh=None,style='tight'):
         """the outfit has trousers or stockings of its own under the skirt: these stay, and the panels lie on them"""
-        sh=sh or s.D;q=s.e.sh[sh];f=s.e.faces(sh,0);s.p=None;f=f[np.isin(s.pc(sh)[f[:,0]],ids)];u,k=np.unique(f,return_inverse=True);s.L=dict(P=q['P'][u],F=k.reshape(-1,3));s.style=style;s.g._grid(s.L)
+        sh=sh or s.D;s.g.stiff=getattr(s.g,'stiff',set())|{(sh,int(j)) for j in np.ravel(ids)};q=s.e.sh[sh];f=s.e.faces(sh,0);s.p=None;f=f[np.isin(s.pc(sh)[f[:,0]],ids)];u,k=np.unique(f,return_inverse=True);s.L=dict(P=q['P'][u],F=k.reshape(-1,3));s.style=style;s.g._grid(s.L)
     # panels
     @staticmethod
     def outline(kind,w,y0,y1,w1=None):

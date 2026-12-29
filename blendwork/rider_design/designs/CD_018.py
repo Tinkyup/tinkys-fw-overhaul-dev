@@ -7,7 +7,8 @@ def build(g):
     g.inside(a.tube('under',slate,.53,.40,[a.field([(-125,.535),(305,.535),(305,.487),(-125,.487)],hide,up=2.),a.ring(.531,2.4,hide.dyed(k=1.6)),a.ring(.491,2.4,hide.dyed(k=1.6)),a.studs([(x,.511) for x in range(-75,270,30)],4.,gold)],out=.004),D,[7,8],gap=.003,wide=2,deep=.02);
     b=a.shoes('soft',hide.dyed(k=1.15),top=.165);g.inside(b,D,[7,8,33,34],gap=.002);g.bare(.11,.50)
     # red cloth and leather before, short, whole: they stood out over the lap like boards
-    a.mine(slate,H=.80,front=.02,back=.10,top=1.08,flare=.08)   # the red cloth, the leather and the silver before it as one, in the outfit's own shape
+    # no slate skirt under the leather: its hem ran as a dark band across the thighs
+    #   # the red cloth, the leather and the silver before it as one, in the outfit's own shape
     a.drop([89,90,36,41,43]);a.asis([37,38,39,40,79,80,81,82,83,84],out=.012,parts=[p],gap=.004);a.asis([18,21,28,29,30],out=.004,parts=[p],gap=.004)   # two pins had lost their straps; the leather and its strips behind keep the game's shape
     q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(),[21,28,29,30]));q['P'][v,2]-=.004;v=np.flatnonzero(np.isin(a.pc(),[18,21,36,41,43])&(q['P'][:,2]<-.05));y=q['P'][v,1];q['P'][v,1]=np.where(y<1.02,1.02-(1.02-y)*.48,y)   # the strips behind end above the saddle: they came out through its back
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([9,14,20],y0=1.0,k=0.63,tilt=0.34,out=0.018,narrow=.1),)]   # front panels whole over the lap

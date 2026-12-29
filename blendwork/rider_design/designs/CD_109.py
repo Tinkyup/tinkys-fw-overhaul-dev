@@ -11,3 +11,4 @@ def build(g):
     X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1
     W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
     g.last=[*getattr(g,'last',[]),lambda:a.lap([18,20,22],y0=.96,k=.44,tilt=.50,out=.030,narrow=.05)]   # the front panel whole over the lap
+    g.nounder=True   # it cut the two skirts to shreds where they cross behind
