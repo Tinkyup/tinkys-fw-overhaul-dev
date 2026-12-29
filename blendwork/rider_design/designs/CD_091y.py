@@ -1,6 +1,7 @@
 """CD_091y: her own gown, the green panels with their woven border over the pale pleats, only shorter, the teal strip with its chain before; olive riding shorts"""
 from atelier import *
 def build(g):
+    g.bend=True   # the front panel leaves the belt in one line, then bends over the lap
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc()
     ol=g.fabric(630,500,800,740,size=100);cr=g.fabric(560,1035,800,1075,size=40)
     a.shorts(ol,decos=[a.ring(.786,4,cr),a.seam(90),a.seam(270)])

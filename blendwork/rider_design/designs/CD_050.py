@@ -1,6 +1,7 @@
 """CD_050: her own blue gown with its pleats, coral band and the white frills before, only shorter, joined at the coral belt as on foot; corset and golden cage as they were; blue riding shorts with a gold edge"""
 from atelier import *
 def build(g):
+    g.bend=True   # the front panel leaves the belt in one line, then bends over the lap
     a=A(g);D=g.shape;q=g.e.sh[D];P=q['P0'];pc=a.pc();bl=g.fabric(1000,1660,1200,1900,size=110);gold=g.fabric(1810,1100,1970,1160,size=40)
     a.shorts(bl,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     v=np.flatnonzero(pc==19);q['P'][v,1]=np.interp(P[v,1],[P[v,1].min(),.96],[.87,.975]);q['P'][v,2]=P[v,2]*.86;q['done'][v]=True   # the golden point behind ends above the saddle

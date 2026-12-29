@@ -1062,10 +1062,16 @@ class A:
             for p in s.g.parts:
                 if p.name=='trousers':s.under_plate(p,parts[0],gap=.004)   # shorts below a skirt that a plate presses in   # from the innermost to the outermost: they stay apart
         s.g._bg=None
+    def _bend(s,d,k,out,at,D):
+        """length and way out at the old depth d (m below the belt): the first hand's breadth leaves the belt at its full length and in the line of the cloth above it, and only then turns out over the lap; bent at once it began with a ledge, like a second piece put on under the belt (critics, 2026-12-29)"""
+        e=min(.16,.45*D);u=np.clip(d/e,0,1);h=e*(u**3-u**4/2)+np.clip(d-e,0,None);k2=(k*D-e/2)/max(D-e/2,1e-6)   # h: the part of d that is shortened
+        k2=max(k2,.08);a=max(at,.15 if D>.3 else .09);t=np.clip(d/a,0,1);return d-(1-k2)*h,h,out*t*t*(3-2*t)
     def lap(s,ids,sh=None,y0=1.0,k=.50,tilt=.30,out=.018,narrow=.25,at=.06,back=False,bone=None,mask=None,on=()):
         """on: groups of pieces (studs, clasps, pendants) that ride on the panel, each moved as a whole, 3 mm before it. mask: only these points (part of a piece). a hanging front panel, sash end or row of tabs lies over the lap whole and as one piece with the hip: below y0 its length is k of what it was, it leans forward by tilt of the old length (0: hangs straight), out metres before the cloth from at metres down, a little narrower at the end. Laid on the skirt place by place such narrow pieces crumpled (Baozi's apron, 2026-12-29). For g.last"""
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(True if mask is None else mask));X=q['P0'][v].astype(float);d=(y0-X[:,1]).clip(0);sg=-1. if back else 1.;t=np.clip(d/at,0,1);t=t*t*(3-2*t);cx=np.median(X[:,0]) if narrow and len(v) else 0.
-        X[:,1]+=(1-k)*d;X[:,2]+=sg*(tilt*k*d+out*t);X[:,0]=cx+(X[:,0]-cx)*(1-narrow*np.clip(d/.45,0,1));q['P'][v]=X
+        if back or not len(v) or not getattr(s.g,'bend',False):X[:,1]+=(1-k)*d;X[:,2]+=sg*(tilt*k*d+out*t)
+        else:l,h,o_=s._bend(d,k,out,at,float(d.max()));X[:,1]+=d-l;X[:,2]+=tilt*k*h*d.max()/max(float(h.max()),1e-6)+o_
+        X[:,0]=cx+(X[:,0]-cx)*(1-narrow*np.clip(d/.45,0,1));q['P'][v]=X
         pv=s.pc(sh)[v]
         for j in np.unique(pv) if len(np.unique(pv))>1 else ():   # studs and clasps keep their form
             z=np.flatnonzero(pv==j);Y=q['P0'][v[z]]
@@ -1097,7 +1103,7 @@ class A:
                 O=np.asarray(L['O'],float);P=np.asarray(L['P'],float);w=np.clip((hi-np.abs(np.degrees(np.arctan2(O[:,0],sg*O[:,2]))))/(hi-lo),0,1);w=w*w*(3-2*w)*(O[:,1]<y0)
                 # where the cloth is turned up at the hem, the hem runs evenly from its full length before to that line at the sides
                 e=L['lw']-(L['lw']-O[:,1].min())*w;Y=np.maximum(O[:,1],e);F=np.asarray(L['F']);L['F']=F[~(O[F][:,:,1]<e[F]-1e-4).all(1)]
-                d=(y0-Y).clip(0);t=np.clip(d/at,0,1);t=t*t*(3-2*t);X=O.copy();X[:,1]=Y+(1-k)*d;X[:,2]+=sg*(tilt*k*d+(out+step*j)*t);X[:,0]*=1-narrow*np.clip(d/.45,0,1)
+                d=(y0-Y).clip(0);t=np.clip(d/at,0,1);t=t*t*(3-2*t);X=O.copy();D_=max(float((d*(w>.5)).max()),.05);l,h,o_=(d*k,d,(out+step*j)*t) if back or not getattr(s.g,'bend',False) else s._bend(d,k,out+step*j,at,D_);X[:,1]=Y+d-l;X[:,2]+=sg*(tilt*k*(d if h is d else h*D_/max(float(s._bend(np.array([D_]),k,0,at,D_)[1][0]),1e-6))+o_);X[:,0]*=1-narrow*np.clip(d/.45,0,1)
                 X[:,2]-=sg*.0035*t*L['inner'];Q=P*(1-w[:,None])+X*w[:,None]   # the inside of the cloth 3 mm behind its outside: in one another they showed as specks
                 W={b:np.broadcast_to(np.asarray(x,float),(len(P),))*(1-w*t) for b,x in L['W'].items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+w*t;L['N']=turned(O,Q,L['N0'],L['F']);L['P']=Q;L['W']=W
             j+=1

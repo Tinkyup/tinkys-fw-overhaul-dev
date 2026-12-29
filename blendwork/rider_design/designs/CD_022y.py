@@ -1,6 +1,7 @@
 """CD_022y: her own rose skirt, only shorter, open before the centre strip as it was; the dark back panel with the gold cords, belt, hip plates and the strip with the bone scales lie over it; her own stockings below"""
 from atelier import *
 def build(g):
+    g.bend=True   # the front panel leaves the belt in one line, then bends over the lap
     a=A(g);D=g.shape;K=g.e.named('Keep')[0];rose=g.fabric(560,880,900,1060,size=110).dyed((226,92,108))
     a.legs([2]);a.drop([46,47]);0
     a.mine(rose,([0],dict(y0=.97,low=.60,fold=True,relief=.6)),([20],dict(y0=.97,out=.014,low=.60,fold=True)),H=.63,front=.06,back=.20,flare=.20)

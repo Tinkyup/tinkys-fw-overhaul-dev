@@ -1,6 +1,7 @@
 """CD_145: her own teal gown with its border of feathers and the violet panel before, only shorter, the waist as on foot; belts and pouches lie on it; teal riding shorts with a violet edge"""
 from atelier import *
 def build(g):
+    g.bend=True   # the front panel leaves the belt in one line, then bends over the lap
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();g.slimwaist=.8
     te=g.fabric(300,1620,900,1860,size=110);vi=g.fabric(940,30,1340,120,size=70);fe=g.cut(20,1868,1120,2034);H=.725
     a.shorts(te,hem=.69,decos=[a.ring(.702,4,vi),a.seam(90),a.seam(270)])
