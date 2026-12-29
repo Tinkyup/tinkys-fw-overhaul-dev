@@ -14,10 +14,15 @@ nonparticipant model and its attachments. It set the native hide flag
 itself. That explains why the tile markers survived while models vanished.
 Restoration relied on a camera exit that the short path can bypass.
 
-In shield_scene_code.py, HIDEW now requires the native hide bit on the
-board at +0x4B8, camera mode 3 and scene flags matching the full exit
-(mask 0x21C0, value 0x40). The engine owns the bit. The opener calls
-0x110CF60 at 0x110D9D8 and sets mode 3 at 0x110D9F4. The exit checks
+From 2.0.3 to 2026-12-28 the hiding also waited for the native hide bit on
+the board at +0x4B8. That was wrong and Full showed every unit. Only the
+callable at 0x110D9C0 calls 0x110CF60(1), and the zoom-in queues it only
+for a scene with flag 0x80. A Protect scene has 0x40 without 0x80, so the
+bit is never set. Since 2026-12-29 the hiding needs camera mode 3, flag 0x40
+and none of 0x8000 (Simple), 0x2000 or 0x80. The patch neither reads nor
+sets the bit. It marks each node it switches off, and shows exactly those
+again at the exit (HZ) or, failing that, when the next scene starts (HK).
+The exit checks
 are at 0x10F53EC through 0x10F5490. Guard placement still runs independently.
 
 A scan of aligned main IPS instructions found two direct byte stores
@@ -53,7 +58,8 @@ The final column gives a live test with Simple Animations on.
 
 Run `python3 p1rec/test_simple_animations.py` with Unicorn 2. The test
 executes the main IPS in a synthetic scene. It checks both guard slots
-across seven states, including partial camera transitions. It checks
+across nine states. It also runs the game's own zoom-in code for a flag
+0x40 scene and confirms mode 3 without the native hide bit. It checks
 model and child visibility, bit 27, placement, the full exit's call to
 native restoration and mode reset. Native motion and restore functions
 are stubbed. The original patch hid the bystander in map mode.

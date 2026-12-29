@@ -17042,3 +17042,13 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Fix: a transformed Mars, Lyrah, Eishet, Seteth or Nomved plays DieStart and the lying pose instead. The retreat stays. Eishet uses the Balor dragon's fall, because her own drops far below the floor. Nomved's defeat quote is off in dragon form only; the other four are unchanged. On the map without battle scenes there is still no fall.
 - Critics checked pictures of the five falls: small parts of Lyrah, Seteth and Eishet dip into the floor when lying, as in the game's own falls; left as is.
 - Stage dragonfall-hbl6160h on nombreath-5wdevtha, manifest f5ff21a9ce00850f, 3,036 files match; IPS 68db2fc105872dab, executable 471296b25a47; 35 of 35 tests, check_recruits and audit_live passed. Set up was cut off once by a normal Windows restart and then run again. The scripts of the fall are only on the owner's PC. **Not seen in game yet.**
+
+## Protect: Full animations hide the other units again (2026-12-29)
+
+- Owner: "for the protect option, it is still showing all units in the combat preview, when i explicitly ask to only show protector, protected and the attacking enemy"; then "In simple it should NOT hide, only in Full animations it should HIDE".
+- Cause (main.mem): since 4ee85fcc (2.0.3) the hiding waited for the native hide bit ([board+0x4B8] & 4). Only 0x110D9C0 calls 0x110CF60(1), and CmdBtlZoomIn (0x110D2A0) queues it only for scene flag 0x80. A Protect scene has flag 0x40 without 0x80, so the bit is never set and nobody was hidden. The old test set the bit by hand, a state the game never has. The matching 1.2 code was read and is the same.
+- `p1rec/shield_scene_code.py` (records in `bak_shieldscene/written.json`; previous version and IPS 53a1423b in git, commit a82fdd97), then `skill_limit_code.py` and `--check`. New 131072 IPS e2187bc7.
+  - Hiding needs camera mode 3, flag 0x40 and none of 0x8000 (Simple), 0x2000 or 0x80. It is checked on every update of the protector from the first one in mode 3, not only after the placement.
+  - Each node switched off is marked at +0x126. Restore shows exactly the marked nodes at the scene's end (HZ) and, if a scene ended another way, when the next one starts (HK). The native bit is neither read nor written. 0x22B3DE4 = 1 while nodes are hidden.
+  - HIDEW is now one branch into the dense window. The placement is unchanged.
+- `p1rec/test_simple_animations.py`: both guard slots, nine camera states. Full hides only the bystanders and restores them; Simple never hides. It also runs the native zoom-in of a flag 0x40 scene: mode 3, bit clear. The previous IPS fails the new test. **Not seen in game yet.**

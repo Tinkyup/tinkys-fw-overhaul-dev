@@ -139,54 +139,60 @@ BACK = 4.5
 RTE = ['fmul s25,s16,s23', 'fmsub s25,s17,s22,s25', 'fmov s26,#%s' % SIDE, 'fcmp s25,#0.0', 'b.le {RT1}', 'fneg s26,s26', ('L', 'RT1'),
        'fmul s27,s16,s22', 'fmadd s27,s17,s23,s27', 'fmul s27,s27,s26', 'fmov s28,#%s' % ARC, 'fcmp s27,#0.0', 'b.le {RT2}', 'fneg s28,s28', ('L', 'RT2'),
        'adrp x9,%#x' % (ARCG & ~0xfff), 'str s28,[x9,#%#x]' % (ARCG & 0xfff)]   # s16/s17 = d (ally - guard), s22/s23 = u; out: s26 = S, ARCG
-# Only the full command camera owns map-wide visibility. Simple combat can
-# run MPL without the paired zoom-out. Require native hide (110CF60), mode 3
-# (110D9F4) and a scene eligible for the HZ exit (10F53EC..10F5490).
-# Never manufacture the native hide bit. Keep movement and block placement
-# independent of whether this display pass runs.
-chk(0x110cf84, 'ldrb w8, [x19, #0x4b8]')
-chk(0x110d9d8, 'bl #0x110cf60')
+# 2026-12-29 (owner: "in simple it should NOT hide, only in Full animations it should HIDE"). From 2.0.3 on the hiding waited for the
+#  native hide bit ([board+0x4B8] & 4). Only 0x110D9C0 calls 0x110CF60(1), and CmdBtlZoomIn (0x110D2A0) queues 0x110D9C0 only for a
+#  scene with flag 0x80 (0x110D2E0 / 0x110D338 -> 0x110D3D4). A Protect scene has flag 0x40 without 0x80: its zoom-in sets mode 3
+#  (0x110DCD8, 0x110DEB8, 0x110E16C, 0x110E47C) and leaves every unit shown, so the bit was never there and nobody was hidden.
+# Full = mode 3, flag 0x40 (the exit 0x10F5464 then reaches HZ), no 0x8000 (Simple: no zoom-in, exit before HZ), no 0x2000, no 0x80.
+# HIDEW keeps its own record: a shown scene node it switches off (+0x120) gets HMAG at +0x126. Restore switches on marked nodes only
+#  (0x110CF60(0) would also show child nodes that 0x822FE4 keeps off). It runs at HZ and, if a scene ended another way, at the next HK.
+#  The native hide bit is neither read nor written. HIDF = 1 while nodes are hidden.
+HIDF = 0x22b3de4   # PIN + 0x24
+HMAG = 0x4857
+chk(0x110d2e0, 'tbnz w8, #7, #0x110d3d4'); chk(0x110d338, 'tbnz w8, #7, #0x110d3d4'); chk(0x110d9d8, 'bl #0x110cf60')
+chk(0x110e47c, 'str w9, [x8]'); chk(0x10f53c8, 'tbnz w9, #7, #0x10f5404')
 chk(0x10f5464, 'mov w9, #0x2040')
+chk(0x822fe0, 'strb w9, [x8, #0x120]'); chk(0x823004, 'strb wzr, [x10, #0x120]'); chk(0x821f18, 'str w8, [x0, #0x124]')
 # The map writer at 821068 honors bit 27 independently of visibility.
 # Protect the participants even if zoom-in hasn't hidden the map yet.
 chk(0x821068, 'and w8, w8, #0x8000000')
 def camera_hide(late=False):
-    skip = 'FacingDone' if late else 'Actors'
-    done = 'FacingDone' if late else 'MapOnly'
+    skip = 'FacingHold' if late else 'MapOnly'
     target = '@%#x' % labels6['HIDEW'] if late else '{HIDEW}'
-    return ([] if late else ['mov w15,wzr']) + [
-        'adrp x9,0x2243000','ldr x9,[x9,#0x630]','cbz x9,{%s}' % skip,
-        'ldrb w9,[x9,#0x4b8]','tst w9,#4','b.eq {%s}' % skip,
-        'adrp x9,0x2219000','ldr w9,[x9,#0x380]','cmp w9,#3',
-    ] + (['b.ne {FacingDone}','mov w15,#1','mov x16,x19'] if late else ['cset w15,eq',('L','Actors')]) + [
-        'adrp x9,0x216b000','ldr x9,[x9,#0x488]','ldr x9,[x9]','cbz x9,{%s}' % done,
-        'ldr x10,[x9,#8]','cbz x10,{%s}' % done,'bl '+target,
-    ] + ([] if late else [('L','MapOnly')])
+    return ['adrp x9,0x2219000','ldr w9,[x9,#0x380]','cmp w9,#3'] + (
+        ['b.ne {FacingHold}','mov w15,#1','mov x16,x19'] if late else ['cset w15,eq']) + [
+        'adrp x9,0x216b000','ldr x9,[x9,#0x488]','ldr x9,[x9]','cbz x9,{%s}' % skip,
+        'ldr x10,[x9,#8]','cbz x10,{%s}' % skip,'bl '+target,
+    ] + [('L',skip)]
 CAMERA_HIDE = camera_hide()
-HIDEW = [('L','HIDEW'), 'ldr w10,[x10,#0x70]',
-         'mov w11,#0x21c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
+# HIDEW is one word in GA6, patched below into a branch to HideNodes in the dense window. w15 = 1: hide too, 0: only bit 27.
+HIDEW = [('L','HIDEW'), 'nop']
+HIDEN = [('L','HideNodes'), 'ldr w10,[x10,#0x70]',
+         'mov w11,#0xa0c0', 'and w10,w10,w11', 'cmp w10,#0x40', 'b.ne {HWr}']
 # Main slots 0/1 and the actual protector in x16. The other support
 # slot may be occupied by an unrelated map unit.
-HIDEW += ['ldr x3,[x16,#0x58]','cbz x3,{HWr}','ldr x3,[x3,#8]','cbz x3,{HWr}']
-for _k in range(2):
-    HIDEW += ['ldr x%d,[x9,#%#x]' % (_k + 1, 0x28 + 0x18 * _k), 'cbz x%d,{HN%d}' % (_k + 1, _k), 'ldr x%d,[x%d,#0x58]' % (_k + 1, _k + 1), 'cbz x%d,{HN%d}' % (_k + 1, _k),
-              'ldr x%d,[x%d,#8]' % (_k + 1, _k + 1), ('L', 'HN%d' % _k)]
-HIDEW += ['ldr w10,[x16,#0x60]','cmp w10,#2','csel x10,x1,x2,eq',
+HIDEN += ['ldr x3,[x16,#0x58]','cbz x3,{HWr}','ldr x3,[x3,#8]','cbz x3,{HWr}']
+for _k in range(2):   # a main character without a model yet: hide nobody, the next update tries again
+    HIDEN += ['ldr x%d,[x9,#%#x]' % (_k + 1, 0x28 + 0x18 * _k), 'cbz x%d,{HWr}' % (_k + 1), 'ldr x%d,[x%d,#0x58]' % (_k + 1, _k + 1), 'cbz x%d,{HWr}' % (_k + 1),
+              'ldr x%d,[x%d,#8]' % (_k + 1, _k + 1), 'cbz x%d,{HWr}' % (_k + 1)]
+HIDEN += ['ldr w10,[x16,#0x60]','cmp w10,#2','csel x10,x1,x2,eq',
           'adrp x11,0x22b3000','str x3,[x11,#0xde8]','str x10,[x11,#0xdf0]',
+          'cbz w15,{HWs}','str w15,[x11,#%#x]' % (HIDF & 0xfff),('L','HWs'),'movz w13,#%#x' % HMAG,
           'adrp x9,0x220a000', 'ldr x9,[x9,#0x350]', 'cbz x9,{HWr}', 'ldr x9,[x9,#0x38]', 'cbz x9,{HWr}',
           'movz x10,#0x7be0', 'movk x10,#8,lsl #16', 'add x9,x9,x10', 'mov w10,#4',
           ('L', 'HWA'), 'ldr x11,[x9]', 'add x9,x9,#0x18',
           ('L', 'HWU'), 'cbz x11,{HWN}',
           'ldr x12,[x11,#0xe8]', 'cbz x12,{HWX}', 'cmp x12,x1', 'b.eq {Actor}', 'cmp x12,x2', 'b.eq {Actor}',
           'cmp x12,x3', 'b.eq {Actor}', 'cbz w15,{HWX}',
-          'strb wzr,[x12,#0x120]', 'ldp x5,x6,[x11,#0xf0]',
-          ('L', 'HWS'), 'cmp x5,x6', 'b.hs {Actor}', 'ldr x7,[x5],#8', 'strb wzr,[x7,#0x120]', 'b {HWS}',
+          'ldp x5,x6,[x11,#0xf0]',
+          ('L', 'HWS'), 'ldrb w14,[x12,#0x120]', 'cbz w14,{HWK}', 'strb wzr,[x12,#0x120]', 'strh w13,[x12,#0x126]',
+          ('L', 'HWK'), 'cmp x5,x6', 'b.hs {Actor}', 'ldr x12,[x5],#8', 'b {HWS}',
           ('L','Actor'),'ldr x12,[x11,#8]', 'cbz x12,{HWX}', 'ldr w14,[x12,#0x1a0]', SETF, 'str w14,[x12,#0x1a0]',
           ('L', 'HWX'), 'ldr x11,[x11,#0x1b0]', 'b {HWU}',
           ('L', 'HWN'), 'subs w10,w10,#1', 'b.ne {HWA}',
           ('L', 'HWr'), 'ret']
 LOGON = '--log' in sys.argv   # 2026-12-12 TEMPORARY measuring build (never ship): FWK / FWP / FWA / FWC lines, LOG as in duel_code.py
-CNT3 = 0x22b3de4   # --log guard-line counter (PIN + 0x24, free; log builds only)
+CNT3 = 0x22b3f74   # --log guard-line counter (CNT + 4; log builds only)
 CNT = 0x22b3f70   # --log frame counter for FWA (2026-12-13: moved, ARCG + 0x18 is the ally's slide offset now; log builds only)
 def LG0(tag, pre): return []   # 2026-12-14 night: log line switched off (C window full in the log build)
 def LG(tag, pre): return (pre + ['mov w9,#%#x' % ord(tag), 'bl {LOG}']) if LOGON else []   # hooks sit in functions that saved x30; LOG keeps x0-x8, x14-x17, flags
@@ -213,7 +219,7 @@ chk(0x1086ae8, 'add x0, x0, #0x118'); chk(0x1086aec, 'bl #0x10858a0'); chk(0x108
 # before the guard's mover initializes. Only PLG=1 releases them normally.
 assert HGC >> 12 == PLG >> 12 == PIN >> 12
 DIST = PIN + 0x20
-assert DIST + 4 == CNT3
+assert DIST + 4 == HIDF
 HG = [('L', 'HG')] + MK('HGo') + ['adrp x9,%#x' % (PLG & ~0xfff), 'ldr w10,[x9,#%#x]' % (PLG & 0xfff), 'cmp w10,#1', 'b.eq {HGo}',
       'ldr w10,[x19,#0x60]', 'cmp w10,#1', 'b.hi {HGo}', 'adrp x9,%#x' % (HGC & ~0xfff), 'ldr w10,[x9,#%#x]' % (HGC & 0xfff), 'add w10,w10,#1',
       'str w10,[x9,#%#x]' % (HGC & 0xfff), 'cmp w10,#%d' % HGMAX, 'b.hi {HGo}', 'b @0x1086af8',
@@ -670,18 +676,18 @@ FACING = [('L','HoldFacing'),'ldr w9,[x19,#0x60]','sub w10,w9,#2',
          'cmn x11,#1','b.eq {FacingDone}','mov x16,x19','bl @%#x' % labels3['FFOES'],
          ('L','FacingDone'),'add x0,x19,#0x1f0','b @0x1086b54']
 # Placement can precede the native zoom and map nodes can be shown
-# again. Recheck from the active protector after the mover each frame.
-# Fast exit in map mode. Never set the engine hide bit ourselves.
-n = FACING.index(('L','FacingDone'))
-FACING[n:n] = camera_hide(late=True)
+# again. Recheck from the active protector after the mover each frame,
+# from the first frame in mode 3 on (before PLG and the step are done).
+n = FACING.index('cmp w10,#1', FACING.index(MK('FacingDone')[-1])) - 2
+FACING[n:n] = camera_hide(late=True) + ['ldr w9,[x19,#0x60]']
 assert cover(0x1086b50) is None
 face_labels, face_code = GA5.assemble(FACING)
 assert face_code.keys().isdisjoint(code5)
 code5.update(face_code)
 # Store node identities only, never load through a cached pointer. HK
 # cancels any unfinished blend. HZ arms the two counters in map mode.
-# 22b3de8..dff is between CNT3 and Repair's 22b3e00.
-assert CNT3+4 == 0x22b3de8
+# 22b3de8..dff is between HIDF and Repair's 22b3e00.
+assert HIDF+4 == 0x22b3de8
 chk(0x821158,'ldr q1, [x20, #0x130]')
 chk(0x82117c,'str s4, [x20, #0x130]')
 chk(0x821194,'mov v1.s[2], v6.s[0]')
@@ -691,7 +697,7 @@ RETURN = [('L','ReturnStart'),'mov x29,sp','adrp x9,0x2219000','ldr w9,[x9,#0x38
           'tst w9,#4','b.ne {ReturnSkip}','adrp x9,0x22b3000',
           'ldr x10,[x9,#0xde8]','cbz x10,{ReturnSkip}',
           'mov w10,#12','orr x10,x10,x10,lsl #32','str x10,[x9,#0xdf8]',
-          ('L','ReturnSkip'),'ret',
+          ('L','ReturnSkip'),'b {Restore}',   # HZ: show the bystanders again, then back to HZ
           # Native v7 holds the map target. Ease out from the rendered
           # position. The final update always writes the exact map target.
           ('L','ReturnFrame'),'ldr q1,[x20,#0x130]','adrp x9,0x22b3000',
@@ -706,9 +712,20 @@ RETURN = [('L','ReturnStart'),'mov x29,sp','adrp x9,0x2219000','ldr w9,[x9,#0x38
           'fmov s4,s7','mov s5,v7.s[1]','mov s6,v7.s[2]',
           ('L','ReturnNative'),'b @0x82115c',
           ('L','ReturnReset'),'adrp x16,0x22b3000','str xzr,[x16,#0xdf8]',
-          'str xzr,[x16,#0xde8]',('L','ReturnResume'),'nop']
+          'str xzr,[x16,#0xde8]','bl {Restore}',('L','ReturnResume'),'nop']
+# Restore: x9-x17 only (0x1109898 needs w8). It walks the live army lists, so no node pointer is kept across frames.
+RESTORE = [('L','Restore'),'adrp x9,%#x' % (HIDF & ~0xfff),'ldr w10,[x9,#%#x]' % (HIDF & 0xfff),'cbz w10,{RSr}','str wzr,[x9,#%#x]' % (HIDF & 0xfff),
+           'adrp x9,0x220a000','ldr x9,[x9,#0x350]','cbz x9,{RSr}','ldr x9,[x9,#0x38]','cbz x9,{RSr}',
+           'movz x10,#0x7be0','movk x10,#8,lsl #16','add x9,x9,x10','mov w10,#4','mov w13,#1','movz w17,#%#x' % HMAG,
+           ('L','RSA'),'ldr x11,[x9]','add x9,x9,#0x18',
+           ('L','RSU'),'cbz x11,{RSN}','ldr x12,[x11,#0xe8]','cbz x12,{RSX}','ldp x14,x15,[x11,#0xf0]',
+           ('L','RSS'),'ldrh w16,[x12,#0x126]','cmp w16,w17','b.ne {RSK}','strh wzr,[x12,#0x126]','strb w13,[x12,#0x120]',
+           ('L','RSK'),'cmp x14,x15','b.hs {RSX}','ldr x12,[x14],#8','b {RSS}',
+           ('L','RSX'),'ldr x11,[x11,#0x1b0]','b {RSU}',
+           ('L','RSN'),'subs w10,w10,#1','b.ne {RSA}',('L','RSr'),'ret']
 from growth_hooks import assemble as dense_assemble
-hold_labels,hold_code = dense_assemble(HOLD+RETURN,gapasm)
+hold_labels,hold_code = dense_assemble(HOLD+RETURN+RESTORE+HIDEN,gapasm)
+code6[labels6['HIDEW']] = b(labels6['HIDEW'],hold_labels['HideNodes'],False)
 
 C = ['bl @%#x' % hold_labels['ReturnStart'] if t=='bl {ReturnStart}' else t for t in C]
 assert cover(0x821158) is None
@@ -750,5 +767,5 @@ RECS.update(new)
 sys.path.insert(0, '/home/claude/p1rec'); from oc_sites_check import site_addrs
 _hit = [hex(s) for s in site_addrs() if any(cover(s + k) is not None for k in range(4))]
 assert not _hit, ('records on ObeliskChamber sites', _hit)
-publish(BP, cur, RECS, WR, new, visibility={'HIDEW': labels6['HIDEW'], 'HZ': labels['HZ']})
+publish(BP, cur, RECS, WR, new, visibility={'HIDEW': labels6['HIDEW'], 'HZ': labels['HZ'], 'HideNodes': hold_labels['HideNodes'], 'Restore': hold_labels['Restore']})
 print({k: hex(labels[k]) for k in ('HK', 'HZ', 'HS', 'HW', 'HP0', 'HD', 'HC', 'HM', 'HQ')}, 'words', len(code))
