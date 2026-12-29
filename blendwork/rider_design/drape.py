@@ -315,6 +315,7 @@ def wear(g):
         def lay(X,env=None,first=False,thin=0.):
             """points X of the outfit -> where they lie now, how much of it counts, joints, share t and direction"""
             ang=np.degrees(np.arctan2(X[:,0],X[:,2]));y=np.minimum(X[:,1],y0)
+            if getattr(g,'warp',None):ang=g.warp(ang,X[:,1])   # f(degrees, height on foot): closes a slit that opens wide towards the long hem, so that the short skirt covers the lap with its border
             if wide:ang=np.where(X[:,2]>0,np.degrees(X[:,0]/wide),((180-np.degrees(X[:,0]/wide))+180)%360-180)   # a narrow strip keeps its width: by direction it would spread with the skirt
             low=_low(low0,ang) if callable(low0) else (env[2](ang) if env and env[2] else hemline(ang,y))-low0[1] if isinstance(low0,tuple) else low0;s=np.maximum(y-low,0) if fold else y-low;h=H(np.abs(ang));z=np.where(s<band,h+s,h+band+(s-band)*(y0-h-band)/np.maximum(y0-low-band,1e-6))
             if sew is not None:b_=np.minimum(y0-h-sew-.028,y0-low-sew-.030);z=np.where(y>=y0-sew,y,np.where(s<b_,h+s,h+b_+(s-b_)*(y0-sew-h-b_)/np.maximum(y0-sew-low-b_,1e-6)));flat=np.where((y<y0-sew)&(s>b_),0.,np.clip(np.minimum(np.abs(y-y0+sew),np.abs(s-b_))/.03,.35,1))

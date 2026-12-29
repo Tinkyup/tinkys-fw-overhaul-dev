@@ -8,4 +8,5 @@ def build(g):
     b,t,c,*_=a.boots(olive,.46,[a.band(.020,.013,.41,.20,olive.dyed(k=1.4),(2.,gold)),a.studs([(0,y) for y in np.arange(.23,.41,.035)],5.,gold)],strap=False,out=.010,cuff=(olive.dyed(k=1.15),.050,[a.ring(.457,4,gold),a.ring(.417,4,gold),a.studs([(x,.437) for x in range(-90,270,30)],3.4,gold)]))
     for q in(b,t):g.inside(q,D,[6,7],gap=.002)
     a.knee('disc',gold,w=.050,y0=.602,lines=[],stamps=[(sun,.552,.101)],dome=.012)
-    a.mine(red,([1],dict(y0=1.01,low=.30,fold=True,relief=.4)),([10,11,12,13,14,44,48,50,53,58],dict(y0=1.01,low='own',out=.016,lining=False)),H=.66,front=.11,back=.27)
+    a.mine(red,([1],dict(y0=1.01,low=.30,fold=True,relief=.4)),([11,14,44,58],dict(y0=1.01,low='own',out=.016,lining=False)),H=.66,front=.11,back=.27)
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([10,12,13,48,50,53],y0=1.03,k=.95,tilt=.28,out=.020,at=.10,narrow=0)]   # the three straps before, whole over the lap

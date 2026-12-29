@@ -3,7 +3,7 @@ from atelier import *
 def build(g):
     a=A(g);D=g.shape;g.nocollar=True   # the hips are bare between the leaves, her skirt sits below them
     white=g.fabric(1380,1560,1460,1660,size=60).dyed((222,226,224));vine=g.fabric(20,960,170,1020,size=40).dyed((50,98,96));leaf=g.fabric(1100,220,1180,260,size=30).dyed((30,72,76));pale=g.fabric(1250,560,1330,620,size=40);gold=g.fabric(520,1395,740,1420,size=20)
-    K=g.e.named('Keep')[0];a.drop([5,7],K);a.drop([48,149,66,108,115,117,93,106,114,113,104,68,116,137,33,34,35,36,39,40,53,54,55,56,57,58,59,60])   # the tendrils that swing free of the hips
+    K=g.e.named('Keep')[0];a.drop([5,7],K);a.drop([65,67,92,99,100,101,102,104,113,48,149,66,108,115,117,93,106,114,113,104,68,116,137,33,34,35,36,39,40,53,54,55,56,57,58,59,60])   # the tendrils that swing free of the hips
     def vines(c):   # the green lines that run slanting down the white skirt
         for x in range(-150,330,60):
             s=np.linspace(0,1,24);l=np.c_[x+34*s+5*np.sin(s*5),1.02-.245*s];m=c.line(l,4.5);c.put(m,vine,up=.8,ao=.3,aomm=3);c.ink(m,.8,(28,60,60))

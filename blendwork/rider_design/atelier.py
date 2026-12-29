@@ -962,10 +962,11 @@ class A:
         s.g._cl=None
         for b,w in s.g.cloth(P[v].astype(float)).items():W[b]=W.get(b,0)+w*t
         s.g._cl=None;s.e.weigh(sh,v,{b:w for b,w in W.items() if np.max(w)>1e-4});q['done'][v]=True;s.g.coats=getattr(s.g,'coats',[])+[(sh,v,y[0]+mid-.10,name,None if strands is None else h<strands)];s.g._bg=None
-    def own(s,ids,guide,y0,H,low=None,band=.05,mid=.07,out=0.,relief=1.,sh=None,wide=None,cut=False,where=None,sew=None,fold=False):
+    def own(s,ids,guide,y0,H,low=None,band=.05,mid=None,out=0.,relief=1.,sh=None,wide=None,cut=False,where=None,sew=None,fold=False):
         """the outfit's own skirt, shortened: from the height y0 (the waist, where nothing changes) its cloth goes over, within mid, to the skirt guide (a skirt() with the hem H) and lies on it as it falls in the saddle (drape.wear);
         low: its lowest point on foot; band: border or fringe that keeps its width; out: how far a layer lies over the one below, relief: how deep its folds stay; wide: for a narrow strip before or behind, the radius (.20) at which it keeps its own width;
         sew: as a tailor would: this much below y0 stays as it is, the lower end too, and what lay between goes into the seam where they meet (pressed together evenly, ruffles and patterns came out crushed). low=('hem', up): its hem as it runs, up and down, comes to lie so much above the hem H; fold: what hangs below low is turned up instead"""
+        mid=mid or (.07 if wide or sew is not None else .20)   # over .07 the cloth stepped out under the belt like a second garment (Mars, Solel, 2026-12-29)
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];arm=s.e.on(sh,'Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Clavicle');v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<np.where(P[:,1]<.72,.95,np.where(P[:,1]<.96,.45,.30))))   # a wide wrap below; higher up out there are the sleeves
         if where is not None:v=v[np.asarray(where)[v]]   # only these points of a piece that also holds the bodice
         if cut:s.e.cover(sh,v[P[v,1]<low]);v=v[P[v,1]>=low]   # strings and trains: what hangs below low is left off
