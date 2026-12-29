@@ -17130,3 +17130,4 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - Khamsin, Pivot Strike and Dark Ray stay as they are.
 - Added to `p1rec/balance_pass.py` (ARTS2), same backup and order; 20 rows of Skill.bin, no text (the help texts don't name these values). `native12/stage_balance.py <stage> 1` stages it. 149 of the 154 lines are now changed; Scholar's Rebuke and + are still left out.
 - Checked: only those 20 rows differ, a second run changes nothing, format_check, skill_loop_check and combat_check pass. **Not tested in game yet.** No code change, no Set up.
+- Installed from the owner's PC on 2026-12-29: stage balance-mt1uu9zx on balance-darfaazw, manifest adb5487cd583d878, only Skill.bin changed, 3,036 live files match, 39 of 39 native 1.2 checks, check_recruits and audit_live passed, executable unchanged. Backup: `deliver195/native12/balance-mt1uu9zx/before-update-f19_pxfp`. **Not tested in game yet.**
