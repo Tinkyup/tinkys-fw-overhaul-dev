@@ -17074,4 +17074,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Fix: the word at 0x123D7CC jumps to 50 new words between 0x18FFC4C and 0x191B554; no earlier patch word changed. In the army he counts like everyone else; otherwise he is listed only once the festival has opened and while his recruit switch is not off.
 - The game's code run on the seven Part 3 saves that have him: hidden in all without the fix, listed in all with it, nobody else changes. Saves untouched.
 - Scripts on that PC only: `native12/nomved_list.py`, `stage_nomved_list.py`, `test_nomved_list.py`, two lines in `relocate.py`. Stage nomvedlist-4faawacu on streetmove-nhpugtxd, manifest 7d404c5bb9c9917b, IPS d20f6c771f0ddbc5, executable 0eb3380c130e. 37 of 37 tests, 3,036 live files match, Set up passed with none of 36,394 records left out, check_recruits and audit_live passed. **Not seen in game yet.**
-- Open: Gladius has no place in the city in that autosave although 2 of 91 spots were free.
+- Gladius had no place in the city in that autosave although 2 of 91 spots were free: see the next entry.
+
+## Gladius's street lines for Part 3 chapters 4 to 6 are unlocked (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Cause, as reported by the session on the owner's PC: the placement only takes people who have a street line for the chapter. The base game locks Gladius's lines for Part 3 chapters 4, 5 and 6 until game version 4 (1.2 is version 3); chapters 2 and 3 have the mod's own open lines. Of the 91 people in the 22:29 autosave only he has locked lines.
+- Fix: the lock is off for his 14 lines in USen, EUen and CNzh (nine talk files); the wording is the game's. The game's placement check refuses him in chapters 4 to 6 without the fix and accepts him in 2 to 6 with it. That check was run on the message files, with his whereabouts supplied by hand.
+- Stage gladiuslines-8fkknkcr on nomvedlist-4faawacu, manifest 67ded6fad24cb165, 38 of 38 tests, 3,036 live files match, check_recruits and audit_live passed. No code change, no Set up. The script is only on that PC. **Not seen in game yet.**
