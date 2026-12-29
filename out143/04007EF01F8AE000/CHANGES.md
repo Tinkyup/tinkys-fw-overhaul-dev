@@ -17042,3 +17042,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Fix: a transformed Mars, Lyrah, Eishet, Seteth or Nomved plays DieStart and the lying pose instead. The retreat stays. Eishet uses the Balor dragon's fall, because her own drops far below the floor. Nomved's defeat quote is off in dragon form only; the other four are unchanged. On the map without battle scenes there is still no fall.
 - Critics checked pictures of the five falls: small parts of Lyrah, Seteth and Eishet dip into the floor when lying, as in the game's own falls; left as is.
 - Stage dragonfall-hbl6160h on nombreath-5wdevtha, manifest f5ff21a9ce00850f, 3,036 files match; IPS 68db2fc105872dab, executable 471296b25a47; 35 of 35 tests, check_recruits and audit_live passed. Set up was cut off once by a normal Windows restart and then run again. The scripts of the fall are only on the owner's PC. **Not seen in game yet.**
+
+## Ten more street spots in Dagsion for Part 3 (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Owner: "New street spots need to clear any objects on the map of dagsion at any time". ロケータ_A1_V自由行動_3部 has 91 spots instead of 81.
+- As reported by the session on the owner's PC: the town was rebuilt from the game's map files with every story state present at once. Final spots, rounded (x, height, z): (75.3, 11, 282.6), (-83.1, 54, -3.8), (-60.7, 54, -17.2), (-99.1, 56, -46.9), (9.1, 44, 49.6), (41.3, 44, 79.0), (-223.6, 7, 168.1), (-256.3, 11, 166.3), (37.1, 11, 259.1), (-85.1, 63, -142.2). Closest object 2.1 to 4.2 units. Two critics checked pictures of each.
+- **The SPOTS list of `p1rec/street_spots.py` in this branch is the first draft, checked against the tables only; 12 of its 16 places failed the scenery check. Do not run it as it is.** The installed version is on the owner's PC.
+- The placement code has no maximum number of spots. Not checked: a limit on people drawn at once, and whether an animal or mount can be placed at random.
+- Eight of the 81 older spots have an object inside the person in at least one story state: (13.9, 44, 96.6), (53.2, 15, 143.6), (16.8, 44, 96.3), (-6.9, 15, 140.5), (-0.5, 52, -42.7), (-1.1, 52, -40.9), (-20.8, 52, -45.0) and the mod's own (-6.0, 52, -34.2). Not moved; the owner was asked.
+- Stage streetspots-ndxs504y on dragonfall-hbl6160h; only Hub_000.bin changed; 35 of 35 tests passed, 3,036 live files match. No code change, no Set up. **Not seen in game yet.**
