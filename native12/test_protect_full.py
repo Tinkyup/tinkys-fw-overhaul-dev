@@ -8,8 +8,8 @@ else:
     from common import *
     sys.path.insert(0,str(root/'deliver195/arm-test/root/usr/lib/python3/dist-packages'))
     img=bytearray(0x2400000)
-    seg=[(root/f'deliver195/patch12/seg1{k}').read_bytes() for k in (0,1)]
-    img[:len(seg[0])]=seg[0];img[0x1a76000:0x1a76000+len(seg[1])]=seg[1]
+    for k,at in enumerate((0,0x1a76000,0x1fcc000)):   # text, rodata, data (the zoom-in's tables)
+        seg=(root/f'deliver195/patch12/seg1{k}').read_bytes();img[at:at+len(seg)]=seg
     blob=(work/(work/'latest.txt').read_text().strip()/'Candidates/Mods.ips.disabled').read_bytes()
     for k in range(5,len(blob)-4,10):
         p,n=struct.unpack_from('>IH',blob,k);assert n==4
