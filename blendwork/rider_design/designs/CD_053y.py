@@ -7,4 +7,5 @@ def build(g):
     a.mine(cr,([12],dict(y0=.97,low='own')),([0],dict(y0=.93,band=.14,out=.012,lining=False)),H=.60,front=.13,back=.29)
     g.late.append(lambda:g.e.cover(D,np.flatnonzero((a.pc()==7)&(g.e.sh[D]['P0'][:,0]>-.01)&(g.e.sh[D]['P'][:,1]<1.10))))   # the pale half of the cape came out under the red one's hem
     a.asis([13,14])   # the bone guards of the thighs stay whole: their tips were sewn to the coat and pulled up
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([27],y0=1.0,k=0.74,tilt=0.31,out=0.034,narrow=.1),)]   # front panels whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:(a.lap([27],y0=1.0,k=0.60,tilt=0.56,out=0.034,narrow=.1),)]   # front panels whole over the lap
+    P_=g.e.sh[D]['P0'];k_=np.isin(a.pc(),[0])&(np.abs(P_[:,0])<0.09)&(P_[:,2]>0.08)&(P_[:,1]>0.85)&(P_[:,1]<1.02);g.last=[*getattr(g,'last',[]),lambda:g.e.cover(D,np.flatnonzero(k_))]   # the red cloth came through the panel's tongue

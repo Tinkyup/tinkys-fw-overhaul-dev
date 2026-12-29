@@ -11,4 +11,4 @@ def build(g):
     a.drop([0],g.e.named('Inner')[0])
     a.above([6],over=[2,3],gap=.005)
     for i in(21,22,23):c_=g.e.sh[D]['P0'][a.pc()==i].mean(0);r=np.hypot(c_[0],c_[2]);a.charm([i],bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5},move=(c_[0]/r*.012,-.016,c_[2]/r*.012))   # the silver rosettes keep their round shape
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([2],y0=.96,k=.52,tilt=.50,out=.020,narrow=.05)]   # the front panel whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([2],y0=.96,k=.42,tilt=.85,out=.024,narrow=.05)]   # the front panel whole over the lap

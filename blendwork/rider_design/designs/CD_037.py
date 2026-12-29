@@ -9,5 +9,5 @@ def build(g):
     a.drop([47]);a.rigid([5,23,35],size=.41,move=(0,.045,.028),pivot=(0,.925,.125))   # the long pendant with its stones, whole, a size smaller, on the front strip
     g.bare(.16,.385);a.shins(.39)
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([4],y0=0.95,k=0.45,tilt=0.42,out=0.022,at=.10,narrow=.1,on=[[22,25,26,51,56,57,58,47,23,198,199,201,202],[5,35]]),)]   # front panels whole over the lap
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([9],y0=.95,k=.15,tilt=.12,out=.024,narrow=0,back=True)]   # the panel behind whole, with its fringe
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([9],y0=.95,k=.06,tilt=.06,out=.024,narrow=0,back=True)]   # the panel behind whole, with its fringe
     g.ironed={}   # one line from the belt over the lap
