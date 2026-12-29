@@ -116,11 +116,11 @@ New in 2.0.0. Each class path gets its own command in the unit menu.
 | Command | Classes | What it does |
 |---|---|---|
 | **Riposte Stance** | Sword classes (e.g. Swordmaster, Shido, The Blade) | Until the unit's next phase, it takes half damage and gets Avo +10 and Crit +10. |
-| **War Cry** | Axe classes (e.g. Battlemaster, The Eternal) | Foes within 2 spaces get Atk -5 and Spd -25% until the unit's next phase, and they go after the unit. One War Cry per army each turn. |
+| **War Cry** | Axe classes (e.g. Battlemaster, The Eternal) | Foes within 2 spaces get Atk -10 and Spd -25% until the unit's next phase, and they go after the unit. One War Cry per army each turn. |
 | **Duel** | Fist classes (e.g. War Monk)<br>Bertrand and Gladius in all classes | Mark an adjacent foe. It and the unit can only attack each other until one falls. Hit, Crit and Avo +5 per turn, enemy phases included. |
 | **Protect** | Armored classes (e.g. Great Knight, Castle Knight, Cataphract, Guardian, Sentinel), The Trident | Pick an adjacent ally. Until your next phase, the unit steps in and takes the hits aimed at that ally, at half damage. |
 | **Aim** | Bow classes (e.g. Sniper, Bow Adept, Bow Knight, Forest Knight) | Hit +10 and one random effect on the unit's next attack: effective damage (25%), Immobilize (50%) or halved Spd (25%). Lost if the unit is hit first. |
-| **Channel** | Black magic classes (e.g. Druid, Ovate, Valkyrium, Troubadour, The Avatar), Badhbh Cath | Mag x2 for the unit's next magic attack. That attack uses 5 times as many tome uses. |
+| **Channel** | Black magic classes (e.g. Druid, Ovate, Valkyrium, Troubadour, The Avatar), Badhbh Cath | Mag x1.5 for the unit's next magic attack. That attack uses 5 times as many tome uses. |
 | **Pray** | White magic classes (e.g. Seere, Wiseman, The Avatar), The Trident<br>Ultand in all classes | Restores 30 HP to allies within 2 spaces and doubles their Ddg through their next combat. |
 | **Repair** | Blacksmith; Credna in any class except while mounted or flying | Restores 10 uses to an adjacent ally's equipped weapon (not magic). |
 | **Energize** | Awakened | Moves up to 5 uses from the unit's equipped magic to an adjacent ally's equipped magic (up to its max). The ally must have magic equipped; the two tomes don't need to match. |
@@ -149,14 +149,14 @@ Backstab, Rev Up and Dual Wield last until the unit attacks with them, and can't
   |---|---|---|
   | Diadems | 3% to 25% | Lck ÷ 2 |
   | Evasion / Evasion+ | 3% / 5% | 20% / 30% |
-  | Aegis / Pavise | 20% | Res / Def |
+  | Aegis / Pavise | 20% | Res ÷ 2 / Def ÷ 2 |
   | Counterflurry | 20% | Dex |
   | Go No Sen / Sen No Sen | 25% | Str / Dex |
-  | Strength, Dexterity, Luck, Defense and Magic Fend | half the stat | the full stat |
+  | Fierce Shield | 50% | Str ÷ 2 |
 
   The trigger gems (Wander, Bolt, Scourge, Miracle and so on) work the same way.
-- **Weapon proficiency skills** are about twice as strong. For example, the levels that gave Hit +3 / +5 / +7 / +10 give +5 / +10 / +15 / +20, and the "faire" skills give Atk+5 instead of +3.
-- **44 class mastery skills** are stronger. For example, the Divine skills give +15 instead of +10, and Countershot triggers at 75% instead of 50%.
+- **Weapon proficiency skills** are about twice as strong. For example, the levels that gave Hit +3 / +5 / +7 / +10 give +5 / +10 / +15 / +20, and the "faire" skills give Atk+8 instead of +3.
+- **More than 40 class mastery skills** are stronger. For example, the Divine skills give +30% instead of +10, and Countershot triggers at 75% instead of 50%.
 - **Wider support skills:** skills that helped adjacent allies reach 2 spaces, and versions that reached 2 reach 3. The three stances (Patch-Up, Brave-Assist, Caretaker) add 1 more space.
 - **Great Sniper Evasion** works from 2 spaces away instead of 3.
 - **Bath effects** are three times as strong for flat bonuses.

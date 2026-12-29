@@ -8,7 +8,7 @@ Rows (Skill.bin):
                           IID_特技用妨害, 同時習得 SID_必中攻撃) and range RID_範囲２ (1-2, as SID_熱狂の歌; owner 2026-12-10 "revise this to 2 spaces"; was RID_範囲３ 1-3).
                           コマンド名 MID_BtlMenu_Skill_WarCry, BMAPモーション Command (owner's pick "A"), no 戦闘モーション,
                           命中エフェクト Bmap_StatusDown (each foe hit), 演出ボイス BlazeArts1, 発動サウンド SE_ACT_Gambit_ZOC_Appear.
-  SID_[e]FW_鬨の声[効果]  clone of SID_[e]冷狂の歌_３部[効果] (the game's timed song status): 物攻 -5, 魔攻 -5, ×速さ 0.75
+  SID_[e]FW_鬨の声[効果]  clone of SID_[e]冷狂の歌_３部[効果] (the game's timed song status): 物攻 -10, 魔攻 -10 (-5 until balance_pass.py, 2026-12-29), ×速さ 0.75
                           (守備 / 魔防 multipliers back to 1.0), 周期 ['09'] 寿命 1, 重複数 1.
   周期 traced in main.mem: 0x7006C0 builds skill +0x428 |= 1 << byte for each 周期 byte; 0x6E0DC0 (phase start) ticks
   statuses through 0x857680 with event 0x208 for the player army's own phase, 8 for another army's own phase, and 0x200
@@ -33,9 +33,9 @@ JOBS = ['JID_ブリガンド', 'JID_ウォーリアー', 'JID_バトルマスタ
 NOT = ['JID_鍛冶師']   # owner 2026-12-10: "exclude blacksmith" (it had War Cry in the first build)
 CMD = 'MID_BtlMenu_Skill_WarCry'
 T = {'MSID_FW_WarCry': ('MSID_Guard', 'War Cry', '战吼'),
-     'MSID_H_FW_WarCry': ('MSID_H_Guard', "Inflicts Atk-5 and Spd-25% on foes within\n2 spaces until unit's next phase.",
-                          '使2格内的敌人攻击-5，速度-25%。\n（持续到自己的下一个行动阶段）'),
-     'MSID_H_R_FW_WarCry': ('MSID_H_R_Def_Avo', 'Atk-5 and Spd-25%.', '攻击-5，速度-25%。')}
+     'MSID_H_FW_WarCry': ('MSID_H_Guard', "Inflicts Atk-10 and Spd-25% on foes within\n2 spaces until unit's next phase.",
+                          '使2格内的敌人攻击-10，速度-25%。\n（持续到自己的下一个行动阶段）'),
+     'MSID_H_R_FW_WarCry': ('MSID_H_R_Def_Avo', 'Atk-10 and Spd-25%.', '攻击-10，速度-25%。')}
 MENU = {CMD: ('MID_BtlMenu_Skill_Calmdown', 'War Cry', '战吼')}
 for _, en, cn in list(T.values()) + list(MENU.values()):
     for t, n in ((en, 55), (cn, 24)): assert len(t.split('\n')) <= 3 and max(map(len, t.split('\n'))) <= n, t
@@ -72,7 +72,7 @@ st(A, 126, 'RID_範囲２'); st(A, 127, 'RID_範囲２'); nm(A, 128, 1); nm(A, 1
 ls(A, 120, [E1]); st(A, 144, 'Bmap_StatusDown'); st(A, 148, '計略'); st(A, 150, 'BlazeArts1')
 st(A, 151, 'SE_ACT_Gambit_ZOC_Appear'); assert not S.get(A, 147)
 st(E1, 0, 'MSID_FW_WarCry'); st(E1, 2, 'MSID_H_R_FW_WarCry'); ls(E1, 3, [])
-nm(E1, 57, -5); nm(E1, 58, -5); flt(E1, 90, F075); flt(E1, 92, F1); flt(E1, 93, F1); nm(E1, 49, 1); nm(E1, 53, 1)
+nm(E1, 57, -10); nm(E1, 58, -10); flt(E1, 90, F075); flt(E1, 92, F1); flt(E1, 93, F1); nm(E1, 49, 1); nm(E1, 53, 1)
 cyc(E1, 52, 9); st(E1, 154, 'IconCombatArts_Special'); nm(E1, 130, 0xF8)   # 0xF8: warcry_taunt_code.py hook on 0x6CC220
 # markers (warcry_taunt_code.py gives them out): no stats, hidden (表示 4), 周期 09 寿命 1 (gone at the next player phase start)
 for m in (TM, UM):
