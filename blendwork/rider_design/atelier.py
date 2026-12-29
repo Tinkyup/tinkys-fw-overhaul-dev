@@ -316,6 +316,10 @@ class A:
             p=P[k];ax=[np.interp(p[:,1],s.g.J[:,1],s.g.J[:,j]) for j in(0,2)];r=np.hypot(np.abs(p[:,0])-ax[0],p[:,2]-ax[1])
             if p[:,1].max()>low or np.median(r)>far:ids.append(i)
         s.drop(ids,sh);return ids
+    def rise(s,ids,by,y0=.98,band=.08,at=(100.,150.),sh=None):
+        """the hem of a short skirt that keeps the game's own shape rises by so much (m) behind, over the back of the saddle: its border as it is, what is too long is taken in between it and the belt (y0)"""
+        q=s.e.sh[sh or s.D];P=q['P0'];X=q['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)) if ids is not None else np.flatnonzero((P[:,1]<y0)&(np.abs(P[:,0])<.35));w=np.clip((np.abs(np.degrees(np.arctan2(P[v,0],P[v,2])))-at[0])/(at[1]-at[0]),0,1);w=w*w*(3-2*w)
+        lo=P[v,1].min();t=np.clip((y0-P[v,1])/(y0-lo-band),0,1);X[v,1]+=by*w*t;q['done'][v]=True
     def trim(s,ids,y,front=False,sh=None,back=True):
         """as crop, but only the half behind the body, or before it"""
         sh=sh or s.D;q=s.e.sh[sh];P=q['P'];k=np.isin(s.pc(sh),ids)&(P[:,1]<y)&((P[:,2]>0) if front else (P[:,2]<0));s.e.cover(sh,np.flatnonzero(k));v=np.flatnonzero(k&(q['drop']!=9));q['P'][v,1]=y;q['done'][v]=True;s.g._bg=None
@@ -974,6 +978,12 @@ class A:
         t=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]>=y0-mid)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.36));nm=np.array([str(b) for b in q['bone']]);cl=np.array(['Cloth' in b for b in nm])
         if len(t):W={b:np.where(q['I'][t]==j,q['W'][t],0).sum(1) for j,b in enumerate(nm) if not cl[j] and (q['I'][t]==j).any()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][t]*cl[q['I'][t]]).sum(1);s.e.weigh(sh,t,{b:x for b,x in W.items() if np.max(x)>1e-4})
         h=H if callable(H) else (lambda a:np.full(np.shape(a),float(H)));L=guide.L[0];X=np.asarray(L['P'],float);a=np.degrees(np.arctan2(X[:,0],X[:,2]));b=h(np.abs(a));guide.angle=a;guide.share=(X[:,1]-b)/(y0-b)
+        if isinstance(low,tuple) and low[0]=='half':   # before, the whole length with its border comes up onto the lap; behind, where no border is needed, the cloth is cut whole at low[1] and falls from the belt onto the saddle as on foot
+            from drape import hemline
+            A_=np.degrees(np.arctan2(P[v,0],P[v,2]));b_=low[1];e_=low[2:] or (70.,120.);ta=np.arange(0,360,3.);u_=P[v,1]<y0;tb=hemline(np.r_[A_[u_],ta],np.r_[P[v,1][u_],np.full(len(ta),9.)])[-len(ta):]
+            def low(d,s_,b_=b_,e_=e_,ta=ta,tb=tb):
+                h_=np.interp((d*np.where(s_<0,-1,1))%360,ta,tb,period=360);t_=np.clip((d-e_[0])/(e_[1]-e_[0]),0,1);return h_+(np.maximum(b_,h_)-h_)*t_*t_*(3-2*t_)
+            fold=True
         s.g.wears=getattr(s.g,'wears',[])+[(sh,v,guide.name,y0,P[v,1].min() if low is None else low,band,mid,h,out,relief,wide,sew,fold)];s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]]
     def bycolour(s,ids,test,sh=None,top=1.02):
         """points of a piece that is several cloths in one: its connected bits below top whose middle colour (r,g,b 0-255) and points pass test(colour, points); for own(where=)"""

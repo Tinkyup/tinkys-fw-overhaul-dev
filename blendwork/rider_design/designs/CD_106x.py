@@ -18,3 +18,4 @@ def build(g):
     a.follow([i for i in s if i not in lo],1,size=1.);a.follow([i for i in s if i not in lo and P[pc==i,0].mean()>0],2,size=1.)
     a.rigid([76],size=.40,turn=-20,move=(0,-.01,.022),bone={'Jnt_C_Hip':1.})
     a.ownside([8,9])
+    g.ironed={}   # one line from the belt over the lap

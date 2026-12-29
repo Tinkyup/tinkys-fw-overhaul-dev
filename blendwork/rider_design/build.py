@@ -657,7 +657,10 @@ def underskirt(g):
         r=np.hypot(P[:,0],P[:,2]);k=np.flatnonzero((q['drop']!=9)&(P[:,1]>np.maximum(.88,low[i]+.05))&(r<R[i]+.004)&(P[:,1]<top[i]+.03));d=.014*np.clip((top[i[k]]+.03-P[k,1])/.04,0,1)*np.clip((P[k,1]-.88)/.03,0,1);t=1-d/np.maximum(r[k],.05);P[k,0]*=t;P[k,2]*=t;q['P'][k]=P[k];q['done'][k]=True   # the row at the edge stays, further in
     print('  skin under the skirt',n_)
 def make(m,out):
-    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);collar(g);collarw(g);drape(g);cutunder(g);underskirt(g);tuck(g);sew(g);wear(g);[f() for f in getattr(g,'fronts',[])];follow(g);[f() for f in getattr(g,'last',[])]
+    g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);collar(g);collarw(g);drape(g);cutunder(g);underskirt(g);tuck(g);sew(g);wear(g)
+    if getattr(g,'ironed',None) is not None:   # atelier: g.ironed={} , or how (iron.py)
+        from iron import iron;iron(g,**g.ironed)
+    [f() for f in getattr(g,'fronts',[])];follow(g);[f() for f in getattr(g,'last',[])]
     if not os.environ.get('NOUNDER') and not getattr(g,'nounder',False):
         from under import keep_under;keep_under(g,**getattr(g,'underopt',{}))
     if g.parts:st=write(g,f'{out}/{m}.zst')

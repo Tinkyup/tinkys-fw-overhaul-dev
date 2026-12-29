@@ -7,7 +7,7 @@ def build(g):
     a.tube('cuff',hide,.455,.415,[a.ring(.449,3,yel),a.ring(.421,3,yel)],out=.012)
     a.over([],D)
     v=[i for i in range(a.pc(B).max()+1) if g.e.sh[B]['P'][a.pc(B)==i,1].min()<.99]
-    a.mine(red,([1,15],dict(y0=.98,sew=.03)),([4],dict(y0=.98,sew=.05,out=.012)),([11],dict(y0=.98,wide=.20,sew=.05,out=.018)),H=.66,front=.11,back=.27)
+    a.mine(red,([1,15],dict(y0=.98,sew=.03,low=('half',.62,95,140))),([4],dict(y0=.98,sew=.05,out=.012)),([11],dict(y0=.98,wide=.20,sew=.05,out=.018)),H=.66,front=.11,back=.27)
     q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(D),[7,25,73]));q['P'][v,1]+=.05;q['done'][v]=True   # the dagger over the cantle
     a.rigid([7,25,28,53,54,73,*range(173,180)],move=(0,.05,0))   # dagger, scabbard, rings and stones hang from the belt as one thing
     a.drop([17,*range(19,65)],B);J=g.e.named('Jewel')[0];a.rigid([*range(23,33),42,43],J,move=(0,.05,0));a.rigid([19]);a.rigid([10]);a.drop([5,15],B)

@@ -14,3 +14,4 @@ def build(g):
     h=a.bycolour([0],lambda c,p:p[:,1].min()>.80,top=1.10)   # hip plates with their cloth edge: they lie on the robe
     a.mine(bl,([0],dict(where=~w&~h,y0=1.03,low=.66,fold=True,lining=False)),([0],dict(where=~w&h,y0=1.03,low=.69,out=.006,relief=.5,lining=False)),H=.685,front=.11,back=.27)
     a.follow([i for i in s if i not in lo],0,size='ride')
+    g.ironed={}   # one line from the belt over the lap

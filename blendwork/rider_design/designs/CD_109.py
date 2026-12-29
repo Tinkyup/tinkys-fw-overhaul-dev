@@ -10,5 +10,5 @@ def build(g):
     q=g.e.sh[D];P=q['P0'];pc=a.pc();v=np.flatnonzero((np.isin(pc,[16,39])&(P[:,1]<1.03)&(P[:,2]>.0)));k=.38*np.clip((1.03-P[v,1])/.06,0,1)*np.clip(P[v,2]/.12,0,1)   # belt and front point sink a good part of the way onto the lap: on the hip alone they stood off it like a shelf
     X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1
     W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([18,20,22],y0=.96,k=.44,tilt=.50,out=.030,narrow=.05)]   # the front panel whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([18,20,22],y0=.96,k=.44,tilt=.50,out=.030,narrow=.05),lambda:a.lap([17,19,21,23],y0=.96,k=.42,tilt=.40,out=.034,narrow=.05,back=True)]   # the front panel whole over the lap
     g.nounder=True   # it cut the two skirts to shreds where they cross behind

@@ -6,3 +6,4 @@ def build(g):
     p=a.pants('regular',lav,hem=.31,decos=[a.field([(-125,.665),(305,.665),(305,.575),(-125,.575)],blue),a.meander(11,.645,.605,5,red),a.ring(.590,4,red),a.ring(.665,3,red),a.ring(.335,12,navy),a.seam(270,ink=(96,88,108))])
     a.mine(blue,([1],dict(y0=1.02,low=.51,fold=True)),([0],dict(y0=.97,out=.008)),H=.70,front=.0,flare=.14)
     a.forward(y0=1.0,k=.40)   # the front whole over the lap
+    g.ironed={}   # one line from the belt over the lap

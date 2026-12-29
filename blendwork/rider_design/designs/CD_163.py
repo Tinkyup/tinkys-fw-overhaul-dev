@@ -20,3 +20,4 @@ def build(g):
     g.e.cover(N,np.flatnonzero((a.pc(N)==0)&(P[:,0]<.035)&(P[:,2]>.05)&(P[:,1]<1.075)))
     a.forward(y0=1.0,k=.78,tilt=.30)
     g.last=[*getattr(g,'last',[]),lambda:a.lap([1,43,44],y0=1.0,k=.78,tilt=.30,out=.026,narrow=0)]   # the front panel whole over the lap
+    g.last=[*g.last,lambda:a.asis([8,9,18,19])]   # the gold knee armour keeps the game's own shape and joints: its two halves touch between the knees on foot and had been sewn together

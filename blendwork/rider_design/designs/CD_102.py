@@ -11,3 +11,4 @@ def build(g):
     a.charm([14,16,17,19,21,22,54,55],group=True,bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5})   # the golden pendant is one stiff thing
     a.mine(dk,([0,3],dict(y0=.97,low=.60,fold=True,relief=.8,where=g.e.on(D,'S[lr]_')<.2)),H=.64,front=.05,back=.20)
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([7],y0=0.98,k=0.31,tilt=0.42,out=0.012,at=.14,narrow=.4),a.asis([14,16,17,19,21,22,54,55],out=.004),a.asis([8],out=.014),)]   # front panels whole over the lap
+    g.ironed={}   # one line from the belt over the lap

@@ -17,7 +17,7 @@ def build(g):
     p=a.pants('straight',wh,hem=.24,decos=[a.emblem(loz,90,.80,.155,r=.09),a.emblem(loz,90,.655,.115,r=.09),arches(6,.545,.575,10.,.262),a.ring(.262,16,sage,ink=ln),a.seam(270,ink=(150,150,165))])
     a.boots(wh,.32,strap=sage)
     q=g.e.sh[D];X=q['P'];v=np.flatnonzero(np.isin(a.pc(),[0,13,14]));t=1+np.where(a.pc()[v]==0,.013,.020)/np.maximum(np.hypot(X[v,0],X[v,2]),.04);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # rope and hip plates lie on the skirt
-    a.mine(wh,([2],dict(y0=.98,sew=.04)),H=.66,front=.11,back=.27)
+    a.mine(wh,([2],dict(y0=.98,sew=.04,low=("half",.62,95,140))),H=.66,front=.11,back=.27)
     a.rigid([13],move=(-.026,.060,0),size=.85);a.rigid([14],move=(.026,.060,0),size=.85)   # the hip plates are metal: they keep their shape
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([4],y0=0.98,k=0.35,tilt=0.42,out=0.034,narrow=.1),)]   # front panels whole over the lap
     a.forward(y0=.98,k=.36)   # the front whole over the lap

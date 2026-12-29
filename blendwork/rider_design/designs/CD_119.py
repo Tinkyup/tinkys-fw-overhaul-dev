@@ -5,5 +5,5 @@ def build(g):
     a=A(g);g.late=[];D=g.shape;a.ready({D:[0,2]});a.drop([18,19])
     sl=g.fabric(1100,1600,1660,1880,size=120);lea=g.fabric(1850,1190,1930,1370,size=70);iron=g.fabric(860,650,900,720,size=40);dk=sl.dyed(k=.72)
     p=a.pants('regular',dk,hem=.375,under=[9,10,11,12],decos=[a.ring(.540,9,lea),a.ring(.553,3,iron),a.ring(.527,3,iron),a.seam(90),a.seam(270)])
-    a.mine(sl,([2],dict(y0=.98,low=.60,fold=True)),([0],dict(y0=.98,low=.60,fold=True,out=.012)),H=.66,front=.11,back=.27)
+    a.mine(sl,([2],dict(y0=.98,low=.60,fold=True)),([0],dict(y0=.98,low=.60,fold=True,out=.012)),H=.66,front=.11,back=.23)
     P_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==17)&(P_[:,1]<1.12)))   # the end of the scarf came through under the belt

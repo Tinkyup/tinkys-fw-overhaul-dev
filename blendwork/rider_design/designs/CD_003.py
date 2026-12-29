@@ -46,3 +46,4 @@ def build(g):
     Y=lambda P:.93-.04*np.clip((np.abs(P[:,0])-.12)/.35,0,1)**1.3
     a.cape_like([a.recut('PartsA',[0],Y,hem,red,b=.032,inside=lambda c:(c.shade(np.ones((c.h,c.w))*.6),hem(c)))],'C_CD1__Mt_|L_CD1__Mt_|R_CD1__Mt_',Y,calm=.15)
     g.last=[*getattr(g,'last',[]),lambda:a.lap([2],sh=e.named('PartsA')[0],y0=1.02,k=.42,tilt=.42,out=.045,narrow=0)]
+    g.ironed={}   # one line from the belt over the lap

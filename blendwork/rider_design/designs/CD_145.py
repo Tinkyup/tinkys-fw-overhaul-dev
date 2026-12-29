@@ -4,7 +4,7 @@ def build(g):
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();g.slimwaist=.8
     te=g.fabric(300,1620,900,1860,size=110);vi=g.fabric(940,30,1340,120,size=70);fe=g.cut(20,1868,1120,2034);H=.725
     a.shorts(te,hem=.69,decos=[a.ring(.702,4,vi),a.seam(90),a.seam(270)])
-    a.mine(te,([0],dict(y0=.97,sew=.03,out=.012)),H=.62,front=.06,back=.21,flare=.22)
+    a.mine(te,([0],dict(y0=.97,out=-.004,relief=.4,mid=.30,low=('half',0.62))),H=.62,front=.06,back=.18,flare=.22)
     X=g.e.sh[D]['P'];v=np.flatnonzero(pc==14);t=1+.009/np.maximum(np.hypot(X[v,0],X[v,2]),.05);X[v,0]*=t;X[v,2]*=t;X[v,0]+=.006   # the iron plate lies on the straps
     a.drop([22,24,27,30,33,34,35,37])   # two ends of straps lay alone on the skirt behind
     P0=g.e.sh[D]['P0']

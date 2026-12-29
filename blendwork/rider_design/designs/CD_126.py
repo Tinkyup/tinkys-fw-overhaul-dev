@@ -8,6 +8,6 @@ def build(g):
     pass   # the red band round the thigh is painted (decos): as a strap its ends hung down between the legs
     F_=(g.e.sh[D]['P0'][:,2]>.03)&(g.e.sh[D]['P0'][:,1]<1.06)   # the front of the tunic: the long panel with the red emblem
     a.mine(li,([3],dict(y0=.98,low=.66,fold=True,relief=.5)),([0],dict(y0=1.0,low=.66,fold=True,out=.022,where=~F_)),H=.67,front=.06,back=.27)
-    a.drop([19,20,22,33,37])   # the hindmost brush and its strap stood out behind the rolled-out case
+    a.drop([*range(16,23),*range(31,38)])   # the hindmost brush and its strap stood out behind the rolled-out case
     q=g.e.sh[D];P=q['P'];v=np.flatnonzero(np.isin(a.pc(),[5,6])&(P[:,1]>.545));J=g.J;o=np.argsort(J[:,1]);e_=np.where(P[v,0]>=0,1,-1);cx=e_*np.abs(np.interp(P[v,1],J[o,1],J[o,0]));cz=np.interp(P[v,1],J[o,1],J[o,2]);d=np.hypot(P[v,0]-cx,P[v,2]-cz);t=1-.010*np.clip((P[v,1]-.545)/.03,0,1)/np.maximum(d,.02);P[v,0]=cx+(P[v,0]-cx)*t;P[v,2]=cz+(P[v,2]-cz)*t;q['done'][v]=True   # the stockings go under the bound hem
     g.last=[*getattr(g,'last',[]),lambda:a.lap([0],y0=1.0,k=.42,tilt=.46,out=.020,narrow=.05,mask=F_)]   # the front panel whole over the lap

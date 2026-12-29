@@ -9,3 +9,4 @@ def build(g):
     a.mine(bk,([0],dict(where=low,lining=False,y0=.92,low=lambda d,s:np.where(s>0,.56+.13*np.sin(np.radians(d)),.52-.09*np.sin(np.radians(d))))),([0],dict(where=~low,y0=1.02,out=.010,low=.64,lining=False)),H=.70,front=.04,back=.12,flare=.13)
     a.follow(c,0,size=1.)
     g.last=[*getattr(g,'last',[]),lambda:a.lap([14],y0=1.02,k=.62,tilt=.44,out=.022,narrow=0,mask=P[:,2]>0,on=[([i],1.) for i in f if P[pc==i,2].mean()>0])]   # the emblem whole over the lap
+    g.ironed={}   # one line from the belt over the lap

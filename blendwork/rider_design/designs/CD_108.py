@@ -20,3 +20,4 @@ def build(g):
     g.last=[*getattr(g,'last',[]),apron]
     g.last=[*getattr(g,'last',[]),lambda:a.lap([0],sh=F,y0=1.03,k=.36,tilt=.42,out=.026,narrow=.1,back=True)]   # the feathered tail whole behind
     g.last=[*getattr(g,'last',[]),lambda:a.lap([],y0=1.03,k=.36,tilt=.42,out=.046,narrow=0,back=True,on=[([i],.7) for i in [138,139,140,141,142,143,144,146]])]   # its scales on it
+    g.ironed={}   # one line from the belt over the lap
