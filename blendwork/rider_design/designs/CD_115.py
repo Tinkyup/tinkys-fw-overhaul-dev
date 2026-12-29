@@ -7,4 +7,4 @@ def build(g):
     C=g.e.sh[D];P=C['P0'];uv=C['uv']%1;g.e.cover(D,np.flatnonzero((a.pc()==0)&(P[:,1]<1.14)&(P[:,2]<-.03)&(uv[:,0]<.17)&(uv[:,1]<.26)|(a.pc()==4)&(P[:,1]<1.12)&(P[:,2]<-.03)))   # the leather end of the back plate stood out under the cape; the red skirt lies whole under it
     a.mine(wh,([3],dict(y0=1.06,relief=.3,out=-.010)),([0],dict(y0=1.06,low=.66,fold=True,relief=.6,out=.026)),H=.68,front=.11,back=.21)
     pc=a.pc();g.last=[*getattr(g,'last',[]),lambda:a.lap([14],y0=1.0,k=.40,tilt=.25,out=.020,narrow=0,back=True)];X=g.e.sh[D]["P"];v=np.flatnonzero(np.isin(pc,[15,29]));X[v,0]+=.012;X[v,2]+=.004;g.loose=[*getattr(g,"loose",[]),(D,15),(D,29)]
-    a.forward(y0=1.0,k=.48,tilt=.42)   # the front panel whole over the lap
+    a.forward(y0=1.0,k=.42,tilt=.66)   # the front panel whole over the lap

@@ -12,5 +12,5 @@ def build(g):
     a.mine(pu,([0],dict(y0=.98,low=.64,fold=True)),H=.665,front=.11,back=.27)
     a.drop([9])
     a.rigid([4],move=(0,.022,.030),size=.42)
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([37,38,39,40,41],y0=.98,k=.44,tilt=.50,out=.026,narrow=0),a.lap([26],y0=.98,k=.72,tilt=.44,out=.040,narrow=0))]   # the leather strips and the plate before them
+    g.last=[*getattr(g,'last',[]),lambda:(a.lap([37,38,39,40,41],y0=.98,k=.40,tilt=.74,out=.028,narrow=0),a.lap([26],y0=.98,k=.66,tilt=.68,out=.042,narrow=0))]   # the leather strips and the plate before them
     g.last=[*g.last,lambda:a.asis([6,60,61],out=.022)]   # the leather plates under the sash as the game made them
