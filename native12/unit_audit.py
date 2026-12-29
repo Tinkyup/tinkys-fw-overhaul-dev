@@ -69,6 +69,7 @@ def learned(T,lid):
 
 GROWTHS=range(87,96)      # Person columns HP..Cha of the personal growth
 OWN_GROWTH={'Fot','Sol','Orp','Mna','Lyr'}      # the game has none for the first three; Maria has game +10 in total, spread differently; Lyrah 500 by the owner (README)
+GROWTH_PLUS={'Nom':20}      # accepted by the owner 2026-12-29 ("okay +20 is fine"); everybody else +10
 ROSTER={'Mna':'Mra'}      # their Profile row names these labels
 LATE={'Nat':4,'Hri':4}      # reach Dagsion in LG_1_M06
 
@@ -107,7 +108,7 @@ def audit(T,pid,code,E,exists,game=None):
     v=(game or {}).get(pid.replace('FW_',''))
     if v and code not in OWN_GROWTH:
         d=[g(j)-x for j,x in zip(GROWTHS,v)]      # Myson's Charm stays at the game's 1
-        yield 'Data','personal growths (the game\'s +10 in all nine)','' if all(y==10 or x==1 and y==0 for x,y in zip(v,d)) else 'game '+' '.join('%+d'%y for y in d)
+        yield 'Data','personal growths (the game\'s +10 in all nine)','' if all(y==GROWTH_PLUS.get(code,10) or x==1 and y==0 for x,y in zip(v,d)) else 'game '+' '.join('%+d'%y for y in d)
     yield 'Data','class ability (SID_FW_ucls_)','' if has('Skill.bin','SID_FW_ucls_{N}') else 'missing'
     pr=next((x for x in T.rows('Profile.bin','プロフィール') if x[0]==g(21)),None)
     if pr:
