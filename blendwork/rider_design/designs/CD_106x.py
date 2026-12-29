@@ -14,6 +14,7 @@ def build(g):
     p=a.pants('regular',bk,hem=.41,decos=[a.grad(st,.74,.55),feathers,chain,a.seam(270)],under=[8,9])
     s=[i for i in range(23,pc.max()+1) if (pc==i).any() and i not in(76,77,78) and P[pc==i,1].max()<1.08 and np.abs(P[pc==i,0]).max()<.40 and np.ptp(P[pc==i],0).max()<.2];lo=[i for i in s if P[pc==i,1].min()<.72];a.drop(lo)
     a.mine(bk,([0],dict(y0=1.04,low=.69,fold=True,wide=.24)),([1,2],dict(y0=1.04,low=.68,fold=True,out=.012)),H=.66,front=.11,back=.27,flare=.15)
+    a.drop([i for i in s if P[pc==i,1].min()<.80 and P[pc==i,2].mean()>0])   # the end of the chain crumpled at the bent hip
     a.follow([i for i in s if i not in lo],1,size=1.);a.follow([i for i in s if i not in lo and P[pc==i,0].mean()>0],2,size=1.)
     a.rigid([76],size=.40,turn=-20,move=(0,-.01,.022),bone={'Jnt_C_Hip':1.})
     a.ownside([8,9])

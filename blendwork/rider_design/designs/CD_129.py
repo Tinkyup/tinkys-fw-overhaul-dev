@@ -10,3 +10,4 @@ def build(g):
     g.last=[*getattr(g,'last',[]),lambda:(a.asis([11,*range(23,33)],out=.006),a.asis([0,1],sh=n_,y=.94))]   # the medallions and the golden sash keep the game's own shape: pushed out place by place they were bent and looked torn
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([12],y0=0.98,k=0.38,tilt=0.42,out=0.028,narrow=.1),)]   # front panels whole over the lap
     a.forward(y0=.98,k=.36,out=.010)   # the front whole over the lap
+    g.nounder=True   # the skirt cracked behind along the edge of the layer under it

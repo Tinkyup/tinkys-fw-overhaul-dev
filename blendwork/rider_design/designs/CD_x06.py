@@ -6,3 +6,4 @@ def build(g):
     a.pants('tight',pu,hem=.775,bare=(.80,1.06),decos=[a.ring(.789,5,gold),a.seam(92),a.seam(270)])
     a.shift([0,1],dy=.085,sh=g.e.named('Add')[0])   # the wings behind sit above the back edge of the saddle
     a.mine(pu,([1],dict(y0=1.0,low=.66)),([0],dict(sh=K,y0=1.0,low=.66,fold=True,out=.016)),H=.66,front=.11,back=.27)
+    g.nounder=True   # black slivers came at the edge of the white cloth

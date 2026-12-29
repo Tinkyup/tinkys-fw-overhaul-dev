@@ -5,4 +5,4 @@ def build(g):
     gr=g.fabric(1640,320,1760,440,size=70);bk=g.fabric(1100,120,1160,260,size=30)
     a.charm([24,98,99],group=True,bone={'Jnt_C_Hip':1.},move=(0,0,.012))   # the rosette of the belt with its clasps, whole
     a.asis([18,29,36,100,101,102,103,104,*range(110,115),*range(122,127)],out=.012)   # the three belts whole, as the game made them
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([7],y0=.95,k=.42,tilt=.56,out=.026,narrow=.1),a.lap([10],y0=.95,k=.40,tilt=.36,out=.016,narrow=.1,back=True))]   # the front panel whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:(a.lap([7],y0=.95,k=.42,tilt=.56,out=.026,narrow=.1),a.lap([10],y0=.95,k=.36,tilt=.56,out=.042,narrow=.1,back=True))]   # the front panel whole over the lap

@@ -1046,7 +1046,7 @@ class A:
         t=1+o_/np.maximum(np.hypot(P[:,0],P[:,2]),.05);q['P'][v]=P*np.c_[t,t*0+1,t];nm=[str(b) for b in o['bone']];W={}
         for c in range(o['W'].shape[1]):
             for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],0)+np.where(o['I'][v,c]==b,o['W'][v,c],0)
-        s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in np.ravel(ids)]];s.g._bg=None
+        s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in np.ravel(ids)]];s.g.stiff=getattr(s.g,'stiff',set())|{(sh,int(j)) for j in np.ravel(ids)};s.g._bg=None
         for k,p in enumerate(parts):s.under_plate(p,ids,sh,gap+step*(len(parts)-1-k))
         if parts and not any(p.name=='trousers' for p in parts):
             for p in s.g.parts:

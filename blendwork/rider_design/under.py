@@ -47,7 +47,7 @@ def keep_under(g,inner=.024,reach=.040,gap=.0035,fade=.030):
         S=top if lv==0 else [s for s in sheets(g,names,lv) if s.src[0]=='part']
         for s in S:
             hid=np.zeros(len(s.P),bool);mv=np.zeros(len(s.P));D=np.zeros((len(s.P),3));W=s.W.copy();to=np.zeros(len(s.P));low=s.P[:,1]<1.06
-            if not low.any() or s.key in getattr(g,'stiff',()):continue   # tassels and beads (atelier.charm) stay as they are
+            if not low.any() or s.key in getattr(g,'stiff',()) or s.src[0]=='shape' and np.ptp(s.O,axis=0).max()<.10:continue   # belts and medallions (atelier.asis), tassels and beads (charm) and small ornaments stay whole
             T0=cKDTree(s.O);nb=T0.query(s.O,min(24,len(s.O)))[1]
             if nb.ndim==1:nb=nb[:,None]
             for o,(O,N0,X,N,far,JW),K0,K in outs:

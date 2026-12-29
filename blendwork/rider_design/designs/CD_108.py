@@ -12,10 +12,11 @@ def build(g):
     p=a.pants('regular',cr,hem=.425,decos=[a.field([(-125,.775),(305,.775),(305,.595),(-125,.595)],vi,edge=(3.4,gold)),loops,a.seam(270,ink=(130,122,110))],under=[8,9,12,13])
     g.outside(p,D,[12,13],.40,.52)
     F=[n for n in g.e.sh if n.endswith('Mat_Far') and 'hadow' not in n and 'Dress' in n][0]
-    Q0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((pc==0)&(np.abs(Q0[:,0])<.105)&(Q0[:,2]>.04)&(Q0[:,1]<1.05)))   # the tunic behind the apron: nobody sees it, and in the lap it bulged through
+    Q0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((pc==0)&(np.abs(Q0[:,0])<np.where(Q0[:,1]>.80,.160,.105))&(Q0[:,2]>.0)&(Q0[:,1]<1.10)))   # the tunic behind the apron: nobody sees it, and in the lap it bulged through
     a.mine(cr,([0],dict(y0=1.0,low=.60,fold=True,relief=.3)),H=.63,front=.09,back=.25,flare=.20)
     def apron():   # the dark apron with its gold ornament, whole, about half as long, forward over the lap as one piece with the hip: laid on the tunic it crumpled into a shelf
-        q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.046*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
+        q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.050*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
+        w=np.flatnonzero(np.isin(a.pc(),[6,7])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.02));q['P'][w,2]+=.045*np.clip((1.02-q['P0'][w,1])/.04,0,1);q['done'][w]=True   # the golden points of the belt lie over it, as on foot
     g.last=[*getattr(g,'last',[]),apron]
     g.last=[*getattr(g,'last',[]),lambda:a.lap([0],sh=F,y0=1.03,k=.36,tilt=.42,out=.026,narrow=.1,back=True)]   # the feathered tail whole behind
     g.last=[*getattr(g,'last',[]),lambda:a.lap([],y0=1.03,k=.36,tilt=.42,out=.046,narrow=0,back=True,on=[([i],.7) for i in [138,139,140,141,142,143,144,146]])]   # its scales on it
