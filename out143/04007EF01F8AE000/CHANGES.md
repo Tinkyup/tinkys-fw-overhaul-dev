@@ -16966,3 +16966,138 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - All 115 packed again (`blendwork/rider_outfits/pack.py`); `native12/test_rider_outfits.py` and `native12/test_mount_capes.py` pass. Not installed yet.
 - Order in build.py: ... sew, wear, follow, write. capelist.py `newskirt`: outfits whose skirt the cape script must not shorten first.
 - Backup: git. **Not tested in game, not installed.**
+
+## New-unit checklist and audit of the 35 added units (2026-12-28, no game file changed)
+- `native12/NEW_UNIT_CHECKLIST.md`: every area a regular recruit has (47 compared), including the dungeon encounter assist lines. `native12/unit_audit.py` checks a unit against it, read-only (`--units Lin`, `--sound` to look for the voice files; `--missing` takes a list of voice names known to have no file).
+- Compared: the installed 1.2 build, the unmodified 1.2 files, update 131072. Nothing heard or seen in game.
+- **Voice names listed without a file.** A listed name wins over PartVoice, so the line should be silent: Cleobulus 48, Myson 48, Gladius 14, and defeat/retreat of Fortuna, Credna, Kalla, Churness, Chiara, Nomved (2 each). Lookup read in the 131072 code (0x115A770, 0xA488E0), not traced again in 1.2.
+- **Churness, Chiara:** none of the 53 listed battle clips has a file, so battle and dungeon assist are silent. Cir9/Che9 have 36 real clips per language. **Nomved:** no battle clip files either (Nom0), so the assist substitution alone can't help.
+- **Jurah, Smyrnos:** 1.2 ships their own Call/Response, but the substitution table at 0x1919DC4 still replaces them. **Aurora:** no Call_Senior. **Anna:** 8 recordings of 1.2 are not in V_EN.bin/V_JP.bin.
+- **GmapEvent 待機会話:** only Troy, Centurio and Tahonia have their MID_Gmap_Fix lines linked. The code that picks a line was not fully traced.
+- Not fixed yet. Variables, profile fields and support counts that are missing are listed by the script.
+
+## Nomved as a recruit; recruit switches of Lind and Nomved (2026-12-28, native 1.2; installed 2026-12-28)
+
+- Owner: "Add nomved as a recruitable unit / Renown 11 / Create recruit switch for Lind and nomved same as other ones and group then together / Make sure every area a recruitable character should have is covered (combat, hub life, etc)"; "Class unique skill should be set on wiseman and the avatar / Give personal ability , prestige version, and unique learned ability and + version"; "Should be percentage based not flat stat".
+- `p1rec/nomved_data.py` with `nomved_text.py` (backup `p1rec/bak_nomved/`; a tree that has the playable Nomved is left alone), check `nomved_check.py` (only the expected rows and texts differ). 99 files: Person, Profile, Growth, Skill, Reliance (91st support row, 5 pairs, 9 offers), Reward, Variable, Situation, Hub_000, Facility, FacilityScene, Ending and 205 texts each in USen and CNzh.
+- Offer: Renown 11, in the temple from the Grand Festival on. Bishop, Healing Staff. The game's own bases; growths are the game's +20 each (total 420; other recruits got +10, his 240 was far below them); caps 255.
+- Switches: Reward kinds 71 (Lind, 11章以降) and 72 (Nomved, 12章以降), next to each other after Gladius's. OFF removes the offer, the hub row and, with `native12/recruit_gate.py`, the random free-roam placement. Seen, not changed: Gladius's switch does not stop his random roaming.
+- Abilities (ours): class ability High Priest's Ward (Wiseman / The Avatar): healing magic Rng+1, allies within 2 spaces Res+8%. Stillness: Res+10%, Avo+15 at HP >= 50%. Prestige Stillness: Def+10%, Res+20%, Avo+25. Rite of Mercy / + (Lv 20 / 35): healing magic also restores 10% / 20% of the ally's max HP.
+  - The rates are those of 2026-12-22 (+4 = 10%, +8 = 20%). Both Stillness rows are timing 2 (0x902540 passes only those), so they count outside combat too. Avo stays a number like every combat stat.
+  - Heal %: effect 10 in a timing-2 row. 0x7ad3c0 adds effect 9 (flat) and 10 (rounded up % of max HP of its x1, the other unit of the action) of the healer's timing-2 rows; the caller at 0x15c7b0c passes no unit, so a number shown before a target is chosen leaves the % out. The same check is in 1.2 at 0x7adbb0.
+- Battle voice, `p1rec/nomved_voice.py`: the game registers all 53 battle cues V_AV_Nom0_* but has no audio for them (base, 131072, 1.2). Each cue gets one of his 40 hub reactions, EN and JP, byte for byte with its lip-sync, chosen by mood name and length, not by ear: 212 new files. New perch cue V_PTV_Nom0_Bird in sound data 126-150.
+- Assist lines, `native12/link_voice.py`: Lind and Nomved had no Call / Response cue, so they were silent in command battles. Both now use Strategy_Join and Thanks like the other added units (13 words).
+- **Changes the Mods IPS: run Set up after the install.** `relocate.py` calls both code modules. Stage: `native12/stage_nomved.py <latest stage>`, which also adds his row to Outfit Unlock's Costume_P2.bin and copies USen to EUen.
+- Saves: support bonds are saved by name (written at 0x8EBF60, read at 0x8EC180), so no save edits.
+- Tests in the cloud: nomved_check.py; test_recruit_gate.py (432 cases) and test_link_voice.py (126 cases) with the new words added to the installed IPS in memory; stage_nomved.py on a mock stage of the live files. **Not tested in game.**
+- Installed 2026-12-28 as stage nomved-bt1ka2ic on riders-_e5_awqg: 359 files, 2,425 live files match manifest ce53c737, Mods IPS b66866c1. Set up run (138 s, launcher open), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: nomved-bt1ka2ic/before-update-95czn8_2.
+
+## Waiting lines on the world map for Nomved and Lind, defeat and retreat voice of Nomved (2026-12-28, native 1.2; installed 2026-12-28)
+
+- Owner: "Make sure every area a recruitable character should have is covered". Found by checking both with native12/unit_audit.py of the recruit audit.
+- `p1rec/waiting_lines.py`, stage `native12/stage_waiting.py <latest stage>`. GmapEvent 待機会話: a row for Nom (8 lines) and Lin (5 lines); their Gmap_Wait texts were there but no row named them. Chances and conditions are values of the game's own rows; what each condition means is read off the game's lines, not traced in code.
+- MID_DIE and MID_RETREAT of Nomved are named in the voice index without a file, which also keeps the reaction from playing. They now have his own reactions Despair (23) and Sorrow (14), EN and JP: 8 new files. Lind has the game's own recordings of both, which stay. The out143 tree in git has the table change only, not these 8 files.
+- Left as they are, like most added recruits: no growth list (growths are in Person), no MS限定_ scene flags or ending partner flag, not in the rewatch list of cutscenes, no join tip. Lind also has no birthday, height, birth year or seniors.
+- No code change, no Set up. Backup: git and the stage before it. **Not tested in game.**
+- Installed 2026-12-28 as stage waiting-p4_w2940 on nomved-bt1ka2ic: 10 files, 2,433 live files match manifest dc63295e, Mods IPS unchanged (b66866c1). check_recruits.py, audit_live.py and 7 tests passed. Backup on the PC: waiting-p4_w2940/before-update-0fxmmwiq.
+- format_check.py fails on its voice index comparison, on earlier stages since 2026-12-27 too: its fixed copy predates that day's voice work. The rest of it finds 0 problems. The check still needs updating.
+
+
+## Fixes of the unit audit (2026-12-28, native 1.2; installed 2026-12-28)
+
+- Owner, on the audit's list of gaps: "fix everything except for the first one". The first one is the battle and dungeon assist audio of Churness and Chiara, which stays silent.
+- `p1rec/unit_gaps.py` with `unit_gaps_text.py` and `unit_gaps_voice.py`; stage `native12/stage_unit_gaps.py <latest stage>` (EUen = USen). Backup: git and the stage before it.
+- **Voice names without a file** (120 lines per language): Cleobulus, Myson, Gladius, and defeat and retreat of Fortuna, Credna, Kalla, Churness, Chiara. Each name now has a file: the unit's own reaction that the text names, Despair (23) for a defeat, Sorrow (14) for a retreat, with its lip-sync, EN and JP. Checked first against the mod, 1.2, update and base sound folders. Chosen by mood name, not by ear.
+- **Other silent lines:** lines with no voice at all, mostly on the world map, got a reaction number the unit has (attribute byte 53). One line of Yanjin (LG_3_M02) named a reaction they have no recording for.
+- **Dungeon assist, changes the Mods IPS (run Set up):** `native12/link_voice.py` OWN: Jurah, Smyrnos and Klapka play their own Call / Response recordings instead of Strategy_Join / Thanks. Their cues had no name in the sound data 000-025 and 126-150; added like the perch cues.
+- Aurora is not silent when calling a senior, as the audit had said: the cue reuses their Call clips.
+- **Anna:** 8 recordings of 1.2 (six arena, two temple) added to V_EN.bin / V_JP.bin.
+- **World map waiting lines:** 207 lines linked in GmapEvent 待機会話 (Jurah, Smyrnos and Anna in GmapEvent_P2.bin, whose rows replace the main ones). Troy, Centurio and Tahonia had chance 0 on every line, now 20. The meaning of the conditions is read off the game's lines, not traced in code.
+- **New texts, USen and CNzh:** four waiting lines each for Hong Hua, Nathan and Creek; month chats of Nathan and Creek (LG_1_M12, LG_2_M01, M02; Nathan also M03) and of Lind (LG_2_M01 to M04).
+- **Variable:** fast travel flags of Fortuna (1280) and Solel (1311).
+- **Profile:** career years, seniors, birthdays Solel 7/1, Lyrah 11/13 (170 cm), Lind 2/26 (186 cm). These values are ours.
+- **Reliance 特殊支援:** 21 new pairs, so every added unit has at least 5.
+- **Tutorial_P2 TIPS:** a loading-screen tip about the personal ability of 24 units once they have joined. **Skill:** icons for the hidden class ability rows of Baozi, Dyan and Orpheus. No ability or learnset changed.
+- Left as they are: MS限定_ flags (no table names them for these units), growth list and 自動成長適用技能 (empty for some of the game's recruits too), Recall (a list per cutscene), recruit switches for Solel, Castor, Nathan, Creek and Lyrah (not in the owner's list of switches), bath looks and class outfit limits (visual work).
+- `unit_audit.py` no longer reports what turned out not to be a gap. It now shows only Churness and Chiara's battle and assist audio and five units without seniors (Fortuna, Eishet, Solel, Jurah, Lyrah).
+- Tests in the cloud: link voice emulation 132 cases; every old text and attribute unchanged except the clip numbers above; every table differs only in the expected rows; stage script on a mock stage of the live files (542 files). The out143 tree has the tables, texts and sound data, not the voice clips. **Not tested in game.**
+- Installed 2026-12-28 as stage unitgaps-lz87saha on waiting-p4_w2940: 544 files, 2,915 live files match manifest 39bc2d2c, Mods IPS f6eebd9a (3 words changed: 0x1958a84, 0x1958e2c, 0x1999b64). Set up run (68 s), check_recruits.py and audit_live.py passed, 36 test runs passed. Backup on the PC: unitgaps-lz87saha/before-update-4id7obps.
+
+## Boon menu: Growth Method stands with the mod's other boons (2026-12-28, native 1.2; installed 2026-12-28)
+
+- **CORRECTION (2026-12-29): this change had no effect in the game. The menu does not follow table order; see "Boon menu: sorted by the row id" below.**
+- Owner: "i want all switches grouped together". The 32 recruit switches were already one block (Reward.bin rows 110-141). The menu adds the 因果報酬 rows in table order: read in the 131072 code (0x19627D0-0x1962900). The session on the owner's PC reports the same for 1.2's code: loop 0x1991CD4-0x1991DC0 (list loaded at 0x1991CE0, row taken at 0x1991D6C, added at 0x1991D58).
+- `p1rec/boon_order.py`: the three rows of kind 70 (10章以降) move from after Increased Exp to just above No Level Cap. The mod's boons are then rows 81-141: Growth Method, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Enemy Level Bonus, Enemy HP x1.5, the recruits. The script checks that every row keeps its values, key and id; only the position field changes. Change Look (the game's own, Reward_P2) is not touched, and its place in the menu was not checked.
+- ORDER: growth_method.py asserts its rows right after Increased Exp, so run boon_order.py after it. Backup `p1rec/bak_boonorder/Reward.bin`.
+- Run on the pack's Reward.bin and on copies of two stage versions; a second run changes nothing.
+- Stage `native12/stage_boon_order.py <latest stage>`: Reward.bin only, no code, no Set up. **Not tested in game.**
+- Installed 2026-12-28 as stage boonorder-1jfepe5q on unitgaps-lz87saha: 2,915 live files match manifest e99c7211, no code change. Passed on the PC: test_recruit_gate (432 cases), test_link_voice (132), test_tiers, test_status_slots, test_wardrobe, test_battle, check_pointers, check_recruits, audit_live. The other native12 tests were not run.
+
+## Voice of Nomved's dragon form (2026-12-28, native 1.2; installed 2026-12-28)
+
+- Found by the audit of Nomved: his dragon look names voice Nom2; V_EN.bin and V_JP.bin list 30 battle clips each for it, and none has a file (base game, update 131072, patch 1.2, mod).
+- `p1rec/nomved_dragon_voice.py`: each clip gets the reaction that the same cue of his human voice uses (nomved_voice.py), EN and JP, with lip-sync: 120 files. It is his plain voice, not lowered like the other dragons'. The session on the owner's PC reports that his dragon form uses Nom2 the way Seteth's uses Set2; its evidence is in the PC's CHANGES.md.
+- Stage `native12/stage_nomved_dragon_voice.py <latest stage>`: only new files, no code, no Set up. The data script was run on a copy of the mod's voice index and the update's Nom0 clips. **Not heard in game.**
+- Installed as stage nomvoice-me2omtrc on nomdragon-c2kqmn56, together with a rebuilt JobIntro.bin (Nomved added to the title demo, 56 of 5,675 rows; most other units' random rows changed too): 3,035 live files match manifest 69cf5756, no code change. The dragon stage's scripts are only on the owner's PC.
+
+## Boon menu: sorted by the row id (2026-12-29, native 1.2; installed 2026-12-29 from the owner's PC)
+
+- Owner, with a screenshot: the recruit switches were still split (Klapka, Aswan, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Gladius, Enemy Level Bonus, Enemy HP, Growth Method, Lind, Nomved).
+- Cause, as reported by the session on the owner's PC: the Reward loader (1.2: 0x9F0C80) sorts the rows by the u16 row id at +0x16 (compare 0x9F2E00), and the menu builder (0x1991BE0) lists them in that order. Its emulation of that code gives exactly the screenshot's order for the old file.
+- Fix: the PC's version of `p1rec/boon_order.py` changes the row ids in Reward.bin. **The version of that script in this branch only moves rows and is superseded.** Order now: the game's boons, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Enemy Level Bonus, Enemy HP x1.5, Growth Method, the 32 recruits. No code change, no Set up. **Not seen in game yet.**
+- The same install (stage nombreath-5wdevtha, manifest b4d325b8) holds Nomved's area attack clip and his Part 3 spot by Klere's temple. Their scripts, and those of his dragon form and save edits, are only on the owner's PC.
+
+## Father's Blessing and Nomved's own icons (2026-12-29, native 1.2; installed from the owner's PC, stage dragonfall-hbl6160h)
+
+- Owner: "he needs a link personal with ninae", then "Different bonus for each" on the decision card. "do his personal abilities and learned unique and class abilities have new icons?" "the new icons should be in the exact same style as base and added icons".
+- Within 2 spaces of each other: Nomved gets Avo+15 and his healing magic restores +10 HP; Ninae gets Atk+4 and Prt/Rsl+5. Name on both: Father's Blessing / 父亲的祝福. Nine rows at the end of Skill.bin (markers, bonus rows and display rows cloned from the links of Aurora, Ultand and Dadao), 強制スキル of PID_ノムヴェデ and PID_ニネ, text in USen, EUen and CNzh.
+- Icons: five new 40 px textures in Icon_System.arc (IconRD_NomStill, NomStillP, NomMercy, NomWard, NomBless), drawn by crest_render.py like the mod's other ability icons. Critics checked three rounds; the lotus, the shield and the father and daughter were redrawn. The girl's chin and neck were changed after the last round.
+- Scripts: `p1rec/nomved_ninae.py` (backup `p1rec/bak_nomved_ninae`, safe to run again), `iconjob/rd/nomved.py`, `native12/stage_nomved_bond.py`. No code change.
+- Checked on a copy of the tables in the cloud: only the new rows, the two forced lists, the icon fields and the pad row's number differ; every other texture and text is unchanged; a second run changes nothing. Installed with the dragon falls below. The bonus values were compared with the links of Aurora and Ultand, not run in a test. **Not seen in game yet.**
+
+## The five dragon forms fall when KO'd (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Owner: "the fall and lying down pose does not play when the dragons get KO'd"; on Nomved's death quote: "no need for that in dragon".
+- Cause, as reported by the session on the owner's PC: the saves are on Casual, where a KO is a retreat. The battle scene (1.2: 0x10C0600) then plays DieNStart, which the set loader (0x1097D40) always fills with a copy of DamageC, a hit reaction. People are knocked flat by it, dragons only stagger.
+- Fix: a transformed Mars, Lyrah, Eishet, Seteth or Nomved plays DieStart and the lying pose instead. The retreat stays. Eishet uses the Balor dragon's fall, because her own drops far below the floor. Nomved's defeat quote is off in dragon form only; the other four are unchanged. On the map without battle scenes there is still no fall.
+- Critics checked pictures of the five falls: small parts of Lyrah, Seteth and Eishet dip into the floor when lying, as in the game's own falls; left as is.
+- Stage dragonfall-hbl6160h on nombreath-5wdevtha, manifest f5ff21a9ce00850f, 3,036 files match; IPS 68db2fc105872dab, executable 471296b25a47; 35 of 35 tests, check_recruits and audit_live passed. Set up was cut off once by a normal Windows restart and then run again. The scripts of the fall are only on the owner's PC. **Not seen in game yet.**
+
+## Ten more street spots in Dagsion for Part 3 (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Owner: "New street spots need to clear any objects on the map of dagsion at any time". ロケータ_A1_V自由行動_3部 has 91 spots instead of 81.
+- As reported by the session on the owner's PC: the town was rebuilt from the game's map files with every story state present at once. Final spots, rounded (x, height, z): (75.3, 11, 282.6), (-83.1, 54, -3.8), (-60.7, 54, -17.2), (-99.1, 56, -46.9), (9.1, 44, 49.6), (41.3, 44, 79.0), (-223.6, 7, 168.1), (-256.3, 11, 166.3), (37.1, 11, 259.1), (-85.1, 63, -142.2). Closest object 2.1 to 4.2 units. Two critics checked pictures of each.
+- **The SPOTS list of `p1rec/street_spots.py` in this branch is the first draft, checked against the tables only; 12 of its 16 places failed the scenery check. Do not run it as it is.** The installed version is on the owner's PC.
+- The placement code has no maximum number of spots. Not checked: a limit on people drawn at once, and whether an animal or mount can be placed at random.
+- Eight of the 81 older spots have an object inside the person in at least one story state: (13.9, 44, 96.6), (53.2, 15, 143.6), (16.8, 44, 96.3), (-6.9, 15, 140.5), (-0.5, 52, -42.7), (-1.1, 52, -40.9), (-20.8, 52, -45.0) and the mod's own (-6.0, 52, -34.2). Moved in the next entry.
+- Stage streetspots-ndxs504y on dragonfall-hbl6160h; only Hub_000.bin changed; 35 of 35 tests passed, 3,036 live files match. No code change, no Set up. **Not seen in game yet.**
+
+## The 8 older street spots that stood in an object are moved (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Same rule as for the ten new spots. Chosen without a separate answer from the owner, because it is easy to undo; the owner was told.
+- Old x, height, z, facing -> new (rounded), closest object:
+  - 13.85, 44, 96.55, -21 -> -1.67, 45, 73.78, 180 (plaza step, 2.9)
+  - 16.82, 44, 96.29, -14 -> 81.33, 44, 94.78, 330 (stall, 2.6)
+  - -6.86, 15, 140.54, 168 -> -14.87, 15.14, 137.18, 210 (shrub, 3.5)
+  - 53.19, 15, 143.55, -39 -> 25.13, 15, 147.98, 225 (fence, 3.1)
+  - -0.54, 52, -42.73, -106 -> -19.87, 56, -67.42, 120 (pillar, 2.2)
+  - -1.05, 52, -40.91, -105 -> -60.67, 54, -26.92, 285 (fence, 3.3)
+  - -20.79, 52, -44.97, 6 -> -17.07, 52, -44.02, 120 (rubble, 3.1)
+  - -6.01, 52, -34.20, -72 (the mod's own) -> -13.47, 52, -32.82, 180 (fence, 3.3)
+- As reported by the session on the owner's PC: two critics turned down most of the first places and passed all 8 final ones. A test for places closed off in one story state was added; the ten new spots pass it too. The exact old values are in `p1rec/street_spots_move.py` on that PC, which has `--restore`.
+- Stage streetmove-nhpugtxd on protectfull-cbm0h5qj, manifest 7cf27cf7cfa826c0, 36 of 36 tests, 3,036 live files match. No code change, no Set up. **Not seen in game yet.**
+
+## Nomved gets his People tab entry and map marker (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Owner: "i still cannot find nomved in dagsion (in part 3 section 5), he is not in the people tab either".
+- Cause, as reported by the session on the owner's PC: he was placed (22:29 autosave: by Klere's temple, next to Hong Hua). The base game's 0x123D680 compares each person with PID_ノムヴェデ and refuses him unless the route is 7; the owner is on Ishmal's, 9. That removes both the People tab entry and the map marker.
+- Fix: the word at 0x123D7CC jumps to 50 new words between 0x18FFC4C and 0x191B554; no earlier patch word changed. In the army he counts like everyone else; otherwise he is listed only once the festival has opened and while his recruit switch is not off.
+- The game's code run on the seven Part 3 saves that have him: hidden in all without the fix, listed in all with it, nobody else changes. Saves untouched.
+- Scripts on that PC only: `native12/nomved_list.py`, `stage_nomved_list.py`, `test_nomved_list.py`, two lines in `relocate.py`. Stage nomvedlist-4faawacu on streetmove-nhpugtxd, manifest 7d404c5bb9c9917b, IPS d20f6c771f0ddbc5, executable 0eb3380c130e. 37 of 37 tests, 3,036 live files match, Set up passed with none of 36,394 records left out, check_recruits and audit_live passed. **Not seen in game yet.**
+- Gladius had no place in the city in that autosave although 2 of 91 spots were free: see the next entry.
+
+## Gladius's street lines for Part 3 chapters 4 to 6 are unlocked (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Cause, as reported by the session on the owner's PC: the placement only takes people who have a street line for the chapter. The base game locks Gladius's lines for Part 3 chapters 4, 5 and 6 until game version 4 (1.2 is version 3); chapters 2 and 3 have the mod's own open lines. Of the 91 people in the 22:29 autosave only he has locked lines.
+- Fix: the lock is off for his 14 lines in USen, EUen and CNzh (nine talk files); the wording is the game's. The game's placement check refuses him in chapters 4 to 6 without the fix and accepts him in 2 to 6 with it. That check was run on the message files, with his whereabouts supplied by hand.
+- Stage gladiuslines-8fkknkcr on nomvedlist-4faawacu, manifest 67ded6fad24cb165, 38 of 38 tests, 3,036 live files match, check_recruits and audit_live passed. No code change, no Set up. The script is only on that PC. **Not seen in game yet.**
