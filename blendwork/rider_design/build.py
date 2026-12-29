@@ -476,9 +476,11 @@ def fulllegs(g):
         if 'hadow' in n:continue
         f=g.e.faces(n,0)
         if not len(f):continue
-        q['leg_']=g.e.on(n,LEG)-g.e.on(n,'Cloth.*'+LEG);pc=g.e.pieces(n);x_=np.asarray(q['P']);mid=(np.abs(x_[:,0])<.035)&(x_[:,1]<.80)&(x_[:,1]>.3)&(q['drop']!=9)
+        q['leg_']=g.e.on(n,LEG)-g.e.on(n,'Cloth.*'+LEG);pc=g.e.pieces(n);x_=np.asarray(q['P']);mid=np.zeros(len(x_),bool);k=f[(q['drop'][f]!=9).all(1)&(x_[f,0].min(1)<-.004)&(x_[f,0].max(1)>.004)&(x_[f,1].mean(1)<.74)&(x_[f,1].mean(1)>.3)];mid[k]=True   # cloth that runs on from one side to the other; thighs that only touch are legs (Ursula's stockings stayed 15 mm thinner than her body type)
         for i in np.unique(pc[mid]) if 'Body' not in n else ():   # an own skirt that crosses between the legs is no leg: moved with them it wrinkled
-            if mid[pc==i].sum()>5:q['leg_'][pc==i]=0
+            if mid[pc==i].sum()>5 and (n,int(i)) not in getattr(g,'stiff',set()):q['leg_'][pc==i]=0
+        for w in getattr(g,'wears',[]):   # nor the own skirt that is cut shorter later: its long cloth hung round the thin leg and passed for it (Ursula, 15 mm)
+            if w[0]==n:q['leg_'][w[1]]=0
         f=f[(q['drop'][f]!=9).all(1)&(q['leg_'][f]>.5).all(1)]
         if len(f):X.append(np.einsum('ij,fjk->fik',u,q['P'][f]).reshape(-1,3))
     for p in g.parts:
