@@ -10,5 +10,5 @@ def build(g):
     for i in range(34,95):   # the beads over the back lie on the skin, each whole
         k=pc==i
         if k.any() and np.ptp(P0[k],axis=0).max()<.05 and P0[k,1].mean()>1.04 and P0[k,2].mean()<.02 and np.hypot(P0[k,0],P0[k,2]).mean()<.25:m=P0[k].mean(0);a.charm([i],move=(m[0]/np.hypot(m[0],m[2])*.012,0,m[2]/np.hypot(m[0],m[2])*.012))
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([17],y0=0.97,k=0.78,tilt=0.26,at=.10,out=0.024,narrow=.1),)]   # front panels whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:(a.lap([17],y0=0.97,k=0.58,tilt=0.62,at=.10,out=0.024,narrow=.1),)]   # front panels whole over the lap
     g.last=[*getattr(g,'last',[]),lambda:a.lap([28],y0=1.06,k=.62,tilt=.34,out=.026,narrow=0,back=True)]   # the dark tassel behind whole
