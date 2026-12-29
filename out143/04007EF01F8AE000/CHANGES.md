@@ -17121,3 +17121,12 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Not translated: the help text of Luna Λ as a spell (Item.msbt) in languages the mod ships no Item.msbt for still says that it ignores Res. The Spanish text of Diadem of the Fanatic never names Hit and was left.
 - Checked: only the listed rows and fields differ from the backup; a second run changes nothing; texts are within 3 lines and 55 / 24 characters; USen = EUen on the native tree; format_check on both tables, skill_loop_check, combat_check, skill_limit_code --check and oc_sites_check pass. check_class_abilities.py and format_check.py on the whole 131072 tree stop with the same errors without this change (the last row is Nomved's, GmapEvent_P2.bin has no baseline there). **Not tested in game yet.** No code change, no Set up.
 - Installed from the owner's PC on 2026-12-29: stage balance-darfaazw on riders-8il85vue, manifest f3669963ae03908b, 17 data files changed (and the pack's copy of this log), 3,036 live files match, 39 of 39 native 1.2 checks, check_recruits and audit_live passed, executable unchanged (0eb3380c130e). Backup: `deliver195/native12/balance-darfaazw/before-update-owhya4fq`. **Not tested in game yet.**
+
+## Balance pass: the 12 combat arts of the corrected list (2026-12-29)
+
+- Owner: "Use the corrected list" on the decision card "Approve corrected changes for 12 combat arts I misread in the audit?". Base / + version:
+  - Atk: Brilliant Strike 5/8 -> 8/11, Bloodbath 5/6 -> 8/11, Revival 5/8 -> 8/11, Mist Reaper 2/5 -> 5/8, Heat Haze 3/3 -> 5/5, Ripple Slash -3/-3 -> 5/5, Fierce Spear 0/3 -> 8/11 (durability 10 -> 7).
+  - Razor Fist Crit 0/10 -> 10/20. Shadow Arrow durability 7 -> 5.
+  - Khamsin, Pivot Strike and Dark Ray stay as they are.
+- Added to `p1rec/balance_pass.py` (ARTS2), same backup and order; 20 rows of Skill.bin, no text (the help texts don't name these values). `native12/stage_balance.py <stage> 1` stages it. 149 of the 154 lines are now changed; Scholar's Rebuke and + are still left out.
+- Checked: only those 20 rows differ, a second run changes nothing, format_check, skill_loop_check and combat_check pass. **Not tested in game yet.** No code change, no Set up.

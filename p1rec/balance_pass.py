@@ -1,8 +1,7 @@
 """Owner 2026-12-29: "Can you audit all units skills, abilities, and all class abilities and proficiency learned abilities, combat arts, and
 magic ... propose balance adjustments", then the card "Approve all four (A, B, C, D)" on the listed proposal (154 changes, Balance proposal.xlsx).
-140 of the 154 are here. NOT here:
-- 12 combat arts whose current Atk the proposal had wrong (their Atk is in a linked [威力] row): Brilliant Strike, Khamsin, Pivot Strike, Heat Haze,
-  Bloodbath, Revival, Dark Ray, Ripple Slash, Mist Reaper, Razor Fist, Fierce Spear, Shadow Arrow. Asked again; see CHANGES.md.
+149 of the 154 are changed here. 12 combat arts had a wrong current Atk in the proposal (their Atk is in a linked [威力] row); the owner then chose "Use the
+corrected list" on a second card: nine changed (ARTS2 below), Khamsin, Pivot Strike and Dark Ray stay as they are. NOT here:
 - Scholar's Rebuke / +: the flat Res cut stacks with every hit (重複数 30), a % one would not, so the approved value could be a cut.
 Data: Skill.bin (rows and fields in E, argument tags in ARGS), Item.bin (9 spells), Skill.msbt of every language in the tree, Item.msbt of the
 three the mod has. A % on a unit stat is the float field (flat field + 11), as in unit_pct_data.py. Trigger % = stat -> stat ÷ 2 is 引数１ 1016 -> 1017.
@@ -128,6 +127,12 @@ for p in ('', '＋'):
     k = 'SID_レイジアップ' + p; ed(eff(k), (87, 1.03, 1.05)); arg(k, ['+3', '+15'], ['+5', '+25']); arg(eff(k), ['+3'], ['+5'])
 for k, a, b in (('SID_精霊弓', 7, 10), ('SID_精霊弓＋', 10, 15)): ed(k, (RSL, a, b)); arg(k, ['+%d' % a], ['+%d' % b])
 k = 'SID_ビートアップ'; ed(eff(k), (90, 1.04, 1.05)); arg(k, ['+4', '+20'], ['+5', '+25']); arg(eff(k), ['+4'], ['+5'])
+ARTS2 = {'光輝の一撃': ((5, 8), (8, 11)), '血風鉄火': ((5, 8), (6, 11)), 'リバイバル': ((5, 8), (8, 11)), 'ミストリーパー': ((2, 5), (5, 8)), '陽炎': ((3, 5), (3, 5)),
+         '波紋斬り': ((-3, 5), (-3, 5)), '騎士烈槍': ((0, 8), (3, 11))}   # Atk of the art and its + version: (before, now); the corrected list
+for k, v in ARTS2.items():
+    for p, (a, b) in zip(('', '＋'), v): atk('SID_[e]%s%s[威力]' % (k, p), a, b)
+ed('SID_[e]剃刀鉄拳[威力]', (CRIT, 0, 10)); ed('SID_[e]剃刀鉄拳＋[威力]', (CRIT, 10, 20))
+for p in ('', '＋'): ed('SID_騎士烈槍' + p, (42, 10, 7)); ed('SID_影眩みの矢' + p, (42, 7, 5))
 # ---- D
 for k in ('SID_FW_P_大魔結界', 'SID_[e]FW_P_大魔結界[効果]'): val(k, 70, 50)
 for k in ('SID_風縫い[＋２]', 'SID_風縫い[＋３]'): arg(k, ['10'], ['Spd'])

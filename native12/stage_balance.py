@@ -1,11 +1,12 @@
 """Stage the approved balance changes (2026-12-29; p1rec/balance_pass.py) on a copy of the latest stage, the way stage_nomved_bond.py does it
 (new folder balance-*). Data only, no code: Skill.bin, Item.bin, Skill.msbt in every language, Item.msbt in USen / EUen / CNzh.
-Then the tests, package.py, update.py; no Set up for this part. argv: expected latest stage name."""
+Only the files that differ are replaced, so it can run again after an addition to the script (the nine arts of the corrected list: Skill.bin only).
+Then the tests, package.py, update.py; no Set up for this part. argv: expected latest stage name, number of files that must change."""
 from stage_encelite import stage
 from stage_nomved import listing
 from common import *
 import shutil,subprocess,tempfile
-def main(expect):
+def main(expect,count):
     prior=work/expect;src=prior/'Mods/romfs'
     with (work/'romfs.csv').open(encoding='utf-8-sig') as f:rows=list(csv.reader(f))
     have={(r[0],r[1]):r for r in rows[1:]}
@@ -21,6 +22,7 @@ def main(expect):
         run();put={'romfs/'+rel:(t/'romfs'/rel).read_bytes() for rel in files}
         run();assert all((t/q).read_bytes()==b for q,b in put.items())   # the second run changes nothing
         same(t/'romfs')
+    put={q:b for q,b in put.items() if b!=(prior/'Mods'/q).read_bytes()};assert len(put)==count,sorted(put)
     for rel in put:
         assert ('Mods',rel) in have,rel
         assert have['Mods',rel][-1]==sha(decode((prior/'Mods'/rel).read_bytes())),rel
@@ -32,4 +34,4 @@ def main(expect):
     with (new/'preview-romfs.csv').open('w',encoding='utf-8-sig',newline='') as f:csv.writer(f).writerows(rows)
     shutil.copy2(new/'preview-romfs.csv',work/'romfs.csv')
     print(len(put),'files changed',flush=True)
-if __name__=='__main__':main(sys.argv[1])
+if __name__=='__main__':main(sys.argv[1],int(sys.argv[2]))
