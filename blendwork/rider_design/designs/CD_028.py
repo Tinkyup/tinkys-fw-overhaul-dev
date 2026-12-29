@@ -14,3 +14,4 @@ def build(g):
     a.above([22,27,67,68,69,71],over=[10,11,17,28],gap=.005)   # the pointed plates of the hip keep their shape, the belt lies on them
     q=g.e.sh[D];o=a.pc();P0=q['P0'];ch=[i for i in range(24,56) if (o==i).sum()>30 and P0[o==i,2].max()<-.02 and .80<P0[o==i,1].mean()<1.04 and np.ptp(P0[o==i],0).max()<.09];[print('CH',i,(o==i).sum(),P0[o==i].min(0).round(3),P0[o==i].max(0).round(3)) for i in range(24,60) if (o==i).any()];top=max(P0[o==i,1].mean() for i in ch)   # the chain behind hangs in a flatter bow above the saddle, every link whole
     for i in ch:v=np.flatnonzero(o==i);q['P'][v,1]+=(top-P0[v,1].mean())*.55;q['P'][v,2]-=.004;q['done'][v]=True
+    g.last=[*getattr(g,"last",[]),lambda:a.onleg([2,3],.004,skin=False,band=(.36,.46))]   # specks of skin under the tops of the greaves

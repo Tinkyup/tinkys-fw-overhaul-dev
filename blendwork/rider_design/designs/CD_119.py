@@ -7,3 +7,4 @@ def build(g):
     p=a.pants('regular',dk,hem=.375,under=[9,10,11,12],decos=[a.ring(.540,9,lea),a.ring(.553,3,iron),a.ring(.527,3,iron),a.seam(90),a.seam(270)])
     a.mine(sl,([2],dict(y0=1.04,low=.60,fold=True)),([0],dict(y0=1.04,low=.60,fold=True,out=.012)),H=.66,front=.04,back=.23,flare=.10)
     P_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==17)&(P_[:,1]<1.12)))   # the end of the scarf came through under the belt
+    g.last=[*getattr(g,"last",[]),lambda:a.onleg([11,12],.008,skin=False,band=(.36,.45))]   # the trousers came through the tops of the boots

@@ -467,6 +467,7 @@ def capes(g):
 def fulllegs(g):
     """no leg is thinner than the bare leg of the unit's body type (owner: "strictly the unit's body type size"): a few of the game's own outfits have slimmer legs, under a gown nobody saw it. Where the outermost
     thing on the leg lies inside that skin, skin and all that is worn on it go out together by what is missing"""
+    if getattr(g,'ownlegs',False):return   # wide breeches of the game's own: in their creases skin and cloth went apart (Churness)
     import re
     from scipy.ndimage import gaussian_filter,maximum_filter
     LEG='(Leg[12]|Knee|Foot|Toe)';u=np.stack(np.meshgrid(*[np.arange(7)]*2),-1).reshape(-1,2)/6.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];J=g.J;ny=44;yy=.09+.02*np.arange(ny)

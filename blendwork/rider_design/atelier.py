@@ -936,13 +936,13 @@ class A:
             like=[j for j,a,b in K if abs(a-lo)<.012 and abs(b-hi)<.012];r=np.flatnonzero((e==side)&(d>=at[0])&(d<=at[1])&np.isin(k,like));m=np.flatnonzero(k==i)
             if not len(r):continue
             w=np.exp(-((P[r,1][None]-P[m,1][:,None])/.008)**2-((d[r]-np.mean(at))/12.)[None]**2)+1e-12*np.exp(-np.abs(P[r,1][None]-P[m,1][:,None])/.01);s.e.paint(sh,v[m],w@uv[r]/w.sum(1,keepdims=True))
-    def onleg(s,ids,out=.005,sh=None,skin=True):
-        """bands, plates and garters of the outfit lie on its legwear: moved out from the leg's axis, going with the leg under them"""
+    def onleg(s,ids,out=.005,sh=None,skin=True,band=None):
+        """band: only between these heights, fading out over 3 cm; bands, plates and garters of the outfit lie on its legwear: moved out from the leg's axis, going with the leg under them"""
         sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);P=q['P'];o=np.argsort(s.g.J[:,1])
         for i in ids:
             v=np.flatnonzero(pc==i)
             if not len(v):continue
-            e=1 if q['P0'][v,0].mean()>=0 else -1;x,z=e*np.abs(np.interp(P[v,1],s.g.J[o,1],s.g.J[o,0])),np.interp(P[v,1],s.g.J[o,1],s.g.J[o,2]);d=np.hypot(P[v,0]-x,P[v,2]-z);t=1+out/np.maximum(d,.02);P[v,0]=x+(P[v,0]-x)*t;P[v,2]=z+(P[v,2]-z)*t;q['done'][v]=True
+            x_=q['P0'][v,0];e=np.where(x_>=0,1,-1) if x_.min()<-.03 and x_.max()>.03 else 1 if x_.mean()>=0 else -1;x,z=e*np.abs(np.interp(P[v,1],s.g.J[o,1],s.g.J[o,0])),np.interp(P[v,1],s.g.J[o,1],s.g.J[o,2]);d=np.hypot(P[v,0]-x,P[v,2]-z);o_=out if band is None else out*np.clip(np.minimum(P[v,1]-band[0],band[1]-P[v,1])/.03+1,0,1);t=1+o_/np.maximum(d,.02);P[v,0]=x+(P[v,0]-x)*t;P[v,2]=z+(P[v,2]-z)*t;q['done'][v]=True
         if skin:s.skinned(ids,sh)
         s.g._bg=None
     def point(s,ids,l=.07,sh=None,k=.06):

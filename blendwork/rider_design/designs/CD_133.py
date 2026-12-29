@@ -17,3 +17,4 @@ def build(g):
                     for b in np.unique(q['I'][v,c]):k=nm[j if b==i else b];W[k]=W.get(k,0)+np.where(q['I'][v,c]==b,q['W'][v,c],0)
                 g.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4})
     g.late.append(calm)
+    g.last=[*getattr(g,"last",[]),lambda:a.onleg([1],.004,skin=False,band=(.72,.80))]   # specks of skin beside the opening
