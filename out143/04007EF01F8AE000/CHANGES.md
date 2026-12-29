@@ -17027,10 +17027,18 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Fix: the PC's version of `p1rec/boon_order.py` changes the row ids in Reward.bin. **The version of that script in this branch only moves rows and is superseded.** Order now: the game's boons, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Enemy Level Bonus, Enemy HP x1.5, Growth Method, the 32 recruits. No code change, no Set up. **Not seen in game yet.**
 - The same install (stage nombreath-5wdevtha, manifest b4d325b8) holds Nomved's area attack clip and his Part 3 spot by Klere's temple. Their scripts, and those of his dragon form and save edits, are only on the owner's PC.
 
-## Father's Blessing and Nomved's own icons (2026-12-29, native 1.2; not installed yet)
+## Father's Blessing and Nomved's own icons (2026-12-29, native 1.2; installed from the owner's PC, stage dragonfall-hbl6160h)
 
 - Owner: "he needs a link personal with ninae", then "Different bonus for each" on the decision card. "do his personal abilities and learned unique and class abilities have new icons?" "the new icons should be in the exact same style as base and added icons".
 - Within 2 spaces of each other: Nomved gets Avo+15 and his healing magic restores +10 HP; Ninae gets Atk+4 and Prt/Rsl+5. Name on both: Father's Blessing / 父亲的祝福. Nine rows at the end of Skill.bin (markers, bonus rows and display rows cloned from the links of Aurora, Ultand and Dadao), 強制スキル of PID_ノムヴェデ and PID_ニネ, text in USen, EUen and CNzh.
 - Icons: five new 40 px textures in Icon_System.arc (IconRD_NomStill, NomStillP, NomMercy, NomWard, NomBless), drawn by crest_render.py like the mod's other ability icons. Critics checked three rounds; the lotus, the shield and the father and daughter were redrawn. The girl's chin and neck were changed after the last round.
 - Scripts: `p1rec/nomved_ninae.py` (backup `p1rec/bak_nomved_ninae`, safe to run again), `iconjob/rd/nomved.py`, `native12/stage_nomved_bond.py`. No code change.
-- Checked on a copy of the tables in the cloud: only the new rows, the two forced lists, the icon fields and the pad row's number differ; every other texture and text is unchanged; a second run changes nothing. **Not run on the owner's latest stage and not seen in game yet.**
+- Checked on a copy of the tables in the cloud: only the new rows, the two forced lists, the icon fields and the pad row's number differ; every other texture and text is unchanged; a second run changes nothing. Installed with the dragon falls below. The bonus values were compared with the links of Aurora and Ultand, not run in a test. **Not seen in game yet.**
+
+## The five dragon forms fall when KO'd (2026-12-29, native 1.2; installed from the owner's PC)
+
+- Owner: "the fall and lying down pose does not play when the dragons get KO'd"; on Nomved's death quote: "no need for that in dragon".
+- Cause, as reported by the session on the owner's PC: the saves are on Casual, where a KO is a retreat. The battle scene (1.2: 0x10C0600) then plays DieNStart, which the set loader (0x1097D40) always fills with a copy of DamageC, a hit reaction. People are knocked flat by it, dragons only stagger.
+- Fix: a transformed Mars, Lyrah, Eishet, Seteth or Nomved plays DieStart and the lying pose instead. The retreat stays. Eishet uses the Balor dragon's fall, because her own drops far below the floor. Nomved's defeat quote is off in dragon form only; the other four are unchanged. On the map without battle scenes there is still no fall.
+- Critics checked pictures of the five falls: small parts of Lyrah, Seteth and Eishet dip into the floor when lying, as in the game's own falls; left as is.
+- Stage dragonfall-hbl6160h on nombreath-5wdevtha, manifest f5ff21a9ce00850f, 3,036 files match; IPS 68db2fc105872dab, executable 471296b25a47; 35 of 35 tests, check_recruits and audit_live passed. Set up was cut off once by a normal Windows restart and then run again. The scripts of the fall are only on the owner's PC. **Not seen in game yet.**
