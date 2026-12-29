@@ -361,7 +361,7 @@ def wear(g):
             for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
             uv=D[:,nj+4:nj+6].copy()
             if sheet:uv[:,1]*=.5
-            LL.append(dict(P=P,N=turned(X,P,n_,f_),uv=uv,F=f_,W={b:x for b,x in V.items() if np.max(x)>1e-4},c0=np.round(D[:,nj:nj+4]).astype(np.uint8),O=O,inner=io<0));rec.append((t,ang,X[:,1]<y0,O));g.e.lose(sh,l,ok)
+            LL.append(dict(P=P,N=turned(X,P,n_,f_),uv=uv,F=f_,W={b:x for b,x in V.items() if np.max(x)>1e-4},c0=np.round(D[:,nj:nj+4]).astype(np.uint8),O=O,N0=n_,inner=io<0,lw=np.broadcast_to(np.asarray(_low(low0,ang) if callable(low0) else low0,float),(len(X),)) if fold and not isinstance(low0,tuple) else np.full(len(X),-9.)));rec.append((t,ang,X[:,1]<y0,O));g.e.lose(sh,l,ok)
         s=next(i for i,x in enumerate(LL) if x);empty=lambda x:{**x,'F':x['F'][:0]};LL=[x or empty(LL[s]) for x in LL];w_=Part('own %d'%num,LL,True);w_.home=sh;g.parts.append(w_);g.fine_.setdefault(sh,[]).append((v,LL[s],rec[s][3]))
         # the outfit's own points as well: what is sewn on the cloth, its shadow
         X=np.asarray(q['P'][v],float);Y_,B_,m,mw,*_=lay(X,env);q['P'][v]=Y_*(1-m[:,None])+B_*m[:,None];V={b:JW[v][:,i]*(1-m) for b,i in ji.items()}

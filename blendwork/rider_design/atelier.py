@@ -1020,7 +1020,7 @@ class A:
             for c in range(q['W'].shape[1]):
                 for b in np.unique(q['I'][v[t],c]):k=q['I'][v[t],c]==b;W[nm[b]]=W.get(nm[b],0)+float((q['W'][v[t],c]*k).mean())
             W={b:w for b,w in(bone or W).items() if w>.04};z=sum(W.values());q['P'][v]=P+top+np.array(move,float);s.e.weigh(sh,v,{b:np.full(len(v),w/z) for b,w in W.items()});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,j) for j in i]]
-        s.g._bg=None
+        s.g.stiff=getattr(s.g,'stiff',set())|{(sh,int(j)) for j in np.ravel(ids)};s.g._bg=None
     def stiffen(s,ids,k=.5,bone='Jnt_C_Hip',sh=None):
         """plates that the raised thigh would crumple: a share k of them goes with the hip"""
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));nm=[str(b) for b in q['bone']];W={bone:np.full(len(v),float(k))}
@@ -1084,10 +1084,12 @@ class A:
             if not p.name.startswith('own ') or (nums is not None and int(p.name[4:]) not in nums):continue
             for L in p.L:
                 if 'O' not in L or not len(L['F']):continue
-                O=np.asarray(L['O'],float);P=np.asarray(L['P'],float);d=(y0-O[:,1]).clip(0);t=np.clip(d/at,0,1);t=t*t*(3-2*t);X=O.copy();X[:,1]+=(1-k)*d;X[:,2]+=sg*(tilt*k*d+(out+step*j)*t);X[:,0]*=1-narrow*np.clip(d/.45,0,1)
-                X[:,2]-=sg*.0035*t*L['inner']   # the inside of the cloth 3 mm behind its outside: in one another they showed as specks
-                w=np.clip((hi-np.abs(np.degrees(np.arctan2(O[:,0],sg*O[:,2]))))/(hi-lo),0,1);w=w*w*(3-2*w)*(O[:,1]<y0);Q=P*(1-w[:,None])+X*w[:,None]
-                W={b:np.broadcast_to(np.asarray(x,float),(len(P),))*(1-w*t) for b,x in L['W'].items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+w*t;L['N']=turned(P,Q,np.asarray(L['N'],float),L['F']);L['P']=Q;L['W']=W
+                O=np.asarray(L['O'],float);P=np.asarray(L['P'],float);w=np.clip((hi-np.abs(np.degrees(np.arctan2(O[:,0],sg*O[:,2]))))/(hi-lo),0,1);w=w*w*(3-2*w)*(O[:,1]<y0)
+                # where the cloth is turned up at the hem, the hem runs evenly from its full length before to that line at the sides
+                e=L['lw']-(L['lw']-O[:,1].min())*w;Y=np.maximum(O[:,1],e);F=np.asarray(L['F']);L['F']=F[~(O[F][:,:,1]<e[F]-1e-4).all(1)]
+                d=(y0-Y).clip(0);t=np.clip(d/at,0,1);t=t*t*(3-2*t);X=O.copy();X[:,1]=Y+(1-k)*d;X[:,2]+=sg*(tilt*k*d+(out+step*j)*t);X[:,0]*=1-narrow*np.clip(d/.45,0,1)
+                X[:,2]-=sg*.0035*t*L['inner'];Q=P*(1-w[:,None])+X*w[:,None]   # the inside of the cloth 3 mm behind its outside: in one another they showed as specks
+                W={b:np.broadcast_to(np.asarray(x,float),(len(P),))*(1-w*t) for b,x in L['W'].items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+w*t;L['N']=turned(O,Q,L['N0'],L['F']);L['P']=Q;L['W']=W
             j+=1
         s.g._bg=None
     def firm(s,lo=.86,hi=.92,names=('own',)):

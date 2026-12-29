@@ -15,7 +15,7 @@ def build(g):
     Q0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((pc==0)&(np.abs(Q0[:,0])<.105)&(Q0[:,2]>.04)&(Q0[:,1]<1.05)))   # the tunic behind the apron: nobody sees it, and in the lap it bulged through
     a.mine(cr,([0],dict(y0=1.0,low=.60,fold=True,relief=.3)),H=.63,front=.09,back=.25,flare=.20)
     def apron():   # the dark apron with its gold ornament, whole, about half as long, forward over the lap as one piece with the hip: laid on the tunic it crumpled into a shelf
-        q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.35*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.030*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
+        q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.046*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
     g.last=[*getattr(g,'last',[]),apron]
-    a.own([0],next(p for p in g.parts if p.name=='skirt'),1.03,lambda x:.70+.14*np.exp(-((180-np.asarray(x,float))/48.)**2)+.05*np.clip((140-np.asarray(x,float))/20,0,1),low=.51,out=.012,sew=.10,sh=F)
-    a.follow([138,139,140,141,142,143,144,146],(F,0),size=.7)
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([0],sh=F,y0=1.03,k=.36,tilt=.42,out=.026,narrow=.1,back=True)]   # the feathered tail whole behind
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([],y0=1.03,k=.36,tilt=.42,out=.046,narrow=0,back=True,on=[([i],.7) for i in [138,139,140,141,142,143,144,146]])]   # its scales on it

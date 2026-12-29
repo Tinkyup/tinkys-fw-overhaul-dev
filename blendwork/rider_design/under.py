@@ -47,7 +47,7 @@ def keep_under(g,inner=.024,reach=.040,gap=.0035,fade=.030):
         S=top if lv==0 else [s for s in sheets(g,names,lv) if s.src[0]=='part']
         for s in S:
             hid=np.zeros(len(s.P),bool);mv=np.zeros(len(s.P));D=np.zeros((len(s.P),3));W=s.W.copy();to=np.zeros(len(s.P));low=s.P[:,1]<1.06
-            if not low.any():continue
+            if not low.any() or s.key in getattr(g,'stiff',()):continue   # tassels and beads (atelier.charm) stay as they are
             T0=cKDTree(s.O);nb=T0.query(s.O,min(24,len(s.O)))[1]
             if nb.ndim==1:nb=nb[:,None]
             for o,(O,N0,X,N,far,JW),K0,K in outs:
@@ -70,7 +70,7 @@ def keep_under(g,inner=.024,reach=.040,gap=.0035,fade=.030):
             if lv==0:log.append('%s out %d of %d, in %d'%(s.key[0].split('__')[-1]+(':%d'%s.key[1] if s.key[1]>=0 else ''),f.sum(),len(f),len(t)))
             if s.src[0]=='shape':
                 q=g.e.sh[s.src[1]];g.e.cover(s.src[1],s.ids[hid]);v=s.ids[t]
-                if len(v):q['P'][v]=s.P[t]+D[t];g.e.weigh(s.src[1],v,{b:x for b,x in zip(names,W[t].T) if x.max()>1e-3});q['done'][v]=True
+                if len(v):q['P'][v]=s.P[t]+D[t];g.e.weigh(s.src[1],v,{b:x for b,x in zip(names,W[t].T) if x.max()>1e-3 and b in g.e.pal});q['done'][v]=True
             else:
                 L=s.src[1];dead=np.zeros(len(L['P']),bool);dead[s.ids[hid]]=True;L['F']=np.asarray(L['F'])[~dead[L['F']].all(1)];P=np.asarray(L['P'],float).copy();P[s.ids[t]]+=D[t];L['P']=P
                 full={b:np.broadcast_to(np.asarray(x,float),(len(P),)).copy() for b,x in L['W'].items()}
