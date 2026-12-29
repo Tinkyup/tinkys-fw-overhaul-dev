@@ -13,7 +13,7 @@ def build(g):
     g.outside(p,D,[12,13],.40,.52)
     F=[n for n in g.e.sh if n.endswith('Mat_Far') and 'hadow' not in n and 'Dress' in n][0]
     Q0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((pc==0)&(np.abs(Q0[:,0])<np.where(Q0[:,1]>.80,.160,.105))&(Q0[:,2]>.0)&(Q0[:,1]<1.10)))   # the tunic behind the apron: nobody sees it, and in the lap it bulged through
-    a.mine(cr,([0],dict(y0=1.0,low=.60,fold=True,relief=.3)),H=.63,front=.09,back=.25,flare=.20)
+    a.mine(cr,([0],dict(y0=1.06,low=.60,fold=True,relief=.3)),H=.63,front=.09,back=.25,flare=.20)
     def apron():   # the dark apron with its gold ornament, whole, about half as long, forward over the lap as one piece with the hip: laid on the tunic it crumpled into a shelf
         q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.050*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
         w=np.flatnonzero(np.isin(a.pc(),[6,7])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.02));q['P'][w,2]+=.045*np.clip((1.02-q['P0'][w,1])/.04,0,1);q['done'][w]=True   # the golden points of the belt lie over it, as on foot

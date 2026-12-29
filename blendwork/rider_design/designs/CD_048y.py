@@ -5,7 +5,7 @@ def build(g):
     a.drop([21,22])
     teal=g.fabric(820,900,1000,1000,size=60) if 0 else g.fabric(1000,960,1200,1040,size=60);wh=g.fabric(1290,370,1330,560,size=26).dyed((246,226,224));cor=g.fabric(420,100,560,240,size=50);sc=g.cut(1345,76,1895,128);kn=g.cut(806,1035,1196,1262,only=((128,140,134),46),soft=20);fig=g.cut(1900,190,2024,686,only=((168,62,36),40),soft=18);sh=(176,150,160);H=.735
     a.shorts(wh,decos=[a.ring(.786,5,cor),a.seam(90),a.seam(270)])
-    a.mine(teal,([0],dict(out=.008,y0=1.0,relief=.6,low=lambda d,s:.46-.30*np.clip((110-np.abs((d+180)%360-180))/50,0,1),fold=True)),H=.62,front=.06,back=.21,flare=.22)
+    a.mine(teal,([0],dict(out=.008,y0=1.06,relief=.6,low=lambda d,s:.46-.30*np.clip((110-np.abs((d+180)%360-180))/50,0,1),fold=True)),H=.62,front=.06,back=.21,flare=.22)
     a.frame(np.flatnonzero(x>.09),(.15,1.09,.01),.62,25,sh=n)
     a.drop([11,12,41,42,83])   # the white points of the stockings lay loose in the bent knees
     for k in([58,72,74,89,90,91,94],[57,76,77,99,100,101,102],[62,80,81,105,106,109,110]):a.charm(k,group=True,move=(0,-.004,-.020))   # each tassel whole, knot and all

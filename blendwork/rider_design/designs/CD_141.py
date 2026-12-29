@@ -10,6 +10,6 @@ def build(g):
     w=a.tube('linen',li,.435,.172,[a.wraps((92,84,88),9,.415,.19)],out=lambda y,q,o:np.interp(y,[.172,.19,.40,.435],[.0125,.0110,.0085,.010]))
     a.tube('rope',rope,.428,.408,[a.wraps((92,66,40),2,.427,.409)],out=.0145)
     g.bare(.20,.42);a.knee('disc',rope.dyed(k=.8),w=.042,y0=.545,y1=.46,lines=[(0,2.,rope.dyed(k=.6))],stamps=[(ro,.503,.078,rope.mu)])
-    a.mine(bl,([0],dict(y0=.99,low=.64,fold=True,relief=.7)),([1,32,33,34,35,40,41,42],dict(y0=.99,wide=.20,low=.66,fold=True,out=.012)),H=.66,front=.11,back=.27)
+    a.mine(bl,([0],dict(y0=1.06,low=.64,fold=True,relief=.7)),([1,32,33,34,35,40,41,42],dict(y0=.99,wide=.20,low=.66,fold=True,out=.012)),H=.66,front=.11,back=.27)
     a.forward(y0=.99,k=.36)   # the front whole over the lap
     g.ironed={}   # one line from the belt over the lap

@@ -3,7 +3,7 @@ from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;q=g.e.sh[D];P=q['P0'];X=q['P'];pc=a.pc()
     bl=g.fabric(1580,560,1840,700,size=100)
-    a.mine(bl,([6],dict(y0=1.0)),([0],dict(y0=.99,out=.014,relief=1.,lining=False)),([62,63,64,65,66,67,68,81,82,83],dict(y0=.96,wide=.20,low=.62,out=.030,lining=False)),H=.66,front=.11,back=.27)
+    a.mine(bl,([6],dict(y0=1.06)),([0],dict(y0=1.05,out=.014,relief=1.,lining=False)),([62,63,64,65,66,67,68,81,82,83],dict(y0=1.02,wide=.20,low=.62,out=.030,lining=False)),H=.66,front=.11,back=.27)
     for k,sg in(([46,73,79],-1),([47,74,80],1)):   # the two skull pendants lie along the thighs, each as one stiff thing
         a.rigid(k,turn=-38,lean=10,move=(0,.004,.012),pivot=(sg*.105,1.02,.12),bone={'Jnt_C_Hip':1.})
     a.rigid([48],move=(0,.006,.016))   # the buckle of bone lies whole on the pelt

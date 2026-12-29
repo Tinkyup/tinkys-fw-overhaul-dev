@@ -6,7 +6,7 @@ def build(g):
     fl=a.lines(80,1180,662,1366,tol=34)
     p=a.pants('baggy',red,hem=.42,decos=[a.frieze(fl,.655,.47,n=2,r=.092),a.seam(92),a.seam(270)])
     a.boots(red,.445,[a.wraps((34,14,16),11,.42,.14)],foot='low',cuff=(red,.045,[a.ring(.435,3,cream),a.ring(.411,3,cream)]))
-    a.mine(red,([1],dict(y0=.98,low=.64,fold=True,relief=.7)),([23],dict(y0=.98,wide=.20,low=.66,fold=True,out=.014)),H=.66,front=.11,back=.27)
+    a.mine(red,([1],dict(y0=1.04,low=.64,fold=True,relief=.7)),([23],dict(y0=1.04,wide=.20,low=.66,fold=True,out=.014)),H=.66,front=.11,back=.27)
     a.rigid([9,20,74],turn=22,lean=16,move=(.012,0,0))   # the dagger in its blue sheath is stiff
     P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==7)&(P0[:,1]<1.0)&(P0[:,0]>.15)));a.drop([34])   # the loop of the belt that held the sheath where it hung before
     a.drop([35])   # the hook of the belt hung alone behind the sheath

@@ -3,7 +3,7 @@ from atelier import *
 def build(g):
     a=A(g);g.late=[];D=g.shape;a.ready({D:[4,5]});a.legs([1,17,18,33,34])
     pale=g.fabric(120,1650,330,1850,size=120);mint=g.fabric(30,1990,60,2030,size=24).dyed((158,196,180));hem=g.cut(4,1908,428,2042);grey=g.fabric(1100,560,1180,640,size=60)
-    a.mine(pale,([4,5],dict(y0=1.04,relief=.5,low=('half',0.62))),H=.68,front=.09,back=.28)
+    a.mine(pale,([4,5],dict(y0=1.10,relief=.5,low=('half',0.62))),H=.68,front=.09,back=.28)
     a.onleg([18],.006,skin=False)
     a.rigid([0,1],sh=next(k for k in g.e.sh if '_PartsA_' in k and 'hadow' not in k))   # the dagger is stiff
 

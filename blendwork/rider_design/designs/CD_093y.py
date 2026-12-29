@@ -6,7 +6,7 @@ def build(g):
     a.legs([1]);low=a.bycolour([0],lambda c,p:p[:,1].min()<.785 or len(p)==4 and p[:,1].max()<.81)   # the black skirt with its teeth
     c=[i for i in range(37,120) if (pc==i).any() and P[pc==i,1].min()>.85 and P[pc==i,1].max()<1.04 and np.abs(P[pc==i,0]).max()<.21 and not np.abs(P[pc==i,0]).max()<.053]   # coins and pendants
     f=[i for i in (33,34,63,64,81,85,92,93,94,95,96,102,103) if (pc==i).any()]
-    a.mine(bk,([0],dict(where=low,lining=False,y0=.92,low=lambda d,s:np.where(s>0,.56+.13*np.sin(np.radians(d)),.52-.09*np.sin(np.radians(d))))),([0],dict(where=~low,y0=1.02,out=.010,low=.64,lining=False)),H=.70,front=.04,back=.12,flare=.13)
+    a.mine(bk,([0],dict(where=low,lining=False,y0=0.98,low=lambda d,s:np.where(s>0,.56+.13*np.sin(np.radians(d)),.52-.09*np.sin(np.radians(d))))),([0],dict(where=~low,y0=1.08,out=.010,low=.64,lining=False)),H=.70,front=.04,back=.12,flare=.13)
     a.follow(c,0,size=1.)
     g.last=[*getattr(g,'last',[]),lambda:a.lap([14],y0=1.02,k=.62,tilt=.44,out=.022,narrow=0,mask=P[:,2]>0,on=[([i],1.) for i in f if P[pc==i,2].mean()>0])]   # the emblem whole over the lap
     g.ironed={}   # one line from the belt over the lap

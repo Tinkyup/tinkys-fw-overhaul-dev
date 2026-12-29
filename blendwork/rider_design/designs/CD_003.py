@@ -21,7 +21,7 @@ def build(g):
         m=c.poly([(-120,.715),(300,.715),(300,.700),(-120,.700)]);c.put(m,gold,up=1.2,ao=.6);c.ink(m,1.6,gink)
     p=g.trousers('CD_394a',1,1.12,.385,draw,fabric=white,ease=lambda y,a,o:np.where(y>.69,o,(lambda t:o*t+(1-t)*np.where(y>.50,.009,.0035))(np.clip((y-.625)/.065,0,1)**1.5)));g.inside(p,D,[6,7]);g.tuck(p,1.02,.007);g.belt={D:[5,8,9,10,11,12,13,14,15,16,17]+list(range(18,60))};p.c0=(128,28,0,255)
     Q0=e.sh[D]['P0'];e.cover(D,np.flatnonzero((a.pc()==0)&(np.abs(Q0[:,0])<.085)&(Q0[:,2]>.04)&(Q0[:,1]<1.02)))   # behind the red panel
-    a.mine(white,([0],dict(y0=1.04,low=.66,fold=True)),H=.66,front=.075,back=.27)
+    a.mine(white,([0],dict(y0=1.10,low=.66,fold=True)),H=.66,front=.075,back=.27)
     # knee guards: the sun of his collar
     pts=[(0,.445),(.034,.487),(.050,.500),(.046,.530),(.066,.560),(.040,.572),(.040,.606),(.018,.594),(0,.648)];knee=Polygon(pts+[(-x,yv) for x,yv in pts[-2:0:-1]])
     gem=g.cut(1842,8,1948,143,key=(189,189,189),tol=30,soft=20)
