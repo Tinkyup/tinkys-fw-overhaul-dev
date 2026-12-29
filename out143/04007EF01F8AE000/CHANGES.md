@@ -17005,6 +17005,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 
 ## Boon menu: Growth Method stands with the mod's other boons (2026-12-28, native 1.2; installed 2026-12-28)
 
+- **CORRECTION (2026-12-29): this change had no effect in the game. The menu does not follow table order; see "Boon menu: sorted by the row id" below.**
 - Owner: "i want all switches grouped together". The 32 recruit switches were already one block (Reward.bin rows 110-141). The menu adds the 因果報酬 rows in table order: read in the 131072 code (0x19627D0-0x1962900). The session on the owner's PC reports the same for 1.2's code: loop 0x1991CD4-0x1991DC0 (list loaded at 0x1991CE0, row taken at 0x1991D6C, added at 0x1991D58).
 - `p1rec/boon_order.py`: the three rows of kind 70 (10章以降) move from after Increased Exp to just above No Level Cap. The mod's boons are then rows 81-141: Growth Method, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Enemy Level Bonus, Enemy HP x1.5, the recruits. The script checks that every row keeps its values, key and id; only the position field changes. Change Look (the game's own, Reward_P2) is not touched, and its place in the menu was not checked.
 - ORDER: growth_method.py asserts its rows right after Increased Exp, so run boon_order.py after it. Backup `p1rec/bak_boonorder/Reward.bin`.
@@ -17018,3 +17019,10 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `p1rec/nomved_dragon_voice.py`: each clip gets the reaction that the same cue of his human voice uses (nomved_voice.py), EN and JP, with lip-sync: 120 files. It is his plain voice, not lowered like the other dragons'. The session on the owner's PC reports that his dragon form uses Nom2 the way Seteth's uses Set2; its evidence is in the PC's CHANGES.md.
 - Stage `native12/stage_nomved_dragon_voice.py <latest stage>`: only new files, no code, no Set up. The data script was run on a copy of the mod's voice index and the update's Nom0 clips. **Not heard in game.**
 - Installed as stage nomvoice-me2omtrc on nomdragon-c2kqmn56, together with a rebuilt JobIntro.bin (Nomved added to the title demo, 56 of 5,675 rows; most other units' random rows changed too): 3,035 live files match manifest 69cf5756, no code change. The dragon stage's scripts are only on the owner's PC.
+
+## Boon menu: sorted by the row id (2026-12-29, native 1.2; installed 2026-12-29 from the owner's PC)
+
+- Owner, with a screenshot: the recruit switches were still split (Klapka, Aswan, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Gladius, Enemy Level Bonus, Enemy HP, Growth Method, Lind, Nomved).
+- Cause, as reported by the session on the owner's PC: the Reward loader (1.2: 0x9F0C80) sorts the rows by the u16 row id at +0x16 (compare 0x9F2E00), and the menu builder (0x1991BE0) lists them in that order. Its emulation of that code gives exactly the screenshot's order for the old file.
+- Fix: the PC's version of `p1rec/boon_order.py` changes the row ids in Reward.bin. **The version of that script in this branch only moves rows and is superseded.** Order now: the game's boons, No Level Cap, Elite Enemies, Clear Data Carry-Over, Original Difficulty, Enemy Level Bonus, Enemy HP x1.5, Growth Method, the 32 recruits. No code change, no Set up. **Not seen in game yet.**
+- The same install (stage nombreath-5wdevtha, manifest b4d325b8) holds Nomved's area attack clip and his Part 3 spot by Klere's temple. Their scripts, and those of his dragon form and save edits, are only on the owner's PC.
