@@ -15,3 +15,4 @@ def build(g):
     W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][v]*leg[q['I'][v]]).sum(1);g.e.weigh(D,v,{b:x for b,x in W.items() if np.max(x)>1e-4})   # the coat's waist goes with the hip: with the thigh's share it folded into itself over the raised leg
     a.mine(white,([0],dict(y0=1.03,low=.46,band=.09,relief=.35,mid=.11,lining=False,where=np.abs(g.e.sh[D]['P0'][:,0])<.42)),H=.59,front=.16,back=.34,flare=.22)
     a.drop([27,45,85,88,30,33,34,38,41,46,47,49]);a.charm([3,86,68,69],group=True,bone={'Jnt_C_Hip':1.})   # the pendant hangs from the belt as one thing; its long tassels stood out stiffly over the thighs
+    g.last=[*getattr(g,'last',[]),lambda:a.asis([1,8,12,13,22,23,92],out=.022)]   # the winged clasp with its rays as the game made it

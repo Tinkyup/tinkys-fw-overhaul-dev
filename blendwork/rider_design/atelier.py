@@ -984,6 +984,7 @@ class A:
         return m
     def mine(s,f,*layers,H=.735,front=.02,back=.125,top=1.10,over=(),flare=.16,lift=.004,sh=None,name='skirt',**k):
         """own() in one go: a guide skirt of the cloth f with the hem H, and on it the outfit's own layers, from the innermost out; a layer is a list of pieces, or (pieces, options of own: y0, low, band, mid, out, relief, sh; low='own': it keeps its own length, all of it; up: so much shorter than the skirt)"""
+        front=max(front,.762-H) if not k.pop('lowfront',False) else front   # over the high front of the dragons' and wyverns' saddles (CD_286, CD_295), which came through the front panels as a grey oval (critics, 2026-12-29)
         h=lambda x:H+front*np.exp(-(np.asarray(x,float)/32.)**2)+back*np.exp(-((180-np.asarray(x,float))/48.)**2);p=s.skirt(f,h,top=top,on=[],over=list(over),flare=flare,lift=lift,pleats=0,name=name,**{'ppm':220,**k})
         for i,l in enumerate(layers):
             ids,o=(l[0],dict(l[1])) if isinstance(l,tuple) else (l,{});z=o.pop('sh',sh);y=o.pop('y0',1.0);li=o.pop('lining',True);u=o.pop('up',0.);o={**o,'low':(lambda a_:h(a_))} if o.get('low')=='own' else o;s.own(ids,p,y,(lambda x,u=u:h(x)+u) if u else h,sh=z,**{**dict(band=.06,out=.010*i,relief=1. if len(layers)==1 else .5),**o})
@@ -1050,6 +1051,32 @@ class A:
             for p in s.g.parts:
                 if p.name=='trousers':s.under_plate(p,parts[0],gap=.004)   # shorts below a skirt that a plate presses in   # from the innermost to the outermost: they stay apart
         s.g._bg=None
+    def lap(s,ids,sh=None,y0=1.0,k=.50,tilt=.30,out=.018,narrow=.25,at=.06,back=False,bone=None,mask=None,on=()):
+        """on: groups of pieces (studs, clasps, pendants) that ride on the panel, each moved as a whole, 3 mm before it. mask: only these points (part of a piece). a hanging front panel, sash end or row of tabs lies over the lap whole and as one piece with the hip: below y0 its length is k of what it was, it leans forward by tilt of the old length (0: hangs straight), out metres before the cloth from at metres down, a little narrower at the end. Laid on the skirt place by place such narrow pieces crumpled (Baozi's apron, 2026-12-29). For g.last"""
+        sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(True if mask is None else mask));X=q['P0'][v].astype(float);d=(y0-X[:,1]).clip(0);sg=-1. if back else 1.;t=np.clip(d/at,0,1);t=t*t*(3-2*t);cx=np.median(X[:,0]) if narrow and len(v) else 0.
+        X[:,1]+=(1-k)*d;X[:,2]+=sg*(tilt*k*d+out*t);X[:,0]=cx+(X[:,0]-cx)*(1-narrow*np.clip(d/.45,0,1));q['P'][v]=X
+        pv=s.pc(sh)[v]
+        for j in np.unique(pv) if len(np.unique(pv))>1 else ():   # studs and clasps keep their form
+            z=np.flatnonzero(pv==j);Y=q['P0'][v[z]]
+            if np.ptp(Y,axis=0).max()<.07:
+                P_=np.asarray(q['P0'][v[z]],float);c=P_.mean(0);dc=max(y0-c[1],0);tc=np.clip(dc/at,0,1);tc=tc*tc*(3-2*tc);X[z]=P_+[-(c[0]-cx)*narrow*np.clip(dc/.45,0,1),(1-k)*dc,sg*(tilt*k*dc+(out+.002)*tc)]
+        q['P'][v]=X
+        for G_ in on:   # or (pieces, size)
+            G_,sz=G_ if isinstance(G_,tuple) else (G_,None)
+            w=np.flatnonzero(np.isin(s.pc(sh),G_));P_=np.asarray(edit(s.g.m).sh[sh]['P0'][w],float);c=np.r_[P_[:,0].mean(),P_[:,1].max(),0];dc=max(y0-c[1],0);tc=np.clip((y0-P_[:,1].mean())/at,0,1);tc=tc*tc*(3-2*tc);e=np.radians(np.degrees(np.arctan(tilt))*tc);R=P_-[c[0],c[1],P_[:,2].mean()];R=np.c_[R[:,0],R[:,1]*np.cos(e)+R[:,2]*np.sin(e),R[:,2]*np.cos(e)-R[:,1]*np.sin(e)]*(sz or (1 if np.ptp(P_[:,1])<.1 else .75));q['P'][w]=R+[c[0]-(c[0]-cx)*narrow*np.clip(dc/.45,0,1),c[1]+(1-k)*dc,P_[:,2].mean()+sg*(tilt*k*dc+(out+.010)*tc)];s.e.weigh(sh,w,{'Jnt_C_Hip':np.ones(len(w))});q['done'][w]=True
+        W={b:np.zeros(len(v)) for b in ('Jnt_C_Hip',)};o=edit(s.g.m).sh[sh];nm=[str(b) for b in o['bone']]
+        for c in range(o['W'].shape[1]):
+            for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(o['I'][v,c]==b,o['W'][v,c],0)*(1-t)
+        if not len(v):return
+        W['Jnt_C_Hip']=W['Jnt_C_Hip']+t
+        if bone:W={b:np.full(len(v),w) for b,w in bone.items()}
+        s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g._bg=None
+    def firm(s,lo=.86,hi=.92,names=('own',)):
+        """the laid cloth just under the belt goes with the hip alone: with a share of the raised thigh it rose over the belt (Goliath, 2026-12-29). For g.last"""
+        for p in s.g.parts:
+            if not p.name.startswith(tuple(names)):continue
+            for L in {id(l):l for l in p.L}.values():
+                y=np.asarray(L['P'],float)[:,1];t=np.clip((y-lo)/(hi-lo),0,1);t=t*t*(3-2*t);W={b:np.broadcast_to(np.asarray(w,float),(len(y),))*(1-t) for b,w in L['W'].items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+t;L['W']=W
     def under_plate(s,p,ids,sh=None,gap=.004,slope=.35):
         """the new cloth p goes in under a belt or plate and comes out again below it in a soft curve, measured from the middle of the body (measured from each leg, as kit.inside does, a skirt tore open at its middle behind)"""
         sh=sh or s.D

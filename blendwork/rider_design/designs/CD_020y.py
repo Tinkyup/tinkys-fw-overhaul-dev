@@ -15,4 +15,5 @@ def build(g):
             v=np.flatnonzero(k==i);lo,hi=P[v].min(0),P[v].max(0)
             if n==D and i in(14,31):q['P'][v,1]+=.042*np.clip((1.06-P[v,1])/.08,0,1);q['done'][v]=True
             elif hi[2]<-.10 and hi[1]<1.085 and lo[1]>.75 and lo[0]>-.30 and hi[0]<.30:q['P'][v,1]+=.042;q['done'][v]=True;print('DAGGER',n[-18:],i,lo.round(2),hi.round(2))
-    a.mine(org,([2],dict(y0=1.02,low=.36,relief=.25,mid=.05)),([1,2,3,5,6,7,9,11,*range(13,67)],dict(sh=K,y0=1.03,wide=.20,low=.64,fold=True,mid=.025,out=.024,relief=1.5,lining=False)),H=.66,front=.11,back=.27)
+    a.mine(org,([2],dict(y0=1.02,low=.36,relief=.25,mid=.05)),H=.66,front=.11,back=.27)
+    g.last=[*getattr(g,'last',[]),lambda:(a.lap([1,2,3,5,6,7,9,11,*range(13,67)],sh=K,y0=1.0,k=0.39,tilt=0.42,out=0.038,narrow=.1),)]   # front panels whole over the lap
