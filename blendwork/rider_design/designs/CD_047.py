@@ -6,3 +6,4 @@ def build(g):
     p=a.pants('regular',gr,hem=.31,decos=[a.drops(vio,red,tan,.70,.55,n=6),a.seam(270,ink=(90,88,104))],under=[12,13,23,25])
     a.mine(wh,([2],dict(y0=1.02,relief=.4)),([3],dict(y0=1.02,low=.68,out=.012)),([9],dict(y0=1.0,wide=.20,low='own',relief=.6,out=.020,lining=False)),([*range(55,62),64],dict(y0=1.02,low=.70,out=.020,lining=False)),H=.66,front=.11,back=.27)
     a.rigid([0,1,2,4,5,6,7],sh=g.e.named('PartsA')[0],move=(.030,.085,.030),lean=16,turn=-14)   # his sword hangs beside the saddle, not on it
+    a.forward(y0=1.0,k=.42)   # the front whole over the lap

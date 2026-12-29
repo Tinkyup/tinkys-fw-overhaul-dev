@@ -6,3 +6,5 @@ def build(g):
     a.newleg=True;a.legfrom=0.;a.shorts(red,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     a.mine(red,([1],dict(sh=K,y0=1.0,sew=.02)),([0],dict(sh=K,y0=1.02,sew=.10,out=.012)),([1],dict(y0=1.04,sew=.05,out=.014)),flare=.18)
     a.trim([2],.80,front=True,sh=K)
+    a.forward(y0=1.02,k=.34)
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([2],sh=K,y0=1.05,k=.36,tilt=.42,out=.034,narrow=0)]   # the front whole over the lap

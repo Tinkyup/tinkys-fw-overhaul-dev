@@ -7,3 +7,5 @@ def build(g):
     a.mine(sg,([0],dict(where=s,y0=1.0,low=.24,relief=.4)),([0],dict(where=w,y0=1.0,low=.47,relief=.4,out=.010,lining=False)),H=.63,front=.06,back=.20,flare=.20)
     a.rigid([8,25,48,49,62])   # the dagger stays stiff
     a.drop([40])   # the red tab under the sash behind came through it
+    a.forward(y0=1.0,k=.34)   # the front whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([38,59,60],y0=1.0,k=.80,tilt=.36,out=.034,narrow=0)]   # the coral tabs before it

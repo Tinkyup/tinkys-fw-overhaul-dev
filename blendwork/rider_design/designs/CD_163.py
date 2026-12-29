@@ -18,3 +18,5 @@ def build(g):
     g.late=[*getattr(g,'late',[]),sides]
     N=g.e.named('PartsA')[0];q=g.e.sh[N];P=q['P0'];v=np.flatnonzero((a.pc(N)==0)&(P[:,1]>.95)&(P[:,1]<1.20)&(P[:,2]>.04)&(P[:,0]<.14));q['P'][v,2]+=.016;q['done'][v]=True   # its gold edge came through the red flap
     g.e.cover(N,np.flatnonzero((a.pc(N)==0)&(P[:,0]<.035)&(P[:,2]>.05)&(P[:,1]<1.075)))
+    a.forward(y0=1.0,k=.78,tilt=.30)
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([1,43,44],y0=1.0,k=.78,tilt=.30,out=.026,narrow=0)]   # the front panel whole over the lap

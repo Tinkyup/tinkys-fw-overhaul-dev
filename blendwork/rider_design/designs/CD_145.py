@@ -14,3 +14,4 @@ def build(g):
     g.loose=[*getattr(g,'loose',[]),(D,2),(D,13)]
     for k,sd in((14,'L'),(13,'R')):a.rigid([k],bone={'Jnt_C_Hip':.6,'Jnt_%s_Leg1Twist'%sd:.4},lean=3,move=(.012 if sd=='L' else -.012,0,0))   # the two iron plates are stiff: bent over the hip they looked like horns
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([99],y0=0.94,k=0.34,tilt=0.42,out=0.012,at=.10,narrow=.1),)]   # front panels whole over the lap
+    a.forward(y0=.97,k=.34,out=.004)   # the front whole over the lap

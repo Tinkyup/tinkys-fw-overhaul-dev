@@ -342,7 +342,7 @@ def wear(g):
             f=g.e.faces(sh,l);ok=g.e.kept(sh,l)&on[f].any(1)&(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])
             use=ok.copy()
             if fold and not isinstance(low0,tuple):   # what is turned up at the hem lies in one line there: no faces needed
-                PF=q['P'][f];lw=_low(low0,np.degrees(np.arctan2(PF[:,:,0],PF[:,:,2]))) if callable(low0) else low0;use&=~(PF[:,:,1]<lw-1e-4).all(1)
+                PF=q['P'][f];lw=_low(low0,np.degrees(np.arctan2(PF[:,:,0],PF[:,:,2]))) if callable(low0) else low0;use&=~(PF[:,:,1]<lw-1e-4).all(1)|(((np.abs(np.degrees(np.arctan2(PF[:,:,0],PF[:,:,2])))<80).any(1)) if getattr(g,'fronts',None) else False)   # atelier.forward needs the front in its full length
             if not use.any():g.e.lose(sh,l,ok);LL.append(None);rec.append(None);continue
             u,r=np.unique(f[use],return_inverse=True);step=(.020,.034,9.,9.,9.)[min(l,4)];room=57000-len(np.unique(f[g.e.kept(sh,l)&~on[f].any(1)]))-sum(len(p.L[min(l,len(p.L)-1)]['P']) for p in g.parts if (getattr(p,'home',None) or g.shape)==sh)
             o_=f[g.e.kept(sh,l)&~use&~ok];o_=np.concatenate([o_[:,[0,1]],o_[:,[1,2]],o_[:,[2,0]]]);joint=np.asarray(q['P'],float)[o_]
@@ -361,7 +361,7 @@ def wear(g):
             for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
             uv=D[:,nj+4:nj+6].copy()
             if sheet:uv[:,1]*=.5
-            LL.append(dict(P=P,N=turned(X,P,n_,f_),uv=uv,F=f_,W={b:x for b,x in V.items() if np.max(x)>1e-4},c0=np.round(D[:,nj:nj+4]).astype(np.uint8)));rec.append((t,ang,X[:,1]<y0,O));g.e.lose(sh,l,ok)
+            LL.append(dict(P=P,N=turned(X,P,n_,f_),uv=uv,F=f_,W={b:x for b,x in V.items() if np.max(x)>1e-4},c0=np.round(D[:,nj:nj+4]).astype(np.uint8),O=O,inner=io<0));rec.append((t,ang,X[:,1]<y0,O));g.e.lose(sh,l,ok)
         s=next(i for i,x in enumerate(LL) if x);empty=lambda x:{**x,'F':x['F'][:0]};LL=[x or empty(LL[s]) for x in LL];w_=Part('own %d'%num,LL,True);w_.home=sh;g.parts.append(w_);g.fine_.setdefault(sh,[]).append((v,LL[s],rec[s][3]))
         # the outfit's own points as well: what is sewn on the cloth, its shadow
         X=np.asarray(q['P'][v],float);Y_,B_,m,mw,*_=lay(X,env);q['P'][v]=Y_*(1-m[:,None])+B_*m[:,None];V={b:JW[v][:,i]*(1-m) for b,i in ji.items()}
@@ -369,6 +369,7 @@ def wear(g):
         if 'hold' in q:
             for l in range(len(LV)):f=g.e.faces(sh,l);q['hold'][np.unique(f[on[f].any(1)])]=False   # held faces would stay in spite of lose
         g.e.weigh(sh,v,{b:x for b,x in V.items() if np.max(x)>1e-4});q['done'][v]=True;print('  own skirt on',name,len(v),'->',len(LL[s]['P']),'points')
-        LAY.setdefault(name,[]).append((LL,rec,out));hide(LAY[name])
+        LAY.setdefault(name,[]).append((LL,rec,out))
+        if not getattr(g,'fronts',None):hide(LAY[name])   # else under.py does it, once the front is in its place
     for name in {x[2] for x in G_}:g.parts=[p for p in g.parts if p.name!=name]
     g._bg=None

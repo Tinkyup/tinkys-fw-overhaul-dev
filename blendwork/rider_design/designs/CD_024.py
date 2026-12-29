@@ -6,3 +6,5 @@ def build(g):
     a.shorts(white,top=1.04,decos=[a.ring(.786,4,sage),a.seam(90),a.seam(270)])
     a.mine(white,([1],dict(y0=.98,relief=.6,lining=False,sew=.04)),H=.62,front=.06,back=.21,flare=.22)
     a.asis([4,5]);a.asis([10,6],out=.002)   # the plaited hip pieces and the garter with its pendant as the game has them
+    a.forward(y0=.98,k=.34)   # the front whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([4,5],y0=1.0,k=.60,tilt=.36,out=.020,narrow=0,at=.03,mask=(g.e.sh[D]['P0'][:,2]>0)&(g.e.sh[D]['P0'][:,1]<.99))]   # the plaited trim before it

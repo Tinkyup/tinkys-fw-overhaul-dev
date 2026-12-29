@@ -9,3 +9,4 @@ def build(g):
     a.follow([i for i in range(9,53) if (pc==i).any() and i not in lo and P[pc==i,1].max()<1.0],(K,0),sh=n,size=1.)
     a.asis([13,31,23],out=.012)   # the red sheath is stiff: its end was sewn to the skirt and torn
     a.rigid([24,25,30,*range(32,44)],size=.86,turn=-24,move=(0,0,.012),bone={'Jnt_C_Hip':.6,'Jnt_L_Leg1Twist':.4})   # the two ends of her sash whole, before the raised thigh: their fringes sank into the skirt
+    a.forward(y0=.97,k=.36)   # the front whole over the lap

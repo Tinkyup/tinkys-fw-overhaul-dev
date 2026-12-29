@@ -10,3 +10,4 @@ def build(g):
     a.drop([11,12,41,42,83])   # the white points of the stockings lay loose in the bent knees
     for k in([58,72,74,89,90,91,94],[57,76,77,99,100,101,102],[62,80,81,105,106,109,110]):a.charm(k,group=True,move=(0,-.004,-.020))   # each tassel whole, knot and all
     for x in(-1,1):a.charm([i for i in(59,61,73,75,78,79,92,93,95,96,103,104,107,108) if g.e.sh[D]['P0'][a.pc()==i,0].mean()*x>0],group=True,move=(0,0,.030))   # the two dark tassels of the lacing before, whole
+    a.forward(y0=1.0,k=.38,tilt=.44)   # the front panel whole over the lap

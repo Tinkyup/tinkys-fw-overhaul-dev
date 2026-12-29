@@ -1072,6 +1072,24 @@ class A:
         W['Jnt_C_Hip']=W['Jnt_C_Hip']+t
         if bone:W={b:np.full(len(v),w) for b,w in bone.items()}
         s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g._bg=None
+    def forward(s,nums=None,y0=1.0,k=.5,tilt=.42,out=.018,narrow=0.,at=.06,lo=24.,hi=56.,step=.004,back=False):
+        """the middle of an own skirt (the parts drape.wear made, all or those numbered nums) hangs whole over the lap as lap() lays a panel, and passes evenly, between lo and hi degrees from the front, into the cloth on the thighs: laid on the
+        raised lap the whole length was pressed into a hand's breadth there and aprons and drapery came out crushed (Mikaela, Mu, Gilchris; critics, 2026-12-29). To be called in build(); build.make carries it out right after drape.wear,
+        so that what follow() sews on goes along"""
+        s.g.fronts=[*getattr(s.g,'fronts',[]),lambda:s._forward(nums,y0,k,tilt,out,narrow,at,lo,hi,step,back)]
+    def _forward(s,nums,y0,k,tilt,out,narrow,at,lo,hi,step,back):
+        from drape import turned
+        j=0;sg=-1. if back else 1.
+        for p in s.g.parts:
+            if not p.name.startswith('own ') or (nums is not None and int(p.name[4:]) not in nums):continue
+            for L in p.L:
+                if 'O' not in L or not len(L['F']):continue
+                O=np.asarray(L['O'],float);P=np.asarray(L['P'],float);d=(y0-O[:,1]).clip(0);t=np.clip(d/at,0,1);t=t*t*(3-2*t);X=O.copy();X[:,1]+=(1-k)*d;X[:,2]+=sg*(tilt*k*d+(out+step*j)*t);X[:,0]*=1-narrow*np.clip(d/.45,0,1)
+                X[:,2]-=sg*.0035*t*L['inner']   # the inside of the cloth 3 mm behind its outside: in one another they showed as specks
+                w=np.clip((hi-np.abs(np.degrees(np.arctan2(O[:,0],sg*O[:,2]))))/(hi-lo),0,1);w=w*w*(3-2*w)*(O[:,1]<y0);Q=P*(1-w[:,None])+X*w[:,None]
+                W={b:np.broadcast_to(np.asarray(x,float),(len(P),))*(1-w*t) for b,x in L['W'].items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+w*t;L['N']=turned(P,Q,np.asarray(L['N'],float),L['F']);L['P']=Q;L['W']=W
+            j+=1
+        s.g._bg=None
     def firm(s,lo=.86,hi=.92,names=('own',)):
         """the laid cloth just under the belt goes with the hip alone: with a share of the raised thigh it rose over the belt (Goliath, 2026-12-29). For g.last"""
         for p in s.g.parts:

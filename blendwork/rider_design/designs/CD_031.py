@@ -5,3 +5,4 @@ def build(g):
     br=g.fabric(150,1350,430,1650,size=60).dyed((122,102,72));dk=g.fabric(1090,1400,1200,1900,size=60).dyed((62,50,38));gold=g.fabric(1345,1055,1500,1210,size=60);bk=g.fabric(460,520,700,560,size=30);tab=g.cut(1130,560,1246,1166,key=(188,188,188),tol=22,soft=12)
     a.shorts(dk,top=1.0,decos=[a.field([(-125,1.2),(305,1.2),(305,.90),(-125,.90)],br),a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     a.mine(br,([2],dict(y0=.955)),([1],dict(y0=.955,out=.006,relief=.3,lining=False)),flare=.13)
+    a.forward(y0=.955,k=.34)   # the front whole over the lap

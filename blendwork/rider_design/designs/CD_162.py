@@ -20,3 +20,4 @@ def build(g):
     a.mine(wh,([2],dict(y0=.98,sew=.04)),H=.66,front=.11,back=.27)
     a.rigid([13],move=(-.026,.060,0),size=.85);a.rigid([14],move=(.026,.060,0),size=.85)   # the hip plates are metal: they keep their shape
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([4],y0=0.98,k=0.35,tilt=0.42,out=0.034,narrow=.1),)]   # front panels whole over the lap
+    a.forward(y0=.98,k=.36)   # the front whole over the lap
