@@ -5,9 +5,7 @@ def build(g):
     a.shorts(wh,hem=.76,top=1.0,decos=[a.ring(.772,6,gold),a.seam(90),a.seam(270)])
     b=next(k for k in g.e.sh if 'Mat_Body' in k and 'hadow' not in k);Q=g.e.sh[b]['P0'];g.e.cover(b,np.flatnonzero((Q[:,1]>.6)&(Q[:,1]<.87)&(np.abs(Q[:,0])<.25)&(g.e.on(b,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)))
     a.drop([0,1],sh=next(k for k in g.e.sh if 'Gradation' in k and 'hadow' not in k));
-    HE=lambda x:H-.02+.03*np.exp(-(np.asarray(x)/32.)**2)+.125*np.exp(-((180-np.asarray(x))/48.)**2);H=.735
-    p=a.skirt(wh,HE,top=1.10,on=[],over=[1],pleats=0,flare=.16);a.own([0],p,1.0,HE,band=.075)   # her own skirt with its cord, bow, cut-outs and deep gold fringe, one piece with the waist as she wears it on foot
-    a.lining([0])
+    a.mine(wh,([0],dict(y0=1.0,band=.075,mid=.16)),over=[1],H=.67,front=.04,back=.17,flare=.16)   # her own skirt with its cord, bow, cut-outs and deep gold fringe, one piece with the waist as she wears it on foot
     def sides():   # through the cut-outs one sees her hip, not the shorts
         for p in g.parts:
             if p.name=='trousers':

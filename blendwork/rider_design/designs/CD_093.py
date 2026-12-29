@@ -4,6 +4,6 @@ def build(g):
     a=A(g);D=g.shape;P=g.e.sh[D]['P0'];pc=a.pc();q=g.e.sh[D];X=q['P'];v=np.flatnonzero(pc==2);k=1-.13*np.clip((X[v,1]-.84)/.10,0,1);X[v,0]*=k;X[v,2]*=k;q['done'][v]=True   # her shorts came through the skirt under the belt
     sg=g.fabric(180,600,330,860,size=70).dyed((122,148,110))
     s=a.bycolour([0],lambda c,p:p[:,1].min()<.27,top=1.05);w=a.bycolour([0],lambda c,p:.40<p[:,1].min()<.60 and len(p)>60,top=1.2)
-    a.mine(sg,([0],dict(where=s,y0=1.0,low=.24,relief=.4)),([0],dict(where=w,y0=1.0,low=.47,relief=.4,out=.010,lining=False)),H=.70,front=.04,back=.12,flare=.12)
+    a.mine(sg,([0],dict(where=s,y0=1.0,low=.24,relief=.4)),([0],dict(where=w,y0=1.0,low=.47,relief=.4,out=.010,lining=False)),H=.63,front=.06,back=.20,flare=.20)
     a.rigid([8,25,48,49,62])   # the dagger stays stiff
     a.drop([40])   # the red tab under the sash behind came through it

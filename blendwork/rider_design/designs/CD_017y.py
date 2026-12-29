@@ -6,4 +6,4 @@ def cloth(a,i):
 def build(g):
     a=A(g);n=next(k for k in g.e.sh if '_Acc_' in k and 'hadow' not in k);q=g.e.sh[n];v=np.flatnonzero(a.pc(n)==11);P=q['P'];P[v,1]+=.14*np.clip((1.42-P[v,1])/.55,0,1);q['done'][v]=True
     a.drop([6,17,18,25,26])   # the red ribbons beside the dagger lay on the thigh like two boards, the two ends of the sash with their golden clasps bent over it
-    a.mine(g.fabric(*cloth(a,2),size=60),([2],dict(y0=1.05,low=.80,relief=.6)),([23],dict(y0=1.06,low=.86,out=.010,wide=.20,lining=False)),([11],dict(y0=1.06,low=.86,out=.012,wide=.20,lining=False)),H=.78,front=.0,back=.08)   # his tunic lay on nothing: its front corner stood out over the thigh
+    a.mine(g.fabric(*cloth(a,2),size=60),([2],dict(y0=1.05,low=.80,relief=.6)),([23],dict(y0=1.06,low=.86,out=.010,wide=.20,lining=False)),([11],dict(y0=1.06,low=.86,out=.012,wide=.20,lining=False)),H=.715,front=.055,back=.19)   # his tunic lay on nothing: its front corner stood out over the thigh

@@ -4,6 +4,4 @@ def build(g):
     a=A(g);D=g.shape
     cr=g.fabric(1480,1640,1720,1900,size=120);gold=g.fabric(330,1130,760,1190,size=60);H=.725
     a.shorts(cr,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
-    h=lambda x:H+.02*np.exp(-(np.asarray(x)/32.)**2)+.125*np.exp(-((180-np.asarray(x))/48.)**2)
-    p=a.skirt(cr,h,top=1.10,on=[],flare=.18,lift=.004,pleats=0)
-    k=dict(low=.02,band=.07);a.own([1],p,1.0,h,relief=.25,**k);a.own([0],p,1.03,h,out=.018,relief=.7,**k);a.own([12],p,1.03,h,out=.026,relief=.6,low=.17,band=.07);a.lining([0,1])
+    a.mine(cr,([1],dict(y0=1.0,sew=.04,relief=.6)),([0],dict(y0=1.03,low=.60,fold=True,out=.018,relief=.7,lining=False)),([12],dict(y0=1.03,sew=.04,out=.026,relief=.6,lining=False)),H=.62,front=.06,back=.21,flare=.22)

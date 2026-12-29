@@ -2,7 +2,7 @@
 from atelier import *
 def build(g):
     a=A(g)
-    for i,m,*k in((10,(-.012,.020,.046),.78),(16,(-.022,.02,0)),(11,(-.012,0,-.014))):a.rigid([i],move=m,size=(k or [1])[0])
+    for i,m,*k in(([10,33,41,42,43,44,67,73,96,97,102,108,109,141,142],(-.012,.020,.046),.78),([16,74,75,77,79,80,83,103,104],(-.022,.02,0)),([11,39,40,46,47,49,62,64,84,95,99,101,105],(-.012,0,-.014))):a.rigid(i,move=m,size=(k or [1])[0])   # each pouch with its flap, cord, clasp and stones
     def clear():   # the tunic came through the red front panel
         q=g.e.sh[g.shape];P=q['P0'];v=np.flatnonzero((a.pc()==4)&(P[:,1]>.84)&(P[:,1]<1.0)&(np.abs(P[:,0])<.12)&(P[:,2]>.05));t=np.clip((1.0-P[v,1])/.04,0,1)*np.clip((P[v,1]-.84)/.04,0,1);q['P'][v,2]-=.014*t
         from scipy.spatial import cKDTree

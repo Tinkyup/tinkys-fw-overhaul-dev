@@ -116,7 +116,7 @@ def recape(i,H,**k):
     if not CAPES[i]:del CAPES[i]
     RECUT[i]=dict(dict(pat='|'.join('(?:%s)'%s['chains'] for s in c)),H=H,**k)
 for _i in '040 029y 028y 020y 112 114 124 126 138 143 163 017y 038y 109 115 120 095 034y 036y 144 025y 053y 004 x04'.split():recape(_i,.93)
-for _i,_k in {'040':dict(b=.27),'114':dict(b=.37,mid=.19,zoom=.8),'028y':dict(b=.36,mid=.13,zoom=.72),'143':dict(b=.125),'029y':dict(b=.06),'020y':dict(b=.06),'112':dict(b=.06,H=.90),'017y':dict(b=.06),'095':dict(b=.06),'115':dict(move=(0,-205,.86,(1735,890),230))}.items():RECUT['CD_'+_i].update(_k)
+for _i,_k in {'040':dict(b=.34),'114':dict(b=.37,mid=.19,zoom=.8),'028y':dict(b=.10,move=(0,-340,.75,(667,1810),0,1,(590,1700,745,1925)),shape=[(667,1713),(703,1804),(724,1836),(733,1862),(724,1888),(703,1904),(667,1913),(631,1904),(610,1888),(601,1862),(610,1836),(631,1804)]),'143':dict(b=.125),'029y':dict(b=.06),'020y':dict(b=.06),'112':dict(b=.06,H=.90),'017y':dict(b=.06),'095':dict(b=.06),'115':dict(move=(0,-205,.86,(1735,890),230))}.items():RECUT['CD_'+_i].update(_k)
 for _i in '002x 022x 024 027y 033y 037 038 042 042y 043 047y 052y 088y 089 108 041 145 133 019y 018y 348a 012 006 022y'.split():recape(_i,.90 if _i in '002x 022x 024 033y 037 042 050y 089 145 022y 012 047y 052y 088y 044y'.split() else .93)
 RECUT['CD_027y'].update(move=(0,-330,.85,(960,800),60))
 newskirt('115','x04','006','x06','018y','031y')
@@ -211,3 +211,25 @@ RECUT['CD_037'].update(decor=fringed,b=.06,move=(0,-150,1.,(280,600),240))
 # a cape's own collision values at riding length: {outfit: (joints, radius, rows that are tested as capsules)}. The pack's longer reach (capework/cape_grow_run.sh: 4 cm and a capsule on every joint) was made for the long
 # cape beside the horse; on the short one it held the middle of the hem up on the saddle and pushed the side out over the shield arm (owner, 2026-12-28). These are the game's own values
 CLOTH={'CD_036y':(r'ClothCD__Mt_\d(\d)$',.02,())}
+def chevrons(c,g,o0,ln):
+    """CD_040: the border of his cloak, whole along the new hem: cream with olive lozenges and coral ones between, black lozenges in the hollows of the zigzag, and the coral and pale zigzag lines above"""
+    ol=g.fabric(420,190,560,260,size=60);cr=ol.dyed((206,194,176));co=ol.dyed((222,106,80));bk=ol.dyed((46,34,40));pa=ol.dyed((178,168,156));ink=(96,88,74);n=max(1,int(round(ln/.088)));u=ln/n
+    z=lambda up:[(o0+u*i/2,(.108 if i%2 else .160)+up) for i in range(-1,2*n+2)]
+    c.put(c.poly([(o0-.02,.27),(o0+ln+.02,.27),(o0+ln+.02,-.03),(o0-.02,-.03)]),ol)
+    c.put(c.poly([(o0+ln+.05,-.03),(o0-.05,-.03),*z(0.)]),cr,up=.1);c.put(c.line(z(.012),5.),co);c.put(c.line(z(.034),5.5),pa)
+    d=lambda x,y,w,h:c.poly([(x,y+h),(x+w,y),(x,y-h),(x-w,y)])
+    for i in range(-1,n+1):
+        x=o0+u*(i+1.);m=d(x,.064,u*.30,.044);c.put(m,ol);c.put(d(x,.064,u*.13,.019),cr);x-=u/2;c.put(d(x,.104,u*.10,.020),bk);c.put(d(x,.050,u*.14,.021),co)
+RECUT['CD_040'].update(decor=chevrons,b=.20)
+def higher(u):
+    """CD_112: where the picture of the shortened cape is taken from: the emblem whole, at 62 of 100, above the hem; the plain cloth round it gives"""
+    u=np.asarray(u,float);x=u[:,0]-1032;y=u[:,1];f=lambda t:t*t*(3-2*t);a=f(np.clip((y-170)/130,0,1));e=400+.21*(y-150).clip(0);t=np.abs(x);z=np.where(t<262,t/.62,np.interp(((t-262)/np.maximum(e-262,1)).clip(0,1),[0,1],[0,1])*(np.maximum(e,440)-422)+422);return np.c_[1032+np.sign(x)*(t*(1-a)+z*a),y*(1-a)+(915+(y-650)/.62)*a]
+RECUT['CD_112'].update(shift=higher)
+def keyband(c,g,o0,ln):
+    """CD_028y: the pale border of his cape, whole along the new hem: two stripes and the band with its key pattern"""
+    pa=g.fabric(1180,1000,1560,1030,size=20).dyed((205,200,198));ink=(150,34,38);n=max(1,int(round(ln/.030)));u=ln/n
+    for a,b in((.010,.020),(.031,.073),(.084,.094)):c.put(c.poly([(o0-.02,b),(o0+ln+.02,b),(o0+ln+.02,a),(o0-.02,a)]),pa,up=.2)
+    z=[]
+    for i in range(n+1):x=o0+u*i;z+=[(x,.044),(x,.060),(x+u/2,.060),(x+u/2,.044)]
+    c.groove(c.line(z,2.),1.,ink)
+RECUT['CD_028y'].update(decor=keyband)

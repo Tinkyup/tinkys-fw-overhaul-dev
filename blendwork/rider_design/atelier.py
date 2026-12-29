@@ -16,6 +16,16 @@ LEFT={'Jnt_S_Knee':.55,'Jnt_S_Leg2':.45}
 def dark(f,k=.40):return tuple(np.clip(np.array(f.col)*k+[4,2,6],0,255))
 def DSH(m):n=[k for k in edit(m).sh if 'hadow' not in k and ('_Dress__Mat_Dress' in k or k==m+'__Mat_Dress')];return n[0]
 def lum(a):return a[...,0]*.30+a[...,1]*.59+a[...,2]*.11
+class OnHem:
+    """a canvas in the coordinates of a new hem (metres along it from o0, metres above it) over one in places of the sheet: for borders drawn on a cape whose whole picture was moved (recut)"""
+    def __init__(s,c,C,walk,o0,ln,sc):s.c,s.C,s.walk,s.o0,s.ln,s.sc,s.L=c,C,walk,o0,ln,sc,np.linalg.norm(np.diff(C,axis=0),axis=1).sum()
+    def at(s,pts,closed=False):
+        P=np.asarray(pts,float);P=np.r_[P,P[:1]] if closed else P;q=[]
+        for a,b in zip(P[:-1],P[1:]):k=max(1,int(np.ceil(np.abs(b-a)[0]/.02)));q.append(a+(b-a)*(np.arange(k)/k)[:,None])
+        q=np.concatenate([*q,P[-1:]]) if not closed else np.concatenate(q);x=(q[:,0]-s.o0)/s.ln*s.L;p,t=s.walk(s.C,x.clip(0,s.L),.05/s.sc);p=p+t*(x-x.clip(0,s.L))[:,None];return p+np.c_[t[:,1],-t[:,0]]*(q[:,1]/s.sc)[:,None]
+    def poly(s,*pts):return s.c.poly(*[s.at(p,True) for p in pts])
+    def line(s,pts,mm,closed=False):return s.c.line(s.at(np.r_[np.asarray(pts,float),np.asarray(pts,float)[:1]] if closed else pts),mm)
+    def __getattr__(s,k):return getattr(s.c,k)
 class A:
     def __init__(s,g):
         g.late=[s.settle,s._seat]
@@ -29,8 +39,8 @@ class A:
     # what goes, what stays
     def pc(s,sh=None):return s.e.pieces(sh or s.D)
     def drop(s,ids,sh=None):sh=sh or s.D;s.e.cover(sh,np.flatnonzero(np.isin(s.pc(sh),ids)))
-    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None,edge=None,decor=None,res=900,shape=None):
-        """edge: ((x0,y0,x1,y1) of the outfit's trim on its sheet, metres): the new hem is bound with it, where the old trim was a piece of its own. a cape cut off as a tailor would and hemmed anew: what lies above the height Y(points, standing) stays exactly as it is, folds, picture, joints and all, and hangs and flies like the long one; along the cut runs a new
+    def recut(s,sh,ids,Y,draw=None,fabric=None,b=.05,inside=None,ppm=1100,name='cape',lining=None,corners=None,mid=0.,zoom=1.,old=None,move=None,edge=None,decor=None,res=900,shape=None,shift=None):
+        """shift: for a cape with a sheet of its own: function of places on the sheet -> where on the sheet the picture for them is taken from (an emblem that hung low moves up and gets smaller; what lies round it must be plain). edge: ((x0,y0,x1,y1) of the outfit's trim on its sheet, metres): the new hem is bound with it, where the old trim was a piece of its own. a cape cut off as a tailor would and hemmed anew: what lies above the height Y(points, standing) stays exactly as it is, folds, picture, joints and all, and hangs and flies like the long one; along the cut runs a new
         border b metres wide: draw(canvas) paints it, coordinates (metres along the hem, metres above it), c.len the length of the hem; inside(canvas) the one of the lining. Without draw it is the cape's own old hem, moved up:
         border, corners and all. lining: box or boxes (x0,y0,x1,y1) of the lining on the sheet, where its place in the model does not tell; corners: those of the old hem on the sheet (left, right; of the lining too), where they are round; mid: so far to both sides of its middle the old hem keeps its own width (an emblem); zoom: border and emblem at this size; old: another line across the cloth on the sheet to go by, instead of its hem (below an emblem); move: (dx, dy, zoom, (x, y) that keeps its place but for dx, dy, y above which nothing moves[, radius round that place outside which nothing moves]): the whole picture of the cloth goes up on the sheet, so that an emblem that hung low stays whole"""
         import scipy.sparse as sp
@@ -178,6 +188,9 @@ class A:
                             O=oldhem(C[:,6:8],f,comp,ic)
                             if O is None:continue
                             sd=along(px.reshape(-1,2),np.zeros(w*h_,bool)).reshape(h_,w,2);lo=np.linalg.norm(np.diff(O,axis=0),axis=1).sum();p,t=walk(O,stretch((sd[:,:,0].ravel()-o0)/sc[bk],ln/sc[bk],lo,sc[bk]));m=(p+np.c_[t[:,1],-t[:,0]]*((sd[:,:,1].ravel()+.004)/sc[bk])[:,None]).reshape(h_,w,2);z=at(m);a=np.clip((move_b-sd[:,:,1])/.012,0,1);al=a[:,:,None];c.bc=c.bc*(1-al)+z[0][:,:,:3]*al;c.mu=c.mu*(1-al)+z[2]*al
+                        if decor:   # the border drawn anew, on the cloth's own picture: from metres along and above the hem to places on the sheet
+                            for k,C,ic,o0,ln in C2:
+                                if k==bk:decor(OnHem(c,C[:,6:8],walk,o0,ln,sc[bk]),g,o0,ln)
                         g.lay(c,X0,Y0);rows.append((X0,Y0,P));continue
                     Ln=off[bk]-.02;pp=min(ppm,2030/(Ln+.02));w,h_=int((Ln+.02)*pp),int((b+.014)*pp)+2;X0,Y0=(0,0) if home else g.place(w,h_);P=lambda p,pp=pp:np.stack([(p[:,0]+.01)*pp-.5,(b+.007-p[:,1])*pp-.5],-1);Ln=float(Ln)
                     if not home:c=Canvas(w,h_,P,fabric or g.fabric(*np.r_[A_[sb==bk][0]-30,A_[sb==bk][0]+30].clip(0,S-1).astype(int)),pp);c.len=Ln
@@ -209,8 +222,10 @@ class A:
                         v=bk==bool(k)
                         if move and not k:
                             uv_[v]=rows[0][2](Dv[v,6:8])+rows[0][:2];continue
+                        if shift and home and not k:continue
                         if v.any() and home:uv_[v]=ashore(old_place(rows[k],a[v],sc[bool(k)]),bool(k))
                         elif v.any():uv_[v]=rows[k][2](np.c_[a[v,0],np.minimum(a[v,1],b)])+rows[k][:2]
+                if shift and home and (~bk).any():uv_[~bk]=shift(Dv[~bk,6:8])
                 N_=Dv[:,3:6]/np.maximum(np.linalg.norm(Dv[:,3:6],axis=1,keepdims=True),1e-9);W=Dv[:,8:-2];return dict(P=Dv[:,:3],N=N_,uv=uv_,F=Fv,W={str(q['bone'][j]):W[:,j] for j in range(nb) if len(W) and W[:,j].max()>.004})
             d1,f1,_=clip(D,F,h);d2,f2,_=clip(D,F,-h);U.append(part(d1,f1,False));low=part(d2,f2,True) if len(f2) else H[-1]
             if l<4 and len(f2) and (sb==True).any() and (sb==False).any():   # the hem is closed: from the edge of the cloth over to its lining
@@ -218,7 +233,7 @@ class A:
                 if len(a) and len(z):
                     i=np.unique(a);j=cKDTree(z[:,:3]).query(D[i,:3])[1];m=dict(zip(i,range(len(i))));k=len(i);far=np.linalg.norm(z[j,:3]-D[i,:3],axis=1);R=np.array([[m[x],m[y]] for x,y in a]);R=R[far[R].max(1)<.05]
                     if len(R):
-                        al=along(D[i,6:8],np.zeros(k,bool));uu=old_place(rows[0],np.c_[al[:,0],np.zeros(k)],sc[False]) if home else rows[0][2](D[i,6:8])+rows[0][:2] if move else rows[0][2](np.c_[al[:,0],np.zeros(k)+.001])+rows[0][:2];Wn=np.r_[D[i,8:-2],z[j,8:-2]];f_=np.r_[np.c_[R[:,1],R[:,0],R[:,0]+k],np.c_[R[:,1],R[:,0]+k,R[:,1]+k]];low=_join([low,dict(P=np.r_[D[i,:3],z[j,:3]],N=np.tile([0.,-1.,0.],(2*k,1)),uv=np.r_[uu,uu],F=f_+len(low['P']),W={str(q['bone'][x]):Wn[:,x] for x in range(nb) if Wn[:,x].max()>.004})])
+                        al=along(D[i,6:8],np.zeros(k,bool));uu=shift(D[i,6:8]) if home and shift else old_place(rows[0],np.c_[al[:,0],np.zeros(k)],sc[False]) if home else rows[0][2](D[i,6:8])+rows[0][:2] if move else rows[0][2](np.c_[al[:,0],np.zeros(k)+.001])+rows[0][:2];Wn=np.r_[D[i,8:-2],z[j,8:-2]];f_=np.r_[np.c_[R[:,1],R[:,0],R[:,0]+k],np.c_[R[:,1],R[:,0]+k,R[:,1]+k]];low=_join([low,dict(P=np.r_[D[i,:3],z[j,:3]],N=np.tile([0.,-1.,0.],(2*k,1)),uv=np.r_[uu,uu],F=f_+len(low['P']),W={str(q['bone'][x]):Wn[:,x] for x in range(nb) if Wn[:,x].max()>.004})])
             H.append(low)
         p=Part(name,U,old=True);p.shade=True;r=Part(name+'hem',H);r.shade=True;p.back=r.back=False
         if home:
