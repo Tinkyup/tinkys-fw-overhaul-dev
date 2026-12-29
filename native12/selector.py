@@ -15,6 +15,14 @@ def split(x):
         assert n
         before[addr-256]=data[k+6:k+6+n]
         k+=6+n
+    # The 131072 Protect fix of 2026-12-29 came after the source ZIP. protect_full.py carries it, so its words are left out here:
+    # protect_source.json lists every address where the two IPS files differ through it.
+    protect=set(json.loads((root/'native12/protect_source.json').read_text()))
+    assert not protect&preview
+    if any(before.get(p)!=raw.get(p) for p in protect):
+        for p in protect:
+            before.pop(p,None)
+            if p in raw:before[p]=raw[p]
     assert data[k:]==b'EEOF' and before.keys()|preview==raw.keys()
     # The source ZIP may hold the older 80% of the army match; adapt.py writes 90% whichever it is.
     older={0xf3f774:(0x52800a09,0x52800b49)}
