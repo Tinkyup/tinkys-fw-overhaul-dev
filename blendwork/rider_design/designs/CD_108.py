@@ -22,17 +22,20 @@ def build(g):
         q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.036*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
         w=np.flatnonzero(np.isin(a.pc(),[6])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.02));q['P'][w,2]+=.045*np.clip((1.02-q['P0'][w,1])/.04,0,1);q['done'][w]=True   # the golden points of the belt lie over it, as on foot
     g.last=[*getattr(g,'last',[]),apron]
-    Pf=g.e.sh[F]['P0'];g.e.cover(F,np.flatnonzero((a.pc(F)==0)&(Pf[:,2]<0)&(Pf[:,1]<.79)))   # only the upper rows of its feathers, in their own shape: pressed together to the length there is room for it became a crumpled band that stood off the hips
+    Pf=g.e.sh[F]['P0'];g.e.cover(F,np.flatnonzero((a.pc(F)==0)&(Pf[:,2]<0)&(Pf[:,1]<np.interp(np.abs(Pf[:,0]),[.10,.19],[.955,.79]))))   # only the upper rows of its feathers, in their own shape: pressed together to the length there is room for it became a crumpled band that stood off the hips
     g.last=[*getattr(g,'last',[]),lambda:a.lap([0],sh=F,y0=1.03,k=.55,tilt=.04,out=.024,narrow=.1,back=True)]   # the feathered tail whole behind
     g.last=[*getattr(g,'last',[]),lambda:a.lap([],y0=1.03,k=0.055,tilt=.04,out=.028,narrow=0,back=True,on=[([i],.7) for i in [138,139,140,141,142,143,144,146]])]   # its scales on it
     def flat():   # the tail lies closer: the high back of the Ornius saddle came through it
-        q=g.e.sh[F];v=np.flatnonzero((a.pc(F)==0)&(q['P0'][:,2]<0)&(q['P0'][:,1]<1.06)&(q['P0'][:,1]>.3));X=q['P'];y=X[v,1];b=np.linspace(y.min(),y.max(),12);z=np.array([np.percentile(X[v,2][np.abs(y-t)<.035],92) for t in b]);f=lambda Y,Z:np.interp(Y,b,z)+(Z-np.interp(Y,b,z))*0.24;X[v,2]=np.where(X[v,2]<np.interp(y,b,z),f(y,X[v,2]),X[v,2])
-        z_=X[v,2];X[v,2]=np.where(z_<-.155,-.155+(z_+.155)*.22,z_);q['done'][v]=True   # flat on the back: in the gallop the high back of the saddle came through it
+        q=g.e.sh[F];v=np.flatnonzero((a.pc(F)==0)&(q['P0'][:,2]<0)&(q['P0'][:,1]<1.06)&(q['P0'][:,1]>.3));X=q['P'];y=X[v,1];b=np.linspace(y.min(),y.max(),12);z=np.array([np.percentile(X[v,2][np.abs(y-t)<.035],92) for t in b]);f=lambda Y,Z:np.interp(Y,b,z)+(Z-np.interp(Y,b,z))*0.4;X[v,2]=np.where(X[v,2]<np.interp(y,b,z),f(y,X[v,2]),X[v,2])
+        z_=X[v,2];X[v,2]=np.where(z_<-.155,-.155+(z_+.155)*.34,z_);q['done'][v]=True   # flat on the back: in the gallop the high back of the saddle came through it
         r=g.e.sh[D];Y=r['P']
         for i in [138,139,140,141,142,143,144,146]:
             w=np.flatnonzero(a.pc()==i)
             if len(w):c=Y[w].mean(0);Y[w,2]+=f(c[1],c[2])-c[2]-.006;c[1]<1.01 and g.e.cover(D,w)
     g.last=[*getattr(g,'last',[]),flat]
+    def middle():   # in the gallop the back of the saddle came through the middle of the feathers: there they end above it, for good (a cover alone was laid open again)
+        q=g.e.sh[F];p=q['P0'];w=np.flatnonzero((a.pc(F)==0)&(p[:,2]<0)&(p[:,1]>.3)&(p[:,1]<np.interp(np.abs(p[:,0]),[.08,.17],[.965,.80])));q['drop'][w]=9;q['done'][w]=True
+    g.last=[*g.last,middle]
     g.ironed={}   # one line from the belt over the lap
     g.last=[*g.last,lambda:g.e.cover(D,np.flatnonzero((a.pc()==7)&(g.e.sh[D]['P0'][:,1]<1.09)))]   # the lower points of the golden plate sank into the apron
     def clasp():   # the golden plate and its scales lie before the apron

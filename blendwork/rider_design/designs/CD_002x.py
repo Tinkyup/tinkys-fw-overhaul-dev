@@ -2,7 +2,7 @@
 from atelier import *
 def build(g):
     a=A(g);D=g.shape;mid=g.fabric(870,1450,1000,1560,size=70);go=g.fabric(1000,520,1200,600,size=50)
-    a.legfrom=.80;a.shorts(mid,decos=[a.ring(.786,4,go),a.seam(90),a.seam(270)])
+    a.legfrom=.80;a.shorts(mid,decos=[lambda c:c.put(c.poly([(100,1.2),(160,1.2),(160,.81),(100,.81)]),mid.dyed((116,186,232))),a.ring(.786,4,go),a.seam(90),a.seam(270)])
     a.drop([1,6,*range(43,63),27,28,29,30])   # her skirt taken up tore open over the seat, its cords stood round the hips (critics, 2026-12-30): made new with the same panels, cords and fringes
     bl=mid.dyed((62,142,222));li=mid.dyed((116,186,232));wh=mid.dyed((226,226,236));H,f_,b_,w_=a.short(.68,.06,.13,.12);lo=H
     def draw(c):

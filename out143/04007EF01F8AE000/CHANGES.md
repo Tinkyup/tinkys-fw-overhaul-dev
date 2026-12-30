@@ -17126,6 +17126,6 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - `contact.simulate` kept its poses by outfit name only, so capes with moved joints were measured with the old ones. The key now holds the joints and the cloth values.
 - **Fourth round (same day), after critics looked at all 123 again**
   - New skirts in the outfit's own cloth, open over the lap like the game's own riding skirts: CD_097y, 047y, 129, 120, 032, 108, 037, 095, 053y. The trousers under CD_053y's have the skirt's colour where it covers them.
-  - Four more capes back on the game's own cloth values (CD_002x, 018y, 034y, 052y): 17 in all.
+  - Five more capes back on the game's own cloth values (CD_002x, 018y, 034y, 052y, 053y): 18 in all. CD_002x's shorts have the robe's light blue behind, so nothing dark shows through; CD_108's feathers behind lie smoother and end above the back of the saddle in the middle.
   - Repairs: CD_x04 (sword rigid), 048y (hip cloth over the skirt), 115 (leather under the sash), 003 (red front part of the robe), 093 (belt over the skirt), 029 (chain, ring and plate as the game made them), 029y, 088.
 - Judged by the renders of the game's idle, run and attack clips on the Great Knight's horse; not installed, not seen in game.
