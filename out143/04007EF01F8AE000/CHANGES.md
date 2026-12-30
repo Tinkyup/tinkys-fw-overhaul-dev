@@ -17106,7 +17106,7 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - Fix: the lock is off for his 14 lines in USen, EUen and CNzh (nine talk files); the wording is the game's. The game's placement check refuses him in chapters 4 to 6 without the fix and accepts him in 2 to 6 with it. That check was run on the message files, with his whereabouts supplied by hand.
 - Stage gladiuslines-8fkknkcr on nomvedlist-4faawacu, manifest 67ded6fad24cb165, 38 of 38 tests, 3,036 live files match, check_recruits and audit_live passed. No code change, no Set up. The script is only on that PC. **Not seen in game yet.**
 
-## Rider outfits: capes and men's skirts rest like the game's own (2026-12-30, work in progress, NOT installed, not tested in game)
+## Rider outfits: capes and men's skirts rest like the game's own (2026-12-30; installed the same day, see the next entry)
 - Owner: "I want the clothing to be resting naturally not poking up and having weird floating or stiffness; same applies to capes"; "still rolled up or not flowing naturally".
 - **Capes** (`blendwork/rider_design/falls.py`, 41 outfits of `capelist.FALL`; `rest=None` keeps the old way for CD_022x and CD_027y): the cloth values copied from Alexandra (`cloth_flag` 1, `y_angle` -2..45) held the cape to the upper back, so with the rider bent forward in the attack it stood out like a board. Now no `cloth_flag`, `cloth_tag` 3 (rests on back, hips and legs), `y_angle` -60..45, `z_angle` ±35, `cloth_radius` per joint = the clothes under it + 12 mm.
 - **Mounts** (`native12/mount_capes.py`, table `RIDING`): the mount's colliders reach 13 cm above the saddle and pushed these capes aside; the capes of these 41 copies are taken off them on every mount. CD_348a is out of BODIES and FLYERS (its copy CD_348s has the same number for the hook). `test_mount_capes.py`: 3935 pairs as the table says, 1302 others untouched (Mods IPS changes: Set up needed after an install).
@@ -17132,3 +17132,11 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
   - Packed: all 123 (`pack.py`). `test_rider_outfits.py` in 4 parts passes. Measured on all 123: `thighs.py`, `solid.py` (legs, crotch and seat closed), leg size against the body type (no leg thinner), edges stretched in the saddle. Clipping (`sunk.py`) on every mounted class with its own clips, the highest places looked at one by one. Videos: idle, run and attack of 18 units and three of the game's own riders. **Not installed, not tested in game.**
   - Repairs: CD_x04 (sword rigid), 048y (hip cloth over the skirt), 115 (leather under the sash), 003 (red front part of the robe), 093 (belt over the skirt), 029 (chain, ring and plate as the game made them), 029y, 088.
 - Judged by the renders of the game's idle, run and attack clips on the Great Knight's horse; not installed, not seen in game.
+
+## Installed: all 123 rider outfits (2026-12-30, native 1.2; from the owner's PC)
+
+- The section above (four rounds), approved by the owner on a card after videos of all 123 in the game's idle, run and attack. Eight units have one for the first time: CD_035, 035y, 046, 046y, 051, 054, 054y, 117.
+- As reported by the session on the owner's PC: stage riders-dfwr7nxo on balance-mt1uu9zx (the balance update of 2026-12-29, which was the newest installed one and stays in), manifest sha256 4840cdb2d49b53e6de69519a1c6034999cc814deea92de90ba5867aff0fa6bfd, Mods IPS sha256 1f7ed8516b77068b3d96edae2016c05a7eab5d60a43f5042f01f74e5dd7a12be, executable 7a2a1bd94103 -> cfabdf132df9.
+- 44 of 44 test runs passed, `test_mount_capes.py` 3279 pairs as the table says and 1302 others untouched; 3,034 live files match; Set up passed with no patch left out (36,477 records); check_recruits and audit_live passed.
+- Changed live: 123 outfit models, AssetTable.bin, the Mods IPS (capes on mounts only), CHANGES.md. Taken out: CD_p35 (.bfres and .matb), which no row uses any more.
+- Backup: before-update-eiz_432r in the stage folder. **Not seen in game yet.**
