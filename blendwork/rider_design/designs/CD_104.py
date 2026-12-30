@@ -11,5 +11,5 @@ def build(g):
     g.e.cover(D,np.flatnonzero((a.pc()==2)&((P[:,1]>.895)&(P[:,2]<.03)|(np.abs(np.degrees(np.arctan2(P[:,0],P[:,2])))>142))))   # the violet skirt under the frills behind came through them
     a.charm([9,50,51,52,53,54],group=True,bone={'Jnt_C_Hip':1.})   # the golden flower with its leaves is one stiff thing
     a.asis([i for i in [*range(22,41),*range(109,125)] if i not in(26,27,29,30)],out=.016)   # the belt of coins lies whole over shawl and frills
-    a.follow([71,73,76,78,80,82,83,92,97,98],1,size=1.)   # the golden drops stay sewn on the shawl
+    a.drop([73,76,78]);a.follow([71,80,82,83,92,97,98],1,size=1.)   # the golden drops stay sewn on the shawl
     g.last=[*getattr(g,'last',[]),lambda:a.lap([1],y0=1.0,k=.9,tilt=.24,out=.018,at=.08,narrow=0,mask=ft)]   # the slit end of the shawl hangs before the frills, whole

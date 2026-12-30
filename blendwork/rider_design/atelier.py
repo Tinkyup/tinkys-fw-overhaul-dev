@@ -975,7 +975,7 @@ class A:
         """a sheath, dagger, bag or plate keeps its shape: all of ids moves as one thing with the hip (bone {joint: share}). turn: degrees its lower end swings backwards, lean: outwards, about pivot (default the middle of its upper end); nothing raises or bends it afterwards"""
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));P=q['P0'][v].astype(float);top=P[P[:,1]>np.percentile(P[:,1],92)].mean(0) if pivot is None else np.array(pivot,float);d=(P-top)*size;t=np.radians(turn);c,n=np.cos(t),np.sin(t)
         d=np.c_[d[:,0],d[:,1]*c-d[:,2]*n,d[:,2]*c+d[:,1]*n];l=np.radians(lean)*np.sign(P[:,0].mean());c,n=np.cos(l),np.sin(l);d=np.c_[d[:,0]*c-d[:,1]*n,d[:,1]*c+d[:,0]*n,d[:,2]];q['P'][v]=top+d+np.array(move,float)
-        s.e.weigh(sh,v,{b:np.full(len(v),float(w)) for b,w in (bone or {'Jnt_C_Hip':1.}).items()});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]];s.g._bg=None
+        s.e.weigh(sh,v,{b:np.full(len(v),float(w)) for b,w in (bone or {'Jnt_C_Hip':1.}).items()});q['done'][v]=True;s.g.loose=[*getattr(s.g,'loose',[]),*[(sh,i) for i in np.ravel(ids)]];s.g.stiff=getattr(s.g,'stiff',set())|{(sh,int(j)) for j in np.ravel(ids)};s.g._bg=None   # stiff: under.py gave the tail of Fortuna's fan to the cape above it, and in the run it was drawn out to spikes
     def evenleg(s,ids,side=1,at=(20,80),top=.82,sh=None):
         """stockings whose picture is dark where the long skirt lay over them (one leg, the backs): everywhere the picture of the strip that was seen, on side (1 left, -1 right) in the directions at (0 front, 90 outside), height by height;
         every piece of the picture (stocking, welt) by itself, those that end below top"""

@@ -16,3 +16,4 @@ def build(g):
         for i in range(60):s=-8+i*3.3;c.groove(c.line([(s,lo+.021),(s+.6*(i%2),lo-.01)],1.2),.8,dark(go))
         for i in range(12):s=30+i*13.4;c.groove(c.line([(s,1.03),(s+1.4,lo+.14)],1.2),.6,ink)
     a.skirt(ro,H,f_,b_,on=[],top=1.075,flare=w_,lift=.004,span=(26.,180.),ppm=560,decos=[draw])
+    g.untangle=True   # the violet hem of the bodice came through the rose skirt behind

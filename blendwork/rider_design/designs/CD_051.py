@@ -11,4 +11,4 @@ def build(g):
     c=a.closed(1,lo=.84,hi=1.0)   # and the same cloth on the body where the trousers' top was
     for L in c.L:X=L['P'][L['F']].mean(1);L['F']=L['F'][~((np.abs(X[:,0])>.115)&(X[:,1]>.93)&(X[:,2]>0))]   # not in the crease of the raised thigh: it came through the skirt there
     a.skirt(f,H,f_,b_,on=[(D,1)],top=1.09,flare=w_,lift=.008,ppm=560,decos=[draw])
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([36],y0=1.03,out=.010,narrow=0),lambda:a.asis([24,25,35],out=.004),lambda:a.lap([12,34],y0=1.0,out=.016,narrow=0)]
+    g.last=[*getattr(g,'last',[]),lambda:a.asis([24,25,35],out=.004),lambda:a.asis([36],out=.014),lambda:a.lap([12,34],y0=1.0,out=.016,narrow=0)]

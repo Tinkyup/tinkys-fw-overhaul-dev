@@ -521,7 +521,13 @@ def follow(g):
             for b,x in L_['W'].items():Z[k.sum():,nm2.index(b)]=x
             O0,O1,JW,nm,w=np.r_[O0[k],R_],np.r_[O1[k],L_['P']],Z,nm2,np.r_[w[k],np.full(len(R_),-1)]
         T=cKDTree(O0);d,j=T.query(P0[v].mean(0),3)
-        if size!='ride' and d[0]>.05:g.e.cover(sh,v);continue   # what it was sewn on is gone
+        if size!='ride' and not isinstance(size,tuple) and d[0]>.05:g.e.cover(sh,v);continue   # what it was sewn on is gone
+        if isinstance(size,tuple):   # ('lie',out[,shorter]): a strap, tab, ribbon or panel lies on the cloth wherever that went, at the height it had over it on foot and at least out above it, and moves with it. Hung from the hip instead it sank into the raised lap (critics, 2026-12-30)
+            P=P0[v].copy();k_=size[2] if len(size)>2 else 1.;top=P[:,1].max();P[:,1]=top-(top-P[:,1])*k_;d,j=T.query(P,min(60,len(w)));h=np.exp(-((d-d[:,:1])/.02)**2);h/=h.sum(1,keepdims=True);A,B=O0[j],O1[j];a_,b_=(A*h[:,:,None]).sum(1),(B*h[:,:,None]).sum(1)
+            def nor(X,c):
+                Y=(X-c[:,None])*np.exp(-(np.linalg.norm(X-c[:,None],axis=2,keepdims=True)/.03)**2);n=np.linalg.svd(Y,full_matrices=False)[2][:,2];o=np.c_[c[:,0],np.full(len(c),.03),c[:,2]];return n*np.sign((n*o).sum(1,keepdims=True)+1e-12)
+            na,nb=nor(A,a_),nor(B,b_);D0=P-a_;h0=(D0*na).sum(1);flat=D0-h0[:,None]*na;lo=np.percentile(h0,10);hh=np.maximum(h0,lo)-lo+max(lo,size[1]);q['P'][v]=b_+flat+np.clip(hh,0,None)[:,None]*nb
+            X=np.einsum('ij,ijk->ik',h,JW[j]);g.e.weigh(sh,v,{b:x for b,x in zip(nm,X.T) if x.max()>.01});q['done'][v]=True;continue
         if size=='ride':   # a frill or drape: every point goes as the cloth under it goes, so its own folds stay
             d,j=T.query(P0[v],min(40,len(w)));h=np.exp(-((d-d[:,:1])/.025)**2);h/=h.sum(1,keepdims=True);q['P'][v]=P0[v]+((O1-O0)[j]*h[:,:,None]).sum(1);X=np.einsum('ij,ijk->ik',h,JW[j]);g.e.weigh(sh,v,{b:x for b,x in zip(nm,X.T) if x.max()>.01});q['done'][v]=True;continue
         if size:   # the cloth round it, before and after: how it turned there
@@ -702,7 +708,7 @@ def make(m,out):
     g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);collar(g);collarw(g);drape(g);cutunder(g);underskirt(g);tuck(g);sew(g);wear(g)
     if getattr(g,'ironed',None) is not None:   # atelier: g.ironed={} , or how (iron.py)
         from iron import iron;iron(g,**g.ironed)
-    [f() for f in getattr(g,'fronts',[])];follow(g);[f() for f in getattr(g,'last',[])]
+    [f() for f in getattr(g,'fronts',[])];follow(g);[f() for f in getattr(g,'last',[]) if f]
     if not os.environ.get('NOUNDER') and not getattr(g,'nounder',False):
         from under import keep_under;keep_under(g,**getattr(g,'underopt',{}))
     from capelist import FALL
@@ -713,6 +719,7 @@ def make(m,out):
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     if not os.environ.get('NOCLEAR') and not getattr(g,'noclear',False):
         import clearlegs;clearlegs.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst')
+    if getattr(g,'untangle',False):import untangle;untangle.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst')   # a design's g.untangle=True: layers kept in their order through the clips
     clothvalues(m,f'{out}/{m}.zst');return g,st
 if __name__=='__main__':
     for m in sys.argv[2:]:

@@ -28,9 +28,9 @@ def build(g):
             c.stamp(zig,[(-90+120*i,.655),(30+120*i,.655),(30+120*i,.612),(-90+120*i,.612)],mu=blue.mu,relief=1.3)
         for yv in(.660,.607,.560):b=c.line([(-120,yv),(300,yv)],5);c.put(b,indigo,up=1.2,ao=.5);c.ink(b,1.,tink)
     p=g.trousers('CD_143',1,1.07,.40,draw,fabric=teal,folds=.8,ease=lambda y,a,o:np.clip(o,.004,.03)*np.where(y<.62,.5,1.));p.c0=(128,28,0,255);g.tuck(p,1.0,.004)
-    m_=(np.abs(edit(g.m).sh[D]['P0'][:,0])<0.165)&(edit(g.m).sh[D]['P0'][:,2]>0.05)&(edit(g.m).sh[D]['P0'][:,1]>0.8)&(edit(g.m).sh[D]['P0'][:,1]<1.02);g.e.cover(D,np.flatnonzero(np.isin(a_.pc(),[3])&m_))   # rags of this cloth came through the piece before it
+    m_=(np.abs(edit(g.m).sh[D]['P0'][:,0])<0.165)&(edit(g.m).sh[D]['P0'][:,2]>0.05)&(edit(g.m).sh[D]['P0'][:,1]>0.8)&(edit(g.m).sh[D]['P0'][:,1]<1.02);g.e.cover(D,np.flatnonzero(np.isin(a_.pc(),[3,0,7])&m_))   # rags of this cloth came through the piece before it
     g.keepguide=True   # brown cloth under the locks of fur: between them the teal trousers showed in holes
-    a_.mine(brown,([3],dict(where=~m_,y0=.99,low=.60,fold=True,out=.005,lining=False)),([7],dict(y0=.99,low=.60,out=.012,relief=.6)),([0],dict(y0=1.0,low=.70,out=.016,relief=.5,lining=False)),H=.66,front=.06,back=.22,flare=.12)
+    a_.mine(brown,([3],dict(where=~m_,y0=.99,low=.60,fold=True,out=.005,lining=False)),([7],dict(where=~m_,y0=.99,low=.60,out=.012,relief=.6)),([0],dict(where=~m_,y0=1.0,low=.70,out=.016,relief=.5,lining=False)),H=.66,front=.06,back=.22,flare=.12)
     # knee guards: the plates and spikes of his shoulder
     P_=[(0,.440),(.030,.470),(.052,.520),(.060,.560),(.056,.600),(.030,.622),(0,.632)];kn=Polygon(P_+[(-x,y) for x,y in P_[-2:0:-1]])
     def dknee(c):
@@ -45,5 +45,5 @@ def build(g):
         yy=np.linspace(0,1,c.h)[:,None]
         for i,y0 in enumerate(np.linspace(.545,.33,9)):x=np.linspace(-120,300,60);s_=1 if i%2 else -1;l=np.c_[x,y0+s_*.012*np.sin(np.radians(x+20))-.006];c.groove(c.line(l,1.3),1.,wink);c.shade(gaussian_filter(np.roll(c.line(l,5),int(c.mm(4)),0),c.mm(3))*.5)
     h=g.trousers('CD_005x',0,.555,.300,dwrap,fabric=wrap,folds=0.,res=(800,420),ease=lambda y,a,o:np.full(len(y),.0075));h.name='wrap';h.c0=(128,45,0,255);g.inside(p,h,gap=.007);g.inside(h,D,[18,19],gap=.002)
-    g.last=[*getattr(g,'last',[]),lambda:(a_.lap([103,125,126,127,128],y0=.99,k=.66,tilt=.50,out=.020,narrow=0,on=[]),a_.lap([],y0=.90,k=.76,tilt=.42,out=.034,on=[([13,41],.95)]))]   # the slats and the blue tassel before them
+    g.last=[*getattr(g,'last',[]),lambda:(a_.drop([13,41,103,125,126,127,128]))]   # the slats and the blue tassel before them
     a_.forward(y0=.99,k=.66,tilt=.50,out=.004)

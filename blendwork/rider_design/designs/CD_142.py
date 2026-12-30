@@ -3,4 +3,4 @@ from atelier import *
 def build(g):
     a=A(g);K=g.e.named('Keep')[0];red=g.fabric(300,40,480,140,size=60)
     a.mine(red,([0],dict(sh=K,y0=.95,mid=.03)),([0],dict(y0=.98,low=.68,out=.018,lining=False)),H=.70)
-    g.late=getattr(g,'late',[]);a.rigid([9,10],turn=25,lean=22,move=(.03,0,0),pivot=(.19,1.02,.0))   # the dagger in its green sheath is stiff
+    g.late=getattr(g,'late',[]);a.rigid([9,10],turn=22,lean=12,move=(.004,0,0),pivot=(.19,1.02,.0))   # the dagger in its green sheath is stiff

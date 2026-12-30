@@ -8,7 +8,7 @@ def build(g):
             t=np.linspace(0,1,30);l=np.c_[90+s*(22-16*t**2),1.04-.36*t];m=c.line(l,4.5);c.put(m,gold,up=1.2,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,24);r=c.line(np.c_[90+s*6+5.5*np.cos(t),.668+.008*np.sin(t)],3.6,True);c.put(r,gold,up=1.3);c.ink(r,1.,dark(gold))
     p=a.pants('regular',dk,hem=.42,decos=[a.field([(66,1.05),(114,1.05),(102,.74),(90,.70),(78,.74)],teal),cord,a.field([(-125,.565),(305,.565),(305,.51),(-125,.51)],teal,edge=(3.6,gold)),a.seam(270)])
     a.boots(lea,.45,[a.band(.016,.010,.41,.16,teal,(3.,gold))],foot='low' if not a.F else 'Flow',cuff=(teal,.036,[a.ring(.446,3.4,gold),a.ring(.419,3.4,gold)]))
-    a.charm([14,16,17,19,21,22,54,55],group=True,bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5})   # the golden pendant is one stiff thing
-    a.mine(dk,([7],dict(y0=.93,low=.60,fold=True,relief=.5,lining=False)),([0,3],dict(y0=.97,low=.60,fold=True,out=.008,relief=.8,where=g.e.on(D,'S[lr]_')<.2)),H=.64,front=.05,back=.20)
-    g.last=[*getattr(g,'last',[]),lambda:(a.asis([14,16,17,19,21,22,54,55],out=.004),a.asis([8],out=.014),)]   # the grey front with its gold lies under the open robe, as on foot
+    a.drop([7,14]);a.charm([16,17,19,21,22,54,55],group=True,bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5})   # the golden pendant is one stiff thing
+    a.mine(dk,([0,3],dict(y0=.97,low=.60,fold=True,out=.008,relief=.8,where=g.e.on(D,'S[lr]_')<.2)),H=.64,front=.05,back=.20)
+    g.last=[*getattr(g,'last',[]),lambda:(a.asis([16,17,19,21,22,54,55],out=.004),a.asis([8],out=.014),)]   # the grey front with its gold lies under the open robe, as on foot
     g.ironed={}   # one line from the belt over the lap

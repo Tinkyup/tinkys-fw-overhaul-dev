@@ -10,4 +10,5 @@ def build(g):
     a.rigid([9,20,74],turn=22,lean=16,move=(.012,0,0))   # the dagger in its blue sheath is stiff
     P0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==7)&(P0[:,1]<1.0)&(P0[:,0]>.15)));a.drop([34])   # the loop of the belt that held the sheath where it hung before
     a.drop([35])   # the hook of the belt hung alone behind the sheath
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([19,*range(83,101)],y0=1.0,k=.45,tilt=.40,out=.022,narrow=.1),a.lap([*range(37,49),75],y0=.99,k=.8,tilt=.25,out=.030,narrow=0),a.asis([5,7,47],out=.004,y=.97))]
+    a.follow([19],1,size=('lie',0.008,.42));a.follow([48],1,size=('lie',0.010,.42));a.follow([37,38,39,40,41,42,43,44,45],1,size=('lie',0.004));a.drop([*range(83,101)])   # the slashed strips under the belts lie on the skirt
+    g.last=[*getattr(g,'last',[]),lambda:a.asis([5,7,47,46,75],out=.010,y=.97)]

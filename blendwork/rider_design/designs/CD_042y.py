@@ -6,6 +6,7 @@ def build(g):
     p=a.pants('regular',bl,hem=.32,decos=[a.teeth(8,.74,.57,.20,gr),a.zig(8,.74,.57,2.8,gold),a.ring(.345,4,gold),a.seam(270)])
     a.mine(bl,([5],dict(y0=1.05,low=.60,fold=True)),([2],dict(y0=1.05,low=.60,fold=True,out=.012)),([22],dict(y0=1.05,low=.66,fold=True,wide=.20,out=.020)),H=.66,front=.11,back=.27)
     a.follow([75,91,92,93,94,95,97,98,100,101,102,103,105,106,137,139,165,166,181,194],2,size=1.)
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([23],y0=0.99,k=0.35,tilt=0.42,out=0.034,narrow=.1),a.lap([25,46,47,48],y0=0.99,k=1.00,tilt=0.25,out=0.042,narrow=.1),)]   # front panels whole over the lap
+    g.last=[*getattr(g,'last',[]),None]
+    a.drop([23]);a.follow([25,46,47,48],2,size=('lie',0.008))   # front panels whole over the lap
     a.drop([17])   # the long panel behind stood off the saddle like a stiff tail
     g.ironed={}   # one line from the belt over the lap

@@ -9,4 +9,4 @@ def build(g):
     for q in(b,t):g.inside(q,D,[6,7],gap=.002)
     a.knee('disc',gold,w=.050,y0=.602,lines=[],stamps=[(sun,.552,.101)],dome=.012)
     a.mine(red,([1],dict(y0=1.07,low=.52,fold=True,relief=.2)),([11,14,44,58],dict(y0=1.07,low='own',out=.016,lining=False)),H=.66,front=.11,back=.27)
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([10,12,13,48,50,53],y0=1.03,k=.95,tilt=.28,out=.020,at=.10,narrow=0)]   # the three straps before, whole over the lap
+    a.follow([10,12,13],1,size=('lie',0.005));a.follow([48,50,53],10,size=1.)   # the three straps before, whole over the lap

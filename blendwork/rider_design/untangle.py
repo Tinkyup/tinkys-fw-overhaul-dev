@@ -40,6 +40,9 @@ def run(path,m,out,rounds=3,log=print):
     body=np.concatenate([np.full(k,'Body' in n) for n,k in [(n,len(p)) for n,p,_,_ in b.sh]]) if hasattr(b,'sh') else np.zeros(len(V0),bool)
     def layer(i):f=fo[cp[fo[:,0]]==i];return f
     # order in the bind pose
+    OK={}
+    def _over(a,c,sg):
+        d,k=cKDTree(V0[c]).query(V0[a],6);h=((V0[a][:,None]-V0[c][k])*N0[c][k]).sum(2).mean(1)*sg;return h>0
     pairs=[];LV={i:v[cp[v]==i] for i in big};T0={i:cKDTree(V0[LV[i]]) for i in big}
     for i in big:
         for j in big:
@@ -49,8 +52,13 @@ def run(path,m,out,rounds=3,log=print):
             q=LV[j][k[z]];al=(N0[a[z]]*N0[q]).sum(1)>.4;s=((V0[a[z]]-V0[q])*N0[q]).sum(1)
             if al.sum()<12:continue
             s=s[al];
-            if np.median(s)>.0012 and (s>0).mean()>.7:pairs.append((i,j))   # i lies over j
-    P=V0.copy();tot=[]
+            if np.median(s)>.0012 and (s>0).mean()>.6:   # i lies over j; where the two cross (a sash over and under a belt) only where it does so in the bind pose
+                al_=(s>0).mean()>.9;pairs.append((i,j));OK[i,j]=None if al_ else (_over(LV[i],LV[j],1),_over(LV[j],LV[i],-1))
+    rig={}
+    for i in big:
+        x=V0[(cp==i)&used]
+        if np.linalg.norm(np.ptp(x,axis=0))<.17:n=N0[LV[i]].mean(0);rig[i]=n/max(np.linalg.norm(n),1e-9)
+    P=V0.copy();tot=[];best=None
     for r in range(rounds):
         D=np.zeros(len(P));In=np.zeros(len(P));worst=0;cnt=0
         for M in A:
@@ -61,17 +69,19 @@ def run(path,m,out,rounds=3,log=print):
                 for k in(i,j):
                     if k not in tr:tr[k]=cKDTree(Q[LV[k]])
                 # points of the inner layer in front of the outer one
-                d,k=tr[i].query(Q[c],distance_upper_bound=.022);z=np.flatnonzero(np.isfinite(d));q=a[k[z]];x=Q[c[z]]-Q[q];s=(x*N[q]).sum(1);lat=np.linalg.norm(x-s[:,None]*N[q],axis=1);bad=(s>-GAP)&(lat<.010)&((N[q]*N[c[z]]).sum(1)>.2);z,q,s=z[bad],q[bad],s[bad]+GAP
+                d,k=tr[i].query(Q[c],distance_upper_bound=.022);z=np.flatnonzero(np.isfinite(d));q=a[k[z]];x=Q[c[z]]-Q[q];s=(x*N[q]).sum(1);lat=np.linalg.norm(x-s[:,None]*N[q],axis=1);bad=(s>-GAP)&(lat<.010)&((N[q]*N[c[z]]).sum(1)>.2)&(True if OK[i,j] is None else OK[i,j][1][z]);z,q,s=z[bad],q[bad],s[bad]+GAP
                 np.maximum.at(D,q,s);np.maximum.at(In,c[z],s);cnt+=int((s>GAP+.0005).sum());worst=max(worst,s.max() if len(s) else 0)
-                d,k=tr[j].query(Q[a],distance_upper_bound=.022);z=np.flatnonzero(np.isfinite(d));q=c[k[z]];x=Q[a[z]]-Q[q];s=(x*N[q]).sum(1);lat=np.linalg.norm(x-s[:,None]*N[q],axis=1);bad=(s<GAP)&(lat<.010)&((N[q]*N[a[z]]).sum(1)>.2);z,s=z[bad],GAP-s[bad]
+                d,k=tr[j].query(Q[a],distance_upper_bound=.022);z=np.flatnonzero(np.isfinite(d));q=c[k[z]];x=Q[a[z]]-Q[q];s=(x*N[q]).sum(1);lat=np.linalg.norm(x-s[:,None]*N[q],axis=1);bad=(s<GAP)&(lat<.010)&((N[q]*N[a[z]]).sum(1)>.2)&(True if OK[i,j] is None else OK[i,j][0][z]);z,s=z[bad],GAP-s[bad]
                 np.maximum.at(D,a[z],s)
         tot.append((cnt,round(worst*1000,1)))
         if not cnt:break
-        D=np.minimum(D,.012);last=r==rounds-1;W_=In if last else D;W_=np.minimum(W_,.006) if last else W_
+        sm=np.isin(cp,list(rig));D=np.minimum(D,np.where(sm,.012,np.maximum(.005-np.linalg.norm(P-V0,axis=1),0)));last=r==rounds-1;   # wide cloth and plates give way a little and over a wide stretch, small things as much as they need
+        W_=In if last else D;W_=np.minimum(W_,.004) if last else W_
         # spread: a hill of 1.5 cm round every raised point, the same for front, back and rim of the sheet
         mv=np.flatnonzero(W_>1e-5);move=np.zeros((len(P),3))
         for i in np.unique(cp[mv]):
-            s_=mv[cp[mv]==i];al=np.flatnonzero((cp==i)&used);t_=cKDTree(P[s_]);d,k=t_.query(P[al],min(40,len(s_)),distance_upper_bound=.06);d=d.reshape(len(al),-1);k=np.minimum(k.reshape(len(al),-1),len(s_)-1);w=np.where(np.isfinite(d),W_[s_[k]]*np.exp(-(np.where(np.isfinite(d),d,1)/.025)**2),0);h=w.max(1);n=(N0[s_[k]]*np.maximum(w,1e-12)[:,:,None]).sum(1);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
+            s_=mv[cp[mv]==i];al=np.flatnonzero((cp==i)&used);t_=cKDTree(P[s_]);d,k=t_.query(P[al],min(60,len(s_)),distance_upper_bound=.09);d=d.reshape(len(al),-1);k=np.minimum(k.reshape(len(al),-1),len(s_)-1);w=np.where(np.isfinite(d),W_[s_[k]]*np.exp(-(np.where(np.isfinite(d),d,1)/.040)**2),0);h=w.max(1);n=(N0[s_[k]]*np.maximum(w,1e-12)[:,:,None]).sum(1);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
+            if i in rig:h=np.full(len(al),0. if last else np.percentile(W_[al][outw[al]],85) if outw[al].any() else 0.);n=np.broadcast_to(rig[i],(len(al),3))   # a buckle, a pendant, a plate moves as a whole
             u,ui=np.unique(ix[al],return_inverse=True);hh=np.zeros(len(u));np.maximum.at(hh,ui,h);move[al]=n*hh[ui][:,None]
         P=P+(-move if last else move)
     delta=P-V0
