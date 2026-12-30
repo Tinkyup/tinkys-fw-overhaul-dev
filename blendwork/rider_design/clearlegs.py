@@ -12,7 +12,8 @@ from rideredit import slots
 from untangle import comps,vn
 POSES=(('CD_290','IdleLoop',(.3,.7)),('CD_290','RunLoop',(.05,.2,.4,.6,.8)),('CD_290','Attack1',(.2,.35,.45,.6,.8)),('CD_283','RunLoop',(.1,.35,.6,.85)),('CD_276','Attack1',(.3,.5,.7)))
 GAP=.0025;REACH=.035
-def run(path,m,out,rounds=4,log=print,cap=.024,soft=.028):
+def run(path,m,out,rounds=4,log=print,cap=.024,soft=.028,cloth=None):
+    """cloth: places of the skirt's points, for the men, whose skirt hangs on the hip and the thighs like the game's own (Lysander) and can't be told by its joints"""
     b=rider(m,path);seen=[];sk=b.skin
     def grab(W):seen.append(np.array(W));return sk(W)
     b.skin=grab
@@ -23,13 +24,18 @@ def run(path,m,out,rounds=4,log=print,cap=.024,soft=.028):
     tview.TUNE_FOR=lambda m:None;b.skin=sk;b.prep();V0=b.V.copy();F=b.F[(b.F[:,0]!=b.F[:,1])&(b.F[:,1]!=b.F[:,2])&(b.F[:,0]!=b.F[:,2])];nm=[b.name[j] for j in b.sl]
     sh=lambda p:(b.Wt*np.array([bool(re.search(p,x)) for x in nm])[b.I]).sum(1)
     skw,leg,arm=sh('Jnt_C_Skirt[A-H]'),sh('Leg|Knee|Hip'),sh('Arm|Hand|Finger|Wrist|Thumb|Shoulder|Head|Neck')
-    used=np.zeros(len(V0),bool);used[F]=True;cp=comps(V0,F);n=cp.max()+1;c=np.bincount(cp[used],minlength=n);mean=np.bincount(cp[used],skw[used],n)/np.maximum(c,1);S=used&(mean[cp]>.12)&(arm<.05)&(V0[:,1]<1.15)
-    I=used&(mean[cp]<.02)&(leg>.85)&(V0[:,1]<1.02)&(V0[:,1]>.45)
+    used=np.zeros(len(V0),bool);used[F]=True;cp=comps(V0,F);n=cp.max()+1;c=np.bincount(cp[used],minlength=n);mean=np.bincount(cp[used],skw[used],n)/np.maximum(c,1);Q_=mean>.12;own=np.zeros(len(V0),bool)
+    if cloth is not None and len(cloth):
+        cloth,legs=cloth;kd=lambda X,r:cKDTree(np.asarray(X,float)).query(V0,distance_upper_bound=r)[0]<r;nr=kd(cloth,.0004)&used&~kd(legs,.0004);z=np.bincount(cp[used],nr[used],n)/np.maximum(c,1);own=nr&(V0[:,1]<1.02);Q_=Q_|(z>.60)
+    S=used&(Q_[cp]|own)&(arm<.05)&(V0[:,1]<1.15)
+    I=used&(mean[cp]<.02)&(~np.zeros(len(V0),bool) if cloth is None else kd(legs,.0004))&~Q_[cp]&~own&(leg>.85)&(V0[:,1]<1.02)&(V0[:,1]>.45)
     lt=np.zeros(n);np.maximum.at(lt,cp[I],V0[I,1]);sp=np.zeros(n);lo=np.full(n,9.);np.minimum.at(lo,cp[I],V0[I,1]);I&=(lt-lo)[cp]>.10   # legs, shorts, stockings: not the studs and buckles
-    if S.sum()<200 or I.sum()<50:log(m,'no skirt on the skirt joints');return None
+    if cloth is not None:
+        log('  cloth points',len(cloth),'found',int(nr.sum()),'S',int(S.sum()),'I',int(I.sum()))
+    if S.sum()<(30 if cloth is not None else 200) or I.sum()<50:log(m,'no skirt on the skirt joints');return None
     A=[W[b.sl]@b.inv for W in seen];_,ix=np.unique(V0.round(5),axis=0,return_inverse=True);ix=ix.ravel();N0=vn(V0,F,ix);side=np.where(V0[:,0]>=0,1,-1)
     ctr=np.array([0,0,0.]);rad=V0*[1,0,1];rad/=np.maximum(np.linalg.norm(rad,axis=1,keepdims=True),1e-9);f=F[S[F].all(1)&(((N0*rad).sum(1)>.05)[F]).all(1)];o=np.unique(f);inn=np.flatnonzero(I)
-    if len(o)<100:return None
+    if len(o)<(15 if cloth is not None else 100):log(m,'skirt has few outward faces',len(o));return None
     # the outermost sheet of the skirt only decides nothing: every outward sheet is looked at, the innermost needs the most
     P=V0.copy();tot=[];H=np.zeros(len(P));Xs=[]
     for M in A:

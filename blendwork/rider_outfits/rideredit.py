@@ -106,6 +106,7 @@ class Edit:
         """a joint that this mesh may not use hands its share to the next one above it (Michaela's gown has no Leg1Twist)"""
         o={}
         for k,x in w.items():
+            if k not in s.pal and k+'Twist' in s.pal:k=k+'Twist'   # the thigh's own joint: its twist joint turns with it (CD_091: half of the thigh stayed on the hip and the knee was torn, 2026-12-30)
             while k not in s.pal and k in s.b.ix:k=s.b.name[s.b.par[s.b.ix[k]]]
             o[k]=o[k]+x if k in o else x
         return o

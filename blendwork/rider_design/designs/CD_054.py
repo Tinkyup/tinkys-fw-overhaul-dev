@@ -18,3 +18,5 @@ def build(g):
             t=np.linspace(-9,190,120);y=y0-d*np.abs(np.sin(np.radians((t+k*11)*8.2)));m=c.poly(np.r_[np.c_[t,np.full(120,1.14)],np.c_[t,y][::-1]]);c.put(m,vi.dyed(k=1.-.12*(1-k)),up=2.,ao=.6,aomm=6);c.ink(m,1.4,ink);l=c.line(np.c_[t,y+.009],2.2);c.put(l,ye,up=.3)
         m=c.line([(-9,lo+.004),(190,lo+.004)],4);c.put(m,ye,up=.6);c.ink(m,.9,dark(ye))
     a.skirt(sky,H,f_,b_,on=[],top=1.045,flare=w_,lift=.004,ppm=560,decos=[draw])
+
+    a.rigid([18,50,51],size=.74,move=(.010,-.112,.004),bone={'Jnt_L_Leg1Twist':1.})   # the dagger at the thigh: its hilt came through the skirt

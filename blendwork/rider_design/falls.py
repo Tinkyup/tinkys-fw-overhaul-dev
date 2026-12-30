@@ -137,8 +137,10 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None,rest=.022):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
+    rest: so far off the rider's body the joints lie on the back (their collision radius). None: no collision, held off the back by a limit of 2 degrees. That limit counts from the upper back: when the rider
+    leans forward the cape could not fall and stood out like a board (seen in the attack, 2026-12-30), so only capes that hang from the lower back (022x) or over the shoulder (027y) have it
     arms: a cape that lies over both arms keeps its width and the part round each upper arm goes with the arm, like a sleeve. clear: so far it stays off what is worn under it"""
     from capelist import RECUT,CAPES
     b=g.e.b;W0=b.W0;ch={}
@@ -339,13 +341,19 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             for a in np.unique(I[:,k]):s=str(nm[a]);s=par[col[s]] if s in col else gone.get(s,s);W[s]=W.get(s,0)+np.where(I[:,k]==a,Wv[:,k],0)*(1-t)
         for k,x in cloth(Q,S).items():W[k]=W.get(k,0)+x*t
         q['P'][v]=P+D;g.e.weigh(n,v,{k:x for k,x in W.items() if k in g.e.pal or x.max()>.01});print('  with the cape',n[-18:],len(v))
-    g.bones={**getattr(g,'bones',{}),**B};data={}
+    g.bones={**getattr(g,'bones',{}),**B};data={};rr_=[]
     for j in new:
         for i,a in enumerate(ch[C[j]]):
             k=b.name[a];o={x:v for x,v in b.U[k].items() if x.startswith('cloth')};d={'cloth_use_capsule':[1],'cloth_radius':[round(.02+.01*min(i,2),3)]}
-            if i==0:d.update(cloth_flag=[1],cloth_param=[damp,stiff,grav],cloth_param2=[.5,.25,0.],cloth_tag=[o.get('cloth_tag',[2])[0]],cloth_quiver=[1])
-            d.update(cloth_y_limited=[1],cloth_y_angle=[-2.,45.]);data[k]=d
-    g.clothdata={**getattr(g,'clothdata',{}),**data};print('  cape falls',info,'half width %.2f -> %.2f'%(np.interp(lo+.03,yy,w0),hw))
+            if rest:   # as far off the collision shapes of back and hips as the clothes over them are thick: armour, sashes and pouches came through the cape
+                p=B[k][:3,3];C3=[(W0[b.ix[n_],:3,3],float(b.U[n_]['col'][0])) for n_ in('Jnt_C_Hip','Jnt_C_Spine1','Jnt_C_Spine2') if 'col' in b.U.get(n_,{})];ys=[q_[0][1] for q_ in C3];cz,cr=[np.interp(p[1],ys,[f_(q_) for q_ in C3]) for f_ in(lambda q_:q_[0][2],lambda q_:q_[1])]
+                x_=np.linspace(-.02,abs(p[0])+.02,12)*(1 if p[0]>=0 else -1);zb_=map_coordinates(Zb,[(x_+.6)/gx,np.full(12,(max(p[1],.85)-.8)/gy)],order=1,mode='nearest');k_=zb_<cz-.03;th=(np.hypot(x_,zb_-cz)-cr)[k_].max() if k_.any() else 0;d0=np.hypot(p[0],p[2]-cz)-cr   # never farther than it hangs at rest
+                d['cloth_radius']=[round(float(np.clip(th+.012,rest,max(rest,min(.13,d0)))),3)];rr_.append(d['cloth_radius'][0])
+            if i==0:d.update(cloth_param=[damp,stiff,grav],cloth_param2=[.5,.25,0.],cloth_tag=[3 if rest else o.get('cloth_tag',[2])[0]],cloth_quiver=[1],**({} if rest else dict(cloth_flag=[1])))   # 3: back, hips and legs, not the arms: with those it goes by its shares
+            if rest:d.update(cloth_y_limited=[1],cloth_y_angle=[-60.,45.],cloth_z_limited=[1],cloth_z_angle=[-35.,35.])
+            else:d.update(cloth_y_limited=[1],cloth_y_angle=[-2.,45.])
+            data[k]=d
+    g.clothdata={**getattr(g,'clothdata',{}),**data};print('  off the back',rr_);print('  cape falls',info,'half width %.2f -> %.2f'%(np.interp(lo+.03,yy,w0),hw))
 def joints(g,L):
     """the new places of the joints and their cloth values into the file that write.py puts together (L: its Layout)"""
     import struct,skl,resdic

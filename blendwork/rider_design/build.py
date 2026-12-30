@@ -719,7 +719,7 @@ def make(m,out):
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     if not os.environ.get('NOCLEAR') and not getattr(g,'noclear',False):
-        import clearlegs;clearlegs.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst')
+        import clearlegs;skirt=lambda p:getattr(p,'game',False) or p.name.startswith('own');cl=[np.asarray(p.L[0]['P'],float) for p in g.parts if skirt(p)]+[g.e.sh[w[0]]['P'][w[1]] for w in getattr(g,'wears',[])] if g.sex=='M' else [];clearlegs.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst',cap=.012 if g.sex=='M' else .024,cloth=(np.concatenate(cl),np.concatenate([np.asarray(p.L[0]['P'],float) for p in g.parts if not skirt(p) and not getattr(p,'sk',False)]+[q['P'] for n,q in g.e.sh.items() if 'Body' in n and 'hadow' not in n])) if cl else None)
     if getattr(g,'untangle',False):import untangle;untangle.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst')   # a design's g.untangle=True: layers kept in their order through the clips
     clothvalues(m,f'{out}/{m}.zst');return g,st
 if __name__=='__main__':

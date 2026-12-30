@@ -46,7 +46,7 @@ def unit(body,armour,colliders=21,mount='BD_201a'):
         i=len(bones);bones.append(s);t=TEXT+i*0x20;put(t,'H',len(s));put(t+2,'%ds'%len(s),s.encode());put(NAMES+i*16+0x20,'Q',t);put(BONES+i*0x60+0x2a,'H',parent);return i
     put(COMP+0x18,'QQ',GROUPS,GROUPS+0xb0*(len(KINDS)+1));at=JOINTS;joints=[]
     for g,(parent,s,cape) in enumerate(KINDS):
-        put(GROUPS+g*0xb0,'QQQ',SKEL,at,at+6*0xa0);put(GROUPS+g*0xb0+0x82,'BB',g%2,0);p=bone(parent,0);first=at
+        put(GROUPS+g*0xb0,'QQQ',SKEL,at,at+6*0xa0);put(GROUPS+g*0xb0+0x82,'BB',g%2,int(body in RIDING));p=bone(parent,0);first=at
         for r in range(3):
             for c in range(2):
                 i=bone(s+'%d%d'%(c,r),p if not r else i-1);put(at+0x60,'Q',MATS+64*i);put(at,'Q',at-0x140 if r else 0)
@@ -58,6 +58,10 @@ def unit(body,armour,colliders=21,mount='BD_201a'):
 def expect(m,joints,body,armour):
     """armour: that of the mount, or the elephant's model"""
     m=bytearray(m);a=armour[:6];horse=a in RAISE;fly=body in FLYERS if a in ORNIUS+(ELEPHANT,) else body in PEGASI
+    if body in RIDING:
+        for g,(_,_,cape) in enumerate(KINDS):
+            if cape:m[GROUPS+g*0xb0+0x83-BASE]=0
+        return bytes(m)
     if not (body in BODIES if horse else fly):return bytes(m)
     limit,radius=CLASSES[BODIES[body]] if horse else WINGS if a in PEGASUS else BROAD if a==ELEPHANT else AIR
     def get(a):return struct.unpack_from('<f',m,a-BASE)[0]
@@ -81,13 +85,13 @@ def run(m,mgr=MGR):
     assert all(u.reg_read(X(i))==want[i] for i in range(18,31))
     return bytes(u.mem_read(BASE,SIZE))
 n=same=0
-for body in sorted({*BODIES,*FLYERS,*PEGASI}):
+for body in sorted({*BODIES,*FLYERS,*PEGASI,*RIDING}):
     for armour in (*RAISE,*ORNIUS,*PEGASUS,ELEPHANT):
         for tail in ('','m') if armour!=ELEPHANT else ('',):
             # only the horses' own list of 21 colliders is raised; the other mounts have other lists
             m,j=unit(body,armour+tail,21 if armour in RAISE else 12) if armour!=ELEPHANT else unit(body,None,9,ELEPHANT)
             got=run(m);want=expect(m,j,body,armour);assert got==want,(body,armour)
-            does=body in (BODIES if armour in RAISE else PEGASI if armour in PEGASUS else FLYERS);assert (got!=bytes(m))==does;n+=does;same+=not does
+            does=body in RIDING or body in (BODIES if armour in RAISE else PEGASI if armour in PEGASUS else FLYERS);assert (got!=bytes(m))==does;n+=does;same+=not does
 KNOWN={*RAISE,*ORNIUS,*PEGASUS}
 for body,armour in [('CD_133','CD_%d'%k) for k in range(270,305) if 'CD_%d'%k not in KNOWN]+[('CD_133',None),('CD_133','CD_390'),('CD_134','CD_290'),('CD_002y','CD_290'),('CD_001','CD_286'),('CD_301b','CD_280'),('CD_x05','CD_290')]:
     m,j=unit(body,armour)

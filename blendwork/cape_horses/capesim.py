@@ -200,6 +200,8 @@ class Cloth:
             while x>=0:a.append(b.name[x]);x=b.par[x]
             s.anc[g]='/'.join(a[:4])
             if mount and not s.nocol[g] and not any(SKIRT.search(q) for q in a):s.mnt[g]=True
+            k=np.flatnonzero(s.gid==g)[0]
+            if s.ctag[g]==3 and s.ylo[k]==-60 and s.yhi[k]==45:s.mnt[g]=False   # capes cut for the saddle (rider_design/falls.py): mount_capes.py keeps them off the mount's colliders, which reach 13 cm into the air above the saddle
         s.mnt&=~s.nocol   # cloth_flag: no collision at all
         s.P=None
     def run(s,W,C,M):
