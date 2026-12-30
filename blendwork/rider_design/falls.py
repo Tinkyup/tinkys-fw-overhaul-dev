@@ -137,7 +137,7 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None,rest=.022,same=False):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None,rest=.022,same=False,begin=float(os.environ.get('LOWT',1.17))):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     rest: so far off the rider's body the joints lie on the back (their collision radius). None: no collision, held off the back by a limit of 2 degrees. That limit counts from the upper back: when the rider
     leans forward the cape could not fall and stood out like a board (seen in the attack, 2026-12-30), so only capes that hang from the lower back (022x) or over the shoulder (027y) have it
@@ -276,8 +276,9 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         J=ch[k][:rows] if rows else ch[k];n=len(J);v=SV[:,j]>.6
         if v.sum()<8:v=SV[:,j]>.35
         if v.sum()<8:continue
-        yb=np.percentile(V[v,1],1);yt=min(top-.03*0,V[v,1].max()-.01);G=np.linspace(yt,yb-.02,n)
-        O=W0[ch[k],:3,3]
+        yb=np.percentile(V[v,1],1);O=W0[ch[k],:3,3]
+        # where the game lets the strip begin to fall, if that is lower: above it the cloth goes with shoulders and arms, and a joint up there folded it up in the blow (seen on 13 capes, 2026-12-30)
+        yt=min(top,V[v,1].max()-.01,max(O[0,1]+.02,begin));G=np.linspace(yt,yb-.02,n)
         def at(y):
             h=np.clip(y,O[-1,1],O[0,1]);p=np.array([np.interp(h,O[::-1,1],O[::-1,i]) for i in range(3)])
             if y>O[0,1]:p=np.array([p[0]*min(1,np.interp(y,yy,w0)/max(np.interp(O[0,1],yy,w0),1e-3)),y,p[2]+.35*(y-O[0,1])])
