@@ -14,3 +14,4 @@ def build(g):
     g.nounder=True   # the studs belong on the apron
     from CD_112 import shields;shields(g)   # the tower shields on the greaves went into the horse's neck
     a.closed(0,lo=.80,hi=1.0,f=a.clothof(0,.70,.95).dyed((58,44,40)))   # under the hip armour the body was open: short dark breeches
+    P_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(P_[:,2]>.03)&(P_[:,1]<.80)))   # the ends of the strips before stood up in shreds over the lap

@@ -31,6 +31,10 @@ def build(g):
         for l in ([(26,T),(38,.925),(46,.945)],[(168,T),(156,.925),(148,.945)],[(0,.765),(26,.925),(34,T)],[(88,.95),(97,.89),(106,.95)]):
             m=c.line(l,7);c.put(m,sage,up=.4);c.ink(m,1.1,sink)
         for y0,y1 in((lo+.012,lo+.022),):m=c.poly([(-9,y0),(190,y0),(190,y1),(-9,y1)]);c.put(m,sage,up=.4);c.ink(m,1.,sink)
+        m=c.poly([(-24,1.13),(24,1.13),(27,lo+.10),(-27,lo+.10)]);c.put(m,red,up=1.6,ao=.8,aomm=4);c.ink(m,1.6,rink)   # the red front of his robe lies on it as one cloth
+        for y in(.975,.935,.895):
+            l=c.line([(-15,y+.012),(-7,y-.004),(0,y+.010),(7,y-.004),(15,y+.012)],3.2);c.put(l,gold,up=.5);c.ink(l,.9,rink)
+        for d in(.108,.119):l=c.line([(-26.6,lo+d),(26.6,lo+d)],4);c.put(l,gold,up=.4);c.ink(l,.8,rink)
     a.skirt(white,H,f_,b_,on=[],top=1.13,flare=w_,lift=.002,swing=.35,ppm=560,decos=[robe])
     # knee guards: the sun of his collar
     pts=[(0,.445),(.034,.487),(.050,.500),(.046,.530),(.066,.560),(.040,.572),(.040,.606),(.018,.594),(0,.648)];knee=Polygon(pts+[(-x,yv) for x,yv in pts[-2:0:-1]])
@@ -55,7 +59,5 @@ def build(g):
         for y0,y1 in((.004,.0085),(.0145,.019)):m=c.poly([(-1,y0),(9,y0),(9,y1),(-1,y1)]);c.put(m,gold,up=.5,soft=.6);c.ink(m,.9,rink)
     Y=lambda P:.93-.04*np.clip((np.abs(P[:,0])-.12)/.35,0,1)**1.3
     a.cape_like([a.recut('PartsA',[0],Y,hem,red,b=.032,inside=lambda c:(c.shade(np.ones((c.h,c.w))*.6),hem(c)))],'C_CD1__Mt_|L_CD1__Mt_|R_CD1__Mt_',Y,calm=.15)
-    def ahead():   # the red front lies on the robe, not in it
-        n=e.named('PartsA')[0];v=np.flatnonzero(a.pc(n)==2);X=e.sh[n]['P'];t=np.clip((1.02-X[v,1])/.10,0,1);X[v,2]+=.022*t*t*(3-2*t)
-    g.last=[*getattr(g,'last',[]),lambda:(a.short_end([2],sh=e.named('PartsA')[0],y0=1.02,low=.865,out=.014),ahead())]
+    n_=e.named('PartsA')[0];e.cover(n_,np.flatnonzero((a.pc(n_)==2)&(e.sh[n_]['P0'][:,1]<1.075)))   # the red front below the belt broke over the lap (critics, 2026-12-30): a whole panel of its own
     g.ironed={}   # one line from the belt over the lap

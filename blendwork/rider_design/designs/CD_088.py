@@ -7,3 +7,4 @@ def build(g):
     a.closed(8,lo=.86,hi=1.0,f=a.clothof(8,.55,.76).dyed((58,47,80)))   # the trousers end where the tunic hid them: closed to the waist
     a.drop([62,63,*range(34,62)])   # the two tasselled bands before stood out over the lap, on the skirt's joints and on the thighs alike
     g.last=[*getattr(g,'last',[]),lambda:a.rides([0,5])]
+    g.last.append(lambda:g.e.cover(g.shape,np.flatnonzero(np.isin(a.pc(),[0,5])&(g.e.sh[g.shape]['P'][:,2]<-.06)&(np.abs(g.e.sh[g.shape]['P'][:,0])>.10)&(g.e.sh[g.shape]['P'][:,1]<.90))))   # the corner behind the thigh hung as a scrap of its own

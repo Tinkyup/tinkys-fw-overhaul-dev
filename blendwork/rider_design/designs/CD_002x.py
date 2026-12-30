@@ -16,4 +16,4 @@ def build(g):
         for t in np.arange(74,112,2.6):y=1.005-.140*np.sin(np.pi*(t-44)/96)**.8;k=c.line([(t,y),(t+.2,y-.052)],2.6);c.put(k,go,up=1.);c.ink(k,.8,dark(go))
         k=c.line([(-9,lo+.010),(190,lo+.010)],6);c.put(k,go,up=.8);c.ink(k,1.,dark(go))
         for t in (14,28,62,122):c.groove(c.line([(t,1.0),(t+1.5,lo+.02)],1.6),.6,dark(bl,.55))
-    a.skirt(bl,H,f_,b_,on=[],top=1.075,flare=w_,lift=.004,ppm=560,decos=[draw]);g.untangle=True
+    a.skirt(bl,H,f_,b_,on=[],top=1.075,flare=w_,lift=.012,ppm=560,decos=[draw]);g.untangle=True

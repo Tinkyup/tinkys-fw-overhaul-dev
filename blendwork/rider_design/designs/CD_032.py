@@ -6,7 +6,12 @@ def build(g):
     loz=lambda x0,y0,y1,w:lambda c:[(lambda l:(c.put(l,sil,up=.7),c.ink(l,.8,(40,30,44))))(c.line([(x0,y),(x0+w,y-.040),(x0,y-.080),(x0-w,y-.040)],3.6,True)) for y in np.arange(y0,y1,-.080)]
     a.pants('regular',pl,hem=.44,decos=[loz(92,.86,.50,11),a.seam(270)])
     a.boots(black,.47,[a.band(.014,.009,.42,.14,pl,(3.,sil))],foot='low',cuff=(pl,.035,[a.ring(.466,3,sil),a.ring(.444,3,sil)]))
-    a.mine(pl,([0],dict(y0=.97,low=.64,fold=True,relief=.7)),H=.66,front=.11,back=.27,over=[8,9,12,13])
+    P0_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(P0_[:,1]<1.02)&(g.e.on(D,'Arm|Hand')<.2)));H,f_,b_,w_=a.short(.68,.07,.13,.12);lo=H   # the coat cut short came through the end of the scarf (critics, 2026-12-30): made new
+    def draw(c):
+        k=c.line([(-9,lo+.016),(196,lo+.016)],4);c.put(k,sil,up=.6);c.ink(k,.9,(40,30,44))
+        for t in(12,34,58,122,146,166):c.groove(c.line([(t,1.04),(t+1.5,lo+.03)],1.6),.7,dark(pl,.5))
+        loz(90,lo+.215,lo+.06,7)(c)
+    a.skirt(pl,H,f_,b_,on=[],top=1.05,flare=w_,lift=.003,ppm=560,decos=[draw]);g.untangle=True
     def cut():   # his black legwear reached up the thigh under the trousers and came through them
         for n,q in g.e.sh.items():
             if 'hadow' in n:continue

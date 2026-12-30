@@ -252,4 +252,5 @@ for _k in '112 126'.split():FALL['CD_'+_k].update(ylow=-15.)   # plates and belt
 FALL['CD_115'].update(blur=.04)
 FALL['CD_109'].update(stay=[('109_PartsA__Mat_Dress',{0,1,2}),('109_Dress__Mat_Dress',{0,1,2})])   # the grey flaps under his shoulder plates go with the plates: on the cape's shares they splayed into needles
 # compared side by side in the game's idle, run and attack (2026-12-30): these fall smoother with the game's own shares and joints, only shortened: cloaks over the arms, whose folds tore or crumpled when hung anew, and capes that hung awry
-for _k in '144 120 126 020y 003 036y 133 022x 024 027y 033y 038 047y'.split():FALL.pop('CD_'+_k,None)
+for _k in '144 120 126 020y 003 036y 133 022x 024 027y 033y 038 047y 002x 018y 034y 052y'.split():FALL.pop('CD_'+_k,None)
+for _k in '095'.split():FALL['CD_'+_k].update(blur=.04)   # a tear down the side where lining and cloth had different shares

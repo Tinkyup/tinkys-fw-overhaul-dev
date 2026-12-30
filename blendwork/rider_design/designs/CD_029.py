@@ -25,3 +25,5 @@ def build(g):
     g.nounder=True   # the leather plate behind was cut away under the ring
     P_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero(np.isin(a.pc(),[0,46])&(P_[:,2]<-.05)&(np.abs(P_[:,0])<.13)&(P_[:,1]>.80)))   # the fur in the ring
     g.last.append(lambda:g.e.cover(D,np.flatnonzero((a.pc()==129)&(np.abs(g.e.sh[D]['P0'][:,0])<.09))))   # white between the thighs: the inside of the kilt
+    Pz=g.e.sh[D]['P0'];ch=[i for i in [16,24,*range(47,78),*range(160,176)] if (a.pc()==i).any() and Pz[a.pc()==i,1].min()>.86]
+    g.last.append(lambda:a.asis(ch))   # chain, ring and the studded plate behind as the game made them: the chain had come apart, a spike stood in the ring (critics, 2026-12-30)

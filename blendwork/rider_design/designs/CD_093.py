@@ -10,3 +10,4 @@ def build(g):
     a.forward(y0=1.0,k=.34)   # the front whole over the lap
     g.last=[*getattr(g,'last',[]),lambda:a.lap([38,59,60],y0=1.0,k=.80,tilt=.36,out=.052,narrow=0)]   # the coral tabs before it
     g.last=[*getattr(g,'last',[]),lambda:a.lap([9],y0=.99,out=.008,narrow=.1,back=True,k=.62)]   # the end of the sash behind stops above the saddle
+    g.last.append(lambda:a.asis([10],out=.004))   # the belt lies over the skirt all round

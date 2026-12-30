@@ -13,9 +13,13 @@ def build(g):
     g.outside(p,D,[12,13],.40,.52)
     F=[n for n in g.e.sh if n.endswith('Mat_Far') and 'hadow' not in n and 'Dress' in n][0]
     Q0=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((pc==0)&(np.abs(Q0[:,0])<np.where(Q0[:,1]>.80,.160,.105))&(Q0[:,2]>.0)&(Q0[:,1]<1.10)))   # the tunic behind the apron: nobody sees it, and in the lap it bulged through
-    a.mine(cr,([0],dict(y0=1.06,low=.60,fold=True,relief=.3)),H=.63,front=.09,back=.25,flare=.20)
+    P0_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==0)&(P0_[:,1]<1.05)&(g.e.on(D,'Arm|Hand')<.2)));H,f_,b_,w_=a.short(.66,.08,.15,.14);lo=H   # the tunic cut short had a torn edge beside the apron (critics, 2026-12-30): made new
+    def draw(c):
+        k=c.line([(-9,lo+.012),(196,lo+.012)],2);c.put(k,gold,up=.4);c.ink(k,.8,dark(gold))
+        for t in(14,34,54,74,94,114,134,156):c.groove(c.line([(t,1.08),(t+1.5,lo+.02)],1.7),.7,(150,142,130))
+    a.skirt(cr,H,f_,b_,on=[],top=1.10,flare=w_,lift=.003,ppm=560,decos=[draw]);g.untangle=True
     def apron():   # the dark apron with its gold ornament, whole, about half as long, forward over the lap as one piece with the hip: laid on the tunic it crumpled into a shelf
-        q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.050*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
+        q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.036*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
         w=np.flatnonzero(np.isin(a.pc(),[6])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.02));q['P'][w,2]+=.045*np.clip((1.02-q['P0'][w,1])/.04,0,1);q['done'][w]=True   # the golden points of the belt lie over it, as on foot
     g.last=[*getattr(g,'last',[]),apron]
     Pf=g.e.sh[F]['P0'];g.e.cover(F,np.flatnonzero((a.pc(F)==0)&(Pf[:,2]<0)&(Pf[:,1]<.79)))   # only the upper rows of its feathers, in their own shape: pressed together to the length there is room for it became a crumpled band that stood off the hips
@@ -31,3 +35,6 @@ def build(g):
     g.last=[*getattr(g,'last',[]),flat]
     g.ironed={}   # one line from the belt over the lap
     g.last=[*g.last,lambda:g.e.cover(D,np.flatnonzero((a.pc()==7)&(g.e.sh[D]['P0'][:,1]<1.09)))]   # the lower points of the golden plate sank into the apron
+    def clasp():   # the golden plate and its scales lie before the apron
+        q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(),[6,7,39,41,42,44])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.2));q['P'][v,2]+=.020*np.clip((1.2-q['P0'][v,1])/.06,0,1);q['done'][v]=True
+    g.last.append(clasp)

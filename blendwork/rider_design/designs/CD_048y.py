@@ -19,7 +19,7 @@ def build(g):
     hip=lambda x:.925+.13*np.clip((70-np.asarray(x,float))/52,0,1)**1.4+.070*np.clip((np.asarray(x,float)-85)/60,0,1);hl=.925
     dr=g.cut(1245,336,1668,652,key=(188,188,188),tol=16,soft=14)
     def swag(c):c.stamp(dr,[(165,1.15),(165,hl-.012),(16,hl-.012),(16,1.15)],relief=.6);c.groove(c.line([(-9,hl+.008),(190,hl+.008)],1.6),.5,wi)   # the folds of her own drape
-    a.gown(wh,top=1.145,hem=hip,folds=(24,48,74,100,126,152,180),amp=.0035,out=.955,lift=.006,early=.018,span=(20.,180.),decos=[swag],name='skirt2')
+    a.gown(wh,top=1.145,hem=hip,folds=(24,48,74,100,126,152,180),amp=.0035,out=1.,lift=.016,early=.018,span=(20.,180.),decos=[swag],name='skirt2')
     def panel(c):
         c.stamp(pan,[(-14,1.10),(14,1.10),(14,.812),(-14,.812)],relief=.5);c.ink(c.line([(-13.2,1.2),(-13.2,.80)],2),1.,dark(cor,.5));c.ink(c.line([(13.2,1.2),(13.2,.80)],2),1.,dark(cor,.5))
     a.gown(cor,top=1.145,hem=lambda x:.805+.0022*np.asarray(x,float),folds=(),out=.99,lift=.008,span=(0.,14.),droop=.4,decos=[panel],name='skirt3')
