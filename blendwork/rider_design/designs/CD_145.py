@@ -15,7 +15,7 @@ def build(g):
     a.drop([22,24,27,30,33,34,35,37,99])   # two ends of straps lay alone on the skirt behind; the long panel is on the skirt now
     for k,sg in(([21,28,31,36],-1),([23,29,32,38],1)):a.rigid(k,turn=0,lean=0,size=.72,move=(0,.045,.010),bone={'Jnt_C_Hip':1.})   # the two buckled straps keep their shape
     v=np.flatnonzero(np.isin(a.pc(),[2,13]));g.hang(D,v,{'Jnt_C_Hip':np.ones(len(v))})   # the iron belt sits on the hips, as the skirt under it
-    a.asis([2],out=.010);a.asis([14,13],out=.028)
+    a.asis([2],out=.018);a.asis([14,13],out=.028)
     for k,sd in((14,'L'),(13,'R')):a.rigid([k],bone={'Jnt_C_Hip':.6,'Jnt_%s_Leg1Twist'%sd:.4},lean=3,move=(.040 if sd=='L' else -.040,0,0))   # the two iron plates are stiff: bent over the hip they looked like horns
     def under():   # what is left of the gown below the waist lies inside the belt
         v=np.flatnonzero((a.pc()==0)&(P[:,1]<1.04)&(np.hypot(P[:,0],P[:,2])<.26));X=q['P'];t=np.clip((1.04-P[v,1])/.05,0,1);r=np.hypot(X[v,0],X[v,2]);k=1-.012*t/np.maximum(r,.05);X[v,0]*=k;X[v,2]*=k

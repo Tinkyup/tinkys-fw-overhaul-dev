@@ -237,7 +237,7 @@ RECUT['CD_028y'].update(decor=keyband)
 for _k,_h in {'004':1.06,'020y':1.06,'018y':1.03}.items():RECUT['CD_'+_k].update(H=_h,side=.07)
 # 2026-12-30: capes that hang like the game's own riding cape (falls.py); {outfit: how}
 # not here: scarves, sashes and ties, and the short mantles that lie over the arms (036y, 163), which already hang as the game's do
-FALL={'CD_'+k:{} for k in '003 109 133'.split()}|{k:{} for k in RECUT if k[3:] not in '163 041 012 108 004 x04'.split()}
-for _k,_v in {'003':dict(pat='_CD1__Mt_'),'040':dict(pat='_CD1__M[ta]_'),'109':{},'120':{},'144':{},'024':dict(arms=True),'019y':dict(most=.024),'034y':dict(nar=.27),'145':dict(clear=.07),'022x':dict(clear=.07,up=.07),'095':dict(clear=.03,top=1.22),'006':dict(pat='C_CD1__Mt_')}.items():FALL['CD_'+_k].update(_v)
+FALL={'CD_'+k:{} for k in '003 109 133 036y'.split()}|{k:{} for k in RECUT if k[3:] not in '163 041 012 108 004 x04'.split()}
+for _k,_v in {'003':dict(pat='_CD1__Mt_'),'040':dict(pat='_CD1__M[ta]_'),'109':{},'133':dict(nar=.36),'120':{},'144':{},'024':dict(),'019y':dict(most=.024),'034y':dict(),'145':dict(clear=.07),'022x':dict(clear=.07,up=.07,push=((-.085,1.34),.07,.024)),'095':dict(clear=.03,top=1.22),'006':dict(pat='C_CD1__Mt_')}.items():FALL['CD_'+_k].update(_v)
 RECUT['CD_020y'].update(b=.27,zoom=.60)
 RECUT['CD_095'].update(b=.012)

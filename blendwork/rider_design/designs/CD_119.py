@@ -8,3 +8,4 @@ def build(g):
     a.mine(sl,([2],dict(y0=1.04,low=.60,fold=True)),([0],dict(y0=1.04,low=.60,fold=True,out=.012)),H=.66,front=.04,back=.23,flare=.10)
     P_=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==17)&(P_[:,1]<1.12)))   # the end of the scarf came through under the belt
     g.last=[*getattr(g,"last",[]),lambda:a.onleg([11,12],.008,skin=False,band=(.36,.45))]   # the trousers came through the tops of the boots
+    g.last=[*getattr(g,'last',[]),lambda:a.asis([31],out=.010)]   # the strap over the bare back sank into the skin

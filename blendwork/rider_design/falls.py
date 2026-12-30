@@ -137,7 +137,7 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     arms: a cape that lies over both arms keeps its width and the part round each upper arm goes with the arm, like a sleeve. clear: so far it stays off what is worn under it"""
     from capelist import RECUT,CAPES
@@ -223,6 +223,8 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         P=Z['P'].copy()
         if nar:
             x,y=P[:,0],P[:,1];t=SM((top-y)/max(top-lo-.12,.15));f=lambda e:1-t*(1-np.minimum(1,nar/np.maximum(np.abs(np.interp(y,yy,e)),.02)));m=SM((x+.12)/.24);P[:,0]=x*(f(xl)*(1-m)+f(xr)*m)
+        if push:   # (place, how wide, how far back): there the shoulder blade came through the cape
+            c_,r_,z_=push;P[:,2]-=z_*np.exp(-((P[:,:2]-np.array(c_))**2).sum(1)/r_**2)
         V_=P;Z['t'][:]=0;Z['P1']=P;Z['P']=P
     n1=unit(normals(V_,Z['F'],Z['N']))
     for L in LS:
@@ -249,7 +251,23 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
     if DUMP is not None:
         for L in LS:L['P1']=L['Q']
         import pickle;pickle.dump([{k:v for k,v in L.items() if k!='W'} for L in LS],open(os.environ['FALLDUMP']+'/%s.pkl'%g.m,'wb'))
-    for L in LS:L.pop('lv');L.pop('P0');L.pop('P1',0)
+    for L in LS:L['lv_']=L.pop('lv');L['P0_']=L.pop('P0');L.pop('P1',0)
+    AX,AW=[],[]   # the shares of arm and shoulder in the cape as the game has it, by place
+    ar=re.compile('Jnt_[LR]_(Arm|Elbow|CapeBack|CapeArm|Clavicle)')
+    for n,q in edit(g.m).sh.items():
+        if 'hadow' in n or not len(q['P0']):continue
+        nm=[str(x) for x in q['bone']];ic=np.array([x in col for x in nm])[q['I']];cw=(q['W']*ic).sum(1);pc_=edit(g.m).pieces(n);k=np.isin(pc_,[i for i in range(pc_.max()+1) if (cw[pc_==i]>.3).mean()>.3 and np.ptp(q['P0'][pc_==i][:,1])>.18])
+        if not k.any():continue
+        AX.append(np.asarray(q['P0'],float)[k]);D_={}
+        for c_ in range(q['I'].shape[1]):
+            for x in np.unique(q['I'][k,c_]):
+                if ar.match(nm[x]):
+                    y=nm[x]
+                    if y not in g.e.pal:y=next((z for z in(y[:6]+'Arm1Twist',y[:6]+'Arm1') if z in g.e.pal),held(b,b.ix[y],g.e.pal)) if 'Cape' not in y else held(b,b.ix[y],g.e.pal)
+                    D_[y]=D_.get(y,0)+np.where(q['I'][k,c_]==x,q['W'][k,c_],0)
+        AW.append(D_)
+    AN=sorted({y for D_ in AW for y in D_})
+    if AX:AS=np.concatenate([np.stack([np.broadcast_to(D_.get(y,0.),(len(X_),)) for y in AN],1) if AN else np.zeros((len(X_),0)) for X_,D_ in zip(AX,AW)]);AX=np.concatenate(AX);u,i_,c_=np.unique(AX.round(4),axis=0,return_index=True,return_counts=True);AX,AS=AX[i_],AS[i_];AT=cKDTree(AX);AV=1/np.maximum(AT.query_ball_point(AX,.03,return_length=True),1);print('  arm and shoulder in the cape as in the game:',{y:round(float(AS[:,i].mean()),3) for i,y in enumerate(AN)})
     # joints: evenly over the new length of every strip
     new={};B={};info=[];V=np.concatenate([L['P'] for p in PT for L in p.L[:1]]);SV=np.concatenate([L['S'] for p in PT for L in p.L[:1]])
     for j,k in enumerate(C):
@@ -281,11 +299,23 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
                 h=np.zeros(n-1);h[i]=1;W[nm[i]]=W.get(nm[i],0)+S2[:,j]*(np.interp(P[:,1],mid[::-1],h[::-1]) if n>2 else 1.)
         return W
     def hold(P,S):yt=(S*np.array([new[j][0,1] if j in new else top for j in range(len(C))])).sum(1)/np.maximum(S.sum(1),1e-9);return SM((yt+.035-P[:,1])/.09)
+    if not arms and len(AX) and len(AN):   # by place, and then evened out along the cloth: the arm turns by 80 degrees, every unevenness of the shares was a wrinkle
+        from scipy.sparse import csr_matrix
+        for l in {L['lv_'] for L in LS}:
+            G=[L for L in LS if L['lv_']==l];X_=np.concatenate([L['P0_'] for L in G]);d,j=AT.query(X_,min(160,len(AX)));w=np.exp(-(d/.05)**2)*AV[j]+1e-12;w/=w.sum(1,keepdims=True);Y=(AS[j]*w[:,:,None]).sum(1)*SM((.10-d[:,:1])/.05)
+            i=np.unique(X_.round(4),axis=0,return_inverse=True)[1].ravel();n=i.max()+1;c=np.bincount(i)[:,None];M=np.zeros((n,Y.shape[1]));np.add.at(M,i,Y);M/=c;at_=np.cumsum([0]+[len(L['P0_']) for L in G]);F_=np.concatenate([i[np.asarray(L['F'])+o] for L,o in zip(G,at_)]);E=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);A_=csr_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(n,n));dg=np.maximum(np.asarray(A_.sum(1)),1)
+            for _ in range(24):M=.4*M+.6*(A_@M)/dg
+            for L,o in zip(G,at_):L['ash']=M[i[o:o+len(L['P0_'])]]
     for L in LS:
         P,S,F=L['Q'],L.pop('S'),L['F'];t=hold(P,S);old={}
         for k,w in L['W'].items():
             for q in ([par[col[k]]] if k in col else [gone.get(k,k)]):old[q]=old.get(q,0)+np.asarray(w,float)*(1-t)
         for k,w in cloth(P,S).items():old[k]=old.get(k,0)+w*t
+        if 'ash' in L:   # over the shoulders and upper arms the game's cape goes with the arm: with the hanging joints alone the arms came through it (critics, 2026-12-30: Solel, Kiroc, Long, Theodora)
+            a_=L.pop('ash');tt=np.maximum(t,SM((1.43-P[:,1])/.06));own_=sum((w_ for b_,w_ in old.items() if ar.match(b_)),np.zeros(len(P)));sa=a_.sum(1);now=own_*(1-tt)+sa*tt;old={b_:w_*(1-tt) if ar.match(b_) else w_*(1-now)/np.maximum(1-own_,.02) for b_,w_ in old.items()};a_=a_*tt[:,None]
+            for i_,b_ in enumerate(AN):old[b_]=old.get(b_,0)+a_[:,i_]
+            z_=np.maximum(sum(old.values()),1e-6);old={b_:w_/z_ for b_,w_ in old.items()}
+        L.pop('P0_',0);L.pop('lv_',0)
         k=L.pop('k')
         if k.any():
             old={b_:w*(1-k) for b_,w in old.items()}

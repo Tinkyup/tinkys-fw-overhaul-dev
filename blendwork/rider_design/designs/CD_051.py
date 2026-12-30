@@ -2,7 +2,7 @@
 from atelier import *
 def build(g):
     a=A(g);D=g.shape;f=a.clothof(1,.40,.70).dyed((172,163,148));ink=dark(f,.5);print(f.col)
-    a.drop([3]);H,f_,b_,w_=a.short(.70,.09,.12,.05);lo=H
+    a.drop([3]);g.e.cover(D,np.flatnonzero((a.pc()==12)&(g.e.sh[D]['P0'][:,1]>1.075)));H,f_,b_,w_=a.short(.70,.09,.12,.05);lo=H
     q=g.e.sh[D];v=np.flatnonzero((a.pc()==1)&(q['P0'][:,1]>.93));q['drop'][v]=9;q['done'][v]=True   # the top of the trousers stood out over the skirt in the saddle
     def draw(c):
         c.groove(c.line([(-9,lo+.014),(26,lo+.014),(26,1.1)],1.4),.7,ink);c.groove(c.line([(34,1.1),(34,lo+.014),(190,lo+.014)],1.4),.7,ink)

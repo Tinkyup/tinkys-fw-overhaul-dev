@@ -12,4 +12,6 @@ def _shields(g,n,wide,up,down):
         if c[1]<.12:continue   # hinges and arms
         f=lambda t:np.where(t>0,t*up,t*down);X_=f(x[v]) if big else x[v]-c[0]+f(c[0]);X[v,0]=X_*s[v];X[v,2]=(P[v,2]*wide if big else P[v,2]-c[2]+c[2]*wide)-s[v]*.022   # outwards, away from the horse
     q['done'][:]=True;q['rigid']=True;g._bg=None
-def build(g):shields(g)
+def build(g):
+    shields(g);a=A(g)
+    g.last=[*getattr(g,'last',[]),lambda:a.lap([21],y0=.98,out=.010,narrow=0)]   # the dark tabs hang short before the belly: they stood out over the saddle like boards

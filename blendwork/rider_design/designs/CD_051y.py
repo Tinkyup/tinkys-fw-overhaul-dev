@@ -14,4 +14,4 @@ def build(g):
     a.charm([48,54,57],group=True)
     a.asis([6]);a.charm([60,69,75,80,93,94,95,112,119,126,133],group=True);a.charm([62,66,76,79,89,90,91,111,118,121,132],group=True)   # his sheath stays straight; the knots with their tassels whole
     a.charm([68,70,71,102],group=True)   # the yellow ribbon of the sheath: one end was caught in the tunic and pulled into a sail
-    a.follow([26,27,49,50,51,52,53,136,137],(K,1),size=.8)   # the yellow tassels with their knots whole on the lower skirt
+    a.follow([26,27,49,50,51,52,53,136,137,97,98,99,100,101,103,108,109],(K,1),size=.8)   # the yellow tassels with their knots whole on the lower skirt
