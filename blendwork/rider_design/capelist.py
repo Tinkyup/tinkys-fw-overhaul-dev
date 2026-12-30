@@ -55,7 +55,7 @@ CAPES['CD_031y'][-1].update(gap=.022,snug=.5,cut=[('Dress',1,.12)])   # its torn
 # long skirts and robes are taken up in the middle, their own hem is sewn on at riding length (ridingcape.splice)
 _D=lambda i:('Dress',i)
 for cone,v in ((.5,{
- '031y':dict(splice=.60),'031':{},'025':{},'024':{},'145':{},'010':{},'052':dict(splice=('band',.10,.9),cut=(),poke=.10),'052y':{},'033':{},'025y':dict(parts={_D(4):.79,_D(1):.68}),'002':dict(splice=.60,poke=.08),'002x':dict(splice=(.84,.46,.75)),'010x':dict(splice=(.90,.62,.40),back=.05),'049':dict(splice=(.80,.66,.42),back=.13),
+ '031y':dict(splice=.60),'031':{},'025':{},'024':dict(arms=True),'145':{},'010':{},'052':dict(splice=('band',.10,.9),cut=(),poke=.10),'052y':{},'033':{},'025y':dict(parts={_D(4):.79,_D(1):.68}),'002':dict(splice=.60,poke=.08),'002x':dict(splice=(.84,.46,.75)),'010x':dict(splice=(.90,.62,.40),back=.05),'049':dict(splice=(.80,.66,.42),back=.13),
  '050':dict(splice=(.84,.52,.62)),'050y':dict(splice=.56,skip=[_D(5),_D(6)]),'090y':dict(splice=(.88,.74,.8)),'044y':dict(splice=('band',.24,.6),back=.05),'102':dict(splice=.60,cut=(),back=.06),
  '104':dict(splice=(.80,.53,.5)),'142':dict(splice=.68,H=.70),'309b':dict(splice=.72,H=.70),'125':dict(splice=.62),'022y':dict(splice=.60),'023y':dict(splice=(.80,.50,.35)),'100':dict(splice=.56,poke=.08),
  '113':dict(splice=.56,back=.12),'113w':dict(splice=.56,back=.12),'048y':dict(splice=(.79,.36,.8)),'091y':dict(splice=(.79,.17,.8)),'037':dict(splice=(.88,.40,.55)),'093':dict(splice=(.80,.42,.7),poke=.06),
@@ -238,6 +238,6 @@ for _k,_h in {'004':1.06,'020y':1.06,'018y':1.03}.items():RECUT['CD_'+_k].update
 # 2026-12-30: capes that hang like the game's own riding cape (falls.py); {outfit: how}
 # not here: scarves, sashes and ties, and the short mantles that lie over the arms (036y, 163), which already hang as the game's do
 FALL={'CD_'+k:{} for k in '003 109 133'.split()}|{k:{} for k in RECUT if k[3:] not in '163 041 012 108 004 x04'.split()}
-for _k,_v in {'003':dict(pat='_CD1__Mt_'),'040':dict(pat='_CD1__M[ta]_'),'109':dict(clear=.03),'120':{},'144':{},'024':dict(arms=True),'019y':dict(most=.024),'034y':dict(hw=.24),'145':dict(clear=.07),'022x':dict(clear=.07,up=.07),'095':dict(clear=.03,top=1.22),'006':dict(pat='C_CD1__Mt_')}.items():FALL['CD_'+_k].update(_v)
+for _k,_v in {'003':dict(pat='_CD1__Mt_'),'040':dict(pat='_CD1__M[ta]_'),'109':{},'120':{},'144':{},'024':dict(arms=True),'019y':dict(most=.024),'034y':dict(nar=.27),'145':dict(clear=.07),'022x':dict(clear=.07,up=.07),'095':dict(clear=.03,top=1.22),'006':dict(pat='C_CD1__Mt_')}.items():FALL['CD_'+_k].update(_v)
 RECUT['CD_020y'].update(b=.27,zoom=.60)
 RECUT['CD_095'].update(b=.012)

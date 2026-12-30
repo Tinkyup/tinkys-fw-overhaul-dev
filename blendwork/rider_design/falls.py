@@ -26,7 +26,7 @@ def normals(P,F,N0):
     n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=np.zeros_like(P)
     for k in range(3):np.add.at(o,F[:,k],n)
     s0=np.sign((o*N0).sum(1));i=np.unique(np.c_[P.round(4),s0],axis=0,return_inverse=True)[1].ravel();s=np.zeros((i.max()+1,3));np.add.at(s,i,o);s=s[i];l=np.linalg.norm(s,axis=1,keepdims=True);return np.where(l>1e-12,s/np.maximum(l,1e-12),N0)
-def iron(LS,top,soft=.10):
+def iron(LS,top,soft=.10,hide=1.):
     """The pleats sculpted into the long cape do not survive being drawn in: they crumpled, and lining and cloth went through each other (seen in the attack, 2026-12-30). So the cloth is unrolled first: s = how
     far across the cloth a point is, measured along the cloth through every pleat (one solve over the whole sheet); as a smooth function of s and the height it lies smooth. Lining, trimmings and
     the lower levels of detail are remembered by the place of the cloth they lie on. Leaves in every L: main, P1, s, and at (where, shares, distance)."""
@@ -47,7 +47,7 @@ def iron(LS,top,soft=.10):
         if A>.06*big:keep[f]=True
     F1=F[keep];main=np.zeros(len(P),bool);main[F1]=True;i,c=comps(P,F1);nn=i.max()+1;S=np.zeros(len(P));P1=P.copy();rep=[]
     # s: its slope along the cloth is 1 in the horizontal direction, 0 up and down
-    e1,e2=P[F1[:,1]]-P[F1[:,0]],P[F1[:,2]]-P[F1[:,0]];n=unit(np.cross(e1,e2));h=np.cross(n,[0,1.,0]);l=np.linalg.norm(h,axis=1);h=unit(h);w=np.sqrt(ar[keep]*l)+1e-6;m=len(F1);R=np.arange(m)
+    e1,e2=P[F1[:,1]]-P[F1[:,0]],P[F1[:,2]]-P[F1[:,0]];n=unit(np.cross(e1,e2));h=np.cross(n,[0,1.,0]);l=np.linalg.norm(h,axis=1);h=unit(h);w=np.sqrt(ar[keep]*l)+1e-6;m=len(F1);R=np.arange(m);cc=P[F1].mean(1);h=h*np.where((n*np.c_[cc[:,0],0*cc[:,0],cc[:,2]-.02]).sum(1)<0,hide,1.)[:,None]   # hide: the layer inside a pleat, painted dark, stays narrow
     # along both edges of each triangle: s1-s0=e1.h, s2-s0=e2.h
     A=csr_matrix((np.concatenate([w,-w,w,-w]),(np.r_[R,R,m+R,m+R],np.r_[i[F1[:,1]],i[F1[:,0]],i[F1[:,2]],i[F1[:,0]]])),(2*m,nn));b=np.r_[w*(e1*h).sum(1),w*(e2*h).sum(1)];x0=np.zeros(nn);x0[i]=P[:,0];s_=spsolve((A.T@A+1e-9*coo_matrix((np.ones(nn),(range(nn),range(nn))),(nn,nn))).tocsc(),A.T@b+1e-9*x0)[i];wv=np.zeros(len(P))
     for q in range(3):np.add.at(wv,F1[:,q],ar[keep]/3)
@@ -102,6 +102,7 @@ def iron(LS,top,soft=.10):
             co=np.linalg.lstsq(A*wt[:,None],uv[v]*wt[:,None],rcond=None)[0];r=np.linalg.norm(A@co-uv[v],axis=1);wt=1/np.sqrt(1+(r/max(np.median(r)*2,1e-9))**2)
         o=np.unique(F_[ou]);new=np.full(len(P_),-1);new[o]=len(P_)+np.arange(len(o));uo=B(sv[o]-sc[0],P_[o,1]-sc[1])@co;uo=np.clip(uo,np.percentile(uv[v],1,axis=0),np.percentile(uv[v],99,axis=0));made+=ou.sum()
         for key in('P','P0','j','w','h','D','lin','near'):L[key]=np.concatenate([L[key],L[key][o]])
+        L['lin'][len(P_):]=True
         L['h'][len(P_):]=L['h'][o];L['N']=np.concatenate([L['N'],-np.asarray(L['N'])[o]]);L['uv']=np.concatenate([uv,uo]);L['W']={k:np.concatenate([np.broadcast_to(np.asarray(x,float),(len(P_),)),np.broadcast_to(np.asarray(x,float),(len(P_),))[o]]) for k,x in L['W'].items()}
         L['F']=np.concatenate([F_[~li],new[F_[ou]][:,::-1]])
     print('  new lining',int(made),'faces')
@@ -136,7 +137,7 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,smooth=True):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     arms: a cape that lies over both arms keeps its width and the part round each upper arm goes with the arm, like a sleeve. clear: so far it stays off what is worn under it"""
     from capelist import RECUT,CAPES
@@ -156,7 +157,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             finer(L,most*(1,1.6,2.4,3.4,5)[min(l,4)],lambda P:P[:,1]<top+.02);L['lv']=l
     DUMP=1 if os.environ.get('FALLDUMP') else None
     for L in LS:L['P0']=L['P'].copy()
-    Z=iron(LS,top)
+    Z=iron(LS,top,hide=hide)
     def shares(P,W,far=None):
         S=np.zeros((len(P),len(C)))
         for k,w in W.items():
@@ -218,11 +219,15 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
     # the direction in which the folds stand out: across the smooth cloth
     unit=lambda x:x/np.maximum(np.linalg.norm(x,axis=1,keepdims=True),1e-9)
     P=Z['P1'];Q,r=move(P);f=folds(P,Q,r)*Z['main'];o=np.c_[Q[:,0]*.75,np.zeros(len(Q)),Q[:,2]-.02];o/=np.maximum(np.linalg.norm(o,axis=1,keepdims=True),1e-6);k=arm(P) if arms else np.zeros(len(P));V_=Q+o*(f*(1-k)+.006*Z['rank']*Z['t'])[:,None]
-    if arms:V_=P=Z['P'].copy();Z['t'][:]=0;Z['P1']=P
+    if arms or asis:   # the cloth keeps the folds it was modelled with; nar: only drawn in towards the hem as a whole (half the width there), which leaves every fold as it is
+        P=Z['P'].copy()
+        if nar:
+            x,y=P[:,0],P[:,1];t=SM((top-y)/max(top-lo-.12,.15));f=lambda e:1-t*(1-np.minimum(1,nar/np.maximum(np.abs(np.interp(y,yy,e)),.02)));m=SM((x+.12)/.24);P[:,0]=x*(f(xl)*(1-m)+f(xr)*m)
+        V_=P;Z['t'][:]=0;Z['P1']=P;Z['P']=P
     n1=unit(normals(V_,Z['F'],Z['N']))
     for L in LS:
-        j,w=L.pop('j'),L.pop('w')[:,:,None];mix=lambda X:(X[j]*w).sum(1);h=L.pop('h');lin=L.pop('lin');D=L.pop('D');nr=L.pop('near')[:,None];tt=(Z['t'][j]*w[:,:,0]).sum(1);P=L['P0'];h=h*(1-tt)+tt*np.where(lin,-np.clip(np.abs(h),.003,.006),np.where(np.abs(h)<.02,np.clip(h,-.001,.006),h))
-        L['P']=(mix(V_)+D+h[:,None]*unit(mix(n1)))*nr+P*(1-nr);Q=(mix(Q_:=Z['P'] if arms else np.where(Z['main'][:,None],move(Z['P1'])[0],Z['P1']))+D)*nr+P*(1-nr);L['k']=(k[j]*w[:,:,0]).sum(1);L['sv']=(Z['s'][j]*w[:,:,0]).sum(1);L['cv']=Z['comp'][j[np.arange(len(j)),w[:,:,0].argmax(1)]]
+        j,w=L.pop('j'),L.pop('w')[:,:,None];mix=lambda X:(X[j]*w).sum(1);h=L.pop('h');lin=L['un_']=L.pop('lin');D=L.pop('D');nr=L.pop('near')[:,None];tt=(Z['t'][j]*w[:,:,0]).sum(1);P=L['P0'];h=h*(1-tt)+tt*np.where(lin,-np.clip(np.abs(h),.003,.006),np.where(np.abs(h)<.02,np.clip(h,-.001,.006),h))
+        L['P']=(mix(V_)+D+h[:,None]*unit(mix(n1)))*nr+P*(1-nr);Q=(mix(Q_:=Z['P'] if arms or asis else np.where(Z['main'][:,None],move(Z['P1'])[0],Z['P1']))+D)*nr+P*(1-nr);L['k']=(k[j]*w[:,:,0]).sum(1);L['sv']=(Z['s'][j]*w[:,:,0]).sum(1);L['cv']=Z['comp'][j[np.arange(len(j)),w[:,:,0].argmax(1)]]
         L['Q']=Q;d,j=T.query(L['P0'],8);w=1/(d+.004)**2;Sx=(SX[j]*(w/w.sum(1,keepdims=True))[:,:,None]).sum(1);L['S']=Sx
     if not arms:   # from the middle of one strip to the middle of the next one the cloth goes over evenly: where it changed within a few centimetres the hem broke up into a notch (CD_126)
         G=[L for L in LS if L['lv']==0];S=np.concatenate([L['S'] for L in G]);sv=np.concatenate([L['sv'] for L in G]);cv=np.concatenate([L['cv'] for L in G]);yv=np.concatenate([L['Q'][:,1] for L in G]);low=yv<top;co={}
@@ -236,6 +241,10 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
                 L['S'][k]=U
         print('  strips',{int(q):[(round(x,2),j) for x,j in z] for q,z in co.items()})
     for L in LS:L.pop('sv');L.pop('cv')
+    if not(arms or asis):   # a face that still lies the wrong way round is turned over, cloth and lining: the picture of the lining stood in spots on the cloth
+        for L in LS:
+            P,F=L['P'],np.asarray(L['F']);c=P[F].mean(1);d=(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])*np.c_[c[:,0],0*c[:,0],c[:,2]-.02]).sum(1);u=np.asarray(L['un_'])[F];lw=(L['P0'][F,1]<top-.03).all(1);k=lw&((~u).all(1)&(d<0)|u.all(1)&(d>0));L['F']=np.where(k[:,None],F[:,::-1],F)
+    for L in LS:L.pop('un_',0)
     together(LS)
     if DUMP is not None:
         for L in LS:L['P1']=L['Q']
