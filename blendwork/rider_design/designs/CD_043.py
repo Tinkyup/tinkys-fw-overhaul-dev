@@ -9,5 +9,5 @@ def build(g):
     a.rigid([48],move=(0,.006,.016))   # the buckle of bone lies whole on the pelt
     g.last=[*getattr(g,'last',[]),lambda:(a.lap([2],y0=0.99,k=0.80,tilt=0.30,out=0.034,narrow=.1),)]   # front panels whole over the lap
     def off():   # the pelt behind lies on the saddle's back instead of in it
-        q=g.e.sh[D];X=q['P'];k=np.isin(a.pc(),[1]);t=np.clip((1.07-X[:,1])/.07,0,1)*k*np.clip(-X[:,2]/.10,0,1);t=t*t*(3-2*t);r=np.hypot(X[:,0],X[:,2])+1e-6;X[:,0]+=X[:,0]/r*.074*t;X[:,2]+=X[:,2]/r*.074*t;u=np.clip(-X[:,2]/.12,0,1)*k;X[:,1]=np.where(X[:,1]<1.12,1.12-(1.12-X[:,1])*(1-.62*u),X[:,1]);q['done'][t>0]=True;print('  pelt off the saddle',int((t>0).sum()))
+        q=g.e.sh[D];X=q['P'];k=np.isin(a.pc(),[1]);t=np.clip((1.07-X[:,1])/.07,0,1)*k*np.clip(-X[:,2]/.10,0,1);t=t*t*(3-2*t);r=np.hypot(X[:,0],X[:,2])+1e-6;X[:,0]+=X[:,0]/r*.020*t;X[:,2]+=X[:,2]/r*.020*t;u=np.clip(-X[:,2]/.12,0,1)*k;X[:,1]=np.where(X[:,1]<1.12,1.12-(1.12-X[:,1])*(1-.62*u),X[:,1]);q['done'][t>0]=True;print('  pelt off the saddle',int((t>0).sum()))
     g.last.append(off)

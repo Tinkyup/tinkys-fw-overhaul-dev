@@ -148,7 +148,7 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=not os.environ.get('SMOOTH'),hide=1.,nar=None,push=None,rest=.022,same=False,game=bool(os.environ.get('GAME')),under=None,soft=int(os.environ.get('SOFTW',0)),pure=os.environ.get('PURE')!='0',even=int(os.environ.get('EVEN',24)),begin=float(os.environ.get('LOWT',1.17))):
+def fall(g,stay=(),hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=not os.environ.get('SMOOTH'),hide=1.,nar=None,push=None,rest=.022,same=False,game=bool(os.environ.get('GAME')),under=None,soft=int(os.environ.get('SOFTW',0)),pure=os.environ.get('PURE')!='0',even=int(os.environ.get('EVEN',24)),begin=float(os.environ.get('LOWT',1.17)),calm=(),armfade=(),glue=0.,ylow=-60.,blur=float(os.environ.get('BLUR',0))):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     rest: so far off the rider's body the joints lie on the back (their collision radius). None: no collision, held off the back by a limit of 2 degrees. That limit counts from the upper back: when the rider
     leans forward the cape could not fall and stood out like a board (seen in the attack, 2026-12-30), so only capes that hang from the lower back (022x) or over the shoulder (027y) have it
@@ -256,7 +256,9 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
                 for i,(_,j) in enumerate(z):U[:,j]=np.interp(L['sv'][k],ce,np.eye(len(ce))[i])
                 L['S'][k]=U
         print('  strips',{int(q):[(round(x,2),j) for x,j in z] for q,z in co.items()})
-    for L in LS:L.pop('sv');L.pop('cv')
+    for L in LS:
+        L.pop('sv');L.pop('cv')
+        for a_,b_,h_ in calm:L['S'][:,b_]+=h_*L['S'][:,a_];L['S'][:,a_]*=1-h_   # an outer corner that folded over by itself in the wind goes with the strip beside it
     if not(arms or asis):   # a face that still lies the wrong way round is turned over, cloth and lining: the picture of the lining stood in spots on the cloth
         for L in LS:
             P,F=L['P'],np.asarray(L['F']);c=P[F].mean(1);d=(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])*np.c_[c[:,0],0*c[:,0],c[:,2]-.02]).sum(1);u=np.asarray(L['un_'])[F];lw=(L['P0'][F,1]<top-.03).all(1);k=lw&((~u).all(1)&(d<0)|u.all(1)&(d>0));L['F']=np.where(k[:,None],F[:,::-1],F)
@@ -306,6 +308,12 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         info.append((k[0][4:5]+k[1],round(float(yt),2),round(float(yb),2),n))
     for j in list(new):
         if not any(b.name[a] in g.e.pal for a in ch[C[j]]):new.pop(j)
+    side={}   # rows of joints beside the cape's that no cloth of the outfit hangs on (CD_018y): the game ties neighbours to each other, left at their old length they pulled the middle one aside
+    for j,k in enumerate(C):
+        if j in new or not new or not any(C[q][0]==k[0] for q in new):continue
+        q=min((q for q in new if C[q][0]==k[0]),key=lambda q:abs(q-j));n=len(ch[k]);R=np.array([new[q][min(i,len(new[q])-1)] for i in range(n)]);O=W0[ch[k],:3,3];R[:,0]=[O[0,0]*np.interp(r[1],yy,tr if O[0,0]>0 else -tl)/max(np.interp(O[0,1],yy,xr if O[0,0]>0 else -xl),.05) if n>1 else O[0,0] for r in R];R[:,2]+=O[0,2]-W0[ch[C[q]][0],2,3];side[j]=R
+        for i,a in enumerate(ch[k]):M=B[b.name[ch[C[q]][min(i,len(ch[C[q]])-1)]]].copy();M[:3,3]=R[i];B[b.name[a]]=M
+        print('  goes along without cloth',k,R.round(2).tolist())
     ok=np.array([j in new for j in range(len(C))])
     def cloth(P,S):
         """shares of the joints for the places P whose strips are S"""
@@ -361,7 +369,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             for q in ([par[col[k]]] if k in col else [gone.get(k,k)]):old[q]=old.get(q,0)+np.asarray(w,float)*(1-t)
         for k,w in cloth(P,S).items():old[k]=old.get(k,0)+w*t
         if 'ash' in L:   # over the shoulders and upper arms the game's cape goes with the arm: with the hanging joints alone the arms came through it (critics, 2026-12-30: Solel, Kiroc, Long, Theodora)
-            a_=L.pop('ash');tt=np.maximum(t,SM((1.43-P[:,1])/.06));own_=sum((w_ for b_,w_ in old.items() if ar.match(b_)),np.zeros(len(P)));sa=a_.sum(1);now=own_*(1-tt)+sa*tt;old={b_:w_*(1-tt) if ar.match(b_) else w_*(1-now)/np.maximum(1-own_,.02) for b_,w_ in old.items()};a_=a_*tt[:,None]
+            a_=L.pop('ash')*(SM((P[:,1]-armfade[0])/(armfade[1]-armfade[0]))[:,None] if armfade else 1);tt=np.maximum(t,SM((1.43-P[:,1])/.06));own_=sum((w_ for b_,w_ in old.items() if ar.match(b_)),np.zeros(len(P)));sa=a_.sum(1);now=own_*(1-tt)+sa*tt;old={b_:w_*(1-tt) if ar.match(b_) else w_*(1-now)/np.maximum(1-own_,.02) for b_,w_ in old.items()};a_=a_*tt[:,None]
             for i_,b_ in enumerate(AN):old[b_]=old.get(b_,0)+a_[:,i_]
             z_=np.maximum(sum(old.values()),1e-6);old={b_:w_/z_ for b_,w_ in old.items()}
         L.pop('P0_',0);L.pop('lv_',0)
@@ -377,6 +385,10 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             l_=np.median(np.linalg.norm(X_[np.concatenate([np.asarray(L['F'])[:,0]+o for L,o in zip(G,at_)])]-X_[np.concatenate([np.asarray(L['F'])[:,1]+o for L,o in zip(G,at_)])],axis=1))
             for _ in range(max(4,int(soft*min(1,(.012/max(l_,1e-3))**2)))):M=(1-k_)*M+k_*(A_@M)/dg
             for L,o in zip(G,at_):m_=M[i[o:o+len(L['P'])]];L['W']={b_:m_[:,j] for j,b_ in enumerate(kw) if m_[:,j].max()>1e-4}
+    if blur:   # every layer of the cloth at a place takes the same shares: the mean of all that lies within blur metres (folds, lining and hem moved by different shares cut through each other over the raised arm)
+        G=[L for L in LS if any(L is p.L[0] for p in PT)];kw=sorted({b_ for L in LS for b_ in L['W']});col_=lambda L:np.stack([np.broadcast_to(np.asarray(L['W'].get(b_,0.),float),(len(L['P']),)) for b_ in kw],1);X_=np.concatenate([L['P'] for L in G]);M0=np.concatenate([col_(L) for L in G]);i=np.unique((X_/.007).round().astype(int),axis=0,return_inverse=True)[1].ravel();n=np.bincount(i)[:,None];avg=lambda A:np.stack([np.bincount(i,A[:,j]) for j in range(A.shape[1])],1)/n;X_,M0=avg(X_),avg(M0);BT=cKDTree(X_);k_=min(len(X_),260)
+        for L in LS:
+            d,j=BT.query(L['P'],k_);w=np.exp(-(d/blur)**2)+1e-12;w/=w.sum(1,keepdims=True);M=np.concatenate([(M0[j[a:a+2000]]*w[a:a+2000,:,None]).sum(1) for a in range(0,len(j),2000)]);L['W']={b_:M[:,q] for q,b_ in enumerate(kw) if M[:,q].max()>1e-4}
     TZ=cKDTree(Z['P'][Z['v']])
     KW=sorted({b_ for L in LS for b_ in L['W']});G=list({id(p.L[0]):p.L[0] for p in PT}.values());CP=np.concatenate([L['P'] for L in G]);CW=np.concatenate([np.stack([np.broadcast_to(np.asarray(L['W'].get(b_,0.),float),(len(L['P']),)) for b_ in KW],1) for L in G]);CT=cKDTree(CP)
     # what else hangs on these joints (tassels, clasps, points on the cloth) goes along whole
@@ -388,6 +400,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         all_=g.e.pieces(n);part=np.ones(len(v))
         for i in np.unique(pc):
             z=pc==i
+            if any(n.endswith(x_) and i in y_ for x_,y_ in stay):part[z]=0;D[z]=0;continue   # hangs on a plate over the cloth: goes with the plate alone (Yanjin's grey flaps splayed into needles)
             if (w[all_==i]<.1).mean()>.15 and np.ptp(q['P'][all_==i][:,1])<.35 and not(np.ptp(P[z][:,1])>.12 and np.median(CT.query(P[z])[0])<.03):part[z]=w[v[z]];D[z]=0;continue   # held by the outfit above, only its end hangs with the cape: shares as they were
             if np.ptp(P[z],0).max()<.12:D[z]=D[z].mean(0)
         d,j=T.query(P,8);x=1/(d+.004)**2;S=(SX[j]*(x/x.sum(1,keepdims=True))[:,:,None]).sum(1);t=np.minimum(hold(Q,S),1)*part;W={}
@@ -395,7 +408,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         for k in range(I.shape[1]):
             for a in np.unique(I[:,k]):s=str(nm[a]);s=par[col[s]] if s in col else gone.get(s,s);W[s]=W.get(s,0)+np.where(I[:,k]==a,Wv[:,k],0)*(1-t)
         for k,x in cloth(Q,S).items():W[k]=W.get(k,0)+x*t
-        d,j=CT.query(Q,6);x=1/(d+.003)**2;x/=x.sum(1,keepdims=True);c_=SM((.045-d[:,0])/.02)*(part>0);Y=(CW[j]*x[:,:,None]).sum(1)   # what lies on the cloth moves exactly as the cloth under it does, shoulder and arm too: the plum band of Credna's cloak sank into it in the blow
+        d,j=CT.query(Q,400 if glue else 6);x=np.exp(-(d/glue)**2)+1e-9 if glue else 1/(d+.003)**2;x/=x.sum(1,keepdims=True);c_=SM(((.12 if glue else .045)-d[:,0])/.02)*(part>0);Y=(CW[j]*x[:,:,None]).sum(1)   # what lies on the cloth moves exactly as the cloth under it does, shoulder and arm too: the plum band of Credna's cloak sank into it in the blow
         W={k:np.asarray(W.get(k,0.))*(1-c_)+(Y[:,KW.index(k)]*c_ if k in KW else 0) for k in {*W,*KW}};W={k:np.broadcast_to(x_,(len(v),)) for k,x_ in W.items() if np.max(x_)>1e-3}
         q['P'][v]=P+D;g.e.weigh(n,v,{k:x for k,x in W.items() if k in g.e.pal or x.max()>.01});print('  with the cape',n[-18:],len(v))
     if under is not None:   # the cloak's outer cloth under a broad band sewn on it is left out: band and cloth bend in different places and the cloth came through in the blow
@@ -403,7 +416,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         for L in G if 0 else {id(l):l for p in PT for l in p.L}.values():
             F=np.asarray(L['F']);c=L['P'][F].mean(1);n_=np.cross(L['P'][F[:,1]]-L['P'][F[:,0]],L['P'][F[:,2]]-L['P'][F[:,0]]);k=(n_[:,2]<0)&(ST.query(c)[0]<.03)&(ET.query(c[:,:2])[0]>.012)&(cKDTree(SP[:,:2]).query(c[:,:2])[0]<.012);L['F']=F[~k];print('  cloth left out under the band',int(k.sum()),'of',len(F),[int(z.sum()) for z in((n_[:,2]<0),(ST.query(c)[0]<.03),(ET.query(c[:,:2])[0]>.012),(cKDTree(SP[:,:2]).query(c[:,:2])[0]<.012))],len(f)) if len(F)>3000 else 0
     g.bones={**getattr(g,'bones',{}),**B};data={};rr_=[]
-    for j in new:
+    for j in [*new,*side]:
         for i,a in enumerate(ch[C[j]]):
             k=b.name[a];o={x:v for x,v in b.U[k].items() if x.startswith('cloth')};d={'cloth_use_capsule':[1],'cloth_radius':[round(.02+.01*min(i,2),3)]}
             if rest:   # as far off the collision shapes of back and hips as the clothes over them are thick: armour, sashes and pouches came through the cape
@@ -411,7 +424,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
                 x_=np.linspace(-.02,abs(p[0])+.02,12)*(1 if p[0]>=0 else -1);zb_=map_coordinates(Zb,[(x_+.6)/gx,np.full(12,(max(p[1],.85)-.8)/gy)],order=1,mode='nearest');k_=zb_<cz-.03;th=(np.hypot(x_,zb_-cz)-cr)[k_].max() if k_.any() else 0;d0=np.hypot(p[0],p[2]-cz)-cr   # never farther than it hangs at rest
                 d['cloth_radius']=[round(float(np.clip(th+.012,rest,max(rest,min(.13,d0)))),3)];rr_.append(d['cloth_radius'][0])
             if i==0:d.update(cloth_param=[damp,stiff,grav],cloth_param2=[.5,.25,0.],cloth_tag=[3 if rest else o.get('cloth_tag',[2])[0]],cloth_quiver=[1],**({} if rest else dict(cloth_flag=[1])))   # 3: back, hips and legs, not the arms: with those it goes by its shares
-            if rest:d.update(cloth_y_limited=[1],cloth_y_angle=[-60.,45.],cloth_z_limited=[1],cloth_z_angle=[-35.,35.])
+            if rest:d.update(cloth_y_limited=[1],cloth_y_angle=[ylow if i else -60.,45.],cloth_z_limited=[1],cloth_z_angle=[-35.,35.])
             else:d.update(cloth_y_limited=[1],cloth_y_angle=[-2.,45.])
             data[k]=d
     g.clothdata={**getattr(g,'clothdata',{}),**data};print('  off the back',rr_);print('  cape falls',info,'half width %.2f -> %.2f'%(np.interp(lo+.03,yy,w0),hw))
@@ -436,7 +449,7 @@ def joints(g,L):
         else:
             from scipy.spatial.transform import Rotation;r=list(Rotation.from_matrix(R).as_quat())
         struct.pack_into('<4f3f',d,o+S_+12,*r,*M[:3,3]);n+=1
-        for k in np.flatnonzero(b.sl[:b.ns]==i):struct.pack_into('<12f',d,inv+48*k,*np.linalg.inv(new[i])[:3].ravel())
+        for k in [k for k in range(b.ns) if struct.unpack_from('<H',d,Q(fs+24)+2*k)[0]==i]:struct.pack_into('<12f',d,inv+48*k,*np.linalg.inv(new[i])[:3].ravel())
         assert not (b.sl[b.ns:]==i).any(),nm
     for nm,D in g.clothdata.items():
         i=b.ix[nm];o=arr+96*i;keep=[(k,v) for k,v in b.U[nm].items() if not k.startswith('cloth')];z=keep+list(D.items());tab=L.add(bytes(64*len(z)))

@@ -19,4 +19,5 @@ def build(g):
     a.skirt(bl,H,f_,b_,on=[],top=1.10,flare=w_,lift=.002,swing=.35,ppm=560,decos=[draw])
     a.drop([40,41])   # two small ends beside the clasp: crushed on the raised thigh
     g.last=[*getattr(g,"last",[]),lambda:a.lap([30],y0=.98,k=.08,tilt=.25,out=.034,narrow=0,back=True)]
+    P=g.e.sh[D]['P0'];g.e.cover(D,np.flatnonzero((a.pc()==30)&(P[:,1]<.975)))   # the saddle cut through the end of the sash behind in the blow
     g.last=[*getattr(g,'last',[]),lambda:(a.asis([11,19],out=.014),a.lap([25],y0=1.0,k=0.36,tilt=0.42,out=0.032,narrow=.1),a.lap([20],y0=0.99,k=0.49,tilt=0.40,out=0.038,narrow=.1),)]   # front panels whole over the lap

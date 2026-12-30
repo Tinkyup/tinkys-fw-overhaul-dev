@@ -234,7 +234,7 @@ def keyband(c,g,o0,ln):
     c.groove(c.line(z,2.),1.,ink)
 RECUT['CD_028y'].update(decor=keyband)
 # 2026-12-30: with the lance the Great Knight leans far back in the thrust, and the lower end of these capes went into the armour of the horse: shorter still
-for _k,_h in {'004':1.06,'020y':1.06,'018y':1.03}.items():RECUT['CD_'+_k].update(H=_h,side=.07)
+for _k,_h in {'004':.94,'020y':1.06,'018y':1.03}.items():RECUT['CD_'+_k].update(H=_h,side=.07)
 # 2026-12-30: capes that hang like the game's own riding cape (falls.py); {outfit: how}
 # not here: scarves, sashes and ties, and the short mantles that lie over the arms (036y, 163), which already hang as the game's do
 RECUT['CD_046y']=dict(pat='(?:C_CD1__Mt_)',H=1.0)
@@ -244,3 +244,12 @@ RECUT['CD_020y'].update(b=.27,zoom=.60)
 RECUT['CD_095'].update(b=.012)
 # the shares and joints of the game's own cape, only nearer together: where an arm came through, or tails and ties tore apart (2026-12-30)
 for _k in '133 034y 024 046y 145 040'.split():FALL['CD_'+_k]={**FALL.get('CD_'+_k,{}),'game':True}
+FALL['CD_053y'].update(nar=.36,calm=[(3,2,.85)])   # its white half is cut to 70 cm beside the middle: the corner stood out as a tongue
+FALL['CD_029y'].update(ylow=-20.)   # his belt stands out far at the sides: its studs came through where the cape swung forward past it in the blow
+FALL['CD_052y'].update(glue=.06)   # the bow lies over the slit: with the nearest cloth's shares its loops were pulled apart to both halves
+for _k in '003 120 124 143 144'.split():FALL['CD_'+_k].update(blur=.04)   # folds and lining over the raised arm on the same shares: they cut through each other in the blow (critics, 2026-12-30)
+for _k in '112 126'.split():FALL['CD_'+_k].update(ylow=-15.)   # plates and belt stand out under the hem: it swung into them
+FALL['CD_115'].update(blur=.04)
+FALL['CD_109'].update(stay=[('109_PartsA__Mat_Dress',{0,1,2}),('109_Dress__Mat_Dress',{0,1,2})])   # the grey flaps under his shoulder plates go with the plates: on the cape's shares they splayed into needles
+# compared side by side in the game's idle, run and attack (2026-12-30): these fall smoother with the game's own shares and joints, only shortened: cloaks over the arms, whose folds tore or crumpled when hung anew, and capes that hung awry
+for _k in '144 120 126 020y 003 036y 133 022x 024 027y 033y 038 047y'.split():FALL.pop('CD_'+_k,None)

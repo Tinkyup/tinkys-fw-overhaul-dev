@@ -2,22 +2,20 @@
 from atelier import *
 def build(g):
     a=A(g);D=g.shape;wh=g.fabric(1434,594,1740,778,size=110).dyed((214,196,186));gold=g.fabric(26,500,54,1900,size=26).dyed((224,178,120));P=g.e.sh[D]['P0'];pc=a.pc()
-    a.shorts(wh,hem=.76,top=1.0,decos=[a.ring(.772,6,gold),a.seam(90),a.seam(270)])
+    a.shorts(wh,hem=.75,top=1.0,decos=[a.ring(.772,6,gold),a.seam(90),a.seam(270)])
     b=next(k for k in g.e.sh if 'Mat_Body' in k and 'hadow' not in k);Q=g.e.sh[b]['P0'];g.e.cover(b,np.flatnonzero((Q[:,1]>.6)&(Q[:,1]<.87)&(np.abs(Q[:,0])<.25)&(g.e.on(b,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)))
     a.drop([0,1],sh=next(k for k in g.e.sh if 'Gradation' in k and 'hadow' not in k));
     g.e.cover(D,np.flatnonzero((pc==1)&(P[:,1]<.99)&(P[:,2]>.02)));a.drop([i for i in (43,) if (pc==i).any()])   # the short red flap under the cape came through the skirt in rags
-    a.mine(wh,([0],dict(y0=1.06,band=.075,mid=.16)),over=[1],H=.67,front=.04,back=.17,flare=.16)   # her own skirt with its cord, bow, cut-outs and deep gold fringe, one piece with the waist as she wears it on foot
-    def sides():   # through the cut-outs one sees her hip, not the shorts
-        for p in g.parts:
-            if p.name=='trousers':
-                for L in {id(l):l for l in p.L}.values():X=L['P'];d=np.abs(np.degrees(np.arctan2(X[:,0],X[:,2])));L['F']=L['F'][((X[L['F'],1]<.885)|(d[L['F']]<48)|(d[L['F']]>135)).any(1)]
-    def hip():
-        for p in g.parts:
-            if p.name =='thigh':
-                for L in {id(l):l for l in p.L}.values():X=L['P'];d=np.abs(np.degrees(np.arctan2(X[:,0],X[:,2])));k=np.clip((d-40)/15,0,1)*np.clip((165-d)/20,0,1)*np.clip((X[:,1]-.80)/.04,0,1)*np.clip((1.02-X[:,1])/.04,0,1);t=1+.020*k/np.maximum(np.hypot(X[:,0],X[:,2]),.05);X[:,0]*=t;X[:,2]*=t   # close behind the cut-outs
-    g.last=[hip]
-    g.late=[*getattr(g,'late',[]),sides]
+    v=np.flatnonzero((pc==0)&(P[:,1]<1.10));g.e.cover(D,v)   # the skirt anew: her own one, taken up, stood round the hips in lumps (critics, 2026-12-30). Its cut-out with the bow and the deep gold fringe are on it as on foot
+    skin=wh.dyed((236,184,158));H,f_,b_,w_=a.short(.68,.05,.14,.16);lo=H;ink=(150,128,120)
+    def tunic(c):
+        for x_ in (6,24,42,118,136,154,170):c.groove(c.line([(x_,1.03),(x_+1.,lo+.06)],1.8),.7,ink)
+        z=[(78,1.0),(90,1.004),(102,1.0),(107,.955),(101,.910),(90,.890),(79,.910),(73,.955)];c.put(c.poly(z),skin,up=-.5);c.ink(c.line(z,1.6,True),1.1,(140,104,92))
+        c.put(c.poly([(-120,lo+.048),(330,lo+.048),(330,lo-.03),(-120,lo-.03)]),gold,up=.7)
+        for x_ in np.arange(-6,190,2.6):c.groove(c.line([(x_,lo+.040),(x_+.4,lo)],.9),.8,(128,88,44))
+        c.ink(c.line([(-9,lo+.048),(190,lo+.048)],1.6),1.,(128,88,44));c.ink(c.line([(-9,lo+.040),(190,lo+.040)],1.2),.8,(128,88,44))
+    a.skirt(wh,H,f_,b_,on=[],top=1.115,flare=w_,lift=.002,ppm=620,decos=[tunic])
+    g.last=[]
     N=g.e.named('PartsA')[0];q=g.e.sh[N];P=q['P0'];v=np.flatnonzero((a.pc(N)==0)&(P[:,1]>.95)&(P[:,1]<1.20)&(P[:,2]>.04)&(P[:,0]<.14));q['P'][v,2]+=.016;q['done'][v]=True   # its gold edge came through the red flap
     g.e.cover(N,np.flatnonzero((a.pc(N)==0)&(P[:,0]<.035)&(P[:,2]>.05)&(P[:,1]<1.075)))
-    a.forward(y0=1.0,k=.64,tilt=.52)
-    g.last=[*g.last,lambda:a.asis([8,9,18,19])]   # the gold knee armour keeps the game's own shape and joints: its two halves touch between the knees on foot and had been sewn together
+    g.last=[*g.last,lambda:a.asis([8,9,18,19]),lambda:a.asis([29,30],out=.016)]   # the gold knee armour keeps the game's own shape and joints: its two halves touch between the knees on foot and had been sewn together

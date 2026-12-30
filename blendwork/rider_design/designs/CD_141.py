@@ -13,5 +13,8 @@ def build(g):
     a.mine(bl,([0],dict(y0=1.06,low=.64,fold=True,relief=1.)),H=.66,front=.11,back=.27)
     P=g.e.sh[D]['P0'];pc=a.pc();fr=[i for i in range(20,pc.max()+1) if (pc==i).any() and P[pc==i,1].min()>.97 and P[pc==i,1].max()<1.06 and P[pc==i,2].mean()>.08]
     g.last=[*getattr(g,'last',[]),lambda:a.asis([1,*fr],out=.004)]   # the stole and its tassels as the game made them: they end at the belt
+    lowp=[i for i in range(pc.max()+1) if (pc==i).any() and P[pc==i,1].max()<1.06 and P[pc==i,1].min()>.84 and np.ptp(P[pc==i],0).max()<.14 and P[pc==i,2].mean()>.08 and .03<abs(P[pc==i,0].mean())<.22]
+    print('ENDS',lowp,fr)
+    g.last.append(lambda:(g.e.cover(D,np.flatnonzero((a.pc()==1)&(P[:,1]<1.035)&(P[:,2]>0))),g.e.cover(D,np.flatnonzero(np.isin(a.pc(),lowp)))))   # the ends of the stole are tucked into the belt behind their discs: hanging they went into the raised thigh
     a.forward(y0=.99,k=.36)   # the front whole over the lap
     #g.ironed={}   # one line from the belt over the lap

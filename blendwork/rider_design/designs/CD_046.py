@@ -15,5 +15,5 @@ def build(g):
             y=np.interp(t,(40,66,100,140,190),(.120,.085,.045,.030,.030))+lo-.018;k=np.minimum(c.poly([(t-4,y+.022),(t+4,y+.022),(t,y-.004)]),m);c.put(k,og,up=.5);c.ink(k,.9,dark(og))
         c.ink(m,1.5,ink)
         for t in (104,126,150,170):c.groove(c.line([(t-4,1.0),(t,lo)],1.5),.6,ink)
-    a.skirt(f,H,f_,b_,on=[],top=1.09,flare=w_,lift=.004,ppm=560,decos=[draw])
+    a.skirt(f,H,f_,b_,on=[],top=1.09,flare=w_,lift=.011,ppm=560,decos=[draw])
     g.last=[*getattr(g,'last',[]),lambda:a.lap([24],y0=.98,out=.012,narrow=0),lambda:a.lap([27],y0=.98,out=.016,narrow=0),lambda:a.lap([13],y0=.98,out=.020,narrow=0),lambda:a.asis([37,38,39,40,41,42],out=.004)]

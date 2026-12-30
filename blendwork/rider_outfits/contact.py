@@ -87,7 +87,8 @@ CACHE=os.environ.get('POSE_CACHE','/tmp/w/pose/')
 def simulate(b,m,arm,settle=150):
     """the same as tview.mounted for all clips, kept on disk: the cloth's joints do not depend on the mesh, so one run serves every version of an outfit.
     -> [(clip, frame, matrices of the skin's slots, hip, mount file)]"""
-    f=f'{CACHE}{m}.{arm}.pkl'
+    import hashlib   # the joints' places and cloth values belong to the key: capes hung anew were measured with the old joints (2026-12-30)
+    f=f'{CACHE}{m}.{arm}.'+hashlib.md5(np.asarray(b.loc).astype('f4').tobytes()+np.asarray(b.sl).tobytes()+np.asarray(b.inv).astype('f4').tobytes()+repr([(n,sorted((k,str(v)) for k,v in u.items())) for n,u in sorted(b.U.items())]).encode()).hexdigest()[:10]+'.pkl'
     if os.path.exists(f):return pickle.load(open(f,'rb'))
     base=arm.split('+')[0];sex,a,w,horse,u=P[m,base] if (m,base) in P else (lambda k:(k[0],tview.OTHER[base][0][k[0]!='男'],tview.OTHER[base][2],tview.OTHER[base][1],[]))(next(v for (q,_),v in P.items() if q==m));o=[]
     arm,_,w2=arm.partition('+');w=w2 or w;tu=tune(arm)(m);h=body(horse or arm);ar=body(arm);A_=aset(a+'_'+w,'IdleLoop') if 0 else None
