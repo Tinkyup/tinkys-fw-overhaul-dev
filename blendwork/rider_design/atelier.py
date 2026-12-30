@@ -966,6 +966,12 @@ class A:
         for i,(c,x) in enumerate(J):
             p,n=J[i-1][1],J[(i+1)%8][1];u=(a-x+180)%360-180;W['Jnt_C_Skirt%s0'%c]=(1-h)*(1-t)*np.clip(np.where(u<0,1+u/((x-p)%360),1-u/((n-x)%360)),0,1)
         return W
+    def rides(s,ids,y0=1.02,sh=None,arm=.05):
+        """the outfit's own short skirt keeps its cut and moves like the game's own riding skirt (ridew) below y0: on its walking joints it stood out over the lap like a board (Io)"""
+        sh=sh or s.D;q=s.e.sh[sh];P=q['P'];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]<y0)&(s.e.on(sh,'Arm|Hand|Finger|Wrist')<arm)&(s.e.on(sh,'Skirt|Apron')>.02));nm=[str(b) for b in q['bone']];t=np.clip((y0-P[v,1])/.05,0,1);W={b:x*t for b,x in s.ridew(P[v]).items()}
+        for c in range(q['W'].shape[1]):
+            for b in np.unique(q['I'][v,c]):W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(q['I'][v,c]==b,q['W'][v,c],0)*(1-t)
+        s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g._bg=None;return v
     def gown(s,f,H=.80,top=1.0,front=0.,back=0.,folds=(),amp=.010,out=1.,flare=0.,lip=.0,decos=(),name='skirt',span=(0.,180.),lift=0.,swing=1.,leg=.75,early=None,droop=.35,ramp=.12,**k):
         """a riding skirt built and hung like the game's own: it leaves the belt close to the hip, widens in real folds and ends in a free hem above the thigh; it is not wrapped round the leg. folds: the directions of the fold ridges (0 front, 180 behind), amp: how far they stand out at the hem; H, front, back: the hem at the side, and how much higher before and behind; hem=: a function of the direction instead; lip: how far the last 4 cm swing out; early: a narrow panel over the others bends upwards this much higher up, or their edges come through it in the raised lap"""
         from scipy.interpolate import RegularGridInterpolator as RG

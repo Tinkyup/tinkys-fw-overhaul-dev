@@ -26,7 +26,7 @@ def normals(P,F,N0):
     n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=np.zeros_like(P)
     for k in range(3):np.add.at(o,F[:,k],n)
     s0=np.sign((o*N0).sum(1));i=np.unique(np.c_[P.round(4),s0],axis=0,return_inverse=True)[1].ravel();s=np.zeros((i.max()+1,3));np.add.at(s,i,o);s=s[i];l=np.linalg.norm(s,axis=1,keepdims=True);return np.where(l>1e-12,s/np.maximum(l,1e-12),N0)
-def iron(LS,top,soft=.10,hide=1.):
+def iron(LS,top,soft=.10,hide=1.,cloth=False):
     """The pleats sculpted into the long cape do not survive being drawn in: they crumpled, and lining and cloth went through each other (seen in the attack, 2026-12-30). So the cloth is unrolled first: s = how
     far across the cloth a point is, measured along the cloth through every pleat (one solve over the whole sheet); as a smooth function of s and the height it lies smooth. Lining, trimmings and
     the lower levels of detail are remembered by the place of the cloth they lie on. Leaves in every L: main, P1, s, and at (where, shares, distance)."""
@@ -93,14 +93,14 @@ def iron(LS,top,soft=.10,hide=1.):
     # the lining new: the same faces as the cloth, turned round, on the very same points (so nothing of it can come through), with the picture the lining had there
     B=lambda x,y:np.stack([np.ones_like(x),x,y,x*x,x*y,y*y],1);made=0
     for L in LS:
-        P_=np.asarray(L['P'],float);F_=np.asarray(L['F']);un=L['lin'];ne=np.abs(L['h'])<.03;ne&=np.linalg.norm(L['D'],axis=1)<.03;fn=unit(np.cross(P_[F_[:,1]]-P_[F_[:,0]],P_[F_[:,2]]-P_[F_[:,0]]));n0=unit((n[fc_] if (fc_:=L.pop('fc')) is not None else 0));fl=(fn*n0[F_].mean(1)).sum(1)
+        P_=np.asarray(L['P'],float);F_=np.asarray(L['F']);un=L['lin'];nr_=.07 if cloth else .03;ne=np.abs(L['h'])<nr_;ne&=np.linalg.norm(L['D'],axis=1)<nr_;fn=unit(np.cross(P_[F_[:,1]]-P_[F_[:,0]],P_[F_[:,2]]-P_[F_[:,0]]));n0=unit((n[fc_] if (fc_:=L.pop('fc')) is not None else 0));fl=(fn*n0[F_].mean(1)).sum(1)
         dn=(P_[F_,1]<top+.02).all(1);li=(un[F_]&ne[F_]).all(1)&(fl<-.2)&dn;ou=(~un[F_]&ne[F_]).all(1)&(fl>.2)&dn
         if L['lv']==0 and len(P_)>800:print('   ',len(F_),int(li.sum()),int(ou.sum()))
         if li.sum()<12 or ou.sum()<12 or not .2<(li.sum()/ou.sum())<4:continue
         sv=(s_[L['j']]*L['w']).sum(1);v=np.unique(F_[li]);sc=[sv[v].mean(),P_[v,1].mean()];uv=np.asarray(L['uv'],float);A=B(sv[v]-sc[0],P_[v,1]-sc[1]);wt=np.ones(len(v))
         for _ in range(8):
             co=np.linalg.lstsq(A*wt[:,None],uv[v]*wt[:,None],rcond=None)[0];r=np.linalg.norm(A@co-uv[v],axis=1);wt=1/np.sqrt(1+(r/max(np.median(r)*2,1e-9))**2)
-        o=np.unique(F_[ou]);new=np.full(len(P_),-1);new[o]=len(P_)+np.arange(len(o));uo=B(sv[o]-sc[0],P_[o,1]-sc[1])@co;uo=np.clip(uo,np.percentile(uv[v],1,axis=0),np.percentile(uv[v],99,axis=0));made+=ou.sum()
+        o=np.unique(F_[ou]);new=np.full(len(P_),-1);new[o]=len(P_)+np.arange(len(o));uo=B(sv[o]-sc[0],P_[o,1]-sc[1])@co;uo=np.clip(uo,np.percentile(uv[v],1,axis=0),np.percentile(uv[v],99,axis=0));uo=uv[o] if cloth else uo;made+=ou.sum()
         for key in('P','P0','j','w','h','D','lin','near'):L[key]=np.concatenate([L[key],L[key][o]])
         L['lin'][len(P_):]=True
         L['h'][len(P_):]=L['h'][o];L['N']=np.concatenate([L['N'],-np.asarray(L['N'])[o]]);L['uv']=np.concatenate([uv,uo]);L['W']={k:np.concatenate([np.broadcast_to(np.asarray(x,float),(len(P_),)),np.broadcast_to(np.asarray(x,float),(len(P_),))[o]]) for k,x in L['W'].items()}
@@ -137,7 +137,7 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None,rest=.022):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None,rest=.022,same=False):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     rest: so far off the rider's body the joints lie on the back (their collision radius). None: no collision, held off the back by a limit of 2 degrees. That limit counts from the upper back: when the rider
     leans forward the cape could not fall and stood out like a board (seen in the attack, 2026-12-30), so only capes that hang from the lower back (022x) or over the shoulder (027y) have it
@@ -159,7 +159,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             finer(L,most*(1,1.6,2.4,3.4,5)[min(l,4)],lambda P:P[:,1]<top+.02);L['lv']=l
     DUMP=1 if os.environ.get('FALLDUMP') else None
     for L in LS:L['P0']=L['P'].copy()
-    Z=iron(LS,top,hide=hide)
+    Z=iron(LS,top,hide=hide,cloth=same)   # same: the inside in the picture of the cloth (Dietrich's own white one showed in patches)
     def shares(P,W,far=None):
         S=np.zeros((len(P),len(C)))
         for k,w in W.items():

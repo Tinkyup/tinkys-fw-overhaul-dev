@@ -5,4 +5,5 @@ def build(g):
     P[v,1]+=.42*(1.0-P[v,1])*np.clip((-.03-P[v,2])/.08,0,1);q['done'][v]=True
     x=np.abs(P[:,0]);v=np.flatnonzero((a.pc()==0)&(P[:,2]>.112)&(x<.09)&(P[:,1]<.96));P[v,1]+=.55*(.96-P[v,1])*np.clip((.09-x[v])/.02,0,1);q['done'][v]=True   # the middle in front ends before the horn of the saddle
     a.closed(8,lo=.86,hi=1.0,f=a.clothof(8,.55,.76).dyed((58,47,80)))   # the trousers end where the tunic hid them: closed to the waist
-    a.drop([62,63,*range(32,48)])   # the two tasselled bands before stood out over the lap, on the skirt's joints and on the thighs alike
+    a.drop([62,63,*range(34,62)])   # the two tasselled bands before stood out over the lap, on the skirt's joints and on the thighs alike
+    g.last=[*getattr(g,'last',[]),lambda:a.rides([0,5])]

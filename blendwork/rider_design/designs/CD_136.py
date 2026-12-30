@@ -29,13 +29,13 @@ def build(g):
         for yv in(.660,.607,.560):b=c.line([(-120,yv),(300,yv)],5);c.put(b,indigo,up=1.2,ao=.5);c.ink(b,1.,tink)
     p=g.trousers('CD_143',1,1.07,.40,draw,fabric=teal,folds=.8,ease=lambda y,a,o:np.clip(o,.004,.03)*np.where(y<.62,.5,1.));p.c0=(128,28,0,255);g.tuck(p,1.0,.004)
     # his brown pleats and the dark blue cloth in their opening before, made anew: laid on the thighs in three layers of their own they came out as rags (critics, 2026-12-30). His lower fur lies on them
-    a_.drop([3,7]);g.keepguide=True
+    a_.drop([0,3,7]);g.keepguide=True   # the lower fur too: there is no room for it before the saddle, pressed together it was a crumpled roll (2026-12-30)
     def pleated(c):
         o=c.poly([(-26,1.1),(-30,.55),(30,.55),(26,1.1)]);c.put(o,indigo,up=-.6,ao=.7,aomm=6)
         for s in(-1,1):b=c.line([(s*27,1.1),(s*31,.55)],7);c.put(b,tan,up=.8,ao=.5);c.ink(b,1.1,bink)
         for t in range(46,320,16):
             if t<316:c.groove(c.line([(t,1.0),(t+1.,.55)],1.8),1.2,bink)
-    a_.mine(brown,([0],dict(y0=1.0,low=.70,out=.012,relief=.6,lining=False)),H=.66,front=.06,back=.22,flare=.12,top=1.02,decos=[pleated],ppm=520)
+    a_.mine(brown,H=.66,front=.06,back=.22,flare=.12,top=1.02,decos=[pleated],ppm=520)
     # knee guards: the plates and spikes of his shoulder
     P_=[(0,.440),(.030,.470),(.052,.520),(.060,.560),(.056,.600),(.030,.622),(0,.632)];kn=Polygon(P_+[(-x,y) for x,y in P_[-2:0:-1]])
     def dknee(c):

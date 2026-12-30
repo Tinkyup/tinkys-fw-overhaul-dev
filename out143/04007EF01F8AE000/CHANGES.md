@@ -17114,3 +17114,4 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - `rideredit._have`: a joint missing from the palette hands over to its twist joint (Sofia's knee was torn).
 - Designs: 091 one new skirt, 047/047y no sword on the thigh, 054 dagger lower, 088 no tasselled bands before, 101 sash tail, 125 no bow on the hip, 141.
 - Backup: the designs before are in git (bc77c334); live files untouched.
+- Same day, further: 088/042 (tunic front and beads move with the hip and thighs, `atelier.rides`), 136 without the lower fur, 108 pelt cut instead of pressed together, 041 petals, 042/042y/019y capes with the cloth's own picture inside (`falls.py` `same`), all 123 built again.

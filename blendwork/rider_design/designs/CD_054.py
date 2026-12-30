@@ -19,4 +19,4 @@ def build(g):
         m=c.line([(-9,lo+.004),(190,lo+.004)],4);c.put(m,ye,up=.6);c.ink(m,.9,dark(ye))
     a.skirt(sky,H,f_,b_,on=[],top=1.045,flare=w_,lift=.004,ppm=560,decos=[draw])
 
-    a.rigid([18,50,51],size=.74,move=(.010,-.112,.004),bone={'Jnt_L_Leg1Twist':1.})   # the dagger at the thigh: its hilt came through the skirt
+    a.rigid([18,50,51],size=.74,move=(-.006,-.112,.004),bone={'Jnt_L_Leg1Twist':1.})   # the dagger at the thigh: its hilt came through the skirt
