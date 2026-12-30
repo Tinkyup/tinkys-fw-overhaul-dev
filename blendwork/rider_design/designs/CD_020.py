@@ -11,4 +11,5 @@ def build(g):
     q=g.e.sh[D];v=np.flatnonzero(np.isin(a.pc(D),[7,25,73]));q['P'][v,1]+=.05;q['done'][v]=True   # the dagger over the cantle
     a.rigid([7,25,28,53,54,73,*range(173,180)],move=(0,.05,0))   # dagger, scabbard, rings and stones hang from the belt as one thing
     a.drop([17,*range(19,65)],B);J=g.e.named('Jewel')[0];a.rigid([*range(23,33),42,43],J,move=(0,.05,0));a.rigid([19]);a.rigid([10]);a.drop([5,15],B)
-    g.last=[*getattr(g,'last',[]),lambda:a.lap(list(range(65)),sh=B,y0=1.02,k=.52,tilt=.40,out=.018,at=.10,narrow=0)]   # the dark apron with its studs, whole over the lap
+    a.drop([0,8,10,13,4,5,6,7,14,15,16,17,18,19],B)   # as in Part 3: the three tabs with their studs lie on the skirt, the long apron under them has no room before the saddle
+    g.stiff=getattr(g,'stiff',set())|{(B,1),(B,2),(B,3)};a.follow([1,2,3],(D,4),sh=B,size=('lie',.014,.62));a.follow([11],(B,1),sh=B,size=.9);a.follow([9],(B,2),sh=B,size=.9);a.follow([12],(B,3),sh=B,size=.9)

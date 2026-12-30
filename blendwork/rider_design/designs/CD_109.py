@@ -12,5 +12,5 @@ def build(g):
         for x,y in((56,60),(110,114)):b=c.line([(x,1.1),(y,.55)],13);c.put(b,nv,up=.9,ao=.5);c.ink(b,1.1,ink)
         b=np.minimum(c.line([(x,h_(x)+.012) for x in range(-9,190,3)],13),1-br_);c.put(b,nv,up=.9,ao=.5);c.ink(b,1.1,ink)
     g.keepguide=True   # laid on in layers his robe came out in shreds (critics' standard, 2026-12-30): made anew with its bindings, his own corded flaps on it
-    a.mine(sl,([18,20,22,19,21,23],dict(y0=.985,low='own',up=.05,out=.006,relief=.5,lining=False)),H=H,front=.11,back=.27,top=1.05,flare=.14,decos=[robe],ppm=520)
-    g.last=[*getattr(g,'last',[]),lambda:a.asis([16,17],out=.004)]
+    a.drop([18,20,22]);a.mine(sl,([19,21,23],dict(y0=.985,low='own',up=.05,out=.014,relief=.5,lining=False)),H=H,front=.11,back=.27,top=1.05,flare=.14,decos=[robe],ppm=520)
+    g.last=[*getattr(g,'last',[]),lambda:(a.asis([17],out=.004),a.drop([16,18,20,22,37,38,39]))]

@@ -16,7 +16,7 @@ def build(g):
     a.mine(cr,([0],dict(y0=1.06,low=.60,fold=True,relief=.3)),H=.63,front=.09,back=.25,flare=.20)
     def apron():   # the dark apron with its gold ornament, whole, about half as long, forward over the lap as one piece with the hip: laid on the tunic it crumpled into a shelf
         q=g.e.sh[D];v=np.flatnonzero(a.pc()==4);X=q['P0'][v].astype(float);d=(1.0-X[:,1]).clip(0);X[:,1]+=.48*d;X[:,0]*=1-.08*np.clip(d/.45,0,1);X[:,2]+=.30*.52*d+.050*np.clip(d/.06,0,1)-.012*np.clip((d-.12)/.16,0,1);q['P'][v]=X;t=np.clip(d/.05,0,1);g.e.weigh(D,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
-        w=np.flatnonzero(np.isin(a.pc(),[6,7])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.02));q['P'][w,2]+=.045*np.clip((1.02-q['P0'][w,1])/.04,0,1);q['done'][w]=True   # the golden points of the belt lie over it, as on foot
+        w=np.flatnonzero(np.isin(a.pc(),[6])&(q['P0'][:,2]>.05)&(q['P0'][:,1]<1.02));q['P'][w,2]+=.045*np.clip((1.02-q['P0'][w,1])/.04,0,1);q['done'][w]=True   # the golden points of the belt lie over it, as on foot
     g.last=[*getattr(g,'last',[]),apron]
     g.last=[*getattr(g,'last',[]),lambda:a.lap([0],sh=F,y0=1.03,k=0.21,tilt=.04,out=.008,narrow=.1,back=True)]   # the feathered tail whole behind
     g.last=[*getattr(g,'last',[]),lambda:a.lap([],y0=1.03,k=0.21,tilt=.04,out=.028,narrow=0,back=True,on=[([i],.7) for i in [138,139,140,141,142,143,144,146]])]   # its scales on it
@@ -28,3 +28,4 @@ def build(g):
             if len(w):c=Y[w].mean(0);Y[w,2]+=f(c[1],c[2])-c[2]-.006;c[1]<1.01 and g.e.cover(D,w)
     g.last=[*getattr(g,'last',[]),flat]
     g.ironed={}   # one line from the belt over the lap
+    g.last=[*g.last,lambda:g.e.cover(D,np.flatnonzero((a.pc()==7)&(g.e.sh[D]['P0'][:,1]<1.09)))]   # the lower points of the golden plate sank into the apron

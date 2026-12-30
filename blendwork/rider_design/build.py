@@ -524,6 +524,7 @@ def follow(g):
         if size!='ride' and not isinstance(size,tuple) and d[0]>.05:g.e.cover(sh,v);continue   # what it was sewn on is gone
         if isinstance(size,tuple):   # ('lie',out[,shorter]): a strap, tab, ribbon or panel lies on the cloth wherever that went, at the height it had over it on foot and at least out above it, and moves with it. Hung from the hip instead it sank into the raised lap (critics, 2026-12-30)
             P=P0[v].copy();k_=size[2] if len(size)>2 else 1.;top=P[:,1].max();P[:,1]=top-(top-P[:,1])*k_;d,j=T.query(P,min(60,len(w)));h=np.exp(-((d-d[:,:1])/.02)**2);h/=h.sum(1,keepdims=True);A,B=O0[j],O1[j];a_,b_=(A*h[:,:,None]).sum(1),(B*h[:,:,None]).sum(1)
+            if np.median(d[:,0])>.10:print('  follow: piece',i,'is',round(100*np.median(d[:,0])),'cm from what it should lie on: left out');g.e.cover(sh,v);continue
             def nor(X,c):
                 Y=(X-c[:,None])*np.exp(-(np.linalg.norm(X-c[:,None],axis=2,keepdims=True)/.03)**2);n=np.linalg.svd(Y,full_matrices=False)[2][:,2];o=np.c_[c[:,0],np.full(len(c),.03),c[:,2]];return n*np.sign((n*o).sum(1,keepdims=True)+1e-12)
             na,nb=nor(A,a_),nor(B,b_);D0=P-a_;h0=(D0*na).sum(1);flat=D0-h0[:,None]*na;lo=np.percentile(h0,10);hh=np.maximum(h0,lo)-lo+max(lo,size[1]);q['P'][v]=b_+flat+np.clip(hh,0,None)[:,None]*nb
