@@ -27,7 +27,9 @@ def pictures(m):
     return _pic[m]
 _ed={}
 def edit(m):
-    if m not in _ed:_ed[m]=Edit(m)
+    if m not in _ed:
+        from joints8 import lend
+        _ed[m]=lend(Edit(m))
     return _ed[m]
 class Fabric:
     """a cloth, leather or metal: colour, roughness/metal value and the fine grain of a place on a sheet. rect: x0,y0,x1,y1 in pixels of the 2048 sheet"""
@@ -134,7 +136,7 @@ def riding(m):
     import ridingcape,rideredit;return ridingcape.short(m,rideredit.matrices(m) if m in rideredit.MATRICES else None)
 class Garment:
     def __init__(s,m,shape='Dress'):
-        s.m=m;s.e=Edit(m,riding(m));s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
+        from joints8 import lend;s.m=m;s.e=lend(Edit(m,riding(m)));s.kind=KIND[m];s.sex=s.kind[0];s.shape=next((n for n in s.e.named(shape) if n.endswith('Mat_Dress')),s.e.named(shape)[0]);s.pic=pictures(m);s.parts=[];s.sheet=[np.zeros((S,S,4),np.uint8) for _ in range(3)];s.sheet[1][:]=127;s.sheet[0][:,:,3]=255;s.sheet[2][:]=(0,179,255,255);s.sky=np.zeros(S//4,int);s.grid=None
         s.cut_hems();s.J=np.stack([s.e.X['Jnt_L_'+k] for k in('Foot','Leg2','Leg1')])
     def cut_hems(s):
         """the faces below the clean hem that ridingcape.py has drawn (cut) go, at every distance and in the shadow"""

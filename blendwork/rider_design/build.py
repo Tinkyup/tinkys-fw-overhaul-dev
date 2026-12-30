@@ -462,10 +462,12 @@ def flow(g,sigma=.055):
     print('  cape flows: %d points'%len(X))
 def capes(g):
     """capes that are cut and hemmed anew (capelist.py, RECUT)"""
-    from capelist import RECUT
+    from capelist import RECUT,FALL
     if g.m in RECUT and not os.environ.get('LONG'):
         from atelier import A
-        a=object.__new__(A);a.g,a.e,a.D,a.F,a.n=g,g.e,g.shape,g.sex=='F',0;a.recape(**RECUT[g.m])
+        a=object.__new__(A);a.g,a.e,a.D,a.F,a.n=g,g.e,g.shape,g.sex=='F',0;r=dict(RECUT[g.m])
+        if g.m in FALL:r.update(H=max(r['H'],1.0 if g.sex=='M' else .92),side=.09,out=0.)   # it does not lie on the horse any more: it ends above the back of the saddle
+        a.recape(**r)
 def fulllegs(g):
     """no leg is thinner than the bare leg of the unit's body type (owner: "strictly the unit's body type size"): a few of the game's own outfits have slimmer legs, under a gown nobody saw it. Where the outermost
     thing on the leg lies inside that skin, skin and all that is worn on it go out together by what is missing"""
@@ -703,6 +705,9 @@ def make(m,out):
     [f() for f in getattr(g,'fronts',[])];follow(g);[f() for f in getattr(g,'last',[])]
     if not os.environ.get('NOUNDER') and not getattr(g,'nounder',False):
         from under import keep_under;keep_under(g,**getattr(g,'underopt',{}))
+    from capelist import FALL
+    if m in FALL:
+        from falls import fall;fall(g,**FALL[m])
     weld(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only

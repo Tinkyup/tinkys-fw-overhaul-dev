@@ -57,7 +57,7 @@ def shapes_with_sheet(g):
     return [n for n in g.e.sh if n.split('__')[-1] in OWN]
 def write(g,out,level=9):
     g._firm();tmp='/tmp/%s.design.%d.zst'%(g.m,os.getpid());g.e.save(tmp);raw_=B.zread(tmp);os.remove(tmp);L=Whole(raw_,next(iter(slots(raw_))).split('_Body')[0].split('_Dress')[0]);d=L.d;S_=slots(raw_);base=Q(raw_,Q(raw_,0xb0)+8);names=list(S_);sheet=shapes_with_sheet(g);stat={}
-    pal=L.palette;pix={};[pix.setdefault(b,i) for i,b in enumerate(pal)]
+    from joints8 import names as names8,settle;pal=names8(g.e);k0_=set(range(g.e.b.ns,len(pal)-len(g.e.lent)));spans=[];pix={};[pix.setdefault(b,i) for i,b in enumerate(pal) if i not in k0_]
     for s_ in 'LR':   # a skirt to the ground: the outfit's own mesh never used the thigh joint, its twist joint turns with it
         for x_ in ('Leg1','Leg2'):
             k_='Jnt_%s_%s'%(s_,x_);t_=next((z for z in pix if z.startswith(k_)),None)
@@ -94,12 +94,16 @@ def write(g,out,level=9):
                 for a in range(2):struct.pack_into('<6f',d,bb+24*a,*c,*e)
                 r=Q(d,o+64)+4*l;struct.pack_into('<f',d,r,max(struct.unpack_from('<f',d,r)[0],float(np.linalg.norm(e))))
             pad(L.indices);put(d,mh+32,len(L.indices));put(d,mh+44,f.size);put(d,mh+48,tot);put(d,Q(d,mh)+4,f.size);put(d,Q(d,mh+24),f.size*2);L.indices.extend(f.astype('<u2').tobytes());L.vertices.extend(buf.tobytes());tot+=len(buf);stat[n].append((len(buf),len(f)))
+        spans.append((p0,tot,stride,fld('_i0'),{0x30b:4,0x309:2}.get(A['_i0'][0],1),0,0))
         if joints:
             a=Q(d,o+32);k=H16(d,o+88);had=set(struct.unpack_from('<%dH'%k,d,a));z=np.array(sorted(had|{L.names.index(pal[t]) for t in joints}),'<u2')
             if len(z)>k:at(d,o+32,L.add(z.tobytes()));short(d,o+88,len(z))
         put(d,v+72,p0);put(d,v+80,tot);put(d,Q(d,v+48),stride*tot)
+    settle(L,g.e,spans)
     pad(L.indices,4096)
     for j in range(len(names)):v=Q(d,sh(d,j)+16);put(d,v+72,U32(d,v+72)+len(L.indices))
+    if getattr(g,'bones',None):
+        from falls import joints;joints(g,L)
     r=L.finish(fabric(g,raw_));os.makedirs(os.path.dirname(out),exist_ok=True);open(out,'wb').write(zstandard.ZstdCompressor(level=level).compress(r));return stat
 I32=U32
 class Whole(Layout):

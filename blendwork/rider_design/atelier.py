@@ -934,6 +934,11 @@ class A:
         """a new short skirt over trousers or shorts: H its length at the side; before the saddle horn it is shorter by front, behind, on the saddle, by back"""
         H,front,back,flare=s.short(H,front,back,k.pop('flare',.12));k['flare']=flare;k.setdefault('swing',.35)
         t=top-(0 if s.g.sex=='M' else .03);hem=lambda a:H+front*np.exp(-(a/wf)**2)+back*np.exp(-((180-a)/wb)**2)
+        if not os.environ.get('TUBE') and k.get('shape') is None and not k.get('tube') and max(np.max(H(np.arange(0,181,5.))) if callable(H) else H,0)<.93:   # cut and hung like the game's own riding skirts (gown), never again a tube round the thighs
+            if over:s.over(over,oversh);s.g.worn=getattr(s.g,'worn',[])+[(oversh or s.D,i) for i in over]
+            n=int(k.pop('pleats',0) or 0);d=k.pop('depth',.005);fo=k.pop('folds',np.arange(0,180.1,360./n) if n else (0,19,37,56,76,97,118,139,160,180));z={x:k[x] for x in('ppm','span','on') if x in k}
+            return s.gown(f,top=top,hem=H if callable(H) else hem,folds=fo,amp=k.pop('amp',min(d,.006) if n else .006),lift=max(k.get('lift',.004)-.004,0),decos=decos,name=name,**z)
+        k.pop('tube',None);k.pop('folds',None);k.pop('amp',None)
         def draw(c):
             for q in decos:q(c)
         if over:s.over(over,oversh);s.g.worn=getattr(s.g,'worn',[])+[(oversh or s.D,i) for i in over]
@@ -1022,7 +1027,7 @@ class A:
         if where is not None:v=v[np.asarray(where)[v]]   # only these points of a piece that also holds the bodice
         if cut:s.e.cover(sh,v[P[v,1]<low]);v=v[P[v,1]>=low]   # strings and trains: what hangs below low is left off
         # just above the waist the game's own skirt joints hold the cloth: in the saddle they drew the waist down over the thighs. It goes with the hip there
-        t=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]>=y0-mid)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.36));nm=np.array([str(b) for b in q['bone']]);cl=np.array(['Cloth' in b for b in nm])
+        t=np.flatnonzero(np.isin(s.pc(sh),ids)&(P[:,1]>=y0-mid)&(P[:,1]<y0+.14)&(arm<.25)&(q['drop']!=9)&(np.abs(P[:,0])<.36));nm=np.array([str(b) for b in q['bone']]);cl=np.array(['Cloth' in b for b in nm])
         if len(t):W={b:np.where(q['I'][t]==j,q['W'][t],0).sum(1) for j,b in enumerate(nm) if not cl[j] and (q['I'][t]==j).any()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+(q['W'][t]*cl[q['I'][t]]).sum(1);s.e.weigh(sh,t,{b:x for b,x in W.items() if np.max(x)>1e-4})
         h=H if callable(H) else (lambda a:np.full(np.shape(a),float(H)));L=guide.L[0];X=np.asarray(L['P'],float);a=np.degrees(np.arctan2(X[:,0],X[:,2]));b=h(np.abs(a));guide.angle=a;guide.share=(X[:,1]-b)/(y0-b)
         if isinstance(low,tuple) and low[0]=='half':   # before, the whole length with its border comes up onto the lap; behind, where no border is needed, the cloth is cut whole at low[1] and falls from the belt onto the saddle as on foot
