@@ -11,3 +11,11 @@ def build(g):
     def off():   # the pelt behind lies on the saddle's back instead of in it
         q=g.e.sh[D];X=q['P'];k=np.isin(a.pc(),[1]);t=np.clip((1.07-X[:,1])/.07,0,1)*k*np.clip(-X[:,2]/.10,0,1);t=t*t*(3-2*t);r=np.hypot(X[:,0],X[:,2])+1e-6;X[:,0]+=X[:,0]/r*.020*t;X[:,2]+=X[:,2]/r*.020*t;u=np.clip(-X[:,2]/.12,0,1)*k;X[:,1]=np.where(X[:,1]<1.12,1.12-(1.12-X[:,1])*(1-.62*u),X[:,1]);q['done'][t>0]=True;print('  pelt off the saddle',int((t>0).sum()))
     g.last.append(off)
+    def close():   # behind, the fur of the pelt lies closer to the hips: the high back of the Ornius saddle came through it
+        q=g.e.sh[D];X=q['P'];k=np.flatnonzero((a.pc()==1)&(X[:,2]<0)&(X[:,1]>.94)&(X[:,1]<1.14));x,y,z=X[k].T;u=np.clip((.20-np.abs(x))/.06,0,1)*np.clip((y-.94)/.04,0,1)
+        in_=np.array([np.percentile(-z[(np.abs(y-t)<.03)&(np.abs(x)<.12)],12) if ((np.abs(y-t)<.03)&(np.abs(x)<.12)).sum()>5 else np.nan for t in np.linspace(.86,1.14,15)]);t_=np.linspace(.86,1.14,15);b=np.interp(y,t_[~np.isnan(in_)],in_[~np.isnan(in_)])
+        d=np.clip(-z-b,0,None);print('  pelt closer',in_.round(3),d.max().round(3));X[k,2]=z+d*.6*u+.010*u;q['done'][k]=True
+    g.last.append(close)
+    def under():   # the skirt keeps under the pelt's leather behind
+        q=g.e.sh[D];X=q['P'];k=np.flatnonzero(np.isin(a.pc(),[0,6,9])&(X[:,2]<0)&(X[:,1]>.80)&(X[:,1]<1.05)&(np.abs(X[:,0])<.2));r=np.hypot(X[k,0],X[k,2])+1e-6;t=np.where(a.pc()[k]==9,.022,.012)*np.clip((X[k,1]-.80)/.05,0,1)*np.clip((1.05-X[k,1])/.03,0,1);X[k,0]-=X[k,0]/r*t;X[k,2]-=X[k,2]/r*t;q['done'][k]=True
+    g.last.append(under)

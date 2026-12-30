@@ -15,3 +15,4 @@ def _shields(g,n,wide,up,down):
 def build(g):
     shields(g);a=A(g)
     g.last=[*getattr(g,'last',[]),lambda:a.lap([21],y0=.98,out=.010,narrow=0)]   # the dark tabs hang short before the belly: they stood out over the saddle like boards
+    g.last.append(lambda:a.asis([9,10,17,18,19,20]))   # the two halves of the leg armour touch between the ankles on foot and had been sewn together: in the saddle a long strip stretched from leg to leg (2026-12-30)

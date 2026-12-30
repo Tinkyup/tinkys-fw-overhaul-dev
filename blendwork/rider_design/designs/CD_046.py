@@ -17,3 +17,4 @@ def build(g):
         for t in (104,126,150,170):c.groove(c.line([(t-4,1.0),(t,lo)],1.5),.6,ink)
     a.skirt(f,H,f_,b_,on=[],top=1.09,flare=w_,lift=.011,ppm=560,decos=[draw])
     g.last=[*getattr(g,'last',[]),lambda:a.lap([24],y0=.98,out=.012,narrow=0),lambda:a.lap([27],y0=.98,out=.016,narrow=0),lambda:a.lap([13],y0=.98,out=.020,narrow=0),lambda:a.asis([37,38,39,40,41,42],out=.004)]
+    g.last.append(lambda:a.asis([6,7,17,18,22,23,47,48,52,53]))   # the same as Centurio: the greaves had been sewn together between the knees (2026-12-30)
