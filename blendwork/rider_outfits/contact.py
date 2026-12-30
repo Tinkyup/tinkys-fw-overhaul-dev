@@ -24,7 +24,9 @@ for m_ in sorted({q for q,_ in P}):   # a class that the plan leaves out for an 
             if o_:P[m_,a_]=(own[0],own[1],o_[2],o_[3],own[4])
 ARMS=HORSE+list(tview.OTHER)
 CLIPS=[(('IdleLoop',),(.05,.35,.65,.95)),(('RunLoop',),(.05,.2,.35,.5,.65,.8,.95)),(('AttackC','AttackSC','AttackMC'),(.1,.2,.3,.4,.5,.6,.7,.8,.9))]   # bows and tomes have no AttackC
+LANCE=[a+'+W2' for a in('CD_290','CD_283')]   # the same classes with the lance, whose rest and thrust sit differently (owner's screenshots, 2026-12-30: Great Knight with lance and shield)
 def tune(a):
+    a=a.split('+')[0]
     if a in MCOL:return lambda m:(lambda c:tuner(*MT.CLASSES[c]) if c else None)(MT.BODIES.get(CP.get(m,m)))
     peg=a in MT.PEGASUS;S=MT.PEGASI if peg else MT.FLYERS;v=MT.WINGS if peg else MT.BROAD if a==MT.ELEPHANT else MT.AIR
     return lambda m:tuner(*v) if CP.get(m,m) in S else None
@@ -87,8 +89,8 @@ def simulate(b,m,arm,settle=150):
     -> [(clip, frame, matrices of the skin's slots, hip, mount file)]"""
     f=f'{CACHE}{m}.{arm}.pkl'
     if os.path.exists(f):return pickle.load(open(f,'rb'))
-    sex,a,w,horse,u=P[m,arm] if (m,arm) in P else (lambda k:(k[0],tview.OTHER[arm][0][k[0]!='男'],tview.OTHER[arm][2],tview.OTHER[arm][1],[]))(next(v for (q,_),v in P.items() if q==m));o=[]
-    tu=tune(arm)(m);h=body(horse or arm);ar=body(arm);A_=aset(a+'_'+w,'IdleLoop') if 0 else None
+    base=arm.split('+')[0];sex,a,w,horse,u=P[m,base] if (m,base) in P else (lambda k:(k[0],tview.OTHER[base][0][k[0]!='男'],tview.OTHER[base][2],tview.OTHER[base][1],[]))(next(v for (q,_),v in P.items() if q==m));o=[]
+    arm,_,w2=arm.partition('+');w=w2 or w;tu=tune(arm)(m);h=body(horse or arm);ar=body(arm);A_=aset(a+'_'+w,'IdleLoop') if 0 else None
     for cs,fr in CLIPS:
         for cn in cs:
             try:s=aset(a+'_'+w,cn);rc,mc=clip(s,cn);break

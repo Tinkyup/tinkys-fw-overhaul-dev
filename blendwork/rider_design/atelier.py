@@ -929,16 +929,43 @@ class A:
         """a riding skirt as the game's own riders wear it (Catania CD_092: hem .79 at the side, .83 before; Lysander CD_045: .74): it ends on the thigh, before the lap reaches the saddle horn and behind on the seat. To the knee it puffed up over the
         hanging thighs of the armoured horse's riders and went into the saddle (owner, 2026-12-30: "skirt should sit naturally", "if they clip, edit the design"). g.length moves the hem at the side"""
         if callable(H) or getattr(s.g,'anylength',False):return H,front,back,flare
-        h,f,b=s.HEM[s.g.sex];h+=getattr(s.g,'length',0.);H=max(H,h);return H,max(f-H,0.),max(b-H,.03),min(flare,float(os.environ.get('FL','.08')))
+        h,f,b=s.HEM[s.g.sex];h+=getattr(s.g,'length',.045 if s.g.sex=='F' else .03);H=max(H,h);return H,max(f-H,0.),max(b-H,.03),getattr(s.g,'flare',.20)   # straight down from the hip like the game's own: closer below than at the hip it looked blown up (owner, 2026-12-30: "still bulging", Aswan, Tialla, Mu)
     def skirt(s,f,H,front=.05,back=.15,top=1.0,decos=(),name='skirt',wf=32.,wb=48.,over=(),oversh=None,gap=.004,**k):
         """a new short skirt over trousers or shorts: H its length at the side; before the saddle horn it is shorter by front, behind, on the saddle, by back"""
-        H,front,back,flare=s.short(H,front,back,k.pop('flare',.12));k['flare']=flare
+        H,front,back,flare=s.short(H,front,back,k.pop('flare',.12));k['flare']=flare;k.setdefault('swing',.35)
         t=top-(0 if s.g.sex=='M' else .03);hem=lambda a:H+front*np.exp(-(a/wf)**2)+back*np.exp(-((180-a)/wb)**2)
         def draw(c):
             for q in decos:q(c)
         if over:s.over(over,oversh);s.g.worn=getattr(s.g,'worn',[])+[(oversh or s.D,i) for i in over]
         s.g._bg=None;p=s.g.skirt(name,t,hem if not callable(H) else H,draw,f,**k);s.tone(p);s.g._bg=None
         return p   # what lies over it is raised to its surface, smoothly (build.sew): the cloth pressed in under it instead showed a stair-stepped ditch round every ornament (2026-12-28)
+    # the riding skirt of the game's own women riders (Catania, CD_092), measured: how far it stands from the axis by height and direction, and how much of it hangs on the hip; the rest hangs on the eight skirt joints, which the game's riding clips lift with the thighs
+    RY=(.78,.81,.84,.87,.90,.93,.96,.99,1.02,1.05);RA=(0,20,40,60,80,100,120,140,160,180)
+    RR=((.172,.176,.200,.225,.226,.228,.226,.203,.182,.176),(.158,.163,.186,.212,.216,.217,.214,.192,.172,.165),(.147,.150,.166,.194,.204,.206,.200,.178,.160,.153),(.139,.141,.158,.174,.187,.190,.186,.175,.161,.150),(.131,.131,.150,.164,.174,.183,.176,.170,.153,.146),(.124,.125,.140,.156,.170,.173,.172,.162,.146,.139),(.121,.122,.130,.146,.158,.162,.160,.152,.137,.134),(.116,.117,.127,.137,.150,.157,.150,.140,.126,.124),(.109,.114,.120,.129,.137,.138,.135,.128,.114,.113),(.104,.108,.113,.121,.128,.128,.124,.117,.107,.105))
+    def ridew(s,P,k=1.,leg=.50,droop=0.):
+        """the joints of the game's own riding skirt, by height and direction"""
+        d=0. if s.g.sex=='F' else .086;P=np.asarray(P,float);y=P[:,1]-d;a=np.degrees(np.arctan2(P[:,0],P[:,2]))%360;h=np.interp(y,[.80,.82,.86,.90,.95,.99],[.31,.34,.40,.58,.82,1.]);h=1-(1-h)*k*(1-droop*np.clip((.92-y)/.12,0,1)*np.clip(1.6-np.minimum(a,360-a)/25,0,1));t=leg*np.clip((.95-y)/.12,0,1)*np.clip((130-np.minimum(a,360-a))/50,0,1)*np.clip(.3+np.minimum(a,360-a)/45,0,1);J=[('A',31),('B',71),('C',109),('D',149),('E',211),('F',251),('G',289),('H',329)];W={'Jnt_C_Hip':h}   # towards the hem the thigh takes some of it along, as with Alexandra's panels (CD_099): or a knee drawn up high comes through
+        for sd,b in((1,'Jnt_L_Leg1Twist'),(-1,'Jnt_R_Leg1Twist')):W[b]=(1-h)*t*np.clip(.5+sd*np.sin(np.radians(a))*2.2,0,1)
+        for i,(c,x) in enumerate(J):
+            p,n=J[i-1][1],J[(i+1)%8][1];u=(a-x+180)%360-180;W['Jnt_C_Skirt%s0'%c]=(1-h)*(1-t)*np.clip(np.where(u<0,1+u/((x-p)%360),1-u/((n-x)%360)),0,1)
+        return W
+    def gown(s,f,H=.80,top=1.0,front=0.,back=0.,folds=(),amp=.010,out=1.,flare=0.,lip=.0,decos=(),name='skirt',span=(0.,180.),lift=0.,swing=1.,leg=.75,early=None,droop=.35,ramp=.12,**k):
+        """a riding skirt built and hung like the game's own: it leaves the belt close to the hip, widens in real folds and ends in a free hem above the thigh; it is not wrapped round the leg. folds: the directions of the fold ridges (0 front, 180 behind), amp: how far they stand out at the hem; H, front, back: the hem at the side, and how much higher before and behind; hem=: a function of the direction instead; lip: how far the last 4 cm swing out; early: a narrow panel over the others bends upwards this much higher up, or their edges come through it in the raised lap"""
+        from scipy.interpolate import RegularGridInterpolator as RG
+        d=0. if s.g.sex=='F' else .086;t=top-(0 if s.g.sex=='M' else .03);hem=k.pop('hem',None) or (lambda a:H+front*np.exp(-(np.asarray(a,float)/32.)**2)+back*np.exp(-((180-np.asarray(a,float))/48.)**2));G=RG((np.array(s.RY),np.array(s.RA,float)),np.array(s.RR),bounds_error=False,fill_value=None);m=np.sort(np.asarray(folds,float))
+        def wave(a):   # 1 on a ridge, -1 in the valley between two: round ridges, narrow valleys, as cloth hangs
+            if not len(m):return np.zeros_like(a)
+            z=np.r_[-m[::-1],m,360-m[::-1]] if m[0]>0 else np.r_[-m[:0:-1],m,360-m[::-1]];z=np.unique(np.round(z,3));i=np.clip(np.searchsorted(z,a,side='right')-1,0,len(z)-2);u=(a-z[i])/(z[i+1]-z[i]);return 1-2*np.abs(np.sin(np.pi*u))**1.6
+        s.g.foldwave=wave
+        def shape(y,a,r0,hh):
+            u=np.clip((t-y)/np.maximum(t-hh,.05),0,1);g=G(np.stack([np.clip(y-d,.74,1.05),a],-1))*(1 if s.g.sex=='F' else 1.10);b=np.clip((t-y)/ramp,0,1);b=b*b*(3-2*b);g=g*(1-.13*np.clip((.95-y+d)/.10,0,1)*np.clip((a-95)/45,0,1))
+            r=np.maximum(r0+.003,r0+.003+(g*out-r0-.003)*b);w=wave(a);A=amp*np.clip((u-.10)/.9,0,1)**1.15;r=r+A*w+flare*np.clip(t-.04-y,0,None)+lip*np.clip((hh+.045-y)/.045,0,1)**1.6+lift;return np.maximum(r,r0+.0035+lift)
+        s.g._bg=None;p=s.g.skirt(name,t,hem,lambda c:[q(c) for q in decos],f,shape=shape,weights=lambda P:s.ridew(P,swing,leg,droop),on=k.pop('on',[]),ppm=k.pop('ppm',560),span=span,**k);p.game=True;p.early=early if early is not None else .020 if span[1]-span[0]<40 else .008*sum(getattr(q,'game',False) for q in s.g.parts[:-1]);p.reweigh=lambda P:s.ridew(P-np.array([0,p.early,0])*s.g.ahead(P)[:,None],swing,leg,droop);s.tone(p);s.g._bg=None;return p
+    def foldshade(s,H,top=1.0,k=.55,col=(.60,.54,.46)):
+        """the shade in the valleys of the folds, painted as the game paints it: soft, deepest under the belt and running out towards the hem"""
+        def d(c):
+            x0,x1=c.P(np.array([[0.,H],[180.,H]]))[:,0];y0,y1=c.P(np.array([[0.,top],[0.,H]]))[:,1];a=np.clip((np.arange(c.w)-x0)/(x1-x0)*180,-3,183);w=np.clip(-s.g.foldwave(np.abs(a)),0,1)**1.5;v=np.clip((np.arange(c.h)-y0)/(y1-y0),0,1);m=(w[None]*(np.interp(v,[0,.12,.45,.92,1],[.9,1,.8,.35,.25]))[:,None]).astype(np.float32);c.shade(m*k,col)
+        return d
     def rigid(s,ids,sh=None,move=(0,0,0),turn=0.,lean=0.,pivot=None,bone=None,size=1.):
         """a sheath, dagger, bag or plate keeps its shape: all of ids moves as one thing with the hip (bone {joint: share}). turn: degrees its lower end swings backwards, lean: outwards, about pivot (default the middle of its upper end); nothing raises or bends it afterwards"""
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids));P=q['P0'][v].astype(float);top=P[P[:,1]>np.percentile(P[:,1],92)].mean(0) if pivot is None else np.array(pivot,float);d=(P-top)*size;t=np.radians(turn);c,n=np.cos(t),np.sin(t)

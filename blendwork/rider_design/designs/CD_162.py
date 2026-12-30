@@ -17,7 +17,15 @@ def build(g):
     p=a.pants('straight',wh,hem=.24,decos=[a.emblem(loz,90,.80,.155,r=.09),a.emblem(loz,90,.655,.115,r=.09),arches(6,.545,.575,10.,.262),a.ring(.262,16,sage,ink=ln),a.seam(270,ink=(150,150,165))])
     a.boots(wh,.32,strap=sage)
     q=g.e.sh[D];X=q['P'];v=np.flatnonzero(np.isin(a.pc(),[0,13,14]));t=1+np.where(a.pc()[v]==0,.013,.020)/np.maximum(np.hypot(X[v,0],X[v,2]),.04);X[v,0]*=t;X[v,2]*=t;q['done'][v]=True   # rope and hip plates lie on the skirt
-    a.mine(wh,([2],dict(y0=.98,sew=.04,low=.50,fold=True)),H=.66,front=.11,back=.27)
+    a.drop([2]);H,f_,b_,w_=a.short(.68,.09,.14,.05);lo=H   # the robe made anew: shortened, its own cloth was full of small cracks
+    def robe(c):
+        u=30.;x=np.linspace(0,1,17);r=np.sqrt(np.clip(1-(2*x-1)**2,0,1))
+        for i in range(-1,7):
+            b=u*i
+            for k_ in np.arange(b,b+u,5.):s_=(k_-b)/u;c.groove(c.line([(k_,lo+.050+.034*np.sqrt(max(0,1-(2*s_-1)**2))-.004),(k_,lo+.006)],1.1),.55,ln)
+            c.groove(c.line(np.c_[b+u*x,lo+.050+.034*r],1.6),.8,ln);c.groove(c.line(np.c_[b+u*(x+.5),lo+.084+.034*r],1.4),.6,ln)
+        c.groove(c.line([(-9,lo+.006),(190,lo+.006)],1.4),.7,ln)
+        for t_ in (52,84,116,148):c.groove(c.line([(t_,1.0),(t_+1.5,lo+.13)],1.5),.5,ln)
+    a.skirt(wh,H,f_,b_,on=[],top=1.06,flare=w_,lift=.004,ppm=560,decos=[robe])
     a.rigid([13],move=(-.026,.060,0),size=.85);a.rigid([14],move=(.026,.060,0),size=.85)   # the hip plates are metal: they keep their shape
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([4],y0=0.98,k=0.35,tilt=0.42,out=0.034,narrow=.1),)]   # front panels whole over the lap
-    a.forward(y0=.98,k=.36)   # the front whole over the lap
+    g.last=[*getattr(g,'last',[]),lambda:(a.lap([4],y0=0.98,k=0.27,tilt=0.42,out=0.020,narrow=.1),)]   # front panels whole over the lap

@@ -37,7 +37,7 @@ def opened(b,V,P,keep=False):
         for p in PI:
             R=rot(a,p).T;z=np.full((N_,N_),-9.);depth(np.ascontiguousarray((V-ctr)@R),b.F.astype(np.int64),b.mat==-2,z,SC);Q=(C-ctr)@R;k=np.full((N_,N_),-9.)
             for (x,y,d),q in zip(Q,r):h=q*q-(X_-x)**2-(Y_-y)**2;g=h>0;k[g]=np.maximum(k[g],d+np.sqrt(h[g]))
-            o=(k>-8)&(z<k);res.append((o.sum()/SC**2*1e4,a,p,o if keep else None))
+            o=(k>-8)&(z<k-.03);res.append((o.sum()/SC**2*1e4,a,p,o if keep else None))
     return res
 if __name__=='__main__':
     for i in A:

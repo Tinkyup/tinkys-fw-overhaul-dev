@@ -1,31 +1,22 @@
-"""CD_113: a riding gown of her own cloth (redone, owner 2026-12-30: "skirt should sit naturally, not puffed out"): cream, close over the thighs, open in front over the crimson one between two falls of ruffles, the swag round the hips and the flounce with its small folds at the hem; the gold band before, short; crimson riding shorts, her own sandals"""
+"""CD_113: a riding gown of her own cloth, cut and hung like the riding skirts the game gives its own riders (owner, 2026-12-30: "skirt should sit naturally, not puffed out", "still bulging", "still rolled up or not flowing naturally"): the cream overskirt falls from the gold belt in real folds and opens in front, its edge curving away to the side, over the crimson one with the gold hem; the gold band before, short; crimson riding shorts, her own sandals"""
 from atelier import *
 def build(g):
     a=A(g);D=g.shape;K=next(k for k in g.e.sh if 'Keep' in k and 'hadow' not in k);q=g.e.sh[K]
     red=g.fabric(800,1500,980,1860,size=110);gold=g.fabric(1360,1500,1385,1560,size=24)
-    v=np.flatnonzero((a.pc(K)==0));uv=q['uv'][v]*2048;top=v[q['P0'][v,1]>.98];x,y=np.median(q['uv'][top]*2048,0);cream=g.fabric(int(x)-45,int(y)-45,int(x)+45,int(y)+45,size=110);print('cream',cream.col,x,y)
+    v=np.flatnonzero((a.pc(K)==0));uv=q['uv'][v]*2048;top=v[q['P0'][v,1]>.98];x,y=np.median(q['uv'][top]*2048,0);cream=g.fabric(int(x)-45,int(y)-45,int(x)+45,int(y)+45,size=110)
     a.newleg=True;a.legfrom=0.;a.shorts(red,decos=[a.ring(.786,4,gold),a.seam(90),a.seam(270)])
     v=np.flatnonzero((np.isin(a.pc(K),[0,1]))&(q['P0'][:,1]<1.045));q['drop'][v]=9;q['done'][v]=True   # her gown as it is down to the waist, from there the new one
+    q=g.e.sh[D];v=np.flatnonzero((a.pc()==0)&(q['P0'][:,1]<1.135)&(np.abs(q['P0'][:,0])<.20));q['drop'][v]=9;q['done'][v]=True;q=g.e.sh[K];v=np.flatnonzero((np.isin(a.pc(K),[0,1]))&(np.abs(q['P0'][:,0])<.20));q['drop'][v]=9;q['done'][v]=True   # and the blouse below the belt
     a.drop([1])   # the two long ribbons behind: they lay on the horse's back
-    H,f_,b_,w_=a.short(.70,.06,.12,.05);ink=dark(cream,.62);lo=H
-    ed=lambda y:5+22*np.clip((1.02-y)/(1.02-lo),0,1)   # where the cream opens over the crimson, in degrees
+    ink=dark(cream,.62)
+    def under(c):t=np.linspace(-9,110,60);b=c.line(np.c_[t,np.full(60,.815)],9);c.put(b,gold,up=.8);c.ink(b,1.,dark(gold))
+    a.gown(red,hem=lambda x:.815+.05*np.clip((np.asarray(x,float)-65)/35,0,1),top=1.15,folds=(0,24,50,78,104),amp=.006,out=.90,span=(0.,100.),swing=.9,decos=[under],name='skirt0')
+    hem=lambda x:.785+.135*np.clip((62-np.asarray(x,float))/48,0,1)**1.7+.060*np.clip((np.asarray(x,float)-88)/52,0,1)
     def draw(c):
-        ys=np.linspace(1.10,lo-.02,40);m=c.poly(np.r_[np.c_[np.full(40,-9.),ys],np.c_[ed(ys),ys][::-1]]);c.put(m,red,ao=0)
-        b=c.line([(-9,lo+.012),(60,lo+.012)],9)*m;c.put(b,gold,up=.8);c.ink(b,1.,dark(gold))
-        # the ruffles: one fold falling over the next
-        n=5;y=np.linspace(1.0,lo+.05,n+1)
-        for i in range(n):
-            y0,y1=y[i],y[i+1];e0,e1=ed(y0),ed(y1);r=c.poly([(e0-1,y0+.012),(e0+9,y0+.006),(e1+13,y1-.004),(e1+7,y1-.022),(e1-3,y1-.004),(e0-2,y0-.012)]);c.put(r,cream,up=1.6,ao=.5,aomm=5);c.ink(r,1.3,ink);c.groove(c.line([(e0+3,y0),(e1+6,y1-.012)],1.2),.6,ink)
-        # the swag round the hips
-        for k,(p,r_) in enumerate(((.905,.028),(.940,.022),(.972,.016))):
-            t=np.linspace(24,185,50);s_=p-r_*np.sin(np.clip((t-24)/150,0,1)*np.pi)
-            if k==0:
-                m=c.poly(np.r_[np.c_[t,np.full(50,1.10)],np.c_[t,s_][::-1]]);c.put(m,cream,up=2.2,ao=.5,aomm=9);c.ink(m,1.4,ink)
-                for i in range(n):
-                    if y[i]<.90:break
-            else:c.groove(c.line(np.c_[t[4:-6],s_[4:-6]],1.4),.9,ink)
-        # the flounce
-        t=np.linspace(28,190,30);m=c.poly(np.r_[np.c_[t,np.full(30,lo+.050)],np.c_[t,np.full(30,lo-.02)][::-1]]);c.put(m,cream,up=1.6,ao=.45,aomm=6);c.ink(m,1.4,ink)
-        for i in range(19):x_=34+i*8.4;c.groove(c.line([(x_,lo+.046),(x_+(1.6 if i%2 else -1.2),lo+(.004 if i%2 else .016))],1.3),.9,ink)
-    a.skirt(cream,H,f_,b_,on=[],top=1.075,flare=w_,lift=.004,ppm=560,decos=[draw])
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([2],sh=K,y0=1.05,k=.30,tilt=.36,out=.012,narrow=0)]   # the gold band
+        a.foldshade(.785,top=1.13,k=.36,col=(.68,.62,.46))(c)
+        t=np.linspace(13,183,80);b=c.line(np.c_[t,np.full(80,.785+.010)],2.2);c.groove(b,.5,ink)
+    a.gown(cream,top=1.15,hem=hem,folds=(20,38,57,77,96,116,137,158,180),amp=.012,out=.97,lip=.006,span=(13.,180.),lift=.004,decos=[draw],name='skirt')
+    # the gold band before: a cloth of its own over the crimson, from under the buckle
+    q=g.e.sh[K];v=np.flatnonzero((a.pc(K)==2)&(q['P0'][:,1]<1.08));q['drop'][v]=9;q['done'][v]=True;rib=g.cut(1300,1260,1330,1520)
+    def band(c):c.stamp(rib,[(-7.4,1.10),(7.4,1.10),(7.4,.83),(-7.4,.83)],relief=.8);[c.ink(c.line([(x,1.2),(x,.80)],2.5),1.,dark(gold)) for x in(-7.6,7.6)]
+    a.gown(gold,top=1.15,hem=lambda x:.812+.0016*np.abs(np.asarray(x,float)),folds=(),out=1.0,lift=.010,span=(0.,8.),droop=.35,decos=[band],name='skirt3')

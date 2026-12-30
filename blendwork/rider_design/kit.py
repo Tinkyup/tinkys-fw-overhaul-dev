@@ -323,7 +323,7 @@ class Garment:
             for i in range(3):
                 x=np.where(q_[f[:,i],0]*side<0,0,q_[f[:,i],0]*side);cx,cz=s.axis(q_[f[:,i],1]);b[:,i]=np.degrees(np.arctan2(x-cx,q_[f[:,i],2]-cz))%360
             b=(b-270)%360;b=np.where(b-b[:,:1]>180,b-360,np.where(b-b[:,:1]<-180,b+360,b));b=np.where(b.mean(1,keepdims=True)<0,b+360,np.where(b.mean(1,keepdims=True)>360,b-360,b));uvc=px(b.clip(.8-pad,360+pad-.8),q_[f][:,:,1])
-            nr=smoothn(q_,f);i,uv,g=corners(f,uvc);L.append(dict(P=q_[i],N=nr[i],uv=uv+[X0,Y0],F=g,W=None,src=v[i]))
+            nr=smoothn(q_,f);i,uv,g=corners(f,uvc);L.append(dict(P=q_[i],N=nr[i],uv=uv+[X0,Y0],F=g,W=None,src=v[i],seam0=q_[i].copy()))
         if folds:s._bake(C,o,n,piece,lambda b,y:px(b,ym(y)),(sd,N0),folds,seam,ax_)
         draw(C);s.lay(C,X0,Y0);p=Part('trousers',L);s.parts.append(p);s.grid is None and s._grid(L[0]);p.rect=(X0,Y0,W_,H_);return p
     def _bake(s,C,o,n,piece,px,aux,k,seam,ax_):
@@ -415,7 +415,7 @@ class Garment:
                     sd,r,a=s.polar(P);u=s.under(P[:,1],a)+max(lift,.003);f=1+(np.maximum(u/np.maximum(r,1e-6),1)-1)*np.clip((belt+.012-P[:,1])/.02,0,1);cx,cz=s.axis(P[:,1]);P[:,0]=sd*(cx+(P[:,0]*sd-cx)*f);P[:,2]=cz+(P[:,2]-cz)*f
                 s._thick(q,o)
         s.parts.append(part);part.rect=(X0,Y0,w,h);part.back=back;return part
-    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None,level=False,snug=False):
+    def skirt(s,name,top,hem,draw,fabric,flare=.12,lift=.006,pleats=0,depth=.005,span=(0.,180.),ppm=1300,belt=None,side=(1,-1),swing=.65,begin=None,thick=.003,on=None,level=False,snug=False,shape=None,weights=None):
         """a new short skirt round the hips, closed or open at the front/behind. hem: height by direction (0 front, 90 side, 180 behind), both sides alike; span: directions it covers on each side; flare: how much it widens
         per metre; pleats: how many, all round, of the given depth. draw(canvas): coordinates (direction, height); the drawing is laid on from the hem upwards, so that a border runs along the hem wherever that is.
         level: the drawing keeps its own heights (a tab or panel whose outline is cut by hem).
@@ -431,6 +431,7 @@ class Garment:
         for l,(da,dy) in enumerate(((min(2.5,360/max(pleats,1)/6) if pleats else 3.,.011),(3.75,.016),(7.5,.025),(12.,.04),(20.,.07))):
             na=max(int(round((A1-A0)/da)),4);nv=max(int(round((top-lo)/dy)),3);a=np.linspace(A0,A1,na+1);v=np.linspace(0,1,nv+1);V,A_=np.meshgrid(v,a,indexing='ij');hh=h_(A_);y_=top+(hh-top)*V;fall=np.clip(begin-y_,0,None);r=rad(y_,A_)+lift+flare*fall-(max(lift-.003,0)*np.clip(1-(top-y_)/.04,0,1) if snug else 0)   # snug: its upper edge lies on the waist
             if pleats and l<4:r=r+depth*(np.clip(fall/.10,0,1))*np.cos(np.radians(A_)*pleats)
+            if shape is not None:r=shape(y_,A_,rad(y_,A_),hh)   # Atelier.gown: a cut of its own
             tx=y_ if level else y_-(hh-lo);k=lambda i,j:i*(na+1)+j;i,j=np.meshgrid(np.arange(nv),np.arange(na),indexing='ij');i,j=i.ravel(),j.ravel();F=np.r_[np.stack([k(i,j),k(i+1,j),k(i+1,j+1)],1),np.stack([k(i,j),k(i+1,j+1),k(i,j+1)],1)];uv=P(np.c_[A_.ravel(),np.maximum(tx,lo).ravel()])+[X0,Y0];Q=[];i0=0;n=len(uv);rim=[k(nv,x) for x in range(na+1)]
             if A0>0:rim=[k(x,0) for x in range(nv+1)]+rim[1:]
             if A1<180:rim=rim+[k(x,na) for x in range(nv-1,-1,-1)]
@@ -446,8 +447,12 @@ class Garment:
             T=legfit.inside(s.e,False,True)
             for q in part.L:s._within(q['P'],T,belt,.0015)
         s._cl=None
-        for q in part.L:q['W']=s.cloth(q['P'],swing)
+        for q in part.L:q['W']=s.cloth(q['P'],swing) if weights is None else weights(q['P'])
         s._cl=None;s.parts.append(part);part.back=True;part.rect=(X0,Y0,w,h);return part
+    @staticmethod
+    def ahead(P):
+        """1 before and at the side, 0 behind (there the back bends the other way)"""
+        a=np.abs(np.degrees(np.arctan2(P[:,0],P[:,2])));return np.clip((115-a)/50,0,1)
     def hips(s,y,t,on):
         """like bodyunder(), of the body, the new trousers and the given pieces alone; where the outfit has left the body out, the measures of the game's own bodies"""
         u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];Q=[np.einsum('ij,fjk->fik',u,p.L[0]['P'][p.L[0]['F']]).reshape(-1,3) for p in s.parts if p.name in('trousers','thigh')]

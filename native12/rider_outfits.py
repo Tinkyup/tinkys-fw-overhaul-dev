@@ -45,8 +45,8 @@ assert len(RIDERS)==sum(len(l.split()) for l in UNITS.values())
 # These have a riding bottom designed for them (blendwork/rider_design/designs: the outfit's own upper half over trousers and boots in its own cloth and metal; owner, 2026-12-27) or a riding cape (capelist.py). Both were made to fit
 # every mount, so one model does for all mounted classes
 DESIGNED=('002 002x 003 004 005 005x 006 007 008 010 010x 012 017 017y 018 018y 019y 020 020y 022x 022y 023y 024 024y 025 025y 026y 027y 028 028y 029 029y 030 031 031y 032 033 033y 034 '
-    '034y 036y 037 038 038y 040 041 042 042y 043 044 044y 047 047y 048y 049 049y 050 050y 051y 052 052y 053y 086 087 088 088y 089 090y 091 091y 093 093y 094 095 097y 100 101 102 '
-    '103 104 105 106 106x 107 108 109 112 113 113w 114 115 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 162 163 164 309b 348a x04 x06 x07').split()
+    '034y 035 035y 036y 037 038 038y 040 041 042 042y 043 044 044y 046 046y 047 047y 048y 049 049y 050 050y 051 051y 052 052y 053y 054 054y 086 087 088 088y 089 090y 091 091y 093 093y 094 095 097y 100 101 102 '
+    '103 104 105 106 106x 107 108 109 112 113 113w 114 115 117 119 120 124 125 126 129 131 133 135 136 138 141 142 143 144 145 162 163 164 309b 348a x04 x06 x07').split()
 # The wings of the ostrich lie along the rider's legs, so a full gown goes through them. These outfits have a second copy, whose cloth is laid round each leg, for the ostrich classes
 OSTRICH=['JID_'+j for j in '飛駝兵 騎甲駝兵 カラドリオス'.split()]
 GOWNS='005 005x 006 020 020y 025y 026y 028y 030 031 032 033y 048y 050 050y 091 091y 103 106 106x 108 129 142 145 164 309b x04 x07 024y 037 093 010 104 x06 052y 010x 002 042y 049 052 094 100 102 107 113 113w 119 131 135 141 007'.split()

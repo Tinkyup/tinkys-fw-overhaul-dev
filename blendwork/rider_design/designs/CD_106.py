@@ -12,6 +12,18 @@ def build(g):
     s=[i for i in range(20,pc.max()+1) if (pc==i).any() and P[pc==i,1].max()<1.05 and np.ptp(P[pc==i],0).max()<.25];lo=[i for i in s if P[pc==i,1].min()<.60];a.drop(lo)
     w=a.bycolour([0],lambda c,p:c[2]>2.15*c[0] or c[2]>1.7*c[0] and p[:,1].min()>.80,top=1.10);g.e.cover(D,np.flatnonzero(w))   # the dark inside of robe and hip plates, which came through
     h=a.bycolour([0],lambda c,p:p[:,1].min()>.80,top=1.10)   # hip plates with their cloth edge: they lie on the robe
-    a.mine(bl,([0],dict(where=~w&~h,y0=1.03,low=.66,fold=True,lining=False)),([0],dict(where=~w&h,y0=1.03,low=.69,out=.006,relief=.5,lining=False)),H=.685,front=.11,back=.27)
-    a.follow([i for i in s if i not in lo],0,size='ride')
+    # the robe made anew for the saddle, straight from under the plates (gathered up it stood off like a dome and its scales were pulled apart): the scales in their pointed field before and behind the hip
+    q=g.e.sh[D];v=np.flatnonzero((pc==0)&~w&~h&(P[:,1]<1.05));q['drop'][v]=9;q['done'][v]=True;a.drop(s)
+    ink=dark(bl,.5);tail=lambda x:np.where(x<90,.865-.11*(1-np.abs(x-38)/52),.865-.11*(1-np.abs(x-150)/60))   # how far down the scales reach
+    def draw(c):
+        for x_ in (16,60,84,108,172):c.groove(c.line([(x_,.86),(x_+1.5,.70)],1.6),.7,ink)
+        dy=.040;dx=11.
+        for r in range(8):
+            y=1.02-r*dy*.62
+            for k in range(0,18):
+                x=2+k*dx+(dx/2 if r%2 else 0)
+                if y-.02<tail(x)+.02 or x>184:continue
+                q_=[(x,y+.024),(x+dx*.44,y+.004),(x,y-.024),(x-dx*.44,y+.004)];m=c.poly(q_);c.put(m,gold,up=1.5,ao=.6,aomm=4);c.ink(c.line(q_,1.2,True),1.,dark(gold));c.groove(c.line([(x,y+.018),(x,y-.016)],1.1),.45,dark(gold))
+        c.groove(c.line([(0,.88),(0,.60)],2.),1.1,ink);c.groove(c.line([(-9,.688),(190,.688)],1.2),.5,ink)
+    a.mine(bl,([0],dict(where=~w&h,y0=1.03,low=.69,out=.006,relief=.5,lining=False)),H=.68,front=.06,back=.12,flare=.20,top=1.08,lift=.002,swing=.35,ppm=560,decos=[draw])
     g.ironed={}   # one line from the belt over the lap

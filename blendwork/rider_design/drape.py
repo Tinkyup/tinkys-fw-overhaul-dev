@@ -105,7 +105,7 @@ def worn(g,n,k):
         if w[0]==n:m[w[1]]=True
     return m
 def drape(g,**opt):
-    S=[p for p in g.parts if getattr(p,'sk',False) and p.L[0]['P'][:,1].max()>.86]
+    S=[p for p in g.parts if getattr(p,'sk',False) and not getattr(p,'game',False) and p.L[0]['P'][:,1].max()>.86]   # Atelier.gown hangs like the game's own skirts and is not laid on the legs
     g.own=[Own(g,*c) for c in getattr(g,'coats',[])];S+=g.own
     if not S or getattr(g,'nodrape',False) or os.environ.get('NODRAPE'):return
     opt={**getattr(g,'drapeopt',{}),**opt};import hipref

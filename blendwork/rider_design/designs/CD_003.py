@@ -19,9 +19,19 @@ def build(g):
             c.groove(c.line([(a,.70),(a+3,.655),(a+2,.632+.012*(a%30>0))],1.5),.55,(176,172,162))
         m=c.poly([(-120,.628),(300,.628),(300,.603),(-120,.603)]);c.put(m,sage,up=.8);c.ink(m,1.4,sink)
         m=c.poly([(-120,.715),(300,.715),(300,.700),(-120,.700)]);c.put(m,gold,up=1.2,ao=.6);c.ink(m,1.6,gink)
-    p=g.trousers('CD_394a',1,1.12,.385,draw,fabric=white,ease=lambda y,a,o:np.where(y>.69,o,(lambda t:o*t+(1-t)*np.where(y>.50,.009,.0035))(np.clip((y-.625)/.065,0,1)**1.5)));g.inside(p,D,[6,7]);g.tuck(p,1.02,.007);g.belt={D:[5,8,9,10,11,12,13,14,15,16,17]+list(range(18,60))};p.c0=(128,28,0,255)
-    Q0=e.sh[D]['P0'];e.cover(D,np.flatnonzero((a.pc()==0)&(np.abs(Q0[:,0])<.085)&(Q0[:,2]>.04)&(Q0[:,1]<1.02)))   # behind the red panel
-    a.mine(white,([0],dict(y0=1.02,low=.66,fold=True,relief=.4)),H=.66,front=.075,back=.27)
+    p=g.trousers('CD_394a',1,1.12,.385,draw,fabric=white,ease=lambda y,a,o:np.where(y>.69,np.minimum(o,np.interp(y,[.80,.90],[.2,.006])),(lambda t:o*t+(1-t)*np.where(y>.50,.009,.0035))(np.clip((y-.625)/.065,0,1)**1.5)));g.inside(p,D,[6,7]);g.tuck(p,1.02,.007);g.belt={D:[5,8,9,10,11,12,13,14,15,16,17]+list(range(18,60))};p.c0=(128,28,0,255)
+    # his white robe made anew for the saddle (the long one gathered up tore over the lap): straight from under the golden belt, with the sage bands and points of its waist
+    Q0=e.sh[D]['P0'];q_=e.sh[D];v=np.flatnonzero((a.pc()==0)&(Q0[:,1]<1.125));q_['drop'][v]=9;q_['done'][v]=True
+    H,f_,b_,w_=a.short(.68,.06,.12,.20);lo=H;ink=(150,146,132)
+    def robe(c):
+        for x_ in (28,52,74,98,120,146,168):c.groove(c.line([(x_,.98),(x_+1.5,lo+.02)],1.5),.7,ink)
+        T=1.05
+        m=c.poly([(38,T),(84,T),(90,.945),(66,.835),(46,.925)]);c.put(m,sage,up=.4);c.ink(m,1.3,sink)   # the full point at each side
+        m=c.poly([(110,T),(156,T),(150,.925),(130,.835),(104,.945)]);c.put(m,sage,up=.4);c.ink(m,1.3,sink)
+        for l in ([(26,T),(38,.925),(46,.945)],[(168,T),(156,.925),(148,.945)],[(0,.765),(26,.925),(34,T)],[(88,.95),(97,.89),(106,.95)]):
+            m=c.line(l,7);c.put(m,sage,up=.4);c.ink(m,1.1,sink)
+        for y0,y1 in((lo+.012,lo+.022),):m=c.poly([(-9,y0),(190,y0),(190,y1),(-9,y1)]);c.put(m,sage,up=.4);c.ink(m,1.,sink)
+    a.skirt(white,H,f_,b_,on=[],top=1.13,flare=w_,lift=.002,swing=.35,ppm=560,decos=[robe])
     # knee guards: the sun of his collar
     pts=[(0,.445),(.034,.487),(.050,.500),(.046,.530),(.066,.560),(.040,.572),(.040,.606),(.018,.594),(0,.648)];knee=Polygon(pts+[(-x,yv) for x,yv in pts[-2:0:-1]])
     gem=g.cut(1842,8,1948,143,key=(189,189,189),tol=30,soft=20)
@@ -45,5 +55,7 @@ def build(g):
         for y0,y1 in((.004,.0085),(.0145,.019)):m=c.poly([(-1,y0),(9,y0),(9,y1),(-1,y1)]);c.put(m,gold,up=.5,soft=.6);c.ink(m,.9,rink)
     Y=lambda P:.93-.04*np.clip((np.abs(P[:,0])-.12)/.35,0,1)**1.3
     a.cape_like([a.recut('PartsA',[0],Y,hem,red,b=.032,inside=lambda c:(c.shade(np.ones((c.h,c.w))*.6),hem(c)))],'C_CD1__Mt_|L_CD1__Mt_|R_CD1__Mt_',Y,calm=.15)
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([2],sh=e.named('PartsA')[0],y0=1.02,k=.42,tilt=.42,out=.045,narrow=0)]
+    def ahead():   # the red front lies on the robe, not in it
+        n=e.named('PartsA')[0];v=np.flatnonzero(a.pc(n)==2);X=e.sh[n]['P'];t=np.clip((1.02-X[v,1])/.10,0,1);X[v,2]+=.022*t*t*(3-2*t)
+    g.last=[*getattr(g,'last',[]),lambda:(a.short_end([2],sh=e.named('PartsA')[0],y0=1.02,low=.865,out=.014),ahead())]
     g.ironed={}   # one line from the belt over the lap

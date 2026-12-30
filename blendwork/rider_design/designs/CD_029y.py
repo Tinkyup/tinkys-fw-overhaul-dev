@@ -12,3 +12,5 @@ def build(g):
     q=g.e.sh[D];g.e.cover(D,np.flatnonzero((a.pc()!=3)&(q['P0'][:,1]<.88)&(q['P0'][:,2]<-.07)&(np.abs(q['P0'][:,0])<.13)&(g.e.on(D,'Leg')<.5)))   # the fur strips in the middle behind came out through the saddle
     g.last=[*getattr(g,'last',[]),lambda:a.lap(list(range(15)),sh=g.e.named('Keep')[0],y0=.99,k=.55,tilt=.42,out=.026,at=.10,narrow=.08)]   # the studded apron whole over the lap
     g.nounder=True   # the studs belong on the apron
+    from CD_112 import shields;shields(g)   # the tower shields on the greaves went into the horse's neck
+    a.closed(0,lo=.80,hi=1.0,f=a.clothof(0,.70,.95).dyed((58,44,40)))   # under the hip armour the body was open: short dark breeches

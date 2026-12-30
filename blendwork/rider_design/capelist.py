@@ -233,3 +233,5 @@ def keyband(c,g,o0,ln):
     for i in range(n+1):x=o0+u*i;z+=[(x,.044),(x,.060),(x+u/2,.060),(x+u/2,.044)]
     c.groove(c.line(z,2.),1.,ink)
 RECUT['CD_028y'].update(decor=keyband)
+# 2026-12-30: with the lance the Great Knight leans far back in the thrust, and the lower end of these capes went into the armour of the horse: shorter still
+for _k,_h in {'004':1.06,'020y':1.06,'018y':1.03}.items():RECUT['CD_'+_k].update(H=_h,side=.07)

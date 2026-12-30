@@ -4,6 +4,7 @@ from write import *
 from drape import drape,tuck,cutunder,wear
 from scipy.ndimage import gaussian_filter,map_coordinates
 import os;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'designs'))
+if os.environ.get('VDIR'):sys.path.insert(0,os.environ['VDIR'])   # trials of a design
 def legs(g,y,own=None):
     """how far the legs with all that is worn on them reach from the middle of the body, by height and direction (steps of 5 degrees)"""
     u=np.stack(np.meshgrid(*[np.arange(9)]*2),-1).reshape(-1,2)/8.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];X=[p.L[0]['P'][p.L[0]['F']] for p in g.parts if p.name in('thigh','trousers')]
@@ -263,6 +264,7 @@ def sew(g):
     # a panel or second skirt that lies over another one never dips into it
     for i,p in enumerate(S):
         for r in S[:i]:
+            if getattr(p,'game',False) and getattr(r,'game',False):continue   # Atelier.gown: cut to lie over one another, and drawn in under the belt by collar()
             p,r=S[i],r
             for turn in (0,1):   # which of the two is the outer one
                 if turn:p,r=r,p
@@ -528,8 +530,8 @@ def follow(g):
 def _held(g):
     """what holds the top of a new skirt: bodice, sash and belt that go round the waist on hip and spine. By direction (every 5 degrees): the height of its lower edge, its radius by height, and the joints it moves with there"""
     import re
-    from scipy.ndimage import gaussian_filter1d,median_filter,gaussian_filter,minimum_filter
-    names=sorted({str(b) for q in g.e.sh.values() for b in q['bone']});hold=np.array([bool(re.search('Hip$|Spine',b)) for b in names]);leg=np.array([bool(re.search('Leg|Knee|Foot',b)) for b in names]);X=[];W=[];loose={(g.e.named(a)[0],int(i)) for a,i in getattr(g,'loose',[])}
+    from scipy.ndimage import gaussian_filter1d,median_filter,gaussian_filter,minimum_filter,binary_closing
+    names=sorted({str(b) for q in g.e.sh.values() for b in q['bone']});hold=np.array([bool(re.search('Hip$|Spine',b)) for b in names]);leg=np.array([bool(re.search('Leg|Knee|Foot',b)) for b in names]);X=[];W=[];loose={(g.e.named(a)[0],int(i)) for a,i in [*getattr(g,'loose',[]),*getattr(g,'nohold',[])]}   # nohold: sashes that lie on the skirt, sewn on it, and are no belt
     for n,q in g.e.sh.items():
         if 'hadow' in n or 'Body' in n or 'Grad' in n or not len(q['P']):continue
         f=g.e.faces(n,0);f=f[(q['drop'][f]!=9).all(1)];P=np.asarray(q['P'],float)
@@ -540,13 +542,13 @@ def _held(g):
             if len(k)<6 or (n,int(i)) in loose or M[np.unique(k)][:,hold].sum(1).mean()<.6:continue
             v=np.unique(k);a=np.degrees(np.arctan2(P[v,0],P[v,2]))
             if len(np.unique(np.round(a/10)))<9 or P[v,1].max()<1.0 or M[pc==i][:,leg].sum(1).mean()>.12:continue   # own shorts and stockings hold no skirt
-            if P[pc==i][:,1].min()<.86 and len(np.unique(np.round(np.degrees(np.arctan2(P[v,0],P[v,2]))/10)%36))<30:g.holders=getattr(g,'holders',set())|{(n,int(i))};print('  holds no skirt:',n[-14:],int(i));continue   # hip plates and panels hang beside the skirt: taken for its belt they kept it at their lower edge, and what was free before crumpled on the lap (Credna, 2026-12-30)
+            if P[(pc==i)&(q["drop"]!=9)][:,1].min()<.86 and len(np.unique(np.round(np.degrees(np.arctan2(P[v,0],P[v,2]))/10)%36))<30:g.holders=getattr(g,'holders',set())|{(n,int(i))};print('  holds no skirt:',n[-14:],int(i));continue   # hip plates and panels hang beside the skirt: taken for its belt they kept it at their lower edge, and what was free before crumpled on the lap (Credna, 2026-12-30)
             g.holders=getattr(g,'holders',set())|{(n,int(i))};x,m,w=_dense(P,k,M);ok=(m*x*[1,0,1]).sum(1)>.35*np.hypot(x[:,0],x[:,2]);X.append(x[ok]);W.append(w[ok])
     if not X:return None
     X,W=np.concatenate(X),np.concatenate(W)*hold;W/=np.maximum(W.sum(1,keepdims=True),1e-9);y=np.arange(.90,1.30,.005);r=np.hypot(X[:,0],X[:,2]);a=np.round(np.degrees(np.arctan2(X[:,0],X[:,2]))/5).astype(int)%72;i=np.round((X[:,1]-.90)/.005).astype(int);ok=(i>=0)&(i<len(y))&(r>.055)&(r<.26);R=np.full((len(y),72),9.);np.minimum.at(R,(i[ok],a[ok]),r[ok]);C=np.zeros((len(y),72,len(names)));N=np.zeros((len(y),72));np.add.at(C,(i[ok],a[ok]),W[ok]);np.add.at(N,(i[ok],a[ok]),1)
     has=R<8;E=np.full(72,np.nan);T=np.full(72,np.nan)
     for t in range(72):
-        k=has[:,t]|has[:,t-1]|has[:,(t+1)%72];j=np.flatnonzero(k)
+        k=has[:,t]|has[:,t-1]|has[:,(t+1)%72];k=binary_closing(np.pad(k,4),np.ones(4))[4:-4];j=np.flatnonzero(k)   # the points on a long face lie further apart than the rows: a belt was found 3 cm too high
         for u in j:
             run=k[u:u+5]
             if len(run)==5 and run.all():
@@ -568,6 +570,13 @@ def _held(g):
     def lid(P):
         """the radius of what holds the skirt at the places P, 9 where there is nothing: also at the points and scallops of its edge"""
         i=np.round((P[:,1]-y[0])/.005).astype(int);v=S_[np.clip(i,0,len(y)-1),np.round(np.degrees(np.arctan2(P[:,0],P[:,2]))/5).astype(int)%72];return np.where((i>=0)&(i<len(y)),v,9.)
+    H_=np.where(S_>8,9.,S_)
+    for i in range(len(y)-2,-1,-1):H_[i]=np.minimum(H_[i],H_[i+1]+.004)
+    H_=minimum_filter(H_,(1,3),mode=('nearest','wrap'));H_=gaussian_filter1d(np.minimum(H_,.5),1.,axis=1,mode='wrap')
+    def eaves(P):
+        """the same, and below its lower edge a cloth that comes out from under it widens no faster than 8 in 10: it stood out under the tip of a buckle like a shelf (Tialla, 2026-12-30)"""
+        i=np.round((P[:,1]-y[0])/.005).astype(int);return np.where((i>=0)&(i<len(y)),H_[np.clip(i,0,len(y)-1),np.round(np.degrees(np.arctan2(P[:,0],P[:,2]))/5).astype(int)%72],9.)
+    lid.eaves=eaves
     return names,y,E,T,G,c,lid,np.minimum(low,E)
 def collar(g):
     """the top of a new skirt lies in under the belt, sash or bodice that holds it, at every point of the waist, and comes out from under its edge in a curve: it stood round the waist as a wider hard edge (a shelf), and the ground
@@ -587,15 +596,31 @@ def collar(g):
     if not use:return
     HB=g.hips(np.arange(1.20,.70,-.01),np.arange(0,360,5.),[]);HB=gaussian_filter(HB,(.8,.8),mode=('nearest','wrap'))
     for rank,p in enumerate(sorted(use,key=lift,reverse=True)):   # the outermost first
-        k0=.0045+.0016*min(rank,4)
+        k0=.0045+(.0036 if getattr(p,'game',False) else .0016)*min(rank,4)
         for L in {id(l):l for l in p.L}.values():
             P=np.asarray(L['P'],float);a=np.degrees(np.arctan2(P[:,0],P[:,2]))%360;r=np.hypot(P[:,0],P[:,2]);e,t=at(E,a),at(T,a);top=np.full(72,-9.);b=np.round(a/5).astype(int)%72;np.maximum.at(top,b,P[:,1]);z=top>0;top=np.interp(np.arange(72),np.arange(72)[z],top[z],period=72);old=at(top,a);new=np.minimum(e+np.clip(t-e-.004,.008,.10),np.maximum(old,e+np.clip(t-e-.004,.008,.045)));lo=np.where(old>e+.012,e,np.minimum(e,old)-.05);h=P[:,1];k=h>lo
             h=np.where(k,lo+(h-lo)*(new-lo)/np.maximum(old-lo,.004),h);h=np.minimum(h,np.maximum(new,lo));inner=(np.asarray(L['N'])*P*[1,0,1]).sum(1)<0
             under=e-h;lim=np.where(under<=0,rad(h,a),rad(e,a)+.80*np.clip(under-.002,0,None));lim=np.minimum(lim,lid(np.c_[P[:,0],h,P[:,2]])-.0035)-k0-.0022*inner;q=np.where(h>e-.09,np.minimum(r,lim),r)
+            if getattr(p,'game',False):q=np.minimum(q,lid.eaves(np.c_[P[:,0],h,P[:,2]])-.0035-k0-.0022*inner)
             if L is p.L[0]:info.append((p.name,round(1000*float((r-q).max())),round(float(np.median(old-e)),3)))
             b_=map_coordinates(np.pad(HB,((0,0),(2,2)),mode='wrap'),[np.clip((1.20-h)/.01,0,len(HB)-1),a/5+2],order=1);k_=np.clip((e-.004-h)/.02,0,1);q=np.maximum(q,np.minimum(b_+.003+.0014*(len(use)-1-min(rank,len(use)-1))-.0022*inner,lid(np.c_[P[:,0],h,P[:,2]])-.004)*k_)   # but not inside the body or the trousers
             q=np.maximum(q,.05);P[:,0]*=q/np.maximum(r,1e-6);P[:,2]*=q/np.maximum(r,1e-6);P[:,1]=h;L['P']=P.astype(np.asarray(L['P']).dtype);L['N']=_normals(L)
-    g.held=(names,y,low,c,use,lid);print('  collar',info)
+    g.held=(names,y,low,c,use,lid);print('  collar',info);nest(g)
+def nest(g):
+    """skirts of Atelier.gown worn over one another (in the order they were made): wherever the upper one hangs, the lower one stays 2 mm inside it, folds and all"""
+    from scipy.ndimage import minimum_filter,gaussian_filter
+    S=[p for p in g.parts if getattr(p,'game',False)]
+    for i in range(len(S)-2,-1,-1):
+        for up in S[i+1:]:
+            x,_,_=_dense(np.asarray(up.L[0]['P'],float),up.L[0]['F'],step=.004);h0=x[:,1].min();R=np.full((int((x[:,1].max()-h0)/.005)+2,144),9.);b=(np.round((x[:,1]-h0)/.005).astype(int),np.round(np.degrees(np.arctan2(x[:,0],x[:,2]))/2.5).astype(int)%144);np.minimum.at(R,b,np.hypot(x[:,0],x[:,2]))
+            tab=(R<8).any(0).sum()<24;f=minimum_filter(R,(3,7 if tab else 3),mode=('nearest','wrap'));R=np.where(R>8,f,R);n=0;gap=.009 if tab else .002   # under a narrow panel more: the cloth beside it rises with the thighs and its edges came through it
+            for L in {id(l):l for l in S[i].L}.values():
+                P=np.asarray(L['P'],float);r=np.hypot(P[:,0],P[:,2]);u=(P[:,1]-h0)/.005;a=(np.degrees(np.arctan2(P[:,0],P[:,2]))%360)/2.5;j=np.round(u).astype(int);k=(j>=0)&(j<len(R));lim=np.where(k,R[np.clip(j,0,len(R)-1),np.round(a).astype(int)%144],9.)-gap;inner=(np.asarray(L['N'])*P*[1,0,1]).sum(1)<0;q=np.maximum(np.minimum(r,lim-.002*inner),.04)
+                if L is S[i].L[0]:n=int(round(1000*(r-q).max()))
+                P[:,[0,2]]*=(q/np.maximum(r,1e-6))[:,None];L['P']=P.astype(np.asarray(L['P']).dtype);L['N']=_normals(L)
+            if n:print('  %s goes in under %s by up to %d mm'%(S[i].name,up.name,n))
+    for p in S:   # and they move as one where they lie on one another
+        for L in {id(l):l for l in p.L}.values():L['W']=p.reweigh(np.asarray(L['P'],float))
 def snug(g,S):
     """a skirt that no belt or bodice covers: its upper edge lies on the body, or on the suit that is worn there, and the cloth widens below it"""
     import re
@@ -630,7 +655,7 @@ def collarw(g):
     names,y,E,c,use,_=g.held
     for p in use:
         for L in {id(l):l for l in p.L}.values():
-            P=np.asarray(L['P'],float);a=np.degrees(np.arctan2(P[:,0],P[:,2]))%360;e=np.interp(a,np.arange(73)*5.,np.r_[E,E[:1]]);t=np.clip((P[:,1]-e+.065)/.06,0,1);t=t*t*(3-2*t);i=np.clip(np.round((np.maximum(P[:,1],e+.004)-y[0])/.005).astype(int),0,len(y)-1);x=a/5;j=np.floor(x).astype(int)%72;u=(x-np.floor(x))[:,None];w=c[i,j]*(1-u)+c[i,(j+1)%72]*u;w/=np.maximum(w.sum(1,keepdims=True),1e-9)
+            P=np.asarray(L['P'],float);a=np.degrees(np.arctan2(P[:,0],P[:,2]))%360;e=np.interp(a,np.arange(73)*5.,np.r_[E,E[:1]]);t=np.clip((P[:,1]-e+.065-getattr(p,'early',0.)*g.ahead(P))/.06,0,1);t=t*t*(3-2*t);i=np.clip(np.round((np.maximum(P[:,1],e+.004)-y[0])/.005).astype(int),0,len(y)-1);x=a/5;j=np.floor(x).astype(int)%72;u=(x-np.floor(x))[:,None];w=c[i,j]*(1-u)+c[i,(j+1)%72]*u;w/=np.maximum(w.sum(1,keepdims=True),1e-9)
             W={b:np.broadcast_to(np.asarray(v,float),(len(P),))*(1-t) for b,v in L['W'].items()}
             for q,b in enumerate(names):
                 if (w[:,q]*t).max()>1e-4:W[b]=W.get(b,0)+w[:,q]*t
@@ -660,6 +685,17 @@ def underskirt(g):
         P=np.asarray(q['P'],float);i=b(P);belt=(g.held[5](P)<8)&(g.held[5](P+[0,.012,0])<8) if getattr(g,'held',None) else np.zeros(len(P),bool);v=np.flatnonzero((q['drop']!=9)&(P[:,1]>np.maximum(.86,low[i]+.03))&((P[:,1]<top[i]-.012)|(P[:,1]<top[i]+.03)&belt)&(np.hypot(P[:,0],P[:,2])<R[i]+.004));g.e.cover(n,v);n_+=len(v)
         r=np.hypot(P[:,0],P[:,2]);k=np.flatnonzero((q['drop']!=9)&(P[:,1]>np.maximum(.88,low[i]+.05))&(r<R[i]+.004)&(P[:,1]<top[i]+.03));d=.014*np.clip((top[i[k]]+.03-P[k,1])/.04,0,1)*np.clip((P[k,1]-.88)/.03,0,1);t=1-d/np.maximum(r[k],.05);P[k,0]*=t;P[k,2]*=t;q['P'][k]=P[k];q['done'][k]=True   # the row at the edge stays, further in
     print('  skin under the skirt',n_)
+def weld(g):
+    """the seam of the trousers: points that were one place stay one place and move as one, whatever pushed the cloth on either side (Sha Lan, 2026-12-30: a split in front)"""
+    for p in g.parts:
+        if p.name!='trousers':continue
+        for L in p.L:
+            if len(L.get('seam0',()))!=len(L['P']):continue
+            _,k=np.unique(np.round(L['seam0'],5),axis=0,return_inverse=True);k=k.ravel();n=np.bincount(k).astype(float);f=lambda x:(np.bincount(k,np.asarray(x,float))/n)[k]
+            P=np.asarray(L['P'],float);Q=np.stack([f(P[:,i]) for i in range(3)],1);d=np.linalg.norm(Q-P,axis=1).max()
+            if d>.0005:print('  seam of the trousers joined, was open by',round(2000*d),'mm')
+            L['P']=Q
+            if L.get('W') is not None:L['W']={b:f(np.broadcast_to(np.asarray(x,float),(len(P),))) for b,x in L['W'].items()}
 def make(m,out):
     g=Garment(m);importlib.import_module(m).build(g);capes(g);[f() for f in getattr(g,'late',[])];fulllegs(g);lap(g);soften(g);flow(g);crumbs(g);hidden(g);hems(g);flaps(g);collar(g);collarw(g);drape(g);cutunder(g);underskirt(g);tuck(g);sew(g);wear(g)
     if getattr(g,'ironed',None) is not None:   # atelier: g.ironed={} , or how (iron.py)
@@ -667,6 +703,7 @@ def make(m,out):
     [f() for f in getattr(g,'fronts',[])];follow(g);[f() for f in getattr(g,'last',[])]
     if not os.environ.get('NOUNDER') and not getattr(g,'nounder',False):
         from under import keep_under;keep_under(g,**getattr(g,'underopt',{}))
+    weld(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
     clothvalues(m,f'{out}/{m}.zst');return g,st

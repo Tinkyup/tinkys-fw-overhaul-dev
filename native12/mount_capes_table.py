@@ -11,8 +11,8 @@ CLASSES={           # sideways limit in degrees (0 = none), least joint radius i
 # 035s and 046s are rider versions (rider_outfits.py). The designed ones are not here: their capes were cut for the saddle and keep the game's own cloth settings, with which they hang
 # like the game's. The wider joints of these classes made short capes crumple (owner, 2026-12-27: "fix cape , looks crumpled and not flowing naturally")
 BODIES={'CD_'+b:c for c,l in {
- 'A':'018v 018y 022y 023y 028y 035y 036r 036y 038y 040 043 050y 053y 095 109 114 115 124 138 143 144 348a 359b 369b 035s 019y 133',
- 'B':'002 017y 019 023 034y 037y 042 042r 042y 045y 046y 052 053 090 099y 107 120 163 354a 355b 394a 395b 427b 046s',
+ 'A':'018v 018y 022y 023y 028y 035y 036r 036y 038y 040 043 050y 053y 095 109 114 115 124 138 143 144 348a 359b 369b 019y 133',
+ 'B':'002 017y 019 023 034y 037y 042 042r 042y 045y 046y 052 053 090 099y 107 120 163 354a 355b 394a 395b 427b',
  'D':'022x','E':'004 x04',
  'F':'002x 003 012 024 025y 097 108 126 139 396a'}.items() for b in l.split()}
 _H,_M,_L=.05859375,.046875,.029296875   # how far the armour's back lies above the plain horse decides the raise of the hip colliders
