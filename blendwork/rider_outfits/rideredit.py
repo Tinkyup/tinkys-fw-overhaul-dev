@@ -104,7 +104,9 @@ class Edit:
         q=s.sh[n];return (q['W']*np.array([bool(re.search(pat,x)) for x in q['bone']])[q['I']]).sum(1)
     def weigh(s,n,v,w):
         """w {bone: weight per vertex}; the four heaviest stay"""
-        q=s.sh[n];K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
+        q=s.sh[n]
+        for k in [k for k in w if k not in s.pal and k+'Twist' in s.pal]:w={**{x:y for x,y in w.items() if x!=k},k+'Twist':w.get(k+'Twist',0)+w[k]}   # an outfit without the thigh's own joint has its twist joint
+        K=list(w);M=np.stack([np.broadcast_to(w[k],(len(v),)) for k in K],1);o=np.argsort(-M,1)[:,:4];W=np.take_along_axis(M,o,1);I=np.array([s.pal[k] for k in K])[o]
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])));I=np.pad(I,((0,0),(0,4-I.shape[1])))
         q['W'][v]=W/W.sum(1,keepdims=True);q['I'][v]=np.where(W>0,I,0);q['done'][v]=True
     def trousers(s,n,v,ymap,radius,span=(0,360),flat=.75,crotch=(.84,.97),knee=.07,shin=True,zc=None,hang=0.,out=0.,split=.45,slit=None,sheet=None,seam=False,lift=0.,lining=.007):

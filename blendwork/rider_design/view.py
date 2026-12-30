@@ -51,6 +51,14 @@ def outfit(m,path=None):
         b.prep();e_=np.zeros(len(b.V));e_[b.F.ravel()]=np.repeat(b.shp,3)[:3*len(b.F)] if len(b.shp)==len(b.F) else 0;ix=np.unique(np.c_[b.V.round(5),e_],axis=0,return_inverse=True)[1].ravel();f=ix[b.F];l=connected_components(coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(ix.max()+1,)*2),False)[1][ix]
         n=l.max()+1;c=np.random.RandomState(3).randint(40,250,(n,1,3)).astype(np.uint8);b.pic=[np.ascontiguousarray(c),np.full((n,1,4),127,np.uint8),np.ascontiguousarray(np.uint8(np.broadcast_to([0,179,255,255],(n,1,4))))];lf=l[b.F[:,0]]
         b.mat=np.where(b.mat[:len(b.F)]==-2,-2,lf) if len(b.mat)>=len(b.F) else lf;b.lay=_names(m,b.V,l)   # its name: the piece of the original it is, + for a new part
+    if os.environ.get('PIECES'):   # pieces of the original left out: 0,6,Ma:0
+        from rideredit import Edit
+        from scipy.spatial import cKDTree
+        e=Edit(m,None);P=[];K=[];b.prep()
+        for n,q in e.sh.items():
+            if 'hadow' in n or not len(q['P0']):continue
+            c=n[len(m)+1:].split('__')[0];c={'Dress':'','Body':'B'}.get(c,c[:2]+':');P.append(q['P0']);K+=[c+str(x) for x in e.pieces(n)]
+        j=cKDTree(np.concatenate(P)).query(b.V)[1];b.mat[np.isin(np.array(K)[j[b.F[:,0]]],os.environ['PIECES'].split(','))]=-2
     sk=b.skin;b.recT={}
     def skin_(W):
         V=sk(W);r=b.rec.pop(id(V),None);v=b.V;n_=dict(b.rec);b.V=v+b.T0*1e-3

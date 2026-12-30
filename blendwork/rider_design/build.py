@@ -540,6 +540,7 @@ def _held(g):
             if len(k)<6 or (n,int(i)) in loose or M[np.unique(k)][:,hold].sum(1).mean()<.6:continue
             v=np.unique(k);a=np.degrees(np.arctan2(P[v,0],P[v,2]))
             if len(np.unique(np.round(a/10)))<9 or P[v,1].max()<1.0 or M[pc==i][:,leg].sum(1).mean()>.12:continue   # own shorts and stockings hold no skirt
+            if P[pc==i][:,1].min()<.86 and len(np.unique(np.round(np.degrees(np.arctan2(P[v,0],P[v,2]))/10)%36))<30:g.holders=getattr(g,'holders',set())|{(n,int(i))};print('  holds no skirt:',n[-14:],int(i));continue   # hip plates and panels hang beside the skirt: taken for its belt they kept it at their lower edge, and what was free before crumpled on the lap (Credna, 2026-12-30)
             g.holders=getattr(g,'holders',set())|{(n,int(i))};x,m,w=_dense(P,k,M);ok=(m*x*[1,0,1]).sum(1)>.35*np.hypot(x[:,0],x[:,2]);X.append(x[ok]);W.append(w[ok])
     if not X:return None
     X,W=np.concatenate(X),np.concatenate(W)*hold;W/=np.maximum(W.sum(1,keepdims=True),1e-9);y=np.arange(.90,1.30,.005);r=np.hypot(X[:,0],X[:,2]);a=np.round(np.degrees(np.arctan2(X[:,0],X[:,2]))/5).astype(int)%72;i=np.round((X[:,1]-.90)/.005).astype(int);ok=(i>=0)&(i<len(y))&(r>.055)&(r<.26);R=np.full((len(y),72),9.);np.minimum.at(R,(i[ok],a[ok]),r[ok]);C=np.zeros((len(y),72,len(names)));N=np.zeros((len(y),72));np.add.at(C,(i[ok],a[ok]),W[ok]);np.add.at(N,(i[ok],a[ok]),1)

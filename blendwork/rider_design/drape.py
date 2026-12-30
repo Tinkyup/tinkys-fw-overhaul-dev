@@ -1,24 +1,56 @@
 """New skirts as cloth: laid over the seated rider's legs by Blender's cloth solver (drape_bl.py) and carried back into the bind pose, so that in the saddle they fall as they settled there: no crumpled lap, no hem standing off.
 The cloth is cut to the seated shape and starts from it: a skirt followed from standing into the saddle is too narrow for the spread thighs, rides up and creases (Aurora, 2026-12-28).
 The pose is the rider's own idle with the lance (the one of the menus) on the horse. BPY: the python that has bpy"""
-import os,sys,re,pickle,subprocess,tempfile
+import os,sys,re,pickle,subprocess,tempfile,hashlib,shutil
 import numpy as np
 from scipy.spatial import cKDTree
 HERE=os.path.dirname(os.path.abspath(__file__))
 BPY=os.environ.get('BPY','/tmp/bv/bin/python')
 ARM,WEAPON,CLIP,FRAME=os.environ.get('DRAPE_ON','CD_283'),'W2','IdleLoop',.35
-def pose(m,n=24,weapon=None,clip_=None,frame=None):
+def pose(m,n=24,weapon=None,clip_=None,frame=None,arm=None):
     """joints from the bind pose into the saddle in n steps: [{joint: 4x4 that carries bind places there}], the hip kept in place"""
     from scipy.spatial.transform import Slerp,Rotation
     import contact as CO,tview
     from capesim import Body,clip
     from survey import aset
-    b=Body(m);P=CO.P;arm=ARM;weapon,CL,frame=weapon or WEAPON,clip_ or CLIP,FRAME if frame is None else frame
+    b=Body(m);P=CO.P;arm=arm or ARM;weapon,CL,frame=weapon or WEAPON,clip_ or CLIP,FRAME if frame is None else frame
     sex,a,w,h,u=P[m,arm] if (m,arm) in P else (lambda k:(k[0],tview.OTHER[arm][0][k[0]!='男'],tview.OTHER[arm][2],tview.OTHER[arm][1],[]))(next(v for (q,_),v in P.items() if q==m))
     rc,_=clip(aset(a+'_'+weapon,CL),CL);k=np.array([int(frame*(len(rc.fr)-1))]);W=b.pose(rc,k)[0];loc=np.stack([W[i] if p<0 else np.linalg.inv(W[p])@W[i] for i,p in enumerate(b.par)]);t=np.linspace(0,1,n);t=t*t*(3-2*t);L=np.tile(np.eye(4),(n,len(loc),1,1))
     for i in range(len(loc)):
         L[:,i,:3,:3]=Slerp([0,1],Rotation.from_matrix(np.stack([b.loc[i,:3,:3],loc[i,:3,:3]])))(t).as_matrix();L[:,i,:3,3]=b.loc[i,:3,3]*(1-t[:,None])+loc[i,:3,3]*t[:,None]
     X=b.fk(L);hip=b.ix['Jnt_C_Hip'];X[:,:,:3,3]-=X[:,hip:hip+1,:3,3].copy();inv=np.linalg.inv(b.W0);return {nm:X[:,i]@inv[i] for i,nm in enumerate(b.name)}
+# the saddles and clips a skirt is laid in: the horse's own idle, the armoured horse's (Great Knight, Cataphract), whose riders sit with hanging thighs and the hip leaning back, both riding, and the broad dragon (owner, 2026-12-30: laid in the first alone it
+# puffed up on the Great Knight). mount: the mesh of mount and armour round the rider, where cloth comes to lie
+SEATS=(('CD_283','IdleLoop',.35,1.),('CD_290','IdleLoop',.35,1.4),('CD_290','RunLoop',.35,.6),('CD_283','RunLoop',.35,.6),('CD_286','IdleLoop',.35,.6))
+def seats(m):
+    """[(joints as pose() gives them, mount points round the hip, its faces, weight)]"""
+    import contact as CO
+    o=[];b=None
+    for arm,cn,fr,w in SEATS:
+        if b is None:b=CO.Body_(m,None)
+        x=next((x for x in CO.simulate(b,m,arm) if x[0]==cn and x[1] is not None and abs(x[1]-fr)<.01),None)
+        if x is None:continue
+        z=np.load(x[4]);o.append(({k:v[-1:] for k,v in pose(m,2,(CO.P[m,arm][2] if (m,arm) in CO.P else None),cn,fr,arm).items()},z['V'].astype(float)-x[3],z['F'].astype(np.int64),w))
+    return o
+def fitted(P0,B0,W0,T,free,bend=None):
+    """bind places B and joints W of a sheet (P0, laid B0, joints W0: names -> weights) whose riding poses come nearest to T = [(joints M, places X, weight)], evenly from point to point. Joints: the hip, both thighs and what W0 has"""
+    bend=free if bend is None else bend   # how far a point may change its joints: near the belt hardly, or the cloth there rises over the belt with the thigh
+    nm=sorted(set(W0)|{'Jnt_C_Hip','Jnt_L_Leg1','Jnt_R_Leg1'});nm=[b for b in nm if b in T[0][0]];n=len(P0);W=np.stack([np.broadcast_to(np.asarray(W0.get(b,0.),float),(n,)) for b in nm],1);W=W/W.sum(1,keepdims=True);Wa=W.copy();A=[np.stack([M[b][-1] for b in nm]) for M,_,_ in T];B=B0.copy();sw=[np.sqrt(w) for *_,w in T]
+    d,j=cKDTree(P0).query(P0,60);g=np.exp(-.5*(d/.022)**2);g/=g.sum(1,keepdims=True);even=lambda x:(x[j]*g[:,:,None]).sum(1);lam=.05
+    for it in range(12):
+        # joints, the places fixed: least squares with sum one, never below nought
+        Y=np.concatenate([w*(np.einsum('kij,nj->nki',a[:,:3,:3],B)+a[None,:,:3,3]) for a,w in zip(A,sw)],2);Z=np.concatenate([w*x for (_,x,_),w in zip(T,sw)],1);r=lam
+        G=np.einsum('nki,nli->nkl',Y,Y)+r*np.eye(len(nm))*.02+4*np.ones((len(nm),)*2);h=np.einsum('nki,ni->nk',Y,Z)+r*.02*Wa+4
+        V=W.copy()
+        for _ in range(40):
+            V=np.maximum(V-(np.einsum('nkl,nl->nk',G,V)-h)/np.trace(G,axis1=1,axis2=2)[:,None],0)
+        V/=np.maximum(V.sum(1,keepdims=True),1e-9);W=even(W+(V-W)*bend[:,None]);W=W*bend[:,None]+Wa*(1-bend[:,None]);W/=W.sum(1,keepdims=True)
+        H=.02*np.tile(np.eye(3),(n,1,1));q=.02*B0
+        for a,(_,x,w) in zip(A,T):
+            K=np.einsum('nk,kij->nij',W,a)[:,:3];H+=w*np.einsum('nji,njk->nik',K[:,:,:3],K[:,:,:3]);q=q+w*np.einsum('nji,nj->ni',K[:,:,:3],x-K[:,:,3])
+        C=np.linalg.solve(H,q[:,:,None])[:,:,0];B=P0+even(C-P0)*free[:,None]
+    e=[1000*np.linalg.norm((lambda K:np.einsum('nij,nj->ni',K[:,:3,:3],B)+K[:,:3,3])(np.einsum('nk,kij->nij',W,a))-x,axis=1) for a,(_,x,_) in zip(A,T)]
+    print('  fitted to',len(T),'poses, off by (mm, middle/most):',' '.join('%.0f/%.0f'%(np.median(x),np.percentile(x,98)) for x in e));return B,{b:W[:,i] for i,b in enumerate(nm)}
 def blend(M,W,n):
     """[frames, points, 4, 4] of weighted joints"""
     A=0;s=0
@@ -75,48 +107,51 @@ def worn(g,n,k):
 def drape(g,**opt):
     S=[p for p in g.parts if getattr(p,'sk',False) and p.L[0]['P'][:,1].max()>.86]
     g.own=[Own(g,*c) for c in getattr(g,'coats',[])];S+=g.own
-    if not S or getattr(g,'nodrape',False):return
+    if not S or getattr(g,'nodrape',False) or os.environ.get('NODRAPE'):return
     opt={**getattr(g,'drapeopt',{}),**opt};import hipref
-    M=pose(g.m);solids=[]
-    # what it lies on: the legs of the body type (their upper end, turned outwards in the saddle, drawn in inside the hip), new trousers or shorts, and the hips
-    tri=lambda n,m:(lambda i,j:np.r_[np.stack([i*m+j,(i+1)*m+j,(i+1)*m+(j+1)%m],1),np.stack([i*m+j,(i+1)*m+(j+1)%m,i*m+(j+1)%m],1)])(*(x.ravel() for x in np.meshgrid(np.arange(n-1),np.arange(m),indexing='ij')))
-    y=np.arange(.94,.38,-.015);t=np.arange(0,360,10.);Y_,A_=(x.ravel() for x in np.meshgrid(y,t,indexing='ij'))
-    for sd in(1,-1):
-        X=g.point(np.full(len(Y_),sd),Y_,A_,g.under(Y_,A_)*(1-.55*np.clip((Y_-.865)/.075,0,1)**1.5)+.001);W=g.weights(X);solids.append((move(blend(M,{b:w for b,w in W.items() if b in M},len(X)),X),tri(len(y),36)[:,::sd]))
-    for p in g.parts:
-        if p.name=='trousers':
-            L=p.L[min(1,len(p.L)-1)];W=L['W'] or g.weights(np.asarray(L['P'],float));solids.append((move(blend(M,{b:w for b,w in W.items() if b in M},len(L['P'])),np.asarray(L['P'],float)),np.asarray(L['F'])))
-    for n,q in g.e.sh.items():   # plates, stockings and guards of its own on the thighs
-        if 'hadow' in n or 'Body' in n or 'Grad' in n or not len(q['P']):continue
-        P=np.asarray(q['P'],float);nm=[str(x) for x in q['bone']];leg=np.array([bool(re.search('Leg|Knee',x)) for x in nm]);l=np.where(leg[q['I']],q['W'],0).sum(1);f=g.e.faces(n,0);f=f[(q['drop'][f]!=9).all(1)&(l[f]>.6).all(1)&(P[f][:,:,1]<1.0).all(1)&(P[f][:,:,1]>.45).all(1)];f=f[~worn(g,n,len(P))[f].any(1)]   # not the outfit's own skirt, which comes to lie on the new one: the cloth crumpled on it
-        pc=g.e.pieces(n);big=[i for i in np.unique(pc[f[:,0]]) if (np.ptp(P[np.unique(f[pc[f[:,0]]==i])],0)[[0,1]]>(.08,.12)).all()];f=f[np.isin(pc[f[:,0]],big)]   # no pendants
-        if len(f)<20:continue
-        u,r=np.unique(f,return_inverse=True);W={}
-        for c in range(q['W'].shape[1]):
-            for j in np.unique(q['I'][u,c]):W[nm[j]]=W.get(nm[j],0)+np.where(q['I'][u,c]==j,q['W'][u,c],0)
-        solids.append((move(blend(M,{b:w for b,w in W.items() if b in M},len(u)),P[u]),r.reshape(-1,3)))
-    y=np.arange(1.12,.85,-.01);t=np.arange(0,360,5.);R=g.hips(y,t,[]);X=np.stack([R*np.sin(np.radians(t)),np.repeat(y[:,None],72,1),R*np.cos(np.radians(t))],-1).reshape(-1,3);W=hipref.weights(g.e,X);solids.append((move(blend(M,W,len(X)),X),tri(len(y),72)))
-    done=[];SX=[];SN=[];bc=np.array([[1,1,1],[4,1,1],[1,4,1],[1,1,4],[3,3,0],[0,3,3],[3,0,3]],float);bc/=bc.sum(1,keepdims=True)
-    for (F_,f) in solids[:-1]:   # legs, trousers, plates as they are in the saddle
-        X=F_[-1];T=X[f];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1);k=l>1e-10;n=n[k]/l[k][:,None];SX.append(np.einsum('ij,fjk->fik',bc,T[k]).reshape(-1,3));SN.append(np.repeat(n,len(bc),0))
-    SX,SN=np.concatenate(SX),np.concatenate(SN);SK=cKDTree(SX)
-    def clear(Q,n,cap):
-        """cloth that begins inside a thigh begins on it: out along the cloth's own outside to where the leg ends, its neighbours with it (Blender does not free a cloth that starts within a body)"""
-        dd,jj=SK.query(Q,3);h=((Q[:,None]-SX[jj])*SN[jj]).sum(2).mean(1);z=np.flatnonzero((h<.004)&(dd[:,0]<.09));u=np.zeros(len(Q))
-        for v in z:
-            c=np.array(SK.query_ball_point(Q[v],.10),int)
-            if not len(c):continue
-            d=SX[c]-Q[v];t=d@n[v];k=(t>-.004)&(np.linalg.norm(d-t[:,None]*n[v],axis=1)<.012)&(SN[c]@n[v]>.15)
-            if k.any():u[v]=min(t[k].max()+.005,cap[v])
-        if not len(z):return Q
-        T=cKDTree(Q);D,J=T.query(Q,min(120,len(Q)),distance_upper_bound=.06);ok=np.isfinite(D);J=np.where(ok,J,0);w=np.where(ok,np.exp(-(np.where(ok,D,1)/.022)**2),0);m=np.where(ok&(D<.03),u[J],0).max(1);s_=np.maximum((m[J]*w).sum(1)/w.sum(1),u);return Q+n*np.minimum(s_,cap)[:,None]
-    more=opt.get('more',.03);ed=getattr(g,'held',None)   # seated, a skirt needs a little more length to reach over the thigh
+    many=[] if os.environ.get('ONEPOSE') else seats(g.m);M=many[0][0] if many else pose(g.m);TG=[]
+    def lie(M):
+        solids=[]
+        # what it lies on: the legs of the body type (their upper end, turned outwards in the saddle, drawn in inside the hip), new trousers or shorts, and the hips
+        tri=lambda n,m:(lambda i,j:np.r_[np.stack([i*m+j,(i+1)*m+j,(i+1)*m+(j+1)%m],1),np.stack([i*m+j,(i+1)*m+(j+1)%m,i*m+(j+1)%m],1)])(*(x.ravel() for x in np.meshgrid(np.arange(n-1),np.arange(m),indexing='ij')))
+        y=np.arange(.94,.38,-.015);t=np.arange(0,360,10.);Y_,A_=(x.ravel() for x in np.meshgrid(y,t,indexing='ij'))
+        for sd in(1,-1):
+            X=g.point(np.full(len(Y_),sd),Y_,A_,g.under(Y_,A_)*(1-.55*np.clip((Y_-.865)/.075,0,1)**1.5)+.001);W=g.weights(X);solids.append((move(blend(M,{b:w for b,w in W.items() if b in M},len(X)),X),tri(len(y),36)[:,::sd]))
+        for p in g.parts:
+            if p.name=='trousers':
+                L=p.L[min(1,len(p.L)-1)];W=L['W'] or g.weights(np.asarray(L['P'],float));solids.append((move(blend(M,{b:w for b,w in W.items() if b in M},len(L['P'])),np.asarray(L['P'],float)),np.asarray(L['F'])))
+        for n,q in g.e.sh.items():   # plates, stockings and guards of its own on the thighs
+            if 'hadow' in n or 'Body' in n or 'Grad' in n or not len(q['P']):continue
+            P=np.asarray(q['P'],float);nm=[str(x) for x in q['bone']];leg=np.array([bool(re.search('Leg|Knee',x)) for x in nm]);l=np.where(leg[q['I']],q['W'],0).sum(1);f=g.e.faces(n,0);f=f[(q['drop'][f]!=9).all(1)&(l[f]>.6).all(1)&(P[f][:,:,1]<1.0).all(1)&(P[f][:,:,1]>.45).all(1)];f=f[~worn(g,n,len(P))[f].any(1)]   # not the outfit's own skirt, which comes to lie on the new one: the cloth crumpled on it
+            pc=g.e.pieces(n);big=[i for i in np.unique(pc[f[:,0]]) if (np.ptp(P[np.unique(f[pc[f[:,0]]==i])],0)[[0,1]]>(.08,.12)).all()];f=f[np.isin(pc[f[:,0]],big)]   # no pendants
+            if len(f)<20:continue
+            u,r=np.unique(f,return_inverse=True);W={}
+            for c in range(q['W'].shape[1]):
+                for j in np.unique(q['I'][u,c]):W[nm[j]]=W.get(nm[j],0)+np.where(q['I'][u,c]==j,q['W'][u,c],0)
+            solids.append((move(blend(M,{b:w for b,w in W.items() if b in M},len(u)),P[u]),r.reshape(-1,3)))
+        y=np.arange(1.12,.85,-.01);t=np.arange(0,360,5.);R=g.hips(y,t,[]);X=np.stack([R*np.sin(np.radians(t)),np.repeat(y[:,None],72,1),R*np.cos(np.radians(t))],-1).reshape(-1,3);W=hipref.weights(g.e,X);solids.append((move(blend(M,W,len(X)),X),tri(len(y),72)))
+        SX=[];SN=[];bc=np.array([[1,1,1],[4,1,1],[1,4,1],[1,1,4],[3,3,0],[0,3,3],[3,0,3]],float);bc/=bc.sum(1,keepdims=True)
+        for (F_,f) in solids[:-1]:   # legs, trousers, plates as they are in the saddle
+            X=F_[-1];T=X[f];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1);k=l>1e-10;n=n[k]/l[k][:,None];SX.append(np.einsum('ij,fjk->fik',bc,T[k]).reshape(-1,3));SN.append(np.repeat(n,len(bc),0))
+        SX,SN=np.concatenate(SX),np.concatenate(SN);SK=cKDTree(SX)
+        def clear(Q,n,cap):
+            """cloth that begins inside a thigh begins on it: out along the cloth's own outside to where the leg ends, its neighbours with it (Blender does not free a cloth that starts within a body)"""
+            dd,jj=SK.query(Q,3);h=((Q[:,None]-SX[jj])*SN[jj]).sum(2).mean(1);z=np.flatnonzero((h<.004)&(dd[:,0]<.09));u=np.zeros(len(Q))
+            for v in z:
+                c=np.array(SK.query_ball_point(Q[v],.10),int)
+                if not len(c):continue
+                d=SX[c]-Q[v];t=d@n[v];k=(t>-.004)&(np.linalg.norm(d-t[:,None]*n[v],axis=1)<.012)&(SN[c]@n[v]>.15)
+                if k.any():u[v]=min(t[k].max()+.005,cap[v])
+            if not len(z):return Q
+            T=cKDTree(Q);D,J=T.query(Q,min(120,len(Q)),distance_upper_bound=.06);ok=np.isfinite(D);J=np.where(ok,J,0);w=np.where(ok,np.exp(-(np.where(ok,D,1)/.022)**2),0);m=np.where(ok&(D<.03),u[J],0).max(1);s_=np.maximum((m[J]*w).sum(1)/w.sum(1),u);return Q+n*np.minimum(s_,cap)[:,None]
+        return solids,SX,SN,SK,clear
+    more=opt.get('more',.03 if not many else .008);done=[];ed=getattr(g,'held',None)   # seated, a skirt needs a little more length to reach over the thigh
     for p in S:
         if isinstance(p,Own):continue
         for L in {id(l):l for l in p.L}.values():
             P=np.asarray(L['P'],float).copy();an=np.round(np.degrees(np.arctan2(P[:,0],P[:,2]))/5).astype(int)%72;lo=np.full(72,9.);np.minimum.at(lo,an,P[:,1]);k=lo<9;lo=np.interp(np.arange(72),np.arange(72)[k],lo[k],period=72)[an];hi=np.interp(an*5.,np.arange(73)*5.,np.r_[ed[2],ed[2][:1]]) if ed else P[:,1].max()-.012;t=np.clip((hi-.05-P[:,1])/np.maximum(hi-lo-.12,.03),0,1);P[:,1]-=more*t;L['P']=P.astype(np.asarray(L['P']).dtype)
     w_=getattr(g,'weld',[]);halves=[p for p in S if p.name in w_];mates=lambda p:halves if p.name in w_ else [p]   # halves with pictures of their own are one sheet, sewn together at the front and behind
-    cloth=[];K=[];wide=lambda p:len(np.unique(np.round(np.degrees(np.arctan2(p.L[0]['P'][:,0],p.L[0]['P'][:,2]))/5)))>=14;tabs=[p for p in S if not wide(p)];S=[p for p in S if wide(p)]
+    wide=lambda p:len(np.unique(np.round(np.degrees(np.arctan2(p.L[0]['P'][:,0],p.L[0]['P'][:,2]))/5)))>=14;tabs=[p for p in S if not wide(p)];S=[p for p in S if wide(p)]
     if not S:return
     if len(S)>1:   # layers over one another move as one: the one with the lowest hem (all round) is laid, the others lie on it at their own distance. Panels side by side are all laid
         cov=lambda p:set((np.round(np.degrees(np.arctan2(p.L[0]['P'][:,0],p.L[0]['P'][:,2]))/5)%72).astype(int).tolist());low=lambda p:np.median(np.sort(p.L[0]['P'][:,1])[:200]);R_=sorted(S,key=lambda p:(len(cov(p))<30,low(p)));keep=[];seen=set()
@@ -126,27 +161,45 @@ def drape(g,**opt):
             if len(c&seen)>.6*len(c):tabs.append(p)
             else:keep.append(p);seen|=c
         S=keep
-    S=sorted(S,key=lambda p:np.median(np.hypot(*np.asarray(p.L[0]['P'])[:,[0,2]].T)))
+    S=sorted(S,key=lambda p:np.median(np.hypot(*np.asarray(p.L[0]['P'])[:,[0,2]].T)));SH=[]
     for p in S:
-        L=joined([x.L[0] for x in mates(p)]);L=p.sheet() if isinstance(p,Own) else L;row,F=outer(L);P=np.asarray(L['P'],float)[row];W={b:np.broadcast_to(np.asarray(w,float),(len(L['P']),))[row] for b,w in L['W'].items()};A=blend(M,{b:w for b,w in W.items() if b in M},len(P));an=np.degrees(np.arctan2(P[:,0],P[:,2]))%360
-        e=np.interp(an,np.arange(73)*5.,np.r_[ed[2],ed[2][:1]]) if ed else P[:,1].max()-.012;e=p.pin+.10 if isinstance(p,Own) else np.minimum(e,1.02);pin=np.clip((P[:,1]-e+.085)/.08,0,1);pin=pin*pin*(3-2*pin);st=move(A[-1:],P)
-        if isinstance(p,Own):
-            for _ in range(2):st=clear(st[0],normals(st[0],F),(lambda t:.10*t*t*(3-2*t))(np.clip((e-.045-P[:,1])/.09,0,1)))[None]
-        cloth.append((st,F,np.maximum(pin,opt.get('hold',.02))));K.append((p,row,F,A[-1],P,pin,L))
+        L=joined([x.L[0] for x in mates(p)]);L=p.sheet() if isinstance(p,Own) else L;row,F=outer(L);P=np.asarray(L['P'],float)[row];W={b:np.broadcast_to(np.asarray(w,float),(len(L['P']),))[row] for b,w in L['W'].items()};an=np.degrees(np.arctan2(P[:,0],P[:,2]))%360
+        e=np.interp(an,np.arange(73)*5.,np.r_[ed[2],ed[2][:1]]) if ed else P[:,1].max()-.012;e=p.pin+.10 if isinstance(p,Own) else np.minimum(e,1.02);pin=np.clip((P[:,1]-e+.085)/.08,0,1);pin=pin*pin*(3-2*pin);SH.append((p,row,F,P,W,pin,L,e))
+    runs=[]
     with tempfile.TemporaryDirectory() as tmp:
-        pickle.dump(dict(solids=[(X[-1:],f) for X,f in solids],cloth=cloth,settle=opt.get('settle',36),opt=opt),open(tmp+'/i','wb'));r=subprocess.run([BPY,HERE+'/drape_bl.py',tmp+'/i',tmp+'/o'],capture_output=True,text=True)
-        if r.returncode:raise RuntimeError(r.stderr[-2000:])
-        out=pickle.load(open(tmp+'/o','rb'))
-        if os.environ.get('DRAPE_DUMP'):pickle.dump((dict(solids=solids,cloth=cloth,settle=opt.get('settle',36),opt=opt),out,[k[1:] for k in K]),open(os.environ['DRAPE_DUMP'],'wb'))
+        for q,M in enumerate([x[0] for x in many] or [M]):   # every saddle and clip by itself, all at once
+            solids,SX,SN,SK,clear=lie(M);cloth=[];K=[]
+            for p,row,F,P,W,pin,L,e in SH:
+                A=blend(M,{b:w for b,w in W.items() if b in M},len(P));st=move(A[-1:],P)
+                if isinstance(p,Own):
+                    for _ in range(2):st=clear(st[0],normals(st[0],F),(lambda t:.10*t*t*(3-2*t))(np.clip((e-.045-P[:,1])/.09,0,1)))[None]
+                cloth.append((st,F,np.maximum(pin,opt.get('hold',.02))));K.append((p,row,F,A[-1],P,pin,L))
+            dat=pickle.dumps(dict(solids=[(X[-1:],f) for X,f in solids],cloth=cloth,settle=opt.get('settle',36),opt=opt));open(f'{tmp}/i{q}','wb').write(dat);kp=os.environ.get('DRAPE_KEEP');kp=kp and os.path.join(kp,hashlib.md5(dat).hexdigest())   # DRAPE_KEEP: a folder that remembers what was laid before
+            runs.append([None if kp and os.path.exists(kp) else subprocess.Popen([BPY,HERE+'/drape_bl.py',f'{tmp}/i{q}',f'{tmp}/o{q}'],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True),SX,SN,SK,M,K,kp])
+        for q,r in enumerate(runs):
+            kp=r.pop()
+            if r[0] is not None:
+                er=r[0].communicate()[1]
+                if r[0].returncode:raise RuntimeError(er[-2000:])
+                if kp:shutil.copy(f'{tmp}/o{q}',kp+'.%d'%os.getpid());os.replace(kp+'.%d'%os.getpid(),kp)
+            r.append(pickle.load(open(kp if kp else f'{tmp}/o{q}','rb')))
+    _,SX,SN,SK,M,K,out=runs[0]
     for (p,row,F,A,P0,pn,L_),X in zip(K,out):
-        B=move(np.linalg.inv(A),X);d_,j=cKDTree(P0).query(P0,90);w=np.exp(-.5*(d_/opt.get('even',.030))**2);w/=w.sum(1,keepdims=True)
-        B=P0+((B-P0)[j]*w[:,:,None]).sum(1)*(1-pn[:,None])   # the fall of the cloth is taken over, its pleats stay the designed ones
-        for _ in range(2):   # and nothing of the leg comes through where it was evened out
-            Q=move(A,B);dd,jj=SK.query(Q,3);h=((Q[:,None]-SX[jj])*SN[jj]).sum(2).mean(1);u=np.where((dd[:,0]<(.07 if isinstance(p,Own) else .04))&(dd[:,0]**2-np.minimum(h,0)**2<.012**2)&(pn<.9),np.clip(.0045-h,0,.06 if isinstance(p,Own) else .03),0)
-            if u.max()<3e-4:break
-            w3=np.exp(-.5*(d_/.012)**2);w3/=w3.sum(1,keepdims=True);m=np.where(d_<.02,u[j],0).max(1);u=np.maximum((m[j]*w3).sum(1),u);nn=SN[jj].mean(1);nn=(nn[j]*w3[:,:,None]).sum(1);nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9);B=move(np.linalg.inv(A),Q+nn*u[:,None])
+        FW=None
+        if many:
+            z=next(i for i,x in enumerate(K) if x[0] is p);W1=SH[z][4];B,FW=fitted(P0,P0+(move(np.linalg.inv(A),X)-P0)*.3*(1-pn[:,None]),W1,[(r[4],r[6][z],many[i][3]) for i,r in enumerate(runs)],1-pn,(lambda t:t*t*(3-2*t))(np.clip((SH[z][7]-.03-P0[:,1])/float(os.environ.get('BD','.13')),0,1)))
+        B=move(np.linalg.inv(A),X) if FW is None else B;d_,j=cKDTree(P0).query(P0,90);w=np.exp(-.5*(d_/opt.get('even',.030))**2);w/=w.sum(1,keepdims=True)
+        if FW is None:B=P0+((B-P0)[j]*w[:,:,None]).sum(1)*(1-pn[:,None])   # the fall of the cloth is taken over, its pleats stay the designed ones
+        for SX,SN,SK,A in [(r[1],r[2],r[3],(blend(r[4],{b:w for b,w in FW.items() if b in r[4]},len(P0))[-1])) for r in runs]*2 if FW else [(SX,SN,SK,A)]:
+            for _ in range(2):   # and nothing of the leg comes through where it was evened out
+                Q=move(A,B);dd,jj=SK.query(Q,3);h=((Q[:,None]-SX[jj])*SN[jj]).sum(2).mean(1);u=np.where((dd[:,0]<(.07 if isinstance(p,Own) else .04))&(dd[:,0]**2-np.minimum(h,0)**2<.012**2)&(pn<.9),np.clip(.0045-h,0,.06 if isinstance(p,Own) else .03),0)
+                if u.max()<3e-4:break
+                w3=np.exp(-.5*(d_/.012)**2);w3/=w3.sum(1,keepdims=True);m=np.where(d_<.02,u[j],0).max(1);u=np.maximum((m[j]*w3).sum(1),u);nn=SN[jj].mean(1);nn=(nn[j]*w3[:,:,None]).sum(1);nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9);B=move(np.linalg.inv(A),Q+nn*u[:,None])
         d=np.linalg.norm(B-P0,axis=1);n0,n1=normals(P0,F),normals(B,F);print('  drape',p.name,len(P0),'moved %.0f mm, most %.0f'%(1000*np.median(d),1000*d.max()));done.append((P0,B,n0,n1,L_,row))
         for L in {id(l):l for x in mates(p) for l in x.L}.values():
+            if FW:
+                dd,jj=cKDTree(P0).query(np.asarray(L['P'],float),4);w_4=1/(dd+1e-3)**2;w_4/=w_4.sum(1,keepdims=True);L['W']={b:(w[jj]*w_4).sum(1) for b,w in FW.items() if w.max()>1e-4}
+                if isinstance(p,Own):p.moved=True
             carry(L,P0,B,n0,n1)
             if isinstance(p,Own) and p.strands is not None and p.strands.any():   # each strand as a whole off the leg it would cut into
                 P_=p.P0;F_=np.asarray(L['F']);F_=F_[p.strands[F_].all(1)];ix=np.unique(P_.round(5),axis=0,return_inverse=True)[1].ravel();import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components
@@ -318,11 +371,14 @@ def wear(g):
             if getattr(g,'warp',None):ang=g.warp(ang,X[:,1])   # f(degrees, height on foot): closes a slit that opens wide towards the long hem, so that the short skirt covers the lap with its border
             if wide:ang=np.where(X[:,2]>0,np.degrees(X[:,0]/wide),((180-np.degrees(X[:,0]/wide))+180)%360-180)   # a narrow strip keeps its width: by direction it would spread with the skirt
             low=_low(low0,ang) if callable(low0) else (env[2](ang) if env and env[2] else hemline(ang,y))-low0[1] if isinstance(low0,tuple) else low0;s=np.maximum(y-low,0) if fold else y-low;h=H(np.abs(ang));z=np.where(s<band,h+s,h+band+(s-band)*(y0-h-band)/np.maximum(y0-low-band,1e-6))
+            press=np.zeros(len(z),bool)
+            if sew is None and not getattr(g,'pressed',False):   # much too long for the saddle: its lower end stays as it is, a little shorter, and goes up; only what would then lie above the waist is pressed into the last centimetre under the belt (evenly pressed together, borders and folds of a long front came out crushed)
+                KS,s0=.62,.014;ed_=getattr(g,'held',None);zt=np.minimum(y0-.004,(np.interp(ang%360,np.arange(73)*5.,np.r_[ed_[2],ed_[2][:1]])+.026) if ed_ else y0-.02);zt=np.maximum(zt,h+band+.03);zc=zt-s0;zA=h+band+(s-band)*KS;sc=band+(zc-h-band)/KS;st_=zt-low;long_=(st_>sc+s0)&(s>=band);press=long_&(s>sc)&(s<st_);z=np.where(long_,np.where(s>=st_,y,np.where(press,zc+s0*(s-sc)/np.maximum(st_-sc,1e-6),zA)),z)
             if sew is not None:b_=np.minimum(y0-h-sew-.028,y0-low-sew-.030);z=np.where(y>=y0-sew,y,np.where(s<b_,h+s,h+b_+(s-b_)*(y0-sew-h-b_)/np.maximum(y0-sew-low-b_,1e-6)));flat=np.where((y<y0-sew)&(s>b_),0.,np.clip(np.minimum(np.abs(y-y0+sew),np.abs(s-b_))/.03,.35,1))
             t=(z-h)/(y0-h)   # 1 at the waist, 0 at the hem; the border keeps its width
             r=np.hypot(X[:,0],X[:,2]);i=np.clip((X[:,1]/.01).astype(int),0,199);j=(np.round(ang/5).astype(int))%72
             if env is None:E=np.zeros((200,72));C=np.zeros((200,72));np.add.at(E,(i,j),r);np.add.at(C,(i,j),1.);env=[k(E)/np.maximum(k(C),1e-6),None,None]
-            rel=np.clip(r-env[0][i,j],-.02,.02)*np.clip(t*1.2+.2,.35,1)*relief*(1. if sew is None else flat)+out;ia,it=(np.round(ang/4).astype(int))%90,np.clip((t/.04).astype(int),0,29);Z=TOP.setdefault(name,np.full((30,90),-1.))
+            rel=np.clip(r-env[0][i,j],-.02,.02)*np.clip(t*1.2+.2,.35,1)*relief*(np.where(press,.3,1.) if sew is None else flat)+out;ia,it=(np.round(ang/4).astype(int))%90,np.clip((t/.04).astype(int),0,29);Z=TOP.setdefault(name,np.full((30,90),-1.))
             if first and out>0:   # never inside the layer below: the whole layer goes out evenly, so that its own two sides stay apart
                 u=X[:,1]<y0;lo=np.full((30,90),9.);np.minimum.at(lo,(it[u],ia[u]),rel[u]);lo=nd.minimum_filter(lo,(3,3),mode=('nearest','wrap'));up_=np.where((Z>-.5)&(lo<8),nd.maximum_filter(Z,(3,3),mode=('nearest','wrap'))+.004-lo,0.);env[1]=np.pad(nd.gaussian_filter(nd.maximum_filter(np.clip(up_,0,.04),(3,3),mode=('nearest','wrap')),(1.,1.2),mode=('nearest','wrap')),((0,0),(2,2)),mode='wrap')
             if env[1] is not None:rel=rel+nd.map_coordinates(env[1],[np.clip(t/.04-.5,0,29),(ang/4)%90+2],order=1)
@@ -357,14 +413,14 @@ def wear(g):
             if env is None:
                 env=env_
                 if isinstance(low0,tuple):a_=ang.copy();y_=np.minimum(X[:,1],y0);env[2]=lambda x,a_=a_,y_=y_:np.interp(x%360,np.arange(0,361,3.),hemline(np.r_[a_,np.arange(0,361,3.)],np.r_[y_,np.full(121,9.)])[len(a_):])
-            m=m*np.clip(D[:,nj+6],0,1);P=Y_*(1-m[:,None])+B_*m[:,None];V={b:D[:,i]*(1-m) for b,i in ji.items()}
+            m=m*np.clip(D[:,nj+6],0,1);P=Y_*(1-m[:,None])+B_*m[:,None];up_=np.clip((Y_[:,1]-X[:,1]-.02)/.06,0,1)*(X[:,1]<y0);V={b:D[:,i]*(1-m)*(1-up_) for b,i in ji.items()};V['Jnt_C_Hip']=V.get('Jnt_C_Hip',0)+(1-m)*up_*sum(D[:,i] for i in ji.values())
             for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
             uv=D[:,nj+4:nj+6].copy()
             if sheet:uv[:,1]*=.5
             LL.append(dict(P=P,N=turned(X,P,n_,f_),uv=uv,F=f_,W={b:x for b,x in V.items() if np.max(x)>1e-4},c0=np.round(D[:,nj:nj+4]).astype(np.uint8),O=O,N0=n_,inner=io<0,lw=np.broadcast_to(np.asarray(_low(low0,ang) if callable(low0) else low0,float),(len(X),)) if fold and not isinstance(low0,tuple) else np.full(len(X),-9.)));rec.append((t,ang,X[:,1]<y0,O));g.e.lose(sh,l,ok)
         s=next(i for i,x in enumerate(LL) if x);empty=lambda x:{**x,'F':x['F'][:0]};LL=[x or empty(LL[s]) for x in LL];w_=Part('own %d'%num,LL,True);w_.home=sh;g.parts.append(w_);g.fine_.setdefault(sh,[]).append((v,LL[s],rec[s][3]))
         # the outfit's own points as well: what is sewn on the cloth, its shadow
-        X=np.asarray(q['P'][v],float);Y_,B_,m,mw,*_=lay(X,env);q['P'][v]=Y_*(1-m[:,None])+B_*m[:,None];V={b:JW[v][:,i]*(1-m) for b,i in ji.items()}
+        X=np.asarray(q['P'][v],float);Y_,B_,m,mw,*_=lay(X,env);q['P'][v]=Y_*(1-m[:,None])+B_*m[:,None];up_=np.clip((Y_[:,1]-X[:,1]-.02)/.06,0,1)*(X[:,1]<y0);V={b:JW[v][:,i]*(1-m)*(1-up_) for b,i in ji.items()};V['Jnt_C_Hip']=V.get('Jnt_C_Hip',0)+(1-m)*up_*sum(JW[v][:,i] for i in ji.values())
         for b,x in zip(names_,mw.T):V[b]=V.get(b,0)+x*m
         if 'hold' in q:
             for l in range(len(LV)):f=g.e.faces(sh,l);q['hold'][np.unique(f[on[f].any(1)])]=False   # held faces would stay in spite of lose

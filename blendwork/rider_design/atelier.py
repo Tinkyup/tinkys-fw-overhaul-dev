@@ -5,6 +5,7 @@ A(g) holds the garment. Painting on trousers: coordinates (direction round the l
   flap(name, shape, at, fabric, ...)         tassets, aprons, hip panels with border lines, emblem and fringe
   knee(kind, fabric, ...), shin(...), cuff(...)   guards, greaves or wraps, bands round the leg
   shoes(donor, ids, dye)                     footwear of the game's own, repainted, for who goes barefoot"""
+import os
 from kit import *
 import re
 from kit import _join
@@ -537,23 +538,30 @@ class A:
         mine=np.isin(pc[f[:,0]],ids);put(f[~mine] if over is None else f[np.isin(pc[f[:,0]],over)],G,np.maximum);put(f[mine],H,np.minimum);d=np.where((G>0)&(H<9),np.maximum(G+gap-H,0),0);d=np.where(d<.06,d,0);d=nd.maximum_filter(d,(3,3),mode=('nearest','wrap'));d=np.maximum(d,nd.gaussian_filter(d,(1.5,1.5),mode=('nearest','wrap')))
         v=np.flatnonzero(np.isin(pc,ids)&(q['P'][:,1]>low)&(q["P"][:,1]<top));P=q['P'];r=np.hypot(P[v,0],P[v,2]);t=1+d[np.clip((P[v,1]*100).astype(int),0,159),(np.degrees(np.arctan2(P[v,0],P[v,2]))%360/3).astype(int)%120]/np.maximum(r,1e-6);P[v,0]*=t;P[v,2]*=t;q['done'][v]=True;s.g._bg=None
     LEGS={'M1':'CD_018','M2':'CD_095','M3':'CD_026y','M4':'CD_042','M5':'CD_029','CD_348a':'CD_348a','F1':'CD_031','F2':'CD_090y','F3':'CD_090y','CD_113w':'CD_114','CD_022x':'CD_022x'}   # outfits whose bare body has whole legs, by body type (113w has a mesh of its own, which it shares with 114)
-    def thighs(s,top=.93):
+    def arms(s,donor,where,fill=False):
+        """bare arms, shoulders and chest where the outfit has none because a robe hid them: the skin of the same body type from the donor, at the places where(P) says"""
+        return s.thighs(donor=donor,where=where,fill=fill)
+    def thighs(s,top=.93,donor=None,where=None,fill=False):
         """bare legs up to the hip in the body's own shape and skin: an outfit with a long skirt has them only as far as they were seen. The skin of the same body type from another outfit (one mesh for all, the same places on the skin's picture) fills what is missing; where both have a point, this outfit's own counts"""
-        e=s.e;n=next(k for k in e.sh if 'Mat_Body' in k and 'hadow' not in k);q=e.sh[n];kind=s.g.kind;o=edit(s.LEGS.get(s.g.m) or s.LEGS[kind]);on=next(k for k in o.sh if 'Mat_Body' in k and 'hadow' not in k);w=o.sh[on];f=o.faces(on,0);P=w['P0'];c=P[f].mean(1);hand=o.on(on,'Arm|Hand|Finger|Wrist|Thumb|Elbow');f=f[(c[:,1]<top)&(np.abs(c[:,0])<.3)&(hand[f].max(1)<.1)]
-        have=np.unique(e.faces(n,0));leg=(q['P0'][have,1]<1.05)&(e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')[have]<.1);have=have[leg]
-        if getattr(s,'newleg',False):e.cover(n,have[q['P0'][have,1]>.15]);have=have[:0]   # an outfit whose own lower leg has another mesh: the leg comes from the body type, no seam at the knee; the foot in its open sandal stays (it was gone: owner, 2026-12-28)
+        e=s.e;n=next(k for k in e.sh if 'Mat_Body' in k and 'hadow' not in k);q=e.sh[n];kind=s.g.kind;o=edit(donor or s.LEGS.get(s.g.m) or s.LEGS[kind]);on=next(k for k in o.sh if 'Mat_Body' in k and 'hadow' not in k);w=o.sh[on];f=o.faces(on,0);P=w['P0'];c=P[f].mean(1);hand=o.on(on,'Arm|Hand|Finger|Wrist|Thumb|Elbow');f=f[(c[:,1]<top)&(np.abs(c[:,0])<.3)&(hand[f].max(1)<.1)] if where is None else f[np.stack([where(P[f[:,j]]) for j in range(3)]).all(0)]
+        if fill:   # only the triangles that neither the outfit nor an earlier donor has
+            H=np.concatenate([q['P0'][e.faces(n,0)].mean(1),*[p.L[0]['P'][p.L[0]['F']].mean(1) for p in s.g.parts if p.name=='arm']]);f=f[cKDTree(H).query(P[f].mean(1))[0]>.004]
+        elif where is not None:e.cover(n,np.flatnonzero(where(q['P0'])))   # the whole region from the donor, no patchwork at the elbow
+        have=np.unique(e.faces(n,0));leg=(q['P0'][have,1]<1.05)&(e.on(n,'Arm|Hand|Finger|Wrist|Thumb|Elbow')[have]<.1) if where is None else where(q['P0'][have]);have=have[leg]
+        if where is not None:have=np.intersect1d(have,np.unique(e.faces(n,0)))
+        if where is None and getattr(s,'newleg',False):e.cover(n,have[q['P0'][have,1]>.15]);have=have[:0]   # an outfit whose own lower leg has another mesh: the leg comes from the body type, no seam at the knee; the foot in its open sandal stays (it was gone: owner, 2026-12-28)
         key=lambda uv,P_:np.c_[uv*400,np.sign(P_[:,0])*(np.abs(P_[:,0])>.004)*30]
         same=np.zeros(len(P),bool);near=np.zeros(len(P),int)
         if len(have):
             u=np.unique(f);dd,j=cKDTree(key(q['uv'][have],q['P0'][have])).query(key(w['uv'][u],P[u]));ok=dd<.8;same[u]=ok;near[u]=have[j]
             tri={tuple(sorted(t)) for t in np.unique(np.c_[q['P0'].round(4)],axis=0,return_inverse=True)[1].ravel()[e.faces(n,0)]};lab=np.unique(q['P0'].round(4),axis=0,return_inverse=True)[1].ravel();done=same[f].all(1)&np.array([tuple(sorted(lab[near[t]])) in tri for t in f])
             T=np.array(list(tri));E_,c_=np.unique(np.sort(np.r_[T[:,:2],T[:,1:],T[:,[0,2]]],1),axis=0,return_counts=True);in_={tuple(e_) for e_ in E_[c_>1]};g_=lab[near[f]];done|=same[f].all(1)&(sum(np.array([tuple(sorted(t[[a,b]])) in in_ for t in g_]).astype(int) for a,b in((0,1),(1,2),(0,2)))>=2)   # the same four points, split along the other diagonal
-            f=f[~done]
+            f=f[~done] if where is None else f
         # what the outfit's own shoes, stockings and boots cover stays away: only from the lowest height on at which this outfit shows a whole ring of skin, or from the top of its stockings
         lo=s.legfrom if hasattr(s,'legfrom') else (np.percentile(q['P0'][have,1],99) if len(have) and q['P0'][have,1].max()<.75 else .60 if not len(have) else 0.)
-        f=f[P[f][:,:,1].max(1)>lo-.05]
+        if where is None:f=f[P[f][:,:,1].max(1)>lo-.05]
         if not len(f):return   # its own legs reach far enough
-        G=s.wrapped(P[np.unique(f)]);c=P[f].mean(1);y=np.clip((c[:,1]*100).astype(int),0,129);f=f[~G[(c[:,0]>0).astype(int),y]]
+        G=s.wrapped(P[np.unique(f)]) if where is None else np.zeros((2,130),bool);c=P[f].mean(1);y=np.clip((c[:,1]*100).astype(int),0,129);f=f[~G[(c[:,0]>0).astype(int),y]]
         if not len(f):return
         u,ix=np.unique(f,return_inverse=True);F=ix.reshape(-1,3);N=unpack(np.ascontiguousarray(raw(bytes(o.d),o.S[on][0]['_n0'],o.S[on][1],4)))[0][u];X_=np.where(same[u][:,None],q['P0'][near[u]] if len(have) else P[u],P[u])
         # where this outfit's leg is a little slimmer (made for a boot), the new skin runs into it over 6 cm
@@ -574,8 +582,13 @@ class A:
                     if x>0:W.setdefault(str(q['bone'][q['I'][near[u[k_]],c_]]),np.zeros(len(u)))[k_]+=x
         for b in list(W):
             if b not in e.pal:
+                if where is not None:print('  skin: joint missing here',b,round(float(W[b].sum()),1))
                 t='Jnt_C_Hip' if not b[4] in 'LR' or 'Hip' in b else 'Jnt_%s_%s'%(b[4],'Leg1' if 'Leg1' in b else 'Leg2');W[t]=W.get(t,np.zeros(len(u)))+W.pop(b)
-        p=Part('thigh',[dict(P=X_,N=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9),uv=w['uv'][u],F=F,W=W)]*4);p.home=n;p.src=(o,on,u);p.shade=True;s.g.parts.append(p);s.g._bg=None;return p
+        for r in (s.g.parts if fill else ()):   # along the seam to an earlier donor's skin: its places, normals and joints
+            if r.name=='arm':
+                l=r.L[0];d_,j=cKDTree(l['P']).query(X_);k=np.flatnonzero(d_<.002);X_=np.array(X_);X_[k]=l['P'][j[k]];N[k]=l['N'][j[k]]
+                for b in set(W)|set(l['W']):W[b]=W.get(b,np.zeros(len(u)));W[b][k]=l['W'].get(b,np.zeros(len(l['P'])))[j[k]]
+        p=Part('thigh' if where is None else 'arm',[dict(P=X_,N=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9),uv=w['uv'][u],F=F,W=W)]*4);p.home=n;p.src=(o,on,u);p.shade=True;s.g.parts.append(p);s.g._bg=None;return p
     def wrapped(s,X,over=2):
         """at which heights (cm) of each leg the outfit's own stockings, boots, greaves or wraps go all the way round it: no new skin there but the last `over` cm under their edge. X: points of the legs"""
         C_=np.zeros((2,130,24),bool);u=np.stack(np.meshgrid(*[np.arange(5)]*2),-1).reshape(-1,2)/4.;u=u[u.sum(1)<=1];u=np.c_[u,1-u.sum(1)];C=np.zeros((2,130,2));R=np.zeros((2,130))
@@ -911,8 +924,15 @@ class A:
         """a short apron before the saddle"""
         H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
         q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.p is None or s.g.inside(s.p,q,gap=.009);return q
+    HEM=dict(F=(.71,.820,.80),M=(.69,.840,.80))
+    def short(s,H,front,back,flare):
+        """a riding skirt as the game's own riders wear it (Catania CD_092: hem .79 at the side, .83 before; Lysander CD_045: .74): it ends on the thigh, before the lap reaches the saddle horn and behind on the seat. To the knee it puffed up over the
+        hanging thighs of the armoured horse's riders and went into the saddle (owner, 2026-12-30: "skirt should sit naturally", "if they clip, edit the design"). g.length moves the hem at the side"""
+        if callable(H) or getattr(s.g,'anylength',False):return H,front,back,flare
+        h,f,b=s.HEM[s.g.sex];h+=getattr(s.g,'length',0.);H=max(H,h);return H,max(f-H,0.),max(b-H,.03),min(flare,float(os.environ.get('FL','.08')))
     def skirt(s,f,H,front=.05,back=.15,top=1.0,decos=(),name='skirt',wf=32.,wb=48.,over=(),oversh=None,gap=.004,**k):
         """a new short skirt over trousers or shorts: H its length at the side; before the saddle horn it is shorter by front, behind, on the saddle, by back"""
+        H,front,back,flare=s.short(H,front,back,k.pop('flare',.12));k['flare']=flare
         t=top-(0 if s.g.sex=='M' else .03);hem=lambda a:H+front*np.exp(-(a/wf)**2)+back*np.exp(-((180-a)/wb)**2)
         def draw(c):
             for q in decos:q(c)
@@ -995,7 +1015,7 @@ class A:
         return m
     def mine(s,f,*layers,H=.735,front=.02,back=.125,top=1.10,over=(),flare=.16,lift=.004,sh=None,name='skirt',**k):
         """own() in one go: a guide skirt of the cloth f with the hem H, and on it the outfit's own layers, from the innermost out; a layer is a list of pieces, or (pieces, options of own: y0, low, band, mid, out, relief, sh; low='own': it keeps its own length, all of it; up: so much shorter than the skirt)"""
-        front=max(front,.762-H) if not k.pop('lowfront',False) else front   # over the high front of the dragons' and wyverns' saddles (CD_286, CD_295), which came through the front panels as a grey oval (critics, 2026-12-29)
+        H,front,back,flare=s.short(H,front,back,flare);front=max(front,.762-H) if not k.pop('lowfront',False) else front   # over the high front of the dragons' and wyverns' saddles (CD_286, CD_295), which came through the front panels as a grey oval (critics, 2026-12-29)
         h=lambda x:H+front*np.exp(-(np.asarray(x,float)/32.)**2)+back*np.exp(-((180-np.asarray(x,float))/48.)**2);p=s.skirt(f,h,top=top,on=[],over=list(over),flare=flare,lift=lift,pleats=0,name=name,**{'ppm':220,**k})
         for i,l in enumerate(layers):
             ids,o=(l[0],dict(l[1])) if isinstance(l,tuple) else (l,{});z=o.pop('sh',sh);y=o.pop('y0',1.0);li=o.pop('lining',True);u=o.pop('up',0.);o={**o,'low':(lambda a_:h(a_))} if o.get('low')=='own' else o;s.own(ids,p,y,(lambda x,u=u:h(x)+u) if u else h,sh=z,**{**dict(band=.06,out=.010*i,relief=1. if len(layers)==1 else .5),**o})
@@ -1066,8 +1086,15 @@ class A:
         """length and way out at the old depth d (m below the belt): the first hand's breadth leaves the belt at its full length and in the line of the cloth above it, and only then turns out over the lap; bent at once it began with a ledge, like a second piece put on under the belt (critics, 2026-12-29)"""
         e=min(.16,.45*D);u=np.clip(d/e,0,1);h=e*(u**3-u**4/2)+np.clip(d-e,0,None);k2=(k*D-e/2)/max(D-e/2,1e-6)   # h: the part of d that is shortened
         k2=max(k2,.08);a=max(at,.15 if D>.3 else .09);t=np.clip(d/a,0,1);return d-(1-k2)*h,h,out*t*t*(3-2*t)
+    def clothof(s,i,lo,hi,sh=None,size=60,k=60):
+        """the cloth of piece i between two heights: the evenest place of its own picture there"""
+        q=s.e.sh[sh or s.D];v=np.flatnonzero((s.pc(sh)==i)&(q['P0'][:,1]>lo)&(q['P0'][:,1]<hi));uv=q['uv'][v]%1*2048;t=cKDTree(uv).query_ball_point(uv,k*1.5,return_length=True);x,y=uv[np.argmax(t)];return s.g.fabric(int(max(x-k,0)),int(max(y-k,0)),int(min(x+k,2048)),int(min(y+k,2048)),size=size)
+    def closed(s,i,lo=.845,hi=1.02,sh=None,f=None):
+        """trousers that are open before or between the legs, because an apron or skirt hid the place (owner, 2026-12-30: "the crotch is empty"): the same cloth on the body under them, all round, from the thigh to the waist"""
+        return s.pants('tight',f or s.clothof(i,.86,.97,sh),top=hi+(0 if s.g.sex=='M' else .03),hem=lo,least=.0015,most=.003,bare=(lo+.02,hi-.03),folds=.05)
     def lap(s,ids,sh=None,y0=1.0,k=.50,tilt=.30,out=.018,narrow=.25,at=.06,back=False,bone=None,mask=None,on=()):
         """on: groups of pieces (studs, clasps, pendants) that ride on the panel, each moved as a whole, 3 mm before it. mask: only these points (part of a piece). a hanging front panel, sash end or row of tabs lies over the lap whole and as one piece with the hip: below y0 its length is k of what it was, it leans forward by tilt of the old length (0: hangs straight), out metres before the cloth from at metres down, a little narrower at the end. Laid on the skirt place by place such narrow pieces crumpled (Baozi's apron, 2026-12-29). For g.last"""
+        if not back and not getattr(s.g,'longlap',False):return s.short_end(ids,sh,y0,out,narrow,bone,mask,on)
         sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(True if mask is None else mask));X=q['P0'][v].astype(float);d=(y0-X[:,1]).clip(0);sg=-1. if back else 1.;t=np.clip(d/at,0,1);t=t*t*(3-2*t);cx=np.median(X[:,0]) if narrow and len(v) else 0.
         if back or not len(v) or not getattr(s.g,'bend',False):X[:,1]+=(1-k)*d;X[:,2]+=sg*(tilt*k*d+out*t)
         else:l,h,o_=s._bend(d,k,out,at,float(d.max()));X[:,1]+=d-l;X[:,2]+=tilt*k*h*d.max()/max(float(h.max()),1e-6)+o_
@@ -1088,10 +1115,31 @@ class A:
         W['Jnt_C_Hip']=W['Jnt_C_Hip']+t
         if bone:W={b:np.full(len(v),w) for b,w in bone.items()}
         s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True;s.g._bg=None
+    END=dict(F=.825,M=.845)
+    def short_end(s,ids,sh=None,y0=1.0,out=.012,narrow=0.,bone=None,mask=None,on=(),low=None,k=.80,step=.012):
+        """a front tie, sash end or tabard for the saddle: only as long as there is room between belly and saddle horn on every mount (15 cm for women, 12 for men, measured in the game's own clips), hanging straight from the belt with the hip. It keeps its own
+        lower end and pattern: its cloth goes up under the belt instead of being pressed together. The longer ends laid forward over the lap stood out like boards on the armoured horse, whose riders lean back, and went into the horn (owner, 2026-12-30)"""
+        sh=sh or s.D;q=s.e.sh[sh];v=np.flatnonzero(np.isin(s.pc(sh),ids)&(True if mask is None else mask))
+        if not len(v):return
+        X=q['P0'][v].astype(float);d=(y0-X[:,1]).clip(0);D=float(d.max());L=max(y0-(low or s.END[s.g.sex]+getattr(s.g,'endlow',0.)),.05);cx=np.median(X[:,0]);k=min(1.,max(k,L/max(D,1e-6))) if D>L else 1.;cut=max(D*k-L,0.);e=d*k-cut;top=(d>0)&(e<0);e=np.where(d>0,np.maximum(e,0),0)
+        # what comes up hangs where the panel hung at that height
+        t=np.clip(e/.05,0,1);t=t*t*(3-2*t);r=np.argsort(X[:,1]);Yg=np.arange(X[:,1].min()-.01,X[:,1].max()+.02,.01);n_=np.histogram(X[:,1],np.r_[Yg,Yg[-1]+.01])[0];z_=np.histogram(X[:,1],np.r_[Yg,Yg[-1]+.01],weights=X[:,2])[0];ok=n_>0;prof=gaussian_filter1d(np.interp(Yg,Yg[ok],(z_/np.maximum(n_,1))[ok]),2.,mode='nearest');zp=lambda y:np.interp(y,Yg,prof)
+        u=d>0;Y=np.where(u,y0-e,X[:,1]);Z=np.where(u,np.minimum(zp(Y),zp(y0)+.02)+(X[:,2]-zp(X[:,1]))*k+min(out,.014)*t-.012*top,X[:,2]);z0=float(zp(y0));X=np.c_[np.where(u,cx+(X[:,0]-cx)*(1-narrow*.3*np.clip(e/.2,0,1)),X[:,0]),Y,Z];q['P'][v]=X
+        full=np.zeros(len(q['P']),bool);full[v[top]]=True;s.e.cover(sh,np.flatnonzero(full))
+        W={b:np.zeros(len(v)) for b in ('Jnt_C_Hip',)};o=edit(s.g.m).sh[sh];nm=[str(b) for b in o['bone']];h=np.clip(d/.05,0,1)
+        for c in range(o['W'].shape[1]):
+            for b in np.unique(o['I'][v,c]):W[nm[b]]=W.get(nm[b],np.zeros(len(v)))+np.where(o['I'][v,c]==b,o['W'][v,c],0)*(1-h)
+        W['Jnt_C_Hip']=W['Jnt_C_Hip']+h;s.e.weigh(sh,v,{b:w for b,w in W.items() if w.max()>1e-4});q['done'][v]=True
+        for G_ in on:
+            G_,sz=G_ if isinstance(G_,tuple) else (G_,None);w=np.flatnonzero(np.isin(s.pc(sh),G_));P_=np.asarray(edit(s.g.m).sh[sh]['P0'][w],float);c=P_.mean(0);e_=max(y0-c[1],0)*k-cut
+            if y0>c[1] and e_<.012:s.drop([*np.ravel(G_)],sh);continue
+            q['P'][w]=(P_-c)*(sz or 1.)+[cx+(c[0]-cx)*(1-narrow*.2),y0-e_ if y0>c[1] else c[1],z0+min(out,.014)+.05*max(e_,0)+.004+(np.ptp(P_[:,2])/2 if np.ptp(P_[:,2])<.05 else .01)];s.e.weigh(sh,w,{'Jnt_C_Hip':np.ones(len(w))});q['done'][w]=True
+        s.g._bg=None
     def forward(s,nums=None,y0=1.0,k=.5,tilt=.42,out=.018,narrow=0.,at=.06,lo=24.,hi=56.,step=.004,back=False):
         """the middle of an own skirt (the parts drape.wear made, all or those numbered nums) hangs whole over the lap as lap() lays a panel, and passes evenly, between lo and hi degrees from the front, into the cloth on the thighs: laid on the
         raised lap the whole length was pressed into a hand's breadth there and aprons and drapery came out crushed (Mikaela, Mu, Gilchris; critics, 2026-12-29). To be called in build(); build.make carries it out right after drape.wear,
         so that what follow() sews on goes along"""
+        if not getattr(s.g,'longlap',False) and not os.environ.get('FWD'):return   # laid in the game's own poses (drape.SEATS) the skirt's front falls by itself
         s.g.fronts=[*getattr(s.g,'fronts',[]),lambda:s._forward(nums,y0,k,tilt,out,narrow,at,lo,hi,step,back)]
     def _forward(s,nums,y0,k,tilt,out,narrow,at,lo,hi,step,back):
         from drape import turned
