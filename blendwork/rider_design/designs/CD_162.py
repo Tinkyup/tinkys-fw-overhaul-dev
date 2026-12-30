@@ -28,4 +28,10 @@ def build(g):
         for t_ in (52,84,116,148):c.groove(c.line([(t_,1.0),(t_+1.5,lo+.13)],1.5),.5,ln)
     a.skirt(wh,H,f_,b_,on=[],top=1.06,flare=w_,lift=.004,ppm=560,decos=[robe])
     a.rigid([13],move=(-.026,.060,0),size=.85);a.rigid([14],move=(.026,.060,0),size=.85)   # the hip plates are metal: they keep their shape
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([4],y0=0.98,k=0.27,tilt=0.42,out=0.020,narrow=.1),)]   # front panels whole over the lap
+    a.recut(D,[4],.85,b=.05,name='panel front')   # the front panel in one piece from the breast to the saddle, hemmed anew with its sage border: laid over the lap it broke at the rope
+    def still():
+        for p in g.parts:
+            if p.name.startswith('panel'):
+                for L in {id(l):l for l in p.L}.values():
+                    for k in [k for k in L['W'] if 'CD1__Ap' in k]:L['W']['Jnt_C_Hip']=L['W'].get('Jnt_C_Hip',0)+L['W'].pop(k)
+    g.last=[*getattr(g,'last',[]),still]

@@ -27,4 +27,4 @@ ORNIUS=('CD_277','CD_281','CD_286','CD_287','CD_295');PEGASUS=('CD_280','CD_294'
 # CD_348a is not above: its rider version CD_348s has the same number for the hook, and mounted it is always worn.
 # The riding capes of the designed rider versions (blendwork/rider_design/falls.py; copies' names, rider_outfits.py copy()). They were cut to end above the saddle and lie on the rider's back by their own values. The mount's colliders
 # reach 13 cm into the air above the saddle and pushed them up and aside, stiff and off the body (owner, 2026-12-30: "resting naturally not poking up", "same applies to capes"): these outfits' capes don't touch any mount
-RIDING={'CD_'+b for b in ('w02 002s w03 w06 017s 018s 019s 020s 022r w24 025s 028s 029s 033s 034s 036s w37 w38 038s w40 w42 042q w43 047s 052s 053s 088s w89 w95 v09 v12 v14 v15 v20 v24 v26 v33 v38 v43 v44 v45 348s').split()}
+RIDING={'CD_'+b for b in ('w02 002s w03 017s 018s 019s 020s 022r w24 025s 028s 029s 033s 034s 036s w37 w38 038s w40 w42 042q w43 046s 047s 052s 053s 088s w89 w95 v09 v12 v14 v15 v20 v24 v26 v33 v38 v43 v44 v45 348s').split()}

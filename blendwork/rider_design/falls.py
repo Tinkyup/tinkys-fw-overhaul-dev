@@ -26,7 +26,7 @@ def normals(P,F,N0):
     n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);o=np.zeros_like(P)
     for k in range(3):np.add.at(o,F[:,k],n)
     s0=np.sign((o*N0).sum(1));i=np.unique(np.c_[P.round(4),s0],axis=0,return_inverse=True)[1].ravel();s=np.zeros((i.max()+1,3));np.add.at(s,i,o);s=s[i];l=np.linalg.norm(s,axis=1,keepdims=True);return np.where(l>1e-12,s/np.maximum(l,1e-12),N0)
-def iron(LS,top,soft=.10,hide=1.,cloth=False):
+def iron(LS,top,soft=.10,hide=1.,cloth=False,line=True):
     """The pleats sculpted into the long cape do not survive being drawn in: they crumpled, and lining and cloth went through each other (seen in the attack, 2026-12-30). So the cloth is unrolled first: s = how
     far across the cloth a point is, measured along the cloth through every pleat (one solve over the whole sheet); as a smooth function of s and the height it lies smooth. Lining, trimmings and
     the lower levels of detail are remembered by the place of the cloth they lie on. Leaves in every L: main, P1, s, and at (where, shares, distance)."""
@@ -96,7 +96,7 @@ def iron(LS,top,soft=.10,hide=1.,cloth=False):
         P_=np.asarray(L['P'],float);F_=np.asarray(L['F']);un=L['lin'];nr_=.07 if cloth else .03;ne=np.abs(L['h'])<nr_;ne&=np.linalg.norm(L['D'],axis=1)<nr_;fn=unit(np.cross(P_[F_[:,1]]-P_[F_[:,0]],P_[F_[:,2]]-P_[F_[:,0]]));n0=unit((n[fc_] if (fc_:=L.pop('fc')) is not None else 0));fl=(fn*n0[F_].mean(1)).sum(1)
         dn=(P_[F_,1]<top+.02).all(1);li=(un[F_]&ne[F_]).all(1)&(fl<-.2)&dn;ou=(~un[F_]&ne[F_]).all(1)&(fl>.2)&dn
         if L['lv']==0 and len(P_)>800:print('   ',len(F_),int(li.sum()),int(ou.sum()))
-        if li.sum()<12 or ou.sum()<12 or not .2<(li.sum()/ou.sum())<4:continue
+        if not line or li.sum()<12 or ou.sum()<12 or not .2<(li.sum()/ou.sum())<4:continue
         sv=(s_[L['j']]*L['w']).sum(1);v=np.unique(F_[li]);sc=[sv[v].mean(),P_[v,1].mean()];uv=np.asarray(L['uv'],float);A=B(sv[v]-sc[0],P_[v,1]-sc[1]);wt=np.ones(len(v))
         for _ in range(8):
             co=np.linalg.lstsq(A*wt[:,None],uv[v]*wt[:,None],rcond=None)[0];r=np.linalg.norm(A@co-uv[v],axis=1);wt=1/np.sqrt(1+(r/max(np.median(r)*2,1e-9))**2)
@@ -132,12 +132,23 @@ def own(g,pat,share=.3,mini=.18):
             if not len(f):U.append(U[-1]);continue
             u,i=np.unique(f,return_inverse=True);U.append(dict(P=np.asarray(q['P'][u],float),N=N0[u],uv=np.asarray(q['uv'][u],float)*(S if n.split('__')[-1] in OWN else 1),F=i.reshape(-1,3),W={str(q['bone'][j]):M[u,j] for j in np.flatnonzero(M[u].max(0)>.002)}))
         p=Part('cape',U,old=True);p.shade=True;p.back=False;p.home=None if n.split('__')[-1] in OWN else n;g.parts.append(p);e.cover(n,np.flatnonzero(np.isin(pc,big)));print('  cape of its own',n[-18:],big,len(U[0]['P']))
+def shrink(g,pat,H,top=None,also=()):
+    """the game's own cape as a whole, every point of it, only so much shorter: below its uppermost joints all heights in the same measure, as wide and as far back as the long one is at that height. For a plain
+    cloak whose folds lie several deep: cut and hemmed anew they tore open in the blow (Credna, 2026-12-30)"""
+    e=g.e;b=e.b;J=[i for n,i in b.ix.items() if JN.match(n) and re.search(pat,n.replace('Jnt_','').replace('Cloth',''))];GT=top or max(b.W0[i,1,3] for i in J)+.02;Z=[]
+    for n,q in e.sh.items():
+        if 'hadow' in n or not len(q['P0']):continue
+        w=(q['W']*np.array([bool(re.search(pat,str(x).replace('Jnt_','').replace('Cloth',''))) for x in q['bone']])[q['I']]).sum(1);pc=e.pieces(n);P0=np.asarray(q['P0'],float);k=np.isin(pc,[i for i in range(pc.max()+1) if (w[pc==i]>.3).mean()>.1 and np.ptp(P0[pc==i][:,1])>.45])
+        if k.any():Z.append((n,q,k))
+    X=np.concatenate([np.asarray(q['P0'],float)[k] for _,q,k in Z]);GB=X[:,1].min();b1=np.arange(GB-.03,1.62,.02);has=lambda y:(np.abs(X[:,1]-y)<.03).sum()>4;ok=np.array([has(y) for y in b1]);wd=np.interp(b1,b1[ok],[np.percentile(np.abs(X[np.abs(X[:,1]-y)<.03,0]),97) for y in b1[ok]]);zc=np.interp(b1,b1[ok],[np.median(X[np.abs(X[:,1]-y)<.03,2]) for y in b1[ok]]);kz=(GT-H)/(GT-GB);f=lambda a,h:np.interp(h,b1,a)
+    for n,q,k in Z:
+        P=np.asarray(q['P0'],float)[k];y=np.where(P[:,1]<GT,GT-(GT-P[:,1])*kz,P[:,1]);q['P'][k]=np.c_[P[:,0]*f(wd,y)/np.maximum(f(wd,P[:,1]),.02),y,P[:,2]-f(zc,P[:,1])+f(zc,y)];q['drop'][k&(q['drop']==9)]=0;q['done'][k]=True;print('  cape as a whole',n[-18:],int(k.sum()),'from',round(GB,2),'to',H)
 def held(b,i,pal):
     """what holds the first joint: the next one up that the mesh may use"""
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=True,hide=1.,nar=None,push=None,rest=.022,same=False,begin=float(os.environ.get('LOWT',1.17))):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.,asis=not os.environ.get('SMOOTH'),hide=1.,nar=None,push=None,rest=.022,same=False,game=bool(os.environ.get('GAME')),under=None,soft=int(os.environ.get('SOFTW',0)),pure=os.environ.get('PURE')!='0',even=int(os.environ.get('EVEN',24)),begin=float(os.environ.get('LOWT',1.17))):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     rest: so far off the rider's body the joints lie on the back (their collision radius). None: no collision, held off the back by a limit of 2 degrees. That limit counts from the upper back: when the rider
     leans forward the cape could not fall and stood out like a board (seen in the attack, 2026-12-30), so only capes that hang from the lower back (022x) or over the shoulder (027y) have it
@@ -159,7 +170,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             finer(L,most*(1,1.6,2.4,3.4,5)[min(l,4)],lambda P:P[:,1]<top+.02);L['lv']=l
     DUMP=1 if os.environ.get('FALLDUMP') else None
     for L in LS:L['P0']=L['P'].copy()
-    Z=iron(LS,top,hide=hide,cloth=same)   # same: the inside in the picture of the cloth (Dietrich's own white one showed in patches)
+    Z=iron(LS,top,hide=hide,cloth=same,line=not pure);ZP=Z['P'].copy()   # same: the inside in the picture of the cloth (Dietrich's own white one showed in patches)
     def shares(P,W,far=None):
         S=np.zeros((len(P),len(C)))
         for k,w in W.items():
@@ -232,6 +243,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
     for L in LS:
         j,w=L.pop('j'),L.pop('w')[:,:,None];mix=lambda X:(X[j]*w).sum(1);h=L.pop('h');lin=L['un_']=L.pop('lin');D=L.pop('D');nr=L.pop('near')[:,None];tt=(Z['t'][j]*w[:,:,0]).sum(1);P=L['P0'];h=h*(1-tt)+tt*np.where(lin,-np.clip(np.abs(h),.003,.006),np.where(np.abs(h)<.02,np.clip(h,-.001,.006),h))
         L['P']=(mix(V_)+D+h[:,None]*unit(mix(n1)))*nr+P*(1-nr);Q=(mix(Q_:=Z['P'] if arms or asis else np.where(Z['main'][:,None],move(Z['P1'])[0],Z['P1']))+D)*nr+P*(1-nr);L['k']=(k[j]*w[:,:,0]).sum(1);L['sv']=(Z['s'][j]*w[:,:,0]).sum(1);L['cv']=Z['comp'][j[np.arange(len(j)),w[:,:,0].argmax(1)]]
+        if pure:L['P']=P+mix(V_-ZP)*nr   # the cape exactly as it was cut, every layer at its own distance: laid anew on the outer cloth they went through each other (Credna, 2026-12-30)
         L['Q']=Q;d,j=T.query(L['P0'],8);w=1/(d+.004)**2;Sx=(SX[j]*(w/w.sum(1,keepdims=True))[:,:,None]).sum(1);L['S']=Sx
     if not arms:   # from the middle of one strip to the middle of the next one the cloth goes over evenly: where it changed within a few centimetres the hem broke up into a notch (CD_126)
         G=[L for L in LS if L['lv']==0];S=np.concatenate([L['S'] for L in G]);sv=np.concatenate([L['sv'] for L in G]);cv=np.concatenate([L['cv'] for L in G]);yv=np.concatenate([L['Q'][:,1] for L in G]);low=yv<top;co={}
@@ -271,14 +283,18 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
     AN=sorted({y for D_ in AW for y in D_})
     if AX:AS=np.concatenate([np.stack([np.broadcast_to(D_.get(y,0.),(len(X_),)) for y in AN],1) if AN else np.zeros((len(X_),0)) for X_,D_ in zip(AX,AW)]);AX=np.concatenate(AX);u,i_,c_=np.unique(AX.round(4),axis=0,return_index=True,return_counts=True);AX,AS=AX[i_],AS[i_];AT=cKDTree(AX);AV=1/np.maximum(AT.query_ball_point(AX,.03,return_length=True),1);print('  arm and shoulder in the cape as in the game:',{y:round(float(AS[:,i].mean()),3) for i,y in enumerate(AN)})
     # joints: evenly over the new length of every strip
+    GT=max(W0[ch[k][0],1,3] for k in C)+.02;GX=X;GB=float(np.percentile(X[:,1],1));GH=float(np.percentile(np.concatenate([L['P'][:,1] for p in PT for L in p.L[:1]]),1))
     new={};B={};info=[];V=np.concatenate([L['P'] for p in PT for L in p.L[:1]]);SV=np.concatenate([L['S'] for p in PT for L in p.L[:1]])
     for j,k in enumerate(C):
         J=ch[k][:rows] if rows else ch[k];n=len(J);v=SV[:,j]>.6
         if v.sum()<8:v=SV[:,j]>.35
+        if v.sum()<8 and game:v=np.exp(-((V[:,0]-W0[ch[k],0,3].mean()*.8)/.06)**2)>.5
         if v.sum()<8:continue
         yb=np.percentile(V[v,1],1);O=W0[ch[k],:3,3]
         # where the game lets the strip begin to fall, if that is lower: above it the cloth goes with shoulders and arms, and a joint up there folded it up in the blow (seen on 13 capes, 2026-12-30)
         yt=min(top,V[v,1].max()-.01,max(O[0,1]+.02,begin));G=np.linspace(yt,yb-.02,n)
+        if game:   # the game's own joints, only nearer together below the first one
+            y0_=O[:n,1];G=GT-(GT-y0_)*np.where(y0_<GT,(GT-GH)/(GT-GB),1.);yt=G[0]
         def at(y):
             h=np.clip(y,O[-1,1],O[0,1]);p=np.array([np.interp(h,O[::-1,1],O[::-1,i]) for i in range(3)])
             if y>O[0,1]:p=np.array([p[0]*min(1,np.interp(y,yy,w0)/max(np.interp(O[0,1],yy,w0),1e-3)),y,p[2]+.35*(y-O[0,1])])
@@ -307,9 +323,39 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
         for l in {L['lv_'] for L in LS}:
             G=[L for L in LS if L['lv_']==l];X_=np.concatenate([L['P0_'] for L in G]);d,j=AT.query(X_,min(160,len(AX)));w=np.exp(-(d/.05)**2)*AV[j]+1e-12;w/=w.sum(1,keepdims=True);Y=(AS[j]*w[:,:,None]).sum(1)*SM((.10-d[:,:1])/.05)
             i=np.unique(X_.round(4),axis=0,return_inverse=True)[1].ravel();n=i.max()+1;c=np.bincount(i)[:,None];M=np.zeros((n,Y.shape[1]));np.add.at(M,i,Y);M/=c;at_=np.cumsum([0]+[len(L['P0_']) for L in G]);F_=np.concatenate([i[np.asarray(L['F'])+o] for L,o in zip(G,at_)]);E=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);A_=csr_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(n,n));dg=np.maximum(np.asarray(A_.sum(1)),1)
-            for _ in range(24):M=.4*M+.6*(A_@M)/dg
+            for _ in range(even):M=.4*M+.6*(A_@M)/dg
             for L,o in zip(G,at_):L['ash']=M[i[o:o+len(L['P0_'])]]
-    for L in LS:
+    if game:   # the shares of the game's own cape, taken from where the place was before the cape became so much shorter: the same cloth on the same joints
+        NM=sorted({str(b_) for n_,q_ in edit(g.m).sh.items() if 'hadow' not in n_ for b_ in q_['bone']});VX=[];VW=[];VA=[]
+        for n_,q_ in edit(g.m).sh.items():
+            if 'hadow' in n_ or not len(q_['P0']):continue
+            nm=[str(x) for x in q_['bone']];cw=(q_['W']*np.array([x in col for x in nm])[q_['I']]).sum(1);pc_=edit(g.m).pieces(n_);k=np.isin(pc_,[i for i in range(pc_.max()+1) if (cw[pc_==i]>.3).mean()>.1 and np.ptp(q_['P0'][pc_==i][:,1])>.18])
+            if not k.any():continue
+            M=np.zeros((k.sum(),len(NM)));R=np.arange(k.sum())
+            for c_ in range(q_['I'].shape[1]):np.add.at(M,(R,np.array([NM.index(x) for x in nm])[q_['I'][k,c_]]),q_['W'][k,c_])
+            f_=edit(g.m).faces(n_,0);f_=f_[k[f_].all(1)];at_=np.cumsum(k)-1;f_=at_[f_];P_=np.asarray(q_['P0'],float)[k];ed=max(1,1);u_=np.array([(x+1/3,y+1/3,8-x-y-2/3) for x in range(8) for y in range(8-x)])/8   # the places between the points too: they lie 5 cm apart
+            ar_=np.linalg.norm(np.cross(P_[f_[:,1]]-P_[f_[:,0]],P_[f_[:,2]]-P_[f_[:,0]]),axis=1)/2
+            for q2,sel in((8,ar_>6e-4),(3,(ar_>5e-5)&(ar_<=6e-4)),(1,ar_<=5e-5)):
+                u_=np.array([(x+1/3,y+1/3,q2-x-y-2/3) for x in range(q2) for y in range(q2-x)])/q2;VX.append(np.einsum('ij,fjk->fik',u_,P_[f_[sel]]).reshape(-1,3));VW.append(np.einsum('ij,fjk->fik',u_,M[f_[sel]]).reshape(-1,len(NM)));VA.append(np.repeat(ar_[sel]/len(u_),len(u_)))
+        VX,VW,VA=np.concatenate(VX),np.concatenate(VW),np.concatenate(VA);u=VW.max(0)>1e-3;VW=VW[:,u];NM=[x for x,y in zip(NM,u) if y];mix=lambda W_,j,w:np.concatenate([(W_[j[a:a+1500]]*w[a:a+1500,:,None]).sum(1) for a in range(0,len(j),1500)]);b1=np.arange(GB-.03,1.62,.02);wd=np.array([np.percentile(np.abs(VX[np.abs(VX[:,1]-y)<.03,0]),97) if (np.abs(VX[:,1]-y)<.03).sum()>4 else np.nan for y in b1]);wd=np.interp(b1,b1[np.isfinite(wd)],wd[np.isfinite(wd)]);kz=(GT-GH)/(GT-GB)
+        zc=np.array([np.median(VX[np.abs(VX[:,1]-y)<.03,2]) if (np.abs(VX[:,1]-y)<.03).sum()>4 else np.nan for y in b1]);zc=np.interp(b1,b1[np.isfinite(zc)],zc[np.isfinite(zc)]);XO=VX;f=lambda a,h:np.interp(h,b1,a);y_=np.where(VX[:,1]<GT,GT-(GT-VX[:,1])*kz,VX[:,1]);VX=np.c_[VX[:,0]*f(wd,y_)/np.maximum(f(wd,VX[:,1]),.02),y_,VX[:,2]-f(zc,VX[:,1])+f(zc,y_)]
+        AI=[i for i,x in enumerate(NM) if ar.match(x)];o_=VA>1e-9;c0=np.unique((VX0:=np.c_[VX[:,0]*0,VX[:,1],VX[:,2]]) if 0 else (XO/.006).round().astype(int),axis=0,return_inverse=True)[1].ravel();a0=np.bincount(c0,VA+1e-12);XO=np.stack([np.bincount(c0,XO[:,i]*(VA+1e-12))/a0 for i in range(3)],1);WO=np.stack([np.bincount(c0,VW[:,i]*(VA+1e-12))/a0 for i in AI],1) if AI else np.zeros((len(a0),0));OT=cKDTree(XO)
+        cell=np.unique((VX/.006).round().astype(int),axis=0,return_inverse=True)[1].ravel();n_=cell.max()+1;a_=np.bincount(cell,VA+1e-12);avg=lambda X:np.stack([np.bincount(cell,X[:,i]*(VA+1e-12))/a_ for i in range(X.shape[1])],1);VX,VW,VA=avg(VX),avg(VW),a_;VT=cKDTree(VX);print('  the shares of the game, taken from',round(GB,2),'to',round(GT,2),'for',round(GH,2),len(VX))
+        for L in LS:
+            d,j=VT.query(L['P0_'],160);w=np.exp(-(np.sqrt(np.maximum(d**2-d[:,:1]**2,0))/.022)**2)*VA[j]+1e-15;M=mix(VW,j,w/w.sum(1,keepdims=True))
+            if AI:   # what lies over the arm goes with it as far down as in the long cape
+                d,j=OT.query(L['P0_'],100);w=np.exp(-(np.sqrt(np.maximum(d**2-d[:,:1]**2,0))/.022)**2)*a0[j]+1e-15;A_=mix(WO,j,w/w.sum(1,keepdims=True));A_=np.maximum(A_,M[:,AI]);sa=A_.sum(1);A_*=np.minimum(1,1/np.maximum(sa,1e-9))[:,None];no=1-M[:,AI].sum(1);M=M*((1-np.minimum(sa,1))/np.maximum(no,1e-6))[:,None];M[:,AI]=A_
+            W={}
+            for i_,b_ in enumerate(NM):
+                if M[:,i_].max()<1e-3:continue
+                k=b_
+                if k in col:
+                    j_=ch[C[col[k]]];q_=j_.index(b.ix[k])
+                    if k not in g.e.pal or col[k] not in new:k=next((b.name[a] for a in sorted(j_,key=lambda a:abs(j_.index(a)-q_)) if b.name[a] in g.e.pal),par[col[k]])
+                elif k not in g.e.pal:k=held(b,b.ix[k],g.e.pal)
+                W[k]=W.get(k,0)+M[:,i_]
+            L['W']=W;L.pop('S');[L.pop(z,0) for z in('ash','P0_','lv_','k','Q')];L['N']=normals(L['P'],L['F'],L['N'])
+    for L in LS if not game else ():
         P,S,F=L['Q'],L.pop('S'),L['F'];t=hold(P,S);old={}
         for k,w in L['W'].items():
             for q in ([par[col[k]]] if k in col else [gone.get(k,k)]):old[q]=old.get(q,0)+np.asarray(w,float)*(1-t)
@@ -324,24 +370,38 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
             old={b_:w*(1-k) for b_,w in old.items()}
             for sd,m in(('L',P[:,0]>0),('R',P[:,0]<=0)):q=next(x for x in('Jnt_%s_Arm1Twist'%sd,'Jnt_%s_Arm1'%sd) if x in g.e.pal);old[q]=old.get(q,0)+k*m
         L['W']=old;L.pop('Q');L['N']=normals(L['P'],F,L['N'])
+    if soft:   # all shares evened out along the cloth: where they changed within a centimetre or two the cloth tore open and crumpled in the blow
+        from scipy.sparse import csr_matrix
+        for G in [[L for L in {id(p.L[l]):p.L[l] for p in PT if l<len(p.L)}.values()] for l in range(max(len(p.L) for p in PT))]:
+            kw=sorted({b_ for L in G for b_ in L['W']});X_=np.concatenate([L['P'] for L in G]);M0=np.concatenate([np.stack([np.broadcast_to(np.asarray(L['W'].get(b_,0.),float),(len(L['P']),)) for b_ in kw],1) for L in G]);i=np.unique(X_.round(4),axis=0,return_inverse=True)[1].ravel();n=i.max()+1;c=np.bincount(i)[:,None];M=np.zeros((n,len(kw)));np.add.at(M,i,M0);M/=c;y_=np.zeros(n);y_[i]=X_[:,1];at_=np.cumsum([0]+[len(L['P']) for L in G]);F_=np.concatenate([i[np.asarray(L['F'])+o] for L,o in zip(G,at_)]);E=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);A_=csr_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(n,n));dg=np.maximum(np.asarray(A_.sum(1)),1);k_=.6*SM((top+.03-y_)/.08)[:,None]
+            l_=np.median(np.linalg.norm(X_[np.concatenate([np.asarray(L['F'])[:,0]+o for L,o in zip(G,at_)])]-X_[np.concatenate([np.asarray(L['F'])[:,1]+o for L,o in zip(G,at_)])],axis=1))
+            for _ in range(max(4,int(soft*min(1,(.012/max(l_,1e-3))**2)))):M=(1-k_)*M+k_*(A_@M)/dg
+            for L,o in zip(G,at_):m_=M[i[o:o+len(L['P'])]];L['W']={b_:m_[:,j] for j,b_ in enumerate(kw) if m_[:,j].max()>1e-4}
     TZ=cKDTree(Z['P'][Z['v']])
+    KW=sorted({b_ for L in LS for b_ in L['W']});G=list({id(p.L[0]):p.L[0] for p in PT}.values());CP=np.concatenate([L['P'] for L in G]);CW=np.concatenate([np.stack([np.broadcast_to(np.asarray(L['W'].get(b_,0.),float),(len(L['P']),)) for b_ in KW],1) for L in G]);CT=cKDTree(CP)
     # what else hangs on these joints (tassels, clasps, points on the cloth) goes along whole
     for n,q in g.e.sh.items():
-        nm=q['bone'];h=np.array([str(x) in col for x in nm])
+        nm=q['bone'];h=np.array([str(x) in col or str(x) in gone for x in nm])
         w=(q['W']*h[q['I']]).sum(1);v=np.flatnonzero((w>.02)&(q['drop']!=9))
         if not len(v):continue
         P=np.asarray(q['P'][v],float);d,j=TZ.query(P,4);x=1/(d+.004)**2;x/=x.sum(1,keepdims=True);D=((V_-Z['P'])[Z['v']][j]*x[:,:,None]).sum(1);Q=P+D;pc=g.e.pieces(n)[v]
         all_=g.e.pieces(n);part=np.ones(len(v))
         for i in np.unique(pc):
             z=pc==i
-            if (w[all_==i]<.1).mean()>.15 and np.ptp(q['P'][all_==i][:,1])<.35:part[z]=w[v[z]];D[z]=0;continue   # held by the outfit above, only its end hangs with the cape: shares as they were
+            if (w[all_==i]<.1).mean()>.15 and np.ptp(q['P'][all_==i][:,1])<.35 and not(np.ptp(P[z][:,1])>.12 and np.median(CT.query(P[z])[0])<.03):part[z]=w[v[z]];D[z]=0;continue   # held by the outfit above, only its end hangs with the cape: shares as they were
             if np.ptp(P[z],0).max()<.12:D[z]=D[z].mean(0)
         d,j=T.query(P,8);x=1/(d+.004)**2;S=(SX[j]*(x/x.sum(1,keepdims=True))[:,:,None]).sum(1);t=np.minimum(hold(Q,S),1)*part;W={}
         I,Wv=q['I'][v],q['W'][v]
         for k in range(I.shape[1]):
             for a in np.unique(I[:,k]):s=str(nm[a]);s=par[col[s]] if s in col else gone.get(s,s);W[s]=W.get(s,0)+np.where(I[:,k]==a,Wv[:,k],0)*(1-t)
         for k,x in cloth(Q,S).items():W[k]=W.get(k,0)+x*t
+        d,j=CT.query(Q,6);x=1/(d+.003)**2;x/=x.sum(1,keepdims=True);c_=SM((.045-d[:,0])/.02)*(part>0);Y=(CW[j]*x[:,:,None]).sum(1)   # what lies on the cloth moves exactly as the cloth under it does, shoulder and arm too: the plum band of Credna's cloak sank into it in the blow
+        W={k:np.asarray(W.get(k,0.))*(1-c_)+(Y[:,KW.index(k)]*c_ if k in KW else 0) for k in {*W,*KW}};W={k:np.broadcast_to(x_,(len(v),)) for k,x_ in W.items() if np.max(x_)>1e-3}
         q['P'][v]=P+D;g.e.weigh(n,v,{k:x for k,x in W.items() if k in g.e.pal or x.max()>.01});print('  with the cape',n[-18:],len(v))
+    if under is not None:   # the cloak's outer cloth under a broad band sewn on it is left out: band and cloth bend in different places and the cloth came through in the blow
+        q=g.e.sh[g.shape];f=g.e.faces(g.shape,0);f=f[(g.e.pieces(g.shape)[f]==under).all(1)&(q['drop'][f]!=9).all(1)];P=np.asarray(q['P'],float);ed=np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);_,iu=np.unique(P[:].round(4),axis=0,return_inverse=True);iu=iu.ravel();eu,ei,ec=np.unique(np.sort(iu[ed],1),axis=0,return_index=True,return_counts=True);bd=ed[ei[ec==1]];t_=np.linspace(0,1,12)[:,None,None];ET=cKDTree((P[bd[:,0]]*(1-t_)+P[bd[:,1]]*t_).reshape(-1,3)[:,:2]);SP=np.einsum('ij,fjk->fik',bc,P[f]).reshape(-1,3);ST=cKDTree(SP)
+        for L in G if 0 else {id(l):l for p in PT for l in p.L}.values():
+            F=np.asarray(L['F']);c=L['P'][F].mean(1);n_=np.cross(L['P'][F[:,1]]-L['P'][F[:,0]],L['P'][F[:,2]]-L['P'][F[:,0]]);k=(n_[:,2]<0)&(ST.query(c)[0]<.03)&(ET.query(c[:,:2])[0]>.012)&(cKDTree(SP[:,:2]).query(c[:,:2])[0]<.012);L['F']=F[~k];print('  cloth left out under the band',int(k.sum()),'of',len(F),[int(z.sum()) for z in((n_[:,2]<0),(ST.query(c)[0]<.03),(ET.query(c[:,:2])[0]>.012),(cKDTree(SP[:,:2]).query(c[:,:2])[0]<.012))],len(f)) if len(F)>3000 else 0
     g.bones={**getattr(g,'bones',{}),**B};data={};rr_=[]
     for j in new:
         for i,a in enumerate(ch[C[j]]):

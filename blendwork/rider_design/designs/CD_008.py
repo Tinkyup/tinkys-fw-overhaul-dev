@@ -8,6 +8,6 @@ def build(g):
     a.boots(org,.46,[*lz,a.ring(.300,3,yel)],foot='Flow',cuff=(yel,.030,[a.ring(.455,2,org),a.ring(.435,2,org)]))
     # the fan of feathers is whole as in the game's own outfit; it is one stiff thing on the hip, spread level behind her above every cantle
     P=g.e.sh[D]['P0'];pc=a.pc();fan=[i for i in range(pc.max()+1) if (pc==i).any() and i not in(5,21,22,24,27,46) and P[pc==i,2].mean()<-.085 and P[pc==i,1].max()<1.08 and P[pc==i,1].min()>.42 and np.abs(P[pc==i,0]).max()<.62]
-    a.rigid(fan,turn=30,size=.85,pivot=(0,.985,-.10),move=(0,.050,-.012))
+    a.rigid(fan,turn=30,size=.62,pivot=(0,.985,-.10),move=(0,.050,-.012))
     for n in g.e.sh:
-        if 'hadow' not in n and 'Body' not in n and n!=D:x=g.e.sh[n];k=a.pc(n);f=[i for i in range(k.max()+1) if (k==i).any() and x['P0'][k==i,1].min()>.45 and x['P0'][k==i,1].max()<1.04 and x['P0'][k==i,2].mean()<-.10];f and a.rigid(f,n,turn=30,size=.85,pivot=(0,.985,-.10),move=(0,.050,-.012))
+        if 'hadow' not in n and 'Body' not in n and n!=D:x=g.e.sh[n];k=a.pc(n);f=[i for i in range(k.max()+1) if (k==i).any() and x['P0'][k==i,1].min()>.45 and x['P0'][k==i,1].max()<1.04 and x['P0'][k==i,2].mean()<-.10];f and a.rigid(f,n,turn=30,size=.62,pivot=(0,.985,-.10),move=(0,.050,-.012))

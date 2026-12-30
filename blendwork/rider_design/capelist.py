@@ -120,7 +120,7 @@ for _i,_k in {'040':dict(b=.34),'114':dict(b=.37,mid=.19,zoom=.8),'028y':dict(b=
 for _i in '002x 022x 024 027y 033y 037 038 042 042y 043 047y 052y 088y 089 108 041 145 133 019y 018y 348a 012 006 022y'.split():recape(_i,.90 if _i in '002x 022x 024 033y 037 042 050y 089 145 022y 012 047y 052y 088y 044y'.split() else .93)
 RECUT['CD_027y'].update(move=(0,-330,.85,(960,800),60))
 newskirt('115','x04','006','x06','018y','031y')
-RECUT['CD_006'].update(ppm=800)
+RECUT['CD_006'].update(ppm=800,H=1.19,side=.03,calm=0)
 newskirt('020')
 RECUT['CD_109'].update(b=.42,zoom=.72,mid=.17)
 RECUT['CD_114'].pop('mid');RECUT['CD_114'].pop('b');RECUT['CD_114'].update(move=(0,-428,.60,(478,2011),1130),zoom=1.)
@@ -237,7 +237,10 @@ RECUT['CD_028y'].update(decor=keyband)
 for _k,_h in {'004':1.06,'020y':1.06,'018y':1.03}.items():RECUT['CD_'+_k].update(H=_h,side=.07)
 # 2026-12-30: capes that hang like the game's own riding cape (falls.py); {outfit: how}
 # not here: scarves, sashes and ties, and the short mantles that lie over the arms (036y, 163), which already hang as the game's do
-FALL={'CD_'+k:{} for k in '003 109 133 036y'.split()}|{k:{} for k in RECUT if k[3:] not in '163 041 012 108 004 x04'.split()}
-for _k,_v in {'003':dict(pat='_CD1__Mt_'),'040':dict(pat='_CD1__M[ta]_'),'109':{},'133':dict(nar=.36),'120':{},'144':{},'042':dict(nar=.46,same=True),'042y':dict(nar=.46,same=True),'024':dict(),'019y':dict(most=.024,same=True),'034y':dict(),'145':dict(clear=.07),'022x':dict(clear=.07,up=.07,push=((-.085,1.34),.07,.024),rest=None),'027y':dict(rest=None),'095':dict(clear=.03,top=1.22),'006':dict(pat='C_CD1__Mt_')}.items():FALL['CD_'+_k].update(_v)
+RECUT['CD_046y']=dict(pat='(?:C_CD1__Mt_)',H=1.0)
+FALL={'CD_'+k:{} for k in '003 109 133 036y'.split()}|{k:{} for k in RECUT if k[3:] not in '163 041 012 108 004 x04 006'.split()}
+for _k,_v in {'003':dict(pat='_CD1__Mt_'),'040':dict(pat='_CD1__M[ta]_'),'109':{},'133':dict(nar=.36),'120':{},'144':{},'042':dict(nar=.46,same=True),'042y':dict(nar=.46,same=True),'024':dict(),'019y':dict(most=.024,same=True),'034y':dict(),'145':dict(clear=.07),'022x':dict(clear=.07,up=.07,push=((-.085,1.34),.07,.024),rest=None),'027y':dict(rest=None),'095':dict(clear=.03,top=1.22)}.items():FALL['CD_'+_k].update(_v)
 RECUT['CD_020y'].update(b=.27,zoom=.60)
 RECUT['CD_095'].update(b=.012)
+# the shares and joints of the game's own cape, only nearer together: where an arm came through, or tails and ties tore apart (2026-12-30)
+for _k in '133 034y 024 046y 145 040'.split():FALL['CD_'+_k]={**FALL.get('CD_'+_k,{}),'game':True}

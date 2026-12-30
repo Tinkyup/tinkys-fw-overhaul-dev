@@ -466,6 +466,7 @@ def capes(g):
     if g.m in RECUT and not os.environ.get('LONG'):
         from atelier import A
         a=object.__new__(A);a.g,a.e,a.D,a.F,a.n=g,g.e,g.shape,g.sex=='F',0;r=dict(RECUT[g.m])
+        if r.get('whole'):from falls import shrink;shrink(g,r['pat'],r['whole']);return
         if g.m in FALL:r.update(H=max(r['H'],1.0 if g.sex=='M' else .92),side=.09,out=0.)   # it does not lie on the horse any more: it ends above the back of the saddle
         a.recape(**r)
 def fulllegs(g):
@@ -721,6 +722,7 @@ def make(m,out):
     if not os.environ.get('NOCLEAR') and not getattr(g,'noclear',False):
         import clearlegs;skirt=lambda p:getattr(p,'game',False) or p.name.startswith('own');cl=[np.asarray(p.L[0]['P'],float) for p in g.parts if skirt(p)]+[g.e.sh[w[0]]['P'][w[1]] for w in getattr(g,'wears',[])] if g.sex=='M' else [];clearlegs.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst',cap=.012 if g.sex=='M' else .024,cloth=(np.concatenate(cl),np.concatenate([np.asarray(p.L[0]['P'],float) for p in g.parts if not skirt(p) and not getattr(p,'sk',False)]+[q['P'] for n,q in g.e.sh.items() if 'Body' in n and 'hadow' not in n])) if cl else None)
     if getattr(g,'untangle',False):import untangle;untangle.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst')   # a design's g.untangle=True: layers kept in their order through the clips
+    if not os.environ.get('NOSEAT') and getattr(g,'seat',True) is not None:import seat;seat.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst',sex=g.sex,**(g.seat if isinstance(getattr(g,'seat',None),dict) else {}))   # no deeper behind than the game's own riders, or the saddle's back comes through
     clothvalues(m,f'{out}/{m}.zst');return g,st
 if __name__=='__main__':
     for m in sys.argv[2:]:

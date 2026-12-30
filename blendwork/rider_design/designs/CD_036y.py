@@ -13,4 +13,8 @@ def build(g):
                 for k,i in enumerate(v):
                     if W[i,r]>0:j=up.get(int(I[i,r]),int(I[i,r]));names.setdefault(nm[j],np.zeros(len(v)))[k]+=W[i,r]
             g.e.weigh(n,v,names)
-    g.last=[*getattr(g,'last',[]),calm]
+    def puffs():   # the puffed sleeves came through the cape that lies over them: closer round the arm
+        q=g.e.sh[g.shape];b=g.e.b
+        for i,s in((8,'L'),(9,'R')):
+            v=np.flatnonzero(a.pc()==i);p,e=[b.W0[b.ix['Jnt_%s_%s'%(s,x)],:3,3] for x in('Arm1','Arm2')];u=(e-p)/np.linalg.norm(e-p);X=q['P'][v];h=p+((X-p)@u)[:,None]*u;t=np.clip(((X-p)@u)/np.linalg.norm(e-p),0,1);q['P'][v]=h+(X-h)*(.66+.14*t)[:,None];q['done'][v]=True;print('  puff',i,(X[:,0]).min().round(2),t.min().round(2),t.max().round(2),np.linalg.norm(X-h,axis=1).max().round(3))
+    g.last=[*getattr(g,'last',[]),calm,puffs]
