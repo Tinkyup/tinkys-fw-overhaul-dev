@@ -9,7 +9,7 @@ import contact as CO,tview
 from tview import rider,mounted
 from rideredit import slots
 import re
-POSES=(('CD_286','IdleLoop',(.3,.8)),('CD_283','RunLoop',(.1,.4,.7)),('CD_276','AttackC',(.25,.5)),('CD_290','IdleLoop',(.4,)))
+POSES=(('CD_290','IdleLoop',(.3,)),('CD_290','RunLoop',(.2,.6)),('CD_290','Attack1',(.3,.45,.7)),('CD_286','IdleLoop',(.3,)),('CD_283','RunLoop',(.1,.6)),('CD_276','RunLoop',(.35,)))
 GAP=.0018;LEG=re.compile('Hip|Leg|Knee|Spine1|Cloth|Skirt|Cape|Mant');ARM=re.compile('Arm|Hand|Finger|Wrist|Thumb|Elbow|Shoulder|Head|Neck')
 def comps(V,F):
     import scipy.sparse as sp
@@ -71,7 +71,7 @@ def run(path,m,out,rounds=3,log=print):
         # spread: a hill of 1.5 cm round every raised point, the same for front, back and rim of the sheet
         mv=np.flatnonzero(W_>1e-5);move=np.zeros((len(P),3))
         for i in np.unique(cp[mv]):
-            s_=mv[cp[mv]==i];al=np.flatnonzero((cp==i)&used);t_=cKDTree(P[s_]);d,k=t_.query(P[al],min(12,len(s_)),distance_upper_bound=.03);d=d.reshape(len(al),-1);k=np.minimum(k.reshape(len(al),-1),len(s_)-1);w=np.where(np.isfinite(d),W_[s_[k]]*np.exp(-(np.where(np.isfinite(d),d,1)/.012)**2),0);h=w.max(1);n=(N0[s_[k]]*np.maximum(w,1e-12)[:,:,None]).sum(1);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
+            s_=mv[cp[mv]==i];al=np.flatnonzero((cp==i)&used);t_=cKDTree(P[s_]);d,k=t_.query(P[al],min(40,len(s_)),distance_upper_bound=.06);d=d.reshape(len(al),-1);k=np.minimum(k.reshape(len(al),-1),len(s_)-1);w=np.where(np.isfinite(d),W_[s_[k]]*np.exp(-(np.where(np.isfinite(d),d,1)/.025)**2),0);h=w.max(1);n=(N0[s_[k]]*np.maximum(w,1e-12)[:,:,None]).sum(1);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
             u,ui=np.unique(ix[al],return_inverse=True);hh=np.zeros(len(u));np.maximum.at(hh,ui,h);move[al]=n*hh[ui][:,None]
         P=P+(-move if last else move)
     delta=P-V0

@@ -48,7 +48,7 @@ def held(b,i,pal):
     i=b.par[i]
     while b.name[i] not in pal:i=b.par[i]
     return b.name[i]
-def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012):
+def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=None,hem=None,damp=.4,stiff=.08,grav=.8,seed=0,most=.016,arms=False,clear=.012,up=0.):
     """hw: half the width at the hem; keep: so far from the middle the cloth stays as wide as it is; wave: from fold to fold; deep: share of the surplus cloth that goes into folds; slope: how far back it may stand away per metre
     arms: a cape that lies over both arms keeps its width and the part round each upper arm goes with the arm, like a sleeve. clear: so far it stays off what is worn under it"""
     from capelist import RECUT,CAPES
@@ -103,7 +103,7 @@ def fall(g,hw=None,top=1.34,keep=.10,wave=.11,deep=1.,slope=.42,pat=None,rows=No
     from scipy.ndimage import minimum_filter,gaussian_filter,map_coordinates
     Zb=gaussian_filter(minimum_filter(Zb,3),1.2)
     def off(P):
-        z=map_coordinates(Zb,[(P[:,0]+.6)/gx,(P[:,1]-.8)/gy],order=1,mode='nearest');t=SM((top-.03+.07*SM((np.abs(P[:,0])-.06)/.05)-P[:,1])/.12)*SM((-z-.03)/.05);d=np.minimum(z-clear-.012-P[:,2],0);d=d*SM((.05-P[:,2])/.10)*t;return np.c_[P[:,0],P[:,1],P[:,2]+d]
+        z=map_coordinates(Zb,[(P[:,0]+.6)/gx,(P[:,1]-.8)/gy],order=1,mode='nearest');t=SM((top-.03+up*SM((np.abs(P[:,0])-.06)/.05)-P[:,1])/.12)*SM((-z-.03)/.05);d=np.minimum(z-clear-.012-P[:,2],0);d=d*SM((.05-P[:,2])/.10)*t;return np.c_[P[:,0],P[:,1],P[:,2]+d]
     move0=move
     def arm(P):
         """how far a place belongs to the upper arm; side"""

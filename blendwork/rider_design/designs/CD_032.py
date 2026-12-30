@@ -7,4 +7,12 @@ def build(g):
     a.pants('regular',pl,hem=.44,decos=[loz(92,.86,.50,11),a.seam(270)])
     a.boots(black,.47,[a.band(.014,.009,.42,.14,pl,(3.,sil))],foot='low',cuff=(pl,.035,[a.ring(.466,3,sil),a.ring(.444,3,sil)]))
     a.mine(pl,([0],dict(y0=.97,low=.64,fold=True,relief=.7)),H=.66,front=.11,back=.27,over=[8,9,12,13])
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([2,3],y0=1.0,k=.55,tilt=.32,out=.020,narrow=0)]
+    def cut():   # his black legwear reached up the thigh under the trousers and came through them
+        for n,q in g.e.sh.items():
+            if 'hadow' in n:continue
+            k=a.pc(n);X=q['P0']
+            for i in range(k.max()+1):
+                w=k==i
+                if w.any() and X[w,1].min()<.2 and X[w,1].max()>.6 and np.abs(X[w,0]).max()<.25 and i!=0:g.e.cover(n,np.flatnonzero(w&(X[:,1]>.52)))
+    cut()
+    g.last=[*getattr(g,'last',[]),lambda:a.short_end([2,3],y0=1.03,low=.950,out=.030)]   # the end of the scarf with crest and fringe hangs whole from the sash, above the lap

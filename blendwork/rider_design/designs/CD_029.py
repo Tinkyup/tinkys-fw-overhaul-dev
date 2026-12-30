@@ -1,7 +1,7 @@
 """CD_029: his own pleated kilt, shaggy fur, studded leather apron and strips behind, laid over the seated legs, the waist as on foot; leather breeches to the thigh; leather shoes under his own cuffs"""
 from atelier import *
 def build(g):
-    a=A(g);g.late=[];D=g.shape;K=next(k for k in g.e.sh if 'Keep' in k and 'hadow' not in k);a.drop([130,131,*range(145,160),207,208])   # the thigh straps sat where the kilt lies now
+    a=A(g);g.late=[];D=g.shape;K=next(k for k in g.e.sh if 'Keep' in k and 'hadow' not in k);a.drop([130,131,*range(145,160),160,207,208])   # the thigh straps sat where the kilt lies now
     lea=g.fabric(300,1290,520,1470,size=120);met=g.fabric(620,1490,750,1580,size=60);dk=(28,16,18);fur=g.fabric(700,1180,820,1320,size=70);blk=g.fabric(1370,660,1520,800,size=90);org=g.fabric(1370,520,1500,610,size=70);hide=g.fabric(100,1850,380,1990,size=110)
     a.pants('tight',hide,hem=.66,top=1.02,least=.008,most=.014,bare=(.70,.98),decos=[a.ring(.672,5,hide.dyed(k=1.4)),a.seam(90),a.seam(270)])
     a.mine(blk,([0],dict(y0=.96,mid=.20,low=.60,lining=False)),([13,14],dict(y0=.955,low=.72,fold=True,out=.018,lining=False)),([143,161,181,190,95],dict(y0=.94,low=.66,wide=.20,out=.020,lining=False)),H=.66,front=.11,back=.27)

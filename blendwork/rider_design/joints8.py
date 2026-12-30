@@ -19,13 +19,13 @@ def settle(L,e,spans):
     used=[k for k in e.lent if cnt[k]];keep={'Jnt_C_Hip'};free=[k for k in range(b.ns) if not cnt[k] and b.name[b.sl[k]] not in keep and k>0]
     free.sort(key=lambda k:('Cloth' not in b.name[b.sl[k]],-k));rest={}
     if len(free)<len(used):   # joints of the long skirt that hold a handful of points, most of them of the shadow: these go over to what the chain hangs on
-        more=sorted([k for k in range(b.ns) if k not in free and 'Cloth' in b.name[b.sl[k]] and cnt[k]<150],key=lambda k:cnt[k])[:len(used)-len(free)]
+        more=sorted([k for k in range(b.ns) if k not in free and 'Cloth' in b.name[b.sl[k]] and cnt[k]<900],key=lambda k:cnt[k])[:len(used)-len(free)]
         for k in more:
             i=b.par[b.sl[k]]
             while b.name[i] not in e.pal or e.pal[b.name[i]] in more or e.pal[b.name[i]] in free or e.pal[b.name[i]]>=b.ns:i=b.par[i]
             rest[k]=e.pal[b.name[i]]
         free+=more
-    assert len(free)>=len(used),(e.m,'no free places',len(free),used)
+    assert len(free)>=len(used),(e.m,'no free places',len(free),used,sorted((int(cnt[k]),b.name[b.sl[k]]) for k in range(b.ns) if 'Cloth' in b.name[b.sl[k]]))
     m=np.arange(256,dtype=np.uint8);d=L.d;fs=bytes(d).index(b'FSKL');Q=lambda o:struct.unpack_from('<Q',d,o)[0];arr,sl,inv=Q(fs+16),Q(fs+24),Q(fs+32);gone=[]
     for k in range(old,256):m[k]=0
     for k,t in rest.items():m[k]=t

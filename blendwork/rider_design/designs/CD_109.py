@@ -6,9 +6,11 @@ def build(g):
     def cord(c):
         x=90;m=c.line([(x,1.0),(x,.60)],4.2);c.put(m,gold,up=1.2,ao=.4,aomm=3);c.ink(m,1.,dark(gold));t=np.linspace(0,2*np.pi,24);r=c.line(np.c_[x+5*np.cos(t),.592+.0085*np.sin(t)],3.6,True);c.put(r,gold,up=1.3);c.ink(r,1.,dark(gold))
     p=a.pants('straight',dk,hem=.238,flare=.006,decos=[cord,a.field([(-125,.46),(305,.46),(305,.20),(-125,.20)],nv),a.pleats(30,.455,.25,ink),a.seam(270)])
-    a.mine(sl,([0],dict(sh=K,y0=.96,relief=.6,low=.62,fold=True)),([3,4],dict(y0=.96,low=.62,fold=True,out=.010,relief=.6)),H=.64,front=.11,back=.27)
-    q=g.e.sh[D];P=q['P0'];pc=a.pc();v=np.flatnonzero((np.isin(pc,[16,39])&(P[:,1]<1.03)&(P[:,2]>.0)));k=.38*np.clip((1.03-P[v,1])/.06,0,1)*np.clip(P[v,2]/.12,0,1)   # belt and front point sink a good part of the way onto the lap: on the hip alone they stood off it like a shelf
-    X=q['P'][v].copy();m=pc[v]==39;X[m]=X[m].mean(0);k[m]=.1
-    W={b:w*k for b,w in g.cloth(X).items()};W['Jnt_C_Hip']=W.get('Jnt_C_Hip',0)+1-k;g.hang(D,v,W)
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([18,20,22],y0=.96,k=.44,tilt=.50,out=.030,narrow=.05),lambda:a.lap([17,19,21,23],y0=.96,k=.30,tilt=.60,out=.034,narrow=.05,back=True)]   # the front panel whole over the lap
-    g.nounder=True   # it cut the two skirts to shreds where they cross behind
+    a.drop([0],sh=K);a.drop([3,4]);H=.665;h_=lambda x:np.interp(abs(x),[0,60,120,180],[.775,.685,.69,.80])
+    def robe(c):   # his slate robe with its dark bindings, open at the sides over the brown one
+        br_=c.poly([(56,1.1),(60,.55),(114,.55),(110,1.1)]);c.put(br_,dk,up=-.6,ao=.7,aomm=6)
+        for x,y in((56,60),(110,114)):b=c.line([(x,1.1),(y,.55)],13);c.put(b,nv,up=.9,ao=.5);c.ink(b,1.1,ink)
+        b=np.minimum(c.line([(x,h_(x)+.012) for x in range(-9,190,3)],13),1-br_);c.put(b,nv,up=.9,ao=.5);c.ink(b,1.1,ink)
+    g.keepguide=True   # laid on in layers his robe came out in shreds (critics' standard, 2026-12-30): made anew with its bindings, his own corded flaps on it
+    a.mine(sl,([18,20,22,19,21,23],dict(y0=.985,low='own',up=.05,out=.006,relief=.5,lining=False)),H=H,front=.11,back=.27,top=1.05,flare=.14,decos=[robe],ppm=520)
+    g.last=[*getattr(g,'last',[]),lambda:a.asis([16,17],out=.004)]

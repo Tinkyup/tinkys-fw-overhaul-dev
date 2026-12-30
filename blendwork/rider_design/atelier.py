@@ -924,7 +924,7 @@ class A:
         """a short apron before the saddle"""
         H=lambda P,b=(1.0 if not s.F else .93):(lambda t:{'Jnt_C_Hip':1-.5*t,'Jnt_C_Spine1':.5*t})(np.clip((P[:,1]-b)/.08,0,1))
         q=s.flap(k.pop('name','front'),kind,at,f,w,y0,y1,**{'lift':.004,'thick':.0035,'body':.99 if not s.F else .92,'side':(1,),'W':H,**k});s.p is None or s.g.inside(s.p,q,gap=.009);return q
-    HEM=dict(F=(.71,.820,.80),M=(.69,.840,.80))
+    HEM=dict(F=(.71,.820,.845),M=(.69,.840,.86))
     def short(s,H,front,back,flare):
         """a riding skirt as the game's own riders wear it (Catania CD_092: hem .79 at the side, .83 before; Lysander CD_045: .74): it ends on the thigh, before the lap reaches the saddle horn and behind on the seat. To the knee it puffed up over the
         hanging thighs of the armoured horse's riders and went into the saddle (owner, 2026-12-30: "skirt should sit naturally", "if they clip, edit the design"). g.length moves the hem at the side"""
@@ -1166,6 +1166,21 @@ class A:
             G_,sz=G_ if isinstance(G_,tuple) else (G_,None);w=np.flatnonzero(np.isin(s.pc(sh),G_));P_=np.asarray(edit(s.g.m).sh[sh]['P0'][w],float);c=P_.mean(0);e_=max(y0-c[1],0)*k-cut
             if y0>c[1] and e_<.012:s.drop([*np.ravel(G_)],sh);continue
             q['P'][w]=(P_-c)*(sz or 1.)+[cx+(c[0]-cx)*(1-narrow*.2),y0-e_ if y0>c[1] else c[1],z0+min(out,.014)+.05*max(e_,0)+.004+(np.ptp(P_[:,2])/2 if np.ptp(P_[:,2])<.05 else .01)];s.e.weigh(sh,w,{'Jnt_C_Hip':np.ones(len(w))});q['done'][w]=True
+        s.g._bg=None
+    def cords(s,ids,ends,low,z=-.155,x=None,sh=None):
+        """cords with tassels that trail far behind on foot: cut at the height low and hanging straight down behind the seat from where they leave the knot, each with its own tassel (ends: the pieces of the tassel, one list per cord; None: found). They lay stiffly in the air over the horse's back (Ursula, 2026-12-30)"""
+        sh=sh or s.D;q=s.e.sh[sh];pc=s.pc(sh);o=edit(s.g.m).sh[sh]
+        for k,(i,E) in enumerate(zip(ids,ends)):
+            v=np.flatnonzero(pc==i);P=np.asarray(o['P0'][v],float);y0=float(P[:,1].max());Y=np.arange(P[:,1].min(),y0+.01,.01);b=np.clip(((P[:,1]-Y[0])/.01).astype(int),0,len(Y)-1);n=np.bincount(b,minlength=len(Y));c=np.array([gaussian_filter1d(np.interp(Y,Y[n>0],(np.bincount(b,P[:,a],len(Y))/np.maximum(n,1))[n>0]),2.) for a in(0,2)]).T
+            f=lambda y,a:np.interp(y,Y,c[:,a]);t=np.clip((y0-.02-P[:,1])/.06,0,1);t=t*t*(3-2*t);z0=np.minimum(f(P[:,1],1),z)
+            # where the cord already hangs behind the seat it keeps its place; from there on it falls straight
+            zc=np.maximum(f(P[:,1],1),z);xc=f(P[:,1],0);xe=xc if x is None else xc+(np.sign(c[:,0].mean())*x-xc)*t
+            X=np.c_[P[:,0]-xc+xe,P[:,1],zc+(P[:,2]-f(P[:,1],1))*.7];q['P'][v]=X;s.e.weigh(sh,v,{'Jnt_C_Hip':np.ones(len(v))});q['done'][v]=True
+            s.e.cover(sh,v[P[:,1]<low]);e_=P[P[:,1]<Y[0]+.02].mean(0)
+            if E is None:   # every piece at the cord's lower end, on its own side
+                ce=np.array([[*[o['P0'][pc==j_].mean(0)[a_] for a_ in range(3)],np.ptp(o['P0'][pc==j_],0).max()] if (pc==j_).any() else [9,9,9,9] for j_ in range(int(pc.max())+1)]);E=[j_ for j_ in range(len(ce)) if j_ not in ids and ce[j_,3]<.2 and np.linalg.norm(ce[j_,:3]-e_)<.14 and ce[j_,1]<e_[1]+.03 and ce[j_,0]*e_[0]>=0]
+            w=np.flatnonzero(np.isin(pc,E));T=np.asarray(o['P0'][w],float);top=T[T[:,1]>T[:,1].max()-.01].mean(0);j=np.abs(P[:,1]-low)<.012
+            q['P'][w]=T-top+np.r_[X[j].mean(0)[0],low+.004,X[j].mean(0)[2]];s.e.weigh(sh,w,{'Jnt_C_Hip':np.ones(len(w))});q['done'][w]=True
         s.g._bg=None
     def forward(s,nums=None,y0=1.0,k=.5,tilt=.42,out=.018,narrow=0.,at=.06,lo=24.,hi=56.,step=.004,back=False):
         """the middle of an own skirt (the parts drape.wear made, all or those numbered nums) hangs whole over the lap as lap() lays a panel, and passes evenly, between lo and hi degrees from the front, into the cloth on the thighs: laid on the

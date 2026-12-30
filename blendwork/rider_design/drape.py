@@ -427,5 +427,6 @@ def wear(g):
         g.e.weigh(sh,v,{b:x for b,x in V.items() if np.max(x)>1e-4});q['done'][v]=True;print('  own skirt on',name,len(v),'->',len(LL[s]['P']),'points')
         LAY.setdefault(name,[]).append((LL,rec,out))
         if not getattr(g,'fronts',None):hide(LAY[name])   # else under.py does it, once the front is in its place
-    for name in {x[2] for x in G_}:g.parts=[p for p in g.parts if p.name!=name]
+    if not getattr(g,'keepguide',False):   # g.keepguide: the guide is a drawn skirt of its own, the laid pieces lie on it
+        for name in {x[2] for x in G_}:g.parts=[p for p in g.parts if p.name!=name]
     g._bg=None

@@ -9,6 +9,6 @@ def build(g):
     p=a.pants('regular',dk,hem=.42,decos=[a.field([(66,1.05),(114,1.05),(102,.74),(90,.70),(78,.74)],teal),cord,a.field([(-125,.565),(305,.565),(305,.51),(-125,.51)],teal,edge=(3.6,gold)),a.seam(270)])
     a.boots(lea,.45,[a.band(.016,.010,.41,.16,teal,(3.,gold))],foot='low' if not a.F else 'Flow',cuff=(teal,.036,[a.ring(.446,3.4,gold),a.ring(.419,3.4,gold)]))
     a.charm([14,16,17,19,21,22,54,55],group=True,bone={'Jnt_C_Hip':.5,'Jnt_C_Spine1':.5})   # the golden pendant is one stiff thing
-    a.mine(dk,([0,3],dict(y0=.97,low=.60,fold=True,relief=.8,where=g.e.on(D,'S[lr]_')<.2)),H=.64,front=.05,back=.20)
-    g.last=[*getattr(g,'last',[]),lambda:(a.lap([7],y0=0.98,k=0.31,tilt=0.42,out=0.012,at=.14,narrow=.4),a.asis([14,16,17,19,21,22,54,55],out=.004),a.asis([8],out=.014),)]   # front panels whole over the lap
+    a.mine(dk,([7],dict(y0=.93,low=.60,fold=True,relief=.5,lining=False)),([0,3],dict(y0=.97,low=.60,fold=True,out=.008,relief=.8,where=g.e.on(D,'S[lr]_')<.2)),H=.64,front=.05,back=.20)
+    g.last=[*getattr(g,'last',[]),lambda:(a.asis([14,16,17,19,21,22,54,55],out=.004),a.asis([8],out=.014),)]   # the grey front with its gold lies under the open robe, as on foot
     g.ironed={}   # one line from the belt over the lap

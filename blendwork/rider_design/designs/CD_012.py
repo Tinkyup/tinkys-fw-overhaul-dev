@@ -14,3 +14,5 @@ def build(g):
     g.hang(D,v,{b:(np.broadcast_to(x,len(v))[i]*s).sum(1) for b,x in W.items()})   # neighbours move alike: at the new hem lie points from very different heights of the old cape
     a.drop([19]);P=q['P0'];v=np.flatnonzero(np.isin(a.pc(),[9,10,11])&(P[:,1]<.95));q['P'][v,1]=.95-(.95-P[v,1])*np.where(P[v,2]<0,.42,.50);q['done'][v]=True   # the plates of the hips with their points and claws, whole but shorter, clear of the saddle
     a.asis([7,8,11],out=.004);a.asis([9,10],out=.008)   # the hip plates with ribbons and claws as the game made them
+
+    v=np.flatnonzero(np.isin(a.pc(),[7,8,9,10,11])&(g.e.sh[D]['P0'][:,1]<.80));g.e.cover(D,v)   # the long claws stood stiffly out under the skirt

@@ -25,5 +25,6 @@ def build(g):
                 if y-.02<tail(x)+.02 or x>184:continue
                 q_=[(x,y+.024),(x+dx*.44,y+.004),(x,y-.024),(x-dx*.44,y+.004)];m=c.poly(q_);c.put(m,gold,up=1.5,ao=.6,aomm=4);c.ink(c.line(q_,1.2,True),1.,dark(gold));c.groove(c.line([(x,y+.018),(x,y-.016)],1.1),.45,dark(gold))
         c.groove(c.line([(0,.88),(0,.60)],2.),1.1,ink);c.groove(c.line([(-9,.688),(190,.688)],1.2),.5,ink)
+    g.keepguide=True   # the robe drawn above stays, the hip plates lie on it
     a.mine(bl,([0],dict(where=~w&h,y0=1.03,low=.69,out=.006,relief=.5,lining=False)),H=.68,front=.06,back=.12,flare=.20,top=1.08,lift=.002,swing=.35,ppm=560,decos=[draw])
     g.ironed={}   # one line from the belt over the lap

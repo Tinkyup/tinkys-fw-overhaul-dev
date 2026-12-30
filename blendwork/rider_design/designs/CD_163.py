@@ -5,6 +5,7 @@ def build(g):
     a.shorts(wh,hem=.76,top=1.0,decos=[a.ring(.772,6,gold),a.seam(90),a.seam(270)])
     b=next(k for k in g.e.sh if 'Mat_Body' in k and 'hadow' not in k);Q=g.e.sh[b]['P0'];g.e.cover(b,np.flatnonzero((Q[:,1]>.6)&(Q[:,1]<.87)&(np.abs(Q[:,0])<.25)&(g.e.on(b,'Arm|Hand|Finger|Wrist|Thumb|Elbow')<.1)))
     a.drop([0,1],sh=next(k for k in g.e.sh if 'Gradation' in k and 'hadow' not in k));
+    g.e.cover(D,np.flatnonzero((pc==1)&(P[:,1]<.99)&(P[:,2]>.02)));a.drop([i for i in (43,) if (pc==i).any()])   # the short red flap under the cape came through the skirt in rags
     a.mine(wh,([0],dict(y0=1.06,band=.075,mid=.16)),over=[1],H=.67,front=.04,back=.17,flare=.16)   # her own skirt with its cord, bow, cut-outs and deep gold fringe, one piece with the waist as she wears it on foot
     def sides():   # through the cut-outs one sees her hip, not the shorts
         for p in g.parts:
@@ -19,5 +20,4 @@ def build(g):
     N=g.e.named('PartsA')[0];q=g.e.sh[N];P=q['P0'];v=np.flatnonzero((a.pc(N)==0)&(P[:,1]>.95)&(P[:,1]<1.20)&(P[:,2]>.04)&(P[:,0]<.14));q['P'][v,2]+=.016;q['done'][v]=True   # its gold edge came through the red flap
     g.e.cover(N,np.flatnonzero((a.pc(N)==0)&(P[:,0]<.035)&(P[:,2]>.05)&(P[:,1]<1.075)))
     a.forward(y0=1.0,k=.64,tilt=.52)
-    g.last=[*getattr(g,'last',[]),lambda:a.lap([1,43,44],y0=1.0,k=.64,tilt=.52,out=.026,narrow=0)]   # the front panel whole over the lap
     g.last=[*g.last,lambda:a.asis([8,9,18,19])]   # the gold knee armour keeps the game's own shape and joints: its two halves touch between the knees on foot and had been sewn together

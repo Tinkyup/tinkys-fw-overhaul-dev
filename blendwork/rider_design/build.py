@@ -711,6 +711,8 @@ def make(m,out):
     weld(g)
     if g.parts:st=write(g,f'{out}/{m}.zst')
     else:g._firm();g.e.save(f'{out}/{m}.zst');st={}   # nothing new to paint: cape and skirt at riding length only
+    if not os.environ.get('NOCLEAR') and not getattr(g,'noclear',False):
+        import clearlegs;clearlegs.run(f'{out}/{m}.zst',m,f'{out}/{m}.zst')
     clothvalues(m,f'{out}/{m}.zst');return g,st
 if __name__=='__main__':
     for m in sys.argv[2:]:
