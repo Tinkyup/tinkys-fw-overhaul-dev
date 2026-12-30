@@ -17139,4 +17139,4 @@ blendwork/battle12/kalla_train.py now uses the class fabric and vein mask across
 - As reported by the session on the owner's PC: stage riders-dfwr7nxo on balance-mt1uu9zx (the balance update of 2026-12-29, which was the newest installed one and stays in), manifest sha256 4840cdb2d49b53e6de69519a1c6034999cc814deea92de90ba5867aff0fa6bfd, Mods IPS sha256 1f7ed8516b77068b3d96edae2016c05a7eab5d60a43f5042f01f74e5dd7a12be, executable 7a2a1bd94103 -> cfabdf132df9.
 - 44 of 44 test runs passed, `test_mount_capes.py` 3279 pairs as the table says and 1302 others untouched; 3,034 live files match; Set up passed with no patch left out (36,477 records); check_recruits and audit_live passed.
 - Changed live: 123 outfit models, AssetTable.bin, the Mods IPS (capes on mounts only), CHANGES.md. Taken out: CD_p35 (.bfres and .matb), which no row uses any more.
-- Backup: before-update-eiz_432r in the stage folder. **Not seen in game yet.**
+- Backup: before-update-eiz_432r in the stage folder, the only one kept (the owner had the three older ones deleted). **Not seen in game yet.**
