@@ -4,28 +4,54 @@
 
 Download the **mod ZIP** under Assets. GitHub’s automatic source archives contain development files. Players on update 131072 can still use [v2.0.5](https://github.com/Tinkyup/tinkys-fw-overhaul-dev/releases/tag/v2.0.5).
 
+**Updated December 29.** This download replaces the v2.1.0 of December 26. If you have that one, install this pack over a clean `mods` folder and run Set up again.
+
 ## Installation in ObeliskChamber
 
 1. Close the game. Back up your saves and current mods. Use a separate 1.2 profile and save. Save compatibility across game versions is unconfirmed.
 2. Check the build ID above. Extract the ZIP. Copy the contents of `04007EF01F8AE000` into the active profile’s clean `mods` folder. You should see `mods/Mods/romfs` and `mods/Mods/exefs`. Keep the previous pack outside the active folder.
 3. Keep **Mods**, **Enemy Levels Whole Army** and **Enemy Copies Not Deployable** enabled. The included guide describes the optional folders. Leave out any old standalone FixedGrowths and skill_limit patches.
-4. Run **Set up** with the matching 1.2 game files before playing. This version changes code patches, so run Set up again even if you updated from v2.0.9. To roll back, restore your previous profile and its corresponding saves and run Set up again.
+4. Run **Set up** with the matching 1.2 game files before playing. This version changes code patches, so run Set up again even if you updated from v2.0.9 or the first v2.1.0. To roll back, restore your previous profile and its corresponding saves and run Set up again.
 
 ## What’s new since v2.0.9
 
-### Rider outfits
+### New recruit: Nomved
 
-- 28 more units have rider versions: Solel, Bertrand, Peter, Tobias, Lilian, Guzran, Inyoni, Lyrah, Eishet, Mahna, Shenlo, Baozi, Yanjin, Tahonia, Nathan, Kiroc, Zenzele, Nomved, Buspha, Dyan, Bahr Vahn, Bjor, Balboa, Lind and Tsuze, and with a shorter cape only, Theodora, Gilchris and Lechner. That makes 101 outfits of 73 units.
-- The 66 rider outfits of v2.0.9 are made again. **Legs now have the size of each unit’s own body type.** The new riding trousers are made from the bare leg of that body type.
-- Loose and cut-off pieces that floated beside an outfit are gone, such as half belts, chain ends and single ornaments. On **Credna**, the purple strip and tassels lie on the cloak again.
-- Skirts, capes and wide sleeves end above the saddle. This was checked on all 21 mounted classes: horses, ostriches, pegasi, wyverns and the elephant.
-- What is left of a skirt keeps its own hem and trim, over riding trousers or the legwear the unit already has.
-- As before, rider versions appear by themselves in the mounted classes and stay on when the unit dismounts in battle. The Outfit options, the hub, dungeons and scenes are unchanged.
+- **Nomved** can be recruited at Renown 11, in the temple from the Grand Festival on. He is a Bishop with a Healing Staff, his own class, personal and learned abilities with their own icons, supports, and battle, world map and Dagsion lines.
+- **Father’s Blessing** links him with Ninae. Within 2 spaces of each other, he gets Avo +15 and his healing magic restores 10 more HP, and she gets Atk +4 and Prt/Rsl +5.
+- Nomved and Lind have recruit switches. All 32 recruit switches now stand together at the end of the Boons of Salvation menu.
 
-### Capes on mounts
+### Dragon forms
 
-- Capes now also lie over ostriches, wyverns, pegasi and elephants instead of sinking into them. Before, this worked on horses only.
-- More capes are covered on horses, and wide ones lie better.
-- Rider outfits with a long cape have a shorter one where the full length went into a mount.
+- **Nomved** becomes The Bestower for 3 turns, once per map, when 2 or more foes are within 2 spaces at the start of your phase, from turn 2 on.
+- **Seteth** becomes The Guardian for 3 turns, once per map, when an ally within 2 spaces has half HP or less at the start of your phase, from turn 2 on.
+- **Eishet**’s Abyssal Vigor now turns her into The Watcher for 3 turns, once per map, instead of giving Str +8. Her Str and Mag are swapped while transformed.
+- Mars, Lyrah, Eishet, Seteth and Nomved each have an area attack in dragon form, usable once per map, and 1.5 times their Shld.
+- The five dragons fall and lie down when they are KO’d.
 
-**Things to check in play** include rider outfits and capes on each mount, at rest and in attacks. A few small contacts remain, such as Hong Hua’s and Olympia’s sleeve ribbons, Majide’s chains, scabbards on the elephant and ostriches, and belts on the high saddles of the Great Knight. Please include the outfit, class, mount and animation when reporting a problem.
+### Balance
+
+- **Toned down:** the five Fends, Pavise, Aegis and Fierce Shield trigger at half the stat, for allies and enemies. Channel gives Mag x1.5 instead of x2. Luna Λ ignores half of the foe’s Res, and Thanatos has 4 uses. Full Strength+, Seize the Chance+, All-Out Attack, Gambler’s Edge and a few Prestige abilities are lower.
+- **Raised:** the “faire” skills give Atk +8, and War Cry lowers Atk by 10. Many personal and unique class abilities, Vanguard, the formations, the counters and the Binds are stronger, along with 30 combat arts and 8 spells.
+- **Evasion** triggers at a flat 20% and Evasion+ at 30%, instead of growing with Lck.
+- Several help texts now match what the ability does.
+
+### Battle and dungeons
+
+- **Protect** in Full animations shows only the protector, the protected ally and the attacking enemy again. Simple animations hide nobody.
+- Dungeon patrols always have 5 enemies of mixed types, except story groups. Original Difficulty keeps the base game’s patrols.
+- The new folder **Free Dungeon Party** lets you leave your lord out of the dungeon party.
+
+### Looks
+
+- The rider outfits are made again, 115 in all, and many more units have one, the added units among them. Skirts, coats and capes are the unit’s own with their hems and trim, shortened to sit in the saddle, over legs in the size of the unit’s body type. They appear by themselves in every mounted class and stay on when the unit dismounts in battle.
+- Units no longer wear their rider outfit in dungeon encounters, where they fight on foot.
+- Capes also lie over ostriches, wyverns, pegasi and elephants instead of sinking into them. Before, this worked on horses only.
+
+### Dagsion, voices and menus
+
+- Dagsion has 10 more street spots in Part 3, and 8 older spots no longer stand inside an object. Gladius can appear there in Part 3 chapters 4 to 6.
+- Many silent lines have a voice again, among them those of Cleobulus, Myson and Gladius. Orpheus has battle voice clips, and Lind, Jurah, Smyrnos and Klapka speak in dungeon assists.
+- Added units have more waiting lines on the world map, monthly chats, loading screen tips and 21 new support pairs.
+
+**Things to check in play** include Nomved’s recruitment, the dragon forms and their area attacks, the new balance values, Protect in both animation modes, and rider outfits on each mount, at rest and in attacks. Small contacts with some saddles remain in single frames. Churness and Chiara have no battle voice yet. Please include the unit, class, mount, chapter and animation when reporting a problem.
